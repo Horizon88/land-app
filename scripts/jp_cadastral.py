@@ -12,7 +12,7 @@ Writes data/jp_cadastral.json (all measured parcels), docs/jp_parcels.geojson (t
 docs/jp_parcels_for_hitomi.csv (top 200: 地番区域, 地番, hectares, metrics, map link).
 Usage: python3 scripts/jp_cadastral.py [area ...]      (default: all areas)
 """
-import csv, gzip, json, math, os, ssl, sys, urllib.request
+import csv, gzip, json, math, os, re, ssl, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -120,21 +120,30 @@ def place(ku):
     return " ".join(x for x in ku.split("_") if x)
 
 def main(names):
-    areas = [a for a in AREAS if not names or a[0] in names]
+    areas = [a for a in AREAS if not [n for n in names if not n.startswith("--")] or a[0] in names]
     old = json.load(open(OUT)) if os.path.exists(OUT) else []
-    keep = [p for p in old if p["area"] not in {a[0] for a in areas}]
-    parcels = [p for a in areas for p in area_parcels(*a)]
-    print(f"jp-cadastral: measuring {len(parcels)} parcels", file=sys.stderr)
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        res = list(ex.map(measure, parcels))
-    allp = sorted(keep + res, key=lambda p: -p["score"])
+    if "--rewrite" in names:                       # only rebuild the outputs from data/jp_cadastral.json
+        areas, keep, res = [], old, []
+    else:
+        keep = [p for p in old if p["area"] not in {a[0] for a in areas}]
+        parcels = [p for a in areas for p in area_parcels(*a)]
+        print(f"jp-cadastral: measuring {len(parcels)} parcels", file=sys.stderr)
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            res = list(ex.map(measure, parcels))
+    # one row per parcel (the areas overlap), numbered land only (skips 水 waterways, 道 roads, unnumbered strips)
+    seen, allp = set(), []
+    for p in sorted(keep + res, key=lambda p: -p["score"]):
+        k = (p["ku"], p["chiban"])
+        if k in seen or not re.match(r"[0-9０-９]", p["chiban"]): continue
+        seen.add(k); allp.append(p)
+    for p in allp[1000:]: p.pop("geom", None)       # keep the file small: outlines only for the top 1000
     json.dump(allp, open(OUT, "w"), separators=(",", ":"), ensure_ascii=False)
     feats = [{"type": "Feature", "geometry": p["geom"], "properties": {"area": p["area"], "place": place(p["ku"]), "chiban": p["chiban"], "ha": p["ha"],
               "score": p["score"], "vert": p["terrain"]["vert"], "ski": p["terrain"]["ski"], "north": p["terrain"]["north"]}} for p in allp[:300]]
     json.dump({"type": "FeatureCollection", "features": feats}, open(GEO, "w"), separators=(",", ":"), ensure_ascii=False)
     with open(CSV, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["Rank", "Area", "地番区域 (place)", "地番 (chiban)", "Hectares", "Vertical m", "% at 20-40°", "% of steep facing north",
+        w.writerow(["Rank", "Search area", "地番区域 (place)", "地番 (chiban)", "Hectares", "Vertical m", "% at 20-40°", "% of steep facing north",
                     "Relief within 3 km (m)", "Score", "Top / bottom elevation (m)", "Map accuracy (精度区分)", "Lat", "Lon", "Google Maps"])
         for i, p in enumerate(allp[:200], 1):
             t = p["terrain"]
