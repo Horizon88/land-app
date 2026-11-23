@@ -64,6 +64,8 @@ HUNTS = [
      lambda r: r.get("view_score") or 0),
     ("central_america", "🌊💧 Central America 2 of 3",
      lambda r: len(r.get("ca_signals") or []) >= 2, lambda r: len(r["ca_signals"]) * 100 + (r.get("view_score") or 0)),
+    ("mt_vertical", "⛰ Montana for sale + vertical", lambda r: (r.get("mt_score") or 0) >= 40, lambda r: r.get("mt_score") or 0),
+    ("bkk_rooftop", "🏙 BKK rooftop pool", lambda r: bool(r.get("rooftop_pool")), lambda r: -(r.get("upm") or 1e9)),
     ("best_view", "🌅 Best views (anywhere)", lambda r: (r.get("view_score") or 0) >= 60, lambda r: r.get("view_score") or 0),
 ]
 
