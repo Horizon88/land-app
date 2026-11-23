@@ -24,11 +24,13 @@ IMG = "https://bcdn.propertyhub.in.th"
 SRC = "src:bkk-rooftop"
 THB_USD = 1 / 33.0
 
-ROOF = re.compile(r"(roof[\s-]?top|roof|sky(?!\s?line|\s?train|\s?view|\s?walk)|top[\s-]?floor|ดาดฟ้า|ชั้นบนสุด)[^.,;/<\n]{0,22}?(pool|สระ)|"
-                  r"(pool|สระว่ายน้ำ)[^.,;/<\n]{0,25}?(roof[\s-]?top|on the roof|ดาดฟ้า|ชั้นบนสุด|sky deck|top floor)|"
-                  r"sky\s?pool|skypool|สกายพูล", re.I)
-FLOOR_POOL = re.compile(r"(?:pool|สระว่ายน้ำ)[^.<\n]{0,40}?(?:on|at|ชั้น)\s*(?:the\s*)?(\d{1,2})(?:st|nd|rd|th)?\s*(?:floor|fl\b)?|"
-                        r"(\d{1,2})(?:st|nd|rd|th)\s*floor[^.<\n]{0,30}?(?:infinity\s*)?(?:pool|สระ)", re.I)
+# up to 3 plain words between "rooftop/sky" and "pool", none of them another facility (sky garden, sky jacuzzi...)
+_W = r"(?:[\s\-&]+(?!garden|jacuz|cinema|lounge|bar\b|gym|fitness|terrace|deck|yard|walk|bbq|kitchen|library|park)[A-Za-z'’]+){0,3}?[\s\-]*"
+ROOF = re.compile(r"\b(?:roof[\s-]?top|roof|sky(?!\s?line|\s?train|\s?view|\s?walk)|top[\s-]?floor)" + _W + r"(?:infinity\s|lap\s|swimming\s)?pool|"
+                  r"\bpool\s+(?:is\s+)?(?:on|at)\s+(?:the\s+)?(?:roof[\s-]?top|roof|top\s+floor)|"
+                  r"(?:ดาดฟ้า|ชั้นบนสุด)[^\s,.*•|]{0,10}สระ|สระว่ายน้ำ[^\s,.*•|]{0,8}(?:ดาดฟ้า|ชั้นบนสุด)|สกายพูล", re.I)
+FLOOR_POOL = re.compile(r"\bpool\s+(?:is\s+)?(?:on|at)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\s*floor|"
+                        r"\b(\d{1,2})(?:st|nd|rd|th)[\s-]floor\s+(?:infinity\s|swimming\s|sky\s)?pool", re.I)
 
 def get(url, tries=3):
     for i in range(tries):
@@ -61,7 +63,9 @@ def load_cache():
 
 def save(c):
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-    json.dump(c, gzip.open(CACHE, "wt"), separators=(",", ":"), ensure_ascii=False)
+    tmp = CACHE + ".tmp"                     # write then rename, so a crash never leaves a broken cache
+    with gzip.open(tmp, "wt") as f: json.dump(c, f, separators=(",", ":"), ensure_ascii=False)
+    os.replace(tmp, CACHE)
 
 def unit_row(x):
     pr = ((x.get("price") or {}).get("forSale") or {}).get("price")
@@ -117,18 +121,20 @@ def main(max_pages):
         need.append((s, [u for u in sorted(us, key=lambda u: -len(u["title"]))[:2]]))
     print(f"bkk-rooftop: reading unit pages for {len(need)} pool projects", file=sys.stderr)
     def unit_pages(job):
-        s, us = job; p = c["projects"][s]
+        """Runs in a worker: reads pages but never touches the cache (the main thread does)."""
+        s, us = job; p = c["projects"][s]; got = {}
         for u in us:
             key = u["id"]
+            t = c["units"].get(key)
             if key not in c["units"]:
                 pp = get(f"{BASE}/en/listings/{urllib.parse.quote(u['slug'] or '')}---{u['id']}")
-                L = (pp or {}).get("listing") or {}
-                c["units"][key] = text(L.get("detail"))[:4000] if pp else None
-            ev = evidence(c["units"].get(key) or "", p["floors"])
-            if ev: return s, ev
-        return s, None
+                t = got[key] = text(((pp or {}).get("listing") or {}).get("detail"))[:4000] if pp else None
+            ev = evidence(t or "", p["floors"])
+            if ev: return s, ev, got
+        return s, None, got
     with ThreadPoolExecutor(max_workers=4) as ex:
-        for i, (s, ev) in enumerate(ex.map(unit_pages, need), 1):
+        for i, (s, ev, got) in enumerate(ex.map(unit_pages, need), 1):
+            c["units"].update(got)
             c["projects"][s]["roof"] = ev or ""
             if ev: c["projects"][s]["roof_src"] = "agent's unit description"
             if i % 200 == 0: save(c); print(f"  unit pages {i}/{len(need)}", file=sys.stderr)
@@ -142,10 +148,10 @@ def main(max_pages):
         p = roofs.get(u["pslug"])
         if not p or not u["thb"] or not p.get("lat"): continue
         url = f"{BASE}/en/listings/{u['slug']}---{u['id']}"
-        usd = int(u["thb"] * THB_USD); sqm = u["sqm"] or None
+        usd = int(u["thb"] * THB_USD); sqm = u["sqm"] if u["sqm"] and 15 <= u["sqm"] <= 1500 else None   # typos like 24,450,000,000 m²
         fl = str(u["floor"] or "")
         hi = p["floors"] and re.match(r"\d+", fl) and int(re.match(r"\d+", fl).group()) >= p["floors"] - 3
-        perks = [f"🏊 rooftop pool: “{p['roof'][:110]}”"]
+        perks = []                                   # the pool proof is shown on its own line (pool_evidence)
         if p.get("floors"): perks.append(f"🏢 {p['floors']}-floor building" + (f", built {p['year']}" if p.get("year") else ""))
         if hi: perks.append(f"🌆 high floor ({fl} of {p['floors']})")
         imgs = ([IMG + u["cover"]] if u.get("cover") else []) + p.get("pics", [])
