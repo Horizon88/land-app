@@ -222,6 +222,9 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
   function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1400); }
 
   let DECK='listings'; try{ DECK=localStorage.getItem('plots_deck')==='leads'?'leads':'listings'; }catch(e){}
+  // a link like family/index.html#US-Q4NTR1 opens that plot first (in the listings deck)
+  const FOCUS=(decodeURIComponent(location.hash).match(/^#([A-Z]{2}-[0-9A-Z]{6})$/)||[])[1]||null;
+  if(FOCUS) DECK='listings';
   try { deck=(await (await fetch((DECK==='leads'?'leads.json':'deck.json')+'?'+Date.now())).json()).cards; } catch(e){ $('stage').innerHTML='<div class="empty"><b>Deck missing</b>The card file did not load. Reload the page.</div>'; return; }
   $('sub').textContent = DECK==='leads' ? `${deck.length} leads from the Land Command Center` : `${deck.length} oceanfront, ski and view plots`;
   $('deckBtn').textContent = DECK==='leads' ? '🏠 Listings' : '📋 Leads';
@@ -332,14 +335,15 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
 
   // ---------- views ----------
   const keptBy=code=>Object.keys(others).filter(u=>u!==me && others[u][code]==='keep');
-  const queue=()=>{ const q=deck.filter(c=>!mine[c.code] && (country==='All'||c.cf===country));
-    const rank=c=>c.pick?0:1; return q.map((c,i)=>[rank(c),i,c]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); };
+  const queue=()=>{ const q=deck.filter(c=>!mine[c.code] && (country==='All'||c.cf===country||c.code===FOCUS));
+    const rank=c=>c.code===FOCUS?-1:c.pick?0:1; return q.map((c,i)=>[rank(c),i,c]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); };
   function cardHtml(c, behind){
     const facts=[];
     if(c.coast_km!=null && c.coast_km<=3) facts.push('🌊 '+km(c.coast_km)+' to sea');
     if(c.ski_km!=null && c.ski_km<=5) facts.push('⛷ '+km(c.ski_km)+' to lift');
     if(c.view!=null && c.view>=50) facts.push('🌅 view '+c.view);
     if(c.cat>=40) facts.push(`🚜 cat-ski ${c.cat_vert} m vert (+${c.cat_vert3} m nearby)`);
+    if(c.mt>=40) facts.push(`⛰ ${c.mt_vert} m vertical on the parcel, ${Math.round((c.mt_ski||0)*100)}% skiable`);
     if(c.tp==='house'){ if(c.beds) facts.push(c.beds+' bd'); if(c.living_m2) facts.push(c.living_m2+' m² inside'); }
     if(c.ac) facts.push((c.ac>=1?c.ac.toFixed(c.ac>=10?0:1):c.ac.toFixed(2))+' ac');
     if(c.year) facts.push('built '+c.year);
@@ -518,6 +522,9 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
   await refresh();
   setInterval(refresh, 90000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
+  if(FOCUS){ const fc=deck.find(c=>c.code===FOCUS);
+    if(!fc) toast('That plot is not in the swipe deck yet');
+    else if(mine[FOCUS]) toast('You already swiped this one: see '+(mine[FOCUS].d==='keep'?'Kept':mine[FOCUS].d==='maybe'?'Maybe':'your list')); }
   render();
 })();
 </script>
