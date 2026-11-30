@@ -32,5 +32,16 @@
  "names": {
   "ed": "Ed"
  },
- "inbox": []
+ "inbox": [
+  {
+   "id": "ig-JP-CA84DT",
+   "url": "https://app.mokomoko.com/property/0af78198-28fa-40d6-a51e-464714d79227",
+   "note": "Instagram @mokomoko.japan: Otaru house $18,648, 0.6 mi to Snow Cruise Onze",
+   "who": "ed",
+   "at": "2026-11-30T01:39:00Z",
+   "status": "added",
+   "reply": "Found it: a 1976 two-storey house in Katsuraoka, Otaru, 140 m² on 298 m² of land, ¥2.98M (about $18.7k), 1 km from Snow Cruise Onze. It's pre-1981 earthquake code, so it needs an inspection and roof / insulation budget.",
+   "app_url": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-CA84DT"
+  }
+ ]
 }

@@ -1441,5 +1441,60 @@
         ],
         "foreign_note": "New Zealand: overseas persons generally can't buy residential land without Overseas Investment Office consent (NZ/Australian citizens and NZ residence-class visa holders are exempt). No stamp duty; no general capital gains tax (bright-line test applies to quick resales).",
         "source": "Instagram @oneroofnz · Bayleys Marlborough #4137301 (agent Jeremy Ryan, 021 485 565) · @thepoint_blackwoodbay"
+    },
+    {
+        "code": "JP-CA84DT",
+        "tp": "house",
+        "cf": "Japan",
+        "rg": "Hokkaido",
+        "a": "Katsuraoka, Otaru",
+        "name": "Otaru hillside house below Snow Cruise Onze: 140 m², 6 rooms, built 1976, on 298 m² of land",
+        "t": "house · 140 m² · 1976",
+        "living_m2": 140.21,
+        "plot_m2": 297.67,
+        "m2": 297.67,
+        "ac": 0.074,
+        "year_built": 1976,
+        "usd": 18676,
+        "cur": "JPY",
+        "lp": "2980000",
+        "lat": 43.14081,
+        "lon": 141.14146,
+        "v": "",
+        "imgs": [
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/05381aa974b57b25dc0278ec77c03709_640_480.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/99c25538f8f442ec76a17a95723a7862_640_480.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/944c00faa54c0b6c18362abf77591949_640_480.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/6559f58f39fc75bc557162d13987f2a5_640_480.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/bf423c772d72e77300a396a938d1596b_640_480.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/efbf667933033c940657f43cc266d7eb_640_480.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/aa6c082643892dc18a16eb3d01d6046d_640_480.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/b3210dd4248dc27bfe2bb5bab810fabe_640_427.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/e550898b76bedf5049c982275c4688a8_640_427.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/02eca1b2ee4f8f9008b75b6bfd53f4c3_640_426.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/be566479583e1d5184d8bbe9178d3285_640_360.jpeg?width=1024&quality=75",
+            "https://akiya-mart-tasks-pullzone.b-cdn.net/prod/listings/236088134/images/c4717024dda32d17204f7a61c1529815_640_424.jpeg?width=1024&quality=75"
+        ],
+        "u": "https://app.mokomoko.com/property/0af78198-28fa-40d6-a51e-464714d79227",
+        "r": 60,
+        "rb": "src:instagram+family",
+        "user_added": true,
+        "added": "2026-11-30",
+        "ski_km": 1.07,
+        "ski_r": "Snow Cruise Onze",
+        "perks": [
+            "⛷ 1.1 km to Snow Cruise Onze (Otaru's own ski hill, sea views over Ishikari Bay)",
+            "💴 ¥2.98M (about $18,700), freehold house and land",
+            "🏔 hillside lot, 25 min to Sapporo, 15 min to Otaru"
+        ],
+        "warn": [
+            "Built 1976, before Japan's 1981 earthquake code: budget for an inspection, roof / snow load and insulation; no bank loan on a house this old",
+            "Buying costs: acquisition tax (about 3% of the assessed value), registration tax (about 2% of assessed), agent fee (up to ¥330k under the low-price rule), plus Mokomoko's service fee if you buy through them",
+            "Yearly fixed-asset + city-planning tax about 1.7% of the assessed value (low on an old house: often a few hundred dollars a year)",
+            "Foreigners can own land and houses outright in Japan; owning a house does not make you a tax resident (that follows where you live 183+ days / your domicile)",
+            "Price shown in USD by Mokomoko at their exchange rate; confirm it is still listed"
+        ],
+        "foreign_note": "Japan: no restrictions on foreign ownership of land or houses.",
+        "source": "Mokomoko (ex-AkiyaMart), seen on Instagram @mokomoko.japan"
     }
 ]
