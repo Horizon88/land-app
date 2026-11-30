@@ -1496,5 +1496,57 @@
         ],
         "foreign_note": "Japan: no restrictions on foreign ownership of land or houses.",
         "source": "Mokomoko (ex-AkiyaMart), seen on Instagram @mokomoko.japan"
+    },
+    {
+        "code": "BL-E0RXDP",
+        "tp": "villa",
+        "cf": "Saint Barthélemy",
+        "rg": "St-Barth",
+        "a": "Lurin",
+        "name": "Villa HLR, Lurin, St-Barth: 9-bedroom sea-view estate, three buildings, two heated pools, cinema, on 2,619 m²",
+        "t": "villa · 9 bd · 8 ba · 550 m² living + 250 m² basement",
+        "beds": 9,
+        "living_m2": 550,
+        "plot_m2": 2619,
+        "m2": 2619,
+        "ac": 0.65,
+        "usd": 41990400,
+        "cur": "EUR",
+        "lp": "38880000",
+        "lat": 17.8905,
+        "lon": -62.838,
+        "loc_approx": true,
+        "v": "sea_view",
+        "imgs": [
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/d1b20f6f8600ee56b22d7e7a535afa65_c1109acd48_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/4ab066151fadad839278081308443386_d243829c41_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/3c4217b1784bb9f1cf1c6d3b032395ae_f3f5d3cdf3_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/a518b61c925dd885bcb6218914ef71b7_4d15e55558_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/ac7fe72a52de5e29fa48f9806f28a536_5d1c11f78c_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/f761e792258e78d117487928f3513c8b_dd1e85a23f_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/e9f36c86a529f469cae539756820fc1a_b12615ff47_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/d4dca4d8225b90ea03e4b777e9836bed_172ab0beed_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/9d0c59c272ae73335a5da1f20e739882_44efbdfb52_1920-original.jpg",
+            "https://assets.barnes-international.com/bdata/property/2026-08/447e2dd8-f0fc-5558-ae27-cc90e318b3aa/dad96f83abcf5fa0da2f27016e50dacb_1d2f231947_1920-original.jpg"
+        ],
+        "u": "https://www.barnes-international.com/en/for-sale/saint-barthelemy/saint-barthelemy/ref-APM-87272759.html",
+        "r": 60,
+        "rb": "src:instagram+family",
+        "user_added": true,
+        "added": "2026-11-30",
+        "perks": [
+            "🌊 spectacular sea views from the Lurin heights",
+            "🏊 two heated pools + a master bungalow with its own pool, jacuzzi, cinema, gym",
+            "🏡 main house (6 suites) + master bungalow + 2-bed studio, ~300 m² of terraces"
+        ],
+        "warn": [
+            "€38.88M (about $42M): a big stretch above the usual budget",
+            "Buying costs: notary and transfer duties of roughly 5-7% of the price (St-Barth has its own lower transfer duty than mainland France)",
+            "St-Barth has no yearly property tax (taxe foncière) and no income tax for residents of 5+ years; French wealth tax on real estate (IFI) can apply to French tax residents",
+            "Foreigners can buy freely; owning here does not by itself make you a French tax resident",
+            "Map pin is approximate (Lurin); the exact address is withheld"
+        ],
+        "foreign_note": "Saint-Barthélemy (French overseas collectivity): no restrictions on foreign buyers.",
+        "source": "Barnes St-Barth, seen on Instagram @barnesrealty"
     }
 ]

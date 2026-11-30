@@ -146,6 +146,21 @@
     }
    ],
    "context": "Seen on Instagram @mokomoko.japan; 1976, 140 m² on 298 m²"
+  },
+  "https://www.barnes-international.com/en/for-sale/saint-barthelemy/saint-barthelemy/ref-APM-87272759.html": {
+   "code": "BL-E0RXDP",
+   "label": "Villa HLR, Lurin, St-Barth",
+   "added": "2026-11-30",
+   "last_checked": "2026-11-30",
+   "cur": "EUR",
+   "history": [
+    {
+     "date": "2026-11-30",
+     "price": 38880000,
+     "event": "Listed €38,880,000 (Barnes APM-87272759)"
+    }
+   ],
+   "context": "Seen on Instagram @barnesrealty"
   }
  }
 }
