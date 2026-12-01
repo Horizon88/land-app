@@ -1,37 +1,34 @@
-"""PropertyHub.in.th — Thai land scrape (v2, post-restructure).
+"""PropertyHub.in.th — Thai land for sale in the hunt provinces (v3: every page).
 
-PropertyHub moved to a Next.js SPA. Listings now live in the page's
-__NEXT_DATA__ at props.pageProps.resultListings (60/page), and the working
-detail URL is  /en/listings/<slug>---<id>  (triple dash). The old
-/<thai-slug> URLs 404, which is why the previous scraper died.
+Listings live in the page's __NEXT_DATA__ at props.pageProps.resultListings (60 a page). The
+?page= parameter is ignored, but path paging works: /en/land-for-sale/<province>/<n>. A slug
+PropertyHub doesn't know silently falls back to the all-Thailand feed (zone = None), so each
+province is checked against the zone it really returned and skipped if it fell back.
 
-Server-side pagination isn't exposed (?page= is ignored — the site paginates
-client-side via XHR the relay can't drive), so we fetch the first page of
-each South-province land feed (~60 listings, default-sorted = freshest).
-Province slugs use PropertyHub's own spellings; a bad slug falls back to the
-all-Thailand feed, which the South-Thailand bounding-box filter discards.
-Emits /tmp/propertyhub_th.json for the merge.
+Writes /tmp/propertyhub_th.json (rows for scripts/propertyhub_th_merge.py) and
+/tmp/propertyhub_th_health.json ({province: {pages, listings, kept, error}}) so the daily run
+can tell a broken scrape from a quiet day.
 """
 import json, os, re, subprocess, sys, time, urllib.parse
 
 RELAY = "https://landrelay.flag-theory.workers.dev"
 OUT = "/tmp/propertyhub_th.json"
-# South-Thailand bounding box (Andaman + southern Gulf incl. Prachuap/Hua Hin)
-S_LAT = (5.5, 12.7); S_LNG = (97.3, 100.9)
+HEALTH = "/tmp/propertyhub_th_health.json"
+# Thailand bounding box (each feed is already one province; this only drops bad pins)
+S_LAT = (5.5, 20.6); S_LNG = (97.3, 105.7)
+MAX_PAGES = 40                     # 2,400 listings a province is far more than any has today
 
-# PropertyHub province slugs (their spellings) for the southern hunt provinces.
-# Bad/duplicate spellings are harmless — the bbox filter drops any that fall
-# back to the all-Thailand feed.
-PROVINCE_SLUGS = [
-    "phuket", "krabi", "phangnga", "surat-thani", "trang", "chumphon",
-    "ranong", "satun", "songkhla", "prachaubkirikhan",
-    "nakhon-si-thammarat", "nakhonsithammarat", "pattani",
-]
-
-# recognizable southern provinces for labelling from the address string
-S_PROVINCES = ["Phuket", "Krabi", "Phang Nga", "Phangnga", "Surat Thani",
-               "Nakhon Si Thammarat", "Trang", "Chumphon", "Ranong", "Satun",
-               "Songkhla", "Pattani", "Yala", "Narathiwat", "Prachuap Khiri Khan"]
+# PropertyHub province slug -> label. Checked Dec 2026: these return their own province; others
+# (ko-samui, hua-hin, phang-nga, pak-chong...) fall back to all of Thailand. Samui / Phangan / Tao are
+# in Surat Thani, Hua Hin / Pranburi in Prachuap, Khao Yai in Nakhon Ratchasima, Ko Chang in Trat.
+PROVINCES = {
+    "surat-thani": "Surat Thani", "phuket": "Phuket", "krabi": "Krabi", "phangnga": "Phang Nga",
+    "trat": "Trat", "prachaubkirikhan": "Prachuap Khiri Khan", "chiang-mai": "Chiang Mai",
+    "chiang-rai": "Chiang Rai", "nakhon-ratchasima": "Nakhon Ratchasima",
+    "trang": "Trang", "chumphon": "Chumphon", "ranong": "Ranong", "satun": "Satun",
+}
+URGENT = re.compile(r"urgent|must sell|price (?:reduced|drop|cut)|reduced price|below market|fire sale|quick sale|"
+                    r"ขายด่วน|ด่วน|ลดราคา|ขายถูก|ขาดทุน", re.I)
 
 def via_relay(url, timeout=35):
     api = f"{RELAY}/?url={urllib.parse.quote(url, safe='')}"
@@ -51,13 +48,6 @@ def next_data_from_html(h):
     except Exception:
         return None
 
-def province_from(addr):
-    a = addr or ""
-    for p in S_PROVINCES:
-        if p.replace(" ", "").lower() in a.replace(" ", "").lower():
-            return "Phang Nga" if p == "Phangnga" else p
-    return (a.split()[-1] if a.split() else "Thailand")
-
 def area_sqm(lh):
     if not isinstance(lh, dict):
         return None
@@ -76,8 +66,15 @@ def area_sqm(lh):
         return round(float(w) * float(d), 1)
     return None
 
-def extract(listing):
-    if listing.get("propertyType") != "LAND" or listing.get("postType") != "FOR_SALE":
+def cover(p):
+    """coverPicture is /pictures/<yyyymm>/<yyyymmdd>/<id>/<hash>.jpg (the CDN serves <id>.jpg) or, for newer
+    ads, /pictures/<yyyymm>/<yyyymmdd>/<id>.jpg."""
+    if not p: return ""
+    p = re.sub(r"^(/pictures/\d+/\d+/[A-Za-z0-9]+)/.*$", r"\1.jpg", p)
+    return "https://bcdn.propertyhub.in.th" + p if p.startswith("/") else p
+
+def extract(listing, province):
+    if listing.get("propertyType") != "LAND" or listing.get("postType") not in ("FOR_SALE", "FOR_SALE_TRIAL"):   # TRIAL = a sale ad on a trial package
         return None
     loc = listing.get("location") or {}
     lat, lng = loc.get("lat"), loc.get("lng")
@@ -101,45 +98,61 @@ def extract(listing):
         "id": str(lid),
         "url": f"https://www.propertyhub.in.th/en/listings/{slug}---{lid}",
         "title": listing.get("title", "")[:200],
-        "province": province_from(listing.get("address")),
+        "province": province,
         "locality": listing.get("address", ""),
         "sqm": sqm,
         "price_thb": int(thb),
         "price_usd": round(int(thb) / 36),
         "lat": round(float(lat), 6), "lng": round(float(lng), 6),
         # coverPicture is /pictures/<yyyymm>/<yyyymmdd>/<id>/<hash>.jpg; the CDN serves <id>.jpg
-        "img": (re.sub(r"^(/pictures/\d+/\d+/[A-Za-z0-9]+)/.*$", r"https://bcdn.propertyhub.in.th\1.jpg", listing["coverPicture"])
-                if listing.get("coverPicture") else ""),
+        "img": cover(listing.get("coverPicture")),
         "first_seen": (listing.get("createdAt") or "")[:10] or None,
         "rai_display": rai,
+        "updated": (listing.get("updatedAt") or "")[:10] or None,
+        "distress_hits": [f"{w.lower()}+12" for w in dict.fromkeys(URGENT.findall(listing.get("title") or ""))][:2],
+        "distress_bonus": 12 if URGENT.search(listing.get("title") or "") else 0,
     }
 
-def main():
-    out = {}
-    if os.path.exists(OUT):
-        for r in json.load(open(OUT)):
-            out[r["id"]] = r
-    for slug in PROVINCE_SLUGS:
-        h = via_relay(f"https://www.propertyhub.in.th/en/land-for-sale/{slug}")
-        nd = next_data_from_html(h)
-        if not nd:
-            print(f"  {slug:>22}: no __NEXT_DATA__", file=sys.stderr)
-            continue
-        pp = nd["props"]["pageProps"]
-        listings = pp.get("resultListings", [])
-        total = (pp.get("pagination") or {}).get("totalCount")
-        new = 0
-        for L in listings:
-            rec = extract(L)
-            if rec and rec["id"] not in out:
-                out[rec["id"]] = rec; new += 1
-        note = " (fell back to all-TH → bbox-filtered)" if total == 6811 else f" of {total}"
-        print(f"  {slug:>22}: {len(listings)} listings{note}, {new} new south-land (total {len(out)})", file=sys.stderr)
-        json.dump(list(out.values()), open(OUT, "w"))
-        time.sleep(0.4)
+def page(slug, n):
+    url = f"https://www.propertyhub.in.th/en/land-for-sale/{slug}" + (f"/{n}" if n > 1 else "")
+    for _ in range(3):
+        nd = next_data_from_html(via_relay(url))
+        if nd: return nd["props"]["pageProps"]
+        time.sleep(3)
+    return None
 
+def scrape(slug, label):
+    """Every page of one province. Returns (rows, health)."""
+    first = page(slug, 1)
+    if not first: return [], {"error": "no page data (relay or site down)"}
+    zone = (first.get("zone") or {}).get("slug")
+    if zone != slug: return [], {"error": f"slug fell back to {zone or 'all of Thailand'}"}
+    pg = first.get("pagination") or {}
+    pages = min(MAX_PAGES, pg.get("totalPages") or 1)
+    rows, seen, missing = [], 0, 0
+    for n in range(1, pages + 1):
+        pp = first if n == 1 else page(slug, n)
+        if not pp: missing += 1; continue
+        for L in pp.get("resultListings", []):
+            seen += 1
+            rec = extract(L, label)
+            if rec: rows.append(rec)
+        time.sleep(0.3)
+    h = {"listed": pg.get("totalCount"), "pages": pages, "seen": seen, "kept": len(rows)}
+    if missing: h["error"] = f"{missing} of {pages} pages did not load"
+    return rows, h
+
+def main():
+    from concurrent.futures import ThreadPoolExecutor
+    out, health = {}, {}
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for (slug, label), (rows, h) in zip(PROVINCES.items(), ex.map(lambda kv: scrape(*kv), PROVINCES.items())):
+            health[label] = h
+            for r in rows: out[r["id"]] = r
+            print(f"  {label:>20}: {h}", file=sys.stderr)
     json.dump(list(out.values()), open(OUT, "w"))
-    print(f"TOTAL {len(out)} south-Thailand land rows -> {OUT}", file=sys.stderr)
+    json.dump(health, open(HEALTH, "w"), indent=1)
+    print(f"TOTAL {len(out)} Thai land rows -> {OUT}", file=sys.stderr)
 
 if __name__ == "__main__":
     main()

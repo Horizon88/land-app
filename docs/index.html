@@ -849,7 +849,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let userListings = loadUserListings();
   { const seen = new Set(userListings.map(r=>r.u)); DATA = userListings.concat(DATA.filter(r=>!seen.has(r.u))); }
   // committed saved plots (DOL parcels etc.) — persisted in the repo, cross-device
-  try { const sp = await fetch('saved_plots.json', {cache:'no-cache'}); if(sp.ok){ const arr=await sp.json(); const have=new Set(DATA.map(r=>r.u)); DATA = arr.filter(r=>r&&r.u&&!have.has(r.u)).concat(DATA); } } catch(e){}
+  try { const sp = await fetch('saved_plots.json', {cache:'no-cache'}); if(sp.ok){ const arr=(await sp.json()).filter(r=>r&&r.u); const byU=new Map(arr.map(r=>[r.u,r]));
+      // a saved plot is the hand-checked copy of a listing: it wins over the scraped row with the same URL (scraped fields it lacks stay)
+      DATA = DATA.map(r=>byU.has(r.u) ? Object.assign({}, r, byU.get(r.u)) : r);
+      const have=new Set(DATA.map(r=>r.u)); DATA = arr.filter(r=>!have.has(r.u)).concat(DATA); } } catch(e){}
   // ---- cross-references: attach a for-sale listing / FB post + ask to a plot ----
   const XREF_KEY='plot_xref_v1';
   function loadXref(){ try { return JSON.parse(localStorage.getItem(XREF_KEY)||'{}'); } catch(e){ return {}; } }

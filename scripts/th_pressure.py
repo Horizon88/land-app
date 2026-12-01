@@ -33,6 +33,7 @@ LIST = os.path.join(ROOT, "docs", "listings.json")
 SAVED = os.path.join(ROOT, "docs", "saved_plots.json")
 NEWS = os.path.join(ROOT, "data", "th_pressure_news.json")
 COMPANIES = os.path.join(ROOT, "data", "th_companies.json")
+HISTORY = os.path.join(ROOT, "data", "history.json")
 
 COMPANY = re.compile(r"company (?:ownership|owned|transfer|name)|thai company|share transfer|transfer (?:of )?shares|co\.,? ?ltd|"
                      r"offers-company-transfer|limited company|บริษัท|โอนหุ้น", re.I)
@@ -60,6 +61,26 @@ def text_of(r):
     return " ".join(str(x) for x in (r.get("name"), r.get("t"), r.get("desc"), n.get("own"), " ".join(n.get("hits") or []),
                                       n.get("excerpt"), " ".join(r.get("distress_keywords") or []) if isinstance(r.get("distress_keywords"), list) else r.get("distress_keywords")) if x)
 
+def discount(h, r):
+    """Today's discount and the number of cuts, from the full price history (data/history.json).
+    The discount is measured from the highest asking price since the last typo fix, so a price that
+    went 100 -> 80 -> 100 -> 90 is 10% off, not 28%. A change of more than 70% either way is a seller
+    fixing a typo (฿1,240,000,000 -> ฿21,000,000): the history restarts from the corrected price."""
+    pts = []
+    for e in (h or {}).get("history") or []:
+        try: v = float(e.get("lp") or e.get("usd") or 0)
+        except (TypeError, ValueError): v = 0
+        if v > 0: pts.append(v)
+    if len(pts) < 2:
+        return (r.get("total_drop_pct") or 0) if (r.get("total_drop_pct") or 0) <= 70 else 0, len(r.get("price_drops") or [])
+    seg = [pts[0]]
+    for v in pts[1:]:
+        if v < seg[-1] * 0.3 or v > seg[-1] / 0.3: seg = [v]      # typo fix: start again
+        else: seg.append(v)
+    peak, now = max(seg), seg[-1]
+    cuts = sum(1 for a, b in zip(seg, seg[1:]) if b < a * 0.995)
+    return round((1 - now / peak) * 100, 1), cuts
+
 def load(p, default):
     try: return json.load(open(p))
     except Exception: return default
@@ -67,6 +88,7 @@ def load(p, default):
 def main():
     d, saved = load(LIST, []), load(SAVED, [])
     news, comp = load(NEWS, {}), load(COMPANIES, {})
+    hist = load(HISTORY, {})
     rows = [r for r in d + saved if r.get("cf") == "Thailand"]
     today = date.today()
     recent = {}
@@ -83,7 +105,8 @@ def main():
     for r in pinned: cells[(round(r["lat"], 1), round(r["lon"], 1))].append(r)
     for r in rows:
         why = []
-        tdp, cuts = r.get("total_drop_pct") or 0, len(r.get("price_drops") or [])
+        # a "cut" of more than 70% is a seller fixing a typo (฿1,240,000,000 -> ฿21,000,000), not a discount
+        tdp, cuts = discount(hist.get(r.get("u")), r)
         if tdp >= 20: why.append((25, f"price cut {tdp:g}%"))
         elif tdp >= 10: why.append((18, f"price cut {tdp:g}%"))
         elif tdp >= 5: why.append((10, f"price cut {tdp:g}%"))
