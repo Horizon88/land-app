@@ -83,7 +83,11 @@ def main():
     for r in pinned: cells[(round(r["lat"], 1), round(r["lon"], 1))].append(r)
     for r in rows:
         why = []
-        tdp, cuts = r.get("total_drop_pct") or 0, len(r.get("price_drops") or [])
+        # a "cut" of more than 70% is a seller fixing a typo (฿1,240,000,000 -> ฿21,000,000), not a discount
+        drops = [x for x in (r.get("price_drops") or []) if (x.get("pct") or 0) <= 70]
+        tdp = (r.get("total_drop_pct") or 0) if len(drops) == len(r.get("price_drops") or []) else sum(x.get("pct") or 0 for x in drops)
+        cuts = len(drops)
+        if tdp > 70: tdp = 0
         if tdp >= 20: why.append((25, f"price cut {tdp:g}%"))
         elif tdp >= 10: why.append((18, f"price cut {tdp:g}%"))
         elif tdp >= 5: why.append((10, f"price cut {tdp:g}%"))
