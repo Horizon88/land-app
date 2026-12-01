@@ -9,8 +9,8 @@ is refused and the listings file is put back. At the end it writes a report:
 
 Steps
   propertyhub   scripts/propertyhub_th_scrape.py -> scripts/propertyhub_th_merge.py
-                (every page of 13 provinces; merged only if it found at least half the rows we hold)
-  fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guard;
+                (every page of 13 provinces; merged only if the scrape finished and found at least 80% of the rows we hold)
+  fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards;
                 FazWaz has been blocking us, so this usually reports "blocked" and keeps the old rows)
   bam           off: BAM loads its foreclosure list in the browser, the relay can't read it yet
   clean         scripts/clean_listings.py         (refused if it drops more than 2% of all rows)
@@ -84,20 +84,22 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     got = len(load(tmp, []))
     h = {"step": name, "seconds": secs, "held": held, "scraped": got, "at": time.strftime("%H:%M UTC", time.gmtime())}
     if health_file: h["detail"] = load(health_file, {})
-    if not ok and not got:
-        h.update(status="failed", note=tail(out)); return h
+    if not ok:
+        # a failed or timed-out scrape can still leave checkpoint rows behind; the merge would read the
+        # missing ones as sold, so never merge it
+        h.update(status="failed", note=f"scrape failed, kept the old rows, did not merge: {tail(out)}"); return h
     broken = {k: v["error"] for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("error")}
     if broken:
         # the merge replaces every row of this source, so a partial snapshot would read as delistings
         h.update(status="incomplete", note="not merged, kept the old rows: " + "; ".join(f"{k}: {v}" for k, v in broken.items())[:240]); return h
-    if got < max(10, held * 0.5):
+    if got < max(10, held * 0.8):          # no real day sells a fifth of a source
         h.update(status="blocked" if got == 0 else "too few",
                  note=f"scrape found {got} vs {held} held: kept the old rows, did not merge"); return h
     snap = load(LIST, None)
     ok, s2, out = run(merge, 600)
     h["seconds"] += s2
     now = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
-    if ok and now < held * 0.5 and snap is not None:      # the source itself lost more than half its rows
+    if ok and now < held * 0.8 and snap is not None:      # the source itself lost more than a fifth of its rows
         json.dump(snap, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
         h.update(status="failed", note=f"undone: {src} rows went {held} -> {now}"); return h
     h.update(status="ok" if ok else "failed", note=tail(out))
