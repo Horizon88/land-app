@@ -26,7 +26,8 @@ seller sells, the buyer buys the LAND at the land office, or a registered lease,
    nominee" actions by area (Samui, Phangan, Tao, Phuket, Krabi, Phang Nga, Hua Hin, Pattaya,
    Chiang Mai, Koh Chang). Append new items to `data/th_pressure_news.json` under
    `areas.<area>` as {date, title, url}; skip urls already there. If you added any, run
-   `python3 scripts/th_pressure.py` again.
+   `python3 scripts/th_daily.py --skip-scrape` so the scores, alerts and candidates in
+   `docs/th_daily.md` include the news before you go on.
 
 4. **Check the candidates by hand**: the "Candidates to check by hand" in `docs/th_daily.md`, at
    most 5, Samui / Phangan / Tao first. For each: open the listing (relay
@@ -34,7 +35,8 @@ seller sells, the buyer buys the LAND at the land office, or a registered lease,
    still for sale, the price and currency, size, title deed type (chanote / Nor Sor 3 Gor) and
    the discount evidence. Record every decision in `data/th_distressed_log.json` as
    {date, url, source, decision: "added" | "skip", reason} so it isn't checked again.
-   For each "added": append to `docs/saved_plots.json` in the shape of the existing entries (code via the
+   For each "added": append to `docs/saved_plots.json` with the SAME url as the listing (the app shows the
+   saved copy in place of the scraped row with that url), in the shape of the existing entries (code via the
    `_plot_code` blake2b scheme in scripts/clean_listings.py, computed inline; do not import that
    module), rb "src:th-distressed", user_added true, added today, perks with the discount, warn
    with the title type, the foreign-ownership rule and legal routes, transfer costs (2% transfer

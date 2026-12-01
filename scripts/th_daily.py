@@ -86,11 +86,20 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     if health_file: h["detail"] = load(health_file, {})
     if not ok and not got:
         h.update(status="failed", note=tail(out)); return h
+    broken = {k: v["error"] for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("error")}
+    if broken:
+        # the merge replaces every row of this source, so a partial snapshot would read as delistings
+        h.update(status="incomplete", note="not merged, kept the old rows: " + "; ".join(f"{k}: {v}" for k, v in broken.items())[:240]); return h
     if got < max(10, held * 0.5):
         h.update(status="blocked" if got == 0 else "too few",
                  note=f"scrape found {got} vs {held} held: kept the old rows, did not merge"); return h
+    snap = load(LIST, None)
     ok, s2, out = run(merge, 600)
     h["seconds"] += s2
+    now = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
+    if ok and now < held * 0.5 and snap is not None:      # the source itself lost more than half its rows
+        json.dump(snap, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
+        h.update(status="failed", note=f"undone: {src} rows went {held} -> {now}"); return h
     h.update(status="ok" if ok else "failed", note=tail(out))
     return h
 
@@ -162,7 +171,7 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     json.dump(rep, open(os.path.join(OUT_DIR, f"{TODAY}.json"), "w"), ensure_ascii=False, indent=1)
 
-    icon = {"ok": "✅", "off": "⏸", "skipped": "⚠️", "blocked": "⛔", "too few": "⛔", "failed": "❌"}
+    icon = {"ok": "✅", "off": "⏸", "skipped": "⚠️", "blocked": "⛔", "too few": "⛔", "incomplete": "⛔", "failed": "❌"}
     L = [f"# Thai distressed run · {TODAY}", "", f"{len(now)} Thai land and house listings tracked.", "", "## Sources", "",
          "| Step | Status | Rows | Note |", "|---|---|---|---|"]
     for h in health:
@@ -177,7 +186,7 @@ def main():
     for title, key in (("Alerts: they just blinked", "alerts"), ("New today", "new"), ("Candidates to check by hand", "candidates")):
         L += ["", f"## {title}", ""] + ([line(x) for x in rep[key]] or ["Nothing today."])
     open(MD, "w").write("\n".join(L) + "\n")
-    bad = [h["step"] for h in health if h["status"] in ("failed", "blocked", "too few")]
+    bad = [h["step"] for h in health if h["status"] in ("failed", "blocked", "too few", "incomplete")]
     print(f"th_daily: {len(alerts)} alerts, {len(new)} new, {len(cands)} candidates; "
           f"sources needing attention: {', '.join(bad) or 'none'} -> docs/th_daily.md", file=sys.stderr)
 
