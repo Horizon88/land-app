@@ -1548,5 +1548,53 @@
         ],
         "foreign_note": "Saint-Barthélemy (French overseas collectivity): no restrictions on foreign buyers.",
         "source": "Barnes St-Barth, seen on Instagram @barnesrealty"
+    },
+    {
+        "code": "US-TZ192R",
+        "tp": "land",
+        "cf": "USA",
+        "rg": "Idaho",
+        "state": "ID",
+        "a": "Albion (Cassia County)",
+        "name": "Six-S Ranch, Albion, Idaho: 3,280 ac north-facing bowl under the Albion Mountains, next to Pomerelle ski area, 9 mi of Sawtooth National Forest boundary",
+        "t": "ranch · 3,280 deeded acres · 5,000-6,500 ft",
+        "ac": 3280,
+        "m2": 13273700,
+        "plot_m2": 13273700,
+        "usd": 16400000,
+        "upa": 5000,
+        "cur": "USD",
+        "lp": "16400000",
+        "lat": 42.37,
+        "lon": -113.62,
+        "loc_approx": true,
+        "v": "mountain_view",
+        "ski_km": 7,
+        "ski_r": "Pomerelle Mountain Resort (one ridge over, 20 min drive, ~400 in of snow a year)",
+        "imgs": [
+            "https://www.mirrranchgroup.com/wp-content/uploads/six-s-ranch-idaho-ranch-sale-1280x960.jpg.webp",
+            "https://www.mirrranchgroup.com/wp-content/uploads/six-s-ranch-idaho-ranch-for-sale10-1280x720.jpg-1.webp",
+            "https://www.mirrranchgroup.com/wp-content/uploads/six-s-ranch-idaho-ranch-for-sale5-scaled-1.jpg",
+            "https://www.mirrranchgroup.com/wp-content/uploads/six-s-ranch-an-idaho-ranch-for-s.jpg"
+        ],
+        "u": "https://www.mirrranchgroup.com/ranches/six-s/",
+        "r": 60,
+        "rb": "src:user-link",
+        "user_added": true,
+        "added": "2026-12-03",
+        "perks": [
+            "⛰ north-facing bowl from ~5,000 ft to 6,500 ft (~450 m of vertical on your own land) with steeper north slopes for backcountry skiing",
+            "⛷ Pomerelle ski area one ridge over (~400 in of snow a year); Nordic and snowmobile terrain on the ranch",
+            "🌲 9 of 13 boundary miles on the Sawtooth National Forest; Marsh Creek, Land Creek and springs year-round; water rights included",
+            "🦌 elk, moose, mule deer; Hunt Unit 55, qualifies for landowner tags; year-round road access, minutes from Albion"
+        ],
+        "warn": [
+            "$16.4M (about $5,000 an acre): a stretch over the usual budget; bare land, no house mentioned",
+            "Idaho has no transfer tax; yearly property tax on agricultural (grazing) land is low, and keeping the grazing lease keeps the ag exemption",
+            "No limits on foreign buyers in Idaho for this kind of land, but foreign owners of farm/ranch land must file an AFIDA report with USDA",
+            "Map pin is approximate (Marsh Creek / Land Creek bowl south of Albion): ask the broker for the parcel map"
+        ],
+        "foreign_note": "USA: no federal limit on foreign ownership; AFIDA filing for agricultural land.",
+        "source": "Mirr Ranch Group (broker Chris Corroon)"
     }
 ]

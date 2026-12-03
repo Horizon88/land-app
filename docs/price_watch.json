@@ -161,6 +161,21 @@
     }
    ],
    "context": "Seen on Instagram @barnesrealty"
+  },
+  "https://www.mirrranchgroup.com/ranches/six-s/": {
+   "code": "US-TZ192R",
+   "label": "Six-S Ranch, Albion ID",
+   "added": "2026-12-03",
+   "last_checked": "2026-12-03",
+   "cur": "USD",
+   "history": [
+    {
+     "date": "2026-12-03",
+     "price": 16400000,
+     "event": "Listed $16,400,000 (Mirr Ranch Group)"
+    }
+   ],
+   "context": "3,280 ac, north-facing bowl next to Pomerelle"
   }
  }
 }
