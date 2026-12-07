@@ -176,6 +176,25 @@
     }
    ],
    "context": "3,280 ac, north-facing bowl next to Pomerelle"
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u5661911": {
+   "code": "TH-SSKY0K",
+   "label": "Bo Phut hilltop 14 rai, Koh Samui",
+   "added": "2026-12-07",
+   "last_checked": "2026-12-07",
+   "history": [
+    {
+     "date": "2025-08-05",
+     "price": 220000000,
+     "event": "Listed (THB)"
+    },
+    {
+     "date": "2026-11-08",
+     "price": 150000000,
+     "event": "Price cut (THB)"
+    }
+   ],
+   "context": "FazWaz U5661911, company-held, chanote."
   }
  }
 }

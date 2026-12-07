@@ -146,7 +146,7 @@
         "view_score": 66,
         "pressure": 6,
         "pressure_why": [
-            "8% of the area's price per m²"
+            "10% of the area's price per m²"
         ]
     },
     {
@@ -188,7 +188,7 @@
         "view_score": 60,
         "pressure": 6,
         "pressure_why": [
-            "7% of the area's price per m²"
+            "8% of the area's price per m²"
         ]
     },
     {
@@ -272,7 +272,7 @@
         "view_score": 57,
         "pressure": 6,
         "pressure_why": [
-            "3% of the area's price per m²"
+            "4% of the area's price per m²"
         ]
     },
     {
@@ -1596,5 +1596,52 @@
         ],
         "foreign_note": "USA: no federal limit on foreign ownership; AFIDA filing for agricultural land.",
         "source": "Mirr Ranch Group (broker Chris Corroon)"
+    },
+    {
+        "code": "TH-SSKY0K",
+        "tp": "land",
+        "cf": "Thailand",
+        "rg": "Surat Thani",
+        "a": "Bo Phut, Koh Samui",
+        "name": "Bo Phut hilltop, Koh Samui: 14 rai (22,400 m²) of oceanfront hill land, chanote, cut from ฿220M to ฿150M",
+        "t": "Chanote · 14 rai · hilltop ocean view",
+        "m2": 22400,
+        "plot_m2": 22400,
+        "rai": 14.0,
+        "ac": 5.535,
+        "baht": 150000000,
+        "baht_rai": 10714286,
+        "usd": 4166667,
+        "upm": 186.0,
+        "cur": "THB",
+        "lp": "150000000",
+        "lat": 9.48208,
+        "lon": 100.06073,
+        "v": "sea_view",
+        "coast_km": 0.59,
+        "elev_m": 223,
+        "imgs": [
+            "https://cdn.fazwaz.com/wbr/BqIXY26oGVczF7mSTTEVOmw1_5Q/250x250/unit/5661911/chaweng-noi-view-2.jpeg"
+        ],
+        "u": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u5661911",
+        "r": 26,
+        "rb": "src:th-distressed",
+        "user_added": true,
+        "added": "2026-12-07",
+        "perks": [
+            "📉 asking price cut 32% on 8 Nov 2026, from ฿220,000,000 to ฿150,000,000 (about ฿6,700/m², ฿10.7M a rai); on the market since Aug 2025",
+            "🌊 hilltop over the sea, about 2 km from the Sheraton and 1.7 km from the Royal golf club; internal road and boundary already built",
+            "🏗 one villa under construction on about 1,000 m² of the plot"
+        ],
+        "warn": [
+            "Title: chanote (full freehold title deed) per the listing; check it at the Koh Samui land office before any deposit",
+            "Held by a company. Foreigners can't own Thai land: buy the LAND itself at the land office (by a Thai buyer, a Thai spouse with the standard declaration that the money is the Thai spouse's own, or a BOI-promoted company), or take a registered 30-year lease. Never buy the company's shares",
+            "Samui is under an active DSI / Land Department nominee investigation; check the seller company's shareholders and history so the land isn't subject to a forced sale",
+            "Transfer costs: 2% transfer fee, 3.3% specific business tax (or 0.5% stamp duty if exempt), plus withholding tax; who pays is negotiable",
+            "Hill land on Samui: check it's not forest reserve or land above the height limits on building, and get a survey of the slope before the villa build continues",
+            "Price from the listing page; USD at the app's ฿36/$ rate"
+        ],
+        "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
+        "source": "FazWaz U5661911 (private owner), checked 2026-12-07"
     }
 ]

@@ -1,0 +1,37 @@
+[
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ang-thong-surat-thani-u5346427",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "Still for sale at ฿10,500,000 (not the $20,000 we had stored), 2,164 m², chanote, Thai/company ownership; no price cut, so the low price per m² came from the wrong stored price"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1677888",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿10,950,000, 844 m², chanote; only one 16% cut back in Jul 2025 and the listing hasn't been updated since Jun 2025, so it's stale"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1676978",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "Same seller as U1677888: ฿9,950,000, 792 m², chanote; 17% cut in Jul 2025, not updated since Jun 2025"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u5661911",
+  "source": "fazwaz",
+  "decision": "added",
+  "reason": "฿150,000,000 (cut from ฿220M on 8 Nov 2026, −32%), 22,400 m² (14 rai), chanote, company-held, hilltop oceanfront"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-maenam-surat-thani-u5592691",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿15,000,000, 5,100 m² (title says 3.75 rai), chanote, mountain view; no price cut and last confirmed Dec 2025"
+ }
+]
