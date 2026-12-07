@@ -33,5 +33,40 @@
   "source": "fazwaz",
   "decision": "skip",
   "reason": "฿15,000,000, 5,100 m² (title says 3.75 rai), chanote, mountain view; no price cut and last confirmed Dec 2025"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-don-sak-surat-thani-u5363902",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿7,900,000, 4,532 m² (2.83 rai), chanote, Don Sak mainland, Thai/company ownership; no price cut, updated Nov 2026"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1641092",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿55,000,000, 4,800 m² (3 rai), chanote, Bo Phut sea view; no price cut, last confirmed Jan 2026"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-sala-dan-krabi-u1064730",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿46,200,000, 6,720 m² (4.2 rai) Ko Lanta beachfront, chanote; no price cut and not updated since Mar 2022, likely stale"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-mai-khao-phuket-u1852250",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿410,843,625, 100,800 m² (63 rai), chanote, Mai Khao; no price cut (฿4,076/m²), agent listing updated Oct 2026"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-na-kluea-pattaya-u1888941",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿410,000,000, 23,672 m² Koh Larn beachfront, chanote; no price cut, not updated since Jul 2024; green zone (2 floors, 8 m height limit); listing promotes company-to-company transfer"
  }
 ]

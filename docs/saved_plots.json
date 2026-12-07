@@ -1642,6 +1642,10 @@
             "Price from the listing page; USD at the app's ฿36/$ rate"
         ],
         "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
-        "source": "FazWaz U5661911 (private owner), checked 2026-12-07"
+        "source": "FazWaz U5661911 (private owner), checked 2026-12-07",
+        "pressure": 25,
+        "pressure_why": [
+            "price cut 36.8%"
+        ]
     }
 ]
