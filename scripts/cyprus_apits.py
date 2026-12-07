@@ -1,0 +1,92 @@
+"""Cyprus houses and villas for sale from A Place in the Sun (aplaceinthesun.com) -> listings.json.
+
+The big Cyprus portals (Bazaraki, home.cy, BuySellCyprus, Spitogatos, Kyero, Properstar) block us;
+A Place in the Sun serves plain HTML, 90 listings a page, and every card carries the map position
+(data-latitude / data-longitude), the price in euros, the bedrooms, photos and a short description.
+
+Pages /property/cyprus/{villa,houses}/propperpage/90/page/<n> until a page brings nothing new.
+Rows get rb "src:apits-cy" (a re-run replaces them), cf "Cyprus", the usual coast / ski distances
+(scripts/global_distances.py), and are merged only if the scrape found at least 80% of the rows
+already held (a blocked or partial scrape keeps yesterday's rows instead of wiping them).
+
+Usage: python3 scripts/cyprus_apits.py [max_pages_per_type]
+"""
+import html, json, os, re, subprocess, sys, time
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+PATH = os.path.join(ROOT, "docs", "listings.json")
+BASE = "https://www.aplaceinthesun.com"
+SRC = "src:apits-cy"
+EUR_USD = 1.08
+TYPES = {"villa": "villa", "houses": "house"}
+FOREIGN = ("Cyprus: EU citizens buy freely. Non-EU buyers need permission from the District Officer (routine for one home: "
+           "one house or apartment, or land up to about 4,000 m2 for a home); transfer fees 3-8% (halved when no VAT is paid), "
+           "VAT 19% on new builds (5% for a first home), no annual property tax since 2017.")
+
+def get(url):
+    for i in range(3):
+        out = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", url], capture_output=True, text=True).stdout
+        if "schema.org/Residence" in out or "Page not found" in out: return out
+        time.sleep(5 * (i + 1))
+    return None
+
+def text(s): return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
+
+def cards(page, tp):
+    out = []
+    for c in page.split('itemtype="http://schema.org/Residence"')[1:]:
+        c = c[:c.find("</li>")] if "</li>" in c else c
+        ref = re.search(r'data-reference="(AP\d+)"', c)
+        href = re.search(r'href="(/property/details/[^"]+)"', c)
+        lat, lon = re.search(r'data-latitude="(-?\d+\.\d+)"', c), re.search(r'data-longitude="(-?\d+\.\d+)"', c)
+        eur = re.search(r"\[€([\d,]+)\]", c)
+        if not (ref and href and lat and lon and eur): continue
+        name = re.search(r'itemprop="name"[^>]*content="([^"]*)"', c)
+        beds = re.search(r"(\d+)\s*Bed", name.group(1) if name else "")
+        t = text(c)
+        place = re.search(r"Cyprus\s*•\s*([^•]+?)\s*•\s*([^•]+?)\s{1,}\S+,", t) or re.search(r"Cyprus\s*•\s*([^•]+?)\s*•\s*(\S[^•]*?)\s", t)
+        desc = re.search(r"(?:Apartment|Villa|House|Bungalow|Townhouse|Detached|Property)\s+(.*?)\s+£[\d,]+", t)
+        imgs = list(dict.fromkeys(u.split("?")[0] for u in re.findall(r'(?:src|data-src)="(https://www\.aplaceinthesun\.com/property/media/images/[^"]+)"', c)))
+        imgs = [re.sub(r"_5(?=[-.])", "_1", u) for u in imgs]       # _5 = 400 px thumbnail, _1 = full size
+        out.append({"ref": ref.group(1), "u": BASE + href.group(1), "lat": float(lat.group(1)), "lon": float(lon.group(1)),
+                    "eur": int(eur.group(1).replace(",", "")), "name": text(name.group(1)) if name else "", "tp": tp,
+                    "beds": int(beds.group(1)) if beds else None, "region": place.group(1).strip() if place else "Cyprus",
+                    "town": place.group(2).strip() if place else "", "desc": desc.group(1)[:600] if desc else "", "imgs": imgs[:10]})
+    return out
+
+def main(max_pages):
+    rows, health = {}, {}
+    for slug, tp in TYPES.items():
+        pages = failed = 0
+        for n in range(1, max_pages + 1):
+            p = get(f"{BASE}/property/cyprus/{slug}/propperpage/90/page/{n}")
+            if p is None: failed += 1; break
+            got = cards(p, tp)
+            new = [c for c in got if c["ref"] not in rows]
+            for c in new: rows[c["ref"]] = c
+            pages += 1
+            if not new: break
+            time.sleep(1)
+        health[slug] = {"pages": pages, "failed": failed}
+        print(f"  {slug}: {pages} pages, {sum(1 for r in rows.values() if r['tp'] == tp)} listings" + (" (a page failed)" if failed else ""), file=sys.stderr)
+    d = json.load(open(PATH))
+    held = sum(1 for r in d if (r.get("rb") or "").split("+")[0] == SRC)
+    if any(h["failed"] for h in health.values()) or len(rows) < max(10, held * 0.8):
+        print(f"cyprus-apits: {len(rows)} scraped vs {held} held, or a page failed: kept the old rows, did not merge", file=sys.stderr)
+        sys.exit(2)
+    old = {r["u"]: r for r in d if (r.get("rb") or "").split("+")[0] == SRC}
+    d = [r for r in d if (r.get("rb") or "").split("+")[0] != SRC]
+    today = time.strftime("%Y-%m-%d"); out = []
+    for c in rows.values():
+        usd = int(c["eur"] * EUR_USD)
+        out.append({"cf": "Cyprus", "rg": c["region"][:40], "a": c["town"][:40], "tp": c["tp"], "t": c["tp"], "beds": c["beds"],
+                    "usd": usd, "cur": "EUR", "lp": str(c["eur"]), "lat": round(c["lat"], 5), "lon": round(c["lon"], 5),
+                    "u": c["u"], "name": c["name"] + (f", {c['town']}" if c["town"] else ""), "desc": c["desc"], "imgs": c["imgs"],
+                    "perks": [], "r": 50, "rb": SRC, "source": "A Place in the Sun", "foreign_note": FOREIGN,
+                    "first_seen": (old.get(c["u"]) or {}).get("first_seen") or today})
+    json.dump(d + out, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    print(f"cyprus-apits: {len(out)} Cyprus houses and villas merged ({held} before)", file=sys.stderr)
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=False)
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 60)

@@ -37,6 +37,15 @@ def home_scale(r):
 
 # key, label, match, sort key (higher first)
 HUNTS = [
+    ("cyprus", "🇨🇾 Cyprus by the sea (top priority)",
+     lambda r: r.get("cf") == "Cyprus" and r.get("tp") != "apartment" and (le(r.get("coast_km"), 1) or (r.get("view_score") or 0) >= 40),
+     lambda r: r.get("view_score") or 0),
+    ("southcoast_baller", "💎 Baller SouthCoast: price cut + water view",
+     lambda r: r.get("cf") == "USA" and r.get("tp") == "house" and bool(re.search(r"/MA/(?:north-|south-)?(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|(?:east-)?wareham|onset|fall-river|swansea|somerset|(?:east-)?freetown)/|/RI/(?:little-compton|tiverton)/", r.get("u") or "", re.I))
+               and ((r.get("usd") or 0) >= 1250000 or (r.get("living_m2") or 0) >= 370)
+               and (r.get("v") in ("sea_visible", "waterfront") or (r.get("view_score") or 0) >= 40 or bool(r.get("water_words")))
+               and ((r.get("total_drop_pct") or 0) >= 1 or r.get("redfin_status") == "Price Changed"),
+     lambda r: r.get("total_drop_pct") or 0),
     ("southcoast", "⚓ SouthCoast MA water view",
      lambda r: bool(SOUTHCOAST.search(r.get("u") or "")) and (r.get("v") in ("sea_visible", "waterfront") or (r.get("view_score") or 0) >= 40),
      lambda r: r.get("view_score") or 0),

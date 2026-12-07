@@ -1286,8 +1286,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const RECON='https://raw.githack.com/Horizon88/snowrecon-public/main/index.html';
   const SOUTHCOAST=/\/MA\/(?:north-|south-)?(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|(?:east-)?wareham|onset|fall-river|swansea|somerset|(?:east-)?freetown)\/|-(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|wareham|fall-river|swansea|somerset|freetown)-ma-/i;
   const HUNTS = {
+    cyprus: { label:'🇨🇾 Cyprus by the sea', desc:'TOP PRIORITY. Cyprus houses and villas within 1 km of the sea or with a measured sea view (view score 40+): Paphos, Limassol, Larnaca, Famagusta / Protaras. EU buyers buy freely; non-EU buyers need a routine District Officer permit for one home. Best view first.',
+      match:r=>r.cf==='Cyprus' && r.tp!=='apartment' && (le(r.coast_km,1) || (r.view_score||0)>=40) },
     southcoast: { label:'⚓ SouthCoast MA water view', desc:'Massachusetts SouthCoast (Westport → Wareham, Fall River, New Bedford, Buzzards Bay towns): only homes and land with a water view (on the water, water visible in the terrain viewshed, or view score ≥40). Best view first.',
       match:r=>SOUTHCOAST.test(r.u||'') && (r.v==='sea_visible' || r.v==='waterfront' || (r.view_score||0)>=40) },
+    southcoast_baller: { label:'💎 Baller SouthCoast (cut + water view)', desc:'Westport, Dartmouth (Padanaram, Nonquitt), Mattapoisett, Marion and the Buzzards Bay towns, plus Little Compton and Tiverton RI: big houses ($1.25M+ or 4,000+ sq ft) that MUST have a water view (water seen from the house in the terrain viewshed, view score 40+, or the agent says waterfront / water views / deeded beach) AND MUST have a price cut (since we first saw it, or Redfin shows Price Changed). Biggest cut first.',
+      match:r=>(SOUTHCOAST.test(r.u||'') || /\/RI\/(?:little-compton|tiverton)\//i.test(r.u||'')) && r.tp==='house'
+        && ((r.usd||0)>=1250000 || (r.living_m2||0)>=370)
+        && (r.v==='sea_visible' || r.v==='waterfront' || (r.view_score||0)>=40 || !!r.water_words)
+        && ((r.total_drop_pct||0)>=1 || r.redfin_status==='Price Changed') },
     jp_ski_home: { label:'🎿 Japan ski homes', desc:'Houses ≤5 km from a Japanese ski lift (Hakuba, Niseko, Nozawa, Furano…), built 1981+ (modern quake code) where known',
       match:r=>r.cf==='Japan' && r.tp==='house' && homeScale(r) && le(r.ski_km,5) && (!r.year_built || r.year_built>=1981) },
     jp_ski_land: { label:'🎿 Japan ski land', desc:'Land ≤3 km from a Japanese ski lift',
@@ -1346,7 +1353,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(state.gems) leaveGems();
     if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
     if(!state.hunt) _preHunt={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
+    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
     state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
     huntRow.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.hunt===key));
@@ -1633,6 +1640,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const pws=pwSummary(r.u);
     if(pws) h+=`<div class="gem-why" style="color:#9fd4ff">📈 price watch: ${pws.first.price!==pws.last.price?`${fmtM(pws.first.price,pws.cur)} → `:''}<b>${fmtM(pws.last.price,pws.cur)}</b>${pws.pct?` (${pws.pct>0?'+':''}${pws.pct.toFixed(1)}%)`:''}${pws.cuts?` · ${pws.cuts} cut${pws.cuts>1?'s':''}`:''}${pws.off?' · <b>off market</b>':''}</div>`;
     if(r.pressure>=15) h+=`<div class="gem-why" style="color:#ff9f6b">🔥 seller pressure ${r.pressure}/100: ${(r.pressure_why||[]).join(' · ')}</div>`;
+    if(r.water_words || r.redfin_status==='Price Changed') h+=`<div class="gem-why" style="color:#a5d8ff">${r.water_words?`🌊 agent says “${String(r.water_words).replace(/</g,'&lt;')}”`:''}${r.water_words&&r.redfin_status==='Price Changed'?' · ':''}${r.redfin_status==='Price Changed'?'📉 Redfin: price changed':''}</div>`;
     if(r.mt_score) h+=`<div class="gem-why" style="color:#b2f2bb">⛰ parcel ${r.mt_score}/100: ${r.mt_vert} m vertical, ${Math.round((r.mt_ski||0)*100)}% at 20-40°, ${Math.round((r.mt_north||0)*100)}% of that north-facing · ${r.mt_relief3} m relief within 3 km${r.mt_parcel&&r.mt_parcel.card?` · <a href="${r.mt_parcel.card}" target="_blank" rel="noopener">parcel ${r.mt_parcel.id} (${r.mt_parcel.acres} ac)</a>`:''}</div>`;
     if(r.rooftop_pool) h+=`<div class="gem-why" style="color:#a5d8ff">🏊 rooftop pool${r.building_floors?` · ${r.building_floors}-floor building`:''}: “${(r.pool_evidence||'').replace(/</g,'&lt;').slice(0,220)}” <span style="opacity:.7">(${r.pool_evidence_src||''})</span></div>`;
     if(r.cat_score) h+=`<div class="gem-why" style="color:#a5d8ff">🚜 cat-ski ${r.cat_score}/100: ${r.cat_vert} m vertical on the land, +${r.cat_vert3} m within 3 km, ${Math.round((r.cat_ski||0)*100)}% at 20-40° · snow belt: ${r.cat_snow}</div>`;
