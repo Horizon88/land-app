@@ -68,5 +68,40 @@
   "source": "fazwaz",
   "decision": "skip",
   "reason": "฿410,000,000, 23,672 m² Koh Larn beachfront, chanote; no price cut, not updated since Jul 2024; green zone (2 floors, 8 m height limit); listing promotes company-to-company transfer"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1169034",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿595,000,000, 11,200 m² (7 rai) beachfront near Choeng Mon; no price cut (฿53,125/m²); page says chanote but the description lists six Nor Sor 3 Gor plots"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-taling-ngam-surat-thani-u1646144",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿33,000,000, 2,372 m² (1.48 rai) beachfront, Nor Sor 3 Gor; no price cut, last confirmed Jan 2026"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-kaeo-phuket-u1112856",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿481,736,842, 91,200 m² (57 rai), chanote, on the bypass road; no price cut (฿5,282/m²)"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-kathu-phuket-u392473",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿380,000,000, 64,000 m² (40 rai), chanote, partly built structures; no price cut, listed since Feb 2020"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-pa-khlok-phuket-u1727512",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿149,778,750, 43,572 m² (27.2 rai), chanote, green zone; no price cut (฿3,438/m²)"
  }
 ]

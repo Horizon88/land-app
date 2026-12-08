@@ -1,0 +1,379 @@
+{
+ "date": "2026-12-08",
+ "health": [
+  {
+   "step": "propertyhub",
+   "seconds": 92,
+   "held": 1761,
+   "scraped": 58,
+   "at": "23:49 UTC",
+   "detail": {
+    "Surat Thani": {
+     "error": "no page data (relay or site down)"
+    },
+    "Phuket": {
+     "error": "no page data (relay or site down)"
+    },
+    "Krabi": {
+     "error": "no page data (relay or site down)"
+    },
+    "Phang Nga": {
+     "error": "no page data (relay or site down)"
+    },
+    "Trat": {
+     "error": "no page data (relay or site down)"
+    },
+    "Prachuap Khiri Khan": {
+     "error": "no page data (relay or site down)"
+    },
+    "Chiang Mai": {
+     "listed": 492,
+     "pages": 9,
+     "seen": 60,
+     "kept": 58,
+     "error": "8 of 9 pages did not load"
+    },
+    "Chiang Rai": {
+     "error": "no page data (relay or site down)"
+    },
+    "Nakhon Ratchasima": {
+     "error": "no page data (relay or site down)"
+    },
+    "Trang": {
+     "error": "no page data (relay or site down)"
+    },
+    "Chumphon": {
+     "error": "no page data (relay or site down)"
+    },
+    "Ranong": {
+     "error": "no page data (relay or site down)"
+    },
+    "Satun": {
+     "error": "no page data (relay or site down)"
+    }
+   },
+   "status": "incomplete",
+   "note": "not merged, kept the old rows: Surat Thani: no page data (relay or site down); Phuket: no page data (relay or site down); Krabi: no page data (relay or site down); Phang Nga: no page data (relay or site down); Trat: no page data (relay or site down); Prachuap Khiri Khan:"
+  },
+  {
+   "step": "fazwaz-south",
+   "seconds": 8,
+   "held": 404,
+   "scraped": 0,
+   "at": "23:49 UTC",
+   "status": "blocked",
+   "note": "scrape found 0 vs 404 held: kept the old rows, did not merge"
+  },
+  {
+   "step": "bam",
+   "status": "off",
+   "note": "BAM's list loads in the browser; needs its API (follow-up)"
+  },
+  {
+   "step": "clean",
+   "seconds": 4,
+   "status": "ok",
+   "note": "countries now: [('USA', 21504), ('Japan', 20696), ('Thailand', 8256), ('Canada', 5097), ('Costa Rica', 4188), ('Austria', 3234), ('Portugal', 2244), ('Malaysia', 2145), ('Chile', 1854), ('Poland', 1349), ('Romania', 684), ('Brazil', 629), ('Indonesia', 601), ('New Zealand', 555), ('Argentina', 416),"
+  },
+  {
+   "step": "history",
+   "seconds": 3,
+   "status": "ok",
+   "note": "history 2026-12-08: 81661 URLs tracked, +0 new, 0 price changes / enriched 74513 listings; distress changed on 0"
+  },
+  {
+   "step": "companies",
+   "seconds": 0,
+   "status": "ok",
+   "note": "th_company_lookup: nothing to look up"
+  },
+  {
+   "step": "pressure",
+   "seconds": 11,
+   "status": "ok",
+   "note": "33 TH-0VWF2M samui $334,000: 1054 days on the market; company-held (offers company ownership / share transfer) / 33 TH-STTXZJ trang $299,000: company-held (offers company ownership / share transfer); 491 days on the market; 37% of the area's price per m²"
+  }
+ ],
+ "alerts": [],
+ "new": [],
+ "candidates": [
+  {
+   "code": "TH-FNSVAS",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-kaeo-phuket-u1112856",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-FNSVAS",
+   "where": "Phuket",
+   "name": "Land for Sale in Ko Kaeo, Phuket for $14,700,000 | U1112856",
+   "price": "14700000",
+   "cur": "USD",
+   "usd": 14700000,
+   "rai": 57.0,
+   "pressure": 39,
+   "why": [
+    "1520 days on the market",
+    "company-held (offers company ownership / share transfer)",
+    "52% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-0AMNCG",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-kathu-phuket-u392473",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-0AMNCG",
+   "where": "Phuket",
+   "name": "Land for Sale in Kathu, Phuket for $11,600,000 | U392473",
+   "price": "11600000",
+   "cur": "USD",
+   "usd": 11600000,
+   "rai": 40.0,
+   "pressure": 39,
+   "why": [
+    "2385 days on the market",
+    "company-held (offers company ownership / share transfer)",
+    "58% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-3NV3G1",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-pa-khlok-phuket-u1727512",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-3NV3G1",
+   "where": "Phuket",
+   "name": "Land for Sale in Pa Khlok, Phuket for $4,580,000 | U1727512",
+   "price": "4580000",
+   "cur": "USD",
+   "usd": 4580000,
+   "rai": 27.23,
+   "pressure": 39,
+   "why": [
+    "935 days on the market",
+    "company-held (offers company ownership / share transfer)",
+    "34% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-GDG776",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1997905",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-GDG776",
+   "where": "Phuket",
+   "name": "Land for Sale in Rawai, Phuket for $303,000 | U1997905",
+   "price": "303000",
+   "cur": "USD",
+   "usd": 303000,
+   "rai": 0.23,
+   "pressure": 39,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "587 days on the market",
+    "urgent-sale wording"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-5TWB11",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u1631694",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-5TWB11",
+   "where": "Krabi",
+   "name": "Land for Sale in Ko Lanta Yai, Krabi for $505,000 | U1631694",
+   "price": "505000",
+   "cur": "USD",
+   "usd": 505000,
+   "rai": 15.03,
+   "pressure": 36,
+   "why": [
+    "1146 days on the market",
+    "urgent-sale wording",
+    "26% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-STTXZJ",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-libong-trang-u5358421",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-STTXZJ",
+   "where": "Trang",
+   "name": "Land for Sale in Ko Libong, Trang for $299,000 | U5358421",
+   "price": "299000",
+   "cur": "USD",
+   "usd": 299000,
+   "rai": 11.0,
+   "pressure": 33,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "491 days on the market",
+    "37% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-95HJ11",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1410362",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-95HJ11",
+   "where": "Phuket",
+   "name": "Land for Sale in Rawai, Phuket for $20,700,000 | U1410362",
+   "price": "20700000",
+   "cur": "USD",
+   "usd": 20700000,
+   "rai": 15.0,
+   "pressure": 33,
+   "why": [
+    "1197 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-8WHYC7",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-mai-khao-phuket-u1999595",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-8WHYC7",
+   "where": "Phuket",
+   "name": "Land for Sale in Mai Khao, Phuket for $1,530,000 | U1999595",
+   "price": "1530000",
+   "cur": "USD",
+   "usd": 1530000,
+   "rai": 6.25,
+   "pressure": 33,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "574 days on the market",
+    "49% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-CDZMT8",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-choeng-thale-phuket-u1132726",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-CDZMT8",
+   "where": "Phuket",
+   "name": "Land for Sale in Choeng Thale, Phuket for $2,970,000 | U1132726",
+   "price": "2970000",
+   "cur": "USD",
+   "usd": 2970000,
+   "rai": 6.14,
+   "pressure": 33,
+   "why": [
+    "1492 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-YPEF9E",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u1839686",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-YPEF9E",
+   "where": "Krabi",
+   "name": "Land for Sale in Ko Lanta Yai, Krabi for $3,950,000 | U1839686",
+   "price": "3950000",
+   "cur": "USD",
+   "usd": 3950000,
+   "rai": 9.0,
+   "pressure": 33,
+   "why": [
+    "831 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-VTFWC1",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1169034",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-VTFWC1",
+   "where": "Surat Thani",
+   "name": "Land for Sale in Bo Phut, Surat Thani for $18,200,000 | U1169034",
+   "price": "18200000",
+   "cur": "USD",
+   "usd": 18200000,
+   "rai": 7.0,
+   "pressure": 33,
+   "why": [
+    "1391 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-M5AT5J",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ao-nang-krabi-u1668144",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-M5AT5J",
+   "where": "Krabi",
+   "name": "Land for Sale in Ao Nang, Krabi for $168,000 | U1668144",
+   "price": "168000",
+   "cur": "USD",
+   "usd": 168000,
+   "rai": 1.0,
+   "pressure": 33,
+   "why": [
+    "1074 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-S06MJP",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-taling-ngam-surat-thani-u1646144",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-S06MJP",
+   "where": "Surat Thani",
+   "name": "Land for Sale in Taling Ngam, Surat Thani for $1,010,000 | U1646144",
+   "price": "1010000",
+   "cur": "USD",
+   "usd": 1010000,
+   "rai": 1.48,
+   "pressure": 33,
+   "why": [
+    "1118 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": true,
+   "price_check": true
+  },
+  {
+   "code": "TH-70QR5M",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1734136",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-70QR5M",
+   "where": "Phuket",
+   "name": "Land for Sale in Rawai, Phuket for $550,000 | U1734136",
+   "price": "550000",
+   "cur": "USD",
+   "usd": 550000,
+   "rai": 0.82,
+   "pressure": 33,
+   "why": [
+    "784 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-6M9RJN",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-khanom-nakhon-si-thammarat-u1132836",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-6M9RJN",
+   "where": "Nakhon Si Thammarat",
+   "name": "Land for Sale in Khanom, Nakhon Si Thammarat for $57,400 | U1132836",
+   "price": "57400",
+   "cur": "USD",
+   "usd": 57400,
+   "rai": 0.26,
+   "pressure": 33,
+   "why": [
+    "1492 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  }
+ ],
+ "thai_listings": 3624
+}
