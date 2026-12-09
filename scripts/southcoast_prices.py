@@ -19,9 +19,21 @@ PATH = os.path.join(ROOT, "docs", "listings.json")
 # west -> east tiles from Little Compton RI to Wareham, Buzzards Bay shore
 TILES = [(-71.25, -71.12), (-71.12, -71.00), (-71.00, -70.88), (-70.88, -70.70)]
 SOUTH, NORTH = 41.43, 41.80
-WATER = re.compile(r"water ?(?:view|front)s?|ocean ?(?:view|front)s?|views? (?:of|over|across) (?:the )?(?:water|ocean|bay|river|harbou?r|sound|pond|marsh|buzzards bay)|"
+WATER = re.compile(r"\b(?:water ?(?:view|front)s?|ocean ?(?:view|front)s?|views? (?:of|over|across) (?:the )?(?:water|ocean|bay|river|harbou?r|sound|pond|marsh|buzzards bay)|"
                    r"harbou?r views?|river ?(?:view|front)s?|bay views?|on the water|deeded (?:beach|water)|"
-                   r"private beach|beach rights|deep ?water dock|own dock|direct(?:ly)? on (?:the )?(?:water|river|bay|harbou?r)", re.I)
+                   r"private beach|beach rights|deep ?water dock|own dock|direct(?:ly)? on (?:the )?(?:water|river|bay|harbou?r))\b", re.I)
+NEGATED = re.compile(r"\b(?:no|not|without|lacks?|lacking|minus)\b[^.;!]{0,20}$", re.I)          # "No water views from this home"
+NEARBY = re.compile(r"\b(?:walk|close|near|nearby|minutes?|steps|drive|short distance|proximity)\b(?: \w+){0,2} (?:to|from)\b[^.;!]{0,15}$", re.I)
+AMENITY = re.compile(r"^\s*(?:restaurants?|school|shops?|shopping|park|road|street|st\b|drive|lane|club|church|cafe|marina restaurants?|district|center|centre)", re.I)
+
+def water_words(text):
+    """The first water phrase that claims a view from or access at THIS house, or "".
+    Skips "no water views", "close to waterfront restaurants", "Riverview school"."""
+    for m in WATER.finditer(text or ""):
+        before, after = text[max(0, m.start() - 40):m.start()], text[m.end():m.end() + 25]
+        if NEGATED.search(before) or NEARBY.search(before) or AMENITY.search(after): continue
+        return m.group(0)
+    return ""
 
 def gis(w, e, page=1):
     poly = urllib.parse.quote(f"{w} {SOUTH},{e} {SOUTH},{e} {NORTH},{w} {NORTH},{w} {SOUTH}")
@@ -53,8 +65,7 @@ def main():
             r["usd"] = int(p); r["lp"] = str(int(p))
             if r.get("m2"): r["upm"] = round(p / r["m2"], 1)
         r["redfin_status"] = h.get("mlsStatus") or ""
-        m = WATER.search(h.get("listingRemarks") or "")
-        r["water_words"] = m.group(0) if m else ""
+        r["water_words"] = water_words(h.get("listingRemarks") or "")
     json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
     print(f"southcoast-prices: {len(homes)} houses from Redfin ({failed} tiles failed), {seen} matched, {changed} new prices", file=sys.stderr)
 

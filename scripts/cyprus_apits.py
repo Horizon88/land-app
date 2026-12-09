@@ -25,8 +25,10 @@ FOREIGN = ("Cyprus: EU citizens buy freely. Non-EU buyers need permission from t
 
 def get(url):
     for i in range(3):
-        out = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", url], capture_output=True, text=True).stdout
-        if "schema.org/Residence" in out or "Page not found" in out: return out
+        p = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", url], capture_output=True, text=True)
+        out = p.stdout
+        # a transfer cut short (curl 18 partial file, 28 timeout) can still hold some cards: only a finished page counts
+        if p.returncode == 0 and "</html>" in out[-3000:] and ("schema.org/Residence" in out or "Page not found" in out): return out
         time.sleep(5 * (i + 1))
     return None
 
@@ -44,14 +46,15 @@ def cards(page, tp):
         name = re.search(r'itemprop="name"[^>]*content="([^"]*)"', c)
         beds = re.search(r"(\d+)\s*Bed", name.group(1) if name else "")
         t = text(c)
-        place = re.search(r"Cyprus\s*•\s*([^•]+?)\s*•\s*([^•]+?)\s{1,}\S+,", t) or re.search(r"Cyprus\s*•\s*([^•]+?)\s*•\s*(\S[^•]*?)\s", t)
+        loc = re.search(r"itemprop='addressLocality' content=\"([^\"]*)\"", c) or re.search(r'itemprop="addressLocality" content="([^"]*)"', c)
+        parts = [x.strip() for x in html.unescape(loc.group(1)).split(",")] if loc else []     # "Cyprus, Paphos, Konia"
         desc = re.search(r"(?:Apartment|Villa|House|Bungalow|Townhouse|Detached|Property)\s+(.*?)\s+£[\d,]+", t)
         imgs = list(dict.fromkeys(u.split("?")[0] for u in re.findall(r'(?:src|data-src)="(https://www\.aplaceinthesun\.com/property/media/images/[^"]+)"', c)))
         imgs = [re.sub(r"_5(?=[-.])", "_1", u) for u in imgs]       # _5 = 400 px thumbnail, _1 = full size
         out.append({"ref": ref.group(1), "u": BASE + href.group(1), "lat": float(lat.group(1)), "lon": float(lon.group(1)),
                     "eur": int(eur.group(1).replace(",", "")), "name": text(name.group(1)) if name else "", "tp": tp,
-                    "beds": int(beds.group(1)) if beds else None, "region": place.group(1).strip() if place else "Cyprus",
-                    "town": place.group(2).strip() if place else "", "desc": desc.group(1)[:600] if desc else "", "imgs": imgs[:10]})
+                    "beds": int(beds.group(1)) if beds else None, "region": parts[1] if len(parts) > 1 else "Cyprus",
+                    "town": parts[2] if len(parts) > 2 else "", "desc": desc.group(1)[:600] if desc else "", "imgs": imgs[:10]})
     return out
 
 def main(max_pages):
