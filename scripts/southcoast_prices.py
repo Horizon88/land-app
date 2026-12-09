@@ -16,9 +16,13 @@ import json, os, re, subprocess, sys, urllib.parse
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
-# west -> east tiles from Little Compton RI to Wareham, Buzzards Bay shore
-TILES = [(-71.25, -71.12), (-71.12, -71.00), (-71.00, -70.88), (-70.88, -70.70)]
-SOUTH, NORTH = 41.43, 41.80
+# Little Compton RI to the Cape Cod Canal (all of Wareham, Onset, Buzzards Bay village). Redfin's map search
+# returns only a sample of a wide box (one wide eastern box gave 3 Wareham houses, a small one 96), so the
+# area is walked as a grid of small boxes.
+WEST, EAST, SOUTH, NORTH, STEP = -71.25, -70.55, 41.43, 41.80, 0.06
+TILES = [(round(WEST + i * STEP, 3), round(min(EAST, WEST + (i + 1) * STEP), 3)) for i in range(int((EAST - WEST) / STEP) + 1)]
+ROWS = [(round(SOUTH + j * STEP, 3), round(min(NORTH, SOUTH + (j + 1) * STEP), 3)) for j in range(int((NORTH - SOUTH) / STEP) + 1)]
+
 WATER = re.compile(r"\b(?:water ?(?:view|front)s?|ocean ?(?:view|front)s?|views? (?:of|over|across) (?:the )?(?:water|ocean|bay|river|harbou?r|sound|pond|marsh|buzzards bay)|"
                    r"harbou?r views?|river ?(?:view|front)s?|bay views?|on the water|deeded (?:beach|water)|"
                    r"private beach|beach rights|deep ?water dock|own dock|direct(?:ly)? on (?:the )?(?:water|river|bay|harbou?r))\b", re.I)
@@ -35,8 +39,8 @@ def water_words(text):
         return m.group(0)
     return ""
 
-def gis(w, e, page=1):
-    poly = urllib.parse.quote(f"{w} {SOUTH},{e} {SOUTH},{e} {NORTH},{w} {NORTH},{w} {SOUTH}")
+def gis(w, e, south, north, page=1):
+    poly = urllib.parse.quote(f"{w} {south},{e} {south},{e} {north},{w} {north},{w} {south}")
     url = (f"https://www.redfin.com/stingray/api/gis?al=1&num_homes=350&ord=price-desc&page_number={page}"
            f"&poly={poly}&sf=1,2,3,5,6,7&status=9&uipt=1&v=8")
     out = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", url], capture_output=True, text=True).stdout
@@ -44,14 +48,14 @@ def gis(w, e, page=1):
     return json.loads(out[i:])["payload"].get("homes", []) if i >= 0 else None
 
 def main():
-    homes, failed = {}, 0
-    for w, e in TILES:
-        try: got = gis(w, e)
+    homes, failed, boxes = {}, 0, [(w, e, so, no) for w, e in TILES if w < e for so, no in ROWS if so < no]
+    for w, e, so, no in boxes:
+        try: got = gis(w, e, so, no)
         except Exception: got = None
         if got is None: failed += 1; continue
         for h in got:
             if h.get("url"): homes["https://www.redfin.com" + h["url"]] = h
-    if failed == len(TILES):
+    if failed == len(boxes):
         print("southcoast-prices: Redfin did not answer, nothing changed", file=sys.stderr); sys.exit(2)
     d = json.load(open(PATH))
     seen = changed = 0
@@ -68,7 +72,7 @@ def main():
         r["redfin_status"] = h.get("mlsStatus") or ""
         r["water_words"] = water_words(h.get("listingRemarks") or "")
     json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
-    print(f"southcoast-prices: {len(homes)} houses from Redfin ({failed} tiles failed), {seen} matched, {changed} new prices", file=sys.stderr)
+    print(f"southcoast-prices: {len(homes)} houses from Redfin ({failed} of {len(boxes)} boxes failed), {seen} matched, {changed} new prices", file=sys.stderr)
 
 if __name__ == "__main__":
     main()
