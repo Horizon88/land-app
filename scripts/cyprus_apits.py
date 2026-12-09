@@ -19,6 +19,9 @@ BASE = "https://www.aplaceinthesun.com"
 SRC = "src:apits-cy"
 EUR_USD = 1.08
 TYPES = {"villa": "villa", "houses": "house"}
+# measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
+CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "first_seen", "price_drops", "total_drop_pct",
+         "distress", "distress_breakdown", "code", "warn")
 FOREIGN = ("Cyprus: EU citizens buy freely. Non-EU buyers need permission from the District Officer (routine for one home: "
            "one house or apartment, or land up to about 4,000 m2 for a home); transfer fees 3-8% (halved when no VAT is paid), "
            "VAT 19% on new builds (5% for a first home), no annual property tax since 2017.")
@@ -60,7 +63,7 @@ def cards(page, tp):
 def main(max_pages):
     rows, health = {}, {}
     for slug, tp in TYPES.items():
-        pages = failed = 0
+        pages = failed = 0; ended = False
         for n in range(1, max_pages + 1):
             p = get(f"{BASE}/property/cyprus/{slug}/propperpage/90/page/{n}")
             if p is None: failed += 1; break
@@ -68,9 +71,10 @@ def main(max_pages):
             new = [c for c in got if c["ref"] not in rows]
             for c in new: rows[c["ref"]] = c
             pages += 1
-            if not new: break
+            if not new: ended = True; break          # the real end: a page with nothing new
             time.sleep(1)
-        health[slug] = {"pages": pages, "failed": failed}
+        if not ended and not failed: failed += 1     # stopped by the page limit, so the list is incomplete
+        health[slug] = {"pages": pages, "failed": failed, "reached_end": ended}
         print(f"  {slug}: {pages} pages, {sum(1 for r in rows.values() if r['tp'] == tp)} listings" + (" (a page failed)" if failed else ""), file=sys.stderr)
     d = json.load(open(PATH))
     held = sum(1 for r in d if (r.get("rb") or "").split("+")[0] == SRC)
@@ -82,14 +86,21 @@ def main(max_pages):
     today = time.strftime("%Y-%m-%d"); out = []
     for c in rows.values():
         usd = int(c["eur"] * EUR_USD)
-        out.append({"cf": "Cyprus", "rg": c["region"][:40], "a": c["town"][:40], "tp": c["tp"], "t": c["tp"], "beds": c["beds"],
+        row = {"cf": "Cyprus", "rg": c["region"][:40], "a": c["town"][:40], "tp": c["tp"], "t": c["tp"], "beds": c["beds"],
                     "usd": usd, "cur": "EUR", "lp": str(c["eur"]), "lat": round(c["lat"], 5), "lon": round(c["lon"], 5),
                     "u": c["u"], "name": c["name"] + (f", {c['town']}" if c["town"] else ""), "desc": c["desc"], "imgs": c["imgs"],
                     "perks": [], "r": 50, "rb": SRC, "source": "A Place in the Sun", "foreign_note": FOREIGN,
-                    "first_seen": (old.get(c["u"]) or {}).get("first_seen") or today})
+                    "first_seen": today}
+        prev = old.get(c["u"])
+        if prev and prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
+            for k in CARRY:
+                if k in prev: row[k] = prev[k]
+        elif prev:
+            row["first_seen"] = prev.get("first_seen") or today      # moved pin: keep the date, re-measure the view
+        out.append(row)
     json.dump(d + out, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
     print(f"cyprus-apits: {len(out)} Cyprus houses and villas merged ({held} before)", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=False)
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 60)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 150)
