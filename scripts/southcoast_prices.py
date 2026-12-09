@@ -64,6 +64,7 @@ def main():
             changed += 1
             r["usd"] = int(p); r["lp"] = str(int(p))
             if r.get("m2"): r["upm"] = round(p / r["m2"], 1)
+            if r.get("sqft_living"): r["usd_per_sqft"] = round(p / r["sqft_living"])    # what the app shows
         r["redfin_status"] = h.get("mlsStatus") or ""
         r["water_words"] = water_words(h.get("listingRemarks") or "")
     json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
