@@ -6,7 +6,7 @@
    "code": "US-DGJPF3",
    "label": "24 Stone Tower Ln, Barrington RI",
    "added": "2026-10-15",
-   "last_checked": "2026-10-17",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "2026-06-29",
@@ -31,7 +31,7 @@
    "label": "Susami ocean-view house (Wakayama)",
    "cur": "JPY",
    "added": "2026-10-16",
-   "last_checked": "2026-10-17",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "2024-06-14",
@@ -45,7 +45,7 @@
    "code": "US-704MJB",
    "label": "5618 E South Fork Rd, Provo Canyon UT",
    "added": "2026-10-17",
-   "last_checked": "2026-10-17",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "~2026-01",
@@ -65,12 +65,17 @@
    "label": "Kōjima island sea-view house (Okayama)",
    "cur": "JPY",
    "added": "2026-10-18",
-   "last_checked": "2026-10-18",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "2026-10-18",
      "price": 9800000,
      "event": "Listed"
+    },
+    {
+     "date": "2026-12-09",
+     "price": 9800000,
+     "event": "Off market"
     }
    ],
    "context": "SUUMO listing; photos taken July 2026."
@@ -80,7 +85,7 @@
    "label": "Atami Kamitaga hillside house",
    "cur": "JPY",
    "added": "2026-10-29",
-   "last_checked": "2026-10-29",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "2026-10-29",
@@ -94,7 +99,7 @@
    "code": "US-H6VH5P",
    "label": "17519 Lincoln Rd, Harvard IL",
    "added": "2026-10-30",
-   "last_checked": "2026-10-30",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "2026-07-15",
@@ -108,7 +113,7 @@
    "code": "US-BP1VPZ",
    "label": "Pelton Creek Ranch, WY",
    "added": "2026-10-31",
-   "last_checked": "2026-10-31",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "2026-04-25",
@@ -122,7 +127,7 @@
    "code": "NZ-YNEFYZ",
    "label": "The Point, Blackwood Bay NZ",
    "added": "2026-11-12",
-   "last_checked": "2026-11-12",
+   "last_checked": "2026-12-09",
    "cur": "NZD",
    "history": [
     {
@@ -136,7 +141,7 @@
    "code": "JP-CA84DT",
    "label": "Otaru hillside house below Onze",
    "added": "2026-11-30",
-   "last_checked": "2026-11-30",
+   "last_checked": "2026-12-09",
    "cur": "JPY",
    "history": [
     {
@@ -151,7 +156,7 @@
    "code": "BL-E0RXDP",
    "label": "Villa HLR, Lurin, St-Barth",
    "added": "2026-11-30",
-   "last_checked": "2026-11-30",
+   "last_checked": "2026-12-09",
    "cur": "EUR",
    "history": [
     {
@@ -166,7 +171,7 @@
    "code": "US-TZ192R",
    "label": "Six-S Ranch, Albion ID",
    "added": "2026-12-03",
-   "last_checked": "2026-12-03",
+   "last_checked": "2026-12-09",
    "cur": "USD",
    "history": [
     {
@@ -181,7 +186,7 @@
    "code": "TH-SSKY0K",
    "label": "Bo Phut hilltop 14 rai, Koh Samui",
    "added": "2026-12-07",
-   "last_checked": "2026-12-07",
+   "last_checked": "2026-12-09",
    "history": [
     {
      "date": "2025-08-05",
