@@ -1,0 +1,373 @@
+{
+ "date": "2026-12-10",
+ "health": [
+  {
+   "step": "propertyhub",
+   "seconds": 94,
+   "held": 1761,
+   "scraped": 58,
+   "at": "23:51 UTC",
+   "detail": {
+    "Surat Thani": {
+     "error": "no page data (relay or site down)"
+    },
+    "Phuket": {
+     "error": "no page data (relay or site down)"
+    },
+    "Krabi": {
+     "error": "no page data (relay or site down)"
+    },
+    "Phang Nga": {
+     "error": "no page data (relay or site down)"
+    },
+    "Trat": {
+     "error": "no page data (relay or site down)"
+    },
+    "Prachuap Khiri Khan": {
+     "error": "no page data (relay or site down)"
+    },
+    "Chiang Mai": {
+     "listed": 492,
+     "pages": 9,
+     "seen": 60,
+     "kept": 58,
+     "error": "8 of 9 pages did not load"
+    },
+    "Chiang Rai": {
+     "error": "no page data (relay or site down)"
+    },
+    "Nakhon Ratchasima": {
+     "error": "no page data (relay or site down)"
+    },
+    "Trang": {
+     "error": "no page data (relay or site down)"
+    },
+    "Chumphon": {
+     "error": "no page data (relay or site down)"
+    },
+    "Ranong": {
+     "error": "no page data (relay or site down)"
+    },
+    "Satun": {
+     "error": "no page data (relay or site down)"
+    }
+   },
+   "status": "incomplete",
+   "note": "not merged, kept the old rows: Surat Thani: no page data (relay or site down); Phuket: no page data (relay or site down); Krabi: no page data (relay or site down); Phang Nga: no page data (relay or site down); Trat: no page data (relay or site down); Prachuap Khiri Khan:"
+  },
+  {
+   "step": "fazwaz-south",
+   "seconds": 6,
+   "held": 404,
+   "scraped": 0,
+   "at": "23:51 UTC",
+   "status": "blocked",
+   "note": "scrape found 0 vs 404 held: kept the old rows, did not merge"
+  },
+  {
+   "step": "bam",
+   "status": "off",
+   "note": "BAM's list loads in the browser; needs its API (follow-up)"
+  },
+  {
+   "step": "clean",
+   "seconds": 4,
+   "status": "ok",
+   "note": "countries now: [('USA', 20839), ('Japan', 20696), ('Canada', 5097), ('Costa Rica', 4269), ('Thailand', 3624), ('Austria', 3234), ('Portugal', 2244), ('Malaysia', 2145), ('Chile', 1854), ('Poland', 1349), ('Romania', 684), ('Brazil', 629), ('Indonesia', 601), ('New Zealand', 555), ('Argentina', 416),"
+  },
+  {
+   "step": "history",
+   "seconds": 3,
+   "status": "ok",
+   "note": "history 2026-12-10: 85450 URLs tracked, +0 new, 0 price changes / enriched 69297 listings; distress changed on 0"
+  },
+  {
+   "step": "companies",
+   "seconds": 0,
+   "status": "ok",
+   "note": "th_company_lookup: nothing to look up"
+  },
+  {
+   "step": "pressure",
+   "seconds": 3,
+   "status": "ok",
+   "note": "33 TH-0VWF2M samui $334,000: 1054 days on the market; company-held (offers company ownership / share transfer) / 33 TH-STTXZJ trang $299,000: company-held (offers company ownership / share transfer); 491 days on the market; 38% of the area's price per m²"
+  }
+ ],
+ "alerts": [],
+ "new": [],
+ "candidates": [
+  {
+   "code": "TH-CDZMT8",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-choeng-thale-phuket-u1132726",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-CDZMT8",
+   "where": "Phuket",
+   "name": "Land for Sale in Choeng Thale, Phuket for $2,970,000 | U1132726",
+   "price": "2970000",
+   "cur": "USD",
+   "usd": 2970000,
+   "rai": 6.14,
+   "pressure": 33,
+   "why": [
+    "1492 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-YPEF9E",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u1839686",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-YPEF9E",
+   "where": "Krabi",
+   "name": "Land for Sale in Ko Lanta Yai, Krabi for $3,950,000 | U1839686",
+   "price": "3950000",
+   "cur": "USD",
+   "usd": 3950000,
+   "rai": 9.0,
+   "pressure": 33,
+   "why": [
+    "831 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-M5AT5J",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ao-nang-krabi-u1668144",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-M5AT5J",
+   "where": "Krabi",
+   "name": "Land for Sale in Ao Nang, Krabi for $168,000 | U1668144",
+   "price": "168000",
+   "cur": "USD",
+   "usd": 168000,
+   "rai": 1.0,
+   "pressure": 33,
+   "why": [
+    "1074 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-70QR5M",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1734136",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-70QR5M",
+   "where": "Phuket",
+   "name": "Land for Sale in Rawai, Phuket for $550,000 | U1734136",
+   "price": "550000",
+   "cur": "USD",
+   "usd": 550000,
+   "rai": 0.82,
+   "pressure": 33,
+   "why": [
+    "784 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-6M9RJN",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-khanom-nakhon-si-thammarat-u1132836",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-6M9RJN",
+   "where": "Nakhon Si Thammarat",
+   "name": "Land for Sale in Khanom, Nakhon Si Thammarat for $57,400 | U1132836",
+   "price": "57400",
+   "cur": "USD",
+   "usd": 57400,
+   "rai": 0.26,
+   "pressure": 33,
+   "why": [
+    "1492 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-3F34BE",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-kaeo-samut-prakan-u1849398",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-3F34BE",
+   "where": "Samut Prakan",
+   "name": "Land for Sale in Bang Kaeo, Samut Prakan for $111,000 | U1849398",
+   "price": "111000",
+   "cur": "USD",
+   "usd": 111000,
+   "rai": 0.25,
+   "pressure": 33,
+   "why": [
+    "822 days on the market",
+    "company-held (offers company ownership / share transfer)"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-25B0D8",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-25B0D8",
+   "where": "Krabi",
+   "name": "Land for Sale in Laem Sak, Krabi for $209,000 | U984030",
+   "price": "209000",
+   "cur": "USD",
+   "usd": 209000,
+   "rai": 6.25,
+   "pressure": 32,
+   "why": [
+    "1877 days on the market",
+    "listed by 2 agencies",
+    "26% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-YTETEG",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินเปล่า-90040-square-meter-chumphon-muang-chumphon-khun-krathing-for-118853000-thb--a11208af---5338692",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-YTETEG",
+   "where": "Chumphon",
+   "name": "LAND 22510 Sq.w. Muang Chumphon Chumphon for 91.8M",
+   "price": "91841000",
+   "cur": "THB",
+   "usd": 2551139,
+   "rai": 56.27,
+   "pressure": 31,
+   "why": [
+    "price cut 22.7%",
+    "57% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-BFQESW",
+   "url": "https://www.propertyhub.in.th/en/listings/land-16156-sq-w-thap-sakae-prachaubkirikhan-for-10-6m---5950500",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-BFQESW",
+   "where": "Prachuap Khiri Khan",
+   "name": "LAND 16156 Sq.w. Thap Sakae Prachaubkirikhan for 10.6M",
+   "price": "10609000",
+   "cur": "THB",
+   "usd": 294694,
+   "rai": 40.39,
+   "pressure": 31,
+   "why": [
+    "price cut 22.7%",
+    "7% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-JYYY8Y",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินเปล่า-26928-square-meter-chumphon-muang-chumphon-khun-krathing-for-38508000-thb---5339431",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-JYYY8Y",
+   "where": "Chumphon",
+   "name": "LAND 6732 Sq.w. Muang Chumphon Chumphon for 29.8M",
+   "price": "29756000",
+   "cur": "THB",
+   "usd": 826556,
+   "rai": 16.83,
+   "pressure": 31,
+   "why": [
+    "price cut 22.7%",
+    "61% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-52P795",
+   "url": "https://www.propertyhub.in.th/en/listings/land-6695-sq-w-kanchanadit-surat-thani-for-14-7m---6231144",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-52P795",
+   "where": "Surat Thani",
+   "name": "LAND 6695 Sq.w. Kanchanadit Surat Thani for 11.4M",
+   "price": "11382000",
+   "cur": "THB",
+   "usd": 316167,
+   "rai": 16.74,
+   "pressure": 31,
+   "why": [
+    "price cut 22.7%",
+    "9% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-FAGK7D",
+   "url": "https://www.propertyhub.in.th/en/listings/land-1674-5-sq-w-muang-krabi-krabi-for-9-2m---5950190",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-FAGK7D",
+   "where": "Krabi",
+   "name": "LAND 1674.5 Sq.w. Muang Krabi Krabi for 9.2M",
+   "price": "9170000",
+   "cur": "THB",
+   "usd": 254722,
+   "rai": 4.19,
+   "pressure": 31,
+   "why": [
+    "price cut 40.9%",
+    "47% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-JJQMXV",
+   "url": "https://www.propertyhub.in.th/en/listings/land-1446-8-sq-w-muang-krabi-krabi-for-6-2m---5950234",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-JJQMXV",
+   "where": "Krabi",
+   "name": "LAND 1446.8 Sq.w. Muang Krabi Krabi for 5.7M",
+   "price": "5682000",
+   "cur": "THB",
+   "usd": 157833,
+   "rai": 3.62,
+   "pressure": 31,
+   "why": [
+    "price cut 31.8%",
+    "33% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-TJKRD2",
+   "url": "https://www.propertyhub.in.th/en/listings/land-3285-sq-w-muang-chumphon-chumphon-for-3-5m---5950396",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-TJKRD2",
+   "where": "Chumphon",
+   "name": "LAND 3285 Sq.w. Muang Chumphon Chumphon for 3.4M",
+   "price": "3409000",
+   "cur": "THB",
+   "usd": 94694,
+   "rai": 8.21,
+   "pressure": 31,
+   "why": [
+    "price cut 40.9%",
+    "14% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-3B7Z9V",
+   "url": "https://www.propertyhub.in.th/en/listings/land-4000-sq-w-khura-buri-phangnga-for-6-7m---5950509",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-3B7Z9V",
+   "where": "Phang Nga",
+   "name": "LAND 4000 Sq.w. Khura Buri Phangnga for 6.5M",
+   "price": "6478000",
+   "cur": "THB",
+   "usd": 179944,
+   "rai": 10.0,
+   "pressure": 31,
+   "why": [
+    "price cut 52.3%",
+    "22% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  }
+ ],
+ "thai_listings": 3624
+}
