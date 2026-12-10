@@ -177,6 +177,16 @@ ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
 
+**Picks are one list.** A Plot Swipe Keep and a ★ shortlist star are the same
+pick. Keeping a card stars it (★ chip and the Winners strip). Starring a
+listing in the main app marks it Keep, so Triage does not show it again as
+untriaged. Skip does not remove a star; un-starring does. Only the picked
+URLs are stored, not the catalogue. On a phone and a desktop with **☁ Sync**
+connected, picks follow the same room as deals and archives. Without Sync,
+picks stay in this browser until **📋 Copy archives + stars** is pasted back
+and committed into `docs/decisions.json` `keep` (union with the keeps already
+there). That committed file is what every device loads.
+
 **Interpreting the delta:** `dotproperty_merge.py` fully *replaces* its own source each
 run, so its "new rows" count is inflated by re-churn — it is **not** all net-new market
 inventory. The signals that actually matter are the **nominee** and **distress**

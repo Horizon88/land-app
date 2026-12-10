@@ -908,7 +908,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // permanent swipe / promote decisions (docs/decisions.json, synced from Plot Swipe by Claude)
   let DECISIONS = {keep:{}, skip:{}, maybe:{}};
   try { const dr = await fetch('decisions.json', {cache:'no-cache'}); if(dr.ok){ const j=await dr.json(); DECISIONS = {keep:j.keep||{}, skip:j.skip||{}, maybe:j.maybe||{}}; } } catch(e){}
-  Object.entries(DECISIONS.skip).forEach(([u,a])=>{ if(!unarchOverrides.has(u) && !archives[u]) archives[u] = {repo:true, code:a.code||'', tags:['swipe-skip'], reason:'skipped in Plot Swipe', ts:a.ts||0}; });
+  // Skips are applied after picks are merged (below). A Keep or an explicit
+  // star wins over a Skip until he un-saves.
   // Claude's photo reviews of finalists (docs/reviews.json, committed)
   let REVIEWS = {};
   try { const rv = await fetch('reviews.json', {cache:'no-cache'}); if(rv.ok) REVIEWS = (await rv.json()).reviews || {}; } catch(e){}
@@ -974,12 +975,56 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function syncRemove(u){ if(syncRef && !syncApplying){ const k=dealKey(u); if(k) syncRef.child(k).remove().catch(()=>{}); } }
   // archives ride the same ☁ Sync room so they follow you across devices
   let archRef = null, lastRemoteArch = new Set();
+  // picks (Keep / ★ shortlist) ride the same room. Only the picked URLs, never the catalogue.
+  let pickRef = null, lastRemotePicks = new Set();
   function archSyncPush(u){ if(archRef && !syncApplying && archives[u]){ const k=dealKey(u); if(k) archRef.child(k).set(Object.assign({}, archives[u], {u:u, repo:null})).catch(()=>{}); } }
   function archSyncRemove(u){ if(archRef && !syncApplying){ const k=dealKey(u); if(k) archRef.child(k).remove().catch(()=>{}); } }
+  function isSwipeSkip(a){
+    if(!a) return false;
+    const tags=a.tags||[];
+    return tags.includes('swipe-skip') || tags.includes('triage-skip');
+  }
+  function pickSyncPush(u){
+    if(pickRef && !syncApplying && shortlist[u]){
+      const k=dealKey(u); if(!k) return;
+      const a=shortlist[u];
+      pickRef.child(k).set({u:u, tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()}).catch(()=>{});
+    }
+  }
+  function pickSyncRemove(u){
+    if(pickRef && !syncApplying){ const k=dealKey(u); if(k) pickRef.child(k).remove().catch(()=>{}); }
+  }
+  function applyRemotePicks(remote){
+    syncApplying = true;
+    const now = new Set(Object.keys(remote||{}));
+    Object.values(remote||{}).forEach(v=>{
+      if(!v || !v.u || unstarred.has(v.u)) return;
+      if(!shortlist[v.u]) shortlist[v.u] = {tags:v.tags&&v.tags.length?v.tags:['swipe-keep'], reason:v.reason||'', ts:v.ts||0};
+      triaged[v.u] = {k:'keep', ts:(shortlist[v.u].ts)||v.ts||0};
+      if(isSwipeSkip(archives[v.u])){ delete archives[v.u]; saveArchives(archives); }
+    });
+    lastRemotePicks.forEach(k=>{
+      if(now.has(k)) return;
+      Object.keys(shortlist).forEach(u=>{
+        if(dealKey(u)!==k || shortlist[u].repo || (DECISIONS.keep||{})[u]) return;
+        delete shortlist[u];
+        if(triaged[u] && triaged[u].k==='keep') delete triaged[u];
+      });
+    });
+    lastRemotePicks = now;
+    saveShortlist(shortlist); saveTriaged();
+    try { refreshShortlistChip(); render(); } catch(e){}
+    syncApplying = false;
+  }
   function applyRemoteArch(remote){
     syncApplying = true;
     const now = new Set(Object.keys(remote));
-    Object.values(remote).forEach(v=>{ if(v && v.u && !unarchOverrides.has(v.u) && !archives[v.u]) archives[v.u] = v; });
+    Object.values(remote).forEach(v=>{
+      if(!(v && v.u) || unarchOverrides.has(v.u) || archives[v.u]) return;
+      // an explicit save is not overwritten by a swipe skip from another device
+      if(shortlist[v.u] && isSwipeSkip(v)) return;
+      archives[v.u] = v;
+    });
     lastRemoteArch.forEach(k=>{ if(!now.has(k)) Object.keys(archives).forEach(u=>{ if(dealKey(u)===k && !archives[u].repo) delete archives[u]; }); });
     lastRemoteArch = now;
     saveArchives(archives);
@@ -2036,15 +2081,70 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   };
   modalBg.onclick=(e)=>{ if(e.target===modalBg) modalBg.classList.remove('show'); };
 
-  // ---- shortlist (localStorage) ----
+  // ---- picks: one list for ★ shortlist and Plot Swipe Keep ----
+  // Three layers, same shape as archives:
+  //   1. docs/decisions.json keep  — committed, every device, after you paste stars to Claude
+  //   2. localStorage shortlist_v1 — this browser, immediately
+  //   3. the ☁ Sync room /picks    — phone and desktop, when Sync is connected
+  // Only picked URLs are stored. A Skip never removes a pick; un-starring does.
   const SL_KEY = 'shortlist_v1';
+  const TRI_KEY = 'triaged_v1';
+  const UNSTAR_KEY = 'unstarred_overrides_v1';
   function loadShortlist(){ try { return JSON.parse(localStorage.getItem(SL_KEY) || '{}'); } catch(e){ return {}; } }
-  function saveShortlist(s){ try { localStorage.setItem(SL_KEY, JSON.stringify(s)); } catch(e){ /* storage blocked: stars stay for this visit; Plot Swipe or 📋 Copy archives + stars makes them permanent */ } }
+  function saveShortlist(s){ try { localStorage.setItem(SL_KEY, JSON.stringify(s)); } catch(e){ /* storage blocked: stars stay for this visit; 📋 Copy archives + stars makes them permanent */ } }
+  function loadTriaged(){ try { return JSON.parse(localStorage.getItem(TRI_KEY)||'{}'); } catch(e){ return {}; } }
+  function saveTriaged(){ try { localStorage.setItem(TRI_KEY, JSON.stringify(triaged)); } catch(e){} }
+  function saveUnstar(){ try { localStorage.setItem(UNSTAR_KEY, JSON.stringify([...unstarred])); } catch(e){} }
   let shortlist = loadShortlist();
-  const UNSTAR_KEY='unstarred_overrides_v1';
+  let triaged = loadTriaged();
   const unstarred = (()=>{ try { return new Set(JSON.parse(localStorage.getItem(UNSTAR_KEY)||'[]')); } catch(e){ return new Set(); } })();
-  function unstar(u){ if(shortlist[u]&&shortlist[u].repo){ unstarred.add(u); try{ localStorage.setItem(UNSTAR_KEY, JSON.stringify([...unstarred])); }catch(e){} } delete shortlist[u]; saveShortlist(shortlist); }
-  Object.entries(DECISIONS.keep).forEach(([u,a])=>{ if(!shortlist[u] && !unstarred.has(u)) shortlist[u] = {tags:a.tags||['swipe-keep'], reason:a.reason||'', ts:a.ts||0, repo:true}; });
+  function markPick(u, extra){
+    extra = extra || {};
+    if(unstarred.has(u)){ unstarred.delete(u); saveUnstar(); }
+    const prev = shortlist[u] || {};
+    const tags = (extra.tags && extra.tags.length) ? extra.tags : (prev.tags && prev.tags.length ? prev.tags : ['swipe-keep']);
+    shortlist[u] = {tags, reason: extra.reason!=null ? extra.reason : (prev.reason||''), ts: extra.ts || prev.ts || Date.now(), repo: !!prev.repo};
+    saveShortlist(shortlist);
+    triaged[u] = {k:'keep', ts: shortlist[u].ts};
+    saveTriaged();
+    if(isSwipeSkip(archives[u])) unarchiveUrl(u);
+    pickSyncPush(u);
+  }
+  function unstar(u){
+    const committed = (shortlist[u] && shortlist[u].repo) || (DECISIONS.keep && DECISIONS.keep[u]);
+    if(committed){ unstarred.add(u); saveUnstar(); }
+    delete shortlist[u]; saveShortlist(shortlist);
+    if(triaged[u] && triaged[u].k==='keep'){ delete triaged[u]; saveTriaged(); }
+    pickSyncRemove(u);
+    // once the save is gone, a committed Skip may apply
+    const sk = DECISIONS.skip && DECISIONS.skip[u];
+    if(sk && !archives[u] && !unarchOverrides.has(u)){
+      archives[u] = {repo:true, code:sk.code||'', tags:['swipe-skip'], reason:sk.reason||'skipped in Plot Swipe', ts:sk.ts||0};
+      saveArchives(archives);
+    }
+  }
+  // Union: local stars, committed keeps, and local Keeps. Never the whole catalogue.
+  Object.entries(DECISIONS.keep||{}).forEach(([u,a])=>{
+    if(unstarred.has(u)) return;
+    if(!shortlist[u]) shortlist[u] = {tags:(a.tags&&a.tags.length)?a.tags:['swipe-keep'], reason:a.reason||'', ts:a.ts||0, repo:true};
+  });
+  Object.entries(triaged).forEach(([u,a])=>{
+    if(!a || a.k!=='keep' || unstarred.has(u) || shortlist[u]) return;
+    shortlist[u] = {tags:['triage-keep'], reason:'', ts:a.ts||0};
+  });
+  Object.keys(shortlist).forEach(u=>{
+    if(unstarred.has(u)){ delete shortlist[u]; return; }
+    if(!triaged[u] || triaged[u].k!=='keep') triaged[u] = {k:'keep', ts:shortlist[u].ts||0};
+  });
+  saveShortlist(shortlist); saveTriaged();
+  let appliedSkip = false;
+  Object.entries(DECISIONS.skip||{}).forEach(([u,a])=>{
+    if(unarchOverrides.has(u) || archives[u]) return;
+    if(shortlist[u]) return;   // an explicit save wins over Skip
+    archives[u] = {repo:true, code:a.code||'', tags:['swipe-skip'], reason:a.reason||'skipped in Plot Swipe', ts:a.ts||0};
+    appliedSkip = true;
+  });
+  if(appliedSkip) saveArchives(archives);
 
   // promote modal
   const promoteBg = document.getElementById('promoteBg');
@@ -2076,11 +2176,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   document.getElementById('cancelPromote').onclick=()=>promoteBg.classList.remove('show');
   document.getElementById('savePromote').onclick=()=>{
     if(!pendingPromoteUrl) return;
-    shortlist[pendingPromoteUrl]={tags:Array.from(pendingPromoteTags), reason:promoteReason.value.trim(), ts:Date.now()};
-    saveShortlist(shortlist);
+    markPick(pendingPromoteUrl, {tags:Array.from(pendingPromoteTags), reason:promoteReason.value.trim(), ts:Date.now()});
     promoteBg.classList.remove('show');
     refreshShortlistChip();
     render();
+    if(openDetailUrl===pendingPromoteUrl){ const row=DATA.find(x=>x.u===pendingPromoteUrl); if(row) openDetail(row); }
   };
   promoteBg.onclick=(e)=>{ if(e.target===promoteBg) promoteBg.classList.remove('show'); };
 
@@ -2985,7 +3085,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           applyRemoteArch(ra);
           archRef.on('value', s=>applyRemoteArch(s.val()||{}));
         }).catch(()=>{});
-        updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — changes now sync with '+(partner||'Siri')+'.','#7ce38b');
+        pickRef = db.ref('rooms/'+room+'/picks');
+        pickRef.once('value').then(ps=>{
+          const rp = ps.val()||{};
+          Object.keys(shortlist).forEach(u=>{ const k=dealKey(u); if(k && !(k in rp)) pickSyncPush(u); });
+          applyRemotePicks(rp);
+          pickRef.on('value', s=>applyRemotePicks(s.val()||{}));
+        }).catch(()=>{});
+        updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — deals, archives and picks sync with '+(partner||'Siri')+'.','#7ce38b');
       }).catch(e=>{ setSyncStatus('Connect failed: '+(e&&e.message||e)+' (check the databaseURL / rules)','#ff8080'); });
       localStorage.setItem('fb_config', JSON.stringify(cfgObj));
       localStorage.setItem('fb_room', room);
@@ -2993,7 +3100,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return true;
     }catch(e){ setSyncStatus('Bad config: '+(e&&e.message||e),'#ff8080'); return false; }
   }
-  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); }catch(e){} syncRef=null; archRef=null; localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
+  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); }catch(e){} syncRef=null; archRef=null; pickRef=null; localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
   document.getElementById('syncChip').onclick=()=>{
     document.getElementById('syncConfig').value = localStorage.getItem('fb_config')||'';
     document.getElementById('syncRoom').value = localStorage.getItem('fb_room')||'';
@@ -3398,6 +3505,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         total += (weights[cat] ?? 1) * delta;
       }
       r._rawR = total;
+      // SnowRecon rows carry a terrain score in r, not this weighted rubric.
+      if((r.rb||'').startsWith('src:snowrecon')){ r.r = r._r_base; r._rawR = r._r_base; continue; }
       const norm = Math.max(0, Math.min(100, total * (100 / SCORE_ANCHOR)));
       r.r = Math.round(norm * 10) / 10;
     }
@@ -3729,7 +3838,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     Object.entries(archives).forEach(([u,a])=>{ if(!a.repo){ const row=DATA.find(x=>x.u===u); local[u]={code:a.code||(row&&row.code)||'', tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()}; } });
     const stars = {};
     Object.entries(shortlist).forEach(([u,a])=>{ if(!a.repo){ const row=DATA.find(x=>x.u===u); stars[u]={code:(row&&row.code)||'', tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()}; } });
-    const txt = JSON.stringify({archives:local, stars}, null, 1);
+    // stars are the picks. Commit them into decisions.json "keep" (union with what's already there).
+    const txt = JSON.stringify({archives:local, stars, keep:stars}, null, 1);
     const n = Object.keys(local).length + Object.keys(stars).length;
     const btn = e.currentTarget;
     try { await navigator.clipboard.writeText(txt); btn.textContent = `✓ Copied ${Object.keys(local).length} archives + ${Object.keys(stars).length} stars: paste to Claude to save permanently`; }
@@ -3798,9 +3908,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   });
 
   // ---- 🃏 Triage: one listing at a time, keep / skip / maybe ----
-  const TRI_KEY='triaged_v1';
-  let triaged=(()=>{ try{ return JSON.parse(localStorage.getItem(TRI_KEY)||'{}'); }catch(e){ return {}; } })();
-  function saveTriaged(){ try{ localStorage.setItem(TRI_KEY, JSON.stringify(triaged)); }catch(e){} }
+  // triaged + shortlist are one pick list (see markPick). A shortlisted plot is a Keep.
   const triageBg=document.getElementById('triageBg'), triageCard=document.getElementById('triageCard');
   let tq=[], ti=0, tphoto=0, tstats={keep:0,skip:0,maybe:0};
   function currentViewRows(){
@@ -3849,10 +3957,22 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function triageAct(kind){
     const r=tq[ti]; if(!r) return;
-    triaged[r.u]={k:kind, ts:Date.now()}; saveTriaged(); tstats[kind]++;
-    if(kind==='keep'){ shortlist[r.u]={tags:['triage-keep'], reason:'', ts:Date.now()}; saveShortlist(shortlist); refreshShortlistChip(); }
-    else if(kind==='skip'){ archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()}); }
-    else if(kind==='maybe' && !isWatched(r.u)){ toggleWatch(r); }
+    tstats[kind]++;
+    if(kind==='keep'){
+      markPick(r.u, {tags: (shortlist[r.u]&&shortlist[r.u].tags&&shortlist[r.u].tags.length)?shortlist[r.u].tags:['triage-keep'], reason:(shortlist[r.u]&&shortlist[r.u].reason)||'', ts:Date.now()});
+      refreshShortlistChip();
+    } else if(kind==='skip'){
+      // an explicit save stays a pick; Skip does not un-star it
+      if(shortlist[r.u]){
+        triaged[r.u]={k:'keep', ts:shortlist[r.u].ts||Date.now()}; saveTriaged();
+      } else {
+        triaged[r.u]={k:'skip', ts:Date.now()}; saveTriaged();
+        archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()});
+      }
+    } else if(kind==='maybe'){
+      triaged[r.u]={k:'maybe', ts:Date.now()}; saveTriaged();
+      if(!isWatched(r.u)) toggleWatch(r);
+    }
     ti++; tphoto=0; drawTriage();
   }
   document.addEventListener('keydown', e=>{
