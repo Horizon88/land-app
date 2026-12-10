@@ -16,7 +16,9 @@ Fixes the error classes found in the Aug-2026 audit:
   5. upm recomputed from usd/m2 everywhere else (293 rows were inconsistent)
   6. ac recomputed from m2 (single source of truth)
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
-     fazwaz misparse), and rows with no coordinates (map app is coord-centric)
+     fazwaz misparse), and rows with no coordinates (map app is coord-centric).
+     SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
+     for price on purpose and must survive a clean.
 
 Idempotent: safe to re-run. Prints a summary of what changed.
 """
@@ -87,9 +89,10 @@ fixed = Counter()
 keep = []
 for r in d:
     usd = r.get('usd') or 0
-    # abandoned-ski overlay rows are point-of-interest data, not listings —
-    # they legitimately carry no price
-    is_poi = r.get('tp') == 'abandoned_ski' or (r.get('rb', '') or '').startswith('closed-ski')
+    # abandoned-ski rows and SnowRecon terrain candidates are not priced
+    # listings — they legitimately carry no ask
+    rb = r.get('rb', '') or ''
+    is_poi = r.get('tp') == 'abandoned_ski' or rb.startswith('closed-ski') or rb.startswith('src:snowrecon')
     if usd < 1000 and not is_poi:
         dropped['no_or_junk_price'] += 1
         continue

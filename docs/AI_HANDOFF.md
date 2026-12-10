@@ -144,6 +144,39 @@ python3 scripts/clean_listings.py
 git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 ```
 
+### 6b. SnowRecon winners (ski-terrain plots)
+
+Live ski-terrain plots from the private repo `Horizon88/snowrecon`
+(branch `codex/candidates-layer`) are merged as `src:snowrecon` land rows.
+They have no asking price. A re-run replaces only those rows. Ruled-out,
+rejected, audit-failed and unresolved plots stay out, including Montana
+Flint Creek (high US-scale score, still unresolved). The public app stores
+location, size and terrain metrics only — never owner names, addresses,
+registry (登記) records or liens.
+
+The daily refresh does **not** have access to the private repo. It re-merges
+the committed snapshot:
+
+```bash
+python3 scripts/snowrecon_merge.py
+python3 scripts/clean_listings.py   # src:snowrecon is exempt from the no-price drop
+```
+
+To pull newer winners, on a machine that can read SnowRecon:
+
+```bash
+python3 scripts/snowrecon_snapshot.py \
+  --repo /path/to/snowrecon \
+  --resort-csv /path/to/snowrecon/search-data/ski-resort-layer-2026-12-10/resort-ranking.csv \
+  --ref <commit sha>
+python3 scripts/snowrecon_merge.py
+```
+
+The snapshot reads `data/candidates.geojson` and keeps pins on the shortlist,
+ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
+passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
+app, open **🎿 SnowRecon** and then **🃏 Triage**.
+
 **Interpreting the delta:** `dotproperty_merge.py` fully *replaces* its own source each
 run, so its "new rows" count is inflated by re-churn — it is **not** all net-new market
 inventory. The signals that actually matter are the **nominee** and **distress**

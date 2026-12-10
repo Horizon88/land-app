@@ -1329,6 +1329,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.user_added },
     price_watch: { label:'📈 Price watch', desc:'Listings whose asking price is being tracked (docs/price_watch.json)',
       match:r=>!!PRICE_WATCH[r.u] },
+    snowrecon: { label:'🎿 SnowRecon', desc:'Live ski-terrain plots from SnowRecon scoring 70 or more. No asking price. Best score first. Ruled-out and unresolved plots are not here.',
+      match:r=>(r.rb||'').startsWith('src:snowrecon') },
     vienna_value: { label:'🏛 Vienna below-district', desc:'Vienna apartments 60-250 m², ≥15% under the district median $/m², not tenanted',
       match:r=>r.cf==='Austria' && r.tp==='apartment' && r.rg==='Wien' && (r.m2||0)>=60 && (r.m2||0)<=250 && le(r._ratio,0.85) && (r._ratio||1)>=0.35 && !(r.warn||[]).some(w=>/tenanted/.test(w)) },
   };
@@ -1346,7 +1348,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(state.gems) leaveGems();
     if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
     if(!state.hunt) _preHunt={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
+    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':key==='snowrecon'?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
     state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
     huntRow.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.hunt===key));
@@ -1474,8 +1476,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(state.fresh==='new' && !isNew(r)) return false;
       if(state.fresh==='cut' && !isCut(r)) return false;
       if(r.r < state.minR) return false;
-      if(r.upm > state.maxU) return false;
-      if(state.maxUsd != null && (r.usd||0) > state.maxUsd) return false;
+      // A missing price is not $0 and not over the cap. Japan/US terrain rows
+      // from SnowRecon have no ask; coercing usd/upm to 0 hid or mis-sorted them.
+      if(r.upm != null && r.upm > state.maxU) return false;
+      if(state.maxUsd != null && r.usd != null && r.usd > state.maxUsd) return false;
       // acres range applies only to land (penthouses have ac=0)
       if(tp === 'land'){
         if(state.minA!=null && r.ac < state.minA) return false;
@@ -1517,7 +1521,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function sortRows(rows){
     const k=state.sortKey, dir=state.sortAsc?1:-1;
-    const getV = (r) => k==='upa' ? (r.ac ? r.usd/r.ac : null) : r[k];
+    const getV = (r) => k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
     return rows.slice().sort((a,b)=>{
       const av=getV(a), bv=getV(b);
       if(av==null && bv==null) return 0;
@@ -1527,7 +1531,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return (av-bv)*dir;
     });
   }
-  function fmtUsd(n){ return '$'+(n||0).toLocaleString(); }
+  function fmtUsd(n){ if(n==null || n==='') return 'no ask'; return '$'+Number(n).toLocaleString(); }
   function ratingClass(r){ if(r>=90) return 's90'; if(r>=80) return 's80'; if(r>=70) return 's70'; if(r>=60) return 's60'; return ''; }
 
   // ---- pattern learning: derive flags from archives ----
@@ -1636,6 +1640,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(r.mt_score) h+=`<div class="gem-why" style="color:#b2f2bb">⛰ parcel ${r.mt_score}/100: ${r.mt_vert} m vertical, ${Math.round((r.mt_ski||0)*100)}% at 20-40°, ${Math.round((r.mt_north||0)*100)}% of that north-facing · ${r.mt_relief3} m relief within 3 km${r.mt_parcel&&r.mt_parcel.card?` · <a href="${r.mt_parcel.card}" target="_blank" rel="noopener">parcel ${r.mt_parcel.id} (${r.mt_parcel.acres} ac)</a>`:''}</div>`;
     if(r.rooftop_pool) h+=`<div class="gem-why" style="color:#a5d8ff">🏊 rooftop pool${r.building_floors?` · ${r.building_floors}-floor building`:''}: “${(r.pool_evidence||'').replace(/</g,'&lt;').slice(0,220)}” <span style="opacity:.7">(${r.pool_evidence_src||''})</span></div>`;
     if(r.cat_score) h+=`<div class="gem-why" style="color:#a5d8ff">🚜 cat-ski ${r.cat_score}/100: ${r.cat_vert} m vertical on the land, +${r.cat_vert3} m within 3 km, ${Math.round((r.cat_ski||0)*100)}% at 20-40° · snow belt: ${r.cat_snow}</div>`;
+    if((r.rb||'').startsWith('src:snowrecon') && r.desc) h+=`<div class="gem-why" style="color:#9fd4ff">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`;
     if(isNew(r)) h+=`<div class="gem-why" style="color:#7ce38b">🆕 new ${r.first_seen}</div>`;
     if(r.price_drops&&r.price_drops.length){ const d=r.price_drops[r.price_drops.length-1];
       h+=`<div class="gem-why" style="color:#ffb86c">📉 price cut ${d.date}: −${d.pct}%${r.total_drop_pct&&r.total_drop_pct!==d.pct?` (−${r.total_drop_pct}% total)`:''}${r.total_drop_pct>=50?' · verify: may be a different lot or a listing error':''}</div>`; }
@@ -1675,7 +1680,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${r.living_m2||r.m2} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(r.living_m2||r.m2||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
-        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':''):r.tp==='house'?(r.usd_per_sqft?'$'+r.usd_per_sqft+'/sf':(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':'')):(isTH&&r.baht_rai?'฿'+Math.round(r.baht_rai).toLocaleString():(r.ac?'$'+Math.round(r.usd/r.ac).toLocaleString():''))}</td>
+        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':''):r.tp==='house'?(r.usd_per_sqft?'$'+r.usd_per_sqft+'/sf':(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':'')):(isTH&&r.baht_rai?'฿'+Math.round(r.baht_rai).toLocaleString():(r.ac&&r.usd!=null?'$'+Math.round(r.usd/r.ac).toLocaleString():''))}</td>
         <td>${r.tp==='abandoned_ski'?'':(r.upm??'')}</td>
         <td>${r.tp==='abandoned_ski'?(r.closure_status==='closed'?'❄ closed':r.closure_status==='suspended'?'❄ susp':r.closure_status==='on hiatus'?'❄ hiatus':'❄'):fmtUsd(r.usd)}</td>
         <td>${r.tp==='abandoned_ski'?(r.year_closed?'cl. '+r.year_closed:''):r.v||''}</td>
@@ -1777,11 +1782,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   // ---- offer-message drafter (you send it yourself; comps-backed) ----
   const offerDraftBg = document.getElementById('offerDraftBg');
-  const _thb = n => '฿'+Math.round(n*36).toLocaleString();
-  const _usd = n => '$'+Math.round(n).toLocaleString();
+  const _thb = n => (n==null || Number.isNaN(+n)) ? '—' : '฿'+Math.round(n*36).toLocaleString();
+  const _usd = n => (n==null || Number.isNaN(+n)) ? '—' : '$'+Math.round(n).toLocaleString();
   function offerMessage(r){
     const fv = fairValue(r);
-    const target = fv ? (fv.overFair>1.0 ? fv.fair : fv.opening) : r.usd*0.85;
+    const target = fv ? (fv.overFair>1.0 ? fv.fair : fv.opening) : (r.usd!=null ? r.usd*0.85 : null);
+    if(target==null){
+      const en = `Hello — I'm a ready buyer interested in this land${r.rg?` at ${r.rg}`:''}${r.name?` (${r.name})`:''}.\n\nThere is no asking price on file. If it is for sale, send the price and I will reply with an offer.`;
+      return { fv:null, target:null, en, th:'', text: en };
+    }
     const perRaiThb = fv ? Math.round(fv.medUpm*1600*36) : null;
     const yrs = (r.days_on_market || (r.nominee&&r.nominee.dom) || 0)/365;
     const bits = [];
@@ -1865,6 +1874,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${r.deal&&r.deal.length?`<div class="detail-flag" style="background:#3a1a1a;color:#ff9090;border-color:#702030">⛔ <b>Deal-killer${r.deal.length>1?'s':''}</b>: ${r.deal.join(' · ')}</div>`:''}
       ${r.warn&&r.warn.length?`<div class="detail-flag">⚠ ${r.warn.join(' · ')}</div>`:''}
       ${r.perks&&r.perks.length?`<div class="detail-flag" style="background:#0f2a1a;color:#7ce8a8;border-color:#1e6a40">✓ ${r.perks.join(' · ')}</div>`:''}
+      ${(r.rb||'').startsWith('src:snowrecon')&&r.desc?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`:''}
       ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
       ${r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
       ${r.tp==='apartment'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏢 <b>${r.layout||(r.beds?r.beds+' rooms':'apartment')}</b> · ${r.living_m2||r.m2} m²${r.floor?` · floor ${r.floor}`:''}${r.year_built?` · built ${r.year_built}`:''}${r.upm?` · <b>$${Math.round(r.upm).toLocaleString()}/m²</b>`:''}${r.station?` · 🚉 ${r.station}${r.walk_min!=null?` ${r.walk_min} min walk`:''}`:''}${r.district?` · ${r.district}`:''}</div>`:''}
@@ -1902,9 +1912,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           ${r.wiki_jp?`<div><div class="k">wikipedia (ja)</div><div class="v"><a href="${r.wiki_jp}" target="_blank" style="color:#4fa3ff">view article →</a></div></div>`:''}
         ` : `
           <div><div class="k">size</div><div class="v">${r.ac==null&&r.m2==null?'<span style="color:var(--txt-dim)">not set</span>':(r.tp==='penthouse'?(r.m2||0).toLocaleString()+' m²':r.ac+' acres ('+(r.m2||0).toLocaleString()+' m²)')}${r.area_est?' <span style="color:var(--txt-dim)">· estimated</span>':''}</div></div>
-          <div><div class="k">price</div><div class="v">${r.lp?(isNaN(Number(r.lp))?r.lp:Number(r.lp).toLocaleString()+' '+r.cur):''} ${r.cur!=='USD'&&r.usd!=null?'· $'+r.usd.toLocaleString():''}</div></div>
+          <div><div class="k">price</div><div class="v">${r.usd==null && !r.lp ? 'no ask' : `${r.lp?(isNaN(Number(r.lp))?r.lp:Number(r.lp).toLocaleString()+' '+(r.cur||'')):''}${r.cur&&r.cur!=='USD'&&r.usd!=null?' · $'+r.usd.toLocaleString():''}`}</div></div>
           <div><div class="k">$/m²</div><div class="v">${r.upm!=null?'$'+r.upm:'—'}</div></div>
-          <div><div class="k">$/acre</div><div class="v">$${r.ac?Math.round(r.usd/r.ac).toLocaleString():'-'}</div></div>
+          <div><div class="k">$/acre</div><div class="v">${r.ac && r.usd!=null ? '$'+Math.round(r.usd/r.ac).toLocaleString() : '—'}</div></div>
           ${r.cf==='Thailand' && r.ac ? `<div><div class="k">$/rai</div><div class="v">$${Math.round(r.usd/(r.ac/0.3954)).toLocaleString()}<span style="color:#9aa3b2"> · ${Math.round(r.ac/0.3954).toLocaleString()} rai · ฿${Math.round(r.usd*36).toLocaleString()} total</span></div></div>` : ''}
         `}
         ${r.el?`<div><div class="k">elevation</div><div class="v">${r.el} m</div></div>`:''}
@@ -2217,7 +2227,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const rows=Object.keys(pkg).map(u=>DATA.find(x=>x.u===u)).filter(Boolean); if(!rows.length)return;
     const usd=rows.reduce((s,r)=>s+(r.usd||0),0), m2=rows.reduce((s,r)=>s+(r.m2||0),0);
     // combined opening: sum of each plot's suggested opening (fallback 12% under ask)
-    let openTot=0; rows.forEach(r=>{ const om=offerMessage(r); openTot += om?om.target:(r.usd*0.88); });
+    let openTot=0; rows.forEach(r=>{ const om=offerMessage(r); openTot += (om && om.target!=null) ? om.target : ((r.usd||0)*0.88); });
     const rai=m2/1600;
     const list=rows.map((r,i)=>`  ${i+1}. ${r.rg||''} — ${fmtUsd(r.usd)} (${r.ac||'?'} ac)`).join('\n');
     const en=`Hello — I'm interested in acquiring these ${rows.length} adjacent plots together as one purchase:\n\n${list}\n\nCombined they total ~${rai.toFixed(1)} rai. Buying the whole package, and as a cash buyer who can close via direct Land Office transfer, I'd like to offer ${_thb(openTot)} (about ${_usd(openTot)}) for all of them together. Happy to discuss.`;
