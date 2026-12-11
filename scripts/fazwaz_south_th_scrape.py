@@ -1,37 +1,47 @@
 """FazWaz Southern Thailand — land listings with distress detection.
 
-List page: /land-for-sale/thailand/<province> — 30 listing URLs per page
-Detail page has price/size/lat/lng/description/view.
+www.fazwaz.com (and fazwaz.co.th) answers a datacenter IP with a Cloudflare
+challenge, including the relay's plain fetch and /graphql. The relay's headless
+browser (?render=1) solves that challenge and returns the server-rendered search
+page. Each page's JSON-LD ItemList already has url, price (THB), size (m²),
+coordinates and locality, so detail pages are not fetched (each render is
+several seconds, and the relay's browser budget is about 10 minutes a day).
 
-Distress keywords scanned in title + description:
-  urgent, quick sale, must sell, motivated seller, forced sale, distressed,
-  reduced, price drop, price reduction, foreclosure, bank owned, below market,
-  desperate, cash only, needs to sell, relocation, divorce sale, estate sale
+Three pages per province (30 listings a page, the same depth as the old HTML
+scraper). Phuket alone lists ~1,000 plots; raising the cap spends the render
+budget the daily routine also uses to open candidate listings.
 
-Any hit → distress bump.
+Writes /tmp/fazwaz_south.json and /tmp/fazwaz_south_health.json.
 """
-import json, re, subprocess, sys, time, urllib.parse, os
+import json, os, re, sys, time, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 RELAY = "https://landrelay.flag-theory.workers.dev"
+OUT = "/tmp/fazwaz_south.json"
+HEALTH = "/tmp/fazwaz_south_health.json"
+MAX_PAGES = 3
+USD_PER_THB = 1 / 36.0
 
-# Southern Thailand provinces (coastal)
+# Each place is (label, [slugs to try], lat, lng). FazWaz dropped the old top-level
+# island slugs (koh-samui, phang-nga, koh-lanta all 404). Islands now sit under the
+# province: surat-thani/ko-samui (536 plots), krabi/ko-lanta (49). The first slug
+# that is not a 404 is used.
 PROVINCES = [
-    ("Phuket",      "phuket",       7.90,  98.36),
-    ("Krabi",       "krabi",        8.06,  98.92),
-    ("Phang Nga",   "phang-nga",    8.45,  98.53),
-    ("Surat Thani", "surat-thani",  9.13,  99.33),
-    ("Trang",       "trang",        7.56,  99.62),
-    ("Songkhla",    "songkhla",     7.20, 100.60),
-    ("Ranong",      "ranong",       9.97,  98.63),
-    ("Chumphon",    "chumphon",    10.50,  99.18),
-    ("Nakhon Si Thammarat", "nakhon-si-thammarat", 8.43, 99.96),
-    ("Pattani",     "pattani",      6.87, 101.25),
-    ("Satun",       "satun",        6.62, 100.07),
-    # Islands typically shown as their own regions
-    ("Koh Samui",   "koh-samui",    9.51, 100.02),
-    ("Koh Phangan", "koh-phangan",  9.75, 100.03),
-    ("Koh Lanta",   "koh-lanta",    7.63,  99.08),
-    ("Koh Yao",     "koh-yao",      8.02,  98.60),
+    ("Phuket",      ["phuket"],                    7.90,  98.36),
+    ("Krabi",       ["krabi"],                     8.06,  98.92),
+    ("Phang Nga",   ["phangnga", "khao-lak", "phang-nga"], 8.45, 98.53),
+    ("Surat Thani", ["surat-thani"],               9.13,  99.33),
+    ("Trang",       ["trang"],                     7.56,  99.62),
+    ("Songkhla",    ["songkhla"],                  7.20, 100.60),
+    ("Ranong",      ["ranong"],                    9.97,  98.63),
+    ("Chumphon",    ["chumphon"],                 10.50,  99.18),
+    ("Nakhon Si Thammarat", ["nakhon-si-thammarat"], 8.43, 99.96),
+    ("Pattani",     ["pattani"],                   6.87, 101.25),
+    ("Satun",       ["satun"],                     6.62, 100.07),
+    ("Koh Samui",   ["surat-thani/ko-samui", "surat-thani/koh-samui"], 9.51, 100.02),
+    ("Koh Phangan", ["surat-thani/ko-phangan", "surat-thani/koh-phangan"], 9.75, 100.03),
+    ("Koh Lanta",   ["krabi/ko-lanta", "krabi/koh-lanta"], 7.63, 99.08),
+    ("Koh Yao",     ["krabi/ko-yao", "phangnga/ko-yao", "phang-nga/ko-yao"], 8.02, 98.60),
 ]
 
 DISTRESS_PATS = [
@@ -55,140 +65,211 @@ DISTRESS_PATS = [
     (r'\bestate\s*sale\b', 'estate-sale+15'),
     (r'\bfire\s*sale\b', 'fire-sale+25'),
     (r'\bliquidation\b', 'liquidation+25'),
+    (r'ขายด่วน|ลดราคา|ขายถูก', 'thai-urgent+12'),
 ]
 
-def via_relay(url, timeout=35):
-    api = f"{RELAY}/?url={urllib.parse.quote(url, safe='')}"
+def render(url, wait=5000, timeout=45):
+    """Return HTML from the relay's browser, or '' if it is still a challenge page."""
+    import subprocess
+    api = f"{RELAY}/?render=1&wait={wait}&url={urllib.parse.quote(url, safe='')}"
     try:
-        p = subprocess.run(["curl","-sk","--compressed","-m",str(timeout),api],
-                          capture_output=True, timeout=timeout+5)
-        return p.stdout.decode("utf-8", errors="replace")
+        p = subprocess.run(["curl", "-skL", "--compressed", "-m", str(timeout), api],
+                           capture_output=True, timeout=timeout + 8)
+        body = p.stdout.decode("utf-8", "replace")
     except Exception:
         return ""
+    if not body or len(body) < 200:
+        return ""
+    if body.startswith("Relay error") or "Rate limit exceeded" in body[:400]:
+        return ""
+    if "Just a moment" in body[:4000] or "cf-browser-verification" in body[:4000]:
+        return ""
+    if "Establishing a secure connection" in body[:2500]:
+        return ""
+    return body
 
-def parse_list_urls(body):
-    """Return sorted list of unique detail URLs from search results."""
-    return sorted(set(re.findall(r'href="(https?://www\.fazwaz\.com/property-sales/[^"]*-u\d+)"', body)))
-
-def parse_detail(url, timeout=30):
-    """Extract price, size, coords, description, distress markers."""
-    body = via_relay(url, timeout)
-    if not body or len(body) < 50000:
-        return None
-    # Title from <title>
-    m_t = re.search(r'<title>([^<]+)</title>', body)
-    title = m_t.group(1) if m_t else ""
-    # Price from title format: "Land for Sale in Ao Nang, Krabi for $2,970,000 | U1990393"
-    m_p = re.search(r'for\s*\$([\d,]+)', title)
-    price = int(m_p.group(1).replace(",","")) if m_p else None
-    # Size from body: "5,254 SqM" or "3.28 Rai"
-    m_sqm = re.search(r'([\d,.]+)\s*SqM', body)
-    sqm = None
-    if m_sqm:
-        try: sqm = float(m_sqm.group(1).replace(",",""))
-        except: pass
-    if not sqm:
-        m_rai = re.search(r'([\d,.]+)\s*Rai\b', body, re.I)
-        if m_rai:
-            try: sqm = float(m_rai.group(1).replace(",","")) * 1600
-            except: pass
-    # Coords — lat="X" lng="Y"
-    lat = lng = None
-    m_c = re.search(r'lat="([-\d.]+)".{0,60}?lng="([-\d.]+)"', body, re.S)
-    if m_c:
+def parse_list(html):
+    """(items, numberOfItems, found_itemlist) from the search page's JSON-LD."""
+    items, total = [], None
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
         try:
-            la, lo = float(m_c.group(1)), float(m_c.group(2))
-            if 5 < la < 21 and 95 < lo < 106:  # Thailand bounds
-                lat, lng = la, lo
-        except: pass
-    # Description — search whole body for distress keywords
-    text = body.lower()
-    distress_hits = []
-    distress_bonus = 0
+            data = json.loads(m.group(1))
+        except Exception:
+            continue
+        graph = data.get("@graph") if isinstance(data, dict) else None
+        nodes = graph if isinstance(graph, list) else [data]
+        for g in nodes:
+            if not isinstance(g, dict) or g.get("@type") != "ItemList":
+                continue
+            total = g.get("numberOfItems")
+            for el in g.get("itemListElement") or []:
+                item = el.get("item") if isinstance(el, dict) else None
+                if isinstance(item, dict) and item.get("url"):
+                    items.append(item)
+            return items, total, True
+    return items, total, False
+
+def distress_of(text):
+    hits, bonus = [], 0
+    low = (text or "").lower()
     for pat, tag in DISTRESS_PATS:
-        if re.search(pat, text):
-            distress_hits.append(tag)
-            distress_bonus += int(tag.rsplit("+",1)[1])
-    # Cap distress bonus at 60 so a single listing doesn't dominate
-    if distress_bonus > 60:
-        distress_bonus = 60
-    # Extract first image
-    m_img = re.search(r'src="(https://cdn\.fazwaz\.com/[^"]+\.(?:jpg|jpeg|webp))', body)
-    img = m_img.group(1) if m_img else ""
+        if re.search(pat, low, re.I):
+            hits.append(tag)
+            bonus += int(tag.rsplit("+", 1)[1])
+    return hits, min(bonus, 60)
+
+def to_row(item, province, lat0, lng0):
+    url = item.get("url") or ""
+    m = re.search(r"-u(\d+)$", url.split("?")[0])
+    if not m:
+        return None
+    offers = item.get("offers") or {}
+    try:
+        price = float(str(offers.get("price")).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+    cur = (offers.get("priceCurrency") or "THB").upper()
+    if cur == "THB":
+        price_thb, price_usd = int(price), round(price * USD_PER_THB)
+    elif cur == "USD":
+        price_usd, price_thb = int(price), int(round(price / USD_PER_THB))
+    else:
+        return None
+    size = item.get("floorSize") or {}
+    try:
+        sqm = float(size.get("value"))
+    except (TypeError, ValueError):
+        sqm = None
+    if not sqm or sqm < 40:
+        return None
+    geo = item.get("geo") or {}
+    try:
+        lat, lng = float(geo.get("latitude")), float(geo.get("longitude"))
+        real = 5 < lat < 21 and 95 < lng < 106
+    except (TypeError, ValueError):
+        lat = lng = None
+        real = False
+    if not real:
+        lat, lng = lat0, lng0
+    addr = item.get("address") or {}
+    img = item.get("image") or ""
+    if isinstance(img, list):
+        img = img[0] if img else ""
+    if isinstance(img, dict):
+        img = img.get("url") or ""
+    name = re.sub(r"\s+", " ", item.get("name") or "").strip()
+    desc = item.get("description") or ""
+    hits, bonus = distress_of(f"{name} {desc}")
     return {
-        "url": url,
-        "id": url.rsplit("-u",1)[-1],
-        "title": title[:160],
-        "price_usd": price,
+        "url": url.split("?")[0],
+        "id": m.group(1),
+        "title": name[:160],
+        "province": province,
+        "locality": (addr.get("addressLocality") or "")[:40],
+        "price_thb": price_thb,
+        "price_usd": price_usd,
         "sqm": sqm,
         "lat": lat, "lng": lng,
-        "img": img,
-        "distress_hits": distress_hits,
-        "distress_bonus": distress_bonus,
+        "coord_real": real,
+        "img": img if isinstance(img, str) else "",
+        "distress_hits": hits,
+        "distress_bonus": bonus,
     }
 
+def fetch_page(slug, page):
+    """(items, total, error). error is '404', a failure string, or None."""
+    url = f"https://www.fazwaz.com/land-for-sale/thailand/{slug}"
+    if page > 1:
+        url += f"?page={page}"
+    html = ""
+    for i, wait in enumerate((5000, 8000, 8000)):
+        html = render(url, wait=wait)
+        if html and ("404 | FazWaz" in html[:3000] or "<title>404" in html[:3000]):
+            return [], None, "404"
+        items, total, found = parse_list(html) if html else ([], None, False)
+        if found:
+            return items, total, None
+        time.sleep(12 if i else 3)   # a 429 from the relay's browser clears if we wait
+    return None, None, "no page (Cloudflare challenge or relay render down)"
+
+def _absorb(rows, seen, items, province, lat0, lng0):
+    new = 0
+    for item in items or []:
+        rec = to_row(item, province, lat0, lng0)
+        if not rec or rec["id"] in seen:
+            continue
+        seen.add(rec["id"])
+        rows.append(rec)
+        new += 1
+    return new
+
+def scrape_province(name, slugs, lat0, lng0):
+    rows, seen, listed, pages, err, slug = [], set(), None, 0, None, None
+    for candidate in slugs:
+        items, total, error = fetch_page(candidate, 1)
+        if error == "404":
+            err = "404"
+            continue
+        if error:
+            err = error
+            continue
+        slug = candidate
+        listed = total
+        pages = 1
+        _absorb(rows, seen, items, name, lat0, lng0)
+        err = None
+        break
+    if not slug:
+        h = {"listed": 0, "pages": 0, "kept": 0, "real_coord": 0, "slugs": slugs}
+        # a removed region URL is not a broken scrape; a challenge page is
+        if err != "404":
+            h["error"] = err or "no page (Cloudflare challenge or relay render down)"
+        else:
+            h["note"] = "no listing region at " + ", ".join(slugs)
+        return rows, h
+    for page in range(2, MAX_PAGES + 1):
+        if listed is not None and len(rows) >= listed:
+            break
+        items, total, error = fetch_page(slug, page)
+        pages = page
+        if error:
+            err = f"p{page}: {error}"
+            break
+        if listed is None:
+            listed = total
+        new = _absorb(rows, seen, items, name, lat0, lng0)
+        if not items or len(items) < 20 or new == 0:
+            break
+        time.sleep(0.5)
+    h = {"listed": listed, "pages": pages, "kept": len(rows), "slug": slug,
+         "real_coord": sum(1 for r in rows if r.get("coord_real"))}
+    # a dead last page is fine once we already hold the count the first page advertised
+    if err and listed and len(rows) >= 0.9 * listed:
+        err = None
+    if err:
+        h["error"] = err
+    return rows, h
+
+def main():
+    only = set(sys.argv[1:])
+    out, health = {}, {}
+    if only and os.path.exists(OUT):
+        for r in json.load(open(OUT)):
+            if r.get("province") not in only:
+                out[r["id"]] = r
+        if os.path.exists(HEALTH):
+            health = {k: v for k, v in json.load(open(HEALTH)).items() if k not in only}
+    specs = [p for p in PROVINCES if not only or p[0] in only]
+    # one render at a time: two at once trips the relay's browser rate limit
+    with ThreadPoolExecutor(max_workers=1) as ex:
+        for (name, slugs, lat0, lng0), (rows, h) in zip(specs, ex.map(lambda s: scrape_province(*s), specs)):
+            health[name] = h
+            for r in rows:
+                out[r["id"]] = r
+            print(f"  {name:>22}: {h}", file=sys.stderr, flush=True)
+    json.dump(list(out.values()), open(OUT, "w"), ensure_ascii=False)
+    json.dump(health, open(HEALTH, "w"), indent=1, ensure_ascii=False)
+    print(f"TOTAL {len(out)} FazWaz south rows -> {OUT}", file=sys.stderr)
+
 if __name__ == "__main__":
-    out_path = "/tmp/fazwaz_south.json"
-    existing = {}
-    if os.path.exists(out_path):
-        for r in json.load(open(out_path)):
-            existing[r["id"]] = r
-        print(f"loaded {len(existing)} existing", file=sys.stderr)
-
-    all_urls = []
-    for prov_name, slug, lat0, lng0 in PROVINCES:
-        seen = set()
-        for page in range(1, 4):
-            u = f"https://www.fazwaz.com/land-for-sale/thailand/{slug}"
-            if page > 1: u += f"?page={page}"
-            body = via_relay(u, timeout=30)
-            if not body or len(body) < 30000: continue
-            urls = parse_list_urls(body)
-            new = [x for x in urls if x not in seen]
-            for x in new: seen.add(x)
-            all_urls.extend([(x, prov_name, lat0, lng0) for x in new])
-            print(f"  {prov_name:>22} p{page}: {len(urls)} listings ({len(new)} new)", file=sys.stderr)
-            if len(urls) < 15: break
-            time.sleep(0.3)
-
-    # Dedup by URL
-    seen_urls = set(); dedup = []
-    for tup in all_urls:
-        if tup[0] in seen_urls: continue
-        seen_urls.add(tup[0])
-        dedup.append(tup)
-    print(f"\ntotal unique urls: {len(dedup)}", file=sys.stderr)
-
-    # Detail fetch (skip if already cached with real coords)
-    results = []
-    for i, (u, prov, lat0, lng0) in enumerate(dedup):
-        lid = u.rsplit("-u",1)[-1]
-        if lid in existing and existing[lid].get("lat") and existing[lid].get("price_usd"):
-            r = existing[lid].copy()
-            r["province"] = prov
-            results.append(r)
-            continue
-        parsed = parse_detail(u, timeout=30)
-        if not parsed:
-            time.sleep(0.15)
-            continue
-        parsed["province"] = prov
-        parsed["fb_lat"] = lat0
-        parsed["fb_lng"] = lng0
-        if not parsed["lat"]:
-            parsed["lat"] = lat0; parsed["lng"] = lng0
-        results.append(parsed)
-        if i and i % 15 == 0:
-            json.dump(results, open(out_path, "w"), ensure_ascii=False)
-            n_dist = sum(1 for r in results if r.get("distress_bonus"))
-            print(f"  detail {i}/{len(dedup)} (distressed so far: {n_dist})", file=sys.stderr)
-        time.sleep(0.15)
-
-    json.dump(results, open(out_path, "w"), ensure_ascii=False)
-    n_p = sum(1 for r in results if r.get("price_usd"))
-    n_ac = sum(1 for r in results if r.get("sqm"))
-    n_c = sum(1 for r in results if r.get("lat") and r["lat"] != r.get("fb_lat"))
-    n_d = sum(1 for r in results if r.get("distress_bonus"))
-    print(f"\ndone. {len(results)} saved (price: {n_p}, sqm: {n_ac}, real coord: {n_c}, distressed: {n_d})", file=sys.stderr)
-    from collections import Counter
-    print(dict(Counter(r["province"] for r in results).most_common()), file=sys.stderr)
+    main()

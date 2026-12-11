@@ -114,10 +114,23 @@ Common fields:
 ## 6. Refresh — how to pull new listings
 
 Pipeline per Thai source is **scrape → merge**, then global **nominee scan → nominee
-merge → clean**. All scrapers proxy through a Cloudflare Worker relay
-(`https://landrelay.flag-theory.workers.dev/?url=<encoded>`; add `&render=1&wait=N`
+merge → clean**. The daily run is `python3 scripts/th_daily.py` (see `scripts/th_daily_task.md`).
+
+How each Thai source is fetched (as of 2026-12-11; the old "relay GET the HTML" path is dead):
+
+- **PropertyHub** — `POST https://api.propertyhub.in.th/graphql`. The province HTML is behind
+  Bunny Shield; direct curl and the relay (including `render=1`) only get the challenge page.
+- **FazWaz** — datacenter IPs get a Cloudflare challenge on the HTML, `/graphql` and the sitemap.
+  `scripts/fazwaz_south_th_scrape.py` uses the relay's headless browser
+  (`https://landrelay.flag-theory.workers.dev/?render=1&wait=5000&url=...`) and reads JSON-LD.
+  That burns the ~10 min/day render budget; keep it to list pages.
+- **BAM** — `POST https://bam-bo-api-prd.bam.co.th/api/v3/properties/search/list` with
+  `{"page", "pageSize": 50, "assetType": "land"|"commercial"|"condominium"}`. No browser.
+
+The Cloudflare Worker relay is still
+`https://landrelay.flag-theory.workers.dev/?url=<encoded>` for other scrapers; add `&render=1&wait=N`
 for JS pages, but that burns a ~10 min/day browser-rendering budget — avoid unless
-needed). From repo root:
+needed. From repo root:
 
 ```bash
 # 1. clear caches for a genuine fresh fetch, snapshot current URLs to diff
@@ -195,8 +208,8 @@ The one active acquisition. Saved in `docs/saved_plots.json`.
   e.g. Kabin Buri / Chachoengsao). Ignore those for a coastal-view hunt.
 - **DotProperty syndicates FazWaz** — same plot, different URL; the merge dedups by
   coords+price, but expect churn in its row count.
-- Lazudi and BAM (bank-repossession) are captcha/SPA-walled → use the browser
-  extension capture flow, not the relay.
+- Lazudi is captcha-walled → use the browser extension capture flow, not the relay.
+  BAM's NPA list is the public JSON API above, not the SPA HTML.
 
 ## 9. Rules that must not be broken
 
