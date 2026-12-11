@@ -1,0 +1,205 @@
+"""Replace src:snowrecon rows in docs/listings.json from the committed snapshot.
+
+A re-run deletes the previous SnowRecon rows and writes the current snapshot.
+Every other listing is copied byte for byte, so a refresh cannot reshuffle or
+rewrite the rest of the inventory.
+
+    python3 scripts/snowrecon_merge.py
+    python3 scripts/clean_listings.py   # snowrecon rows are exempt from the no-price drop
+
+The snapshot (data/snowrecon_winners.json) is the input. Refreshing it from
+the private SnowRecon repo is documented in docs/AI_HANDOFF.md.
+"""
+import hashlib, json, os, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+LISTINGS = os.path.join(ROOT, "docs", "listings.json")
+SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
+SRC = "src:snowrecon"
+MIN_SCORE = 70.0
+
+_CC = {"Japan": "JP", "USA": "US"}
+_B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+
+def plot_code(url, cf):
+    """Same stable code clean_listings.py assigns, so a later clean does not churn it."""
+    n = int(hashlib.blake2b((url or "").encode(), digest_size=8).hexdigest(), 16)
+    s = ""
+    for _ in range(6):
+        s = _B32[n % 32] + s
+        n //= 32
+    return f"{_CC.get(cf, 'XX')}-{s}"
+
+
+def maps_url(lat, lon, pid):
+    return f"https://www.google.com/maps?q={lat:.5f},{lon:.5f}#{pid}"
+
+
+def describe(p):
+    bits = [f"SnowRecon {p['score']}/100"]
+    if p.get("drop_m") is not None:
+        d = f"{_n(p['drop_m'])} m drop"
+        if p.get("strict_drop_m") is not None:
+            d += f" ({_n(p['strict_drop_m'])} m strict)"
+        bits.append(d)
+    if p.get("core_ha") is not None:
+        bits.append(f"{_n(p['core_ha'])} ha core")
+    if p.get("area_ha") is not None:
+        bits.append(f"{_n(p['area_ha'])} ha")
+    if p.get("access_m") is not None:
+        bits.append(f"road {_n(p['access_m'])} m")
+    if p.get("snow_cm") is not None:
+        bits.append(f"snow {_n(p['snow_cm'])} cm")
+    if p.get("winter"):
+        bits.append("winter access: " + p["winter"])
+    if p.get("winter_demoted"):
+        bits.append("nearest road not plowed in winter")
+    if p.get("weaker"):
+        bits.append("under 250 m vertical (weaker pass)")
+    if p.get("ski_status"):
+        bits.append("ski area " + p["ski_status"])
+    if p.get("kind") == "protection_forest":
+        bits.append("protection-forest openness screen passed")
+    return " · ".join(bits)
+
+
+def _n(v):
+    v = float(v)
+    return str(int(v)) if v == int(v) else str(round(v, 1))
+
+
+def row_from(p, url):
+    ha = p.get("area_ha")
+    m2 = int(round(ha * 10000)) if ha else None
+    ac = round(m2 / 4046.86, 3) if m2 else None
+    # The table and the Triage heading show `a`, so this is the plot name
+    # (the town is already in the description and, for the US, in `rg`).
+    label = p["name"]
+    if p["country"] == "USA" and label.startswith(p["region"] + " "):
+        label = label[len(p["region"]) + 1 :]
+    image = (p.get("image") or "").strip()
+    row = {
+        "tp": "land",
+        "cf": p["country"],
+        "rg": p["region"],
+        "a": label[:40],
+        "name": p["name"],
+        "ac": ac,
+        "m2": m2,
+        "lat": round(float(p["lat"]), 5),
+        "lon": round(float(p["lon"]), 5),
+        "r": round(float(p["score"]), 1),
+        "rb": SRC,
+        "u": url,
+        "v": "mountain",
+        "t": "Terrain candidate (no ask)",
+        "desc": describe(p),
+        "imgs": [image] if image else [],
+        "alpine": True,
+        "foreign_friction": 0,
+        "code": plot_code(url, p["country"]),
+        "snowrecon_id": p["id"],
+    }
+    if p.get("kind") in ("ski_resort", "old_ski_area"):
+        row["ski_km"] = 0
+        row["ski_r"] = p["name"]
+    # No price fields. An ask is not known for these terrain candidates.
+    return {k: v for k, v in row.items() if v is not None and v != ""}
+
+
+def winners(doc):
+    plots = doc.get("plots") or []
+    out, seen = [], set()
+    for p in plots:
+        if (p.get("status") or "").lower() != "live":
+            print(f"skip {p.get('id')}: status {p.get('status')!r}", file=sys.stderr)
+            continue
+        try:
+            score = float(p["score"])
+        except (KeyError, TypeError, ValueError):
+            print(f"skip {p.get('id')}: no score", file=sys.stderr)
+            continue
+        if score < MIN_SCORE:
+            print(f"skip {p.get('id')}: score {score} < {MIN_SCORE}", file=sys.stderr)
+            continue
+        if p.get("country") not in ("Japan", "USA") or not p.get("region"):
+            print(f"skip {p.get('id')}: missing country/region", file=sys.stderr)
+            continue
+        url = maps_url(float(p["lat"]), float(p["lon"]), p["id"])
+        if url in seen:
+            print(f"skip {p.get('id')}: duplicate url", file=sys.stderr)
+            continue
+        seen.add(url)
+        out.append(row_from(p, url))
+    return out
+
+
+def raw_objects(text):
+    dec = json.JSONDecoder()
+    i = 0
+    n = len(text)
+    while i < n and text[i] in " \n\t":
+        i += 1
+    if i >= n or text[i] != "[":
+        sys.exit("listings.json is not a JSON array")
+    i += 1
+    objs = []
+    while True:
+        while i < n and text[i] in " \n\t,":
+            i += 1
+        if i >= n or text[i] == "]":
+            break
+        obj, end = dec.raw_decode(text, i)
+        objs.append((text[i:end], obj))
+        i = end
+    return objs
+
+
+def is_snow(obj):
+    return SRC in (obj.get("rb") or "")
+
+
+def main():
+    doc = json.load(open(SNAPSHOT, encoding="utf-8"))
+    rows = winners(doc)
+    if not rows:
+        sys.exit("no SnowRecon winners to merge")
+    blob = json.dumps(rows, ensure_ascii=False)
+    for banned in ("登記", "根抵当", "owner", "Owner", "lien"):
+        if banned in blob:
+            sys.exit(f"refusing to merge: output contains {banned!r}")
+    for r in rows:
+        if "usd" in r or "upm" in r or "lp" in r:
+            sys.exit(f"refusing to merge: {r['snowrecon_id']} has a price")
+
+    text = open(LISTINGS, encoding="utf-8").read()
+    objs = raw_objects(text)
+    kept = [(raw, obj) for raw, obj in objs if not is_snow(obj)]
+    removed = len(objs) - len(kept)
+    parts = ["["]
+    for i, (raw, _) in enumerate(kept):
+        if i:
+            parts.append(",")
+        parts.append(raw)
+    for r in rows:
+        parts.append(",")
+        parts.append(json.dumps(r, ensure_ascii=False, separators=(",", ":")))
+    parts.append("]")
+    new = "".join(parts)
+    # The previous non-snowrecon objects must survive unchanged.
+    rebuilt_old = "[" + ",".join(raw for raw, _ in kept) + "]"
+    old_only = "[" + ",".join(raw for raw, obj in objs if not is_snow(obj)) + "]"
+    if rebuilt_old != old_only:
+        sys.exit("internal error: existing listings were not preserved")
+    open(LISTINGS, "w", encoding="utf-8").write(new)
+    print(
+        f"snowrecon: removed {removed}, wrote {len(rows)}, total {len(kept) + len(rows)}",
+        file=sys.stderr,
+    )
+    for r in rows:
+        print(f"  {r['r']:5.1f}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

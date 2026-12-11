@@ -72,6 +72,9 @@ jobs:
         run: python3 scripts/catski_ak.py docs/listings.json
         continue-on-error: true
 
+      - name: SnowRecon terrain winners
+        run: python3 scripts/snowrecon_merge.py
+
       - name: Clean, price history, price watch
         run: |
           python3 scripts/clean_listings.py

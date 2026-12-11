@@ -1,0 +1,177 @@
+[
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ang-thong-surat-thani-u5346427",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "Still for sale at ฿10,500,000 (not the $20,000 we had stored), 2,164 m², chanote, Thai/company ownership; no price cut, so the low price per m² came from the wrong stored price"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1677888",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿10,950,000, 844 m², chanote; only one 16% cut back in Jul 2025 and the listing hasn't been updated since Jun 2025, so it's stale"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1676978",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "Same seller as U1677888: ฿9,950,000, 792 m², chanote; 17% cut in Jul 2025, not updated since Jun 2025"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u5661911",
+  "source": "fazwaz",
+  "decision": "added",
+  "reason": "฿150,000,000 (cut from ฿220M on 8 Nov 2026, −32%), 22,400 m² (14 rai), chanote, company-held, hilltop oceanfront"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-maenam-surat-thani-u5592691",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿15,000,000, 5,100 m² (title says 3.75 rai), chanote, mountain view; no price cut and last confirmed Dec 2025"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-don-sak-surat-thani-u5363902",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿7,900,000, 4,532 m² (2.83 rai), chanote, Don Sak mainland, Thai/company ownership; no price cut, updated Nov 2026"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1641092",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿55,000,000, 4,800 m² (3 rai), chanote, Bo Phut sea view; no price cut, last confirmed Jan 2026"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-sala-dan-krabi-u1064730",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿46,200,000, 6,720 m² (4.2 rai) Ko Lanta beachfront, chanote; no price cut and not updated since Mar 2022, likely stale"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-mai-khao-phuket-u1852250",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿410,843,625, 100,800 m² (63 rai), chanote, Mai Khao; no price cut (฿4,076/m²), agent listing updated Oct 2026"
+ },
+ {
+  "date": "2026-12-07",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-na-kluea-pattaya-u1888941",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿410,000,000, 23,672 m² Koh Larn beachfront, chanote; no price cut, not updated since Jul 2024; green zone (2 floors, 8 m height limit); listing promotes company-to-company transfer"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1169034",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿595,000,000, 11,200 m² (7 rai) beachfront near Choeng Mon; no price cut (฿53,125/m²); page says chanote but the description lists six Nor Sor 3 Gor plots"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-taling-ngam-surat-thani-u1646144",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿33,000,000, 2,372 m² (1.48 rai) beachfront, Nor Sor 3 Gor; no price cut, last confirmed Jan 2026"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-kaeo-phuket-u1112856",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿481,736,842, 91,200 m² (57 rai), chanote, on the bypass road; no price cut (฿5,282/m²)"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-kathu-phuket-u392473",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿380,000,000, 64,000 m² (40 rai), chanote, partly built structures; no price cut, listed since Feb 2020"
+ },
+ {
+  "date": "2026-12-08",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-pa-khlok-phuket-u1727512",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿149,778,750, 43,572 m² (27.2 rai), chanote, green zone; no price cut (฿3,438/m²)"
+ },
+ {
+  "date": "2026-12-09",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1997905",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿9,900,000, 376 m² with 4 rental apartments near Chalong, chanote; only a 6% cut in Dec 2025"
+ },
+ {
+  "date": "2026-12-09",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u1631694",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿16,500,000, 24,048 m² (15 rai), chanote, company-held, 'urgent sale' at ฿1.1M a rai (8% cut Apr 2024); not confirmed since Apr 2024, so availability unknown; worth a call to the owner"
+ },
+ {
+  "date": "2026-12-09",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-libong-trang-u5358421",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿9,900,000, 17,600 m² (11 rai) beachfront on Ko Libong, Nor Sor 3 Gor; no price cut, not confirmed since Apr 2025"
+ },
+ {
+  "date": "2026-12-09",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1410362",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿678,262,500, 24,000 m² (15 rai) Rawai beachfront, chanote, yellow zone; no price cut"
+ },
+ {
+  "date": "2026-12-09",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-mai-khao-phuket-u1999595",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿49,900,000, 10,000 m² (6.25 rai) sea view, chanote; no price cut (฿4,990/m²)"
+ },
+ {
+  "date": "2026-12-10",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-choeng-thale-phuket-u1132726",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿97,000,000, 9,820 m² (6.1 rai) hillside behind Cherng Talay; no price cut, no title deed stated"
+ },
+ {
+  "date": "2026-12-10",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u1839686",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿134,000,000, 14,400 m² (9 rai) beachfront on Koh Por, chanote; no price cut"
+ },
+ {
+  "date": "2026-12-10",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ao-nang-krabi-u1668144",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿5,500,000, 1,600 m² (1 rai) Ao Nang, chanote; no price cut, not confirmed since Dec 2023"
+ },
+ {
+  "date": "2026-12-10",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1734136",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "Listing gone (FazWaz 404): sold or withdrawn"
+ },
+ {
+  "date": "2026-12-10",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-khanom-nakhon-si-thammarat-u1132836",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿1,900,000, 420 m² in Khanom, no title stated; no price cut, not confirmed since Jul 2022"
+ }
+]
