@@ -43,7 +43,16 @@ def describe(p):
         if p.get("strict_drop_m") is not None:
             d += f" ({_n(p['strict_drop_m'])} m strict)"
         bits.append(d)
-    if p.get("core_ha") is not None:
+    east = p.get("east_ha")
+    north = p.get("north_ha")
+    mainly_east = (
+        east is not None
+        and north is not None
+        and float(east) > float(north)
+    )
+    if mainly_east:
+        bits.append(f"east-facing core {_n(east)} ha")
+    elif p.get("core_ha") is not None:
         bits.append(f"{_n(p['core_ha'])} ha core")
     if p.get("area_ha") is not None:
         bits.append(f"{_n(p['area_ha'])} ha")
@@ -56,7 +65,11 @@ def describe(p):
     if p.get("winter_demoted"):
         bits.append("nearest road not plowed in winter")
     if p.get("weaker"):
-        bits.append("under 250 m vertical (weaker pass)")
+        drop = p.get("drop_m")
+        if drop is not None and float(drop) < 250:
+            bits.append("under 250 m vertical (weaker pass)")
+        else:
+            bits.append("weaker pass")
     if p.get("ski_status"):
         bits.append("ski area " + p["ski_status"])
     if p.get("kind") == "protection_forest":
@@ -120,7 +133,9 @@ def winners(doc):
         except (KeyError, TypeError, ValueError):
             print(f"skip {p.get('id')}: no score", file=sys.stderr)
             continue
-        if score < MIN_SCORE:
+        # A weaker plot can sit under the usual 70 floor. Shintoku 60-1
+        # (W7-02) is the 11 Dec case: rescore 68.3, still marked weaker.
+        if score < MIN_SCORE and not p.get("weaker"):
             print(f"skip {p.get('id')}: score {score} < {MIN_SCORE}", file=sys.stderr)
             continue
         if p.get("country") not in ("Japan", "USA") or not p.get("region"):
