@@ -218,6 +218,16 @@
    "at": "2026-12-10T06:55:56.471Z",
    "status": "not_found",
    "reply": "An Instagram post (from @cofunding.xyz) shows a 2-bed, 1-bath house with a terrace in Como province, about 19 minutes from the lake, at €67,000 (about $73,000). I couldn't find the actual listing, so the town, price and availability are unconfirmed. Houses at this price in the Como hills are usually in a village that needs renovation."
+  },
+  {
+   "id": "th-TH-25B0D8",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030",
+   "note": "Distressed Thai find",
+   "who": "",
+   "at": "2026-12-11T23:53:20Z",
+   "status": "added",
+   "reply": "6.25 rai on the shore at Laem Sak, Ao Luek (Krabi), with its own 70 m pier, cut 47% to ฿6.9M (about $192k). The title is Nor Sor 3 Gor and the shore is mangrove, so the deed and any forest or coastal restrictions need checking at the land office first.",
+   "app_url": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-25B0D8"
   }
  ]
 }

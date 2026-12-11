@@ -305,6 +305,25 @@
     }
    ],
    "context": "Seen on Instagram (post DgvdaTAgFIx); island · ~5 acres freehold · resort since 1968"
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030": {
+   "code": "TH-25B0D8",
+   "label": "Laem Sak oceanfront 6.25 rai, Ao Luek (Krabi)",
+   "added": "2026-12-11",
+   "last_checked": "2026-12-11",
+   "history": [
+    {
+     "date": "2021-07-05",
+     "price": 13000000,
+     "event": "Listed (THB)"
+    },
+    {
+     "date": "2026-04-18",
+     "price": 6900000,
+     "event": "Price cut (THB)"
+    }
+   ],
+   "context": "FazWaz U984030, company-held, Nor Sor 3 Gor (chanote said to be in progress)."
   }
  }
 }

@@ -2118,5 +2118,53 @@
             "https://www.fijivillage.com/news/Foreign-investors-to-no-longer-require-a-foreign-investment-registration-certificate-from-August-1st-48rx5f/",
             "https://investmentfiji.org.fj/investment-opportunities/faqs"
         ]
+    },
+    {
+        "code": "TH-25B0D8",
+        "tp": "land",
+        "cf": "Thailand",
+        "rg": "Krabi",
+        "a": "Laem Sak, Ao Luek",
+        "name": "Laem Sak, Ao Luek (Krabi): 6.25 rai on the shore with a 70 m private pier, cut 47% to ฿6.9M",
+        "t": "Nor Sor 3 Gor · 6.25 rai · oceanfront",
+        "m2": 10000,
+        "plot_m2": 10000,
+        "rai": 6.25,
+        "ac": 2.471,
+        "baht": 6900000,
+        "baht_rai": 1104000,
+        "usd": 191667,
+        "upm": 19.2,
+        "cur": "THB",
+        "lp": "6900000",
+        "lat": 8.36233,
+        "lon": 98.63585,
+        "v": "sea_view",
+        "coast_km": 0.43,
+        "elev_m": 3,
+        "imgs": [
+            "https://cdn.fazwaz.com/wbr/S6ItZGyjTs0RP2yAbr2Vg7bC--M/950x505/unit/984030/20220924-175854.jpg"
+        ],
+        "u": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030",
+        "r": 25,
+        "rb": "src:th-distressed",
+        "user_added": true,
+        "added": "2026-12-11",
+        "perks": [
+            "📉 asking price cut 47% on 18 Apr 2026, from ฿13,000,000 to ฿6,900,000 (฿690/m², about ฿1.1M a rai); listing still updated 29 Nov 2026",
+            "🌊 on the shore of Phang Nga Bay with a 70 m wooden pier (walkway needs renovating) and a wooden tea house",
+            "🔌 3-phase power; dead-end public road along the land; village water or a deep well",
+            "✈ about 55 min to Krabi airport, 1h30 to Phuket airport"
+        ],
+        "warn": [
+            "Title: Nor Sor 3 Gor (not a full chanote); the seller says a chanote is being applied for and the price would rise to ฿9M afterwards. Check the deed and the application at the Ao Luek land office before any deposit",
+            "Held by a company. Foreigners can't own Thai land: buy the LAND itself at the land office (by a Thai buyer, a Thai spouse with the standard declaration that the money is the Thai spouse's own, or a BOI-promoted company), or take a registered 30-year lease. Never buy the company's shares",
+            "Mangrove shoreline: check that no part is mangrove forest or coastal reserve (Department of Marine and Coastal Resources) and that the plot isn't forest land; mangrove can't be cleared or built on",
+            "The pier needs a Marine Department permit; check one exists and transfers",
+            "Transfer costs: 2% transfer fee, 3.3% specific business tax (or 0.5% stamp duty if exempt), plus withholding tax; who pays is negotiable",
+            "Price from the listing page; USD at the app's ฿36/$ rate"
+        ],
+        "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
+        "source": "FazWaz U984030, checked 2026-12-11"
     }
 ]
