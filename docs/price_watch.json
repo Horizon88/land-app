@@ -290,6 +290,21 @@
     }
    ],
    "context": "Seen on Instagram (post Dghp4sTgW5a); house · 4LDK · 99.6 m² · 2017"
+  },
+  "https://www.nzsothebysrealty.com/property/listing/QBS11963/toberua-island-resort-lomaiviti-island-group-fiji": {
+   "code": "FJ-15K9R3",
+   "label": "Toberua Island Resort, Fiji",
+   "added": "2026-12-11",
+   "last_checked": "2026-12-11",
+   "cur": "USD",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "price": 6500000,
+     "event": "Listed USD 6,500,000 (about $6,500,000)"
+    }
+   ],
+   "context": "Seen on Instagram (post DgvdaTAgFIx); island · ~5 acres freehold · resort since 1968"
   }
  }
 }

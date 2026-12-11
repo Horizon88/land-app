@@ -2048,5 +2048,75 @@
             "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_08.html",
             "https://www.tax.metro.tokyo.lg.jp/kazei/real_estate/kotei_tosi"
         ]
+    },
+    {
+        "code": "FJ-15K9R3",
+        "tp": "island",
+        "cf": "Fiji",
+        "rg": "Tailevu, Central Division (agent labels it Lomaiviti Island Group)",
+        "a": "Toberua Island, off the Kaba Peninsula east of Nausori, Viti Levu",
+        "name": "Toberua Island Resort, Fiji: 5-acre freehold private island resort with traditional beachfront bures, open since 1968, ~99% solar",
+        "t": "island · ~5 acres freehold · resort since 1968",
+        "plot_m2": 20234,
+        "m2": 20234,
+        "ac": 5.0,
+        "year_built": 1968,
+        "usd": 6500000,
+        "cur": "USD",
+        "lp": "6500000",
+        "lat": -17.9747,
+        "lon": 178.706,
+        "v": "beachfront",
+        "imgs": [
+            "https://s.oneroof.co.nz/image/1d/3a/1d3a43546ad21e1e5812386e08201475.jpg",
+            "https://s.oneroof.co.nz/image/87/91/87914dcb85d561404c75b8d2d3c5e735.jpg",
+            "https://s.oneroof.co.nz/image/16/28/1628a92cd183bb2c9b8130d65ce4a31f.jpg",
+            "https://s.oneroof.co.nz/image/0c/59/0c596631ab5249134ad3026d56733f41.jpg",
+            "https://s.oneroof.co.nz/image/ea/4c/ea4c70989330caf03d3891788a79d613.jpg",
+            "https://s.oneroof.co.nz/image/64/07/640731c816914defaf451518b53f229f.jpg"
+        ],
+        "u": "https://www.nzsothebysrealty.com/property/listing/QBS11963/toberua-island-resort-lomaiviti-island-group-fiji",
+        "r": 50,
+        "rb": "src:instagram+family",
+        "user_added": true,
+        "added": "2026-12-11",
+        "loc_approx": true,
+        "coast_km": 0,
+        "perks": [
+            "🏝 a whole ~5-acre (≈2 ha) private island, freehold title (not a native lease)",
+            "🏖 beachfront guest bures in traditional Fijian style, on the lagoon off eastern Viti Levu",
+            "📜 opened 1968 as Fiji's first luxury resort; only five owners in ~58 years",
+            "☀️ ~99% self-sustaining: new 39-panel solar array (up from 91%), new water and wastewater treatment plants since 2023",
+            "🔧 pool resurfaced and kitchen upgraded 2024; new mainland wharf funded by the resort (due end of March 2026)",
+            "📈 agent says infrastructure supports expansion to ~10–12 bures, possibly overwater bures",
+            "💵 price cut: asked FJ$14,995,000 in early 2025, now US$6.5m (≈FJ$14.2m) plus VAT if any"
+        ],
+        "warn": [
+            "🧾 Buyer purchase taxes: no stamp duty on land transfers since the Stamp Duties Act was repealed effective 1 Aug 2020 (Stamp Duties (Repeal) Act 2020). Price is quoted 'plus VAT, if any'; Fiji's standard VAT is 15% and may apply to the sale of a VAT-registered resort business unless structured otherwise (check with a Fiji tax adviser). Legal/conveyancing fees extra.",
+            "💸 On resale: 10% Capital Gains Tax on gains from Fiji land, payable by the seller; non-residents pay it on Fiji assets (FRCS).",
+            "🏛 Yearly property tax: Fiji has no national annual property tax; town/city rates are charged by municipal councils under the Local Government Act on land inside town boundaries. Toberua lies outside any town boundary, so no town rates are expected (not confirmed with a primary source). The resort business itself pays income tax and VAT on its trade.",
+            "🛂 Residency: buying property gives no right to live in Fiji. A foreign owner would need a permit, e.g. an Investor Permit, which is tied to an approved business investment and funds brought in from abroad, not to owning land.",
+            "🌏 Foreign ownership: non-residents need prior written consent from the Minister for land to buy land over one acre (this is ~5 acres). The 2014 amendment (s7A Land Sales Act) bans sales of freehold/State residential land to non-residents inside town/city boundaries; outside them sales are allowed, but a non-resident buying for residential purposes must start building a new dwelling within 5 years (extended from 24 months in 2023) or pay penalties of 10% of the land value.",
+            "🏨 Resort business: as an operating resort, a foreign buyer must register the business under the Companies Act 2015 and report to Investment Fiji under the Investment Act 2021 (the old Foreign Investment Registration Certificate was dropped). Check the 2022 Reserved and Restricted Activities Regulations before buying.",
+            "⚠️ Status unclear: search snippets of the Sotheby's page and JamesEdition show 'UNDER CONTRACT'. The OneRoof copy of the same listing (updated 22 Oct 2026) still shows it for sale. The Sotheby's page could not be opened directly (HTTP 403). Financials are released only after signing an NDA. Low-lying atoll-type island exposed to cyclones; boat-only access."
+        ],
+        "foreign_note": "Foreigners may buy freehold land outside town boundaries in Fiji, but need Ministerial consent for parcels over one acre, cannot buy residential freehold inside town/city limits, and owning property gives no residency right.",
+        "source": "New Zealand Sotheby's International Realty listing QBS11963 (agent Chester Rendell), read via the OneRoof copy (listed 27 Feb 2025, updated 22 Oct 2026) because the Sotheby's page returned HTTP 403; price cross-checked on Vladi Private Islands (USD 6,500,000, freehold, ~5 acres). Checked 2026-12-10. Coordinates are approximate: OSM node 'Toberua Community Hall' (-17.9747, 178.7060), not the island's surveyed centroid.",
+        "sources_cited": [
+            "https://www.oneroof.co.nz/property/pacific-islands/fiji/toberua-island-resort-lomaiviti-island-group/yeH5w",
+            "https://www.vladi-private-islands.de/en/islands-for-sale/for-sale/pacific-ocean/fiji/toberua-island-resort",
+            "https://pacliirms.paclii.org/fj/legis/num_act/sda2020208.pdf",
+            "https://akfiji.com/capital-gains-tax-in-fiji-rates-exemptions-and-how-to-work-out-what-you-owe/",
+            "https://frcs.org.fj/?p=29311",
+            "https://frcs.org.fj/?p=3759",
+            "https://www.parliament.gov.fj/wp-content/uploads/2023/04/WR-38-of-2023.pdf",
+            "https://www.parliament.gov.fj/wp-content/uploads/2023/06/Bill-No.-15-Land-Sale-Budget-Amendment-Bill-2023.pdf",
+            "https://paclii.org/fj/legis/num_act/lsa2014179",
+            "https://www.rnz.co.nz/international/pacific-news/261573/fiji-govt-amends-land-sales-act",
+            "https://www.immigration.gov.fj/seven-7-years-investor-permit/",
+            "https://paclii.org/fj/legis/num_act/ia2021152",
+            "https://www.fijivillage.com/news/Foreign-investors-to-no-longer-require-a-foreign-investment-registration-certificate-from-August-1st-48rx5f/",
+            "https://investmentfiji.org.fj/investment-opportunities/faqs"
+        ]
     }
 ]
