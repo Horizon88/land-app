@@ -4,7 +4,12 @@ A personal land and home hunting app for special places: ski-in/ski-out, sea and
 frontage, real views. It pulls listings from 20+ countries, throws out the ordinary and
 the legally broken, and surfaces the few worth a look.
 
-**Open it:** https://horizon88.github.io/land-app/
+**Open it:** https://raw.githack.com/Horizon88/land-app/main/docs/index.html
+
+GitHub Pages (`https://horizon88.github.io/land-app/`) is not enabled for this repo.
+Plot Swipe on the SnowRecon deck: add `#snowrecon` to that URL. A commit-pinned
+`https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
+skips the CDN cache.
 
 It's a single static page (`docs/index.html`): no build step, no server. Everything it
 shows comes from JSON files in `docs/`, refreshed by the Python scripts in `scripts/`.

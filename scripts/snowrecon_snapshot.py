@@ -117,6 +117,9 @@ def live(props):
     # Flint Creek scores ~88 on the US scale and is still unresolved.
     if "flint creek" in blob:
         return False
+    # Iwanai Resort (SR-OG064) and the Iwanai 331 lots stay off the public deck.
+    if props.get("id") == "SR-OG064" or "iwanai" in blob:
+        return False
     if any(w in blob for w in DEAD):
         return False
     return True
@@ -275,7 +278,8 @@ def main():
             "lists shortlist, ski_resort, old_ski_area and protection_forest. "
             "Floor must pass. Audit failures, ruled-out, rejected and unresolved "
             "plots are omitted. Flint Creek (Deer Lodge, Montana) is omitted as "
-            "unresolved. Pins within 80 m with a similar area collapse to the "
+            "unresolved. Iwanai Resort (SR-OG064) and the Iwanai 331 lots are "
+            "omitted. Pins within 80 m with a similar area collapse to the "
             "higher score, and a smaller ski-area unit inside a higher-scoring "
             "resort footprint is dropped. Location, size and terrain only."
         ),

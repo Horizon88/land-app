@@ -78,6 +78,7 @@ def row_from(p, url):
     label = p["name"]
     if p["country"] == "USA" and label.startswith(p["region"] + " "):
         label = label[len(p["region"]) + 1 :]
+    image = (p.get("image") or "").strip()
     row = {
         "tp": "land",
         "cf": p["country"],
@@ -94,7 +95,7 @@ def row_from(p, url):
         "v": "mountain",
         "t": "Terrain candidate (no ask)",
         "desc": describe(p),
-        "imgs": [],
+        "imgs": [image] if image else [],
         "alpine": True,
         "foreign_friction": 0,
         "code": plot_code(url, p["country"]),

@@ -28,8 +28,12 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 - **The app:** `docs/index.html` — one ~200 KB vanilla-JS file (Leaflet map +
   filterable table + localStorage workspaces). No build step, no framework.
 - **The data:** `docs/listings.json` — the entire inventory, one flat JSON array.
-- **Open the live app** (GitHub Pages / githack; commit-pin the URL to beat CDN cache):
-  `https://horizon88.github.io/land-app/` (GitHub Pages, served from `docs/` on `main`)
+- **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
+  returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
+  `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
+  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon`. Commit-pin with
+  `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
+  when the branch URL is still serving a cached copy.
 - **There is no login.** It's a static page. The only "account" feature is a Firebase
   **☁ Sync** pairing (a code, not a password) so a second person (the owner's
   partner, "Siri") can approve offers and have them reach the owner across devices.
@@ -152,7 +156,11 @@ They have no asking price. A re-run replaces only those rows. Ruled-out,
 rejected, audit-failed and unresolved plots stay out, including Montana
 Flint Creek (high US-scale score, still unresolved). The public app stores
 location, size and terrain metrics only — never owner names, addresses,
-registry (登記) records or liens.
+registry (登記) records or liens. Iwanai Resort (SR-OG064) and the Iwanai
+331 lots are left out. Hokkaido plots that have a terrain picture carry
+`image` (a path under `docs/img/snowrecon/`); the merge puts that path in
+`imgs`, and Triage shows it with object-fit contain so the portrait frame
+is not cropped.
 
 The daily refresh does **not** have access to the private repo. It re-merges
 the committed snapshot:

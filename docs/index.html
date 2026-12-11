@@ -152,6 +152,7 @@
   #lightbox .lb-count{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#ccc;font-size:13px}
   #triageBg .triage-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;width:min(760px,96vw);max-height:94vh;overflow:auto;padding:16px}
   .triage-photo{width:100%;height:min(48vh,420px);object-fit:cover;border-radius:8px;background:#111;display:block}
+  .triage-photo.fit-contain{object-fit:contain;background:#0c1218}
   .triage-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .triage-btns .btn{flex:1;font-size:14px;padding:10px}
   .gem-why{font-size:11px;color:#ffd166;margin-top:3px;white-space:normal;line-height:1.35;opacity:.95}
@@ -1374,7 +1375,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.user_added },
     price_watch: { label:'📈 Price watch', desc:'Listings whose asking price is being tracked (docs/price_watch.json)',
       match:r=>!!PRICE_WATCH[r.u] },
-    snowrecon: { label:'🎿 SnowRecon', desc:'Live ski-terrain plots from SnowRecon scoring 70 or more. No asking price. Best score first. Ruled-out and unresolved plots are not here.',
+    snowrecon: { label:'🎿 SnowRecon', desc:'Live ski-terrain plots from SnowRecon scoring 70 or more. Hokkaido cards lead with the terrain picture. No asking price. Best score first. Ruled-out plots are not here.',
       match:r=>(r.rb||'').startsWith('src:snowrecon') },
     vienna_value: { label:'🏛 Vienna below-district', desc:'Vienna apartments 60-250 m², ≥15% under the district median $/m², not tenanted',
       match:r=>r.cf==='Austria' && r.tp==='apartment' && r.rg==='Wien' && (r.m2||0)>=60 && (r.m2||0)<=250 && le(r._ratio,0.85) && (r._ratio||1)>=0.35 && !(r.warn||[]).some(w=>/tenanted/.test(w)) },
@@ -3933,12 +3934,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return;
     }
     const r=tq[ti]; const imgs=photosOf(r); const img=imgs.length?imgs[tphoto%imgs.length]:'';
+    const snow=(r.rb||'').startsWith('src:snowrecon');
     const size = r.tp==='apartment' ? `${r.layout||''} ${r.m2} m²` : r.tp==='house' ? `${r.beds?r.beds+' bd · ':''}${r.living_m2||r.m2} m² living${r.plot_m2?` · ${r.plot_m2} m² plot`:''}` : `${r.ac} ac (${(r.m2||0).toLocaleString()} m²)`;
     const rv=REVIEWS[r.u];
     triageCard.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <b>🃏 ${ti+1} / ${tq.length}</b><span style="font-size:12px;color:var(--txt-dim)">K keep · S skip · M maybe · ←/→ photos · O open · Esc close</span></div>
-      ${img?`<img class="triage-photo" id="triPhoto" src="${img}" referrerpolicy="no-referrer" style="cursor:zoom-in" title="Click to enlarge" onerror="this.style.display='none'">`:`<div class="triage-photo" style="display:flex;align-items:center;justify-content:center;color:var(--txt-dim)">no photo yet</div>`}
+      ${img?`<img class="triage-photo${snow?' fit-contain':''}" id="triPhoto" src="${img}" referrerpolicy="no-referrer" style="cursor:zoom-in" title="Click to enlarge" onerror="this.style.display='none'">`:`<div class="triage-photo" style="display:flex;align-items:center;justify-content:center;color:var(--txt-dim)">no photo yet</div>`}
       ${imgs.length>1?`<div style="text-align:center;font-size:11px;color:var(--txt-dim);margin-top:4px">photo ${tphoto%imgs.length+1}/${imgs.length}</div>`:''}
       <h3 style="margin:10px 0 2px">${r.code?`<code style="opacity:.6;font-size:12px">${r.code}</code> `:''}${r.cf} · ${r.rg} ${r.a?'· '+r.a:''}</h3>
       <div style="font-size:18px;font-weight:700">${fmtUsd(r.usd)} <span style="font-size:13px;font-weight:400;color:var(--txt-dim)">${r.cur&&r.cur!=='USD'&&r.lp?`(${r.cur} ${(+r.lp).toLocaleString()})`:''} · ${size}${r._gem!=null?` · ✨${r._gem}`:''}</span></div>
@@ -4008,8 +4010,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       set('mCountries', state.countries && typeof ALL_COUNTRIES!=='undefined' && state.countries.size && state.countries.size<ALL_COUNTRIES.length);
       try{ set('mFilters', activeFilters().length>0); }catch(e){} };
     setInterval(dots, 1200); }
-  enterGems();
-  render();
+  // #snowrecon opens Plot Swipe on the SnowRecon deck (phone link).
+  if(location.hash==='#snowrecon'){
+    enterHunt('snowrecon');
+    render();
+    openTriage();
+  } else {
+    enterGems();
+    render();
+  }
 })();
 </script>
 </body>

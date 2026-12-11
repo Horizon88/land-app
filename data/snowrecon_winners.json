@@ -4,7 +4,7 @@
   "source_ref": "9d9581737c49c9ecc65e6fbbe903dd4a5c8d8740",
   "built": "2026-12-10",
   "min_score": 70.0,
-  "rule": "Live SnowRecon candidates scoring >= 70 from candidates.geojson lists shortlist, ski_resort, old_ski_area and protection_forest. Floor must pass. Audit failures, ruled-out, rejected and unresolved plots are omitted. Flint Creek (Deer Lodge, Montana) is omitted as unresolved. Pins within 80 m with a similar area collapse to the higher score, and a smaller ski-area unit inside a higher-scoring resort footprint is dropped. Location, size and terrain only.",
+  "rule": "Live SnowRecon candidates scoring >= 70 from candidates.geojson lists shortlist, ski_resort, old_ski_area and protection_forest. Floor must pass. Audit failures, ruled-out, rejected and unresolved plots are omitted. Flint Creek (Deer Lodge, Montana) is omitted as unresolved. Pins within 80 m with a similar area collapse to the higher score, and a smaller ski-area unit inside a higher-scoring resort footprint is dropped. Location, size and terrain only. Iwanai Resort (SR-OG064) and the Iwanai 331 lots are omitted.",
   "plots": [
     {
       "id": "MT-U11",
@@ -25,6 +25,7 @@
     },
     {
       "id": "SR-OSA-B01",
+      "image": "img/snowrecon/kamisunagawa.png",
       "name": "Kamisunagawadake Kokusai Ski Area",
       "country": "Japan",
       "region": "Hokkaido",
@@ -108,25 +109,6 @@
       "core_ha": 37.8,
       "kind": "shortlist",
       "status": "live"
-    },
-    {
-      "id": "SR-OG064",
-      "name": "Iwanai Resort",
-      "country": "Japan",
-      "region": "Hokkaido",
-      "locality": "Iwanai",
-      "lat": 42.94148,
-      "lon": 140.51344,
-      "area_ha": 153.3,
-      "score": 84.4,
-      "drop_m": 309.0,
-      "strict_drop_m": 309.0,
-      "core_ha": 48.2,
-      "snow_cm": 240.0,
-      "ski_status": "operating",
-      "kind": "ski_resort",
-      "status": "live",
-      "access_m": 23.0
     },
     {
       "id": "MT-O10",
@@ -862,6 +844,7 @@
     },
     {
       "id": "W1-10",
+      "image": "img/snowrecon/minamifurano-392.png",
       "name": "Minamifurano 392",
       "country": "Japan",
       "region": "Hokkaido",
@@ -1070,6 +1053,7 @@
     },
     {
       "id": "PF-221",
+      "image": "img/snowrecon/horokanai-4319-1.png",
       "name": "Horokanai 4319-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -1294,6 +1278,7 @@
     },
     {
       "id": "W7-03",
+      "image": "img/snowrecon/shimizu-112-1.png",
       "name": "Shimizu 112-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -1311,6 +1296,7 @@
     },
     {
       "id": "W1-01",
+      "image": "img/snowrecon/iwamizawa-34.png",
       "name": "Iwamizawa 34",
       "country": "Japan",
       "region": "Hokkaido",
@@ -1399,6 +1385,7 @@
     },
     {
       "id": "B3-06",
+      "image": "img/snowrecon/toyako-59-1.png",
       "name": "Toyako 59-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -1569,6 +1556,7 @@
     },
     {
       "id": "W7-02",
+      "image": "img/snowrecon/shintoku-60-1.png",
       "name": "Shintoku 60-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -1605,6 +1593,7 @@
     },
     {
       "id": "HR1-16",
+      "image": "img/snowrecon/mashike-972-1.png",
       "name": "Mashike 972-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -1983,6 +1972,7 @@
     },
     {
       "id": "HR1-01",
+      "image": "img/snowrecon/samani-479.png",
       "name": "Samani 479",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2001,6 +1991,7 @@
     },
     {
       "id": "HR1-04",
+      "image": "img/snowrecon/samani-75.png",
       "name": "Samani 75",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2054,6 +2045,7 @@
     },
     {
       "id": "PF-002",
+      "image": "img/snowrecon/kimobetsu-366.png",
       "name": "Kimobetsu 366",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2140,6 +2132,7 @@
     },
     {
       "id": "SR-OG058",
+      "image": "img/snowrecon/bankei.png",
       "name": "Sapporo Bankei",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2159,6 +2152,7 @@
     },
     {
       "id": "W1-05",
+      "image": "img/snowrecon/bibai-2295-1.png",
       "name": "Bibai 2295-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2300,6 +2294,7 @@
     },
     {
       "id": "W1-02",
+      "image": "img/snowrecon/iwamizawa-87.png",
       "name": "Iwamizawa 87",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2318,6 +2313,7 @@
     },
     {
       "id": "HR-N7",
+      "image": "img/snowrecon/mizukami-250-1.png",
       "name": "N7 Rankoshi Mizukami 250-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2370,6 +2366,7 @@
     },
     {
       "id": "T07",
+      "image": "img/snowrecon/shimamaki-78-1.png",
       "name": "Shimamaki 78-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2387,6 +2384,7 @@
     },
     {
       "id": "W5-07",
+      "image": "img/snowrecon/ishikari-985-1.png",
       "name": "Ishikari 985-1",
       "country": "Japan",
       "region": "Hokkaido",
@@ -2543,6 +2541,7 @@
     },
     {
       "id": "PF-195",
+      "image": "img/snowrecon/fukagawa-995-1.png",
       "name": "Fukagawa 995-1",
       "country": "Japan",
       "region": "Hokkaido",
