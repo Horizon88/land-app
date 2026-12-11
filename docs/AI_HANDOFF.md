@@ -28,8 +28,12 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 - **The app:** `docs/index.html` — one ~200 KB vanilla-JS file (Leaflet map +
   filterable table + localStorage workspaces). No build step, no framework.
 - **The data:** `docs/listings.json` — the entire inventory, one flat JSON array.
-- **Open the live app** (GitHub Pages / githack; commit-pin the URL to beat CDN cache):
-  `https://horizon88.github.io/land-app/` (GitHub Pages, served from `docs/` on `main`)
+- **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
+  returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
+  `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
+  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon`. Commit-pin with
+  `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
+  when the branch URL is still serving a cached copy.
 - **There is no login.** It's a static page. The only "account" feature is a Firebase
   **☁ Sync** pairing (a code, not a password) so a second person (the owner's
   partner, "Siri") can approve offers and have them reach the owner across devices.
@@ -143,6 +147,53 @@ python3 scripts/clean_listings.py
 # 6. commit + push to the working branch
 git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 ```
+
+### 6b. SnowRecon winners (ski-terrain plots)
+
+Live ski-terrain plots from the private repo `Horizon88/snowrecon`
+(branch `codex/candidates-layer`) are merged as `src:snowrecon` land rows.
+They have no asking price. A re-run replaces only those rows. Ruled-out,
+rejected, audit-failed and unresolved plots stay out, including Montana
+Flint Creek (high US-scale score, still unresolved). The public app stores
+location, size and terrain metrics only — never owner names, addresses,
+registry (登記) records or liens. Iwanai Resort (SR-OG064) and the Iwanai
+331 lots are left out. Hokkaido plots that have a terrain picture carry
+`image` (a path under `docs/img/snowrecon/`); the merge puts that path in
+`imgs`, and Triage shows it with object-fit contain so the portrait frame
+is not cropped.
+
+The daily refresh does **not** have access to the private repo. It re-merges
+the committed snapshot:
+
+```bash
+python3 scripts/snowrecon_merge.py
+python3 scripts/clean_listings.py   # src:snowrecon is exempt from the no-price drop
+```
+
+To pull newer winners, on a machine that can read SnowRecon:
+
+```bash
+python3 scripts/snowrecon_snapshot.py \
+  --repo /path/to/snowrecon \
+  --resort-csv /path/to/snowrecon/search-data/ski-resort-layer-2026-12-10/resort-ranking.csv \
+  --ref <commit sha>
+python3 scripts/snowrecon_merge.py
+```
+
+The snapshot reads `data/candidates.geojson` and keeps pins on the shortlist,
+ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
+passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
+app, open **🎿 SnowRecon** and then **🃏 Triage**.
+
+**Picks are one list.** A Plot Swipe Keep and a ★ shortlist star are the same
+pick. Keeping a card stars it (★ chip and the Winners strip). Starring a
+listing in the main app marks it Keep, so Triage does not show it again as
+untriaged. Skip does not remove a star; un-starring does. Only the picked
+URLs are stored, not the catalogue. On a phone and a desktop with **☁ Sync**
+connected, picks follow the same room as deals and archives. Without Sync,
+picks stay in this browser until **📋 Copy archives + stars** is pasted back
+and committed into `docs/decisions.json` `keep` (union with the keeps already
+there). That committed file is what every device loads.
 
 **Interpreting the delta:** `dotproperty_merge.py` fully *replaces* its own source each
 run, so its "new rows" count is inflated by re-churn — it is **not** all net-new market
