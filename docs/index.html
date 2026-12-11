@@ -1375,7 +1375,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.user_added },
     price_watch: { label:'📈 Price watch', desc:'Listings whose asking price is being tracked (docs/price_watch.json)',
       match:r=>!!PRICE_WATCH[r.u] },
-    snowrecon: { label:'🎿 SnowRecon', desc:'Live ski-terrain plots from SnowRecon scoring 70 or more. Hokkaido cards lead with the terrain picture. No asking price. Best score first. Ruled-out plots are not here.',
+    snowrecon: { label:'🎿 SnowRecon', desc:'Live ski-terrain plots from SnowRecon. Hokkaido is the 11 Dec east-facing rescreen and those cards lead with the terrain picture. No asking price. Best score first. Ruled-out plots are not here.',
       match:r=>(r.rb||'').startsWith('src:snowrecon') },
     vienna_value: { label:'🏛 Vienna below-district', desc:'Vienna apartments 60-250 m², ≥15% under the district median $/m², not tenanted',
       match:r=>r.cf==='Austria' && r.tp==='apartment' && r.rg==='Wien' && (r.m2||0)>=60 && (r.m2||0)<=250 && le(r._ratio,0.85) && (r._ratio||1)>=0.35 && !(r.warn||[]).some(w=>/tenanted/.test(w)) },
