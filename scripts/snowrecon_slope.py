@@ -258,8 +258,9 @@ def one(plot):
     out = Image.alpha_composite(base, over).convert("RGBA")
     draw = ImageDraw.Draw(out)
     font = ImageFont.truetype(FONT, 15)
+    from snowrecon_outlines import decorate, load_outlines
+    decorate(out, plot, "near", load_outlines())
     legend(draw, font)
-    marker(draw, out.width, out.height)
     n = save_jpeg(out.convert("RGB"), path)
     return pid, "wrote", n
 
