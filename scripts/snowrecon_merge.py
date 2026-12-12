@@ -92,6 +92,13 @@ def row_from(p, url):
     if p["country"] == "USA" and label.startswith(p["region"] + " "):
         label = label[len(p["region"]) + 1 :]
     image = (p.get("image") or "").strip()
+    # Close and wide aerials saved by snowrecon_aerial.py. Same-origin files,
+    # so a phone that blocks the live Esri tile host still gets both frames.
+    imgs = [image] if image else []
+    for kind in ("near", "far"):
+        rel = f"img/snowrecon/{p['id']}-{kind}.jpg"
+        if os.path.isfile(os.path.join(ROOT, "docs", rel)):
+            imgs.append(rel)
     row = {
         "tp": "land",
         "cf": p["country"],
@@ -108,7 +115,7 @@ def row_from(p, url):
         "v": "mountain",
         "t": "Terrain candidate (no ask)",
         "desc": describe(p),
-        "imgs": [image] if image else [],
+        "imgs": imgs,
         "alpine": True,
         "foreign_friction": 0,
         "code": plot_code(url, p["country"]),

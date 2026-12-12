@@ -160,7 +160,11 @@ registry (登記) records or liens. Iwanai Resort (SR-OG064) and the Iwanai
 331 lots are left out. Hokkaido plots that have a terrain picture carry
 `image` (a path under `docs/img/snowrecon/`); the merge puts that path in
 `imgs`, and Triage shows it with object-fit contain so the portrait frame
-is not cropped. Hokkaido was replaced on 11 Dec with the east-rescreen
+is not cropped. Each plot also has a close and a wide aerial JPEG in the
+same folder (`<id>-near.jpg`, `<id>-far.jpg`), written by
+`scripts/snowrecon_aerial.py` from GSI seamless photos in Japan and NAIP in
+Montana. SnowRecon cards load only those files. A photo that fails to load
+is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
 (58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
 part is larger than its north-facing part is described as an east-facing
 core. Shintoku 60-1 (W7-02) stays at 68.3 and is marked weaker, so the merge
