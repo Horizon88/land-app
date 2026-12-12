@@ -163,7 +163,10 @@ registry (登記) records or liens. Iwanai Resort (SR-OG064) and the Iwanai
 is not cropped. Each plot also has a close and a wide aerial JPEG in the
 same folder (`<id>-near.jpg`, `<id>-far.jpg`), written by
 `scripts/snowrecon_aerial.py` from GSI seamless photos in Japan and NAIP in
-Montana. SnowRecon cards load only those files. A photo that fails to load
+Montana, plus a slope-angle JPEG (`<id>-slope.jpg`) from
+`scripts/snowrecon_slope.py` on the same close frame. Card order is the
+terrain picture (Hokkaido), the close aerial, the wide aerial, then the
+slope map. SnowRecon cards load only those files. A photo that fails to load
 is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
 (58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
 part is larger than its north-facing part is described as an east-facing
