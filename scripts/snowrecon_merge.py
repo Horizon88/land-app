@@ -95,7 +95,7 @@ def row_from(p, url):
     # Close and wide aerials saved by snowrecon_aerial.py. Same-origin files,
     # so a phone that blocks the live Esri tile host still gets both frames.
     imgs = [image] if image else []
-    for kind in ("near", "far"):
+    for kind in ("near", "far", "slope"):
         rel = f"img/snowrecon/{p['id']}-{kind}.jpg"
         if os.path.isfile(os.path.join(ROOT, "docs", rel)):
             imgs.append(rel)
