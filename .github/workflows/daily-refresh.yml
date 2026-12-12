@@ -56,6 +56,14 @@ jobs:
         run: python3 scripts/landwatch_ak.py
         continue-on-error: true
 
+      - name: Cyprus houses and villas (top priority; exits 2 and keeps the old rows on a partial scrape)
+        run: python3 scripts/cyprus_apits.py
+        continue-on-error: true
+
+      - name: SouthCoast prices, Redfin status and water words (before the price history)
+        run: python3 scripts/southcoast_prices.py
+        continue-on-error: true
+
       - name: Sea views for new listings
         run: python3 scripts/viewshed.py --missing docs/listings.json
         continue-on-error: true
