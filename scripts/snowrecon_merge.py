@@ -15,11 +15,15 @@ import hashlib, json, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
+CONTEXT_PATH = os.path.join(ROOT, "data", "snowrecon_context.json")
 SRC = "src:snowrecon"
 MIN_SCORE = 70.0
 
 _CC = {"Japan": "JP", "USA": "US"}
 _B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+CONTEXT = {}
+if os.path.isfile(CONTEXT_PATH):
+    CONTEXT = json.load(open(CONTEXT_PATH, encoding="utf-8"))
 
 
 def plot_code(url, cf):
@@ -58,6 +62,17 @@ def describe(p):
         bits.append(f"{_n(p['area_ha'])} ha")
     if p.get("access_m") is not None:
         bits.append(f"road {_n(p['access_m'])} m")
+    if p.get("osm_road_m") is not None and p.get("osm_road_class"):
+        kind = p["osm_road_class"]
+        label = "track" if kind == "track" else f"{kind} road"
+        bits.append(f"nearest {label} {int(round(float(p['osm_road_m'])))} m")
+    if p.get("ski_name") and p.get("ski_km") is not None:
+        ski = f"nearest ski {p['ski_name']} {_n(p['ski_km'])} km"
+        if p.get("ski_drive_km") is not None:
+            ski += f", drive {int(round(float(p['ski_drive_km'])))} km"
+            if p.get("ski_drive_min") is not None:
+                ski += f" / {int(round(float(p['ski_drive_min'])))} min"
+        bits.append(ski)
     if p.get("snow_cm") is not None:
         bits.append(f"snow {_n(p['snow_cm'])} cm")
     if p.get("winter"):
@@ -92,10 +107,13 @@ def row_from(p, url):
     if p["country"] == "USA" and label.startswith(p["region"] + " "):
         label = label[len(p["region"]) + 1 :]
     image = (p.get("image") or "").strip()
-    # Close and wide aerials saved by snowrecon_aerial.py. Same-origin files,
-    # so a phone that blocks the live Esri tile host still gets both frames.
+    # Close, wide, and regional aerials, then the slope map. Same-origin files.
     imgs = [image] if image else []
-    for kind in ("near", "far", "slope"):
+    ctx = CONTEXT.get(p["id"]) or {}
+    for key in ("osm_road_m", "osm_road_class", "ski_name", "ski_km", "ski_drive_km", "ski_drive_min"):
+        if ctx.get(key) is not None:
+            p[key] = ctx[key]
+    for kind in ("near", "far", "region", "slope"):
         rel = f"img/snowrecon/{p['id']}-{kind}.jpg"
         if os.path.isfile(os.path.join(ROOT, "docs", rel)):
             imgs.append(rel)
