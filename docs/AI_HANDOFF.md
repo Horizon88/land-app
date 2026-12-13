@@ -180,11 +180,14 @@ part is larger than its north-facing part is described as an east-facing
 core. Shintoku 60-1 (W7-02) stays at 68.3 and is marked weaker, so the merge
 keeps that weaker plot under 70. Iwate rows stay in the Japan deck.
 
-The default deck (`#snowrecon`) is Japan only: Hokkaido and Iwate, tag
-`src:snowrecon`. Montana rows stay in the snapshot, the images, and
-`listings.json` with tag `src:snowrecon-us`, and open only from
-`#snowrecon-us`. `snowrecon_merge.py` writes that split, so the daily
-refresh cannot put Montana back on the default deck.
+The default deck (`#snowrecon`) opens on Japan: Hokkaido and Iwate, tag
+`src:snowrecon`. Tabs at the top of Plot Swipe switch to Montana
+(`src:snowrecon-us`) or Elsewhere, and the last tab is remembered on
+that phone. `#snowrecon-us` still opens Montana. `snowrecon_merge.py`
+writes that split, so the daily refresh cannot put Montana on the Japan
+tab. Keep and Pass still use `shortlist_v1`, `triaged_v1` and
+`archives_v1` in this browser. They are not committed unless Sync is
+connected or the stars are pasted back into `docs/decisions.json`.
 
 The daily refresh does **not** have access to the private repo. It re-merges
 the committed snapshot:
