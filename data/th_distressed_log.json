@@ -173,5 +173,19 @@
   "source": "fazwaz",
   "decision": "skip",
   "reason": "฿1,900,000, 420 m² in Khanom, no title stated; no price cut, not confirmed since Jul 2022"
+ },
+ {
+  "date": "2026-12-11",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030",
+  "source": "fazwaz",
+  "decision": "added",
+  "reason": "฿6,900,000 (cut 47% from ฿13M on 18 Apr 2026), 10,000 m² (6.25 rai) oceanfront with private pier, Nor Sor 3 Gor, company-held, updated 29 Nov 2026"
+ },
+ {
+  "date": "2026-12-11",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-kaeo-samut-prakan-u1849398",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿3,700,000, 400 m² in Bang Phli, chanote; no price cut, not confirmed since May 2024"
  }
 ]

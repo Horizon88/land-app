@@ -31,7 +31,8 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 - **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
-  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon`. Commit-pin with
+  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
+  Montana is `#snowrecon-us`. Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.
 - **There is no login.** It's a static page. The only "account" feature is a Firebase
@@ -160,7 +161,30 @@ registry (登記) records or liens. Iwanai Resort (SR-OG064) and the Iwanai
 331 lots are left out. Hokkaido plots that have a terrain picture carry
 `image` (a path under `docs/img/snowrecon/`); the merge puts that path in
 `imgs`, and Triage shows it with object-fit contain so the portrait frame
-is not cropped.
+is not cropped. Each plot also has a close and a wide aerial JPEG in the
+same folder (`<id>-near.jpg`, `<id>-far.jpg`), written by
+`scripts/snowrecon_aerial.py` from GSI seamless photos in Japan and NAIP in
+Montana, plus a slope-angle JPEG (`<id>-slope.jpg`) from
+`scripts/snowrecon_slope.py` on the same close frame. Lot boundaries are
+drawn on those three frames from `data/snowrecon_outlines.geojson`, which
+stores the outline geometry and the plot id only. A card with no boundary
+keeps a marker. `scripts/snowrecon_context.py` adds the nearest public OSM
+road (magenta, with the distance and road type on the card), the nearest
+ski area (straight-line km, and a driving figure when the public router
+answers), and a regional aerial about 20 km across (`<id>-region.jpg`).
+Card order is the terrain picture (Hokkaido), the close aerial, the wide
+aerial, the regional aerial, then the slope map. SnowRecon cards load only those files. A photo that fails to load
+is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
+(58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
+part is larger than its north-facing part is described as an east-facing
+core. Shintoku 60-1 (W7-02) stays at 68.3 and is marked weaker, so the merge
+keeps that weaker plot under 70. Iwate rows stay in the Japan deck.
+
+The default deck (`#snowrecon`) is Japan only: Hokkaido and Iwate, tag
+`src:snowrecon`. Montana rows stay in the snapshot, the images, and
+`listings.json` with tag `src:snowrecon-us`, and open only from
+`#snowrecon-us`. `snowrecon_merge.py` writes that split, so the daily
+refresh cannot put Montana back on the default deck.
 
 The daily refresh does **not** have access to the private repo. It re-merges
 the committed snapshot:

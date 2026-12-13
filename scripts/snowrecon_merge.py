@@ -15,11 +15,18 @@ import hashlib, json, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
+CONTEXT_PATH = os.path.join(ROOT, "data", "snowrecon_context.json")
+# Japan stays on the default deck. US rows keep their data, but a different
+# tag, so a daily re-merge cannot put Montana back on #snowrecon.
 SRC = "src:snowrecon"
+SRC_US = "src:snowrecon-us"
 MIN_SCORE = 70.0
 
 _CC = {"Japan": "JP", "USA": "US"}
 _B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+CONTEXT = {}
+if os.path.isfile(CONTEXT_PATH):
+    CONTEXT = json.load(open(CONTEXT_PATH, encoding="utf-8"))
 
 
 def plot_code(url, cf):
@@ -43,12 +50,32 @@ def describe(p):
         if p.get("strict_drop_m") is not None:
             d += f" ({_n(p['strict_drop_m'])} m strict)"
         bits.append(d)
-    if p.get("core_ha") is not None:
+    east = p.get("east_ha")
+    north = p.get("north_ha")
+    mainly_east = (
+        east is not None
+        and north is not None
+        and float(east) > float(north)
+    )
+    if mainly_east:
+        bits.append(f"east-facing core {_n(east)} ha")
+    elif p.get("core_ha") is not None:
         bits.append(f"{_n(p['core_ha'])} ha core")
     if p.get("area_ha") is not None:
         bits.append(f"{_n(p['area_ha'])} ha")
     if p.get("access_m") is not None:
         bits.append(f"road {_n(p['access_m'])} m")
+    if p.get("osm_road_m") is not None and p.get("osm_road_class"):
+        kind = p["osm_road_class"]
+        label = "track" if kind == "track" else f"{kind} road"
+        bits.append(f"nearest {label} {int(round(float(p['osm_road_m'])))} m")
+    if p.get("ski_name") and p.get("ski_km") is not None:
+        ski = f"nearest ski {p['ski_name']} {_n(p['ski_km'])} km"
+        if p.get("ski_drive_km") is not None:
+            ski += f", drive {int(round(float(p['ski_drive_km'])))} km"
+            if p.get("ski_drive_min") is not None:
+                ski += f" / {int(round(float(p['ski_drive_min'])))} min"
+        bits.append(ski)
     if p.get("snow_cm") is not None:
         bits.append(f"snow {_n(p['snow_cm'])} cm")
     if p.get("winter"):
@@ -56,7 +83,11 @@ def describe(p):
     if p.get("winter_demoted"):
         bits.append("nearest road not plowed in winter")
     if p.get("weaker"):
-        bits.append("under 250 m vertical (weaker pass)")
+        drop = p.get("drop_m")
+        if drop is not None and float(drop) < 250:
+            bits.append("under 250 m vertical (weaker pass)")
+        else:
+            bits.append("weaker pass")
     if p.get("ski_status"):
         bits.append("ski area " + p["ski_status"])
     if p.get("kind") == "protection_forest":
@@ -79,6 +110,16 @@ def row_from(p, url):
     if p["country"] == "USA" and label.startswith(p["region"] + " "):
         label = label[len(p["region"]) + 1 :]
     image = (p.get("image") or "").strip()
+    # Close, wide, and regional aerials, then the slope map. Same-origin files.
+    imgs = [image] if image else []
+    ctx = CONTEXT.get(p["id"]) or {}
+    for key in ("osm_road_m", "osm_road_class", "ski_name", "ski_km", "ski_drive_km", "ski_drive_min"):
+        if ctx.get(key) is not None:
+            p[key] = ctx[key]
+    for kind in ("near", "far", "region", "slope"):
+        rel = f"img/snowrecon/{p['id']}-{kind}.jpg"
+        if os.path.isfile(os.path.join(ROOT, "docs", rel)):
+            imgs.append(rel)
     row = {
         "tp": "land",
         "cf": p["country"],
@@ -90,12 +131,12 @@ def row_from(p, url):
         "lat": round(float(p["lat"]), 5),
         "lon": round(float(p["lon"]), 5),
         "r": round(float(p["score"]), 1),
-        "rb": SRC,
+        "rb": SRC_US if p.get("country") == "USA" else SRC,
         "u": url,
         "v": "mountain",
         "t": "Terrain candidate (no ask)",
         "desc": describe(p),
-        "imgs": [image] if image else [],
+        "imgs": imgs,
         "alpine": True,
         "foreign_friction": 0,
         "code": plot_code(url, p["country"]),
@@ -120,7 +161,9 @@ def winners(doc):
         except (KeyError, TypeError, ValueError):
             print(f"skip {p.get('id')}: no score", file=sys.stderr)
             continue
-        if score < MIN_SCORE:
+        # A weaker plot can sit under the usual 70 floor. Shintoku 60-1
+        # (W7-02) is the 11 Dec case: rescore 68.3, still marked weaker.
+        if score < MIN_SCORE and not p.get("weaker"):
             print(f"skip {p.get('id')}: score {score} < {MIN_SCORE}", file=sys.stderr)
             continue
         if p.get("country") not in ("Japan", "USA") or not p.get("region"):
@@ -157,7 +200,7 @@ def raw_objects(text):
 
 
 def is_snow(obj):
-    return SRC in (obj.get("rb") or "")
+    return (obj.get("rb") or "").startswith("src:snowrecon")
 
 
 def main():
@@ -172,6 +215,14 @@ def main():
     for r in rows:
         if "usd" in r or "upm" in r or "lp" in r:
             sys.exit(f"refusing to merge: {r['snowrecon_id']} has a price")
+    japan = [r for r in rows if r["cf"] == "Japan"]
+    usa = [r for r in rows if r["cf"] == "USA"]
+    if not japan:
+        sys.exit("the default SnowRecon deck has no Japan rows")
+    if any(r["rb"] != SRC for r in japan):
+        sys.exit("Japan rows must stay on the default SnowRecon deck")
+    if any(r["rb"] != SRC_US for r in usa):
+        sys.exit("US rows must not use the default SnowRecon tag")
 
     text = open(LISTINGS, encoding="utf-8").read()
     objs = raw_objects(text)

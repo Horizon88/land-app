@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-13",
  "votes": {
   "ed": {
    "US-DGJPF3": {
@@ -25,6 +25,126 @@
    "JP-N7G4FQ": {
     "d": "keep",
     "ts": 1793246599373
+   },
+   "JP-CA84DT": {
+    "d": "keep",
+    "ts": 1797062408471
+   },
+   "BL-E0RXDP": {
+    "d": "maybe",
+    "ts": 1797062414340
+   },
+   "US-TZ192R": {
+    "d": "maybe",
+    "ts": 1797062432360
+   },
+   "TH-SSKY0K": {
+    "d": "skip",
+    "ts": 1797062470660
+   },
+   "JP-98D9KM": {
+    "d": "maybe",
+    "ts": 1797062504738
+   },
+   "JP-B8RG6F": {
+    "d": "skip",
+    "ts": 1797062509870
+   },
+   "JP-ZE27KF": {
+    "d": "skip",
+    "ts": 1797062512266
+   },
+   "JP-AW1X01": {
+    "d": "skip",
+    "ts": 1797062515913
+   },
+   "JP-7SZB9S": {
+    "d": "maybe",
+    "ts": 1797062580024
+   },
+   "JP-K18JR3": {
+    "d": "maybe",
+    "ts": 1797062597471
+   },
+   "FJ-15K9R3": {
+    "d": "keep",
+    "ts": 1797062607591
+   },
+   "US-SV2TKZ": {
+    "d": "skip",
+    "ts": 1797062626374
+   },
+   "US-723DYB": {
+    "d": "maybe",
+    "ts": 1797062691439
+   },
+   "US-ZRXJJJ": {
+    "d": "skip",
+    "ts": 1797062794943
+   },
+   "US-QKZ3S2": {
+    "d": "skip",
+    "ts": 1797062889889
+   },
+   "US-BSKT0E": {
+    "d": "skip",
+    "ts": 1797062894436
+   },
+   "US-2W5MDJ": {
+    "d": "skip",
+    "ts": 1797062904739
+   },
+   "US-45G5GF": {
+    "d": "skip",
+    "ts": 1797062924430
+   },
+   "US-CTNDR4": {
+    "d": "skip",
+    "ts": 1797062927390
+   },
+   "US-F69DR3": {
+    "d": "skip",
+    "ts": 1797062930587
+   },
+   "US-RXTHE2": {
+    "d": "skip",
+    "ts": 1797062934092
+   },
+   "US-DX30KD": {
+    "d": "skip",
+    "ts": 1797062937552
+   },
+   "US-NAR8E1": {
+    "d": "skip",
+    "ts": 1797062999100
+   },
+   "US-4B8GH3": {
+    "d": "skip",
+    "ts": 1797063000694
+   },
+   "US-8XTEB7": {
+    "d": "skip",
+    "ts": 1797063009836
+   },
+   "US-Y9MM43": {
+    "d": "skip",
+    "ts": 1797063012327
+   },
+   "US-M5X2H7": {
+    "d": "skip",
+    "ts": 1797063013729
+   },
+   "US-RED6M6": {
+    "d": "skip",
+    "ts": 1797063014596
+   },
+   "US-3D2X54": {
+    "d": "skip",
+    "ts": 1797063015595
+   },
+   "US-2CYSW5": {
+    "d": "skip",
+    "ts": 1797063016714
    }
   },
   "partner": {}
@@ -218,6 +338,16 @@
    "at": "2026-12-10T06:55:56.471Z",
    "status": "not_found",
    "reply": "An Instagram post (from @cofunding.xyz) shows a 2-bed, 1-bath house with a terrace in Como province, about 19 minutes from the lake, at €67,000 (about $73,000). I couldn't find the actual listing, so the town, price and availability are unconfirmed. Houses at this price in the Como hills are usually in a village that needs renovation."
+  },
+  {
+   "id": "th-TH-25B0D8",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030",
+   "note": "Distressed Thai find",
+   "who": "",
+   "at": "2026-12-11T23:53:20Z",
+   "status": "added",
+   "reply": "6.25 rai on the shore at Laem Sak, Ao Luek (Krabi), with its own 70 m pier, cut 47% to ฿6.9M (about $192k). The title is Nor Sor 3 Gor and the shore is mangrove, so the deed and any forest or coastal restrictions need checking at the land office first.",
+   "app_url": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-25B0D8"
   }
  ]
 }
