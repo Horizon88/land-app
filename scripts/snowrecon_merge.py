@@ -16,7 +16,10 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
 CONTEXT_PATH = os.path.join(ROOT, "data", "snowrecon_context.json")
+# Japan stays on the default deck. US rows keep their data, but a different
+# tag, so a daily re-merge cannot put Montana back on #snowrecon.
 SRC = "src:snowrecon"
+SRC_US = "src:snowrecon-us"
 MIN_SCORE = 70.0
 
 _CC = {"Japan": "JP", "USA": "US"}
@@ -128,7 +131,7 @@ def row_from(p, url):
         "lat": round(float(p["lat"]), 5),
         "lon": round(float(p["lon"]), 5),
         "r": round(float(p["score"]), 1),
-        "rb": SRC,
+        "rb": SRC_US if p.get("country") == "USA" else SRC,
         "u": url,
         "v": "mountain",
         "t": "Terrain candidate (no ask)",
@@ -197,7 +200,7 @@ def raw_objects(text):
 
 
 def is_snow(obj):
-    return SRC in (obj.get("rb") or "")
+    return (obj.get("rb") or "").startswith("src:snowrecon")
 
 
 def main():
@@ -212,6 +215,14 @@ def main():
     for r in rows:
         if "usd" in r or "upm" in r or "lp" in r:
             sys.exit(f"refusing to merge: {r['snowrecon_id']} has a price")
+    japan = [r for r in rows if r["cf"] == "Japan"]
+    usa = [r for r in rows if r["cf"] == "USA"]
+    if not japan:
+        sys.exit("the default SnowRecon deck has no Japan rows")
+    if any(r["rb"] != SRC for r in japan):
+        sys.exit("Japan rows must stay on the default SnowRecon deck")
+    if any(r["rb"] != SRC_US for r in usa):
+        sys.exit("US rows must not use the default SnowRecon tag")
 
     text = open(LISTINGS, encoding="utf-8").read()
     objs = raw_objects(text)

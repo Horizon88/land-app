@@ -1375,8 +1375,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.user_added },
     price_watch: { label:'📈 Price watch', desc:'Listings whose asking price is being tracked (docs/price_watch.json)',
       match:r=>!!PRICE_WATCH[r.u] },
-    snowrecon: { label:'🎿 SnowRecon', desc:'Live ski-terrain plots from SnowRecon. Hokkaido is the 11 Dec east-facing rescreen and those cards lead with the terrain picture. No asking price. Best score first. Ruled-out plots are not here.',
-      match:r=>(r.rb||'').startsWith('src:snowrecon') },
+    snowrecon: { label:'🎿 SnowRecon', desc:'Japan ski-terrain plots from SnowRecon: Hokkaido (11 Dec east-facing rescreen) and Iwate. Those Hokkaido cards lead with the terrain picture. No asking price. Best score first. Montana is not in this deck.',
+      match:r=>(r.rb||'')==='src:snowrecon' && r.cf==='Japan' },
+    snowrecon_us: { label:'🎿 SnowRecon US', desc:'Montana ski-terrain plots. Kept in the repo, off the default SnowRecon deck. Open with #snowrecon-us.',
+      match:r=>(r.rb||'')==='src:snowrecon-us' && r.cf==='USA' },
     vienna_value: { label:'🏛 Vienna below-district', desc:'Vienna apartments 60-250 m², ≥15% under the district median $/m², not tenanted',
       match:r=>r.cf==='Austria' && r.tp==='apartment' && r.rg==='Wien' && (r.m2||0)>=60 && (r.m2||0)<=250 && le(r._ratio,0.85) && (r._ratio||1)>=0.35 && !(r.warn||[]).some(w=>/tenanted/.test(w)) },
   };
@@ -1394,7 +1396,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(state.gems) leaveGems();
     if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
     if(!state.hunt) _preHunt={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':key==='snowrecon'?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
+    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
     state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
     huntRow.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.hunt===key));
@@ -4037,9 +4039,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       set('mCountries', state.countries && typeof ALL_COUNTRIES!=='undefined' && state.countries.size && state.countries.size<ALL_COUNTRIES.length);
       try{ set('mFilters', activeFilters().length>0); }catch(e){} };
     setInterval(dots, 1200); }
-  // #snowrecon opens Plot Swipe on the SnowRecon deck (phone link).
-  if(location.hash==='#snowrecon'){
-    enterHunt('snowrecon');
+  // #snowrecon opens Plot Swipe on the Japan SnowRecon deck (phone link).
+  // #snowrecon-us opens the Montana deck. It stays off the default link.
+  const snowHash=location.hash==='#snowrecon'?'snowrecon':location.hash==='#snowrecon-us'?'snowrecon_us':'';
+  if(snowHash){
+    enterHunt(snowHash);
     render();
     openTriage();
   } else {

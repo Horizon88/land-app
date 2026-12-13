@@ -31,7 +31,8 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 - **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
-  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon`. Commit-pin with
+  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
+  Montana is `#snowrecon-us`. Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.
 - **There is no login.** It's a static page. The only "account" feature is a Firebase
@@ -177,7 +178,13 @@ is dropped from the card instead of left as a broken slide. Hokkaido was replace
 (58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
 part is larger than its north-facing part is described as an east-facing
 core. Shintoku 60-1 (W7-02) stays at 68.3 and is marked weaker, so the merge
-keeps that weaker plot under 70. Montana and Iwate rows are unchanged.
+keeps that weaker plot under 70. Iwate rows stay in the Japan deck.
+
+The default deck (`#snowrecon`) is Japan only: Hokkaido and Iwate, tag
+`src:snowrecon`. Montana rows stay in the snapshot, the images, and
+`listings.json` with tag `src:snowrecon-us`, and open only from
+`#snowrecon-us`. `snowrecon_merge.py` writes that split, so the daily
+refresh cannot put Montana back on the default deck.
 
 The daily refresh does **not** have access to the private repo. It re-merges
 the committed snapshot:
