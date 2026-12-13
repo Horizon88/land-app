@@ -167,9 +167,12 @@ Montana, plus a slope-angle JPEG (`<id>-slope.jpg`) from
 `scripts/snowrecon_slope.py` on the same close frame. Lot boundaries are
 drawn on those three frames from `data/snowrecon_outlines.geojson`, which
 stores the outline geometry and the plot id only. A card with no boundary
-keeps a marker. Card order is the
-terrain picture (Hokkaido), the close aerial, the wide aerial, then the
-slope map. SnowRecon cards load only those files. A photo that fails to load
+keeps a marker. `scripts/snowrecon_context.py` adds the nearest public OSM
+road (magenta, with the distance and road type on the card), the nearest
+ski area (straight-line km, and a driving figure when the public router
+answers), and a regional aerial about 20 km across (`<id>-region.jpg`).
+Card order is the terrain picture (Hokkaido), the close aerial, the wide
+aerial, the regional aerial, then the slope map. SnowRecon cards load only those files. A photo that fails to load
 is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
 (58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
 part is larger than its north-facing part is described as an east-facing
