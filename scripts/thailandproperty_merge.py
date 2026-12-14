@@ -38,7 +38,8 @@ DISTRESS_PATS = [
 
 existing = json.load(open(PATH))
 th_exist = [(e["lat"], e["lon"], e.get("usd") or 0) for e in existing
-            if e.get("cf") == "Thailand" and e.get("lat") and e.get("usd")]
+            if e.get("cf") == "Thailand" and e.get("lat") and e.get("usd")
+            and "src:thailand-property" not in (e.get("rb") or "")]   # not this source's own old rows: they would match themselves
 def is_dup(lat, lng, usd):
     for la, lo, u in th_exist:
         if abs(la-lat) < 0.002 and abs(lo-lng) < 0.002 and hav(la,lo,lat,lng) < 0.08:

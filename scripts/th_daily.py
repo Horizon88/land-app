@@ -137,7 +137,7 @@ def main():
         # a score-only refresh (e.g. after adding news): keep this morning's scrape results in the report
         prev = load(os.path.join(OUT_DIR, f"{TODAY}.json"), {}).get("health") or []
         health += [dict(h, note=f"{h.get('note') or ''} (scraped at {h.get('at', 'earlier today')})".strip())
-                   for h in prev if h.get("step") in ("propertyhub", "fazwaz-south")]
+                   for h in prev if h.get("step") in ("propertyhub", "fazwaz-south", "dotproperty", "thailand-property")]
     health.append({"step": "bam", "status": "off", "note": "BAM's list loads in the browser; needs its API (follow-up)"})
     for name, script, t in (("clean", "clean_listings.py", 900), ("history", "snapshot_history.py", 900),
                             ("companies", "th_company_lookup.py", 900), ("pressure", "th_pressure.py", 600)):
