@@ -21,17 +21,21 @@ EUR_USD = 1.08
 TYPES = {"villa": "villa", "houses": "house"}
 # measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
 CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "first_seen", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "warn")
+         "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = ("Cyprus: EU citizens buy freely. Non-EU buyers need permission from the District Officer (routine for one home: "
            "one house or apartment, or land up to about 4,000 m2 for a home); transfer fees 3-8% (halved when no VAT is paid), "
            "VAT 19% on new builds (5% for a first home), no annual property tax since 2017.")
 
 def get(url):
     for i in range(3):
-        p = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", url], capture_output=True, text=True)
-        out = p.stdout
+        p = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True, text=True)
+        out, _, status = p.stdout.rpartition("\n")
         # a transfer cut short (curl 18 partial file, 28 timeout) can still hold some cards: only a finished page counts
-        if p.returncode == 0 and "</html>" in out[-3000:] and ("schema.org/Residence" in out or "Page not found" in out): return out
+        if p.returncode == 0 and out.rstrip().endswith("</html>"):
+            if status == "200" and "schema.org/Residence" in out:
+                return out
+            if status in ("200", "404") and "Page not found" in out:
+                return ""
         time.sleep(5 * (i + 1))
     return None
 
@@ -64,14 +68,19 @@ def main(max_pages):
     rows, health = {}, {}
     for slug, tp in TYPES.items():
         pages = failed = 0; ended = False
+        seen = set()
         for n in range(1, max_pages + 1):
             p = get(f"{BASE}/property/cyprus/{slug}/propperpage/90/page/{n}")
             if p is None: failed += 1; break
-            got = cards(p, tp)
-            new = [c for c in got if c["ref"] not in rows]
-            for c in new: rows[c["ref"]] = c
             pages += 1
-            if not new: ended = True; break          # the real end: a page with nothing new
+            if not p: ended = True; break
+            got = cards(p, tp)
+            if not got: failed += 1; break
+            refs = {c["ref"] for c in got}
+            if refs <= seen: ended = True; break
+            seen.update(refs)
+            for c in got:
+                rows.setdefault(c["ref"], c)
             time.sleep(1)
         if not ended and not failed: failed += 1     # stopped by the page limit, so the list is incomplete
         health[slug] = {"pages": pages, "failed": failed, "reached_end": ended}
@@ -100,7 +109,7 @@ def main(max_pages):
         out.append(row)
     json.dump(d + out, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
     print(f"cyprus-apits: {len(out)} Cyprus houses and villas merged ({held} before)", file=sys.stderr)
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=False)
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
 
 if __name__ == "__main__":
     main(int(sys.argv[1]) if len(sys.argv) > 1 else 150)
