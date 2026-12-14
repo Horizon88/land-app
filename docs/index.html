@@ -1361,7 +1361,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     southcoast: { label:'⚓ SouthCoast MA water view', desc:'Massachusetts SouthCoast (Westport → Wareham, Fall River, New Bedford, Buzzards Bay towns): only homes and land with a water view (on the water, water visible in the terrain viewshed, or view score ≥40). Best view first.',
       match:r=>SOUTHCOAST.test(r.u||'') && (r.v==='sea_visible' || r.v==='waterfront' || (r.view_score||0)>=40) },
     southcoast_baller: { label:'💎 Baller SouthCoast (cut + water view)', desc:'Westport, Dartmouth (Padanaram, Nonquitt), Mattapoisett, Marion and the Buzzards Bay towns, plus Little Compton and Tiverton RI: big houses ($1.25M+ or 4,000+ sq ft) that MUST have a water view (water seen from the house in the terrain viewshed, view score 40+, or the agent says waterfront / water views / deeded beach) AND MUST have a price cut (since we first saw it, or Redfin shows Price Changed). Biggest cut first.',
-      match:r=>(SOUTHCOAST.test(r.u||'') || /\/RI\/(?:little-compton|tiverton)\//i.test(r.u||'')) && r.tp==='house'
+      match:r=>r.cf==='USA' && r.tp==='house' && (SOUTHCOAST.test(r.u||'') || /\/RI\/(?:little-compton|tiverton)\//i.test(r.u||''))
         && ((r.usd||0)>=1250000 || (r.living_m2||0)>=370)
         && (r.v==='sea_visible' || r.v==='waterfront' || (r.view_score||0)>=40 || !!r.water_words)
         && ((r.total_drop_pct||0)>=1 || r.redfin_status==='Price Changed') },
