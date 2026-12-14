@@ -1,4 +1,4 @@
-# Thai distressed run · 2026-12-13
+# Thai distressed run · 2026-12-14
 
 3624 Thai land and house listings tracked.
 
@@ -9,8 +9,8 @@
 | propertyhub | ⛔ incomplete | 117 scraped / 1761 held | not merged, kept the old rows: Surat Thani: 4 of 5 pages did not load; Phuket: no page data (relay or site down); Krabi: no page data (relay or site down); Phan |
 | fazwaz-south | ⛔ blocked | 0 scraped / 404 held | scrape found 0 vs 404 held: kept the old rows, did not merge |
 | bam | ⏸ off |  | BAM's list loads in the browser; needs its API (follow-up) |
-| clean | ✅ ok |  | countries now: [('USA', 20975), ('Japan', 20757), ('Canada', 5097), ('Costa Rica', 4278), ('Thailand', 3624), ('Austria', 3234), ('Portugal', 2244), ('Malaysia' |
-| history | ✅ ok |  | history 2026-12-13: 85902 URLs tracked, +0 new, 0 price changes / enriched 69503 listings; distress changed on 0 |
+| clean | ✅ ok |  | countries now: [('USA', 20951), ('Japan', 20757), ('Canada', 5097), ('Costa Rica', 4279), ('Cyprus', 3938), ('Thailand', 3624), ('Austria', 3234), ('Portugal',  |
+| history | ✅ ok |  | history 2026-12-14: 89888 URLs tracked, +0 new, 0 price changes / enriched 73418 listings; distress changed on 0 |
 | companies | ✅ ok |  | th_company_lookup: nothing to look up |
 | pressure | ✅ ok |  | 33 TH-0VWF2M samui $334,000: 1054 days on the market; company-held (offers company ownership / share transfer) / 33 TH-STTXZJ trang $299,000: company-held (offe |
 
