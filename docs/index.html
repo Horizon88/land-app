@@ -160,7 +160,9 @@
   #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
   #triageBg.snow .snow-tabs{display:flex;gap:6px}
-  #triageBg.snow .snow-tabs button{flex:1;min-height:44px;font-weight:700;font-size:14px}
+  #triageBg.snow .snow-tabs button{flex:1;min-height:44px;font-weight:700;font-size:13px;padding:8px 4px}
+  #triageBg.snow .snow-clear{margin-top:8px;font-size:15px;font-weight:700;line-height:1.35}
+  #triageBg.snow .snow-op{margin-top:4px;font-size:14px;line-height:1.35;color:#d7e3f4}
   #triageBg.snow .snow-tabs button.on{background:#1e3a2f;border-color:#7ce38b;color:#d8ffe4}
   #triageBg.snow .snow-progress{margin-top:8px;font-size:15px;font-weight:700}
   #triageBg.snow .snow-go{display:flex;gap:8px}
@@ -3957,13 +3959,38 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let snowMode=false, snowTab='japan', snowIdx=0, snowHist=[], snowList=null;
   const SNOW_TAB_KEY='snowrecon_tab_v1', SNOW_HINT_KEY='snowrecon_hint_v1';
   function loadSnowTab(){
-    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='montana'||t==='elsewhere') return t; }catch(e){}
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='montana'||t==='elsewhere'||t==='clearable') return t; }catch(e){}
     return 'japan';
+  }
+  // Clearable is a fixed order of existing Japan cards. Same rows and photos.
+  const CLEARABLE = [
+    {id:'SR-OSA-B01', relief:452, hoan:0, note:'NPO Tsugitsu guides beginner BC days on the lower slopes; town-owned closed ski area.'},
+    {id:'W1-05', relief:457, hoan:4, note:'No cat or heli operator found.'},
+    {id:'HR-N2', relief:222, hoan:0, note:'No cat or heli operator found.'},
+    {id:'NT3-08', relief:255, hoan:0, note:'Hachimantai Cat Tours (Daikokumori) operates in the same city; distance unverified.'},
+    {id:'HR1-04', relief:523, hoan:0, note:'No cat or heli operator found.'},
+    {id:'HR4-06', relief:350, hoan:0, note:'No cat or heli operator found.'},
+    {id:'W1-07', relief:480, hoan:0, note:'No cat or heli operator found.'},
+    {id:'W7-05', relief:315, hoan:0, note:'Tomamu Karifuridake cat tour is in the wider region; distance unverified.'},
+    {id:'HR1-15', relief:292, hoan:0, note:'No cat or heli operator found.'},
+    {id:'E18-10', relief:438, hoan:0, note:'Yukinoco snowmobile BC operates in Minamifurano; distance unverified.'},
+    {id:'W7-02', relief:215, hoan:0, note:'Tomamu Karifuridake cat tour is in the wider region; distance unverified.'}
+  ];
+  function clearableNote(r){
+    const c = CLEARABLE.find(x=>x.id===r.snowrecon_id);
+    if(!c) return '';
+    const line = `Clearable: 0% national forest, ${c.hoan}% 保安林 on lot; on-lot relief ${c.relief} m`;
+    return `<div class="snow-clear">${line}</div><div class="snow-op">${c.note}</div>`;
   }
   function saveSnowTab(t){ snowTab=t; try{ localStorage.setItem(SNOW_TAB_KEY, t); }catch(e){} }
   function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan'; }
   function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
   function snowDeck(tab){
+    if(tab==='clearable'){
+      const byId = {};
+      DATA.forEach(r=>{ if(r.snowrecon_id) byId[r.snowrecon_id]=r; });
+      return CLEARABLE.map(c=>byId[c.id]).filter(r=>r && !(r.deal&&r.deal.length));
+    }
     return DATA.filter(r=>{
       if(!(r.rb||'').startsWith('src:snowrecon') || (r.deal&&r.deal.length)) return false;
       if(tab==='japan') return isJapanSnow(r);
@@ -4020,8 +4047,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     restoreDecision(h.u, h.prev);
     if(h.tab!==snowTab){
       saveSnowTab(h.tab);
-      if(h.tab==='montana') enterHunt('snowrecon_us');
-      else if(h.tab==='japan') enterHunt('snowrecon');
+      enterHunt(h.tab==='montana'?'snowrecon_us':'snowrecon');
     }
     const d=snowDeck(snowTab);
     const at=d.findIndex(r=>r.u===h.u);
@@ -4057,9 +4083,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function drawSnow(){
     const deck=snowDeck(snowTab);
-    const counts={japan:snowDeck('japan').length, montana:snowDeck('montana').length, elsewhere:snowDeck('elsewhere').length};
+    const counts={japan:snowDeck('japan').length, montana:snowDeck('montana').length, elsewhere:snowDeck('elsewhere').length, clearable:snowDeck('clearable').length};
     const tabBtn=(id,label)=>`<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${counts[id]}</button>`;
-    const tabs=`<div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('montana','Montana')}${tabBtn('elsewhere','Elsewhere')}</div>`;
+    const tabs=`<div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('montana','Montana')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}</div>`;
     const bindTabs=()=>{
       triageCard.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
         saveSnowTab(b.dataset.tab); snowList=null; tphoto=0; tbad=new Set();
@@ -4126,6 +4152,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}
         <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
+        ${snowTab==='clearable'?clearableNote(r):''}
         ${rowNotes(r)}
         ${hint}
       </div>
@@ -4272,8 +4299,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     setInterval(dots, 1200); }
   // #snowrecon opens Plot Swipe on the SnowRecon deck. Japan is the default
   // tab; the last tab is remembered. #snowrecon-us opens Montana.
-  if(location.hash==='#snowrecon' || location.hash==='#snowrecon-us'){
-    openSnowDeck(location.hash==='#snowrecon-us' ? 'montana' : loadSnowTab());
+  // #snowrecon-clear opens the 11-card Clearable deck.
+  const snowOpen = location.hash==='#snowrecon' || location.hash==='#snowrecon-us' || location.hash==='#snowrecon-clear';
+  if(snowOpen){
+    const tab = location.hash==='#snowrecon-us' ? 'montana' : location.hash==='#snowrecon-clear' ? 'clearable' : loadSnowTab();
+    openSnowDeck(tab);
   } else {
     enterGems();
     render();

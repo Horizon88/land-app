@@ -32,7 +32,8 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
   Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
-  Montana is `#snowrecon-us`. Commit-pin with
+  Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`.
+  Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.
 - **There is no login.** It's a static page. The only "account" feature is a Firebase

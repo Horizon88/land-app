@@ -8,8 +8,9 @@ the legally broken, and surfaces the few worth a look.
 
 GitHub Pages (`https://horizon88.github.io/land-app/`) is not enabled for this repo.
 Plot Swipe on the SnowRecon deck: add `#snowrecon` to that URL. Japan is the
-default tab; Montana and Elsewhere are tabs on that screen, and the last tab
-is remembered. `#snowrecon-us` opens Montana. A commit-pinned
+default tab; Montana, Elsewhere, and Clearable are tabs on that screen, and
+the last tab is remembered. `#snowrecon-us` opens Montana. `#snowrecon-clear`
+opens the 11-card Clearable deck. A commit-pinned
 `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
 skips the CDN cache.
 
