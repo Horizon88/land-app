@@ -9,9 +9,13 @@ is refused and the listings file is put back. At the end it writes a report:
 
 Steps
   propertyhub   scripts/propertyhub_th_scrape.py -> scripts/propertyhub_th_merge.py
-                (every page of 13 provinces; merged only if the scrape finished and found at least 80% of the rows we hold)
+                (every page of 13 provinces; merged only if the scrape finished and found at least 80% of the rows we hold;
+                since 8 Dec 2026 a bot check blocks the whole site, so this reports "incomplete" and keeps the old rows)
   fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards;
                 FazWaz has been blocking us, so this usually reports "blocked" and keeps the old rows)
+  dotproperty   scripts/dotproperty_scrape.py -> scripts/dotproperty_merge.py (same guards; ~3,700 land
+                listings in the hunt provinces, the widest source still open to us since Dec 2026)
+  thailand-property  scripts/thailandproperty_scrape.py -> scripts/thailandproperty_merge.py (same guards)
   bam           off: BAM loads its foreclosure list in the browser, the relay can't read it yet
   clean         scripts/clean_listings.py         (refused if it drops more than 2% of all rows)
   history       scripts/snapshot_history.py       (price cuts and days on market)
@@ -121,6 +125,13 @@ def main():
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         health.append(scrape_and_merge("fazwaz-south", "fazwaz_south_th_scrape.py", "fazwaz_south_th_merge.py",
                                        "/tmp/fazwaz_south.json", "src:fazwaz-southth"))
+        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
+        health.append(scrape_and_merge("dotproperty", "dotproperty_scrape.py", "dotproperty_merge.py",
+                                       "/tmp/dotproperty.json", "src:dotproperty"))
+        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        health.append(scrape_and_merge("thailand-property", "thailandproperty_scrape.py", "thailandproperty_merge.py",
+                                       "/tmp/thailandproperty.json", "src:thailand-property"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
     else:
         # a score-only refresh (e.g. after adding news): keep this morning's scrape results in the report
