@@ -19,7 +19,7 @@ seller sells, the buyer buys the LAND at the land office, or a registered lease,
    `python3 -m pip install --break-system-packages -q numpy pillow scipy`.
 
 2. **Run** `python3 scripts/th_daily.py` (about 20 minutes). It refreshes Thai land from Dot Property
-   (~3,700 listings), Thailand-Property, PropertyHub and FazWaz (the last two block us at the moment and
+   (~4,000 listings), PropertyHub and FazWaz (the last two block us at the moment and
    are reported as such, keeping their old rows), refuses any merge that would lose rows, runs clean /
    history / company lookups / the pressure score, and writes `docs/th_daily.md` plus
    `data/th_daily/<date>.json`.

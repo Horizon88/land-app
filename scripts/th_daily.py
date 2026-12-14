@@ -15,7 +15,8 @@ Steps
                 FazWaz has been blocking us, so this usually reports "blocked" and keeps the old rows)
   dotproperty   scripts/dotproperty_scrape.py -> scripts/dotproperty_merge.py (same guards; ~3,700 land
                 listings in the hunt provinces, the widest source still open to us since Dec 2026)
-  thailand-property  scripts/thailandproperty_scrape.py -> scripts/thailandproperty_merge.py (same guards)
+  thailand-property  off: its scraper reads at most 500 detail pages a run, so it never yields a complete
+                snapshot for the replace-all merge (needs an incremental merge first)
   bam           off: BAM loads its foreclosure list in the browser, the relay can't read it yet
   clean         scripts/clean_listings.py         (refused if it drops more than 2% of all rows)
   history       scripts/snapshot_history.py       (price cuts and days on market)
@@ -128,16 +129,15 @@ def main():
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
         health.append(scrape_and_merge("dotproperty", "dotproperty_scrape.py", "dotproperty_merge.py",
-                                       "/tmp/dotproperty.json", "src:dotproperty"))
-        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
-        health.append(scrape_and_merge("thailand-property", "thailandproperty_scrape.py", "thailandproperty_merge.py",
-                                       "/tmp/thailandproperty.json", "src:thailand-property"))
+                                       "/tmp/dotproperty.json", "src:dotproperty", "/tmp/dotproperty_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
     else:
         # a score-only refresh (e.g. after adding news): keep this morning's scrape results in the report
         prev = load(os.path.join(OUT_DIR, f"{TODAY}.json"), {}).get("health") or []
         health += [dict(h, note=f"{h.get('note') or ''} (scraped at {h.get('at', 'earlier today')})".strip())
-                   for h in prev if h.get("step") in ("propertyhub", "fazwaz-south", "dotproperty", "thailand-property")]
+                   for h in prev if h.get("step") in ("propertyhub", "fazwaz-south", "dotproperty")]
+    health.append({"step": "thailand-property", "status": "off",
+                   "note": "its scraper reads at most 500 listings a run, so it can't give a complete snapshot to replace the old rows (follow-up)"})
     health.append({"step": "bam", "status": "off", "note": "BAM's list loads in the browser; needs its API (follow-up)"})
     for name, script, t in (("clean", "clean_listings.py", 900), ("history", "snapshot_history.py", 900),
                             ("companies", "th_company_lookup.py", 900), ("pressure", "th_pressure.py", 600)):

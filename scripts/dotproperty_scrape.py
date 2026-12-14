@@ -18,7 +18,8 @@ RELAY = "https://landrelay.flag-theory.workers.dev"
 PROVINCES = ["Krabi", "Phuket", "Phang-Nga", "Surat-Thani", "Trang",
              "Nakhon-Si-Thammarat", "Chumphon", "Ranong", "Satun",
              "Prachuap-Khiri-Khan"]
-MAX_PAGES = 25   # 30/page → up to 750/province
+MAX_PAGES = 80   # 30/page → up to 2,400/province (Prachuap had 1,321 in Dec 2026; 25 pages cut it at 750)
+HEALTH = "/tmp/dotproperty_health.json"
 
 def via_relay(url, timeout=40):
     api = f"{RELAY}/?url={urllib.parse.quote(url, safe='')}"
@@ -39,6 +40,16 @@ def item_list(h):
             return d.get("itemListElement", []), d.get("numberOfItems")
     return [], None
 
+def fetch_list(url, tries=3):
+    """(items, total) for a list page, or None if the page never loaded properly (blocked, cut off).
+    An answered page with no ItemList at all is a failure too: a real last page still carries one."""
+    for i in range(tries):
+        h = via_relay(url)
+        if 'application/ld+json' in h and '"ItemList"' in h:
+            return item_list(h)
+        time.sleep(3 * (i + 1))
+    return None
+
 def parse_size_sqm(text):
     """Pull a land size in m² from free text (rai + ngan + wah, or sqm)."""
     if not text:
@@ -58,19 +69,25 @@ def parse_size_sqm(text):
     return None
 
 if __name__ == "__main__":
-    out = {}
-    if os.path.exists("/tmp/dotproperty.json"):
-        for r in json.load(open("/tmp/dotproperty.json")):
-            out[r["url"]] = r
+    # every run starts fresh (no resume from yesterday's file), so known listings get today's price too
+    out, health = {}, {}
     for prov in PROVINCES:
-        seen_prov = 0
-        for page in range(1, MAX_PAGES + 1):
-            u = f"https://www.dotproperty.co.th/en/land-for-sale/{prov}" + (f"?page={page}" if page > 1 else "")
-            h = via_relay(u)
-            items, total = item_list(h)
-            if not items:
-                break
-            new = 0
+        got_prov, pages, total, error = 0, 0, None, None
+        first = fetch_list(f"https://www.dotproperty.co.th/en/land-for-sale/{prov}")
+        if first is None:
+            health[prov] = {"error": "list page did not load (blocked or relay down)"}
+            print(f"{prov}: FAILED (first page did not load)", file=sys.stderr); continue
+        items, total = first
+        need = min(MAX_PAGES, -(-int(total or 0) // 30)) if total else 1
+        if total and -(-int(total) // 30) > MAX_PAGES:
+            error = f"{total} listings need more than {MAX_PAGES} pages"
+        for page in range(1, need + 1):
+            if page > 1:
+                res = fetch_list(f"https://www.dotproperty.co.th/en/land-for-sale/{prov}?page={page}")
+                if res is None:
+                    error = f"page {page} of {need} did not load"; break
+                items, _ = res
+            pages += 1
             for el in items:
                 it = el.get("item") or {}
                 url = it.get("url")
@@ -94,14 +111,13 @@ if __name__ == "__main__":
                     "price_thb": price,
                     "sqm": parse_size_sqm(it.get("name", "") + " " + desc),
                 }
-                new += 1; seen_prov += 1
-            print(f"  {prov:>20} p{page}: {len(items)} items, {new} new (total avail {total})", file=sys.stderr)
-            if new == 0:
-                break
-            json.dump(list(out.values()), open("/tmp/dotproperty.json", "w"))
+                got_prov += 1
             time.sleep(0.3)
-        print(f"{prov}: {seen_prov} collected", file=sys.stderr)
+        health[prov] = {"listed": total, "pages": pages, "kept": got_prov}
+        if error: health[prov]["error"] = error
+        print(f"{prov}: {got_prov} of {total} collected over {pages} pages" + (f" — {error}" if error else ""), file=sys.stderr)
     json.dump(list(out.values()), open("/tmp/dotproperty.json", "w"))
+    json.dump(health, open(HEALTH, "w"), indent=1)
     sized = sum(1 for r in out.values() if r.get("sqm"))
     coord = sum(1 for r in out.values() if r.get("lat"))
     print(f"TOTAL {len(out)} ({sized} with size, {coord} with coords) -> /tmp/dotproperty.json", file=sys.stderr)
