@@ -155,6 +155,30 @@
   .triage-photo.fit-contain{object-fit:contain;background:#0c1218}
   .triage-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .triage-btns .btn{flex:1;font-size:14px;padding:10px}
+  #triageBg.snow .triage-card{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:94vh;height:94vh}
+  #triageBg.snow .snow-top,#triageBg.snow .snow-actions{flex:0 0 auto;padding:10px 12px;background:var(--panel)}
+  #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+  #triageBg.snow .snow-tabs{display:flex;gap:6px}
+  #triageBg.snow .snow-tabs button{flex:1;min-height:44px;font-weight:700;font-size:13px;padding:8px 4px}
+  #triageBg.snow .snow-clear{margin-top:8px;font-size:15px;font-weight:700;line-height:1.35}
+  #triageBg.snow .snow-op{margin-top:4px;font-size:14px;line-height:1.35;color:#d7e3f4}
+  #triageBg.snow .snow-tabs button.on{background:#1e3a2f;border-color:#7ce38b;color:#d8ffe4}
+  #triageBg.snow .snow-progress{margin-top:8px;font-size:15px;font-weight:700}
+  #triageBg.snow .snow-go{display:flex;gap:8px}
+  #triageBg.snow .snow-go .btn{flex:1;min-height:56px;font-size:18px;font-weight:700}
+  #triageBg.snow .snow-side{display:flex;gap:8px;margin-bottom:8px}
+  #triageBg.snow .snow-side .btn{flex:1;min-height:44px;font-size:15px}
+  #triageBg.snow .snow-photo{position:relative}
+  #triageBg.snow .snow-photo img{width:100%;height:min(42vh,380px);object-fit:contain;background:#0c1218;border-radius:8px;display:block}
+  #triageBg.snow .snow-full{position:absolute;right:8px;bottom:8px;min-height:44px;padding:8px 14px;background:rgba(0,0,0,.72);color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:700}
+  #triageBg.snow .snow-hint{background:#10202a;color:#9fd4ff;border-radius:8px;padding:10px 12px;font-size:14px;margin:8px 0}
+  #triageBg.snow .snow-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+  #triageBg.snow .snow-row .btn{min-height:44px;min-width:88px}
+  @media (max-width:700px){
+    #triageBg.snow{align-items:stretch;justify-content:stretch}
+    #triageBg.snow .triage-card{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}
+  }
   .gem-why{font-size:11px;color:#ffd166;margin-top:3px;white-space:normal;line-height:1.35;opacity:.95}
   .detail-flag{background:#3a2a10;color:var(--warn);border:1px solid #5a401a;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px}
   .detail-arch-info{background:#2a1414;color:#ff8080;border:1px solid #5a2020;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px}
@@ -3937,8 +3961,118 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   // ---- 🃏 Triage: one listing at a time, keep / skip / maybe ----
   // triaged + shortlist are one pick list (see markPick). A shortlisted plot is a Keep.
+  // SnowRecon adds region tabs on the same keys. Pass is the Skip action.
   const triageBg=document.getElementById('triageBg'), triageCard=document.getElementById('triageCard');
   let tq=[], ti=0, tphoto=0, tstats={keep:0,skip:0,maybe:0}, tbad=new Set();
+  let snowMode=false, snowTab='japan', snowIdx=0, snowHist=[], snowList=null;
+  const SNOW_TAB_KEY='snowrecon_tab_v1', SNOW_HINT_KEY='snowrecon_hint_v1';
+  function loadSnowTab(){
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='montana'||t==='elsewhere'||t==='clearable') return t; }catch(e){}
+    return 'japan';
+  }
+  // Clearable is a fixed order of existing Japan cards. Same rows and photos.
+  const CLEARABLE = [
+    {id:'SR-OSA-B01', relief:452, hoan:0, note:'NPO Tsugitsu guides beginner BC days on the lower slopes; town-owned closed ski area.'},
+    {id:'W1-05', relief:457, hoan:4, note:'No cat or heli operator found.'},
+    {id:'HR-N2', relief:222, hoan:0, note:'No cat or heli operator found.'},
+    {id:'NT3-08', relief:255, hoan:0, note:'Hachimantai Cat Tours (Daikokumori) operates in the same city; distance unverified.'},
+    {id:'HR1-04', relief:523, hoan:0, note:'No cat or heli operator found.'},
+    {id:'HR4-06', relief:350, hoan:0, note:'No cat or heli operator found.'},
+    {id:'W1-07', relief:480, hoan:0, note:'No cat or heli operator found.'},
+    {id:'W7-05', relief:315, hoan:0, note:'Tomamu Karifuridake cat tour is in the wider region; distance unverified.'},
+    {id:'HR1-15', relief:292, hoan:0, note:'No cat or heli operator found.'},
+    {id:'E18-10', relief:438, hoan:0, note:'Yukinoco snowmobile BC operates in Minamifurano; distance unverified.'},
+    {id:'W7-02', relief:215, hoan:0, note:'Tomamu Karifuridake cat tour is in the wider region; distance unverified.'}
+  ];
+  function clearableNote(r){
+    const c = CLEARABLE.find(x=>x.id===r.snowrecon_id);
+    if(!c) return '';
+    const line = `Clearable: 0% national forest, ${c.hoan}% 保安林 on lot; on-lot relief ${c.relief} m`;
+    return `<div class="snow-clear">${line}</div><div class="snow-op">${c.note}</div>`;
+  }
+  function saveSnowTab(t){ snowTab=t; try{ localStorage.setItem(SNOW_TAB_KEY, t); }catch(e){} }
+  function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan'; }
+  function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
+  function snowDeck(tab){
+    if(tab==='clearable'){
+      const byId = {};
+      DATA.forEach(r=>{ if(r.snowrecon_id) byId[r.snowrecon_id]=r; });
+      return CLEARABLE.map(c=>byId[c.id]).filter(r=>r && !(r.deal&&r.deal.length));
+    }
+    return DATA.filter(r=>{
+      if(!(r.rb||'').startsWith('src:snowrecon') || (r.deal&&r.deal.length)) return false;
+      if(tab==='japan') return isJapanSnow(r);
+      if(tab==='montana') return isMontanaSnow(r);
+      return !isJapanSnow(r) && !isMontanaSnow(r);
+    }).sort((a,b)=>(b.r||0)-(a.r||0));
+  }
+  function snowMark(r){
+    if(!r) return '';
+    if(shortlist[r.u] || (triaged[r.u]&&triaged[r.u].k==='keep')) return 'keep';
+    if((archives[r.u] && isSwipeSkip(archives[r.u])) || (triaged[r.u]&&triaged[r.u].k==='skip')) return 'pass';
+    if(triaged[r.u]&&triaged[r.u].k==='maybe') return 'maybe';
+    return '';
+  }
+  function snowFirstOpen(from){
+    const d=snowDeck(snowTab);
+    for(let i=from;i<d.length;i++) if(!snowMark(d[i])) return i;
+    return d.length;
+  }
+  function snapDecision(u){
+    return {
+      short: shortlist[u] ? JSON.parse(JSON.stringify(shortlist[u])) : null,
+      tri: triaged[u] ? JSON.parse(JSON.stringify(triaged[u])) : null,
+      arch: archives[u] ? JSON.parse(JSON.stringify(archives[u])) : null
+    };
+  }
+  function restoreDecision(u, snap){
+    if(snap.short) shortlist[u]=snap.short; else delete shortlist[u];
+    saveShortlist(shortlist);
+    if(snap.tri) triaged[u]=snap.tri; else delete triaged[u];
+    saveTriaged();
+    if(snap.arch){
+      unarchOverrides.delete(u); saveUnarch();
+      archives[u]=snap.arch; saveArchives(archives); archSyncPush(u);
+    } else if(archives[u]) unarchiveUrl(u);
+    if(snap.short) pickSyncPush(u); else pickSyncRemove(u);
+    try{ refreshShortlistChip(); }catch(e){}
+  }
+  function snowApplyKeep(r){
+    const prev=snapDecision(r.u);
+    markPick(r.u, {tags:(shortlist[r.u]&&shortlist[r.u].tags&&shortlist[r.u].tags.length)?shortlist[r.u].tags:['triage-keep'], reason:(shortlist[r.u]&&shortlist[r.u].reason)||'', ts:Date.now()});
+    try{ refreshShortlistChip(); }catch(e){}
+    snowHist.push({u:r.u, tab:snowTab, idx:snowIdx, prev});
+  }
+  function snowApplyPass(r){
+    const prev=snapDecision(r.u);
+    if(shortlist[r.u] || (triaged[r.u]&&triaged[r.u].k==='keep')) unstar(r.u);
+    triaged[r.u]={k:'skip', ts:Date.now()}; saveTriaged();
+    archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()});
+    snowHist.push({u:r.u, tab:snowTab, idx:snowIdx, prev});
+  }
+  function snowBack(){
+    const h=snowHist.pop(); if(!h) return;
+    restoreDecision(h.u, h.prev);
+    if(h.tab!==snowTab){
+      saveSnowTab(h.tab);
+      enterHunt(h.tab==='montana'?'snowrecon_us':'snowrecon');
+    }
+    const d=snowDeck(snowTab);
+    const at=d.findIndex(r=>r.u===h.u);
+    snowIdx=at>=0?at:h.idx; snowList=null; tphoto=0; tbad=new Set();
+    drawTriage();
+  }
+  function closeTriage(){ snowMode=false; triageBg.classList.remove('show','snow'); render(); }
+  function openSnowDeck(tab){
+    saveSnowTab(tab || loadSnowTab());
+    snowMode=true; snowList=null; snowHist=[]; tphoto=0; tbad=new Set();
+    const hunt=snowTab==='montana'?'snowrecon_us':'snowrecon';
+    if(state.hunt!==hunt) enterHunt(hunt);
+    snowIdx=snowFirstOpen(0);
+    triageBg.classList.add('show','snow');
+    render();
+    drawTriage();
+  }
   function currentViewRows(){
     let all=filt(DATA);
     if(state.gems) all=gemFeed(all);
@@ -3946,11 +4080,127 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return all;
   }
   function openTriage(){
+    if(state.hunt==='snowrecon' || state.hunt==='snowrecon_us' || snowMode){
+      openSnowDeck(state.hunt==='snowrecon_us'?'montana':(snowMode?snowTab:'japan'));
+      return;
+    }
+    snowMode=false; triageBg.classList.remove('snow');
     tq=currentViewRows().filter(r=>!triaged[r.u] && !shortlist[r.u] && !archives[r.u] && !(r.deal&&r.deal.length)).slice(0,20);
     ti=0; tphoto=0; tbad=new Set(); tstats={keep:0,skip:0,maybe:0};
     triageBg.classList.add('show'); drawTriage();
   }
+  function drawSnow(){
+    const deck=snowDeck(snowTab);
+    const counts={japan:snowDeck('japan').length, montana:snowDeck('montana').length, elsewhere:snowDeck('elsewhere').length, clearable:snowDeck('clearable').length};
+    const tabBtn=(id,label)=>`<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${counts[id]}</button>`;
+    const tabs=`<div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('montana','Montana')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}</div>`;
+    const bindTabs=()=>{
+      triageCard.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+        saveSnowTab(b.dataset.tab); snowList=null; tphoto=0; tbad=new Set();
+        const hunt=snowTab==='montana'?'snowrecon_us':'snowrecon';
+        if(state.hunt!==hunt) enterHunt(hunt);
+        snowIdx=snowFirstOpen(0); render(); drawTriage();
+      });
+    };
+    if(snowList){
+      const rows=snowList==='kept'?deck.filter(r=>snowMark(r)==='keep'):deck.filter(r=>snowMark(r)==='pass');
+      const title=snowList==='kept'?'Kept':'Passed';
+      const move=snowList==='kept'?'Pass':'Keep';
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${title} · ${rows.length}</div></div>
+        <div class="snow-body">${rows.length?rows.map(r=>`<div class="snow-row"><button type="button" class="btn" data-jump="${encodeURIComponent(r.u)}" style="flex:1;text-align:left">${r.rg||''} · ${r.a||r.name||''}</button><button type="button" class="btn" data-move="${encodeURIComponent(r.u)}">${move}</button></div>`).join(''):`<p>Nothing ${snowList==='kept'?'kept':'passed'} in this tab yet.</p>`}</div>
+        <div class="snow-actions"><button type="button" class="btn" id="snowListBack" style="min-height:44px;width:100%">Back to cards</button></div>`;
+      bindTabs();
+      document.getElementById('snowListBack').onclick=()=>{ snowList=null; drawTriage(); };
+      triageCard.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
+        const u=decodeURIComponent(b.dataset.jump);
+        const at=deck.findIndex(r=>r.u===u);
+        if(at>=0){ snowIdx=at; snowList=null; tphoto=0; drawTriage(); }
+      });
+      triageCard.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{
+        const r=DATA.find(x=>x.u===decodeURIComponent(b.dataset.move)); if(!r) return;
+        if(snowList==='kept') snowApplyPass(r); else snowApplyKeep(r);
+        drawTriage();
+      });
+      return;
+    }
+    if(!deck.length){
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div></div>
+        <div class="snow-body"><p>No plots in this tab.</p></div>
+        <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
+      bindTabs();
+      document.getElementById('snowClose').onclick=closeTriage;
+      return;
+    }
+    if(snowIdx>=deck.length){
+      const kept=deck.filter(r=>snowMark(r)==='keep').length, passed=deck.filter(r=>snowMark(r)==='pass').length;
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">All ${deck.length} reviewed</div></div>
+        <div class="snow-body"><p>Every plot in this tab has a Keep or a Pass.</p></div>
+        <div class="snow-actions">
+          <div class="snow-side"><button type="button" class="btn" id="snowBack"${snowHist.length?'':' disabled'}>Back</button><button type="button" class="btn" id="snowKept">Kept ${kept}</button><button type="button" class="btn" id="snowPassed">Passed ${passed}</button></div>
+          <button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button>
+        </div>`;
+      bindTabs();
+      document.getElementById('snowBack').onclick=snowBack;
+      document.getElementById('snowKept').onclick=()=>{ snowList='kept'; drawTriage(); };
+      document.getElementById('snowPassed').onclick=()=>{ snowList='passed'; drawTriage(); };
+      document.getElementById('snowClose').onclick=closeTriage;
+      return;
+    }
+    const r=deck[snowIdx];
+    const imgs=photosOf(r).filter(u=>!tbad.has(u));
+    if(imgs.length) tphoto=((tphoto%imgs.length)+imgs.length)%imgs.length;
+    const img=imgs.length?imgs[tphoto]:'';
+    const keptN=deck.filter(x=>snowMark(x)==='keep').length, passedN=deck.filter(x=>snowMark(x)==='pass').length;
+    const mark=snowMark(r);
+    let hinted=false; try{ hinted=localStorage.getItem(SNOW_HINT_KEY)==='1'; }catch(e){}
+    const hint=hinted?'':`<div class="snow-hint">Keep saves the plot on this phone. Pass sets it aside. Back undoes the last one from this visit. Tap the photo, or Full screen, then swipe between photos.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
+    triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''}</div></div>
+      <div class="snow-body">
+        <div class="snow-photo">${img?`<img id="triPhoto" src="${img}" alt="Plot photo ${tphoto+1} of ${imgs.length}">`:''}
+          ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
+        ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}
+        <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
+        ${snowTab==='clearable'?clearableNote(r):''}
+        ${rowNotes(r)}
+        ${hint}
+      </div>
+      <div class="snow-actions">
+        <div class="snow-side">
+          <button type="button" class="btn" id="snowBack"${snowHist.length?'':' disabled'}>Back</button>
+          <button type="button" class="btn" id="snowKept">Kept ${keptN}</button>
+          <button type="button" class="btn" id="snowPassed">Passed ${passedN}</button>
+        </div>
+        <div class="snow-go">
+          <button type="button" class="btn" id="triKeep" style="background:#14301c;border-color:#7ce38b;color:#d8ffe4">Keep</button>
+          <button type="button" class="btn" id="triSkip" style="background:#3a1414;border-color:#ff8080;color:#ffd0d0">Pass</button>
+        </div>
+      </div>`;
+    bindTabs();
+    const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
+    const tp=document.getElementById('triPhoto');
+    if(tp){
+      tp.onclick=openFull;
+      tp.onerror=()=>{ if(!img||tbad.has(img)) return; tbad.add(img); drawTriage(); };
+      let x0=null;
+      tp.addEventListener('touchstart', e=>{ x0=e.touches[0].clientX; }, {passive:true});
+      tp.addEventListener('touchend', e=>{
+        if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+        if(Math.abs(dx)<48) return;
+        if(dx<0) tphoto++; else tphoto=Math.max(0,tphoto-1);
+        drawTriage();
+      }, {passive:true});
+    }
+    const full=document.getElementById('snowFull'); if(full) full.onclick=e=>{ e.stopPropagation(); openFull(); };
+    const hintBtn=document.getElementById('snowHint');
+    if(hintBtn) hintBtn.onclick=()=>{ try{ localStorage.setItem(SNOW_HINT_KEY,'1'); }catch(e){} drawTriage(); };
+    document.getElementById('snowBack').onclick=snowBack;
+    document.getElementById('snowKept').onclick=()=>{ snowList='kept'; drawTriage(); };
+    document.getElementById('snowPassed').onclick=()=>{ snowList='passed'; drawTriage(); };
+    document.getElementById('triKeep').onclick=()=>{ snowApplyKeep(r); snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); };
+    document.getElementById('triSkip').onclick=()=>{ snowApplyPass(r); snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); };
+  }
   function drawTriage(){
+    if(snowMode){ drawSnow(); return; }
     if(ti>=tq.length){
       triageCard.innerHTML=`<h3 style="margin-top:0">🃏 Done — ${tq.length} triaged</h3>
         <p>★ kept ${tstats.keep} · ✕ skipped ${tstats.skip} · ? maybe ${tstats.maybe}</p>
@@ -4017,12 +4267,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   document.addEventListener('keydown', e=>{
     if(!triageBg.classList.contains('show')) return;
     const k=e.key.toLowerCase();
+    if(snowMode){
+      if(k==='k') document.getElementById('triKeep')?.click();
+      else if(k==='s'||k==='x'||k==='p') document.getElementById('triSkip')?.click();
+      else if(k==='b') snowBack();
+      else if(k==='arrowright'){ tphoto++; drawTriage(); } else if(k==='arrowleft'){ tphoto=Math.max(0,tphoto-1); drawTriage(); }
+      else if(k==='escape') closeTriage();
+      return;
+    }
     if(k==='k') triageAct('keep'); else if(k==='s'||k==='x') triageAct('skip'); else if(k==='m') triageAct('maybe');
     else if(k==='arrowright'){ tphoto++; drawTriage(); } else if(k==='arrowleft'){ tphoto=Math.max(0,tphoto-1); drawTriage(); }
     else if(k==='o'){ const r=tq[ti]; if(r) window.open(r.u,'_blank'); }
-    else if(k==='escape'){ triageBg.classList.remove('show'); render(); }
+    else if(k==='escape') closeTriage();
   });
-  triageBg.onclick=(e)=>{ if(e.target===triageBg){ triageBg.classList.remove('show'); render(); } };
+  triageBg.onclick=(e)=>{ if(e.target===triageBg) closeTriage(); };
 
   // Open on ✨ Gems (the curated cross-country feed). Clicking ✨ Gems again
   // drops back to the previous default view: Thailand.
@@ -4047,13 +4305,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       set('mCountries', state.countries && typeof ALL_COUNTRIES!=='undefined' && state.countries.size && state.countries.size<ALL_COUNTRIES.length);
       try{ set('mFilters', activeFilters().length>0); }catch(e){} };
     setInterval(dots, 1200); }
-  // #snowrecon opens Plot Swipe on the Japan SnowRecon deck (phone link).
-  // #snowrecon-us opens the Montana deck. It stays off the default link.
-  const snowHash=location.hash==='#snowrecon'?'snowrecon':location.hash==='#snowrecon-us'?'snowrecon_us':'';
-  if(snowHash){
-    enterHunt(snowHash);
-    render();
-    openTriage();
+  // #snowrecon opens Plot Swipe on the SnowRecon deck. Japan is the default
+  // tab; the last tab is remembered. #snowrecon-us opens Montana.
+  // #snowrecon-clear opens the 11-card Clearable deck.
+  const snowOpen = location.hash==='#snowrecon' || location.hash==='#snowrecon-us' || location.hash==='#snowrecon-clear';
+  if(snowOpen){
+    const tab = location.hash==='#snowrecon-us' ? 'montana' : location.hash==='#snowrecon-clear' ? 'clearable' : loadSnowTab();
+    openSnowDeck(tab);
   } else {
     enterGems();
     render();

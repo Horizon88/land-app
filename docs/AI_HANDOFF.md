@@ -32,7 +32,8 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
   Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
-  Montana is `#snowrecon-us`. Commit-pin with
+  Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`.
+  Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.
 - **There is no login.** It's a static page. The only "account" feature is a Firebase
@@ -173,18 +174,25 @@ road (magenta, with the distance and road type on the card), the nearest
 ski area (straight-line km, and a driving figure when the public router
 answers), and a regional aerial about 20 km across (`<id>-region.jpg`).
 Card order is the terrain picture (Hokkaido), the close aerial, the wide
-aerial, the regional aerial, then the slope map. SnowRecon cards load only those files. A photo that fails to load
+aerial, the regional aerial, then the slope map. Japan cards also carry a
+forest line from MLIT A13 (Heisei 27): the share of the lot that is protection
+forest (保安林) and national forest (国有林), and whether national forest sits
+upslope within about 2 km. National forest is hatched on the wide and regional
+aerials. The figures are in `data/snowrecon_forest.json`. SnowRecon cards load only those files. A photo that fails to load
 is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
 (58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
 part is larger than its north-facing part is described as an east-facing
 core. Shintoku 60-1 (W7-02) stays at 68.3 and is marked weaker, so the merge
 keeps that weaker plot under 70. Iwate rows stay in the Japan deck.
 
-The default deck (`#snowrecon`) is Japan only: Hokkaido and Iwate, tag
-`src:snowrecon`. Montana rows stay in the snapshot, the images, and
-`listings.json` with tag `src:snowrecon-us`, and open only from
-`#snowrecon-us`. `snowrecon_merge.py` writes that split, so the daily
-refresh cannot put Montana back on the default deck.
+The default deck (`#snowrecon`) opens on Japan: Hokkaido and Iwate, tag
+`src:snowrecon`. Tabs at the top of Plot Swipe switch to Montana
+(`src:snowrecon-us`) or Elsewhere, and the last tab is remembered on
+that phone. `#snowrecon-us` still opens Montana. `snowrecon_merge.py`
+writes that split, so the daily refresh cannot put Montana on the Japan
+tab. Keep and Pass still use `shortlist_v1`, `triaged_v1` and
+`archives_v1` in this browser. They are not committed unless Sync is
+connected or the stars are pasted back into `docs/decisions.json`.
 
 The daily refresh does **not** have access to the private repo. It re-merges
 the committed snapshot:
