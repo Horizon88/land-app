@@ -173,7 +173,11 @@ road (magenta, with the distance and road type on the card), the nearest
 ski area (straight-line km, and a driving figure when the public router
 answers), and a regional aerial about 20 km across (`<id>-region.jpg`).
 Card order is the terrain picture (Hokkaido), the close aerial, the wide
-aerial, the regional aerial, then the slope map. SnowRecon cards load only those files. A photo that fails to load
+aerial, the regional aerial, then the slope map. Japan cards also carry a
+forest line from MLIT A13 (Heisei 27): the share of the lot that is protection
+forest (保安林) and national forest (国有林), and whether national forest sits
+upslope within about 2 km. National forest is hatched on the wide and regional
+aerials. The figures are in `data/snowrecon_forest.json`. SnowRecon cards load only those files. A photo that fails to load
 is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
 (58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
 part is larger than its north-facing part is described as an east-facing

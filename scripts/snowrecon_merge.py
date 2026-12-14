@@ -16,6 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
 CONTEXT_PATH = os.path.join(ROOT, "data", "snowrecon_context.json")
+FOREST_PATH = os.path.join(ROOT, "data", "snowrecon_forest.json")
 # Japan stays on the default deck. US rows keep their data, but a different
 # tag, so a daily re-merge cannot put Montana back on #snowrecon.
 SRC = "src:snowrecon"
@@ -27,6 +28,9 @@ _B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 CONTEXT = {}
 if os.path.isfile(CONTEXT_PATH):
     CONTEXT = json.load(open(CONTEXT_PATH, encoding="utf-8"))
+FOREST = {}
+if os.path.isfile(FOREST_PATH):
+    FOREST = json.load(open(FOREST_PATH, encoding="utf-8"))
 
 
 def plot_code(url, cf):
@@ -92,6 +96,15 @@ def describe(p):
         bits.append("ski area " + p["ski_status"])
     if p.get("kind") == "protection_forest":
         bits.append("protection-forest openness screen passed")
+    if p.get("hoan_pct") is not None and p.get("kokuyu_pct") is not None:
+        forest = f"Forest: 保安林 {int(round(float(p['hoan_pct'])))}% · 国有林 {int(round(float(p['kokuyu_pct'])))}%"
+        if p.get("kokuyu_above"):
+            forest += f" · national forest above (+{int(round(float(p.get('kokuyu_above_ha') or 0)))} ha)"
+        elif p.get("kokuyu_touch"):
+            forest += " · national forest touches"
+        else:
+            forest += " · national forest above no"
+        bits.append(forest)
     return " · ".join(bits)
 
 
@@ -116,6 +129,9 @@ def row_from(p, url):
     for key in ("osm_road_m", "osm_road_class", "ski_name", "ski_km", "ski_drive_km", "ski_drive_min"):
         if ctx.get(key) is not None:
             p[key] = ctx[key]
+    for key in ("hoan_pct", "kokuyu_pct", "kokuyu_touch", "kokuyu_above", "kokuyu_above_ha"):
+        if (FOREST.get(p["id"]) or {}).get(key) is not None:
+            p[key] = FOREST[p["id"]][key]
     for kind in ("near", "far", "region", "slope"):
         rel = f"img/snowrecon/{p['id']}-{kind}.jpg"
         if os.path.isfile(os.path.join(ROOT, "docs", rel)):
