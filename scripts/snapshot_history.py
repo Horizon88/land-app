@@ -27,6 +27,7 @@ Usage: python3 scripts/snapshot_history.py [--date YYYY-MM-DD] [--listings FILE]
 """
 import json, os, sys
 from datetime import date
+from urllib.parse import urlparse
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")
@@ -42,6 +43,13 @@ def num(x):
     try: return float(str(x).replace(",", ""))
     except Exception: return None
 
+FAZWAZ_HOSTS = ("fazwaz.com", "fazwaz.id")   # the listing domains the FazWaz scrapers emit
+
+def is_fazwaz(u):
+    try: host = (urlparse(u or "").hostname or "").lower()
+    except ValueError: return False
+    return any(host == d or host.endswith("." + d) for d in FAZWAZ_HOSTS)
+
 def same_price(a, r):
     """Is the listing's current price the same as history entry a?"""
     cur = r.get("cur") or ""
@@ -50,7 +58,7 @@ def same_price(a, r):
     # FazWaz rows used to store the title's dollar figure as USD. The search
     # JSON-LD price is THB, converted at 36. A gap under 15% is that old
     # exchange basis (the titles were nearer 33), not a seller cutting the price.
-    fazwaz = "fazwaz." in (r.get("u") or "")
+    fazwaz = is_fazwaz(r.get("u"))
     if fazwaz and {a.get("cur"), cur} == {"USD", "THB"} and a.get("usd") and r.get("usd"):
         gap = abs(a["usd"] - r["usd"]) / max(a["usd"], r["usd"])
         if gap < 0.15:
