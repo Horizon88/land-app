@@ -59,7 +59,8 @@ def gql(query, timeout=40, tries=4):
 def area_sqm(lh):
     if not isinstance(lh, dict):
         return None
-    tw = lh.get("squareWaInTotal") or lh.get("squareWa")
+    # squareWaInTotal is the whole plot; squareWa alone is only the remainder after rai and ngan
+    tw = lh.get("squareWaInTotal")
     try:
         if tw not in (None, ""):
             return round(float(tw) * 4, 1)          # 1 talang wah = 4 m²
