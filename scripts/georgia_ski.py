@@ -17,14 +17,16 @@ Sources (as of Dec 2026):
 Blocked or empty: myhome.ge and ss.ge (Cloudflare, also via the relay; their API answers 401),
 sivrce.ge (listings load client-side only), korter has no Mestia / Goderdzi pages, geplace has no
 Mestia listings. Apartments, hotels and other commercial buildings are skipped.
+Villas are stored as tp "house" with t "villa" (clean_listings.py takes a house's acres from plot_m2).
 
 Rows get rb "src:georgia-ski-korter" / "src:georgia-ski-geplace" (a re-run replaces only rows whose
 rb starts with "src:georgia-ski"; the JamesEdition "src:je-alpine-georgia" rows are never touched),
 cf "Georgia", and the usual coast / ski distances (scripts/global_distances.py). The same house on
 both sites (pins within 250 m, price within 5%) is kept once, from geplace (more photos).
 
-Guards: exit 2 and keep the old rows if any page failed to load or parse, or the scrape found fewer
-than 80% of the georgia-ski rows already held. Nothing is written on a partial scrape.
+Guards: exit 2 and keep the old rows if any page failed to load or parse (a geplace detail page
+that 404s is only skipped), a price is in an unknown currency, or the scrape found fewer than 80% of
+the georgia-ski rows already held. Nothing is written on a partial scrape; the file is replaced atomically.
 
 Usage: python3 scripts/georgia_ski.py
 """
@@ -37,6 +39,9 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 RELAY = "https://landrelay.flag-theory.workers.dev/"
 FX = {"USD": 1.0, "EUR": 1.08, "GEL": 0.37}
 KORTER_TOWNS = ("gudauri", "bakuriani")
+# korter propertyType values seen on the house pages (Dec 2026): country_house, house, cottage, townhouse, duplex
+KORTER_TYPES = {"house", "country_house", "cottage", "townhouse", "duplex", "villa", "chalet"}
+AREA_UNIT = {"m": 1, "m2": 1, "sqm": 1, "sotka": 100, "are": 100, "ha": 10000}
 GEPLACE_TOWNS = ("gudauri", "bakuriani", "goderdzi", "stepantsminda")
 RESORTS = [r for r in json.load(open(os.path.join(ROOT, "scripts", "ski_resorts.json"))) if r.get("region") == "GE"]
 # measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
@@ -91,7 +96,7 @@ def korter(health):
     out = []
     for town in KORTER_TOWNS:
         base = f"https://korter.ge/en/houses-for-sale-{town}"
-        seen, total, failed, pages = {}, None, 0, 0
+        seen, total, failed, pages, unit = {}, None, 0, 0, 1
         for n in range(1, 8):
             st = korter_page(base if n == 1 else f"{base}?page={n}")
             if st is None or (not st and n == 1): failed += 1; break
@@ -99,6 +104,9 @@ def korter(health):
             if not st: break
             store = st["apartmentListingStore"]
             total = store.get("groupedRealtyCount") or 0
+            u = (((store.get("filtersStore") or {}).get("filters") or {}).get("landAreaUnit") or "m").lower()
+            if u not in AREA_UNIT: failed += 1; print(f"  korter {town}: unknown land area unit {u!r}", file=sys.stderr); break
+            unit = AREA_UNIT[u]
             new = 0
             for a in store.get("apartments") or []:
                 key = a.get("objectId") or f"layout-{a.get('layoutId')}"
@@ -107,22 +115,25 @@ def korter(health):
             time.sleep(3)
         if not failed and (total is None or len(seen) < total * 0.9): failed += 1    # pages stopped short of the count
         health[f"korter/{town}"] = {"pages": pages, "failed": failed, "listings": len(seen), "advertised": total}
+        other = 0
         for a in seen.values():
             pos = (a.get("building") or {}).get("position") or {}
             if pos.get("lat") is None or not a.get("price"): continue
             cur = (a.get("currency") or "USD").upper()
             ptype = (a.get("propertyType") or "").lower()
-            tp = "villa" if "villa" in ptype else "house"
+            if a.get("propertyCategory", "house") != "house" or ptype not in KORTER_TYPES: other += 1; continue
             title = ((a.get("microMarkupData") or {}).get("title") or "").replace(" | Korter.ge", "")
             img = ((a.get("mediaSrc") or {}).get("default") or {}).get("x2")
             out.append({"src": "korter", "u": "https://korter.ge" + a["link"], "lat": pos["lat"], "lon": pos["lng"],
-                        "price": a["price"], "cur": cur, "tp": tp, "kind": a.get("propertyTypeLabel") or ptype,
-                        "living_m2": a.get("area"), "plot_m2": a.get("landArea"), "beds": a.get("roomCount"),
+                        "price": a["price"], "cur": cur, "tp": "house", "kind": a.get("propertyTypeLabel") or ptype,
+                        "living_m2": a.get("area"), "plot_m2": a["landArea"] * unit if a.get("landArea") else None,
+                        "beds": a.get("roomCount"),
                         "name": title or f"{a.get('propertyTypeRoomCountLabel') or 'House'} in {town.title()}",
                         "a": (a.get("address") or (a.get("building") or {}).get("name") or "")[:40],
                         "town": (a.get("mainGeoObject") or {}).get("nominative") or town.title(),
                         "imgs": [img] if img else [], "desc": "", "land_status": None})
-        print(f"  korter {town}: {pages} pages, {len(seen)} of {total} listings" + (" (FAILED)" if failed else ""), file=sys.stderr)
+        print(f"  korter {town}: {pages} pages, {len(seen)} of {total} listings, {other} not a house type"
+              + (" (FAILED)" if failed else ""), file=sys.stderr)
     return out
 
 # ---------------------------------------------------------------- geplace.com
@@ -147,15 +158,24 @@ def classify(name, desc):
     if re.search(r"apartment|flat\b|studio|aparthotel|penthouse", n): return None
     if re.search(r"hotel|guest ?house|casino|restaurant|commercial", n): return None
     if re.search(r"house project", n): return "land"
-    if re.search(r"villa", n): return "villa"
+    if re.search(r"villa", n): return "villa"     # stored as tp "house", t "villa"
     if re.search(r"cottage|house|chalet|home|townhouse|duplex|triplex", n): return "house"
     if re.search(r"buildings?\b|business|complex", n): return None
     if re.search(r"plot|land", n): return "land"
     if re.search(r"cottage|house|chalet", desc[:200].lower()): return "house"
     return None
 
+def sqm(v):
+    """'300 м²' / '0.5 ha' -> m², None for an empty or unknown unit."""
+    m = re.match(r"\s*([\d][\d,. ]*)\s*(м²|m²|m2|sq\.? ?m|sqm|кв\.? ?м|ha|га|sotka|сот\w*)?", v or "", re.I)
+    if not m or not m.group(2): return None
+    try: n = float(m.group(1).replace(",", "").replace(" ", "").rstrip("."))
+    except ValueError: return None
+    u = m.group(2).lower()
+    return n * (10000 if u in ("ha", "га") else 100 if u.startswith(("sot", "сот")) else 1)
+
 def geplace(health):
-    out = []
+    out, done = [], set()       # a URL listed under two towns is read once
     for town in GEPLACE_TOWNS:
         items, failed, pages, advertised = {}, 0, 0, None
         for n in range(1, 6):
@@ -178,10 +198,13 @@ def geplace(health):
         kept = skipped = 0
         for url, it in items.items():
             if failed: break
+            if url in done: continue
+            done.add(url)
             tp = classify(it.get("name") or "", it.get("description") or "")
             if not tp: skipped += 1; continue
             time.sleep(2)
             p = geplace_get(url)
+            if p == "": skipped += 1; print(f"  geplace: {url} is gone (404), skipped", file=sys.stderr); continue
             listing = next((g for g in jsonld(p or "") if g.get("@type") == "RealEstateListing"), None)
             if not listing: failed += 1; print(f"  geplace: no listing data on {url}", file=sys.stderr); break
             geo, offer = listing.get("geo") or {}, listing.get("offers") or {}
@@ -190,21 +213,22 @@ def geplace(health):
             field = lambda k: (re.search(rf"\| {k} \| ([^|]+)", t) or [None, None])[1]
             d = re.search(r"\| Description \| (.*?) \| (?:Amenities|Request|Listing number)", t)
             desc = d.group(1) if d else text(listing.get("description"))
-            area = re.search(r"([\d.,]+)", field("Total area") or "")
-            area = float(area.group(1).replace(",", "")) if area else None
-            plot = None
+            area = sqm(field("Total area"))
+            living = sqm(field("Living area")) or area
+            plot = sqm(field("Land area"))
             size_first = r"(\d[\d,. ]*)\s*(?:sq\.?\s*m|m²|m2|sqm)\.?\s*(?:land )?(?:plot|land)"
             size_after = r"(?:land|plot)(?: plot)?(?: area| size)?(?: of| is)?\s*(\d[\d,. ]*)\s*(?:sq\.?\s*m|m²|m2|sqm)"
             m = re.search(size_first, listing.get("name") or "", re.I) or re.search(size_after, listing.get("name") or "", re.I) \
                 or re.search(size_after, desc, re.I) or re.search(size_first, desc, re.I)
-            if m:
+            if m and not plot:
                 try: plot = float(m.group(1).replace(",", "").replace(" ", "").rstrip("."))
                 except ValueError: plot = None
             if tp == "land": plot = plot or area
             rooms = re.search(r"(\d+)", field("Bedrooms") or field("Rooms") or "")
             out.append({"src": "geplace", "u": url, "lat": float(geo["latitude"]), "lon": float(geo["longitude"]),
-                        "price": float(offer["price"]), "cur": (offer.get("priceCurrency") or "USD").upper(), "tp": tp,
-                        "kind": tp, "living_m2": area if tp != "land" else None, "plot_m2": plot,
+                        "price": float(offer["price"]), "cur": (offer.get("priceCurrency") or "USD").upper(),
+                        "tp": "land" if tp == "land" else "house",
+                        "kind": tp, "living_m2": living if tp != "land" else None, "plot_m2": plot,
                         "beds": int(rooms.group(1)) if rooms else None, "name": text(listing.get("name")),
                         "a": ((listing.get("address") or {}).get("addressLocality") or "")[:40], "town": town.title(),
                         "imgs": [u for u in listing.get("image") or [] if isinstance(u, str)][:10], "desc": desc[:600],
@@ -226,6 +250,11 @@ def agricultural(c):
 def main():
     health = {}
     raw = geplace(health) + korter(health)
+    odd = [c for c in raw if c["cur"] not in FX]
+    if odd:     # an unknown currency is a parse failure, never read as USD
+        health["currency"] = {"failed": len(odd)}
+        print(f"  unknown currency on {len(odd)} rows: {sorted({c['cur'] for c in odd})}", file=sys.stderr)
+        raw = [c for c in raw if c["cur"] in FX]
     far = 0; rows = []
     for c in raw:
         res, dist = nearest_resort(c["lat"], c["lon"])
@@ -235,8 +264,8 @@ def main():
     # the same house on both sites: keep geplace's (more photos)
     gp = [c for c in rows if c["src"] == "geplace"]
     dup = [c for c in rows if c["src"] == "korter" and any(
-        km(c["lat"], c["lon"], g["lat"], g["lon"]) <= 0.25 and abs(c["price"] * FX.get(c["cur"], 1) - g["price"] * FX.get(g["cur"], 1))
-        <= 0.05 * g["price"] * FX.get(g["cur"], 1) for g in gp)]
+        km(c["lat"], c["lon"], g["lat"], g["lon"]) <= 0.25 and abs(c["price"] * FX[c["cur"]] - g["price"] * FX[g["cur"]])
+        <= 0.05 * g["price"] * FX[g["cur"]] for g in gp)]
     rows = [c for c in rows if c not in dup]
     print(f"georgia-ski: {len(raw)} read, {far} more than 15 km (Svaneti 20 km) from a lift base, {len(dup)} korter/geplace duplicates, "
           f"{len(rows)} kept", file=sys.stderr)
@@ -252,7 +281,7 @@ def main():
     d = [r for r in d if not mine(r)]
     today = time.strftime("%Y-%m-%d"); out = []
     for c in rows:
-        usd = int(c["price"] * FX.get(c["cur"], 1))
+        usd = int(c["price"] * FX[c["cur"]])
         agri = agricultural(c)
         warn = [AGRI] if agri else []
         if c["tp"] == "land" and not c.get("land_status") and not agri:
@@ -279,7 +308,9 @@ def main():
         elif prev:
             row["first_seen"] = prev.get("first_seen") or today      # moved pin: keep the date, re-measure the view
         out.append(row)
-    json.dump(d + out, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    with open(PATH + ".tmp", "w") as f:
+        json.dump(d + out, f, separators=(",", ":"), ensure_ascii=False)
+    os.replace(PATH + ".tmp", PATH)
     by = {}
     for r in out: by[(r["rb"], r["rg"])] = by.get((r["rb"], r["rg"]), 0) + 1
     print(f"georgia-ski: {len(out)} Georgia ski houses / plots merged ({held} before): "
