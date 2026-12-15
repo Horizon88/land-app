@@ -118,6 +118,8 @@ def main():
         t = text_of(r)
         if COMPANY.search(t): why.append((15, "company-held (offers company ownership / share transfer)"))
         if URGENT.search(t): why.append((12, "urgent-sale wording"))
+        if r.get("npa") or (r.get("rb") or "").startswith("src:bam"):
+            why.append((20, "bank NPA (forced sale)"))
         if r in pinned:
             others = {domain(o["u"]) for dy in (-1, 0, 1) for dx in (-1, 0, 1)
                       for o in cells.get((round(r["lat"], 1) + dy / 10, round(r["lon"], 1) + dx / 10), [])

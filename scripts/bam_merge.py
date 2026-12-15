@@ -4,8 +4,11 @@ BAM is NPA (foreclosed bank assets) so every row is forced-sale (distress +30).
 Filter to land + condo + commercial. Skip houses/townhouses (covered elsewhere,
 and they don't help the land-hunt thesis). Use real province_name / city_name /
 gps coords / col_typedesc from the structured asset record."""
-import json, math, sys
+import json, math, os, sys
 from collections import Counter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 
 USD_PER_THB = 1/36.0
 
@@ -18,10 +21,15 @@ ASSET_TYPE_TO_TP = {
     "ที่ดิน": "land",
     "ที่ดินเปล่า": "land",
     "ที่ดินพร้อมสิ่งปลูกสร้าง": "land",   # land-with-building — still useful (buy land, demo / rebuild)
+    "ที่เกษตร": "land",
+    "Vacant Land": "land",
+    "Agriculture Land": "land",
     "ห้องชุด": "apartment",
     "อาคารชุด": "apartment",
     "คอนโดมิเนียม": "apartment",
+    "Condominium Unit": "apartment",
     "อาคารพาณิชย์": "commercial",
+    "Commercial Building": "commercial",
 }
 
 # Province (Thai → English) — top 20 BAM provinces
@@ -134,6 +142,8 @@ for r in raw:
         "foreign_note": "BAM-disposed Thai property" + (" (foreigners need company structure for land)" if tp == "land" else (" (49% foreign quota for condos)" if tp == "apartment" else "")),
         "npa": True,
         "grade": grade,
+        "dom_src": r.get("dom_src") or 0,
+        "total_drop_pct": r.get("drop_pct") or 0,
     })
 
 print(f"type counts: {type_counts.most_common()}", file=sys.stderr)
@@ -142,7 +152,7 @@ print(f"keeping: {len(rows)}", file=sys.stderr)
 
 # Merge: strip prior BAM rows (any bam.co.th URL or src:bam tag — covers
 # legacy /en/npa rows from the first scraper too).
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = json.load(open(LISTINGS))
 def is_bam(e):
     return "src:bam" in (e.get("rb","") or "") or "bam.co.th" in (e.get("u","") or "")
 existing = [e for e in existing if not is_bam(e)]
@@ -150,12 +160,14 @@ existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+json.dump(merged, open(LISTINGS, "w"), separators=(",", ":"), ensure_ascii=False)
 print(f"merged: {len(rows)} new BAM rows; total {len(merged)}", file=sys.stderr)
 
 by_tp = Counter(r["tp"] for r in rows)
-print(f"by type: {by_tp.most_common()}", file=sys.stderr)
+by_rg = Counter(r["rg"] for r in rows)
 top = sorted(rows, key=lambda r: r.get("r",0), reverse=True)[:10]
 print("\nTOP 10 BAM:", file=sys.stderr)
 for r in top:
     print(f"  ★{r['r']:>5}  {r['tp']:>9}  ${r['usd']:>9,}  {r['ac']:>6}ac  {r['rg']:<14}  {r['name'][:50]}", file=sys.stderr)
+print(f"by type: {by_tp.most_common()}", file=sys.stderr)
+print(f"bam {len(rows)} rows, {len(by_rg)} provinces; largest: {by_rg.most_common(8)}", file=sys.stderr)

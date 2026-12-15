@@ -9,15 +9,17 @@ is refused and the listings file is put back. At the end it writes a report:
 
 Steps
   propertyhub   scripts/propertyhub_th_scrape.py -> scripts/propertyhub_th_merge.py
-                (every page of 13 provinces; merged only if the scrape finished and found at least 80% of the rows we hold;
-                since 8 Dec 2026 a bot check blocks the whole site, so this reports "incomplete" and keeps the old rows)
-  fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards;
-                FazWaz has been blocking us, so this usually reports "blocked" and keeps the old rows)
+                (GraphQL at api.propertyhub.in.th; the HTML is behind Bunny Shield.
+                merged only if every province finished and the scrape found at least 80% of the rows we hold)
+  fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards).
+                Datacenter IPs get a Cloudflare challenge; the scraper uses the relay's
+                headless browser (?render=1) and reads the search page JSON-LD.
   dotproperty   scripts/dotproperty_scrape.py -> scripts/dotproperty_merge.py (same guards; ~3,700 land
                 listings in the hunt provinces, the widest source still open to us since Dec 2026)
+  bam           scripts/bam_scrape.py -> scripts/bam_merge.py
+                (POST https://bam-bo-api-prd.bam.co.th/api/v3/properties/search/list; land, commercial, condos)
   thailand-property  off: its scraper reads at most 500 detail pages a run, so it never yields a complete
                 snapshot for the replace-all merge (needs an incremental merge first)
-  bam           off: BAM loads its foreclosure list in the browser, the relay can't read it yet
   clean         scripts/clean_listings.py         (refused if it drops more than 2% of all rows)
   history       scripts/snapshot_history.py       (price cuts and days on market)
   companies     scripts/th_company_lookup.py      (DBD via Apify; "key not set" is reported, not fatal)
@@ -32,7 +34,7 @@ Report
 
 Usage: python3 scripts/th_daily.py [--skip-scrape]   (exit code is 0 unless listings.json is unreadable)
 """
-import json, os, re, shutil, subprocess, sys, time
+import glob, json, os, re, shutil, subprocess, sys, time
 from datetime import date
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -43,6 +45,13 @@ MD = os.path.join(ROOT, "docs", "th_daily.md")
 APP = "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#"
 ISLANDS = re.compile(r"samui|pha-?ngan|koh tao|ko tao|bophut|lamai|chaweng|maenam|lipa noi|taling ngam|thong sala|haad rin", re.I)
 TODAY = date.today().isoformat()
+# a source that is blocked / incomplete / failed on this many daily runs in a row
+# (counting today) is called out in the report. One bad day is already a status;
+# a streak is how the outage that started on 2026-12-08 stayed quiet.
+LOUD_AFTER = 2
+FAIL_STATES = {"failed", "blocked", "too few", "incomplete"}
+# the sources th_daily scrapes and merges (thailand-property is reported as "off" until it has an incremental merge)
+SCRAPED = ("propertyhub", "fazwaz-south", "dotproperty", "bam")
 
 def load(p, d):
     try:
@@ -65,6 +74,52 @@ def tail(out, n=2):
 
 def thai(r):
     return r.get("cf") == "Thailand" and not (r.get("rb") or "").startswith("src:bkk-rooftop") and r.get("tp") != "apartment"
+
+def prior_health():
+    """Earlier daily reports, newest first, not including today."""
+    out = []
+    for path in sorted(glob.glob(os.path.join(OUT_DIR, "*.json")), reverse=True):
+        day = os.path.splitext(os.path.basename(path))[0]
+        if day >= TODAY or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            continue
+        rep = load(path, {})
+        if rep.get("health"):
+            out.append(rep["health"])
+    return out
+
+def annotate_streaks(health):
+    """Mark a source that has been down on consecutive daily runs."""
+    prev = prior_health()
+    for h in health:
+        note = re.sub(r"^FAILING FOR \d+ CONSECUTIVE DAYS\. ", "", h.get("note") or "")
+        h["note"] = note
+        if h.get("status") not in FAIL_STATES:
+            h.pop("failing_days", None)
+            continue
+        n = 1
+        for day in prev:
+            ph = next((x for x in day if x.get("step") == h.get("step")), None)
+            if ph and ph.get("status") in FAIL_STATES:
+                n += 1
+            else:
+                break
+        h["failing_days"] = n
+        if n >= LOUD_AFTER:
+            h["note"] = f"FAILING FOR {n} CONSECUTIVE DAYS. {note}".strip()
+
+def restore_snowrecon(snow):
+    """PR #3's SnowRecon rows must survive a Thai refresh. Put back any this run dropped."""
+    if not snow:
+        return 0
+    cur = load(LIST, [])
+    if cur is None:
+        return 0
+    have = {r.get("u") for r in cur}
+    missing = [r for r in snow if r.get("u") not in have]
+    if not missing:
+        return 0
+    json.dump(cur + missing, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
+    return len(missing)
 
 class Guard:
     """Snapshot listings.json; put it back if a step loses rows it shouldn't."""
@@ -115,6 +170,14 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     h.update(status="ok" if ok else "failed", note=tail(out))
     return h
 
+def note_dead_regions(h):
+    """Regions whose every URL is a 404 don't block the merge; name them in the row note."""
+    dead = [k for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("dead_region")]
+    if dead:
+        h["dead_regions"] = dead
+        h["note"] = f"dead regions (every URL a 404, fix slugs): {', '.join(dead)}. {h.get('note') or ''}".strip()
+    return h
+
 def main():
     if load(LIST, None) is None: sys.exit("docs/listings.json is unreadable")
     before = {r.get("u"): r for r in load(LIST, []) if thai(r) and r.get("u")}
@@ -124,26 +187,42 @@ def main():
         before = {r.get("u"): r for r in head if thai(r) and r.get("u")}
     except Exception:
         pass
+    snow = [r for r in load(LIST, []) if (r.get("rb") or "").startswith("src:snowrecon")]
     g = Guard(); health = []
     if "--skip-scrape" not in sys.argv:
+        print("th_daily: propertyhub", file=sys.stderr, flush=True)
         health.append(scrape_and_merge("propertyhub", "propertyhub_th_scrape.py", "propertyhub_th_merge.py",
                                        "/tmp/propertyhub_th.json", "src:propertyhub-th", "/tmp/propertyhub_th_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        print(f"th_daily: propertyhub {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
+        print("th_daily: fazwaz-south", file=sys.stderr, flush=True)
         health.append(scrape_and_merge("fazwaz-south", "fazwaz_south_th_scrape.py", "fazwaz_south_th_merge.py",
-                                       "/tmp/fazwaz_south.json", "src:fazwaz-southth"))
+                                       "/tmp/fazwaz_south.json", "src:fazwaz-southth", "/tmp/fazwaz_south_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        note_dead_regions(health[-1])
+        print(f"th_daily: fazwaz-south {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
+        print("th_daily: dotproperty", file=sys.stderr, flush=True)
         health.append(scrape_and_merge("dotproperty", "dotproperty_scrape.py", "dotproperty_merge.py",
                                        "/tmp/dotproperty.json", "src:dotproperty", "/tmp/dotproperty_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        print(f"th_daily: dotproperty {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
+        print("th_daily: bam", file=sys.stderr, flush=True)
+        health.append(scrape_and_merge("bam", "bam_scrape.py", "bam_merge.py",
+                                       "/tmp/bam_full.json", "src:bam", "/tmp/bam_health.json"))
+        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        print(f"th_daily: bam {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
     else:
         # a score-only refresh (e.g. after adding news): keep this morning's scrape results in the report
         prev = load(os.path.join(OUT_DIR, f"{TODAY}.json"), {}).get("health") or []
-        health += [dict(h, note=f"{h.get('note') or ''} (scraped at {h.get('at', 'earlier today')})".strip())
-                   for h in prev if h.get("step") in ("propertyhub", "fazwaz-south", "dotproperty")]
+        for h in prev:
+            if h.get("step") not in SCRAPED:
+                continue
+            note = re.sub(r" \(scraped at [^)]*\)$", "", h.get("note") or "")
+            h = dict(h, note=f"{note} (scraped at {h.get('at', 'earlier today')})".strip())
+            health.append(h)
     health.append({"step": "thailand-property", "status": "off",
                    "note": "its scraper reads at most 500 listings a run, so it can't give a complete snapshot to replace the old rows (follow-up)"})
-    health.append({"step": "bam", "status": "off", "note": "BAM's list loads in the browser; needs its API (follow-up)"})
     for name, script, t in (("clean", "clean_listings.py", 900), ("history", "snapshot_history.py", 900),
                             ("companies", "th_company_lookup.py", 900), ("pressure", "th_pressure.py", 600)):
         ok, secs, out = run(script, t)
@@ -153,6 +232,11 @@ def main():
         undo = g.check()
         if undo: h.update(status="failed", note=undo)
         health.append(h)
+    put_back = restore_snowrecon(snow)
+    if put_back:
+        health.append({"step": "snowrecon", "status": "ok",
+                       "note": f"restored {put_back} SnowRecon rows a Thai merge had dropped"})
+    annotate_streaks(health)
     g.done()
 
     now = [r for r in load(LIST, []) if thai(r) and r.get("u")]
@@ -178,7 +262,9 @@ def main():
             if same[w] >= 5: ws[i] = w + f" (portfolio markdown: same cut on {same[w]} listings today)"
     alerts = [(r, ws) for r, ws in alerts if not all(w.startswith("price corrected") for w in ws)]
     island = lambda r: bool(ISLANDS.search(f"{r.get('a') or ''} {r.get('rg') or ''} {r.get('name') or ''} {r.get('u')}"))
-    alerts.sort(key=lambda x: (not island(x[0]), -(x[0].get("pressure") or 0)))
+    # a price cut is what "just blinked"; a pressure bump from a re-score follows it
+    cut = lambda ws: any(w.startswith("price cut") for w in ws)
+    alerts.sort(key=lambda x: (not cut(x[1]), not island(x[0]), -(x[0].get("pressure") or 0)))
     cands = sorted((r for r in now if (r.get("pressure") or 0) >= 30 and r["u"] not in logged),
                    key=lambda r: -(r.get("pressure") or 0))[:15]
 
@@ -199,7 +285,10 @@ def main():
          "| Step | Status | Rows | Note |", "|---|---|---|---|"]
     for h in health:
         rows = f"{h['scraped']} scraped / {h['held']} held" if "scraped" in h else ""
-        L.append(f"| {h['step']} | {icon.get(h['status'], '')} {h['status']} | {rows} | {(h.get('note') or '').replace('|', '/')[:160]} |")
+        st = h["status"]
+        if h.get("failing_days", 0) >= LOUD_AFTER:
+            st = f"{st} · {h['failing_days']}d FAILING"
+        L.append(f"| {h['step']} | {icon.get(h['status'], '')} {st} | {rows} | {(h.get('note') or '').replace('|', '/')[:220]} |")
     def line(x):
         p = str(x.get("price") or "")
         money = (f"฿{int(p):,} (${x['usd'] or 0:,})" if x["cur"] == "THB" else f"{x['cur']} {int(p):,}") if p.isdigit() else f"${x['usd'] or 0:,}"

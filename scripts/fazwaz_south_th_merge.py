@@ -1,6 +1,9 @@
 """Merge FazWaz Southern Thailand into listings.json with distress detection."""
-import json, math, sys, statistics
+import json, math, os, sys, statistics
 from collections import Counter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 
 raw = json.load(open("/tmp/fazwaz_south.json"))
 print(f"raw FazWaz SoTH: {len(raw)}", file=sys.stderr)
@@ -41,7 +44,15 @@ rows = []
 for r in raw:
     sqm = r.get("sqm") or 0
     if not sqm or sqm < 200: continue
-    usd = r.get("price_usd") or 0
+    # JSON-LD prices are THB. Older scrapes stored a baht figure in price_usd and
+    # labelled it USD; prefer an explicit baht price when the scraper has one.
+    if r.get("price_thb"):
+        price_thb = int(r["price_thb"])
+        usd = round(price_thb / 36)
+        cur, lp = "THB", str(price_thb)
+    else:
+        usd = r.get("price_usd") or 0
+        cur, lp = "USD", str(int(usd))
     if usd < 5000: continue
     ac = round(sqm / 4046.86, 3)
     upm = round(usd / sqm, 1)
@@ -91,13 +102,13 @@ for r in raw:
         "tp": "land", "cf": "Thailand",
         "r": round(score, 1),
         "rg": r["province"],
-        "a": "",
+        "a": (r.get("locality") or "")[:40],
         "ac": ac, "m2": int(sqm), "usd": usd, "upm": upm,
         "v": "sea_visible" if coast_km and coast_km <= 2 else "",
         "el": "",
         "t": "Chanote (Thai)",
         "lat": lat, "lon": lng,
-        "cur": "USD", "lp": str(usd),
+        "cur": cur, "lp": lp,
         "rb": "+".join(rb),
         "img": r.get("img") or "",
         "imgs": [r["img"]] if r.get("img") else [],
@@ -114,13 +125,13 @@ for r in raw:
     })
 
 # Merge — strip prior fazwaz-southth rows
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = json.load(open(LISTINGS))
 existing = [e for e in existing if "src:fazwaz-southth" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+json.dump(merged, open(LISTINGS, "w"), separators=(",", ":"), ensure_ascii=False)
 print(f"merged: {len(rows)} new FazWaz-SoTH rows; total {len(merged)}", file=sys.stderr)
 
 by_prov = Counter(r["rg"] for r in rows)

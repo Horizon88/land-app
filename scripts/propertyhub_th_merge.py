@@ -1,6 +1,9 @@
 """Merge PropertyHub Thai listings into docs/listings.json."""
-import json, math, sys, statistics
+import json, math, os, sys, statistics
 from collections import Counter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 
 raw = json.load(open("/tmp/propertyhub_th.json"))
 print(f"raw PropertyHub rows: {len(raw)}", file=sys.stderr)
@@ -95,7 +98,7 @@ for r in raw:
         "tp": "land", "cf": "Thailand",
         "r": round(score, 1),
         "rg": r["province"],
-        "a": "",
+        "a": (r.get("locality") or "")[:40],
         "ac": ac, "m2": int(sqm), "usd": usd, "upm": upm,
         "v": "beachfront" if coast_km and coast_km <= 0.5 else "sea_visible" if coast_km and coast_km <= 2 else "",
         "el": "",
@@ -108,6 +111,7 @@ for r in raw:
         "u": r["url"],
         "apt": "", "apt_km": None,
         "name": r.get("title","")[:200],
+        "dom_src": r.get("dom_src") or 0,
         "ski_km": None, "coast_km": coast_km,
         "viewpoints": vp_hits or None,
         "distress": min(100, dist_bonus + 5) if dist_bonus else None,
@@ -118,13 +122,13 @@ for r in raw:
         "rai_display": r.get("rai_display",""),
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = json.load(open(LISTINGS))
 existing = [e for e in existing if "src:propertyhub-th" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+json.dump(merged, open(LISTINGS, "w"), separators=(",", ":"), ensure_ascii=False)
 print(f"merged: {len(rows)} new PropertyHub rows; total {len(merged)}", file=sys.stderr)
 
 by_prov = Counter(r["rg"] for r in rows)
