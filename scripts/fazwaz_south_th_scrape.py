@@ -204,7 +204,7 @@ def _absorb(rows, seen, items, province, lat0, lng0):
     return new
 
 def scrape_province(name, slugs, lat0, lng0):
-    rows, seen, listed, pages, err, slug = [], set(), None, 0, None, None
+    rows, seen, listed, pages, err, slug, fetched = [], set(), None, 0, None, None, set()
     for candidate in slugs:
         items, total, error = fetch_page(candidate, 1)
         if error == "404":
@@ -216,16 +216,18 @@ def scrape_province(name, slugs, lat0, lng0):
         slug = candidate
         listed = total
         pages = 1
+        fetched.update(i["url"] for i in items)
         _absorb(rows, seen, items, name, lat0, lng0)
         err = None
         break
     if not slug:
         h = {"listed": 0, "pages": 0, "kept": 0, "real_coord": 0, "slugs": slugs}
-        # a removed region URL is not a broken scrape; a challenge page is
+        # no page at all is a failed region: the merge would read its held rows as sold.
+        # If FazWaz really dropped the region, fix its slugs in PROVINCES.
         if err != "404":
             h["error"] = err or "no page (Cloudflare challenge or relay render down)"
         else:
-            h["note"] = "no listing region at " + ", ".join(slugs)
+            h["error"] = "every region URL was a 404: " + ", ".join(slugs)
         return rows, h
     for page in range(2, MAX_PAGES + 1):
         if listed is not None and len(rows) >= listed:
@@ -237,7 +239,13 @@ def scrape_province(name, slugs, lat0, lng0):
             break
         if listed is None:
             listed = total
+        before = len(fetched)
+        fetched.update(i["url"] for i in items)
         new = _absorb(rows, seen, items, name, lat0, lng0)
+        if len(fetched) == before and listed and before < listed:
+            # an empty or repeated page before the advertised count is a bad render, not the end
+            err = f"p{page}: {'empty' if not items else 'repeated'} page after {before} of {listed}"
+            break
         if not items or len(items) < 20 or new == 0:
             break
         time.sleep(0.5)
@@ -246,6 +254,8 @@ def scrape_province(name, slugs, lat0, lng0):
     # a dead last page is fine once we already hold the count the first page advertised
     if err and listed and len(rows) >= 0.9 * listed:
         err = None
+    if not err and len(fetched) >= 10 and not rows:
+        err = f"parsed {len(fetched)} listings but kept none (page layout changed?)"
     if err:
         h["error"] = err
     return rows, h
