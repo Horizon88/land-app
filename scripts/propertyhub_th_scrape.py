@@ -47,8 +47,10 @@ def gql(query, timeout=40, tries=4):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
-            if body.get("errors") and not body.get("data"):
-                last = body["errors"][0].get("message", "graphql error")
+            # a partial answer (data plus errors) can carry listings: null, which would read as an empty province
+            if body.get("errors"):
+                err = body["errors"][0]
+                last = (err.get("message") if isinstance(err, dict) else None) or "graphql error"
             else:
                 return body
         except Exception as e:
@@ -109,7 +111,9 @@ def search_province(code):
             price { forSale { price } }
             landAndHouseInformation { rai ngan squareWa squareWaInTotal landSize width depth } } } }""" % (page, PER_PAGE, code)
         data = gql(q)
-        block = ((data.get("data") or {}).get("listings") or {})
+        block = (data.get("data") or {}).get("listings")
+        if not isinstance(block, dict):
+            raise RuntimeError("no listings in the answer")
         if block.get("status") not in (None, "SUCCESS"):
             raise RuntimeError(f"status {block.get('status')}")
         pag = block.get("pagination") or {}
