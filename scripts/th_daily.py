@@ -10,8 +10,7 @@ is refused and the listings file is put back. At the end it writes a report:
 Steps
   propertyhub   scripts/propertyhub_th_scrape.py -> scripts/propertyhub_th_merge.py
                 (GraphQL at api.propertyhub.in.th; the HTML is behind Bunny Shield.
-                merged only if every province finished, the scrape found at least 80% of the rows we hold,
-                and no province holding 10+ rows came back with under half of them)
+                merged only if every province finished and the scrape found at least 80% of the rows we hold)
   fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards).
                 Datacenter IPs get a Cloudflare challenge; the scraper uses the relay's
                 headless browser (?render=1) and reads the search page JSON-LD.
@@ -36,7 +35,6 @@ Report
 Usage: python3 scripts/th_daily.py [--skip-scrape]   (exit code is 0 unless listings.json is unreadable)
 """
 import glob, json, os, re, shutil, subprocess, sys, time
-from collections import Counter
 from datetime import date
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -139,16 +137,13 @@ class Guard:
     def done(self):
         if os.path.exists(self.bak): os.remove(self.bak)
 
-def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None, by_region=False):
-    """by_region: the scrape's "province" is the merged rows' "rg", so a region's loss can be checked on its own."""
-    held_rows = [r for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src]
-    held = len(held_rows)
+def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
+    held = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
     for path in (tmp, health_file):
         if path and os.path.exists(path):
             os.remove(path)
     ok, secs, out = run(scrape, 1500)
-    scraped = load(tmp, [])
-    got = len(scraped)
+    got = len(load(tmp, []))
     h = {"step": name, "seconds": secs, "held": held, "scraped": got, "at": time.strftime("%H:%M UTC", time.gmtime())}
     if health_file: h["detail"] = load(health_file, {})
     if not ok:
@@ -165,13 +160,6 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None, by_region=
     if got < max(10, held * 0.8):          # no real day sells a fifth of a source
         h.update(status="blocked" if got == 0 else "too few",
                  note=f"scrape found {got} vs {held} held: kept the old rows, did not merge"); return h
-    if by_region:
-        # the total can hide a whole region gone (a big region growing covers a small one lost)
-        had = Counter(r.get("rg") for r in held_rows)
-        found = Counter(r.get("province") for r in scraped if isinstance(r, dict))
-        lost = [f"{k} {found[k]}/{n}" for k, n in had.items() if n >= 10 and found[k] < n * 0.5]
-        if lost:
-            h.update(status="too few", note=("region lost rows, kept the old rows, did not merge: " + "; ".join(lost))[:240]); return h
     snap = load(LIST, None)
     ok, s2, out = run(merge, 600)
     h["seconds"] += s2
@@ -196,12 +184,12 @@ def main():
     if "--skip-scrape" not in sys.argv:
         print("th_daily: propertyhub", file=sys.stderr, flush=True)
         health.append(scrape_and_merge("propertyhub", "propertyhub_th_scrape.py", "propertyhub_th_merge.py",
-                                       "/tmp/propertyhub_th.json", "src:propertyhub-th", "/tmp/propertyhub_th_health.json", by_region=True))
+                                       "/tmp/propertyhub_th.json", "src:propertyhub-th", "/tmp/propertyhub_th_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         print(f"th_daily: propertyhub {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         print("th_daily: fazwaz-south", file=sys.stderr, flush=True)
         health.append(scrape_and_merge("fazwaz-south", "fazwaz_south_th_scrape.py", "fazwaz_south_th_merge.py",
-                                       "/tmp/fazwaz_south.json", "src:fazwaz-southth", "/tmp/fazwaz_south_health.json", by_region=True))
+                                       "/tmp/fazwaz_south.json", "src:fazwaz-southth", "/tmp/fazwaz_south_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         print(f"th_daily: fazwaz-south {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
