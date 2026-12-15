@@ -976,5 +976,95 @@
   "lat": -38.83,
   "lon": -71.13,
   "region": "AR"
+ },
+ {
+  "name": "Gudauri",
+  "lat": 42.4711,
+  "lon": 44.4922,
+  "region": "GE",
+  "area": "Gudauri",
+  "base_m": 2157,
+  "top_m": 3246,
+  "max_km": 15
+ },
+ {
+  "name": "Gudauri Kobi",
+  "lat": 42.5567,
+  "lon": 44.4975,
+  "region": "GE",
+  "area": "Gudauri",
+  "base_m": 1978,
+  "top_m": 2946,
+  "max_km": 15
+ },
+ {
+  "name": "Bakuriani Didveli",
+  "lat": 41.7197,
+  "lon": 43.5325,
+  "region": "GE",
+  "area": "Bakuriani",
+  "base_m": 1856,
+  "top_m": 2677,
+  "max_km": 15
+ },
+ {
+  "name": "Bakuriani Kokhta-Mitarbi",
+  "lat": 41.7451,
+  "lon": 43.571,
+  "region": "GE",
+  "area": "Bakuriani",
+  "base_m": 1627,
+  "top_m": 2204,
+  "max_km": 15
+ },
+ {
+  "name": "Bakuriani 25th Metre",
+  "lat": 41.7459,
+  "lon": 43.5352,
+  "region": "GE",
+  "area": "Bakuriani",
+  "base_m": 1685,
+  "top_m": 1761,
+  "max_km": 15
+ },
+ {
+  "name": "Bakuriani Crystal",
+  "lat": 41.7293,
+  "lon": 43.5318,
+  "region": "GE",
+  "area": "Bakuriani",
+  "base_m": 1773,
+  "top_m": 2303,
+  "max_km": 15
+ },
+ {
+  "name": "Mestia Hatsvali",
+  "lat": 43.0392,
+  "lon": 42.7303,
+  "region": "GE",
+  "area": "Mestia",
+  "base_m": 1464,
+  "top_m": 2345,
+  "max_km": 20
+ },
+ {
+  "name": "Mestia Tetnuldi",
+  "lat": 43.0279,
+  "lon": 42.8691,
+  "region": "GE",
+  "area": "Mestia",
+  "base_m": 2263,
+  "top_m": 3156,
+  "max_km": 20
+ },
+ {
+  "name": "Goderdzi",
+  "lat": 41.6369,
+  "lon": 42.4908,
+  "region": "GE",
+  "area": "Goderdzi",
+  "base_m": 1700,
+  "top_m": 2338,
+  "max_km": 15
  }
 ]

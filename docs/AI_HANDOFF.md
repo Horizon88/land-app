@@ -248,6 +248,32 @@ inventory. The signals that actually matter are the **nominee** and **distress**
 deltas and the FazWaz/PropertyHub new counts. Other scrapers exist for non-Thai
 sources (Japan/Canada mountain, Chile, Argentina, Portugal, Poland, etc.).
 
+### 6c. Georgia ski chalets (non-Thai, runs from the daily-refresh workflow)
+
+`python3 scripts/georgia_ski.py` adds Georgia (the country) houses, cottages, villas and plots
+within 15 km of a lift base (20 km in Svaneti) at Gudauri, Bakuriani, Mestia (Hatsvali, Tetnuldi)
+and Goderdzi. The lift bases are the region `GE` entries in `scripts/ski_resorts.json`.
+It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and is not part of
+`th_daily.py`. While Actions is down, run it by hand, then `clean_listings.py`.
+
+- **Source:** geplace.com only (plain HTML, one detail page per house or plot, no relay).
+- **Not used:**
+  - korter.ge is excluded by owner decision: it sits behind a Cloudflare challenge, and we don't
+    route it through the relay's headless browser.
+  - myhome.ge and ss.ge are Cloudflare-blocked and not called.
+  - sivrce.ge loads its listings client-side.
+- **Rows:** `rb` is `src:georgia-ski-geplace`. A re-run replaces only rows whose `rb` starts with
+  `src:georgia-ski`, never the `src:je-alpine-georgia` rows.
+- **Land status:** geplace's "Land status" is kept in `land_status`, and every row shows it.
+  - Agricultural: `ag_land: true`, `warn` "🚜 agricultural, foreigners can't own" and
+    `foreign_friction -40`, because foreigners cannot own it.
+  - Non-agricultural: the perk "✅ non-agricultural land".
+  - Not stated: `warn` "land status unknown, check the registry".
+  - The "🏔 Georgia ski chalets" hunt leaves agricultural plots out but keeps houses on agricultural
+    land, with their warning.
+- **Guard:** exit 2 and keep yesterday's rows if any page fails, a price is in an unknown currency,
+  the scrape finds no rows, or it finds fewer than 80% of the rows already held.
+
 ## 7. Live target — Khao Thong ฿120M sea-view parcel (Krabi)
 
 The one active acquisition. Saved in `docs/saved_plots.json`.

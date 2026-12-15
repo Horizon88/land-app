@@ -61,6 +61,7 @@ merge_and_build.py      filters < 0.1 ac land, writes docs/listings.json + index
 | BAM (Thai bank NPL) | direct | 52 distressed BKK condos |
 | Emlakjet TR | **ScraperAPI render=true** | 250 TR mountain-province land (10 of 15 provinces; 5 hit rate-limit) |
 | Wikipedia 廃止スキー場 | direct + Wikipedia coords API | 345 closed JP ski resorts |
+| geplace.com (Georgia ski, `scripts/georgia_ski.py`, daily workflow; korter.ge excluded by owner decision) | direct | ~14 houses / plots at Gudauri, Bakuriani, Goderdzi |
 
 ## Fetch fallback chain (`scripts/fetch.py`)
 
