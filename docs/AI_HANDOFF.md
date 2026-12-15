@@ -121,6 +121,8 @@ Common fields:
 
 Pipeline per Thai source is **scrape → merge**, then global **nominee scan → nominee
 merge → clean**. The daily run is `python3 scripts/th_daily.py` (see `scripts/th_daily_task.md`).
+Known limit: the row-loss guard is source-wide only (no merge below 80% of held rows), so a province
+that vanishes within that margin merges as delisted; a FazWaz-south region whose URLs all 404 is a report note, not a block.
 
 How each Thai source is fetched (as of 2026-12-11; the old "relay GET the HTML" path is dead):
 
