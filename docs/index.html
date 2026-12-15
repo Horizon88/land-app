@@ -152,8 +152,33 @@
   #lightbox .lb-count{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#ccc;font-size:13px}
   #triageBg .triage-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;width:min(760px,96vw);max-height:94vh;overflow:auto;padding:16px}
   .triage-photo{width:100%;height:min(48vh,420px);object-fit:cover;border-radius:8px;background:#111;display:block}
+  .triage-photo.fit-contain{object-fit:contain;background:#0c1218}
   .triage-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .triage-btns .btn{flex:1;font-size:14px;padding:10px}
+  #triageBg.snow .triage-card{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:94vh;height:94vh}
+  #triageBg.snow .snow-top,#triageBg.snow .snow-actions{flex:0 0 auto;padding:10px 12px;background:var(--panel)}
+  #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+  #triageBg.snow .snow-tabs{display:flex;gap:6px}
+  #triageBg.snow .snow-tabs button{flex:1;min-height:44px;font-weight:700;font-size:13px;padding:8px 4px}
+  #triageBg.snow .snow-clear{margin-top:8px;font-size:15px;font-weight:700;line-height:1.35}
+  #triageBg.snow .snow-op{margin-top:4px;font-size:14px;line-height:1.35;color:#d7e3f4}
+  #triageBg.snow .snow-tabs button.on{background:#1e3a2f;border-color:#7ce38b;color:#d8ffe4}
+  #triageBg.snow .snow-progress{margin-top:8px;font-size:15px;font-weight:700}
+  #triageBg.snow .snow-go{display:flex;gap:8px}
+  #triageBg.snow .snow-go .btn{flex:1;min-height:56px;font-size:18px;font-weight:700}
+  #triageBg.snow .snow-side{display:flex;gap:8px;margin-bottom:8px}
+  #triageBg.snow .snow-side .btn{flex:1;min-height:44px;font-size:15px}
+  #triageBg.snow .snow-photo{position:relative}
+  #triageBg.snow .snow-photo img{width:100%;height:min(42vh,380px);object-fit:contain;background:#0c1218;border-radius:8px;display:block}
+  #triageBg.snow .snow-full{position:absolute;right:8px;bottom:8px;min-height:44px;padding:8px 14px;background:rgba(0,0,0,.72);color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:700}
+  #triageBg.snow .snow-hint{background:#10202a;color:#9fd4ff;border-radius:8px;padding:10px 12px;font-size:14px;margin:8px 0}
+  #triageBg.snow .snow-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+  #triageBg.snow .snow-row .btn{min-height:44px;min-width:88px}
+  @media (max-width:700px){
+    #triageBg.snow{align-items:stretch;justify-content:stretch}
+    #triageBg.snow .triage-card{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}
+  }
   .gem-why{font-size:11px;color:#ffd166;margin-top:3px;white-space:normal;line-height:1.35;opacity:.95}
   .detail-flag{background:#3a2a10;color:var(--warn);border:1px solid #5a401a;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px}
   .detail-arch-info{background:#2a1414;color:#ff8080;border:1px solid #5a2020;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px}
@@ -908,7 +933,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // permanent swipe / promote decisions (docs/decisions.json, synced from Plot Swipe by Claude)
   let DECISIONS = {keep:{}, skip:{}, maybe:{}};
   try { const dr = await fetch('decisions.json', {cache:'no-cache'}); if(dr.ok){ const j=await dr.json(); DECISIONS = {keep:j.keep||{}, skip:j.skip||{}, maybe:j.maybe||{}}; } } catch(e){}
-  Object.entries(DECISIONS.skip).forEach(([u,a])=>{ if(!unarchOverrides.has(u) && !archives[u]) archives[u] = {repo:true, code:a.code||'', tags:['swipe-skip'], reason:'skipped in Plot Swipe', ts:a.ts||0}; });
+  // Skips are applied after picks are merged (below). A Keep or an explicit
+  // star wins over a Skip until he un-saves.
   // Claude's photo reviews of finalists (docs/reviews.json, committed)
   let REVIEWS = {};
   try { const rv = await fetch('reviews.json', {cache:'no-cache'}); if(rv.ok) REVIEWS = (await rv.json()).reviews || {}; } catch(e){}
@@ -974,12 +1000,56 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function syncRemove(u){ if(syncRef && !syncApplying){ const k=dealKey(u); if(k) syncRef.child(k).remove().catch(()=>{}); } }
   // archives ride the same ☁ Sync room so they follow you across devices
   let archRef = null, lastRemoteArch = new Set();
+  // picks (Keep / ★ shortlist) ride the same room. Only the picked URLs, never the catalogue.
+  let pickRef = null, lastRemotePicks = new Set();
   function archSyncPush(u){ if(archRef && !syncApplying && archives[u]){ const k=dealKey(u); if(k) archRef.child(k).set(Object.assign({}, archives[u], {u:u, repo:null})).catch(()=>{}); } }
   function archSyncRemove(u){ if(archRef && !syncApplying){ const k=dealKey(u); if(k) archRef.child(k).remove().catch(()=>{}); } }
+  function isSwipeSkip(a){
+    if(!a) return false;
+    const tags=a.tags||[];
+    return tags.includes('swipe-skip') || tags.includes('triage-skip');
+  }
+  function pickSyncPush(u){
+    if(pickRef && !syncApplying && shortlist[u]){
+      const k=dealKey(u); if(!k) return;
+      const a=shortlist[u];
+      pickRef.child(k).set({u:u, tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()}).catch(()=>{});
+    }
+  }
+  function pickSyncRemove(u){
+    if(pickRef && !syncApplying){ const k=dealKey(u); if(k) pickRef.child(k).remove().catch(()=>{}); }
+  }
+  function applyRemotePicks(remote){
+    syncApplying = true;
+    const now = new Set(Object.keys(remote||{}));
+    Object.values(remote||{}).forEach(v=>{
+      if(!v || !v.u || unstarred.has(v.u)) return;
+      if(!shortlist[v.u]) shortlist[v.u] = {tags:v.tags&&v.tags.length?v.tags:['swipe-keep'], reason:v.reason||'', ts:v.ts||0};
+      triaged[v.u] = {k:'keep', ts:(shortlist[v.u].ts)||v.ts||0};
+      if(isSwipeSkip(archives[v.u])){ delete archives[v.u]; saveArchives(archives); }
+    });
+    lastRemotePicks.forEach(k=>{
+      if(now.has(k)) return;
+      Object.keys(shortlist).forEach(u=>{
+        if(dealKey(u)!==k || shortlist[u].repo || (DECISIONS.keep||{})[u]) return;
+        delete shortlist[u];
+        if(triaged[u] && triaged[u].k==='keep') delete triaged[u];
+      });
+    });
+    lastRemotePicks = now;
+    saveShortlist(shortlist); saveTriaged();
+    try { refreshShortlistChip(); render(); } catch(e){}
+    syncApplying = false;
+  }
   function applyRemoteArch(remote){
     syncApplying = true;
     const now = new Set(Object.keys(remote));
-    Object.values(remote).forEach(v=>{ if(v && v.u && !unarchOverrides.has(v.u) && !archives[v.u]) archives[v.u] = v; });
+    Object.values(remote).forEach(v=>{
+      if(!(v && v.u) || unarchOverrides.has(v.u) || archives[v.u]) return;
+      // an explicit save is not overwritten by a swipe skip from another device
+      if(shortlist[v.u] && isSwipeSkip(v)) return;
+      archives[v.u] = v;
+    });
     lastRemoteArch.forEach(k=>{ if(!now.has(k)) Object.keys(archives).forEach(u=>{ if(dealKey(u)===k && !archives[u].repo) delete archives[u]; }); });
     lastRemoteArch = now;
     saveArchives(archives);
@@ -1286,8 +1356,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const RECON='https://raw.githack.com/Horizon88/snowrecon-public/main/index.html';
   const SOUTHCOAST=/\/MA\/(?:north-|south-)?(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|(?:east-)?wareham|onset|fall-river|swansea|somerset|(?:east-)?freetown)\/|-(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|wareham|fall-river|swansea|somerset|freetown)-ma-/i;
   const HUNTS = {
+    cyprus: { label:'🇨🇾 Cyprus by the sea', desc:'TOP PRIORITY. Cyprus houses and villas within 1 km of the sea or with a measured sea view (view score 40+): Paphos, Limassol, Larnaca, Famagusta / Protaras. EU buyers buy freely; non-EU buyers need a routine District Officer permit for one home. Best view first.',
+      match:r=>r.cf==='Cyprus' && r.tp!=='apartment' && (le(r.coast_km,1) || (r.view_score||0)>=40) },
     southcoast: { label:'⚓ SouthCoast MA water view', desc:'Massachusetts SouthCoast (Westport → Wareham, Fall River, New Bedford, Buzzards Bay towns): only homes and land with a water view (on the water, water visible in the terrain viewshed, or view score ≥40). Best view first.',
       match:r=>SOUTHCOAST.test(r.u||'') && (r.v==='sea_visible' || r.v==='waterfront' || (r.view_score||0)>=40) },
+    southcoast_baller: { label:'💎 Baller SouthCoast (cut + water view)', desc:'Westport, Dartmouth (Padanaram, Nonquitt), Mattapoisett, Marion and the Buzzards Bay towns, plus Little Compton and Tiverton RI: big houses ($1.25M+ or 4,000+ sq ft) that MUST have a water view (water seen from the house in the terrain viewshed, view score 40+, or the agent says waterfront / water views / deeded beach) AND MUST have a price cut (since we first saw it, or Redfin shows Price Changed). Biggest cut first.',
+      match:r=>r.cf==='USA' && r.tp==='house' && (SOUTHCOAST.test(r.u||'') || /\/RI\/(?:little-compton|tiverton)\//i.test(r.u||''))
+        && ((r.usd||0)>=1250000 || (r.living_m2||0)>=370)
+        && (r.v==='sea_visible' || r.v==='waterfront' || (r.view_score||0)>=40 || !!r.water_words)
+        && ((r.total_drop_pct||0)>=1 || r.redfin_status==='Price Changed') },
     jp_ski_home: { label:'🎿 Japan ski homes', desc:'Houses ≤5 km from a Japanese ski lift (Hakuba, Niseko, Nozawa, Furano…), built 1981+ (modern quake code) where known',
       match:r=>r.cf==='Japan' && r.tp==='house' && homeScale(r) && le(r.ski_km,5) && (!r.year_built || r.year_built>=1981) },
     jp_ski_land: { label:'🎿 Japan ski land', desc:'Land ≤3 km from a Japanese ski lift',
@@ -1329,6 +1406,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.user_added },
     price_watch: { label:'📈 Price watch', desc:'Listings whose asking price is being tracked (docs/price_watch.json)',
       match:r=>!!PRICE_WATCH[r.u] },
+    snowrecon: { label:'🎿 SnowRecon', desc:'Japan ski-terrain plots from SnowRecon: Hokkaido (11 Dec east-facing rescreen) and Iwate. Those Hokkaido cards lead with the terrain picture. No asking price. Best score first. Montana is not in this deck.',
+      match:r=>(r.rb||'')==='src:snowrecon' && r.cf==='Japan' },
+    snowrecon_us: { label:'🎿 SnowRecon US', desc:'Montana ski-terrain plots. Kept in the repo, off the default SnowRecon deck. Open with #snowrecon-us.',
+      match:r=>(r.rb||'')==='src:snowrecon-us' && r.cf==='USA' },
     vienna_value: { label:'🏛 Vienna below-district', desc:'Vienna apartments 60-250 m², ≥15% under the district median $/m², not tenanted',
       match:r=>r.cf==='Austria' && r.tp==='apartment' && r.rg==='Wien' && (r.m2||0)>=60 && (r.m2||0)<=250 && le(r._ratio,0.85) && (r._ratio||1)>=0.35 && !(r.warn||[]).some(w=>/tenanted/.test(w)) },
   };
@@ -1346,7 +1427,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(state.gems) leaveGems();
     if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
     if(!state.hunt) _preHunt={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
+    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop');
     state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
     huntRow.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.hunt===key));
@@ -1474,8 +1555,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(state.fresh==='new' && !isNew(r)) return false;
       if(state.fresh==='cut' && !isCut(r)) return false;
       if(r.r < state.minR) return false;
-      if(r.upm > state.maxU) return false;
-      if(state.maxUsd != null && (r.usd||0) > state.maxUsd) return false;
+      // A missing price is not $0 and not over the cap. Japan/US terrain rows
+      // from SnowRecon have no ask; coercing usd/upm to 0 hid or mis-sorted them.
+      if(r.upm != null && r.upm > state.maxU) return false;
+      if(state.maxUsd != null && r.usd != null && r.usd > state.maxUsd) return false;
       // acres range applies only to land (penthouses have ac=0)
       if(tp === 'land'){
         if(state.minA!=null && r.ac < state.minA) return false;
@@ -1517,7 +1600,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function sortRows(rows){
     const k=state.sortKey, dir=state.sortAsc?1:-1;
-    const getV = (r) => k==='upa' ? (r.ac ? r.usd/r.ac : null) : r[k];
+    const getV = (r) => k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
     return rows.slice().sort((a,b)=>{
       const av=getV(a), bv=getV(b);
       if(av==null && bv==null) return 0;
@@ -1527,7 +1610,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return (av-bv)*dir;
     });
   }
-  function fmtUsd(n){ return '$'+(n||0).toLocaleString(); }
+  function fmtUsd(n){ if(n==null || n==='') return 'no ask'; return '$'+Number(n).toLocaleString(); }
   function ratingClass(r){ if(r>=90) return 's90'; if(r>=80) return 's80'; if(r>=70) return 's70'; if(r>=60) return 's60'; return ''; }
 
   // ---- pattern learning: derive flags from archives ----
@@ -1633,9 +1716,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const pws=pwSummary(r.u);
     if(pws) h+=`<div class="gem-why" style="color:#9fd4ff">📈 price watch: ${pws.first.price!==pws.last.price?`${fmtM(pws.first.price,pws.cur)} → `:''}<b>${fmtM(pws.last.price,pws.cur)}</b>${pws.pct?` (${pws.pct>0?'+':''}${pws.pct.toFixed(1)}%)`:''}${pws.cuts?` · ${pws.cuts} cut${pws.cuts>1?'s':''}`:''}${pws.off?' · <b>off market</b>':''}</div>`;
     if(r.pressure>=15) h+=`<div class="gem-why" style="color:#ff9f6b">🔥 seller pressure ${r.pressure}/100: ${(r.pressure_why||[]).join(' · ')}</div>`;
+    if(r.water_words || r.redfin_status==='Price Changed') h+=`<div class="gem-why" style="color:#a5d8ff">${r.water_words?`🌊 agent says “${String(r.water_words).replace(/</g,'&lt;')}”`:''}${r.water_words&&r.redfin_status==='Price Changed'?' · ':''}${r.redfin_status==='Price Changed'?'📉 Redfin: price changed':''}</div>`;
     if(r.mt_score) h+=`<div class="gem-why" style="color:#b2f2bb">⛰ parcel ${r.mt_score}/100: ${r.mt_vert} m vertical, ${Math.round((r.mt_ski||0)*100)}% at 20-40°, ${Math.round((r.mt_north||0)*100)}% of that north-facing · ${r.mt_relief3} m relief within 3 km${r.mt_parcel&&r.mt_parcel.card?` · <a href="${r.mt_parcel.card}" target="_blank" rel="noopener">parcel ${r.mt_parcel.id} (${r.mt_parcel.acres} ac)</a>`:''}</div>`;
     if(r.rooftop_pool) h+=`<div class="gem-why" style="color:#a5d8ff">🏊 rooftop pool${r.building_floors?` · ${r.building_floors}-floor building`:''}: “${(r.pool_evidence||'').replace(/</g,'&lt;').slice(0,220)}” <span style="opacity:.7">(${r.pool_evidence_src||''})</span></div>`;
     if(r.cat_score) h+=`<div class="gem-why" style="color:#a5d8ff">🚜 cat-ski ${r.cat_score}/100: ${r.cat_vert} m vertical on the land, +${r.cat_vert3} m within 3 km, ${Math.round((r.cat_ski||0)*100)}% at 20-40° · snow belt: ${r.cat_snow}</div>`;
+    if((r.rb||'').startsWith('src:snowrecon') && r.desc) h+=`<div class="gem-why" style="color:#9fd4ff">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`;
     if(isNew(r)) h+=`<div class="gem-why" style="color:#7ce38b">🆕 new ${r.first_seen}</div>`;
     if(r.price_drops&&r.price_drops.length){ const d=r.price_drops[r.price_drops.length-1];
       h+=`<div class="gem-why" style="color:#ffb86c">📉 price cut ${d.date}: −${d.pct}%${r.total_drop_pct&&r.total_drop_pct!==d.pct?` (−${r.total_drop_pct}% total)`:''}${r.total_drop_pct>=50?' · verify: may be a different lot or a listing error':''}</div>`; }
@@ -1675,7 +1760,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${r.living_m2||r.m2} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(r.living_m2||r.m2||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
-        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':''):r.tp==='house'?(r.usd_per_sqft?'$'+r.usd_per_sqft+'/sf':(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':'')):(isTH&&r.baht_rai?'฿'+Math.round(r.baht_rai).toLocaleString():(r.ac?'$'+Math.round(r.usd/r.ac).toLocaleString():''))}</td>
+        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':''):r.tp==='house'?(r.usd_per_sqft?'$'+r.usd_per_sqft+'/sf':(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':'')):(isTH&&r.baht_rai?'฿'+Math.round(r.baht_rai).toLocaleString():(r.ac&&r.usd!=null?'$'+Math.round(r.usd/r.ac).toLocaleString():''))}</td>
         <td>${r.tp==='abandoned_ski'?'':(r.upm??'')}</td>
         <td>${r.tp==='abandoned_ski'?(r.closure_status==='closed'?'❄ closed':r.closure_status==='suspended'?'❄ susp':r.closure_status==='on hiatus'?'❄ hiatus':'❄'):fmtUsd(r.usd)}</td>
         <td>${r.tp==='abandoned_ski'?(r.year_closed?'cl. '+r.year_closed:''):r.v||''}</td>
@@ -1777,11 +1862,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   // ---- offer-message drafter (you send it yourself; comps-backed) ----
   const offerDraftBg = document.getElementById('offerDraftBg');
-  const _thb = n => '฿'+Math.round(n*36).toLocaleString();
-  const _usd = n => '$'+Math.round(n).toLocaleString();
+  const _thb = n => (n==null || Number.isNaN(+n)) ? '—' : '฿'+Math.round(n*36).toLocaleString();
+  const _usd = n => (n==null || Number.isNaN(+n)) ? '—' : '$'+Math.round(n).toLocaleString();
   function offerMessage(r){
     const fv = fairValue(r);
-    const target = fv ? (fv.overFair>1.0 ? fv.fair : fv.opening) : r.usd*0.85;
+    const target = fv ? (fv.overFair>1.0 ? fv.fair : fv.opening) : (r.usd!=null ? r.usd*0.85 : null);
+    if(target==null){
+      const en = `Hello — I'm a ready buyer interested in this land${r.rg?` at ${r.rg}`:''}${r.name?` (${r.name})`:''}.\n\nThere is no asking price on file. If it is for sale, send the price and I will reply with an offer.`;
+      return { fv:null, target:null, en, th:'', text: en };
+    }
     const perRaiThb = fv ? Math.round(fv.medUpm*1600*36) : null;
     const yrs = (r.days_on_market || (r.nominee&&r.nominee.dom) || 0)/365;
     const bits = [];
@@ -1865,6 +1954,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${r.deal&&r.deal.length?`<div class="detail-flag" style="background:#3a1a1a;color:#ff9090;border-color:#702030">⛔ <b>Deal-killer${r.deal.length>1?'s':''}</b>: ${r.deal.join(' · ')}</div>`:''}
       ${r.warn&&r.warn.length?`<div class="detail-flag">⚠ ${r.warn.join(' · ')}</div>`:''}
       ${r.perks&&r.perks.length?`<div class="detail-flag" style="background:#0f2a1a;color:#7ce8a8;border-color:#1e6a40">✓ ${r.perks.join(' · ')}</div>`:''}
+      ${(r.rb||'').startsWith('src:snowrecon')&&r.desc?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`:''}
       ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
       ${r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
       ${r.tp==='apartment'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏢 <b>${r.layout||(r.beds?r.beds+' rooms':'apartment')}</b> · ${r.living_m2||r.m2} m²${r.floor?` · floor ${r.floor}`:''}${r.year_built?` · built ${r.year_built}`:''}${r.upm?` · <b>$${Math.round(r.upm).toLocaleString()}/m²</b>`:''}${r.station?` · 🚉 ${r.station}${r.walk_min!=null?` ${r.walk_min} min walk`:''}`:''}${r.district?` · ${r.district}`:''}</div>`:''}
@@ -1902,9 +1992,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           ${r.wiki_jp?`<div><div class="k">wikipedia (ja)</div><div class="v"><a href="${r.wiki_jp}" target="_blank" style="color:#4fa3ff">view article →</a></div></div>`:''}
         ` : `
           <div><div class="k">size</div><div class="v">${r.ac==null&&r.m2==null?'<span style="color:var(--txt-dim)">not set</span>':(r.tp==='penthouse'?(r.m2||0).toLocaleString()+' m²':r.ac+' acres ('+(r.m2||0).toLocaleString()+' m²)')}${r.area_est?' <span style="color:var(--txt-dim)">· estimated</span>':''}</div></div>
-          <div><div class="k">price</div><div class="v">${r.lp?(isNaN(Number(r.lp))?r.lp:Number(r.lp).toLocaleString()+' '+r.cur):''} ${r.cur!=='USD'&&r.usd!=null?'· $'+r.usd.toLocaleString():''}</div></div>
+          <div><div class="k">price</div><div class="v">${r.usd==null && !r.lp ? 'no ask' : `${r.lp?(isNaN(Number(r.lp))?r.lp:Number(r.lp).toLocaleString()+' '+(r.cur||'')):''}${r.cur&&r.cur!=='USD'&&r.usd!=null?' · $'+r.usd.toLocaleString():''}`}</div></div>
           <div><div class="k">$/m²</div><div class="v">${r.upm!=null?'$'+r.upm:'—'}</div></div>
-          <div><div class="k">$/acre</div><div class="v">$${r.ac?Math.round(r.usd/r.ac).toLocaleString():'-'}</div></div>
+          <div><div class="k">$/acre</div><div class="v">${r.ac && r.usd!=null ? '$'+Math.round(r.usd/r.ac).toLocaleString() : '—'}</div></div>
           ${r.cf==='Thailand' && r.ac ? `<div><div class="k">$/rai</div><div class="v">$${Math.round(r.usd/(r.ac/0.3954)).toLocaleString()}<span style="color:#9aa3b2"> · ${Math.round(r.ac/0.3954).toLocaleString()} rai · ฿${Math.round(r.usd*36).toLocaleString()} total</span></div></div>` : ''}
         `}
         ${r.el?`<div><div class="k">elevation</div><div class="v">${r.el} m</div></div>`:''}
@@ -2026,15 +2116,70 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   };
   modalBg.onclick=(e)=>{ if(e.target===modalBg) modalBg.classList.remove('show'); };
 
-  // ---- shortlist (localStorage) ----
+  // ---- picks: one list for ★ shortlist and Plot Swipe Keep ----
+  // Three layers, same shape as archives:
+  //   1. docs/decisions.json keep  — committed, every device, after you paste stars to Claude
+  //   2. localStorage shortlist_v1 — this browser, immediately
+  //   3. the ☁ Sync room /picks    — phone and desktop, when Sync is connected
+  // Only picked URLs are stored. A Skip never removes a pick; un-starring does.
   const SL_KEY = 'shortlist_v1';
+  const TRI_KEY = 'triaged_v1';
+  const UNSTAR_KEY = 'unstarred_overrides_v1';
   function loadShortlist(){ try { return JSON.parse(localStorage.getItem(SL_KEY) || '{}'); } catch(e){ return {}; } }
-  function saveShortlist(s){ try { localStorage.setItem(SL_KEY, JSON.stringify(s)); } catch(e){ /* storage blocked: stars stay for this visit; Plot Swipe or 📋 Copy archives + stars makes them permanent */ } }
+  function saveShortlist(s){ try { localStorage.setItem(SL_KEY, JSON.stringify(s)); } catch(e){ /* storage blocked: stars stay for this visit; 📋 Copy archives + stars makes them permanent */ } }
+  function loadTriaged(){ try { return JSON.parse(localStorage.getItem(TRI_KEY)||'{}'); } catch(e){ return {}; } }
+  function saveTriaged(){ try { localStorage.setItem(TRI_KEY, JSON.stringify(triaged)); } catch(e){} }
+  function saveUnstar(){ try { localStorage.setItem(UNSTAR_KEY, JSON.stringify([...unstarred])); } catch(e){} }
   let shortlist = loadShortlist();
-  const UNSTAR_KEY='unstarred_overrides_v1';
+  let triaged = loadTriaged();
   const unstarred = (()=>{ try { return new Set(JSON.parse(localStorage.getItem(UNSTAR_KEY)||'[]')); } catch(e){ return new Set(); } })();
-  function unstar(u){ if(shortlist[u]&&shortlist[u].repo){ unstarred.add(u); try{ localStorage.setItem(UNSTAR_KEY, JSON.stringify([...unstarred])); }catch(e){} } delete shortlist[u]; saveShortlist(shortlist); }
-  Object.entries(DECISIONS.keep).forEach(([u,a])=>{ if(!shortlist[u] && !unstarred.has(u)) shortlist[u] = {tags:a.tags||['swipe-keep'], reason:a.reason||'', ts:a.ts||0, repo:true}; });
+  function markPick(u, extra){
+    extra = extra || {};
+    if(unstarred.has(u)){ unstarred.delete(u); saveUnstar(); }
+    const prev = shortlist[u] || {};
+    const tags = (extra.tags && extra.tags.length) ? extra.tags : (prev.tags && prev.tags.length ? prev.tags : ['swipe-keep']);
+    shortlist[u] = {tags, reason: extra.reason!=null ? extra.reason : (prev.reason||''), ts: extra.ts || prev.ts || Date.now(), repo: !!prev.repo};
+    saveShortlist(shortlist);
+    triaged[u] = {k:'keep', ts: shortlist[u].ts};
+    saveTriaged();
+    if(isSwipeSkip(archives[u])) unarchiveUrl(u);
+    pickSyncPush(u);
+  }
+  function unstar(u){
+    const committed = (shortlist[u] && shortlist[u].repo) || (DECISIONS.keep && DECISIONS.keep[u]);
+    if(committed){ unstarred.add(u); saveUnstar(); }
+    delete shortlist[u]; saveShortlist(shortlist);
+    if(triaged[u] && triaged[u].k==='keep'){ delete triaged[u]; saveTriaged(); }
+    pickSyncRemove(u);
+    // once the save is gone, a committed Skip may apply
+    const sk = DECISIONS.skip && DECISIONS.skip[u];
+    if(sk && !archives[u] && !unarchOverrides.has(u)){
+      archives[u] = {repo:true, code:sk.code||'', tags:['swipe-skip'], reason:sk.reason||'skipped in Plot Swipe', ts:sk.ts||0};
+      saveArchives(archives);
+    }
+  }
+  // Union: local stars, committed keeps, and local Keeps. Never the whole catalogue.
+  Object.entries(DECISIONS.keep||{}).forEach(([u,a])=>{
+    if(unstarred.has(u)) return;
+    if(!shortlist[u]) shortlist[u] = {tags:(a.tags&&a.tags.length)?a.tags:['swipe-keep'], reason:a.reason||'', ts:a.ts||0, repo:true};
+  });
+  Object.entries(triaged).forEach(([u,a])=>{
+    if(!a || a.k!=='keep' || unstarred.has(u) || shortlist[u]) return;
+    shortlist[u] = {tags:['triage-keep'], reason:'', ts:a.ts||0};
+  });
+  Object.keys(shortlist).forEach(u=>{
+    if(unstarred.has(u)){ delete shortlist[u]; return; }
+    if(!triaged[u] || triaged[u].k!=='keep') triaged[u] = {k:'keep', ts:shortlist[u].ts||0};
+  });
+  saveShortlist(shortlist); saveTriaged();
+  let appliedSkip = false;
+  Object.entries(DECISIONS.skip||{}).forEach(([u,a])=>{
+    if(unarchOverrides.has(u) || archives[u]) return;
+    if(shortlist[u]) return;   // an explicit save wins over Skip
+    archives[u] = {repo:true, code:a.code||'', tags:['swipe-skip'], reason:a.reason||'skipped in Plot Swipe', ts:a.ts||0};
+    appliedSkip = true;
+  });
+  if(appliedSkip) saveArchives(archives);
 
   // promote modal
   const promoteBg = document.getElementById('promoteBg');
@@ -2066,11 +2211,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   document.getElementById('cancelPromote').onclick=()=>promoteBg.classList.remove('show');
   document.getElementById('savePromote').onclick=()=>{
     if(!pendingPromoteUrl) return;
-    shortlist[pendingPromoteUrl]={tags:Array.from(pendingPromoteTags), reason:promoteReason.value.trim(), ts:Date.now()};
-    saveShortlist(shortlist);
+    markPick(pendingPromoteUrl, {tags:Array.from(pendingPromoteTags), reason:promoteReason.value.trim(), ts:Date.now()});
     promoteBg.classList.remove('show');
     refreshShortlistChip();
     render();
+    if(openDetailUrl===pendingPromoteUrl){ const row=DATA.find(x=>x.u===pendingPromoteUrl); if(row) openDetail(row); }
   };
   promoteBg.onclick=(e)=>{ if(e.target===promoteBg) promoteBg.classList.remove('show'); };
 
@@ -2217,7 +2362,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const rows=Object.keys(pkg).map(u=>DATA.find(x=>x.u===u)).filter(Boolean); if(!rows.length)return;
     const usd=rows.reduce((s,r)=>s+(r.usd||0),0), m2=rows.reduce((s,r)=>s+(r.m2||0),0);
     // combined opening: sum of each plot's suggested opening (fallback 12% under ask)
-    let openTot=0; rows.forEach(r=>{ const om=offerMessage(r); openTot += om?om.target:(r.usd*0.88); });
+    let openTot=0; rows.forEach(r=>{ const om=offerMessage(r); openTot += (om && om.target!=null) ? om.target : ((r.usd||0)*0.88); });
     const rai=m2/1600;
     const list=rows.map((r,i)=>`  ${i+1}. ${r.rg||''} — ${fmtUsd(r.usd)} (${r.ac||'?'} ac)`).join('\n');
     const en=`Hello — I'm interested in acquiring these ${rows.length} adjacent plots together as one purchase:\n\n${list}\n\nCombined they total ~${rai.toFixed(1)} rai. Buying the whole package, and as a cash buyer who can close via direct Land Office transfer, I'd like to offer ${_thb(openTot)} (about ${_usd(openTot)}) for all of them together. Happy to discuss.`;
@@ -2282,7 +2427,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${(r.lon-dx).toFixed(5)},${(r.lat-dy).toFixed(5)},${(r.lon+dx).toFixed(5)},${(r.lat+dy).toFixed(5)}&bboxSR=4326&imageSR=3857&size=${px},${py}&format=jpg&f=image`; };
     return [mk(0.35,0.22,960,600), mk(1.6,1.0,960,600)];
   }
-  const photosOf = r => [...((r.imgs||[]).slice(0,8)), ...aerialImgs(r)];
+  const photosOf = r => {
+    const own = (r.imgs||[]).slice(0,8);
+    // SnowRecon photos are files in this repo. The live Esri export is what
+    // iPhone Safari blocks, so those cards do not ask for it.
+    if ((r.rb||'').startsWith('src:snowrecon')) return own;
+    return [...own, ...aerialImgs(r)];
+  };
   function slCard(r, isPick, why){
     const img=(r.imgs && r.imgs[0]) || r.img || aerialImgs(r)[0] || '';
     const whyTxt=why && why.length ? `<div class="why">${why.join(' · ')}</div>` : '';
@@ -2975,7 +3126,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           applyRemoteArch(ra);
           archRef.on('value', s=>applyRemoteArch(s.val()||{}));
         }).catch(()=>{});
-        updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — changes now sync with '+(partner||'Siri')+'.','#7ce38b');
+        pickRef = db.ref('rooms/'+room+'/picks');
+        pickRef.once('value').then(ps=>{
+          const rp = ps.val()||{};
+          Object.keys(shortlist).forEach(u=>{ const k=dealKey(u); if(k && !(k in rp)) pickSyncPush(u); });
+          applyRemotePicks(rp);
+          pickRef.on('value', s=>applyRemotePicks(s.val()||{}));
+        }).catch(()=>{});
+        updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — deals, archives and picks sync with '+(partner||'Siri')+'.','#7ce38b');
       }).catch(e=>{ setSyncStatus('Connect failed: '+(e&&e.message||e)+' (check the databaseURL / rules)','#ff8080'); });
       localStorage.setItem('fb_config', JSON.stringify(cfgObj));
       localStorage.setItem('fb_room', room);
@@ -2983,7 +3141,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return true;
     }catch(e){ setSyncStatus('Bad config: '+(e&&e.message||e),'#ff8080'); return false; }
   }
-  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); }catch(e){} syncRef=null; archRef=null; localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
+  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); }catch(e){} syncRef=null; archRef=null; pickRef=null; localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
   document.getElementById('syncChip').onclick=()=>{
     document.getElementById('syncConfig').value = localStorage.getItem('fb_config')||'';
     document.getElementById('syncRoom').value = localStorage.getItem('fb_room')||'';
@@ -3388,6 +3546,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         total += (weights[cat] ?? 1) * delta;
       }
       r._rawR = total;
+      // SnowRecon rows carry a terrain score in r, not this weighted rubric.
+      if((r.rb||'').startsWith('src:snowrecon')){ r.r = r._r_base; r._rawR = r._r_base; continue; }
       const norm = Math.max(0, Math.min(100, total * (100 / SCORE_ANCHOR)));
       r.r = Math.round(norm * 10) / 10;
     }
@@ -3719,7 +3879,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     Object.entries(archives).forEach(([u,a])=>{ if(!a.repo){ const row=DATA.find(x=>x.u===u); local[u]={code:a.code||(row&&row.code)||'', tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()}; } });
     const stars = {};
     Object.entries(shortlist).forEach(([u,a])=>{ if(!a.repo){ const row=DATA.find(x=>x.u===u); stars[u]={code:(row&&row.code)||'', tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()}; } });
-    const txt = JSON.stringify({archives:local, stars}, null, 1);
+    // stars are the picks. Commit them into decisions.json "keep" (union with what's already there).
+    const txt = JSON.stringify({archives:local, stars, keep:stars}, null, 1);
     const n = Object.keys(local).length + Object.keys(stars).length;
     const btn = e.currentTarget;
     try { await navigator.clipboard.writeText(txt); btn.textContent = `✓ Copied ${Object.keys(local).length} archives + ${Object.keys(stars).length} stars: paste to Claude to save permanently`; }
@@ -3749,15 +3910,26 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // ---- photo lightbox ----
   const lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img'), lbCount=lb.querySelector('.lb-count');
   let lbList=[], lbI=0;
-  function lbShow(){ lbImg.src=lbList[lbI]; lbCount.textContent=lbList.length>1?`${lbI+1} / ${lbList.length}`+(matchMedia('(max-width:700px)').matches?' · swipe ↑ next, ↓ back':''):'';
-    lb.querySelectorAll('.lb-nav').forEach(b=>b.style.display=lbList.length>1?'':'none'); }
+  function lbShow(){
+    if(!lbList.length){ lbImg.style.visibility='hidden'; lbCount.textContent='photo unavailable'; return; }
+    lbImg.style.visibility='';
+    lbImg.src=lbList[lbI];
+    lbCount.textContent=lbList.length>1?`${lbI+1} / ${lbList.length}`+(matchMedia('(max-width:700px)').matches?' · swipe ↑ next, ↓ back':''):'';
+    lb.querySelectorAll('.lb-nav').forEach(b=>b.style.display=lbList.length>1?'':'none');
+  }
   function openLightbox(list, i){ if(!list||!list.length) return; lbList=list; lbI=i||0; lb.classList.add('show'); lbShow(); }
   function closeLightbox(){ lb.classList.remove('show'); lbImg.removeAttribute('src'); }
   lb.querySelector('.lb-prev').onclick=e=>{ e.stopPropagation(); lbI=(lbI-1+lbList.length)%lbList.length; lbShow(); };
   lb.querySelector('.lb-next').onclick=e=>{ e.stopPropagation(); lbI=(lbI+1)%lbList.length; lbShow(); };
   lb.querySelector('.lb-close').onclick=closeLightbox;
   lb.onclick=e=>{ if(e.target===lb) closeLightbox(); };
-  lbImg.onerror=()=>{ lbCount.textContent='photo unavailable'; };
+  lbImg.onerror=()=>{
+    const bad=lbList[lbI];
+    lbList=lbList.filter(u=>u!==bad);
+    if(!lbList.length){ lbImg.style.visibility='hidden'; lbCount.textContent='photo unavailable'; return; }
+    if(lbI>=lbList.length) lbI=0;
+    lbShow();
+  };
   document.addEventListener('keydown', e=>{
     if(!lb.classList.contains('show')) return;
     if(e.key==='Escape'){ e.stopImmediatePropagation(); closeLightbox(); }
@@ -3788,11 +3960,119 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   });
 
   // ---- 🃏 Triage: one listing at a time, keep / skip / maybe ----
-  const TRI_KEY='triaged_v1';
-  let triaged=(()=>{ try{ return JSON.parse(localStorage.getItem(TRI_KEY)||'{}'); }catch(e){ return {}; } })();
-  function saveTriaged(){ try{ localStorage.setItem(TRI_KEY, JSON.stringify(triaged)); }catch(e){} }
+  // triaged + shortlist are one pick list (see markPick). A shortlisted plot is a Keep.
+  // SnowRecon adds region tabs on the same keys. Pass is the Skip action.
   const triageBg=document.getElementById('triageBg'), triageCard=document.getElementById('triageCard');
-  let tq=[], ti=0, tphoto=0, tstats={keep:0,skip:0,maybe:0};
+  let tq=[], ti=0, tphoto=0, tstats={keep:0,skip:0,maybe:0}, tbad=new Set();
+  let snowMode=false, snowTab='japan', snowIdx=0, snowHist=[], snowList=null;
+  const SNOW_TAB_KEY='snowrecon_tab_v1', SNOW_HINT_KEY='snowrecon_hint_v1';
+  function loadSnowTab(){
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='montana'||t==='elsewhere'||t==='clearable') return t; }catch(e){}
+    return 'japan';
+  }
+  // Clearable is a fixed order of existing Japan cards. Same rows and photos.
+  const CLEARABLE = [
+    {id:'SR-OSA-B01', relief:452, hoan:0, note:'NPO Tsugitsu guides beginner BC days on the lower slopes; town-owned closed ski area.'},
+    {id:'W1-05', relief:457, hoan:4, note:'No cat or heli operator found.'},
+    {id:'HR-N2', relief:222, hoan:0, note:'No cat or heli operator found.'},
+    {id:'NT3-08', relief:255, hoan:0, note:'Hachimantai Cat Tours (Daikokumori) operates in the same city; distance unverified.'},
+    {id:'HR1-04', relief:523, hoan:0, note:'No cat or heli operator found.'},
+    {id:'HR4-06', relief:350, hoan:0, note:'No cat or heli operator found.'},
+    {id:'W1-07', relief:480, hoan:0, note:'No cat or heli operator found.'},
+    {id:'W7-05', relief:315, hoan:0, note:'Tomamu Karifuridake cat tour is in the wider region; distance unverified.'},
+    {id:'HR1-15', relief:292, hoan:0, note:'No cat or heli operator found.'},
+    {id:'E18-10', relief:438, hoan:0, note:'Yukinoco snowmobile BC operates in Minamifurano; distance unverified.'},
+    {id:'W7-02', relief:215, hoan:0, note:'Tomamu Karifuridake cat tour is in the wider region; distance unverified.'}
+  ];
+  function clearableNote(r){
+    const c = CLEARABLE.find(x=>x.id===r.snowrecon_id);
+    if(!c) return '';
+    const line = `Clearable: 0% national forest, ${c.hoan}% 保安林 on lot; on-lot relief ${c.relief} m`;
+    return `<div class="snow-clear">${line}</div><div class="snow-op">${c.note}</div>`;
+  }
+  function saveSnowTab(t){ snowTab=t; try{ localStorage.setItem(SNOW_TAB_KEY, t); }catch(e){} }
+  function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan'; }
+  function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
+  function snowDeck(tab){
+    if(tab==='clearable'){
+      const byId = {};
+      DATA.forEach(r=>{ if(r.snowrecon_id) byId[r.snowrecon_id]=r; });
+      return CLEARABLE.map(c=>byId[c.id]).filter(r=>r && !(r.deal&&r.deal.length));
+    }
+    return DATA.filter(r=>{
+      if(!(r.rb||'').startsWith('src:snowrecon') || (r.deal&&r.deal.length)) return false;
+      if(tab==='japan') return isJapanSnow(r);
+      if(tab==='montana') return isMontanaSnow(r);
+      return !isJapanSnow(r) && !isMontanaSnow(r);
+    }).sort((a,b)=>(b.r||0)-(a.r||0));
+  }
+  function snowMark(r){
+    if(!r) return '';
+    if(shortlist[r.u] || (triaged[r.u]&&triaged[r.u].k==='keep')) return 'keep';
+    if((archives[r.u] && isSwipeSkip(archives[r.u])) || (triaged[r.u]&&triaged[r.u].k==='skip')) return 'pass';
+    if(triaged[r.u]&&triaged[r.u].k==='maybe') return 'maybe';
+    return '';
+  }
+  function snowFirstOpen(from){
+    const d=snowDeck(snowTab);
+    for(let i=from;i<d.length;i++) if(!snowMark(d[i])) return i;
+    return d.length;
+  }
+  function snapDecision(u){
+    return {
+      short: shortlist[u] ? JSON.parse(JSON.stringify(shortlist[u])) : null,
+      tri: triaged[u] ? JSON.parse(JSON.stringify(triaged[u])) : null,
+      arch: archives[u] ? JSON.parse(JSON.stringify(archives[u])) : null
+    };
+  }
+  function restoreDecision(u, snap){
+    if(snap.short) shortlist[u]=snap.short; else delete shortlist[u];
+    saveShortlist(shortlist);
+    if(snap.tri) triaged[u]=snap.tri; else delete triaged[u];
+    saveTriaged();
+    if(snap.arch){
+      unarchOverrides.delete(u); saveUnarch();
+      archives[u]=snap.arch; saveArchives(archives); archSyncPush(u);
+    } else if(archives[u]) unarchiveUrl(u);
+    if(snap.short) pickSyncPush(u); else pickSyncRemove(u);
+    try{ refreshShortlistChip(); }catch(e){}
+  }
+  function snowApplyKeep(r){
+    const prev=snapDecision(r.u);
+    markPick(r.u, {tags:(shortlist[r.u]&&shortlist[r.u].tags&&shortlist[r.u].tags.length)?shortlist[r.u].tags:['triage-keep'], reason:(shortlist[r.u]&&shortlist[r.u].reason)||'', ts:Date.now()});
+    try{ refreshShortlistChip(); }catch(e){}
+    snowHist.push({u:r.u, tab:snowTab, idx:snowIdx, prev});
+  }
+  function snowApplyPass(r){
+    const prev=snapDecision(r.u);
+    if(shortlist[r.u] || (triaged[r.u]&&triaged[r.u].k==='keep')) unstar(r.u);
+    triaged[r.u]={k:'skip', ts:Date.now()}; saveTriaged();
+    archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()});
+    snowHist.push({u:r.u, tab:snowTab, idx:snowIdx, prev});
+  }
+  function snowBack(){
+    const h=snowHist.pop(); if(!h) return;
+    restoreDecision(h.u, h.prev);
+    if(h.tab!==snowTab){
+      saveSnowTab(h.tab);
+      enterHunt(h.tab==='montana'?'snowrecon_us':'snowrecon');
+    }
+    const d=snowDeck(snowTab);
+    const at=d.findIndex(r=>r.u===h.u);
+    snowIdx=at>=0?at:h.idx; snowList=null; tphoto=0; tbad=new Set();
+    drawTriage();
+  }
+  function closeTriage(){ snowMode=false; triageBg.classList.remove('show','snow'); render(); }
+  function openSnowDeck(tab){
+    saveSnowTab(tab || loadSnowTab());
+    snowMode=true; snowList=null; snowHist=[]; tphoto=0; tbad=new Set();
+    const hunt=snowTab==='montana'?'snowrecon_us':'snowrecon';
+    if(state.hunt!==hunt) enterHunt(hunt);
+    snowIdx=snowFirstOpen(0);
+    triageBg.classList.add('show','snow');
+    render();
+    drawTriage();
+  }
   function currentViewRows(){
     let all=filt(DATA);
     if(state.gems) all=gemFeed(all);
@@ -3800,11 +4080,127 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return all;
   }
   function openTriage(){
+    if(state.hunt==='snowrecon' || state.hunt==='snowrecon_us' || snowMode){
+      openSnowDeck(state.hunt==='snowrecon_us'?'montana':(snowMode?snowTab:'japan'));
+      return;
+    }
+    snowMode=false; triageBg.classList.remove('snow');
     tq=currentViewRows().filter(r=>!triaged[r.u] && !shortlist[r.u] && !archives[r.u] && !(r.deal&&r.deal.length)).slice(0,20);
-    ti=0; tphoto=0; tstats={keep:0,skip:0,maybe:0};
+    ti=0; tphoto=0; tbad=new Set(); tstats={keep:0,skip:0,maybe:0};
     triageBg.classList.add('show'); drawTriage();
   }
+  function drawSnow(){
+    const deck=snowDeck(snowTab);
+    const counts={japan:snowDeck('japan').length, montana:snowDeck('montana').length, elsewhere:snowDeck('elsewhere').length, clearable:snowDeck('clearable').length};
+    const tabBtn=(id,label)=>`<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${counts[id]}</button>`;
+    const tabs=`<div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('montana','Montana')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}</div>`;
+    const bindTabs=()=>{
+      triageCard.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+        saveSnowTab(b.dataset.tab); snowList=null; tphoto=0; tbad=new Set();
+        const hunt=snowTab==='montana'?'snowrecon_us':'snowrecon';
+        if(state.hunt!==hunt) enterHunt(hunt);
+        snowIdx=snowFirstOpen(0); render(); drawTriage();
+      });
+    };
+    if(snowList){
+      const rows=snowList==='kept'?deck.filter(r=>snowMark(r)==='keep'):deck.filter(r=>snowMark(r)==='pass');
+      const title=snowList==='kept'?'Kept':'Passed';
+      const move=snowList==='kept'?'Pass':'Keep';
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${title} · ${rows.length}</div></div>
+        <div class="snow-body">${rows.length?rows.map(r=>`<div class="snow-row"><button type="button" class="btn" data-jump="${encodeURIComponent(r.u)}" style="flex:1;text-align:left">${r.rg||''} · ${r.a||r.name||''}</button><button type="button" class="btn" data-move="${encodeURIComponent(r.u)}">${move}</button></div>`).join(''):`<p>Nothing ${snowList==='kept'?'kept':'passed'} in this tab yet.</p>`}</div>
+        <div class="snow-actions"><button type="button" class="btn" id="snowListBack" style="min-height:44px;width:100%">Back to cards</button></div>`;
+      bindTabs();
+      document.getElementById('snowListBack').onclick=()=>{ snowList=null; drawTriage(); };
+      triageCard.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
+        const u=decodeURIComponent(b.dataset.jump);
+        const at=deck.findIndex(r=>r.u===u);
+        if(at>=0){ snowIdx=at; snowList=null; tphoto=0; drawTriage(); }
+      });
+      triageCard.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{
+        const r=DATA.find(x=>x.u===decodeURIComponent(b.dataset.move)); if(!r) return;
+        if(snowList==='kept') snowApplyPass(r); else snowApplyKeep(r);
+        drawTriage();
+      });
+      return;
+    }
+    if(!deck.length){
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div></div>
+        <div class="snow-body"><p>No plots in this tab.</p></div>
+        <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
+      bindTabs();
+      document.getElementById('snowClose').onclick=closeTriage;
+      return;
+    }
+    if(snowIdx>=deck.length){
+      const kept=deck.filter(r=>snowMark(r)==='keep').length, passed=deck.filter(r=>snowMark(r)==='pass').length;
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">All ${deck.length} reviewed</div></div>
+        <div class="snow-body"><p>Every plot in this tab has a Keep or a Pass.</p></div>
+        <div class="snow-actions">
+          <div class="snow-side"><button type="button" class="btn" id="snowBack"${snowHist.length?'':' disabled'}>Back</button><button type="button" class="btn" id="snowKept">Kept ${kept}</button><button type="button" class="btn" id="snowPassed">Passed ${passed}</button></div>
+          <button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button>
+        </div>`;
+      bindTabs();
+      document.getElementById('snowBack').onclick=snowBack;
+      document.getElementById('snowKept').onclick=()=>{ snowList='kept'; drawTriage(); };
+      document.getElementById('snowPassed').onclick=()=>{ snowList='passed'; drawTriage(); };
+      document.getElementById('snowClose').onclick=closeTriage;
+      return;
+    }
+    const r=deck[snowIdx];
+    const imgs=photosOf(r).filter(u=>!tbad.has(u));
+    if(imgs.length) tphoto=((tphoto%imgs.length)+imgs.length)%imgs.length;
+    const img=imgs.length?imgs[tphoto]:'';
+    const keptN=deck.filter(x=>snowMark(x)==='keep').length, passedN=deck.filter(x=>snowMark(x)==='pass').length;
+    const mark=snowMark(r);
+    let hinted=false; try{ hinted=localStorage.getItem(SNOW_HINT_KEY)==='1'; }catch(e){}
+    const hint=hinted?'':`<div class="snow-hint">Keep saves the plot on this phone. Pass sets it aside. Back undoes the last one from this visit. Tap the photo, or Full screen, then swipe between photos.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
+    triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''}</div></div>
+      <div class="snow-body">
+        <div class="snow-photo">${img?`<img id="triPhoto" src="${img}" alt="Plot photo ${tphoto+1} of ${imgs.length}">`:''}
+          ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
+        ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}
+        <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
+        ${snowTab==='clearable'?clearableNote(r):''}
+        ${rowNotes(r)}
+        ${hint}
+      </div>
+      <div class="snow-actions">
+        <div class="snow-side">
+          <button type="button" class="btn" id="snowBack"${snowHist.length?'':' disabled'}>Back</button>
+          <button type="button" class="btn" id="snowKept">Kept ${keptN}</button>
+          <button type="button" class="btn" id="snowPassed">Passed ${passedN}</button>
+        </div>
+        <div class="snow-go">
+          <button type="button" class="btn" id="triKeep" style="background:#14301c;border-color:#7ce38b;color:#d8ffe4">Keep</button>
+          <button type="button" class="btn" id="triSkip" style="background:#3a1414;border-color:#ff8080;color:#ffd0d0">Pass</button>
+        </div>
+      </div>`;
+    bindTabs();
+    const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
+    const tp=document.getElementById('triPhoto');
+    if(tp){
+      tp.onclick=openFull;
+      tp.onerror=()=>{ if(!img||tbad.has(img)) return; tbad.add(img); drawTriage(); };
+      let x0=null;
+      tp.addEventListener('touchstart', e=>{ x0=e.touches[0].clientX; }, {passive:true});
+      tp.addEventListener('touchend', e=>{
+        if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+        if(Math.abs(dx)<48) return;
+        if(dx<0) tphoto++; else tphoto=Math.max(0,tphoto-1);
+        drawTriage();
+      }, {passive:true});
+    }
+    const full=document.getElementById('snowFull'); if(full) full.onclick=e=>{ e.stopPropagation(); openFull(); };
+    const hintBtn=document.getElementById('snowHint');
+    if(hintBtn) hintBtn.onclick=()=>{ try{ localStorage.setItem(SNOW_HINT_KEY,'1'); }catch(e){} drawTriage(); };
+    document.getElementById('snowBack').onclick=snowBack;
+    document.getElementById('snowKept').onclick=()=>{ snowList='kept'; drawTriage(); };
+    document.getElementById('snowPassed').onclick=()=>{ snowList='passed'; drawTriage(); };
+    document.getElementById('triKeep').onclick=()=>{ snowApplyKeep(r); snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); };
+    document.getElementById('triSkip').onclick=()=>{ snowApplyPass(r); snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); };
+  }
   function drawTriage(){
+    if(snowMode){ drawSnow(); return; }
     if(ti>=tq.length){
       triageCard.innerHTML=`<h3 style="margin-top:0">🃏 Done — ${tq.length} triaged</h3>
         <p>★ kept ${tstats.keep} · ✕ skipped ${tstats.skip} · ? maybe ${tstats.maybe}</p>
@@ -3814,13 +4210,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       document.getElementById('triClose').onclick=()=>{ triageBg.classList.remove('show'); render(); };
       return;
     }
-    const r=tq[ti]; const imgs=photosOf(r); const img=imgs.length?imgs[tphoto%imgs.length]:'';
+    const r=tq[ti]; const imgs=photosOf(r).filter(u=>!tbad.has(u));
+    if(imgs.length) tphoto=((tphoto%imgs.length)+imgs.length)%imgs.length;
+    const img=imgs.length?imgs[tphoto]:'';
+    const snow=(r.rb||'').startsWith('src:snowrecon');
     const size = r.tp==='apartment' ? `${r.layout||''} ${r.m2} m²` : r.tp==='house' ? `${r.beds?r.beds+' bd · ':''}${r.living_m2||r.m2} m² living${r.plot_m2?` · ${r.plot_m2} m² plot`:''}` : `${r.ac} ac (${(r.m2||0).toLocaleString()} m²)`;
     const rv=REVIEWS[r.u];
     triageCard.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <b>🃏 ${ti+1} / ${tq.length}</b><span style="font-size:12px;color:var(--txt-dim)">K keep · S skip · M maybe · ←/→ photos · O open · Esc close</span></div>
-      ${img?`<img class="triage-photo" id="triPhoto" src="${img}" referrerpolicy="no-referrer" style="cursor:zoom-in" title="Click to enlarge" onerror="this.style.display='none'">`:`<div class="triage-photo" style="display:flex;align-items:center;justify-content:center;color:var(--txt-dim)">no photo yet</div>`}
+      ${img?`<img class="triage-photo${snow?' fit-contain':''}" id="triPhoto" src="${img}" referrerpolicy="no-referrer" style="cursor:zoom-in" title="Click to enlarge">`:`<div class="triage-photo" style="display:flex;align-items:center;justify-content:center;color:var(--txt-dim)">no photo yet</div>`}
       ${imgs.length>1?`<div style="text-align:center;font-size:11px;color:var(--txt-dim);margin-top:4px">photo ${tphoto%imgs.length+1}/${imgs.length}</div>`:''}
       <h3 style="margin:10px 0 2px">${r.code?`<code style="opacity:.6;font-size:12px">${r.code}</code> `:''}${r.cf} · ${r.rg} ${r.a?'· '+r.a:''}</h3>
       <div style="font-size:18px;font-weight:700">${fmtUsd(r.usd)} <span style="font-size:13px;font-weight:400;color:var(--txt-dim)">${r.cur&&r.cur!=='USD'&&r.lp?`(${r.cur} ${(+r.lp).toLocaleString()})`:''} · ${size}${r._gem!=null?` · ✨${r._gem}`:''}</span></div>
@@ -3832,28 +4231,56 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <button class="btn" id="triSkip" style="border-color:#ff8080;color:#ff8080">✕ Skip (S)</button>
         <a class="btn" href="${r.u}" target="_blank" rel="noopener" id="triOpen">Open ↗ (O)</a>
       </div>`;
-    const tp=document.getElementById('triPhoto'); if(tp) tp.onclick=()=>openLightbox(imgs, tphoto%imgs.length);
+    const tp=document.getElementById('triPhoto');
+    if(tp){
+      tp.onclick=()=>openLightbox(imgs, tphoto);
+      tp.onerror=()=>{
+        if(!img || tbad.has(img)) return;
+        tbad.add(img);
+        drawTriage();
+      };
+    }
     document.getElementById('triKeep').onclick=()=>triageAct('keep');
     document.getElementById('triMaybe').onclick=()=>triageAct('maybe');
     document.getElementById('triSkip').onclick=()=>triageAct('skip');
   }
   function triageAct(kind){
     const r=tq[ti]; if(!r) return;
-    triaged[r.u]={k:kind, ts:Date.now()}; saveTriaged(); tstats[kind]++;
-    if(kind==='keep'){ shortlist[r.u]={tags:['triage-keep'], reason:'', ts:Date.now()}; saveShortlist(shortlist); refreshShortlistChip(); }
-    else if(kind==='skip'){ archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()}); }
-    else if(kind==='maybe' && !isWatched(r.u)){ toggleWatch(r); }
-    ti++; tphoto=0; drawTriage();
+    tstats[kind]++;
+    if(kind==='keep'){
+      markPick(r.u, {tags: (shortlist[r.u]&&shortlist[r.u].tags&&shortlist[r.u].tags.length)?shortlist[r.u].tags:['triage-keep'], reason:(shortlist[r.u]&&shortlist[r.u].reason)||'', ts:Date.now()});
+      refreshShortlistChip();
+    } else if(kind==='skip'){
+      // an explicit save stays a pick; Skip does not un-star it
+      if(shortlist[r.u]){
+        triaged[r.u]={k:'keep', ts:shortlist[r.u].ts||Date.now()}; saveTriaged();
+      } else {
+        triaged[r.u]={k:'skip', ts:Date.now()}; saveTriaged();
+        archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()});
+      }
+    } else if(kind==='maybe'){
+      triaged[r.u]={k:'maybe', ts:Date.now()}; saveTriaged();
+      if(!isWatched(r.u)) toggleWatch(r);
+    }
+    ti++; tphoto=0; tbad=new Set(); drawTriage();
   }
   document.addEventListener('keydown', e=>{
     if(!triageBg.classList.contains('show')) return;
     const k=e.key.toLowerCase();
+    if(snowMode){
+      if(k==='k') document.getElementById('triKeep')?.click();
+      else if(k==='s'||k==='x'||k==='p') document.getElementById('triSkip')?.click();
+      else if(k==='b') snowBack();
+      else if(k==='arrowright'){ tphoto++; drawTriage(); } else if(k==='arrowleft'){ tphoto=Math.max(0,tphoto-1); drawTriage(); }
+      else if(k==='escape') closeTriage();
+      return;
+    }
     if(k==='k') triageAct('keep'); else if(k==='s'||k==='x') triageAct('skip'); else if(k==='m') triageAct('maybe');
     else if(k==='arrowright'){ tphoto++; drawTriage(); } else if(k==='arrowleft'){ tphoto=Math.max(0,tphoto-1); drawTriage(); }
     else if(k==='o'){ const r=tq[ti]; if(r) window.open(r.u,'_blank'); }
-    else if(k==='escape'){ triageBg.classList.remove('show'); render(); }
+    else if(k==='escape') closeTriage();
   });
-  triageBg.onclick=(e)=>{ if(e.target===triageBg){ triageBg.classList.remove('show'); render(); } };
+  triageBg.onclick=(e)=>{ if(e.target===triageBg) closeTriage(); };
 
   // Open on ✨ Gems (the curated cross-country feed). Clicking ✨ Gems again
   // drops back to the previous default view: Thailand.
@@ -3878,8 +4305,17 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       set('mCountries', state.countries && typeof ALL_COUNTRIES!=='undefined' && state.countries.size && state.countries.size<ALL_COUNTRIES.length);
       try{ set('mFilters', activeFilters().length>0); }catch(e){} };
     setInterval(dots, 1200); }
-  enterGems();
-  render();
+  // #snowrecon opens Plot Swipe on the SnowRecon deck. Japan is the default
+  // tab; the last tab is remembered. #snowrecon-us opens Montana.
+  // #snowrecon-clear opens the 11-card Clearable deck.
+  const snowOpen = location.hash==='#snowrecon' || location.hash==='#snowrecon-us' || location.hash==='#snowrecon-clear';
+  if(snowOpen){
+    const tab = location.hash==='#snowrecon-us' ? 'montana' : location.hash==='#snowrecon-clear' ? 'clearable' : loadSnowTab();
+    openSnowDeck(tab);
+  } else {
+    enterGems();
+    render();
+  }
 })();
 </script>
 </body>

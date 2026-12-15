@@ -18,17 +18,22 @@ seller sells, the buyer buys the LAND at the land office, or a registered lease,
    stop and say exactly which step failed and the error, in one line. Then
    `python3 -m pip install --break-system-packages -q numpy pillow scipy`.
 
-2. **Run** `python3 scripts/th_daily.py` (about 10-20 minutes; FazWaz uses the relay's browser).
-   It refreshes three sources, refuses any merge that would lose rows, runs clean / history /
-   company lookups / the pressure score, and writes `docs/th_daily.md` plus `data/th_daily/<date>.json`.
+2. **Run** `python3 scripts/th_daily.py` (about 20-30 minutes; FazWaz uses the relay's browser).
+   It refreshes four sources (PropertyHub, FazWaz south, Dot Property, BAM), reports Thailand-Property
+   as off, refuses any merge that would lose rows, runs clean / history / company lookups / the
+   pressure score, and writes `docs/th_daily.md` plus `data/th_daily/<date>.json`.
    - PropertyHub: public GraphQL at `api.propertyhub.in.th` (the HTML is behind Bunny Shield; do not
      go back to fetching the province pages). 13 hunt provinces, land for sale.
    - FazWaz south: datacenter IPs, including a plain relay GET, get a Cloudflare challenge. The
      script calls the relay with `render=1` and reads the search page JSON-LD. It needs the relay
      (`https://landrelay.flag-theory.workers.dev`) and its headless browser. Do not log in. Three
      pages per province so the ~10 min/day render budget is left for opening candidates in step 4.
+   - Dot Property: ~4,000 land listings in the hunt provinces, the widest source still open to us.
+     It syndicates FazWaz; its merge dedups against the other sources by coords + price.
    - BAM: public JSON `POST https://bam-bo-api-prd.bam.co.th/api/v3/properties/search/list`
      (asset types land, commercial, condominium). No browser.
+   - Thailand-Property: off (its scraper reads at most 500 listings a run, so it can't give a
+     complete snapshot to replace the old rows). It shows as ⏸ in the Sources table; that is expected.
    A source that is blocked, incomplete or failed for 2 or more daily runs in a row is marked
    `Nd FAILING` in the Sources table. If FazWaz says the relay or a challenge page, the browser
    render is down or its daily budget is spent; say so, and do not silently keep yesterday's rows

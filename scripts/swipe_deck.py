@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-QUOTA = {"Japan": 65, "USA": 90, "Alaska": 70, "Okinawa": 30, "Costa Rica": 25, "Canada": 15, "Thailand": 12, "Austria": 12}
+QUOTA = {"Cyprus": 60, "Japan": 65, "USA": 90, "Alaska": 70, "Okinawa": 30, "Costa Rica": 25, "Canada": 15, "Thailand": 12, "Austria": 12}
 OTHER = 4                  # every other country
 BOOST = {}
 
@@ -72,6 +72,7 @@ def main(out, n_cards):
         rows.sort(key=score, reverse=True)
         queues[cf] = rows[:QUOTA.get(cf, OTHER)]
     picks, taken = list(first), defaultdict(int)
+    picks += queues.pop("Cyprus", [])                 # Cyprus is the top priority: its whole quota goes in first
     picks += queues.pop("Alaska", [])                 # the user wants lots of Alaska: its whole quota goes in
     picks += queues.pop("Okinawa", [])                # and a batch of Okinawa sea views
     while len(picks) < n_cards and any(queues.values()):

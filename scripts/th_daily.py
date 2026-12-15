@@ -14,8 +14,12 @@ Steps
   fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards).
                 Datacenter IPs get a Cloudflare challenge; the scraper uses the relay's
                 headless browser (?render=1) and reads the search page JSON-LD.
+  dotproperty   scripts/dotproperty_scrape.py -> scripts/dotproperty_merge.py (same guards; ~3,700 land
+                listings in the hunt provinces, the widest source still open to us since Dec 2026)
   bam           scripts/bam_scrape.py -> scripts/bam_merge.py
                 (POST https://bam-bo-api-prd.bam.co.th/api/v3/properties/search/list; land, commercial, condos)
+  thailand-property  off: its scraper reads at most 500 detail pages a run, so it never yields a complete
+                snapshot for the replace-all merge (needs an incremental merge first)
   clean         scripts/clean_listings.py         (refused if it drops more than 2% of all rows)
   history       scripts/snapshot_history.py       (price cuts and days on market)
   companies     scripts/th_company_lookup.py      (DBD via Apify; "key not set" is reported, not fatal)
@@ -46,6 +50,8 @@ TODAY = date.today().isoformat()
 # a streak is how the outage that started on 2026-12-08 stayed quiet.
 LOUD_AFTER = 2
 FAIL_STATES = {"failed", "blocked", "too few", "incomplete"}
+# the sources th_daily scrapes and merges (thailand-property is reported as "off" until it has an incremental merge)
+SCRAPED = ("propertyhub", "fazwaz-south", "dotproperty", "bam")
 
 def load(p, d):
     try:
@@ -133,7 +139,9 @@ class Guard:
 
 def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     held = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
-    if os.path.exists(tmp): os.remove(tmp)
+    for path in (tmp, health_file):
+        if path and os.path.exists(path):
+            os.remove(path)
     ok, secs, out = run(scrape, 1500)
     got = len(load(tmp, []))
     h = {"step": name, "seconds": secs, "held": held, "scraped": got, "at": time.strftime("%H:%M UTC", time.gmtime())}
@@ -142,6 +150,9 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
         # a failed or timed-out scrape can still leave checkpoint rows behind; the merge would read the
         # missing ones as sold, so never merge it
         h.update(status="failed", note=f"scrape failed, kept the old rows, did not merge: {tail(out)}"); return h
+    if health_file and (not isinstance(h["detail"], dict) or not h["detail"]):
+        h.update(status="incomplete", note="missing scrape health, kept the old rows")
+        return h
     broken = {k: v["error"] for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("error")}
     if broken:
         # the merge replaces every row of this source, so a partial snapshot would read as delistings
@@ -181,6 +192,12 @@ def main():
                                        "/tmp/fazwaz_south.json", "src:fazwaz-southth", "/tmp/fazwaz_south_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         print(f"th_daily: fazwaz-south {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
+        # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
+        print("th_daily: dotproperty", file=sys.stderr, flush=True)
+        health.append(scrape_and_merge("dotproperty", "dotproperty_scrape.py", "dotproperty_merge.py",
+                                       "/tmp/dotproperty.json", "src:dotproperty", "/tmp/dotproperty_health.json"))
+        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        print(f"th_daily: dotproperty {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         print("th_daily: bam", file=sys.stderr, flush=True)
         health.append(scrape_and_merge("bam", "bam_scrape.py", "bam_merge.py",
                                        "/tmp/bam_full.json", "src:bam", "/tmp/bam_health.json"))
@@ -190,11 +207,13 @@ def main():
         # a score-only refresh (e.g. after adding news): keep this morning's scrape results in the report
         prev = load(os.path.join(OUT_DIR, f"{TODAY}.json"), {}).get("health") or []
         for h in prev:
-            if h.get("step") not in ("propertyhub", "fazwaz-south", "bam"):
+            if h.get("step") not in SCRAPED:
                 continue
             note = re.sub(r" \(scraped at [^)]*\)$", "", h.get("note") or "")
             h = dict(h, note=f"{note} (scraped at {h.get('at', 'earlier today')})".strip())
             health.append(h)
+    health.append({"step": "thailand-property", "status": "off",
+                   "note": "its scraper reads at most 500 listings a run, so it can't give a complete snapshot to replace the old rows (follow-up)"})
     for name, script, t in (("clean", "clean_listings.py", 900), ("history", "snapshot_history.py", 900),
                             ("companies", "th_company_lookup.py", 900), ("pressure", "th_pressure.py", 600)):
         ok, secs, out = run(script, t)

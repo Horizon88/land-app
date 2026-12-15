@@ -28,8 +28,14 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 - **The app:** `docs/index.html` — one ~200 KB vanilla-JS file (Leaflet map +
   filterable table + localStorage workspaces). No build step, no framework.
 - **The data:** `docs/listings.json` — the entire inventory, one flat JSON array.
-- **Open the live app** (GitHub Pages / githack; commit-pin the URL to beat CDN cache):
-  `https://horizon88.github.io/land-app/` (GitHub Pages, served from `docs/` on `main`)
+- **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
+  returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
+  `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
+  Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
+  Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`.
+  Commit-pin with
+  `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
+  when the branch URL is still serving a cached copy.
 - **There is no login.** It's a static page. The only "account" feature is a Firebase
   **☁ Sync** pairing (a code, not a password) so a second person (the owner's
   partner, "Siri") can approve offers and have them reach the owner across devices.
@@ -156,6 +162,83 @@ python3 scripts/clean_listings.py
 # 6. commit + push to the working branch
 git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 ```
+
+### 6b. SnowRecon winners (ski-terrain plots)
+
+Live ski-terrain plots from the private repo `Horizon88/snowrecon`
+(branch `codex/candidates-layer`) are merged as `src:snowrecon` land rows.
+They have no asking price. A re-run replaces only those rows. Ruled-out,
+rejected, audit-failed and unresolved plots stay out, including Montana
+Flint Creek (high US-scale score, still unresolved). The public app stores
+location, size and terrain metrics only — never owner names, addresses,
+registry (登記) records or liens. Iwanai Resort (SR-OG064) and the Iwanai
+331 lots are left out. Hokkaido plots that have a terrain picture carry
+`image` (a path under `docs/img/snowrecon/`); the merge puts that path in
+`imgs`, and Triage shows it with object-fit contain so the portrait frame
+is not cropped. Each plot also has a close and a wide aerial JPEG in the
+same folder (`<id>-near.jpg`, `<id>-far.jpg`), written by
+`scripts/snowrecon_aerial.py` from GSI seamless photos in Japan and NAIP in
+Montana, plus a slope-angle JPEG (`<id>-slope.jpg`) from
+`scripts/snowrecon_slope.py` on the same close frame. Lot boundaries are
+drawn on those three frames from `data/snowrecon_outlines.geojson`, which
+stores the outline geometry and the plot id only. A card with no boundary
+keeps a marker. `scripts/snowrecon_context.py` adds the nearest public OSM
+road (magenta, with the distance and road type on the card), the nearest
+ski area (straight-line km, and a driving figure when the public router
+answers), and a regional aerial about 20 km across (`<id>-region.jpg`).
+Card order is the terrain picture (Hokkaido), the close aerial, the wide
+aerial, the regional aerial, then the slope map. Japan cards also carry a
+forest line from MLIT A13 (Heisei 27): the share of the lot that is protection
+forest (保安林) and national forest (国有林), and whether national forest sits
+upslope within about 2 km. National forest is hatched on the wide and regional
+aerials. The figures are in `data/snowrecon_forest.json`. SnowRecon cards load only those files. A photo that fails to load
+is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
+(58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
+part is larger than its north-facing part is described as an east-facing
+core. Shintoku 60-1 (W7-02) stays at 68.3 and is marked weaker, so the merge
+keeps that weaker plot under 70. Iwate rows stay in the Japan deck.
+
+The default deck (`#snowrecon`) opens on Japan: Hokkaido and Iwate, tag
+`src:snowrecon`. Tabs at the top of Plot Swipe switch to Montana
+(`src:snowrecon-us`) or Elsewhere, and the last tab is remembered on
+that phone. `#snowrecon-us` still opens Montana. `snowrecon_merge.py`
+writes that split, so the daily refresh cannot put Montana on the Japan
+tab. Keep and Pass still use `shortlist_v1`, `triaged_v1` and
+`archives_v1` in this browser. They are not committed unless Sync is
+connected or the stars are pasted back into `docs/decisions.json`.
+
+The daily refresh does **not** have access to the private repo. It re-merges
+the committed snapshot:
+
+```bash
+python3 scripts/snowrecon_merge.py
+python3 scripts/clean_listings.py   # src:snowrecon is exempt from the no-price drop
+```
+
+To pull newer winners, on a machine that can read SnowRecon:
+
+```bash
+python3 scripts/snowrecon_snapshot.py \
+  --repo /path/to/snowrecon \
+  --resort-csv /path/to/snowrecon/search-data/ski-resort-layer-2026-12-10/resort-ranking.csv \
+  --ref <commit sha>
+python3 scripts/snowrecon_merge.py
+```
+
+The snapshot reads `data/candidates.geojson` and keeps pins on the shortlist,
+ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
+passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
+app, open **🎿 SnowRecon** and then **🃏 Triage**.
+
+**Picks are one list.** A Plot Swipe Keep and a ★ shortlist star are the same
+pick. Keeping a card stars it (★ chip and the Winners strip). Starring a
+listing in the main app marks it Keep, so Triage does not show it again as
+untriaged. Skip does not remove a star; un-starring does. Only the picked
+URLs are stored, not the catalogue. On a phone and a desktop with **☁ Sync**
+connected, picks follow the same room as deals and archives. Without Sync,
+picks stay in this browser until **📋 Copy archives + stars** is pasted back
+and committed into `docs/decisions.json` `keep` (union with the keeps already
+there). That committed file is what every device loads.
 
 **Interpreting the delta:** `dotproperty_merge.py` fully *replaces* its own source each
 run, so its "new rows" count is inflated by re-churn — it is **not** all net-new market
