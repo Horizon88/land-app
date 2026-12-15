@@ -344,6 +344,8 @@
     #lightbox .lb-count{bottom:24px;font-size:14px}
     .m-thumb{display:block;width:100%;height:170px;object-fit:cover;border-radius:10px;margin-bottom:6px;background:#1b2530}
   }
+  .detail-go{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .detail-go .detail-open{flex:1 1 auto;text-align:center;font-weight:700;padding:11px 14px;font-size:15px}
 </style>
 </head>
 <body>
@@ -1946,6 +1948,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     detailBody.innerHTML = `
       <div class="detail-rating ${ratingC}" style="color:${ratingC==='s90'?'#7ce38b':ratingC==='s80'?'#9fd96d':ratingC==='s70'?'#d9e57c':ratingC==='s60'?'#e5b87c':'#fff'}">★ ${r.r}<span class="rb">${r.rb||''}</span></div>
       <h3>${r.code?`<code style="font-size:13px;opacity:.6;margin-right:8px">${r.code}</code>`:''}${r.rg} ${r.a?' · '+r.a:''}</h3>
+      ${r.u?`<div class="detail-go"><a class="btn primary detail-open" href="${r.u}" target="_blank" rel="noopener">Open listing on ${(()=>{try{return new URL(r.u).hostname.replace(/^www\./,'')}catch(e){return 'the site'}})()} ↗</a>${r.lat!=null?`<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}" target="_blank" rel="noopener">📍 Maps</a>`:''}</div>`:''}
+      ${r.stale_since?`<div class="detail-flag" style="background:#2a2515;color:#ffd166;border-color:#7a5020">⏸ Prices as of ${r.stale_since}: the source now blocks our daily refresh, so check the listing for today's price.</div>`:''}
       <div class="sub">${r.v||'no view'}${r.view_verified===true?' <span style="color:#7ce38b">✓ verified</span>':r.view_verified===false?' <span style="color:#ff8080">✗ unverified</span>':''} · ${r.t||'title unspecified'} · src: ${r.cur||''}</div>
       ${flag}${arch}
       ${photosOf(r).length?`<div class="photo-strip" data-imgs="${encodeURIComponent(JSON.stringify(photosOf(r)))}">${photosOf(r).map((u,i)=>`<img src="${u}" data-i="${i}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" title="${u.includes('arcgisonline')?'Satellite view (click to enlarge)':'Click to enlarge'}">`).join('')}</div>${(r.imgs&&r.imgs.length)?'':'<div class="sub" style="margin:-6px 0 10px">🛰 no listing photos yet: satellite views of the spot</div>'}`:''}
