@@ -5,43 +5,36 @@ Mestia (Hatsvali, Tetnuldi) and Goderdzi. Their lift-bottom stations (measured f
 are the region "GE" entries in scripts/ski_resorts.json; a listing is kept only within 15 km of one
 (20 km for the Svaneti resorts, Mestia town sits ~8 km from Hatsvali), and rg is the resort area.
 
-Sources (as of Dec 2026):
-  korter.ge    /en/houses-for-sale-{gudauri,bakuriani}. Cloudflare challenges datacenter IPs, so the
-               page is tried directly, then via the relay, then via the relay's headless browser
-               (?render=1, 3 renders a day). The list page carries window.INITIAL_STATE with every
-               listing's price, currency, floor and plot area, type and map pin, so detail pages
-               are not fetched.
-  geplace.com  /en/{gudauri,bakuriani,goderdzi,stepantsminda}: plain HTML. The location page has a
-               JSON-LD ItemList; each house / plot detail page has JSON-LD (pin, price, photos) and
-               a "Land status" field, kept because foreigners cannot own agricultural land.
-Blocked or empty: myhome.ge and ss.ge (Cloudflare, also via the relay; their API answers 401),
-sivrce.ge (listings load client-side only), korter has no Mestia / Goderdzi pages, geplace has no
-Mestia listings. Apartments, hotels and other commercial buildings are skipped.
+Source (as of Dec 2026): geplace.com /en/{gudauri,bakuriani,goderdzi,stepantsminda}, plain HTML.
+The location page has a JSON-LD ItemList; each house / plot detail page has JSON-LD (pin, price,
+photos) and a "Land status" field, kept because foreigners cannot own agricultural land. Every row
+shows its status in the app: warn "🚜 agricultural, foreigners can't own", perk "✅ non-agricultural
+land", or warn "land status unknown, check the registry".
+Not used: korter.ge is excluded by owner decision (it sits behind a Cloudflare challenge, and we
+don't route it through the relay's headless browser); myhome.ge and ss.ge are Cloudflare-blocked
+and not called; sivrce.ge loads its listings client-side; geplace has no Mestia listings.
+Apartments, hotels and other commercial buildings are skipped.
 Villas are stored as tp "house" with t "villa" (clean_listings.py takes a house's acres from plot_m2).
 
-Rows get rb "src:georgia-ski-korter" / "src:georgia-ski-geplace" (a re-run replaces only rows whose
-rb starts with "src:georgia-ski"; the JamesEdition "src:je-alpine-georgia" rows are never touched),
-cf "Georgia", and the usual coast / ski distances (scripts/global_distances.py). The same house on
-both sites (pins within 250 m, price within 5%) is kept once, from geplace (more photos).
+Rows get rb "src:georgia-ski-geplace" (a re-run replaces only rows whose rb starts with
+"src:georgia-ski"; the JamesEdition "src:je-alpine-georgia" rows are never touched), cf "Georgia",
+and the usual coast / ski distances (scripts/global_distances.py).
 
 Guards: exit 2 and keep the old rows if any page failed to load or parse (a geplace detail page
 that 404s is only skipped), a price is in an unknown currency, or the scrape found fewer than 80% of
-the georgia-ski rows already held. Nothing is written on a partial scrape; the file is replaced atomically.
+the georgia-ski rows already held (with 14 held, 12 are needed), or it found no rows at all (the
+only floor; a first run with 0 held needs 1 row). Nothing is written on a partial scrape; the file
+is replaced atomically.
 
 Usage: python3 scripts/georgia_ski.py
 """
-import html, json, math, os, re, subprocess, sys, time, urllib.parse
+import html, json, math, os, re, subprocess, sys, time
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 SRC = "src:georgia-ski"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-RELAY = "https://landrelay.flag-theory.workers.dev/"
 FX = {"USD": 1.0, "EUR": 1.08, "GEL": 0.37}
-KORTER_TOWNS = ("gudauri", "bakuriani")
-# korter propertyType values seen on the house pages (Dec 2026): country_house, house, cottage, townhouse, duplex
-KORTER_TYPES = {"house", "country_house", "cottage", "townhouse", "duplex", "villa", "chalet"}
-AREA_UNIT = {"m": 1, "m2": 1, "sqm": 1, "sotka": 100, "are": 100, "ha": 10000}
 GEPLACE_TOWNS = ("gudauri", "bakuriani", "goderdzi", "stepantsminda")
 RESORTS = [r for r in json.load(open(os.path.join(ROOT, "scripts", "ski_resorts.json"))) if r.get("region") == "GE"]
 # measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
@@ -51,7 +44,9 @@ FOREIGN = ("Georgia: foreigners can buy houses, apartments and non-agricultural 
            "Agricultural land: foreigners cannot own it (constitution, 2017; only a Georgian citizen or company). "
            "Property worth USD 150,000+ qualifies for a residence permit. Transfer is a cheap registry fee; "
            "property tax up to 1% only above a household income threshold.")
-AGRI = "agricultural land: foreigners cannot own"
+AGRI = "🚜 agricultural, foreigners can't own"
+NON_AGRI = "✅ non-agricultural land"
+UNKNOWN = "land status unknown, check the registry"
 
 def km(a, b, c, d):
     p = math.pi / 180
@@ -68,73 +63,7 @@ def curl(url, timeout=60):
     body, _, status = p.stdout.rpartition("\n")
     return (status if p.returncode == 0 else "000"), body
 
-def challenged(body):
-    head = body[:5000]
-    return "Just a moment" in head or "cf-browser-verification" in head or "challenge-platform" in head
-
 def text(s): return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
-
-# ---------------------------------------------------------------- korter.ge
-def korter_page(url):
-    """window.INITIAL_STATE of a korter list page, {} for a 404, None when every route failed."""
-    enc = urllib.parse.quote(url, safe="")
-    routes = [(url, 60), (f"{RELAY}?url={enc}", 60)] + [(f"{RELAY}?render=1&wait=6000&url={enc}", 90)] * 3
-    for i, (u, t) in enumerate(routes):
-        status, body = curl(u, t)
-        if status == "404" and not challenged(body): return {}
-        m = re.search(r"window\.INITIAL_STATE\s*=\s*", body) if status == "200" else None
-        if m:
-            try:
-                state, _ = json.JSONDecoder().raw_decode(body[m.end():])
-                if "apartmentListingStore" in state: return state
-            except ValueError:
-                pass
-        time.sleep(15 if "render=1" in u else 2)    # a 429 from the relay's browser clears if we wait
-    return None
-
-def korter(health):
-    out = []
-    for town in KORTER_TOWNS:
-        base = f"https://korter.ge/en/houses-for-sale-{town}"
-        seen, total, failed, pages, unit = {}, None, 0, 0, 1
-        for n in range(1, 8):
-            st = korter_page(base if n == 1 else f"{base}?page={n}")
-            if st is None or (not st and n == 1): failed += 1; break
-            pages += 1
-            if not st: break
-            store = st["apartmentListingStore"]
-            total = store.get("groupedRealtyCount") or 0
-            u = (((store.get("filtersStore") or {}).get("filters") or {}).get("landAreaUnit") or "m").lower()
-            if u not in AREA_UNIT: failed += 1; print(f"  korter {town}: unknown land area unit {u!r}", file=sys.stderr); break
-            unit = AREA_UNIT[u]
-            new = 0
-            for a in store.get("apartments") or []:
-                key = a.get("objectId") or f"layout-{a.get('layoutId')}"
-                if key not in seen and a.get("link"): seen[key] = a; new += 1
-            if not new or len(seen) >= total: break
-            time.sleep(3)
-        if not failed and (total is None or len(seen) < total * 0.9): failed += 1    # pages stopped short of the count
-        health[f"korter/{town}"] = {"pages": pages, "failed": failed, "listings": len(seen), "advertised": total}
-        other = 0
-        for a in seen.values():
-            pos = (a.get("building") or {}).get("position") or {}
-            if pos.get("lat") is None or not a.get("price"): continue
-            cur = (a.get("currency") or "USD").upper()
-            ptype = (a.get("propertyType") or "").lower()
-            if a.get("propertyCategory", "house") != "house" or ptype not in KORTER_TYPES: other += 1; continue
-            title = ((a.get("microMarkupData") or {}).get("title") or "").replace(" | Korter.ge", "")
-            img = ((a.get("mediaSrc") or {}).get("default") or {}).get("x2")
-            out.append({"src": "korter", "u": "https://korter.ge" + a["link"], "lat": pos["lat"], "lon": pos["lng"],
-                        "price": a["price"], "cur": cur, "tp": "house", "kind": a.get("propertyTypeLabel") or ptype,
-                        "living_m2": a.get("area"), "plot_m2": a["landArea"] * unit if a.get("landArea") else None,
-                        "beds": a.get("roomCount"),
-                        "name": title or f"{a.get('propertyTypeRoomCountLabel') or 'House'} in {town.title()}",
-                        "a": (a.get("address") or (a.get("building") or {}).get("name") or "")[:40],
-                        "town": (a.get("mainGeoObject") or {}).get("nominative") or town.title(),
-                        "imgs": [img] if img else [], "desc": "", "land_status": None})
-        print(f"  korter {town}: {pages} pages, {len(seen)} of {total} listings, {other} not a house type"
-              + (" (FAILED)" if failed else ""), file=sys.stderr)
-    return out
 
 # ---------------------------------------------------------------- geplace.com
 def jsonld(page):
@@ -249,7 +178,7 @@ def agricultural(c):
 
 def main():
     health = {}
-    raw = geplace(health) + korter(health)
+    raw = geplace(health)
     odd = [c for c in raw if c["cur"] not in FX]
     if odd:     # an unknown currency is a parse failure, never read as USD
         health["currency"] = {"failed": len(odd)}
@@ -261,18 +190,11 @@ def main():
         if dist > res.get("max_km", 15): far += 1; continue
         c["resort"], c["base_km"] = res, dist
         rows.append(c)
-    # the same house on both sites: keep geplace's (more photos)
-    gp = [c for c in rows if c["src"] == "geplace"]
-    dup = [c for c in rows if c["src"] == "korter" and any(
-        km(c["lat"], c["lon"], g["lat"], g["lon"]) <= 0.25 and abs(c["price"] * FX[c["cur"]] - g["price"] * FX[g["cur"]])
-        <= 0.05 * g["price"] * FX[g["cur"]] for g in gp)]
-    rows = [c for c in rows if c not in dup]
-    print(f"georgia-ski: {len(raw)} read, {far} more than 15 km (Svaneti 20 km) from a lift base, {len(dup)} korter/geplace duplicates, "
-          f"{len(rows)} kept", file=sys.stderr)
+    print(f"georgia-ski: {len(raw)} read, {far} more than 15 km (Svaneti 20 km) from a lift base, {len(rows)} kept", file=sys.stderr)
     d = json.load(open(PATH))
     mine = lambda r: (r.get("rb") or "").split("+")[0].startswith(SRC)
     held = sum(1 for r in d if mine(r))
-    if any(h["failed"] for h in health.values()) or len(rows) < max(10, held * 0.8):
+    if any(h["failed"] for h in health.values()) or not rows or len(rows) < held * 0.8:
         bad = [k for k, h in health.items() if h["failed"]]
         print(f"georgia-ski: {len(rows)} scraped vs {held} held" + (f", failed: {', '.join(bad)}" if bad else "")
               + ": kept the old rows, did not merge", file=sys.stderr)
@@ -283,15 +205,15 @@ def main():
     for c in rows:
         usd = int(c["price"] * FX[c["cur"]])
         agri = agricultural(c)
-        warn = [AGRI] if agri else []
-        if c["tp"] == "land" and not c.get("land_status") and not agri:
-            warn.append("land status not stated: foreigners may only own non-agricultural land")
+        stated = bool(c.get("land_status")) or agri
+        warn = [AGRI] if agri else [] if stated else [UNKNOWN]
+        perks = [NON_AGRI] if stated and not agri else []
         m2 = c["plot_m2"] if c["tp"] == "land" else c["living_m2"]
         row = {"cf": "Georgia", "rg": c["resort"]["area"], "a": c["a"] or c["town"], "tp": c["tp"], "t": c["kind"],
                "beds": c["beds"], "usd": usd, "cur": c["cur"], "lp": str(int(c["price"])),
                "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": c["name"][:180], "desc": c["desc"],
-               "imgs": c["imgs"], "perks": [], "r": 50, "rb": f"{SRC}-{c['src']}", "v": "mountain",
-               "source": "korter.ge" if c["src"] == "korter" else "geplace.com",
+               "imgs": c["imgs"], "perks": perks, "r": 50, "rb": f"{SRC}-{c['src']}", "v": "mountain",
+               "source": "geplace.com",
                "base_km": round(c["base_km"], 2), "base_r": c["resort"]["name"],
                "ski_km": round(c["base_km"], 2), "ski_r": c["resort"]["name"],
                "foreign_friction": -40 if agri else 0, "foreign_note": FOREIGN, "first_seen": today}
