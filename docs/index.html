@@ -278,6 +278,9 @@
   .mbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .mbar button{font:600 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel2);color:var(--txt);cursor:pointer}
   .mbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  .mbar .msort{display:inline-flex;align-items:center;gap:4px;font:600 12px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:0 4px 0 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel2);color:var(--txt);flex:0 0 auto}
+  .mbar .msort select{font:inherit;color:inherit;background:transparent;border:0;padding:6px 4px;cursor:pointer;max-width:9.5em}
+  .mbar .msort select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .pinbtn{background:none;border:1px solid var(--border);border-radius:8px;padding:3px 7px;margin-right:6px;cursor:pointer;font-size:14px}
   .mbar button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ffd166;margin-left:5px;vertical-align:middle}
   #mMap{display:none}
@@ -351,6 +354,17 @@
 <header>
   <h1>🌊 Coastal Land & 🏙 BKK Penthouses</h1>
   <div class="mbar" role="toolbar" aria-label="Phone controls">
+    <label class="msort" title="Sort the list (works inside a hunt too)">↕
+      <select id="mSort" aria-label="Sort by">
+        <option value="r|0">★ Best match</option>
+        <option value="view_score|0">🌅 Best view</option>
+        <option value="usd|1">$ Cheapest</option>
+        <option value="usd|0">$ Priciest</option>
+        <option value="total_drop_pct|0">📉 Biggest price cut</option>
+        <option value="first_seen|0">🆕 Newest</option>
+        <option value="upm|1">$/m² lowest</option>
+        <option value="ac|0">🌲 Biggest land</option>
+      </select></label>
     <button id="mFilters" aria-pressed="false">⚙ Filters</button>
     <button id="mCountries" aria-pressed="false">🌍 Countries</button>
     <button id="mHunts" aria-pressed="false">🎯 Hunts</button>
@@ -1521,11 +1535,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   document.getElementById('distressedOnly').onchange=e=>{state.distressedOnly=e.target.checked;render();};
   document.getElementById('verifiedOnly').onchange=e=>{state.verifiedOnly=e.target.checked;render();};
   document.getElementById('sort').onchange=e=>{state.sortKey=e.target.value;state.sortAsc=false;render();};
+  document.getElementById('mSort').onchange=e=>{ const [k,asc]=e.target.value.split('|');
+    if(state.gems) leaveGems();
+    state.sortKey=k; state.sortAsc=asc==='1'; render(); };
   document.getElementById('showArch').onchange=e=>{state.showArchived=e.target.checked;render();};
 
   // table header sort
   document.querySelectorAll('thead th[data-k]').forEach(th=>{
-    th.onclick=()=>{ const k=th.dataset.k;
+    th.onclick=()=>{ const k=th.dataset.k==='v'?'view_score':th.dataset.k;
       if(state.sortKey===k) state.sortAsc=!state.sortAsc; else {state.sortKey=k;state.sortAsc=false;}
       render(); };
   });
@@ -1650,7 +1667,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let highlightUrl=null;
   let activeFlags={};
 
+  function syncSortControls(){
+    const ms=document.getElementById('mSort'), ds=document.getElementById('sort');
+    const v=`${state.sortKey}|${state.sortAsc?1:0}`;
+    if(ms){ if(![...ms.options].some(o=>o.value===v)){ let o=ms.querySelector('option[data-auto]'); if(!o){ o=document.createElement('option'); o.dataset.auto='1'; ms.prepend(o); } o.value=v; o.textContent='↕ Hunt order'; }
+            ms.value=v; }
+    if(ds && [...ds.options].some(o=>o.value===state.sortKey)) ds.value=state.sortKey;
+  }
   function render(){
+    syncSortControls();
     const {regionTags, regionTotal, flags} = computeFlags();
     activeFlags = flags;
     archN.textContent = Object.keys(archives).length;
@@ -1756,7 +1781,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const nomBadge = r.nominee ? `<span title="nominee-held · leverage ${r.leverage} · ${r.nominee.hits.join(', ')}" style="cursor:help">🎯</span>` : '';
       const isTH = r.cf==='Thailand';
       return `<tr class="${cls}" data-u="${r.u}">
-        <td class="r ${ratingClass((state.gems||state.hunt)?r._gem:r.r)}">${(state.gems||state.hunt)?`${r._gem!=null?`<span title="gem score (0-100, comparable across countries)">✨${r._gem}</span>`:'—'}`:r.r}${flagBadge}${nomBadge}</td>
+        <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass((state.gems||state.hunt)?r._gem:r.r)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):(state.gems||state.hunt)?`${r._gem!=null?`<span title="gem score (0-100, comparable across countries)">✨${r._gem}</span>`:'—'}`:r.r}${flagBadge}${nomBadge}</td>
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${r.living_m2||r.m2} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(r.living_m2||r.m2||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
@@ -1786,7 +1811,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
     document.querySelectorAll('thead th[data-k]').forEach(th=>{
       th.classList.remove('sorted','asc');
-      if(th.dataset.k===state.sortKey){th.classList.add('sorted');if(state.sortAsc) th.classList.add('asc');}
+      if(th.dataset.k===state.sortKey || (th.dataset.k==='v' && state.sortKey==='view_score')){th.classList.add('sorted');if(state.sortAsc) th.classList.add('asc');}
     });
     tbody.querySelectorAll('tr').forEach(tr=>{
       tr.onclick=(e)=>{
