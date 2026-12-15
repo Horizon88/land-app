@@ -50,7 +50,8 @@ def same_price(a, r):
     # FazWaz rows used to store the title's dollar figure as USD. The search
     # JSON-LD price is THB, converted at 36. A gap under 15% is that old
     # exchange basis (the titles were nearer 33), not a seller cutting the price.
-    if {a.get("cur"), cur} == {"USD", "THB"} and a.get("usd") and r.get("usd"):
+    fazwaz = "fazwaz." in (r.get("u") or "")
+    if fazwaz and {a.get("cur"), cur} == {"USD", "THB"} and a.get("usd") and r.get("usd"):
         gap = abs(a["usd"] - r["usd"]) / max(a["usd"], r["usd"])
         if gap < 0.15:
             return True
