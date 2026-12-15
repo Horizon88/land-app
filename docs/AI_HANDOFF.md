@@ -248,6 +248,26 @@ inventory. The signals that actually matter are the **nominee** and **distress**
 deltas and the FazWaz/PropertyHub new counts. Other scrapers exist for non-Thai
 sources (Japan/Canada mountain, Chile, Argentina, Portugal, Poland, etc.).
 
+### 6c. Georgia ski chalets (non-Thai, runs from the daily-refresh workflow)
+
+`python3 scripts/georgia_ski.py` adds Georgia (the country) houses, cottages, villas and plots
+within 15 km of a lift base (20 km in Svaneti) at Gudauri, Bakuriani, Mestia (Hatsvali, Tetnuldi)
+and Goderdzi. The lift bases are the region `GE` entries in `scripts/ski_resorts.json`.
+It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and is not part of
+`th_daily.py`. While Actions is down, run it by hand, then `clean_listings.py`.
+
+- **Sources:** korter.ge (Cloudflare: direct → relay → relay `render=1`, about 3 renders a day,
+  list pages only) and geplace.com (plain HTML, one detail page per house or plot).
+  myhome.ge and ss.ge are blocked (Cloudflare, also through the relay), and sivrce.ge loads its
+  listings client-side.
+- **Rows:** `rb` is `src:georgia-ski-korter` / `src:georgia-ski-geplace`. A re-run replaces only
+  rows whose `rb` starts with `src:georgia-ski`, never the `src:je-alpine-georgia` rows.
+- **Land:** agricultural land (geplace's "Land status") gets `ag_land: true`, a `warn` and
+  `foreign_friction -40`, because foreigners cannot own it. The "🏔 Georgia ski chalets" hunt
+  leaves agricultural plots out.
+- **Guard:** exit 2 and keep yesterday's rows if any page fails or the scrape finds fewer than
+  80% of the rows already held.
+
 ## 7. Live target — Khao Thong ฿120M sea-view parcel (Krabi)
 
 The one active acquisition. Saved in `docs/saved_plots.json`.

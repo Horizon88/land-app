@@ -60,6 +60,10 @@ jobs:
         run: python3 scripts/cyprus_apits.py
         continue-on-error: true
 
+      - name: Georgia ski chalets (Gudauri, Bakuriani, Mestia, Goderdzi; exits 2 and keeps the old rows on a partial scrape)
+        run: python3 scripts/georgia_ski.py
+        continue-on-error: true
+
       - name: SouthCoast prices, Redfin status and water words (before the price history)
         run: python3 scripts/southcoast_prices.py
         continue-on-error: true

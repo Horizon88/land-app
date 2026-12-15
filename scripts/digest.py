@@ -40,6 +40,10 @@ HUNTS = [
     ("cyprus", "🇨🇾 Cyprus by the sea (top priority)",
      lambda r: r.get("cf") == "Cyprus" and r.get("tp") != "apartment" and (le(r.get("coast_km"), 1) or (r.get("view_score") or 0) >= 40),
      lambda r: r.get("view_score") or 0),
+    ("georgia_ski", "🏔 Georgia ski chalets",
+     lambda r: r.get("cf") == "Georgia" and r.get("tp") != "apartment" and not (r.get("tp") == "land" and r.get("ag_land"))
+               and ((r.get("rb") or "").startswith("src:georgia-ski") or le(r.get("ski_km"), 15)),
+     lambda r: -(r.get("usd") or 1e12)),
     ("southcoast_baller", "💎 Baller SouthCoast: price cut + water view",
      lambda r: r.get("cf") == "USA" and r.get("tp") == "house" and (SOUTHCOAST.search(r.get("u") or "") or re.search(r"/RI/(?:little-compton|tiverton)/", r.get("u") or "", re.I))
                and ((r.get("usd") or 0) >= 1250000 or (r.get("living_m2") or 0) >= 370)
