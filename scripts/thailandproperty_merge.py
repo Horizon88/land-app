@@ -6,9 +6,10 @@ description keywords only (no reliable datePosted on these detail pages).
 """
 import json, math, re, statistics, sys
 from collections import Counter
+from pathlib import Path
 
 RAW = "/tmp/thailandproperty.json"
-PATH = "/home/user/land-app/docs/listings.json"
+PATH = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 raw = json.load(open(RAW))
 print(f"raw thailand-property: {len(raw)}", file=sys.stderr)
 

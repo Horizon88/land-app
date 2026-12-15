@@ -84,7 +84,9 @@ class Guard:
 
 def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     held = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
-    if os.path.exists(tmp): os.remove(tmp)
+    for path in (tmp, health_file):
+        if path and os.path.exists(path):
+            os.remove(path)
     ok, secs, out = run(scrape, 1500)
     got = len(load(tmp, []))
     h = {"step": name, "seconds": secs, "held": held, "scraped": got, "at": time.strftime("%H:%M UTC", time.gmtime())}
@@ -93,6 +95,9 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
         # a failed or timed-out scrape can still leave checkpoint rows behind; the merge would read the
         # missing ones as sold, so never merge it
         h.update(status="failed", note=f"scrape failed, kept the old rows, did not merge: {tail(out)}"); return h
+    if health_file and (not isinstance(h["detail"], dict) or not h["detail"]):
+        h.update(status="incomplete", note="missing scrape health, kept the old rows")
+        return h
     broken = {k: v["error"] for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("error")}
     if broken:
         # the merge replaces every row of this source, so a partial snapshot would read as delistings

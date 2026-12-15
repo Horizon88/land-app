@@ -10,7 +10,7 @@ cdn.fazwaz.com), so the merge dedups against existing rows by coords+price.
 
 Emits /tmp/dotproperty.json for dotproperty_merge.py.
 """
-import json, re, subprocess, sys, time, urllib.parse, os
+import json, re, subprocess, sys, time, urllib.parse
 
 RELAY = "https://landrelay.flag-theory.workers.dev"
 
@@ -38,15 +38,19 @@ def item_list(h):
             continue
         if isinstance(d, dict) and d.get("@type") == "ItemList":
             return d.get("itemListElement", []), d.get("numberOfItems")
-    return [], None
+    return None
 
 def fetch_list(url, tries=3):
     """(items, total) for a list page, or None if the page never loaded properly (blocked, cut off).
     An answered page with no ItemList at all is a failure too: a real last page still carries one."""
     for i in range(tries):
-        h = via_relay(url)
-        if 'application/ld+json' in h and '"ItemList"' in h:
-            return item_list(h)
+        result = item_list(via_relay(url))
+        if result is not None:
+            items, total = result
+            if isinstance(items, list) and str(total).isdigit():
+                total = int(total)
+                if items or total == 0:
+                    return items, total
         time.sleep(3 * (i + 1))
     return None
 
@@ -78,10 +82,11 @@ if __name__ == "__main__":
             health[prov] = {"error": "list page did not load (blocked or relay down)"}
             print(f"{prov}: FAILED (first page did not load)", file=sys.stderr); continue
         items, total = first
-        need = min(MAX_PAGES, -(-int(total or 0) // 30)) if total else 1
-        if total and -(-int(total) // 30) > MAX_PAGES:
+        need = max(1, -(-total // 30))
+        if need > MAX_PAGES:
             error = f"{total} listings need more than {MAX_PAGES} pages"
-        for page in range(1, need + 1):
+        seen = set()
+        for page in range(1, min(need, MAX_PAGES) + 1):
             if page > 1:
                 res = fetch_list(f"https://www.dotproperty.co.th/en/land-for-sale/{prov}?page={page}")
                 if res is None:
@@ -91,7 +96,10 @@ if __name__ == "__main__":
             for el in items:
                 it = el.get("item") or {}
                 url = it.get("url")
-                if not url or url in out:
+                if not url:
+                    continue
+                seen.add(url)
+                if url in out:
                     continue
                 geo = (it.get("about") or {}).get("geo") or {}
                 addr = (it.get("about") or {}).get("address") or {}
@@ -113,6 +121,8 @@ if __name__ == "__main__":
                 }
                 got_prov += 1
             time.sleep(0.3)
+        if not error and len(seen) != total:
+            error = f"expected {total} unique listings, found {len(seen)}"
         health[prov] = {"listed": total, "pages": pages, "kept": got_prov}
         if error: health[prov]["error"] = error
         print(f"{prov}: {got_prov} of {total} collected over {pages} pages" + (f" — {error}" if error else ""), file=sys.stderr)
