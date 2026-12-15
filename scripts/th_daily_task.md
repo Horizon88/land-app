@@ -18,9 +18,11 @@ seller sells, the buyer buys the LAND at the land office, or a registered lease,
    stop and say exactly which step failed and the error, in one line. Then
    `python3 -m pip install --break-system-packages -q numpy pillow scipy`.
 
-2. **Run** `python3 scripts/th_daily.py` (about 2-5 minutes). It refreshes PropertyHub land in
-   13 provinces, refuses any merge that would lose rows, runs clean / history / company lookups /
-   the pressure score, and writes `docs/th_daily.md` plus `data/th_daily/<date>.json`.
+2. **Run** `python3 scripts/th_daily.py` (about 20 minutes). It refreshes Thai land from Dot Property
+   (~4,000 listings), PropertyHub and FazWaz (the last two block us at the moment and
+   are reported as such, keeping their old rows), refuses any merge that would lose rows, runs clean /
+   history / company lookups / the pressure score, and writes `docs/th_daily.md` plus
+   `data/th_daily/<date>.json`.
 
 3. **Crackdown news** (web search, last 7 days): nominee / DSI / Land Department / "foreign
    nominee" actions by area (Samui, Phangan, Tao, Phuket, Krabi, Phang Nga, Hua Hin, Pattaya,

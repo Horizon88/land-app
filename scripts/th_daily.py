@@ -9,9 +9,14 @@ is refused and the listings file is put back. At the end it writes a report:
 
 Steps
   propertyhub   scripts/propertyhub_th_scrape.py -> scripts/propertyhub_th_merge.py
-                (every page of 13 provinces; merged only if the scrape finished and found at least 80% of the rows we hold)
+                (every page of 13 provinces; merged only if the scrape finished and found at least 80% of the rows we hold;
+                since 8 Dec 2026 a bot check blocks the whole site, so this reports "incomplete" and keeps the old rows)
   fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards;
                 FazWaz has been blocking us, so this usually reports "blocked" and keeps the old rows)
+  dotproperty   scripts/dotproperty_scrape.py -> scripts/dotproperty_merge.py (same guards; ~3,700 land
+                listings in the hunt provinces, the widest source still open to us since Dec 2026)
+  thailand-property  off: its scraper reads at most 500 detail pages a run, so it never yields a complete
+                snapshot for the replace-all merge (needs an incremental merge first)
   bam           off: BAM loads its foreclosure list in the browser, the relay can't read it yet
   clean         scripts/clean_listings.py         (refused if it drops more than 2% of all rows)
   history       scripts/snapshot_history.py       (price cuts and days on market)
@@ -79,7 +84,9 @@ class Guard:
 
 def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     held = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
-    if os.path.exists(tmp): os.remove(tmp)
+    for path in (tmp, health_file):
+        if path and os.path.exists(path):
+            os.remove(path)
     ok, secs, out = run(scrape, 1500)
     got = len(load(tmp, []))
     h = {"step": name, "seconds": secs, "held": held, "scraped": got, "at": time.strftime("%H:%M UTC", time.gmtime())}
@@ -88,6 +95,9 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
         # a failed or timed-out scrape can still leave checkpoint rows behind; the merge would read the
         # missing ones as sold, so never merge it
         h.update(status="failed", note=f"scrape failed, kept the old rows, did not merge: {tail(out)}"); return h
+    if health_file and (not isinstance(h["detail"], dict) or not h["detail"]):
+        h.update(status="incomplete", note="missing scrape health, kept the old rows")
+        return h
     broken = {k: v["error"] for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("error")}
     if broken:
         # the merge replaces every row of this source, so a partial snapshot would read as delistings
@@ -122,11 +132,17 @@ def main():
         health.append(scrape_and_merge("fazwaz-south", "fazwaz_south_th_scrape.py", "fazwaz_south_th_merge.py",
                                        "/tmp/fazwaz_south.json", "src:fazwaz-southth"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
+        health.append(scrape_and_merge("dotproperty", "dotproperty_scrape.py", "dotproperty_merge.py",
+                                       "/tmp/dotproperty.json", "src:dotproperty", "/tmp/dotproperty_health.json"))
+        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
     else:
         # a score-only refresh (e.g. after adding news): keep this morning's scrape results in the report
         prev = load(os.path.join(OUT_DIR, f"{TODAY}.json"), {}).get("health") or []
         health += [dict(h, note=f"{h.get('note') or ''} (scraped at {h.get('at', 'earlier today')})".strip())
-                   for h in prev if h.get("step") in ("propertyhub", "fazwaz-south")]
+                   for h in prev if h.get("step") in ("propertyhub", "fazwaz-south", "dotproperty")]
+    health.append({"step": "thailand-property", "status": "off",
+                   "note": "its scraper reads at most 500 listings a run, so it can't give a complete snapshot to replace the old rows (follow-up)"})
     health.append({"step": "bam", "status": "off", "note": "BAM's list loads in the browser; needs its API (follow-up)"})
     for name, script, t in (("clean", "clean_listings.py", 900), ("history", "snapshot_history.py", 900),
                             ("companies", "th_company_lookup.py", 900), ("pressure", "th_pressure.py", 600)):
