@@ -170,6 +170,14 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     h.update(status="ok" if ok else "failed", note=tail(out))
     return h
 
+def note_dead_regions(h):
+    """Regions whose every URL is a 404 don't block the merge; name them in the row note."""
+    dead = [k for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("dead_region")]
+    if dead:
+        h["dead_regions"] = dead
+        h["note"] = f"dead regions (every URL a 404, fix slugs): {', '.join(dead)}. {h.get('note') or ''}".strip()
+    return h
+
 def main():
     if load(LIST, None) is None: sys.exit("docs/listings.json is unreadable")
     before = {r.get("u"): r for r in load(LIST, []) if thai(r) and r.get("u")}
@@ -191,6 +199,7 @@ def main():
         health.append(scrape_and_merge("fazwaz-south", "fazwaz_south_th_scrape.py", "fazwaz_south_th_merge.py",
                                        "/tmp/fazwaz_south.json", "src:fazwaz-southth", "/tmp/fazwaz_south_health.json"))
         health[-1]["note"] = g.check(0.10) or health[-1].get("note")
+        note_dead_regions(health[-1])
         print(f"th_daily: fazwaz-south {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
         print("th_daily: dotproperty", file=sys.stderr, flush=True)

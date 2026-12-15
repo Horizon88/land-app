@@ -205,13 +205,11 @@ def _absorb(rows, seen, items, province, lat0, lng0):
 
 def scrape_province(name, slugs, lat0, lng0):
     rows, seen, listed, pages, err, slug, fetched = [], set(), None, 0, None, None, set()
+    tried = []                       # (slug, outcome) for every candidate URL, for the diagnosis
     for candidate in slugs:
         items, total, error = fetch_page(candidate, 1)
-        if error == "404":
-            err = "404"
-            continue
         if error:
-            err = error
+            tried.append((candidate, error))
             continue
         slug = candidate
         listed = total
@@ -222,12 +220,15 @@ def scrape_province(name, slugs, lat0, lng0):
         break
     if not slug:
         h = {"listed": 0, "pages": 0, "kept": 0, "real_coord": 0, "slugs": slugs}
-        # no page at all is a failed region: the merge would read its held rows as sold.
-        # If FazWaz really dropped the region, fix its slugs in PROVINCES.
-        if err != "404":
-            h["error"] = err or "no page (Cloudflare challenge or relay render down)"
+        said = ", then ".join(f"{c}: {'404' if e == '404' else 'relay failed'}" for c, e in tried)
+        if tried and all(e == "404" for _, e in tried):
+            # FazWaz retired the region: say so, but don't freeze the healthy regions over it.
+            # Fix its slugs in PROVINCES (or drop it) when this shows up in the report.
+            h["dead_region"] = True
+            h["note"] = "every region URL was a 404: " + said
         else:
-            h["error"] = "every region URL was a 404: " + ", ".join(slugs)
+            # a relay failure is a failed region: the merge would read its held rows as sold
+            h["error"] = "no page (Cloudflare challenge or relay render down): " + (said or "no region URLs")
         return rows, h
     for page in range(2, MAX_PAGES + 1):
         if listed is not None and len(rows) >= listed:
