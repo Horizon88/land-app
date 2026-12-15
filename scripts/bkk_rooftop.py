@@ -173,6 +173,9 @@ def main(max_pages):
                      "r": 55 + (10 if hi else 0), "rb": SRC, "source": "PropertyHub",
                      "first_seen": (old.get(url) or {}).get("first_seen") or today,
                      "foreign_note": "Condo: foreigners may own units freehold within the 49% foreign quota (money must arrive from abroad, FET form)."})
+    if len(rows) < held * 0.8:      # measure what will actually replace the held rows, not all scraped condos
+        print(f"bkk-rooftop: only {len(rows)} rooftop-pool rows built vs {held} held: kept the old rows, did not merge", file=sys.stderr)
+        sys.exit(2)
     json.dump(d + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
     pools = sum(1 for p in c["projects"].values() if p["pool"])
     print(f"bkk-rooftop: {len(roofs)} rooftop-pool buildings of {pools} with a pool; {len(rows)} units for sale in them", file=sys.stderr)
