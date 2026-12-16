@@ -62,6 +62,7 @@ merge_and_build.py      filters < 0.1 ac land, writes docs/listings.json + index
 | Emlakjet TR | **ScraperAPI render=true** | 250 TR mountain-province land (10 of 15 provinces; 5 hit rate-limit) |
 | Wikipedia 廃止スキー場 | direct + Wikipedia coords API | 345 closed JP ski resorts |
 | geplace.com (Georgia ski, `scripts/georgia_ski.py`, daily workflow; korter.ge excluded by owner decision) | direct | ~14 houses / plots at Gudauri, Bakuriani, Goderdzi |
+| gate-away.com (Italy ski towns and coast, `scripts/italy_homes.py`, daily workflow) | direct | houses, chalets and building plots; cross-listed ids deduped by pin, euro ask, type, size and beds |
 
 ## Fetch fallback chain (`scripts/fetch.py`)
 
