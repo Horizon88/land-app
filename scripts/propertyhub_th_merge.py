@@ -47,8 +47,18 @@ PREMIUM_TH = {'Krabi','Krabi/Andaman','Phuket','Phang Nga','Koh Samui (Surat Tha
               'Koh Samui','Koh Phangan','Koh Lanta','Rayong','Trang','Surat Thani',
               'Chumphon','Ranong','Petchaburi','Prachuap Khiri Khan','Chanthaburi','Trat'}
 
+# a listing whose detail call gave no coordinates today keeps the point we already hold for its URL;
+# one we have never placed is dropped (one row, not the province)
+held_pt = {e.get("u"): (e["lat"], e["lon"]) for e in json.load(open(LISTINGS))
+           if "src:propertyhub-th" in (e.get("rb") or "") and e.get("lat") is not None and e.get("lon") is not None}
+no_pt = 0
+
 rows = []
 for r in raw:
+    if r.get("lat") is None or r.get("lng") is None:
+        if r.get("url") not in held_pt:
+            no_pt += 1; continue
+        r = dict(r, lat=held_pt[r["url"]][0], lng=held_pt[r["url"]][1])
     sqm = r.get("sqm") or 0
     if sqm < 200: continue
     usd = r.get("price_usd") or 0
@@ -129,7 +139,7 @@ rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
 json.dump(merged, open(LISTINGS, "w"), separators=(",", ":"), ensure_ascii=False)
-print(f"merged: {len(rows)} new PropertyHub rows; total {len(merged)}", file=sys.stderr)
+print(f"merged: {len(rows)} new PropertyHub rows ({no_pt} without coordinates dropped); total {len(merged)}", file=sys.stderr)
 
 by_prov = Counter(r["rg"] for r in rows)
 print(f"by province: {by_prov.most_common()}", file=sys.stderr)

@@ -8,9 +8,15 @@ fetches. Size (rai/sqm) is parsed from the name/description text.
 NOTE: DotProperty syndicates a lot of FazWaz inventory (images come from
 cdn.fazwaz.com), so the merge dedups against existing rows by coords+price.
 
-Emits /tmp/dotproperty.json for dotproperty_merge.py.
+Emits /tmp/dotproperty.json for dotproperty_merge.py, and /tmp/dotproperty_health.json
+({province: {listed, found, pages, kept, error?, warn?}}). A province with an error is not merged by
+th_daily: a page that did not load, or fewer unique listings than th_guard.shortfall allows (a few
+rows of pagination drift are fine; on 2026-12-15 an exact-count rule refused 523 of 526).
 """
-import json, re, subprocess, sys, time, urllib.parse
+import json, os, re, subprocess, sys, time, urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from th_guard import gap_note, shortfall
 
 RELAY = "https://landrelay.flag-theory.workers.dev"
 
@@ -72,60 +78,67 @@ def parse_size_sqm(text):
     if sqm >= 40: return round(sqm, 1)
     return None
 
+def scrape_province(prov, out, fetch=fetch_list, pause=0.3):
+    """Read every list page of one province into `out` (keyed by url). Returns its health record."""
+    got_prov, pages, error = 0, 0, None
+    first = fetch(f"https://www.dotproperty.co.th/en/land-for-sale/{prov}")
+    if first is None:
+        return {"error": "list page did not load (blocked or relay down)"}
+    items, total = first
+    need = max(1, -(-total // 30))
+    if need > MAX_PAGES:
+        error = f"{total} listings need more than {MAX_PAGES} pages"
+    seen = set()
+    for page in range(1, min(need, MAX_PAGES) + 1):
+        if page > 1:
+            res = fetch(f"https://www.dotproperty.co.th/en/land-for-sale/{prov}?page={page}")
+            if res is None:
+                error = f"page {page} of {need} did not load"; break
+            items, _ = res
+        pages += 1
+        for el in items:
+            it = el.get("item") or {}
+            url = it.get("url")
+            if not url:
+                continue
+            seen.add(url)
+            if url in out:
+                continue
+            geo = (it.get("about") or {}).get("geo") or {}
+            addr = (it.get("about") or {}).get("address") or {}
+            price = None
+            off = it.get("offers") or {}
+            try: price = int(float(off.get("price"))) if off.get("price") else None
+            except Exception: price = None
+            desc = it.get("description") or ""
+            out[url] = {
+                "url": url, "name": it.get("name", "")[:180],
+                "desc": desc[:600], "datePosted": it.get("datePosted", ""),
+                "img": it.get("image", ""),
+                "province": addr.get("addressRegion") or prov.replace("-", " "),
+                "locality": addr.get("addressLocality", ""),
+                "street": addr.get("streetAddress", ""),
+                "lat": geo.get("latitude"), "lng": geo.get("longitude"),
+                "price_thb": price,
+                "sqm": parse_size_sqm(it.get("name", "") + " " + desc),
+            }
+            got_prov += 1
+        if pause: time.sleep(pause)
+    if not error:
+        error = shortfall(total, len(seen))
+    h = {"listed": total, "found": len(seen), "pages": pages, "kept": got_prov}
+    if error:
+        h["error"] = error
+    elif gap_note(total, len(seen)):
+        h["warn"] = gap_note(total, len(seen))
+    return h
+
 if __name__ == "__main__":
     # every run starts fresh (no resume from yesterday's file), so known listings get today's price too
     out, health = {}, {}
     for prov in PROVINCES:
-        got_prov, pages, total, error = 0, 0, None, None
-        first = fetch_list(f"https://www.dotproperty.co.th/en/land-for-sale/{prov}")
-        if first is None:
-            health[prov] = {"error": "list page did not load (blocked or relay down)"}
-            print(f"{prov}: FAILED (first page did not load)", file=sys.stderr); continue
-        items, total = first
-        need = max(1, -(-total // 30))
-        if need > MAX_PAGES:
-            error = f"{total} listings need more than {MAX_PAGES} pages"
-        seen = set()
-        for page in range(1, min(need, MAX_PAGES) + 1):
-            if page > 1:
-                res = fetch_list(f"https://www.dotproperty.co.th/en/land-for-sale/{prov}?page={page}")
-                if res is None:
-                    error = f"page {page} of {need} did not load"; break
-                items, _ = res
-            pages += 1
-            for el in items:
-                it = el.get("item") or {}
-                url = it.get("url")
-                if not url:
-                    continue
-                seen.add(url)
-                if url in out:
-                    continue
-                geo = (it.get("about") or {}).get("geo") or {}
-                addr = (it.get("about") or {}).get("address") or {}
-                price = None
-                off = it.get("offers") or {}
-                try: price = int(float(off.get("price"))) if off.get("price") else None
-                except Exception: price = None
-                desc = it.get("description") or ""
-                out[url] = {
-                    "url": url, "name": it.get("name", "")[:180],
-                    "desc": desc[:600], "datePosted": it.get("datePosted", ""),
-                    "img": it.get("image", ""),
-                    "province": addr.get("addressRegion") or prov.replace("-", " "),
-                    "locality": addr.get("addressLocality", ""),
-                    "street": addr.get("streetAddress", ""),
-                    "lat": geo.get("latitude"), "lng": geo.get("longitude"),
-                    "price_thb": price,
-                    "sqm": parse_size_sqm(it.get("name", "") + " " + desc),
-                }
-                got_prov += 1
-            time.sleep(0.3)
-        if not error and len(seen) != total:
-            error = f"expected {total} unique listings, found {len(seen)}"
-        health[prov] = {"listed": total, "pages": pages, "kept": got_prov}
-        if error: health[prov]["error"] = error
-        print(f"{prov}: {got_prov} of {total} collected over {pages} pages" + (f" — {error}" if error else ""), file=sys.stderr)
+        h = health[prov] = scrape_province(prov, out)
+        print(f"{prov}: {h}", file=sys.stderr)
     json.dump(list(out.values()), open("/tmp/dotproperty.json", "w"))
     json.dump(health, open(HEALTH, "w"), indent=1)
     sized = sum(1 for r in out.values() if r.get("sqm"))

@@ -9,15 +9,24 @@ behind that wall:
   listings(ListingSearchForConsumerAttributes: { propertyType: LAND, postType: FOR_SALE, provinceCode })
 
 Search hits do not include coordinates (and listing() allows one id per request),
-so each kept card gets one detail call for location { lat lng }.
+so each kept card gets one detail call for location { lat lng }. A card whose detail call gives no
+usable point is still written (lat/lng None); the merge reuses the coordinates it already holds for
+that URL, or drops that one row.
+
+The search order is not stable between pages, so a page can repeat cards from the one before and
+skip others (Chiang Rai on 2026-12-15: 277 cards, 23 of them repeats). Cards are kept once per id and
+the pages are read again, up to SWEEPS times, until every listed id has turned up.
 
 Writes /tmp/propertyhub_th.json (rows for scripts/propertyhub_th_merge.py) and
 /tmp/propertyhub_th_health.json ({province: {pages, listings, kept, error}}) so
 the daily run can tell a broken scrape from a quiet day.
 """
-import json, re, sys, time, urllib.request
+import json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from th_guard import gap_note, shortfall
 
 API = "https://api.propertyhub.in.th/graphql"
 OUT = "/tmp/propertyhub_th.json"
@@ -26,6 +35,11 @@ UA = "Mozilla/5.0 (compatible; land-app/propertyhub; +https://github.com/Horizon
 S_LAT = (5.5, 20.6)
 S_LNG = (97.3, 105.7)
 PER_PAGE = 200
+SWEEPS = 3          # passes over a province's pages to fill what drift between pages skipped
+# a province is refused only if the search finds less than this share of what it lists (unique ids)...
+SEARCH_FLOOR = 0.9
+# ...or if more than this share of its cards get no coordinates (the detail lookup itself is failing)
+NO_COORD_MAX = 0.2
 # Official Thai province codes. Checked Dec 2026 against the API (83 = Phuket,
 # 77 = Hua Hin / Prachuap). Samui / Phangan / Tao are in Surat Thani, Hua Hin in
 # Prachuap, Khao Yai in Nakhon Ratchasima, Ko Chang in Trat.
@@ -100,31 +114,39 @@ def dom_src(created):
     except ValueError:
         return None
 
-def search_province(code):
-    """Every LAND for-sale card in one province. Returns (cards, total, pages)."""
-    cards, page, pages, total = [], 1, 1, None
-    while page <= pages and page <= 30:
-        q = """{ listings(page: %d, perPage: %d, ListingSearchForConsumerAttributes: {
+def search_page(code, page):
+    """One search page: (cards, totalCount, totalPages)."""
+    q = """{ listings(page: %d, perPage: %d, ListingSearchForConsumerAttributes: {
           propertyType: LAND, postType: FOR_SALE, provinceCode: %d
         }) { status pagination { page perPage totalCount totalPages }
           result { id title slug propertyType postType address coverPicture createdAt updatedAt
             price { forSale { price } }
             landAndHouseInformation { rai ngan squareWa squareWaInTotal landSize width depth } } } }""" % (page, PER_PAGE, code)
-        data = gql(q)
-        block = (data.get("data") or {}).get("listings")
-        if not isinstance(block, dict):
-            raise RuntimeError("no listings in the answer")
-        if block.get("status") not in (None, "SUCCESS"):
-            raise RuntimeError(f"status {block.get('status')}")
-        pag = block.get("pagination") or {}
-        total = pag.get("totalCount") if total is None else total
-        pages = pag.get("totalPages") or 1
-        batch = block.get("result") or []
-        if not batch:
+    data = gql(q)
+    block = (data.get("data") or {}).get("listings")
+    if not isinstance(block, dict):
+        raise RuntimeError("no listings in the answer")
+    if block.get("status") not in (None, "SUCCESS"):
+        raise RuntimeError(f"status {block.get('status')}")
+    pag = block.get("pagination") or {}
+    return block.get("result") or [], pag.get("totalCount"), pag.get("totalPages") or 1
+
+def search_province(code, fetch=search_page):
+    """Every LAND for-sale card in one province, once per id. Returns (cards, total, pages)."""
+    cards, pages, total = {}, 1, None
+    for _ in range(SWEEPS):
+        page = 1
+        while page <= pages and page <= 30:
+            batch, t, pages = fetch(code, page)
+            total = t if total is None else total
+            if not batch:
+                break
+            for c in batch:
+                cards.setdefault(str(c.get("id") or c.get("slug")), c)
+            page += 1
+        if not total or len(cards) >= total:
             break
-        cards.extend(batch)
-        page += 1
-    return cards, total, pages
+    return list(cards.values()), total, pages
 
 def fetch_point(lid):
     if not str(lid).isdigit():
@@ -154,9 +176,9 @@ def to_row(card, province, point):
     if not sqm or sqm < 40:
         return None
     slug, lid = card.get("slug"), card.get("id")
-    if not slug or not lid or point is None:
+    if not slug or not lid:
         return None
-    lat, lng = point
+    lat, lng = point or (None, None)
     title = card.get("title") or ""
     hits = [f"{w.lower()}+12" for w in dict.fromkeys(URGENT_RE.findall(title))][:2]
     return {
@@ -168,7 +190,8 @@ def to_row(card, province, point):
         "sqm": sqm,
         "price_thb": int(thb),
         "price_usd": round(int(thb) / 36),
-        "lat": round(lat, 6), "lng": round(lng, 6),
+        "lat": round(lat, 6) if lat is not None else None,
+        "lng": round(lng, 6) if lng is not None else None,
         "img": cover(card.get("coverPicture")),
         "first_seen": (card.get("createdAt") or "")[:10] or None,
         "dom_src": dom_src(card.get("createdAt")),
@@ -178,9 +201,25 @@ def to_row(card, province, point):
         "distress_bonus": 12 if hits else 0,
     }
 
-def scrape_one(code, label):
+def province_health(total, pages, cards, wanted, points, rows):
+    """Health for one province; an "error" keeps th_daily from merging the source today."""
+    missed = len(wanted) - len(points)
+    h = {"listed": total, "pages": pages, "seen": len(cards), "kept": len(rows), "no_coord": missed}
+    # a few cards without coordinates are dropped one by one (or keep the held point); a lot of them
+    # means the detail lookup is failing, and merging that would read as the plots leaving the market
+    if wanted and missed > max(8, int(len(wanted) * NO_COORD_MAX)):
+        h["error"] = f"{missed} of {len(wanted)} listings had no coordinates"
+    short = shortfall(total, len(cards), "listed", pct=1 - SEARCH_FLOOR) if total else None
+    if short:
+        h["error"] = f"search: {short}"
+    elif total:
+        gap = gap_note(total, len(cards))
+        if gap: h["warn"] = gap
+    return h
+
+def scrape_one(code, label, fetch_point=fetch_point, fetch=search_page):
     try:
-        cards, total, pages = search_province(code)
+        cards, total, pages = search_province(code, fetch)
     except Exception as e:
         return [], {"error": f"search failed: {e}"[:160]}
     # size/price filter before spending a detail call
@@ -204,14 +243,7 @@ def scrape_one(code, label):
         rec = to_row(c, label, points.get(str(c["id"])))
         if rec:
             rows.append(rec)
-    missed = len(wanted) - len(points)
-    h = {"listed": total, "pages": pages, "seen": len(cards), "kept": len(rows), "no_coord": missed}
-    # a thin coordinate sample would merge as if those plots had left the market
-    if wanted and missed > max(8, int(len(wanted) * 0.08)):
-        h["error"] = f"{missed} of {len(wanted)} listings had no coordinates"
-    if total and len(cards) < total * 0.9:
-        h["error"] = f"search returned {len(cards)} of {total} listed"
-    return rows, h
+    return rows, province_health(total, pages, cards, wanted, points, rows)
 
 def main():
     out, health = {}, {}
