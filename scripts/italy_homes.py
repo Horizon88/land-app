@@ -3,7 +3,8 @@
 Read the public town searches and follow priced residential cards to their map links.
 Some towns have no stock or only POA listings. Skip apartments, commercial property
 and generic/agricultural land; a card from another town aborts the run (exit 2).
-The same property can be listed under two ids: keep the lowest id per pin and euro ask.
+The same property can be listed under two ids: keep the lowest id per pin, euro ask, type,
+living area, plot and beds (many pins are an approximate town pin, so the pin alone is not enough).
 A "Building plot" is the advertiser's classification, not verified planning permission.
 
 Replace only src:italy-homes rows. As in cyprus_apits.py, exit 2 and keep the old
@@ -146,11 +147,12 @@ def scrape(prefix, town, max_pages, rows):
     return n
 
 def dedupe(rows):
-    """Drop cross-listings: same pin (4 dp, ~10 m) and euro ask."""
+    """Drop cross-listings: same pin (4 dp), euro ask, type, living area, plot and beds.
+    Many pins are an approximate town pin shared by unrelated listings, hence the extra fields."""
     seen, out = set(), {}
     for ref in sorted(rows, key=int):
         c = rows[ref]
-        key = (round(c["lat"], 4), round(c["lon"], 4), c["eur"])
+        key = (round(c["lat"], 4), round(c["lon"], 4), c["eur"], c["t"], c["living_m2"], c["plot_m2"], c["beds"])
         if key in seen: continue
         seen.add(key)
         out[ref] = c

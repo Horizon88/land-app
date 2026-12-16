@@ -288,7 +288,8 @@ Offline tests: `python3 scripts/check_italy_homes.py`.
   verified permit.
 - **Plot size:** detail pages give houses' plots as "Garden" and plots' as "Land"; both feed `plot_m2`.
 - **Duplicates:** one property can be listed under two Gate-away ids; the scraper keeps the lowest
-  id per pin (4 dp) and euro ask.
+  id per pin (4 dp), euro ask, type, living area, plot and beds. Many pins are an approximate
+  town pin (`loc_approx`) shared by unrelated listings, so pin and price alone are not enough.
 - **Rows:** `rb` is `src:italy-homes`; a re-run replaces only those rows.
 - **Guard:** exit 2 and keep yesterday's rows if a search page fails or is truncated (after 3
   tries), pagination is incomplete, a card links to another town, or it finds fewer than

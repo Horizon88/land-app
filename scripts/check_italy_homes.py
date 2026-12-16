@@ -71,9 +71,13 @@ class ItalyTest(unittest.TestCase):
         self.assertEqual(len({(r["lat"], r["lon"], r["lp"]) for r in rows}), 12)
         self.assertNotIn(URL + "5", {r["u"] for r in rows})
         self.assertIn(URL + "4", {r["u"] for r in rows})
-        c = dict(lat=46.5, lon=12.1, eur=1)
+        c = dict(lat=46.5, lon=12.1, eur=1, t="villa", living_m2=550, plot_m2=None, beds=5)
         rows = {"20": c, "3": dict(c, lat=46.50002), "11": dict(c, eur=2), "7": dict(c, lat=46.5002)}
         self.assertEqual(list(it.dedupe(rows)), ["3", "7", "11"])
+        # Unrelated listings on one approximate town pin at the same ask are all kept.
+        rows = {"1": c, "2": dict(c, living_m2=300), "4": dict(c, beds=3), "5": dict(c, t="chalet"),
+                "6": dict(c, plot_m2=800), "8": dict(c, beds=None), "9": dict(c)}
+        self.assertEqual(list(it.dedupe(rows)), ["1", "2", "4", "5", "6", "8"])
 
     def test_http_and_truncation(self):
         r = it.requests.Response()
