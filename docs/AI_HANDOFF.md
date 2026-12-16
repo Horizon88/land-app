@@ -274,6 +274,26 @@ It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and i
 - **Guard:** exit 2 and keep yesterday's rows if any page fails, a price is in an unknown currency,
   the scrape finds no rows, or it finds fewer than 80% of the rows already held.
 
+### 6c-it. Italy ski-town and coastal homes (non-Thai, runs from the daily-refresh workflow)
+
+`python3 scripts/italy_homes.py` adds Italian houses, chalets and advertised building plots in
+Dolomite and Alpine ski towns (Cortina, Val Gardena, Alta Badia, Livigno, Courmayeur,
+Breuil-Cervinia, Sestriere, ...) and a few coastal towns. The town list is `TOWNS` in the script.
+It is a step in `.github/workflows/daily-refresh.yml` after Georgia, not part of `th_daily.py`.
+Offline tests: `python3 scripts/check_italy_homes.py`.
+
+- **Source:** gate-away.com only (plain HTML town searches, then one detail page per listing for
+  the euro ask, type and Google Maps pin). POA listings, apartments, commercial property and
+  generic/agricultural land are skipped. "Building plot" is the advertiser's label, not a
+  verified permit.
+- **Plot size:** detail pages give houses' plots as "Garden" and plots' as "Land"; both feed `plot_m2`.
+- **Duplicates:** one property can be listed under two Gate-away ids; the scraper keeps the lowest
+  id per pin (4 dp) and euro ask.
+- **Rows:** `rb` is `src:italy-homes`; a re-run replaces only those rows.
+- **Guard:** exit 2 and keep yesterday's rows if a search page fails or is truncated (after 3
+  tries), pagination is incomplete, a card links to another town, or it finds fewer than
+  max(10, 80%) of the rows already held. A detail page that 404s is skipped.
+
 ### 6d. Tax & residency atlas (`docs/atlas.json`)
 
 The detail panel's 🧾 Tax & residency block reads `docs/atlas.json`: per-country land

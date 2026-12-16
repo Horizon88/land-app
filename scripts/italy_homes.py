@@ -1,13 +1,15 @@
 """Italian ski-town and coastal houses, chalets and building plots from Gate-away -> listings.json.
 
 Read the public town searches and follow priced residential cards to their map links.
-Some towns have no stock or only POA listings. Ignore featured ads from other towns,
-apartments, commercial property and generic/agricultural land. A "Building plot" is
-the advertiser's classification, not independent verification of planning permission.
+Some towns have no stock or only POA listings. Skip apartments, commercial property
+and generic/agricultural land; a card from another town aborts the run (exit 2).
+The same property can be listed under two ids: keep the lowest id per pin and euro ask.
+A "Building plot" is the advertiser's classification, not verified planning permission.
 
 Replace only src:italy-homes rows. As in cyprus_apits.py, exit 2 and keep the old
 rows on incomplete pagination, a failed page or < max(10, 80% of held) rows.
 A detail page that has disappeared (404) is skipped, as in georgia_ski.py.
+Timeouts, 5xx and truncated pages are retried 3 times, as in cyprus_apits.py.
 
 Usage: python3 scripts/italy_homes.py [max_pages_per_town]
 """
@@ -46,13 +48,19 @@ FOREIGN = ("Italy: non-EU buyers should check reciprocity and residency rules wi
            "Confirm local planning permission and any primary-residence restrictions before buying.")
 
 def get(url, detail=False):
-    time.sleep(2)
-    r = requests.get(url, timeout=60)
-    if detail and r.status_code == 404: return None
-    r.raise_for_status()
-    if r.status_code != 200 or not r.content.rstrip().lower().endswith(b"</html>"):
-        raise ValueError(f"incomplete page: {url}")
-    return BeautifulSoup(r.content, "html.parser", from_encoding="utf-8")
+    for i in range(3):
+        time.sleep(2 if i == 0 else 5 * i)
+        try:
+            r = requests.get(url, timeout=60)
+        except (requests.Timeout, requests.ConnectionError):
+            if i == 2: raise
+            continue
+        if detail and r.status_code == 404: return None
+        if r.status_code >= 500 and i < 2: continue
+        r.raise_for_status()
+        if r.status_code == 200 and r.content.rstrip().lower().endswith(b"</html>"):
+            return BeautifulSoup(r.content, "html.parser", from_encoding="utf-8")
+    raise ValueError(f"incomplete page: {url}")
 
 def text(node):
     return " ".join(node.stripped_strings) if node else ""
@@ -95,7 +103,7 @@ def listing(page, url, city, region):
         raise ValueError(f"unexpected coordinates: {url}")
     land = kind == "building plot"
     if not land and kind not in HOMES: return None
-    area, plot = sqm(fields.get("Living area")), sqm(fields.get("Land"))
+    area, plot = sqm(fields.get("Living area")), sqm(fields.get("Land") or fields.get("Garden"))
     beds = fields.get("Bedrooms", "")
     desc = text(page.select_one("#collapseDescription"))
     # Some parking-only offers are filed as houses.
@@ -137,6 +145,17 @@ def scrape(prefix, town, max_pages, rows):
         if c: rows[ref] = c
     return n
 
+def dedupe(rows):
+    """Drop cross-listings: same pin (4 dp, ~10 m) and euro ask."""
+    seen, out = set(), {}
+    for ref in sorted(rows, key=int):
+        c = rows[ref]
+        key = (round(c["lat"], 4), round(c["lon"], 4), c["eur"])
+        if key in seen: continue
+        seen.add(key)
+        out[ref] = c
+    return out
+
 def main(max_pages):
     rows, health = {}, {}
     for prefix, towns in TOWNS.items():
@@ -151,6 +170,9 @@ def main(max_pages):
             health[town] = {"pages": pages, "failed": 0, "reached_end": True}
             print(f"  {town}: {pages} pages, {len(rows) - before} listings", file=sys.stderr)
         if any(h["failed"] for h in health.values()): break
+    scraped = len(rows)
+    rows = dedupe(rows)
+    if scraped > len(rows): print(f"  dropped {scraped - len(rows)} duplicate listings", file=sys.stderr)
 
     with open(PATH) as f:
         d = json.load(f)
