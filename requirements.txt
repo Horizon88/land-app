@@ -6,3 +6,5 @@ pillow==11.3.0
 fiona==1.10.1
 mapbox-vector-tile==2.2.0
 pmtiles==3.8.2
+requests==2.32.5
+beautifulsoup4==4.15.0
