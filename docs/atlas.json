@@ -17,12 +17,14 @@
   "Australia": {
    "id": "AU",
    "land": "freehold-restricted",
-   "landNote": "Foreigners need FIRB approval: established homes are banned (extended to Jun 30, 2029), but vacant land — including raw residential land — is approvable with a build-within-4-years condition; farmland is screened above thresholds.",
+   "landNote": "Established homes banned for foreign persons 1 Apr 2025 to 30 Jun 2029; new dwellings and vacant land (build within 4 years) still approvable. Costs: FIRB fee (A$15.6k at A$1m, A$31.3k at A$2m), 7-9% state duty surcharge (WA/SA cheapest, NSW dearest), annual land-tax surcharge in NSW 5% / VIC 4% / QLD 3% / TAS 2%, and a yearly vacancy fee of double the FIRB fee unless occupied or let on 30+ day leases for 183 days.",
    "taxSystem": "worldwide",
    "taxTrigger": "'Resides' test, domicile, or 183 days in an income year (with abode caveats).",
    "taxDays": 183,
    "pitTop": 47,
-   "thaiDta": true
+   "thaiDta": true,
+   "homeRisk": "safe",
+   "homeNote": "Holiday visitor is not resident under the resides test (TR 2023/1); the domicile test does not reach a non-domiciled foreigner; the bright-line 45/183-day reform is not enacted. Thai DTA tie-breaker in force. On sale: no CGT discount, 15% buyer withholding."
   },
   "Austria": {
    "id": "AT",
@@ -221,7 +223,7 @@
   "New Zealand": {
    "id": "NZ",
    "land": "freehold-restricted",
-   "landNote": "Residential land is banned for non-residents (Australians/Singaporeans exempt; from 2026 Active Investor Plus visa holders may buy one NZ$5m+ home). Rural/raw land over 5 ha is 'sensitive' — buyable only with OIO consent under a benefit-to-NZ test.",
+   "landNote": "Residential land (including lifestyle blocks) banned for foreign persons since 2018; Australians/Singaporeans exempt. Since 6 Mar 2026 only Active Investor Plus visa holders (NZ$5m+ invested) may buy one home over NZ$5m - about NZ$10m all-in. Farmland keeps the strict benefit test plus open-market advertising: effectively closed.",
    "taxSystem": "worldwide",
    "taxTrigger": "183 days in any 12 months, or a permanent place of abode; new residents get a 4-year exemption on most foreign income.",
    "taxDays": 183,
@@ -229,7 +231,9 @@
    "specialRegimes": [
     "Transitional residents: 4-year exemption on most foreign income"
    ],
-   "thaiDta": true
+   "thaiDta": true,
+   "homeRisk": "careful",
+   "homeNote": "A permanent place of abode makes you resident regardless of days. IS 25/16: a holiday home used 2-3 months a year is not one; around 5 months may be. Keep stays near 2-3 months. Thai DTA tie-breaker in force."
   },
   "Nicaragua": {
    "id": "NI",
