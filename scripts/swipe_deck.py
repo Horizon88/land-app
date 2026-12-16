@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-QUOTA = {"Cyprus": 60, "Japan": 65, "USA": 90, "Alaska": 70, "Okinawa": 30, "Costa Rica": 25, "Canada": 15, "Thailand": 12, "Austria": 12, "Georgia": 40}
+QUOTA = {"Cyprus": 60, "Japan": 65, "USA": 90, "Alaska": 70, "Okinawa": 30, "Costa Rica": 25, "Canada": 15, "Thailand": 12, "Austria": 12, "Georgia": 40, "Italy": 40}
 OTHER = 4                  # every other country
 BOOST = {}
 
@@ -37,6 +37,7 @@ def special(r):
                                              or (r.get("cat_score") or 0) >= 40)) or (r.get("mt_score") or 0) >= 55
     return ((c is not None and c <= 0.3) or (s is not None and s <= 1) or (r.get("view_score") or 0) >= 65
             or r.get("v") in ("beachfront", "waterfront") or len(r.get("ca_signals") or []) >= 2 or big_wild
+            or (r.get("rb") or "").split("+")[0] == "src:italy-homes"
             or (r.get("rb") or "").startswith("src:a5") or ((r.get("rb") or "").startswith("src:georgia-ski") and not (r.get("tp") == "land" and r.get("ag_land")))
             ) and r.get("tp") in ("land", "house", "villa", None)
 

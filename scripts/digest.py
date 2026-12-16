@@ -44,6 +44,9 @@ HUNTS = [
      lambda r: r.get("cf") == "Georgia" and r.get("tp") != "apartment" and not (r.get("tp") == "land" and r.get("ag_land"))
                and ((r.get("rb") or "").startswith("src:georgia-ski") or le(r.get("ski_km"), 15)),
      lambda r: -(r.get("usd") or 1e12)),
+    ("italy", "🇮🇹 Italy",
+     lambda r: r.get("cf") == "Italy" and (r.get("rb") or "").split("+")[0] == "src:italy-homes",
+     lambda r: -(r.get("usd") or 1e12)),
     ("southcoast_baller", "💎 Baller SouthCoast: price cut + water view",
      lambda r: r.get("cf") == "USA" and r.get("tp") == "house" and (SOUTHCOAST.search(r.get("u") or "") or re.search(r"/RI/(?:little-compton|tiverton)/", r.get("u") or "", re.I))
                and ((r.get("usd") or 0) >= 1250000 or (r.get("living_m2") or 0) >= 370)

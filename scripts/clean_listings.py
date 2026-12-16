@@ -44,6 +44,7 @@ BOUNDS = {
     'French Polynesia': (-28.0, -7.5, -155.0, -134.0),
     'Fiji':             (-21.1, -12.4, 176.0, -178.0),   # wraps
     'Georgia':          (41.0, 43.6, 39.9, 46.8),
+    'Italy':            (35.4, 47.2, 6.5, 18.6),
     'New Caledonia':    (-23.0, -19.0, 163.5, 168.2),
     'Vanuatu':          (-20.3, -13.0, 166.5, 170.3),
     'Malaysia':         (0.8, 7.4, 99.6, 119.3),
@@ -320,7 +321,7 @@ import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
-       'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE',
+       'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
        'New Caledonia':'NC','Vanuatu':'VU','Australia':'AU','Grenada':'GD',
        'Malaysia':'MY','Brazil':'BR','France':'FR','United Kingdom':'GB','Costa Rica':'CR','South Africa':'ZA','Panama':'PA','Nicaragua':'NI','Belize':'BZ','El Salvador':'SV','Guatemala':'GT','Honduras':'HN','Saint Barthélemy':'BL','Cyprus':'CY'}
 _B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'   # Crockford-ish: no I L O U
