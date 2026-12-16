@@ -274,6 +274,21 @@ It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and i
 - **Guard:** exit 2 and keep yesterday's rows if any page fails, a price is in an unknown currency,
   the scrape finds no rows, or it finds fewer than 80% of the rows already held.
 
+### 6d. Tax & residency atlas (`docs/atlas.json`)
+
+The detail panel's 🧾 Tax & residency block reads `docs/atlas.json`: per-country land
+access for foreigners, tax system and top rate, the tax-residency trigger, Thai treaty,
+whether keeping a home can make you resident, and special regimes. It is generated from
+the private research repo `Horizon88/ai-repo` (`node build_export.mjs` there writes
+`exports/atlas.json`), then here:
+
+```bash
+python3 scripts/atlas_sync.py ../ai-repo/exports/atlas.json
+```
+
+Edit facts in ai-repo, not here. This repo is public, so per-passport notes are not copied.
+A country in `listings.json` with no atlas entry is printed by the script and shows no block.
+
 ## 7. Live target — Khao Thong ฿120M sea-view parcel (Krabi)
 
 The one active acquisition. Saved in `docs/saved_plots.json`.

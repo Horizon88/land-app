@@ -2036,6 +2036,19 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         ${r.viewpoints?`<div><div class="k">👁 Iconic viewpoints nearby</div><div class="v"><b style="color:#9fd96d">${r.viewpoints.map(v=>`${v.name} · ${v.km} km`).join(' · ')}</b></div></div>`:''}
         ${r.distress?`<div style="grid-column:1/-1"><div class="k">🔥 Distress Index</div><div class="v"><b style="color:${r.distress>=60?'#ff8080':r.distress>=40?'#ffb86c':'#ffd166'}">${r.distress}/100</b><div style="font-size:11px;color:var(--txt-dim);margin-top:4px;line-height:1.5">${(r.distress_breakdown||[]).map(p=>`• ${p[0]} <span style="color:#ffb86c">+${p[1]}</span>`).join('<br>')}</div></div></div>`:''}
         ${(window.__reg && (window.__reg.byCountry[r.cf]||[]).length) ? `<div style="grid-column:1/-1"><div class="k">📜 regulatory items affecting ${r.cf}</div><div class="v" style="font-size:11px;line-height:1.45">${(window.__reg.byCountry[r.cf]||[]).map(it=>{const c=({ok:'#7ce38b',changed:'#ffb86c',blocked:'#9aa3b2',network_error:'#ff8080'})[it.last_status]||'#9aa3b2';const dl=it.__days_until!=null?` <span style="color:${it.__days_until<90?'#ff8080':it.__days_until<365?'#ffb86c':'#9aa3b2'}">(${it.deadline_label||'deadline'} ${it.__deadline_str}, ${it.__days_until<0?'expired':'in '+it.__days_until+'d'})</span>`:'';return `<div>• <a href="${it.url}" target="_blank" style="color:#4fa3ff">${it.name}</a> <span style="color:${c}">●</span>${dl}</div>`;}).join('')}</div></div>`:''}
+        ${(()=>{ const a=(window.__atlas||{})[r.cf]; if(!a) return '';
+          const LAND={'freehold-open':'Freehold, open to foreigners','freehold-restricted':'Freehold, restricted for foreigners','leasehold':'Leasehold / use rights only','closed':'Effectively closed to foreigners'};
+          const SYS={none:'No personal income tax',territorial:'Territorial (foreign income untaxed)',remittance:'Remittance-based',worldwide:'Worldwide',citizenship:'Citizenship-based'};
+          const HOME={safe:['#7ce38b','a home alone does not make you resident'],careful:['#ffb86c','conditions apply'],trap:['#ff8080','a home alone can make you resident']};
+          const esc=x=>String(x).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
+          const rows=[];
+          if(a.land) rows.push(`<div><b>Land:</b> ${LAND[a.land]||esc(a.land)}${a.euLand&&a.euLand!==a.land?` <span style="color:#9aa3b2">(EU citizens: ${LAND[a.euLand]||esc(a.euLand)})</span>`:''}</div>`);
+          if(a.taxSystem) rows.push(`<div><b>Tax:</b> ${SYS[a.taxSystem]||esc(a.taxSystem)}${a.pitTop!=null?`, top rate ${a.pitTop}%`:''}${a.thaiDta?' · <span style="color:#7ce38b">Thai tax treaty</span>':' · <span style="color:#9aa3b2">no Thai treaty</span>'}</div>`);
+          if(a.taxTrigger) rows.push(`<div><b>Becomes tax-resident:</b> ${esc(a.taxTrigger)}</div>`);
+          if(a.homeRisk&&HOME[a.homeRisk]) rows.push(`<div><b>Keeping a home here:</b> <span style="color:${HOME[a.homeRisk][0]}">${a.homeRisk}</span>, ${HOME[a.homeRisk][1]}${a.homeNote?`. ${esc(a.homeNote)}`:''}</div>`);
+          if((a.specialRegimes||[]).length) rows.push(`<div><b>Regimes:</b> ${a.specialRegimes.map(esc).join(' · ')}</div>`);
+          return `<div style="grid-column:1/-1"><div class="k">🧾 Tax &amp; residency, ${esc(r.cf)}${a.verify?' <span style="color:#ffb86c">(verify)</span>':''}</div><div class="v" style="font-size:11px;line-height:1.5">${rows.join('')}</div></div>`;
+        })()}
         ${r.msi != null ? `<div style="grid-column:1/-1"><div class="k">📈 Parcl Motivated Seller Index — ${r.msi_state}</div><div class="v"><b style="color:${window.__msiColor(r.msi)}">${r.msi.toFixed(2)}</b> — <span style="color:${window.__msiColor(r.msi)}">${window.__msiLabel(r.msi)}</span> · US-wide ${window.__msi.national || '?'} · <a href="https://www.parcllabs.com/research/motivated-sellers/map?level=county&state=${r.msi_state}" target="_blank" style="color:#4fa3ff;font-size:11px">county detail ↗</a></div></div>`:''}
         ${(r.bed||r.bath)?`<div><div class="k">rooms</div><div class="v">${r.bed?r.bed+' bed':''}${(r.bed&&r.bath)?' · ':''}${r.bath?r.bath+' bath':''}</div></div>`:''}
         ${r.grade?`<div><div class="k">BAM grade</div><div class="v"><b style="color:${r.grade==='A'?'#7ce38b':r.grade==='C'?'#ff8080':'#ffd166'}">${r.grade}</b></div></div>`:''}
@@ -3627,6 +3640,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // ---- regulatory watch ----
   // Loaded once into window.__reg so the detail popover can surface
   // per-country affected items.
+  // ---- tax & residency atlas (docs/atlas.json, from scripts/atlas_sync.py) ----
+  window.__atlas = {};
+  async function loadAtlas(){
+    try {
+      const r = await fetch('atlas.json', {cache:'no-cache'});
+      if(r.ok) window.__atlas = (await r.json()).countries || {};
+    } catch(e) {}
+  }
+
   window.__reg = { items: [], byCountry: {} };
   async function loadRegulatoryWatch(){
     try {
@@ -3705,6 +3727,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     } catch(e){ console.error('regulatory_watch fetch failed', e); }
   }
   loadRegulatoryWatch();
+  loadAtlas();
 
   // ---- 📈 Parcl Labs Motivated Seller Index (USA) ----
   // Higher MSI = more distressed listings in that state/metro/county.
