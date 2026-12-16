@@ -280,8 +280,25 @@ for r in d:
     img = r.pop('img', None)
     if img and not r.get('imgs'):
         r['imgs'] = [img]
+def merge_foreign_notes(path, notes):
+    """Merge `notes` into the sidecar at `path`, keeping every other country.
+
+    Rows lose foreign_note once cleaned, so a run only sees notes on freshly
+    merged rows: writing just those would drop every other country."""
+    try:
+        with open(path) as f:
+            merged = json.load(f)
+        if not isinstance(merged, dict):
+            merged = {}
+    except Exception:
+        merged = {}
+    merged.update(notes)
+    with open(path, 'w') as f:
+        json.dump(merged, f, indent=1)
+    return merged
+
 if notes:
-    json.dump(notes, open(PATH.replace('listings.json', 'foreign_notes.json'), 'w'), indent=1)
+    merge_foreign_notes(PATH.replace('listings.json', 'foreign_notes.json'), notes)
     fixed['foreign_note_moved_to_sidecar'] = len(notes)
 
 # ── 6b. value flag: bottom-quartile $/m² within region ───────────────
