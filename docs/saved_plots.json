@@ -2169,5 +2169,106 @@
             "listed by 2 agencies",
             "22% of the area's price per m²"
         ]
+    },
+    {
+        "code": "TH-Q3D6W9",
+        "tp": "land",
+        "cf": "Thailand",
+        "rg": "Surat Thani",
+        "a": "Taling Ngam (Conrad hill), Koh Samui",
+        "name": "Koh Samui, Conrad hill: 10 rai (16,000 m²) of sea-view hill land down to the shore, ฿140M (฿14M a rai)",
+        "t": "Green-Garuda deed (Nor Sor 3 Gor) · 10 rai · sea view",
+        "m2": 16000,
+        "plot_m2": 16000,
+        "rai": 10.0,
+        "ac": 3.954,
+        "baht": 140000000,
+        "baht_rai": 14000000,
+        "usd": 3888889,
+        "upm": 243.1,
+        "cur": "THB",
+        "lp": "140000000",
+        "lat": 9.4192,
+        "lon": 99.9296,
+        "loc_approx": true,
+        "v": "sea_view",
+        "imgs": [
+            "img/TH-Q3D6W9-1.jpg"
+        ],
+        "u": "https://www.facebook.com/groups/305619311179606/posts/1750343260040530/",
+        "r": 50,
+        "rb": "src:instagram+family",
+        "user_added": true,
+        "added": "2026-12-16",
+        "perks": [
+            "🌊 seller says a 180° sea view, on the same hill as the Conrad Koh Samui (south-west coast, sunset side)",
+            "📸 the drone photo shows a wooded headland running down to a sandy shore and reef flat",
+            "📄 seller says the deed is clear"
+        ],
+        "warn": [
+            "Title: the post says 'โฉนดครุฑเขียว' (green Garuda), which is a Nor Sor 3 Gor certificate, not a full red-Garuda chanote. Check the deed and survey at the Koh Samui land office before any deposit",
+            "Foreigners can't own Thai land (Land Code s.86). Legal routes: a Thai buyer, a Thai spouse with the standard declaration that the money is the Thai spouse's own, a BOI-promoted company, or a registered 30-year lease. No residency rule applies because the land itself can't be held",
+            "Samui is under an active DSI / Land Department nominee investigation; check who holds the land and how it was acquired",
+            "Buyer taxes: 2% transfer fee, 3.3% specific business tax (or 0.5% stamp duty if exempt), plus withholding tax; who pays is negotiable",
+            "Yearly tax: Land and Buildings Tax Act B.E. 2562 (2019). Vacant land starts at 0.3% of the assessed value in the lowest band and rises 0.3 points for every 3 years left unused, up to 3%; the current rates are set by royal decree, so check them",
+            "Hill land on Samui: check it isn't forest reserve or above the island's building-height limits, and get a slope survey",
+            "Owner's post in a Facebook group, not an agency listing; the full text and the seller's contact need a Facebook login. ฿14M a rai is well above other Conrad-area asks found on 2026-12-16 (about ฿5M a rai for 20 rai at Ao Phangka)",
+            "Map pin is the Conrad Koh Samui, not the plot. USD at the app's ฿36/$ rate"
+        ],
+        "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
+        "source": "Facebook group post 1750343260040530 (shared by family 2026-12-16), checked 2026-12-16",
+        "sources_cited": [
+            "https://www.thaihometown.com/land-4464612"
+        ],
+        "pressure": 8,
+        "pressure_why": [
+            "listed by 2 agencies"
+        ]
+    },
+    {
+        "code": "TH-X8TGJP",
+        "tp": "land",
+        "cf": "Thailand",
+        "rg": "Surat Thani",
+        "a": "Chaweng to Bo Phut hills, Koh Samui",
+        "name": "Koh Samui, Chaweng/Bo Phut hills: 2.5 rai (4,000 m²) with sea and mountain views, price not in the post",
+        "t": "2.5 rai · sea + mountain view",
+        "m2": 4000,
+        "plot_m2": 4000,
+        "rai": 2.5,
+        "ac": 0.988,
+        "usd": null,
+        "cur": "THB",
+        "lat": 9.52,
+        "lon": 100.04,
+        "loc_approx": true,
+        "v": "sea_view",
+        "imgs": [
+            "img/TH-X8TGJP-1.jpg"
+        ],
+        "u": "https://www.facebook.com/groups/1407650659585682/posts/3221304194886977/",
+        "r": 50,
+        "rb": "src:instagram+family",
+        "user_added": true,
+        "added": "2026-12-16",
+        "perks": [
+            "🌊 seller says 360° sea and mountain views, quiet and breezy all year",
+            "📸 photo shows a paved road up through coconut palms with a view down to the north-east coast",
+            "📍 between Chaweng and Bo Phut, the island's busy side"
+        ],
+        "warn": [
+            "Price and title aren't in the part of the post Facebook shows without a login; ask the seller for both and check the deed at the Koh Samui land office",
+            "Foreigners can't own Thai land (Land Code s.86). Legal routes: a Thai buyer, a Thai spouse with the standard declaration that the money is the Thai spouse's own, a BOI-promoted company, or a registered 30-year lease. No residency rule applies because the land itself can't be held",
+            "Samui is under an active DSI / Land Department nominee investigation; check who holds the land and how it was acquired",
+            "Buyer taxes: 2% transfer fee, 3.3% specific business tax (or 0.5% stamp duty if exempt), plus withholding tax; who pays is negotiable",
+            "Yearly tax: Land and Buildings Tax Act B.E. 2562 (2019). Vacant land starts at 0.3% of the assessed value in the lowest band and rises 0.3 points for every 3 years left unused, up to 3%; the current rates are set by royal decree, so check them",
+            "Hill land on Samui: check it isn't forest reserve or above the island's building-height limits, and get a slope survey",
+            "Posted in a Facebook group for cheap houses and land in Surat Thani, Krabi, Phang Nga and Phuket; not an agency listing",
+            "Map pin is a rough spot in the Chaweng to Bo Phut hills, not the plot"
+        ],
+        "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
+        "source": "Facebook group post 3221304194886977 (shared by family 2026-12-16), checked 2026-12-16",
+        "pressure": 0,
+        "pressure_why": []
     }
 ]
