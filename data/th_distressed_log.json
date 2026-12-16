@@ -187,5 +187,33 @@
   "source": "fazwaz",
   "decision": "skip",
   "reason": "฿3,700,000, 400 m² in Bang Phli, chanote; no price cut, not confirmed since May 2024"
+ },
+ {
+  "date": "2026-12-16",
+  "url": "https://www.propertyhub.in.th/en/listings/land-4910-sq-w-phunphin-surat-thani-for-21-9m---5950558",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API (HTML is shielded): still listed at ฿21,275,000, 19,640 m² (12.28 rai) land with buildings in Phun Phin; real cut only ~3% from ฿21.9M; the 25% 'cut' was a USD-conversion artifact; title type not given"
+ },
+ {
+  "date": "2026-12-16",
+  "url": "https://www.propertyhub.in.th/en/listings/land-2454-6-sq-w-khiri-ratthanikhom-surat-thani-for-1-8m---5950629",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: ฿1,838,000, 9,818 m² (6.14 rai) land with buildings in Khiri Rat Nikhom; no real THB cut (URL shows ฿1.8M); 31.8% 'cut' was a USD-conversion artifact"
+ },
+ {
+  "date": "2026-12-16",
+  "url": "https://www.propertyhub.in.th/en/listings/land-1572-sq-w-ban-ta-khun-surat-thani-for-2-7m---5950467",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: ฿2,504,000, 6,288 m² (3.93 rai) land with buildings in Ban Ta Khun; real cut ~7% from ฿2.7M; 45.4% 'cut' was a USD-conversion artifact"
+ },
+ {
+  "date": "2026-12-16",
+  "url": "https://www.propertyhub.in.th/en/listings/land-1071-sq-w-kanchanadit-surat-thani-for-5m---5950458",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: ฿4,970,000, 4,284 m² (2.68 rai) land with buildings in Kanchanadit; no real THB cut (URL shows ฿5M); 34.9% 'cut' was a USD-conversion artifact"
  }
 ]
