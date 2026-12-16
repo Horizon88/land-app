@@ -10,7 +10,9 @@ is refused and the listings file is put back. At the end it writes a report:
 Steps
   propertyhub   scripts/propertyhub_th_scrape.py -> scripts/propertyhub_th_merge.py
                 (GraphQL at api.propertyhub.in.th; the HTML is behind Bunny Shield.
-                merged only if every province finished and the scrape found at least 80% of the rows we hold)
+                merged only if every province finished and the scrape found at least 80% of the rows we hold.
+                "Finished" allows a few rows of pagination drift (scripts/th_guard.py) and a few listings
+                without coordinates; a page that did not load or a real gap still blocks the merge)
   fazwaz-south  scripts/fazwaz_south_th_scrape.py -> scripts/fazwaz_south_th_merge.py (same guards).
                 Datacenter IPs get a Cloudflare challenge; the scraper uses the relay's
                 headless browser (?render=1) and reads the search page JSON-LD.
@@ -168,6 +170,10 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
         json.dump(snap, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
         h.update(status="failed", note=f"undone: {src} rows went {held} -> {now}"); return h
     h.update(status="ok" if ok else "failed", note=tail(out))
+    # gaps the scraper put down to drift: merged, but named so a slow leak shows up in the report
+    warn = {k: v["warn"] for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("warn")}
+    if warn and ok:
+        h["note"] = (f"{h['note']} / drift: " + "; ".join(f"{k}: {v}" for k, v in warn.items()))[:400]
     return h
 
 def note_dead_regions(h):
