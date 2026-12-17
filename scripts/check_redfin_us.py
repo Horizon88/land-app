@@ -90,6 +90,43 @@ class ScrapeTest(unittest.TestCase):
         self.assertEqual(stop.exception.code, 2)
 
 
+WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "daily-refresh.yml"
+
+
+class WorkflowTest(unittest.TestCase):
+    """The daily workflow still merges after a partial scrape, and still reports the failure."""
+
+    def run_step(self, kind, scrape_rc, merge_rc):
+        prefix = f"run: rc=0; python3 scripts/redfin_{kind}_scrape.py"
+        lines = [l.strip() for l in WORKFLOW.read_text().splitlines() if l.strip().startswith(prefix)]
+        self.assertEqual(len(lines), 1, prefix)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            for name, rc in (("scrape", scrape_rc), ("merge", merge_rc)):
+                (root / "scripts" / f"redfin_{kind}_{name}.py").write_text(
+                    f"open({name!r} + '.ran', 'w').close()\nraise SystemExit({rc})\n")
+            # GitHub runs `run:` with bash -e; python3 here is whatever runs this check.
+            shim = root / "bin"; shim.mkdir()
+            (shim / "python3").symlink_to(sys.executable)
+            env = {"PATH": f"{shim}:/usr/bin:/bin"}
+            code = subprocess.run(["bash", "-e", "-c", lines[0][len("run: "):]], cwd=root, env=env).returncode
+            return code, (root / "merge.ran").exists()
+
+    def test_partial_scrape_still_merges_and_fails_the_step(self):
+        for kind in ("us", "akmt"):
+            self.assertEqual(self.run_step(kind, 2, 0), (2, True), kind)
+
+    def test_clean_scrape_merges_and_passes(self):
+        for kind in ("us", "akmt"):
+            self.assertEqual(self.run_step(kind, 0, 0), (0, True), kind)
+
+    def test_merge_failure_fails_the_step(self):
+        for kind in ("us", "akmt"):
+            code, ran = self.run_step(kind, 0, 1)
+            self.assertTrue(ran and code != 0, kind)
+
+
 class MergeTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

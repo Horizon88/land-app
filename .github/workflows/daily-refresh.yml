@@ -36,12 +36,15 @@ jobs:
       - name: Install dependencies
         run: pip install numpy pillow scipy requests beautifulsoup4
 
+      # The scrapers exit 2 when any region is incomplete. Merge anyway (complete
+      # regions update, failed ones keep their rows), then report the scrape's exit code.
+      # `|| rc=$?` because Actions runs this under bash -e.
       - name: Redfin US coast + ski regions
-        run: python3 scripts/redfin_us_scrape.py && python3 scripts/redfin_us_merge.py
+        run: rc=0; python3 scripts/redfin_us_scrape.py || rc=$?; python3 scripts/redfin_us_merge.py && exit $rc
         continue-on-error: true
 
       - name: Redfin Alaska + Montana
-        run: python3 scripts/redfin_akmt_scrape.py && python3 scripts/redfin_akmt_merge.py
+        run: rc=0; python3 scripts/redfin_akmt_scrape.py || rc=$?; python3 scripts/redfin_akmt_merge.py && exit $rc
         continue-on-error: true
 
       - name: Alaska state land (over-the-counter list)
