@@ -7,7 +7,6 @@ from unittest.mock import patch
 import deadlink_check
 import digest
 import rank_listings as rk
-import th_daily
 
 
 def plot(i, cf="Thailand", rg="Phuket", usd=None, upm=None, m2=4000, **extra):
@@ -227,20 +226,6 @@ class RankTest(unittest.TestCase):
             with patch.object(Path, "replace", fail_second), self.assertRaises(OSError):
                 rk.write_ranked(rows, path)
             self.assertEqual(len(json.loads(path.read_text())), 40)
-            self.assertFalse(preview.exists())
-
-    def test_guard_restore_drops_preview(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "listings.json"
-            preview = path.with_name("top_picks.json")
-            path.write_text(json.dumps([plot(i) for i in range(10)]))
-            with patch.object(th_daily, "LIST", str(path)):
-                guard = th_daily.Guard()
-                path.write_text("[]")
-                preview.write_text("{}")
-                self.assertTrue(guard.check().startswith("undone"))
-                guard.done()
-            self.assertEqual(len(json.loads(path.read_text())), 10)
             self.assertFalse(preview.exists())
 
 

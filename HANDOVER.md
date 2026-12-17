@@ -53,7 +53,7 @@ rank_listings.py        rank_score/rank_tier/rank_reasons, comparable across cou
 `r` is per-source and not comparable across countries. The app, Triage and the
 digest use `rank_score` instead: cohort percentile of $/m² within country, type,
 region and size band, plus scale, setting, motivation and data-quality penalties.
-`top` = gated rows (2+ strong dimensions, no deal-killers), best 5% per country,
+`top` = gated rows (2+ strong dimensions, no deal-killers), best 0.5% per country,
 at least 10, at most 25 per region. Weights live at the top of the script; see
 README "Ranking". `--report` prints tier counts without writing.
 

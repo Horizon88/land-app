@@ -38,7 +38,6 @@ Usage: python3 scripts/th_daily.py [--skip-scrape]   (exit code is 0 unless list
 """
 import glob, json, os, re, shutil, subprocess, sys, time
 from datetime import date
-from rank_listings import invalidate_preview
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LIST = os.path.join(ROOT, "docs", "listings.json")
@@ -134,7 +133,6 @@ class Guard:
         d = load(LIST, None)
         if d is None or len(d) < self.n * (1 - max_drop):
             shutil.copyfile(self.bak, LIST)
-            invalidate_preview(LIST)
             return f"undone: listings went {self.n} -> {len(d) if d is not None else 'unreadable'}"
         self.n = len(d); shutil.copyfile(LIST, self.bak)
         return None
@@ -170,7 +168,6 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     now = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
     if ok and now < held * 0.8 and snap is not None:      # the source itself lost more than a fifth of its rows
         json.dump(snap, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
-        invalidate_preview(LIST)
         h.update(status="failed", note=f"undone: {src} rows went {held} -> {now}"); return h
     h.update(status="ok" if ok else "failed", note=tail(out))
     # gaps the scraper put down to drift: merged, but named so a slow leak shows up in the report
