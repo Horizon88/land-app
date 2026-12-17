@@ -34,6 +34,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   for i in 1 2 3 4; do git push -u origin "$BRANCH" -q && { log "pushed (-$pruned)"; break; }; sleep $((2**i)); done
 else
   git checkout -- docs/ 2>/dev/null || true
+  rm -f docs/top_picks.json   # untracked preview of the discarded feed; the app falls back to listings.json
   log "nothing pruned — no commit"
 fi
 exit 0

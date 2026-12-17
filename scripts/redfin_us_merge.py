@@ -5,6 +5,10 @@ region median, living size and lot. Then scripts/global_distances.py sets
 coast_km / ski_km, and rows that are neither within 1.5 km of the sea nor 5 km
 of a ski lift are moved to data/raw/redfin_us_rest.json.gz, so the app keeps
 only oceanfront and ski-town properties.
+
+Held rows are replaced only for regions the scrape lists as complete. A region
+with a failed fetch, a region the run skipped, or an old list-only scrape file
+keeps its held rows, updated where the scrape found them again.
 """
 import gzip, json, os, statistics, subprocess, sys
 from collections import Counter, defaultdict
@@ -24,12 +28,23 @@ def SPECIAL(r):
     c, s = r.get("coast_km"), r.get("ski_km")
     return (c is not None and c <= 1.5) or (s is not None and s <= 5)
 
+def load_scrape(path):
+    """Scraped rows and the regions whose every fetch succeeded."""
+    with open(path) as f:
+        raw = json.load(f)
+    if isinstance(raw, list):   # older format without coverage: replace nothing
+        return raw, set()
+    return raw.get("rows") or [], set(raw.get("complete_regions") or [])
+
 def main():
-    raw = json.load(open(RAW))
+    raw, complete = load_scrape(RAW)
     existing = json.load(open(PATH))
     have = {e.get("u") for e in existing if SRC not in (e.get("rb") or "")}
     prev = {e.get("u"): e for e in existing if SRC in (e.get("rb") or "")}   # keep computed fields on re-crawl
-    existing = [e for e in existing if SRC not in (e.get("rb") or "")]      # replace the previous US crawl
+    scraped = {r.get("url") for r in raw}
+    # Replace the previous US crawl only where this scrape covered the region in full.
+    held = [e for u, e in prev.items() if e.get("rg") not in complete and u not in scraped]
+    existing = [e for e in existing if SRC not in (e.get("rb") or "")] + held
     upa, ppsf = defaultdict(list), defaultdict(list)
     for r in raw:
         if r["kind"] == "land" and r.get("acres") and r["acres"] >= 0.1: upa[r["region"]].append(r["price_usd"] / r["acres"])
@@ -82,7 +97,8 @@ def main():
             for k in CARRY:
                 if k in p and k not in r: r[k] = p[k]
     json.dump(existing + rows, open(PATH, "w"), separators=(",", ":"))
-    print(f"merged {len(rows)} US rows {dict(Counter(r['tp'] for r in rows))}; computing distances...", file=sys.stderr)
+    print(f"merged {len(rows)} US rows {dict(Counter(r['tp'] for r in rows))}, kept {len(held)} held rows "
+          f"from incomplete regions; computing distances...", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
     d = json.load(open(PATH))
     keep, rest = [], []

@@ -3,7 +3,10 @@
 Same gis-csv export as redfin_ma_scrape.py (open, accepts a polygon, 350 rows per
 query, tiles split when they hit the cap), run over a list of coastal and ski
 regions. Pulls vacant land and homes (single-family, condo, townhouse).
-Emits /tmp/redfin_us.json for redfin_us_merge.py.
+Emits /tmp/redfin_us.json for redfin_us_merge.py: {"rows": [...], "complete_regions": [...],
+"failed_regions": [...]}. A region is complete only when every fetch for it
+succeeded; the merge replaces held rows for complete regions only. Exits 2 when
+any fetch failed.
 
 Usage: python3 scripts/redfin_us_scrape.py [region-substring ...]
 """
@@ -82,30 +85,37 @@ def pull(uipt, box):
         if lines and lines[0].startswith("SALE TYPE"):
             return list(csv.DictReader(io.StringIO("\n".join(lines))))
         time.sleep(2)
-    return []
+    return None   # fetch failed: not the same as an empty result
+
 
 def pull_tiled(uipt, box, depth=0):
+    """Rows for the box, and whether every fetch succeeded."""
     rows = pull(uipt, box)
     time.sleep(0.4)
+    if rows is None:
+        return [], False
     if len(rows) >= CAP - 5 and depth < 4:
         w, s, e, n = box; mx = (w + e) / 2; my = (s + n) / 2
-        out = []
+        out, ok = [], True
         for sub in [(w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)]:
-            out += pull_tiled(uipt, sub, depth + 1)
-        return out
-    return rows
+            got, sub_ok = pull_tiled(uipt, sub, depth + 1)
+            out += got; ok = ok and sub_ok
+        return out, ok
+    return rows, True
 
 def num(x):
     try: return float(str(x).replace(",", "").replace("$", ""))
     except Exception: return None
 
 def main(only):
-    out = {}
+    out, complete, failed = {}, [], []
     for name, rkind, box in REGIONS:
         if only and not any(o.lower() in name.lower() for o in only): continue
-        got = Counter()
+        got, region_ok = Counter(), True
         for uipt, kind in KINDS:
-            for r in pull_tiled(uipt, box):
+            rows, ok = pull_tiled(uipt, box)
+            region_ok = region_ok and ok
+            for r in rows:
                 url = next((v for k, v in r.items() if k and k.startswith("URL")), None)
                 price = num(r.get("PRICE")); lat = num(r.get("LATITUDE")); lng = num(r.get("LONGITUDE"))
                 ptype = (r.get("PROPERTY TYPE") or "").strip()
@@ -124,9 +134,15 @@ def main(only):
                     "ptype": ptype,
                 }
                 got[kind] += 1
-        print(f"  {name}: {dict(got)}", file=sys.stderr)
-        json.dump(list(out.values()), open(OUT, "w"))
+        (complete if region_ok else failed).append(name)
+        print(f"  {name}: {dict(got)}" + ("" if region_ok else " FETCH FAILED"), file=sys.stderr)
+        with open(OUT, "w") as f:
+            json.dump({"rows": list(out.values()), "complete_regions": complete, "failed_regions": failed}, f)
     print(f"TOTAL {len(out)} rows {dict(Counter(r['kind'] for r in out.values()))} -> {OUT}", file=sys.stderr)
+    if failed:
+        print(f"fetch failed for {len(failed)} regions, their held rows are kept: {', '.join(failed)}", file=sys.stderr)
+        return 2
+    return 0
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

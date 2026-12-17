@@ -237,6 +237,15 @@ def prepare_feeds(rows):
     return {"counts": Counter(r.get("cf") or "" for r in rows), "rows": slim}
 
 
+def invalidate_preview(path=LISTINGS):
+    """Remove the optional preview beside a full feed that is about to change.
+
+    The app falls back to the full feed when the preview is missing, so this
+    keeps an interrupted refresh or a restored catalogue from showing old picks.
+    """
+    Path(path).with_name("top_picks.json").unlink(missing_ok=True)
+
+
 def write_ranked(rows, path=LISTINGS):
     try:
         preview = prepare_feeds(rows)
@@ -256,6 +265,9 @@ def write_ranked(rows, path=LISTINGS):
         for dest, data in feeds:
             with (Path(tmp) / dest.name).open("w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        # Drop the old preview first. If the full feed is replaced and the
+        # preview write then fails, the app loads the new full feed.
+        invalidate_preview(path)
         for dest, _ in feeds:
             (Path(tmp) / dest.name).replace(dest)
 

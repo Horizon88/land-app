@@ -4,7 +4,9 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
+import digest
 import rank_listings as rk
+import th_daily
 
 
 def plot(i, cf="Thailand", rg="Phuket", usd=None, upm=None, m2=4000, **extra):
@@ -205,6 +207,67 @@ class RankTest(unittest.TestCase):
             self.assertEqual(path.read_text(), "[]")
             self.assertEqual(preview.read_text(), "{}")
             self.assertEqual(set(Path(tmp).iterdir()), {path, preview})
+
+    def test_failed_preview_replace_leaves_no_old_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            preview = path.with_name("top_picks.json")
+            path.write_text("[]")
+            preview.write_text(json.dumps({"counts": {"Japan": 1}, "rows": [plot(0, cf="Japan", rank_tier="top")]}))
+            replace, calls = Path.replace, []
+
+            def fail_second(self, target):
+                calls.append(target)
+                if len(calls) == 2:
+                    raise OSError("interrupted")
+                return replace(self, target)
+
+            rows = market("Thailand", 40, 100)
+            with patch.object(Path, "replace", fail_second), self.assertRaises(OSError):
+                rk.write_ranked(rows, path)
+            self.assertEqual(len(json.loads(path.read_text())), 40)
+            self.assertFalse(preview.exists())
+
+    def test_guard_restore_drops_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            preview = path.with_name("top_picks.json")
+            path.write_text(json.dumps([plot(i) for i in range(10)]))
+            with patch.object(th_daily, "LIST", str(path)):
+                guard = th_daily.Guard()
+                path.write_text("[]")
+                preview.write_text("{}")
+                self.assertTrue(guard.check().startswith("undone"))
+                guard.done()
+            self.assertEqual(len(json.loads(path.read_text())), 10)
+            self.assertFalse(preview.exists())
+
+
+class DigestTest(unittest.TestCase):
+    def ranked(self, score, tier, first_seen="2026-01-01", i=0):
+        return plot(i, rank_score=score, rank_tier=tier, first_seen=first_seen)
+
+    def test_gain_from_below_floor_is_reported(self):
+        # The baseline omits the 29, which is below the storage floor.
+        changes, state = digest.rank_changes([self.ranked(29, "standard")], {}, "2026-02-01")
+        self.assertEqual((changes, state), ([], {"scores": {}, "top": []}))
+        changes, _ = digest.rank_changes([self.ranked(62, "strong")], state, "2026-02-01")
+        self.assertEqual([why for _, why in changes], [f"up from below {digest.RANK_FLOOR}"])
+
+    def test_new_listing_is_not_a_gain(self):
+        state = {"scores": {"0" * 16: 50}, "top": []}
+        changes, _ = digest.rank_changes([self.ranked(62, "strong", "2026-02-02")], state, "2026-02-01")
+        self.assertEqual(changes, [])
+        changes, _ = digest.rank_changes([self.ranked(62, "top", "2026-02-02")], state, "2026-02-01")
+        self.assertEqual([why for _, why in changes], ["entered Top Picks (new listing)"])
+
+    def test_tracked_scores(self):
+        row = self.ranked(62, "strong")
+        _, state = digest.rank_changes([dict(row, rank_score=52)], {}, "2026-02-01")
+        changes, state = digest.rank_changes([row], state, "2026-02-01")
+        self.assertEqual([why for _, why in changes], ["+10 points"])
+        changes, _ = digest.rank_changes([dict(row, rank_score=70, rank_tier="top")], state, "2026-02-01")
+        self.assertEqual([why for _, why in changes], ["entered Top Picks"])
 
 
 if __name__ == "__main__":

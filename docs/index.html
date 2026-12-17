@@ -1641,16 +1641,21 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   document.getElementById('type').onchange=e=>{state.type=e.target.value;render();};
   document.getElementById('distressedOnly').onchange=e=>{state.distressedOnly=e.target.checked;render();};
   document.getElementById('verifiedOnly').onchange=e=>{state.verifiedOnly=e.target.checked;render();};
-  document.getElementById('sort').onchange=e=>{state.sortKey=e.target.value;state.sortAsc=false;render();};
-  document.getElementById('mSort').onchange=e=>{ const [k,asc]=e.target.value.split('|');
-    state.sortKey=k; state.sortAsc=asc==='1'; render(); };
+  // The compact preview carries only these sort fields. Any other key would
+  // compare missing values, so load the full rows before sorting by it.
+  const PREVIEW_SORT_KEYS=new Set(['rank_score','view_score','upa','upm','ac','usd','days_on_market','total_drop_pct','first_seen']);
+  async function setSort(k, asc){
+    if(slim && !PREVIEW_SORT_KEYS.has(k) && !await ensureFull()){ syncSortControls(); return; }
+    state.sortKey=k; state.sortAsc=asc; render();
+  }
+  document.getElementById('sort').onchange=e=>setSort(e.target.value,false);
+  document.getElementById('mSort').onchange=e=>{ const [k,asc]=e.target.value.split('|'); setSort(k,asc==='1'); };
   document.getElementById('showArch').onchange=e=>{state.showArchived=e.target.checked;render();};
 
   // table header sort
   document.querySelectorAll('thead th[data-k]').forEach(th=>{
     th.onclick=()=>{ const k=th.dataset.k==='v'?'view_score':th.dataset.k;
-      if(state.sortKey===k) state.sortAsc=!state.sortAsc; else {state.sortKey=k;state.sortAsc=false;}
-      render(); };
+      setSort(k, state.sortKey===k ? !state.sortAsc : false); };
   });
 
   // ---- map ----
@@ -1894,7 +1899,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const nomBadge = r.nominee ? `<span title="nominee-held · leverage ${r.leverage} · ${r.nominee.hits.join(', ')}" style="cursor:help">🎯</span>` : '';
       const isTH = r.cf==='Thailand';
       return `<tr class="${cls}" data-u="${r.u}">
-        <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass(r.rank_score!=null&&state.sortKey!=='r'?r.rank_score:(state.topPicks||state.hunt)?r._gem:r.r)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):(r.rank_score!=null&&state.sortKey!=='r')?`<span title="rank 0-100, scored against similar listings in the same market (${r.rank_tier})">⭐${r.rank_score}</span>`:(state.topPicks||state.hunt)?`${r._gem!=null?`<span title="gem score (0-100, comparable across countries)">✨${r._gem}</span>`:'—'}`:r.r}${flagBadge}${nomBadge}</td>
+        <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass(state.sortKey==='r'?r.r:r.rank_score!=null?r.rank_score:(state.topPicks||state.hunt)?r._gem:r.r)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):state.sortKey==='r'?(r.r!=null?`<span title="source rating (each source's own scale)">★${r.r}</span>`:'—'):r.rank_score!=null?`<span title="rank 0-100, scored against similar listings in the same market (${r.rank_tier})">⭐${r.rank_score}</span>`:(state.topPicks||state.hunt)?`${r._gem!=null?`<span title="gem score (0-100, comparable across countries)">✨${r._gem}</span>`:'—'}`:r.r}${flagBadge}${nomBadge}</td>
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${r.living_m2||r.m2} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(r.living_m2||r.m2||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
