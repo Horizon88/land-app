@@ -746,9 +746,15 @@ held_tht = [mk("thaihometown_th", 5500001, "https://www.thaihometown.com/land-55
 lst, _, sm = e2e("thaihometown_th", [(THT1, tht_page([tht_a], total="21")), (THT2, tht_page([], total="21"))], held_tht)
 check("Partial: Thaihometown page 2 of 21 listings with no cards is no complete sweep, the unseen row stays",
       "https://www.thaihometown.com/land-5500002" in lst and not sm["thaihometown_th"]["complete"], sm["thaihometown_th"])
+tht_full = tht_page([tht_a] + [tht_a.replace("5500001", str(5510000 + i)) for i in range(19)], total="21")
+for label, page in [("repeated first page", tht_full),
+                    ("empty listing container", tht_page(['<div class="showlisting">Temporarily unavailable</div>'], total="21"))]:
+    lst, _, sm = e2e("thaihometown_th", [(THT1, tht_full), (THT2, page)], held_tht)
+    check(f"Partial: Thaihometown {label} on the advertised last page preserves the unseen row",
+          held_tht[1]["u"] in lst and not sm["thaihometown_th"]["complete"], sm["thaihometown_th"])
 lst, _, sm = e2e("thaihometown_th", [(THT1, tht_page([tht_a], total="21")),
-                                     (THT2, tht_page([tht_a.replace("5500001", "5500002")], total="21"))], held_tht)
-check("Partial: Thaihometown sweep with cards on every page is complete", sm["thaihometown_th"]["complete"]
+                                     (THT2, tht_page([tht_a, tht_a.replace("5500001", "5500002")], total="21"))], held_tht)
+check("Partial: Thaihometown repeated promotion alongside a new listing is complete", sm["thaihometown_th"]["complete"]
       and sm["thaihometown_th"]["rows"] == 2, sm["thaihometown_th"])
 
 td_a = td_card(4400001, "ขายที่ดิน 1 ไร่", "ราคา 1,000,000 บาท", "66", "ภูเก็ต")
@@ -756,6 +762,20 @@ td_b = td_card(4400002, "ขายที่ดิน 2 ไร่", "ราคา
 td_ub = "https://www.teedin108.com/land/view/4400002/"
 held_td = [mk("teedin108_th", 4400001, "https://www.teedin108.com/land/view/4400001/"), mk("teedin108_th", 4400002, td_ub, lat=8.5)]
 store_td = {e["u"]: {"lat": e["lat"], "lon": e["lon"], "shown_thb": e["baht"]} for e in held_td}
+lst, _, sm = e2e("teedin108_th", [(L, td_page([td_a])), (L + "page/50/", td_page([td_a])), (L + "page/100/", td_page([]))],
+                 held_td, ["--max-details", "0", "--head-pages", "2"], store=store_td)
+check("Partial: Teedin108 repeated head page followed by an empty page preserves the unseen row",
+      td_ub in lst and not sm["teedin108_th"]["complete"], sm["teedin108_th"])
+# Count linked listings before filtering rentals. The 50th link makes the following empty page ambiguous.
+td_short = [td_a] + [td_a.replace("4400001", str(4410000 + i)) for i in range(48)]
+lst, _, sm = e2e("teedin108_th", [(L, td_page(td_short + [rent])), (L + "page/50/", td_page(["Temporarily unavailable"]))],
+                 held_td, ["--max-details", "0"], store=store_td)
+check("Partial: Teedin108 layout with no listings after 50 links preserves the unseen row",
+      td_ub in lst and not sm["teedin108_th"]["complete"], sm["teedin108_th"])
+lst, _, sm = e2e("teedin108_th", [(L, td_page(td_short)), (L + "page/50/", td_page([]))],
+                 held_td, ["--max-details", "0"], store=store_td)
+check("Partial: Teedin108 empty page after 49 links verifies the end and permits pruning",
+      td_ub not in lst and sm["teedin108_th"]["complete"], sm["teedin108_th"])
 reordered = td_b.replace('class="row card margin-right-5"', 'class="card row margin-right-5"')
 check("Partial: Teedin108 card with its classes reordered still parses", [c["pid"] for c in t.td_cards(reordered, "land")]
       == ["4400002"])

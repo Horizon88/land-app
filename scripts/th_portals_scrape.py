@@ -49,8 +49,9 @@ price of another source's Thai row. Our own rows already present only get their 
 missing coordinates refreshed: first_seen, price_drops, scores and everything else stay untouched. Our rows
 are only ever removed when the portal had no error and every category finished a complete sweep this run,
 and then only if the sweep kept >= 50 % of the rows we currently hold for that portal. A complete sweep needs a
-verified end: the page count the portal reports on this run, or (Teedin108) a recognised list page that links
-no listing. A cut-off after repeated duplicate pages, an unrecognised page or a page of filtered cards never
+verified end: the page count the portal reports on this run, or (Teedin108) an empty list page immediately
+after a page with fewer than 50 linked listings. Any page of already seen cards makes the sweep partial.
+A cut-off after repeated duplicate pages, an unrecognised page or a page of filtered cards never
 ends a sweep, and neither does a page that cannot be confirmed as read in full: Livinginsider answering with
 another page number, Thaihometown with no cards inside its advertised range, Teedin108 linking listings that
 did not parse as cards. The geo check covers held rows (at their refreshed price) and rows accepted this run,
@@ -613,7 +614,7 @@ def _cat_state(state, portal, cat):
 
 def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, stale_stop=None):
     """Fetch the head pages (newest), then continue from the saved cursor. fetch_page(n) -> (cards, last_page or
-    None[, end[, partial]]); end=True means n is a verified terminal page (a recognised list page with no cards);
+    None[, end[, partial]]); end=True stops the walk and verifies the end only in the absence of a partial reason;
     partial is a reason when the page could not be confirmed as page n read in full (another page served in its
     place, cards that did not parse, an empty page inside the reported range): the walk goes on, but the run is
     no complete sweep.
@@ -651,21 +652,27 @@ def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, sta
             break
         stats["pages"] += 1
         end = bool(rest and rest[0])
-        if len(rest) > 1 and rest[1]:
-            stats.setdefault("partial", []).append(f"page {page_no}: {rest[1]}")
-            log(f"  {name}/{cat} page {page_no}: {rest[1]} (sweep stays partial)")
         if page_no == 1 and not got:
             raise PortalError(f"{name}/{cat}: page 1 parsed to 0 cards")
         if last_page:
             last = st["last_page"] = last_page
         new = [c for c in got if c["pid"] not in ids]
+        partial = rest[1] if len(rest) > 1 else None
+        if got and not new and not partial:
+            partial = "all listing ids already seen this run"
+        if partial:
+            stats.setdefault("partial", []).append(f"page {page_no}: {partial}")
+            log(f"  {name}/{cat} page {page_no}: {partial} (sweep stays partial)")
         ids.update(c["pid"] for c in new)
         cards += new
         if page_no > head_pages:
             st["cursor"] = page_no + 1
             stale = 0 if new else stale + 1
         if end:
-            wrap(page_no - 1 if not got else page_no)
+            if partial:
+                st["cursor"] = 1                                       # retry from the top, no verified last page
+            else:
+                wrap(page_no - 1 if not got else page_no)
             break
         if page_no > head_pages and stale_stop and stale >= stale_stop:
             stats["cutoff"] = f"{stale} pages without new ids at page {page_no}"
@@ -719,10 +726,10 @@ def scrape_thaihometown(f, state, args, deadline, log):
             page = f.get(url, encoding="cp874")
             got, total = tht_cards(page), tht_total(page)
             last = math.ceil(total / 20) if total else None
-            if '<div class="showlisting"' not in page:
-                if n == 1 or not last or n < last:
-                    raise PortalError(f"thaihometown: no cards on page {n} (layout change or throttle page)")
-                return got, last, False, f"no cards on page {n} although the header advertises {total} listings"
+            if '<div class="showlisting"' not in page and (n == 1 or not last or n < last):
+                raise PortalError(f"thaihometown: no cards on page {n} (layout change or throttle page)")
+            if not got:
+                return got, last, False, f"no sale cards parsed on page {n}"
             return got, last
         try:
             cards, st = walk("thaihometown_th", cat, fetch_page, state, args.max_pages, args.head_pages, deadline, log,
@@ -747,8 +754,10 @@ def scrape_teedin108(f, state, args, deadline, log, known):
         if args.categories and cat not in args.categories:
             continue
         provs = {}
+        short_page = None
 
         def fetch_page(n, seg=seg, cat=cat):
+            nonlocal short_page
             url = f"https://www.teedin108.com/{seg}/" if n == 1 else f"https://www.teedin108.com/{seg}/page/{(n - 1) * TD_PER_PAGE}/"
             page = f.get(url)
             here = td_provinces(page, seg)
@@ -758,7 +767,11 @@ def scrape_teedin108(f, state, args, deadline, log, known):
             if not ids:
                 if not here:
                     raise PortalError(f"teedin108: page {n} is not a list page (layout change or error page)")
-                return [], None, True                                   # no listing links at all: a verified end
+                if short_page != n - 1:
+                    return [], None, True, "empty list without a short preceding page"
+                return [], None, True
+            # Count linked ids before filtering rentals, and require consecutive offsets even on cursor jumps.
+            short_page = n if len(ids) < TD_PER_PAGE else None
             skipped = set()
             got = td_cards(page, seg, skipped=skipped)
             missed = ids - skipped - {c["pid"] for c in got}
