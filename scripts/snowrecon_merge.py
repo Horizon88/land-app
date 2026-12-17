@@ -9,12 +9,15 @@ rewrite the rest of the inventory.
 
 The snapshot (data/snowrecon_winners.json) is the input. Refreshing it from
 the private SnowRecon repo is documented in docs/AI_HANDOFF.md.
+North-of-44 and multi-parcel cards come from data/snowrecon_decks.json and
+are rewritten on every run, with the same checks as the snapshot rows.
 """
 import hashlib, json, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
+DECKS_PATH = os.path.join(ROOT, "data", "snowrecon_decks.json")
 CONTEXT_PATH = os.path.join(ROOT, "data", "snowrecon_context.json")
 FOREST_PATH = os.path.join(ROOT, "data", "snowrecon_forest.json")
 # Japan stays on the default deck. US rows keep their data, but a different
@@ -219,6 +222,44 @@ def is_snow(obj):
     return (obj.get("rb") or "").startswith("src:snowrecon")
 
 
+def load_decks():
+    """North-of-44 and multi-parcel cards. Same guards as the snapshot rows."""
+    if not os.path.isfile(DECKS_PATH):
+        return []
+    doc = json.load(open(DECKS_PATH, encoding="utf-8"))
+    cards = doc.get("cards") if isinstance(doc, dict) else doc
+    if not isinstance(cards, list):
+        sys.exit("snowrecon_decks.json has no cards list")
+    rows = []
+    for raw in cards:
+        row = dict(raw)
+        row.pop("decks", None)
+        rows.append(row)
+    blob = json.dumps(rows, ensure_ascii=False)
+    for banned in ("登記", "根抵当", "owner", "Owner", "lien", "所有者"):
+        if banned in blob:
+            sys.exit(f"refusing deck rows: output contains {banned!r}")
+    seen = set()
+    for r in rows:
+        pid = r.get("snowrecon_id") or "?"
+        if r.get("usd") is not None or r.get("upm") is not None or r.get("lp") is not None:
+            sys.exit(f"refusing deck row: {pid} has a price")
+        if r.get("rb") != SRC:
+            sys.exit(f"refusing deck row: {pid} must use {SRC}")
+        if r.get("deck") not in ("north44", "multiparcel"):
+            sys.exit(f"refusing deck row: {pid} has deck {r.get('deck')!r}")
+        if r.get("cf") != "Japan":
+            sys.exit(f"refusing deck row: {pid} is not a Japan card")
+        if not pid or pid in seen:
+            sys.exit(f"refusing deck row: duplicate or missing id {pid}")
+        seen.add(pid)
+        for rel in r.get("imgs") or []:
+            if not os.path.isfile(os.path.join(ROOT, "docs", rel)):
+                sys.exit(f"refusing deck row: {pid} missing {rel}")
+    rows.sort(key=lambda r: (0 if r["deck"] == "north44" else 1, r.get("deck_rank") or 0))
+    return rows
+
+
 def main():
     doc = json.load(open(SNAPSHOT, encoding="utf-8"))
     rows = winners(doc)
@@ -239,6 +280,12 @@ def main():
         sys.exit("Japan rows must stay on the default SnowRecon deck")
     if any(r["rb"] != SRC_US for r in usa):
         sys.exit("US rows must not use the default SnowRecon tag")
+    decks = load_decks()
+    ids = {r.get("snowrecon_id") for r in rows}
+    for r in decks:
+        if r["snowrecon_id"] in ids:
+            sys.exit(f"deck id collides with the snapshot: {r['snowrecon_id']}")
+    rows.extend(decks)
 
     text = open(LISTINGS, encoding="utf-8").read()
     objs = raw_objects(text)
