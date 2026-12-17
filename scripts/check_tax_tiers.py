@@ -16,7 +16,7 @@ for c in ("Portugal", "Canada", "Switzerland"):
     assert e["reasons"][0] == "owner: not good tax", (c, e)
 assert tt.info_for("Austria")["tier"] == 2
 assert tt.tier_for("Thailand") == 1
-for c in ("Japan", "USA"):
+for c in ("Italy", "Japan", "USA"):
     e = tt.info_for(c)
     assert e["tier"] == 1, (c, e)
     assert e["reasons"][0] == tt.NONRESIDENT_SAFE, (c, e)
@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as d:
     assert doc == tt.build(countries, [{"cf": "Thailand"}, {"cf": "Canada"}, {"cf": "Atlantis"}])
     assert doc["schema"] == "tax_tiers_v1"
     assert doc["counts"] == {"tier1_rows": 1, "tier2_rows": 2}
-    assert doc["owner_tier1"] == ["Japan", "USA"]
+    assert doc["owner_tier1"] == ["Italy", "Japan", "USA"]
     for name, e in doc["countries"].items():
         assert e["tier"] == tt.tier_for(name), name
         assert set(e) >= {"tier", "label", "reasons", "abroad", "total10", "foreign", "residency_days", "home_kind"}

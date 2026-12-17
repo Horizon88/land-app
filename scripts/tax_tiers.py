@@ -14,7 +14,7 @@ Rules, per country:
 Overrides (the owner's situation):
   - OWNER_TIER2 (Portugal, Canada, Switzerland: "not good tax"; Austria: owning
     a home there can make you tax-resident): always Tier 2.
-  - OWNER_TIER1 (Japan, USA): always Tier 1. The owner can own property there
+  - OWNER_TIER1 (Japan, USA, Italy): always Tier 1. The owner can own property there
     and stay under ~90 days a year without becoming tax-resident, so the
     resident income-tax rate does not apply.
   - HOME_BASE (Thailand): Tier 1 whatever income_tax.abroad says. The owner
@@ -50,7 +50,7 @@ OWNER_TIER2 = {
     "Austria":     "owner: owning a home there can trigger tax residency",
 }
 NONRESIDENT_SAFE = "non-resident safe (<90 days/yr without triggering tax residency)"
-OWNER_TIER1 = {"Japan": NONRESIDENT_SAFE, "USA": NONRESIDENT_SAFE}
+OWNER_TIER1 = {"Japan": NONRESIDENT_SAFE, "USA": NONRESIDENT_SAFE, "Italy": NONRESIDENT_SAFE}
 HOME_BASE = {"Thailand"}
 # the owner holds an EU passport: no foreign-buyer surcharge or non-EU limits here
 EU = {"Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland",
@@ -100,10 +100,10 @@ def classify(name, c):
                 total10 = round(total10 - foreign, 1)
             oks.append(f"EU passport: no {_pct(foreign)} foreign-buyer surcharge")
             foreign = 0
-        elif "non-EU" in (tax.get("note") or ""):
+        elif "non-EU" in (tax.get("note") or "") or name in OWNER_TIER1:
             oks.append("EU passport: non-EU buyer limits don't apply")
     if name in OWNER_TIER1:
-        oks.append(OWNER_TIER1[name])
+        oks.insert(0, OWNER_TIER1[name])
         if abroad:
             oks.append(f"({_pct(abroad)} on foreign income only if resident)")
     elif name in HOME_BASE:
