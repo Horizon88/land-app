@@ -9,12 +9,15 @@ rewrite the rest of the inventory.
 
 The snapshot (data/snowrecon_winners.json) is the input. Refreshing it from
 the private SnowRecon repo is documented in docs/AI_HANDOFF.md.
+North-of-44 and multi-parcel cards come from data/snowrecon_decks.json and
+are rewritten on every run, with the same checks as the snapshot rows.
 """
 import hashlib, json, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
+DECKS_PATH = os.path.join(ROOT, "data", "snowrecon_decks.json")
 CONTEXT_PATH = os.path.join(ROOT, "data", "snowrecon_context.json")
 FOREST_PATH = os.path.join(ROOT, "data", "snowrecon_forest.json")
 # Japan stays on the default deck. US rows keep their data, but a different
@@ -219,6 +222,81 @@ def is_snow(obj):
     return (obj.get("rb") or "").startswith("src:snowrecon")
 
 
+# Fields the writer and its summary read. Checked before the listings file is replaced.
+_DECK_FIELDS = ("snowrecon_id", "name", "cf", "rb", "deck", "r", "u", "lat", "lon")
+
+
+def load_decks(published_ids):
+    """North-of-44 and multi-parcel cards. Same guards as the snapshot rows.
+
+    A missing file keeps the cards already in the listings. A present file
+    must include every published deck id, except ids named in `retire`.
+    """
+    if not os.path.isfile(DECKS_PATH):
+        return None
+    doc = json.load(open(DECKS_PATH, encoding="utf-8"))
+    if isinstance(doc, dict):
+        cards = doc.get("cards")
+        retire = doc.get("retire") or []
+    else:
+        cards = doc
+        retire = []
+    if not isinstance(cards, list):
+        sys.exit("snowrecon_decks.json has no cards list")
+    if not isinstance(retire, list):
+        sys.exit("snowrecon_decks.json retire must be a list of ids")
+    retire = set(retire)
+    rows = []
+    for raw in cards:
+        if not isinstance(raw, dict):
+            sys.exit("snowrecon_decks.json has a card that is not an object")
+        row = dict(raw)
+        row.pop("decks", None)
+        rows.append(row)
+    blob = json.dumps(rows, ensure_ascii=False)
+    for banned in ("登記", "根抵当", "owner", "Owner", "lien", "所有者"):
+        if banned in blob:
+            sys.exit(f"refusing deck rows: output contains {banned!r}")
+    seen = set()
+    for r in rows:
+        missing = [k for k in _DECK_FIELDS if r.get(k) in (None, "")]
+        pid = r.get("snowrecon_id") or "?"
+        if missing:
+            sys.exit(f"refusing deck row: {pid} missing {', '.join(missing)}")
+        if not isinstance(r.get("r"), (int, float)) or isinstance(r.get("r"), bool):
+            sys.exit(f"refusing deck row: {pid} score is not a number")
+        if not isinstance(r.get("name"), str) or not isinstance(r.get("cf"), str):
+            sys.exit(f"refusing deck row: {pid} name and country must be text")
+        if r.get("usd") is not None or r.get("upm") is not None or r.get("lp") is not None:
+            sys.exit(f"refusing deck row: {pid} has a price")
+        if r.get("rb") != SRC:
+            sys.exit(f"refusing deck row: {pid} must use {SRC}")
+        if r.get("deck") not in ("north44", "multiparcel"):
+            sys.exit(f"refusing deck row: {pid} has deck {r.get('deck')!r}")
+        if r.get("cf") != "Japan":
+            sys.exit(f"refusing deck row: {pid} is not a Japan card")
+        if pid in seen:
+            sys.exit(f"refusing deck row: duplicate id {pid}")
+        seen.add(pid)
+        imgs = r.get("imgs") or []
+        if not isinstance(imgs, list) or not imgs:
+            sys.exit(f"refusing deck row: {pid} has no images")
+        for rel in imgs:
+            if not os.path.isfile(os.path.join(ROOT, "docs", rel)):
+                sys.exit(f"refusing deck row: {pid} missing {rel}")
+        # Same code clean_listings.py will assign, so a later clean does not change it.
+        r["code"] = plot_code(r.get("u") or "", r["cf"])
+    dropped = set(published_ids) - seen - retire
+    if dropped:
+        sys.exit(
+            "refusing to drop published deck cards that are absent from "
+            "snowrecon_decks.json and not listed in retire: "
+            + ", ".join(sorted(dropped))
+        )
+    rows.sort(key=lambda r: (0 if r["deck"] == "north44" else 1, r.get("deck_rank") or 0))
+    return rows
+
+
 def main():
     doc = json.load(open(SNAPSHOT, encoding="utf-8"))
     rows = winners(doc)
@@ -239,15 +317,36 @@ def main():
         sys.exit("Japan rows must stay on the default SnowRecon deck")
     if any(r["rb"] != SRC_US for r in usa):
         sys.exit("US rows must not use the default SnowRecon tag")
-
     text = open(LISTINGS, encoding="utf-8").read()
     objs = raw_objects(text)
+    published = [
+        (raw, obj)
+        for raw, obj in objs
+        if is_snow(obj) and obj.get("deck") in ("north44", "multiparcel")
+    ]
+    published_ids = {obj.get("snowrecon_id") for _, obj in published if obj.get("snowrecon_id")}
+    decks = load_decks(published_ids)
+    if decks is None:
+        # No deck file: leave the published deck cards byte for byte.
+        preserved = [raw for raw, _ in published]
+    else:
+        ids = {r.get("snowrecon_id") for r in rows}
+        for r in decks:
+            if r["snowrecon_id"] in ids:
+                sys.exit(f"deck id collides with the snapshot: {r['snowrecon_id']}")
+        rows.extend(decks)
+        preserved = []
+
     kept = [(raw, obj) for raw, obj in objs if not is_snow(obj)]
     removed = len(objs) - len(kept)
     parts = ["["]
     for i, (raw, _) in enumerate(kept):
         if i:
             parts.append(",")
+        parts.append(raw)
+    written = list(rows)
+    for raw in preserved:
+        parts.append(",")
         parts.append(raw)
     for r in rows:
         parts.append(",")
@@ -259,13 +358,21 @@ def main():
     old_only = "[" + ",".join(raw for raw, obj in objs if not is_snow(obj)) + "]"
     if rebuilt_old != old_only:
         sys.exit("internal error: existing listings were not preserved")
+    # Format the summary before replacing the file. A bad row must not land
+    # in listings.json and then fail while being printed.
+    summary = []
+    for r in written:
+        summary.append(
+            f"  {float(r['r']):5.1f}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}"
+        )
     open(LISTINGS, "w", encoding="utf-8").write(new)
+    extra = len(preserved)
     print(
-        f"snowrecon: removed {removed}, wrote {len(rows)}, total {len(kept) + len(rows)}",
+        f"snowrecon: removed {removed}, wrote {len(written) + extra}, total {len(kept) + len(written) + extra}",
         file=sys.stderr,
     )
-    for r in rows:
-        print(f"  {r['r']:5.1f}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}", file=sys.stderr)
+    for line in summary:
+        print(line, file=sys.stderr)
 
 
 if __name__ == "__main__":

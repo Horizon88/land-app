@@ -92,6 +92,10 @@ jobs:
           python3 scripts/snapshot_history.py
           python3 scripts/price_watch.py || true
 
+      - name: Tax tiers (Top List vs Secondary, from docs/countries.json)
+        run: python3 scripts/tax_tiers.py
+        continue-on-error: true
+
       - name: Digest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -4,8 +4,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import italy_homes as it
+import viewshed
 
 PROV = "properties/veneto/belluno"
+PREFIX = PROV  # Compatibility with callers of the original province fixture.
 TOWN_A, TOWN_B = f"{PROV}/alpha", f"{PROV}/beta"
 URL = f"{it.BASE}/{TOWN_A}/id/"
 
@@ -203,6 +205,18 @@ class ItalyTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.run_site(Site(towns), searches, max_searches=1, budget_minutes=1, cursor=cursor)
         self.assertEqual(cursor.read_text(), "0")
+
+    def test_rescore_after_refresh(self):
+        # Force both detail fetches so this tests carry-over, even for the fixed pin.
+        measured = dict(lp="90000", view_deg=0, view_near_km=None, elev_m=1850, prom_m=220,
+                        pano_deg=0, view_v=2, view_score=45, view_retry=True)
+        self.write([old_row(TOWN_A, 1, lat=46.6, **measured), old_row(TOWN_A, 2, **measured)])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1, 2]), 2)})
+        mine, _ = self.run_site(site)
+        moved, fixed = mine[URL + "1"], mine[URL + "2"]
+        self.assertTrue(set(it.VIEW_CARRY).isdisjoint(moved))
+        self.assertEqual((fixed["pano_deg"], fixed["view_v"], fixed["view_retry"]), (0, 2, True))
+        self.assertEqual(viewshed.rescore_row(fixed), 45)
 
     def test_town_list_must_cover_total(self):
         page = soup('<span class="property-search-sorting__number">10</span>'

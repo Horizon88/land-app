@@ -33,7 +33,12 @@ Usage: python3 scripts/georgia_ski.py
 """
 import html, json, math, os, re, subprocess, sys, time
 
-from listings_update import edit_listings
+if __package__:
+    from .listings_update import edit_listings
+    from .view_fields import VIEW_CARRY
+else:
+    from listings_update import edit_listings
+    from view_fields import VIEW_CARRY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -41,7 +46,8 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 FX = {"USD": 1.0, "EUR": 1.08, "GEL": 0.37}
 # Country-wide house and land feeds (Batumi / Adjara and Guria coast, Kobuleti, Tbilisi outskirts,
 # Kakheti, ...), then the ski-town pages, which repeat some of them (read once).
-FEEDS = ("houses", "land", "gudauri", "bakuriani", "goderdzi", "stepantsminda")
+GEPLACE_TOWNS = ("gudauri", "bakuriani", "goderdzi", "stepantsminda")
+FEEDS = ("houses", "land") + GEPLACE_TOWNS
 PAGE_SIZE = 24
 SKI = "src:georgia-ski"         # rows near a lift (the Georgia ski hunt keys on this prefix)
 COUNTRY = "src:georgia-geplace"  # every other geplace house / plot in Georgia
@@ -50,10 +56,11 @@ AREAS = [("Batumi / Adjara coast", 41.62, 41.64, 25), ("Kobuleti", 41.82, 41.78,
          ("Guria coast", 41.95, 41.76, 20), ("Tbilisi area", 41.72, 44.79, 40), ("Kutaisi area", 42.27, 42.70, 30),
          ("Kakheti", 41.75, 45.70, 60), ("Borjomi", 41.84, 43.39, 20), ("Kazbegi / Stepantsminda", 42.66, 44.64, 25),
          ("Svaneti", 43.05, 42.73, 40), ("Mtskheta-Mtianeti", 42.20, 44.70, 50)]
-RESORTS = [r for r in json.load(open(os.path.join(ROOT, "scripts", "ski_resorts.json"))) if r.get("region") == "GE"]
+with open(os.path.join(ROOT, "scripts", "ski_resorts.json")) as f:
+    RESORTS = [r for r in json.load(f) if r.get("region") == "GE"]
 # measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
-CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "first_seen", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "coast_km", "ski_km", "ski_r", "ski_lifts")
+CARRY = VIEW_CARRY + ("v", "first_seen", "price_drops", "total_drop_pct",
+                      "distress", "distress_breakdown", "code", "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = ("Georgia: foreigners can buy houses, apartments and non-agricultural land freely, in their own name. "
            "Agricultural land: foreigners cannot own it (constitution, 2017; only a Georgian citizen or company). "
            "Property worth USD 150,000+ qualifies for a residence permit. Transfer is a cheap registry fee; "

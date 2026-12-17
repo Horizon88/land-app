@@ -20,7 +20,12 @@ Usage: python3 scripts/cyprus_apits.py [max_pages_per_search]
 """
 import html, os, re, subprocess, sys, time
 
-from listings_update import edit_listings
+if __package__:
+    from .listings_update import edit_listings
+    from .view_fields import VIEW_CARRY
+else:
+    from listings_update import edit_listings
+    from view_fields import VIEW_CARRY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -35,8 +40,8 @@ TYPES = {"villa": ("/property/cyprus/villa", "villa", "villa", None),
          "land": ("/property/cyprus", "land", "land", re.compile(r"(?:Land|Plot)\b"))}
 OWNER = {(tp, t): slug for slug, (_, tp, t, _) in TYPES.items()}
 # measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
-CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "first_seen", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
+CARRY = VIEW_CARRY + ("v", "first_seen", "price_drops", "total_drop_pct",
+                      "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = ("Cyprus: EU citizens buy freely. Non-EU buyers need permission from the District Officer (routine for one home: "
            "one house or apartment, or land up to about 4,000 m2 for a home); transfer fees 3-8% (halved when no VAT is paid), "
            "VAT 19% on new builds (5% for a first home), no annual property tax since 2017.")
