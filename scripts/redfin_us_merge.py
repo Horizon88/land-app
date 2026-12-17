@@ -13,6 +13,11 @@ keeps its held rows, updated where the scrape found them again.
 import gzip, json, os, statistics, subprocess, sys
 from collections import Counter, defaultdict
 
+if __package__:
+    from .view_fields import VIEW_CARRY
+else:
+    from view_fields import VIEW_CARRY
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RAW = "/tmp/redfin_us.json"
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -20,8 +25,14 @@ REST = os.path.join(ROOT, "data", "raw", "redfin_us_rest.json.gz")
 SRC = "src:redfin-us"
 
 # computed by later pipeline steps; copied from the previous crawl so they needn't be recomputed
-CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "first_seen", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "perks", "warn")
+CARRY = VIEW_CARRY + ("first_seen", "price_drops", "total_drop_pct",
+                      "distress", "distress_breakdown", "code", "perks", "warn")
+
+def carry_forward(row, previous):
+    same_pin = previous.get("lat") == row["lat"] and previous.get("lon") == row["lon"]
+    for key in CARRY:
+        if not same_pin and key in VIEW_CARRY: continue
+        if key in previous: row.setdefault(key, previous[key])
 
 def SPECIAL(r):
     """Keep oceanfront (≤1.5 km) and ski-town (≤5 km from a lift) rows."""
@@ -95,9 +106,7 @@ def main():
     existing = [e for e in existing if SRC not in (e.get("rb") or "")] + held
     for r in rows:
         p = prev.get(r["u"])
-        if p:
-            for k in CARRY:
-                if k in p and k not in r: r[k] = p[k]
+        if p: carry_forward(r, p)
     json.dump(existing + rows, open(PATH, "w"), separators=(",", ":"))
     print(f"merged {len(rows)} US rows {dict(Counter(r['tp'] for r in rows))}, kept {len(held)} held rows "
           f"from incomplete regions; computing distances...", file=sys.stderr)

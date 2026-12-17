@@ -1,0 +1,752 @@
+"""Offline checks with synthetic agency HTML (no network). Run python3 scripts/check_pacific_tax_haven.py."""
+import json, os, subprocess, tempfile, unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import pacific_tax_haven as pt
+import check_italy_homes as ci
+import italy_homes as it
+
+soup = lambda h: pt.BeautifulSoup(h, "html.parser")
+ld = lambda j: f'<script type="application/ld+json">{json.dumps(j)}</script>'
+
+def casa(types, title="4.74 Hectares Flat Land for Sale in San Pablo Viejo, David, Chiriqui", price="711000",
+         addr="San Pablo Viejo, David, Chiriqui"):
+    return soup(ld({"@type": "Residence", "name": title, "description": "Flat land.", "address": addr,
+                    "additionalProperty": [{"name": "Property Types", "value": types},
+                                           {"name": "Lot Size (sq.m)", "value": "47,400 SQ. M"},
+                                           {"name": "List Price", "value": price}],
+                    "image": ["https://cdn.example/a.webp"]})
+                + '<div class="ip-ld-content-details-wrapper">$711,000 ID Number: 307994</div>')
+
+def remax(contract="For Sale", kind="Lot/Land", lot="17,836.00 Sq. Mt. - 191,984.92 Sq Ft.", ref="000000"):
+    return soup(ld({"@type": "RealEstateListing", "name": "Lot for Sale in Tola", "identifier": ref,
+                    "offers": {"priceCurrency": "USD", "price": "155,000.00", "availability": "https://schema.org/InStock"},
+                    "about": {"address": {"streetAddress": "Playa Gigante, Tola, Rivas", "addressRegion": "Rivas"}}})
+                + f"""<ul><li><span class="font-weight-bold">Property type:</span> {kind}</li>
+                <li><span class="font-weight-bold">Contract type:</span> {contract}</li>
+                <li><span class="font-weight-bold">Lot size:</span> {lot}</li></ul>
+                <iframe src="https://maps.google.com/maps?q=11.39,-85.95&z=14"></iframe>
+                <img src="https://images.remax-ccamls.com/{ref}/original/1.png">""")
+
+def fn(method="For Sale", price="Offers above VUV 27,000,000"):
+    return soup(f"""<meta property="og:title" content="Pango, (4790) Port Vila Vanuatu - FN">
+        <span class="sale-method">{method}</span><p class="pull-right"><span class="price">{price}</span></p>
+        <div class="detail-bar"><ul><li class="bed"><strong>3</strong></li></ul><h1>Family home in Pango</h1></div>
+        <div class="ld-group"><p><strong>Property Type</strong> House <br /><strong>Property ID</strong> 11618124790
+        <br /><strong>Price</strong> {price} <br /><strong>Land Area</strong> 1,521 sqm (approx)</p></div>
+        <div class="desc">Leasehold title.</div>""")
+
+def ljh(method="For Sale"):
+    return soup(f"""<h2 class='listing-suburb'>EFATE - ID: 85023</h2><h1 class='listing-address'>Undine Bay Lot 80</h1>
+        <div class='listing-headertitle'>Beachfront land</div><h3 class='listing-method'>{method}</h3>
+        <div class='listing-detail currency-convertible' data-base-symbol='VUV' data-base-amount='160000000'>VUV 160,000,000</div>
+        <ul class='property-info'><li class='property-info-item'><div class='property-info-key'>Land Area</div>
+        <div class='property-info-value'>2.5 acres</div></li></ul>""")
+
+def pros(status="New Listing", price="$375,000 FJD"):
+    return soup(ld({"@type": "RealEstateListing", "name": "Oceanview land", "offers": {"price": price},
+                    "about": {"address": {"addressLocality": "Savusavu"},
+                              "additionalProperty": [{"name": "Property Type", "value": "Land"},
+                                                     {"name": "Land Size", "valueReference": {"value": "1.2", "unitText": "hectares"}}]}})
+                + f'<div class="property-status">{status}</div><a href="https://www.google.com/maps?q=-16.79741,179.400779">map</a>')
+
+CARDS = soup("".join(f"""<a href="https://www.professionalsfiji.com/real-estate/property/{i}/nadi-fiji-0/">
+    <div class="details-wrapper"><img src="https://cdn.idashboard.com.au/media/photos/{i}/800.jpg">
+    <div class="property-status"><span>{status}</span></div><div class="info-wrapper"><div class="address">Nadi</div>
+    <div class="price">$1,300,000</div><div class="property-icons"><ul class="bbc"><li class="hidden-lg hidden-md">
+    <span>{kind} -</span></li><li><img alt="Land Size icon"><span>2704 m<sup>2</sup></span></li></ul></div></div></div></a>"""
+    for i, status, kind in ((1, "New Listing", "Land"), (2, "Sold", "Land"), (3, "", "Motel"))))
+
+class ParseTest(unittest.TestCase):
+    def test_prices(self):
+        P = pt.parse_price
+        self.assertEqual(P("$711,000"), (711000, "USD"))
+        self.assertEqual(P("USD $ 155,000.00"), (155000, "USD"))
+        self.assertEqual(P("Offers above VUV 27,000,000"), (27e6, "VUV"))
+        self.assertEqual(P("FJ$ 375,000"), (375000, "FJD"))
+        self.assertEqual(P("$375,000 FJD"), (375000, "FJD"))
+        self.assertEqual(P("$333,000FJD"), (333000, "FJD"))
+        self.assertEqual(P("FJ$1.2m"), (1.2e6, "FJD"))
+        self.assertEqual(P("$1,300,000", "FJD"), (1.3e6, "FJD"))
+        self.assertEqual(P("Offers over $6,000,000 AUD"), (6e6, "AUD"))
+        self.assertEqual(P("US$1.2m"), (1.2e6, "USD"))
+        self.assertIsNone(P("$1,000,000", dollar=None))
+        self.assertEqual(P("Lots from 14,000,000 VUV ($175,000 AUD)"), (14e6, "VUV"))
+        self.assertIsNone(P("Price on application"))
+        self.assertIsNone(P("27,000,000"))     # no currency
+        self.assertEqual(pt.to_usd((27e6, "VUV")), 225000)
+        self.assertEqual(pt.to_usd((375000, "FJD")), 161250)
+
+    def test_areas(self):
+        A = pt.area_m2
+        self.assertEqual(A("1,521 sqm (approx)"), 1521)
+        self.assertEqual(A("124,152 SQ. M"), 124152)
+        self.assertEqual(A("17,836.00 Sq. Mt. - 191,984.92 Sq Ft."), 17836)
+        self.assertEqual(A("191,984.92 Sq Ft."), 17836)
+        self.assertEqual(A("1,189 SQ. FT"), 110)
+        self.assertEqual(A("850 sq ft"), 79)
+        self.assertEqual(A("4.74 Hectares"), 47400)
+        self.assertEqual(A("0.5 ha"), 5000)
+        self.assertEqual(A("30.68 Acres"), 124158)
+        self.assertEqual(A("48641m²"), 48641)
+        self.assertEqual(A("2704 m2"), 2704)
+        self.assertEqual(A("2.548 manzanas"), 17901)
+        self.assertEqual(A("315.00 Sq. Vr."), 220)
+        self.assertIsNone(A("8000m frontage, 12 km to town"))
+
+    def test_rent_and_sold_filtered(self):
+        self.assertEqual(pt.casa_page(casa(["Rentals"], "Casita for Rent in Alto Boquete", "550"), "https://c/l/r/"),
+                         "not for sale")
+        self.assertEqual(pt.casa_page(casa(["Sold Properties", "Land"]), "https://c/l/s/"), "not for sale")
+        # 'rentals' in a sale title (income property) is not a rental
+        c = pt.casa_page(casa(["Homes"], "House for sale with two vacation rentals in Boquete, Chiriqui"), "https://c/l/h/")
+        self.assertEqual(c["tp"], "house")
+        self.assertEqual(pt.remax_page(remax("For Rent"), "https://r/nicaragua/tola/lot-002883465044"), "not for sale")
+        self.assertEqual(pt.fn_page(fn("Sold"), "https://f/buy-residential-real-estate/house-pango-11618124790"), "not for sale")
+        self.assertEqual(pt.ljh_page(ljh("Under Contract"), "https://l/Listing.aspx?Id=x"), "not for sale")
+        self.assertEqual(pt.pf_page(pros("Sold"), "https://p/real-estate/property/1/x/"), "not for sale")
+        self.assertEqual(pt.pf_page(pros("", "Under Contract"), "https://p/real-estate/property/1/x/"), "not for sale")
+        under = soup("<html><body><nav>Home Buying Sold</nav><div>Under Contract</div><h1>Dream Cove</h1></body></html>")
+        self.assertEqual(pt.ljh_page(under, "https://l/Listing.aspx?Id=y"), "not for sale")
+        self.assertEqual(pt.casa_page(casa(["Commercial"], "Office for sale in David, Chiriqui"), "https://c/l/o/"),
+                         "commercial")
+        cards = dict(pt.pf_cards(CARDS))
+        self.assertEqual(cards["https://www.professionalsfiji.com/real-estate/property/2/nadi-fiji-0/"], "not for sale")
+        self.assertEqual(cards[pt.PF + "/real-estate/property/3/nadi-fiji-0/"], "commercial")
+        card = cards["https://www.professionalsfiji.com/real-estate/property/1/nadi-fiji-0/"]
+        self.assertEqual((card["price"], card["plot_m2"], card["approx"], card["region"]), ((1.3e6, "FJD"), 2704, True, "Western"))
+
+    def test_sources(self):
+        c = pt.casa_page(casa(["David Lots &amp; Lands", "Land"]), "https://casasolution.com/listings/x/")
+        self.assertEqual((c["id"], c["tp"], c["usd"], c["plot_m2"], c["town"], c["region"], c["side"], c["approx"]),
+                         ("307994", "land", 711000, 47400, "San Pablo Viejo", "Chiriqui", "Pacific", True))
+        c = pt.casa_page(casa(["Bocas Land"], "Lot for Sale in Isla Colon, Bocas del Toro", addr="Isla Colon, Bocas del Toro"), "https://c/l/b/")
+        self.assertEqual(c["side"], "Caribbean")
+        c = pt.remax_page(remax(), "https://www.remax-nicaragua.com/nicaragua/tola/lot-002883465044")
+        self.assertEqual((c["usd"], c["plot_m2"], c["lat"], c["approx"], c["side"], c["town"]),
+                         (155000, 17836, 11.39, False, "Pacific", "Tola"))
+        c = pt.fn_page(fn(), "https://www.firstnationalvanuatu.com/buy-residential-real-estate/house-pango-4790-port-vila-vanuatu-11618124790")
+        self.assertEqual((c["id"], c["tp"], c["usd"], c["plot_m2"], c["beds"], c["town"], c["region"], c["approx"]),
+                         ("11618124790", "house", 225000, 1521, 3, "Pango", "Shefa", True))
+        c = pt.ljh_page(ljh(), "https://www.ljhooker.vu/Listing.aspx?Id=x")
+        self.assertEqual((c["id"], c["tp"], c["price"], c["plot_m2"], c["lat"]), ("85023", "land", (160e6, "VUV"), 10117, -17.53))
+        page = ljh()
+        page.select_one(".listing-detail").string = "Offers over $1,000,000"     # bare $: use the VUV base amount
+        self.assertEqual(pt.ljh_page(page, "https://www.ljhooker.vu/Listing.aspx?Id=x")["price"], (160e6, "VUV"))
+        c = pt.pf_page(pros(), "https://www.professionalsfiji.com/real-estate/property/1439182/savusavu-fiji-0/")
+        self.assertEqual((c["id"], c["usd"], c["plot_m2"], c["lon"], c["approx"], c["region"]),
+                         ("1439182", 161250, 12000, 179.400779, False, "Northern"))
+
+    def test_contacts_scrubbed(self):
+        d = pt.blurb("Flat land near town. PRICE: $375,000 FJD. To book a tour, contact the agent at +000 000 0000 "
+                     "or Horizon88@users.noreply.github.com! Power is on site.")
+        self.assertEqual(d, "Flat land near town. PRICE: $375,000 FJD. Power is on site.")
+        kept = "Built 2019-2020 on 1,521 sqm. Listing ID 00000000, VUV 27000000."
+        for contact in ("Call 0000-0000.", "Call 0000 0000.", "WhatsApp 00000000.", "Tel: 000 0000."):
+            self.assertEqual(pt.blurb(f"{kept} {contact}"), kept)
+
+    def test_ljh_description_only_fills_unknown_types(self):
+        page = ljh()
+        page.select_one(".listing-address").string = "Efate"
+        page.select_one(".listing-headertitle").string = "Ocean views"
+        page.append(soup('<div class="listing-description">This land is on Efate.</div>'))
+        url = pt.LJH + "/Listing.aspx?Id=1"
+        self.assertEqual(pt.ljh_page(page, url)["tp"], "land")
+        page.select_one(".property-info-key").string = "Property Type"
+        page.select_one(".property-info-value").string = "Commercial"
+        self.assertEqual(pt.ljh_page(page, url), "commercial")
+
+    def test_dedupe(self):
+        c = dict(id="1", tp="land", usd=150400, plot_m2=1000, town="Pango")
+        rows = [("fn-vanuatu", c), ("fn-vanuatu", dict(c, usd=1)),          # same id twice
+                ("fn-vanuatu", dict(c, id="2")),                            # identical lot, same agency: kept
+                ("ljhooker-vu", dict(c, id="9", usd=150200, town="PANGO")),  # cross-listing: dropped
+                ("ljhooker-vu", dict(c, id="8", usd=150300, plot_m2=1003)),  # same lot, area rounded: dropped
+                ("ljhooker-vu", dict(c, id="1", usd=900000))]                # same id, other source: kept
+        self.assertEqual([(k, r["id"]) for k, r in pt.dedupe(rows)],
+                         [("fn-vanuatu", "1"), ("fn-vanuatu", "2"), ("ljhooker-vu", "1")])
+
+    def test_dedupe_requires_country_and_identifying_fields(self):
+        c = dict(id="1", tp="land", usd=150400, plot_m2=1000, town="San Carlos")
+        rows = [("casasolution", dict(c, lat=8.48, lon=-79.95)), ("remax-ni", dict(c, lat=11.12, lon=-84.78))]
+        self.assertEqual(pt.dedupe(rows), rows)
+        for missing in ({"plot_m2": None}, {"town": " "}, {"usd": None}, {"tp": None}, {"id": ""}):
+            rows = [(k, dict(c, **missing)) for k in ("fn-vanuatu", "ljhooker-vu")]
+            self.assertEqual(pt.dedupe(rows), rows)
+        rows = [("fn-vanuatu", dict(c, id=None)), ("fn-vanuatu", dict(c, id=""))]
+        self.assertEqual(pt.dedupe(rows), rows)
+
+class FijiFallbackTest(unittest.TestCase):
+    def test_search_cards_when_details_time_out(self):
+        urls = [f"https://www.professionalsfiji.com/real-estate/property/{i}/nadi-fiji-0/" for i in (1, 2, 3)]
+        class Fake:
+            stats = None
+            def get_bytes(self, url):
+                if "sitemap" in url:
+                    return ("<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>").encode()
+            def get(self, url):
+                if "/search/" in url: return CARDS
+                raise pt.requests.Timeout("read timed out")
+        cache = {}
+        rows, rep, st = pt.scrape("pros-fiji", Fake(), cache, 0, 10, "2026-12-17")
+        self.assertEqual((rep["mode"], rep["errors"], [r["id"] for r in rows]), ("search fallback", 3, ["1"]))
+        self.assertEqual(rep["skipped"], {"not for sale": 1, "commercial": 1})
+        self.assertEqual(set(cache), set(urls))
+        self.assertEqual(st["thin"], {urls[0]})
+
+def fresh(rows, **status):
+    """merge() input for one source; complete unless told otherwise."""
+    return {"rows": rows, "complete": True, "listed": None, "removed": set(), "thin": set(), **status}
+
+def row_of(key, c):
+    return pt.to_row(key, pt.candidate(pt.SOURCES[key][1], **c), "2026-12-17")
+
+LAND = dict(id="1", u="https://www.firstnationalvanuatu.com/buy-rural-real-estate/x-1", title="Land in Pango", tp="land",
+            t="land", price=(24e6, "VUV"), beds=None, living_m2=None, plot_m2=2000, town="Pango", region="", desc="",
+            imgs=[], places=("Pango",))
+
+class HeldRows(unittest.TestCase):
+    """A listings.json with four First National rows and one other source's row."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.path = self.dir / "listings.json"
+        self.other = {"u": "other", "rb": "src:realtor-vu", "cf": "Vanuatu"}
+        self.old = [{"u": f"https://f/{i}", "rb": "src:pacific-fn-vanuatu", "lat": -17.776, "lon": 168.29,
+                     "first_seen": "2026-01-01", "view_score": 61} for i in range(4)]
+        self.path.write_text(json.dumps(self.old + [self.other]))
+
+class MergeTest(HeldRows):
+
+    def test_report_cannot_overwrite_listings(self):
+        before = self.path.read_bytes()
+        link, hard = self.dir / "link", self.dir / "hard"
+        link.symlink_to(self.path)
+        os.link(self.path, hard)
+        for out in (self.path, link, hard, os.path.relpath(self.path)):
+            with self.subTest(out=out), patch.object(pt, "Fetcher") as fetcher, patch("sys.stderr"):
+                with self.assertRaises(SystemExit) as e:
+                    pt.main(["--dry-run", "--listings", str(self.path), "--out", str(out)])
+                self.assertEqual(e.exception.code, 2)
+                fetcher.assert_not_called()
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_zero_rows_keeps_existing(self):
+        pt.merge(str(self.path), {"fn-vanuatu": fresh([]), "ljhooker-vu": fresh([])}, "2026-12-17")
+        self.assertEqual(json.loads(self.path.read_text()), self.old + [self.other])
+        one = row_of("fn-vanuatu", dict(LAND, u="https://f/0"))      # 1 row vs 4 held: below KEEP_SHARE
+        pt.merge(str(self.path), {"fn-vanuatu": fresh([one])}, "2026-12-17")
+        d = json.loads(self.path.read_text())
+        self.assertEqual([r["u"] for r in d], [self.other["u"]] + [r["u"] for r in self.old])
+        self.assertEqual((d[1]["name"], d[1]["first_seen"]), ("Land in Pango", "2026-01-01"))
+        self.assertEqual(d[2:], self.old[1:])
+
+    def test_replace_and_carry(self):
+        rows = [row_of("fn-vanuatu", dict(LAND, id=str(i), u=f"https://f/{i}", plot_m2=1000 + i)) for i in range(3)]
+        pt.merge(str(self.path), {"fn-vanuatu": fresh(rows)}, "2026-12-17")
+        d = json.loads(self.path.read_text())
+        self.assertEqual(d[0], self.other)
+        self.assertEqual([r["u"] for r in d[1:]], ["https://f/0", "https://f/1", "https://f/2"])
+        self.assertEqual((d[1]["first_seen"], d[1]["view_score"]), ("2026-01-01", 61))   # pin unchanged
+
+    def test_main_dry_run_and_blocked_source(self):
+        def blocked(f): raise pt.Blocked("HTTP 403 on https://x/sitemap.xml")
+        out = self.dir / "sample.json"
+        with patch.dict(pt.SOURCES, {"fn-vanuatu": pt.SOURCES["fn-vanuatu"][:4] + (blocked, pt.fn_page)}):
+            got, r, st = pt.scrape("fn-vanuatu", pt.Fetcher(), {}, 0, 5, "2026-12-17")
+        self.assertEqual((got, r["blocked"], st["complete"]), ([], "HTTP 403 on https://x/sitemap.xml", False))
+        # a blocked source merges nothing and keeps its old rows; a dry run never touches listings.json
+        pt.merge(str(self.path), {"fn-vanuatu": {**st, "rows": got}}, "2026-12-17")
+        pt.main(["--countries", "none", "--dry-run", "--out", str(out), "--listings", str(self.path)])
+        self.assertEqual(json.loads(self.path.read_text()), self.old + [self.other])
+        self.assertEqual(json.loads(out.read_text())["rows"], [])
+
+TODAY = "2026-12-17"
+FN_URLS = [f"https://f/{i}" for i in range(4)]
+
+def fake_fn(urls):
+    """fn-vanuatu SOURCES entry enumerating urls, every page a fresh LAND listing titled 'Fresh <n>'."""
+    page = lambda s, u: pt.candidate("Vanuatu", **dict(LAND, id=u[-1], u=u, title=f"Fresh {u[-1]}"))
+    return pt.SOURCES["fn-vanuatu"][:4] + (lambda f: [(u, "lm1") for u in urls], page)
+
+class Pages:
+    """Fetcher stand-in: url -> soup, None (404) or an exception to raise; the rest are ordinary pages."""
+    stats = None
+    def __init__(self, pages=None): self.pages, self.seen = pages or {}, []
+    def get_bytes(self, url): return self.get(url)
+    def get(self, url):
+        self.seen.append(url)
+        v = self.pages.get(url, soup("<p>ok</p>"))
+        if isinstance(v, Exception): raise v
+        return v
+
+class PartialRunTest(HeldRows):
+    """Only a complete refresh may drop rows it didn't see; partial runs drop confirmed removals only."""
+    def run_fn(self, pages, cache, urls=FN_URLS, max_per_source=0):
+        with patch.dict(pt.SOURCES, {"fn-vanuatu": fake_fn(urls)}):
+            got, rep, st = pt.scrape("fn-vanuatu", pages, cache, max_per_source, max_per_source or 10, TODAY)
+        pt.merge(str(self.path), {"fn-vanuatu": fresh([pt.to_row("fn-vanuatu", c, TODAY) for c in got],
+                                                      **{k: st[k] for k in ("complete", "listed", "removed", "thin")})}, TODAY)
+        d = json.loads(self.path.read_text())
+        return st, {r["u"]: r.get("name") for r in d if r["rb"] == "src:pacific-fn-vanuatu"}
+
+    def warm(self):
+        page = fake_fn(FN_URLS)[5]
+        return {u: pt.entry("lm1", TODAY, page(None, u)) for u in FN_URLS}
+
+    def test_block_on_third_detail_cold_cache(self):
+        pages = Pages({"https://f/2": pt.Blocked("HTTP 429 on https://f/2")})
+        st, names = self.run_fn(pages, {})
+        self.assertEqual(pages.seen, FN_URLS[:3])
+        self.assertFalse(st["complete"])
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/1": "Fresh 1", "https://f/2": None, "https://f/3": None})
+
+    def test_max_per_source_warm_cache(self):
+        cache = self.warm()
+        st, names = self.run_fn(Pages(), cache, max_per_source=2)
+        self.assertEqual((st["complete"], st["listed"]), (False, None))
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/1": "Fresh 1", "https://f/2": None, "https://f/3": None})
+        self.assertEqual(set(cache), set(FN_URLS))      # nothing pruned
+
+    def test_html_error_page_or_short_sitemap_keeps_cache(self):
+        urls = [f"{pt.PF}/real-estate/property/{i}/nadi-fiji-0/" for i in range(4)]
+        cache = {u: pt.entry(None, TODAY, "gone (404)") for u in urls}
+        error = Pages({pt.PF + "/wp-sitemap-realestate-sales-1.xml": b"<html><title>Oops</title><p>Try later</p></html>"})
+        got, rep, st = pt.scrape("pros-fiji", error, cache, 0, 10, TODAY)
+        self.assertTrue(rep["blocked"].startswith("enumeration failed"))
+        self.assertEqual((got, set(cache), st["listed"], st["removed"]), ([], set(urls), None, set()))
+        short = Pages({pt.PF + "/wp-sitemap-realestate-sales-1.xml": f"<urlset><url><loc>{urls[0]}</loc></url></urlset>".encode()})
+        got, rep, st = pt.scrape("pros-fiji", short, cache, 0, 10, TODAY)     # 1 URL vs 4 cached
+        self.assertEqual((set(cache), st["listed"], st["complete"]), (set(urls), None, False))
+
+    def test_partial_run_applies_confirmed_removals_only(self):
+        pages = Pages({"https://f/1": None, "https://f/3": pt.requests.Timeout("read timed out")})
+        st, names = self.run_fn(pages, {})
+        self.assertEqual((st["complete"], st["removed"]), (False, {"https://f/1"}))
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/2": "Fresh 2", "https://f/3": None})
+
+    def test_legacy_skips_retry_even_with_unchanged_lastmod(self):
+        reasons = ("commercial or unknown type", "no price or location", "robots.txt disallows")
+        cache = self.warm()
+        for u, why in zip(FN_URLS, reasons):
+            cache[u] = pt.entry("lm1", TODAY, why)
+        pages = Pages(dict.fromkeys(FN_URLS, pt.requests.Timeout()))
+        st, names = self.run_fn(pages, cache)
+        self.assertEqual((pages.seen, st["complete"], st["removed"]), (FN_URLS[:3], False, set()))
+        self.assertEqual(set(names), set(FN_URLS))
+        st, names = self.run_fn(Pages(), cache)
+        self.assertTrue(st["complete"])
+        self.assertTrue(all(names.values()))
+
+    def test_complete_refresh_drops_delisted(self):
+        cache = self.warm()
+        pages = Pages()
+        st, names = self.run_fn(pages, cache, urls=FN_URLS[:3])
+        self.assertEqual((pages.seen, st["complete"]), ([], True))
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/1": "Fresh 1", "https://f/2": "Fresh 2"})
+        self.assertEqual(set(cache), set(FN_URLS[:3]))
+
+    def test_listed_by_another_source_is_removed(self):
+        page = fake_fn(FN_URLS)[5]
+        ljh = pt.SOURCES["ljhooker-vu"][:4] + (lambda f: [("https://l/9", None)], lambda s, u: dict(page(s, "https://f/3"), u=u))
+        real = pt.scrape
+        def scrape(key, f, c, *a):
+            pages = Pages({"https://f/0": pt.Blocked("HTTP 429"), "https://l/9": soup("<p>ok</p>")})
+            if key == "ljhooker-vu": return real(key, pages, c, *a)
+            return [page(None, "https://f/3")], {}, {"complete": False, "listed": None, "removed": set(), "thin": set()}
+        with patch.dict(pt.SOURCES, {"ljhooker-vu": ljh}), patch.object(pt, "scrape", scrape), \
+                patch.object(pt, "publish", lambda p, fr, t: self.assertEqual(fr["ljhooker-vu"]["removed"], {"https://l/9"}) or {}):
+            pt.main(["--countries", "vu", "--listings", str(self.path), "--cache", str(self.dir / "cache.json")])
+
+class FijiCardsTest(HeldRows):
+    def test_cards_fill_gaps_and_keep_details(self):
+        urls = [f"https://www.professionalsfiji.com/real-estate/property/{i}/nadi-fiji-0/" for i in (1, 2, 3, 4)]
+        detail = pt.pf_page(pros(), urls[0])                         # pinned, Savusavu
+        cache = {urls[0]: pt.entry("2026-12-01", "2026-12-01", detail)}
+        class Fake:
+            stats = None
+            def get_bytes(self, url):
+                if "sitemap" in url:     # urls[0] has a newer lastmod, so it's due for a refetch too
+                    return ("<urlset>" + "".join(f"<url><loc>{u}</loc><lastmod>2026-12-16</lastmod></url>"
+                                                    for u in urls) + "</urlset>").encode()
+            def get(self, url):
+                if "/search/" in url: return CARDS
+                raise pt.requests.Timeout("read timed out")
+        got, rep, st = pt.scrape("pros-fiji", Fake(), cache, 0, 10, TODAY)
+        self.assertEqual(rep["mode"], "search fallback")
+        self.assertEqual(cache[urls[0]]["c"], detail)                # not replaced by the Nadi card
+        self.assertNotIn("card", cache[urls[0]])
+        self.assertEqual([(c["title"], c["lat"], c["approx"]) for c in got], [("Oceanview land", -16.79741, False)])
+        self.assertEqual(st["thin"], {urls[0]})
+        self.assertEqual((cache[urls[1]]["card"], cache[urls[1]]["why"]), (True, "not for sale"))
+        self.assertNotIn(urls[3], cache)                             # no card: still a gap, not a removal
+        self.assertFalse(st["complete"])
+        for u in urls[:3]:                                           # all still due for a detail fetch
+            self.assertTrue(pt.stale(cache[u], "2026-12-16", TODAY))
+
+    def test_card_row_never_replaces_held_row(self):
+        u = "https://www.professionalsfiji.com/real-estate/property/1/nadi-fiji-0/"
+        held = {"u": u, "rb": "src:pacific-pros-fiji", "name": "Oceanview land", "lat": -16.79741, "lon": 179.400779,
+                "loc_approx": False, "first_seen": "2026-01-01", "view_score": 70, "elev_m": 40}
+        self.path.write_text(json.dumps([held]))
+        card = dict(dict(pt.pf_cards(CARDS))[u])
+        pt.merge(str(self.path), {"pros-fiji": fresh([pt.to_row("pros-fiji", card, TODAY)], thin={u})}, TODAY)
+        self.assertEqual(json.loads(self.path.read_text()), [held])
+
+def ljh_results(ids=(), end=False):
+    """A Buying.aspx results page with listing cards for ids, or the past-the-end page."""
+    cards = "".join(f'<a class="card listing-card" href="/Listing.aspx?Id={i}">ID: {i}</a>' for i in ids)
+    return soup(f'<div id="ucListings" class="listings listings-container cards">{cards}'
+                + ('<div class="no-listings">Sorry, no listings found.</div>' if end else "") + "</div>")
+
+class LJHPaginationTest(unittest.TestCase):
+    """Only a genuine end of Buying.aspx results makes a whole enumeration; an error page mid-way is partial."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "listings.json"
+        self.urls = [f"{pt.LJH}/Listing.aspx?Id={i}" for i in range(40)]
+        page = lambda u: pt.candidate("Vanuatu", **dict(LAND, id=u.rsplit("=", 1)[1], u=u))
+        self.cache = {u: pt.entry(None, TODAY, page(u)) for u in self.urls}
+        self.held = [dict(pt.to_row("ljhooker-vu", self.cache[u]["c"], TODAY), first_seen="2026-01-01", view_score=61)
+                     for u in self.urls]
+        self.path.write_text(json.dumps(self.held))
+
+    def pages(self, third):
+        return Pages({f"{pt.LJH}/Buying.aspx": ljh_results(range(10)),
+                      f"{pt.LJH}/Buying.aspx?Page=2": ljh_results(range(10, 20)), f"{pt.LJH}/Buying.aspx?Page=3": third})
+
+    def run_ljh(self, third):
+        got, rep, st = pt.scrape("ljhooker-vu", self.pages(third), self.cache, 0, 10, TODAY)
+        merged = pt.merge(str(self.path), {"ljhooker-vu": fresh([pt.to_row("ljhooker-vu", c, TODAY) for c in got],
+                                                                **{k: st[k] for k in ("complete", "listed", "removed", "thin")})}, TODAY)
+        return rep, st, merged, json.loads(self.path.read_text())
+
+    def test_error_pages_mid_pagination_keep_rows(self):
+        for third in (soup("<html><title>Server busy</title><p>Try again later</p></html>"), None,
+                      soup('<div id="ucListings" class="listings-container"></div>')):     # 200 error, 404, empty grid
+            rep, st, merged, d = self.run_ljh(third)
+            self.assertEqual((rep["enumerated"], rep["complete"], st["listed"]), (20, False, None))
+            self.assertEqual(set(self.cache), set(self.urls))            # nothing pruned
+            self.assertEqual(merged, {})
+            self.assertEqual(d, self.held)                               # first_seen and view_score kept
+
+    def test_first_page_error_fails_enumeration(self):
+        got, rep, st = pt.scrape("ljhooker-vu", Pages({f"{pt.LJH}/Buying.aspx": None}), self.cache, 0, 10, TODAY)
+        self.assertTrue(rep["blocked"].startswith("enumeration failed"))
+        self.assertEqual((got, set(self.cache)), ([], set(self.urls)))
+
+    def test_repeats_are_partial_with_or_without_next(self):
+        repeat = ljh_results(range(10, 20))
+        for page in (repeat, soup(str(repeat) + '<a rel="next" href="?Page=4">Next</a>')):
+            rep, st, merged, d = self.run_ljh(page)
+            self.assertEqual((rep["enumerated"], rep["complete"], st["listed"]), (20, False, None))
+            self.assertEqual((set(self.cache), merged, d), (set(self.urls), {}, self.held))
+
+    def test_genuine_end_is_complete(self):
+        rep, st, merged, d = self.run_ljh(ljh_results(end=True))
+        self.assertEqual((rep["enumerated"], rep["complete"]), (20, True))
+        self.assertEqual(set(self.cache), set(self.urls[:20]))
+        self.assertEqual(merged, {"ljhooker-vu": (20, 40)})
+        self.assertEqual([r["u"] for r in d], self.urls[:20])
+
+    def test_page_limit_is_cut_short(self):
+        pages = Pages({f"{pt.LJH}/Buying.aspx" + (f"?Page={n}" if n > 1 else ""): ljh_results([n])
+                       for n in range(1, pt.LJH_PAGES + 1)})
+        with self.assertRaises(pt.CutShort) as e:
+            pt.ljh_urls(pages)
+        self.assertEqual(len(e.exception.urls), pt.LJH_PAGES)
+
+class Resp:
+    def __init__(self, code, body=""): self.status_code, self.text, self.content = code, body, body.encode()
+    def raise_for_status(self):
+        if self.status_code >= 400: raise pt.requests.HTTPError(str(self.status_code))
+
+RX = "https://www.remax-nicaragua.com"
+RX_URLS = [f"{RX}/nicaragua/tola/lot-{i:06d}" for i in range(4)]
+RX_SITEMAP = "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in RX_URLS) + "</urlset>"
+
+class DetailRefreshTest(HeldRows):
+    def setUp(self):
+        super().setUp()
+        self.cache = self.dir / "cache.json"
+        self.details = {}
+        for i, u in enumerate(RX_URLS):
+            detail = pt.remax_page(remax(ref=str(i)), u)
+            self.details[u] = pt.entry(None, "2026-01-01", detail)
+        self.original_cache = json.dumps({"remax-ni": self.details})
+        self.cache.write_text(self.original_cache)
+        self.held = [dict(pt.to_row("remax-ni", e["c"], TODAY), name="Held", view_score=61)
+                     for e in self.details.values()]
+        self.path.write_text(json.dumps(self.held))
+
+    def refresh(self, responses, xml=RX_SITEMAP):
+        pages = Pages({RX + "/sitemap.xml": xml.encode(), **responses})
+        with patch.object(pt, "Fetcher", return_value=pages), patch.object(pt.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            report = pt.main(["--countries", "ni", "--listings", str(self.path), "--cache", str(self.cache)])
+        return report["remax-ni"], pages.seen[1:]
+
+    def check_preserved(self):
+        self.assertEqual(json.loads(self.path.read_text()), self.held)
+        self.assertEqual(json.loads(self.cache.read_text()), json.loads(self.original_cache))
+
+    def test_missing_price_keeps_good_details_and_retries(self):
+        missing = soup(str(remax()).replace("155,000.00", ""))
+        self.assertIsNone(pt.remax_page(missing, RX_URLS[0]))
+        report, seen = self.refresh(dict.fromkeys(RX_URLS, missing))
+        self.assertEqual((report["complete"], seen, report["skipped"]), (False, RX_URLS, {"no price or location": 4}))
+        self.check_preserved()
+        report, seen = self.refresh({RX_URLS[0]: missing, RX_URLS[1]: pt.Blocked("HTTP 429")})
+        self.assertEqual((report["blocked"], seen), ("HTTP 429", RX_URLS[:2]))
+        self.check_preserved()
+        good = {u: remax(ref=str(i)) for i, u in enumerate(RX_URLS)}
+        report, seen = self.refresh(good)
+        self.assertEqual((report["complete"], seen, report["rows"]), (True, RX_URLS, 4))
+        self.assertTrue(all(r["name"] == "Lot for Sale in Tola" for r in json.loads(self.path.read_text())))
+
+    def test_denied_and_timed_out_details_are_unresolved(self):
+        failed = dict.fromkeys(RX_URLS, pt.requests.Timeout())
+        failed[RX_URLS[0]] = pt.Disallowed("denied")
+        report, seen = self.refresh(failed)
+        self.assertEqual((report["complete"], report["fetched"], report["errors"], seen), (False, 0, 3, RX_URLS))
+        self.check_preserved()
+
+    def test_unknown_availability_is_not_a_sale(self):
+        page = soup(str(remax()).replace("InStock", "Unknown"))
+        report, _ = self.refresh(dict.fromkeys(RX_URLS, page))
+        self.assertEqual((report["complete"], report["skipped"]), (False, {"unknown availability": 4}))
+        self.check_preserved()
+
+    def test_unknown_type_and_missing_location_are_retried_but_sold_and_commercial_leave(self):
+        self.cache.write_text("{}")
+        unknown = soup(str(remax(kind="Other")).replace("Lot for Sale", "For Sale"))
+        unplaced = remax()
+        unplaced.iframe.decompose()
+        unplaced = soup(str(unplaced).replace("Tola", "Unknown").replace("Rivas", "Unknown"))
+        urls = [u.replace("/tola/", "/unknown/") for u in RX_URLS]
+        self.path.write_text(json.dumps([dict(r, u=u) for r, u in zip(self.held, urls)]))
+        pages = dict(zip(urls, [unknown, unplaced, remax("Sold"), remax(kind="Commercial")]))
+        xml = RX_SITEMAP.replace("/tola/", "/unknown/")
+        report, _ = self.refresh(pages, xml)
+        self.assertFalse(report["complete"])
+        self.assertEqual([r["u"] for r in json.loads(self.path.read_text())], urls[:2])
+        self.assertEqual(self.refresh(pages, xml)[1], urls[:2])
+
+    def test_truncated_sitemap_cannot_prune(self):
+        partial = "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in RX_URLS[:2])
+        report, seen = self.refresh({}, partial)
+        self.assertTrue(report["blocked"].startswith("enumeration failed"))
+        self.assertEqual((report["complete"], seen), (False, []))
+        self.check_preserved()
+
+    def test_xml_index_and_children_must_be_complete(self):
+        index = pt.CASA_INDEX
+        child = pt.urljoin(index, "/aios-listings-sitemap.xml")
+        url = pt.urljoin(index, "/listings/lot/")
+        idx = f'<sitemapindex xmlns="urn:test"><sitemap><loc>{child}</loc></sitemap></sitemapindex>'.encode()
+        data = f'<urlset xmlns="urn:test"><url><loc>{url}</loc><lastmod>new</lastmod></url></urlset>'.encode()
+        self.assertEqual(pt.casa_urls(Pages({index: idx, child: data})), [(url, "new")])
+        for i, d in ((idx[:-1], data), (idx, data[:-1]), (idx, b"<urlset><url/></urlset>")):
+            with self.assertRaises(ValueError):
+                pt.casa_urls(Pages({index: i, child: d}))
+
+class FetcherBlockTest(unittest.TestCase):
+    def redirect_fetcher(self, routes):
+        f, seen = pt.Fetcher(), []
+        def send(request, **kwargs):
+            seen.append(request.url)
+            code, body = routes[request.url]
+            r = pt.requests.Response()
+            r.status_code, r.url, r.request = code, request.url, request
+            r._content = body.encode()
+            if code == 302: r.headers["Location"] = body
+            return r
+        adapter = patch.object(f.s.get_adapter(RX), "send", send)
+        adapter.start()
+        self.addCleanup(adapter.stop)
+        return f, seen
+
+    def test_redirect_never_sends_disallowed_request(self):
+        f, seen = self.redirect_fetcher({RX + "/robots.txt": (200, "User-agent: *\nDisallow: /private"),
+                                        RX + "/start": (302, "/private"), RX + "/private": (200, "forbidden")})
+        with patch.object(f, "_wait"), self.assertRaises(pt.Disallowed):
+            f.get(RX + "/start")
+        self.assertEqual(seen, [RX + "/robots.txt", RX + "/start"])
+
+    def test_redirect_rechecks_destination_delay_and_block(self):
+        routes = {RX + "/robots.txt": (404, ""), RX + "/start": (302, pt.FN + "/next"),
+                  pt.FN + "/robots.txt": (200, "User-agent: *\nCrawl-delay: 10"),
+                  pt.FN + "/next": (302, "/end"), pt.FN + "/end": (429, "")}
+        f, seen = self.redirect_fetcher(routes)
+        with patch.object(f, "_wait") as wait:
+            with self.assertRaises(pt.Blocked): f.get(RX + "/start")
+            self.assertEqual(seen, list(routes))
+            self.assertEqual([c.args[1] for c in wait.call_args_list], [pt.MIN_GAP] * 3 + [10, 10])
+            with self.assertRaises(pt.Blocked): f.get(RX + "/start")
+            self.assertEqual(seen, list(routes) + [RX + "/start"])
+
+    def test_redirect_loop_is_bounded(self):
+        f, seen = self.redirect_fetcher({RX + "/robots.txt": (404, ""), RX + "/start": (302, "/start")})
+        f.s.max_redirects = 2
+        with patch.object(f, "_wait"), self.assertRaises(pt.requests.TooManyRedirects):
+            f.get(RX + "/start")
+        self.assertEqual(seen, [RX + "/robots.txt"] + [RX + "/start"] * 3)
+
+    def run_remax(self, responses):
+        f, seen = pt.Fetcher(), []
+        def get(url, timeout, allow_redirects):
+            self.assertFalse(allow_redirects)
+            seen.append(url)
+            return responses.get(url) or Resp(200, "<p>ok</p>")
+        with patch.object(f.s, "get", get), patch.object(pt.time, "sleep"):
+            got, rep, st = pt.scrape("remax-ni", f, {}, 0, 10, TODAY)
+            with self.assertRaises(pt.Blocked):       # and the fetcher refuses the host from now on
+                f.get(RX_URLS[-1])
+        return rep, st, seen
+
+    def test_robots_unavailable_stops_source(self):
+        for code in (500, 503):
+            rep, st, seen = self.run_remax({RX + "/robots.txt": Resp(code, "<h1>Service Unavailable</h1>")})
+            self.assertEqual(rep["blocked"], f"robots.txt HTTP {code}")
+            self.assertEqual((seen, st["complete"]), ([RX + "/robots.txt"], False))
+
+    def test_challenge_page_stops_source(self):
+        pages = ('<html><head><title>Attention Required!</title></head><body><form id="cf-chl-widget"></form></body></html>',
+                 '<html><head><title>Attention Required! | Cloudflare</title></head><body>Sorry, you have been blocked</body></html>',
+                 '<html><head><title>Just a moment...</title></head><body></body></html>')
+        for page in pages:
+            rep, st, seen = self.run_remax({RX + "/robots.txt": Resp(200, "User-agent: *\nAllow: /"),
+                                            RX + "/sitemap.xml": Resp(200, RX_SITEMAP), RX_URLS[0]: Resp(200, page)})
+            self.assertTrue(rep["blocked"].startswith("challenge page (HTTP 200)"), rep["blocked"])
+            self.assertEqual(seen, [RX + "/robots.txt", RX + "/sitemap.xml", RX_URLS[0]])
+
+    def test_challenge_robots_and_ordinary_pages(self):
+        rep, _, seen = self.run_remax({RX + "/robots.txt": Resp(200, "<title>Just a moment...</title>")})
+        self.assertEqual((rep["blocked"], seen), ("robots.txt HTTP 200 challenge", [RX + "/robots.txt"]))
+        f = pt.Fetcher()
+        page = ('<html><head><title>Lot in Tola</title><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js">'
+                '</script></head><body><div class="g-recaptcha"></div>captcha</body></html>')
+        with patch.object(f.s, "get", lambda url, timeout, allow_redirects: Resp(404) if url.endswith("robots.txt") else Resp(200, page)), \
+                patch.object(pt.time, "sleep"):
+            self.assertEqual(pt.text(f.get(RX_URLS[0]).title), "Lot in Tola")
+
+class FindingsTest(unittest.TestCase):
+    def test_mixed_currency_asks(self):
+        P = pt.parse_price
+        self.assertEqual(P("AUD 175,000 (14,000,000 VUV)"), (175000, "AUD"))
+        self.assertEqual(pt.to_usd(P("AUD 175,000 (14,000,000 VUV)")), 112000)
+        self.assertEqual(P("14,000,000 VUV (AUD 175,000)"), (14e6, "VUV"))
+        self.assertEqual(P("$175,000 AUD (VUV 14,000,000)"), (175000, "AUD"))
+        self.assertEqual(P("VUV 14,000,000 (A$175,000)"), (14e6, "VUV"))
+        self.assertEqual(P("Lot 5 - VUV 27,000,000"), (27e6, "VUV"))
+        page = ljh()
+        page.select_one(".listing-detail").string = "AUD 175,000 (14,000,000 VUV)"
+        self.assertEqual(pt.ljh_page(page, "https://www.ljhooker.vu/Listing.aspx?Id=x")["usd"], 112000)
+
+    def test_commercial_title_beats_type(self):
+        self.assertEqual(pt.casa_page(casa(["Land"], "Commercial land for sale", addr="David, Chiriqui"), "https://c/l/c/"),
+                         "commercial")
+        self.assertEqual(pt.classify("House", "Office building with apartment"), "commercial")
+        self.assertEqual(pt.classify("Land", "Land near the shops"), ("land", "land"))
+
+    def test_coast_side_whole_names_and_province(self):
+        c = pt.casa_page(casa(["Homes"], "Colonial house in Boquete, Chiriqui", addr="Boquete, Chiriqui"), "https://c/l/h/")
+        self.assertEqual((c["region"], c["side"]), ("Chiriqui", "Pacific"))
+        S = pt.side
+        self.assertEqual(S("Panama", "", "Colonial house in Boquete"), "Pacific")
+        self.assertEqual(S("Panama", "Chiriqui", "Near Calle Colon"), "Pacific")         # the province decides
+        self.assertEqual(S("Panama", "Provincia de Colón", ""), "Caribbean")
+        self.assertEqual(S("Panama", "", "Lot in Isla Colon, Bocas del Toro"), "Caribbean")
+        self.assertEqual(S("Nicaragua", "Rivas", "Corn Island ferry tickets included"), "Pacific")
+        self.assertEqual(S("Nicaragua", "Matagalpa", ""), "Interior")
+        self.assertEqual(S("Nicaragua", "", "House in Bluefields"), "Caribbean")
+        self.assertEqual(S("Nicaragua", "", "Colonial home in Granada"), "Pacific")
+
+class PublishTest(HeldRows):
+    """listings.json changes only after merge + global_distances.py succeed on a temporary copy."""
+    def run_main(self, distances):
+        self.targets = []
+        row = pt.candidate("Vanuatu", **dict(LAND, u="https://f/0"))
+        status = {"complete": False, "listed": None, "removed": set(), "thin": set()}
+        def scrape(key, f, cache, *a): return ([dict(row)] if key == "fn-vanuatu" else []), {}, dict(status)
+        def run(argv, *a, **k):
+            self.targets.append(argv[-1])
+            return subprocess.CompletedProcess(argv, distances(argv[-1]))
+        with patch.object(pt, "scrape", scrape), patch.object(pt.subprocess, "run", run):
+            pt.main(["--countries", "vu", "--listings", str(self.path), "--cache", str(self.dir / "cache.json")])
+
+    def assert_failed(self, distances):
+        before = self.path.read_bytes()
+        with self.assertRaises(SystemExit) as e:
+            self.run_main(distances)
+        self.assertEqual(e.exception.code, 1)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(os.listdir(self.dir)), ["cache.json", "listings.json"])     # temp copy removed
+        [t] = self.targets
+        self.assertEqual(Path(t).parent, self.dir)
+        self.assertNotEqual(Path(t), self.path)
+        self.assertTrue(t.endswith("listings.json"))        # global_distances.py keeps the compact format
+
+    def test_write_failure_after_bracket(self):
+        def broken(p): Path(p).write_text("["); return 1
+        self.assert_failed(broken)
+
+    def test_truncated_output_with_exit_0(self):
+        def lying(p): Path(p).write_text("[]"); return 0
+        self.assert_failed(lying)
+
+    def test_success_replaces_listings(self):
+        def ok(p):
+            d = json.loads(Path(p).read_text())
+            for r in d: r["coast_km"] = 1.5
+            Path(p).write_text(json.dumps(d)); return 0
+        self.run_main(ok)
+        d = json.loads(self.path.read_text())
+        self.assertEqual(len(d), 5)
+        self.assertEqual(next(r for r in d if r["u"] == "https://f/0")["name"], "Land in Pango")
+        self.assertTrue(all(r["coast_km"] == 1.5 for r in d))
+        self.assertEqual(sorted(os.listdir(self.dir)), ["cache.json", "listings.json"])
+
+    def test_success_keeps_file_mode(self):
+        self.path.chmod(0o644)
+        self.run_main(lambda p: 0)
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o644)
+
+    def test_cleaned_foreign_note_is_no_change(self):
+        row = pt.to_row("fn-vanuatu", pt.candidate("Vanuatu", **dict(LAND, u="https://f/0")), TODAY)
+        cleaned = {k: v for k, v in row.items() if k != "foreign_note"}
+        self.path.write_text(json.dumps([cleaned]))
+        self.assertEqual(pt.merge(str(self.path), {"fn-vanuatu": fresh([dict(row)])}, TODAY), {})
+        self.assertEqual(json.loads(self.path.read_text()), [cleaned])
+
+class SchemaTest(unittest.TestCase):
+    def test_keys_match_italy_and_notes(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "listings.json"
+        path.write_text("[]")
+        def get(url, detail=False):
+            if not detail: return ci.search(12)
+            i = int(url.rsplit("/", 1)[1])
+            return ci.detail("Building plot" if i == 11 else "Chalet", 46.5 + i / 1000)
+        with patch.multiple(it, PATH=str(path), TOWNS={ci.PREFIX: "test"}, get=get), patch.object(it.subprocess, "run"):
+            it.main(1)
+        italy = json.loads(path.read_text())
+        italy_land = next(r for r in italy if r["tp"] == "land")
+        ours = row_of("fn-vanuatu", LAND)
+        self.assertEqual(set(ours) - set(italy_land), {"foreign_friction"})
+        self.assertEqual(set(italy_land) - set(ours), set())
+        house = row_of("remax-ni", dict(LAND, u="https://r/1", tp="house", t="house", price=(1e5, "USD"), living_m2=120,
+                                       town="Tola", places=("Tola, Rivas",), lat=11.39, lon=-85.95))
+        italy_house = next(r for r in italy if r["tp"] == "house")
+        self.assertEqual(set(house) - set(italy_house), {"foreign_friction", "coast_side"})
+        self.assertEqual(set(italy_house) - set(house), set())
+        for key, (cc, cf, *_r) in pt.SOURCES.items():
+            self.assertTrue(pt.FOREIGN[cf].startswith(cf + ":"))
+            self.assertEqual(row_of(key, dict(LAND, places=(next(iter(pt.TOWNS[cf])),)))["foreign_note"], pt.FOREIGN[cf])
+
+if __name__ == "__main__":
+    unittest.main()

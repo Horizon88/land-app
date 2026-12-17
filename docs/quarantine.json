@@ -9721,7 +9721,17 @@
   "view_near_km": 0.07,
   "elev_m": 3,
   "prom_m": 3,
-  "view_score": 66
+  "view_score": 66,
+  "first_seen": "2026-10-26",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ]
  },
  {
   "cf": "USA",
@@ -9754,7 +9764,17 @@
   "view_near_km": 0.14,
   "elev_m": 3,
   "prom_m": 3,
-  "view_score": 60
+  "view_score": 60,
+  "first_seen": "2026-10-26",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ]
  },
  {
   "cf": "Costa Rica",
@@ -11044,11 +11064,16 @@
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
   "ski_lifts": 3,
-  "cat_vert": 105,
-  "cat_vert3": 124,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
-  "cat_score": 9
+  "first_seen": "2026-12-17",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 30,
+  "distress_breakdown": [
+   [
+    "on-market \u2265365d",
+    30
+   ]
+  ]
  },
  {
   "cf": "USA",
@@ -11077,11 +11102,16 @@
   "coast_km": null,
   "ski_km": null,
   "ski_r": "",
-  "cat_vert": 8,
-  "cat_vert3": 35,
-  "cat_ski": 0.0,
-  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
-  "cat_score": 5
+  "first_seen": "2026-12-17",
+  "price_drops": [],
+  "total_drop_pct": 0,
+  "distress": 8,
+  "distress_breakdown": [
+   [
+    "on-market \u226590d",
+    8
+   ]
+  ]
  },
  {
   "cf": "USA",
@@ -11261,5 +11291,37 @@
   "distress": null,
   "distress_breakdown": null,
   "foreign_friction": -25
+ },
+ {
+  "cf": "USA",
+  "rg": "Missoula MT",
+  "a": "Missoula",
+  "usd": 172500,
+  "v": "",
+  "el": "",
+  "lat": 46.8592835,
+  "lon": -114.0199487,
+  "cur": "USD",
+  "lp": "172500",
+  "imgs": [],
+  "u": "https://www.redfin.com/MT/Missoula/1549-S-11th-St-W-59801/home/135358474",
+  "days_on_market": 1,
+  "dom_src": 1,
+  "state": "MT",
+  "tp": "land",
+  "r": 66,
+  "ac": 3501.0,
+  "m2": 14168056,
+  "upm": 0.012,
+  "t": "Vacant Land",
+  "name": "1549 1/2 S 11th St W, Missoula MT",
+  "rb": "src:redfin-akmt+region:Missoula MT+base+22+size+32+val+12",
+  "coast_km": null,
+  "ski_km": 17.23,
+  "ski_r": "Montana Snowbowl",
+  "ski_lifts": 5,
+  "first_seen": "2026-12-17",
+  "price_drops": [],
+  "total_drop_pct": 0
  }
 ]

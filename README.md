@@ -10,7 +10,8 @@ GitHub Pages (`https://horizon88.github.io/land-app/`) is not enabled for this r
 Plot Swipe on the SnowRecon deck: add `#snowrecon` to that URL. Japan is the
 default tab; Montana, Elsewhere, and Clearable are tabs on that screen, and
 the last tab is remembered. `#snowrecon-us` opens Montana. `#snowrecon-clear`
-opens the 11-card Clearable deck. A commit-pinned
+opens the 11-card Clearable deck. `#snowrecon-north44` and
+`#snowrecon-multiparcel` open the newer Hokkaido decks. A commit-pinned
 `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
 skips the CDN cache.
 
@@ -49,7 +50,7 @@ shows comes from JSON files in `docs/`, refreshed by the Python scripts in `scri
 3. **Quality gate** (`scripts/quality_gate.py`): Japan and Austria listings stay only if they're near the sea, a ski lift or a lake (or are Tokyo / Vienna apartments). Everything else goes to `data/raw/*.json.gz`.
 4. **Detail checks** (`scripts/detail_enrich.py`): for the candidates that pass, the listing's own page is read for deal-killers (leasehold, unbuildable zone, farmland, can't-rebuild, no road, Grünland, Baurecht), warnings and perks (onsen rights, sea / Fuji / lake views, ski-in), plus photos. Cached in `data/detail_cache.json`.
 5. **Clean** (`scripts/clean_listings.py`): sanity checks, value flags, stable plot codes (e.g. `TH-HV81KH`), local units (rai, ฿/rai).
-6. **View score** (`scripts/viewshed.py`): from free terrain elevation (AWS Terrain Tiles), cast 72 rays 7 km out from each candidate and measure how much open sea or lake is actually visible, plus how near it is and whether the plot sits above its surroundings. That combines with view words in the listing and photo reviews into a 0–100 `view_score`. View leads the Gems ranking, and an outstanding view (≥80) qualifies on its own. **🌅 Best views** hunt; sort by view.
+6. **View score** (`scripts/viewshed.py`): from free terrain elevation (AWS Terrain Tiles), cast 72 rays 7 km out from each candidate and measure how much open sea or lake is actually visible, plus how near it is, how far the plot rises above its surroundings (prominence), its elevation and how much of the horizon opens onto ground ≥100 m below (mountain panorama). Flat bare-earth pixels nearer than the coastline are land, not sea, and flat lots more than 0.3 km from the coast cap at 35. Flat means the ground within 1 km varies by less than 30 m (local relief), so an even hillside, whose prominence reads ~0, keeps its view. `--rescore` recomputes scores offline from stored fields; `scripts/check_viewshed.py` tests it. That combines with view words in the listing and photo reviews into a 0–100 `view_score`. View leads the Gems ranking, and an outstanding view (≥80) qualifies on its own. **🌅 Best views** hunt; sort by view.
 7. **Photo review**: Claude looks at finalists' photos and writes verdicts into `docs/reviews.json` (👍 lifts a listing in Gems, 👎 removes it).
 
 8. **Rank** (`scripts/rank_listings.py`, run at the end of `clean_listings.py` and again after `snapshot_history.py`): one 0–100 `rank_score` that is comparable across countries, a `rank_tier` and up to four `rank_reasons`. See [Ranking](#ranking).
