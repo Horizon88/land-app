@@ -18,14 +18,18 @@ BASE = "https://www.landwatch.com"
 SRC = "src:landwatch-ak"
 
 def get(url, tries=3):
-    status = ""
+    status, exit_code = "n/a", "n/a"
     for i in range(tries):
-        out = subprocess.run(["curl", "-s", "--max-time", "60", "-w", "\n%{http_code}", RELAY + urllib.parse.quote(url, safe="")],
-                             capture_output=True, text=True).stdout
-        out, _, status = out.rpartition("\n")
-        if len(out) > 5000: return out
-        time.sleep(2 * (i + 1))
-    print(f"  get gave up after {tries} tries (last HTTP {status or 'n/a'}): {url}", file=sys.stderr)
+        result = subprocess.run(["curl", "-s", "--max-time", "60", "-w", "\n%{http_code}", RELAY + urllib.parse.quote(url, safe="")],
+                                capture_output=True, text=True)
+        exit_code = result.returncode
+        body, sep, code = result.stdout.rpartition("\n")
+        status = code if sep and re.fullmatch(r"[0-9]{3}", code) else "n/a"
+        if exit_code == 0 and status.startswith("2") and len(body) > 5000:
+            return body
+        if i + 1 < tries:
+            time.sleep(2 * (i + 1))
+    print(f"  get gave up after {tries} tries (last HTTP {status}, curl exit {exit_code}): {url}", file=sys.stderr)
     return ""
 
 def text(x):
@@ -69,26 +73,40 @@ def detail(c):
     return c
 
 def main(max_pages):
-    allc, seen, failed = [], set(), 0
+    allc, seen, failed = [], set(), set()
     for area in BOROUGHS:
+        area_cards = []
         page = 1
         while page <= max_pages:
             cs, more, ok = cards(page, area)
-            if not ok and page == 1: failed += 1
-            new = [c for c in cs if c["pid"] not in seen]
-            seen.update(c["pid"] for c in new); allc += new
+            if not ok:
+                failed.add(area)
+                break
+            area_cards.extend(cs)
             if not cs or not more: break
             page += 1
+        if area not in failed:
+            for c in area_cards:
+                if c["pid"] not in seen:
+                    seen.add(c["pid"])
+                    allc.append(c)
         print(f"  {area}: {len(allc)} cards so far", file=sys.stderr)
     # an empty run (e.g. the Akamai 403 bot wall) would otherwise wipe every existing row
-    if not allc or failed == len(BOROUGHS):
-        print(f"landwatch_ak: {len(allc)} cards ({failed}/{len(BOROUGHS)} boroughs failed), likely blocked (403); "
+    if not allc or len(failed) == len(BOROUGHS):
+        print(f"landwatch_ak: {len(allc)} cards ({len(failed)}/{len(BOROUGHS)} boroughs failed), likely blocked (403); "
               "leaving existing rows untouched", file=sys.stderr)
         return 2
-    keep = [c for c in allc if c["price"] and c["acres"]]
+    # Existing LandWatch URLs identify the borough even when its search failed mid-pagination.
+    failed_prefixes = tuple(f"{BASE}/{area}-borough-alaska-" for area in failed)
+
+    def preserved(r):
+        return r.get("rb") == SRC and (r.get("u") or "").startswith(failed_prefixes)
+
+    keep = [c for c in allc if c["price"] and c["acres"] and not c["url"].startswith(failed_prefixes)]
     with ThreadPoolExecutor(max_workers=6) as ex:
         keep = list(ex.map(detail, keep))
     d = json.load(open(PATH))
+    previous = [r for r in d if preserved(r)]
     d = [r for r in d if r.get("rb") != SRC]
     redfin = {(round(r["lat"], 3), round(r["lon"], 3), r.get("usd")) for r in d if r.get("state") == "AK" and r.get("lat") is not None}
     rows = []
@@ -107,12 +125,12 @@ def main(max_pages):
                      "u": c["url"], "name": f"{name}: {ac:g} acres"[:180], "desc": c["desc"] or c["blurb"][:500],
                      "perks": [f"🏔 {ac:,.0f} acres"] + ([f"🛶 {', '.join(access)}"] if access else []),
                      "r": 40, "rb": SRC, "source": "LandWatch Alaska"})
-    json.dump(d + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    json.dump(d + previous + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
     print(f"LandWatch Alaska: {len(allc)} cards, {len(rows)} added", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
     # keep only 1+ acre, or anything within 300 m of the sea
     d = json.load(open(PATH))
-    d = [r for r in d if r.get("rb") != SRC or (r.get("ac") or 0) >= 1 or (r.get("coast_km") is not None and r["coast_km"] <= 0.3)]
+    d = [r for r in d if r.get("rb") != SRC or preserved(r) or (r.get("ac") or 0) >= 1 or (r.get("coast_km") is not None and r["coast_km"] <= 0.3)]
     json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
     print(f"  kept {sum(1 for r in d if r.get('rb') == SRC)}", file=sys.stderr)
     return 0
