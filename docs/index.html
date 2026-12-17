@@ -1896,8 +1896,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     setTimeout(()=>{ map.invalidateSize(); map.flyTo([r.lat,r.lon],14,{duration:.6});
       const gm=`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`;
       L.popup({maxWidth:260}).setLatLng([r.lat,r.lon]).setContent(`<div style="font-size:13px;line-height:1.4"><b>${fmtUsd(r.usd)}</b> · ${(r.a||r.rg||'').replace(/</g,'&lt;')}<br>${r.loc_approx?'<i>📍 approximate pin</i><br>':''}<a href="#" data-popdetail="1">Details</a> · <a href="${gm}" target="_blank" rel="noopener">Google Maps ↗</a></div>`).openOn(map);
-      setTimeout(()=>{ const a=document.querySelector('[data-popdetail]'); if(a) a.onclick=ev=>{ ev.preventDefault(); openDetail(r); }; },700);
+      const url=r.u;
+      setTimeout(()=>{
+        const a=document.querySelector('[data-popdetail]');
+        if(a) a.onclick=ev=>{ ev.preventDefault(); return openFullDetail(url); };
+      },700);
     },80);
+  }
+  async function openFullDetail(url){
+    // A map popup can outlive the preview row that opened it.
+    if(!await ensureFull()) return;
+    const full=DATA.find(x=>x.u===url);
+    if(full) openDetail(full);
   }
   function renderTable(all){
     // gems keep their curated (interleaved) order unless you sort by a column
@@ -2060,10 +2070,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   let openDetailUrl=null;
   function openDetail(r){
-    if(slim){
-      ensureFull().then(ok=>{ if(ok){ const full=DATA.find(x=>x.u===r.u); if(full) openDetail(full); } });
-      return;
-    }
+    if(slim) return openFullDetail(r.u);
     openDetailUrl=r.u;
     const color=COLORS[r.cf]||'#999';
     // imgs[] is the multi-image gallery; r.img is the legacy single thumb. Merge & dedupe.

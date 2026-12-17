@@ -282,6 +282,40 @@ console.log(sortRows(rows).map(r=>r.u+':'+srcRating(r)).join(','));"""
         self.assertEqual(out, "cy:50,us:27,none:5")
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_map_popup_details_after_full_load_match_table(self):
+        # Run the real pin, popup and table handlers with a controlled feed swap.
+        src = self.HTML[self.HTML.index("  function showOnMap"):self.HTML.index("  function renderTable")]
+        src += self.HTML[self.HTML.index("tbody.querySelectorAll('tr')"):
+                         self.HTML.index("tbody.querySelectorAll('[data-arch]')")]
+        js = """
+const u='https://example.test/top', preview={u, lat:8, lon:98, view_score:90, imgs:['a']};
+const full={...preview, view_deg:235, imgs:['a','b','c']};
+let DATA=[preview], slim=true, highlightUrl, request;
+function ensureFull(){
+  return request ??= Promise.resolve().then(()=>{ DATA=[{u:'other'},full]; slim=null; return true; });
+}
+const details={}, pin={dataset:{pin:encodeURIComponent(u)}}, tr={dataset:{u}, classList:{add(){}}};
+const tbody={querySelectorAll:s=>s==='tr'?[tr]:s==='[data-pin]'?[pin]:[]};
+const document={querySelector:s=>s==='[data-popdetail]'?details:null, querySelectorAll:()=>[]};
+const window={matchMedia:()=>({matches:false})}, map={invalidateSize(){}, flyTo(){}};
+const L={popup:()=>({setLatLng(){return this}, setContent(){return this}, openOn(){}})};
+const setTimeout=f=>f(), fmtUsd=String, opened=[];
+function openDetail(r){ opened.push([r.u,r.view_deg,r.imgs.length]); }
+""" + src + """
+(async()=>{
+  pin.onclick({stopPropagation(){}});
+  await request;
+  if(slim) throw Error('pin did not load the full feed');
+  await details.onclick({preventDefault(){}});
+  tr.onclick({target:{tagName:'TD'}});
+  console.log(JSON.stringify(opened));
+})();"""
+        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+        popup, table = json.loads(out)
+        self.assertEqual(table, ["https://example.test/top", 235, 3])
+        self.assertEqual(popup, table)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_section_opened_from_preview_is_saved(self):
         # The toolbar buttons run their toggle only after ensureFull() loads the full feed.
         src = re.search(r"  \{ // remember which sections are open.*?setInterval\(dots, 1200\); \}\n", self.HTML, re.S).group(0)
