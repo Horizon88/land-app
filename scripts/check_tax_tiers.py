@@ -1,0 +1,85 @@
+"""Checks for scripts/tax_tiers.py. Plain asserts; exits non-zero on failure.
+
+Usage: python3 scripts/check_tax_tiers.py
+"""
+import json, os, sys, tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tax_tiers as tt
+
+countries = tt.load_countries()
+
+# owner's calls
+for c in ("Portugal", "Canada", "Switzerland"):
+    e = tt.info_for(c)
+    assert e["tier"] == 2, (c, e)
+    assert e["reasons"][0] == "owner: not good tax", (c, e)
+assert tt.info_for("Austria")["tier"] == 2
+assert tt.tier_for("Thailand") == 1
+for c in ("Japan", "USA"):
+    e = tt.info_for(c)
+    assert e["tier"] == 1, (c, e)
+    assert e["reasons"][0] == tt.NONRESIDENT_SAFE, (c, e)
+
+# a zero-foreign-income-tax, low-cost country passes on the numbers alone
+fake = {"Lowtaxia": {"tax": {"purchase": 2, "foreign": 0, "annual": 0.1, "total10": 3.0},
+                     "income_tax": {"top": 20, "abroad": 0}, "residency": {"days": 183, "home": {"kind": "soft"}}}}
+assert tt.tier_for("Lowtaxia", fake) == 1
+for k, v in (("abroad", 21), ("total10", 14), ("foreign", 8)):
+    bad = json.loads(json.dumps(fake))
+    (bad["Lowtaxia"]["income_tax"] if k == "abroad" else bad["Lowtaxia"]["tax"])[k] = v
+    assert tt.tier_for("Lowtaxia", bad) == 2, (k, v)
+# EU passport: an EU state's foreign-buyer surcharge does not count, elsewhere it does
+eu = json.loads(json.dumps(fake["Lowtaxia"]))
+eu["tax"].update(foreign=10, total10=13.0)
+assert tt.tier_for("Poland", {"Poland": eu}) == 1
+assert tt.info_for("Poland", {"Poland": eu})["total10"] == 3.0
+assert tt.tier_for("Lowtaxia", {"Lowtaxia": eu}) == 2
+for c in ("Costa Rica", "Georgia", "Panama", "Vanuatu", "Cyprus", "Poland", "Romania"):
+    assert tt.tier_for(c) == 1, c
+
+# missing from countries.json
+assert tt.tier_for("Atlantis") == 2
+assert tt.info_for("Atlantis")["reasons"] == ["unrated - needs review"]
+for c in tt.MANUAL:
+    assert c not in countries, c
+    assert tt.tier_for(c) == 1, c
+
+# every listing country gets a tier
+path = os.path.join(tt.ROOT, "docs", "listings.json")
+if os.path.exists(path):
+    rows = json.load(open(path))
+    sample = [dict(cf=cf) for cf in {r.get("cf") for r in rows}]
+    tt.annotate_rows(sample)
+    assert sample and all(r["tt"] in (1, 2) for r in sample)
+    built = tt.build(countries, rows)
+    assert all(r.get("cf") in built["countries"] for r in rows)
+    assert built["counts"]["tier1_rows"] + built["counts"]["tier2_rows"] == len(rows)
+else:
+    print("docs/listings.json missing: skipped the listings check", file=sys.stderr)
+    rows = []
+
+# docs/tax_tiers.json round-trips
+with tempfile.TemporaryDirectory() as d:
+    out = os.path.join(d, "tax_tiers.json")
+    lst = os.path.join(d, "listings.json")
+    json.dump([{"cf": "Thailand"}, {"cf": "Canada"}, {"cf": "Atlantis"}], open(lst, "w"))
+    tt.main(["--listings", lst, "--out", out])
+    doc = json.load(open(out))
+    assert doc == json.loads(tt.dumps(doc))
+    assert doc == tt.build(countries, [{"cf": "Thailand"}, {"cf": "Canada"}, {"cf": "Atlantis"}])
+    assert doc["schema"] == "tax_tiers_v1"
+    assert doc["counts"] == {"tier1_rows": 1, "tier2_rows": 2}
+    assert doc["owner_tier1"] == ["Japan", "USA"]
+    for name, e in doc["countries"].items():
+        assert e["tier"] == tt.tier_for(name), name
+        assert set(e) >= {"tier", "label", "reasons", "abroad", "total10", "foreign", "residency_days", "home_kind"}
+
+committed = os.path.join(tt.ROOT, "docs", "tax_tiers.json")
+if os.path.exists(committed):
+    doc = json.load(open(committed))
+    assert doc["schema"] == "tax_tiers_v1"
+    for name, e in doc["countries"].items():
+        assert e["tier"] == tt.tier_for(name), ("docs/tax_tiers.json is stale, rerun scripts/tax_tiers.py", name)
+
+print("check_tax_tiers: ok")

@@ -11,7 +11,8 @@ Per country:
     holding it 10 years: one-off purchase taxes + foreign-buyer surcharges + 10x
     annual property/wealth tax, as % of price. Rough, hand-maintained, see TAX.
 
-Usage: python3 scripts/country_stats.py   (climate cached in scripts/geo/climate_cache.json)
+Usage: python3 scripts/country_stats.py   (climate cached in scripts/geo/climate_cache.json;
+       also rebuilds docs/tax_tiers.json via scripts/tax_tiers.py)
 """
 import csv, io, json, os, statistics, subprocess, sys, time, urllib.request
 from collections import defaultdict
@@ -381,6 +382,10 @@ def main():
             c["bands"] = dict(b, usd_per_unit=FX_USD.get(b.get("currency")))
     json.dump(out, open(os.path.join(ROOT, "docs", "countries.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print("wrote docs/countries.json:", len(out["countries"]), "countries", file=sys.stderr)
+    # the Top List / Secondary split reads countries.json, so rebuild it too
+    import tax_tiers
+    tax_tiers._cache.clear()
+    tax_tiers.main([])
 
 if __name__ == "__main__":
     main()

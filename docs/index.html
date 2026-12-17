@@ -420,6 +420,7 @@
   <div class="control"><label><input type="checkbox" id="hideForest"> 🚫 Hide forest-encroaching (Thai)</label></div>
   <button class="btn" id="openWeights" title="Adjust rating weights">⚖ Weights</button>
   <div class="control"><label>Sort</label><select id="sort"><option value="r">rating</option><option value="view_score">🌅 view</option><option value="upa">$/acre</option><option value="upm">$/m²</option><option value="ac">acres</option><option value="usd">price USD</option><option value="days_on_market">days listed</option><option value="total_drop_pct">price drop %</option><option value="distress">🔥 distress</option><option value="leverage">🎯 leverage</option></select></div>
+  <div class="control" title="Top List = countries with low tax for a foreign buyer who becomes resident (docs/tax_tiers.json)"><label>Tax</label><select id="taxTier"><option value="top">⭐ Top List (tax-advantaged)</option><option value="secondary">Secondary (higher-tax)</option><option value="all">All listings</option></select></div>
 </div>
 <div id="winnersStrip" style="display:none"></div>
 <main>
@@ -814,6 +815,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/leaflet.markercluster.js"></script>
+<script src="tax_tiers.js"></script>
 <!-- Firebase (optional cross-device sync for the deal book). Loads from gstatic;
      if blocked, the app runs fine local-only (sync silently stays off). -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -833,6 +835,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     loadingEl.textContent = 'Failed to load listings.json: ' + e.message;
     return;
   }
+  if(window.TaxTiers){ await TaxTiers.ready; TaxTiers.bind(()=>render()); }   // ⭐ Top List / Secondary tax tiers
   // ---- hidden countries: removed before anything renders, and remembered ----
   // docs/prefs.json (committed) hides countries for everyone, on every device;
   // a per-browser list adds to it, and an override list can re-show one.
@@ -1573,6 +1576,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(state.distressedOnly && !r.distressed) return false;
       if(state.verifiedOnly && !r.view_verified) return false;
       if(!state.countries.has(r.cf)) return false;
+      if(window.TaxTiers && !TaxTiers.pass(r, state)) return false;
       if(state.region && !REGION_TABS[state.region].match(r)) return false;
       if(state.hunt && (!HUNTS[state.hunt].match(r) || (r.deal&&r.deal.length))) return false;
       if(state.fresh==='new' && !isNew(r)) return false;
@@ -1697,6 +1701,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       counter.textContent = `${h.label}: ${all.length.toLocaleString()} listings · ${hidden} hidden for deal-killers ⛔ · ${h.desc}`;
     } else
     counter.textContent = `${all.length} listings · ${all.filter(r=>r.lat).length} on map · top rating ${(all.length?Math.max(...all.map(r=>r.r)).toFixed(1):'—')} · ${Object.keys(flags).length} flagged by archive patterns`;
+    if(window.TaxTiers) counter.textContent += TaxTiers.note(state);
 
     // markers
     cluster.clearLayers();
@@ -1980,7 +1985,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${r.u?`<div class="detail-go"><a class="btn primary detail-open" href="${r.u}" target="_blank" rel="noopener">Open listing on ${(()=>{try{return new URL(r.u).hostname.replace(/^www\./,'')}catch(e){return 'the site'}})()} ↗</a>${r.lat!=null?`<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}" target="_blank" rel="noopener">📍 Maps</a>`:''}</div>`:''}
       ${r.stale_since?`<div class="detail-flag" style="background:#2a2515;color:#ffd166;border-color:#7a5020">⏸ Prices as of ${r.stale_since}: the source now blocks our daily refresh, so check the listing for today's price.</div>`:''}
       <div class="sub">${r.v||'no view'}${r.view_verified===true?' <span style="color:#7ce38b">✓ verified</span>':r.view_verified===false?' <span style="color:#ff8080">✗ unverified</span>':''} · ${r.t||'title unspecified'} · src: ${r.cur||''}</div>
-      ${flag}${arch}
+      ${flag}${arch}${window.TaxTiers?TaxTiers.badge(r.cf):''}
       ${photosOf(r).length?`<div class="photo-strip" data-imgs="${encodeURIComponent(JSON.stringify(photosOf(r)))}">${photosOf(r).map((u,i)=>`<img src="${u}" data-i="${i}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" title="${u.includes('arcgisonline')?'Satellite view (click to enlarge)':'Click to enlarge'}">`).join('')}</div>${(r.imgs&&r.imgs.length)?'':'<div class="sub" style="margin:-6px 0 10px">🛰 no listing photos yet: satellite views of the spot</div>'}`:''}
       ${PRICE_WATCH[r.u]?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">📈 <b>Price watch</b>${PRICE_WATCH[r.u].context?` — ${PRICE_WATCH[r.u].context}`:''}<table style="margin-top:6px;font-size:12px;border-collapse:collapse">${PRICE_WATCH[r.u].history.map(x=>`<tr><td style="padding:1px 10px 1px 0;opacity:.75">${x.date}</td><td style="padding:1px 10px 1px 0">${x.event}</td><td style="text-align:right"><b>${x.price?(PRICE_WATCH[r.u].cur==='JPY'?'¥':'$')+x.price.toLocaleString():''}</b></td></tr>`).join('')}</table><div style="font-size:11px;opacity:.6;margin-top:4px">last checked ${PRICE_WATCH[r.u].last_checked||'—'}</div></div>`:''}
       ${REVIEWS[r.u]?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">🧐 <b>Claude's photo review${REVIEWS[r.u].thumb==='up'?' 👍':REVIEWS[r.u].thumb==='down'?' 👎':''}</b> — ${REVIEWS[r.u].verdict}${REVIEWS[r.u].date?` <span style="opacity:.6">(${REVIEWS[r.u].date})</span>`:''}</div>`:''}
