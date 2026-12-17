@@ -1,0 +1,1848 @@
+{
+ "date": "2026-12-16",
+ "health": [
+  {
+   "step": "propertyhub",
+   "seconds": 117,
+   "held": 1761,
+   "scraped": 2193,
+   "at": "23:51 UTC",
+   "detail": {
+    "Surat Thani": {
+     "listed": 280,
+     "pages": 2,
+     "seen": 280,
+     "kept": 279,
+     "no_coord": 0
+    },
+    "Phuket": {
+     "listed": 123,
+     "pages": 1,
+     "seen": 123,
+     "kept": 121,
+     "no_coord": 0
+    },
+    "Krabi": {
+     "listed": 93,
+     "pages": 1,
+     "seen": 93,
+     "kept": 89,
+     "no_coord": 0
+    },
+    "Phang Nga": {
+     "listed": 33,
+     "pages": 1,
+     "seen": 33,
+     "kept": 32,
+     "no_coord": 0
+    },
+    "Trat": {
+     "listed": 11,
+     "pages": 1,
+     "seen": 11,
+     "kept": 10,
+     "no_coord": 0
+    },
+    "Prachuap Khiri Khan": {
+     "listed": 497,
+     "pages": 3,
+     "seen": 497,
+     "kept": 497,
+     "no_coord": 1
+    },
+    "Chiang Mai": {
+     "listed": 536,
+     "pages": 3,
+     "seen": 536,
+     "kept": 532,
+     "no_coord": 8
+    },
+    "Chiang Rai": {
+     "listed": 277,
+     "pages": 2,
+     "seen": 277,
+     "kept": 277,
+     "no_coord": 1
+    },
+    "Nakhon Ratchasima": {
+     "listed": 285,
+     "pages": 2,
+     "seen": 285,
+     "kept": 277,
+     "no_coord": 1
+    },
+    "Trang": {
+     "listed": 38,
+     "pages": 1,
+     "seen": 38,
+     "kept": 38,
+     "no_coord": 0
+    },
+    "Chumphon": {
+     "listed": 28,
+     "pages": 1,
+     "seen": 28,
+     "kept": 27,
+     "no_coord": 0
+    },
+    "Ranong": {
+     "listed": 4,
+     "pages": 1,
+     "seen": 4,
+     "kept": 4,
+     "no_coord": 0
+    },
+    "Satun": {
+     "listed": 10,
+     "pages": 1,
+     "seen": 10,
+     "kept": 10,
+     "no_coord": 0
+    }
+   },
+   "status": "ok",
+   "note": "by province: [('Chiang Mai', 520), ('Prachuap Khiri Khan', 494), ('Surat Thani', 279), ('Chiang Rai', 276), ('Nakhon Ratchasima', 276), ('Phuket', 119), ('Krabi', 85), ('Trang', 37), ('Phang Nga', 32), ('Chumphon', 25), ('Trat', 10), ('Satun', 8), ('Ranong', 4)] / distressed: 55"
+  },
+  {
+   "step": "fazwaz-south",
+   "seconds": 970,
+   "held": 605,
+   "scraped": 746,
+   "at": "00:08 UTC",
+   "detail": {
+    "Phuket": {
+     "listed": 987,
+     "pages": 3,
+     "kept": 90,
+     "slug": "phuket",
+     "real_coord": 90
+    },
+    "Krabi": {
+     "listed": 225,
+     "pages": 3,
+     "kept": 90,
+     "slug": "krabi",
+     "real_coord": 90
+    },
+    "Phang Nga": {
+     "listed": 185,
+     "pages": 3,
+     "kept": 90,
+     "slug": "phangnga",
+     "real_coord": 90
+    },
+    "Surat Thani": {
+     "listed": 629,
+     "pages": 3,
+     "kept": 90,
+     "slug": "surat-thani",
+     "real_coord": 90
+    },
+    "Trang": {
+     "listed": 20,
+     "pages": 1,
+     "kept": 20,
+     "slug": "trang",
+     "real_coord": 20
+    },
+    "Songkhla": {
+     "listed": 110,
+     "pages": 3,
+     "kept": 90,
+     "slug": "songkhla",
+     "real_coord": 90
+    },
+    "Ranong": {
+     "listed": 13,
+     "pages": 2,
+     "kept": 12,
+     "slug": "ranong",
+     "real_coord": 12
+    },
+    "Chumphon": {
+     "listed": 51,
+     "pages": 3,
+     "kept": 48,
+     "slug": "chumphon",
+     "real_coord": 48
+    },
+    "Nakhon Si Thammarat": {
+     "listed": 86,
+     "pages": 3,
+     "kept": 86,
+     "slug": "nakhon-si-thammarat",
+     "real_coord": 86
+    },
+    "Pattani": {
+     "listed": 18,
+     "pages": 1,
+     "kept": 18,
+     "slug": "pattani",
+     "real_coord": 18
+    },
+    "Satun": {
+     "listed": 5,
+     "pages": 1,
+     "kept": 5,
+     "slug": "satun",
+     "real_coord": 5
+    },
+    "Koh Samui": {
+     "listed": 530,
+     "pages": 3,
+     "kept": 90,
+     "slug": "surat-thani/ko-samui",
+     "real_coord": 90
+    },
+    "Koh Phangan": {
+     "listed": 61,
+     "pages": 3,
+     "kept": 60,
+     "slug": "surat-thani/koh-phangan",
+     "real_coord": 60
+    },
+    "Koh Lanta": {
+     "listed": 49,
+     "pages": 2,
+     "kept": 48,
+     "slug": "krabi/ko-lanta",
+     "real_coord": 48
+    },
+    "Koh Yao": {
+     "listed": 29,
+     "pages": 1,
+     "kept": 29,
+     "slug": "phangnga/ko-yao",
+     "real_coord": 29
+    }
+   },
+   "status": "ok",
+   "note": "by province: [('Songkhla', 81), ('Nakhon Si Thammarat', 80), ('Phang Nga', 79), ('Koh Samui', 61), ('Krabi', 59), ('Phuket', 57), ('Chumphon', 44), ('Koh Phangan', 35), ('Koh Lanta', 28), ('Koh Yao', 27), ('Trang', 19), ('Pattani', 17), ('Ranong', 10), ('Satun', 4)] / distressed: 0"
+  },
+  {
+   "step": "dotproperty",
+   "seconds": 408,
+   "held": 309,
+   "scraped": 5318,
+   "at": "00:14 UTC",
+   "detail": {
+    "Krabi": {
+     "listed": 526,
+     "found": 524,
+     "pages": 18,
+     "kept": 524,
+     "warn": "2 of 526 listed not found (within drift)"
+    },
+    "Phuket": {
+     "listed": 1523,
+     "found": 1519,
+     "pages": 51,
+     "kept": 1519,
+     "warn": "4 of 1523 listed not found (within drift)"
+    },
+    "Phang-Nga": {
+     "listed": 604,
+     "found": 595,
+     "pages": 21,
+     "kept": 595,
+     "warn": "9 of 604 listed not found (within drift)"
+    },
+    "Surat-Thani": {
+     "listed": 1001,
+     "found": 999,
+     "pages": 34,
+     "kept": 999,
+     "warn": "2 of 1001 listed not found (within drift)"
+    },
+    "Trang": {
+     "listed": 34,
+     "found": 34,
+     "pages": 2,
+     "kept": 34
+    },
+    "Nakhon-Si-Thammarat": {
+     "listed": 213,
+     "found": 213,
+     "pages": 8,
+     "kept": 213
+    },
+    "Chumphon": {
+     "listed": 78,
+     "found": 78,
+     "pages": 3,
+     "kept": 78
+    },
+    "Ranong": {
+     "listed": 13,
+     "found": 13,
+     "pages": 1,
+     "kept": 13
+    },
+    "Satun": {
+     "listed": 14,
+     "found": 14,
+     "pages": 1,
+     "kept": 14
+    },
+    "Prachuap-Khiri-Khan": {
+     "listed": 1332,
+     "found": 1329,
+     "pages": 45,
+     "kept": 1329,
+     "warn": "3 of 1332 listed not found (within drift)"
+    }
+   },
+   "status": "ok",
+   "note": "merged: 2656 new DotProperty rows (1142 dropped as FazWaz dupes); total 81070 / by province: [('Phuket', 790), ('Prachuap-khiri-khan', 707), ('Surat-thani', 465), ('Phangnga', 408), ('Krabi', 219), ('Nakhon-si-thammarat', 51), ('Chumphon', 10), ('Trang', 5), ('Ranong', 1)] / drift: Krabi: 2 of 526 listed not found (within drift); Phuket: 4 of 1523 listed not found (within drift); Phang-Nga: 9 of 6"
+  },
+  {
+   "step": "bam",
+   "seconds": 53,
+   "held": 0,
+   "scraped": 206,
+   "at": "00:16 UTC",
+   "detail": {
+    "land": {
+     "error": "HTTP Error 403: Forbidden"
+    },
+    "commercial": {
+     "error": "HTTP Error 403: Forbidden"
+    },
+    "condominium": {
+     "listed": 206,
+     "pages": 5,
+     "fetched": 206,
+     "kept": 206,
+     "no_coord": 0,
+     "type_sample": "คอนโดมิเนียม"
+    }
+   },
+   "status": "incomplete",
+   "note": "FAILING FOR 2 CONSECUTIVE DAYS. not merged, kept the old rows: land: HTTP Error 403: Forbidden; commercial: HTTP Error 403: Forbidden",
+   "failing_days": 2
+  },
+  {
+   "step": "thailand-property",
+   "status": "off",
+   "note": "its scraper reads at most 500 listings a run, so it can't give a complete snapshot to replace the old rows (follow-up)"
+  },
+  {
+   "step": "clean",
+   "seconds": 6,
+   "status": "ok",
+   "note": "countries now: [('USA', 20904), ('Japan', 20757), ('Thailand', 11197), ('Canada', 5097), ('Costa Rica', 4286), ('Cyprus', 3982), ('Austria', 3234), ('Portugal', 2244), ('Malaysia', 2145), ('Chile', 1854), ('Poland', 1349), ('Romania', 684), ('Brazil', 629), ('Indonesia', 601), ('New Zealand', 555), "
+  },
+  {
+   "step": "history",
+   "seconds": 8,
+   "status": "ok",
+   "note": "history 2026-12-17: 94821 URLs tracked, +4283 new, 54 price changes / enriched 81063 listings; distress changed on 2133"
+  },
+  {
+   "step": "companies",
+   "seconds": 0,
+   "status": "ok",
+   "note": "th_company_lookup: nothing to look up"
+  },
+  {
+   "step": "pressure",
+   "seconds": 18,
+   "status": "ok",
+   "note": "36 TH-01N8PS nakhon ratchasima $694,444: 756 days on the market; urgent-sale wording; 58% of the area's price per m² / 36 TH-5TWB11 krabi $505,000: 1146 days on the market; urgent-sale wording; 27% of the area's price per m²"
+  }
+ ],
+ "alerts": [
+  {
+   "code": "TH-DQE5N5",
+   "url": "https://www.dotproperty.co.th/en/ads/land-for-sale-in-kathu-phuket_66d62b551ad0-81ae-9372-8cf4-94cbf089",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-DQE5N5",
+   "where": "Kathu, Phuket",
+   "name": "Land for Sales in Kathu near KIS International School",
+   "price": "4800000",
+   "cur": "THB",
+   "usd": 133333,
+   "rai": 0.17,
+   "pressure": 18,
+   "why": [
+    "price cut 12.7%"
+   ],
+   "islands": false,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 18",
+    "price cut 12.7%"
+   ]
+  },
+  {
+   "code": "TH-S68N2S",
+   "url": "https://www.dotproperty.co.th/en/ads/land-for-sale-in-pa-khlok-phuket_5748339f0d6f-1cf1-9272-37fa-3e37c089",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-S68N2S",
+   "where": "Thalang, Phuket",
+   "name": "Land in Pa Khlok, Thalang",
+   "price": "10800000",
+   "cur": "THB",
+   "usd": 300000,
+   "rai": 1.75,
+   "pressure": 16,
+   "why": [
+    "price cut 5%",
+    "39% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 16",
+    "price cut 5%"
+   ]
+  },
+  {
+   "code": "TH-K28NPK",
+   "url": "https://www.propertyhub.in.th/en/listings/tranquil-oasis-riverside-2280-sqm-plot-divided-into-four-parcels-in-haad-salad-koh-phangan-sale-includes-thai-company-for-seamless-acquisition---5093937",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-K28NPK",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Tranquil Oasis: Riverside 2280 Sqm Plot Divided into Four Parcels in Haad Salad, Koh Phangan - Sale Includes Thai Compan",
+   "price": "4800000",
+   "cur": "THB",
+   "usd": 133333,
+   "rai": 1.43,
+   "pressure": 33,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "588 days on the market",
+    "47% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 21 -> 33"
+   ]
+  },
+  {
+   "code": "TH-PQ1QCV",
+   "url": "https://www.propertyhub.in.th/en/listings/land-for-sale-3-rai-in-mae-nam-ko-samui-sea-mountain-views---5161674",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-PQ1QCV",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Land for Sale 3 Rai in Mae Nam, Ko Samui – Sea & Mountain Views",
+   "price": "24000000",
+   "cur": "THB",
+   "usd": 666667,
+   "rai": 3.26,
+   "pressure": 20,
+   "why": [
+    "557 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 8 -> 20"
+   ]
+  },
+  {
+   "code": "TH-ENDHHD",
+   "url": "https://www.propertyhub.in.th/en/listings/serene-beachfront-plot-on-samuis-south-coast---5093026",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-ENDHHD",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "ที่ดินติดชายหาดบรรยากาศเงียบสงบ บนชายฝั่งตอนใต้ของเกาะสมุย",
+   "price": "105000000",
+   "cur": "THB",
+   "usd": 2916667,
+   "rai": 8.0,
+   "pressure": 20,
+   "why": [
+    "588 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 8 -> 20"
+   ]
+  },
+  {
+   "code": "TH-RX1D8C",
+   "url": "https://www.propertyhub.in.th/en/listings/prime-land-for-sale-10-rai-in-hin-lat-ko-samui---5094187",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-RX1D8C",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Prime Land for Sale 10 Rai in Hin Lat, Ko Samui",
+   "price": "16500000",
+   "cur": "THB",
+   "usd": 458333,
+   "rai": 10.41,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "21% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-N5MJ1J",
+   "url": "https://www.propertyhub.in.th/en/listings/exceptional-development-opportunity-22-rai-sea-and-mountain-view-land-in-northern-koh-phangan---5094104",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-N5MJ1J",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Exceptional Development Opportunity: 22 Rai Sea and Mountain View Land in Northern Koh Phangan",
+   "price": "80000000",
+   "cur": "THB",
+   "usd": 2222222,
+   "rai": 22.0,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "51% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-1AG903",
+   "url": "https://www.propertyhub.in.th/en/listings/prime-25-rai-land-on-the-east-coast-of-phangan-with-mesmerizing-sunrise-and-sea-views---5093935",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-1AG903",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Prime 25 Rai Land on the East Coast of Phangan with Mesmerizing Sunrise and Sea Views",
+   "price": "90000000",
+   "cur": "THB",
+   "usd": 2500000,
+   "rai": 25.0,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "50% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-MQABF6",
+   "url": "https://www.propertyhub.in.th/en/listings/ultra-luxury-oceanfront-land-in-ko-pha-ngan-thailand---5093962",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-MQABF6",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Ultra Luxury Oceanfront Land in Ko Pha-ngan, Thailand",
+   "price": "100000000",
+   "cur": "THB",
+   "usd": 2777778,
+   "rai": 25.0,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "54% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-MNDBTS",
+   "url": "https://www.propertyhub.in.th/en/listings/exceptional-land-opportunity-20-rai-32-000-sqm-in-had-khom-north-coast-koh-phangan---5093943",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-MNDBTS",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "โอกาสพิเศษในการเป็นเจ้าของที่ดินขนาด 20 ไร่ (32,000 ตร.ม.) ในทำเลหาดขอม ชายฝั่งตอนเหนือของเกาะพะงัน",
+   "price": "95000000",
+   "cur": "THB",
+   "usd": 2638889,
+   "rai": 20.0,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "67% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-BMC1TA",
+   "url": "https://www.propertyhub.in.th/en/listings/sea-view-land-7-rai-in-taling-ngam---5095856",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-BMC1TA",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Sea View Land 7 Rai in Taling Ngam",
+   "price": "31500000",
+   "cur": "THB",
+   "usd": 875000,
+   "rai": 7.21,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "59% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-5HR1JM",
+   "url": "https://www.propertyhub.in.th/en/listings/luxury-tropical-land-in-ko-pha-ngan---5093956",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-5HR1JM",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Luxury Tropical Land in Ko Pha-ngan",
+   "price": "35000000",
+   "cur": "THB",
+   "usd": 972222,
+   "rai": 7.0,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "68% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-B8RZ56",
+   "url": "https://www.propertyhub.in.th/en/listings/7-rai-flat-land-in-baan-nai-suan-koh-phangan---5093938",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-B8RZ56",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "7-Rai Flat Land in Baan Nai Suan, Koh Phangan",
+   "price": "35000000",
+   "cur": "THB",
+   "usd": 972222,
+   "rai": 7.71,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "64% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-FSKWMD",
+   "url": "https://www.propertyhub.in.th/en/listings/stunning-sea-view-land-for-sale-in-koh-phangan---5093947",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-FSKWMD",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Stunning Sea View Land for Sale in Koh Phangan!",
+   "price": "8750000",
+   "cur": "THB",
+   "usd": 243056,
+   "rai": 3.47,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "35% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-E6YHKG",
+   "url": "https://www.propertyhub.in.th/en/listings/seaview-jungle-land-koh-phangan---5285374",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-E6YHKG",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Seaview Jungle Land – Koh Phangan",
+   "price": "14700000",
+   "cur": "THB",
+   "usd": 408333,
+   "rai": 3.06,
+   "pressure": 18,
+   "why": [
+    "506 days on the market",
+    "67% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-6HG134",
+   "url": "https://www.propertyhub.in.th/en/listings/premium-tropical-land-in-ko-pha-ngan---5093955",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-6HG134",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Premium Tropical Land in Ko Pha-ngan",
+   "price": "15000000",
+   "cur": "THB",
+   "usd": 416667,
+   "rai": 3.0,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "68% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-Q6K74J",
+   "url": "https://www.propertyhub.in.th/en/listings/sunset-view-land-with-ang-thong-marine-park-vista-in-southwest-koh-samui---5612821",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-Q6K74J",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Sunset View Land with Ang Thong Marine Park Vista in Southwest Koh Samui",
+   "price": "4200000",
+   "cur": "THB",
+   "usd": 116667,
+   "rai": 1.0,
+   "pressure": 18,
+   "why": [
+    "382 days on the market",
+    "56% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-9Q7X6Y",
+   "url": "https://www.propertyhub.in.th/en/listings/double-vista-delight-1-800-sqm-oasis-with-views-of-conrad-talingnam-lipa-noi-sunset-and-five-islands-in-south-samui---5612805",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-9Q7X6Y",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Double Vista Delight: 1,800 Sqm Oasis with Views of Conrad, Talingnam, Lipa Noi Sunset, and Five Islands in South Samui",
+   "price": "3900000",
+   "cur": "THB",
+   "usd": 108333,
+   "rai": 1.12,
+   "pressure": 18,
+   "why": [
+    "382 days on the market",
+    "46% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-QSNRQ0",
+   "url": "https://www.propertyhub.in.th/en/listings/idyllic-freehold-land-in-lush-ko-pha-ngan---5093957",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-QSNRQ0",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Idyllic Freehold Land in Lush Ko Pha-ngan",
+   "price": "5500000",
+   "cur": "THB",
+   "usd": 152778,
+   "rai": 1.35,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "55% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-MY4Y9T",
+   "url": "https://www.propertyhub.in.th/en/listings/prestigious-2-5-rai-bantai-koh-phangan---5095828",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-MY4Y9T",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "PRESTIGIOUS 2.5 RAI BANTAI KOH PHANGAN",
+   "price": "11000000",
+   "cur": "THB",
+   "usd": 305556,
+   "rai": 2.5,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "62% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-TTXTNN",
+   "url": "https://www.propertyhub.in.th/en/listings/prime-ocean-view-land-in-ko-pha-ngan-thailand---5093952",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-TTXTNN",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Prime Ocean-View Land in Ko Pha-ngan, Thailand",
+   "price": "9237500",
+   "cur": "THB",
+   "usd": 256597,
+   "rai": 1.85,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "68% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-Q9SWN7",
+   "url": "https://www.propertyhub.in.th/en/listings/tranquil-3-200-sq-m-paradise-in-central-koh-phangan---5093929",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-Q9SWN7",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Tranquil 3,200 SQ.M Paradise in Central Koh Phangan",
+   "price": "9800000",
+   "cur": "THB",
+   "usd": 272222,
+   "rai": 2.0,
+   "pressure": 18,
+   "why": [
+    "588 days on the market",
+    "69% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 18"
+   ]
+  },
+  {
+   "code": "TH-Z4QG7R",
+   "url": "https://www.propertyhub.in.th/en/listings/affordable-freehold-land-in-ko-pha-ngan-with-ocean-views---5093965",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-Z4QG7R",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Affordable Freehold Land in Ko Pha-ngan with Ocean Views",
+   "price": "25600000",
+   "cur": "THB",
+   "usd": 711111,
+   "rai": 625.0,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-53P1EA",
+   "url": "https://www.propertyhub.in.th/en/listings/hilltop-land-with-panoramic-view-in-plai-laem-koh-samui---5095929",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-53P1EA",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Hilltop Land with Panoramic View in Plai Laem, Koh Samui",
+   "price": "73500000",
+   "cur": "THB",
+   "usd": 2041667,
+   "rai": 12.25,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-KSQ39P",
+   "url": "https://www.propertyhub.in.th/en/listings/land-for-sale-in-ko-pha-ngan---5093964",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-KSQ39P",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Land for Sale in Ko Pha-ngan",
+   "price": "69000000",
+   "cur": "THB",
+   "usd": 1916667,
+   "rai": 12.24,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-EAVKHJ",
+   "url": "https://www.propertyhub.in.th/en/listings/rare-opportunity-4-5-rai-of-flat-land-in-bophut-koh-samui---5094913",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-EAVKHJ",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Rare Opportunity! - 4.5 Rai of Flat Land in Bophut, Koh Samui",
+   "price": "40235625",
+   "cur": "THB",
+   "usd": 1117656,
+   "rai": 4.47,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-ZVX3C5",
+   "url": "https://www.propertyhub.in.th/en/listings/6660-sqm-sea-view-land-for-sale-in-bophut-hills---5093765",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-ZVX3C5",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "6660 SQM SEA VIEW LAND FOR SALE IN BOPHUT HILLS",
+   "price": "40000000",
+   "cur": "THB",
+   "usd": 1111111,
+   "rai": 4.16,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-5SS6TH",
+   "url": "https://www.propertyhub.in.th/en/listings/exclusive-sea-view-land-plot-in-chaweng-noi---5093436",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-5SS6TH",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "ที่ดินวิวทะเลสุดเอ็กซ์คลูซีฟในย่านเฉวงน้อย เกาะสมุย",
+   "price": "58000000",
+   "cur": "THB",
+   "usd": 1611111,
+   "rai": 3.9,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-91PBXK",
+   "url": "https://www.propertyhub.in.th/en/listings/prime-for-development-green-zone-land-plot-in-bophut---5093284",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-91PBXK",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Prime for Development! Green Zone Land Plot in Bophut",
+   "price": "13040000",
+   "cur": "THB",
+   "usd": 362222,
+   "rai": 1.63,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-0S04R2",
+   "url": "https://www.propertyhub.in.th/en/listings/prime-beachfront-development-land-on-malibu-beach-koh-phangan---5093954",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-0S04R2",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Prime Beachfront Development Land on Malibu Beach, Koh Phangan",
+   "price": "85000000",
+   "cur": "THB",
+   "usd": 2361111,
+   "rai": 4.5,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-HJYD31",
+   "url": "https://www.propertyhub.in.th/en/listings/exclusive-freehold-land-for-sale-in-lamai-ko-samui---5093888",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-HJYD31",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Exclusive Freehold Land for Sale in Lamai Ko Samui",
+   "price": "25000000",
+   "cur": "THB",
+   "usd": 694444,
+   "rai": 1.36,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-VVM1Q5",
+   "url": "https://www.propertyhub.in.th/en/listings/prime-land-for-sale-in-bophut-70-meters-from-the-beach---5093655",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-VVM1Q5",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Prime Land for Sale in Bophut 70 meters from the Beach",
+   "price": "17500000",
+   "cur": "THB",
+   "usd": 486111,
+   "rai": 1.35,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-H03SEB",
+   "url": "https://www.propertyhub.in.th/en/listings/sunset-sea-view-land-1610-sq-m-in-ang-thong-ko-samui---5094186",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-H03SEB",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Sunset Sea View Land 1610 SQ.M in Ang Thong, Ko Samui",
+   "price": "6500000",
+   "cur": "THB",
+   "usd": 180556,
+   "rai": 1.01,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-RHGMW0",
+   "url": "https://www.propertyhub.in.th/en/listings/2rai-3-200-sqm-of-pure-potential-in-chaloklum-north-koh-phangan---5093926",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-RHGMW0",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "2Rai (3,200 sqm) of Pure Potential in Chaloklum, North Koh Phangan",
+   "price": "12900000",
+   "cur": "THB",
+   "usd": 358333,
+   "rai": 2.0,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-45RBQP",
+   "url": "https://www.propertyhub.in.th/en/listings/exclusive-sea-view-land-in-lamai-1-952-sqm-freehold---5095760",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-45RBQP",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Exclusive Sea View Land in Lamai – 1,952 sqm Freehold",
+   "price": "8800000",
+   "cur": "THB",
+   "usd": 244444,
+   "rai": 1.22,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-AYS2HF",
+   "url": "https://www.propertyhub.in.th/en/listings/1200-sqm-land-plot-with-sea-view-in-maenam-soi-2---5612817",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-AYS2HF",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "1200 SQM Land Plot with Sea View in Maenam Soi 2",
+   "price": "6000000",
+   "cur": "THB",
+   "usd": 166667,
+   "rai": 0.75,
+   "pressure": 12,
+   "why": [
+    "382 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-TFB6H5",
+   "url": "https://www.propertyhub.in.th/en/listings/1-rai-sea-view-plot-between-bophut-and-mae-nam---5093283",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-TFB6H5",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "1 Rai Sea View Plot Between Bophut and Mae Nam",
+   "price": "8900000",
+   "cur": "THB",
+   "usd": 247222,
+   "rai": 1.0,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-23E3EX",
+   "url": "https://www.propertyhub.in.th/en/listings/premium-land-for-sale-in-ko-pha-ngan---5093960",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-23E3EX",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Premium Land for Sale in Ko Pha-ngan",
+   "price": "16100000",
+   "cur": "THB",
+   "usd": 447222,
+   "rai": 2.3,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-J05M4Q",
+   "url": "https://www.propertyhub.in.th/en/listings/sea-and-mountain-view-land-for-sale-on-ko-pha-ngan---5093969",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-J05M4Q",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Sea and Mountain View Land for Sale on Ko Pha-ngan",
+   "price": "18000000",
+   "cur": "THB",
+   "usd": 500000,
+   "rai": 2.25,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-0P0P09",
+   "url": "https://www.propertyhub.in.th/en/listings/ฺbeachside-land-for-sale-in-ko-pha-ngan---5093963",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-0P0P09",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "ฺBeachside Land For Sale In Ko Pha-ngan",
+   "price": "22280000",
+   "cur": "THB",
+   "usd": 618889,
+   "rai": 1.39,
+   "pressure": 12,
+   "why": [
+    "588 days on the market"
+   ],
+   "islands": true,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  }
+ ],
+ "new": [
+  {
+   "code": "TH-GYJJJT",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินเขาใหญ่-53-ไร่-ขนงพระ-ปากช่อง-ขายถูก-ไร่ละ-1-8-ล้าน-ที่ดินติดภูเขา-วิวเขาล้อมรอบ-ถนนหน้าที่ดินกว้าง-12-เมตร-ที่ดินมีอนาคต-087-9074045---4833132",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-GYJJJT",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินเขาใหญ่ 53 ไร่ ขนงพระ ปากช่อง ขายถูก ไร่ละ 1.8 ล้าน ที่ดินติดภูเขา วิวเขาล้อมรอบ ถนนหน้าที่ดินกว้าง 12 เมตร ที่",
+   "price": "95400000",
+   "cur": "THB",
+   "usd": 2650000,
+   "rai": 53.0,
+   "pressure": 36,
+   "why": [
+    "750 days on the market",
+    "urgent-sale wording",
+    "54% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-01N8PS",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินเขาใหญ่-ปากช่อง-13-ไร่-ขายถูก-ไร่ละ-1-92-ล-ใกล้ถนนธนะรัชต์-ทางขึ้นลงมอเตอร์เวย์-m6-ที่สวนปลูกไม้หลายพันธุ์-ทำเลไข่แดง-ประปา-ไฟฟ้าครบ-0879074045---4823352",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-01N8PS",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ที่ดินเขาใหญ่ ปากช่อง 13 ไร่ ขายถูก ไร่ละ 1.92 ล ใกล้ถนนธนะรัชต์ ทางขึ้นลงมอเตอร์เวย์ M6 ที่สวนปลูกไม้หลายพันธุ์ ทำเลไข่",
+   "price": "25000000",
+   "cur": "THB",
+   "usd": 694444,
+   "rai": 13.12,
+   "pressure": 36,
+   "why": [
+    "756 days on the market",
+    "urgent-sale wording",
+    "58% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-C0N0NR",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายด่วนๆ-ที่ดิน-ทำเลดี-หลังบริษัทสหพานิช-โชตนา-ต-ช้างเผือก-อ-เมืองเชียงใหม่---5678724",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-C0N0NR",
+   "where": "เมืองเชียงใหม่ เชียงใหม่, Chiang Mai",
+   "name": "ขายด่วนๆ ที่ดิน ทำเลดี หลังบริษัทสหพานิช โชตนา ต.ช้างเผือก อ.เมืองเชียงใหม่",
+   "price": "3300000",
+   "cur": "THB",
+   "usd": 91667,
+   "rai": 0.24,
+   "pressure": 33,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "urgent-sale wording",
+    "353 days on the market"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-6EVXP3",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับปล่อยขาย-4-800-ตารางเมตร-แถว-ใน-หินเหล็กไฟ-id-1890573---4776706",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-6EVXP3",
+   "where": "หัวหิน ประจวบคีรีขันธ์, Prachuap Khiri Khan",
+   "name": "ที่ดินสำหรับปล่อยขาย 4,800 ตารางเมตร แถว ใน หินเหล็กไฟ (ID 1890573)",
+   "price": "7500000",
+   "cur": "THB",
+   "usd": 208333,
+   "rai": 3.0,
+   "pressure": 32,
+   "why": [
+    "779 days on the market",
+    "listed by 2 agencies",
+    "67% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-B3JY7Y",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายด่วน-รีสอร์ทส่วนตัว-พร้อมสวนทุเรียนและมังคุด-ท่าฉาง-จ-สุราษฏร์ธานี-27ไร่-สุขสบายร่มรื่น---5590464",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-B3JY7Y",
+   "where": "ท่าฉาง สุราษฎร์ธานี, Surat Thani",
+   "name": "ขายด่วน รีสอร์ทส่วนตัว พร้อมสวนทุเรียนและมังคุด ท่าฉาง จ.สุราษฏร์ธานี 27ไร่ สุขสบายร่มรื่น",
+   "price": "27000000",
+   "cur": "THB",
+   "usd": 750000,
+   "rai": 27.0,
+   "pressure": 30,
+   "why": [
+    "391 days on the market",
+    "urgent-sale wording",
+    "14% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-4WZBQ2",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่สวนผลไม้คลองม่วง-ปากช่อง-นครราชสีมา-ที่สวนมะม่วง-ทุเรียน-29-ไร่-ขายถูกไร่-1-7-ล-วิวเขาสวยมาก-โฉนดครุฑแดง-เก็บผลผลิตตัดขายทุกปี-087-9074045---5447102",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-4WZBQ2",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่สวนผลไม้คลองม่วง ปากช่อง นครราชสีมา ที่สวนมะม่วง ทุเรียน 29 ไร่ ขายถูกไร่ 1.7 ล วิวเขาสวยมาก โฉนดครุฑแดง เก็บผลผลิ",
+   "price": "49000000",
+   "cur": "THB",
+   "usd": 1361111,
+   "rai": 29.0,
+   "pressure": 30,
+   "why": [
+    "446 days on the market",
+    "urgent-sale wording",
+    "51% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-CPD7P9",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินเขาใหญ่-หนองสาหร่าย-เส้น-2235-ที่ดินแปลงใหญ่-27-ไร่-ปากช่อง-วิวเขาสวยมาก-ขายถูก-ติดถนนลาดยาง-ใกล้ถนนมิตรภาพ-น้ำไฟพร้อม-0879074045---5149202",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-CPD7P9",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินเขาใหญ่ หนองสาหร่าย เส้น 2235 ที่ดินแปลงใหญ่ 27 ไร่ ปากช่อง วิวเขาสวยมาก ขายถูก ติดถนนลาดยาง ใกล้ถนนมิตรภาพ น้ำ",
+   "price": "44232000",
+   "cur": "THB",
+   "usd": 1228667,
+   "rai": 27.64,
+   "pressure": 30,
+   "why": [
+    "563 days on the market",
+    "urgent-sale wording",
+    "48% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-C57EV1",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่สวนผลไม้คลองม่วง-ปากช่อง-นครราชสีมา-มะม่วง-ทุเรียน-29-ไร่-ขายถูก-1-7ล-ไร่-เขาสวยมาก-ใกล้ภูเขา-วัดถ้ำสันติธรรม-เก็บผลผลิตตัดขายทุกปี-087-9074045---5273738",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-C57EV1",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่สวนผลไม้คลองม่วง ปากช่อง นครราชสีมา มะม่วง ทุเรียน 29 ไร่ ขายถูก 1.7ล/ไร่ เขาสวยมาก ใกล้ภูเขา วัดถ้ำสันติธรรม  เก็",
+   "price": "49000000",
+   "cur": "THB",
+   "usd": 1361111,
+   "rai": 29.0,
+   "pressure": 30,
+   "why": [
+    "511 days on the market",
+    "urgent-sale wording",
+    "51% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-YZCKAC",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่วิวเขายายเที่ยง-52-ไร่-ที่ดินสวนเกษตรผสมผสาน-ขายถูกไร่ละ-830-000-วังไทร-เขาใหญ่-ปากช่อง-ที่โฉนดมือแรก-ที่ติดคลองน้ำธรรมชาติ-ที่สวย-0879074045---5304884",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-YZCKAC",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่วิวเขายายเที่ยง 52 ไร่ ที่ดินสวนเกษตรผสมผสาน ขายถูกไร่ละ 830,000 วังไทร เขาใหญ่ ปากช่อง ที่โฉนดมือแรก ที่ติดคลองน้",
+   "price": "43160000",
+   "cur": "THB",
+   "usd": 1198889,
+   "rai": 52.08,
+   "pressure": 30,
+   "why": [
+    "498 days on the market",
+    "urgent-sale wording",
+    "25% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-NRFT9R",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ติดเขาปากช่อง-29ไร่-ขายถูก-2ล้าน-ไร่-เขาแคน-หนองกะจะ-ใกล้ทองสมบูรณ์-วัดจีนเป่าซานซื่อ-ที่สูงเห็นวิวเขาเมืองปากช่อง-ใกล้รถไฟฟ้าความเร็วสูง---5342394",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-NRFT9R",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ติดเขาปากช่อง 29ไร่ ขายถูก 2ล้าน/ไร่ เขาแคน หนองกะจะ ใกล้ทองสมบูรณ์ วัดจีนเป่าซานซื่อ ที่สูงเห็นวิวเขาเมืองปากช่อง",
+   "price": "58000000",
+   "cur": "THB",
+   "usd": 1611111,
+   "rai": 29.0,
+   "pressure": 30,
+   "why": [
+    "488 days on the market",
+    "urgent-sale wording",
+    "60% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-JW2JWW",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายด่วน-ที่ดินทำเลดี-ติดกับถนน-สายเอเชีย-สาย-41-อ-ไชยา-จ-สุราษฏร์ธานี-14-ไร่-116-5-ตร-ว---5620153",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-JW2JWW",
+   "where": "ไชยา สุราษฎร์ธานี, Surat Thani",
+   "name": " ขายด่วน ที่ดินทำเลดี ติดกับถนน สายเอเชีย สาย 41 อ. ไชยา จ.สุราษฏร์ธานี 14 ไร่, 116.5 ตร.ว.",
+   "price": "36000000",
+   "cur": "THB",
+   "usd": 1000000,
+   "rai": 14.29,
+   "pressure": 30,
+   "why": [
+    "379 days on the market",
+    "urgent-sale wording",
+    "34% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-Q7Q6D4",
+   "url": "https://www.propertyhub.in.th/en/listings/รีบขายขาดทุน-ที่ดินถมแล้ว-7ไร่2งาน-ติดถนนใหญ่บางม่วง-ตะกั่วป่า-พังงา-ราคาดีมาก-ลดราคา-ไร่ละไม่ถึงล้านแล้ว-ด่วน---5070193",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-Q7Q6D4",
+   "where": "ตะกั่วป่า พังงา, Phang Nga",
+   "name": "รีบขายขาดทุน ที่ดินถมแล้ว 7ไร่2งาน  ติดถนนใหญ่บางม่วง ตะกั่วป่า  พังงา ราคาดีมาก ลดราคา ไร่ละไม่ถึงล้านแล้ว ด่วน  ‼",
+   "price": "7000000",
+   "cur": "THB",
+   "usd": 194444,
+   "rai": 7.5,
+   "pressure": 30,
+   "why": [
+    "602 days on the market",
+    "urgent-sale wording",
+    "37% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-CC8HZR",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินเขาใหญ่-ขนงพระ-ปากช่อง-23-ไร่-ขายถูกไร่-1-ล้าน-ที่สูงใกล้เขา-วิวเขาสวย-บรรยากาศดี-เหมาะซื้อเก็บ-พัฒนาต่อได้เลย-ถนนหน้าที่ดินกว้าง-087-9074045---4942940",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-CC8HZR",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินเขาใหญ่ ขนงพระ ปากช่อง 23 ไร่ ขายถูกไร่ 1 ล้าน ที่สูงใกล้เขา วิวเขาสวย บรรยากาศดี เหมาะซื้อเก็บ พัฒนาต่อได้เลย ",
+   "price": "23415000",
+   "cur": "THB",
+   "usd": 650417,
+   "rai": 23.41,
+   "pressure": 30,
+   "why": [
+    "677 days on the market",
+    "urgent-sale wording",
+    "30% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-EMWM8S",
+   "url": "https://www.propertyhub.in.th/en/listings/เจ้าของขายเอง-ขายด่วน-บ้านเดี่ยวพร้อมสวนทุเรียนที่ดูแลอย่างดี-ราคาเพียง-3-ล้านบาท-เท่านั้น-เนื้อที่-2-3-54-ไร่-ต-ทุ่งกง-กาญจนดิษฐ์-สุราษฎร์ธานี---5596500",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-EMWM8S",
+   "where": "กาญจนดิษฐ์ สุราษฎร์ธานี, Surat Thani",
+   "name": "เจ้าของขายเอง ขายด่วน! บ้านเดี่ยวพร้อมสวนทุเรียนที่ดูแลอย่างดี ราคาเพียง 3 ล้านบาท เท่านั้น! เนื้อที่ 2-3-54 ไร่ ต.ทุ่งก",
+   "price": "2990000",
+   "cur": "THB",
+   "usd": 83056,
+   "rai": 2.88,
+   "pressure": 30,
+   "why": [
+    "389 days on the market",
+    "urgent-sale wording",
+    "14% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-5JB7PF",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่วังไทร-9-ไร่-ปากช่อง-วิวเขายายเที่ยง-ที่หน้ากว้างติดถนนลาดยางเส้นหลัก-เข้าออกได้หลายทาง-ใกล้ถนนมิตรภาพ-อบต-วิวเขาสวยรอบล้อม-ขายถูก-087-9074045---4903230",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-5JB7PF",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่วังไทร 9 ไร่ ปากช่อง วิวเขายายเที่ยง ที่หน้ากว้างติดถนนลาดยางเส้นหลัก เข้าออกได้หลายทาง ใกล้ถนนมิตรภาพ อบต วิวเขาส",
+   "price": "14208750",
+   "cur": "THB",
+   "usd": 394688,
+   "rai": 9.47,
+   "pressure": 30,
+   "why": [
+    "701 days on the market",
+    "urgent-sale wording",
+    "45% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-GMWFBB",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินปากช่อง-33-ไร่-ขายถูกไร่ละ-1-5-ล้าน-ใกล้ทองสมบูรณ์-หนองกะจะ-ที่เนิน-วิวเขาสวย-ลมดี-อากาศปลอดโปร่งมาก-ใกล้ตลาดเทศบาล-แบ่งขายได้-087-9074045---4923834",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-GMWFBB",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินปากช่อง 33 ไร่ ขายถูกไร่ละ 1.5 ล้าน ใกล้ทองสมบูรณ์ หนองกะจะ ที่เนิน วิวเขาสวย ลมดี อากาศปลอดโปร่งมาก ใกล้ตลาดเท",
+   "price": "15000000",
+   "cur": "THB",
+   "usd": 416667,
+   "rai": 10.0,
+   "pressure": 30,
+   "why": [
+    "688 days on the market",
+    "urgent-sale wording",
+    "45% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-AEPPBE",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่คลองม่วง-ปากช่อง-5-ไร่-ที่สวย-ติดถนนลาดยาง-วิวเขาสวย-ไม่เปลี่ยว-ใกล้ชุมชน-ทำเลดี-เดินทางสะดวก-น้ำไฟถึงแล้ว-ที่มรดกขายถูก-ทำบ้านสวน-087-9074045---5149205",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-AEPPBE",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่คลองม่วง ปากช่อง 5 ไร่ ที่สวย ติดถนนลาดยาง วิวเขาสวย  ไม่เปลี่ยว ใกล้ชุมชน ทำเลดี เดินทางสะดวก น้ำไฟถึงแล้ว ที่มรด",
+   "price": "7500000",
+   "cur": "THB",
+   "usd": 208333,
+   "rai": 5.0,
+   "pressure": 30,
+   "why": [
+    "563 days on the market",
+    "urgent-sale wording",
+    "45% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-Y9GKR6",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่เขาใหญ่-เขาวง-3-ไร่-3-งาน-วิวเขาล้อมรอบสวยมาก-ขายถูก-2-8-ล้าน-ไร่-หนองน้ำแดง-ปากช่อง-ใกล้ธนะรัชต์-กุดคล้าผ่านศึก-ไฟฟ้าหน้าที่ดิน-087-9074045---4736897",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-Y9GKR6",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่เขาใหญ่ เขาวง 3 ไร่ 3 งาน วิวเขาล้อมรอบสวยมาก ขายถูก 2.8 ล้าน/ไร่ หนองน้ำแดง ปากช่อง ใกล้ธนะรัชต์ กุดคล้าผ่านศึก ไ",
+   "price": "11000000",
+   "cur": "THB",
+   "usd": 305556,
+   "rai": 3.94,
+   "pressure": 30,
+   "why": [
+    "802 days on the market",
+    "urgent-sale wording"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-RMN3FJ",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่เขาใหญ่-หมูสี-3ไร่-5ไร่-เส้นคลองดินดำ-วิวเขาใหญ่สวยมาก-ใกล้-toscana-ใกล้เส้น-3052-ธนะรัชต์-ที่สูง-แปลงสวย-เทควิวเขาชัดมาก-ใกล้ร้านอาหาร-ขายถูก---4484069",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-RMN3FJ",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่เขาใหญ่ หมูสี 3ไร่ 5ไร่ เส้นคลองดินดำ วิวเขาใหญ่สวยมาก ใกล้ Toscana ใกล้เส้น 3052 ธนะรัชต์ ที่สูง แปลงสวย เทควิวเข",
+   "price": "8400000",
+   "cur": "THB",
+   "usd": 233333,
+   "rai": 3.0,
+   "pressure": 30,
+   "why": [
+    "924 days on the market",
+    "urgent-sale wording"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-CEBZKW",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินขุมทรัพย์ติดลำน้ำวิวเขา-4-ไร่-คลองม่วง-วังไทร-ปากช่อง-ขายถูก-เหมาะซื้อเก็บไว้เกร็งกำไร-ทำบ้านพัก-ติดถนน-ใกล้เส้น-3060-หลัง-tayama-087-9074045---5304866",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-CEBZKW",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินขุมทรัพย์ติดลำน้ำวิวเขา 4 ไร่ คลองม่วง วังไทร ปากช่อง ขายถูก เหมาะซื้อเก็บไว้เกร็งกำไร ทำบ้านพัก ติดถนน ใกล้เส้",
+   "price": "8800000",
+   "cur": "THB",
+   "usd": 244444,
+   "rai": 4.0,
+   "pressure": 30,
+   "why": [
+    "498 days on the market",
+    "urgent-sale wording",
+    "67% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  }
+ ],
+ "candidates": [
+  {
+   "code": "TH-GYJJJT",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินเขาใหญ่-53-ไร่-ขนงพระ-ปากช่อง-ขายถูก-ไร่ละ-1-8-ล้าน-ที่ดินติดภูเขา-วิวเขาล้อมรอบ-ถนนหน้าที่ดินกว้าง-12-เมตร-ที่ดินมีอนาคต-087-9074045---4833132",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-GYJJJT",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินเขาใหญ่ 53 ไร่ ขนงพระ ปากช่อง ขายถูก ไร่ละ 1.8 ล้าน ที่ดินติดภูเขา วิวเขาล้อมรอบ ถนนหน้าที่ดินกว้าง 12 เมตร ที่",
+   "price": "95400000",
+   "cur": "THB",
+   "usd": 2650000,
+   "rai": 53.0,
+   "pressure": 36,
+   "why": [
+    "750 days on the market",
+    "urgent-sale wording",
+    "54% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-01N8PS",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินเขาใหญ่-ปากช่อง-13-ไร่-ขายถูก-ไร่ละ-1-92-ล-ใกล้ถนนธนะรัชต์-ทางขึ้นลงมอเตอร์เวย์-m6-ที่สวนปลูกไม้หลายพันธุ์-ทำเลไข่แดง-ประปา-ไฟฟ้าครบ-0879074045---4823352",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-01N8PS",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ที่ดินเขาใหญ่ ปากช่อง 13 ไร่ ขายถูก ไร่ละ 1.92 ล ใกล้ถนนธนะรัชต์ ทางขึ้นลงมอเตอร์เวย์ M6 ที่สวนปลูกไม้หลายพันธุ์ ทำเลไข่",
+   "price": "25000000",
+   "cur": "THB",
+   "usd": 694444,
+   "rai": 13.12,
+   "pressure": 36,
+   "why": [
+    "756 days on the market",
+    "urgent-sale wording",
+    "58% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-4VQ056",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-pit-trat-u5356259",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-4VQ056",
+   "where": "Trat",
+   "name": "Land for Sale in Bang Pit, Trat for $2,930,000 | U5356259",
+   "price": "2930000",
+   "cur": "USD",
+   "usd": 2930000,
+   "rai": 37.21,
+   "pressure": 33,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "495 days on the market",
+    "67% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": true
+  },
+  {
+   "code": "TH-K28NPK",
+   "url": "https://www.propertyhub.in.th/en/listings/tranquil-oasis-riverside-2280-sqm-plot-divided-into-four-parcels-in-haad-salad-koh-phangan-sale-includes-thai-company-for-seamless-acquisition---5093937",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-K28NPK",
+   "where": "สุราษฎร์ธานี, Surat Thani",
+   "name": "Tranquil Oasis: Riverside 2280 Sqm Plot Divided into Four Parcels in Haad Salad, Koh Phangan - Sale Includes Thai Compan",
+   "price": "4800000",
+   "cur": "THB",
+   "usd": 133333,
+   "rai": 1.43,
+   "pressure": 33,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "588 days on the market",
+    "47% of the area's price per m²"
+   ],
+   "islands": true,
+   "price_check": false
+  },
+  {
+   "code": "TH-C0N0NR",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายด่วนๆ-ที่ดิน-ทำเลดี-หลังบริษัทสหพานิช-โชตนา-ต-ช้างเผือก-อ-เมืองเชียงใหม่---5678724",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-C0N0NR",
+   "where": "เมืองเชียงใหม่ เชียงใหม่, Chiang Mai",
+   "name": "ขายด่วนๆ ที่ดิน ทำเลดี หลังบริษัทสหพานิช โชตนา ต.ช้างเผือก อ.เมืองเชียงใหม่",
+   "price": "3300000",
+   "cur": "THB",
+   "usd": 91667,
+   "rai": 0.24,
+   "pressure": 33,
+   "why": [
+    "company-held (offers company ownership / share transfer)",
+    "urgent-sale wording",
+    "353 days on the market"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-6EVXP3",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับปล่อยขาย-4-800-ตารางเมตร-แถว-ใน-หินเหล็กไฟ-id-1890573---4776706",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-6EVXP3",
+   "where": "หัวหิน ประจวบคีรีขันธ์, Prachuap Khiri Khan",
+   "name": "ที่ดินสำหรับปล่อยขาย 4,800 ตารางเมตร แถว ใน หินเหล็กไฟ (ID 1890573)",
+   "price": "7500000",
+   "cur": "THB",
+   "usd": 208333,
+   "rai": 3.0,
+   "pressure": 32,
+   "why": [
+    "779 days on the market",
+    "listed by 2 agencies",
+    "67% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-B3JY7Y",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายด่วน-รีสอร์ทส่วนตัว-พร้อมสวนทุเรียนและมังคุด-ท่าฉาง-จ-สุราษฏร์ธานี-27ไร่-สุขสบายร่มรื่น---5590464",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-B3JY7Y",
+   "where": "ท่าฉาง สุราษฎร์ธานี, Surat Thani",
+   "name": "ขายด่วน รีสอร์ทส่วนตัว พร้อมสวนทุเรียนและมังคุด ท่าฉาง จ.สุราษฏร์ธานี 27ไร่ สุขสบายร่มรื่น",
+   "price": "27000000",
+   "cur": "THB",
+   "usd": 750000,
+   "rai": 27.0,
+   "pressure": 30,
+   "why": [
+    "391 days on the market",
+    "urgent-sale wording",
+    "14% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-4WZBQ2",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่สวนผลไม้คลองม่วง-ปากช่อง-นครราชสีมา-ที่สวนมะม่วง-ทุเรียน-29-ไร่-ขายถูกไร่-1-7-ล-วิวเขาสวยมาก-โฉนดครุฑแดง-เก็บผลผลิตตัดขายทุกปี-087-9074045---5447102",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-4WZBQ2",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่สวนผลไม้คลองม่วง ปากช่อง นครราชสีมา ที่สวนมะม่วง ทุเรียน 29 ไร่ ขายถูกไร่ 1.7 ล วิวเขาสวยมาก โฉนดครุฑแดง เก็บผลผลิ",
+   "price": "49000000",
+   "cur": "THB",
+   "usd": 1361111,
+   "rai": 29.0,
+   "pressure": 30,
+   "why": [
+    "446 days on the market",
+    "urgent-sale wording",
+    "51% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-CPD7P9",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินเขาใหญ่-หนองสาหร่าย-เส้น-2235-ที่ดินแปลงใหญ่-27-ไร่-ปากช่อง-วิวเขาสวยมาก-ขายถูก-ติดถนนลาดยาง-ใกล้ถนนมิตรภาพ-น้ำไฟพร้อม-0879074045---5149202",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-CPD7P9",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินเขาใหญ่ หนองสาหร่าย เส้น 2235 ที่ดินแปลงใหญ่ 27 ไร่ ปากช่อง วิวเขาสวยมาก ขายถูก ติดถนนลาดยาง ใกล้ถนนมิตรภาพ น้ำ",
+   "price": "44232000",
+   "cur": "THB",
+   "usd": 1228667,
+   "rai": 27.64,
+   "pressure": 30,
+   "why": [
+    "563 days on the market",
+    "urgent-sale wording",
+    "48% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-C57EV1",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่สวนผลไม้คลองม่วง-ปากช่อง-นครราชสีมา-มะม่วง-ทุเรียน-29-ไร่-ขายถูก-1-7ล-ไร่-เขาสวยมาก-ใกล้ภูเขา-วัดถ้ำสันติธรรม-เก็บผลผลิตตัดขายทุกปี-087-9074045---5273738",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-C57EV1",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่สวนผลไม้คลองม่วง ปากช่อง นครราชสีมา มะม่วง ทุเรียน 29 ไร่ ขายถูก 1.7ล/ไร่ เขาสวยมาก ใกล้ภูเขา วัดถ้ำสันติธรรม  เก็",
+   "price": "49000000",
+   "cur": "THB",
+   "usd": 1361111,
+   "rai": 29.0,
+   "pressure": 30,
+   "why": [
+    "511 days on the market",
+    "urgent-sale wording",
+    "51% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-YZCKAC",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่วิวเขายายเที่ยง-52-ไร่-ที่ดินสวนเกษตรผสมผสาน-ขายถูกไร่ละ-830-000-วังไทร-เขาใหญ่-ปากช่อง-ที่โฉนดมือแรก-ที่ติดคลองน้ำธรรมชาติ-ที่สวย-0879074045---5304884",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-YZCKAC",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่วิวเขายายเที่ยง 52 ไร่ ที่ดินสวนเกษตรผสมผสาน ขายถูกไร่ละ 830,000 วังไทร เขาใหญ่ ปากช่อง ที่โฉนดมือแรก ที่ติดคลองน้",
+   "price": "43160000",
+   "cur": "THB",
+   "usd": 1198889,
+   "rai": 52.08,
+   "pressure": 30,
+   "why": [
+    "498 days on the market",
+    "urgent-sale wording",
+    "25% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-NRFT9R",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ติดเขาปากช่อง-29ไร่-ขายถูก-2ล้าน-ไร่-เขาแคน-หนองกะจะ-ใกล้ทองสมบูรณ์-วัดจีนเป่าซานซื่อ-ที่สูงเห็นวิวเขาเมืองปากช่อง-ใกล้รถไฟฟ้าความเร็วสูง---5342394",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-NRFT9R",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ติดเขาปากช่อง 29ไร่ ขายถูก 2ล้าน/ไร่ เขาแคน หนองกะจะ ใกล้ทองสมบูรณ์ วัดจีนเป่าซานซื่อ ที่สูงเห็นวิวเขาเมืองปากช่อง",
+   "price": "58000000",
+   "cur": "THB",
+   "usd": 1611111,
+   "rai": 29.0,
+   "pressure": 30,
+   "why": [
+    "488 days on the market",
+    "urgent-sale wording",
+    "60% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-JW2JWW",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายด่วน-ที่ดินทำเลดี-ติดกับถนน-สายเอเชีย-สาย-41-อ-ไชยา-จ-สุราษฏร์ธานี-14-ไร่-116-5-ตร-ว---5620153",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-JW2JWW",
+   "where": "ไชยา สุราษฎร์ธานี, Surat Thani",
+   "name": " ขายด่วน ที่ดินทำเลดี ติดกับถนน สายเอเชีย สาย 41 อ. ไชยา จ.สุราษฏร์ธานี 14 ไร่, 116.5 ตร.ว.",
+   "price": "36000000",
+   "cur": "THB",
+   "usd": 1000000,
+   "rai": 14.29,
+   "pressure": 30,
+   "why": [
+    "379 days on the market",
+    "urgent-sale wording",
+    "34% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-Q7Q6D4",
+   "url": "https://www.propertyhub.in.th/en/listings/รีบขายขาดทุน-ที่ดินถมแล้ว-7ไร่2งาน-ติดถนนใหญ่บางม่วง-ตะกั่วป่า-พังงา-ราคาดีมาก-ลดราคา-ไร่ละไม่ถึงล้านแล้ว-ด่วน---5070193",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-Q7Q6D4",
+   "where": "ตะกั่วป่า พังงา, Phang Nga",
+   "name": "รีบขายขาดทุน ที่ดินถมแล้ว 7ไร่2งาน  ติดถนนใหญ่บางม่วง ตะกั่วป่า  พังงา ราคาดีมาก ลดราคา ไร่ละไม่ถึงล้านแล้ว ด่วน  ‼",
+   "price": "7000000",
+   "cur": "THB",
+   "usd": 194444,
+   "rai": 7.5,
+   "pressure": 30,
+   "why": [
+    "602 days on the market",
+    "urgent-sale wording",
+    "37% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-CC8HZR",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินเขาใหญ่-ขนงพระ-ปากช่อง-23-ไร่-ขายถูกไร่-1-ล้าน-ที่สูงใกล้เขา-วิวเขาสวย-บรรยากาศดี-เหมาะซื้อเก็บ-พัฒนาต่อได้เลย-ถนนหน้าที่ดินกว้าง-087-9074045---4942940",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-CC8HZR",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่ดินเขาใหญ่ ขนงพระ ปากช่อง 23 ไร่ ขายถูกไร่ 1 ล้าน ที่สูงใกล้เขา วิวเขาสวย บรรยากาศดี เหมาะซื้อเก็บ พัฒนาต่อได้เลย ",
+   "price": "23415000",
+   "cur": "THB",
+   "usd": 650417,
+   "rai": 23.41,
+   "pressure": 30,
+   "why": [
+    "677 days on the market",
+    "urgent-sale wording",
+    "30% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  }
+ ],
+ "thai_listings": 6565
+}

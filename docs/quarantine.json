@@ -1354,11 +1354,11 @@
    "https://img.fazwaz.com/eyJidWNrZXQiOiJwcmQtbGlmdWxsY29ubmVjdC1iYWNrZW5kLWIyYi1pbWFnZXMiLCJrZXkiOiJpbmdlc3RlclwvMDE5ZjI5NTUtYTc5My03OGMwLThiMWItZTI5ODM1MjQ3M2YzXC83YmE0MWQxZjZmYmNhMzdkYzMyM2FlMTVlM2Q4MWMwYTg5MjExYmM2YTdhNDIwMTA1MjAyZThhY2Q0MTIwNmEzLmpwZWciLCJlZGl0cyI6eyJyb3RhdGUiOm51bGwsInJlc2l6ZSI6eyJ3aWR0aCI6Mzc0LCJoZWlnaHQiOjI0OSwiZml0IjoiY292ZXIifX19"
   ],
   "u": "https://www.dotproperty.co.th/en/ads/land-for-sale-in-thap-tai-prachuap-khiri-khan_6a625746107b-e8e1-9d12-602f-4407a089",
-  "name": "Large Land Plot in Hua Hin directly adjacent to Soi112 -  Land for sale in Thap Tai, Hua Hin",
+  "name": "Large Land Plot in Hua Hin directly adjacent to Soi112",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 2.86,
-  "days_on_market": 67,
+  "days_on_market": 166,
   "first_seen": "2026-07-04",
   "distress": null,
   "distress_breakdown": null,
@@ -1386,7 +1386,7 @@
    "https://cdn.fazwaz.com/wbr/AFtfEaJZ29njM2u8fSbb4Eq0jV4/374x249/unit/5744878/s-17555578.jpg"
   ],
   "u": "https://www.dotproperty.co.th/en/ads/land-for-sale-in-hua-hin-city-prachuap-khiri-khan_a75e3b6b7ae6-4c8f-0182-0752-36e40089",
-  "name": "Land for sale near Plam Hill plot 3 -  Land for sale in Hua Hin City, Hua Hin",
+  "name": "Land for sale near Plam Hill plot 3",
   "ski_km": null,
   "ski_r": "",
   "coast_km": 13.47,
@@ -11229,5 +11229,37 @@
   "elev_m": 40,
   "prom_m": -94,
   "view_score": 30
+ },
+ {
+  "tp": "land",
+  "cf": "Thailand",
+  "r": 99,
+  "rg": "Prachuap-khiri-khan",
+  "a": "Hua-hin",
+  "ac": 25432.063,
+  "m2": 102920000,
+  "usd": 893403,
+  "upm": 0.009,
+  "v": "",
+  "el": "",
+  "t": "verify title",
+  "lat": 12.5125368,
+  "lon": 99.9226499,
+  "cur": "THB",
+  "lp": "32162500",
+  "rb": "src:dotproperty+acc+16+size+92+val+10+coast\u226410km+6+foreign_th_land-25",
+  "imgs": [
+   "https://cdn.fazwaz.com/wbr/sQHYiX1Rd0l7gLHuWAhUAA9uXBo/374x249/unit/6776245/01-soi112-6rai-land-plot.jpg"
+  ],
+  "u": "https://www.dotproperty.co.th/en/ads/land-for-sale-in-thap-tai-prachuap-khiri-khan_6e8a405748de-934e-6b92-637f-55b09f89",
+  "name": "Large Land Plot for Sale in Thap Tai directly adjacent Soi112",
+  "ski_km": null,
+  "ski_r": "",
+  "coast_km": 2.83,
+  "days_on_market": 80,
+  "first_seen": "2026-09-28",
+  "distress": null,
+  "distress_breakdown": null,
+  "foreign_friction": -25
  }
 ]

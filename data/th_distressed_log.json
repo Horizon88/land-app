@@ -215,5 +215,40 @@
   "source": "propertyhub",
   "decision": "skip",
   "reason": "Checked via PropertyHub API: ฿4,970,000, 4,284 m² (2.68 rai) land with buildings in Kanchanadit; no real THB cut (URL shows ฿5M); 34.9% 'cut' was a USD-conversion artifact"
+ },
+ {
+  "date": "2026-12-17",
+  "url": "https://www.propertyhub.in.th/en/listings/tranquil-oasis-riverside-2280-sqm-plot-divided-into-four-parcels-in-haad-salad-koh-phangan-sale-includes-thai-company-for-seamless-acquisition---5093937",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: still listed (updated 16 Dec), ฿4,800,000 for 2,280 m² (1.43 rai, four plots) riverside at Haad Salad, Koh Phangan, ~฿2,100/m²; no price cut on record since 7 Dec; title deed not stated; seller offers the sale through its Thai company (only the land could be bought at the land office, or a registered lease, never the shares), in an area under active DSI nominee investigation"
+ },
+ {
+  "date": "2026-12-17",
+  "url": "https://www.propertyhub.in.th/en/listings/ขายด่วน-รีสอร์ทส่วนตัว-พร้อมสวนทุเรียนและมังคุด-ท่าฉาง-จ-สุราษฏร์ธานี-27ไร่-สุขสบายร่มรื่น---5590464",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via API: ฿27,000,000 for 27 rai in Tha Chang with resort house, pool, 230 durian trees; Nor Sor 3 Gor; 'urgent sale' wording but no price cut on record and seller says it is at the appraised price"
+ },
+ {
+  "date": "2026-12-17",
+  "url": "https://www.propertyhub.in.th/en/listings/ขายด่วน-ที่ดินทำเลดี-ติดกับถนน-สายเอเชีย-สาย-41-อ-ไชยา-จ-สุราษฏร์ธานี-14-ไร่-116-5-ตร-ว---5620153",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via API: ฿36,000,000 for 14-1-16.5 rai (7 chanote deeds) palm plantation on Asian Highway 41, Chaiya, with resort-style building and pool; 'urgent sale' wording but no price cut on record"
+ },
+ {
+  "date": "2026-12-17",
+  "url": "https://www.propertyhub.in.th/en/listings/ขายที่ดินเขาใหญ่-53-ไร่-ขนงพระ-ปากช่อง-ขายถูก-ไร่ละ-1-8-ล้าน-ที่ดินติดภูเขา-วิวเขาล้อมรอบ-ถนนหน้าที่ดินกว้าง-12-เมตร-ที่ดินมีอนาคต-087-9074045---4833132",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via API: ฿95,400,000 for 53 rai (two plots, red-garuda chanote) at Khanong Phra, Pak Chong (Khao Yai), ฿1.8M a rai, 503 m elevation; no price cut on record"
+ },
+ {
+  "date": "2026-12-17",
+  "url": "https://www.propertyhub.in.th/en/listings/รีบขายขาดทุน-ที่ดินถมแล้ว-7ไร่2งาน-ติดถนนใหญ่บางม่วง-ตะกั่วป่า-พังงา-ราคาดีมาก-ลดราคา-ไร่ละไม่ถึงล้านแล้ว-ด่วน---5070193",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via API: ฿7,000,000 for 7.5 rai filled land near Phetkasem road, Bang Muang, Takua Pa (under ฿1M a rai); listing says 'selling at a loss, reduced' but gives no earlier price and no title deed type; first seen today so no history; worth asking the agent for the title and previous price"
  }
 ]
