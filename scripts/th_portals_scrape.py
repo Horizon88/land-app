@@ -76,6 +76,7 @@ LI_CATS = [("land", "land", "land-buysell"), ("pool_villa", "house", "pool-villa
 THT_CATS = [("land", "land", "land", "ขายที่ดิน"), ("house", "house", "home", "ขายบ้าน"),
             ("condo", "apartment", "condo", "ขายคอนโด")]
 TD_CATS = [("land", "land", "land"), ("house", "house", "house"), ("condo", "apartment", "condo")]
+PORTAL_CATS = {"livinginsider_th": LI_CATS, "thaihometown_th": THT_CATS, "teedin108_th": TD_CATS}
 TD_PER_PAGE = 50
 DETAIL_RECHECK_DAYS = 30
 
@@ -509,6 +510,11 @@ def td_provinces(page, cat="land"):
     return out
 
 
+def in_thailand(lat, lon):
+    # Match the inclusive Thailand bounds in clean_listings.py, including for cached pins.
+    return lat is not None and lon is not None and 5.5 <= lat <= 20.6 and 97.3 <= lon <= 105.7
+
+
 def td_detail(page):
     """Facts from a Teedin108 detail page: lat, lon, province, locality, price, posted, images, text."""
     info = {}
@@ -523,7 +529,7 @@ def td_detail(page):
             ent = x.get("mainEntity") or {}
             geo, addr = ent.get("geo") or {}, ent.get("address") or {}
             lat, lon = num(geo.get("latitude")), num(geo.get("longitude"))
-            if lat and lon and 5 < lat < 21 and 97 < lon < 106:          # inside Thailand, not 0/0
+            if in_thailand(lat, lon):
                 info["lat"], info["lon"] = round(lat, 6), round(lon, 6)
             info["rg"] = province_en(addr.get("addressRegion"))
             info["a"] = addr.get("addressLocality") or ""
@@ -772,7 +778,7 @@ def dedupe(rows):
 
 def eligible(r):
     """Fit for docs/listings.json: real coordinates, a price, and the size floor the other Thai merges use."""
-    if not (r.get("lat") and r.get("lon")):
+    if not in_thailand(r.get("lat"), r.get("lon")):
         return False
     if not r.get("usd") or r["usd"] < MIN_USD:
         return False
@@ -816,6 +822,7 @@ def merge_listings(existing, rows, results, today):
                 s["skipped_other_src"] += 1
                 continue
             e = dict(e)
+            e.pop("price_basis", None)  # make_row omits this field for a plain total
             for k in REFRESH:
                 if r.get(k) is not None:
                     e[k] = r[k]
@@ -848,12 +855,18 @@ def merge_listings(existing, rows, results, today):
     return out, stats
 
 
-def load_json(path, default):
+def load_json(path, expected):
+    """Return None only for a missing file. Never treat damaged input as an empty dataset."""
     try:
         with open(path, encoding="utf-8") as fh:
-            return json.load(fh)
-    except (OSError, ValueError):
-        return default
+            data = json.load(fh)
+    except (OSError, ValueError) as exc:
+        if isinstance(exc, FileNotFoundError) and not os.path.lexists(path):
+            return None
+        raise SystemExit(f"Cannot read {path}: {exc}") from exc
+    if not isinstance(data, expected):
+        raise SystemExit(f"Invalid JSON in {path}: expected {expected.__name__}")
+    return data
 
 
 def write_json_atomic(path, data, compact=True):
@@ -911,6 +924,8 @@ def main(argv=None):
     if args.delay < MIN_DELAY:
         ap.error(f"--delay must be >= {MIN_DELAY}")
     portals = [p.strip() for p in args.portals.split(",") if p.strip()]
+    if not portals:
+        ap.error("--portals requires at least one portal")
     bad = [p for p in portals if p not in DOMAINS]
     if bad:
         ap.error(f"unknown portal(s) {bad}; choose from {list(DOMAINS)}")
@@ -925,9 +940,9 @@ def main(argv=None):
         with lock:
             print(msg, flush=True)
 
-    state = load_json(args.state, {})
-    store = load_json(args.store, {})
-    listings = load_json(args.listings, [])
+    state = load_json(args.state, dict) or {}
+    store = load_json(args.store, dict) or {}
+    listings = load_json(args.listings, list) or []
     known = {u: {"lat": r.get("lat"), "lon": r.get("lon"), "detail_checked": r.get("detail_checked")}
              for u, r in store.items() if r.get("lat") or r.get("detail_checked")}
     for e in listings:
@@ -960,11 +975,12 @@ def main(argv=None):
         prow = dedupe([make_row(portal, c, today) for c in cards])
         errors = [f"{k}: {v['error']}" for k, v in cats.items() if v.get("error")]
         error = bool(errors) or not prow
-        tps = {v.get("tp") for v in cats.values() if v.get("tp")}
-        complete_tps = set() if errors else {tp for tp in tps if all(
-            v.get("complete") for v in cats.values() if v.get("tp") == tp)}
-        if args.categories:                                        # a filtered run cannot vouch for the rest
-            complete_tps &= {c[1] for c in LI_CATS + TD_CATS if c[0] in args.categories}
+        # A type can span multiple categories, even when only one was requested.
+        categories = PORTAL_CATS[portal]
+        complete_tps = set() if errors else {c[1] for c in categories}
+        for cat, tp, *_ in categories:
+            if not cats.get(cat, {}).get("complete"):
+                complete_tps.discard(tp)
         results[portal] = {"error": error, "complete_tps": complete_tps, "seen": {r["u"] for r in prow}}
         complete = bool(complete_tps)
         rows += prow
@@ -978,13 +994,16 @@ def main(argv=None):
 
     merge_stats = {}
     if not args.dry_run:
-        base = load_json(args.out, None)                           # re-read right before writing
+        # Re-read both merge inputs before replacing either file.
+        base = load_json(args.out, list)
         if base is None:
-            base = load_json(args.listings, [])
+            base = load_json(args.listings, list) or []
+        store = load_json(args.store, dict) or {}
         merged, merge_stats = merge_listings(base, rows, results, today)
+        update_store(store, rows, today)
         if any(s["new"] or s["updated"] or s["removed"] for s in merge_stats.values()):
             write_json_atomic(args.out, merged)
-        write_json_atomic(args.store, update_store(load_json(args.store, {}), rows, today), compact=True)
+        write_json_atomic(args.store, store, compact=True)
         write_json_atomic(args.state, state, compact=False)
     else:
         _, merge_stats = merge_listings(listings, rows, results, today)

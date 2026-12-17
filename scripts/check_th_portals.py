@@ -7,7 +7,10 @@ pagination and detail JSON-LD, per-rai price detection, rai/ngan/wah -> m2, THB 
 mapping, URL dedupe, the >50 % drop guard, WAF/empty-body handling, rotating cursors, atomic writes, and an
 end-to-end offline run of main() against a fixtures dir.
 """
-import argparse, gzip, json, os, sys, tempfile, time
+import argparse, gzip, io, json, os, sys, tempfile, time
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -263,6 +266,12 @@ check("Teedin108: full description taken from the body, not the cut JSON-LD", "3
 check("Teedin108: duplicate images collapsed", dd.get("imgs") == ["https://www.teedin108.com/photo/a.jpg"])
 check("Teedin108: 0/0 coordinates rejected", "lat" not in t.td_detail(td_detail_page(1, "x", "y", 1, lat=0.0, lon=0.0)))
 
+check("Teedin108: cleaner bounds include the edges",
+      "lat" in t.td_detail(td_detail_page(1, "x", "y", 1, lat=5.5, lon=105.7)))
+check("Teedin108: coordinates outside the cleaner bounds are rejected",
+      all("lat" not in t.td_detail(td_detail_page(1, "x", "y", 1, lat=lat, lon=lon))
+          for lat, lon in [(5.4, 100), (20.7, 100), (10, 97.2), (10, 105.8)]))
+
 L = "https://www.teedin108.com/land/"
 p2 = td_page([td_card(4100000 + i, f"ขายที่ดิน {i} ไร่", "ราคา 1,000,000 บาท", "66", "ภูเก็ต") for i in range(1, 4)])
 p3 = td_page([td_card(4000000 + i, f"ขายที่ดิน {i} ไร่", "ราคา 2,000,000 บาท", "66", "ภูเก็ต") for i in range(1, 4)])
@@ -296,7 +305,7 @@ check("Row schema: rb src tag, src, source_platform, cur, ac, rai, upm",
 check("Area: 2-1-50 ไร่ -> 3800 m2", t.parse_area("ขาย 2-1-50 ไร่") == 3800)
 check("Area: 12 ไร่ 2 งาน 50 ตร.ว. -> 20200 m2", t.parse_area("12 ไร่ 2 งาน 50 ตร.ว.") == 20200)
 check("Area: bare 10-2-19 -> 16876 m2, a phone number is not an area",
-      t.parse_area("แปลงใหญ่ 10-2-19") == 16876 and t.parse_area("โทร 062-979-8520") is None)
+      t.parse_area("แปลงใหญ่ 10-2-19") == 16876 and t.parse_area("โทร 000-000-0000") is None)
 check("Area: 75.2 ตารางวา / 35 ตร.ม.", t.parse_area("เนื้อที่ 75.2 ตารางวา") == 300.8 and t.parse_area("ห้อง 35 ตร.ม.") == 35)
 check("Area: rai/ngan/wah -> m2 (1600/400/4)", t.area_m2(1, 1, 1) == 2004)
 check("Price: no unit phrase -> total", t.resolve_price(5_000_000, "ขายที่ดิน 5 ไร่", 8000) == (5_000_000, "total"))
@@ -331,7 +340,7 @@ other = {"cf": "Thailand", "u": "https://www.teedin108.com/land/view/77/", "rb":
          "lon": 99.0, "usd": 50_000}
 near = {"cf": "Thailand", "u": "https://www.fazwaz.com/x", "rb": "src:fazwaz-southth", "lat": 7.50, "lon": 98.50, "usd": 200_000}
 ours_old = dict(mk("teedin108_th", 5, "https://www.teedin108.com/land/view/5/"), first_seen="2026-01-01",
-                price_drops=[{"d": "2026-06-01"}], r=99, rb="src:teedin108_th+acc+16+scored")
+                price_basis="per_rai", price_drops=[{"d": "2026-06-01"}], r=99, rb="src:teedin108_th+acc+16+scored")
 existing = [other, near, ours_old]
 new_rows = [dict(mk("teedin108_th", 77, other["u"])),                                  # URL held by another source
             mk("teedin108_th", 78, "https://www.teedin108.com/land/view/78/", lat=7.5001, lon=98.5001, usd=205_000),  # geo dupe
@@ -350,6 +359,8 @@ check("Merge: own row refreshed (price), first_seen / price_drops / score / rb u
       mu[ours_old["u"]]["usd"] == 90_000 and mu[ours_old["u"]]["first_seen"] == "2026-01-01"
       and mu[ours_old["u"]]["price_drops"] == [{"d": "2026-06-01"}] and mu[ours_old["u"]]["r"] == 99
       and mu[ours_old["u"]]["rb"] == "src:teedin108_th+acc+16+scored")
+check("Merge: a plain total clears the old unit price basis", "price_basis" not in mu[ours_old["u"]])
+check("Merge: cached coordinates outside Thailand are ineligible", not t.eligible(dict(ours_old, lon=97.2)))
 check("Merge: new row with coords added", "https://www.teedin108.com/land/view/79/" in mu and st["teedin108_th"]["new"] == 1)
 check("Merge: no coords / < 200 m2 land / < $5000 never reach listings",
       not any(u in mu for u in ("https://www.teedin108.com/land/view/80/", "https://www.teedin108.com/land/view/81/",
@@ -445,13 +456,8 @@ json.dump([other] + li_rows, open(lpath, "w", encoding="utf-8"))
 argv = ["--fixtures-dir", fx, "--listings", lpath, "--out", lpath, "--state", os.path.join(work, "state.json"),
         "--store", os.path.join(work, "store.json"), "--categories", "land", "--max-pages", "4", "--head-pages", "1",
         "--max-minutes", "1"]
-saved = sys.stdout
-sys.stdout = open(os.devnull, "w")
-try:
+with redirect_stdout(io.StringIO()):
     summary = t.main(argv)
-finally:
-    sys.stdout.close()
-    sys.stdout = saved
 after = json.load(open(lpath, encoding="utf-8"))
 au = {e["u"] for e in after}
 store = json.load(open(os.path.join(work, "store.json"), encoding="utf-8"))
@@ -461,15 +467,73 @@ check("main(): Teedin108 row with real coords merged into listings",
       "https://www.teedin108.com/land/view/4151047/" in au, summary["teedin108_th"])
 check("main(): ungeocoded Teedin108 row kept in the store only",
       "https://www.teedin108.com/land/view/4160001/" in store and "https://www.teedin108.com/land/view/4160001/" not in au)
+check("main(): a full land sweep still counts with a category filter", summary["teedin108_th"]["complete_tps"] == ["land"])
 check("main(): state cursor written", json.load(open(os.path.join(work, "state.json")))["teedin108_th"]["land"]["cursor"] == 1)
 mtime = os.path.getmtime(lpath)
-sys.stdout = open(os.devnull, "w")
-try:
+with redirect_stdout(io.StringIO()):
     t.main(argv + ["--dry-run"])
-finally:
-    sys.stdout.close()
-    sys.stdout = saved
 check("main(): --dry-run writes nothing", os.path.getmtime(lpath) == mtime)
+
+
+def check_abort(label, args, expected):
+    stderr = io.StringIO()
+    with patch.object(t, "write_json_atomic") as write, redirect_stdout(io.StringIO()), redirect_stderr(stderr):
+        try:
+            t.main(args)
+        except SystemExit as exc:
+            aborted = bool(exc.code) and expected in str(exc) + stderr.getvalue()
+        else:
+            aborted = False
+    check(label, aborted and not write.called)
+
+
+single = argv + ["--portals", "teedin108_th"]
+check_abort("main(): reject empty portals", argv + ["--portals", " , "], "--portals")
+check_abort("main(): unreadable listings abort before any write", single + ["--listings", work], work)
+broken = Path(work, "broken.json")
+broken.symlink_to("missing.json")
+check_abort("main(): a dangling output link is not a fresh start", single + ["--out", str(broken)], str(broken))
+for option, content in [("--listings", b'[{"u":'), ("--listings", b"{}"), ("--out", b"null"),
+                        ("--out", b"["), ("--store", b"{"), ("--store", b"[]"), ("--state", b"[]")]:
+    bad = Path(work, "bad.json")
+    bad.write_bytes(content)
+    check_abort(f"main(): invalid {option} {content!r} aborts before any write", single + [option, str(bad)], str(bad))
+
+# Simulate another writer truncating a file between startup and the final reads.
+scrape = t.scrape_teedin108
+for target in (Path(lpath), Path(work, "store.json")):
+    original = target.read_bytes()
+
+    def truncate_during_scrape(*args):
+        target.write_bytes(original[:len(original) // 2])
+        return scrape(*args)
+
+    with patch.object(t, "scrape_teedin108", truncate_during_scrape):
+        check_abort(f"main(): truncated {target.name} at merge time stops all writes", single, str(target))
+    target.write_bytes(original)
+
+with tempfile.TemporaryDirectory() as fresh, redirect_stdout(io.StringIO()):
+    dest = Path(fresh, "listings.json")
+    new_args = single + ["--out", str(dest), "--store", str(Path(fresh, "store.json")),
+                         "--state", str(Path(fresh, "state.json"))]
+    t.main(new_args + ["--listings", str(dest)])
+    created = json.loads(dest.read_text())
+    dest.unlink()
+    t.main(new_args)
+    seeded = json.loads(dest.read_text())
+    dest.write_text("[]")
+    t.main(new_args)
+    empty_base = json.loads(dest.read_text())
+check("main(): absent files allow a fresh start", len(created) == 1 and created[0]["src"] == "teedin108_th")
+check("main(): absent separate output uses existing listings", other in seeded)
+check("main(): an existing empty output takes precedence over listings", other not in empty_base and len(empty_base) == 1)
+
+villa = li_page([li_item(1, "villa", "villa", 3000000)], total_page=1)
+Path(fx, t.Fetcher.fixture_name(base.replace("land-buysell", "pool-villa-buysell"))).write_text(villa)
+with redirect_stdout(io.StringIO()):
+    filtered = t.main(argv + ["--portals", "livinginsider_th", "--categories", "pool_villa", "--dry-run"])
+check("main(): pool villas alone cannot complete a house sweep",
+      filtered["livinginsider_th"]["rows"] == 1 and "house" not in filtered["livinginsider_th"]["complete_tps"])
 
 print(f"\n{'FAILED: ' + ', '.join(FAILS) if FAILS else 'all checks passed'}")
 sys.exit(1 if FAILS else 0)
