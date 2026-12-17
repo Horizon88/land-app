@@ -11,7 +11,8 @@ Not used: realtor.com (robots.txt disallows generic crawlers) and the landrelay 
 
 Politeness: one UA naming the project, robots.txt honoured (urllib.robotparser), at least 1.5 s
 between requests to a host (or the robots Crawl-delay if longer), 30 s timeouts, at most 2
-retries on timeouts / 5xx. A 403, 429 or challenge page skips the rest of that source.
+retries on timeouts / 5xx. A 403, 429 or challenge page, or robots.txt that can't be read (5xx,
+401/403/429, unreachable, a challenge), stops that source: the fetcher refuses further requests to the host.
 
 Only for-sale listings: rentals, sold and under-contract listings are skipped, as are commercial
 property (offices, shops, hotels, businesses). Coordinates come from the page's map link when it
@@ -20,19 +21,28 @@ suburb / province centres, and the row is marked loc_approx. Prices are converte
 Panama and Nicaragua rows carry coast_side ("Pacific" / "Caribbean" / "Interior") from the
 province or department; all are kept.
 
-Rows get rb "src:pacific-<source>" and replace only that source's rows. A source that finds no
-rows (blocked, down, or a markup change) keeps its old rows, and so does one that finds fewer
-than half of the rows it held. Measured fields are carried over from the old row as in
-italy_homes.py. foreign_note is per country; clean_listings.py moves it to docs/foreign_notes.json.
+Rows get rb "src:pacific-<source>" and only that source's rows change. A complete refresh (the whole
+enumeration checked - a real sitemap, not cut by --max-per-source, at least half the URLs already
+cached - no block, and a cache entry for every listed URL) replaces them, unless it has fewer than
+half the rows held. Any other run is partial: it updates and adds rows, keeps the rows it didn't
+reach or couldn't fetch, and drops only confirmed removals (a page that is gone, sold, rented or
+commercial, a URL that left a checked enumeration, a duplicate of another source's listing).
+Measured fields are carried over from the old row as in italy_homes.py. foreign_note is per country;
+clean_listings.py moves it to docs/foreign_notes.json.
+
+listings.json is only replaced once the merge and global_distances.py have both succeeded on a
+temporary copy in the same directory and the result has been read back; otherwise it is left
+alone and the script exits 1.
 
 Each run fetches at most --max-new detail pages per source that are not in the cache
 (data/pacific_tax_haven_cache.json, keyed by URL and sitemap lastmod; pages without a lastmod are
-refetched after REFRESH_DAYS), so the first full crawl is spread over several hourly runs.
+refetched after REFRESH_DAYS), so the first full crawl is spread over several hourly runs. Fiji
+search cards only fill URLs without a detail entry, and stay due for a detail fetch.
 
 Usage: python3 scripts/pacific_tax_haven.py [--countries pa,ni,vu,fj] [--max-per-source N]
                                             [--max-new N] [--dry-run] [--out PATH]
 """
-import argparse, html, json, os, re, subprocess, sys, time, unicodedata
+import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.robotparser
 from collections import Counter
 from urllib.parse import urljoin, urlparse
@@ -74,6 +84,14 @@ PA_CARIBBEAN, NI_CARIBBEAN = {"bocas del toro", "colon", "guna yala", "kuna yala
     {"raccn", "raccs", "costa caribe norte", "costa caribe sur", "atlantico norte", "atlantico sur", "rio san juan",
      "zelaya", "corn island", "bluefields", "puerto cabezas", "bilwi", "san juan de nicaragua"}
 NI_PACIFIC = {"rivas", "managua", "granada", "leon", "chinandega", "carazo", "masaya", "san juan del sur", "tola"}
+# Provinces / departments, for the structured region field (Panama: Caribbean provinces, else Pacific).
+PA_PROVINCES = {"bocas del toro", "chiriqui", "cocle", "colon", "darien", "herrera", "los santos", "panama",
+                "panama oeste", "veraguas", "guna yala", "kuna yala"}
+NI_DEPARTMENTS = {**dict.fromkeys(("rivas", "managua", "granada", "leon", "chinandega", "carazo", "masaya"), "Pacific"),
+                  **dict.fromkeys(("raccn", "raccs", "costa caribe norte", "costa caribe sur", "atlantico norte",
+                                   "atlantico sur", "rio san juan", "zelaya"), "Caribbean"),
+                  **dict.fromkeys(("boaco", "chontales", "esteli", "jinotega", "madriz", "matagalpa",
+                                   "nueva segovia"), "Interior")}
 
 # Approximate centres (lat, lon) for towns, suburbs and provinces, most specific first when matched.
 TOWNS = {
@@ -160,15 +178,27 @@ NOT_IN_WORD = r"(?<![a-z])"     # codes can follow the number without a space: '
 CURRENCIES = ((rf"FJ\$|{NOT_IN_WORD}FJD\b", "FJD"), (rf"{NOT_IN_WORD}VUV\b|{NOT_IN_WORD}VT\b|\bvatu\b", "VUV"), (rf"{NOT_IN_WORD}AUD\b|A\$", "AUD"),
               (rf"{NOT_IN_WORD}NZD\b|NZ\$", "NZD"), (rf"{NOT_IN_WORD}EUR\b|€", "EUR"), (rf"{NOT_IN_WORD}USD\b|US\$", "USD"), (r"\$", None))
 
+AMOUNT = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:\s*(million|mil|m|k)(?![a-z\d²]))?", re.I)
+
 def parse_price(s, dollar="USD"):
     """'$711,000' / 'Offers above VUV 27,000,000' / '$375,000 FJD' / 'FJ$1.2m' -> (amount, currency) or None.
-    A bare "$" is the site's own dollar (USD in Panama / Nicaragua, FJD on a Fiji site); dollar=None rejects it."""
+    A bare "$" is the site's own dollar (USD in Panama / Nicaragua, FJD on a Fiji site); dollar=None rejects it.
+    The currency is the one written right before or after the amount, so 'AUD 175,000 (14,000,000 VUV)' is
+    AUD 175,000; when no amount has one next to it, the first amount in the string's only currency."""
     s = " ".join(html.unescape(s or "").replace("\xa0", " ").split())
-    cur = next((c or dollar for pat, c in CURRENCIES if re.search(pat, s, re.I)), None)
-    m = re.search(r"(\d[\d,]*(?:\.\d+)?)(?:\s*(million|mil|m|k)(?![a-z\d²]))?", s, re.I)
-    if not cur or not m: return None
-    n = float(m[1].replace(",", "")) * {"million": 1e6, "mil": 1e6, "m": 1e6, "k": 1e3}.get((m[2] or "").lower(), 1)
-    return (n, cur) if n > 0 else None
+    def value(m, cur):
+        n = float(m[1].replace(",", "")) * {"million": 1e6, "mil": 1e6, "m": 1e6, "k": 1e3}.get((m[2] or "").lower(), 1)
+        return (n, cur) if n > 0 else None
+    amounts = list(AMOUNT.finditer(s))
+    for m in amounts:
+        before, after = s[:m.start()], s[m.end():]
+        cur = next((c or dollar for pat, c in CURRENCIES
+                    if re.search(rf"(?:{pat})[\s:=]*(?:\$\s*)?$", before, re.I) or re.match(rf"\s*(?:{pat})", after, re.I)),
+                   None)
+        if cur: return value(m, cur)
+    named = {c for pat, c in CURRENCIES if c and re.search(pat, s, re.I)}
+    cur = named.pop() if len(named) == 1 else dollar if not named and "$" in s else None
+    return value(amounts[0], cur) if amounts and cur else None
 
 def to_usd(price): return int(round(price[0] * FX[price[1]]))
 
@@ -209,12 +239,11 @@ KINDS = (("apartment", r"apartment|condo|penthouse|\bunits?\b|\bflat\b|studio|ap
                   r"horticulture|development site|island|estate lot|manzanas?"))
 
 def classify(kind, title=""):
-    """(tp, t) from the site's property type, else the title; None for commercial or unknown."""
-    for s, commercial in ((kind, COMMERCIAL), (title, COMMERCIAL_TITLE)):
-        if not s: continue
-        if commercial.search(s): return None
+    """(tp, t) from the site's property type, else the title; None for commercial (type or title) or unknown."""
+    if COMMERCIAL.search(kind or "") or COMMERCIAL_TITLE.search(title or ""): return None
+    for s in (kind, title):
         for tp, pat in KINDS:
-            if re.search(pat, s, re.I): return tp, tp
+            if s and re.search(pat, s, re.I): return tp, tp
     return None
 
 def jsonld(soup, kind):
@@ -256,12 +285,21 @@ DIVISION = {"Vanuatu": ({"santo": "Sanma", "luganville": "Sanma", "tanna": "Tafe
                      {k: "Central" for k in ("suva", "nausori", "navua", "pacific harbour")} |
                      {k: "Eastern" for k in ("koro", "kadavu", "ovalau", "levuka")}, "Western")}
 
-def side(cf, *places):
+def words(s): return " " + re.sub(r"[^a-z0-9]+", " ", norm(s)).strip() + " "
+
+def side(cf, region, *places):
+    """Coast side from the province / department field when it names one, else from whole place names in the
+    region and places ('Colonial house' isn't Colon)."""
     if cf not in ("Panama", "Nicaragua"): return None
-    n = " " + " | ".join(norm(p) for p in places if p) + " "
-    if cf == "Panama": return "Caribbean" if any(k in n for k in PA_CARIBBEAN) else "Pacific"
-    if any(k in n for k in NI_CARIBBEAN): return "Caribbean"
-    return "Pacific" if any(k in n for k in NI_PACIFIC) else "Interior"
+    r = re.sub(r"^(?:provincia|province|departamento|department|region autonoma)(?: de la| de| of)? |"
+               r" (?:province|department)$", "", words(region).strip())
+    if cf == "Panama" and r in PA_PROVINCES: return "Caribbean" if r in PA_CARIBBEAN else "Pacific"
+    if cf == "Nicaragua" and r in NI_DEPARTMENTS: return NI_DEPARTMENTS[r]
+    n = "|".join(words(p) for p in (region, *places) if p)
+    has = lambda keys: any(f" {k} " in n for k in keys)
+    if cf == "Panama": return "Caribbean" if has(PA_CARIBBEAN) else "Pacific"
+    if has(NI_CARIBBEAN): return "Caribbean"
+    return "Pacific" if has(NI_PACIFIC) else "Interior"
 
 def candidate(cf, **c):
     """Fill in coordinates (pin, else TOWNS) and the derived fields; None if it can't be placed or priced."""
@@ -275,7 +313,7 @@ def candidate(cf, **c):
         c["region"] = DIVISION[cf][0].get(hit[3], DIVISION[cf][1])
     c.setdefault("approx", False)
     c["usd"] = to_usd(c["price"])
-    c["side"] = side(cf, *c.get("places", ()))
+    c["side"] = side(cf, c.get("region"), *c.get("places", ()))
     c.pop("places", None)
     if c["tp"] == "land" and c.get("beds"): c["tp"], c["t"] = "house", "land + house"
     return c
@@ -284,14 +322,18 @@ def candidate(cf, **c):
 class Blocked(Exception): pass
 class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumeration it skips the source
 
-CHALLENGE = re.compile(r"cf-chl|challenge-platform|Just a moment\.\.\.|Attention Required!|captcha", re.I)
+# A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
+# reCAPTCHA form, so neither counts on its own.
+CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|attention required|access denied|verify you are human)|"
+                       r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
 
 class Fetcher:
-    """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses."""
+    """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
+    Once a host blocks (or its robots.txt can't be read) every later request to it raises Blocked unsent."""
     def __init__(self, timeout=TIMEOUT):
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
-        self.timeout, self.robots, self.last, self.stats = timeout, {}, {}, Counter()
+        self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
 
     def _wait(self, host, gap):
         dt = self.last.get(host, 0) + gap - time.time()
@@ -307,8 +349,12 @@ class Fetcher:
             try:
                 r = self.s.get(f"{p.scheme}://{host}/robots.txt", timeout=self.timeout)
             except requests.RequestException as e:
-                raise Blocked(f"robots.txt unreachable: {e.__class__.__name__}")
-            if r.status_code in (401, 403, 429): raise Blocked(f"robots.txt HTTP {r.status_code}")
+                self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
+                raise Blocked(self.blocked[host])
+            # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
+            if r.status_code in (401, 403, 429) or r.status_code >= 500 or CHALLENGE.search(r.text[:10000]):
+                self.blocked[host] = f"robots.txt HTTP {r.status_code}" + (" challenge" if r.status_code < 400 else "")
+                raise Blocked(self.blocked[host])
             # Blank lines would end a group early (firstnationalvanuatu.com has one right after
             # "User-agent: *", which makes robotparser drop its Disallow and Crawl-delay lines).
             rp.parse([l for l in r.text.splitlines() if l.strip()] if r.status_code == 200 else [])
@@ -318,9 +364,19 @@ class Fetcher:
 
     def get(self, url):
         """Parsed page, or None for a 404/410. Raises Blocked or requests.RequestException."""
+        host = urlparse(url).netloc
+        if host in self.blocked: raise Blocked(f"{host} blocked earlier: {self.blocked[host]}")
+        try:
+            return self._get(url, host)
+        except Disallowed:
+            raise
+        except Blocked as e:
+            self.blocked.setdefault(host, str(e))
+            raise
+
+    def _get(self, url, host):
         rp, gap = self._robots(url)
         if not rp.can_fetch(UA, url): raise Disallowed(f"robots.txt disallows {urlparse(url).path}")
-        host = urlparse(url).netloc
         for i in range(RETRIES + 1):
             self._wait(host, gap if i == 0 else gap + 5 * i)
             try:
@@ -330,17 +386,16 @@ class Fetcher:
                 if i == RETRIES: raise
                 continue
             self.stats[r.status_code] += 1
-            if r.status_code in (403, 429) or (r.status_code == 503 and CHALLENGE.search(r.text[:5000])):
-                raise Blocked(f"HTTP {r.status_code} on {url}")
+            if r.status_code in (403, 429): raise Blocked(f"HTTP {r.status_code} on {url}")
+            if CHALLENGE.search(r.text[:10000]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
-            if CHALLENGE.search(r.text[:3000]) and "<title>Just a moment" in r.text[:3000]:
-                raise Blocked(f"challenge page on {url}")
             return BeautifulSoup(r.content, "html.parser")
 
 def sitemap(soup):
-    """[(loc, lastmod)] from a urlset."""
+    """[(loc, lastmod)] from a urlset; ValueError for anything else (a 404, an HTML error page)."""
+    if soup is None or not soup.find("urlset"): raise ValueError("not a sitemap (no <urlset>)")
     return [(text(u.find("loc")), text(u.find("lastmod")) or None) for u in soup.find_all("url") if u.find("loc")]
 
 # ---------------------------------------------------------------- Panama: Casa Solution
@@ -431,8 +486,7 @@ FN_LISTING = re.compile(r"/buy-(?:residential|rural)-real-estate/[^/?#]+-\d{8,}$
 
 def fn_urls(f):
     urls = {}
-    sm = f.get(FN + "/googlesitemap.xml")
-    for u, lm in sitemap(sm) if sm else []:
+    for u, lm in sitemap(f.get(FN + "/googlesitemap.xml")):
         if FN_LISTING.search(u): urls[u.replace("http://", "https://")] = lm
     for page in (FN + "/", FN + "/buy"):
         p = f.get(page)
@@ -603,27 +657,40 @@ SOURCES = {   # key: (country code, country, rb, display name, enumerate, parse 
 }
 
 def stale(entry, lastmod, today):
+    if entry.get("card"): return True       # a search card stands in until the detail page loads
     if lastmod: return entry.get("lm") != lastmod
     return (time.mktime(time.strptime(today, "%Y-%m-%d")) - time.mktime(time.strptime(entry["at"], "%Y-%m-%d"))) > REFRESH_DAYS * 86400
 
 def entry(lastmod, today, c):
     return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c or "no price or location"})}
 
+KEEPS_ROW = ("robots.txt disallows",)    # a cached reason that isn't a confirmed removal
+
 def scrape(key, f, cache, max_per_source, max_new, today):
-    """-> (candidates, report). cache[url] = {"lm", "at", "c" | "why"} is updated in place."""
+    """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why", "card"?} is updated in place.
+    status (for merge): complete - a complete refresh, so rows not in it can go; listed - every listing URL when
+    the enumeration was checked and whole, else None; removed - URLs confirmed gone, sold, rented or commercial;
+    thin - URLs whose candidate is only a search card."""
     cc, cf, rb, name, urls_fn, page_fn = SOURCES[key]
     rep = {"source": name, "country": cf, "enumerated": 0, "fetched": 0, "parsed": 0, "from_cache": 0,
-           "skipped": Counter(), "errors": 0, "blocked": None, "mode": "detail"}
+           "skipped": Counter(), "errors": 0, "blocked": None, "mode": "detail", "complete": False}
+    status = {"complete": False, "listed": None, "removed": set(), "thin": set()}
     f.stats = Counter()
     try:
         urls = urls_fn(f)
+        if not urls: raise ValueError("no listing URLs")
     except Blocked as e:
         rep["blocked"] = str(e); log(f"  {name}: skipped, {e}")
-        return [], rep
+        return [], rep, status
     except (requests.RequestException, ValueError, TypeError, AttributeError) as e:
         rep["blocked"] = f"enumeration failed: {e.__class__.__name__}: {e}"; log(f"  {name}: {rep['blocked']}")
-        return [], rep
+        return [], rep, status
+    urls = list(dict(urls).items())
     if max_per_source: urls = urls[:max_per_source]
+    elif len(urls) < KEEP_SHARE * len(cache):
+        log(f"  {name}: {len(urls)} URLs vs {len(cache)} cached - enumeration looks cut short, treated as partial")
+    else:
+        status["listed"] = {u for u, _ in urls}
     rep["enumerated"] = len(urls)
     todo = [u for u, lm in urls if u not in cache or stale(cache[u], lm, today)]
     todo = set(sorted(todo, key=lambda u: u in cache)[:max_new])     # new URLs before stale ones
@@ -654,27 +721,36 @@ def scrape(key, f, cache, max_per_source, max_new, today):
             rep["errors"] += 1; log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
         cache[u] = entry(lm, today, c)
-    if rep["mode"] == "search fallback":
+    if rep["mode"] == "search fallback" and not rep["blocked"]:
         try:
             for u, c in pf_search(f, max_per_source).items():
-                if u in lastmods: cache[u] = entry(lastmods[u], today, c)
+                # Cards only fill gaps: a detail entry (even a stale one) is better than a town-level card.
+                if u in lastmods and (u not in cache or cache[u].get("card")):
+                    cache[u] = {**entry(lastmods[u], today, c), "card": True}
         except (Blocked, requests.RequestException, ValueError) as e:
             rep["blocked"] = f"search fallback failed: {e}"; log(f"  {name}: {rep['blocked']}")
-    if not max_per_source and not rep["blocked"]:          # listings that left the sitemap
-        for u in set(cache) - set(lastmods): del cache[u]
+    if status["listed"] is not None:          # listings that left a checked, whole enumeration
+        for u in set(cache) - status["listed"]: del cache[u]
+    status["complete"] = rep["complete"] = (status["listed"] is not None and not rep["blocked"]
+                                            and all(u in cache for u, _ in urls))
     out = []
     for u, _ in urls:
         e = cache.get(u)
         if e is None: continue
         if e["at"] != today or u not in todo: rep["from_cache"] += 1
-        if "c" in e: out.append(e["c"])
-        else: rep["skipped"][e["why"]] += 1
+        if "c" in e:
+            out.append(e["c"])
+            if e.get("card"): status["thin"].add(u)
+        else:
+            rep["skipped"][e["why"]] += 1
+            if e["why"] not in KEEPS_ROW: status["removed"].add(u)
     rep["parsed"] = len(out)
     rep["http"] = {str(k): v for k, v in sorted(f.stats.items(), key=str)}
     rep["skipped"] = dict(rep["skipped"])
     log(f"  {name}: {rep['enumerated']} URLs, {rep['fetched']} fetched, {rep['from_cache']} cached, "
-        f"{len(out)} rows, skipped {rep['skipped']}, {rep['errors']} errors, HTTP {rep['http']}")
-    return out, rep
+        f"{len(out)} rows, skipped {rep['skipped']}, {rep['errors']} errors, HTTP {rep['http']}"
+        + ("" if rep["complete"] else " (partial)"))
+    return out, rep, status
 
 def dedupe(cands):
     """[(key, candidate)] -> same list without repeats: within a source by listing id, across sources on
@@ -708,33 +784,75 @@ def to_row(key, c, today):
     if c.get("side"): row["coast_side"] = c["side"]
     return row
 
-def merge(path, fresh, today):
-    """Replace each source's rows with its fresh rows; keep the old ones when it found none (or < KEEP_SHARE)."""
+def merge(path, fresh, today, dest=None):
+    """fresh[key] = {"rows", "complete", "listed", "removed", "thin"} (see scrape) -> each source's rows updated,
+    written to dest (default path) when anything changed. Returns {key: (rows now, rows before)} for the
+    sources that changed."""
     with open(path) as fh:
         d = json.load(fh)
     rb0 = lambda r: (r.get("rb") or "").split("+")[0]
     merged = {}
     for key, (_, cf, rb, name, _, _) in SOURCES.items():
         if key not in fresh: continue
-        rows, held = fresh[key], [r for r in d if rb0(r) == rb]
-        if not rows or len(rows) < KEEP_SHARE * len(held):
-            log(f"  {name}: {len(rows)} rows vs {len(held)} held - kept the old rows")
-            continue
+        st = fresh[key]
+        rows, held = st["rows"], [r for r in d if rb0(r) == rb]
+        listed, removed, thin = st.get("listed"), st.get("removed") or set(), st.get("thin") or set()
+        complete = bool(st.get("complete") and rows and len(rows) >= KEEP_SHARE * len(held))
+        if st.get("complete") and not complete and held:
+            log(f"  {name}: {len(rows)} rows vs {len(held)} held - only confirmed removals applied")
+        if listed is not None and len(listed) < KEEP_SHARE * len(held):
+            listed = None
         old = {r["u"]: r for r in held}
-        d = [r for r in d if rb0(r) != rb]
+        new = {}
         for row in rows:
             prev = old.get(row["u"])
-            if not prev: continue
-            row["first_seen"] = prev.get("first_seen") or today
-            if prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
-                for k in CARRY:
-                    if k in prev: row[k] = prev[k]
-        d += rows
-        merged[key] = (len(rows), len(held))
-    with open(path + ".tmp", "w") as fh:
-        json.dump(d, fh, separators=(",", ":"), ensure_ascii=False)
-    os.replace(path + ".tmp", path)
+            if prev and row["u"] in thin:          # a search card never replaces a held row
+                new[row["u"]] = prev; continue
+            if prev:
+                row["first_seen"] = prev.get("first_seen") or today
+                if prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
+                    for k in CARRY:
+                        if k in prev: row[k] = prev[k]
+            new[row["u"]] = row
+        now = []
+        for r in held:      # in place; a partial run keeps the rows it didn't reach unless confirmed removed
+            if r["u"] in new: now.append(new.pop(r["u"]))
+            elif not (complete or r["u"] in removed or (listed is not None and r["u"] not in listed)): now.append(r)
+        now += new.values()
+        if now == held: continue
+        d = [r for r in d if rb0(r) != rb] + now
+        merged[key] = (len(now), len(held))
+    if merged:
+        dest = dest or path
+        with open(dest + ".tmp", "w") as fh:
+            json.dump(d, fh, separators=(",", ":"), ensure_ascii=False)
+        os.replace(dest + ".tmp", dest)
     return merged
+
+def check_listings(path, n):
+    """ValueError unless path holds a JSON list of n listing rows."""
+    with open(path) as fh:
+        d = json.load(fh)
+    if not isinstance(d, list) or len(d) != n or not all(isinstance(r, dict) and r.get("u") for r in d):
+        raise ValueError(f"{path}: expected {n} rows, got {len(d) if isinstance(d, list) else type(d).__name__}")
+
+def publish(listings, fresh, today):
+    """Merge and run global_distances.py on a temporary copy next to listings, check it, then swap it in.
+    Raises (leaving listings untouched) on any failure."""
+    fd, tmp = tempfile.mkstemp(prefix=".pacific-", suffix="-listings.json", dir=os.path.dirname(os.path.abspath(listings)))
+    os.close(fd)
+    try:
+        merged = merge(listings, fresh, today, dest=tmp)
+        if merged:
+            with open(tmp) as fh: n = len(json.load(fh))
+            rc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), tmp]).returncode
+            if rc: raise RuntimeError(f"global_distances.py exited {rc}")
+            check_listings(tmp, n)
+            os.replace(tmp, listings)
+        return merged
+    finally:
+        if os.path.exists(tmp): os.remove(tmp)
+        if os.path.exists(tmp + ".tmp"): os.remove(tmp + ".tmp")
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -752,35 +870,39 @@ def main(argv=None):
         with open(a.cache) as fh: cache = {} if a.dry_run else json.load(fh)
     except (OSError, ValueError):
         cache = {}
-    cands, reports = [], {}
+    cands, reports, status = [], {}, {}
     for key, (cc, *_rest) in SOURCES.items():
         if cc not in want: continue
         f = Fetcher()
-        got, reports[key] = scrape(key, f, cache.setdefault(key, {}), a.max_per_source,
-                                   a.max_per_source or a.max_new, today)
+        got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), a.max_per_source,
+                                                a.max_per_source or a.max_new, today)
         cands += [(key, c) for c in got]
     kept = dedupe(cands)
     if len(kept) < len(cands): log(f"  dropped {len(cands) - len(kept)} duplicate listings")
-    fresh = {k: [] for k in reports}
-    for key, c in kept: fresh[key].append(to_row(key, c, today))
-    for key, rows in fresh.items(): reports[key]["rows"] = len(rows)
+    kept_ids = {id(c) for _, c in kept}
+    for key, c in cands:
+        if id(c) not in kept_ids: status[key]["removed"].add(c["u"])    # listed by another source (or twice)
+    fresh = {k: {**status[k], "rows": []} for k in reports}
+    for key, c in kept: fresh[key]["rows"].append(to_row(key, c, today))
+    for key, st in fresh.items(): reports[key]["rows"] = len(st["rows"])
     if a.out:
         with open(a.out, "w") as fh:
-            json.dump({"generated": today, "report": reports, "rows": [r for rows in fresh.values() for r in rows]},
-                      fh, indent=1, ensure_ascii=False)
+            json.dump({"generated": today, "report": reports,
+                       "rows": [r for st in fresh.values() for r in st["rows"]]}, fh, indent=1, ensure_ascii=False)
     if a.dry_run:
-        log(f"pacific-tax-haven: dry run, {sum(map(len, fresh.values()))} rows, nothing merged")
+        log(f"pacific-tax-haven: dry run, {sum(len(st['rows']) for st in fresh.values())} rows, nothing merged")
         return reports
     os.makedirs(os.path.dirname(a.cache), exist_ok=True)
     with open(a.cache + ".tmp", "w") as fh:
         json.dump(cache, fh, separators=(",", ":"), ensure_ascii=False)
     os.replace(a.cache + ".tmp", a.cache)
-    merged = merge(a.listings, fresh, today)
+    try:
+        merged = publish(a.listings, fresh, today)
+    except (OSError, ValueError, RuntimeError) as e:
+        log(f"pacific-tax-haven: {e.__class__.__name__}: {e} - {a.listings} left unchanged")
+        sys.exit(1)
     log("pacific-tax-haven: merged " + (", ".join(f"{SOURCES[k][3]} {n} ({h} before)" for k, (n, h) in merged.items())
                                        or "nothing"))
-    if merged:
-        rc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), a.listings]).returncode
-        if rc: log(f"pacific-tax-haven: global_distances.py exited {rc}")
     return reports
 
 if __name__ == "__main__":

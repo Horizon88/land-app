@@ -1,5 +1,5 @@
 """Offline checks with synthetic agency HTML (no network). Run python3 scripts/check_pacific_tax_haven.py."""
-import json, tempfile, unittest
+import json, os, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -166,10 +166,15 @@ class FijiFallbackTest(unittest.TestCase):
                 if "/search/" in url: return CARDS
                 raise pt.requests.Timeout("read timed out")
         cache = {}
-        rows, rep = pt.scrape("pros-fiji", Fake(), cache, 0, 10, "2026-12-17")
+        rows, rep, st = pt.scrape("pros-fiji", Fake(), cache, 0, 10, "2026-12-17")
         self.assertEqual((rep["mode"], rep["errors"], [r["id"] for r in rows]), ("search fallback", 3, ["1"]))
         self.assertEqual(rep["skipped"], {"not for sale": 1, "commercial or unknown type": 1})
         self.assertEqual(set(cache), set(urls))
+        self.assertEqual(st["thin"], {urls[0]})
+
+def fresh(rows, **status):
+    """merge() input for one source; complete unless told otherwise."""
+    return {"rows": rows, "complete": True, "listed": None, "removed": set(), "thin": set(), **status}
 
 def row_of(key, c):
     return pt.to_row(key, pt.candidate(pt.SOURCES[key][1], **c), "2026-12-17")
@@ -178,7 +183,8 @@ LAND = dict(id="1", u="https://www.firstnationalvanuatu.com/buy-rural-real-estat
             t="land", price=(24e6, "VUV"), beds=None, living_m2=None, plot_m2=2000, town="Pango", region="", desc="",
             imgs=[], places=("Pango",))
 
-class MergeTest(unittest.TestCase):
+class HeldRows(unittest.TestCase):
+    """A listings.json with four First National rows and one other source's row."""
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -189,16 +195,21 @@ class MergeTest(unittest.TestCase):
                      "first_seen": "2026-01-01", "view_score": 61} for i in range(4)]
         self.path.write_text(json.dumps(self.old + [self.other]))
 
+class MergeTest(HeldRows):
+
     def test_zero_rows_keeps_existing(self):
-        pt.merge(str(self.path), {"fn-vanuatu": [], "ljhooker-vu": []}, "2026-12-17")
+        pt.merge(str(self.path), {"fn-vanuatu": fresh([]), "ljhooker-vu": fresh([])}, "2026-12-17")
         self.assertEqual(json.loads(self.path.read_text()), self.old + [self.other])
         one = row_of("fn-vanuatu", dict(LAND, u="https://f/0"))      # 1 row vs 4 held: below KEEP_SHARE
-        pt.merge(str(self.path), {"fn-vanuatu": [one]}, "2026-12-17")
-        self.assertEqual(json.loads(self.path.read_text()), self.old + [self.other])
+        pt.merge(str(self.path), {"fn-vanuatu": fresh([one])}, "2026-12-17")
+        d = json.loads(self.path.read_text())
+        self.assertEqual([r["u"] for r in d], [self.other["u"]] + [r["u"] for r in self.old])
+        self.assertEqual((d[1]["name"], d[1]["first_seen"]), ("Land in Pango", "2026-01-01"))
+        self.assertEqual(d[2:], self.old[1:])
 
     def test_replace_and_carry(self):
         rows = [row_of("fn-vanuatu", dict(LAND, id=str(i), u=f"https://f/{i}", plot_m2=1000 + i)) for i in range(3)]
-        pt.merge(str(self.path), {"fn-vanuatu": rows}, "2026-12-17")
+        pt.merge(str(self.path), {"fn-vanuatu": fresh(rows)}, "2026-12-17")
         d = json.loads(self.path.read_text())
         self.assertEqual(d[0], self.other)
         self.assertEqual([r["u"] for r in d[1:]], ["https://f/0", "https://f/1", "https://f/2"])
@@ -208,13 +219,254 @@ class MergeTest(unittest.TestCase):
         def blocked(f): raise pt.Blocked("HTTP 403 on https://x/sitemap.xml")
         out = self.dir / "sample.json"
         with patch.dict(pt.SOURCES, {"fn-vanuatu": pt.SOURCES["fn-vanuatu"][:4] + (blocked, pt.fn_page)}):
-            got, r = pt.scrape("fn-vanuatu", pt.Fetcher(), {}, 0, 5, "2026-12-17")
-        self.assertEqual((got, r["blocked"]), ([], "HTTP 403 on https://x/sitemap.xml"))
+            got, r, st = pt.scrape("fn-vanuatu", pt.Fetcher(), {}, 0, 5, "2026-12-17")
+        self.assertEqual((got, r["blocked"], st["complete"]), ([], "HTTP 403 on https://x/sitemap.xml", False))
         # a blocked source merges nothing and keeps its old rows; a dry run never touches listings.json
-        pt.merge(str(self.path), {"fn-vanuatu": got}, "2026-12-17")
+        pt.merge(str(self.path), {"fn-vanuatu": {**st, "rows": got}}, "2026-12-17")
         pt.main(["--countries", "none", "--dry-run", "--out", str(out), "--listings", str(self.path)])
         self.assertEqual(json.loads(self.path.read_text()), self.old + [self.other])
         self.assertEqual(json.loads(out.read_text())["rows"], [])
+
+TODAY = "2026-12-17"
+FN_URLS = [f"https://f/{i}" for i in range(4)]
+
+def fake_fn(urls):
+    """fn-vanuatu SOURCES entry enumerating urls, every page a fresh LAND listing titled 'Fresh <n>'."""
+    page = lambda s, u: pt.candidate("Vanuatu", **dict(LAND, id=u[-1], u=u, title=f"Fresh {u[-1]}"))
+    return pt.SOURCES["fn-vanuatu"][:4] + (lambda f: [(u, "lm1") for u in urls], page)
+
+class Pages:
+    """Fetcher stand-in: url -> soup, None (404) or an exception to raise; the rest are ordinary pages."""
+    stats = None
+    def __init__(self, pages=None): self.pages, self.seen = pages or {}, []
+    def get(self, url):
+        self.seen.append(url)
+        v = self.pages.get(url, soup("<p>ok</p>"))
+        if isinstance(v, Exception): raise v
+        return v
+
+class PartialRunTest(HeldRows):
+    """Only a complete refresh may drop rows it didn't see; partial runs drop confirmed removals only."""
+    def run_fn(self, pages, cache, urls=FN_URLS, max_per_source=0):
+        with patch.dict(pt.SOURCES, {"fn-vanuatu": fake_fn(urls)}):
+            got, rep, st = pt.scrape("fn-vanuatu", pages, cache, max_per_source, max_per_source or 10, TODAY)
+        pt.merge(str(self.path), {"fn-vanuatu": fresh([pt.to_row("fn-vanuatu", c, TODAY) for c in got],
+                                                      **{k: st[k] for k in ("complete", "listed", "removed", "thin")})}, TODAY)
+        d = json.loads(self.path.read_text())
+        return st, {r["u"]: r.get("name") for r in d if r["rb"] == "src:pacific-fn-vanuatu"}
+
+    def warm(self):
+        page = fake_fn(FN_URLS)[5]
+        return {u: pt.entry("lm1", TODAY, page(None, u)) for u in FN_URLS}
+
+    def test_block_on_third_detail_cold_cache(self):
+        pages = Pages({"https://f/2": pt.Blocked("HTTP 429 on https://f/2")})
+        st, names = self.run_fn(pages, {})
+        self.assertEqual(pages.seen, FN_URLS[:3])
+        self.assertFalse(st["complete"])
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/1": "Fresh 1", "https://f/2": None, "https://f/3": None})
+
+    def test_max_per_source_warm_cache(self):
+        cache = self.warm()
+        st, names = self.run_fn(Pages(), cache, max_per_source=2)
+        self.assertEqual((st["complete"], st["listed"]), (False, None))
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/1": "Fresh 1", "https://f/2": None, "https://f/3": None})
+        self.assertEqual(set(cache), set(FN_URLS))      # nothing pruned
+
+    def test_html_error_page_or_short_sitemap_keeps_cache(self):
+        urls = [f"{pt.PF}/real-estate/property/{i}/nadi-fiji-0/" for i in range(4)]
+        cache = {u: pt.entry(None, TODAY, "gone (404)") for u in urls}
+        error = Pages({pt.PF + "/wp-sitemap-realestate-sales-1.xml": soup("<html><title>Oops</title><p>Try later</p></html>")})
+        got, rep, st = pt.scrape("pros-fiji", error, cache, 0, 10, TODAY)
+        self.assertTrue(rep["blocked"].startswith("enumeration failed"))
+        self.assertEqual((got, set(cache), st["listed"], st["removed"]), ([], set(urls), None, set()))
+        short = Pages({pt.PF + "/wp-sitemap-realestate-sales-1.xml": soup(f"<urlset><url><loc>{urls[0]}</loc></url></urlset>")})
+        got, rep, st = pt.scrape("pros-fiji", short, cache, 0, 10, TODAY)     # 1 URL vs 4 cached
+        self.assertEqual((set(cache), st["listed"], st["complete"]), (set(urls), None, False))
+
+    def test_partial_run_applies_confirmed_removals_only(self):
+        pages = Pages({"https://f/1": None, "https://f/3": pt.requests.Timeout("read timed out")})
+        st, names = self.run_fn(pages, {})
+        self.assertEqual((st["complete"], st["removed"]), (False, {"https://f/1"}))
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/2": "Fresh 2", "https://f/3": None})
+
+    def test_complete_refresh_drops_delisted(self):
+        cache = self.warm()
+        pages = Pages()
+        st, names = self.run_fn(pages, cache, urls=FN_URLS[:3])
+        self.assertEqual((pages.seen, st["complete"]), ([], True))
+        self.assertEqual(names, {"https://f/0": "Fresh 0", "https://f/1": "Fresh 1", "https://f/2": "Fresh 2"})
+        self.assertEqual(set(cache), set(FN_URLS[:3]))
+
+    def test_listed_by_another_source_is_removed(self):
+        page = fake_fn(FN_URLS)[5]
+        ljh = pt.SOURCES["ljhooker-vu"][:4] + (lambda f: [("https://l/9", None)], lambda s, u: dict(page(s, "https://f/3"), u=u))
+        real = pt.scrape
+        def scrape(key, f, c, *a):
+            pages = Pages({"https://f/0": pt.Blocked("HTTP 429"), "https://l/9": soup("<p>ok</p>")})
+            if key == "ljhooker-vu": return real(key, pages, c, *a)
+            return [page(None, "https://f/3")], {}, {"complete": False, "listed": None, "removed": set(), "thin": set()}
+        with patch.dict(pt.SOURCES, {"ljhooker-vu": ljh}), patch.object(pt, "scrape", scrape), \
+                patch.object(pt, "publish", lambda p, fr, t: self.assertEqual(fr["ljhooker-vu"]["removed"], {"https://l/9"}) or {}):
+            pt.main(["--countries", "vu", "--listings", str(self.path), "--cache", str(self.dir / "cache.json")])
+
+class FijiCardsTest(HeldRows):
+    def test_cards_fill_gaps_and_keep_details(self):
+        urls = [f"https://www.professionalsfiji.com/real-estate/property/{i}/nadi-fiji-0/" for i in (1, 2, 3, 4)]
+        detail = pt.pf_page(pros(), urls[0])                         # pinned, Savusavu
+        cache = {urls[0]: pt.entry("2026-12-01", "2026-12-01", detail)}
+        class Fake:
+            stats = None
+            def get(self, url):
+                if "sitemap" in url:     # urls[0] has a newer lastmod, so it's due for a refetch too
+                    return soup("<urlset>" + "".join(f"<url><loc>{u}</loc><lastmod>2026-12-16</lastmod></url>"
+                                                    for u in urls) + "</urlset>")
+                if "/search/" in url: return CARDS
+                raise pt.requests.Timeout("read timed out")
+        got, rep, st = pt.scrape("pros-fiji", Fake(), cache, 0, 10, TODAY)
+        self.assertEqual(rep["mode"], "search fallback")
+        self.assertEqual(cache[urls[0]]["c"], detail)                # not replaced by the Nadi card
+        self.assertNotIn("card", cache[urls[0]])
+        self.assertEqual([(c["title"], c["lat"], c["approx"]) for c in got], [("Oceanview land", -16.79741, False)])
+        self.assertEqual(st["thin"], set())
+        self.assertEqual((cache[urls[1]]["card"], cache[urls[1]]["why"]), (True, "not for sale"))
+        self.assertNotIn(urls[3], cache)                             # no card: still a gap, not a removal
+        self.assertFalse(st["complete"])
+        for u in urls[:3]:                                           # all still due for a detail fetch
+            self.assertTrue(pt.stale(cache[u], "2026-12-16", TODAY))
+
+    def test_card_row_never_replaces_held_row(self):
+        u = "https://www.professionalsfiji.com/real-estate/property/1/nadi-fiji-0/"
+        held = {"u": u, "rb": "src:pacific-pros-fiji", "name": "Oceanview land", "lat": -16.79741, "lon": 179.400779,
+                "loc_approx": False, "first_seen": "2026-01-01", "view_score": 70, "elev_m": 40}
+        self.path.write_text(json.dumps([held]))
+        card = dict(dict(pt.pf_cards(CARDS))[u])
+        pt.merge(str(self.path), {"pros-fiji": fresh([pt.to_row("pros-fiji", card, TODAY)], thin={u})}, TODAY)
+        self.assertEqual(json.loads(self.path.read_text()), [held])
+
+class Resp:
+    def __init__(self, code, body=""): self.status_code, self.text, self.content = code, body, body.encode()
+    def raise_for_status(self):
+        if self.status_code >= 400: raise pt.requests.HTTPError(str(self.status_code))
+
+RX = "https://www.remax-nicaragua.com"
+RX_URLS = [f"{RX}/nicaragua/tola/lot-00288346504{i}" for i in range(3)]
+RX_SITEMAP = "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in RX_URLS) + "</urlset>"
+
+class FetcherBlockTest(unittest.TestCase):
+    def run_remax(self, responses):
+        f, seen = pt.Fetcher(), []
+        def get(url, timeout):
+            seen.append(url)
+            return responses.get(url) or Resp(200, "<p>ok</p>")
+        with patch.object(f.s, "get", get), patch.object(pt.time, "sleep"):
+            got, rep, st = pt.scrape("remax-ni", f, {}, 0, 10, TODAY)
+            with self.assertRaises(pt.Blocked):       # and the fetcher refuses the host from now on
+                f.get(RX_URLS[-1])
+        return rep, st, seen
+
+    def test_robots_unavailable_stops_source(self):
+        for code in (500, 503):
+            rep, st, seen = self.run_remax({RX + "/robots.txt": Resp(code, "<h1>Service Unavailable</h1>")})
+            self.assertEqual(rep["blocked"], f"robots.txt HTTP {code}")
+            self.assertEqual((seen, st["complete"]), ([RX + "/robots.txt"], False))
+
+    def test_challenge_page_stops_source(self):
+        pages = ('<html><head><title>Attention Required!</title></head><body><form id="cf-chl-widget"></form></body></html>',
+                 '<html><head><title>Attention Required! | Cloudflare</title></head><body>Sorry, you have been blocked</body></html>',
+                 '<html><head><title>Just a moment...</title></head><body></body></html>')
+        for page in pages:
+            rep, st, seen = self.run_remax({RX + "/robots.txt": Resp(200, "User-agent: *\nAllow: /"),
+                                            RX + "/sitemap.xml": Resp(200, RX_SITEMAP), RX_URLS[0]: Resp(200, page)})
+            self.assertTrue(rep["blocked"].startswith("challenge page (HTTP 200)"), rep["blocked"])
+            self.assertEqual(seen, [RX + "/robots.txt", RX + "/sitemap.xml", RX_URLS[0]])
+
+    def test_challenge_robots_and_ordinary_pages(self):
+        rep, _, seen = self.run_remax({RX + "/robots.txt": Resp(200, "<title>Just a moment...</title>")})
+        self.assertEqual((rep["blocked"], seen), ("robots.txt HTTP 200 challenge", [RX + "/robots.txt"]))
+        f = pt.Fetcher()
+        page = ('<html><head><title>Lot in Tola</title><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js">'
+                '</script></head><body><div class="g-recaptcha"></div>captcha</body></html>')
+        with patch.object(f.s, "get", lambda url, timeout: Resp(404) if url.endswith("robots.txt") else Resp(200, page)), \
+                patch.object(pt.time, "sleep"):
+            self.assertEqual(pt.text(f.get(RX_URLS[0]).title), "Lot in Tola")
+
+class FindingsTest(unittest.TestCase):
+    def test_mixed_currency_asks(self):
+        P = pt.parse_price
+        self.assertEqual(P("AUD 175,000 (14,000,000 VUV)"), (175000, "AUD"))
+        self.assertEqual(pt.to_usd(P("AUD 175,000 (14,000,000 VUV)")), 112000)
+        self.assertEqual(P("14,000,000 VUV (AUD 175,000)"), (14e6, "VUV"))
+        self.assertEqual(P("$175,000 AUD (VUV 14,000,000)"), (175000, "AUD"))
+        self.assertEqual(P("VUV 14,000,000 (A$175,000)"), (14e6, "VUV"))
+        self.assertEqual(P("Lot 5 - VUV 27,000,000"), (27e6, "VUV"))
+        page = ljh()
+        page.select_one(".listing-detail").string = "AUD 175,000 (14,000,000 VUV)"
+        self.assertEqual(pt.ljh_page(page, "https://www.ljhooker.vu/Listing.aspx?Id=x")["usd"], 112000)
+
+    def test_commercial_title_beats_type(self):
+        self.assertEqual(pt.casa_page(casa(["Land"], "Commercial land for sale", addr="David, Chiriqui"), "https://c/l/c/"),
+                         "commercial or unknown type")
+        self.assertIsNone(pt.classify("House", "Office building with apartment"))
+        self.assertEqual(pt.classify("Land", "Land near the shops"), ("land", "land"))
+
+    def test_coast_side_whole_names_and_province(self):
+        c = pt.casa_page(casa(["Homes"], "Colonial house in Boquete, Chiriqui", addr="Boquete, Chiriqui"), "https://c/l/h/")
+        self.assertEqual((c["region"], c["side"]), ("Chiriqui", "Pacific"))
+        S = pt.side
+        self.assertEqual(S("Panama", "", "Colonial house in Boquete"), "Pacific")
+        self.assertEqual(S("Panama", "Chiriqui", "Near Calle Colon"), "Pacific")         # the province decides
+        self.assertEqual(S("Panama", "Provincia de Colón", ""), "Caribbean")
+        self.assertEqual(S("Panama", "", "Lot in Isla Colon, Bocas del Toro"), "Caribbean")
+        self.assertEqual(S("Nicaragua", "Rivas", "Corn Island ferry tickets included"), "Pacific")
+        self.assertEqual(S("Nicaragua", "Matagalpa", ""), "Interior")
+        self.assertEqual(S("Nicaragua", "", "House in Bluefields"), "Caribbean")
+        self.assertEqual(S("Nicaragua", "", "Colonial home in Granada"), "Pacific")
+
+class PublishTest(HeldRows):
+    """listings.json changes only after merge + global_distances.py succeed on a temporary copy."""
+    def run_main(self, distances):
+        self.targets = []
+        row = pt.candidate("Vanuatu", **dict(LAND, u="https://f/0"))
+        status = {"complete": False, "listed": None, "removed": set(), "thin": set()}
+        def scrape(key, f, cache, *a): return ([dict(row)] if key == "fn-vanuatu" else []), {}, dict(status)
+        def run(argv, *a, **k):
+            self.targets.append(argv[-1])
+            return subprocess.CompletedProcess(argv, distances(argv[-1]))
+        with patch.object(pt, "scrape", scrape), patch.object(pt.subprocess, "run", run):
+            pt.main(["--countries", "vu", "--listings", str(self.path), "--cache", str(self.dir / "cache.json")])
+
+    def assert_failed(self, distances):
+        before = self.path.read_bytes()
+        with self.assertRaises(SystemExit) as e:
+            self.run_main(distances)
+        self.assertEqual(e.exception.code, 1)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(sorted(os.listdir(self.dir)), ["cache.json", "listings.json"])     # temp copy removed
+        [t] = self.targets
+        self.assertEqual(Path(t).parent, self.dir)
+        self.assertNotEqual(Path(t), self.path)
+        self.assertTrue(t.endswith("listings.json"))        # global_distances.py keeps the compact format
+
+    def test_write_failure_after_bracket(self):
+        def broken(p): Path(p).write_text("["); return 1
+        self.assert_failed(broken)
+
+    def test_truncated_output_with_exit_0(self):
+        def lying(p): Path(p).write_text("[]"); return 0
+        self.assert_failed(lying)
+
+    def test_success_replaces_listings(self):
+        def ok(p):
+            d = json.loads(Path(p).read_text())
+            for r in d: r["coast_km"] = 1.5
+            Path(p).write_text(json.dumps(d)); return 0
+        self.run_main(ok)
+        d = json.loads(self.path.read_text())
+        self.assertEqual(len(d), 5)
+        self.assertEqual(next(r for r in d if r["u"] == "https://f/0")["name"], "Land in Pango")
+        self.assertTrue(all(r["coast_km"] == 1.5 for r in d))
+        self.assertEqual(sorted(os.listdir(self.dir)), ["cache.json", "listings.json"])
 
 class SchemaTest(unittest.TestCase):
     def test_keys_match_italy_and_notes(self):
