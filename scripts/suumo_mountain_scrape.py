@@ -16,6 +16,7 @@ Emits /tmp/suumo_mountain.json for suumo_mountain_merge.py.
 import json, os, re, subprocess, sys, time, urllib.parse
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+MAX_PAGES = 100     # runaway guard only; each city is read until a page shows no new listing ids
 
 # pref slug → (display, centroid lat/lng, keep-list of city-slug substrings;
 # empty list = keep every city on the index page)
@@ -177,7 +178,8 @@ def main():
         for city in slugs:
             geo = geocode_city(city, display, cache)
             clat, clng, gsrc = (geo[0], geo[1], geo[2]) if geo else (plat, plng, "pref")
-            for pg in range(1, 6):
+            city_ids = set()
+            for pg in range(1, MAX_PAGES + 1):
                 url = f"https://suumo.jp/tochi/{pref}/sc_{city}/" + (f"?page={pg}" if pg > 1 else "")
                 h = curl(url)
                 if len(h) < 5000:
@@ -188,7 +190,6 @@ def main():
                     if aid not in ids_pg:
                         ids_pg.add(aid)
                         uniq.append((pos, aid))
-                n0 = len(out)
                 for i, (pos, aid) in enumerate(uniq):
                     if aid in seen:
                         continue
@@ -207,9 +208,10 @@ def main():
                         "lat": clat, "lng": clng, "geocode_src": gsrc,
                         "url": f"https://suumo.jp/tochi/{pref}/sc_{city}/nc_{aid}/",
                     })
-                if len(out) == n0 and pg > 1:
+                if pg > 1 and not ids_pg - city_ids:     # past the last page: nothing new on this page
                     break
-                time.sleep(0.5)
+                city_ids |= ids_pg
+                time.sleep(1.5)
         json.dump(out, open("/tmp/suumo_mountain.json", "w"))
         print(f"  running total: {len(out)}", file=sys.stderr)
     json.dump(out, open("/tmp/suumo_mountain.json", "w"))

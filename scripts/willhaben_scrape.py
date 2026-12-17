@@ -13,10 +13,12 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 OUT = "/tmp/willhaben.json"
 ALPINE = ["tirol", "salzburg", "vorarlberg", "kaernten", "steiermark"]
 ALL_STATES = ALPINE + ["wien", "niederoesterreich", "oberoesterreich", "burgenland"]
-# (category-path, kind, states, max pages) — land everywhere, chalets in the
-# alpine states, apartments in Vienna
-JOBS = [("grundstuecke", "land", ALL_STATES, 45),
-        ("haus-kaufen", "house", ALPINE, 45),
+PER_PAGE = 30
+MAX_PAGES = 400     # runaway guard; land and house searches are read to their rowsFound count
+# (category-path, kind, states, page limit) — land everywhere, chalets in the alpine states, and a
+# sample of Vienna apartments (22k+ ads; the 80-page limit there is a scope choice, not a site limit)
+JOBS = [("grundstuecke", "land", ALL_STATES, MAX_PAGES),
+        ("haus-kaufen", "house", ALPINE, MAX_PAGES),
         ("eigentumswohnung", "apartment", ["wien"], 80)]
 
 def curl(url, timeout=30):
@@ -49,13 +51,15 @@ def main():
             out[r["id"]] = r
     for cat, kind, states, max_pages in JOBS:
         for state in states:
-            got = 0; total = None
+            got = 0; total = None; ids = set()
             for pg in range(1, max_pages + 1):
                 url = f"https://www.willhaben.at/iad/immobilien/{cat}/{state}/" + (f"?page={pg}" if pg > 1 else "")
                 ads, total = page_ads(curl(url))
                 if not ads:
                     break
-                new = 0
+                page_ids = {str(ad.get("id") or gv(ad, "ADID") or "") for ad in ads} - {""}
+                fresh = page_ids - ids          # new to this crawl (ads already in OUT still count)
+                ids |= page_ids
                 for ad in ads:
                     lid = str(ad.get("id") or gv(ad, "ADID") or "")
                     if not lid or lid in out:
@@ -93,10 +97,10 @@ def main():
                         "published": (gv(ad, "PUBLISHED_String") or "")[:10],
                         "img": ("https://cache.willhaben.at/mmo/" + imgs.split(";")[0]) if imgs else "",
                     }
-                    new += 1; got += 1
-                if new == 0:
+                    got += 1
+                if not fresh or (total and pg * PER_PAGE >= int(total)):
                     break
-                time.sleep(0.3)
+                time.sleep(1.5)
             print(f"  {cat}/{state}: +{got} (of {total}); total {len(out)}", file=sys.stderr)
             json.dump(list(out.values()), open(OUT, "w"))
     json.dump(list(out.values()), open(OUT, "w"))

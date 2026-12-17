@@ -61,8 +61,9 @@ merge_and_build.py      filters < 0.1 ac land, writes docs/listings.json + index
 | BAM (Thai bank NPL) | direct | 52 distressed BKK condos |
 | Emlakjet TR | **ScraperAPI render=true** | 250 TR mountain-province land (10 of 15 provinces; 5 hit rate-limit) |
 | Wikipedia 廃止スキー場 | direct + Wikipedia coords API | 345 closed JP ski resorts |
-| geplace.com (Georgia ski, `scripts/georgia_ski.py`, daily workflow; korter.ge excluded by owner decision) | direct | ~14 houses / plots at Gudauri, Bakuriani, Goderdzi |
-| gate-away.com (Italy ski towns and coast, `scripts/italy_homes.py`, daily workflow) | direct | houses, chalets and building plots; cross-listed ids deduped by pin, euro ask, type, size and beds |
+| geplace.com (Georgia, `scripts/georgia_ski.py`, daily workflow; korter.ge excluded by owner decision) | direct | ~690 houses / villas / plots country-wide (houses + land feeds); rows near Gudauri, Bakuriani, Mestia, Goderdzi lifts keep `src:georgia-ski-geplace`, the rest `src:georgia-geplace` |
+| gate-away.com (Italy alpine and coastal provinces, `scripts/italy_homes.py`, daily workflow, rotated with a cursor) | direct | houses, chalets, farmhouses and building plots, per-town completeness; cross-listed ids deduped by pin, euro ask, type, size and beds |
+| aplaceinthesun.com (Cyprus, `scripts/cyprus_apits.py`, daily workflow) | direct | ~5,000 villas, houses, townhouses and land / plots, health per search |
 
 ## Fetch fallback chain (`scripts/fetch.py`)
 

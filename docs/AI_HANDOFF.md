@@ -250,9 +250,12 @@ sources (Japan/Canada mountain, Chile, Argentina, Portugal, Poland, etc.).
 
 ### 6c. Georgia ski chalets (non-Thai, runs from the daily-refresh workflow)
 
-`python3 scripts/georgia_ski.py` adds Georgia (the country) houses, cottages, villas and plots
-within 15 km of a lift base (20 km in Svaneti) at Gudauri, Bakuriani, Mestia (Hatsvali, Tetnuldi)
-and Goderdzi. The lift bases are the region `GE` entries in `scripts/ski_resorts.json`.
+`python3 scripts/georgia_ski.py` adds Georgia (the country) houses, cottages, villas and plots from
+geplace.com's country-wide house and land searches plus its ski-town pages, each paginated to its
+advertised count. Rows within 15 km of a lift base (20 km in Svaneti) at Gudauri, Bakuriani,
+Mestia (Hatsvali, Tetnuldi) and Goderdzi are ski rows; the lift bases are the region `GE` entries in
+`scripts/ski_resorts.json`. Everything else (Batumi / Adjara coast, Kobuleti, Tbilisi area, ...) is
+kept as a country row with a coarse `rg`. Offline tests: `python3 scripts/check_georgia_ski.py`.
 It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and is not part of
 `th_daily.py`. While Actions is down, run it by hand, then `clean_listings.py`.
 
@@ -262,8 +265,9 @@ It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and i
     route it through the relay's headless browser.
   - myhome.ge and ss.ge are Cloudflare-blocked and not called.
   - sivrce.ge loads its listings client-side.
-- **Rows:** `rb` is `src:georgia-ski-geplace`. A re-run replaces only rows whose `rb` starts with
-  `src:georgia-ski`, never the `src:je-alpine-georgia` rows.
+- **Rows:** ski rows have `rb` `src:georgia-ski-geplace` (the ski hunt keys on that prefix); other
+  rows have `src:georgia-geplace`. A re-run replaces both, never the `src:je-alpine-georgia` rows.
+  A held row whose search card still shows the same price is reused without a detail fetch.
 - **Land status:** geplace's "Land status" is kept in `land_status`, and every row shows it.
   - Agricultural: `ag_land: true`, `warn` "🚜 agricultural, foreigners can't own" and
     `foreign_friction -40`, because foreigners cannot own it.
@@ -271,29 +275,38 @@ It is a step in `.github/workflows/daily-refresh.yml`, right after Cyprus, and i
   - Not stated: `warn` "land status unknown, check the registry".
   - The "🏔 Georgia ski chalets" hunt leaves agricultural plots out but keeps houses on agricultural
     land, with their warning.
-- **Guard:** exit 2 and keep yesterday's rows if any page fails, a price is in an unknown currency,
-  the scrape finds no rows, or it finds fewer than 80% of the rows already held.
+- **Guard:** exit 2 and keep yesterday's rows if any search page fails or falls short of its
+  advertised count, more than max(3, 2%) detail pages fail to load, a price is in an unknown
+  currency, the scrape finds no rows, or it finds fewer than 80% of the rows already held.
 
-### 6c-it. Italy ski-town and coastal homes (non-Thai, runs from the daily-refresh workflow)
+### 6c-it. Italy alpine and coastal homes (non-Thai, runs from the daily-refresh workflow)
 
-`python3 scripts/italy_homes.py` adds Italian houses, chalets and advertised building plots in
-Dolomite and Alpine ski towns (Cortina, Val Gardena, Alta Badia, Livigno, Courmayeur,
-Breuil-Cervinia, Sestriere, ...) and a few coastal towns. The town list is `TOWNS` in the script.
+`python3 scripts/italy_homes.py` adds Italian houses, chalets, farmhouses and advertised building
+plots / land across the alpine and ski provinces (Valle d'Aosta, Piedmont and Lombardy alps,
+Trentino-Alto Adige, Belluno, Friuli alps, Abruzzo) and the coastal provinces (Liguria, Tuscan
+coast, Sardinia, Sicily, Puglia, Calabria, Campania, Marche, Abruzzo coast): `PROVINCES` in the script.
 It is a step in `.github/workflows/daily-refresh.yml` after Georgia, not part of `th_daily.py`.
 Offline tests: `python3 scripts/check_italy_homes.py`.
 
-- **Source:** gate-away.com only (plain HTML town searches, then one detail page per listing for
-  the euro ask, type and Google Maps pin). POA listings, apartments, commercial property and
-  generic/agricultural land are skipped. "Building plot" is the advertiser's label, not a
-  verified permit.
+- **Source:** gate-away.com only. A province page lists its towns with counts; each town search is
+  paginated to the end, then one detail page per priced residential card gives the euro ask, type
+  and Google Maps pin. Gate-away's default order has unstable ties, so deep province pagination
+  skips listings; town searches are small and their counts reconcile. POA listings, apartments,
+  commercial property and agricultural land are skipped. "Building plot" / "Land" is the
+  advertiser's label, not a verified permit.
+- **Run time:** a full crawl is many hours. `--max-searches N` crawls N provinces from the cursor in
+  `data/raw/italy_homes.cursor` and advances it; `--budget-minutes M` stops starting towns after M
+  minutes and rewinds the cursor to the unfinished province. The workflow runs
+  `--max-searches 66 --budget-minutes 50`. A held row whose card still shows the same ask is reused
+  without a detail fetch, so later passes are much faster.
 - **Plot size:** detail pages give houses' plots as "Garden" and plots' as "Land"; both feed `plot_m2`.
 - **Duplicates:** one property can be listed under two Gate-away ids; the scraper keeps the lowest
   id per pin (4 dp), euro ask, type, living area, plot and beds. Many pins are an approximate
   town pin (`loc_approx`) shared by unrelated listings, so pin and price alone are not enough.
-- **Rows:** `rb` is `src:italy-homes`; a re-run replaces only those rows.
-- **Guard:** exit 2 and keep yesterday's rows if a search page fails or is truncated (after 3
-  tries), pagination is incomplete, a card links to another town, or it finds fewer than
-  max(10, 80%) of the rows already held. A detail page that 404s is skipped.
+- **Rows:** `rb` is `src:italy-homes`. Health is per town: a town whose unique cards reach its
+  advertised count replaces its rows; one that does not reconcile is upserted (unseen rows kept);
+  one whose search fails keeps its rows. A province whose complete towns return < 80% of the rows
+  held there (10+) is downgraded to upsert. A 403/429 stops the run. Exit 2 if anything failed.
 
 ### 6d. Tax & residency atlas (`docs/atlas.json`)
 

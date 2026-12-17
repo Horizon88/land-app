@@ -13,6 +13,7 @@ import json, os, re, subprocess, sys, time, urllib.parse
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 COUNTRIES = {"gd": "Grenada", "br": "Brazil"}          # code -> display name
 OUT = "/tmp/realtor_intl.json"
+MAX_PAGES = 200     # runaway guard only; the crawl ends at the first page that adds nothing
 
 def fetch(url, timeout=30):
     try:
@@ -33,7 +34,7 @@ def apollo_of(html):
 
 def parse_country(cc, name):
     rows = {}
-    for page in range(1, 6):                    # p1..; stops when a page adds nothing
+    for page in range(1, MAX_PAGES + 1):        # p1..; stops when a page adds nothing
         suffix = "" if page == 1 else f"/p{page}"
         html = fetch(f"https://www.realtor.com/international/{cc}/land{suffix}")
         apollo = apollo_of(html)
@@ -80,7 +81,7 @@ def parse_country(cc, name):
         print(f"  {name} p{page}: +{new} (total {len(rows)})", file=sys.stderr)
         if new == 0:
             break
-        time.sleep(0.4)
+        time.sleep(1.5)
     return list(rows.values())
 
 if __name__ == "__main__":

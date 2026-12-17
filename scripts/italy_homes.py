@@ -1,20 +1,42 @@
-"""Italian ski-town and coastal houses, chalets and building plots from Gate-away -> listings.json.
+"""Italian alpine and coastal houses, chalets, farmhouses and plots from Gate-away -> listings.json.
 
-Read the public town searches and follow priced residential cards to their map links.
-Some towns have no stock or only POA listings. Skip apartments, commercial property
-and generic/agricultural land; a card from another town aborts the run (exit 2).
-The same property can be listed under two ids: keep the lowest id per pin, euro ask, type,
-living area, plot and beds (many pins are an approximate town pin, so the pin alone is not enough).
-A "Building plot" is the advertiser's classification, not verified planning permission.
+Coverage is province-wide: every province in PROVINCES (alpine/ski and coastal provinces). A
+province page lists its towns with listing counts; each town search is paginated to the end
+and one detail page per priced residential card gives the euro ask, type and Google Maps pin.
+Apartments, commercial property, POA and agricultural land are skipped. "Building plot" and
+"Land" are the advertiser's classification, not verified planning permission.
 
-Replace only src:italy-homes rows. As in cyprus_apits.py, exit 2 and keep the old
-rows on incomplete pagination, a failed page or < max(10, 80% of held) rows.
-A detail page that has disappeared (404) is skipped, as in georgia_ski.py.
-Timeouts, 5xx and truncated pages are retried 3 times, as in cyprus_apits.py.
+Why towns and not province pages: Gate-away's default "Most Relevant" order has unstable ties,
+so deep province pagination repeats some cards and never shows others. Town searches are small
+(usually one page) and their advertised count reconciles with the unique cards read.
 
-Usage: python3 scripts/italy_homes.py [max_pages_per_town]
+Health is per town (the third path part after /properties/region/province):
+  - complete (unique cards >= advertised count): the town's src:italy-homes rows are replaced;
+  - incomplete (count does not reconcile, or <= 2 detail pages unreadable): upsert only, rows
+    of that town not seen this run are kept;
+  - failed (a search page failed to load or parse): the town's old rows are kept unchanged.
+A province whose complete towns return < 80% of the rows held there (10+ held) is downgraded to
+upsert only. A 403/429 stops the run. Exit 2 if anything failed or was downgraded; complete and
+upserted towns are still merged. A detail page that 404s is skipped. Timeouts, 5xx and truncated
+pages are retried 3 times. A held row whose card still shows the same euro ask is reused without
+fetching its detail page again, so re-runs are cheap.
+
+Cross-listings: the same property can be listed under two ids; keep the lowest id per pin (4 dp),
+euro ask, type, living area, plot and beds (many pins are an approximate town pin).
+
+Run time: a full crawl (~66 provinces) takes many hours on first run. Bound it with
+  --max-searches N     crawl at most N provinces, starting at the cursor in data/raw/italy_homes.cursor
+                       and advancing it, so scheduled runs rotate through all provinces;
+  --budget-minutes M   stop starting new towns after M minutes; the cursor is rewound to the
+                       unfinished province so the next run resumes it (reused rows make it cheap).
+The cursor is advanced before a province starts, so a crash or kill never pins the rotation.
+
+Usage: python3 scripts/italy_homes.py [--max-searches N] [--budget-minutes M] [--cursor PATH] [max_pages]
+(max_pages is a diagnostic per-town page limit; hitting it marks the town incomplete.)
 """
-import json, os, re, subprocess, sys, time
+import argparse, json, os, re, subprocess, sys, time
+from collections import Counter, defaultdict
+from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
@@ -24,39 +46,52 @@ PATH = os.path.join(ROOT, "docs", "listings.json")
 BASE = "https://www.gate-away.com"
 SRC = "src:italy-homes"
 EUR_USD = 1.08
-# Municipalities include Val Gardena, Alta Badia, Madonna di Campiglio (Pinzolo),
-# Val di Fassa and Breuil-Cervinia (Valtournenche). Keep currently empty searches.
-TOWNS = {
-    "properties/veneto/belluno": "cortina-d-ampezzo san-vito-di-cadore auronzo-di-cadore livinallongo-del-col-di-lana",
-    "properties/trentino-south-tyrol/bolzano": "ortisei selva-di-val-gardena santa-cristina-valgardena kastelruth badia corvara-in-badia",
-    "properties/trentino-south-tyrol/trento": "pinzolo canazei campitello-di-fassa san-giovanni-di-fassa moena peio vermiglio mezzana spiazzo",
-    "properties/lombardy/sondrio": "livigno bormio valdisotto valdidentro",
-    "properties/valle-d-aosta/aoste": "courmayeur valtournenche",
-    "properties/valle-d-aosta/aosta": "torgnon chamois",
-    "properties/piedmont/turin": "sestriere cesana-torinese sauze-d-oulx",
-    "properties/liguria/imperia": "cipressa",
-    "properties/tuscany/livorno": "marciana-marina",
-    "properties/sardinia/sassari": "stintino",
-    "lands/sardinia/gallura-north-east-sardinia": "budoni",
-    "properties/puglia/lecce": "castro",
-    "properties/sicily/trapani": "san-vito-lo-capo",
+PAGE_SIZE = 12
+# Alpine/ski provinces (Valle d'Aosta, Piedmont and Lombardy alps, Trentino-Alto Adige, Belluno,
+# Friuli alps, Abruzzo ski) and coastal provinces (Liguria, Tuscan coast, Sardinia, Sicily, Puglia,
+# Calabria, Campania, Marche, Abruzzo coast). Slugs as on gate-away.com/properties/{region}.
+PROVINCES = {
+    "valle-d-aosta": "aosta",
+    "piedmont": "turin cuneo biella vercelli verbano-cusio-ossola novara",
+    "lombardy": "sondrio bergamo brescia como lecco varese",
+    "trentino-south-tyrol": "bolzano trento",
+    "veneto": "belluno",
+    "friuli-venezia-giulia": "udine pordenone",
+    "abruzzo": "l-aquila chieti pescara teramo",
+    "liguria": "genoa imperia la-spezia savona",
+    "tuscany": "grosseto livorno lucca massa-carrara pisa",
+    "sardinia": "cagliari gallura-north-east-sardinia medio-campidano nuoro ogliastra oristano sassari sulcis-iglesiente",
+    "sicily": "agrigento caltanissetta catania messina palermo ragusa syracuse trapani",
+    "puglia": "bari barletta-andria-trani brindisi foggia lecce taranto",
+    "calabria": "catanzaro cosenza crotone reggio-calabria vibo-valentia",
+    "campania": "caserta naples salerno",
+    "marche": "ancona ascoli-piceno fermo macerata pesaro-and-urbino",
 }
+SEARCHES = [f"properties/{region}/{p}" for region, names in PROVINCES.items() for p in names.split()]
+CURSOR = Path(ROOT) / "data" / "raw" / "italy_homes.cursor"
+LAND = {"building plot", "land"}
 HOMES = {"house", "detached house", "semi-detached house", "terraced house", "top-to-bottom house",
-         "villa", "chalet", "country house", "farmhouse", "cottage", "maso", "townhouse"}
+         "villa", "chalet", "country house", "farmhouse", "cottage", "maso", "townhouse", "rustico",
+         "historic house", "masseria", "trullo", "trulli", "lamia", "dammuso", "baglio"}
 CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "first_seen", "price_drops", "total_drop_pct",
          "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = ("Italy: non-EU buyers should check reciprocity and residency rules with a notary. "
            "Confirm local planning permission and any primary-residence restrictions before buying.")
+SESSION = requests.Session()
+
+class Blocked(Exception):
+    """403/429: stop the whole run instead of hammering the site."""
 
 def get(url, detail=False):
     for i in range(3):
         time.sleep(2 if i == 0 else 5 * i)
         try:
-            r = requests.get(url, timeout=60)
+            r = SESSION.get(url, timeout=60)
         except (requests.Timeout, requests.ConnectionError):
             if i == 2: raise
             continue
         if detail and r.status_code == 404: return None
+        if r.status_code in (403, 429): raise Blocked(f"{r.status_code} on {url}")
         if r.status_code >= 500 and i < 2: continue
         r.raise_for_status()
         if r.status_code == 200 and r.content.rstrip().lower().endswith(b"</html>"):
@@ -66,7 +101,31 @@ def get(url, detail=False):
 def text(node):
     return " ".join(node.stripped_strings) if node else ""
 
-def cards(page, town):
+def number(page):
+    return int(text(page.select_one(".property-search-sorting__number")).replace(",", ""))
+
+def no_results(page):
+    return text(page.select_one("h1.no-results__title")) == "Your search returned no results"
+
+def owner(row):
+    """The town search a src:italy-homes row belongs to (properties/region/province/town)."""
+    if (row.get("rb") or "").split("+")[0] != SRC: return None
+    return "/".join(row["u"].split("/")[3:7])
+
+def province_towns(prefix):
+    """Town search paths in a province with their sidebar counts; the counts must cover the total."""
+    page = get(f"{BASE}/{prefix}")
+    if no_results(page): return {}
+    towns = {}
+    for a in page.select(f'a[href^="/{prefix}/"]'):
+        m = re.search(r"\(([\d,]+)\)", text(a))
+        if "/id/" not in a["href"] and m and a["href"].count("/") == 4:
+            towns[a["href"][1:]] = int(m[1].replace(",", ""))
+    if sum(towns.values()) < number(page):
+        raise ValueError(f"town list covers {sum(towns.values())} of {number(page)} listings")
+    return towns
+
+def cards(page, town, seen):
     out = {}
     for card in page.select(".property-card--result"):
         title = text(card.select_one(".property-card__title"))
@@ -74,14 +133,32 @@ def cards(page, town):
         link = card.select_one('a[href*="/id/"]')
         if not link or not price or " in " not in title:
             raise ValueError("incomplete property card")
-        path = link["href"]
-        match = re.fullmatch(r"/properties/[^/]+/[^/]+/([^/]+)/id/(\d+)", path)
+        match = re.fullmatch(r"/(properties/[^/]+/[^/]+/[^/]+)/id/(\d+)", link["href"])
         if not match or match[1] != town:
-            raise ValueError(f"unexpected town or link: {path}")
+            raise ValueError(f"unexpected town or link: {link['href']}")
+        seen.add(match[2])
         kind, city = title.split(" in ", 1)
-        if "POA" in price or kind.lower() not in HOMES | {"building plot"}: continue
-        out[match[2]] = (BASE + path, city)
+        if "POA" in price or kind.lower() not in HOMES | LAND: continue
+        eur = re.search(r"([\d,]+)\s*€", price)
+        out[match[2]] = (BASE + link["href"], city, int(eur[1].replace(",", "")) if eur else None)
     return out
+
+def town_cards(town, max_pages=None):
+    """Read every page of one town search. Returns (cards, complete)."""
+    url, items, seen = f"{BASE}/{town}", {}, set()
+    page = get(url)
+    if no_results(page): return {}, True
+    advertised = number(page)
+    limit = -(-advertised // PAGE_SIZE) + 1        # a page past the end serves page 1 again
+    if max_pages: limit = min(limit, max_pages)
+    for n in range(1, limit + 1):
+        if n > 1: page = get(f"{url}?pag={n}")
+        before = len(seen)
+        items.update(cards(page, town, seen))
+        nxt = page.select_one('link[rel="next"]')
+        if len(seen) == before or not nxt: break
+        if not nxt.get("href", "").endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
+    return items, len(seen) >= advertised
 
 def sqm(value):
     m = re.fullmatch(r"([\d,.]+)\s*(m²|ha)", value or "")
@@ -102,7 +179,7 @@ def listing(page, url, city, region):
     lat, lon = float(pin[1]), float(pin[2])
     if not (35.4 <= lat <= 47.2 and 6.5 <= lon <= 18.6):
         raise ValueError(f"unexpected coordinates: {url}")
-    land = kind == "building plot"
+    land = kind in LAND
     if not land and kind not in HOMES: return None
     area, plot = sqm(fields.get("Living area")), sqm(fields.get("Land") or fields.get("Garden"))
     beds = fields.get("Bedrooms", "")
@@ -118,96 +195,137 @@ def listing(page, url, city, region):
             "imgs": imgs[:10], "approx": bool(page.select_one('[id^="divMapAlert"]')),
             "living_m2": None if land else area, "plot_m2": (plot or area) if land else plot}
 
-def scrape(prefix, town, max_pages, rows):
-    url = f"{BASE}/{prefix}/{town}"
-    items, count = {}, 0
-    for n in range(1, max_pages + 1):
-        page = get(url if n == 1 else f"{url}?pag={n}")
-        if n == 1 and text(page.select_one("h1.no-results__title")) == "Your search returned no results": return 1
-        total = int(text(page.select_one(".property-search-sorting__number")).replace(",", ""))
-        results = page.select(".property-card--result")
-        if not results: raise ValueError("no result cards")
-        count += len(results)
-        items.update(cards(page, town))
-        next_page = page.select_one('link[rel="next"]')
-        if not next_page:
-            if count < total: raise ValueError(f"only {count} of {total} results")
-            break
-        if not next_page.get("href", "").endswith(f"?pag={n + 1}"):
-            raise ValueError("unexpected pagination")
-    else:
-        raise ValueError("page limit reached")
-    region = prefix.split("/")[1].replace("-", " ").title()
-    for ref, (link, city) in items.items():
-        if ref in rows: continue
+def to_row(c, prev, today):
+    row = {"cf": "Italy", "rg": c["region"][:40], "a": c["town"][:40], "tp": c["tp"], "t": c["t"], "beds": c["beds"],
+           "usd": int(c["eur"] * EUR_USD), "cur": "EUR", "lp": str(c["eur"]), "lat": round(c["lat"], 5),
+           "lon": round(c["lon"], 5), "u": c["u"], "name": c["name"], "desc": c["desc"], "imgs": c["imgs"],
+           "perks": [], "r": 50, "rb": SRC, "source": "Gate-away.com", "foreign_note": FOREIGN,
+           "first_seen": today, "loc_approx": c["approx"]}
+    m2 = c["plot_m2"] if c["tp"] == "land" else c["living_m2"]
+    if m2: row["m2"] = m2
+    if c["living_m2"]: row["living_m2"] = c["living_m2"]
+    if c["plot_m2"]: row["plot_m2"] = c["plot_m2"]; row["ac"] = round(c["plot_m2"] / 4046.86, 3)
+    if prev and prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
+        for k in CARRY:
+            if k in prev: row[k] = prev[k]
+    elif prev:
+        row["first_seen"] = prev.get("first_seen") or today
+    return row
+
+def scrape_town(town, held, max_pages, today):
+    """Rows for one town search and whether it reconciled. held: url -> old row."""
+    items, complete = town_cards(town, max_pages)
+    region = town.split("/")[1].replace("-", " ").title()
+    rows, bad = [], 0
+    for ref, (link, city, eur) in items.items():
+        prev = held.get(link)
+        if prev and eur is not None and prev.get("lp") == str(eur):
+            rows.append(prev); continue
         page = get(link, detail=True)
         if page is None: continue
-        c = listing(page, link, city, region)
-        if c: rows[ref] = c
-    return n
+        try:
+            c = listing(page, link, city, region)
+        except ValueError as e:
+            print(f"    {e}", file=sys.stderr)
+            bad += 1
+            if bad > max(2, len(items) // 10): raise
+            complete = False
+            continue
+        if c: rows.append(to_row(c, prev, today))
+    return rows, complete
 
 def dedupe(rows):
-    """Drop cross-listings: same pin (4 dp), euro ask, type, living area, plot and beds.
+    """Drop cross-listings: same pin (4 dp), euro ask, type, living area, plot and beds; keep the lowest id.
     Many pins are an approximate town pin shared by unrelated listings, hence the extra fields."""
-    seen, out = set(), {}
-    for ref in sorted(rows, key=int):
-        c = rows[ref]
-        key = (round(c["lat"], 4), round(c["lon"], 4), c["eur"], c["t"], c["living_m2"], c["plot_m2"], c["beds"])
+    seen, out = set(), []
+    for r in sorted(rows, key=lambda r: int(r["u"].rsplit("/", 1)[1])):
+        key = (round(r["lat"], 4), round(r["lon"], 4), r.get("lp"), r.get("t"), r.get("living_m2"), r.get("plot_m2"), r.get("beds"))
         if key in seen: continue
         seen.add(key)
-        out[ref] = c
+        out.append(r)
     return out
 
-def main(max_pages):
-    rows, health = {}, {}
-    for prefix, towns in TOWNS.items():
-        for town in towns.split():
-            before = len(rows)
-            try:
-                pages = scrape(prefix, town, max_pages, rows)
-            except (requests.RequestException, ValueError) as e:
-                print(f"  {town}: {e}", file=sys.stderr)
-                health[town] = {"failed": 1, "reached_end": False}
-                break
-            health[town] = {"pages": pages, "failed": 0, "reached_end": True}
-            print(f"  {town}: {pages} pages, {len(rows) - before} listings", file=sys.stderr)
-        if any(h["failed"] for h in health.values()): break
-    scraped = len(rows)
-    rows = dedupe(rows)
-    if scraped > len(rows): print(f"  dropped {scraped - len(rows)} duplicate listings", file=sys.stderr)
+def write_cursor(cursor, i):
+    cursor.parent.mkdir(parents=True, exist_ok=True)
+    tmp = cursor.with_suffix(".tmp")
+    tmp.write_text(str(i % len(SEARCHES)))
+    tmp.replace(cursor)
 
+def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
+    started, today = time.time(), time.strftime("%Y-%m-%d")
     with open(PATH) as f:
         d = json.load(f)
-    held = sum(1 for r in d if (r.get("rb") or "").split("+")[0] == SRC)
-    if any(h["failed"] for h in health.values()) or len(rows) < max(10, held * 0.8):
-        print(f"italy-homes: {len(rows)} scraped vs {held} held, or a page failed: kept the old rows, did not merge", file=sys.stderr)
+    held = defaultdict(dict)
+    for r in d:
+        if owner(r): held[owner(r)][r["u"]] = r
+    if max_searches is None:
+        order = list(range(len(SEARCHES)))
+    else:
+        start = int(cursor.read_text()) if cursor.exists() else 0
+        order = [(start + k) % len(SEARCHES) for k in range(min(max_searches, len(SEARCHES)))]
+
+    results, failed, stop = {}, False, False      # town -> (rows, complete)
+    for i in order:
+        prefix = SEARCHES[i]
+        if max_searches is not None: write_cursor(cursor, i + 1)
+        try:
+            towns = province_towns(prefix)
+        except Blocked as e:
+            print(f"  {prefix}: {e}, stopping", file=sys.stderr); failed = True; break
+        except (requests.RequestException, ValueError) as e:
+            print(f"  {prefix}: {e}", file=sys.stderr); failed = True; continue
+        towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
+        done = []
+        for town in towns:
+            if budget_minutes and time.time() - started > budget_minutes * 60:
+                print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
+                if max_searches is not None: write_cursor(cursor, i)
+                stop = True; break
+            try:
+                results[town] = scrape_town(town, held[town], max_pages, today)
+                done.append(town)
+            except Blocked as e:
+                print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
+            except (requests.RequestException, ValueError) as e:
+                print(f"  {town}: {e}", file=sys.stderr); failed = True
+        whole = [t for t in done if results[t][1]]
+        fresh, had = sum(len(results[t][0]) for t in whole), sum(len(held[t]) for t in whole)
+        if had >= 10 and fresh < had * 0.8:
+            print(f"  {prefix}: {fresh} scraped vs {had} held, upsert only", file=sys.stderr)
+            for t in whole: results[t] = (results[t][0], False)
+            failed = True
+        print(f"  {prefix}: {len(done)}/{len(towns)} towns, {len(whole)} complete, "
+              f"{sum(len(results[t][0]) for t in done)} listings", file=sys.stderr)
+        if stop: break
+
+    if not results:
+        print("italy-homes: nothing scraped, kept the old rows", file=sys.stderr)
         sys.exit(2)
-    old = {r["u"]: r for r in d if (r.get("rb") or "").split("+")[0] == SRC}
-    d = [r for r in d if (r.get("rb") or "").split("+")[0] != SRC]
-    today = time.strftime("%Y-%m-%d"); out = []
-    for c in rows.values():
-        usd = int(c["eur"] * EUR_USD)
-        row = {"cf": "Italy", "rg": c["region"][:40], "a": c["town"][:40], "tp": c["tp"], "t": c["t"], "beds": c["beds"],
-               "usd": usd, "cur": "EUR", "lp": str(c["eur"]), "lat": round(c["lat"], 5), "lon": round(c["lon"], 5),
-               "u": c["u"], "name": c["name"], "desc": c["desc"], "imgs": c["imgs"],
-               "perks": [], "r": 50, "rb": SRC, "source": "Gate-away.com", "foreign_note": FOREIGN,
-               "first_seen": today, "loc_approx": c["approx"]}
-        m2 = c["plot_m2"] if c["tp"] == "land" else c["living_m2"]
-        if m2: row["m2"] = m2
-        if c["living_m2"]: row["living_m2"] = c["living_m2"]
-        if c["plot_m2"]: row["plot_m2"] = c["plot_m2"]; row["ac"] = round(c["plot_m2"] / 4046.86, 3)
-        prev = old.get(c["u"])
-        if prev and prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
-            for k in CARRY:
-                if k in prev: row[k] = prev[k]
-        elif prev:
-            row["first_seen"] = prev.get("first_seen") or today
-        out.append(row)
+    # Re-read in case another job wrote the file during the crawl.
+    with open(PATH) as f:
+        d = json.load(f)
+    new = {r["u"]: r for rows, _ in results.values() for r in rows}
+    drop = lambda r: owner(r) in results and (results[owner(r)][1] or r["u"] in new)
+    mine = [r for r in d if owner(r) and not drop(r)] + list(new.values())
+    rows = dedupe(mine)
+    if len(mine) > len(rows): print(f"  dropped {len(mine) - len(rows)} duplicate listings", file=sys.stderr)
+    held_n = sum(1 for r in d if owner(r))
+    d = [r for r in d if not owner(r)]
     with open(PATH + ".tmp", "w") as f:
-        json.dump(d + out, f, separators=(",", ":"), ensure_ascii=False)
+        json.dump(d + rows, f, separators=(",", ":"), ensure_ascii=False)
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH + ".tmp"], check=True)
     os.replace(PATH + ".tmp", PATH)
-    print(f"italy-homes: {len(out)} Italian homes and building plots merged ({held} before)", file=sys.stderr)
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
+    print(f"italy-homes: {len(rows)} Italian homes and plots held ({held_n} before; {len(results)} towns "
+          f"crawled, {sum(1 for _, c in results.values() if c)} complete)", file=sys.stderr)
+    if failed: sys.exit(2)
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 150)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("max_pages", nargs="?", type=int)
+    parser.add_argument("--max-searches", type=int)
+    parser.add_argument("--budget-minutes", type=float)
+    parser.add_argument("--cursor", type=Path, default=CURSOR)
+    args = parser.parse_args()
+    if any(n is not None and n <= 0 for n in (args.max_pages, args.max_searches, args.budget_minutes)):
+        parser.error("limits must be positive")
+    main(args.max_pages, args.max_searches, args.budget_minutes, args.cursor)
