@@ -4507,15 +4507,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       try{ localStorage.setItem('top_hidden',on?'1':'0'); }catch(e){} setTimeout(()=>{ try{ map.invalidateSize(); }catch(e){} },60); };
     let start=false; try{ start=localStorage.getItem('top_hidden')==='1'; }catch(e){}
     set(start); b.onclick=()=>set(!document.body.classList.contains('top-hidden')); }
-  { const tg=(id,cls,lab)=>{ const b=document.getElementById(id); if(!b) return; b.onclick=()=>{ const on=document.body.classList.toggle(cls); b.setAttribute('aria-pressed',on);
-        if(lab) b.textContent=on?lab[1]:lab[0]; if(cls==='m-map'&&on) setTimeout(()=>map.invalidateSize(),50); }; };
+  { // remember which sections are open; the toggle saves them itself, since it may
+    // run only after ensureFull() has loaded the full feed
+    const KEEP=['m-filters','m-more','m-countries','m-hunts'];
+    const saveSections=()=>{ try{ localStorage.setItem('open_sections',JSON.stringify(KEEP.filter(c=>document.body.classList.contains(c)))); }catch(e){} };
+    const tg=(id,cls,lab)=>{ const b=document.getElementById(id); if(!b) return; b.onclick=()=>{ const on=document.body.classList.toggle(cls); b.setAttribute('aria-pressed',on);
+        if(lab) b.textContent=on?lab[1]:lab[0]; if(cls==='m-map'&&on) setTimeout(()=>map.invalidateSize(),50); if(KEEP.includes(cls)) saveSections(); }; };
     tg('mFilters','m-filters'); tg('mMap','m-map',['🗺 Map','☰ List']); tg('mMore','m-more');
     tg('mCountries','m-countries'); tg('mHunts','m-hunts');
-    // remember which sections are open
-    const KEEP=['m-filters','m-more','m-countries','m-hunts'];
     try{ (JSON.parse(localStorage.getItem('open_sections')||'[]')).forEach(c=>{ if(KEEP.includes(c)){ document.body.classList.add(c);
       const id={'m-filters':'mFilters','m-more':'mMore','m-countries':'mCountries','m-hunts':'mHunts'}[c]; document.getElementById(id)?.setAttribute('aria-pressed','true'); } }); }catch(e){}
-    document.querySelector('.mbar').addEventListener('click',()=>setTimeout(()=>{ try{ localStorage.setItem('open_sections',JSON.stringify(KEEP.filter(c=>document.body.classList.contains(c)))); }catch(e){} },0));
     // a dot on a folded section's button when something in it is switched on
     const dots=()=>{ const set=(id,on)=>{ const b=document.getElementById(id); if(!b) return; let d=b.querySelector('.dot'); if(on&&!d){ d=document.createElement('span'); d.className='dot'; b.append(d);} if(!on&&d) d.remove(); };
       set('mHunts', !!state.hunt || !!state.fresh);

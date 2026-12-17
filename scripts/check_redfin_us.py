@@ -9,8 +9,22 @@ import redfin_akmt_scrape
 import redfin_us_merge as merge
 import redfin_us_scrape as scrape
 
-HEADER = "SALE TYPE,PRICE,LATITUDE,LONGITUDE,PROPERTY TYPE,LOT SIZE,ADDRESS,CITY,STATE OR PROVINCE,URL (SEE https://www.redfin.com/buy-a-home/comparative-market-analysis FOR INFO ON PRICING)"
-CSV = HEADER + "\nMLS Listing,250000,40.65,-111.50,Vacant Land,87120,1 Test Rd,Park City,UT,/UT/Park-City/1-Test-Rd/home/1\n"
+HEADER = "SALE TYPE,PRICE,LATITUDE,LONGITUDE,PROPERTY TYPE,LOT SIZE,SQUARE FEET,ADDRESS,CITY,STATE OR PROVINCE,URL (SEE https://www.redfin.com/buy-a-home/comparative-market-analysis FOR INFO ON PRICING)"
+CSV = HEADER + "\nMLS Listing,250000,40.65,-111.50,Vacant Land,87120,,1 Test Rd,Park City,UT,/UT/Park-City/1-Test-Rd/home/1\n"
+HOUSE_CSV = HEADER + "\nMLS Listing,900000,40.65,-111.50,Single Family Residential,10000,2000,1 Test Rd,Park City,UT,/UT/Park-City/1-Test-Rd/home/1\n"
+URL = "https://www.redfin.com/UT/Park-City/1-Test-Rd/home/1"
+
+
+def drop_column(body, name):
+    """The export with one column (header and values) removed."""
+    lines = body.splitlines()
+    i = lines[0].split(",").index(name)
+    return "\n".join(",".join(f for j, f in enumerate(l.split(",")) if j != i) for l in lines) + "\n"
+
+
+def by_kind(land, house):
+    """A relay stand-in returning the land export for uipt=5 and the house export otherwise."""
+    return lambda url, timeout=40: land if "&uipt=5&" in url else house
 # Stand-in for global_distances.py: every row counts as a ski-town row.
 DISTANCES = """import json, sys
 d = json.load(open(sys.argv[1]))
@@ -33,7 +47,8 @@ class ScrapeTest(unittest.TestCase):
     def run_scrape(self, body):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "redfin_us.json"
-            with patch.object(scrape, "OUT", str(out)), patch.object(scrape, "relay", return_value=body), \
+            relay = body if callable(body) else (lambda url, timeout=40: body)
+            with patch.object(scrape, "OUT", str(out)), patch.object(scrape, "relay", relay), \
                  patch.object(scrape.time, "sleep"):
                 code = scrape.main(["Park City"])
             return code, json.loads(out.read_text())
@@ -78,6 +93,16 @@ class ScrapeTest(unittest.TestCase):
         self.assertEqual((code, out["complete_regions"]), (2, []))
         with patch.object(scrape, "CAP", 20):   # well under the cap: no split, complete
             code, out = self.run_scrape(full)
+        self.assertEqual((code, out["complete_regions"]), (0, ["Park City UT"]))
+
+    def test_missing_size_column_is_a_failure(self):
+        empty = HEADER + "\n"
+        for name, body in (("land without LOT SIZE", by_kind(drop_column(CSV, "LOT SIZE"), empty)),
+                           ("house without SQUARE FEET", by_kind(empty, drop_column(HOUSE_CSV, "SQUARE FEET")))):
+            code, out = self.run_scrape(body)
+            self.assertEqual((code, out["complete_regions"]), (2, []), name)
+        # The other kind's size column is not required.
+        code, out = self.run_scrape(by_kind(drop_column(CSV, "SQUARE FEET"), drop_column(HOUSE_CSV, "LOT SIZE")))
         self.assertEqual((code, out["complete_regions"]), (0, ["Park City UT"]))
 
     def test_akmt_wrapper_keeps_failure_exit_code(self):
@@ -180,6 +205,24 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(self.run_merge(raw, rows), {"https://example.test/us/1", self.other["u"]})
         out = [r for r in json.loads(self.listings.read_text()) if r["u"] == "https://example.test/us/1"]
         self.assertEqual((len(out), out[0]["usd"]), (1, 500000))
+
+    def test_missing_size_column_keeps_held_row_through_merge(self):
+        empty = HEADER + "\n"
+        for kind, land, house, column in (("land", CSV, empty, "LOT SIZE"), ("house", empty, HOUSE_CSV, "SQUARE FEET")):
+            row = dict(held(URL, "Park City UT"), tp=kind)
+            for broken in (True, False):
+                body = drop_column(land if kind == "land" else house, column) if broken else None
+                relay = by_kind(body if kind == "land" and broken else land, body if kind == "house" and broken else house)
+                with patch.object(scrape, "OUT", str(self.raw)), patch.object(scrape, "relay", relay), \
+                     patch.object(scrape.time, "sleep"):
+                    code = scrape.main(["Park City"])
+                self.assertEqual(code, 2 if broken else 0, (kind, broken))
+                self.listings.write_text(json.dumps([row, self.other]))
+                merge.main()
+                out = [r for r in json.loads(self.listings.read_text()) if r["u"] == URL]
+                self.assertEqual(len(out), 1, (kind, broken))
+                # Without the column the held copy stays; with it the re-scrape replaces it.
+                self.assertEqual(out[0]["usd"], 500000 if broken else (250000 if kind == "land" else 900000), (kind, broken))
 
 
 if __name__ == "__main__":

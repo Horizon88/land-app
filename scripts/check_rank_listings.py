@@ -281,6 +281,26 @@ console.log(sortRows(rows).map(r=>r.u+':'+srcRating(r)).join(','));"""
         out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(out, "cy:50,us:27,none:5")
 
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_section_opened_from_preview_is_saved(self):
+        # The toolbar buttons run their toggle only after ensureFull() loads the full feed.
+        src = re.search(r"  \{ // remember which sections are open.*?setInterval\(dots, 1200\); \}\n", self.HTML, re.S).group(0)
+        src += re.search(r"  for\(const id of \['mCountries'.*?\n  \}\n", self.HTML, re.S).group(0)
+        js = """
+const store={}, localStorage={getItem:k=>store[k]??null, setItem:(k,v)=>{store[k]=String(v);}};
+const classes=new Set(), listeners=[], buttons={};
+const document={body:{classList:{add:c=>classes.add(c), contains:c=>classes.has(c),
+    toggle:c=>(classes.has(c)?(classes.delete(c),false):(classes.add(c),true))}},
+  getElementById:id=>buttons[id]||(buttons[id]={setAttribute(){}, querySelector(){}, append(){}}),
+  querySelector:()=>({addEventListener:(t,f)=>listeners.push(f)})};
+const setInterval=()=>{}, state={}, map={invalidateSize(){}};
+const ensureFull=()=>new Promise(r=>setTimeout(()=>r(true),20));
+""" + src + """
+buttons.mFilters.onclick({}); listeners.forEach(f=>f());
+setTimeout(()=>console.log(store.open_sections), 100);"""
+        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(out, '["m-filters"]')
+
 
 class DigestTest(unittest.TestCase):
     def ranked(self, score, tier, first_seen="2026-01-01", i=0):

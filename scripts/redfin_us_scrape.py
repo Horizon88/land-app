@@ -5,7 +5,8 @@ query, tiles split when they hit the cap), run over a list of coastal and ski
 regions. Pulls vacant land and homes (single-family, condo, townhouse).
 Emits /tmp/redfin_us.json for redfin_us_merge.py: {"rows": [...], "complete_regions": [...],
 "failed_regions": [...]}. A region is complete only when every fetch for it
-succeeded (curl finished, the CSV has the expected columns and whole rows) and
+succeeded (curl finished, the CSV has the expected columns, including the
+size column for its kind, and whole rows) and
 no tile was still at the cap after the deepest split; the merge replaces held
 rows for complete regions only. Exits 2 when any region is incomplete.
 
@@ -19,6 +20,9 @@ OUT = "/tmp/redfin_us.json"
 CAP = 350
 MAX_DEPTH = 4       # a region splits into at most 4^4 = 256 tiles
 KINDS = [("5", "land"), ("1,2,3", "house")]
+# The size column each kind is scored on: the merge drops a row without it, so an
+# export lacking the column must fail the tile rather than complete the region.
+SIZE_COLUMN = {"land": "LOT SIZE", "house": "SQUARE FEET"}
 
 # name, kind (coast/ski), bbox (west, south, east, north)
 REGIONS = [
@@ -79,14 +83,14 @@ def relay(url, timeout=40):
         return ""
     return p.stdout if p.returncode == 0 else ""
 
-def parse(body):
+def parse(body, required=REQUIRED):
     """Rows of a well-formed export, or None when the schema or any row is broken."""
     lines = [l for l in body.splitlines() if l and not l.startswith('"In accordance')]
     if not lines or not lines[0].startswith("SALE TYPE"):
         return None
     reader = csv.DictReader(io.StringIO("\n".join(lines)))
     cols = reader.fieldnames or []
-    if not all(c in cols for c in REQUIRED) or not any(c.startswith("URL") for c in cols):
+    if not all(c in cols for c in required) or not any(c.startswith("URL") for c in cols):
         return None
     rows = list(reader)
     # DictReader fills a short (truncated) row with None and files extra fields under None.
@@ -97,21 +101,21 @@ def parse(body):
 def poly(w, s, e, n):
     return f"{w} {s},{e} {s},{e} {n},{w} {n},{w} {s}"
 
-def pull(uipt, box):
+def pull(uipt, box, required=REQUIRED):
     url = ("https://www.redfin.com/stingray/api/gis-csv?al=1&num_homes=350"
            "&ord=redfin-recommended-asc&page_number=1&sf=1,2,3,5,6,7&status=9"
            f"&uipt={uipt}&v=8&poly={urllib.parse.quote(poly(*box))}")
     for attempt in range(2):
-        rows = parse(relay(url))
+        rows = parse(relay(url), required)
         if rows is not None:
             return rows
         time.sleep(2)
     return None   # fetch failed: not the same as an empty result
 
 
-def pull_tiled(uipt, box, depth=0):
+def pull_tiled(uipt, box, depth=0, required=REQUIRED):
     """Rows for the box, and whether every fetch succeeded."""
-    rows = pull(uipt, box)
+    rows = pull(uipt, box, required)
     time.sleep(0.4)
     if rows is None:
         return [], False
@@ -123,7 +127,7 @@ def pull_tiled(uipt, box, depth=0):
         w, s, e, n = box; mx = (w + e) / 2; my = (s + n) / 2
         out, ok = [], True
         for sub in [(w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)]:
-            got, sub_ok = pull_tiled(uipt, sub, depth + 1)
+            got, sub_ok = pull_tiled(uipt, sub, depth + 1, required)
             out += got; ok = ok and sub_ok
         return out, ok
     return rows, True
@@ -138,7 +142,7 @@ def main(only):
         if only and not any(o.lower() in name.lower() for o in only): continue
         got, region_ok = Counter(), True
         for uipt, kind in KINDS:
-            rows, ok = pull_tiled(uipt, box)
+            rows, ok = pull_tiled(uipt, box, required=REQUIRED + (SIZE_COLUMN[kind],))
             region_ok = region_ok and ok
             for r in rows:
                 url = next((v for k, v in r.items() if k and k.startswith("URL")), None)
