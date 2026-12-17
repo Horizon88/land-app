@@ -51,7 +51,7 @@ COVERED = {
         ("town", "Suttsu · 22.3 km", "below-banner"),
     ],
     "N44-02": [("town", "Shibetsu · 23.0 km", "below-banner")],
-    "N44-04": [("town", "Horokanai · 15.1 km", (236, 573))],
+    "N44-04": [("town", "Horokanai · 15.1 km", (230, 574))],
     "N44-10": [("town", "Esashi · 24.2 km", "below-banner")],
 }
 
@@ -63,7 +63,9 @@ ERASE = {
     "MP-19": [(520, 4, 960, 84)],
     "MP-20": [(500, 4, 750, 78), (690, 68, 960, 114)],
     "N44-02": [(660, 48, 960, 124)],
-    "N44-04": [(150, 570, 520, 600)],
+    # Only the old town pill. The ski pill is removed separately and redrawn
+    # above the scale bar; erasing y=570 across the ski pill clipped its border.
+    "N44-04": [(145, 576, 430, 600)],
     "N44-10": [(660, 48, 960, 124)],
 }
 
@@ -227,6 +229,19 @@ def draw_banner(im, box, pid, place):
     d.text((x0 + 10 + jp_w, y0 + 30), " · Hokkaido", font=lat_font, fill=(255, 255, 255))
 
 
+# N44-04's ski pill ran into the scale bar (x >= 730). Lift the whole pill,
+# including its blue marker, and stop it short of that bar.
+SKI_REDRAW = {
+    "N44-04": {
+        "text": "Ski: Kokusetu Horotachi Ski Area · 14.1 km",
+        "body": (370, 546, 700, 584),
+        "tail": (640, 546, 790, 584),
+        "dot": (414, 561, 7),
+        "at": (360, 512),
+    },
+}
+
+
 def erase_rect(src, base, out, rect, inset):
     """Put the map back under an old pill. Inside the locator inset, copy a
     clean row of the inset instead of the regional basemap."""
@@ -239,6 +254,31 @@ def erase_rect(src, base, out, rect, inset):
                 op[x, y] = sp[x, min(donor_y, inset[3])]
             else:
                 op[x, y] = bp[x, y]
+
+
+def _thick_dark(sp, x, y):
+    """True when a pixel sits in the scale bar's solid gray, not a one-pixel pill border."""
+    n = 0
+    for yy in range(y - 2, y + 3):
+        for xx in range(x - 2, x + 3):
+            r, g, b = sp[xx, yy]
+            if r < 90 and g < 90 and b < 100 and abs(b - r) < 18 and abs(g - r) < 18:
+                n += 1
+    return n >= 8
+
+
+def restore_scale(src, base, out, rect):
+    """Drop the ski pill off the scale bar, then put the bar and its 10 km caption back."""
+    sp, bp, op = src.load(), base.load(), out.load()
+    x0, y0, x1, y1 = rect
+    for y in range(max(2, y0), min(H - 2, y1)):
+        for x in range(max(2, x0), min(W - 2, x1)):
+            r, g, b = sp[x, y]
+            neutral = abs(b - r) < 18 and abs(g - r) < 18
+            dark = r < 90 and neutral and _thick_dark(sp, x, y)
+            white = r > 220 and g > 220 and b > 220 and neutral
+            on_line = white and (_thick_dark(sp, x, y - 2) or _thick_dark(sp, x, y + 2))
+            op[x, y] = sp[x, y] if dark or on_line else bp[x, y]
 
 
 def place_box(size, strategy, banner, inset, scale, occupied):
@@ -286,11 +326,39 @@ def repair(pid, card, src_path):
     out = src.copy()
     for rect in ERASE[pid]:
         erase_rect(src, base, out, rect, inset)
+    ski = SKI_REDRAW.get(pid)
+    if ski:
+        erase_rect(src, base, out, ski["body"], None)
+        restore_scale(src, base, out, ski["tail"])
     # The banner is reserved chrome. Redraw it so text that crossed it is gone.
     draw_banner(out, banner, pid, BANNER_PLACE[pid])
     draw = ImageDraw.Draw(out)
     font = ImageFont.truetype(FONT, 15)
     occupied = []
+    if ski:
+        dx, dy, radius = ski["dot"]
+        draw.ellipse((dx - radius - 2, dy - radius - 2, dx + radius + 2, dy + radius + 2), fill=(255, 255, 255))
+        draw.ellipse((dx - radius, dy - radius, dx + radius, dy + radius), fill=(0, 90, 210))
+        box = (ski["at"][0], ski["at"][1], ski["at"][0] + pill_size(ski["text"], font)[0], ski["at"][1] + pill_size(ski["text"], font)[1])
+        draw_pill(draw, box, ski["text"], "ski")
+        occupied.append(box)
+        occupied.append((dx - radius - 2, dy - radius - 2, dx + radius + 2, dy + radius + 2))
+        for name, rect in (("banner", banner), ("scale", scale), ("inset", inset)):
+            if rect and intersects(box, rect, pad=2):
+                raise RuntimeError(f"{pid} ski pill still hits {name}")
+        if inset:
+            # The old town pill crossed the inset's lower edge. A near-white
+            # sliver there is the pill, not the locator.
+            ix0, iy0, ix1, iy1 = inset
+            donor_y = max(iy0 + 4, iy1 - 28)
+            opx = out.load()
+            spx = src.load()
+            bpx = base.load()
+            for y in range(iy1 - 14, min(H, iy1 + 10)):
+                for x in range(ix0 + 2, min(ix1 + 8, 228)):
+                    r, g, b = opx[x, y]
+                    if r > 245 and g > 245 and b > 245:
+                        opx[x, y] = spx[x, donor_y] if y < iy1 else bpx[x, y]
     for kind, text, strategy in COVERED[pid]:
         box = place_box(pill_size(text, font), strategy, banner, inset, scale, occupied)
         draw_pill(draw, box, text, kind)
@@ -303,8 +371,11 @@ def repair(pid, card, src_path):
 
 
 def main():
+    import sys
+
     decks = {c["snowrecon_id"]: c for c in json.load(open(DECKS, encoding="utf-8"))["cards"]}
-    for pid in COVERED:
+    want = sys.argv[1:] or list(COVERED)
+    for pid in want:
         path = os.path.join(OUT_DIR, f"{pid}-region.jpg")
         im, score, banner, boxes = repair(pid, decks[pid], path)
         # Same encoder the other SnowRecon slides use, without a 400 KB cap
