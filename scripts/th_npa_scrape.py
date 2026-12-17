@@ -578,36 +578,40 @@ def keepable(rec, houses):
     return not m2 or not ((rec["tp"] == "land" and m2 < 200) or (rec["tp"] == "apartment" and m2 < 18))
 
 def scrape_ghb(http, held, limit=None, houses=False, log=print):
+    """Kind by kind (land first): page the list, then place that kind's new rows from their detail
+    pages, so the slow condo paging never starves the land details. Unplaced rows carry over to the
+    next run's budget (held rows keep their point)."""
     kinds = [("land", GHB_PT["land"]), ("condo", GHB_PT["condo"])]
     if houses:
         kinds += [("house", pt) for pt in GHB_PT["house"]]
     recs, h, complete = {}, {"listed": 0, "pages": 0}, True
-    try:
-        for name, pt in kinds:
+    for name, pt in kinds:
+        mine = []
+        try:
             pg, total = 1, None
             while True:
-                text = http.fetch(f"{GHB}/property-for-sale?pt%5B%5D={pt}&pg={pg}")
-                p = parse_ghb_list(text)
+                p = parse_ghb_list(http.fetch(f"{GHB}/property-for-sale?pt%5B%5D={pt}&pg={pg}"))
                 h["pages"] += 1
                 if total is None:
                     total = p["total"] or 0; h["listed"] += total
                 new = [r for r in p["rows"] if r["id"] not in recs]
                 for r in new:
                     if keepable(r, houses):
-                        recs[r["id"]] = r
+                        recs[r["id"]] = r; mine.append(r)
                 if limit and len(recs) >= limit:
                     complete = False; break
                 if not new or pg >= math.ceil((total or 0) / 20):
                     break
                 pg += 1
-            if limit and len(recs) >= limit:
-                break
-    except OutOfTime:
-        complete = False; h["note"] = "time budget reached while paging"
+        except OutOfTime:
+            complete = False; h["note"] = f"time budget reached while paging {name}"
+        if limit:
+            mine = mine[:max(0, limit - (len(recs) - len(mine)))]
+        fill_coords("ghb", http, mine, held, lambda r: f"{GHB}/property-{r['id']}", parse_ghb_detail, h)
+        if limit and len(recs) >= limit or h.get("note", "").startswith("time budget"):
+            break
     rows = list(recs.values())[:limit] if limit else list(recs.values())
-    complete = complete and not limit
-    fill_coords("ghb", http, rows, held, lambda r: f"{GHB}/property-{r['id']}", parse_ghb_detail, h)
-    return rows, h, complete
+    return rows, h, complete and not limit
 
 def scrape_sam(http, held, limit=None, houses=False, log=print):
     recs, coords, h, complete = {}, {}, {"pages": 0}, True
@@ -706,8 +710,8 @@ def fill_coords(src, http, recs, held, detail_url, parse_detail, h):
                     r[k] = d[k]
         else:
             no_pt += 1
-    h["details_fetched"] = fetched
-    h["no_coord"] = no_pt
+    h["details_fetched"] = h.get("details_fetched", 0) + fetched
+    h["no_coord"] = h.get("no_coord", 0) + no_pt
 
 SCRAPERS = {"ghb": scrape_ghb, "sam": scrape_sam, "bam": scrape_bam}
 
