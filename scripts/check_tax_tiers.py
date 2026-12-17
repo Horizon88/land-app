@@ -55,6 +55,37 @@ for c in tt.MANUAL:
     assert c not in countries, c
     assert tt.tier_for(c) == 1, c
 
+# partial metadata never demotes an owner Tier 1 country or the home base
+for c in ("Thailand", "Japan", "USA", "Italy"):
+    assert c in countries, c
+    variants = {"no tax": lambda e: e.pop("tax", None),
+                "no tax.foreign": lambda e: (e.get("tax") or {}).pop("foreign", None),
+                "no tax.total10": lambda e: (e.get("tax") or {}).pop("total10", None),
+                "no income_tax.abroad": lambda e: (e.get("income_tax") or {}).pop("abroad", None)}
+    for what, drop in variants.items():
+        partial = json.loads(json.dumps(countries[c]))
+        drop(partial)
+        e = tt.info_for(c, {c: partial})
+        assert e["tier"] == 1, (c, what, e)
+        assert not any("unknown" in r for r in e["reasons"]), (c, what, e)
+        assert tt.build({c: partial}, [{"cf": c}])["counts"] == {"tier1_rows": 1, "tier2_rows": 0}, (c, what)
+# the same gap still demotes an ordinary country
+partial = json.loads(json.dumps(fake["Lowtaxia"]))
+partial["tax"].pop("foreign")
+assert tt.info_for("Lowtaxia", {"Lowtaxia": partial})["reasons"] == ["foreign-buyer surcharge unknown"]
+
+# the owner Tier 1 reason is worded as the owner's assumption, not a guarantee
+assert "assumed" in tt.NONRESIDENT_SAFE and "safe" not in tt.NONRESIDENT_SAFE
+
+# index.html: the Tax selector starts disabled and is bound only after `state` exists
+html = open(os.path.join(tt.ROOT, "docs", "index.html"), encoding="utf-8").read()
+assert '<select id="taxTier" disabled>' in html
+assert html.count("TaxTiers.bind(") == 1
+assert html.index("const state = {") < html.index("TaxTiers.bind("), "TaxTiers.bind before state: changing Tax at startup throws"
+assert html.index("TaxTiers.ready") < html.index("const state = {")
+js = open(os.path.join(tt.ROOT, "docs", "tax_tiers.js"), encoding="utf-8").read()
+assert "sel.disabled = false" in js
+
 # Listings without a country are unrated and still count toward Secondary.
 unnamed = [{}, {"cf": None}, {"cf": ""}]
 assert all(r["tt"] == 2 for r in tt.annotate_rows(unnamed, {}))
@@ -83,6 +114,7 @@ with tempfile.TemporaryDirectory() as d:
     json.dump([{"cf": "Thailand"}, {"cf": "Canada"}, {"cf": "Atlantis"}], open(lst, "w"))
     tt.main(["--listings", lst, "--out", out])
     doc = json.load(open(out))
+    assert set(os.listdir(d)) == {"tax_tiers.json", "listings.json"}, os.listdir(d)
     assert doc == json.loads(tt.dumps(doc))
     assert doc == tt.build(countries, [{"cf": "Thailand"}, {"cf": "Canada"}, {"cf": "Atlantis"}])
     assert doc["schema"] == "tax_tiers_v1"

@@ -14,11 +14,14 @@ Rules, per country:
 Overrides (the owner's situation):
   - OWNER_TIER2 (Portugal, Canada, Switzerland: "not good tax"; Austria: owning
     a home there can make you tax-resident): always Tier 2.
-  - OWNER_TIER1 (Japan, USA, Italy): always Tier 1. The owner can own property there
-    and stay under ~90 days a year without becoming tax-resident, so the
-    resident income-tax rate does not apply.
-  - HOME_BASE (Thailand): Tier 1 whatever income_tax.abroad says. The owner
-    already lives there, and Thailand only taxes foreign income remitted into it.
+  - OWNER_TIER1 (Japan, USA, Italy): always Tier 1. The owner plans to stay under
+    ~90 days a year there and assumes that keeps them non-resident, so the
+    resident income-tax rate is not applied. (Days are not the only residency
+    test: Japan also looks at domicile, Italy at habitual abode and centre of
+    interests. This is the owner's assumption, not a guarantee.)
+  - HOME_BASE (Thailand): always Tier 1, even if its tax metadata is missing or
+    partial. The owner already lives there, and Thailand only taxes foreign
+    income remitted into it.
   - EU passport: in EU member states the owner buys as an EU national, so
     foreign-buyer surcharges are taken out of tax.foreign and tax.total10.
   - MANUAL: rough entries for countries with listings but no row in
@@ -49,7 +52,7 @@ OWNER_TIER2 = {
     "Switzerland": "owner: not good tax",
     "Austria":     "owner: owning a home there can trigger tax residency",
 }
-NONRESIDENT_SAFE = "non-resident safe (<90 days/yr without triggering tax residency)"
+NONRESIDENT_SAFE = "owner: plans <90 days/yr, assumed non-resident"
 OWNER_TIER1 = {"Japan": NONRESIDENT_SAFE, "USA": NONRESIDENT_SAFE, "Italy": NONRESIDENT_SAFE}
 HOME_BASE = {"Thailand"}
 # the owner holds an EU passport: no foreign-buyer surcharge or non-EU limits here
@@ -69,7 +72,7 @@ RULES = [
     "owner Tier 2 (always): " + "; ".join(f"{k} ({v})" for k, v in sorted(OWNER_TIER2.items())),
     "owner Tier 1 (always): " + "; ".join(f"{k} ({v})" for k, v in sorted(OWNER_TIER1.items())),
     "EU passport: foreign-buyer surcharges ignored in EU member states",
-    "home base (Tier 1, foreign income only taxed if remitted): " + ", ".join(sorted(HOME_BASE)),
+    "home base (Tier 1 always, foreign income only taxed if remitted): " + ", ".join(sorted(HOME_BASE)),
     "manual Tier 1, rough (territorial, not in countries.json): " + ", ".join(sorted(MANUAL)),
     "any other country missing from countries.json: Tier 2, unrated - needs review",
 ]
@@ -107,6 +110,7 @@ def classify(name, c):
     tax, inc, res = c.get("tax") or {}, c.get("income_tax") or {}, c.get("residency") or {}
     abroad, total10, foreign = _num(inc.get("abroad")), _num(tax.get("total10")), _num(tax.get("foreign"))
     fails, oks = [], []
+    forced1 = name in OWNER_TIER1 or name in HOME_BASE   # Tier 1 whatever the numbers say
     if name in EU:
         if foreign:
             if total10 is not None:
@@ -129,20 +133,21 @@ def classify(name, c):
         fails.append(f"{_pct(abroad)} on foreign income if resident")
     if total10 is None:
         fails.append("purchase/holding tax unknown")
-    elif total10 < MAX_TOTAL10 or name in OWNER_TIER1:
+    elif total10 < MAX_TOTAL10 or forced1:
         oks.append(f"{_pct(total10)} purchase + 10 yrs holding tax")
     else:
         fails.append(f"{_pct(total10)} purchase + 10 yrs holding tax (limit < {MAX_TOTAL10}%)")
     if foreign is None:
         fails.append("foreign-buyer surcharge unknown")
-    elif foreign < MAX_FOREIGN or name in OWNER_TIER1:
+    elif foreign < MAX_FOREIGN or forced1:
         if foreign:
             oks.append(f"{_pct(foreign)} foreign-buyer surcharge")
     else:
         fails.append(f"{_pct(foreign)} foreign-buyer surcharge")
     if name in OWNER_TIER2:
         tier, reasons = 2, [OWNER_TIER2[name]] + fails
-    elif name in OWNER_TIER1:
+    elif forced1:
+        # an unknown number never demotes an owner override or the home base
         tier, reasons = 1, oks
     elif fails:
         tier, reasons = 2, fails
@@ -224,8 +229,12 @@ def main(argv=None):
         with open(a.listings) as f:
             rows = json.load(f)
     doc = build(load_countries(a.countries), rows)
-    with open(a.out, "w") as f:
-        f.write(dumps(doc))
+    # write a temp file and swap it in, so a failed run never leaves a truncated file
+    text = dumps(doc)
+    tmp = a.out + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    os.replace(tmp, a.out)
     c = doc["countries"]
     for t in (1, 2):
         names = sorted((k for k, e in c.items() if e["tier"] == t), key=lambda k: -c[k]["rows"])

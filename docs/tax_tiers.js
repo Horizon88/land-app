@@ -1,7 +1,9 @@
 // Tax tiers: Top List (tax-advantaged countries) vs Secondary (higher-tax).
 // Data: tax_tiers.json, built by scripts/tax_tiers.py from countries.json.
 // index.html calls:
-//   await TaxTiers.ready; TaxTiers.bind(render)   once the listings are loaded
+//   await TaxTiers.ready                          before the first render
+//   TaxTiers.bind(render)                         at the end of startup, once `state`
+//                                                 exists (the selector is disabled until then)
 //   TaxTiers.pass(row, state)                     inside filt()
 //   TaxTiers.note(state)                          appended to the list counter
 //   TaxTiers.badge(row.cf)                        in the detail panel
@@ -22,7 +24,11 @@
 
   const ready = fetch('tax_tiers.json', {cache:'no-cache'})
     .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
-    .then(d => { tiers = d.countries || {}; })
+    .then(d => {
+      tiers = d.countries || {};
+      // show the remembered choice while the selector waits (disabled) for bind()
+      const sel = document.getElementById('taxTier'); if (sel) sel.value = mode;
+    })
     .catch(e => { console.warn('tax_tiers.json not loaded, tier filter off:', e.message); });
 
   function bind(render){
@@ -30,6 +36,7 @@
     if (!sel) return;
     if (!tiers){ sel.value = 'all'; sel.disabled = true; sel.title = 'tax_tiers.json did not load'; return; }
     sel.value = mode;
+    sel.disabled = false;
     sel.onchange = () => {
       mode = MODES[sel.value] ? sel.value : 'top';
       try { localStorage.setItem(KEY, mode); } catch (e) {}

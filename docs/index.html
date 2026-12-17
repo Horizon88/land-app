@@ -420,7 +420,7 @@
   <div class="control"><label><input type="checkbox" id="hideForest"> 🚫 Hide forest-encroaching (Thai)</label></div>
   <button class="btn" id="openWeights" title="Adjust rating weights">⚖ Weights</button>
   <div class="control"><label>Sort</label><select id="sort"><option value="r">rating</option><option value="view_score">🌅 view</option><option value="upa">$/acre</option><option value="upm">$/m²</option><option value="ac">acres</option><option value="usd">price USD</option><option value="days_on_market">days listed</option><option value="total_drop_pct">price drop %</option><option value="distress">🔥 distress</option><option value="leverage">🎯 leverage</option></select></div>
-  <div class="control" title="Top List = countries with low tax for a foreign buyer who becomes resident (docs/tax_tiers.json)"><label>Tax</label><select id="taxTier"><option value="top">⭐ Top List (tax-advantaged)</option><option value="secondary">Secondary (higher-tax)</option><option value="all">All listings</option></select></div>
+  <div class="control" title="Top List = countries with low tax for a foreign buyer who becomes resident (docs/tax_tiers.json)"><label>Tax</label><select id="taxTier" disabled><option value="top">⭐ Top List (tax-advantaged)</option><option value="secondary">Secondary (higher-tax)</option><option value="all">All listings</option></select></div>
 </div>
 <div id="winnersStrip" style="display:none"></div>
 <main>
@@ -835,7 +835,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     loadingEl.textContent = 'Failed to load listings.json: ' + e.message;
     return;
   }
-  if(window.TaxTiers){ await TaxTiers.ready; TaxTiers.bind(()=>render()); }   // ⭐ Top List / Secondary tax tiers
+  // ⭐ Top List / Secondary tax tiers: load them before the first render; the selector
+  // stays disabled until startup ends (TaxTiers.bind below), because render() needs `state`
+  if(window.TaxTiers) await TaxTiers.ready;
   // ---- hidden countries: removed before anything renders, and remembered ----
   // docs/prefs.json (committed) hides countries for everyone, on every device;
   // a per-browser list adds to it, and an override list can re-show one.
@@ -4377,6 +4379,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     enterGems();
     render();
   }
+  if(window.TaxTiers) TaxTiers.bind(()=>render());   // enables the Tax selector, now that state exists
 })();
 </script>
 </body>
