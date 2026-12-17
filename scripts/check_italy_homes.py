@@ -137,6 +137,37 @@ class ItalyTest(unittest.TestCase):
         mine, _ = self.run_site(Site({TOWN_A: (chalets(TOWN_A, range(1, 30)), 29)}), code=2, max_pages=1)
         self.assertEqual(len(mine), 13)
 
+    def test_full_pages_can_overlap_without_losing_held_rows(self):
+        # Cuorgnè: two pages of 12 and 5 cards, three IDs repeated across pages.
+        ids = list(range(1, 13)) + [10, 11, 12, 13, 14]
+        held = old_row(TOWN_A, 15)
+        self.write([held])
+        towns = {TOWN_A: (chalets(TOWN_A, ids), 17), TOWN_B: (chalets(TOWN_B, [20]), 1)}
+        site = Site(towns)
+        with patch.object(it.time, "time", side_effect=[0, 1, 601]):
+            mine, _ = self.run_site(site, budget_minutes=10)
+        self.assertEqual(set(mine), {URL + str(i) for i in range(1, 16)})
+        self.assertEqual(mine[held["u"]], held)
+        self.assertEqual(site.calls.count(URL + "10"), 1)
+
+        # A short, stalled or internally duplicated page is still a failure.
+        for last in ([10, 11, 12, 13], [1, 2, 3, 4, 5], [11, 12, 13, 13, 14]):
+            cards = chalets(TOWN_A, ids[:12] + last)
+            self.run_site(Site({TOWN_A: (cards, 17)}), budget_minutes=10, code=2)
+        self.write([])
+        self.run_site(Site(towns, details={1: soup("<html></html>")}), budget_minutes=10, code=2)
+
+    def test_three_page_overlap_with_changing_count(self):
+        # Moncalieri: 29 -> 30 -> 29 advertised, 12 + 7 + 2 unique IDs.
+        ids = list(range(1, 13)) + list(range(8, 20)) + list(range(17, 22))
+        middle = search(TOWN_A, chalets(TOWN_A, ids[12:24]), 30, page=2, pages=3)
+        site = Site({TOWN_A: (chalets(TOWN_A, ids), 29)}, pages={(TOWN_A, 2): middle})
+        held = old_row(TOWN_A, 22)
+        self.write([held])
+        mine, _ = self.run_site(site, budget_minutes=10)
+        self.assertEqual(len(mine), 22)
+        self.assertEqual(mine[held["u"]], held)
+
     def test_pagination_reset_keeps_town_and_continues(self):
         # Castellamonte: 25 advertised, then page 3 says 23 and points back to page 2.
         held = old_row(TOWN_A, 100)
@@ -231,6 +262,23 @@ class ItalyTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.run_site(Site(towns), searches, max_searches=1, budget_minutes=1, cursor=cursor)
         self.assertEqual(cursor.read_text(), "0")
+
+    def test_budget_keeps_unvisited_towns_and_real_failures(self):
+        held = old_row(TOWN_B, 10)
+        towns = {TOWN_A: (chalets(TOWN_A, [1]), 1), TOWN_B: (chalets(TOWN_B, [2]), 1)}
+        self.write([held])
+        site = Site(towns)
+        with patch.object(it.time, "time", side_effect=[0, 1, 601]):
+            mine, _ = self.run_site(site, budget_minutes=10)
+        self.assertEqual(set(mine), {URL + "1", held["u"]})
+        self.assertEqual(mine[held["u"]], held)
+        self.assertNotIn(f"{it.BASE}/{TOWN_B}", site.calls)
+
+        # A late budget stop cannot turn a failed search into success.
+        towns[f"{PROV}/gamma"] = (chalets("gamma", [3]), 1)
+        with patch.object(it.time, "time", side_effect=[0, 1, 2, 601]):
+            mine, _ = self.run_site(Site(towns, fail={TOWN_B}), budget_minutes=10, code=2)
+        self.assertEqual(mine[held["u"]], held)
 
     def test_rescore_after_refresh(self):
         # Force both detail fetches so this tests carry-over, even for the fixed pin.

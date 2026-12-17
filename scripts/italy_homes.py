@@ -8,17 +8,19 @@ Apartments, commercial property, POA and agricultural land are skipped. "Buildin
 
 Why towns and not province pages: Gate-away's default "Most Relevant" order has unstable ties,
 so deep province pagination repeats some cards and never shows others. Town searches are small
-(usually one page) and their advertised count reconciles with the unique cards read.
+(usually one page), though ties can still repeat a card across town pages.
 
 Health is per town (the third path part after /properties/region/province):
   - complete (unique cards >= advertised count): the town's src:italy-homes rows are replaced;
-  - incomplete (count does not reconcile, or <= 2 detail pages unreadable): upsert only, rows
-    of that town not seen this run are kept;
+  - overlap (all expected pages and cards, but some IDs repeated across pages): upsert only,
+    keeping unseen rows. Every page must contribute new IDs and pagination must end normally;
+  - incomplete (short or stalled search, page limit or unreadable details): upsert only and fail;
   - failed (a search page failed to load or parse): the town's old rows are kept unchanged.
 A province whose complete towns return < 80% of the rows held there (10+ held) is downgraded to
 upsert only. If a shrinking result set sends pagination back to page 1, keep the town's old
 rows and log a skip. A second such skip in one run counts as a failure. A 403/429 stops the run.
-Exit 2 if anything failed or was downgraded. Complete and upserted towns are still merged.
+A budget stop or page overlap alone is healthy. Exit 2 for failures, incomplete towns, province
+downgrades or no towns scraped. Complete and upserted towns are still merged.
 A detail page that 404s is skipped. Timeouts, 5xx and truncated pages are retried 3 times.
 A held row whose card still shows the same euro ask is reused without fetching its detail
 page again, so re-runs are cheap.
@@ -38,6 +40,7 @@ Usage: python3 scripts/italy_homes.py [--max-searches N] [--budget-minutes M] [-
 """
 import argparse, json, os, re, subprocess, sys, time
 from collections import defaultdict
+from enum import Enum, auto
 from pathlib import Path
 
 import requests
@@ -155,18 +158,28 @@ def cards(page, town, seen):
         out[match[2]] = (BASE + link["href"], city, int(eur[1].replace(",", "")) if eur else None)
     return out
 
+class Coverage(Enum):
+    COMPLETE = auto()
+    OVERLAP = auto()
+    INCOMPLETE = auto()
+
 def town_cards(town, max_pages=None):
-    """Read every page of one town search. Returns (cards, complete)."""
+    """Read one town, distinguishing overlap between full pages from missing cards."""
     url, items, seen = f"{BASE}/{town}", {}, set()
     page = get(url)
-    if no_results(page): return {}, True
+    if no_results(page): return {}, Coverage.COMPLETE
     advertised = number(page)
     limit = -(-advertised // PAGE_SIZE) + 1        # a page past the end serves page 1 again
     if max_pages: limit = min(limit, max_pages)
+    full_pages = True
     for n in range(1, limit + 1):
         if n > 1: page = get(f"{url}?pag={n}")
         before = len(seen)
-        items.update(cards(page, town, seen))
+        page_ids = set()
+        items.update(cards(page, town, page_ids))
+        seen.update(page_ids)
+        expected = min(PAGE_SIZE, advertised - (n - 1) * PAGE_SIZE)
+        if len(page_ids) != expected or len(seen) == before: full_pages = False
         nxt = page.select_one('link[rel="next"]')
         if not nxt: break
         href = nxt.get("href", "")
@@ -177,7 +190,13 @@ def town_cards(town, max_pages=None):
                 raise PaginationReset(f"page {n} reset to page 1 (count {advertised} -> {current})")
         if len(seen) == before: break
         if not href.endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
-    return items, len(seen) >= advertised
+    if len(seen) >= advertised: return items, Coverage.COMPLETE
+    # Unstable ordering can put the same ID on adjacent pages. Only tolerate
+    # this when every page contributed new cards and the search ended normally.
+    overlap = full_pages and not nxt and n * PAGE_SIZE >= advertised
+    print(f"  {town}: {len(seen)}/{advertised} unique cards "
+          f"({'page overlap' if overlap else 'incomplete search'}), upsert only", file=sys.stderr)
+    return items, Coverage.OVERLAP if overlap else Coverage.INCOMPLETE
 
 def sqm(value):
     m = re.fullmatch(r"([\d,.]+)\s*(m²|ha)", value or "")
@@ -233,7 +252,7 @@ def to_row(c, prev, today):
 
 def scrape_town(town, held, max_pages, today):
     """Rows for one town search and whether it reconciled. held: url -> old row."""
-    items, complete = town_cards(town, max_pages)
+    items, coverage = town_cards(town, max_pages)
     region = town.split("/")[1].replace("-", " ").title()
     rows, bad = [], 0
     for ref, (link, city, eur) in items.items():
@@ -248,10 +267,10 @@ def scrape_town(town, held, max_pages, today):
             print(f"    {e}", file=sys.stderr)
             bad += 1
             if bad > max(2, len(items) // 10): raise
-            complete = False
+            coverage = Coverage.INCOMPLETE
             continue
         if c: rows.append(to_row(c, prev, today))
-    return rows, complete
+    return rows, coverage
 
 def dedupe(rows):
     """Drop cross-listings: same pin (4 dp), euro ask, type, living area, plot and beds; keep the lowest id.
@@ -302,8 +321,9 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
                 if max_searches is not None: write_cursor(cursor, i)
                 stop = True; break
             try:
-                results[town] = scrape_town(town, held[town], max_pages, today)
-                if not results[town][1]: failed = True
+                rows, coverage = scrape_town(town, held[town], max_pages, today)
+                results[town] = (rows, coverage is Coverage.COMPLETE)
+                if coverage is Coverage.INCOMPLETE: failed = True
                 done.append(town)
             except PaginationReset as e:
                 print(f"  {town}: {e}, skipping town and keeping old rows", file=sys.stderr)
