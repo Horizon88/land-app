@@ -5,7 +5,10 @@
 Covers: Livinginsider RSC initialData parsing, Thaihometown cp874 cards, Teedin108 list cards, offset
 pagination and detail JSON-LD, per-rai price detection, rai/ngan/wah -> m2, THB -> USD at 36, province
 mapping, URL dedupe, the >50 % drop guard, WAF/empty-body handling, rotating cursors, atomic writes, and an
-end-to-end offline run of main() against a fixtures dir.
+end-to-end offline run of main() against a fixtures dir. Review fixes: a stale saved page count, error
+pages, filtered pages and duplicate-page cut-offs never complete a sweep; cached Teedin108 unit prices; merge
+re-done when another writer changes listings.json; time budget before a request; duplicate --portals; cross-
+portal geo duplicates; zlib-wrapped and raw deflate.
 """
 import argparse, gzip, io, json, os, sys, tempfile, time
 from contextlib import redirect_stderr, redirect_stdout
@@ -16,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import th_portals_scrape as t
 
+t.CACHE_DIR = tempfile.mkdtemp()                                         # merge locks: keep out of ~/.cache
 FAILS = []
 
 
@@ -534,6 +538,157 @@ with redirect_stdout(io.StringIO()):
     filtered = t.main(argv + ["--portals", "livinginsider_th", "--categories", "pool_villa", "--dry-run"])
 check("main(): pool villas alone cannot complete a house sweep",
       filtered["livinginsider_th"]["rows"] == 1 and "house" not in filtered["livinginsider_th"]["complete_tps"])
+
+# ---------------------------------------------------------------- review fixes
+
+# 1. A saved page count from an earlier run is not trusted: the set grew, held row B moved to page 2.
+A = td_card(4200001, "ขายที่ดิน 1 ไร่", "ราคา 1,000,000 บาท", "66", "ภูเก็ต")
+B = td_card(4200002, "ขายที่ดิน 2 ไร่", "ราคา 2,000,000 บาท", "66", "ภูเก็ต")
+N = td_card(4200003, "ขายที่ดิน 3 ไร่", "ราคา 3,000,000 บาท", "66", "ภูเก็ต")
+state = {}
+t.scrape_teedin108(FakeFetch({L: td_page([A, B]), L + "page/50/": td_page([])}), state, ns(max_details=0), FAR, quiet, {})
+ff = FakeFetch({L: td_page([N, A]), L + "page/50/": td_page([B]), L + "page/100/": td_page([])})
+out, cats = t.scrape_teedin108(ff, state, ns(max_details=0), FAR, quiet, {})
+check("Sweep: a page count saved by an earlier run is not an end, the walk probes on",
+      L + "page/100/" in ff.urls and "4200002" in {c["pid"] for c in out} and cats["land"]["complete"], (ff.urls, cats))
+state = {"p": {"land": {"cursor": 1, "last_page": 1}}}
+got = []
+t.walk("p", "land", lambda n: (got.append(n) or ([{"pid": str(n)}] if n < 3 else []), None, n >= 3), state, 10, 1, FAR, quiet)
+check("Sweep: walk ignores the stored last_page and stops at the verified end", got == [1, 2, 3], got)
+
+# 2. Error pages, filtered pages and duplicate cut-offs never complete a sweep.
+ff = FakeFetch({L: td_page([A]), L + "page/50/": "<html><body>Service temporarily unavailable</body></html>"})
+out, cats = t.scrape_teedin108(ff, {}, ns(max_details=0), FAR, quiet, {})
+check("Sweep: an unrecognised Teedin108 page is an error, not an end", not cats["land"]["complete"]
+      and cats["land"].get("error"), cats)
+rent = td_card(4200009, "ให้เช่าที่ดิน 1 ไร่", "ราคา 9,000 บาท", "66", "ภูเก็ต")
+ff = FakeFetch({L: td_page([A]), L + "page/50/": td_page([rent]), L + "page/100/": td_page([B]),
+                L + "page/150/": td_page([])})
+out, cats = t.scrape_teedin108(ff, {}, ns(max_details=0), FAR, quiet, {})
+check("Sweep: a page of filtered (rent) cards is not an end", L + "page/150/" in ff.urls
+      and "4200002" in {c["pid"] for c in out} and cats["land"]["complete"], (ff.urls, cats))
+q = "%E0%B8%82%E0%B8%B2%E0%B8%A2%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%94%E0%B8%B4%E0%B8%99"
+promo = tht_page([tht_card(5400001, "ขายที่ดิน 1 ไร่", ["ขายที่ดิน", "เมือง", "ภูเก็ต"], "1,000,000", "1 ไร่", "โพสต์ 1 พ.ย. 2569")],
+                 total="200")
+pages = {url1: promo}
+pages.update({f"https://www.thaihometown.com/land/{n}/tag/{q}": promo for n in range(2, 11)})
+state = {}
+out, cats = t.scrape_thaihometown(FakeFetch(pages), state, ns(max_pages=10), FAR, quiet)
+check("Sweep: Thaihometown duplicate-page cut-off (page 4 of 10) is not complete, cursor restarts",
+      not cats["land"]["complete"] and cats["land"].get("cutoff") and state["thaihometown_th"]["land"]["cursor"] == 1, cats)
+heldA = mk("teedin108_th", 1, "https://www.teedin108.com/land/view/1/")
+res = {"teedin108_th": {"error": False, "complete_tps": set(), "seen": set()}}
+check("Sweep: a partial sweep removes nothing", heldA in t.merge_listings([heldA], [], res, TODAY)[0])
+
+# 3. An unchanged Teedin108 listing keeps its verified per-rai price when the detail page is skipped.
+fx3, work3 = tempfile.mkdtemp(), tempfile.mkdtemp()
+
+
+def fixtures(d, pages):
+    idx = {}
+    for url, body in pages:
+        name = t.Fetcher.fixture_name(url)
+        open(os.path.join(d, name), "w", encoding="utf-8").write(body)
+        idx[url] = name
+    json.dump(idx, open(os.path.join(d, "index.json"), "w"))
+
+
+U4 = "https://www.teedin108.com/land/view/4151047/"
+argv3 = ["--fixtures-dir", fx3, "--listings", os.path.join(work3, "listings.json"), "--out", os.path.join(work3, "listings.json"),
+         "--state", os.path.join(work3, "state.json"), "--store", os.path.join(work3, "store.json"), "--categories", "land",
+         "--portals", "teedin108_th", "--max-pages", "4", "--head-pages", "1", "--max-minutes", "1"]
+
+
+def run3():
+    with redirect_stdout(io.StringIO()):
+        t.main(argv3)
+    lst = {e["u"]: e for e in json.load(open(os.path.join(work3, "listings.json"), encoding="utf-8"))}
+    return lst.get(U4, {}), json.load(open(os.path.join(work3, "store.json"), encoding="utf-8")).get(U4, {})
+
+
+fixtures(fx3, [(L, p1), (L + "page/50/", td_page([])), (U4, det)])
+r1, s1 = run3()
+fixtures(fx3, [(L, p1), (L + "page/50/", td_page([]))])                 # detail no longer fetchable
+r2, s2 = run3()
+check("Cache: unchanged per-rai listing keeps 103.25M THB and its basis without the detail page",
+      r1.get("baht") == r2.get("baht") == 103_250_000 and r2.get("price_basis") == "per_rai"
+      and s2.get("shown_thb") == 3_500_000, (r1.get("baht"), r2.get("baht"), r2.get("price_basis")))
+check("Cache: store-only price fields stay out of listings", not any(k in r2 for k in t.STORE_ONLY), sorted(r2))
+p1b = p1.replace("ราคา 3,500,000 บาท", "ราคา 3,600,000 บาท")
+fixtures(fx3, [(L, p1b), (L + "page/50/", td_page([]))])
+r3, s3 = run3()
+check("Cache: a changed shown price without a detail recheck never replaces the verified total",
+      r3.get("baht") == 103_250_000 and s3.get("price_basis") == "per_rai" and s3.get("shown_thb") == 3_500_000
+      and "price_pending" not in s3, (r3.get("baht"), s3.get("price_basis"), s3.get("shown_thb")))
+det36 = det.replace("3500000", "3600000").replace("3,500,000", "3,600,000").replace("3.5 ล้าน", "3.6 ล้าน")
+fixtures(fx3, [(L, p1b), (L + "page/50/", td_page([])), (U4, det36)])
+r4, s4 = run3()
+check("Cache: a changed shown price is rechecked on the detail page", r4.get("baht") == round(3_600_000 * 29.5)
+      and r4.get("price_basis") == "per_rai", (r4.get("baht"), r4.get("price_basis")))
+
+# 4. Another writer's row added after the final read survives: the merge is redone.
+merge = t.merge_listings
+intruder = dict(other, u="https://example.invalid/other-writer")
+calls = []
+
+
+def merge_then_write(existing, *a):
+    out = merge(existing, *a)
+    if not calls:
+        calls.append(1)
+        data = json.load(open(os.path.join(work3, "listings.json"), encoding="utf-8"))
+        json.dump(data + [intruder], open(os.path.join(work3, "listings.json"), "w", encoding="utf-8"))
+    return out
+
+
+with patch.object(t, "merge_listings", merge_then_write), redirect_stdout(io.StringIO()):
+    t.main(argv3)
+after3 = {e["u"] for e in json.load(open(os.path.join(work3, "listings.json"), encoding="utf-8"))}
+check("Merge: a row written by another process mid-merge survives", intruder["u"] in after3 and U4 in after3)
+check("Merge: the lock file stays out of the listings dir", sorted(os.listdir(work3)) ==
+      ["listings.json", "state.json", "store.json"], os.listdir(work3))
+
+# 5. The time budget is checked before the delay and caps the request timeout.
+calls, slept = [], []
+f = t.Fetcher(delay=180, deadline=time.monotonic() + 1, opener=lambda req, timeout: calls.append(timeout) or FakeResp(200, {}, b"x"),
+              sleep=slept.append)
+f.last["h.example"] = time.monotonic()
+try:
+    f.get("https://h.example/")
+    check("Budget: a delay longer than the remaining budget skips the request", False)
+except t.PortalError as e:
+    check("Budget: a delay longer than the remaining budget skips the request", not calls and not slept, (calls, slept, e))
+f = t.Fetcher(deadline=time.monotonic() + 10, opener=lambda req, timeout: calls.append(timeout) or FakeResp(200, {}, b"x"),
+              sleep=quiet)
+f.get("https://h.example/")
+check("Budget: request timeout capped at the time left", calls and calls[-1] <= 10, calls)
+
+# 6. A repeated portal gets one worker and one rate limiter.
+runs = []
+with patch.object(t, "scrape_teedin108", lambda *a: runs.append(1) or ([], {})), redirect_stdout(io.StringIO()):
+    t.main(argv3 + ["--portals", "teedin108_th,teedin108_th", "--dry-run"])
+check("Portals: duplicates in --portals are scheduled once", runs == [1], runs)
+
+# 7. Cross-portal geographic duplicates, held or accepted in the same run.
+li_held = mk("livinginsider_th", 1, "https://www.livinginsider.com/detail/a-1")
+td_new = mk("teedin108_th", 2, "https://www.teedin108.com/land/view/2/")
+tht_new = mk("thaihometown_th", 3, "https://www.thaihometown.com/land-3")
+merged, st = t.merge_listings([li_held], [td_new], {}, TODAY)
+check("Geo: a new row on another portal's held pin and price is a duplicate",
+      td_new["u"] not in {e["u"] for e in merged} and st["teedin108_th"]["geo_dupes"] == 1)
+merged, st = t.merge_listings([], [td_new, tht_new], {}, TODAY)
+check("Geo: two portals with the same pin in one run -> one row", [e["u"] for e in merged] == [td_new["u"]], merged)
+merged, st = t.merge_listings([], [td_new, mk("teedin108_th", 4, "https://www.teedin108.com/land/view/4/")], {}, TODAY)
+check("Geo: two listings of the same portal on one pin both kept", len(merged) == 2)
+
+# 8. Deflate: zlib-wrapped (RFC 9110) and raw streams.
+import zlib
+html_bytes = "มีทรัพย์ 1 ประกาศ".encode("cp874")
+raw_deflate = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+raw_deflate = raw_deflate.compress(html_bytes) + raw_deflate.flush()
+for label, body in [("zlib-wrapped", zlib.compress(html_bytes)), ("raw", raw_deflate)]:
+    f = t.Fetcher(opener=lambda req, timeout, body=body: FakeResp(200, {"Content-Encoding": "deflate"}, body), sleep=quiet)
+    check(f"Fetcher: {label} deflate body decoded", "มีทรัพย์" in f.get(url1, encoding="cp874"))
 
 print(f"\n{'FAILED: ' + ', '.join(FAILS) if FAILS else 'all checks passed'}")
 sys.exit(1 if FAILS else 0)
