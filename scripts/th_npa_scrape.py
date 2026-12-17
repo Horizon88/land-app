@@ -20,7 +20,7 @@ price), special_thb, discount_pct ((1 - price / appraised) x 100) when both are 
 
 Merge (by URL): existing rows are updated in place (first_seen, coordinates and fields other scripts own
 are kept; a lower price is appended to price_drops / total_drop_pct), new rows are added. Rows of a
-source are removed only when that source's scrape finished and found at least half the rows we hold.
+source are removed only after all requested kinds have verified coverage and all candidates are placed.
 A source that fails, is blocked, returns 0 rows or < 50% of what we hold is not merged; the failure goes
 to /tmp/th_npa_health.json and the exit code is 1 (other sources still merge). A budget- or
 --limit-truncated scrape only adds and updates. listings.json is written atomically (temp + rename).
@@ -50,6 +50,12 @@ SRC_TAG = {"ghb": "src:ghb-npa", "sam": "src:sam-npa", "bam": "src:bam"}
 BANK = {"ghb": "GHB", "sam": "SAM", "bam": "BAM"}
 DTYPE = {"ghb": "bank_npa", "sam": "amc_npa", "bam": "amc_npa"}
 HOSTS = {"ghb": "ghbhomecenter.com", "sam": "sam.or.th", "bam": "bam.co.th"}
+# Only the canonical detail URLs emitted by the three parsers belong to this merge.
+LISTING_URLS = {
+    "ghb": re.compile(re.escape(GHB) + r"/property-[0-9]+"),
+    "sam": re.compile(re.escape(SAM_DETAIL.format("")) + r"[0-9]+"),
+    "bam": re.compile(re.escape(f"https://www.{HOSTS['bam']}/th/npa/property/") + r"[0-9]+"),
+}
 TH_BOX = (5.5, 20.7, 97.2, 105.8)
 # BAM rows are also written by scripts/bam_merge.py (th_daily), which owns their removal
 NO_REMOVE = {"bam"}
@@ -94,7 +100,8 @@ SIZE_TIERS = [(0.1, -25), (0.25, -12), (0.5, 0), (1, 6), (2.5, 14), (5, 22), (10
               (50, 56), (100, 68), (500, 80), (float("inf"), 92)]
 # fields scripts downstream own: an update never overwrites them
 KEEP_ON_UPDATE = ("first_seen", "days_on_market", "distress", "distress_breakdown", "th_distress_lift",
-                  "th_distress_score", "th_distress_reasons", "code", "coast_km", "pressure", "pressure_why")
+                  "th_distress_score", "th_distress_reasons", "code", "coast_km", "pressure", "pressure_why",
+                  "apt", "apt_km", "v", "el")
 
 
 # ---------------------------------------------------------------- parsing helpers
@@ -400,7 +407,7 @@ def build_row(src, rec, today=None):
         "foreign_friction": ff,
         "foreign_note": f"{bank} NPA (repossessed) Thai property" + (
             " (49% foreign quota for condos)" if tp == "apartment" else " (foreigners need a company structure for land)"),
-        "source_platform": {"ghb": "ghbhomecenter.com", "sam": "sam.or.th", "bam": "bam.co.th"}[src],
+        "source_platform": HOSTS[src],
         "rai": round(rai, 2), "baht": price, "baht_rai": int(round(price / rai)), "baht_wah": int(round(price / (m2 / 4))),
         "first_seen": today,
         "distress": 30, "distress_breakdown": [[f"bank NPA feed ({bank})", 30]],
@@ -422,11 +429,8 @@ def build_row(src, rec, today=None):
 # ---------------------------------------------------------------- merge
 
 def source_of(row):
-    u = (row.get("u") or "").lower()
-    for s, host in HOSTS.items():
-        if host in u:
-            return s
-    return None
+    u = row.get("u") or ""
+    return next((s for s, pattern in LISTING_URLS.items() if pattern.fullmatch(u)), None)
 
 def _num(x):
     try:
@@ -437,27 +441,41 @@ def _num(x):
 def update_row(old, new, today):
     """Update a held row in place from a fresh scrape (keeps first_seen, coordinates, owned fields)."""
     before, after = _num(old.get("lp")), _num(new.get("lp"))
+    held_point = old.get("lat") is not None and old.get("lon") is not None
+    # BAM publishes the complete price card on every refresh. GHB may only
+    # publish an appraisal on the initial detail lookup.
+    if new.get("npa_bank") == "BAM":
+        for k in ("appraised_thb", "special_thb"):
+            old.pop(k, None)
     for k, v in new.items():
         if k in KEEP_ON_UPDATE and k in old:
             continue
-        if k in ("lat", "lon") and v is None:
+        if k in ("lat", "lon") and (held_point or v is None):
             continue
         old[k] = v
-    if before and after and after < before and old.get("cur", "THB") == "THB":
+    if after and old.get("cur", "THB") == "THB":
+        appraised = _num(old.get("appraised_thb"))
+        old.pop("discount_pct", None)
+        if appraised and appraised > after:
+            old["discount_pct"] = round((1 - after / appraised) * 100, 1)
         drops = list(old.get("price_drops") or [])
-        pct = round((before - after) / before * 100, 1)
-        drops.append({"date": today, "from": round(before * USD_PER_THB), "to": round(after * USD_PER_THB), "pct": pct})
-        first = drops[0]["from"] / USD_PER_THB if drops[0].get("from") else before
-        old["price_drops"] = drops
-        old["total_drop_pct"] = round((first - after) / first * 100, 1) if first > after else 0
+        if before and after < before:
+            pct = round((before - after) / before * 100, 1)
+            drops.append({"date": today, "from": round(before * USD_PER_THB), "to": round(after * USD_PER_THB), "pct": pct})
+            old["price_drops"] = drops
+        if before != after:
+            first = drops[0]["from"] / USD_PER_THB if drops and drops[0].get("from") else before
+            old["total_drop_pct"] = round((first - after) / first * 100, 1) if first and first > after else 0
+        elif not drops and old.get("npa_bank") == "BAM" and old.get("total_drop_pct"):
+            old["total_drop_pct"] = 0  # legacy BAM appraisal comparison
     return old
 
 def merge(listings, scraped, health, today=None):
     """Merge {source: [rows]} into the listings list in place; health[source] says how the scrape went.
 
-    status ok        -> upsert, and drop held rows the finished scrape no longer lists
-    status partial   -> upsert only (budget / --limit truncated)
-    anything else, 0 rows, or < 50% of held on a finished scrape -> untouched, marked failed
+    status ok        -> upsert, and drop missing rows of verified kinds
+    status partial   -> upsert only (budget, limit, pagination or placement gaps)
+    anything else, 0 placed rows, or < 50% of held on a finished inventory -> untouched, marked failed
     Returns the set of sources that failed."""
     today = today or date.today().isoformat()
     failed = set()
@@ -466,30 +484,33 @@ def merge(listings, scraped, health, today=None):
         held_idx = [i for i, r in enumerate(listings) if source_of(r) == src]
         h["held"] = len(held_idx)
         status = h.get("status", "failed")
-        if status not in ("ok", "partial") or not rows:
+        placed = [r for r in rows if r.get("lat") is not None and r.get("lon") is not None]
+        if status not in ("ok", "partial") or not placed:
             h["status"] = status if status not in ("ok", "partial") else "failed"
-            h.setdefault("error", "0 rows")
+            h.setdefault("error", "0 placed rows")
             failed.add(src); continue
-        if status == "ok" and len(rows) < 0.5 * len(held_idx):
+        if (status == "ok" or h.get("inventory_complete")) and len(placed) < 0.5 * len(held_idx):
             h["status"] = "too few"
-            h["error"] = f"scrape kept {len(rows)} rows vs {len(held_idx)} held (< 50%): not merged"
+            h["error"] = f"scrape kept {len(placed)} rows vs {len(held_idx)} held (< 50%): not merged"
             failed.add(src); continue
+        if len(placed) != len(rows):
+            h["status"] = status = "partial"
         by_url = {listings[i].get("u"): i for i in held_idx}
         added = updated = 0
-        seen = set()
-        for row in rows:
+        seen = set(h.get("preserve", []))
+        for row in placed:
             seen.add(row["u"])
             i = by_url.get(row["u"])
             if i is None:
-                if row.get("lat") is None or row.get("lon") is None:
-                    continue
                 listings.append(row); by_url[row["u"]] = len(listings) - 1; added += 1
             else:
-                update_row(listings[i], row, today); updated += 1
+                previous = listings[i].copy()
+                update_row(listings[i], row, today)
+                updated += listings[i] != previous
         removed = 0
         if status == "ok" and src not in NO_REMOVE:
             # only the kinds this run scraped (a run without --houses leaves held houses alone)
-            tps = {r.get("tp") for r in rows}
+            tps = set(h.get("verified_types", [])) & {r.get("tp") for r in placed}
             gone = {i for i in held_idx if listings[i].get("u") not in seen and listings[i].get("tp") in tps}
             if gone:
                 listings[:] = [r for j, r in enumerate(listings) if j not in gone]
@@ -497,12 +518,25 @@ def merge(listings, scraped, health, today=None):
         h.update(added=added, updated=updated, removed=removed)
     return failed
 
-def write_atomic(path, data):
+class ListingsChanged(Exception):
+    pass
+
+def file_version(st):
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+def write_atomic(path, data, expected_version=None):
     d = os.path.dirname(os.path.abspath(path))
     fd, tmp = tempfile.mkstemp(prefix=".th_npa_", suffix=".json", dir=d)
     try:
         with os.fdopen(fd, "w") as f:
             json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+        if expected_version is not None:
+            try:
+                current = file_version(os.stat(path))
+            except FileNotFoundError:
+                current = None
+            if current != expected_version:
+                raise ListingsChanged("listings changed during scrape, refusing to overwrite")
         os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):
@@ -553,7 +587,7 @@ class Http:
                 return text
             except urllib.error.HTTPError as e:
                 self.codes[e.code] = self.codes.get(e.code, 0) + 1
-                if e.code in (401, 403, 429) and i >= 1:
+                if e.code in (401, 403, 429):
                     raise Blocked(f"HTTP {e.code} from {urllib.parse.urlparse(url).netloc}")
                 last = f"HTTP {e.code}"
             except Blocked:
@@ -577,81 +611,91 @@ def keepable(rec, houses):
     m2 = rec.get("m2") or 0
     return not m2 or not ((rec["tp"] == "land" and m2 < 200) or (rec["tp"] == "apartment" and m2 < 18))
 
+def page_inventory(fetch_page, size, kind, rows, h, limit, houses):
+    """Verify each search independently, counting all distinct IDs before filtering."""
+    total, page = None, 1
+    observed = h.setdefault("_observed", set())
+    start = len(observed)
+    try:
+        while True:
+            result = fetch_page(page)
+            h["pages"] += 1
+            if result["blocked"]:
+                raise Blocked(f"wall on {kind} page {page}")
+            if page == 1:
+                total = result["total"]
+                h["listed"] += total or 0
+            previous = len(observed)
+            for r in result["rows"]:
+                if r["url"] in observed:
+                    continue
+                observed.add(r["url"])
+                if keepable(r, houses):
+                    rows.append(r)
+                    if limit and len(rows) >= limit:
+                        return False
+            if total is None or result["total"] != total:
+                h["note"] = f"{kind}: missing or inconsistent total on page {page}"
+                return False
+            expected = min(size, total - (page - 1) * size)
+            if len(observed) - previous != expected:
+                h["note"] = f"{kind}: saw {len(observed) - start} of {total} distinct IDs through page {page}"
+                return False
+            if len(observed) - start == total:
+                return True
+            page += 1
+    except OutOfTime:
+        h["timed_out"] = True
+        h["note"] = f"time budget reached while paging {kind}"
+        return False
+
+def finish_inventory(rows, h, complete, limit):
+    # A finished list still has to pass the volume guard if some details failed.
+    h["inventory_complete"] = complete and limit is None and not h.get("timed_out", False)
+    return rows, h, h["inventory_complete"] and not h["no_coord"]
+
 def scrape_ghb(http, held, limit=None, houses=False, log=print):
-    """Kind by kind (land first): page the list, then place that kind's new rows from their detail
-    pages, so the slow condo paging never starves the land details. Unplaced rows carry over to the
-    next run's budget (held rows keep their point)."""
+    """Place land before paging condos so the detail budget goes to land first."""
     kinds = [("land", GHB_PT["land"]), ("condo", GHB_PT["condo"])]
     if houses:
         kinds += [("house", pt) for pt in GHB_PT["house"]]
-    recs, h, complete = {}, {"listed": 0, "pages": 0}, True
+    rows, h, complete = [], {"listed": 0, "pages": 0}, True
     for name, pt in kinds:
-        mine = []
-        try:
-            pg, total = 1, None
-            while True:
-                p = parse_ghb_list(http.fetch(f"{GHB}/property-for-sale?pt%5B%5D={pt}&pg={pg}"))
-                h["pages"] += 1
-                if total is None:
-                    total = p["total"] or 0; h["listed"] += total
-                new = [r for r in p["rows"] if r["id"] not in recs]
-                for r in new:
-                    if keepable(r, houses):
-                        recs[r["id"]] = r; mine.append(r)
-                if limit and len(recs) >= limit:
-                    complete = False; break
-                if not new or pg >= math.ceil((total or 0) / 20):
-                    break
-                pg += 1
-        except OutOfTime:
-            complete = False; h["note"] = f"time budget reached while paging {name}"
-        if limit:
-            mine = mine[:max(0, limit - (len(recs) - len(mine)))]
-        fill_coords("ghb", http, mine, held, lambda r: f"{GHB}/property-{r['id']}", parse_ghb_detail, h)
-        if limit and len(recs) >= limit or h.get("note", "").startswith("time budget"):
+        def fetch_page(page):
+            return parse_ghb_list(http.fetch(f"{GHB}/property-for-sale?pt%5B%5D={pt}&pg={page}"))
+        start = len(rows)
+        if not page_inventory(fetch_page, 20, name, rows, h, limit, houses):
+            complete = False
+        fill_coords(http, rows[start:], held, parse_ghb_detail, h)
+        if h.get("timed_out") or (limit and len(rows) >= limit):
             break
-    rows = list(recs.values())[:limit] if limit else list(recs.values())
-    return rows, h, complete and not limit
+    return finish_inventory(rows, h, complete, limit)
 
 def scrape_sam(http, held, limit=None, houses=False, log=print):
-    recs, coords, h, complete = {}, {}, {"pages": 0}, True
-    try:
-        page = 1
-        while True:
-            p = parse_sam_list(http.fetch(SAM_LIST, data={"layout": "list", "limit": 100, "page": page}))
-            h["pages"] += 1; h["listed"] = p["total"] or h.get("listed", 0)
-            new = [r for r in p["rows"] if r["id"] not in recs]
-            for r in p["rows"]:
-                recs.setdefault(r["id"], r)
-            kept = sum(1 for r in recs.values() if keepable(r, houses))
-            if limit and kept >= limit:
-                complete = False; break
-            if not new or page >= math.ceil((p["total"] or 0) / 100):
-                break
-            page += 1
-        if complete:            # whole set listed: one map pass places every id
-            page = 1
-            while True:
+    rows, coords, h = [], {}, {"listed": 0, "pages": 0}
+    def fetch_page(page):
+        return parse_sam_list(http.fetch(SAM_LIST, data={"layout": "list", "limit": 100, "page": page}))
+    complete = page_inventory(fetch_page, 100, "sam", rows, h, limit, houses)
+    if complete:
+        try:
+            for page in range(1, math.ceil(h["listed"] / 100) + 1):
                 m = parse_sam_map(http.fetch(SAM_LIST, data={"layout": "map", "limit": 100, "page": page}))
                 h["pages"] += 1
-                fresh = set(m) - set(coords)
-                coords.update(m)
-                if not fresh or page >= math.ceil((h.get("listed") or 0) / 100):
+                if not (m.keys() - coords.keys()):
+                    complete = False
+                    h["note"] = f"empty or repeated map page {page}"
                     break
-                page += 1
-    except OutOfTime:
-        complete = False; h["note"] = "time budget reached while paging"
-    if h.get("listed") and len(recs) < 0.95 * h["listed"] and not limit:
-        complete = False; h["note"] = f"listed {len(recs)} of {h['listed']}"
-    rows = [r for r in recs.values() if keepable(r, houses)]
-    if limit:
-        rows = rows[:limit]
+                coords.update(m)
+        except OutOfTime:
+            complete = False
+            h["timed_out"] = True
+            h["note"] = "time budget reached while paging map"
     for r in rows:
         c = coords.get(r["id"])
         if c and c.get("lat") is not None:
             r["lat"], r["lon"] = c["lat"], c["lon"]
-    fill_coords("sam", http, rows, held, lambda r: r["url"], parse_sam_detail, h)
-    return rows, h, complete
+    fill_coords(http, rows, held, parse_sam_detail, h)
+    return finish_inventory(rows, h, complete, limit)
 
 def scrape_bam(http, held, limit=None, houses=False, log=print):
     recs, h, complete = {}, {"listed": 0, "pages": 0}, True
@@ -677,33 +721,40 @@ def scrape_bam(http, held, limit=None, houses=False, log=print):
     except OutOfTime:
         complete = False; h["note"] = "time budget reached while paging"
     rows = list(recs.values())[:limit] if limit else list(recs.values())
-    fill_coords("bam", http, rows, held, None, None, h)
-    return rows, h, complete
+    fill_coords(http, rows, held, None, h)
+    return finish_inventory(rows, h, complete, limit)
 
-def fill_coords(src, http, recs, held, detail_url, parse_detail, h):
-    """Coordinates: the scrape's own, else the point we already hold for the URL, else the detail page
-    (newest-first order, inside the budget). Rows still unplaced are counted, and skipped by merge."""
+def fill_coords(http, recs, held, parse_detail, h):
+    """Use held points first. A wall aborts the source, a deadline ends all its requests."""
     no_pt = fetched = 0
-    walled = False
     for r in recs:
-        if r.get("lat") is not None:
-            continue
         pt = held.get(r["url"])
         if pt:
-            r["lat"], r["lon"] = pt; continue
-        if not detail_url or walled:
-            no_pt += 1; continue
+            r["lat"], r["lon"] = pt
+            continue
+        if r.get("lat") is not None and r.get("lon") is not None:
+            continue
+        if not parse_detail or h.get("timed_out"):
+            no_pt += 1
+            continue
         try:
-            d = parse_detail(http.fetch(detail_url(r)))
+            text = http.fetch(r["url"])
+            if is_blocked(text):
+                raise Blocked("wall on detail page")
+            d = parse_detail(text)
             fetched += 1
+        except Blocked:
+            raise
         except OutOfTime:
-            no_pt += 1; continue
-        except Blocked as e:
-            # the list pages already came through: keep them, stop asking for details
-            walled = True; no_pt += 1; h["note"] = f"details stopped: {e}"[:200]; continue
-        except Exception:
+            h["timed_out"] = True
+            h["note"] = "time budget reached fetching details"
+            no_pt += 1
+            continue
+        except Exception as e:
+            h["detail_errors"] = h.get("detail_errors", 0) + 1
+            h.setdefault("note", f"detail failed: {type(e).__name__}")
             d = None
-        if d and d.get("lat") is not None:
+        if d and d.get("lat") is not None and d.get("lon") is not None:
             r["lat"], r["lon"] = d["lat"], d["lon"]
             for k in ("m2", "price_thb", "rg", "appraised_thb", "normal_thb", "district"):
                 if d.get(k) and not r.get(k):
@@ -720,8 +771,8 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
     """Scrape the sources inside the time budget. Returns ({source: rows}, health)."""
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
-    held = {r["u"]: (r["lat"], r["lon"]) for r in listings
-            if source_of(r) and r.get("lat") is not None and r.get("lon") is not None}
+    held = {r["u"]: (r["lat"], r["lon"]) if r.get("lat") is not None and r.get("lon") is not None else None
+            for r in listings if source_of(r)}
     start = time.monotonic()
     end = start + budget_min * 60
     scraped, health = {}, {}
@@ -732,11 +783,16 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
         h = {}
         try:
             recs, h, complete = SCRAPERS[src](http, held, limit=limit, houses=houses, log=log)
+            observed = h.pop("_observed", set())
             rows = [x for x in (build_row(src, r, today) for r in recs) if x]
-            h["kept"] = len(rows)
-            h["status"] = "ok" if complete else "partial"
-            if not rows:
-                h["status"] = "failed"; h["error"] = "0 rows"
+            h["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in rows)
+            h["status"] = "ok" if complete and limit is None and h["kept"] == len(rows) else "partial"
+            if not h["kept"]:
+                h["status"] = "failed"; h["error"] = "0 placed rows"
+            elif h["status"] == "ok" and src not in NO_REMOVE:
+                h["verified_types"] = ["land", "apartment"] + (["house"] if houses else [])
+                # An observed ID with missing price, type or area is still live.
+                h["preserve"] = sorted((observed & held.keys()) - {r["u"] for r in rows})
             scraped[src] = rows
         except Blocked as e:
             h.update(status="blocked", error=str(e)[:200]); scraped[src] = []
@@ -766,7 +822,11 @@ def main(argv=None):
     bad = [s for s in sources if s not in SOURCES]
     if bad:
         ap.error(f"unknown source(s): {', '.join(bad)} (known: {', '.join(SOURCES)})")
-    listings = json.load(open(a.listings))
+    if a.limit is not None and a.limit <= 0:
+        ap.error("--limit must be positive")
+    with open(a.listings) as f:
+        version = file_version(os.fstat(f.fileno()))
+        listings = json.load(f)
     today = date.today().isoformat()
     scraped, health = run(sources, listings, limit=a.limit, budget_min=a.budget, houses=a.houses, today=today)
     n_before = len(listings)
@@ -776,17 +836,22 @@ def main(argv=None):
         print(f"{s:>4}: {h.get('status'):<8} kept {h.get('kept', 0):>5}  held {h.get('held', 0):>5}  "
               f"+{h.get('added', 0)} ~{h.get('updated', 0)} -{h.get('removed', 0)}  "
               f"http {h.get('http')}  {h.get('error') or h.get('note') or ''}", file=sys.stderr)
-    with open(a.health, "w") as f:
-        json.dump({"date": today, "dry_run": a.dry_run, "sources": health}, f, indent=1, ensure_ascii=False)
+    report = {"date": today, "dry_run": a.dry_run, "sources": health}
     if a.dry_run:
         sample = [r for rows in scraped.values() for r in rows[:3]]
         print(json.dumps(sample, ensure_ascii=False, indent=1)[:6000])
         print(f"dry run: {n_before} -> {len(listings)} rows (not written)", file=sys.stderr)
-    else:
+    elif any(h.get(k) for h in health.values() for k in ("added", "updated", "removed")):
         listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
-        write_atomic(a.listings, listings)
-        print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
-    return 1 if failed else 0
+        try:
+            write_atomic(a.listings, listings, expected_version=version)
+            print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
+        except ListingsChanged as e:
+            report["error"] = str(e)
+            print(e, file=sys.stderr)
+    with open(a.health, "w") as f:
+        json.dump(report, f, indent=1, ensure_ascii=False)
+    return 1 if failed or "error" in report else 0
 
 
 if __name__ == "__main__":

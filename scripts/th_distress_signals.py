@@ -141,14 +141,17 @@ def score_row(r, comps):
             reasons.append([f"{d:g}% below appraisal", 15])
         elif d >= 20:
             reasons.append([f"{d:g}% below appraisal", 10])
-    tdp = r.get("total_drop_pct") or 0
+    n = len(r.get("price_drops") or [])
+    # bam_merge also uses total_drop_pct for the current special vs centre
+    # price. Only observed price history establishes a separate cut.
+    bam = r.get("npa_bank") == "BAM" or source(r) == "src:bam"
+    tdp = (r.get("total_drop_pct") or 0) if n or not bam else 0
     if tdp >= 20:
         reasons.append([f"price cut {tdp:g}%", 25])
     elif tdp >= 10:
         reasons.append([f"price cut {tdp:g}%", 15])
     elif tdp >= 5:
         reasons.append([f"price cut {tdp:g}%", 8])
-    n = len(r.get("price_drops") or [])
     if n >= 3:
         reasons.append([f"{n} separate price cuts", 8])
     elif n == 2:

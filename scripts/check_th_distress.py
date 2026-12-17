@@ -8,6 +8,9 @@ Fixtures in scripts/fixtures/th_npa/ are trimmed public listing pages (no script
 deed numbers or keys).
 """
 import copy, json, os, sys, tempfile
+from contextlib import redirect_stderr
+from io import StringIO
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FX = os.path.join(HERE, "fixtures", "th_npa")
@@ -250,7 +253,7 @@ def test_merge():
     fresh = [dict(held_row(i), first_seen="2026-12-17") for i in range(8)]
     fresh[0]["lp"] = "800000"; fresh[0]["usd"] = 22222
     fresh.append(dict(held_row(50), first_seen="2026-12-17"))
-    health = {"sam": {"status": "ok"}}
+    health = {"sam": {"status": "ok", "verified_types": ["land", "apartment"]}}
     failed = npa.merge(listings, {"sam": fresh}, health, "2026-12-17")
     urls = {r["u"] for r in listings}
     r0 = next(r for r in listings if r["u"] == held_row(0)["u"])
@@ -276,7 +279,160 @@ def test_merge():
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "listings.json")
         npa.write_atomic(p, listings)
-        check("merge: atomic write", json.load(open(p)) == listings and os.listdir(d) == ["listings.json"])
+        with open(p) as f:
+            check("merge: atomic write", json.load(f) == listings and os.listdir(d) == ["listings.json"])
+
+
+def inventory(src, total, ids):
+    """Small list pages with the same numeric IDs as held_row."""
+    if src == "ghb":
+        header = f"พบทรัพย์ {total} รายการ" if total is not None else ""
+        card = ('<div class="card d-block"><a href="/property-{}"></a>'
+                '<div class="text-propertyprice"><div>800,000 บาท</div></div>'
+                '<div class="text-header-titletype"><div>ขายที่ดิน</div></div>'
+                '<div class="text-area">1 ไร่</div></div>')
+    else:
+        header = f"ผลการค้นหา <span>{total}</span>" if total is not None else ""
+        card = ('<div class="col-md-12 full_blog" onclick="gotoDetail({})">'
+                'ประเภททรัพย์สิน : <span>ที่ดินเปล่า</span> พื้นที่/เนื้อที่: <span>1 ไร่</span>'
+                'ราคาประกาศขาย : 800,000</div>')
+    return header + "".join(card.format(1000 + i) for i in ids)
+
+def refresh(src, listings, replies, **options):
+    with patch.object(npa.Http, "fetch", side_effect=replies) as fetch:
+        rows, health = npa.run([src], listings, log=lambda _: None, **options)
+    npa.merge(listings, rows, health)
+    return health[src], fetch.call_count
+
+def test_coverage():
+    for src, size, total in (("ghb", 20, 30), ("sam", 100, 101)):
+        first = inventory(src, total, range(size))
+        for case, pages in (
+            ("empty final page", [first, inventory(src, total, [])]),
+            ("repeated page", [first, first]),
+            ("missing total", [inventory(src, None, range(size))]),
+            ("changed total", [first, inventory(src, total + 1, range(size, total))]),
+        ):
+            listings = [held_row(i, src) for i in range(total)]
+            if src == "ghb":
+                pages.append(inventory(src, 0, []))
+            h, calls = refresh(src, listings, pages)
+            check(f"{src}: {case} cannot prune", h["status"] == "partial" and calls == len(pages)
+                  and h["removed"] == 0 and len(listings) == total, h)
+    listings = [held_row(i, "ghb") for i in range(31)]
+    h, calls = refresh("ghb", listings, [inventory("ghb", 30, range(20)), inventory("ghb", 30, range(20, 30)),
+                                        inventory("ghb", 0, [])])
+    check("ghb: verified second page permits pruning", calls == 3 and h["status"] == "ok" and h["removed"] == 1
+          and len(listings) == 30 and listings[-1]["u"] == held_row(29, "ghb")["u"], h)
+    page = inventory("sam", 2, [0, 1])
+    markers = fx("sam_map.html").replace("23306", "1000").replace("20711", "1001")
+    for case, replies, opts in (("limit exceeds results", [page, markers], {"limit": 5}),
+                                ("empty map", [page, ""], {})):
+        listings = [held_row(i) for i in range(3)]
+        h, _ = refresh("sam", listings, replies, **opts)
+        check(f"sam: {case} only updates", h["status"] == "partial" and h["updated"] == 2
+              and len(listings) == 3, h)
+    listings = [held_row(i) for i in range(3)] + [dict(held_row(3), tp="house")]
+    h, _ = refresh("sam", listings, [page, markers])
+    check("sam: verified inventory prunes only a missing covered row", h["status"] == "ok"
+          and h["removed"] == 1 and [r["u"] for r in listings] == [held_row(i)["u"] for i in (0, 1, 3)], h)
+    for field in ("800,000", "1 ไร่", "ที่ดินเปล่า"):
+        listings = [held_row(0), held_row(1)]
+        h, _ = refresh("sam", listings, [page.replace(field, "", 1), markers])
+        check(f"sam: held ID survives missing {field}", h["status"] == "ok" and h["updated"] == 1
+              and len(listings) == 2 and listings[0] == held_row(0), h)
+    ghb = inventory("ghb", 2, [0, 1]).replace("800,000", "", 1)
+    listings = [held_row(i, "ghb") for i in range(2)]
+    h, _ = refresh("ghb", listings, [ghb, inventory("ghb", 0, [])])
+    check("ghb: filtered ID still counts towards coverage", h["status"] == "ok"
+          and h["removed"] == 0 and listings[0] == held_row(0, "ghb"), h)
+    url = held_row(0)["u"]
+    invalid = [base_row()["u"] + "?ref=" + url, url + "/other", url.replace("www.", "www.fake-"),
+               npa.SAM_LIST, npa.GHB + "/property-for-sale", npa.BAM_API]
+    check("merge: only canonical detail URLs are owned", all(npa.source_of({"u": u}) is None for u in invalid))
+
+def test_details():
+    page = inventory("ghb", 2, [2, 3])
+    empty = inventory("ghb", 0, [])
+    for case, replies, status in (("wall", [page, fx("ghb_blocked.html")], "blocked"),
+                                   ("unplaced", [page, "", "", empty], "failed"),
+                                   ("deadline", [page, npa.OutOfTime()], "failed")):
+        listings = [held_row(i, "ghb") for i in range(2)]
+        before = copy.deepcopy(listings)
+        h, calls = refresh("ghb", listings, replies)
+        check(f"ghb: {case} leaves source intact", h["status"] == status and calls == len(replies)
+              and listings == before, h)
+    for failure in (RuntimeError(), npa.OutOfTime()):
+        listings = [held_row(i, "ghb") for i in range(2)]
+        replies = [inventory("ghb", 2, [0, 2]), failure]
+        if not isinstance(failure, npa.OutOfTime):
+            replies.append(empty)
+        h, calls = refresh("ghb", listings, replies)
+        check(f"ghb: {type(failure).__name__} during placement disables pruning", h["status"] == "partial"
+              and calls == len(replies) and h["kept"] == 1 and h["no_coord"] == 1 and h["removed"] == 0, h)
+    listings = [held_row(i, "ghb") for i in range(4)]
+    before = copy.deepcopy(listings)
+    h, _ = refresh("ghb", listings, [inventory("ghb", 2, [0, 4]), "", empty])
+    check("ghb: unplaced rows cannot satisfy the 50% guard", h["status"] == "too few" and listings == before, h)
+    for code in (401, 403, 429):
+        error = npa.urllib.error.HTTPError(npa.GHB, code, "denied", {}, None)
+        with patch.object(npa.urllib.request, "urlopen", side_effect=error) as request, patch.object(npa.time, "sleep"):
+            try:
+                npa.Http(float("inf")).fetch(npa.GHB)
+            except npa.Blocked:
+                check(f"http: stop at first {code}", request.call_count == 1)
+            else:
+                check(f"http: stop at first {code}", False)
+
+def test_refresh_fields():
+    held = dict(held_row(0), apt="airport", apt_km=50, v="view", el=10, coast_km=2)
+    point_fields = ("apt", "apt_km", "v", "el", "lat", "lon", "coast_km")
+    original = {k: held[k] for k in point_fields}
+    rec = npa.parse_sam_list(inventory("sam", 1, [0]))["rows"][0]
+    new = npa.build_row("sam", dict(rec, lat=14, lon=101))
+    npa.merge([held], {"sam": [new]}, {"sam": {"status": "partial"}})
+    check("partial update preserves point and enrichment", held["lp"] == "800000"
+          and all(held[k] == v for k, v in original.items()))
+    npa.update_row(held, dict(new, lp="900000"), "2026-12-17")
+    check("price rebound reduces cumulative cut", held["total_drop_pct"] == 10 and len(held["price_drops"]) == 1)
+    item = json.loads(fx("bam_list.json"))["data"]["properties"][0]
+    promo = npa.build_row("bam", npa.parse_bam_item(item))
+    regular = npa.build_row("bam", npa.parse_bam_item(dict(item, displaySpecialPrice=False)))
+    legacy = dict(promo, total_drop_pct=promo["discount_pct"])
+    legacy.pop("npa_bank")
+    check("bam: centre comparison alone is not a price cut", sig.score_row(legacy, {})[0] == 50)
+    npa.update_row(legacy, promo, "2026-12-17")
+    check("bam: refreshing legacy row scores appraisal once", sig.score_row(legacy, {})[0] == 50)
+    npa.update_row(legacy, regular, "2026-12-17")
+    check("bam: expired special clears discount points", legacy["lp"] == "610000"
+          and "special_thb" not in legacy and "discount_pct" not in legacy and sig.score_row(legacy, {})[0] == 40)
+    npa.update_row(legacy, promo, "2026-12-17")
+    check("bam: independently observed cut earns history points", sig.score_row(legacy, {})[0] == 75)
+    npa.update_row(legacy, regular, "2026-12-17")
+    check("bam: rebound clears cumulative cut and preserves history", legacy["total_drop_pct"] == 0
+          and len(legacy["price_drops"]) == 1 and sig.score_row(legacy, {})[0] == 40)
+
+def test_concurrent_write():
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "listings.json")
+        health = os.path.join(d, "health.json")
+        for status in ("failed", "partial", "ok"):
+            npa.write_atomic(path, [held_row(0)])
+            newer = [held_row(0), held_row(1)]
+            def during_scrape(*args, **kw):
+                npa.write_atomic(path, newer)
+                rows = [] if status == "failed" else [dict(held_row(0), lp="800000")]
+                return {"sam": rows}, {"sam": {"status": status}}
+            with patch.object(npa, "run", during_scrape), redirect_stderr(StringIO()):
+                rc = npa.main(["--sources", "sam", "--listings", path, "--health", health])
+            with open(path) as f, open(health) as report:
+                conflict = "error" in json.load(report)
+                check(f"write: {status} run preserves concurrent change", rc == 1 and json.load(f) == newer
+                      and conflict == (status != "failed") and sorted(os.listdir(d)) == ["health.json", "listings.json"])
+        same = ({"sam": [held_row(0)]}, {"sam": {"status": "partial"}})
+        with patch.object(npa, "run", return_value=same), patch.object(npa, "write_atomic") as write, redirect_stderr(StringIO()):
+            rc = npa.main(["--sources", "sam", "--listings", path, "--health", health])
+            check("write: unchanged partial refresh skips replacement", rc == 0 and not write.called)
 
 
 # ---------------------------------------------------------------- live (opt-in)
@@ -296,6 +452,7 @@ def live():
 
 def main():
     test_units(); test_ghb(); test_sam(); test_bam(); test_scorer(); test_distress_field(); test_merge()
+    test_coverage(); test_details(); test_refresh_fields(); test_concurrent_write()
     print(f"\n{'ALL OK' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")
     if "--live" in sys.argv:
         live()
