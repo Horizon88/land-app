@@ -32,7 +32,8 @@ def main():
     by_id, by_name = {}, {}
     for j in atlas["landJurisdictions"]:
         by_id[j["id"]] = j
-        by_name[j["name"].lower()] = j
+        # "French Polynesia (FR)" -> "french polynesia"
+        by_name[j["name"].split(" (")[0].lower()] = j
     # Territories (French Polynesia, New Caledonia...) live only in the tax dataset.
     for t in atlas["taxJurisdictions"]:
         if t["id"] in by_id or t.get("type") != "territory":
