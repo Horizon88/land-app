@@ -152,6 +152,17 @@ class GeorgiaTest(unittest.TestCase):
         self.assertEqual(self.run_budget(site, 0.45, code=2), {})
         self.assertEqual(site.calls.count(land), 1)  # retry delay would overshoot
 
+    def test_budget_timeout_on_retry_preserves_search_failure(self):
+        land = "https://geplace.com/en/land"
+        site = Site(*self.standard(1), fail={land})
+        self.write([{"u": url(77), "rb": gs.COUNTRY}])
+        before = self.path.read_bytes()
+        # 22s crawl: houses and one detail take 10s, land returns 503 at
+        # 15s, then the 5s backoff leaves only 2s for the retry.
+        self.run_budget(site, 0.55, code=2)
+        self.assertEqual(site.calls, ["https://geplace.com/en/houses", url(0), land, land])
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_budget_cannot_hide_failure_or_empty_result(self):
         feeds, details = self.standard(5)
         before = self.path.read_bytes()

@@ -130,13 +130,16 @@ def geplace_get(url, deadline):
             raise BudgetSpent
         time.sleep(delay)
         left = deadline - time.monotonic()
-        if left < 1: raise BudgetSpent
+        if left < 1:
+            if attempt: return None
+            raise BudgetSpent
         status, body = curl(url, timeout=min(60, int(left)))
         if status in ("403", "429"): raise Blocked(status)
         if status == "200" and "application/ld+json" in body: return body
         if status == "404": return ""
         if status == "000" and left < 60 and time.monotonic() + 1 >= deadline:
-            raise BudgetSpent  # the budget itself cut the transfer short
+            if attempt: return None  # a retry timeout cannot erase the earlier failure
+            raise BudgetSpent
     return None
 
 def classify(name, desc):

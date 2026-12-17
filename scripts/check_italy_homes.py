@@ -157,6 +157,20 @@ class ItalyTest(unittest.TestCase):
         self.write([])
         self.run_site(Site(towns, details={1: soup("<html></html>")}), budget_minutes=10, code=2)
 
+    def test_final_page_count_grows(self):
+        held = old_row(TOWN_A, 18)
+        towns = {TOWN_A: (chalets(TOWN_A, range(1, 18)), 17)}
+        # Page 2 now advertises 18, so it must show six distinct cards.
+        for ids, code in ((range(12, 18), None), (range(10, 16), None),
+                          (range(13, 18), 2), (range(12, 17), 2)):
+            with self.subTest(ids=ids):
+                self.write([held])
+                last = search(TOWN_A, chalets(TOWN_A, ids), 18, page=2, pages=2)
+                mine, _ = self.run_site(Site(towns, pages={(TOWN_A, 2): last}), code=code)
+                self.assertEqual(mine[held["u"]], held)
+                expected = set(range(1, 13)).union(ids, {18})
+                self.assertEqual(set(mine), {URL + str(i) for i in expected})
+
     def test_three_page_overlap_with_changing_count(self):
         # Moncalieri: 29 -> 30 -> 29 advertised, 12 + 7 + 2 unique IDs.
         ids = list(range(1, 13)) + list(range(8, 20)) + list(range(17, 22))

@@ -11,7 +11,7 @@ so deep province pagination repeats some cards and never shows others. Town sear
 (usually one page), though ties can still repeat a card across town pages.
 
 Health is per town (the third path part after /properties/region/province):
-  - complete (unique cards >= advertised count): the town's src:italy-homes rows are replaced;
+  - complete (full pages, no repeated IDs, advertised count covered): replace the town's rows;
   - overlap (all expected pages and cards, but some IDs repeated across pages): upsert only,
     keeping unseen rows. Every page must contribute new IDs and pagination must end normally;
   - incomplete (short or stalled search, page limit or unreadable details): upsert only and fail;
@@ -168,33 +168,37 @@ def town_cards(town, max_pages=None):
     url, items, seen = f"{BASE}/{town}", {}, set()
     page = get(url)
     if no_results(page): return {}, Coverage.COMPLETE
-    advertised = number(page)
+    advertised = current = number(page)
     limit = -(-advertised // PAGE_SIZE) + 1        # a page past the end serves page 1 again
     if max_pages: limit = min(limit, max_pages)
     full_pages = True
+    repeated = False
     for n in range(1, limit + 1):
-        if n > 1: page = get(f"{url}?pag={n}")
+        if n > 1:
+            page = get(f"{url}?pag={n}")
+            current = number(page)
         before = len(seen)
         page_ids = set()
         items.update(cards(page, town, page_ids))
+        if not seen.isdisjoint(page_ids): repeated = True
         seen.update(page_ids)
-        expected = min(PAGE_SIZE, advertised - (n - 1) * PAGE_SIZE)
+        expected = min(PAGE_SIZE, current - (n - 1) * PAGE_SIZE)
         if len(page_ids) != expected or len(seen) == before: full_pages = False
         nxt = page.select_one('link[rel="next"]')
         if not nxt: break
         href = nxt.get("href", "")
         # Gate-away serves page 1 (next = 2) when the requested page no longer exists.
         if n > 2 and href == f"{url}?pag=2" and page.select_one(".property-card--result"):
-            current = number(page)
             if PAGE_SIZE < current <= (n - 1) * PAGE_SIZE < advertised:
                 raise PaginationReset(f"page {n} reset to page 1 (count {advertised} -> {current})")
         if len(seen) == before: break
         if not href.endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
-    if len(seen) >= advertised: return items, Coverage.COMPLETE
-    # Unstable ordering can put the same ID on adjacent pages. Only tolerate
-    # this when every page contributed new cards and the search ended normally.
-    overlap = full_pages and not nxt and n * PAGE_SIZE >= advertised
-    print(f"  {town}: {len(seen)}/{advertised} unique cards "
+    # A growing count can mask repeated IDs even when we reach page 1's total.
+    finished = full_pages and not nxt and n * PAGE_SIZE >= current
+    if finished and not repeated and len(seen) >= max(advertised, current):
+        return items, Coverage.COMPLETE
+    overlap = finished and repeated
+    print(f"  {town}: {len(seen)}/{current} unique cards "
           f"({'page overlap' if overlap else 'incomplete search'}), upsert only", file=sys.stderr)
     return items, Coverage.OVERLAP if overlap else Coverage.INCOMPLETE
 
