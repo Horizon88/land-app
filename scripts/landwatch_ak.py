@@ -22,6 +22,9 @@ SRC = "src:landwatch-ak"
 # A search page with no cards only counts as "no listings" when it says so; anything else
 # (an "Access denied" page, a changed layout) is treated as a failed search.
 EMPTY_RESULTS = re.compile(r"\bno (?:matching )?(?:results|listings|properties)(?: were)? found\b|\b0 (?:results|listings|properties)\b", re.I)
+# Likewise a listing page only counts as read when it has the map position or the listing's
+# JSON-LD block; an HTTP 200 "Access denied" or challenge page has neither.
+LISTING_PAGE = re.compile(r'"latitude"\s*:|<script[^>]*application/ld\+json', re.I)
 
 def get(url, tries=3):
     status, exit_code = "n/a", "n/a"
@@ -69,8 +72,8 @@ def cards(page, area=""):
 
 def detail(c):
     s = get(c["url"])
-    c["detail_ok"] = bool(s)
-    if not s:
+    c["detail_ok"] = bool(s and LISTING_PAGE.search(s))
+    if not c["detail_ok"]:
         return c
     ll = re.search(r'"latitude":\s*(-?[0-9.]+),\s*"longitude":\s*(-?[0-9.]+)', s)
     if ll and float(ll.group(1)) != 0:
@@ -131,7 +134,8 @@ def main(max_pages):
     def preserved(r):
         return r.get("rb") == SRC and ((r.get("u") or "").startswith(failed_prefixes) or pid_of(r.get("u")) in detail_failed)
 
-    d = json.load(open(PATH))
+    with open(PATH) as f:
+        d = json.load(f)
     previous = [r for r in d if preserved(r)]
     d = [r for r in d if r.get("rb") != SRC]
     redfin = {(round(r["lat"], 3), round(r["lon"], 3), r.get("usd")) for r in d if r.get("state") == "AK" and r.get("lat") is not None}

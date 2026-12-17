@@ -105,6 +105,38 @@ class LandWatchTest(unittest.TestCase):
         self.assertNotEqual(kept["111"]["name"], "old 111")
         self.assertEqual([r for r in self.load() if r.get("rb") == "src:redfin"], [dict(self.other, coast_km=None)])
 
+    def test_all_listing_pages_access_denied_exits_2_without_writing(self):
+        # HTTP 200 "Access denied" bodies pass get() but are not listing pages
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "112"))
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        for area, pid in (("anchorage", "111"), ("anchorage", "112"), ("juneau", "222")):
+            self.pages[self.detail_url(area, pid)] = DENIED
+        self.assertEqual(lw.main(1), 2)
+        self.assert_untouched()
+
+    def test_access_denied_listing_page_keeps_existing_row(self):
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "112"))
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        self.pages[self.detail_url("anchorage", "111")] = listing()
+        self.pages[self.detail_url("anchorage", "112")] = DENIED
+        self.pages[self.detail_url("juneau", "222")] = listing(58.3, -134.4)
+        self.assertEqual(lw.main(1), 0)
+        self.assertEqual(self.lw_pids(), ["111", "112", "222"])
+        kept = {lw.pid_of(r["u"]): r for r in self.load() if r.get("rb") == lw.SRC}
+        self.assertEqual(kept["112"]["name"], "old 112")
+
+    def test_detail_requires_listing_page_marker(self):
+        url = self.detail_url("anchorage", "111")
+        self.pages[url] = DENIED
+        self.assertFalse(lw.detail({"url": url})["detail_ok"])
+        self.pages[url] = listing()
+        self.assertTrue(lw.detail({"url": url})["detail_ok"])
+        # a listing page with JSON-LD but no position is read (and later skipped), not kept forever
+        self.pages[url] = '<script type="application/ld+json">{"@type": "Product"}</script>' + "x" * 6000
+        c = lw.detail({"url": url})
+        self.assertTrue(c["detail_ok"])
+        self.assertNotIn("lat", c)
+
     # Finding 2: cardless HTTP 200 pages
     def test_cardless_error_page_keeps_that_boroughs_rows(self):
         self.pages[self.search_url("anchorage")] = DENIED
