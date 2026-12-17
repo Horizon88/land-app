@@ -35,11 +35,13 @@ Usage: python3 scripts/italy_homes.py [--max-searches N] [--budget-minutes M] [-
 (max_pages is a diagnostic per-town page limit; hitting it marks the town incomplete.)
 """
 import argparse, json, os, re, subprocess, sys, time
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
+
+from listings_update import edit_listings
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -283,6 +285,7 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
                 stop = True; break
             try:
                 results[town] = scrape_town(town, held[town], max_pages, today)
+                if not results[town][1]: failed = True
                 done.append(town)
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
@@ -301,20 +304,19 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
     if not results:
         print("italy-homes: nothing scraped, kept the old rows", file=sys.stderr)
         sys.exit(2)
-    # Re-read in case another job wrote the file during the crawl.
-    with open(PATH) as f:
-        d = json.load(f)
+    # Only fresh candidates compete for the lowest ID. A matching approximate
+    # pin cannot displace a row from a failed, unvisited or incomplete town.
     new = {r["u"]: r for rows, _ in results.values() for r in rows}
-    drop = lambda r: owner(r) in results and (results[owner(r)][1] or r["u"] in new)
-    mine = [r for r in d if owner(r) and not drop(r)] + list(new.values())
-    rows = dedupe(mine)
-    if len(mine) > len(rows): print(f"  dropped {len(mine) - len(rows)} duplicate listings", file=sys.stderr)
-    held_n = sum(1 for r in d if owner(r))
-    d = [r for r in d if not owner(r)]
-    with open(PATH + ".tmp", "w") as f:
-        json.dump(d + rows, f, separators=(",", ":"), ensure_ascii=False)
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH + ".tmp"], check=True)
-    os.replace(PATH + ".tmp", PATH)
+    fresh = dedupe(new.values())
+    with edit_listings(PATH) as d:
+        held_n = sum(1 for r in d if owner(r))
+        protected = []
+        for r in d:
+            town = owner(r)
+            if town and (town not in results or (not results[town][1] and r["u"] not in new)):
+                protected.append(r)
+        rows = protected + fresh
+        d[:] = [r for r in d if not owner(r)] + rows
     print(f"italy-homes: {len(rows)} Italian homes and plots held ({held_n} before; {len(results)} towns "
           f"crawled, {sum(1 for _, c in results.values() if c)} complete)", file=sys.stderr)
     if failed: sys.exit(2)

@@ -7,13 +7,13 @@ COORDINATES (lat,lng — no geocoding needed!), LOCATION/STATE/DISTRICT, and a
 SEO_URL. We scrape the five alpine states; the merge keeps only listings near
 a ski resort and flags ski-in/ski-out. Emits /tmp/willhaben.json.
 """
-import json, os, re, subprocess, sys, time
+import json, re, subprocess, sys, time
+from scrape_output import begin, publish, refuse
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 OUT = "/tmp/willhaben.json"
 ALPINE = ["tirol", "salzburg", "vorarlberg", "kaernten", "steiermark"]
 ALL_STATES = ALPINE + ["wien", "niederoesterreich", "oberoesterreich", "burgenland"]
-PER_PAGE = 30
 MAX_PAGES = 400     # runaway guard; land and house searches are read to their rowsFound count
 # (category-path, kind, states, page limit) — land everywhere, chalets in the alpine states, and a
 # sample of Vienna apartments (22k+ ads; the 80-page limit there is a scope choice, not a site limit)
@@ -23,8 +23,8 @@ JOBS = [("grundstuecke", "land", ALL_STATES, MAX_PAGES),
 
 def curl(url, timeout=30):
     try:
-        return subprocess.run(["curl", "-sk", "-m", str(timeout), "-A", UA, url],
-                              capture_output=True, text=True, timeout=timeout + 5).stdout
+        return subprocess.run(["curl", "-skf", "-m", str(timeout), "-A", UA, url],
+                              capture_output=True, text=True, timeout=timeout + 5, check=True).stdout
     except Exception:
         return ""
 
@@ -45,29 +45,35 @@ def gv(ad, name):
     return None
 
 def main():
+    begin(OUT)
     out = {}
-    if os.path.exists(OUT):
-        for r in json.load(open(OUT)):
-            out[r["id"]] = r
     for cat, kind, states, max_pages in JOBS:
         for state in states:
             got = 0; total = None; ids = set()
             for pg in range(1, max_pages + 1):
                 url = f"https://www.willhaben.at/iad/immobilien/{cat}/{state}/" + (f"?page={pg}" if pg > 1 else "")
-                ads, total = page_ads(curl(url))
-                if not ads:
-                    break
-                page_ids = {str(ad.get("id") or gv(ad, "ADID") or "") for ad in ads} - {""}
-                fresh = page_ids - ids          # new to this crawl (ads already in OUT still count)
+                ads, count = page_ads(curl(url))
+                if not isinstance(ads, list) or not str(count).isdigit():
+                    refuse(f"{cat}/{state} page {pg} failed to load or parse")
+                if total is None: total = int(count)
+                if int(count) != total:
+                    refuse(f"{cat}/{state} count changed")
+                if not ads and total == 0: break
+                if any(not isinstance(ad, dict) or not ad.get("attributes") for ad in ads):
+                    refuse(f"{cat}/{state} malformed ad on page {pg}")
+                page_ids = {str(ad.get("id") or gv(ad, "ADID") or "") for ad in ads}
+                if "" in page_ids or not page_ids - ids:
+                    refuse(f"{cat}/{state} stalled at {len(ids)} of {total}")
+                fresh = page_ids - ids
                 ids |= page_ids
                 for ad in ads:
                     lid = str(ad.get("id") or gv(ad, "ADID") or "")
-                    if not lid or lid in out:
-                        continue
+                    if lid in out: continue
                     coords = gv(ad, "COORDINATES")
                     price = gv(ad, "PRICE")
                     seo = gv(ad, "SEO_URL")
-                    if not (coords and price and seo):
+                    if not seo: refuse(f"{cat}/{state} missing ad link")
+                    if not (coords and price):
                         continue
                     if kind == "land":
                         size = gv(ad, "ESTATE_SIZE") or gv(ad, "PLOT/AREA")
@@ -78,8 +84,8 @@ def main():
                     try:
                         lat, lng = [float(x) for x in coords.split(",")]
                         eur = int(float(price)); sqm = float(size)
-                    except Exception:
-                        continue
+                    except (TypeError, ValueError, OverflowError):
+                        refuse(f"{cat}/{state} invalid ad values")
                     imgs = gv(ad, "ALL_IMAGE_URLS") or ""
                     plot = gv(ad, "FREE_AREA/FREE_AREA_AREA_TOTAL")
                     out[lid] = {
@@ -98,12 +104,17 @@ def main():
                         "img": ("https://cache.willhaben.at/mmo/" + imgs.split(";")[0]) if imgs else "",
                     }
                     got += 1
-                if not fresh or (total and pg * PER_PAGE >= int(total)):
+                if not any(lid in out for lid in fresh) or len(ids) > total:
+                    refuse(f"{cat}/{state} unexpected page {pg}")
+                if len(ids) == total:
                     break
                 time.sleep(1.5)
+            else:
+                # Only Vienna apartments are intentionally sampled by page.
+                if kind != "apartment":
+                    refuse(f"{cat}/{state} page limit at {len(ids)} of {total}")
             print(f"  {cat}/{state}: +{got} (of {total}); total {len(out)}", file=sys.stderr)
-            json.dump(list(out.values()), open(OUT, "w"))
-    json.dump(list(out.values()), open(OUT, "w"))
+    publish(OUT, list(out.values()))
     from collections import Counter
     print(f"TOTAL {len(out)} willhaben rows ({dict(Counter(r['kind'] for r in out.values()))}) -> {OUT}", file=sys.stderr)
 

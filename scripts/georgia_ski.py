@@ -33,6 +33,8 @@ Usage: python3 scripts/georgia_ski.py
 """
 import html, json, math, os, re, subprocess, sys, time
 
+from listings_update import edit_listings
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -73,7 +75,7 @@ def curl(url, timeout=60):
     p = subprocess.run(["curl", "-s", "-L", "-m", str(timeout), "-A", UA, "-H", "Accept-Language: en-US,en;q=0.9",
                         "-w", "\n%{http_code}", url], capture_output=True, text=True, errors="replace")
     body, _, status = p.stdout.rpartition("\n")
-    return (status if p.returncode == 0 else "000"), body
+    return (status if p.returncode == 0 or status in ("403", "429") else "000"), body
 
 def text(s): return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
 
@@ -86,9 +88,13 @@ def jsonld(page):
         out += j.get("@graph", [j]) if isinstance(j, dict) else j
     return out
 
+class Blocked(Exception):
+    pass
+
 def geplace_get(url):
     for i in range(3):
         status, body = curl(url)
+        if status in ("403", "429"): raise Blocked(status)
         if status == "200" and "application/ld+json" in body: return body
         if status == "404": return ""
         time.sleep(5 * (i + 1))
@@ -137,16 +143,23 @@ def geplace(health, held=None):
             coll = next((g for g in graph if g.get("@type") == "CollectionPage"), None)
             lst = next((g for g in graph if g.get("@type") == "ItemList"), None)
             if not coll: failed += 1; break
-            m = re.search(r"(\d+) (?:propert|houses|land plots|listings)", coll.get("description") or "")
-            advertised = int(m.group(1)) if m else 0
+            m = re.search(r"(?<![\d,])(\d+(?:,\d{3})*)\s+(?:propert(?:y|ies)|houses?|land plots?|listings?)\b", coll.get("description") or "")
+            if not m: failed += 1; break
+            count = int(m.group(1).replace(",", ""))
+            if advertised is None: advertised = count
+            if count != advertised: failed += 1; break
             new = 0
             for it in (lst or {}).get("itemListElement") or []:
-                if it.get("url") and it["url"] not in items: items[it["url"]] = it.get("item") or {}; new += 1
+                if not it.get("url") or not (it.get("item") or {}).get("name"):
+                    failed += 1
+                    break
+                if it["url"] not in items: items[it["url"]] = it["item"]; new += 1
+            if failed: break
             # a page past the end serves the last page again; stop well after the advertised count
             if not new or len(items) >= advertised or n > advertised // PAGE_SIZE + 2: break
             n += 1
             time.sleep(2)
-        if not failed and len(items) < (advertised or 0): failed += 1
+        if not failed and len(items) != advertised: failed += 1
         kept = skipped = reused = 0
         for url, it in items.items():
             if failed: break
@@ -156,7 +169,7 @@ def geplace(health, held=None):
             if not tp: skipped += 1; continue
             prev, card = held.get(url), it.get("offers") or {}
             if prev and card.get("price") and prev.get("lp") == str(int(card["price"])) \
-                    and prev.get("cur") == (card.get("priceCurrency") or "USD").upper():
+                    and prev.get("cur") == (card.get("priceCurrency") or "").upper():
                 out.append({"reuse": prev}); reused += 1; continue
             time.sleep(2)
             p = geplace_get(url)
@@ -169,7 +182,16 @@ def geplace(health, held=None):
             listing = next((g for g in jsonld(p) if g.get("@type") == "RealEstateListing"), None)
             if not listing: failed += 1; print(f"  geplace: no listing data on {url}", file=sys.stderr); break
             geo, offer = listing.get("geo") or {}, listing.get("offers") or {}
-            if geo.get("latitude") is None or not offer.get("price"): skipped += 1; continue
+            try:
+                lat, lon = float(geo["latitude"]), float(geo["longitude"])
+                price = float(offer["price"])
+                if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 0 < price < math.inf
+                        and offer.get("priceCurrency") and listing.get("name")):
+                    raise ValueError
+            except (KeyError, TypeError, ValueError, OverflowError):
+                failed += 1
+                print(f"  geplace: incomplete listing on {url}", file=sys.stderr)
+                break
             t = " | ".join(text(x) for x in re.split(r"<[^>]+>", re.sub(r"<script.*?</script>|<style.*?</style>", "", p, flags=re.S)) if text(x))
             field = lambda k: (re.search(rf"\| {k} \| ([^|]+)", t) or [None, None])[1]
             d = re.search(r"\| Description \| (.*?) \| (?:Amenities|Request|Listing number)", t)
@@ -186,8 +208,8 @@ def geplace(health, held=None):
                 except ValueError: plot = None
             if tp == "land": plot = plot or area_m2
             rooms = re.search(r"(\d+)", field("Bedrooms") or field("Rooms") or "")
-            out.append({"src": "geplace", "u": url, "lat": float(geo["latitude"]), "lon": float(geo["longitude"]),
-                        "price": float(offer["price"]), "cur": (offer.get("priceCurrency") or "USD").upper(),
+            out.append({"src": "geplace", "u": url, "lat": lat, "lon": lon,
+                        "price": price, "cur": offer["priceCurrency"].upper(),
                         "tp": "land" if tp == "land" else "house",
                         "kind": tp, "living_m2": living if tp != "land" else None, "plot_m2": plot,
                         "beds": int(rooms.group(1)) if rooms else None, "name": text(listing.get("name")),
@@ -217,9 +239,12 @@ def mine(r):
 def main():
     health = {}
     with open(PATH) as f:
-        d = json.load(f)
-    old = {r["u"]: r for r in d if mine(r)}
-    raw = geplace(health, old)
+        old = {r["u"]: r for r in json.load(f) if mine(r)}
+    try:
+        raw = geplace(health, old)
+    except Blocked as e:
+        print(f"georgia: HTTP {e}, stopping without merging", file=sys.stderr)
+        sys.exit(2)
     reused = [c["reuse"] for c in raw if "reuse" in c]
     raw = [c for c in raw if "reuse" not in c]
     odd = [c for c in raw if c["cur"] not in FX]
@@ -241,7 +266,6 @@ def main():
         print(f"georgia: {total} scraped vs {held} held" + (f", failed: {', '.join(bad)}" if bad else "")
               + ": kept the old rows, did not merge", file=sys.stderr)
         sys.exit(2)
-    d = [r for r in d if not mine(r)]
     today = time.strftime("%Y-%m-%d"); out = list(reused)
     for c in raw:
         usd = int(c["price"] * FX[c["cur"]])
@@ -272,10 +296,11 @@ def main():
         elif prev:
             row["first_seen"] = prev.get("first_seen") or today      # moved pin: keep the date, re-measure the view
         out.append(row)
-    with open(PATH + ".tmp", "w") as f:
-        json.dump(d + out, f, separators=(",", ":"), ensure_ascii=False)
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH + ".tmp"], check=True)
-    os.replace(PATH + ".tmp", PATH)
+    with edit_listings(PATH) as d:
+        if {r["u"]: r for r in d if mine(r)} != old:
+            print("georgia: source changed during crawl, keeping current rows", file=sys.stderr)
+            sys.exit(2)
+        d[:] = [r for r in d if not mine(r)] + out
     by = {}
     for r in out:
         k = ((r.get("rb") or "").split("+")[0], r.get("rg"))

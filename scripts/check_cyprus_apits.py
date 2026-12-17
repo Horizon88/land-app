@@ -1,6 +1,7 @@
 """Offline checks with synthetic A Place in the Sun HTML. Run python3 scripts/check_cyprus_apits.py."""
 import json, tempfile, unittest
 from pathlib import Path
+from subprocess import CompletedProcess
 from unittest.mock import patch
 
 import cyprus_apits as cy
@@ -92,6 +93,42 @@ class CyprusTest(unittest.TestCase):
         self.assertIn("ap999", rows)                  # land search failed: its rows stay
         self.assertNotIn("ap998", rows)               # villa search complete: replaced
         self.assertNotIn("ap400", rows)
+
+    def test_malformed_villa_page_and_filtered_cards(self):
+        held = self.run_site(Site(standard()))
+        searches = standard()
+        villas = searches[cy.TYPES["villa"][0]]
+        villas[1] = [c.replace("data-latitude", "missing") for c in villas[1]]
+        searches[cy.TYPES["land"][0]][0].append(card(600, "Apartment for sale", lat=None))
+        rows = self.run_site(Site(searches), code=2)
+        self.assertEqual(rows, held)
+        self.write([])
+        self.assertIn("ap400", self.run_site(Site(searches), code=2))
+
+    def test_failed_search_cannot_claim_or_lose_an_overlap(self):
+        villa = cy.TYPES["villa"][0]
+        old = self.run_site(Site(standard()))["ap1"]
+        rows = self.run_site(Site(standard(), fail={villa}), code=2)
+        self.assertEqual(rows["ap1"], old)
+        self.write([])
+        searches = standard()
+        searches[villa][0].append(card(200, "House for sale"))
+        searches[villa][1] = []  # malformed second page
+        rows = self.run_site(Site(searches), code=2)
+        self.assertEqual(rows["ap200"]["t"], "house")
+        self.assertEqual(rows["ap1"]["t"], "house")
+
+    def test_block_stops_all_searches(self):
+        for status in ("403", "429"):
+            before = self.path.read_bytes()
+            replies = [CompletedProcess([], 0, page([card(1, "Villa")]) + "\n200"),
+                       CompletedProcess([], 0, "blocked\n" + status)]
+            with patch.object(cy, "PATH", str(self.path)), patch.object(cy.time, "sleep"), \
+                    patch.object(cy.subprocess, "run", side_effect=replies) as run:
+                with self.assertRaises(SystemExit) as e: cy.main()
+                self.assertEqual(e.exception.code, 2)
+                self.assertEqual(run.call_count, 2)
+                self.assertEqual(self.path.read_bytes(), before)
 
     def test_carry_and_floor(self):
         old = {"u": f"{cy.BASE}/property/details/ap1/1-for-sale", "rb": cy.SRC, "tp": "villa", "t": "villa",

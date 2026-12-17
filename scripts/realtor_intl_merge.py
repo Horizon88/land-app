@@ -6,6 +6,7 @@ parsed from the address.
 """
 import json, math, re, statistics, sys
 from collections import Counter
+from scrape_output import read_complete, refuse
 
 RAW = "/tmp/realtor_intl.json"
 PATH = "/home/user/land-app/docs/listings.json"
@@ -54,7 +55,7 @@ def sea_view(addr):
     return bool(re.search(r'beach|anse|epines|bay|point|sea|ocean|calivigny|sauteurs|'
                           r'praia|canoa|pipa|jeri|trancoso|litoral|costa', addr or "", re.I))
 
-raw = json.load(open(RAW))
+raw = read_complete(RAW)
 print(f"raw realtor-intl rows: {len(raw)}", file=sys.stderr)
 
 existing = json.load(open(PATH))
@@ -100,6 +101,7 @@ for r in raw:
         "foreign_note": cfg["note"],
     })
 
+if not rows: refuse("no eligible rows to replace the source")
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
 json.dump(merged, open(PATH,"w"), separators=(",",":"))

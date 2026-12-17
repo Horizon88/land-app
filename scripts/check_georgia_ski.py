@@ -116,6 +116,58 @@ class GeorgiaTest(unittest.TestCase):
         self.run_site(Site(feeds, details), code=2)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_missing_or_lowered_count_refuses_replacement(self):
+        feeds, details = self.standard()
+        self.run_site(Site(feeds, details))
+        before = self.path.read_bytes()
+        for bad_page in (1, 2):
+            site = Site(feeds, details)
+            get = site.get
+            def changed(u):
+                body = get(u)
+                if bad_page == 1 and u.endswith("/houses"):
+                    return body.replace("31 properties", "many properties")
+                if bad_page == 2 and u.endswith("/houses?page=2"):
+                    return search("houses", feeds["houses"][0][24:26], 26)
+                return body
+            site.get = changed
+            self.run_site(site, code=2)
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_changed_price_missing_detail_fields(self):
+        feeds, details = self.standard()
+        self.write([{"u": url(0), "rb": gs.COUNTRY, "lp": "1", "cur": "USD"}])
+        before = self.path.read_bytes()
+        for field in ("latitude", "longitude", "price", "priceCurrency"):
+            bad = details.copy()
+            bad[url(0)] = bad[url(0)].replace(f'"{field}"', '"missing"')
+            self.run_site(Site(feeds, bad), code=2)
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_block_stops_on_first_detail(self):
+        feeds, details = self.standard(20)
+        for status in ("403", "429"):
+            before = self.path.read_bytes()
+            replies = [("200", search("houses", *feeds["houses"])), (status, "")]
+            with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
+                    patch.object(gs, "curl", side_effect=replies) as curl:
+                with self.assertRaises(SystemExit) as e: gs.main()
+                self.assertEqual(e.exception.code, 2)
+                self.assertEqual(curl.call_count, 2)
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_reload_inventory_after_crawl(self):
+        site = Site(*self.standard(1))
+        get = site.get
+        added = {"u": "added", "rb": "src:other"}
+        def changed(u):
+            self.write([added])
+            return get(u)
+        site.get = changed
+        rows = self.run_site(site)
+        self.assertEqual(rows["added"], added)
+        self.assertIn(url(0), rows)
+
     def test_floor(self):
         feeds, details = self.standard(1)
         self.write([{"u": url(i), "rb": gs.COUNTRY, "lp": "1"} for i in range(100, 110)])

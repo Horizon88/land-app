@@ -101,7 +101,7 @@ class ItalyTest(unittest.TestCase):
         site = Site({TOWN_A: (chalets(TOWN_A, [1, 2, 3]) + [(900, "Building plot", "50,000 €"),
                                 (10, "Apartment", "1 €"), (11, "Villa", "POA")], 6),
                      TOWN_B: (chalets(TOWN_B, [5]), 3)})
-        mine, run = self.run_site(site)
+        mine, run = self.run_site(site, code=2)
         run.assert_called_once()
         self.assertEqual(json.loads(self.path.read_text())[0], self.other)
         self.assertEqual(sorted(u.rsplit("/", 1)[1] for u in mine), ["1", "2", "3", "5", "7", "900"])
@@ -130,7 +130,7 @@ class ItalyTest(unittest.TestCase):
         self.assertIn(f"{it.BASE}/{TOWN_A}?pag=3", site.calls)
         # a diagnostic page limit makes the town incomplete: upsert only, held rows kept
         self.write([old_row(TOWN_A, 500)])
-        mine, _ = self.run_site(Site({TOWN_A: (chalets(TOWN_A, range(1, 30)), 29)}), max_pages=1)
+        mine, _ = self.run_site(Site({TOWN_A: (chalets(TOWN_A, range(1, 30)), 29)}), code=2, max_pages=1)
         self.assertEqual(len(mine), 13)
 
     def test_failed_town_keeps_rows(self):
@@ -138,6 +138,16 @@ class ItalyTest(unittest.TestCase):
         site = Site({TOWN_A: (chalets(TOWN_A, [3]), 1), TOWN_B: (chalets(TOWN_B, [4]), 1)}, fail={TOWN_B})
         mine, _ = self.run_site(site, code=2)
         self.assertEqual(sorted(u.rsplit("/", 1)[1] for u in mine), ["2", "3"])
+
+    def test_lower_id_cannot_displace_protected_rows(self):
+        for town in (TOWN_A, TOWN_B):
+            with self.subTest(town=town):
+                held = old_row(town, 9, lat=pin(1))
+                self.write([held])
+                towns = {TOWN_A: (chalets(TOWN_A, [1]), 2 if town == TOWN_A else 1)}
+                mine, _ = self.run_site(Site(towns, fail={TOWN_B}), code=2)
+                self.assertEqual(mine[held["u"]], held)
+                self.assertIn(URL + "1", mine)
 
     def test_blocked_stops_and_keeps_file(self):
         self.write([old_row(TOWN_A, 1)])
@@ -168,7 +178,7 @@ class ItalyTest(unittest.TestCase):
 
     def test_bad_detail_pages(self):
         site = Site({TOWN_A: (chalets(TOWN_A, range(1, 6)), 5)}, details={2: soup("<html></html>")})
-        mine, _ = self.run_site(site)              # one unreadable page: skipped, town upserted
+        mine, _ = self.run_site(site, code=2)      # one unreadable page: skipped, town upserted
         self.assertEqual(len(mine), 4)
         bad = {i: soup("<html></html>") for i in (1, 2, 3)}
         self.path.write_text("[]")
