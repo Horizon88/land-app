@@ -32,7 +32,8 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
   Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
-  Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`.
+  Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`. North of 44°N is
+  `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
   Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.
@@ -193,7 +194,10 @@ aerial, the regional aerial, then the slope map. Japan cards also carry a
 forest line from MLIT A13 (Heisei 27): the share of the lot that is protection
 forest (保安林) and national forest (国有林), and whether national forest sits
 upslope within about 2 km. National forest is hatched on the wide and regional
-aerials. The figures are in `data/snowrecon_forest.json`. SnowRecon cards load only those files. A photo that fails to load
+aerials. The figures are in `data/snowrecon_forest.json`. North-of-44 and
+multi-parcel cards are in `data/snowrecon_decks.json`; `snowrecon_merge.py`
+rewrites them into the listings on each run, with the same checks as the
+other SnowRecon rows. SnowRecon cards load only those files. A photo that fails to load
 is dropped from the card instead of left as a broken slide. Hokkaido was replaced on 11 Dec with the east-rescreen
 (58 plots, `east-rescreen-11dec` commit `e1c3715`). A core whose east-facing
 part is larger than its north-facing part is described as an east-facing
