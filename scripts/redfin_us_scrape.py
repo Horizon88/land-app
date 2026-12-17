@@ -5,8 +5,9 @@ query, tiles split when they hit the cap), run over a list of coastal and ski
 regions. Pulls vacant land and homes (single-family, condo, townhouse).
 Emits /tmp/redfin_us.json for redfin_us_merge.py: {"rows": [...], "complete_regions": [...],
 "failed_regions": [...]}. A region is complete only when every fetch for it
-succeeded; the merge replaces held rows for complete regions only. Exits 2 when
-any fetch failed.
+succeeded (curl finished, the CSV has the expected columns and whole rows) and
+no tile was still at the cap after the deepest split; the merge replaces held
+rows for complete regions only. Exits 2 when any region is incomplete.
 
 Usage: python3 scripts/redfin_us_scrape.py [region-substring ...]
 """
@@ -64,13 +65,33 @@ REGIONS = [
     ("Kauai north shore HI", "coast", (-159.60, 22.10, -159.30, 22.25)),
 ]
 
+# Columns every export row needs; a URL column is checked separately.
+REQUIRED = ("PRICE", "LATITUDE", "LONGITUDE", "PROPERTY TYPE")
+
 def relay(url, timeout=40):
+    """Response body, or "" unless curl completed the transfer (a cut-off body is a failure)."""
     try:
-        return subprocess.run(["curl", "-sk", "--compressed", "-m", str(timeout),
-                               f"{RELAY}/?url={urllib.parse.quote(url, safe='')}"],
-                              capture_output=True, text=True, timeout=timeout + 5).stdout
+        p = subprocess.run(["curl", "-sk", "--fail", "--compressed", "-m", str(timeout),
+                            f"{RELAY}/?url={urllib.parse.quote(url, safe='')}"],
+                           capture_output=True, text=True, timeout=timeout + 5)
     except Exception:
         return ""
+    return p.stdout if p.returncode == 0 else ""
+
+def parse(body):
+    """Rows of a well-formed export, or None when the schema or any row is broken."""
+    lines = [l for l in body.splitlines() if l and not l.startswith('"In accordance')]
+    if not lines or not lines[0].startswith("SALE TYPE"):
+        return None
+    reader = csv.DictReader(io.StringIO("\n".join(lines)))
+    cols = reader.fieldnames or []
+    if not all(c in cols for c in REQUIRED) or not any(c.startswith("URL") for c in cols):
+        return None
+    rows = list(reader)
+    # DictReader fills a short (truncated) row with None and files extra fields under None.
+    if any(None in r or None in r.values() for r in rows):
+        return None
+    return rows
 
 def poly(w, s, e, n):
     return f"{w} {s},{e} {s},{e} {n},{w} {n},{w} {s}"
@@ -80,10 +101,9 @@ def pull(uipt, box):
            "&ord=redfin-recommended-asc&page_number=1&sf=1,2,3,5,6,7&status=9"
            f"&uipt={uipt}&v=8&poly={urllib.parse.quote(poly(*box))}")
     for attempt in range(2):
-        body = relay(url)
-        lines = [l for l in body.splitlines() if l and not l.startswith('"In accordance')]
-        if lines and lines[0].startswith("SALE TYPE"):
-            return list(csv.DictReader(io.StringIO("\n".join(lines))))
+        rows = parse(relay(url))
+        if rows is not None:
+            return rows
         time.sleep(2)
     return None   # fetch failed: not the same as an empty result
 
@@ -94,7 +114,9 @@ def pull_tiled(uipt, box, depth=0):
     time.sleep(0.4)
     if rows is None:
         return [], False
-    if len(rows) >= CAP - 5 and depth < 4:
+    if len(rows) >= CAP - 5:
+        if depth >= 4:
+            return rows, False   # still at the export cap: listings may be missing
         w, s, e, n = box; mx = (w + e) / 2; my = (s + n) / 2
         out, ok = [], True
         for sub in [(w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)]:
@@ -135,12 +157,12 @@ def main(only):
                 }
                 got[kind] += 1
         (complete if region_ok else failed).append(name)
-        print(f"  {name}: {dict(got)}" + ("" if region_ok else " FETCH FAILED"), file=sys.stderr)
+        print(f"  {name}: {dict(got)}" + ("" if region_ok else " INCOMPLETE"), file=sys.stderr)
         with open(OUT, "w") as f:
             json.dump({"rows": list(out.values()), "complete_regions": complete, "failed_regions": failed}, f)
     print(f"TOTAL {len(out)} rows {dict(Counter(r['kind'] for r in out.values()))} -> {OUT}", file=sys.stderr)
     if failed:
-        print(f"fetch failed for {len(failed)} regions, their held rows are kept: {', '.join(failed)}", file=sys.stderr)
+        print(f"incomplete crawl for {len(failed)} regions, their held rows are kept: {', '.join(failed)}", file=sys.stderr)
         return 2
     return 0
 

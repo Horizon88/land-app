@@ -121,21 +121,23 @@ def skipped_urls():
         out |= set(a.get("archives", a).keys() if isinstance(a, dict) else [x.get("u") for x in a if isinstance(x, dict)])
     return out
 
-RANK_FLOOR = 30  # Top Picks need 40+, so an untracked row that reaches strong/top has gained 10+
+RANK_FLOOR = 30  # Top Picks need 40+, so a row seen below this that reaches strong/top has gained 10+
+LOW_KEY = 8      # hex chars kept per below-floor row; membership only, so a short digest is enough
 
-def rank_changes(rows, previous, since=None):
+def rank_changes(rows, previous):
     """Top/strong rows that entered Top Picks or gained 10+ points since the last digest.
 
-    State is keyed by a short URL digest and only keeps scores >= RANK_FLOOR to
-    stay small. A row missing from it that was already listed at the last
-    digest (first_seen on or before `since`) scored below RANK_FLOOR then, so
-    reaching strong/top is a gain of 10+; a row first seen later is new and
-    has no previous score. Without a previous snapshot the first run just
-    records a baseline.
+    State is keyed by a short URL digest. Scores >= RANK_FLOOR are kept in
+    full; rows below it are kept only as membership ("low", a shorter digest)
+    to stay small. A row that was in "low" and now reaches strong/top has
+    gained 10+. A row in neither was not ranked at the last digest, so it has
+    no previous score and no gain. Without a previous snapshot the first run
+    just records a baseline.
     """
-    scores, top, changes, ranked = {}, [], [], False
+    scores, low, top, changes, ranked = {}, [], [], [], False
     old_top = set(previous.get("top", []))
     old_scores = previous.get("scores")
+    old_low = set(previous.get("low", []))
     for r in rows:
         score = r.get("rank_score")
         if score is None or not r.get("u"):
@@ -145,6 +147,8 @@ def rank_changes(rows, previous, since=None):
         tier = r.get("rank_tier")
         if score >= RANK_FLOOR:
             scores[key] = score
+        else:
+            low.append(key[:LOW_KEY])
         if tier == "top":
             top.append(key)
         if old_scores is None or tier not in ("top", "strong"):
@@ -153,7 +157,7 @@ def rank_changes(rows, previous, since=None):
         if key in old_scores:
             if score - old_scores[key] >= 10:
                 gain = f"+{score - old_scores[key]} points"
-        elif since and (r.get("first_seen") or "9999") <= since:
+        elif key[:LOW_KEY] in old_low:
             gain = f"up from below {RANK_FLOOR}"   # strong/top need 40+
         if tier == "top" and key not in old_top:
             new = key not in old_scores and not gain
@@ -163,7 +167,7 @@ def rank_changes(rows, previous, since=None):
     changes.sort(key=lambda item: (-item[0]["rank_score"], item[0]["u"]))
     # An unranked feed keeps the old snapshot. A ranked one is a snapshot even
     # when no row reaches RANK_FLOOR.
-    return changes, ({"scores": scores, "top": top} if ranked else previous)
+    return changes, ({"scores": scores, "low": sorted(low), "top": top} if ranked else previous)
 
 
 def build(since, today, state=None):
@@ -177,7 +181,7 @@ def build(since, today, state=None):
           f"Below: the ones that match your hunts (top {TOP} each). Open the app → 🆕 / 📉 chips for everything: {APP}", ""]
     if state is None:
         state = {}
-    changes, state["ranks"] = rank_changes(live, state.get("ranks", {}), since)
+    changes, state["ranks"] = rank_changes(live, state.get("ranks", {}))
     md.append("## New / improved Top Picks")
     for r, why in changes[:TOP]:
         md.append(f'{line(r)} · **{r["rank_score"]}/100** ({why})')

@@ -1,10 +1,11 @@
-"""Offline checks: a failed Redfin US fetch never deletes held rows.
+"""Offline checks: a failed or partial Redfin US crawl never deletes held rows.
 
 Run python3 scripts/check_redfin_us.py."""
-import json, tempfile, unittest
+import json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import redfin_akmt_scrape
 import redfin_us_merge as merge
 import redfin_us_scrape as scrape
 
@@ -53,6 +54,42 @@ class ScrapeTest(unittest.TestCase):
         self.assertEqual((code, out["rows"], out["complete_regions"]), (0, [], ["Park City UT"]))
 
 
+    def test_curl_transfer_error_is_a_failure(self):
+        # curl exit 18: the body was cut off after the header.
+        cut = subprocess.CompletedProcess([], 18, stdout=HEADER + "\n", stderr="")
+        with patch.object(scrape.subprocess, "run", return_value=cut):
+            self.assertEqual(scrape.relay("https://example.test"), "")
+        ok = subprocess.CompletedProcess([], 0, stdout=CSV, stderr="")
+        with patch.object(scrape.subprocess, "run", return_value=ok):
+            self.assertEqual(scrape.relay("https://example.test"), CSV)
+
+    def test_truncated_or_malformed_csv_is_a_failure(self):
+        for body in (CSV.rsplit(",", 2)[0] + "\n",                      # last row cut mid-way
+                     "SALE TYPE,PRICE\nMLS Listing,250000\n",          # columns missing
+                     CSV.rstrip("\n") + ",extra\n"):                   # row longer than the header
+            code, out = self.run_scrape(body)
+            self.assertEqual((code, out["complete_regions"], out["failed_regions"]), (2, [], ["Park City UT"]), body)
+
+    def test_saturated_tile_at_max_depth_is_incomplete(self):
+        row = CSV.splitlines()[1]
+        full = HEADER + "\n" + "\n".join(row.replace("/home/1", f"/home/{i}") for i in range(8)) + "\n"
+        with patch.object(scrape, "CAP", 8):
+            code, out = self.run_scrape(full)
+        self.assertEqual((code, out["complete_regions"]), (2, []))
+        with patch.object(scrape, "CAP", 20):   # well under the cap: no split, complete
+            code, out = self.run_scrape(full)
+        self.assertEqual((code, out["complete_regions"]), (0, ["Park City UT"]))
+
+    def test_akmt_wrapper_keeps_failure_exit_code(self):
+        # The wrapper reassigns REGIONS and OUT; patch them so they are restored.
+        with patch.multiple(scrape, main=lambda only: 2, REGIONS=scrape.REGIONS, OUT=scrape.OUT), \
+             patch.object(sys, "argv", ["x"]), \
+             self.assertRaises(SystemExit) as stop:
+            exec(compile(Path(redfin_akmt_scrape.__file__).read_text(), redfin_akmt_scrape.__file__, "exec"),
+                 {"__name__": "__main__", "__file__": redfin_akmt_scrape.__file__})
+        self.assertEqual(stop.exception.code, 2)
+
+
 class MergeTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -97,6 +134,15 @@ class MergeTest(unittest.TestCase):
         out = [r for r in json.loads(self.listings.read_text()) if r["u"] == "https://example.test/us/1"]
         self.assertEqual(len(out), 1)
         self.assertEqual((out[0]["usd"], out[0]["first_seen"]), (300000, "2026-01-01"))
+
+
+    def test_rejected_update_keeps_held_row_in_incomplete_region(self):
+        rows = [held("https://example.test/us/1", "Park City UT"), self.other]
+        bad = dict(scraped("https://example.test/us/1", "Park City UT"), acres=None)   # lot size missing
+        raw = {"rows": [bad], "complete_regions": [], "failed_regions": ["Park City UT"]}
+        self.assertEqual(self.run_merge(raw, rows), {"https://example.test/us/1", self.other["u"]})
+        out = [r for r in json.loads(self.listings.read_text()) if r["u"] == "https://example.test/us/1"]
+        self.assertEqual((len(out), out[0]["usd"]), (1, 500000))
 
 
 if __name__ == "__main__":

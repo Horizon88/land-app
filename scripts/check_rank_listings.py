@@ -1,9 +1,10 @@
 """Offline checks with synthetic rows. Run python3 scripts/check_rank_listings.py."""
-import copy, json, tempfile, unittest
+import copy, json, re, shutil, subprocess, tempfile, unittest
 from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
+import deadlink_check
 import digest
 import rank_listings as rk
 import th_daily
@@ -243,30 +244,88 @@ class RankTest(unittest.TestCase):
             self.assertFalse(preview.exists())
 
 
+class DeadLinkTest(unittest.TestCase):
+    def test_prune_drops_preview_with_pruned_top_pick(self):
+        rows = market("Thailand", 600, 100)
+        for r in rows:
+            r["u"] = r["u"].replace("example.test", "suumo.jp")
+            r["coast_km"] = 0.2
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            preview = path.with_name("top_picks.json")
+            rk.write_ranked(rows, path)
+            picks = [r["u"] for r in json.loads(preview.read_text())["rows"] if r["rank_tier"] == "top"]
+            self.assertTrue(picks)
+            gone = picks[0]
+            status = lambda url, cfg: "dead" if url == gone else "alive"
+            with patch.multiple(deadlink_check, PATH=str(path), CACHE=str(Path(tmp) / "cache.json"), status=status), \
+                 patch.object(deadlink_check.time, "sleep"):
+                deadlink_check.main()
+            self.assertNotIn(gone, {r["u"] for r in json.loads(path.read_text())})
+            self.assertFalse(preview.exists())
+
+    def test_sweep_drops_preview_before_checker_runs(self):
+        sweep = (Path(__file__).parent / "deadlink_sweep.sh").read_text()
+        self.assertLess(sweep.index("rm -f docs/top_picks.json"), sweep.index("scripts/deadlink_check.py"))
+
+
+class SourceRatingTest(unittest.TestCase):
+    """The source rating sort and cell use the feed's value, not the weighted r."""
+    HTML = (Path(__file__).parent.parent / "docs" / "index.html").read_text(encoding="utf-8")
+
+    def test_score_cell_shows_source_value(self):
+        self.assertIn("state.sortKey==='r'?(srcRating(r)!=null?", self.HTML)
+        self.assertIn("★${srcRating(r)}", self.HTML)
+        self.assertIn("ratingClass(state.sortKey==='r'?srcRating(r):", self.HTML)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_sort_uses_source_value(self):
+        src = re.search(r"  function srcRating.*?\n  function sortRows.*?\n  }\n", self.HTML, re.S).group(0)
+        # applyWeights() left r=0 on both rows; the feed rated them 50 and 27.
+        js = src + """
+const state={sortKey:'r', sortAsc:false}; const rankOf=r=>r.rank_score;
+const rows=[{u:'us', r:0, _r_base:27}, {u:'cy', r:0, _r_base:50}, {u:'none', r:5}];
+console.log(sortRows(rows).map(r=>r.u+':'+srcRating(r)).join(','));"""
+        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(out, "cy:50,us:27,none:5")
+
+
 class DigestTest(unittest.TestCase):
     def ranked(self, score, tier, first_seen="2026-01-01", i=0):
         return plot(i, rank_score=score, rank_tier=tier, first_seen=first_seen)
 
     def test_gain_from_below_floor_is_reported(self):
         # The baseline omits the 29, which is below the storage floor.
-        changes, state = digest.rank_changes([self.ranked(29, "standard")], {}, "2026-02-01")
-        self.assertEqual((changes, state), ([], {"scores": {}, "top": []}))
-        changes, _ = digest.rank_changes([self.ranked(62, "strong")], state, "2026-02-01")
+        changes, state = digest.rank_changes([self.ranked(29, "standard")], {})
+        self.assertEqual((changes, state["scores"], state["top"], len(state["low"])), ([], {}, [], 1))
+        changes, _ = digest.rank_changes([self.ranked(62, "strong")], state)
         self.assertEqual([why for _, why in changes], [f"up from below {digest.RANK_FLOOR}"])
 
     def test_new_listing_is_not_a_gain(self):
         state = {"scores": {"0" * 16: 50}, "top": []}
-        changes, _ = digest.rank_changes([self.ranked(62, "strong", "2026-02-02")], state, "2026-02-01")
+        changes, _ = digest.rank_changes([self.ranked(62, "strong", "2026-02-02")], state)
         self.assertEqual(changes, [])
-        changes, _ = digest.rank_changes([self.ranked(62, "top", "2026-02-02")], state, "2026-02-01")
+        changes, _ = digest.rank_changes([self.ranked(62, "top", "2026-02-02")], state)
         self.assertEqual([why for _, why in changes], ["entered Top Picks (new listing)"])
+
+    def test_listing_absent_from_baseline_is_not_a_gain(self):
+        # Seen the same calendar day as the baseline, but never scored in it.
+        _, state = digest.rank_changes([self.ranked(50, "strong", "2026-02-01", i=1)], {})
+        changes, _ = digest.rank_changes([self.ranked(50, "strong", "2026-02-01", i=1),
+                                          self.ranked(62, "strong", "2026-02-01")], state)
+        self.assertEqual(changes, [])
+
+    def test_state_without_low_reports_no_floor_gains(self):
+        changes, state = digest.rank_changes([self.ranked(62, "strong")], {"scores": {}, "top": []})
+        self.assertEqual(changes, [])
+        self.assertEqual(state["scores"], {digest.hashlib.blake2b(plot(0)["u"].encode(), digest_size=8).hexdigest(): 62})
 
     def test_tracked_scores(self):
         row = self.ranked(62, "strong")
-        _, state = digest.rank_changes([dict(row, rank_score=52)], {}, "2026-02-01")
-        changes, state = digest.rank_changes([row], state, "2026-02-01")
+        _, state = digest.rank_changes([dict(row, rank_score=52)], {})
+        changes, state = digest.rank_changes([row], state)
         self.assertEqual([why for _, why in changes], ["+10 points"])
-        changes, _ = digest.rank_changes([dict(row, rank_score=70, rank_tier="top")], state, "2026-02-01")
+        changes, _ = digest.rank_changes([dict(row, rank_score=70, rank_tier="top")], state)
         self.assertEqual([why for _, why in changes], ["entered Top Picks"])
 
 

@@ -18,6 +18,9 @@ git checkout -B "$BRANCH" "origin/$BRANCH" -q 2>/dev/null || git checkout "$BRAN
 
 before=$(python3 -c "import json;print(len(json.load(open('docs/listings.json'))))")
 log "sweeping up to $CAP rows for dead links…"
+# A prune changes listings.json but not the untracked Top Picks preview; drop
+# the preview up front so neither branch below can leave pruned rows in it.
+rm -f docs/top_picks.json
 OUT=$(python3 scripts/deadlink_check.py "$CAP" 2>&1); echo "$OUT" >&2
 after=$(python3 -c "import json;print(len(json.load(open('docs/listings.json'))))")
 pruned=$(( before - after ))
