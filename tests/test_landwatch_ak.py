@@ -1,0 +1,171 @@
+"""Offline tests for scripts/landwatch_ak.py (no network: get() and the distance pass are mocked).
+
+Run: python -m unittest tests.test_landwatch_ak
+"""
+import json, os, subprocess, sys, tempfile, unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import landwatch_ak as lw
+
+BASE = lw.BASE
+DENIED = "<html><body><h1>Access denied</h1>" + "x" * 6000 + "</body></html>"
+EMPTY = "<html><body><h2>No results found</h2>" + "x" * 6000 + "</body></html>"
+
+
+def card(area, pid, price="$50,000", acres="10 acres"):
+    href = f"/{area}-borough-alaska-land-for-sale/pid/{pid}"
+    return (f'<div id="placard-container" data-qa-listing="{pid}"><a href="{href}">x</a>'
+            f"<span>{price}</span><span>{acres}</span><span>Lot {pid}, Town, AK, 99501</span></div>")
+
+
+def search(*cards_html):
+    return "<html><body>" + "".join(cards_html) + "</body></html>"
+
+
+def listing(lat=61.2, lon=-149.9):
+    return f'<script>{{"latitude": {lat}, "longitude": {lon}, "description": "{"A quiet lot near the lake. " * 3}"}}</script>'
+
+
+def old_row(area, pid, **kw):
+    r = {"rb": lw.SRC, "state": "AK", "u": f"{BASE}/{area}-borough-alaska-land-for-sale/pid/{pid}",
+         "name": f"old {pid}", "ac": 5, "lat": 60.0, "lon": -150.0, "usd": 1}
+    r.update(kw)
+    return r
+
+
+class LandWatchTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.path = os.path.join(self.dir, "listings.json")
+        self.other = {"rb": "src:redfin", "state": "AK", "lat": 1.0, "lon": 2.0, "usd": 3}
+        self.rows = [self.other, old_row("anchorage", "111"), old_row("anchorage", "112"), old_row("juneau", "222")]
+        with open(self.path, "w") as f:
+            json.dump(self.rows, f)
+        with open(self.path, "rb") as f:
+            self.before = f.read()
+        self.pages = {}
+        self.distance_calls = []
+        self.distance_fails = False
+        for p in (mock.patch.object(lw, "PATH", self.path), mock.patch.object(lw, "BOROUGHS", ["anchorage", "juneau"]),
+                  mock.patch.object(lw, "get", side_effect=lambda url, tries=3: self.pages.get(url, "")),
+                  mock.patch.object(lw.subprocess, "run", side_effect=self.fake_distances)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def fake_distances(self, args, check=False, **kw):
+        self.distance_calls.append(args[-1])
+        if self.distance_fails:
+            raise subprocess.CalledProcessError(1, args)
+        target = args[-1]
+        with open(target) as f:
+            d = json.load(f)
+        for r in d:
+            r.setdefault("coast_km", None)
+        with open(target, "w") as f:
+            json.dump(d, f, separators=(",", ":"))
+        return subprocess.CompletedProcess(args, 0)
+
+    def search_url(self, area):
+        return f"{BASE}/alaska-land-for-sale/{area}-borough"
+
+    def detail_url(self, area, pid):
+        return f"{BASE}/{area}-borough-alaska-land-for-sale/pid/{pid}"
+
+    def load(self):
+        with open(self.path) as f:
+            return json.load(f)
+
+    def assert_untouched(self):
+        with open(self.path, "rb") as f:
+            self.assertEqual(f.read(), self.before)
+        self.assertEqual(self.distance_calls, [])
+        self.assertEqual(os.listdir(self.dir), ["listings.json"])
+
+    def lw_pids(self):
+        return sorted(lw.pid_of(r["u"]) for r in self.load() if r.get("rb") == lw.SRC)
+
+    # Finding 1: detail-page failures
+    def test_all_detail_pages_blocked_exits_2_without_writing(self):
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "112"))
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        self.assertEqual(lw.main(1), 2)
+        self.assert_untouched()
+
+    def test_failed_detail_page_keeps_existing_row(self):
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "112"))
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        self.pages[self.detail_url("anchorage", "111")] = listing()
+        self.pages[self.detail_url("juneau", "222")] = listing(58.3, -134.4)
+        # 112's listing page fails (403): its old row must survive
+        self.assertEqual(lw.main(1), 0)
+        self.assertEqual(self.lw_pids(), ["111", "112", "222"])
+        kept = {lw.pid_of(r["u"]): r for r in self.load() if r.get("rb") == lw.SRC}
+        self.assertEqual(kept["112"]["name"], "old 112")
+        self.assertNotEqual(kept["111"]["name"], "old 111")
+        self.assertEqual([r for r in self.load() if r.get("rb") == "src:redfin"], [dict(self.other, coast_km=None)])
+
+    # Finding 2: cardless HTTP 200 pages
+    def test_cardless_error_page_keeps_that_boroughs_rows(self):
+        self.pages[self.search_url("anchorage")] = DENIED
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        self.pages[self.detail_url("juneau", "222")] = listing(58.3, -134.4)
+        self.assertEqual(lw.main(1), 0)
+        self.assertEqual(self.lw_pids(), ["111", "112", "222"])
+        names = {lw.pid_of(r["u"]): r["name"] for r in self.load() if r.get("rb") == lw.SRC}
+        self.assertEqual((names["111"], names["112"]), ("old 111", "old 112"))
+
+    def test_cards_rejects_cardless_page_but_accepts_explicit_empty_results(self):
+        self.pages[self.search_url("anchorage")] = DENIED
+        self.assertEqual(lw.cards(1, "anchorage"), ([], False, False))
+        self.pages[self.search_url("anchorage")] = EMPTY
+        self.assertEqual(lw.cards(1, "anchorage"), ([], False, True))
+
+    def test_explicit_empty_results_is_authoritative(self):
+        self.pages[self.search_url("anchorage")] = EMPTY
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        self.pages[self.detail_url("juneau", "222")] = listing(58.3, -134.4)
+        self.assertEqual(lw.main(1), 0)
+        self.assertEqual(self.lw_pids(), ["222"])
+
+    def test_all_boroughs_cardless_exits_2(self):
+        self.pages[self.search_url("anchorage")] = DENIED
+        self.pages[self.search_url("juneau")] = DENIED
+        self.assertEqual(lw.main(1), 2)
+        self.assert_untouched()
+
+    # Finding 3: staged, atomic write
+    def test_distance_failure_leaves_live_file_untouched(self):
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"))
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        self.pages[self.detail_url("anchorage", "111")] = listing()
+        self.pages[self.detail_url("juneau", "222")] = listing(58.3, -134.4)
+        self.distance_fails = True
+        with self.assertRaises(subprocess.CalledProcessError):
+            lw.main(1)
+        with open(self.path, "rb") as f:
+            self.assertEqual(f.read(), self.before)
+        self.assertEqual(len(self.distance_calls), 1)
+        self.assertNotEqual(self.distance_calls[0], self.path)
+        self.assertEqual(os.path.dirname(self.distance_calls[0]), self.dir)
+        self.assertEqual(os.listdir(self.dir), ["listings.json"])
+
+    def test_success_replaces_live_file_from_staged_copy(self):
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "113", acres="0.5 acres"))
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        for area, pid in (("anchorage", "111"), ("anchorage", "113"), ("juneau", "222")):
+            self.pages[self.detail_url(area, pid)] = listing()
+        os.chmod(self.path, 0o644)
+        self.assertEqual(lw.main(1), 0)
+        self.assertEqual(self.distance_calls[0].endswith(".listings.json"), True)
+        self.assertNotEqual(self.distance_calls[0], self.path)
+        # 0.5-acre inland lot filtered out after the distance pass; 112 (gone from search) dropped
+        self.assertEqual(self.lw_pids(), ["111", "222"])
+        self.assertEqual(os.listdir(self.dir), ["listings.json"])
+        self.assertEqual(os.stat(self.path).st_mode & 0o777, 0o644)
+        with open(self.path) as f:
+            self.assertNotIn(", ", f.read()[:200])
+
+
+if __name__ == "__main__":
+    unittest.main()

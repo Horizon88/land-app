@@ -4,11 +4,14 @@ Reads every result page of landwatch.com/alaska-land-for-sale through the relay
 (card: id, address, price, acres, beds/baths, blurb), then each listing page for
 its map position and photos. Skips lots under 1 acre (unless on the water),
 listings without a price or position, and ones Redfin already has (same spot and
-price). Rows carry rb 'src:landwatch-ak' and are replaced on each run.
+price). Rows carry rb 'src:landwatch-ak' and are replaced on each run, except rows
+whose borough search or listing page could not be read, which are kept as they were.
+The refresh is staged in a temporary file and only replaces listings.json once the
+distance pass and final filter have succeeded.
 
 Usage: python3 scripts/landwatch_ak.py [max_pages]
 """
-import html, json, os, re, subprocess, sys, time, urllib.parse
+import html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -16,6 +19,9 @@ PATH = os.path.join(ROOT, "docs", "listings.json")
 RELAY = "https://landrelay.flag-theory.workers.dev/?url="
 BASE = "https://www.landwatch.com"
 SRC = "src:landwatch-ak"
+# A search page with no cards only counts as "no listings" when it says so; anything else
+# (an "Access denied" page, a changed layout) is treated as a failed search.
+EMPTY_RESULTS = re.compile(r"\bno (?:matching )?(?:results|listings|properties)(?: were)? found\b|\b0 (?:results|listings|properties)\b", re.I)
 
 def get(url, tries=3):
     status, exit_code = "n/a", "n/a"
@@ -58,10 +64,14 @@ def cards(page, area=""):
         out.append({"pid": pid.group(1), "url": BASE + href.group(1), "price": int(price.group(1).replace(",", "")) if price else None,
                     "acres": float(acres.group(1).replace(",", "")) if acres else None, "beds": int(beds.group(1)) if beds else None,
                     "addr": addr.group(1).strip() if addr else "", "blurb": t})
-    return out, (f"/page-{page + 1}") in s, bool(s)
+    ok = bool(out) or bool(s and EMPTY_RESULTS.search(text(s)))
+    return out, (f"/page-{page + 1}") in s, ok
 
 def detail(c):
     s = get(c["url"])
+    c["detail_ok"] = bool(s)
+    if not s:
+        return c
     ll = re.search(r'"latitude":\s*(-?[0-9.]+),\s*"longitude":\s*(-?[0-9.]+)', s)
     if ll and float(ll.group(1)) != 0:
         c["lat"], c["lon"] = round(float(ll.group(1)), 5), round(float(ll.group(2)), 5)
@@ -71,6 +81,14 @@ def detail(c):
     d = re.search(r'"description":\s*"((?:[^"\\]|\\.){40,})"', s)
     c["desc"] = json.loads('"' + d.group(1) + '"')[:600] if d else ""
     return c
+
+def pid_of(url):
+    m = re.search(r"/pid/(\d+)", url or "")
+    return m.group(1) if m else None
+
+def dump(d, path):
+    with open(path, "w") as f:
+        json.dump(d, f, separators=(",", ":"), ensure_ascii=False)
 
 def main(max_pages):
     allc, seen, failed = [], set(), set()
@@ -99,12 +117,20 @@ def main(max_pages):
     # Existing LandWatch URLs identify the borough even when its search failed mid-pagination.
     failed_prefixes = tuple(f"{BASE}/{area}-borough-alaska-" for area in failed)
 
-    def preserved(r):
-        return r.get("rb") == SRC and (r.get("u") or "").startswith(failed_prefixes)
-
     keep = [c for c in allc if c["price"] and c["acres"] and not c["url"].startswith(failed_prefixes)]
     with ThreadPoolExecutor(max_workers=6) as ex:
         keep = list(ex.map(detail, keep))
+    # Listing pages that could not be read keep their existing row rather than dropping out
+    detail_failed = {c["pid"] for c in keep if not c.get("detail_ok")}
+    if keep and len(detail_failed) == len(keep):
+        print(f"landwatch_ak: all {len(keep)} listing pages failed, likely blocked (403); "
+              "leaving existing rows untouched", file=sys.stderr)
+        return 2
+    keep = [c for c in keep if c.get("detail_ok")]
+
+    def preserved(r):
+        return r.get("rb") == SRC and ((r.get("u") or "").startswith(failed_prefixes) or pid_of(r.get("u")) in detail_failed)
+
     d = json.load(open(PATH))
     previous = [r for r in d if preserved(r)]
     d = [r for r in d if r.get("rb") != SRC]
@@ -125,13 +151,23 @@ def main(max_pages):
                      "u": c["url"], "name": f"{name}: {ac:g} acres"[:180], "desc": c["desc"] or c["blurb"][:500],
                      "perks": [f"🏔 {ac:,.0f} acres"] + ([f"🛶 {', '.join(access)}"] if access else []),
                      "r": 40, "rb": SRC, "source": "LandWatch Alaska"})
-    json.dump(d + previous + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
-    print(f"LandWatch Alaska: {len(allc)} cards, {len(rows)} added", file=sys.stderr)
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
-    # keep only 1+ acre, or anything within 300 m of the sea
-    d = json.load(open(PATH))
-    d = [r for r in d if r.get("rb") != SRC or preserved(r) or (r.get("ac") or 0) >= 1 or (r.get("coast_km") is not None and r["coast_km"] <= 0.3)]
-    json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    print(f"LandWatch Alaska: {len(allc)} cards, {len(rows)} added, {len(previous)} kept from failed searches/pages", file=sys.stderr)
+    # Stage next to listings.json (same filesystem, and a name global_distances writes compactly)
+    fd, tmp = tempfile.mkstemp(prefix=".landwatch_ak.", suffix=".listings.json", dir=os.path.dirname(PATH))
+    os.close(fd)
+    try:
+        shutil.copymode(PATH, tmp)
+        dump(d + previous + rows, tmp)
+        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), tmp], check=True)
+        # keep only 1+ acre, or anything within 300 m of the sea
+        with open(tmp) as f:
+            d = json.load(f)
+        d = [r for r in d if r.get("rb") != SRC or preserved(r) or (r.get("ac") or 0) >= 1 or (r.get("coast_km") is not None and r["coast_km"] <= 0.3)]
+        dump(d, tmp)
+        os.replace(tmp, PATH)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
     print(f"  kept {sum(1 for r in d if r.get('rb') == SRC)}", file=sys.stderr)
     return 0
 
