@@ -192,7 +192,11 @@ def annotate_rows(rows, countries=None):
 def build(countries, rows):
     n = Counter(r.get("cf") or None for r in rows)
     unnamed_rows = n.pop(None, 0)
-    names = sorted(set(countries) | set(MANUAL) | set(n))
+    # every explicit override is listed, even with 0 rows: the page can add listings
+    # (saved plots, local additions) for a country the generator never saw, and a
+    # country missing from this file falls back to Tier 2 in tax_tiers.js
+    overrides = set(OWNER_TIER1) | set(OWNER_TIER2) | HOME_BASE | set(MANUAL)
+    names = sorted(set(countries) | overrides | set(n))
     out = {}
     for name in names:
         e = classify(name, countries.get(name))
@@ -217,6 +221,12 @@ def dumps(doc):
     return "{\n" + ",\n".join(lines) + "\n}\n"
 
 
+def _same_file(a, b):
+    if os.path.exists(a) and os.path.exists(b):
+        return os.path.samefile(a, b)
+    return os.path.realpath(a) == os.path.realpath(b)
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -224,6 +234,12 @@ def main(argv=None):
     ap.add_argument("--listings", default=LISTINGS)
     ap.add_argument("--out", default=OUT)
     a = ap.parse_args(argv)
+    # never write over an input (or the default listings/countries files)
+    for target in (a.out, a.out + ".tmp"):
+        for name, src in (("--listings", a.listings), ("--countries", a.countries),
+                          ("docs/listings.json", LISTINGS), ("docs/countries.json", COUNTRIES)):
+            if _same_file(target, src):
+                ap.error(f"--out {a.out} would overwrite {name} ({src})")
     rows = []
     if os.path.exists(a.listings):
         with open(a.listings) as f:
