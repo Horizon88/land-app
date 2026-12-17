@@ -139,7 +139,7 @@ class ParseTest(unittest.TestCase):
                          ("1439182", 161250, 12000, 179.400779, False, "Northern"))
 
     def test_contacts_scrubbed(self):
-        d = pt.blurb("Flat land near town. PRICE: $375,000 FJD. To book a tour, contact the agent at +679.212.2921 "
+        d = pt.blurb("Flat land near town. PRICE: $375,000 FJD. To book a tour, contact the agent at +679 000 0000 "
                      "or agent@example.com! Power is on site.")
         self.assertEqual(d, "Flat land near town. PRICE: $375,000 FJD. Power is on site.")
         kept = "Built 2019-2020 on 1,521 sqm. Lot 11618124790, VUV 27000000. Call 6611-6049."
@@ -344,6 +344,65 @@ class FijiCardsTest(HeldRows):
         pt.merge(str(self.path), {"pros-fiji": fresh([pt.to_row("pros-fiji", card, TODAY)], thin={u})}, TODAY)
         self.assertEqual(json.loads(self.path.read_text()), [held])
 
+def ljh_results(ids=(), end=False):
+    """A Buying.aspx results page with listing cards for ids, or the past-the-end page."""
+    cards = "".join(f'<a class="card listing-card" href="/Listing.aspx?Id={i}">ID: {i}</a>' for i in ids)
+    return soup(f'<div id="ucListings" class="listings listings-container cards">{cards}'
+                + ('<div class="no-listings">Sorry, no listings found.</div>' if end else "") + "</div>")
+
+class LJHPaginationTest(unittest.TestCase):
+    """Only a genuine end of Buying.aspx results makes a whole enumeration; an error page mid-way is partial."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "listings.json"
+        self.urls = [f"{pt.LJH}/Listing.aspx?Id={i}" for i in range(40)]
+        page = lambda u: pt.candidate("Vanuatu", **dict(LAND, id=u.rsplit("=", 1)[1], u=u))
+        self.cache = {u: pt.entry(None, TODAY, page(u)) for u in self.urls}
+        self.held = [dict(pt.to_row("ljhooker-vu", self.cache[u]["c"], TODAY), first_seen="2026-01-01", view_score=61)
+                     for u in self.urls]
+        self.path.write_text(json.dumps(self.held))
+
+    def pages(self, third):
+        return Pages({f"{pt.LJH}/Buying.aspx": ljh_results(range(10)),
+                      f"{pt.LJH}/Buying.aspx?Page=2": ljh_results(range(10, 20)), f"{pt.LJH}/Buying.aspx?Page=3": third})
+
+    def run_ljh(self, third):
+        got, rep, st = pt.scrape("ljhooker-vu", self.pages(third), self.cache, 0, 10, TODAY)
+        merged = pt.merge(str(self.path), {"ljhooker-vu": fresh([pt.to_row("ljhooker-vu", c, TODAY) for c in got],
+                                                                **{k: st[k] for k in ("complete", "listed", "removed", "thin")})}, TODAY)
+        return rep, st, merged, json.loads(self.path.read_text())
+
+    def test_error_pages_mid_pagination_keep_rows(self):
+        for third in (soup("<html><title>Server busy</title><p>Try again later</p></html>"), None,
+                      soup('<div id="ucListings" class="listings-container"></div>')):     # 200 error, 404, empty grid
+            rep, st, merged, d = self.run_ljh(third)
+            self.assertEqual((rep["enumerated"], rep["complete"], st["listed"]), (20, False, None))
+            self.assertEqual(set(self.cache), set(self.urls))            # nothing pruned
+            self.assertEqual(merged, {})
+            self.assertEqual(d, self.held)                               # first_seen and view_score kept
+
+    def test_first_page_error_fails_enumeration(self):
+        got, rep, st = pt.scrape("ljhooker-vu", Pages({f"{pt.LJH}/Buying.aspx": None}), self.cache, 0, 10, TODAY)
+        self.assertTrue(rep["blocked"].startswith("enumeration failed"))
+        self.assertEqual((got, set(self.cache)), ([], set(self.urls)))
+
+    def test_genuine_end_is_complete(self):
+        for third in (ljh_results(end=True), ljh_results(range(15, 20))):   # "no listings found" or a repeat
+            self.setUp()
+            rep, st, merged, d = self.run_ljh(third)
+            self.assertEqual((rep["enumerated"], rep["complete"]), (20, True))
+            self.assertEqual(set(self.cache), set(self.urls[:20]))
+            self.assertEqual(merged, {"ljhooker-vu": (20, 40)})
+            self.assertEqual([r["u"] for r in d], self.urls[:20])
+
+    def test_page_limit_is_cut_short(self):
+        pages = Pages({f"{pt.LJH}/Buying.aspx" + (f"?Page={n}" if n > 1 else ""): ljh_results([n])
+                       for n in range(1, pt.LJH_PAGES + 1)})
+        with self.assertRaises(pt.CutShort) as e:
+            pt.ljh_urls(pages)
+        self.assertEqual(len(e.exception.urls), pt.LJH_PAGES)
+
 class Resp:
     def __init__(self, code, body=""): self.status_code, self.text, self.content = code, body, body.encode()
     def raise_for_status(self):
@@ -467,6 +526,18 @@ class PublishTest(HeldRows):
         self.assertEqual(next(r for r in d if r["u"] == "https://f/0")["name"], "Land in Pango")
         self.assertTrue(all(r["coast_km"] == 1.5 for r in d))
         self.assertEqual(sorted(os.listdir(self.dir)), ["cache.json", "listings.json"])
+
+    def test_success_keeps_file_mode(self):
+        self.path.chmod(0o644)
+        self.run_main(lambda p: 0)
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o644)
+
+    def test_cleaned_foreign_note_is_no_change(self):
+        row = pt.to_row("fn-vanuatu", pt.candidate("Vanuatu", **dict(LAND, u="https://f/0")), TODAY)
+        cleaned = {k: v for k, v in row.items() if k != "foreign_note"}
+        self.path.write_text(json.dumps([cleaned]))
+        self.assertEqual(pt.merge(str(self.path), {"fn-vanuatu": fresh([dict(row)])}, TODAY), {})
+        self.assertEqual(json.loads(self.path.read_text()), [cleaned])
 
 class SchemaTest(unittest.TestCase):
     def test_keys_match_italy_and_notes(self):

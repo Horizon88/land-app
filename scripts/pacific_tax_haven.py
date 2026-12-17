@@ -322,6 +322,11 @@ def candidate(cf, **c):
 class Blocked(Exception): pass
 class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumeration it skips the source
 
+class CutShort(Exception):
+    """Enumeration stopped before a genuine end of results: the URLs found so far are usable, but the list
+    may be missing listings, so the run is partial and nothing is dropped for being absent from it."""
+    def __init__(self, urls, why): super().__init__(why); self.urls = urls
+
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
 CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|attention required|access denied|verify you are human)|"
@@ -526,16 +531,25 @@ def fn_page(soup, url):
 
 # ---------------------------------------------------------------- Vanuatu: LJ Hooker
 LJH = "https://www.ljhooker.vu"
+LJH_PAGES = 20
 
 def ljh_urls(f):
+    """Buying.aspx?Page=n until a results page past the last listing ("Sorry, no listings found.") or one that
+    only repeats earlier listings. A 404 or a page without the results grid (an error or maintenance page)
+    before that, or still more listings at the page limit, raises CutShort."""
     urls = {}
-    for n in range(1, 21):
-        p = f.get(f"{LJH}/Buying.aspx" + (f"?Page={n}" if n > 1 else ""))
-        new = [u for u in dict.fromkeys(urljoin(LJH, a["href"]) for a in p.select('a[href*="Listing.aspx?Id="]'))
-               if u not in urls] if p else []
-        if not new: break
+    for n in range(1, LJH_PAGES + 1):
+        url = f"{LJH}/Buying.aspx" + (f"?Page={n}" if n > 1 else "")
+        p = f.get(url)
+        grid = p.select_one("#ucListings, .listings-container") if p is not None else None
+        if grid is None: raise CutShort(list(urls.items()), f"{url}: {'404' if p is None else 'not a results page'}")
+        found = list(dict.fromkeys(urljoin(LJH, a["href"]) for a in grid.select('a[href*="Listing.aspx?Id="]')))
+        new = [u for u in found if u not in urls]
+        if not new:
+            if found or grid.select_one(".no-listings"): return list(urls.items())
+            raise CutShort(list(urls.items()), f"{url}: results grid with no listings and no end marker")
         urls.update(dict.fromkeys(new))
-    return list(urls.items())
+    raise CutShort(list(urls.items()), f"still new listings on page {LJH_PAGES}")
 
 def ljh_page(soup, url):
     head = text(soup.select_one("h2.listing-suburb"))
@@ -676,9 +690,13 @@ def scrape(key, f, cache, max_per_source, max_new, today):
            "skipped": Counter(), "errors": 0, "blocked": None, "mode": "detail", "complete": False}
     status = {"complete": False, "listed": None, "removed": set(), "thin": set()}
     f.stats = Counter()
+    cut = None
     try:
-        urls = urls_fn(f)
-        if not urls: raise ValueError("no listing URLs")
+        try:
+            urls = urls_fn(f)
+        except CutShort as e:
+            urls, cut = e.urls, str(e)
+        if not urls: raise ValueError(cut or "no listing URLs")
     except Blocked as e:
         rep["blocked"] = str(e); log(f"  {name}: skipped, {e}")
         return [], rep, status
@@ -687,6 +705,8 @@ def scrape(key, f, cache, max_per_source, max_new, today):
         return [], rep, status
     urls = list(dict(urls).items())
     if max_per_source: urls = urls[:max_per_source]
+    elif cut:
+        log(f"  {name}: enumeration cut short ({cut}), {len(urls)} URLs treated as partial")
     elif len(urls) < KEEP_SHARE * len(cache):
         log(f"  {name}: {len(urls)} URLs vs {len(cache)} cached - enumeration looks cut short, treated as partial")
     else:
@@ -819,7 +839,9 @@ def merge(path, fresh, today, dest=None):
             if r["u"] in new: now.append(new.pop(r["u"]))
             elif not (complete or r["u"] in removed or (listed is not None and r["u"] not in listed)): now.append(r)
         now += new.values()
-        if now == held: continue
+        # clean_listings.py moves foreign_note to a sidecar, so a held row without one matches a fresh row with it
+        same = lambda a, b: a == b or ("foreign_note" not in b and {k: v for k, v in a.items() if k != "foreign_note"} == b)
+        if len(now) == len(held) and all(map(same, now, held)): continue
         d = [r for r in d if rb0(r) != rb] + now
         merged[key] = (len(now), len(held))
     if merged:
@@ -848,6 +870,7 @@ def publish(listings, fresh, today):
             rc = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), tmp]).returncode
             if rc: raise RuntimeError(f"global_distances.py exited {rc}")
             check_listings(tmp, n)
+            os.chmod(tmp, os.stat(listings).st_mode & 0o7777 if os.path.exists(listings) else 0o644)
             os.replace(tmp, listings)
         return merged
     finally:
