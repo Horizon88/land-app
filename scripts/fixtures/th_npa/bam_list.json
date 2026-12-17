@@ -1,0 +1,83 @@
+{
+ "data": {
+  "total": 2,
+  "page": 1,
+  "pageSize": 50,
+  "properties": [
+   {
+    "id": 69859,
+    "propertySource": "NPA",
+    "marketCode": "20AYTVL0263001",
+    "latitude": "14.311508",
+    "longitude": "100.584194",
+    "projectName": "ที่ดินเปล่า โครงการอยุธยาวังทอง",
+    "propertyType": "ที่ดินเปล่า",
+    "prices": [
+     {
+      "type": "center",
+      "amount": "610000",
+      "validFrom": null,
+      "validTo": null
+     },
+     {
+      "type": "special",
+      "amount": "484000.00",
+      "validFrom": "2026-03-26T00:00:00.000Z",
+      "validTo": "2027-03-26T00:00:00.000Z"
+     }
+    ],
+    "displayPrice": true,
+    "displaySpecialPrice": true,
+    "assetState": "ทรัพย์พร้อมขาย",
+    "district": "เกาะเรียน",
+    "city": "พระนครศรีอยุธยา",
+    "province": "พระนครศรีอยุธยา",
+    "bedroom": null,
+    "bathroom": null,
+    "usabledArea": null,
+    "areaMeter": "0.00",
+    "rai": "0.00",
+    "ngan": "0.00",
+    "wa": "64.50",
+    "images": [
+     "https://bam-bo-fs-prd.bam.co.th/bam/06fbc497-93.jpg"
+    ],
+    "createDate": "2022-04-17T04:16:11.255Z"
+   },
+   {
+    "id": 199,
+    "propertySource": "PARTNER",
+    "marketCode": "CL0005",
+    "latitude": "13.72093300",
+    "longitude": "100.70379900",
+    "projectName": "คอนโดมิเนียม ลุมพินี วิลล์ อ่อนนุช-ลาดกระบัง 2",
+    "propertyType": "คอนโดมิเนียม",
+    "prices": [
+     {
+      "type": "center",
+      "amount": "1210000",
+      "validFrom": null,
+      "validTo": null
+     }
+    ],
+    "displayPrice": true,
+    "displaySpecialPrice": false,
+    "assetState": "ทรัพย์พร้อมขาย",
+    "district": "ประเวศ",
+    "city": "ประเวศ",
+    "province": "กรุงเทพมหานคร",
+    "bedroom": 1,
+    "bathroom": 1,
+    "usabledArea": null,
+    "areaMeter": 22.54,
+    "rai": null,
+    "ngan": null,
+    "wa": null,
+    "images": [
+     "https://bam-bo-fs-prd.bam.co.th/bam/partner-properties/4/CL0005/d5cb8d9c-partner-import-2460.jpg"
+    ],
+    "createDate": "2026-10-30T07:37:18.000Z"
+   }
+  ]
+ }
+}
