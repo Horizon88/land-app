@@ -52,8 +52,21 @@ shows comes from JSON files in `docs/`, refreshed by the Python scripts in `scri
 6. **View score** (`scripts/viewshed.py`): from free terrain elevation (AWS Terrain Tiles), cast 72 rays 7 km out from each candidate and measure how much open sea or lake is actually visible, plus how near it is and whether the plot sits above its surroundings. That combines with view words in the listing and photo reviews into a 0–100 `view_score`. View leads the Gems ranking, and an outstanding view (≥80) qualifies on its own. **🌅 Best views** hunt; sort by view.
 7. **Photo review**: Claude looks at finalists' photos and writes verdicts into `docs/reviews.json` (👍 lifts a listing in Gems, 👎 removes it).
 
+8. **Rank** (`scripts/rank_listings.py`, run at the end of `clean_listings.py` and again after `snapshot_history.py`): one 0–100 `rank_score` that is comparable across countries, a `rank_tier` and up to four `rank_reasons`. See [Ranking](#ranking).
+
 Approximate locations are flagged: listings pinned to a town centre (common on willhaben)
 can't claim ski-in/out or lakeside from distance alone.
+
+## Ranking
+
+Each source scores on its own scale (`r`: USA median ~31, Thailand ~53, Cyprus a flat 50), so `r` can't be sorted across countries. `scripts/rank_listings.py` adds a market-relative rank to every row:
+
+- **Value (40)**: share of similar listings that cost more per m² (same country, type, region and size band; apartments by district; beds when a feed has no area), plus the discount to the cohort median. Cohorts need 8+ comparables. Anything under 20% of the median is flagged `⚠ suspiciously cheap` and can't be a pick.
+- **Scale (15)**, **setting (25)**: the best of sea / lift / lake distance, view score, view words, station walk. **Motivation (15)**: the strongest of price cut, days listed, distress. **Quality (5)**.
+- **Penalties**: no price, no pin, no area, estimated area, approximate pin, no photos, foreign ownership restricted, listing warnings, deal-killers.
+- **Tiers**: `strong` = strong on 2+ dimensions, no deal-killer, score ≥ 60. `top` = the best gated rows per country (5% of the market, at least 10, at most 25 per region, duplicates dropped), so every market contributes. Otherwise `standard`, or `weak` below 25 or when blocked.
+
+All weights and limits sit in `WEIGHTS` and the constants at the top of the script. `python scripts/rank_listings.py --report` prints tier counts per country without writing. The app opens on **⭐ Top Picks** (the `top` tier, interleaved by country); **All listings** loads the full feed. A cleanup run also writes `docs/top_picks.json` (top + strong rows, compact fields) for a fast first paint; it is gitignored, and the app falls back to `listings.json` (and to the in-browser Gems engine when rows have no rank fields). The digest leads with new or improved Top Picks and keeps a small rank snapshot in `data/digest_state.json`. Tests: `python scripts/check_rank_listings.py`.
 
 ## Refreshing
 

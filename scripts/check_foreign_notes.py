@@ -24,6 +24,7 @@ class ForeignNotesTest(unittest.TestCase):
         (root / "scripts").mkdir()
         (root / "docs").mkdir()
         shutil.copy(SCRIPT, root / "scripts" / SCRIPT.name)
+        shutil.copy(SCRIPT.with_name("rank_listings.py"), root / "scripts")
         self.script = root / "scripts" / SCRIPT.name
         (root / "docs" / "listings.json").write_text(json.dumps(ROWS))
         self.notes = root / "docs" / "foreign_notes.json"

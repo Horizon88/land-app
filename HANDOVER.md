@@ -46,7 +46,16 @@ rescore_land.py         canonical size-dominant rescore — TIER, run LAST
 turkey_merge.py         compacts TR scrape, applies own ski + foreign layers
 thai_distress_merge.py  Thai distress signals → 🔥 index
 merge_and_build.py      filters < 0.1 ac land, writes docs/listings.json + index.html
+rank_listings.py        rank_score/rank_tier/rank_reasons, comparable across countries
+                        (called by clean_listings.py and snapshot_history.py)
 ```
+
+`r` is per-source and not comparable across countries. The app, Triage and the
+digest use `rank_score` instead: cohort percentile of $/m² within country, type,
+region and size band, plus scale, setting, motivation and data-quality penalties.
+`top` = gated rows (2+ strong dimensions, no deal-killers), best 5% per country,
+at least 10, at most 25 per region. Weights live at the top of the script; see
+README "Ranking". `--report` prints tier counts without writing.
 
 ## Sources & scrapers (in `scripts/` + `/tmp/`)
 

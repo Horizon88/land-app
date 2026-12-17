@@ -179,6 +179,12 @@
     #triageBg.snow{align-items:stretch;justify-content:stretch}
     #triageBg.snow .triage-card{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}
   }
+  .feed-switch{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;flex:none}
+  .feed-switch button{border:0;background:var(--panel2);color:var(--txt-dim);font:600 13px system-ui;padding:7px 12px;cursor:pointer}
+  .feed-switch button[aria-pressed=true]{background:#493916;color:#ffdf83}
+  #listingSearch{background:var(--panel2);color:var(--txt);border:1px solid var(--border);border-radius:8px;padding:7px;width:14em;min-width:6em;flex:1 1 7em;max-width:21em}
+  .rank-pills{display:flex;gap:4px;flex-wrap:wrap;max-width:340px;margin:4px 0;white-space:normal}
+  .rank-pills span{font:11px/1.35 system-ui;background:#302b20;color:#ffda83;padding:3px 7px;border-radius:9px}
   .gem-why{font-size:11px;color:#ffd166;margin-top:3px;white-space:normal;line-height:1.35;opacity:.95}
   .detail-flag{background:#3a2a10;color:var(--warn);border:1px solid #5a401a;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px}
   .detail-arch-info{background:#2a1414;color:#ff8080;border:1px solid #5a2020;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px}
@@ -355,10 +361,16 @@
 <button id="topToggle" type="button" aria-pressed="false" title="Hide or show the top of the page (title, chips, filters, winners)">▴ Hide top</button>
 <header>
   <h1>🌊 Coastal Land & 🏙 BKK Penthouses</h1>
+  <div class="feed-switch" role="group" aria-label="Listing feed">
+    <button id="topPicks" aria-pressed="true">⭐ Top Picks</button>
+    <button id="allListings" aria-pressed="false">All listings</button>
+  </div>
+  <input type="search" id="listingSearch" aria-label="Search all listings" placeholder="Search place, name or code">
   <div class="mbar" role="toolbar" aria-label="Phone controls">
     <label class="msort" title="Sort the list (works inside a hunt too)">↕
       <select id="mSort" aria-label="Sort by">
-        <option value="r|0">★ Best match</option>
+        <option value="rank_score|0">⭐ Rank</option>
+        <option value="r|0">Source rating</option>
         <option value="view_score|0">🌅 Best view</option>
         <option value="usd|1">$ Cheapest</option>
         <option value="usd|0">$ Priciest</option>
@@ -419,13 +431,13 @@
   <div class="control"><label><input type="checkbox" id="watchedOnly"> 👁 Watched only</label></div>
   <div class="control"><label><input type="checkbox" id="hideForest"> 🚫 Hide forest-encroaching (Thai)</label></div>
   <button class="btn" id="openWeights" title="Adjust rating weights">⚖ Weights</button>
-  <div class="control"><label>Sort</label><select id="sort"><option value="r">rating</option><option value="view_score">🌅 view</option><option value="upa">$/acre</option><option value="upm">$/m²</option><option value="ac">acres</option><option value="usd">price USD</option><option value="days_on_market">days listed</option><option value="total_drop_pct">price drop %</option><option value="distress">🔥 distress</option><option value="leverage">🎯 leverage</option></select></div>
+  <div class="control"><label>Sort</label><select id="sort"><option value="rank_score">⭐ rank</option><option value="r">source rating</option><option value="view_score">🌅 view</option><option value="upa">$/acre</option><option value="upm">$/m²</option><option value="ac">acres</option><option value="usd">price USD</option><option value="days_on_market">days listed</option><option value="total_drop_pct">price drop %</option><option value="distress">🔥 distress</option><option value="leverage">🎯 leverage</option></select></div>
 </div>
 <div id="winnersStrip" style="display:none"></div>
 <main>
   <div id="map"></div>
   <div class="panel">
-    <table id="tbl"><thead><tr><th data-k="r" class="sorted">★</th><th data-k="cf">country</th><th data-k="rg">region</th><th data-k="a">area</th><th data-k="ac">size</th><th data-k="upa">$/ac · ฿/rai</th><th data-k="upm">$/m²</th><th data-k="usd">price USD</th><th data-k="v">view</th><th data-k="ski_km">⛷ km</th><th data-k="coast_km">🌊 km</th><th data-k="distress">🔥</th><th data-k="days_on_market">⏳</th><th>link</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+    <table id="tbl"><thead><tr><th data-k="rank_score" class="sorted">Rank</th><th data-k="cf">country</th><th data-k="rg">region</th><th data-k="a">area</th><th data-k="ac">size</th><th data-k="upa">$/ac · ฿/rai</th><th data-k="upm">$/m²</th><th data-k="usd">price USD</th><th data-k="v">view</th><th data-k="ski_km">⛷ km</th><th data-k="coast_km">🌊 km</th><th data-k="distress">🔥</th><th data-k="days_on_market">⏳</th><th>link</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
     <div class="insights" id="insights">
       <button class="btn" id="closeInsights" style="float:right;padding:2px 9px" title="Close">✕</button>
       <h3>📊 Patterns from your archives</h3>
@@ -435,7 +447,7 @@
 </main>
 <footer>
   <span id="count">…</span>
-  <span>map: 732 with coords (TH/NZ/BC); table: all 2,274</span>
+  <span>Table shows up to 600 results · zoom in for more pins</span>
   <span class="right">
     <label style="cursor:pointer"><input type="checkbox" id="showArch"> show archived (<span id="archN">0</span>)</label>
     <button class="btn" id="toggleInsights" title="What your archived listings have in common">📊 Archive patterns</button>
@@ -825,12 +837,25 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   loadingEl.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:14px system-ui;color:#9aa3b2;z-index:9999';
   loadingEl.textContent = 'Loading listings…';
   document.body.appendChild(loadingEl);
-  let DATA;
+  let DATA, slim=null, fullRequest=null;
+  async function readJSON(path){
+    const response=await fetch(path,{cache:'no-cache'});
+    if(!response.ok) throw new Error(path+' '+response.status);
+    return response.json();
+  }
+  // A code, import or Swipe link can point to any row in the catalogue.
+  if(!location.hash && !location.search){
+    try {
+      const preview=await readJSON('top_picks.json');
+      if(preview.counts && Array.isArray(preview.rows) && preview.rows.some(r=>r.rank_tier==='top')){
+        slim=preview;
+      }
+    } catch(e){} // Optional file, absent on older or git-only deployments.
+  }
   try {
-    const resp = await fetch('listings.json', {cache:'no-cache'});
-    DATA = await resp.json();
-  } catch (e) {
-    loadingEl.textContent = 'Failed to load listings.json: ' + e.message;
+    DATA=slim ? slim.rows : await readJSON('listings.json');
+  } catch(e){
+    loadingEl.textContent='Failed to load listings.json: '+e.message;
     return;
   }
   // ---- hidden countries: removed before anything renders, and remembered ----
@@ -842,8 +867,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const lsList=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){ return []; } };
   const reshown=new Set(lsList(SHOW_KEY));
   const HIDDEN=new Set([...(PREFS.hidden_countries||[]).filter(c=>!reshown.has(c)), ...lsList(HID_KEY)]);
-  const COUNTRY_COUNTS_ALL={}; DATA.forEach(r=>{ if(r.cf) COUNTRY_COUNTS_ALL[r.cf]=(COUNTRY_COUNTS_ALL[r.cf]||0)+1; });
-  DATA = DATA.filter(r=>!HIDDEN.has(r.cf));
+  let COUNTRY_COUNTS_ALL;
   // ---- user-added listings (paste-a-link) — merged in front of the scraped set ----
   const UL_KEY = 'user_listings_v1';
   function loadUserListings(){ try { return JSON.parse(localStorage.getItem(UL_KEY) || '[]'); } catch(e){ return []; } }
@@ -888,12 +912,21 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function saveUserListings(a){ localStorage.setItem(UL_KEY, JSON.stringify(a)); }
   let userListings = loadUserListings();
-  { const seen = new Set(userListings.map(r=>r.u)); DATA = userListings.concat(DATA.filter(r=>!seen.has(r.u))); }
-  // committed saved plots (DOL parcels etc.) — persisted in the repo, cross-device
-  try { const sp = await fetch('saved_plots.json', {cache:'no-cache'}); if(sp.ok){ const arr=(await sp.json()).filter(r=>r&&r.u); const byU=new Map(arr.map(r=>[r.u,r]));
-      // a saved plot is the hand-checked copy of a listing: it wins over the scraped row with the same URL (scraped fields it lacks stay)
-      DATA = DATA.map(r=>byU.has(r.u) ? Object.assign({}, r, byU.get(r.u)) : r);
-      const have=new Set(DATA.map(r=>r.u)); DATA = arr.filter(r=>!have.has(r.u)).concat(DATA); } } catch(e){}
+  const savedPlots=await readJSON('saved_plots.json').catch(()=>[]);
+  function mergeListings(rows){
+    COUNTRY_COUNTS_ALL=slim ? slim.counts : {};
+    if(!slim) for(const r of rows) if(r.cf) COUNTRY_COUNTS_ALL[r.cf]=(COUNTRY_COUNTS_ALL[r.cf]||0)+1;
+    const seen=new Set(userListings.map(r=>r.u));
+    const saved=new Map(savedPlots.filter(r=>r && r.u).map(r=>[r.u,r]));
+    // User rows win over scraped copies. Hand-checked saved fields win over both.
+    const merged=userListings.concat(rows.filter(r=>!HIDDEN.has(r.cf) && !seen.has(r.u)));
+    for(let i=0;i<merged.length;i++){
+      const u=merged[i].u;
+      if(saved.has(u)){ merged[i]={...merged[i],...saved.get(u)}; saved.delete(u); }
+    }
+    return [...saved.values(), ...merged];
+  }
+  DATA=mergeListings(DATA);
   // ---- cross-references: attach a for-sale listing / FB post + ask to a plot ----
   const XREF_KEY='plot_xref_v1';
   function loadXref(){ try { return JSON.parse(localStorage.getItem(XREF_KEY)||'{}'); } catch(e){ return {}; } }
@@ -910,10 +943,19 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const COLORS = {Thailand:'#ff6b6b','New Zealand':'#7ce38b','British Columbia':'#4fa3ff',Canada:'#ff8fb1',Malaysia:'#ffd166',Japan:'#c084fc',Turkey:'#e76f51',USA:'#a78bfa',Romania:'#56b886',Poland:'#f7c948',Chile:'#ef4444',Portugal:'#22d3ee',Fiji:'#0ea5e9','French Polynesia':'#8b5cf6',Vanuatu:'#f97316','New Caledonia':'#84cc16',Samoa:'#f43f5e',Tonga:'#eab308','Cook Islands':'#a3e635','Papua New Guinea':'#059669','Solomon Islands':'#dc2626',Palau:'#06b6d4','Marshall Islands':'#fb7185',Micronesia:'#65a30d',Kiribati:'#f472b6',Australia:'#fbbf24',Switzerland:'#e11d48',Austria:'#7c3aed',Georgia:'#0284c7'};
   // Derived from the data so chips never go stale when countries come and go.
   // Ordered by listing count; countries not in COLORS get a fallback hue.
-  const _cfCounts = {};
-  DATA.forEach(r=>{ if(r.cf) _cfCounts[r.cf]=(_cfCounts[r.cf]||0)+1; });
-  const ALL_COUNTRIES = Object.keys(_cfCounts).sort((a,b)=>_cfCounts[b]-_cfCounts[a]);
-  ALL_COUNTRIES.forEach((c,i)=>{ if(!COLORS[c]) COLORS[c] = `hsl(${(i*47)%360} 70% 60%)`; });
+  let ALL_COUNTRIES, countryCounts, totalListings;
+  function countCountries(){
+    countryCounts={};
+    if(slim){
+      for(const [cf,n] of Object.entries(slim.counts)) if(!HIDDEN.has(cf)) countryCounts[cf]=n;
+    } else {
+      for(const r of DATA) if(r.cf) countryCounts[r.cf]=(countryCounts[r.cf]||0)+1;
+    }
+    totalListings=Object.values(countryCounts).reduce((a,b)=>a+b,0);
+    ALL_COUNTRIES=Object.keys(countryCounts).sort((a,b)=>countryCounts[b]-countryCounts[a]);
+    ALL_COUNTRIES.forEach((c,i)=>{ if(!COLORS[c]) COLORS[c]=`hsl(${(i*47)%360} 70% 60%)`; });
+  }
+  countCountries();
   const LS_KEY = 'archives_v1';
   const WL_KEY = 'watchlist_v1';
   const DL_KEY = 'deed_log_v1';   // Thai deed evaluation workspace
@@ -1088,11 +1130,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
 
   const state = {
-    // Open focused on Thailand (the active hunt); other countries one click away.
-    countries: new Set(ALL_COUNTRIES.includes('Thailand') ? ['Thailand'] : ALL_COUNTRIES),
+    countries: new Set(ALL_COUNTRIES), topPicks:true, query:'',
     type: 'all', distressedOnly: false, verifiedOnly: false, terraceOnly: false, foreignerOK: false, distressOnly: false, npaOnly: false, nomineeOnly: false, freeholdOnly: false, bigOnly: false, staleOnly: false, starredOnly: false, watchedOnly: false, hideForest: false,
     minR: 0, maxU: 10000, maxUsd: null, minA: null, maxA: null, minAQuick: '', view: '', ski: '',
-    sortKey: 'r', sortAsc: false, showArchived: false,
+    sortKey: 'rank_score', sortAsc: false, showArchived: false,
     region: null            // region tab scope (e.g. 'MA'); null = whole country
   };
   // Filter defaults + helpers. Country-specific filters (Thai nominee/Chanote,
@@ -1140,78 +1181,84 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   // ---- header chips ----
   const stats = document.getElementById('stats');
-  ALL_COUNTRIES.forEach(c=>{
-    const n=DATA.filter(r=>r.cf===c).length;
-    const chip=document.createElement('span');
-    chip.className='chip'+(state.countries.has(c)?' on':''); chip.dataset.cs=c.slice(0,2);
-    chip.dataset.cf=c;
-    chip.innerHTML=`<span class="dot" style="background:${COLORS[c]}"></span>${c} ${n}`;
-    chip.onclick=(e)=>{
-      // Any country chip exits a region tab.
-      if(state.region){
-        state.region=null; document.querySelectorAll('#stats .chip[data-rt]').forEach(t=>t.classList.remove('on'));
-        if(_preTabFilters){ applyFilters(_preTabFilters); _preTabFilters=null; }
-      }
-      // Shift-click = toggle just this chip (add/remove from current set).
-      // Plain click = isolate: show only this country. Click same chip
-      // again = show all again.
-      if(e.shiftKey){
-        if(state.countries.has(c)){state.countries.delete(c); chip.classList.remove('on');}
-        else{state.countries.add(c); chip.classList.add('on');}
-      } else {
-        const isolated = state.countries.size === 1 && state.countries.has(c);
-        state.countries.clear();
-        if(isolated){
-          // second click → restore all-on
-          ALL_COUNTRIES.forEach(cc => state.countries.add(cc));
-        } else {
-          state.countries.add(c);
+  let _preTabCountries=null, _preTabFilters=null;
+  function buildMarketChips(){
+    ALL_COUNTRIES.forEach(c=>{
+      const n=countryCounts[c];
+      const chip=document.createElement('span');
+      chip.className='chip'+(state.countries.has(c)?' on':''); chip.dataset.cs=c.slice(0,2);
+      chip.dataset.cf=c;
+      chip.innerHTML=`<span class="dot" style="background:${COLORS[c]}"></span>${c} ${n}`;
+      chip.onclick=(e)=>{
+        leaveHunt();
+        // Any country chip exits a region tab.
+        if(state.region){
+          state.region=null; document.querySelectorAll('#stats .chip[data-rt]').forEach(t=>t.classList.remove('on'));
+          if(_preTabFilters){ applyFilters(_preTabFilters); _preTabFilters=null; }
         }
-        // Sync chip visuals
-        document.querySelectorAll('#stats .chip[data-cf]').forEach(ch => {
-          if(state.countries.has(ch.dataset.cf)) ch.classList.add('on');
-          else ch.classList.remove('on');
-        });
-      }
-      render();
-    };
-    chip.title = 'Click to isolate this country · Shift-click to toggle (multi-select)';
-    stats.appendChild(chip);
-  });
+        // Shift-click = toggle just this chip (add/remove from current set).
+        // Plain click = isolate: show only this country. Click same chip
+        // again = show all again.
+        if(e.shiftKey){
+          if(state.countries.has(c)){state.countries.delete(c); chip.classList.remove('on');}
+          else{state.countries.add(c); chip.classList.add('on');}
+        } else {
+          const isolated = state.countries.size === 1 && state.countries.has(c);
+          state.countries.clear();
+          if(isolated){
+            // second click → restore all-on
+            ALL_COUNTRIES.forEach(cc => state.countries.add(cc));
+          } else {
+            state.countries.add(c);
+          }
+          // Sync chip visuals
+          document.querySelectorAll('#stats .chip[data-cf]').forEach(ch => {
+            if(state.countries.has(ch.dataset.cf)) ch.classList.add('on');
+            else ch.classList.remove('on');
+          });
+        }
+        render();
+      };
+      chip.title = 'Click to isolate this country · Shift-click to toggle (multi-select)';
+      stats.appendChild(chip);
+    });
 
-  // ---- region tabs (e.g. Massachusetts: land + homes in one view) ----
-  let _preTabCountries = null, _preTabFilters = null;
-  Object.entries(REGION_TABS).forEach(([key, t])=>{
-    const n = DATA.filter(t.match).length;
-    if(!n) return;
-    const tab=document.createElement('span');
-    tab.className='chip'; tab.dataset.rt=key;
-    tab.style.cssText='border-color:#7cc4ff;color:#9fd4ff;font-weight:600';
-    tab.innerHTML=`${t.label} ${n}`;
-    tab.title='Region tab — shows only this region (land + homes). Click again to leave.';
-    tab.onclick=()=>{
-      if(state.gems) leaveGems();          // region tab and ✨ Gems are separate views
-      const chips=document.querySelectorAll('#stats .chip[data-cf]');
-      if(state.region===key){
-        // leave the tab → restore the country selection from before
-        state.region=null; tab.classList.remove('on');
-        state.countries.clear();
-        (_preTabCountries||ALL_COUNTRIES).forEach(c=>state.countries.add(c));
-        if(_preTabFilters){ applyFilters(_preTabFilters); _preTabFilters=null; }   // give back your filters
-      } else {
-        if(!state.region){ _preTabCountries=[...state.countries]; _preTabFilters=snapshotFilters(); }
-        resetFilters();                 // a region tab always opens showing its listings
-        state.region=key;
-        document.querySelectorAll('#stats .chip[data-rt]').forEach(x=>x.classList.remove('on'));
-        tab.classList.add('on');
-        state.countries.clear(); state.countries.add(t.cf);
-        try{ map.setView(t.center, t.zoom); }catch(e){}
-      }
-      chips.forEach(ch=>ch.classList.toggle('on', state.countries.has(ch.dataset.cf)));
-      render();
-    };
-    stats.appendChild(tab);
-  });
+    // ---- region tabs (e.g. Massachusetts: land + homes in one view) ----
+
+    Object.entries(REGION_TABS).forEach(([key, t])=>{
+      const n = DATA.filter(t.match).length;
+      if(!n) return;
+      const tab=document.createElement('span');
+      tab.className='chip'; tab.dataset.rt=key;
+      tab.style.cssText='border-color:#7cc4ff;color:#9fd4ff;font-weight:600';
+      tab.innerHTML=`${t.label} ${n}`;
+      tab.title='Region tab — shows only this region (land + homes). Click again to leave.';
+      tab.onclick=()=>{
+        leaveHunt(); leaveTopPicks();
+        const chips=document.querySelectorAll('#stats .chip[data-cf]');
+        if(state.region===key){
+          // leave the tab → restore the country selection from before
+          state.region=null; tab.classList.remove('on');
+          state.countries.clear();
+          (_preTabCountries||ALL_COUNTRIES).forEach(c=>state.countries.add(c));
+          if(_preTabFilters){ applyFilters(_preTabFilters); _preTabFilters=null; }   // give back your filters
+        } else {
+          if(!state.region){ _preTabCountries=[...state.countries]; _preTabFilters=snapshotFilters(); }
+          resetFilters();                 // a region tab always opens showing its listings
+          state.region=key;
+          document.querySelectorAll('#stats .chip[data-rt]').forEach(x=>x.classList.remove('on'));
+          tab.classList.add('on');
+          state.countries.clear(); state.countries.add(t.cf);
+          try{ map.setView(t.center, t.zoom); }catch(e){}
+        }
+        chips.forEach(ch=>ch.classList.toggle('on', state.countries.has(ch.dataset.cf)));
+        render();
+      };
+      stats.appendChild(tab);
+    });
+
+  }
+  if(!slim) buildMarketChips();
 
   // ---- ✨ Gems: one cross-country feed of genuinely standout listings ----
   // Each source rates on its own scale, so raw ratings can't be compared across
@@ -1223,19 +1270,21 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // apartments: compare within the same ward / district first (Minato ≠ Adachi)
     if(tp==='apartment') return [`${r.cf}|${r.rg}|${r.a}|${tp}|${b}`, `${r.cf}|${r.rg}|${r.a}|${tp}`, `${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}`];
     return [`${r.cf}|${r.rg}|${tp}|${b}`, `${r.cf}|${tp}|${b}`, `${r.cf}|${r.rg}|${tp}`, `${r.cf}|${tp}`]; }
-  function computeGems(){
+  function computeGems(rows){
+    // Ranked feeds still need the legacy local ratios for two apartment hunts.
     const groups={};
-    DATA.forEach(r=>{ if(r.upm>0 && r.m2) cohortKeys(r).forEach(k=>(groups[k]=groups[k]||[]).push(r.upm)); });
+    rows.forEach(r=>{ if(r.upm>0 && r.m2) cohortKeys(r).forEach(k=>(groups[k]=groups[k]||[]).push(r.upm)); });
     Object.values(groups).forEach(g=>g.sort((a,b)=>a-b));
     const lowerBound=(g,v)=>{ let lo=0,hi=g.length; while(lo<hi){ const m=(lo+hi)>>1; if(g[m]<v) lo=m+1; else hi=m; } return lo; };
     const VIEW={beachfront:32, waterfront:32, sea_view:28, sea_visible:22, coastal:12};
     let n=0;
-    DATA.forEach(r=>{
+    rows.forEach(r=>{
       r._gem=null; r._gemOk=false; r._why=[];
       if(!(r.upm>0) || !r.m2) return;
       let pct=null, ratio=1;
       for(const k of cohortKeys(r)){ const g=groups[k];
         if(g && g.length>=10){ pct=lowerBound(g,r.upm)/g.length; const med=g[g.length>>1]; ratio=med? r.upm/med : 1; break; } }
+      if(r.rank_score!=null){ r._pct=pct; r._ratio=ratio; return; }
       const vsc=r.view_score||0;
       if(pct==null){ if(vsc<65) return; pct=0.5; ratio=1; }
       const why=[];
@@ -1284,7 +1333,24 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     });
     return n;
   }
-  const GEM_TOTAL = computeGems();
+  let ranked, picks;
+  function prepareRanks(){
+    ranked=DATA.some(r=>r.rank_tier && Number.isFinite(r.rank_score));
+    if(!slim) computeGems(ranked ? DATA.filter(r=>r.tp==='apartment' && (r.rg==='Tokyo'||r.rg==='Wien')) : DATA);
+    picks=DATA.filter(isPick);
+  }
+  // Server ranks win; the client Gems engine is only a fallback for unranked feeds.
+  function isPick(r){
+    return (ranked ? r.rank_tier==='top' : r._gemOk) && !r.deal?.length && REVIEWS[r.u]?.thumb!=='down';
+  }
+  function topFeed(rows){ return gemFeed(rows.filter(isPick)); }
+  prepareRanks();
+  function rankOf(r){ return r.rank_score ?? r._gem ?? r.r; }
+  function rankPills(r){
+    const reasons=r.rank_reasons || r._why || [];
+    const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    return reasons.length ? `<div class="rank-pills">${reasons.slice(0,3).map(x=>`<span>${escape(x)}</span>`).join('')}</div>` : '';
+  }
   const GEM_LIMIT = 300;
   // personal taste: lean toward what you star, away from what you archive
   function gemEffective(rows){
@@ -1300,18 +1366,19 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // interleave countries (each extra pick from a country costs 2.5 pts), cap 8 per
   // region and drop duplicates (same price at the same spot) so the feed is a real mix
   function gemFeed(rows){
-    rows=rows.filter(r=>r._gemOk); gemEffective(rows);
+    if(!ranked) gemEffective(rows);
     const dupKey=r=>`${r.usd}|${(r.lat||0).toFixed(3)}|${(r.lon||0).toFixed(3)}`;
     const buckets={}; rows.forEach(r=>(buckets[r.cf]=buckets[r.cf]||[]).push(r));
-    Object.values(buckets).forEach(b=>b.sort((a,b)=>b._gemEff-a._gemEff));
+    const score=r=>ranked ? r.rank_score : r._gemEff;
+    Object.values(buckets).forEach(b=>b.sort((a,b)=>score(b)-score(a) || a.u.localeCompare(b.u)));
     const idx={}, taken={}, perRg={}, seen=new Set(), out=[];
-    while(out.length<GEM_LIMIT){
+    while(out.length<(ranked ? rows.length : GEM_LIMIT)){
       let best=null, bestV=-1e9;
       for(const cf in buckets){
         const b=buckets[cf]; let i=idx[cf]||0;
-        while(i<b.length && (seen.has(dupKey(b[i])) || (perRg[cf+'|'+b[i].rg]||0)>=8)) i++;
+        while(!ranked && i<b.length && (seen.has(dupKey(b[i])) || (perRg[cf+'|'+b[i].rg]||0)>=8)) i++;
         idx[cf]=i; if(i>=b.length) continue;
-        const v=b[i]._gemEff - 2.5*(taken[cf]||0);
+        const v=score(b[i]) - 2.5*(taken[cf]||0);
         if(v>bestV){ bestV=v; best=cf; }
       }
       if(best==null) break;
@@ -1321,32 +1388,33 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     return out;
   }
-  // the ✨ Gems tab: all countries, clean filters, curated feed; click again to leave
-  let _preGems=null;
-  function enterGems(){
-    if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
-    _preGems={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters();
-    state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
-    state.gems=true; state.sortKey='_gem'; state.sortAsc=false;
-    document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
-    gemChip.classList.add('on');
-    try{ map.setView([15,20],2); }catch(e){}
+  const topButton=document.getElementById('topPicks'), allButton=document.getElementById('allListings');
+  const search=document.getElementById('listingSearch');
+  function leaveTopPicks(){ state.topPicks=false; }
+  function selectFeed(top){
+    leaveHunt();
+    state.region=null;
+    _preTabCountries=_preTabFilters=null;
+    document.querySelectorAll('#stats [data-rt]').forEach(ch=>ch.classList.remove('on'));
+    state.countries=new Set(ALL_COUNTRIES);
+    document.querySelectorAll('#stats [data-cf]').forEach(ch=>ch.classList.add('on'));
+    state.topPicks=top;
+    state.sortKey='rank_score'; state.sortAsc=false;
+    search.value=state.query='';
+    render();
   }
-  function leaveGems(){
-    state.gems=false; gemChip.classList.remove('on');
-    if(_preGems){
-      state.countries.clear(); _preGems.countries.forEach(c=>state.countries.add(c));
-      applyFilters(_preGems.filters); state.sortKey=_preGems.sortKey; state.sortAsc=_preGems.sortAsc; _preGems=null;
-    }
-    document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.toggle('on', state.countries.has(ch.dataset.cf)));
-  }
-  const gemChip=document.createElement('span');
-  gemChip.className='chip'; gemChip.dataset.gem='1';
-  gemChip.style.cssText='border-color:#ffd166;color:#ffd166;font-weight:700';
-  gemChip.innerHTML=`✨ Gems ${GEM_TOTAL.toLocaleString()}`;
-  gemChip.title='Standout listings from every country: strong on at least two of value, setting, motivated seller, size. Click again to leave.';
-  gemChip.onclick=()=>{ state.gems ? leaveGems() : enterGems(); render(); };
+  topButton.onclick=()=>selectFeed(true);
+  allButton.onclick=async()=>{ if(await ensureFull()) selectFeed(false); };
+  let searchTimer;
+  search.oninput=()=>{
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(async()=>{
+      if(!await ensureFull()) return;
+      const query=search.value.trim().toLowerCase();
+      if(query && state.topPicks) leaveTopPicks();
+      state.query=query; render();
+    },180);
+  };
   const allChip=document.createElement('span');
   allChip.className='chip'; allChip.textContent='🌍 All countries';
   allChip.title='Show every country at once';
@@ -1357,16 +1425,21 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     render();
   };
   stats.insertBefore(allChip, stats.firstChild);
-  stats.insertBefore(gemChip, stats.firstChild);
+
 
   // ---- 🎯 Hunts: one-click definitions of "special" (ski / sea / lake) ----
   // Every hunt hides ⛔ deal-killers. Order = gem score.
   const le=(v,x)=>v!=null && v<=x;
   const homeScale=r=>r.tp!=='house' || ((r.living_m2||r.m2||0)<=600 && (r.beds||0)<=10);
   // freshness: the newest first_seen in the data is "today" for the last refresh
-  const LATEST=DATA.reduce((m,r)=>r.first_seen&&r.first_seen>m?r.first_seen:m,'');
+  let LATEST, NEW_SINCE, CUT_SINCE;
   const daysBefore=(iso,n)=>{ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()-n); return d.toISOString().slice(0,10); };
-  const NEW_SINCE=LATEST?daysBefore(LATEST,7):'9999', CUT_SINCE=LATEST?daysBefore(LATEST,30):'9999';
+  function setFreshness(){
+    LATEST=DATA.reduce((m,r)=>r.first_seen&&r.first_seen>m?r.first_seen:m,'');
+    NEW_SINCE=LATEST?daysBefore(LATEST,7):'9999';
+    CUT_SINCE=LATEST?daysBefore(LATEST,30):'9999';
+  }
+  setFreshness();
   const isNew=r=>!!r.first_seen && r.first_seen>NEW_SINCE;
   const isCut=r=>!!(r.price_drops&&r.price_drops.length&&r.price_drops[r.price_drops.length-1].date>CUT_SINCE);
   const RECON='https://raw.githack.com/Horizon88/snowrecon-public/main/index.html';
@@ -1444,36 +1517,41 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.toggle('on', state.countries.has(ch.dataset.cf)));
   }
   function enterHunt(key){
-    if(state.gems) leaveGems();
+    leaveTopPicks();
+    search.value=state.query='';
     if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
     if(!state.hunt) _preHunt={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':(key==='georgia_ski'||key==='italy')?'usd':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'_gem'); state.sortAsc=(key==='bkk_rooftop'||key==='georgia_ski'||key==='italy');
+    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':(key==='georgia_ski'||key==='italy')?'usd':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'rank_score'); state.sortAsc=(key==='bkk_rooftop'||key==='georgia_ski'||key==='italy');
     state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
     huntRow.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.hunt===key));
     const pts=DATA.filter(r=>HUNTS[key].match(r) && r.lat);
     if(pts.length){ try{ map.fitBounds(L.latLngBounds(pts.map(r=>[r.lat,r.lon])).pad(0.1)); }catch(e){} }
   }
-  // 🆕 / 📉 narrow whatever is on screen (a hunt, a country) to what changed lately
-  [['new','🆕 New this week',isNew,'#7ce38b',`Listed or first seen since ${NEW_SINCE} (last refresh ${LATEST})`],
-   ['cut','📉 Price cuts',isCut,'#ffb86c',`Asking price cut since ${CUT_SINCE}`]].forEach(([k,lab,fn,col,tip])=>{
-    const n=DATA.filter(fn).length; if(!n) return;
-    const c=document.createElement('span'); c.className='chip'; c.dataset.fresh=k;
-    c.style.cssText=`border-color:${col};color:${col};font-weight:700`; c.textContent=`${lab} ${n.toLocaleString()}`;
-    c.title=tip+' · combines with hunts and country chips · click again to clear';
-    c.onclick=()=>{ state.fresh=state.fresh===k?null:k;
-      huntRow.querySelectorAll('.chip[data-fresh]').forEach(x=>x.classList.toggle('on',x.dataset.fresh===state.fresh)); render(); };
-    huntRow.appendChild(c);
-  });
-  Object.entries(HUNTS).forEach(([key,h])=>{
-    const n=DATA.filter(r=>h.match(r) && !(r.deal&&r.deal.length)).length;
-    if(!n) return;
-    const c=document.createElement('span'); c.className='chip'; c.dataset.hunt=key;
-    c.style.cssText='border-color:#7ce38b;color:#9ff0b0';
-    c.innerHTML=`${h.label} ${n.toLocaleString()}`; c.title=h.desc+' · ⛔ deal-killers hidden · click again to leave';
-    c.onclick=()=>{ state.hunt===key ? leaveHunt() : enterHunt(key); render(); };
-    huntRow.appendChild(c);
-  });
+  function buildHunts(){
+    // 🆕 / 📉 narrow whatever is on screen (a hunt, a country) to what changed lately
+    [['new','🆕 New this week',isNew,'#7ce38b',`Listed or first seen since ${NEW_SINCE} (last refresh ${LATEST})`],
+     ['cut','📉 Price cuts',isCut,'#ffb86c',`Asking price cut since ${CUT_SINCE}`]].forEach(([k,lab,fn,col,tip])=>{
+      const n=DATA.filter(fn).length; if(!n) return;
+      const c=document.createElement('span'); c.className='chip'; c.dataset.fresh=k;
+      c.style.cssText=`border-color:${col};color:${col};font-weight:700`; c.textContent=`${lab} ${n.toLocaleString()}`;
+      c.title=tip+' · combines with hunts and country chips · click again to clear';
+      c.onclick=()=>{ state.fresh=state.fresh===k?null:k;
+        huntRow.querySelectorAll('.chip[data-fresh]').forEach(x=>x.classList.toggle('on',x.dataset.fresh===state.fresh)); render(); };
+      huntRow.appendChild(c);
+    });
+    Object.entries(HUNTS).forEach(([key,h])=>{
+      const n=DATA.filter(r=>h.match(r) && !(r.deal&&r.deal.length)).length;
+      if(!n) return;
+      const c=document.createElement('span'); c.className='chip'; c.dataset.hunt=key;
+      c.style.cssText='border-color:#7ce38b;color:#9ff0b0';
+      c.innerHTML=`${h.label} ${n.toLocaleString()}`; c.title=h.desc+' · ⛔ deal-killers hidden · click again to leave';
+      c.onclick=()=>{ state.hunt===key ? leaveHunt() : enterHunt(key); render(); };
+      huntRow.appendChild(c);
+    });
+  }
+  if(!slim) buildHunts();
+
   const triageChip=document.createElement('span');
   triageChip.className='chip'; triageChip.style.cssText='border-color:#c084fc;color:#d8b4fe;font-weight:700';
   triageChip.textContent='🃏 Triage'; triageChip.title='Go through the top untriaged listings in the current view one at a time: keep / skip / maybe';
@@ -1489,7 +1567,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const perm=new Set(PREFS.hidden_countries||[]);
     const bg=document.createElement('div'); bg.className='modal-bg show';
     bg.innerHTML=`<div class="triage-card" style="width:min(520px,94vw)"><h3 style="margin-top:0">🚫 Hide countries</h3>
-      <p style="font-size:12px;color:var(--txt-dim);margin-top:0">Unticked countries disappear everywhere — chips, Gems, hunts, map. Remembered on this device; tell Claude to make it permanent for every device.</p>
+      <p style="font-size:12px;color:var(--txt-dim);margin-top:0">Unticked countries disappear everywhere — chips, Top Picks, hunts, map. Remembered on this device; tell Claude to make it permanent for every device.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px">${all.map(c=>`<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" data-c="${c}" ${HIDDEN.has(c)?'':'checked'}> ${c} <span style="color:var(--txt-dim)">${COUNTRY_COUNTS_ALL[c].toLocaleString()}</span>${perm.has(c)?' <span title="hidden in prefs.json for every device" style="font-size:10px;color:#ff8080">saved</span>':''}</label>`).join('')}</div>
       <div class="triage-btns"><button class="btn primary" id="hcSave">Save &amp; reload</button><button class="btn" id="hcCancel">Cancel</button></div></div>`;
     document.body.appendChild(bg);
@@ -1505,10 +1583,33 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     };
   };
   huntRow.appendChild(hideChip);
-  // leaving a hunt when the user picks gems / a region tab / a country chip
-  gemChip.addEventListener('click', ()=>{ if(state.hunt){ state.hunt=null; huntRow.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); _preHunt=null; } }, true);
-  document.querySelectorAll('#stats .chip[data-cf], #stats .chip[data-rt]').forEach(ch=>ch.addEventListener('click', ()=>{
-    if(state.hunt){ state.hunt=null; huntRow.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); _preHunt=null; } }, true));
+  // Hydrate once on demand. Full rows replace the preview and receive the
+  // same saved overrides, comparisons and source weights as a direct load.
+  async function ensureFull(){
+    if(!slim) return true;
+    if(fullRequest) return fullRequest;
+    loadingEl.textContent='Loading all listings…';
+    document.body.appendChild(loadingEl);
+    fullRequest=readJSON('listings.json').then(rows=>{
+      slim=null;
+      DATA=mergeListings(rows);
+      DATA.forEach(applyXref);
+      countCountries();
+      state.countries=new Set(ALL_COUNTRIES);
+      prepareRanks(); setFreshness(); prepareWeights(); applyWeights();
+      buildMarketChips(); buildHunts();
+      refreshShortlistChip(); updateWatchChip(); renderPackage();
+      applyMsi();
+      loadingEl.remove();
+      render();
+      return true;
+    }).catch(e=>{
+      loadingEl.textContent='Could not load all listings. Try again. '+e.message;
+      fullRequest=null;
+      return false;
+    });
+    return fullRequest;
+  }
 
   // ---- controls wiring ----
   function bindRange(rangeId, numId, key){
@@ -1542,7 +1643,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   document.getElementById('verifiedOnly').onchange=e=>{state.verifiedOnly=e.target.checked;render();};
   document.getElementById('sort').onchange=e=>{state.sortKey=e.target.value;state.sortAsc=false;render();};
   document.getElementById('mSort').onchange=e=>{ const [k,asc]=e.target.value.split('|');
-    if(state.gems) leaveGems();
     state.sortKey=k; state.sortAsc=asc==='1'; render(); };
   document.getElementById('showArch').onchange=e=>{state.showArchived=e.target.checked;render();};
 
@@ -1577,10 +1677,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(state.hunt && (!HUNTS[state.hunt].match(r) || (r.deal&&r.deal.length))) return false;
       if(state.fresh==='new' && !isNew(r)) return false;
       if(state.fresh==='cut' && !isCut(r)) return false;
-      if(r.r < state.minR) return false;
+      if(state.query && ![r.code,r.cf,r.rg,r.a,r.name].some(v=>v && String(v).toLowerCase().includes(state.query))) return false;
+      if(state.minR && r.r < state.minR) return false;
       // A missing price is not $0 and not over the cap. Japan/US terrain rows
       // from SnowRecon have no ask; coercing usd/upm to 0 hid or mis-sorted them.
-      if(r.upm != null && r.upm > state.maxU) return false;
+      if(state.maxU !== 10000 && r.upm != null && r.upm > state.maxU) return false;
       if(state.maxUsd != null && r.usd != null && r.usd > state.maxUsd) return false;
       // acres range applies only to land (penthouses have ac=0)
       if(tp === 'land'){
@@ -1623,7 +1724,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function sortRows(rows){
     const k=state.sortKey, dir=state.sortAsc?1:-1;
-    const getV = (r) => k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
+    const getV = (r) => k==='rank_score' ? rankOf(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
     return rows.slice().sort((a,b)=>{
       const av=getV(a), bv=getV(b);
       if(av==null && bv==null) return 0;
@@ -1687,11 +1788,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     archN.textContent = Object.keys(archives).length;
 
     let all = filt(DATA);
-    if(state.gems){
-      const pool = all.filter(r=>r._gemOk).length;
-      all = gemFeed(all);
+    topButton.setAttribute('aria-pressed', state.topPicks);
+    allButton.setAttribute('aria-pressed', !state.topPicks);
+    allButton.textContent=`All listings (${totalListings.toLocaleString()})`;
+    if(state.topPicks){
+      all = topFeed(all);
       const ncf = new Set(all.map(r=>r.cf)).size;
-      counter.textContent = `✨ top ${all.length} gems across ${ncf} countries · picked from ${pool.toLocaleString()} standouts (of ${DATA.length.toLocaleString()} listings) · ${Object.keys(flags).length} down-ranked by your archive patterns`;
+      counter.textContent = ranked
+        ? `⭐ ${all.length.toLocaleString()} Top Picks across ${ncf} countries · ranked within each market (of ${totalListings.toLocaleString()} listings)`
+        : `✨ top ${all.length} gems across ${ncf} countries (of ${totalListings.toLocaleString()} listings) · ${Object.keys(flags).length} down-ranked by your archive patterns`;
     } else if(state.hunt){
       const h=HUNTS[state.hunt]; const hidden=DATA.filter(r=>h.match(r) && r.deal && r.deal.length).length;
       counter.textContent = `${h.label}: ${all.length.toLocaleString()} listings · ${hidden} hidden for deal-killers ⛔ · ${h.desc}`;
@@ -1725,7 +1830,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           <div class="lp-k">geo: ${r.geocode_src||'?'}</div>
           <div style="margin-top:6px;display:flex;gap:6px"><button onclick="window.__detail('${r.u.replace(/'/g,'%27')}')">details</button>${r.wiki_jp?`<a href="${r.wiki_jp}" target="_blank">wiki →</a>`:''}</div>`);
       } else {
-        m.bindPopup(`<div class="lp-r" style="color:${color}">★ ${r.r}</div>
+        m.bindPopup(`<div class="lp-r" style="color:${color}">${r.rank_score!=null?`⭐ ${r.rank_score}`:`★ ${r.r}`}</div>
           <div><b>${r.cf}</b> — ${r.rg} ${r.a}</div>
           <div>${r.ac!=null?`${r.ac} acres (${(r.m2||0).toLocaleString()} m²)`:'size not stated'}${r.area_est?' <i>· size est.</i>':''} · ${r.v||'-'}</div>
           <div>${fmtUsd(r.usd)}${r.upm!=null?` · <b>$${r.upm}/m²</b>`:''}</div>
@@ -1757,7 +1862,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       h+=`<div class="gem-why" style="color:#ffb86c">📉 price cut ${d.date}: −${d.pct}%${r.total_drop_pct&&r.total_drop_pct!==d.pct?` (−${r.total_drop_pct}% total)`:''}${r.total_drop_pct>=50?' · verify: may be a different lot or a listing error':''}</div>`; }
     if(r.loc_approx) h+=`<div class="note-warn" title="This listing is pinned to the town centre, not the property">📍 approximate location (town centre)</div>`;
     if(r.deal&&r.deal.length) h+=`<div class="note-deal">⛔ ${r.deal.join(' · ')}</div>`;
-    const good = ((state.gems||state.hunt) && (r._why||[]).length) ? [...r._why, ...(r._taste?[r._taste]:[])] : (r.perks||[]);
+    if(r.rank_reasons?.length) h+=rankPills(r);
+    const good = ((state.topPicks||state.hunt) && (r._why||[]).length) ? [...r._why, ...(r._taste?[r._taste]:[])] : (r.perks||[]);
     if(good.length) h+=`<div class="gem-why">${good.join(' · ')}</div>`;
     if(r.warn&&r.warn.length) h+=`<div class="note-warn">⚠ ${r.warn.join(' · ')}</div>`;
     const rv=REVIEWS[r.u]; if(rv) h+=`<div class="note-rev">🧐 ${rv.thumb==='up'?'👍 ':rv.thumb==='down'?'👎 ':''}${rv.verdict}</div>`;
@@ -1765,6 +1871,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   // 📍: jump to a listing on the map (switches a phone to map view) with a popup to get back
   function showOnMap(r){
+    if(slim) ensureFull();
     if(!r || r.lat==null) return;
     if(window.matchMedia('(max-width:700px)').matches && !document.body.classList.contains('m-map')){
       document.body.classList.add('m-map'); const mb=document.getElementById('mMap'); if(mb){ mb.setAttribute('aria-pressed','true'); mb.textContent='☰ List'; }
@@ -1777,7 +1884,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function renderTable(all){
     // gems keep their curated (interleaved) order unless you sort by a column
-    const rows = (state.gems && state.sortKey==='_gem') ? all : sortRows(all).slice(0, 600);
+    const rows = (state.topPicks && state.sortKey==='rank_score' && !state.sortAsc) ? all.slice(0, 600) : sortRows(all).slice(0, 600);
     const html = rows.map(r=>{
       const color=COLORS[r.cf]||'#999';
       const isArchived = !!archives[r.u];
@@ -1787,7 +1894,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const nomBadge = r.nominee ? `<span title="nominee-held · leverage ${r.leverage} · ${r.nominee.hits.join(', ')}" style="cursor:help">🎯</span>` : '';
       const isTH = r.cf==='Thailand';
       return `<tr class="${cls}" data-u="${r.u}">
-        <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass((state.gems||state.hunt)?r._gem:r.r)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):(state.gems||state.hunt)?`${r._gem!=null?`<span title="gem score (0-100, comparable across countries)">✨${r._gem}</span>`:'—'}`:r.r}${flagBadge}${nomBadge}</td>
+        <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass(r.rank_score!=null&&state.sortKey!=='r'?r.rank_score:(state.topPicks||state.hunt)?r._gem:r.r)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):(r.rank_score!=null&&state.sortKey!=='r')?`<span title="rank 0-100, scored against similar listings in the same market (${r.rank_tier})">⭐${r.rank_score}</span>`:(state.topPicks||state.hunt)?`${r._gem!=null?`<span title="gem score (0-100, comparable across countries)">✨${r._gem}</span>`:'—'}`:r.r}${flagBadge}${nomBadge}</td>
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${r.living_m2||r.m2} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(r.living_m2||r.m2||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
@@ -1931,6 +2038,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   let openDetailUrl=null;
   function openDetail(r){
+    if(slim){
+      ensureFull().then(ok=>{ if(ok){ const full=DATA.find(x=>x.u===r.u); if(full) openDetail(full); } });
+      return;
+    }
     openDetailUrl=r.u;
     const color=COLORS[r.cf]||'#999';
     // imgs[] is the multi-image gallery; r.img is the legacy single thumb. Merge & dedupe.
@@ -1989,7 +2100,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${r.perks&&r.perks.length?`<div class="detail-flag" style="background:#0f2a1a;color:#7ce8a8;border-color:#1e6a40">✓ ${r.perks.join(' · ')}</div>`:''}
       ${(r.rb||'').startsWith('src:snowrecon')&&r.desc?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`:''}
       ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
-      ${r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
+      ${r.rank_score!=null?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">⭐ <b>${r.rank_tier==='top'?'Top Pick':'Rank'} · ${r.rank_score}/100</b> <span style="opacity:.75">(${r.rank_tier}, vs similar listings in ${r.cf})</span>${rankPills(r)}</div>`:''}
+      ${r.rank_score==null&&r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
       ${r.tp==='apartment'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏢 <b>${r.layout||(r.beds?r.beds+' rooms':'apartment')}</b> · ${r.living_m2||r.m2} m²${r.floor?` · floor ${r.floor}`:''}${r.year_built?` · built ${r.year_built}`:''}${r.upm?` · <b>$${Math.round(r.upm).toLocaleString()}/m²</b>`:''}${r.station?` · 🚉 ${r.station}${r.walk_min!=null?` ${r.walk_min} min walk`:''}`:''}${r.district?` · ${r.district}`:''}</div>`:''}
       ${r.tp==='house'&&r.station?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🚉 ${r.station}${r.walk_min!=null?` · ${r.walk_min} min walk`:''}${r.year_built?` · built ${r.year_built}`:''}${r.layout?` · ${r.layout}`:''}</div>`:''}
       ${r.tp==='house'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏠 <b>${r.beds?r.beds+' bd':''}${r.baths?' · '+r.baths+' ba':''}</b>${r.sqft_living?` · ${r.sqft_living.toLocaleString()} sqft`:(r.living_m2?` · ${r.living_m2} m² living`:'')}${r.ac?` · lot ${r.ac} ac`:''}${r.year_built?` · built ${r.year_built}`:''}${r.usd_per_sqft?` · <b>$${r.usd_per_sqft}/sqft</b>`:''}${r.hoa?` · HOA $${r.hoa}/mo`:''}${r.t?` <span style="opacity:.7">(${r.t})</span>`:''}</div>`:''}
@@ -3574,11 +3686,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     return comps;
   }
-  // Precompute on all rows
-  for(const r of DATA){
-    r._comps = parseRb(r.rb);
-    r._r_base = r.r;   // remember original
+  function prepareWeights(){
+    for(const r of DATA){
+      r._comps=parseRb(r.rb);
+      r._r_base=r.r;
+    }
   }
+  prepareWeights();
   // Fixed-scale normalization anchor. The p99 raw score at default weights
   // is ~106 and the current top is 134, so 130 is the tightest anchor that
   // still lets the current champion land right at 100 without wobbling as
@@ -3758,17 +3872,19 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       chip.onclick = () => window.open('https://www.parcllabs.com/research/motivated-sellers/map', '_blank');
       const stats = document.getElementById('stats');
       if(stats) stats.appendChild(chip);
-      // Populate MSI on every USA listing
-      for(const r of DATA){
-        if(r.cf !== 'USA') continue;
-        // rg often ends with -XX (state code) like "Aspen-CO"
-        const m = (r.rg || '').match(/-([A-Z]{2})$/);
-        if(m && window.__msi.state[m[1]]){
-          r.msi = window.__msi.state[m[1]];
-          r.msi_state = m[1];
-        }
-      }
+      applyMsi();
     } catch(e){ console.warn('MSI load err', e); }
+  }
+  function applyMsi(){
+    if(!window.__msi) return;
+    for(const r of DATA){
+      if(r.cf!=='USA') continue;
+      const m=(r.rg || '').match(/-([A-Z]{2})$/);
+      if(m && window.__msi.state[m[1]]){
+        r.msi=window.__msi.state[m[1]];
+        r.msi_state=m[1];
+      }
+    }
   }
   loadMsi();
   // Helper for popover
@@ -4131,11 +4247,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function currentViewRows(){
     let all=filt(DATA);
-    if(state.gems) all=gemFeed(all);
+    if(state.topPicks) all=topFeed(all);
     else all=sortRows(all);
     return all;
   }
   function openTriage(){
+    if(slim){ ensureFull().then(ok=>{ if(ok) openTriage(); }); return; }
     if(state.hunt==='snowrecon' || state.hunt==='snowrecon_us' || snowMode){
       openSnowDeck(state.hunt==='snowrecon_us'?'montana':(snowMode?snowTab:'japan'));
       return;
@@ -4260,7 +4377,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(ti>=tq.length){
       triageCard.innerHTML=`<h3 style="margin-top:0">🃏 Done — ${tq.length} triaged</h3>
         <p>★ kept ${tstats.keep} · ✕ skipped ${tstats.skip} · ? maybe ${tstats.maybe}</p>
-        <p style="color:var(--txt-dim);font-size:12px">Kept → ★ shortlist. Skipped → archived (tagged "triage-skip"). Maybe → 👁 watchlist. Gems and hunts now lean toward what you kept.</p>
+        <p style="color:var(--txt-dim);font-size:12px">Kept → ★ shortlist. Skipped → archived (tagged "triage-skip"). Maybe → 👁 watchlist. Your choices are saved for the next round.</p>
         <div class="triage-btns"><button class="btn primary" id="triMore">Next 20</button><button class="btn" id="triClose">Close</button></div>`;
       document.getElementById('triMore').onclick=()=>openTriage();
       document.getElementById('triClose').onclick=()=>{ triageBg.classList.remove('show'); render(); };
@@ -4278,7 +4395,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${img?`<img class="triage-photo${snow?' fit-contain':''}" id="triPhoto" src="${img}" referrerpolicy="no-referrer" style="cursor:zoom-in" title="Click to enlarge">`:`<div class="triage-photo" style="display:flex;align-items:center;justify-content:center;color:var(--txt-dim)">no photo yet</div>`}
       ${imgs.length>1?`<div style="text-align:center;font-size:11px;color:var(--txt-dim);margin-top:4px">photo ${tphoto%imgs.length+1}/${imgs.length}</div>`:''}
       <h3 style="margin:10px 0 2px">${r.code?`<code style="opacity:.6;font-size:12px">${r.code}</code> `:''}${r.cf} · ${r.rg} ${r.a?'· '+r.a:''}</h3>
-      <div style="font-size:18px;font-weight:700">${fmtUsd(r.usd)} <span style="font-size:13px;font-weight:400;color:var(--txt-dim)">${r.cur&&r.cur!=='USD'&&r.lp?`(${r.cur} ${(+r.lp).toLocaleString()})`:''} · ${size}${r._gem!=null?` · ✨${r._gem}`:''}</span></div>
+      <div style="font-size:18px;font-weight:700">${fmtUsd(r.usd)} <span style="font-size:13px;font-weight:400;color:var(--txt-dim)">${r.cur&&r.cur!=='USD'&&r.lp?`(${r.cur} ${(+r.lp).toLocaleString()})`:''} · ${size}${r.rank_score!=null?` · ⭐${r.rank_score}`:r._gem!=null?` · ✨${r._gem}`:''}</span></div>
       ${rowNotes(r)}
       ${rv?'':''}
       <div class="triage-btns">
@@ -4338,8 +4455,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   });
   triageBg.onclick=(e)=>{ if(e.target===triageBg) closeTriage(); };
 
-  // Open on ✨ Gems (the curated cross-country feed). Clicking ✨ Gems again
-  // drops back to the previous default view: Thailand.
   // phone bar: Filters / Map-List / More
   { const b=document.getElementById('topToggle');
     const set=on=>{ document.body.classList.toggle('top-hidden',on); b.setAttribute('aria-pressed',on); b.textContent=on?'▾ Show top':'▴ Hide top';
@@ -4361,6 +4476,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       set('mCountries', state.countries && typeof ALL_COUNTRIES!=='undefined' && state.countries.size && state.countries.size<ALL_COUNTRIES.length);
       try{ set('mFilters', activeFilters().length>0); }catch(e){} };
     setInterval(dots, 1200); }
+  // These controls need fields or listings omitted by the compact payload.
+  for(const id of ['mCountries','mHunts','mFilters','mMore','mMap','slChip','wlChip','copyArchBtn']){
+    const button=document.getElementById(id), action=button.onclick;
+    button.onclick=async e=>{ if(await ensureFull()) action.call(button,e); };
+  }
+  document.getElementById('map').addEventListener('pointerdown',ensureFull);
   // #snowrecon opens Plot Swipe on the SnowRecon deck. Japan is the default
   // tab; the last tab is remembered. #snowrecon-us opens Montana.
   // #snowrecon-clear opens the 11-card Clearable deck.
@@ -4369,8 +4490,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const tab = location.hash==='#snowrecon-us' ? 'montana' : location.hash==='#snowrecon-clear' ? 'clearable' : loadSnowTab();
     openSnowDeck(tab);
   } else {
-    enterGems();
+    map.setView([15,20],2);
     render();
+    if(slim && (document.querySelector('body.m-countries,body.m-hunts,body.m-more,body.m-filters') ||
+                Object.keys(pkg).length || Object.keys(shortlist).length)) ensureFull();
   }
 })();
 </script>
