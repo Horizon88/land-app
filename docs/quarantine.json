@@ -9703,8 +9703,8 @@
   "lp": "1200000",
   "imgs": [],
   "u": "https://www.redfin.com/FL/Marathon/Gulf-Ter-33050/home/202695435",
-  "days_on_market": 160,
-  "dom_src": 160,
+  "days_on_market": 161,
+  "dom_src": 161,
   "state": "FL",
   "tp": "land",
   "r": 66,
@@ -9717,21 +9717,14 @@
   "coast_km": 0.14,
   "ski_km": null,
   "ski_r": "",
-  "view_deg": 360,
-  "view_near_km": 0.07,
+  "view_deg": 325,
+  "view_near_km": 0.28,
   "elev_m": 3,
   "prom_m": 3,
-  "view_score": 66,
-  "first_seen": "2026-10-26",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ]
+  "pano_deg": 0,
+  "relief_m": 8,
+  "view_v": 3,
+  "view_score": 66
  },
  {
   "cf": "USA",
@@ -9746,8 +9739,8 @@
   "lp": "2000",
   "imgs": [],
   "u": "https://www.redfin.com/FL/Key-Largo/235-Ann-Bonny-Dr-33037/home/139438763",
-  "days_on_market": 162,
-  "dom_src": 162,
+  "days_on_market": 163,
+  "dom_src": 163,
   "state": "FL",
   "tp": "land",
   "r": 66,
@@ -9760,21 +9753,14 @@
   "coast_km": 0.36,
   "ski_km": null,
   "ski_r": "",
-  "view_deg": 325,
-  "view_near_km": 0.14,
+  "view_deg": 270,
+  "view_near_km": 0.55,
   "elev_m": 3,
   "prom_m": 3,
-  "view_score": 60,
-  "first_seen": "2026-10-26",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ]
+  "pano_deg": 0,
+  "relief_m": 11,
+  "view_v": 3,
+  "view_score": 35
  },
  {
   "cf": "Costa Rica",
@@ -11049,8 +11035,8 @@
   "lp": "350000",
   "imgs": [],
   "u": "https://www.redfin.com/AK/Fairbanks/NHN-Destiny-Dr-99709/home/191867196",
-  "days_on_market": 869,
-  "dom_src": 869,
+  "days_on_market": 870,
+  "dom_src": 870,
   "state": "AK",
   "tp": "land",
   "r": 72,
@@ -11064,16 +11050,11 @@
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
   "ski_lifts": 3,
-  "first_seen": "2026-12-17",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 30,
-  "distress_breakdown": [
-   [
-    "on-market \u2265365d",
-    30
-   ]
-  ]
+  "cat_vert": 105,
+  "cat_vert3": 124,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
+  "cat_score": 9
  },
  {
   "cf": "USA",
@@ -11088,8 +11069,8 @@
   "lp": "60000",
   "imgs": [],
   "u": "https://www.redfin.com/AK/Trapper-Creek/Dutch-Creek-Gold-Claims-99683/home/204714627",
-  "days_on_market": 100,
-  "dom_src": 100,
+  "days_on_market": 101,
+  "dom_src": 101,
   "state": "AK",
   "tp": "land",
   "r": 66,
@@ -11102,16 +11083,11 @@
   "coast_km": null,
   "ski_km": null,
   "ski_r": "",
-  "first_seen": "2026-12-17",
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "distress": 8,
-  "distress_breakdown": [
-   [
-    "on-market \u226590d",
-    8
-   ]
-  ]
+  "cat_vert": 8,
+  "cat_vert3": 35,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
+  "cat_score": 5
  },
  {
   "cf": "USA",
@@ -11258,7 +11234,10 @@
   "view_near_km": 2.78,
   "elev_m": 40,
   "prom_m": -94,
-  "view_score": 30
+  "pano_deg": 0,
+  "relief_m": 236,
+  "view_v": 3,
+  "view_score": 35
  },
  {
   "tp": "land",
@@ -11320,8 +11299,21 @@
   "ski_km": 17.23,
   "ski_r": "Montana Snowbowl",
   "ski_lifts": 5,
-  "first_seen": "2026-12-17",
-  "price_drops": [],
-  "total_drop_pct": 0
+  "mt_parcel": {
+   "match": "partial",
+   "id": "04220029139120000",
+   "parcels": 1,
+   "acres": 0.1,
+   "card": "https://svc.mt.gov/msl/cadastral/?page=PropertyDetails&geocode=04220029139120000",
+   "type": "Improved Property"
+  },
+  "mt_vert": 0,
+  "mt_ski": 0,
+  "mt_north": 0,
+  "mt_relief3": 93,
+  "mt_score": 2,
+  "perks": [
+   "\u26f0 parcel 0 m vertical, 0% at 20-40\u00b0 (cadastral 0.1 ac vs listed 3501.0 ac)"
+  ]
  }
 ]
