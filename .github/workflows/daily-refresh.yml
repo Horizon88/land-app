@@ -60,12 +60,15 @@ jobs:
         run: python3 scripts/cyprus_apits.py
         continue-on-error: true
 
-      - name: Georgia ski chalets (Gudauri, Bakuriani, Mestia, Goderdzi; exits 2 and keeps the old rows on a partial scrape)
+      - name: Georgia houses and plots (geplace country-wide; ski rows near Gudauri, Bakuriani, Mestia, Goderdzi; exits 2 and keeps the old rows on a partial scrape)
         run: python3 scripts/georgia_ski.py
         continue-on-error: true
 
-      - name: Italy homes, chalets and building plots (keeps the old rows on a partial scrape)
-        run: python3 scripts/italy_homes.py
+      # Province-wide Gate-away crawl, rotated: as many provinces as fit in 50 minutes, resuming
+      # at data/raw/italy_homes.cursor (committed with data/ below). A full pass takes several days
+      # at first; later passes are faster because unchanged listings skip their detail page.
+      - name: Italy homes, chalets, farmhouses and plots (keeps the old rows of any town that failed)
+        run: python3 scripts/italy_homes.py --max-searches 66 --budget-minutes 50
         continue-on-error: true
 
       - name: SouthCoast prices, Redfin status and water words (before the price history)
@@ -106,7 +109,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ data/
+          git add docs/ data/ ':!docs/.listings-*/**' ':!docs/*.tmp' ':!data/*.tmp'
           if ! git diff --staged --quiet; then
             git commit -m "daily refresh $(date -u +%Y-%m-%d)"
             git pull --rebase origin ${{ github.ref_name }} || true

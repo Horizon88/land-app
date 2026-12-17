@@ -13,6 +13,7 @@ from collections import Counter
 RELAY = "https://landrelay.flag-theory.workers.dev"
 OUT = "/tmp/redfin_us.json"
 CAP = 350
+MAX_DEPTH = 4       # a region splits into at most 4^4 = 256 tiles
 KINDS = [("5", "land"), ("1,2,3", "house")]
 
 # name, kind (coast/ski), bbox (west, south, east, north)
@@ -87,7 +88,10 @@ def pull(uipt, box):
 def pull_tiled(uipt, box, depth=0):
     rows = pull(uipt, box)
     time.sleep(0.4)
-    if len(rows) >= CAP - 5 and depth < 4:
+    if len(rows) >= CAP - 5 and depth >= MAX_DEPTH:
+        # not split further: every split is another relayed request; say so instead of truncating silently
+        print(f"    tile {box} still has {len(rows)} rows (cap {CAP}) at depth {depth}: truncated", file=sys.stderr)
+    if len(rows) >= CAP - 5 and depth < MAX_DEPTH:
         w, s, e, n = box; mx = (w + e) / 2; my = (s + n) / 2
         out = []
         for sub in [(w, s, mx, my), (mx, s, e, my), (w, my, mx, n), (mx, my, e, n)]:
