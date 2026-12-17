@@ -20,10 +20,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 84.4/100 · 295 m relief (p5–p95) · NW-facing · 121.1 ha core · 145.5 ha · public road 9 m · snow 195 cm (幌加内) · nearest ski ほろたちスキー場 5.1 km · parcels: chiban not mapped · Forest: 国有林 0% · 保安林 0% · 道有林 0% · Note: cadastral parcels not mapped here (任意座標系 or unmapped MOJ sheet); chiban unknown",
    "imgs": [
-    "img/snowrecon/N44-02-terrain.jpg",
     "img/snowrecon/N44-02-slope.jpg",
-    "img/snowrecon/N44-02-near.jpg",
-    "img/snowrecon/N44-02-region.jpg"
+    "img/snowrecon/N44-02-region.jpg",
+    "img/snowrecon/N44-02-terrain.jpg",
+    "img/snowrecon/N44-02-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -95,10 +95,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 83.1/100 · 303 m relief (p5–p95) · SW-facing · 134.6 ha core · 212.8 ha · public road 0 m · snow 156 cm (歌登) · nearest ski 音威富士スキー場 21.3 km · parcels: 歌登大曲 1541-1, 歌登大曲 4991 · Forest: 国有林 0% · 保安林 0% · 道有林 0% · Note: dominated by one very large parcel (歌登大曲 1541-1 (1341 ha))",
    "imgs": [
-    "img/snowrecon/N44-03-terrain.jpg",
     "img/snowrecon/N44-03-slope.jpg",
-    "img/snowrecon/N44-03-near.jpg",
-    "img/snowrecon/N44-03-region.jpg"
+    "img/snowrecon/N44-03-region.jpg",
+    "img/snowrecon/N44-03-terrain.jpg",
+    "img/snowrecon/N44-03-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -173,10 +173,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 82.8/100 · 318 m relief (p5–p95) · W-facing · 161.0 ha core · 187.6 ha · public road 285 m · snow 195 cm (幌加内) · nearest ski ほろたちスキー場 14.1 km · parcels: chiban not mapped · Forest: 国有林 0% · 保安林 0% · 道有林 0% · Note: cadastral parcels not mapped here (任意座標系 or unmapped MOJ sheet); chiban unknown",
    "imgs": [
-    "img/snowrecon/N44-04-terrain.jpg",
     "img/snowrecon/N44-04-slope.jpg",
-    "img/snowrecon/N44-04-near.jpg",
-    "img/snowrecon/N44-04-region.jpg"
+    "img/snowrecon/N44-04-region.jpg",
+    "img/snowrecon/N44-04-terrain.jpg",
+    "img/snowrecon/N44-04-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -248,10 +248,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 80.3/100 · 263 m relief (p5–p95) · W-facing · 125.6 ha core · 151.7 ha · public road 53 m · snow 105 cm (和寒) · nearest ski あさひスキー場 4.0 km · parcels: 上士別町 6634-1, 上士別町 6519-1, 上士別町 6520 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-06-terrain.jpg",
     "img/snowrecon/N44-06-slope.jpg",
-    "img/snowrecon/N44-06-near.jpg",
-    "img/snowrecon/N44-06-region.jpg"
+    "img/snowrecon/N44-06-region.jpg",
+    "img/snowrecon/N44-06-terrain.jpg",
+    "img/snowrecon/N44-06-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -325,10 +325,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 80/100 · 357 m relief (p5–p95) · W-facing · 151.7 ha core · 189.1 ha · public road 852 m · snow 195 cm (幌加内) · nearest ski ほろたちスキー場 8.0 km · parcels: chiban not mapped · Forest: 国有林 0% · 保安林 0% · 道有林 0% · Note: cadastral parcels not mapped here (任意座標系 or unmapped MOJ sheet); chiban unknown",
    "imgs": [
-    "img/snowrecon/N44-07-terrain.jpg",
     "img/snowrecon/N44-07-slope.jpg",
-    "img/snowrecon/N44-07-near.jpg",
-    "img/snowrecon/N44-07-region.jpg"
+    "img/snowrecon/N44-07-region.jpg",
+    "img/snowrecon/N44-07-terrain.jpg",
+    "img/snowrecon/N44-07-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -400,10 +400,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 79.4/100 · 269 m relief (p5–p95) · W-facing · 133.9 ha core · 204.3 ha · public road 0 m · snow 105 cm (西興部) · nearest ski 下川町スキー場 8.0 km · parcels: 珊瑠 1533-1, 珊瑠 1534-1, 一の橋 1335, 一の橋 1333, 一の橋 1334 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-08-terrain.jpg",
     "img/snowrecon/N44-08-slope.jpg",
-    "img/snowrecon/N44-08-near.jpg",
-    "img/snowrecon/N44-08-region.jpg"
+    "img/snowrecon/N44-08-region.jpg",
+    "img/snowrecon/N44-08-terrain.jpg",
+    "img/snowrecon/N44-08-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -479,10 +479,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 78.6/100 · 320 m relief (p5–p95) · SW-facing · 102.4 ha core · 166.0 ha · public road 567 m · snow 109 cm (名寄) · nearest ski ピヤシリスキー場 1.8 km · parcels: 字日進 726 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-09-terrain.jpg",
     "img/snowrecon/N44-09-slope.jpg",
-    "img/snowrecon/N44-09-near.jpg",
-    "img/snowrecon/N44-09-region.jpg"
+    "img/snowrecon/N44-09-region.jpg",
+    "img/snowrecon/N44-09-terrain.jpg",
+    "img/snowrecon/N44-09-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -554,10 +554,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 78.1/100 · 256 m relief (p5–p95) · N-facing · 164.6 ha core · 215.2 ha · public road 91 m · snow 156 cm (歌登) · nearest ski 音威富士スキー場 12.9 km · parcels: 歌登毛登別 1548-1 · Forest: 国有林 0% · 保安林 0% · 道有林 0% · Note: dominated by one very large parcel (歌登毛登別 1548-1 (1069 ha))",
    "imgs": [
-    "img/snowrecon/N44-10-terrain.jpg",
     "img/snowrecon/N44-10-slope.jpg",
-    "img/snowrecon/N44-10-near.jpg",
-    "img/snowrecon/N44-10-region.jpg"
+    "img/snowrecon/N44-10-region.jpg",
+    "img/snowrecon/N44-10-terrain.jpg",
+    "img/snowrecon/N44-10-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -631,10 +631,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 77.6/100 · 274 m relief (p5–p95) · NW-facing · 150.3 ha core · 201.1 ha · public road 375 m · snow 156 cm (歌登) · nearest ski 音威富士スキー場 27.6 km · parcels: 風烈布 495-1, 風烈布 496-1, 風烈布 水-21, 風烈布 495-3, 風烈布 496-3 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-11-terrain.jpg",
     "img/snowrecon/N44-11-slope.jpg",
-    "img/snowrecon/N44-11-near.jpg",
-    "img/snowrecon/N44-11-region.jpg"
+    "img/snowrecon/N44-11-region.jpg",
+    "img/snowrecon/N44-11-terrain.jpg",
+    "img/snowrecon/N44-11-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -710,10 +710,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 77.6/100 · 271 m relief (p5–p95) · SE-facing · 129.7 ha core · 207.7 ha · public road 0 m · snow 156 cm (歌登) · nearest ski 音威富士スキー場 23.5 km · parcels: 歌登大曲 1541-1 · Forest: 国有林 0% · 保安林 0% · 道有林 0% · Note: dominated by one very large parcel (歌登大曲 1541-1 (1341 ha))",
    "imgs": [
-    "img/snowrecon/N44-12-terrain.jpg",
     "img/snowrecon/N44-12-slope.jpg",
-    "img/snowrecon/N44-12-near.jpg",
-    "img/snowrecon/N44-12-region.jpg"
+    "img/snowrecon/N44-12-region.jpg",
+    "img/snowrecon/N44-12-terrain.jpg",
+    "img/snowrecon/N44-12-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -787,10 +787,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 76.4/100 · 247 m relief (p5–p95) · E-facing · 155.0 ha core · 203.2 ha · public road 0 m · snow 235 cm (朱鞠内) · nearest ski 士別市日向スキー場 2.1 km · parcels: 多寄町 2222, 多寄町 2216, 多寄町 2381-4 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-14-terrain.jpg",
     "img/snowrecon/N44-14-slope.jpg",
-    "img/snowrecon/N44-14-near.jpg",
-    "img/snowrecon/N44-14-region.jpg"
+    "img/snowrecon/N44-14-region.jpg",
+    "img/snowrecon/N44-14-terrain.jpg",
+    "img/snowrecon/N44-14-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -864,10 +864,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 73.0/100 · 228 m relief (p5–p95) · NE-facing · 134.2 ha core · 205.1 ha · public road 109 m · snow 145 cm (中頓別) · nearest ski 中頓別町寿スキー場 12.6 km · parcels: 982-17, 982-21, 982-18, 982-20, 982-1 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-18-terrain.jpg",
     "img/snowrecon/N44-18-slope.jpg",
-    "img/snowrecon/N44-18-near.jpg",
-    "img/snowrecon/N44-18-region.jpg"
+    "img/snowrecon/N44-18-region.jpg",
+    "img/snowrecon/N44-18-terrain.jpg",
+    "img/snowrecon/N44-18-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -943,10 +943,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 73.0/100 · 204 m relief (p5–p95) · NE-facing · 105.7 ha core · 215.2 ha · public road 0 m · snow 108 cm (滝上) · nearest ski 桜ヶ丘スキー場 5.1 km · parcels: 字オシラネップ原野 1139, 字シラトリマップ 925-8, 字オシラネップ原野 1018, 字オシラネップ原野 1138, 字オシラネップ原野 1007, 字オシラネップ原野 1014, 字オシラネップ原野 1021, 字オシラネップ原野 1012 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-19-terrain.jpg",
     "img/snowrecon/N44-19-slope.jpg",
-    "img/snowrecon/N44-19-near.jpg",
-    "img/snowrecon/N44-19-region.jpg"
+    "img/snowrecon/N44-19-region.jpg",
+    "img/snowrecon/N44-19-terrain.jpg",
+    "img/snowrecon/N44-19-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1025,10 +1025,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 72.0/100 · 196 m relief (p5–p95) · E-facing · 174.8 ha core · 211.1 ha · public road 0 m · snow 108 cm (滝上) · nearest ski 桜ヶ丘スキー場 7.3 km · parcels: 上渚滑町中立牛 764-1, 上渚滑町中立牛 765, 上渚滑町中立牛 766, 字オシラネップ原野 997-7, 字オシラネップ原野 937-1, 上渚滑町中立牛 767-1 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-24-terrain.jpg",
     "img/snowrecon/N44-24-slope.jpg",
-    "img/snowrecon/N44-24-near.jpg",
-    "img/snowrecon/N44-24-region.jpg"
+    "img/snowrecon/N44-24-region.jpg",
+    "img/snowrecon/N44-24-terrain.jpg",
+    "img/snowrecon/N44-24-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1105,10 +1105,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "North of 44°N screen · SnowRecon 71.4/100 · 204 m relief (p5–p95) · N-facing · 127.6 ha core · 188.0 ha · public road 0 m · snow 108 cm (滝上) · nearest ski 桜ヶ丘スキー場 2.6 km · parcels: 字オシラネップ原野 1370-1, 字オシラネップ原野 612-1, 字オシラネップ原野 737, 字オシラネップ原野 738-1, 字オシラネップ原野 739-1 · Forest: 国有林 0% · 保安林 0% · 道有林 0%",
    "imgs": [
-    "img/snowrecon/N44-28-terrain.jpg",
     "img/snowrecon/N44-28-slope.jpg",
-    "img/snowrecon/N44-28-near.jpg",
-    "img/snowrecon/N44-28-region.jpg"
+    "img/snowrecon/N44-28-region.jpg",
+    "img/snowrecon/N44-28-terrain.jpg",
+    "img/snowrecon/N44-28-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1184,10 +1184,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 88.4/100 · 361 m vertical combined (best single parcel 230 m) · W-facing · 89.2 ha core · 165.7 ha · 2 parcels: 北黄金町 123-31, 北黄金町 128-19 · road 0 m (service) · snow 317 cm · nearest ski Muroran-shi Ski Area 2.1 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: S/W aspect kept only as exceptional (big vertical + snow)",
    "imgs": [
-    "img/snowrecon/MP-01-terrain.jpg",
     "img/snowrecon/MP-01-slope.jpg",
-    "img/snowrecon/MP-01-near.jpg",
-    "img/snowrecon/MP-01-region.jpg"
+    "img/snowrecon/MP-01-region.jpg",
+    "img/snowrecon/MP-01-terrain.jpg",
+    "img/snowrecon/MP-01-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1260,10 +1260,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 86.2/100 · 354 m vertical combined (best single parcel 265 m) · S-facing · 119.7 ha core · 193.9 ha · 2 parcels: 浜益区幌 966-1, 浜益区幌 967-1 · road 0 m (residential) · snow 395 cm · nearest ski Mashike Choei Shokanbetsudake Ski Area 17.6 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: S/W aspect kept only as exceptional (big vertical + snow)",
    "imgs": [
-    "img/snowrecon/MP-02-terrain.jpg",
     "img/snowrecon/MP-02-slope.jpg",
-    "img/snowrecon/MP-02-near.jpg",
-    "img/snowrecon/MP-02-region.jpg"
+    "img/snowrecon/MP-02-region.jpg",
+    "img/snowrecon/MP-02-terrain.jpg",
+    "img/snowrecon/MP-02-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1336,10 +1336,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 83.7/100 · 346 m vertical combined (best single parcel 205 m) · E-facing · 68.5 ha core · 90.4 ha · 3 parcels: 昆布町 585, 昆布町 574-1, 昆布町 425-1 · road 0 m (unclassified) · snow 131 cm · nearest ski Niseko Moiwa Ski Resort 6.9 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: overlaps existing Plot Swipe card B03",
    "imgs": [
-    "img/snowrecon/MP-03-terrain.jpg",
     "img/snowrecon/MP-03-slope.jpg",
-    "img/snowrecon/MP-03-near.jpg",
-    "img/snowrecon/MP-03-region.jpg"
+    "img/snowrecon/MP-03-region.jpg",
+    "img/snowrecon/MP-03-terrain.jpg",
+    "img/snowrecon/MP-03-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1413,10 +1413,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 83.3/100 · 347 m vertical combined (best single parcel 115 m) · SE-facing · 43.7 ha core · 150.3 ha · 5 parcels: 字甲斐 470, 字春日 614-1, 字春日 655, 字春日 650, 字春日 646 · road 0 m (residential) · snow 301 cm · nearest ski Kyogoku Chomin Ski Area 6.1 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: S/W aspect kept only as exceptional (big vertical + snow)",
    "imgs": [
-    "img/snowrecon/MP-04-terrain.jpg",
     "img/snowrecon/MP-04-slope.jpg",
-    "img/snowrecon/MP-04-near.jpg",
-    "img/snowrecon/MP-04-region.jpg"
+    "img/snowrecon/MP-04-region.jpg",
+    "img/snowrecon/MP-04-terrain.jpg",
+    "img/snowrecon/MP-04-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1492,10 +1492,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 82.9/100 · 297 m vertical combined (best single parcel 142 m) · E-facing · 88.8 ha core · 143.1 ha · 3 parcels: 字駒別 182, 字上久保内 276, 字駒別 183 · road 0 m (unclassified) · snow 240 cm · nearest ski Orofure Ski Area 5.7 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: overlaps Otaki-scan lot OT-02",
    "imgs": [
-    "img/snowrecon/MP-05-terrain.jpg",
     "img/snowrecon/MP-05-slope.jpg",
-    "img/snowrecon/MP-05-near.jpg",
-    "img/snowrecon/MP-05-region.jpg"
+    "img/snowrecon/MP-05-region.jpg",
+    "img/snowrecon/MP-05-terrain.jpg",
+    "img/snowrecon/MP-05-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1569,10 +1569,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 82.6/100 · 351 m vertical combined (best single parcel 167 m) · SE-facing · 130.9 ha core · 189.8 ha · 6 parcels: 字駒別 68-1, 字駒別 70-15, 字駒別 68-21, 字駒別 71, 字駒別 89, 字駒別 90 · road 0 m (unclassified) · snow 234 cm · nearest ski Orofure Ski Area 4.2 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: S/W aspect kept only as exceptional (big vertical + snow); overlaps Otaki-scan lot OT-x04",
    "imgs": [
-    "img/snowrecon/MP-06-terrain.jpg",
     "img/snowrecon/MP-06-slope.jpg",
-    "img/snowrecon/MP-06-near.jpg",
-    "img/snowrecon/MP-06-region.jpg"
+    "img/snowrecon/MP-06-region.jpg",
+    "img/snowrecon/MP-06-terrain.jpg",
+    "img/snowrecon/MP-06-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1650,10 +1650,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 82.2/100 · 380 m vertical combined (best single parcel 201 m) · SW-facing · 49.9 ha core · 140.7 ha · 5 parcels: 字初田 366-2, 字初田 366-1, 字初田 335, 字初田 366-3, 字初田 374-3 · road 0 m (residential) · snow 254 cm · nearest ski Iwanai Resort 10.2 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: S/W aspect kept only as exceptional (big vertical + snow)",
    "imgs": [
-    "img/snowrecon/MP-07-terrain.jpg",
     "img/snowrecon/MP-07-slope.jpg",
-    "img/snowrecon/MP-07-near.jpg",
-    "img/snowrecon/MP-07-region.jpg"
+    "img/snowrecon/MP-07-region.jpg",
+    "img/snowrecon/MP-07-terrain.jpg",
+    "img/snowrecon/MP-07-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1729,10 +1729,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 81.6/100 · 280 m vertical combined (best single parcel 234 m) · NE-facing · 137.4 ha core · 189.6 ha · 3 parcels: 字南久保内 96-1, 字南久保内 67, 字南久保内 111-1 · road 0 m (track) · snow 210 cm · nearest ski Orofure Ski Area 0.8 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: overlaps Otaki-scan lot OT-S1",
    "imgs": [
-    "img/snowrecon/MP-08-terrain.jpg",
     "img/snowrecon/MP-08-slope.jpg",
-    "img/snowrecon/MP-08-near.jpg",
-    "img/snowrecon/MP-08-region.jpg"
+    "img/snowrecon/MP-08-region.jpg",
+    "img/snowrecon/MP-08-terrain.jpg",
+    "img/snowrecon/MP-08-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1806,10 +1806,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 80.9/100 · 332 m vertical combined (best single parcel 234 m) · E-facing · 94.1 ha core · 118.3 ha · 3 parcels: 字奈英 831-82, 字奈英 831-61, 字奈英 831-5 · road 142 m (residential) · snow 75 cm · nearest ski Nakafurano Hokusei Ski Area 5.3 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: low snow normals (<100 cm)",
    "imgs": [
-    "img/snowrecon/MP-09-terrain.jpg",
     "img/snowrecon/MP-09-slope.jpg",
-    "img/snowrecon/MP-09-near.jpg",
-    "img/snowrecon/MP-09-region.jpg"
+    "img/snowrecon/MP-09-region.jpg",
+    "img/snowrecon/MP-09-terrain.jpg",
+    "img/snowrecon/MP-09-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1883,10 +1883,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 80.9/100 · 317 m vertical combined (best single parcel 259 m) · N-facing · 102.6 ha core · 132.6 ha · 5 parcels: 浜益区群別 984-1, 浜益区幌 466-1, 浜益区幌 985-1, 浜益区幌 1002, 浜益区幌 406-5 · road 0 m (residential) · snow 251 cm · nearest ski Mashike Choei Shokanbetsudake Ski Area 21.0 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0%",
    "imgs": [
-    "img/snowrecon/MP-10-terrain.jpg",
     "img/snowrecon/MP-10-slope.jpg",
-    "img/snowrecon/MP-10-near.jpg",
-    "img/snowrecon/MP-10-region.jpg"
+    "img/snowrecon/MP-10-region.jpg",
+    "img/snowrecon/MP-10-terrain.jpg",
+    "img/snowrecon/MP-10-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -1960,10 +1960,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 80.1/100 · 297 m vertical combined (best single parcel 220 m) · NW-facing · 78.5 ha core · 97.1 ha · 3 parcels: 字水上 247, 字水上 239-1, 字水上 245-2 · road 0 m (unclassified) · snow 136 cm · nearest ski Chisennupri 9.6 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.07% · Note: overlaps existing Plot Swipe card E01-02; 道有林 boundary sliver 0.07% (0.07 ha), treated as clean",
    "imgs": [
-    "img/snowrecon/MP-12-terrain.jpg",
     "img/snowrecon/MP-12-slope.jpg",
-    "img/snowrecon/MP-12-near.jpg",
-    "img/snowrecon/MP-12-region.jpg"
+    "img/snowrecon/MP-12-region.jpg",
+    "img/snowrecon/MP-12-terrain.jpg",
+    "img/snowrecon/MP-12-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2038,10 +2038,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 79.9/100 · 304 m vertical combined (best single parcel 234 m) · E-facing · 102.8 ha core · 122.2 ha · 3 parcels: 字立川 4-1, 字立川 3, 字立川 7 · road 139 m (track) · snow 132 cm · nearest ski Niseko Moiwa Ski Resort 8.4 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.03% · Note: overlaps existing Plot Swipe card B03; 道有林 boundary sliver 0.03% (0.04 ha), treated as clean",
    "imgs": [
-    "img/snowrecon/MP-13-terrain.jpg",
     "img/snowrecon/MP-13-slope.jpg",
-    "img/snowrecon/MP-13-near.jpg",
-    "img/snowrecon/MP-13-region.jpg"
+    "img/snowrecon/MP-13-region.jpg",
+    "img/snowrecon/MP-13-terrain.jpg",
+    "img/snowrecon/MP-13-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2116,10 +2116,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 79.4/100 · 296 m vertical combined (best single parcel 137 m) · N-facing · 41.7 ha core · 57.6 ha · 6 parcels: 音江町 字音江 886, 音江町 字音江 888, 音江町 字音江 963, 音江町 字音江 968-1, 音江町 字国見 777, 音江町 字国見 784 · road 0 m (track) · snow 205 cm · nearest ski Kamui Ski Links 7.2 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: overlaps existing Plot Swipe card PF-195",
    "imgs": [
-    "img/snowrecon/MP-14-terrain.jpg",
     "img/snowrecon/MP-14-slope.jpg",
-    "img/snowrecon/MP-14-near.jpg",
-    "img/snowrecon/MP-14-region.jpg"
+    "img/snowrecon/MP-14-region.jpg",
+    "img/snowrecon/MP-14-terrain.jpg",
+    "img/snowrecon/MP-14-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2196,10 +2196,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 77.8/100 · 332 m vertical combined (best single parcel 166 m) · NE-facing · 30.9 ha core · 51.4 ha · 6 parcels: 名駒町 477-3, 名駒町 462-2, 名駒町 478, 名駒町 477-6, 名駒町 462-1, 名駒町 461-1 · road 0 m (track) · snow 243 cm · nearest ski Suttsu Town Ski Area 13.6 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0%",
    "imgs": [
-    "img/snowrecon/MP-15-terrain.jpg",
     "img/snowrecon/MP-15-slope.jpg",
-    "img/snowrecon/MP-15-near.jpg",
-    "img/snowrecon/MP-15-region.jpg"
+    "img/snowrecon/MP-15-region.jpg",
+    "img/snowrecon/MP-15-terrain.jpg",
+    "img/snowrecon/MP-15-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2274,10 +2274,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 77.7/100 · 273 m vertical combined (best single parcel 230 m) · N-facing · 154.9 ha core · 256.7 ha · 3 parcels: 字羽帯 60-1, 字羽帯南五線 146, 字羽帯 112-1 · road 0 m (track) · snow 117 cm · nearest ski Shintokuyama 12.5 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: overlaps existing Plot Swipe card W7-03",
    "imgs": [
-    "img/snowrecon/MP-16-terrain.jpg",
     "img/snowrecon/MP-16-slope.jpg",
-    "img/snowrecon/MP-16-near.jpg",
-    "img/snowrecon/MP-16-region.jpg"
+    "img/snowrecon/MP-16-region.jpg",
+    "img/snowrecon/MP-16-terrain.jpg",
+    "img/snowrecon/MP-16-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2351,10 +2351,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 76.6/100 · 332 m vertical combined (best single parcel 284 m) · NW-facing · 41.2 ha core · 51.9 ha · 4 parcels: 三石福畑 214-55, 三石福畑 212-4, 三石福畑 214-38, 三石福畑 214-37 · road 145 m (secondary) · snow 40 cm · nearest ski Hakugindai Ski Area 60.4 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: low snow normals (<100 cm)",
    "imgs": [
-    "img/snowrecon/MP-17-terrain.jpg",
     "img/snowrecon/MP-17-slope.jpg",
-    "img/snowrecon/MP-17-near.jpg",
-    "img/snowrecon/MP-17-region.jpg"
+    "img/snowrecon/MP-17-region.jpg",
+    "img/snowrecon/MP-17-terrain.jpg",
+    "img/snowrecon/MP-17-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2429,10 +2429,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 76.3/100 · 267 m vertical combined (best single parcel 121 m) · NW-facing · 43.3 ha core · 62.5 ha · 6 parcels: 大滝区愛地町 320-1, 大滝区愛地町 324, 大滝区愛地町 344, 大滝区愛地町 322, 大滝区愛地町 318, 大滝区愛地町 250 · road 0 m (track) · snow 190 cm · nearest ski Nakayamatoge Ski Area 9.0 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: overlaps Otaki-scan lot OT-10",
    "imgs": [
-    "img/snowrecon/MP-18-terrain.jpg",
     "img/snowrecon/MP-18-slope.jpg",
-    "img/snowrecon/MP-18-near.jpg",
-    "img/snowrecon/MP-18-region.jpg"
+    "img/snowrecon/MP-18-region.jpg",
+    "img/snowrecon/MP-18-terrain.jpg",
+    "img/snowrecon/MP-18-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2509,10 +2509,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 76.2/100 · 290 m vertical combined (best single parcel 177 m) · E-facing · 39.1 ha core · 58.3 ha · 6 parcels: 字豊平 481, 字豊平 419-1, 字豊平 419-2, 字豊平 419-5, 字豊平 419-4, 字豊平 419-3 · road 138 m (secondary) · snow 258 cm · nearest ski Suttsu Town Ski Area 17.5 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0%",
    "imgs": [
-    "img/snowrecon/MP-19-terrain.jpg",
     "img/snowrecon/MP-19-slope.jpg",
-    "img/snowrecon/MP-19-near.jpg",
-    "img/snowrecon/MP-19-region.jpg"
+    "img/snowrecon/MP-19-region.jpg",
+    "img/snowrecon/MP-19-terrain.jpg",
+    "img/snowrecon/MP-19-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2587,10 +2587,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 75.9/100 · 251 m vertical combined (best single parcel 148 m) · E-facing · 56.6 ha core · 83.4 ha · 3 parcels: 字千走 362-1, 字千走 313-2, 字千走 311-26 · road 2 m (tertiary) · snow 244 cm · nearest ski Suttsu Town Ski Area 21.0 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0%",
    "imgs": [
-    "img/snowrecon/MP-20-terrain.jpg",
     "img/snowrecon/MP-20-slope.jpg",
-    "img/snowrecon/MP-20-near.jpg",
-    "img/snowrecon/MP-20-region.jpg"
+    "img/snowrecon/MP-20-region.jpg",
+    "img/snowrecon/MP-20-terrain.jpg",
+    "img/snowrecon/MP-20-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
@@ -2662,10 +2662,10 @@
    "t": "Terrain candidate (no ask)",
    "desc": "Multi-parcel assembly · SnowRecon 75.5/100 · 321 m vertical combined (best single parcel 259 m) · E-facing · 149.9 ha core · 202.7 ha · 4 parcels: 字野深 586-1, 字野深 585-1, 字野深 573-1, 字野深 585-3 · road 0 m (residential) · snow 51 cm · nearest ski Hakugindai Ski Area 51.1 km · Forest: 国有林 0% · 保安林 0% · 道有林 0.0% · Note: overlaps existing Plot Swipe card HR4-06 (clearable list); low snow normals (<100 cm)",
    "imgs": [
-    "img/snowrecon/MP-21-terrain.jpg",
     "img/snowrecon/MP-21-slope.jpg",
-    "img/snowrecon/MP-21-near.jpg",
-    "img/snowrecon/MP-21-region.jpg"
+    "img/snowrecon/MP-21-region.jpg",
+    "img/snowrecon/MP-21-terrain.jpg",
+    "img/snowrecon/MP-21-near.jpg"
    ],
    "alpine": true,
    "foreign_friction": 0,
