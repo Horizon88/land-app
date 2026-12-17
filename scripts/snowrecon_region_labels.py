@@ -233,9 +233,9 @@ def draw_banner(im, box, pid, place):
 # including its blue marker, and stop it short of that bar.
 SKI_REDRAW = {
     "N44-04": {
-        "text": "Ski: Kokusetu Horotachi Ski Area · 14.1 km",
+        "text": "Ski: Kokusetsu Horotachi Ski Area · 14.1 km",
         "body": (370, 546, 700, 584),
-        "tail": (640, 546, 790, 584),
+        "tail": (640, 546, 960, 598),
         "dot": (414, 561, 7),
         "at": (360, 512),
     },
@@ -256,29 +256,25 @@ def erase_rect(src, base, out, rect, inset):
                 op[x, y] = bp[x, y]
 
 
-def _thick_dark(sp, x, y):
-    """True when a pixel sits in the scale bar's solid gray, not a one-pixel pill border."""
-    n = 0
-    for yy in range(y - 2, y + 3):
-        for xx in range(x - 2, x + 3):
-            r, g, b = sp[xx, yy]
-            if r < 90 and g < 90 and b < 100 and abs(b - r) < 18 and abs(g - r) < 18:
-                n += 1
-    return n >= 8
-
-
-def restore_scale(src, base, out, rect):
-    """Drop the ski pill off the scale bar, then put the bar and its 10 km caption back."""
-    sp, bp, op = src.load(), base.load(), out.load()
+def clear_rect(base, out, rect):
     x0, y0, x1, y1 = rect
-    for y in range(max(2, y0), min(H - 2, y1)):
-        for x in range(max(2, x0), min(W - 2, x1)):
-            r, g, b = sp[x, y]
-            neutral = abs(b - r) < 18 and abs(g - r) < 18
-            dark = r < 90 and neutral and _thick_dark(sp, x, y)
-            white = r > 220 and g > 220 and b > 220 and neutral
-            on_line = white and (_thick_dark(sp, x, y - 2) or _thick_dark(sp, x, y + 2))
-            op[x, y] = sp[x, y] if dark or on_line else bp[x, y]
+    out.paste(base.crop((x0, y0, x1, y1)), (x0, y0))
+
+
+def draw_scale(draw):
+    """The 10 km bar from the original N44-04 slide: gray backing, both ticks, caption.
+
+    The left tick sits at x=757. Clearing the old ski pill had dropped the gray
+    behind that tick and the first 33 px of the white line.
+    """
+    gray = (115, 115, 115)
+    white = (255, 255, 255)
+    draw.rectangle((751, 558, 946, 586), fill=gray)
+    draw.line((757, 578, 941, 578), fill=white, width=3)
+    draw.line((757, 571, 757, 586), fill=white, width=3)
+    draw.line((940, 571, 940, 586), fill=white, width=3)
+    font = ImageFont.truetype(FONT_BOLD, 16)
+    draw.text((848, 562), "10 km", font=font, fill=white, anchor="ma")
 
 
 def place_box(size, strategy, banner, inset, scale, occupied):
@@ -329,10 +325,12 @@ def repair(pid, card, src_path):
     ski = SKI_REDRAW.get(pid)
     if ski:
         erase_rect(src, base, out, ski["body"], None)
-        restore_scale(src, base, out, ski["tail"])
+        clear_rect(base, out, ski["tail"])
     # The banner is reserved chrome. Redraw it so text that crossed it is gone.
     draw_banner(out, banner, pid, BANNER_PLACE[pid])
     draw = ImageDraw.Draw(out)
+    if ski:
+        draw_scale(draw)
     font = ImageFont.truetype(FONT, 15)
     occupied = []
     if ski:
@@ -370,11 +368,47 @@ def repair(pid, card, src_path):
     return out, score, banner, occupied
 
 
+def _pill_pixel(rgb):
+    r, g, b = rgb
+    cream = r > 220 and g > 190 and b < 210 and r - b > 25
+    ink = 25 < r < 110 and g < 90 and b < 70
+    border = r < 45 and g < 45 and b < 45
+    return cream or ink or border
+
+
+def nudge_mp07(card, path):
+    """Drop the Iwanai distance pill so the banner no longer covers its top-right."""
+    src = Image.open(path).convert("RGB")
+    frame, pad = basemap(card["lat"], card["lon"])
+    base, score = align(src, frame, pad)
+    out = src.copy()
+    sp, bp, op = src.load(), base.load(), out.load()
+    # Only the pill. Banner letters stay. Where the pill sat on the banner,
+    # copy the banner from just above the pill.
+    for y in range(58, 94):
+        for x in range(630, 810):
+            if not _pill_pixel(sp[x, y]):
+                continue
+            # Flat banner gray. Copying a nearby row smears the place-name glyphs.
+            on_banner = x > 700 and y < 72
+            op[x, y] = (75, 75, 75) if on_banner else bp[x, y]
+    text = "Iwanai · 15.3 km"
+    font = ImageFont.truetype(FONT, 15)
+    tw, th = pill_size(text, font)
+    box = (648, 76, 648 + tw, 76 + th)
+    draw_pill(ImageDraw.Draw(out), box, text, "town")
+    out.save(path, "JPEG", quality=82, optimize=True, progressive=True)
+    print(f"MP-07 align {score:.1f} label {box}", flush=True)
+
+
 def main():
     import sys
 
     decks = {c["snowrecon_id"]: c for c in json.load(open(DECKS, encoding="utf-8"))["cards"]}
     want = sys.argv[1:] or list(COVERED)
+    if "MP-07" in want:
+        nudge_mp07(decks["MP-07"], os.path.join(OUT_DIR, "MP-07-region.jpg"))
+        want = [pid for pid in want if pid != "MP-07"]
     for pid in want:
         path = os.path.join(OUT_DIR, f"{pid}-region.jpg")
         im, score, banner, boxes = repair(pid, decks[pid], path)
