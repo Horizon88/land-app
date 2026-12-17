@@ -1236,7 +1236,12 @@
             "sold as-is; 7,800 sf lower level unfinished",
             "no water or mountain view"
         ],
-        "source": "Instagram @ig_mansions · Coldwell Banker MLS 12708589 (agent Jane Lee)"
+        "source": "Instagram @ig_mansions · Coldwell Banker MLS 12708589 (agent Jane Lee)",
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 285,
+        "prom_m": -4,
+        "view_score": 0
     },
     {
         "code": "BZ-G9Z2N6",
@@ -1283,7 +1288,12 @@
             "acreage differs between listings (511 / 550 / 577)"
         ],
         "foreign_note": "Belize: foreigners can own freehold land like citizens; transfer tax ~8% for non-citizens.",
-        "source": "Instagram @privateislandsinc · Vista Real Estate BILIS1385 (Hugo Moguel, +501 610-1404, findyours@vistabelize.com)"
+        "source": "Instagram @privateislandsinc · Vista Real Estate BILIS1385 (Hugo Moguel, +501 610-1404, findyours@vistabelize.com)",
+        "view_deg": 360,
+        "view_near_km": 0.66,
+        "elev_m": 6,
+        "prom_m": 8,
+        "view_score": 63
     },
     {
         "code": "US-BP1VPZ",
@@ -1339,7 +1349,12 @@
             "no ski lift nearby: Snowy Range ski area ~1 h, Steamboat 82 mi",
             "map pin approximate (Pelton Creek area)"
         ],
-        "source": "Instagram @ranchesofthewest · Mason & Morse Ranch Co. listing 3832 (James Rinehart, 307-760-3800)"
+        "source": "Instagram @ranchesofthewest · Mason & Morse Ranch Co. listing 3832 (James Rinehart, 307-760-3800)",
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 2729,
+        "prom_m": 4,
+        "view_score": 0
     },
     {
         "code": "GB-DCYXF3",
@@ -1390,7 +1405,12 @@
             "offers over £9M (~$12M); Scotland's land tax (LBTT) adds ~12% (+8% if it's an extra home)",
             "a working estate business with tenants and staff, and a listed building with costly upkeep"
         ],
-        "source": "Instagram @mega_mansions · Savills Edinburgh EDR240042"
+        "source": "Instagram @mega_mansions · Savills Edinburgh EDR240042",
+        "view_deg": 90,
+        "view_near_km": 1.68,
+        "elev_m": 32,
+        "prom_m": 2,
+        "view_score": 36
     },
     {
         "code": "NZ-YNEFYZ",
@@ -1440,7 +1460,12 @@
             "boat access only; land area not stated; the waterfront structures are shared"
         ],
         "foreign_note": "New Zealand: overseas persons generally can't buy residential land without Overseas Investment Office consent (NZ/Australian citizens and NZ residence-class visa holders are exempt). No stamp duty; no general capital gains tax (bright-line test applies to quick resales).",
-        "source": "Instagram @oneroofnz · Bayleys Marlborough #4137301 (agent Jeremy Ryan, 021 485 565) · @thepoint_blackwoodbay"
+        "source": "Instagram @oneroofnz · Bayleys Marlborough #4137301 (agent Jeremy Ryan, 021 485 565) · @thepoint_blackwoodbay",
+        "view_deg": 215,
+        "view_near_km": 0.17,
+        "elev_m": 28,
+        "prom_m": 24,
+        "view_score": 80
     },
     {
         "code": "JP-CA84DT",
@@ -1495,7 +1520,12 @@
             "Price shown in USD by Mokomoko at their exchange rate; confirm it is still listed"
         ],
         "foreign_note": "Japan: no restrictions on foreign ownership of land or houses.",
-        "source": "Mokomoko (ex-AkiyaMart), seen on Instagram @mokomoko.japan"
+        "source": "Mokomoko (ex-AkiyaMart), seen on Instagram @mokomoko.japan",
+        "view_deg": 25,
+        "view_near_km": 1.56,
+        "elev_m": 108,
+        "prom_m": -30,
+        "view_score": 29
     },
     {
         "code": "BL-E0RXDP",
@@ -1547,7 +1577,12 @@
             "Map pin is approximate (Lurin); the exact address is withheld"
         ],
         "foreign_note": "Saint-Barthélemy (French overseas collectivity): no restrictions on foreign buyers.",
-        "source": "Barnes St-Barth, seen on Instagram @barnesrealty"
+        "source": "Barnes St-Barth, seen on Instagram @barnesrealty",
+        "view_deg": 180,
+        "view_near_km": 1.96,
+        "elev_m": 177,
+        "prom_m": 169,
+        "view_score": 55
     },
     {
         "code": "US-TZ192R",
@@ -1595,7 +1630,12 @@
             "Map pin is approximate (Marsh Creek / Land Creek bowl south of Albion): ask the broker for the parcel map"
         ],
         "foreign_note": "USA: no federal limit on foreign ownership; AFIDA filing for agricultural land.",
-        "source": "Mirr Ranch Group (broker Chris Corroon)"
+        "source": "Mirr Ranch Group (broker Chris Corroon)",
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 1659,
+        "prom_m": -54,
+        "view_score": 0
     },
     {
         "code": "TH-SSKY0K",
@@ -1644,7 +1684,11 @@
         "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
         "source": "FazWaz U5661911 (private owner), checked 2026-12-07",
         "pressure": 0,
-        "pressure_why": []
+        "pressure_why": [],
+        "view_deg": 145,
+        "view_near_km": 0.75,
+        "prom_m": 215,
+        "view_score": 74
     },
     {
         "code": "JP-98D9KM",
@@ -1713,7 +1757,12 @@
             "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/recent_revised/gaitamehou_20260220.html",
             "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/real_property/seido_gaiyo.html",
             "https://www.cao.go.jp/tochi-chosa/doc/kokuji-91-1.pdf"
-        ]
+        ],
+        "view_deg": 70,
+        "view_near_km": 2.8,
+        "elev_m": 119,
+        "prom_m": 18,
+        "view_score": 30
     },
     {
         "code": "JP-B8RG6F",
@@ -1781,7 +1830,12 @@
             "https://www.jiji.com/jc/article?k=2026112400624&g=pol&m=rss",
             "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/recent_revised/gaitamehou_20260220.html",
             "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/real_property/seido_gaiyo.html"
-        ]
+        ],
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 214,
+        "prom_m": 46,
+        "view_score": 7
     },
     {
         "code": "JP-ZE27KF",
@@ -1849,7 +1903,12 @@
             "https://hirossl.com/keigennr90331/",
             "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_08.html",
             "https://www.tax.metro.tokyo.lg.jp/kazei/real_estate/kotei_tosi"
-        ]
+        ],
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 686,
+        "prom_m": -79,
+        "view_score": 0
     },
     {
         "code": "JP-AW1X01",
@@ -1915,7 +1974,12 @@
             "https://hirossl.com/keigennr90331/",
             "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_08.html",
             "https://www.tax.metro.tokyo.lg.jp/kazei/real_estate/kotei_tosi"
-        ]
+        ],
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 1251,
+        "prom_m": -24,
+        "view_score": 0
     },
     {
         "code": "JP-7SZB9S",
@@ -1981,7 +2045,12 @@
             "https://www.jiji.com/jc/article?k=2026112400624&g=pol&m=rss",
             "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/recent_revised/gaitamehou_20260220.html",
             "https://www.mof.go.jp/policy/international_policy/gaitame_kawase/real_property/seido_gaiyo.html"
-        ]
+        ],
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 169,
+        "prom_m": 2,
+        "view_score": 0
     },
     {
         "code": "JP-K18JR3",
@@ -2045,7 +2114,12 @@
             "https://hirossl.com/keigennr90331/",
             "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_08.html",
             "https://www.tax.metro.tokyo.lg.jp/kazei/real_estate/kotei_tosi"
-        ]
+        ],
+        "view_deg": 0,
+        "view_near_km": null,
+        "elev_m": 66,
+        "prom_m": 5,
+        "view_score": 0
     },
     {
         "code": "FJ-15K9R3",
@@ -2115,7 +2189,12 @@
             "https://paclii.org/fj/legis/num_act/ia2021152",
             "https://www.fijivillage.com/news/Foreign-investors-to-no-longer-require-a-foreign-investment-registration-certificate-from-August-1st-48rx5f/",
             "https://investmentfiji.org.fj/investment-opportunities/faqs"
-        ]
+        ],
+        "view_deg": 360,
+        "view_near_km": 0.15,
+        "elev_m": 5,
+        "prom_m": 5,
+        "view_score": 55
     },
     {
         "code": "TH-25B0D8",
@@ -2168,7 +2247,11 @@
         "pressure_why": [
             "listed by 2 agencies",
             "25% of the area's price per m²"
-        ]
+        ],
+        "view_deg": 185,
+        "view_near_km": 0.08,
+        "prom_m": 3,
+        "view_score": 66
     },
     {
         "code": "TH-Q3D6W9",
@@ -2223,7 +2306,12 @@
         "pressure": 8,
         "pressure_why": [
             "listed by 2 agencies"
-        ]
+        ],
+        "view_deg": 270,
+        "view_near_km": 0.23,
+        "elev_m": 90,
+        "prom_m": 90,
+        "view_score": 55
     },
     {
         "code": "TH-X8TGJP",
@@ -2269,6 +2357,11 @@
         "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
         "source": "Facebook group post 3221304194886977 (shared by family 2026-12-16), checked 2026-12-16",
         "pressure": 0,
-        "pressure_why": []
+        "pressure_why": [],
+        "view_deg": 55,
+        "view_near_km": 2.19,
+        "elev_m": 37,
+        "prom_m": -74,
+        "view_score": 38
     }
 ]
