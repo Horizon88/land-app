@@ -51,6 +51,11 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
+if __package__:
+    from .view_fields import VIEW_CARRY
+else:
+    from view_fields import VIEW_CARRY
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 CACHE = os.path.join(ROOT, "data", "pacific_tax_haven_cache.json")
@@ -58,8 +63,8 @@ UA = "Mozilla/5.0 (compatible; land-app research; +https://horizon88.github.io/l
 TIMEOUT, RETRIES, MIN_GAP, REFRESH_DAYS, MAX_NEW, KEEP_SHARE = 30, 2, 1.5, 14, 60, 0.5
 # USD per unit, mid-market mid-December 2026 (VUV ~120/USD, FJD ~2.3/USD), rounded.
 FX = {"USD": 1.0, "VUV": 1 / 120, "FJD": 0.43, "AUD": 0.64, "NZD": 0.57, "EUR": 1.08}
-CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
+CARRY = VIEW_CARRY + ("v", "price_drops", "total_drop_pct", "distress", "distress_breakdown", "code", "warn",
+                      "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = {
     "Panama": ("Panama: territorial tax - foreign-source income untaxed; no tax on foreign dividends/interest. "
                "Foreigners can hold titled freehold in their own name or via a company; restrictions within 10 km "

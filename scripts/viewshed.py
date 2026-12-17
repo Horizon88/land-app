@@ -5,10 +5,10 @@ nothing; a hillside 2 km up can see the whole bay. For each candidate listing
 this casts 72 sight lines (every 5°) over open terrain-elevation tiles (AWS
 Terrain Tiles, terrarium encoding, zoom 11 ≈ 55-75 m/px) and asks, per line,
 whether water is visible over the terrain within 7 km from an observer 8 m
-above ground (a 2-storey window). Water = sea (elevation ≤ 0.5 m) or, in Austria,
-a lake surface (flat at the lake's own level). Bare-earth tiles read ~0-1 m on
-flat coastal plains, so when coast_km > 0.3 a ≤0.5 m pixel nearer than
-coast_km − 0.15 km is land, not sea (else inland suburbs look like open ocean).
+above ground (a 2-storey window). Sea pixels must be ≤ 0.5 m and on the ocean
+side of the Natural Earth coastline. Austrian lakes use their own outlines and
+water levels. A null coast_km means beyond 50 km, while an absent distance
+leaves the coastline mask as the sole geographic test for sea.
 Each line also counts as "panorama" when nothing within 1 km rises > ~2° above
 eye level and it looks down onto ground ≥ 100 m below the eye (ridges, alps).
 A lot counts as flat (score capped) only when the ground within 1 km varies by
@@ -25,7 +25,7 @@ Writes onto each row:
   prom_m       elevation above the median of the surrounding 1.5 km
   pano_deg     degrees of horizon with an open, downhill sightline (mountain panorama)
   relief_m     highest minus lowest ground within 1 km (local relief; flat-lot test)
-  view_v       2 = computed with the coast-masked water rule (absent on older rows)
+  view_v       3 = sea checked against the coastline at each sample
   view_retry   retry an incomplete measurement or invalid legacy water claim
   view_score   0-100: max(water view, prominence/elevation/panorama) + listing text
                + photo reviews; flat lots (relief < 30 m, see flat_lot) > 0.3 km from the sea cap at 35
@@ -35,6 +35,7 @@ Usage: python3 scripts/viewshed.py [--missing|--rescore] [docs/listings.json] [d
 import json, math, os, re, stat, subprocess, sys, tempfile, threading
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 import numpy as np
 from PIL import Image
 
@@ -156,22 +157,66 @@ def lake_mask(x, y):
     _masks[(x, y)] = mask
     return mask
 
+# ---- Ocean: use the same cached Natural Earth lines as global_distances ----
+@lru_cache(maxsize=1)
+def coast_edges():
+    if __package__:
+        from . import global_distances as geo
+    else:
+        import global_distances as geo
+    with open(geo.fetch(geo.COAST_URL, "ne_10m_coastline.geojson")) as f:
+        features = json.load(f)["features"]
+    edges = []
+    for feature in features:
+        g = feature["geometry"]
+        lines = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+        for line in lines:
+            pts = np.asarray(line)[:, :2]
+            edges.append(np.column_stack((pts[:-1], pts[1:])))
+    return np.concatenate(edges).T
+
+@lru_cache(maxsize=256)
+def sea_mask(x, y):
+    """Classify DEM pixel centres by counting crossings north to the open Arctic."""
+    n = 2 ** Z
+    px = (np.arange(256) + 0.5) / 256
+    lon = (x + px) / n * 360 - 180
+    lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (y + px) / n))))
+    x0, y0, x1, y1 = coast_edges()
+    # Include distant crossings too. A tile can be entirely inland.
+    keep = (np.minimum(x0, x1) <= lon[-1]) & (np.maximum(x0, x1) > lon[0])
+    x0, y0, x1, y1 = x0[keep], y0[keep], x1[keep], y1[keep]
+    mask = np.empty((256, 256), dtype=bool)
+    for col, meridian in enumerate(lon):
+        # Half-open intervals count shared vertices once and skip parallel edges.
+        hit = (x0 > meridian) != (x1 > meridian)
+        t = (meridian - x0[hit]) / (x1[hit] - x0[hit])
+        crossings = np.sort(y0[hit] + t * (y1[hit] - y0[hit]))
+        mask[:, col] = (len(crossings) - np.searchsorted(crossings, lat)) % 2 == 0
+    return mask
+
+def at_sea(fx, fy):
+    x, y = int(fx), int(fy)
+    return sea_mask(x, y)[int((fy - y) * 256), int((fx - x) * 256)]
+
 COAST_PAD_KM = 0.15     # slack on coast_km (coastline vector vs DEM pixel edge)
 PANO_DROP_M = 100.0     # a sight line "opens" when it looks down onto ground this far below the eye
 PANO_NEAR_M = 1000.0    # ... and nothing within this range rises more than PANO_BLOCK above eye level
 PANO_BLOCK = 0.035      # ~2°
 RELIEF_R_M = 1000.0     # radius for relief_m
-VIEW_V = 2              # rows computed with the coast-masked water rule + panorama
+VIEW_V = 3
+UNKNOWN_COAST = object()  # no distance field, unlike the explicit null beyond 50 km
 
 def inland_m(coast_km):
     """Radius (m) around the pin inside which a ≤0.5 m pixel is flat land, not sea.
     Bare-earth tiles read ~0-1 m on flat coastal plains, so `e <= 0.5` alone turns
     inland suburbs into open ocean; the coastline can't be nearer than coast_km."""
-    if coast_km is None or coast_km <= 0.3: return 0.0      # beachfront: trust the DEM
+    if coast_km is None: return math.inf
+    if coast_km is UNKNOWN_COAST or coast_km <= 0.3: return 0.0
     return max(0.0, (coast_km - COAST_PAD_KM) * 1000)
 
-def viewshed(lat, lon, cf, coast_km=None, elev_fn=None, mpp=None):
-    """elev_fn(fx, fy) and mpp (metres/pixel) are injectable for tests."""
+def viewshed(lat, lon, cf, coast_km=UNKNOWN_COAST, elev_fn=None, mpp=None, sea_fn=at_sea):
+    """Terrain, metres/pixel and the ocean mask are injectable for offline tests."""
     elev_at = elev_fn or elev
     fx0, fy0 = tile_xy(lat, lon)
     e0 = elev_at(fx0, fy0)
@@ -197,17 +242,18 @@ def viewshed(lat, lon, cf, coast_km=None, elev_fn=None, mpp=None):
             if d <= RELIEF_R_M: lo = min(lo, e); hi = max(hi, e)
             curv = d * d / (2 * 6371000) * 0.87
             ang = (e - curv - eye) / d
-            water = e <= 0.5 and d >= land_r                       # flat land short of the coastline isn't sea
-            if not water and use_lakes:
-                tx, ty = int(fx), int(fy)
-                mask = lake_mask(tx, ty)
-                if mask is None: return None
-                lv = mask[min(255, int((fy - ty) * 256)), min(255, int((fx - tx) * 256))]
-                water = bool(lv == lv and abs(e - lv) < 2.0)      # inside the outline AND at the water's level
             visible = ang >= best - 1e-4
-            if water and visible and not seen:
-                seen = True
-                if near is None or d < near * 1000: near = d / 1000
+            if visible and not seen:
+                water = e <= 0.5 and d >= land_r and sea_fn(fx, fy)
+                if not water and use_lakes:
+                    tx, ty = int(fx), int(fy)
+                    mask = lake_mask(tx, ty)
+                    if mask is None: return None
+                    lv = mask[min(255, int((fy - ty) * 256)), min(255, int((fx - tx) * 256))]
+                    water = bool(lv == lv and abs(e - lv) < 2.0)  # inside the outline and at the water's level
+                if water:
+                    seen = True
+                    if near is None or d < near * 1000: near = d / 1000
             if d <= PANO_NEAR_M: near_block = max(near_block, ang)
             elif visible and not drop and eye - e >= PANO_DROP_M: drop = True   # looking down over open ground
             if ang > best: best = ang
@@ -235,11 +281,14 @@ def invalid_water(r, v=None):
     Austrian lake pixels were matched to lake outlines independently of the coast.
     """
     if v is None: v = r
-    if (v.get("view_v") or 0) >= VIEW_V or r.get("cf") == "Austria":
-        return False
-    coast = r.get("coast_km")
-    if coast is None or coast <= 0.3: return False
     near = v.get("view_near_km")
+    if not v.get("view_deg") and near is None: return False
+    if r.get("cf") == "Austria": return False
+    coast = r.get("coast_km", UNKNOWN_COAST)
+    if coast is None: return True
+    if (v.get("view_v") or 0) >= VIEW_V: return False
+    if coast is UNKNOWN_COAST: return True
+    if coast <= 0.3: return False
     flat = v.get("elev_m") is not None and v["elev_m"] <= 2 and (v.get("prom_m") or 0) <= 5
     return (near is not None and near * 1000 < inland_m(coast)) or (flat and bool(v.get("view_deg")))
 
@@ -248,7 +297,7 @@ def flat_lot(r, v, water):
     is ~0 on an even slope, so a hillside is told apart by local relief or, on rows
     measured before relief_m, by an open panorama or by seeing water from up high."""
     coast = r.get("coast_km")
-    if not v or coast is None or coast <= 0.3: return False
+    if not v or (coast is not None and coast <= 0.3): return False
     if r.get("cf") == "Austria" and v.get("view_near_km") is not None: return False
     if (v.get("prom_m") or 0) >= FLAT_PROM_M or (v.get("pano_deg") or 0) >= FLAT_PANO_DEG: return False
     if v.get("relief_m") is not None: return v["relief_m"] < FLAT_RELIEF_M
@@ -361,7 +410,7 @@ def main(files):
         rows.sort(key=lambda r: tuple(int(c) for c in tile_xy(r["lat"], r["lon"])))
         measured = []
         for r in rows:
-            v = viewshed(r["lat"], r["lon"], r.get("cf"), r.get("coast_km"))
+            v = viewshed(r["lat"], r["lon"], r.get("cf"), r.get("coast_km", UNKNOWN_COAST))
             if v is None:
                 if invalid_water(r):
                     withdraw_water(r)

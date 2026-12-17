@@ -31,6 +31,11 @@ from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
+if __package__:
+    from .view_fields import VIEW_CARRY
+else:
+    from view_fields import VIEW_CARRY
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 NOCOORDS_PATH = os.path.join(ROOT, "docs", "listings_nocoords_high_signal.json")
@@ -41,7 +46,7 @@ SQM_PER_ACRE = 4046.86
 SQM_PER_TSUBO = 3.30579
 MIN_KEEP_RATIO = 0.5
 DISTANCES = {"coast_km", "ski_km", "ski_r", "ski_lifts"}
-PIN_FIELDS = DISTANCES | {"view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "loc_approx"}
+PIN_FIELDS = DISTANCES | set(VIEW_CARRY) | {"v", "loc_approx"}
 URL_FIELDS = {"price_drops", "total_drop_pct", "days_on_market", "distress", "distress_breakdown", "code", "warn"}
 FOREIGN = {
     "Italy": "Italy: non-EU buyers should check reciprocity and residency rules with a notary. "
