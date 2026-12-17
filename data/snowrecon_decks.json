@@ -1,6 +1,7 @@
 {
  "built": "2026-12-17",
- "note": "North-of-44 and multi-parcel cards. snowrecon_merge.py appends these rows. No owner names.",
+ "note": "North-of-44 and multi-parcel cards. snowrecon_merge.py rewrites these rows. To retire a card, omit it from cards and list its snowrecon_id in retire. No owner names.",
+ "retire": [],
  "cards": [
   {
    "tp": "land",
