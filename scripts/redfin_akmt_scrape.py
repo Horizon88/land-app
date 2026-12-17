@@ -71,4 +71,4 @@ REGIONS = [
 if __name__ == "__main__":
     rf.REGIONS = REGIONS
     rf.OUT = "/tmp/redfin_akmt.json"
-    rf.main(sys.argv[1:])
+    sys.exit(rf.main(sys.argv[1:]))   # 2 when a fetch failed; callers must see it

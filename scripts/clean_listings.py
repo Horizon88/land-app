@@ -24,6 +24,7 @@ Idempotent: safe to re-run. Prints a summary of what changed.
 """
 import json, re, sys
 from collections import Counter
+from rank_listings import write_ranked
 
 PATH = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'docs', 'listings.json')
 
@@ -90,6 +91,9 @@ fixed = Counter()
 keep = []
 for r in d:
     usd = r.get('usd') or 0
+    # Source checks throughout cleanup expect a string.
+    if 'rb' in r and not isinstance(r['rb'], str):
+        r.pop('rb')
     # abandoned-ski rows and SnowRecon terrain candidates are not priced
     # listings — they legitimately carry no ask
     rb = r.get('rb', '') or ''
@@ -387,7 +391,7 @@ for r in d:
     if isinstance(r.get('r'), float): r['r'] = round(r['r'], 1)
 
 d.sort(key=lambda r: r.get('r', 0), reverse=True)
-json.dump(d, open(PATH, 'w'), separators=(',', ':'))
+write_ranked(d, PATH)
 
 print(f'{n0} → {len(d)} rows ({n0 - len(d)} removed)', file=sys.stderr)
 print('\ndropped:', file=sys.stderr)

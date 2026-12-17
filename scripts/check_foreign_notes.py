@@ -24,6 +24,7 @@ class ForeignNotesTest(unittest.TestCase):
         (root / "scripts").mkdir()
         (root / "docs").mkdir()
         shutil.copy(SCRIPT, root / "scripts" / SCRIPT.name)
+        shutil.copy(SCRIPT.with_name("rank_listings.py"), root / "scripts")
         self.script = root / "scripts" / SCRIPT.name
         (root / "docs" / "listings.json").write_text(json.dumps(ROWS))
         self.notes = root / "docs" / "foreign_notes.json"
@@ -48,6 +49,14 @@ class ForeignNotesTest(unittest.TestCase):
 
     def test_missing_file(self):
         self.assertEqual(self.run_clean(), {"Thailand": "Thailand: new note", "Italy": "Italy: note"})
+
+    def test_cleanup_tolerates_malformed_rank_inputs(self):
+        self.listings.write_text(json.dumps([dict(ROWS[0], rb=42, price_drops=[None]), *ROWS[1:]]))
+        self.run_clean()
+        cleaned = json.loads(self.listings.read_text())
+        self.assertEqual(len(cleaned), len(ROWS))
+        self.assertNotIn("rb", cleaned[0])
+        self.assertTrue(all("rank_score" in r for r in cleaned))
 
     def test_unreadable_file(self):
         self.notes.write_text("{not json")

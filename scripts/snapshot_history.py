@@ -146,7 +146,9 @@ def main():
     print(f"history {today}: {len(hist)} URLs tracked, +{n} new, {c} price changes", file=sys.stderr)
     if path == LIST:
         ch = enrich(hist, listings, today)
-        json.dump(listings, open(LIST, "w"), ensure_ascii=False, separators=(",", ":"))
+        # Cuts, age and distress changed since cleanup. Refresh both feeds together.
+        from rank_listings import write_ranked
+        write_ranked(listings, LIST)
         print(f"enriched {len(listings)} listings; distress changed on {ch}", file=sys.stderr)
 
 if __name__ == "__main__":

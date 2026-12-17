@@ -18,6 +18,9 @@ git checkout -B "$BRANCH" "origin/$BRANCH" -q 2>/dev/null || git checkout "$BRAN
 
 before=$(python3 -c "import json;print(len(json.load(open('docs/listings.json'))))")
 log "sweeping up to $CAP rows for dead links…"
+# A prune changes listings.json but not the untracked Top Picks preview; drop
+# the preview up front so neither branch below can leave pruned rows in it.
+rm -f docs/top_picks.json
 OUT=$(python3 scripts/deadlink_check.py "$CAP" 2>&1); echo "$OUT" >&2
 after=$(python3 -c "import json;print(len(json.load(open('docs/listings.json'))))")
 pruned=$(( before - after ))
@@ -34,6 +37,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   for i in 1 2 3 4; do git push -u origin "$BRANCH" -q && { log "pushed (-$pruned)"; break; }; sleep $((2**i)); done
 else
   git checkout -- docs/ 2>/dev/null || true
+  rm -f docs/top_picks.json   # untracked preview of the discarded feed; the app falls back to listings.json
   log "nothing pruned — no commit"
 fi
 exit 0

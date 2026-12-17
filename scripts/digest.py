@@ -7,11 +7,11 @@ are left out. Writes docs/digest.md (the latest digest, also linked in the app)
 and, when GITHUB_TOKEN / GITHUB_REPOSITORY are set (GitHub Actions), opens a
 GitHub issue with it so it lands in your inbox.
 
-State: data/digest_state.json remembers the last digest date.
+State: data/digest_state.json keeps the last date and a compact rank snapshot.
 
 Usage: python3 scripts/digest.py [--since YYYY-MM-DD] [--no-issue]
 """
-import json, os, re, sys, urllib.request
+import hashlib, json, os, re, sys, urllib.request
 from datetime import date, timedelta
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -118,10 +118,59 @@ def skipped_urls():
     p = os.path.join(ROOT, "docs", "archived.json")
     if os.path.exists(p):
         a = json.load(open(p))
-        out |= set(a.keys() if isinstance(a, dict) else [x.get("u") for x in a if isinstance(x, dict)])
+        out |= set(a.get("archives", a).keys() if isinstance(a, dict) else [x.get("u") for x in a if isinstance(x, dict)])
     return out
 
-def build(since, today):
+RANK_FLOOR = 30  # Top Picks need 40+, so a row seen below this that reaches strong/top has gained 10+
+LOW_KEY = 8      # hex chars kept per below-floor row; membership only, so a short digest is enough
+
+def rank_changes(rows, previous):
+    """Top/strong rows that entered Top Picks or gained 10+ points since the last digest.
+
+    State is keyed by a short URL digest. Scores >= RANK_FLOOR are kept in
+    full; rows below it are kept only as membership ("low", a shorter digest)
+    to stay small. A row that was in "low" and now reaches strong/top has
+    gained 10+. A row in neither was not ranked at the last digest, so it has
+    no previous score and no gain. Without a previous snapshot the first run
+    just records a baseline.
+    """
+    scores, low, top, changes, ranked = {}, [], [], [], False
+    old_top = set(previous.get("top", []))
+    old_scores = previous.get("scores")
+    old_low = set(previous.get("low", []))
+    for r in rows:
+        score = r.get("rank_score")
+        if score is None or not r.get("u"):
+            continue
+        ranked = True
+        key = hashlib.blake2b(r["u"].encode(), digest_size=8).hexdigest()
+        tier = r.get("rank_tier")
+        if score >= RANK_FLOOR:
+            scores[key] = score
+        else:
+            low.append(key[:LOW_KEY])
+        if tier == "top":
+            top.append(key)
+        if old_scores is None or tier not in ("top", "strong"):
+            continue
+        gain = None
+        if key in old_scores:
+            if score - old_scores[key] >= 10:
+                gain = f"+{score - old_scores[key]} points"
+        elif key[:LOW_KEY] in old_low:
+            gain = f"up from below {RANK_FLOOR}"   # strong/top need 40+
+        if tier == "top" and key not in old_top:
+            new = key not in old_scores and not gain
+            changes.append((r, "entered Top Picks" + (f", {gain}" if gain else " (new listing)" if new else "")))
+        elif gain:
+            changes.append((r, gain))
+    changes.sort(key=lambda item: (-item[0]["rank_score"], item[0]["u"]))
+    # An unranked feed keeps the old snapshot. A ranked one is a snapshot even
+    # when no row reaches RANK_FLOOR.
+    return changes, ({"scores": scores, "low": sorted(low), "top": top} if ranked else previous)
+
+
+def build(since, today, state=None):
     d = json.load(open(LIST))
     skip = skipped_urls()
     live = [r for r in d if r.get("u") not in skip and not r.get("deal")]
@@ -130,6 +179,17 @@ def build(since, today):
     md = [f"# Land digest {today}", "",
           f"Changes since {since}: **{len(new):,} new listings**, **{len(cuts):,} price cuts** across all sources. "
           f"Below: the ones that match your hunts (top {TOP} each). Open the app → 🆕 / 📉 chips for everything: {APP}", ""]
+    if state is None:
+        state = {}
+    changes, state["ranks"] = rank_changes(live, state.get("ranks", {}))
+    md.append("## New / improved Top Picks")
+    for r, why in changes[:TOP]:
+        md.append(f'{line(r)} · **{r["rank_score"]}/100** ({why})')
+    if len(changes) > TOP:
+        md.append(f"- …and {len(changes) - TOP} more")
+    if not changes:
+        md.append("No new Top Picks or gains of 10 points or more.")
+    md.append("")
     hits = 0
     for key, label, match, sk in HUNTS:
         rows = [r for r in live if match(r)]
@@ -147,7 +207,7 @@ def build(since, today):
             if len(n_new) > TOP: md.append(f"- …and {len(n_new) - TOP} more")
         md.append("")
     if not hits: md.append("Nothing new or cheaper in your hunts today.")
-    return "\n".join(md), hits, len(new), len(cuts)
+    return "\n".join(md), hits + len(changes), len(new), len(cuts)
 
 def post_issue(title, body):
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
@@ -164,13 +224,15 @@ def main():
     today = date.today().isoformat()
     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
     since = args[args.index("--since") + 1] if "--since" in args else st.get("last", (date.today() - timedelta(days=1)).isoformat())
-    md, hits, n_new, n_cut = build(since, today)
+    md, hits, n_new, n_cut = build(since, today, st)
     open(OUT, "w").write(md + "\n")
-    print(f"digest {since} → {today}: {n_new} new, {n_cut} cuts overall; {hits} in hunts -> {OUT}", file=sys.stderr)
+    print(f"digest {since} → {today}: {n_new} new, {n_cut} cuts overall; {hits} highlights -> {OUT}", file=sys.stderr)
     if hits and "--no-issue" not in args:
-        num = post_issue(f"Land digest {today}: {hits} new or cheaper in your hunts", md)
+        num = post_issue(f"Land digest {today}: {hits} Top Pick and hunt updates", md)
         if num: print(f"opened issue #{num}", file=sys.stderr)
-    json.dump({"last": today}, open(STATE, "w"))
+    st["last"] = today
+    with open(STATE, "w") as f:
+        json.dump(st, f, separators=(",", ":"))
 
 if __name__ == "__main__":
     main()

@@ -1,0 +1,294 @@
+"""Market-relative scores for cleaned listings. Run with --report for a read-only audit."""
+import argparse
+import json
+import logging
+import math
+from bisect import bisect_right
+from collections import Counter, defaultdict
+from pathlib import Path
+from statistics import median
+from tempfile import TemporaryDirectory
+
+# Positive budgets sum to 100. Setting takes the best signal, so a beachfront
+# description, short coast distance and view score cannot earn three votes.
+WEIGHTS = {
+    "percentile": 32,   # share of cohort peers that cost more per m² (or per bed)
+    "discount": 8,      # how far below the cohort median; full marks at 50% off
+    "scale": 15,        # land area vs 5 ac, living area vs 90 m² (flats) / 200 m²
+    "setting": 25,      # best of sea / lift / lake distance, view score, view words, station walk
+    "motivation": 15,   # strongest of price cut (15%), days listed (1 yr), distress
+    "quality": 5,       # baseline for a usable row; the penalties below take it away
+    # Penalties, subtracted from the total.
+    "no_price": 35, "no_pin": 20, "no_photo": 5, "approx": 5,
+    "no_area": 8, "estimated": 12, "restricted": 12, "warning": 4,
+    "outlier": 30,      # suspiciously cheap vs cohort, or a probable area error
+    "deal": 35,         # deal-killer found on the listing page
+}
+MIN_COMPS = 8
+MIN_CANDIDATE, MIN_STRONG = 40, 60
+# Aim to fit the current markets in the 600-row table while retaining small markets.
+TOP_SHARE, COUNTRY_FLOOR, REGION_CAP = 0.005, 10, 25
+LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
+SLIM_FIELDS = """
+    u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
+    view_score walk_min loc_approx days_on_market total_drop_pct first_seen
+    rank_score rank_tier rank_reasons
+""".split()
+
+
+def number(x, default=0):
+    return x if isinstance(x, (int, float)) and math.isfinite(x) else default
+
+
+def area(r):
+    if (r.get("tp") or "land") == "land":
+        return number(r.get("m2")) or number(r.get("plot_m2")) or number(r.get("ac")) * 4046.86
+    return number(r.get("living_m2")) or number(r.get("m2"))
+
+
+def comparison(r):
+    """Return price basis and ordered cohorts. Never mix unit and asking prices."""
+    cf, rg, tp = r.get("cf"), r.get("rg"), r.get("tp") or "land"
+    usd, size = number(r.get("usd")), area(r)
+    if not cf or not 1000 <= usd <= 500_000_000 or r.get("area_est") or tp == "abandoned_ski":
+        return 0, []
+    if size <= 0:
+        # Some feeds (notably Cyprus) publish beds but no floor area.
+        beds = number(r.get("beds"))
+        if tp not in ("villa", "house", "apartment") or beds <= 0:
+            return 0, []
+        return usd, [(cf, tp, region, "beds", beds) for region in ((rg, None) if rg else (None,))]
+    # Stored upm can use the lot area even when size is the living area.
+    unit = usd / size
+    limits = (1012, 4047, 20234, 101172) if tp == "land" else (
+        (40, 70, 120) if tp == "apartment" else (80, 150, 300))
+    band = bisect_right(limits, size)
+    keys = []
+    if tp == "apartment" and rg and r.get("a"):
+        keys.append((cf, tp, rg, band, r["a"]))
+    if rg:
+        keys += [(cf, tp, rg, band), (cf, tp, rg, None)]
+    keys += [(cf, tp, None, band), (cf, tp, None, None)]
+    return unit, keys
+
+
+def setting(r):
+    signals = [(0, "")]
+    if not r.get("loc_approx"):
+        for field, label, icon in (("coast_km", "sea", "🌊"), ("ski_km", "lift", "⛷"),
+                                   ("lake_km", "lake", "🏞")):
+            km = number(r.get(field), -1)
+            if 0 <= km <= 5:
+                strength = 1 if km <= .3 else .9 if km <= .5 else .8 if km <= 1 else .5 if km <= 2 else .2
+                dist = f"{km * 1000:.0f} m" if km < 1 and label != "lift" else f"{km:g} km"
+                signals.append((strength, f"{icon} {dist} to {label}"))
+    view = number(r.get("view_score"))
+    if view > 0:
+        signals.append((min(1, view / 80), f"🌅 view {view:g}/100"))
+    v = r.get("v")
+    if v in ("beachfront", "waterfront", "sea_view", "sea_visible", "coastal", "mountain"):
+        strength = {"coastal": .4, "mountain": .4, "sea_view": .8, "sea_visible": .75}.get(v, 1)
+        signals.append((strength, "🌅 " + v.replace("_", " ")))
+    walk = number(r.get("walk_min"), -1)
+    if r.get("tp") == "apartment" and 0 <= walk <= 8:
+        signals.append((1 if walk <= 3 else .8 if walk <= 5 else .4, f"🚉 {walk:g} min to station"))
+    return max(signals)
+
+
+def motivation(r):
+    drops = r.get("price_drops")
+    latest = drops[-1] if isinstance(drops, list) and drops else None
+    cut = number(r.get("total_drop_pct")) or (number(latest.get("pct")) if isinstance(latest, dict) else 0)
+    days = number(r.get("days_on_market"))
+    pressure = max(number(r.get("distress")), number(r.get("leverage")))
+    # History enrichment also incorporates cuts and age into distress. Use
+    # the strongest signal to avoid counting that evidence twice.
+    return max((0, ""), (min(1, cut / 15), f"📉 price cut {cut:g}%"),
+               (min(1, days / 365), f"⏳ {days:g} days listed"),
+               (min(1, pressure / 60), "🎯 seller pressure"))
+
+
+def score(r, groups):
+    w = WEIGHTS
+    tp = r.get("tp") or "land"
+    size, usd = area(r), number(r.get("usd"))
+    valid_price = 1000 <= usd <= 500_000_000
+    valid_pin = abs(number(r.get("lat"), 91)) <= 90 and abs(number(r.get("lon"), 181)) <= 180
+    blocked = (not valid_price or not valid_pin or not r.get("cf") or not r.get("u")
+               or tp == "abandoned_ski" or r.get("deal") or r.get("restricted_foreign")
+               or r.get("area_est") or str(r.get("rb") or "").startswith("src:snowrecon"))
+    warnings, reasons = [], []
+    points = w["quality"]
+    strong = 0
+    unit, keys = comparison(r)
+    if tp == "land" and size > 100_000 and valid_price and usd * 4046.86 / size < 400:
+        warnings.append("⚠ verify land area")
+        points -= w["outlier"]
+        blocked = True
+        keys = []
+    for key in keys:
+        group = groups.get(key)
+        if not group:
+            continue
+        values, mid = group
+        ratio = unit / mid
+        # Strictly more expensive peers only. A flat price feed earns no
+        # bargain claims, even when the entire cohort ties for cheapest.
+        cheaper = (len(values) - bisect_right(values, unit)) / (len(values) - 1)
+        if ratio < .2:
+            warnings.append("⚠ suspiciously cheap")
+            points -= w["outlier"]
+            blocked = True
+            break
+        points += w["percentile"] * cheaper + w["discount"] * min(1, max(0, (1 - ratio) * 2))
+        strong += cheaper >= .70 and ratio < 1
+        if cheaper >= .6:
+            basis = f"{key[4]:g}-bed homes" if key[3] == "beds" else ("plots" if tp == "land" else "homes") + " per m²"
+            place = str(key[2] or key[0])[:28]
+            reasons.append(f"💰 cheaper than {cheaper:.0%} of similar {basis} in {place}")
+        break
+
+    if size > 0 and not r.get("area_est"):
+        target = 20234 if tp == "land" else 90 if tp == "apartment" else 200
+        scale = min(1, math.sqrt(size / target))
+        points += w["scale"] * scale
+        strong += scale >= .7
+        if scale >= .7:
+            reasons.append(f"🌲 {size / 4046.86:.2f} ac" if tp == "land" else f"🏠 {size:,.0f} m²")
+    for factor, (strength, reason) in (("setting", setting(r)), ("motivation", motivation(r))):
+        points += w[factor] * strength
+        strong += strength >= .70
+        if strength >= .4:
+            reasons.append(reason)
+
+    for condition, penalty, label in (
+        (r.get("deal"), "deal", "deal-breaker"),
+        (not valid_price, "no_price", "missing or invalid price"),
+        (not valid_pin, "no_pin", "missing or invalid pin"),
+        (r.get("restricted_foreign"), "restricted", "ownership restricted"),
+        (r.get("area_est"), "estimated", "estimated area"),
+        (size <= 0, "no_area", "no area"),
+        (r.get("loc_approx"), "approx", "approximate pin"),
+        (not r.get("imgs"), "no_photo", "no photos"),
+        (r.get("warn"), "warning", "listing warning"),
+    ):
+        if condition:
+            points -= w[penalty]
+            warnings.append(f"⚠ {label}")
+    if size <= 0 and not any(k in groups for k in keys):
+        blocked = True
+    result = max(0, min(100, round(points)))
+    r["rank_score"] = result
+    eligible = not blocked and strong >= 2 and result >= MIN_CANDIDATE
+    r["rank_tier"] = ("weak" if blocked or result < 25 else
+                      "strong" if eligible and result >= MIN_STRONG else "standard")
+    r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
+        "Limited comparable listings" if not any(k in groups for k in keys) else "No standout signals"]
+    return eligible
+
+
+def rank_listings(rows):
+    """Annotate in place, preserving source ratings and input order."""
+    buckets = defaultdict(list)
+    countries = Counter()
+    for r in rows:
+        unit, keys = comparison(r)
+        if unit > 0:
+            for key in keys:
+                buckets[key].append(unit)
+        countries[r.get("cf")] += 1
+    groups = {}
+    for key, values in buckets.items():
+        if len(values) >= MIN_COMPS:
+            values.sort()
+            groups[key] = values, median(values)
+    candidates = defaultdict(list)
+    for r in rows:
+        if score(r, groups):
+            candidates[r["cf"]].append(r)
+    for cf, market in candidates.items():
+        limit = max(COUNTRY_FLOOR, math.ceil(TOP_SHARE * countries[cf]))
+        regions, seen = Counter(), set()
+        for r in sorted(market, key=lambda r: (-r["rank_score"], r["u"])):
+            region = r.get("rg")
+            spot = (r["usd"], round(r["lat"], 3), round(r["lon"], 3))
+            if regions[region] >= REGION_CAP or spot in seen:
+                continue
+            r["rank_tier"] = "top"
+            regions[region] += 1
+            seen.add(spot)
+            if len(seen) >= limit:
+                break
+    return rows
+
+
+def prepare_feeds(rows):
+    rank_listings(rows)
+    slim = []
+    for row in rows:
+        if row["rank_tier"] in ("top", "strong"):
+            item = {k: row[k] for k in SLIM_FIELDS if row.get(k) is not None}
+            if row.get("imgs"):
+                item["imgs"] = row["imgs"][:1]
+            slim.append(item)
+        # The full feed ships through GitHub. Keep explanations for the default
+        # view there, and for both tiers in the optional local preview.
+        if row["rank_tier"] != "top":
+            row.pop("rank_reasons", None)
+    return {"counts": Counter(r.get("cf") or "" for r in rows), "rows": slim}
+
+
+def invalidate_preview(path=LISTINGS):
+    """Remove the optional preview beside a full feed that is about to change.
+
+    The app falls back to the full feed when the preview is missing, so this
+    keeps an interrupted refresh or a restored catalogue from showing old picks.
+    """
+    Path(path).with_name("top_picks.json").unlink(missing_ok=True)
+
+
+def write_ranked(rows, path=LISTINGS):
+    try:
+        preview = prepare_feeds(rows)
+    except Exception:
+        logging.exception("Ranking failed, writing unranked listings")
+        # Both previous runs and a partly completed pass can leave rank fields.
+        for row in rows:
+            for key in ("rank_score", "rank_tier", "rank_reasons"):
+                row.pop(key, None)
+        preview = {"counts": {}, "rows": []}
+
+    # Stage both files on the destination filesystem. Write failures must
+    # propagate, and a partial JSON document must never replace a good feed.
+    path = Path(path)
+    with TemporaryDirectory(dir=path.parent) as tmp:
+        feeds = ((path, rows), (path.with_name("top_picks.json"), preview))
+        for dest, data in feeds:
+            with (Path(tmp) / dest.name).open("w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        # Drop the old preview first. If the full feed is replaced and the
+        # preview write then fails, the app loads the new full feed.
+        invalidate_preview(path)
+        for dest, _ in feeds:
+            (Path(tmp) / dest.name).replace(dest)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", action="store_true", help="print country counts without writing files")
+    args = parser.parse_args()
+    rows = json.loads(LISTINGS.read_text(encoding="utf-8"))
+    if not args.report:
+        write_ranked(rows)
+        return
+    counts = defaultdict(Counter)
+    for r in rank_listings(rows):
+        counts[r.get("cf") or "Unknown"][r["rank_tier"]] += 1
+    print("| Country | Top | Strong | Standard | Weak |")
+    print("|---|---:|---:|---:|---:|")
+    for cf, c in sorted(counts.items()) + [("Total", sum(counts.values(), Counter()))]:
+        print(f'| {cf} | {c["top"]} | {c["strong"]} | {c["standard"]} | {c["weak"]} |')
+
+
+if __name__ == "__main__":
+    main()

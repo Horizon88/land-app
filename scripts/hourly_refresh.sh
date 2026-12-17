@@ -79,6 +79,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 else
   # no net-new listings — discard any incidental churn so the tree stays clean
   git checkout -- docs/ 2>/dev/null || true
+  rm -f docs/top_picks.json   # untracked preview of the discarded feed; the app falls back to listings.json
   log "no net-new listings — no commit"
 fi
 exit 0
