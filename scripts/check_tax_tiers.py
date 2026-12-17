@@ -39,11 +39,28 @@ for c in ("Costa Rica", "Georgia", "Panama", "Vanuatu", "Cyprus", "Poland", "Rom
     assert tt.tier_for(c) == 1, c
 
 # missing from countries.json
+for c in ("Italy", "Japan", "USA", "Thailand"):
+    without_country = countries.copy()
+    without_country.pop(c, None)
+    e = tt.build(without_country, [{"cf": c}])["countries"][c]
+    assert e["tier"] == tt.tier_for(c, without_country) == 1, (c, e)
+    assert e["reasons"][0] == tt.info_for(c)["reasons"][0], (c, e)
+    assert e["abroad"] is e["total10"] is e["foreign"] is None, (c, e)
+for c, reason in tt.OWNER_TIER2.items():
+    e = tt.info_for(c, {})
+    assert e["tier"] == 2 and e["reasons"] == [reason], (c, e)
 assert tt.tier_for("Atlantis") == 2
 assert tt.info_for("Atlantis")["reasons"] == ["unrated - needs review"]
 for c in tt.MANUAL:
     assert c not in countries, c
     assert tt.tier_for(c) == 1, c
+
+# Listings without a country are unrated and still count toward Secondary.
+unnamed = [{}, {"cf": None}, {"cf": ""}]
+assert all(r["tt"] == 2 for r in tt.annotate_rows(unnamed, {}))
+counts = tt.build({}, unnamed)["counts"]
+assert counts == {"tier1_rows": 0, "tier2_rows": len(unnamed)}, counts
+assert sum(counts.values()) == len(unnamed)
 
 # every listing country gets a tier
 path = os.path.join(tt.ROOT, "docs", "listings.json")
@@ -53,7 +70,7 @@ if os.path.exists(path):
     tt.annotate_rows(sample)
     assert sample and all(r["tt"] in (1, 2) for r in sample)
     built = tt.build(countries, rows)
-    assert all(r.get("cf") in built["countries"] for r in rows)
+    assert all(r["cf"] in built["countries"] for r in rows if r.get("cf"))
     assert built["counts"]["tier1_rows"] + built["counts"]["tier2_rows"] == len(rows)
 else:
     print("docs/listings.json missing: skipped the listings check", file=sys.stderr)

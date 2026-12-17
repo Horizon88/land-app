@@ -83,14 +83,27 @@ def _pct(v):
     return f"{v:g}%"
 
 
+def _home_reason(name):
+    return "home base: foreign income only taxed if remitted into " + name
+
+
 def classify(name, c):
     """Tier entry for one country. c is its countries.json entry, or None."""
     if c is None:
-        if name in MANUAL:
-            return dict(tier=1, label=LABELS[1], reasons=[MANUAL[name], "0% on foreign income if resident"],
-                        abroad=0, total10=None, foreign=None, residency_days=None, home_kind=None)
-        return dict(tier=2, label=LABELS[2], reasons=["unrated - needs review"],
-                    abroad=None, total10=None, foreign=None, residency_days=None, home_kind=None)
+        abroad = None
+        if name in OWNER_TIER2:
+            tier, reasons = 2, [OWNER_TIER2[name]]
+        elif name in OWNER_TIER1:
+            tier, reasons = 1, [OWNER_TIER1[name]]
+        elif name in HOME_BASE:
+            tier, reasons = 1, [_home_reason(name)]
+        elif name in MANUAL:
+            abroad = 0
+            tier, reasons = 1, [MANUAL[name], "0% on foreign income if resident"]
+        else:
+            tier, reasons = 2, ["unrated - needs review"]
+        return dict(tier=tier, label=LABELS[tier], reasons=reasons,
+                    abroad=abroad, total10=None, foreign=None, residency_days=None, home_kind=None)
     tax, inc, res = c.get("tax") or {}, c.get("income_tax") or {}, c.get("residency") or {}
     abroad, total10, foreign = _num(inc.get("abroad")), _num(tax.get("total10")), _num(tax.get("foreign"))
     fails, oks = [], []
@@ -107,7 +120,7 @@ def classify(name, c):
         if abroad:
             oks.append(f"({_pct(abroad)} on foreign income only if resident)")
     elif name in HOME_BASE:
-        oks.append("home base: foreign income only taxed if remitted into " + name)
+        oks.append(_home_reason(name))
     elif abroad is None:
         fails.append("foreign-income tax unknown")
     elif abroad <= MAX_ABROAD:
@@ -172,15 +185,16 @@ def annotate_rows(rows, countries=None):
 
 
 def build(countries, rows):
-    n = Counter(r.get("cf") for r in rows)
-    names = sorted(set(countries) | set(MANUAL) | {cf for cf in n if cf})
+    n = Counter(r.get("cf") or None for r in rows)
+    unnamed_rows = n.pop(None, 0)
+    names = sorted(set(countries) | set(MANUAL) | set(n))
     out = {}
     for name in names:
         e = classify(name, countries.get(name))
         e["rows"] = n.get(name, 0)
         out[name] = e
     counts = {"tier1_rows": sum(e["rows"] for e in out.values() if e["tier"] == 1),
-              "tier2_rows": sum(e["rows"] for e in out.values() if e["tier"] == 2)}
+              "tier2_rows": unnamed_rows + sum(e["rows"] for e in out.values() if e["tier"] == 2)}
     return {"schema": "tax_tiers_v1", "built": datetime.date.today().isoformat(), "rules": RULES,
             "labels": {str(k): v for k, v in LABELS.items()},
             "owner_tier2": sorted(OWNER_TIER2), "owner_tier1": sorted(OWNER_TIER1),
