@@ -728,11 +728,9 @@ class SchemaTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         path = Path(tmp.name) / "listings.json"
         path.write_text("[]")
-        def get(url, detail=False):
-            if not detail: return ci.search(12)
-            i = int(url.rsplit("/", 1)[1])
-            return ci.detail("Building plot" if i == 11 else "Chalet", 46.5 + i / 1000)
-        with patch.multiple(it, PATH=str(path), TOWNS={ci.PREFIX: "test"}, get=get), patch.object(it.subprocess, "run"):
+        cards = [(1, "Chalet", "100,000 €"), (900, "Building plot", "50,000 €")]
+        site = ci.Site({ci.TOWN_A: (cards, len(cards))})
+        with patch.multiple(it, PATH=str(path), SEARCHES=[ci.PROV], get=site.get), patch.object(it.subprocess, "run"):
             it.main(1)
         italy = json.loads(path.read_text())
         italy_land = next(r for r in italy if r["tp"] == "land")

@@ -8,11 +8,12 @@ restrict non-resident + vacation-home purchases hard).
 """
 import json, math, sys
 from collections import Counter
+from scrape_output import read_complete, refuse
 
 RAW = "/tmp/willhaben.json"
 PATH = "/home/user/land-app/docs/listings.json"
 EURUSD = 1.08
-raw = json.load(open(RAW))
+raw = read_complete(RAW)
 print(f"raw willhaben rows: {len(raw)}", file=sys.stderr)
 
 # Major Austrian ski resorts (village / lift-base coords): name, lat, lon
@@ -154,6 +155,7 @@ for x in rows:
         x["loc_approx"] = True
 print(f"approximate (shared town-centre) locations: {sum(1 for x in rows if x.get('loc_approx'))} of {len(rows)}", file=sys.stderr)
 
+if not rows: refuse("no eligible rows to replace the source")
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
 json.dump(merged, open(PATH,"w"), separators=(",",":"))

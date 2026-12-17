@@ -1,46 +1,61 @@
-"""Georgia (the country) ski-resort houses, chalets and plots -> listings.json.
+"""Georgia (the country) houses, cottages, villas and plots from geplace.com -> listings.json.
 
-Resorts: Gudauri (with Kudebi / Sadzele / Kobi), Bakuriani (Didveli, Kokhta-Mitarbi, Crystal),
-Mestia (Hatsvali, Tetnuldi) and Goderdzi. Their lift-bottom stations (measured from OpenSkiMap)
-are the region "GE" entries in scripts/ski_resorts.json; a listing is kept only within 15 km of one
-(20 km for the Svaneti resorts, Mestia town sits ~8 km from Hatsvali), and rg is the resort area.
+Source (as of Dec 2026): geplace.com, plain HTML with JSON-LD. FEEDS are the country-wide
+/en/houses and /en/land searches (Batumi / Adjara and Guria coast, Kobuleti, Tbilisi outskirts,
+Kakheti, ...) plus the ski-town pages /en/{gudauri,bakuriani,goderdzi,stepantsminda}. Each feed is
+paginated (?page=N, 24 per page) until the unique cards reach the advertised count in the page's
+CollectionPage description; fewer is a failure. Each house / plot detail page has JSON-LD (pin,
+price, photos) and a "Land status" field, kept because foreigners cannot own agricultural land.
+Every row shows its status in the app: warn "🚜 agricultural, foreigners can't own", perk
+"✅ non-agricultural land", or warn "land status unknown, check the registry".
+A held row whose card (ItemList offer) still shows the same price and currency is reused without
+reading its detail page again.
 
-Source (as of Dec 2026): geplace.com /en/{gudauri,bakuriani,goderdzi,stepantsminda}, plain HTML.
-The location page has a JSON-LD ItemList; each house / plot detail page has JSON-LD (pin, price,
-photos) and a "Land status" field, kept because foreigners cannot own agricultural land. Every row
-shows its status in the app: warn "🚜 agricultural, foreigners can't own", perk "✅ non-agricultural
-land", or warn "land status unknown, check the registry".
+Ski rows: within 15 km of a lift base (20 km for the Svaneti resorts) in the region "GE" entries
+of scripts/ski_resorts.json (Gudauri, Bakuriani, Mestia, Goderdzi): rb "src:georgia-ski-geplace",
+v "mountain", rg the resort area. Every other row: rb "src:georgia-geplace" (kept out of the ski
+hunt, which keys on the "src:georgia-ski" prefix), rg a coarse area from AREAS.
+A re-run replaces both; the JamesEdition "src:je-alpine-georgia" rows are never touched.
+
 Not used: korter.ge is excluded by owner decision (it sits behind a Cloudflare challenge, and we
 don't route it through the relay's headless browser); myhome.ge and ss.ge are Cloudflare-blocked
 and not called; sivrce.ge loads its listings client-side; geplace has no Mestia listings.
 Apartments, hotels and other commercial buildings are skipped.
 Villas are stored as tp "house" with t "villa" (clean_listings.py takes a house's acres from plot_m2).
 
-Rows get rb "src:georgia-ski-geplace" (a re-run replaces only rows whose rb starts with
-"src:georgia-ski"; the JamesEdition "src:je-alpine-georgia" rows are never touched), cf "Georgia",
-and the usual coast / ski distances (scripts/global_distances.py).
-
-Guards: exit 2 and keep the old rows if any page failed to load or parse (a geplace detail page
-that 404s is only skipped), a price is in an unknown currency, or the scrape found fewer than 80% of
-the georgia-ski rows already held (with 14 held, 12 are needed), or it found no rows at all (the
-only floor; a first run with 0 held needs 1 row). Nothing is written on a partial scrape; the file
-is replaced atomically.
+Guards: exit 2 and keep the old rows if any search page failed to load or parse or fell short of
+its advertised count, a detail page had no listing data, more than max(3, 2%) detail pages did
+not load (fewer: the held row is kept), a price is in an unknown currency, or the scrape found
+fewer than 80% of the rows already held, or no rows at all. A detail page that 404s is only
+skipped. Nothing is written on a partial scrape; the file is replaced atomically.
 
 Usage: python3 scripts/georgia_ski.py
 """
 import html, json, math, os, re, subprocess, sys, time
 
 if __package__:
+    from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
 else:
+    from listings_update import edit_listings
     from view_fields import VIEW_CARRY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
-SRC = "src:georgia-ski"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 FX = {"USD": 1.0, "EUR": 1.08, "GEL": 0.37}
+# Country-wide house and land feeds (Batumi / Adjara and Guria coast, Kobuleti, Tbilisi outskirts,
+# Kakheti, ...), then the ski-town pages, which repeat some of them (read once).
 GEPLACE_TOWNS = ("gudauri", "bakuriani", "goderdzi", "stepantsminda")
+FEEDS = ("houses", "land") + GEPLACE_TOWNS
+PAGE_SIZE = 24
+SKI = "src:georgia-ski"         # rows near a lift (the Georgia ski hunt keys on this prefix)
+COUNTRY = "src:georgia-geplace"  # every other geplace house / plot in Georgia
+# (name, lat, lon, radius km) for rg on rows away from the lifts; the first match wins.
+AREAS = [("Batumi / Adjara coast", 41.62, 41.64, 25), ("Kobuleti", 41.82, 41.78, 15),
+         ("Guria coast", 41.95, 41.76, 20), ("Tbilisi area", 41.72, 44.79, 40), ("Kutaisi area", 42.27, 42.70, 30),
+         ("Kakheti", 41.75, 45.70, 60), ("Borjomi", 41.84, 43.39, 20), ("Kazbegi / Stepantsminda", 42.66, 44.64, 25),
+         ("Svaneti", 43.05, 42.73, 40), ("Mtskheta-Mtianeti", 42.20, 44.70, 50)]
 with open(os.path.join(ROOT, "scripts", "ski_resorts.json")) as f:
     RESORTS = [r for r in json.load(f) if r.get("region") == "GE"]
 # measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
@@ -67,7 +82,7 @@ def curl(url, timeout=60):
     p = subprocess.run(["curl", "-s", "-L", "-m", str(timeout), "-A", UA, "-H", "Accept-Language: en-US,en;q=0.9",
                         "-w", "\n%{http_code}", url], capture_output=True, text=True, errors="replace")
     body, _, status = p.stdout.rpartition("\n")
-    return (status if p.returncode == 0 else "000"), body
+    return (status if p.returncode == 0 or status in ("403", "429") else "000"), body
 
 def text(s): return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
 
@@ -80,9 +95,13 @@ def jsonld(page):
         out += j.get("@graph", [j]) if isinstance(j, dict) else j
     return out
 
+class Blocked(Exception):
+    pass
+
 def geplace_get(url):
     for i in range(3):
         status, body = curl(url)
+        if status in ("403", "429"): raise Blocked(status)
         if status == "200" and "application/ld+json" in body: return body
         if status == "404": return ""
         time.sleep(5 * (i + 1))
@@ -94,7 +113,8 @@ def classify(name, desc):
     if re.search(r"hotel|guest ?house|casino|restaurant|commercial", n): return None
     if re.search(r"house project", n): return "land"
     if re.search(r"villa", n): return "villa"     # stored as tp "house", t "villa"
-    if re.search(r"cottage|house|chalet|home|townhouse|duplex|triplex", n): return "house"
+    if re.search(r"cottage|house|chalet|home|townhouse|duplex|triplex|mansion", n): return "house"
+    if re.search(r"\b(?:land|plot)\b.*\bbuildings?\b", n): return "land"   # a plot with an old building on it
     if re.search(r"buildings?\b|business|complex", n): return None
     if re.search(r"plot|land", n): return "land"
     if re.search(r"cottage|house|chalet", desc[:200].lower()): return "house"
@@ -109,12 +129,20 @@ def sqm(v):
     u = m.group(2).lower()
     return n * (10000 if u in ("ha", "га") else 100 if u.startswith(("sot", "сот")) else 1)
 
-def geplace(health):
-    out, done = [], set()       # a URL listed under two towns is read once
-    for town in GEPLACE_TOWNS:
+def area(lat, lon):
+    """Coarse area name for a row that is not near a ski lift."""
+    return next((name for name, a, b, r in AREAS if km(lat, lon, a, b) <= r), "Georgia")
+
+def geplace(health, held=None):
+    """Candidates from every FEED, paginated to the advertised count. A held row (url -> row) whose card
+    still shows the same price is reused as is, without reading its detail page again."""
+    held = held or {}
+    out, done, missed = [], set(), 0       # a URL listed under two feeds is read once
+    for feed in FEEDS:
         items, failed, pages, advertised = {}, 0, 0, None
-        for n in range(1, 6):
-            p = geplace_get(f"https://geplace.com/en/{town}" + (f"?page={n}" if n > 1 else ""))
+        n = 1
+        while True:
+            p = geplace_get(f"https://geplace.com/en/{feed}" + (f"?page={n}" if n > 1 else ""))
             if p is None or (p == "" and n == 1): failed += 1; break
             pages += 1
             if not p: break
@@ -122,34 +150,61 @@ def geplace(health):
             coll = next((g for g in graph if g.get("@type") == "CollectionPage"), None)
             lst = next((g for g in graph if g.get("@type") == "ItemList"), None)
             if not coll: failed += 1; break
-            m = re.search(r"(\d+) propert", coll.get("description") or "")
-            advertised = int(m.group(1)) if m else 0
+            m = re.search(r"(?<![\d,])(\d+(?:,\d{3})*)\s+(?:propert(?:y|ies)|houses?|land plots?|listings?)\b", coll.get("description") or "")
+            if not m: failed += 1; break
+            count = int(m.group(1).replace(",", ""))
+            if advertised is None: advertised = count
+            if count != advertised: failed += 1; break
             new = 0
             for it in (lst or {}).get("itemListElement") or []:
-                if it.get("url") and it["url"] not in items: items[it["url"]] = it.get("item") or {}; new += 1
-            if not new or len(items) >= advertised: break
+                if not it.get("url") or not (it.get("item") or {}).get("name"):
+                    failed += 1
+                    break
+                if it["url"] not in items: items[it["url"]] = it["item"]; new += 1
+            if failed: break
+            # a page past the end serves the last page again; stop well after the advertised count
+            if not new or len(items) >= advertised or n > advertised // PAGE_SIZE + 2: break
+            n += 1
             time.sleep(2)
-        if not failed and len(items) < (advertised or 0): failed += 1
-        kept = skipped = 0
+        if not failed and len(items) != advertised: failed += 1
+        kept = skipped = reused = 0
         for url, it in items.items():
             if failed: break
             if url in done: continue
             done.add(url)
             tp = classify(it.get("name") or "", it.get("description") or "")
             if not tp: skipped += 1; continue
+            prev, card = held.get(url), it.get("offers") or {}
+            if prev and card.get("price") and prev.get("lp") == str(int(card["price"])) \
+                    and prev.get("cur") == (card.get("priceCurrency") or "").upper():
+                out.append({"reuse": prev}); reused += 1; continue
             time.sleep(2)
             p = geplace_get(url)
             if p == "": skipped += 1; print(f"  geplace: {url} is gone (404), skipped", file=sys.stderr); continue
-            listing = next((g for g in jsonld(p or "") if g.get("@type") == "RealEstateListing"), None)
+            if p is None:           # transient: keep the held row; too many of these fail the run
+                missed += 1
+                if prev: out.append({"reuse": prev})
+                print(f"  geplace: {url} did not load" + (", kept the held row" if prev else ""), file=sys.stderr)
+                continue
+            listing = next((g for g in jsonld(p) if g.get("@type") == "RealEstateListing"), None)
             if not listing: failed += 1; print(f"  geplace: no listing data on {url}", file=sys.stderr); break
             geo, offer = listing.get("geo") or {}, listing.get("offers") or {}
-            if geo.get("latitude") is None or not offer.get("price"): skipped += 1; continue
+            try:
+                lat, lon = float(geo["latitude"]), float(geo["longitude"])
+                price = float(offer["price"])
+                if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 0 < price < math.inf
+                        and offer.get("priceCurrency") and listing.get("name")):
+                    raise ValueError
+            except (KeyError, TypeError, ValueError, OverflowError):
+                failed += 1
+                print(f"  geplace: incomplete listing on {url}", file=sys.stderr)
+                break
             t = " | ".join(text(x) for x in re.split(r"<[^>]+>", re.sub(r"<script.*?</script>|<style.*?</style>", "", p, flags=re.S)) if text(x))
             field = lambda k: (re.search(rf"\| {k} \| ([^|]+)", t) or [None, None])[1]
             d = re.search(r"\| Description \| (.*?) \| (?:Amenities|Request|Listing number)", t)
             desc = d.group(1) if d else text(listing.get("description"))
-            area = sqm(field("Total area"))
-            living = sqm(field("Living area")) or area
+            area_m2 = sqm(field("Total area"))
+            living = sqm(field("Living area")) or area_m2
             plot = sqm(field("Land area"))
             size_first = r"(\d[\d,. ]*)\s*(?:sq\.?\s*m|m²|m2|sqm)\.?\s*(?:land )?(?:plot|land)"
             size_after = r"(?:land|plot)(?: plot)?(?: area| size)?(?: of| is)?\s*(\d[\d,. ]*)\s*(?:sq\.?\s*m|m²|m2|sqm)"
@@ -158,20 +213,22 @@ def geplace(health):
             if m and not plot:
                 try: plot = float(m.group(1).replace(",", "").replace(" ", "").rstrip("."))
                 except ValueError: plot = None
-            if tp == "land": plot = plot or area
+            if tp == "land": plot = plot or area_m2
             rooms = re.search(r"(\d+)", field("Bedrooms") or field("Rooms") or "")
-            out.append({"src": "geplace", "u": url, "lat": float(geo["latitude"]), "lon": float(geo["longitude"]),
-                        "price": float(offer["price"]), "cur": (offer.get("priceCurrency") or "USD").upper(),
+            out.append({"src": "geplace", "u": url, "lat": lat, "lon": lon,
+                        "price": price, "cur": offer["priceCurrency"].upper(),
                         "tp": "land" if tp == "land" else "house",
                         "kind": tp, "living_m2": living if tp != "land" else None, "plot_m2": plot,
                         "beds": int(rooms.group(1)) if rooms else None, "name": text(listing.get("name")),
-                        "a": ((listing.get("address") or {}).get("addressLocality") or "")[:40], "town": town.title(),
+                        "a": ((listing.get("address") or {}).get("addressLocality") or "")[:40],
+                        "town": re.sub(r"-\d+$", "", url.split("/")[4]).replace("-", " ").title() if url.count("/") >= 5 else "",
                         "imgs": [u for u in listing.get("image") or [] if isinstance(u, str)][:10], "desc": desc[:600],
                         "land_status": (field("Land status") or "").strip() or None})
             kept += 1
-        health[f"geplace/{town}"] = {"pages": pages, "failed": failed, "listings": len(items), "advertised": advertised}
-        print(f"  geplace {town}: {len(items)} of {advertised} listings, {kept} houses / plots read, {skipped} skipped"
-              + (" (FAILED)" if failed else ""), file=sys.stderr)
+        health[f"geplace/{feed}"] = {"pages": pages, "failed": failed, "listings": len(items), "advertised": advertised}
+        print(f"  geplace {feed}: {len(items)} of {advertised} listings over {pages} pages, {kept} houses / plots read, "
+              f"{reused} unchanged, {skipped} skipped" + (" (FAILED)" if failed else ""), file=sys.stderr)
+    health["geplace/details"] = {"failed": int(missed > max(3, len(done) // 50)), "missed": missed}
     return out
 
 # ---------------------------------------------------------------- merge
@@ -182,47 +239,57 @@ def agricultural(c):
     return bool(re.search(r"(?:land |plot )?status (?:is )?agricultural|\bagricultural (?:land|plot|status|purpose)", c.get("desc") or "", re.I)) \
         and not re.search(r"non[- ]?agricultural", c.get("desc") or "", re.I)
 
+def mine(r):
+    rb = (r.get("rb") or "").split("+")[0]
+    return rb.startswith(SKI) or rb == COUNTRY
+
 def main():
     health = {}
-    raw = geplace(health)
+    with open(PATH) as f:
+        old = {r["u"]: r for r in json.load(f) if mine(r)}
+    try:
+        raw = geplace(health, old)
+    except Blocked as e:
+        print(f"georgia: HTTP {e}, stopping without merging", file=sys.stderr)
+        sys.exit(2)
+    reused = [c["reuse"] for c in raw if "reuse" in c]
+    raw = [c for c in raw if "reuse" not in c]
     odd = [c for c in raw if c["cur"] not in FX]
     if odd:     # an unknown currency is a parse failure, never read as USD
         health["currency"] = {"failed": len(odd)}
         print(f"  unknown currency on {len(odd)} rows: {sorted({c['cur'] for c in odd})}", file=sys.stderr)
         raw = [c for c in raw if c["cur"] in FX]
-    far = 0; rows = []
+    ski = 0
     for c in raw:
         res, dist = nearest_resort(c["lat"], c["lon"])
-        if dist > res.get("max_km", 15): far += 1; continue
-        c["resort"], c["base_km"] = res, dist
-        rows.append(c)
-    print(f"georgia-ski: {len(raw)} read, {far} more than 15 km (Svaneti 20 km) from a lift base, {len(rows)} kept", file=sys.stderr)
-    d = json.load(open(PATH))
-    mine = lambda r: (r.get("rb") or "").split("+")[0].startswith(SRC)
-    held = sum(1 for r in d if mine(r))
-    if any(h["failed"] for h in health.values()) or not rows or len(rows) < held * 0.8:
+        c["resort"], c["base_km"] = (res, dist) if dist <= res.get("max_km", 15) else (None, None)
+        ski += c["resort"] is not None
+    print(f"georgia: {len(raw)} read, {ski} within 15 km (Svaneti 20 km) of a lift base, {len(reused)} unchanged",
+          file=sys.stderr)
+    held = len(old)
+    total = len(raw) + len(reused)
+    if any(h["failed"] for h in health.values()) or not total or total < held * 0.8:
         bad = [k for k, h in health.items() if h["failed"]]
-        print(f"georgia-ski: {len(rows)} scraped vs {held} held" + (f", failed: {', '.join(bad)}" if bad else "")
+        print(f"georgia: {total} scraped vs {held} held" + (f", failed: {', '.join(bad)}" if bad else "")
               + ": kept the old rows, did not merge", file=sys.stderr)
         sys.exit(2)
-    old = {r["u"]: r for r in d if mine(r)}
-    d = [r for r in d if not mine(r)]
-    today = time.strftime("%Y-%m-%d"); out = []
-    for c in rows:
+    today = time.strftime("%Y-%m-%d"); out = list(reused)
+    for c in raw:
         usd = int(c["price"] * FX[c["cur"]])
         agri = agricultural(c)
         stated = bool(c.get("land_status")) or agri
         warn = [AGRI] if agri else [] if stated else [UNKNOWN]
         perks = [NON_AGRI] if stated and not agri else []
         m2 = c["plot_m2"] if c["tp"] == "land" else c["living_m2"]
-        row = {"cf": "Georgia", "rg": c["resort"]["area"], "a": c["a"] or c["town"], "tp": c["tp"], "t": c["kind"],
+        row = {"cf": "Georgia", "rg": c["resort"]["area"] if c["resort"] else area(c["lat"], c["lon"]),
+               "a": c["a"] or c["town"], "tp": c["tp"], "t": c["kind"],
                "beds": c["beds"], "usd": usd, "cur": c["cur"], "lp": str(int(c["price"])),
                "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": c["name"][:180], "desc": c["desc"],
-               "imgs": c["imgs"], "perks": perks, "r": 50, "rb": f"{SRC}-{c['src']}", "v": "mountain",
-               "source": "geplace.com",
-               "base_km": round(c["base_km"], 2), "base_r": c["resort"]["name"],
-               "ski_km": round(c["base_km"], 2), "ski_r": c["resort"]["name"],
-               "foreign_friction": -40 if agri else 0, "foreign_note": FOREIGN, "first_seen": today}
+               "imgs": c["imgs"], "perks": perks, "r": 50, "rb": f"{SKI}-{c['src']}" if c["resort"] else COUNTRY,
+               "source": "geplace.com", "foreign_friction": -40 if agri else 0, "foreign_note": FOREIGN, "first_seen": today}
+        if c["resort"]:
+            row.update({"v": "mountain", "base_km": round(c["base_km"], 2), "base_r": c["resort"]["name"],
+                        "ski_km": round(c["base_km"], 2), "ski_r": c["resort"]["name"]})
         if m2: row["m2"] = m2
         if c["tp"] != "land" and c.get("living_m2"): row["living_m2"] = c["living_m2"]
         if c.get("plot_m2"): row["plot_m2"] = c["plot_m2"]; row["ac"] = round(c["plot_m2"] / 4046.86, 3)
@@ -230,20 +297,23 @@ def main():
         if agri: row["ag_land"] = True
         if warn: row["warn"] = warn
         prev = old.get(c["u"])
-        if prev and prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
+        if prev and prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"] and prev.get("rb") == row["rb"]:
             for k in CARRY:
                 if k in prev: row[k] = prev[k]
         elif prev:
             row["first_seen"] = prev.get("first_seen") or today      # moved pin: keep the date, re-measure the view
         out.append(row)
-    with open(PATH + ".tmp", "w") as f:
-        json.dump(d + out, f, separators=(",", ":"), ensure_ascii=False)
-    os.replace(PATH + ".tmp", PATH)
+    with edit_listings(PATH) as d:
+        if {r["u"]: r for r in d if mine(r)} != old:
+            print("georgia: source changed during crawl, keeping current rows", file=sys.stderr)
+            sys.exit(2)
+        d[:] = [r for r in d if not mine(r)] + out
     by = {}
-    for r in out: by[(r["rb"], r["rg"])] = by.get((r["rb"], r["rg"]), 0) + 1
-    print(f"georgia-ski: {len(out)} Georgia ski houses / plots merged ({held} before): "
-          + ", ".join(f"{k[0].split('-')[-1]} {k[1]} {v}" for k, v in sorted(by.items())), file=sys.stderr)
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
+    for r in out:
+        k = ((r.get("rb") or "").split("+")[0], r.get("rg"))
+        by[k] = by.get(k, 0) + 1
+    print(f"georgia: {len(out)} Georgia houses / plots merged ({held} before): "
+          + ", ".join(f"{k[0]} {k[1]} {v}" for k, v in sorted(by.items(), key=str)), file=sys.stderr)
 
 if __name__ == "__main__":
     main()

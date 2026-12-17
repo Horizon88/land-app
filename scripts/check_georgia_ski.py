@@ -1,0 +1,219 @@
+"""Offline checks with synthetic geplace.com HTML / JSON-LD. Run python3 scripts/check_georgia_ski.py."""
+import json, tempfile, unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import georgia_ski as gs
+
+GUDAURI = next(r for r in gs.RESORTS if "Gudauri" in r["name"] or "Gudauri" in r.get("area", ""))
+BATUMI = (41.64, 41.63)
+TBILISI = (41.75, 44.75)
+
+def ld(obj):
+    return f'<script type="application/ld+json">{json.dumps(obj)}</script>'
+
+def search(feed, cards, advertised, kind="properties"):
+    """One search page: CollectionPage + ItemList like geplace's."""
+    items = [{"@type": "ListItem", "position": i + 1, "url": url,
+              "item": {"@type": "RealEstateListing", "name": name, "description": "", "url": url,
+                       "offers": {"@type": "Offer", "price": price, "priceCurrency": "USD"}}}
+             for i, (url, name, price) in enumerate(cards)]
+    graph = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "description": f"{advertised} {kind} for sale in {feed.title()} from $1."},
+        {"@type": "ItemList", "itemListElement": items}]}
+    return f"<html><head>{ld(graph)}</head><body></body></html>"
+
+def detail(url, name, price, lat, lon, status="Non-agricultural", cur="USD", fields=""):
+    listing = {"@type": "RealEstateListing", "name": name, "url": url,
+               "address": {"@type": "PostalAddress", "addressCountry": "GE", "addressLocality": "Town", "addressRegion": ""},
+               "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
+               "offers": {"@type": "Offer", "price": price, "priceCurrency": cur},
+               "image": ["https://geplace.com/uploads/a.webp"]}
+    return (f"<html><head>{ld({'@graph': [listing]})}</head><body>"
+            f"<h1>{name}</h1><div>Land area</div><div>800 m²</div><div>Total area</div><div>150 m²</div>"
+            f"<div>Bedrooms</div><div>3</div><div>Land status</div><div>{status}</div>{fields}"
+            f"<div>Description</div><div>A nice place.</div><div>Amenities</div></body></html>")
+
+def url(i, town="batumi"):
+    return f"https://geplace.com/en/{town}/{i}"
+
+class Site:
+    def __init__(self, feeds, details, fail=()):
+        self.feeds, self.details, self.fail, self.calls = feeds, details, set(fail), []
+
+    def get(self, u):
+        self.calls.append(u)
+        if u in self.fail: return None
+        if u in self.details: return self.details[u]
+        if u.startswith("https://geplace.com/en/") and u.count("/") == 4:
+            feed, _, n = u.rsplit("/", 1)[1].partition("?page=")
+            cards, advertised = self.feeds.get(feed, ([], 0))
+            n = int(n or 1)
+            page = cards[(n - 1) * gs.PAGE_SIZE:n * gs.PAGE_SIZE] or cards[-gs.PAGE_SIZE:]
+            return search(feed, page, advertised)
+        return ""
+
+class GeorgiaTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "listings.json"
+        self.je = {"u": "je", "rb": "src:je-alpine-georgia", "cf": "Georgia"}
+        self.write([])
+
+    def write(self, rows):
+        self.path.write_text(json.dumps([self.je] + rows))
+
+    def run_site(self, site, code=None):
+        with patch.multiple(gs, PATH=str(self.path), geplace_get=site.get), patch.object(gs.time, "sleep"), \
+                patch.object(gs.subprocess, "run") as run:
+            if code is None:
+                gs.main()
+                run.assert_called_once()
+            else:
+                with self.assertRaises(SystemExit) as e: gs.main()
+                self.assertEqual(e.exception.code, code)
+        rows = json.loads(self.path.read_text())
+        self.assertEqual(rows[0], self.je)
+        return {r["u"]: r for r in rows[1:]}
+
+    def standard(self, n_houses=30):
+        houses = [(url(i), f"Two-Storey House {i} in Batumi", 100000 + i) for i in range(n_houses)]
+        houses.append((url(900), "Apartment in Batumi", 1))
+        land = [(url(500, "gudauri"), "Land plot in Gudauri", 50000), (url(501, "tbilisi"), "Land in Tsavkisi", 20000)]
+        details = {u: detail(u, name, price, *BATUMI) for u, name, price in houses}
+        details[land[0][0]] = detail(land[0][0], land[0][1], 50000, GUDAURI["lat"] + 0.01, GUDAURI["lon"])
+        details[land[1][0]] = detail(land[1][0], land[1][1], 20000, *TBILISI, status="Agricultural")
+        feeds = {"houses": (houses, len(houses)), "land": (land, 2), "gudauri": ([land[0]], 1)}
+        return feeds, details
+
+    def test_paginates_to_advertised_count(self):
+        feeds, details = self.standard()
+        site = Site(feeds, details)
+        rows = self.run_site(site)
+        self.assertEqual(len(rows), 32)                         # 30 houses + 2 plots, no apartment
+        self.assertIn("https://geplace.com/en/houses?page=2", site.calls)
+        self.assertNotIn("https://geplace.com/en/houses?page=3", site.calls)
+        self.assertNotIn(url(900), site.calls)
+        self.assertEqual(site.calls.count(url(500, "gudauri")), 1)  # listed in two feeds, read once
+
+    def test_ski_and_country_rows(self):
+        feeds, details = self.standard(1)
+        rows = self.run_site(Site(feeds, details))
+        house, ski, farm = rows[url(0)], rows[url(500, "gudauri")], rows[url(501, "tbilisi")]
+        self.assertEqual((house["rb"], house["rg"], house["tp"], house["beds"]), (gs.COUNTRY, "Batumi / Adjara coast", "house", 3))
+        self.assertNotIn("v", house)
+        self.assertEqual((ski["rb"], ski["rg"], ski["v"], ski["tp"], ski["m2"]), ("src:georgia-ski-geplace", GUDAURI["area"], "mountain", "land", 800))
+        self.assertLess(ski["ski_km"], 2)
+        self.assertEqual(ski["perks"], [gs.NON_AGRI])
+        self.assertEqual((farm["rg"], farm["ag_land"], farm["warn"], farm["foreign_friction"]), ("Tbilisi area", True, [gs.AGRI], -40))
+
+    def test_short_feed_keeps_old_rows(self):
+        feeds, details = self.standard()
+        feeds["houses"] = (feeds["houses"][0], 40)               # advertises more than it lists
+        self.write([{"u": url(1), "rb": gs.COUNTRY}])
+        before = self.path.read_bytes()
+        self.run_site(Site(feeds, details), code=2)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_missing_or_lowered_count_refuses_replacement(self):
+        feeds, details = self.standard()
+        self.run_site(Site(feeds, details))
+        before = self.path.read_bytes()
+        for bad_page in (1, 2):
+            site = Site(feeds, details)
+            get = site.get
+            def changed(u):
+                body = get(u)
+                if bad_page == 1 and u.endswith("/houses"):
+                    return body.replace("31 properties", "many properties")
+                if bad_page == 2 and u.endswith("/houses?page=2"):
+                    return search("houses", feeds["houses"][0][24:26], 26)
+                return body
+            site.get = changed
+            self.run_site(site, code=2)
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_changed_price_missing_detail_fields(self):
+        feeds, details = self.standard()
+        self.write([{"u": url(0), "rb": gs.COUNTRY, "lp": "1", "cur": "USD"}])
+        before = self.path.read_bytes()
+        for field in ("latitude", "longitude", "price", "priceCurrency"):
+            bad = details.copy()
+            bad[url(0)] = bad[url(0)].replace(f'"{field}"', '"missing"')
+            self.run_site(Site(feeds, bad), code=2)
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_block_stops_on_first_detail(self):
+        feeds, details = self.standard(20)
+        for status in ("403", "429"):
+            before = self.path.read_bytes()
+            replies = [("200", search("houses", *feeds["houses"])), (status, "")]
+            with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
+                    patch.object(gs, "curl", side_effect=replies) as curl:
+                with self.assertRaises(SystemExit) as e: gs.main()
+                self.assertEqual(e.exception.code, 2)
+                self.assertEqual(curl.call_count, 2)
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_reload_inventory_after_crawl(self):
+        site = Site(*self.standard(1))
+        get = site.get
+        added = {"u": "added", "rb": "src:other"}
+        def changed(u):
+            self.write([added])
+            return get(u)
+        site.get = changed
+        rows = self.run_site(site)
+        self.assertEqual(rows["added"], added)
+        self.assertIn(url(0), rows)
+
+    def test_floor(self):
+        feeds, details = self.standard(1)
+        self.write([{"u": url(i), "rb": gs.COUNTRY, "lp": "1"} for i in range(100, 110)])
+        self.run_site(Site(feeds, details), code=2)
+
+    def test_reuse_and_replace(self):
+        feeds, details = self.standard(3)
+        old_same = {"u": url(0), "rb": gs.COUNTRY, "lp": "100000", "cur": "USD", "view_score": 70, "lat": 1, "lon": 1}
+        old_moved = {"u": url(1), "rb": gs.COUNTRY, "lp": "5", "cur": "USD", "view_score": 70, "first_seen": "2026-01-01",
+                     "lat": 1, "lon": 1}
+        gone = {"u": url(77), "rb": "src:georgia-ski-geplace"}
+        self.write([old_same, old_moved, gone])
+        site = Site(feeds, details)
+        rows = self.run_site(site)
+        self.assertEqual(rows[url(0)], old_same)
+        self.assertNotIn(url(0), site.calls)
+        self.assertEqual((rows[url(1)]["lp"], rows[url(1)]["first_seen"]), ("100001", "2026-01-01"))
+        self.assertNotIn("view_score", rows[url(1)])
+        self.assertNotIn(url(77), rows)
+
+    def test_detail_misses(self):
+        feeds, details = self.standard(30)
+        held = {"u": url(3), "rb": gs.COUNTRY, "lp": "1", "cur": "USD"}
+        self.write([held])
+        rows = self.run_site(Site(feeds, details, fail={url(3)}))
+        self.assertEqual(rows[url(3)], held)                    # one transient miss: held row kept
+        self.write([])
+        self.run_site(Site(feeds, details, fail={url(i) for i in range(3, 8)}), code=2)
+        details[url(2)] = "<html></html>"                         # no listing data at all: layout change
+        self.run_site(Site(feeds, details), code=2)
+
+    def test_unknown_currency(self):
+        feeds, details = self.standard(1)
+        details[url(0)] = detail(url(0), "House", 5, *BATUMI, cur="RUB")
+        self.run_site(Site(feeds, details), code=2)
+
+    def test_classify_and_area(self):
+        self.assertIsNone(gs.classify("Apartment with sea view", ""))
+        self.assertEqual(gs.classify("Villa in Gonio", ""), "villa")
+        self.assertEqual(gs.classify("Cottage in Bakuriani", ""), "house")
+        self.assertEqual(gs.classify("Plot with House Project in Chakvi", ""), "land")
+        self.assertEqual(gs.classify("747 m² Land Plot with an Old Two-Storey Building in Anaseuli", ""), "land")
+        self.assertIsNone(gs.classify("5,016 sq. m Commercial Plot with Existing Building in Kobuleti", ""))
+        self.assertIsNone(gs.classify("Guesthouse in Gonio", ""))
+        self.assertEqual(gs.area(41.82, 41.78), "Kobuleti")
+        self.assertEqual(gs.area(43.0, 40.0), "Georgia")
+
+if __name__ == "__main__":
+    unittest.main()

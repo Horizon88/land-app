@@ -6,125 +6,267 @@ from unittest.mock import patch
 import italy_homes as it
 import viewshed
 
-PREFIX = "properties/veneto/belluno"
-URL = f"{it.BASE}/{PREFIX}/test/id/"
+PROV = "properties/veneto/belluno"
+PREFIX = PROV  # Compatibility with callers of the original province fixture.
+TOWN_A, TOWN_B = f"{PROV}/alpha", f"{PROV}/beta"
+URL = f"{it.BASE}/{TOWN_A}/id/"
 
-def search(n, next_page=False):
-    cards = "".join(f"""
+def soup(html):
+    return it.BeautifulSoup(html, "html.parser")
+
+def province(counts):
+    links = "".join(f'<a href="/{PROV}/{t}">{t.title()} ({n})</a>' for t, n in counts.items())
+    return soup(f'<span class="property-search-sorting__number">{sum(counts.values())}</span>{links}</html>')
+
+def search(town, cards, advertised, page=1, pages=1):
+    html = "".join(f"""
         <div class="property-card--result">
-          <a href="/{PREFIX}/test/id/{i}"></a>
-          <div class="property-card__title">{kind} in Test</div>
-          <div class="property-card__price">100,000 €</div>
-        </div>""" for i, kind in enumerate(["Chalet"] * (n - 1) + ["Building plot", "Apartment", "Agricultural land"]))
-    link = '<link rel="next" href="?pag=2">' if next_page else ""
-    return it.BeautifulSoup(f'{link}<span class="property-search-sorting__number">{n+2}</span>{cards}', "html.parser")
+          <a href="/{town}/id/{i}"></a>
+          <div class="property-card__title">{kind} in {town.rsplit('/', 1)[1].title()}</div>
+          <div class="property-card__price">Price: {price}</div>
+        </div>""" for i, kind, price in cards)
+    nxt = f'<link rel="next" href="{it.BASE}/{town}?pag={page + 1}">' if page < pages else ""
+    return soup(f'{nxt}<span class="property-search-sorting__number">{advertised}</span>{html}')
 
-def detail(kind, lat=46.5, plot="Land"):
-    return it.BeautifulSoup(f"""
-        <div class="single-property__price">$110,000 (100,000 €)</div>
+def detail(kind, lat=46.5, plot="Land", price="100,000"):
+    return soup(f"""
+        <div class="single-property__price">$110,000 ({price} €)</div>
         <dt class="list-group-item__label">Property Type</dt><dd class="list-group-item__content">{kind}</dd>
         <dt class="list-group-item__label">Living area</dt><dd class="list-group-item__content">120 m²</dd>
         <dt class="list-group-item__label">{plot}</dt><dd class="list-group-item__content">1,500 m²</dd>
         <a href="https://www.google.com/maps/@{lat},12.1,300m/"></a>
-        <div id="divMapAlert"></div>""", "html.parser")
+        <div id="divMapAlert"></div>""")
+
+def chalets(town, ids, price="100,000 €"):
+    return [(i, "Chalet", price) for i in ids]
+
+class Site:
+    """Fake gate-away: province sidebar, town searches (by page) and detail pages."""
+    def __init__(self, towns, details=None, fail=()):
+        self.towns, self.details, self.fail, self.calls = towns, details or {}, set(fail), []
+
+    def get(self, url, detail=False):
+        self.calls.append(url)
+        path = url[len(it.BASE) + 1:]
+        if path in self.fail: raise it.requests.HTTPError("500")
+        if detail:
+            i = int(url.rsplit("/", 1)[1])
+            return self.details.get(i) or detail_page(i)
+        if path == PROV:
+            return province({t.rsplit("/", 1)[1]: len(c) for t, (c, adv) in self.towns.items()})
+        town, _, n = path.partition("?pag=")
+        cards, advertised = self.towns[town]
+        n = int(n or 1)
+        pages = max(1, -(-len(cards) // it.PAGE_SIZE))
+        return search(town, cards[(n - 1) * it.PAGE_SIZE:n * it.PAGE_SIZE], advertised, n, pages)
+
+def pin(i):
+    return round(46.5 + i / 10000, 4)
+
+def detail_page(i):
+    # distinct pins so dedupe keeps them apart; ids >= 900 are building plots
+    return detail("Building plot" if i >= 900 else "Chalet", pin(i), "Land" if i >= 900 else "Garden")
+
+def old_row(town, i, **kw):
+    return dict({"u": f"{it.BASE}/{town}/id/{i}", "rb": it.SRC + "+view", "lat": pin(i), "lon": 12.1,
+                 "lp": "100000", "t": "chalet", "beds": None, "living_m2": 120, "plot_m2": 1500,
+                 "view_score": 62, "first_seen": "2026-01-01"}, **kw)
 
 class ItalyTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.path = Path(tmp.name) / "listings.json"
+        self.dir = Path(tmp.name)
+        self.path = self.dir / "listings.json"
         self.other = {"u": "other", "rb": "src:italy-homes-other"}
-        old = [{"u": URL + str(i), "rb": it.SRC + "+view", "lat": round(46.5 + i / 1000, 3) if i else 46.6,
-                "lon": 12.1, "view_score": 62, "first_seen": "2026-01-01"} for i in range(15)]
-        self.path.write_text(json.dumps(old + [self.other]))
+        self.write([])
 
-    def scrape(self, n, next_page=False, fail=False, dupes=()):
+    def write(self, rows):
+        self.path.write_text(json.dumps(rows + [self.other]))
+
+    def run_site(self, site, searches=(PROV,), code=None, **kw):
+        with patch.multiple(it, PATH=str(self.path), SEARCHES=list(searches), get=site.get), \
+                patch.object(it.subprocess, "run") as run:
+            if code is None:
+                it.main(**kw)
+            else:
+                with self.assertRaises(SystemExit) as e: it.main(**kw)
+                self.assertEqual(e.exception.code, code)
+        mine = {r["u"]: r for r in json.loads(self.path.read_text()) if it.owner(r)}
+        return mine, run
+
+    def test_complete_replaces_incomplete_upserts(self):
+        # alpha: cards 1-3 + plot 900 + apartment + POA; held 4 (gone) and 1 (price changed, pin moved)
+        # beta: advertises 3, shows 1 -> upsert: held 7 is kept, held 5 refreshed
+        self.write([old_row(TOWN_A, 1, lp="90000", lat=1.0), old_row(TOWN_A, 4),
+                    old_row(TOWN_B, 5, lp="1"), old_row(TOWN_B, 7)])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1, 2, 3]) + [(900, "Building plot", "50,000 €"),
+                                (10, "Apartment", "1 €"), (11, "Villa", "POA")], 6),
+                     TOWN_B: (chalets(TOWN_B, [5]), 3)})
+        mine, run = self.run_site(site, code=2)
+        run.assert_called_once()
+        self.assertEqual(json.loads(self.path.read_text())[0], self.other)
+        self.assertEqual(sorted(u.rsplit("/", 1)[1] for u in mine), ["1", "2", "3", "5", "7", "900"])
+        one = mine[URL + "1"]
+        self.assertEqual((one["first_seen"], one["lp"], one["tp"], one["t"], one["m2"], one["plot_m2"]),
+                         ("2026-01-01", "100000", "house", "chalet", 120, 1500))
+        self.assertNotIn("view_score", one)          # pin moved: re-measure
+        plot = mine[URL + "900"]
+        self.assertEqual((plot["tp"], plot["t"], plot["m2"], plot["loc_approx"]), ("land", "land", 1500, True))
+        self.assertNotIn("living_m2", plot)
+        self.assertEqual(mine[f"{it.BASE}/{TOWN_B}/id/7"]["view_score"], 62)
+        self.assertEqual(mine[f"{it.BASE}/{TOWN_B}/id/5"]["lp"], "100000")
+
+    def test_unchanged_price_reuses_row(self):
+        self.write([old_row(TOWN_A, 1)])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1, 2]), 2)})
+        mine, _ = self.run_site(site)
+        self.assertEqual(mine[URL + "1"]["view_score"], 62)
+        self.assertNotIn(URL + "1", site.calls)
+        self.assertIn(URL + "2", site.calls)
+
+    def test_pagination_to_the_end(self):
+        site = Site({TOWN_A: (chalets(TOWN_A, range(1, 30)), 29)})
+        mine, _ = self.run_site(site)
+        self.assertEqual(len(mine), 29)
+        self.assertIn(f"{it.BASE}/{TOWN_A}?pag=3", site.calls)
+        # a diagnostic page limit makes the town incomplete: upsert only, held rows kept
+        self.write([old_row(TOWN_A, 500)])
+        mine, _ = self.run_site(Site({TOWN_A: (chalets(TOWN_A, range(1, 30)), 29)}), code=2, max_pages=1)
+        self.assertEqual(len(mine), 13)
+
+    def test_failed_town_keeps_rows(self):
+        self.write([old_row(TOWN_A, 1), old_row(TOWN_B, 2)])
+        site = Site({TOWN_A: (chalets(TOWN_A, [3]), 1), TOWN_B: (chalets(TOWN_B, [4]), 1)}, fail={TOWN_B})
+        mine, _ = self.run_site(site, code=2)
+        self.assertEqual(sorted(u.rsplit("/", 1)[1] for u in mine), ["2", "3"])
+
+    def test_lower_id_cannot_displace_protected_rows(self):
+        for town in (TOWN_A, TOWN_B):
+            with self.subTest(town=town):
+                held = old_row(town, 9, lat=pin(1))
+                self.write([held])
+                towns = {TOWN_A: (chalets(TOWN_A, [1]), 2 if town == TOWN_A else 1)}
+                mine, _ = self.run_site(Site(towns, fail={TOWN_B}), code=2)
+                self.assertEqual(mine[held["u"]], held)
+                self.assertIn(URL + "1", mine)
+
+    def test_blocked_stops_and_keeps_file(self):
+        self.write([old_row(TOWN_A, 1)])
+        before = self.path.read_bytes()
+        site = Site({TOWN_A: (chalets(TOWN_A, [1]), 1)})
+        def blocked(url, detail=False): raise it.Blocked("403")
+        site.get = blocked
+        self.run_site(site, code=2)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_floor_downgrades_to_upsert(self):
+        self.write([old_row(TOWN_A, i) for i in range(1, 13)])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1, 2]), 2)})
+        mine, _ = self.run_site(site, code=2)
+        self.assertEqual(len(mine), 12)
+
+    def test_unknown_card_town_fails_town(self):
+        self.write([old_row(TOWN_A, 1)])
+        site = Site({TOWN_A: ([(2, "Chalet", "1 €")], 1)})
+        real = site.get
         def get(url, detail=False):
-            if not detail: return search(n, next_page)
-            i = int(url.rsplit("/", 1)[1])
-            if fail and i == n - 1: raise it.requests.HTTPError("403")
-            if i == n - 1: return page("Building plot", 46.4, "Land")
-            # A cross-listing repeats the pin of the chalet before it.
-            return page("Chalet", round(46.5 + (i - (i in dupes)) / 1000, 3), "Garden")
+            page = real(url, detail)
+            if not detail and "alpha" in url: page.select_one("a")["href"] = f"/{PROV}/elsewhere/id/2"
+            return page
+        site.get = get
+        mine, _ = self.run_site(site, code=2)
+        self.assertEqual(list(mine), [URL + "1"])
 
-        page = detail
-        with patch.multiple(it, PATH=str(self.path), TOWNS={PREFIX: "test"}, get=get), patch.object(it.subprocess, "run") as run:
-            it.main(1)
-            run.assert_called_once()
+    def test_bad_detail_pages(self):
+        site = Site({TOWN_A: (chalets(TOWN_A, range(1, 6)), 5)}, details={2: soup("<html></html>")})
+        mine, _ = self.run_site(site, code=2)      # one unreadable page: skipped, town upserted
+        self.assertEqual(len(mine), 4)
+        bad = {i: soup("<html></html>") for i in (1, 2, 3)}
+        self.path.write_text("[]")
+        self.run_site(Site({TOWN_A: (chalets(TOWN_A, range(1, 6)), 5)}, details=bad), code=2)
+        self.assertEqual(json.loads(self.path.read_text()), [])
 
-    def test_exactly_eighty_percent(self):
-        self.scrape(12)
-        other, moved, fixed, *rest = json.loads(self.path.read_text())
-        self.assertEqual(other, self.other)
-        self.assertEqual(len(rest), 10)
-        self.assertEqual(moved["first_seen"], "2026-01-01")
-        self.assertNotIn("view_score", moved)
-        self.assertEqual(fixed["view_score"], 62)
-        self.assertEqual((fixed["tp"], fixed["t"], fixed["m2"], fixed["plot_m2"]), ("house", "chalet", 120, 1500))
-        self.assertEqual((fixed["lp"], fixed["cur"], fixed["loc_approx"]), ("100000", "EUR", True))
-        self.assertEqual((rest[-1]["tp"], rest[-1]["m2"]), ("land", 1500))
-        self.assertNotIn("living_m2", rest[-1])
+    def test_rotation_and_budget(self):
+        self.write([])
+        cursor = self.dir / "cursor"
+        towns = {TOWN_A: (chalets(TOWN_A, [1]), 1)}
+        searches = [PROV, "properties/x/one", "properties/x/two"]
+        site = Site(towns, fail={"properties/x/one", "properties/x/two"})
+        self.run_site(site, searches, code=2, max_searches=2, cursor=cursor)
+        self.assertEqual(cursor.read_text(), "2")
+        self.assertEqual([c.split("/")[-1] for c in site.calls if "id" not in c], ["belluno", "alpha", "one"])
+        site.calls.clear()
+        self.run_site(site, searches, code=2, max_searches=2, cursor=cursor)
+        self.assertEqual(cursor.read_text(), "1")         # wrapped: two, then belluno
+        # an exhausted budget rewinds the cursor to the unfinished province
+        cursor.write_text("0")
+        with patch.object(it.time, "time", side_effect=[0] + [10_000] * 10):
+            with self.assertRaises(SystemExit):
+                self.run_site(Site(towns), searches, max_searches=1, budget_minutes=1, cursor=cursor)
+        self.assertEqual(cursor.read_text(), "0")
 
     def test_rescore_after_refresh(self):
-        rows = json.loads(self.path.read_text())
-        for row in rows[:2]:
-            row.update(view_deg=0, view_near_km=None, elev_m=1850, prom_m=220, pano_deg=0, view_v=2, view_score=45)
-        self.path.write_text(json.dumps(rows))
-        self.scrape(12)
-        _, moved, fixed, *_ = json.loads(self.path.read_text())
-        self.assertTrue(set(viewshed.VIEW_FIELDS).isdisjoint(moved))
-        self.assertEqual((fixed["pano_deg"], fixed["view_v"]), (0, 2))
+        # Force both detail fetches so this tests carry-over, even for the fixed pin.
+        measured = dict(lp="90000", view_deg=0, view_near_km=None, elev_m=1850, prom_m=220,
+                        pano_deg=0, view_v=2, view_score=45, view_retry=True)
+        self.write([old_row(TOWN_A, 1, lat=46.6, **measured), old_row(TOWN_A, 2, **measured)])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1, 2]), 2)})
+        mine, _ = self.run_site(site)
+        moved, fixed = mine[URL + "1"], mine[URL + "2"]
+        self.assertTrue(set(it.VIEW_CARRY).isdisjoint(moved))
+        self.assertEqual((fixed["pano_deg"], fixed["view_v"], fixed["view_retry"]), (0, 2, True))
         self.assertEqual(viewshed.rescore_row(fixed), 45)
 
-    def test_cross_listings_dedupe(self):
-        self.scrape(14, dupes={5, 9})
-        rows = [r for r in json.loads(self.path.read_text()) if r["rb"] == it.SRC]
-        self.assertEqual(len(rows), 12)
-        self.assertEqual(len({(r["lat"], r["lon"], r["lp"]) for r in rows}), 12)
-        self.assertNotIn(URL + "5", {r["u"] for r in rows})
-        self.assertIn(URL + "4", {r["u"] for r in rows})
-        c = dict(lat=46.5, lon=12.1, eur=1, t="villa", living_m2=550, plot_m2=None, beds=5)
-        rows = {"20": c, "3": dict(c, lat=46.50002), "11": dict(c, eur=2), "7": dict(c, lat=46.5002)}
-        self.assertEqual(list(it.dedupe(rows)), ["3", "7", "11"])
+    def test_town_list_must_cover_total(self):
+        page = soup('<span class="property-search-sorting__number">10</span>'
+                    f'<a href="/{TOWN_A}">Alpha (4)</a><a href="/{TOWN_A}/id/3">x (9)</a></html>')
+        with patch.object(it, "get", return_value=page):
+            with self.assertRaises(ValueError): it.province_towns(PROV)
+
+    def test_dedupe(self):
+        base = dict(lat=46.5, lon=12.1, lp="1", t="villa", living_m2=550, plot_m2=None, beds=5)
+        row = lambda i, **kw: dict(base, u=f"{URL}{i}", **kw)
+        rows = [row(20), row(3, lat=46.50002), row(11, lp="2"), row(7, lat=46.5002)]
+        self.assertEqual([r["u"][-2:].strip("/") for r in it.dedupe(rows)], ["3", "7", "11"])
         # Unrelated listings on one approximate town pin at the same ask are all kept.
-        rows = {"1": c, "2": dict(c, living_m2=300), "4": dict(c, beds=3), "5": dict(c, t="chalet"),
-                "6": dict(c, plot_m2=800), "8": dict(c, beds=None), "9": dict(c)}
-        self.assertEqual(list(it.dedupe(rows)), ["1", "2", "4", "5", "6", "8"])
+        rows = [row(1), row(2, living_m2=300), row(4, beds=3), row(5, t="chalet"), row(6, plot_m2=800),
+                row(8, beds=None), row(9)]
+        self.assertEqual([r["u"].rsplit("/", 1)[1] for r in it.dedupe(rows)], ["1", "2", "4", "5", "6", "8"])
 
     def test_http_and_truncation(self):
         r = it.requests.Response()
         r.status_code, r._content = 404, b"gone"
-        with patch.object(it.requests, "get", return_value=r), patch.object(it.time, "sleep"):
+        with patch.object(it.SESSION, "get", return_value=r), patch.object(it.time, "sleep"):
             self.assertIsNone(it.get(URL, detail=True))
             with self.assertRaises(it.requests.HTTPError): it.get(URL)
             r.status_code = 403
-            with self.assertRaises(it.requests.HTTPError): it.get(URL, detail=True)
+            with self.assertRaises(it.Blocked): it.get(URL, detail=True)
             r.status_code, r._content = 200, b"<html><body>partial"
             with self.assertRaises(ValueError): it.get(URL)
         ok = it.requests.Response()
         ok.status_code, ok._content = 200, b"<html><body>ok</body></html>"
         r.status_code = 503
-        with patch.object(it.requests, "get", side_effect=[it.requests.Timeout(), r, ok]) as get, patch.object(it.time, "sleep"):
+        with patch.object(it.SESSION, "get", side_effect=[it.requests.Timeout(), r, ok]) as get, \
+                patch.object(it.time, "sleep"):
             self.assertEqual(it.text(it.get(URL)), "ok")
             self.assertEqual(get.call_count, 3)
-        with patch.object(it.requests, "get", side_effect=it.requests.Timeout()), patch.object(it.time, "sleep"):
+        with patch.object(it.SESSION, "get", side_effect=it.requests.Timeout()), patch.object(it.time, "sleep"):
             with self.assertRaises(it.requests.Timeout): it.get(URL)
 
-    def test_detail_type_and_currency(self):
-        for kind in ["Agricultural land", "Land", "Apartment", "Hotel"]:
+    def test_detail_types_and_currency(self):
+        for kind in ["Agricultural land", "Apartment", "Hotel"]:
             self.assertIsNone(it.listing(detail(kind), URL, "Test", "Veneto"))
+        for kind, tp in [("Land", "land"), ("Rustico", "house"), ("Farmhouse", "house"), ("Building plot", "land")]:
+            self.assertEqual(it.listing(detail(kind), URL, "Test", "Veneto")["tp"], tp)
         page = detail("House")
         page.select_one(".single-property__price").string = "$100,000"
         with self.assertRaises(ValueError): it.listing(page, URL, "Test", "Veneto")
 
-    def test_refuse_partial_scrapes(self):
-        for kwargs in [dict(n=11), dict(n=15, next_page=True), dict(n=15, fail=True), dict(n=9)]:
-            with self.subTest(**kwargs):
-                if kwargs["n"] == 9: self.path.write_text("[]")
-                before = self.path.read_bytes()
-                with self.assertRaises(SystemExit) as error: self.scrape(**kwargs)
-                self.assertEqual(error.exception.code, 2)
-                self.assertEqual(self.path.read_bytes(), before)
+    def test_provinces(self):
+        self.assertEqual(len(it.SEARCHES), len(set(it.SEARCHES)))
+        for s in ["properties/valle-d-aosta/aosta", "properties/sardinia/sassari", "properties/trentino-south-tyrol/bolzano"]:
+            self.assertIn(s, it.SEARCHES)
 
 if __name__ == "__main__":
     unittest.main()

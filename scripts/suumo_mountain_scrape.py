@@ -13,9 +13,12 @@ Geocoding: one Nominatim lookup per city slug (cached in
 
 Emits /tmp/suumo_mountain.json for suumo_mountain_merge.py.
 """
-import json, os, re, subprocess, sys, time, urllib.parse
+import json, re, subprocess, sys, time, urllib.parse
+from scrape_output import begin, publish, read_complete, refuse
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+OUT = "/tmp/suumo_mountain.json"
+MAX_PAGES = 100     # runaway guard only; each city is read until a page shows no new listing ids
 
 # pref slug → (display, centroid lat/lng, keep-list of city-slug substrings;
 # empty list = keep every city on the index page)
@@ -57,11 +60,11 @@ GEO_CACHE = "/tmp/suumo_city_geo.json"
 
 
 def curl(url, timeout=30):
-    cmd = ["curl", "-sL", "-m", str(timeout), "-A", UA,
+    cmd = ["curl", "-sfL", "-m", str(timeout), "-A", UA,
            "-H", "Accept-Language: ja,en;q=0.8",
            "-H", "Referer: https://suumo.jp/", url]
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5).stdout
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5, check=True).stdout
     except Exception:
         return ""
 
@@ -159,43 +162,65 @@ def main():
     # optional argv: prefecture slugs to (re)scrape — appends to existing output
     only = set(sys.argv[1:])
     out, seen = [], set()
-    if only and os.path.exists("/tmp/suumo_mountain.json"):
-        out = json.load(open("/tmp/suumo_mountain.json"))
+    if only - PREFS.keys():
+        refuse("unknown prefecture")
+    # A subset alone cannot replace the entire source.
+    if only and only != PREFS.keys():
+        out = read_complete(OUT)
         out = [r for r in out if r.get("_pref_slug") not in only]
         seen = {r["url"].rsplit("nc_", 1)[-1].rstrip("/") for r in out}
         print(f"appending to {len(out)} existing rows", file=sys.stderr)
+    begin(OUT)
     cache = geo_cache()
     curl("https://suumo.jp/")
     for pref, (display, plat, plng, keep) in PREFS.items():
         if only and pref not in only:
             continue
         idx = curl(f"https://suumo.jp/tochi/{pref}/")
+        if not idx or not idx.rstrip().lower().endswith("</html>"):
+            refuse(f"{pref} city index failed or truncated")
         slugs = sorted(set(SC_RE.findall(idx)))
         if keep:
             slugs = [s for s in slugs if any(k in s for k in keep)]
+        if not slugs: refuse(f"{pref} missing city index")
         print(f"{display}: {len(slugs)} cities", file=sys.stderr)
         for city in slugs:
             geo = geocode_city(city, display, cache)
             clat, clng, gsrc = (geo[0], geo[1], geo[2]) if geo else (plat, plng, "pref")
-            for pg in range(1, 6):
+            city_ids, pages, total = set(), set(), None
+            for pg in range(1, MAX_PAGES + 1):
                 url = f"https://suumo.jp/tochi/{pref}/sc_{city}/" + (f"?page={pg}" if pg > 1 else "")
                 h = curl(url)
-                if len(h) < 5000:
-                    break
-                positions = [(m.start(), m.group(3)) for m in URL_RE.finditer(h)]
+                if not h or not h.rstrip().lower().endswith("</html>"):
+                    refuse(f"{city} page {pg} failed or truncated")
+                count = re.search(r"([0-9][0-9,]*)\s*件中", re.sub(r"<[^>]+>", " ", h))
+                if count:
+                    n = int(count[1].replace(",", ""))
+                    if total is not None and n != total: refuse(f"{city} count changed")
+                    total = n
+                positions = [(m.start(), m.group(3)) for m in URL_RE.finditer(h)
+                             if m[1] == pref and m[2] == city]
                 ids_pg, uniq = set(), []
                 for pos, aid in positions:
                     if aid not in ids_pg:
                         ids_pg.add(aid)
                         uniq.append((pos, aid))
-                n0 = len(out)
+                if not ids_pg: refuse(f"{city} page {pg} has no listing cards")
+                if frozenset(ids_pg) in pages:
+                    if total is not None: refuse(f"{city} stalled at {len(city_ids)} of {total}")
+                    break
+                if not ids_pg - city_ids: refuse(f"{city} page {pg} made no progress")
+                pages.add(frozenset(ids_pg))
+                city_ids.update(ids_pg)
                 for i, (pos, aid) in enumerate(uniq):
                     if aid in seen:
                         continue
                     end = uniq[i + 1][0] if i + 1 < len(uniq) else pos + 3500
                     txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h[pos:end]))
                     price, area = parse_price(txt), parse_area(txt)
-                    if not price or not area or price < 100000 or area < 150:
+                    if not price or not area:
+                        refuse(f"{city} incomplete listing on page {pg}")
+                    if price < 100000 or area < 150:
                         continue
                     seen.add(aid)
                     out.append({
@@ -207,13 +232,15 @@ def main():
                         "lat": clat, "lng": clng, "geocode_src": gsrc,
                         "url": f"https://suumo.jp/tochi/{pref}/sc_{city}/nc_{aid}/",
                     })
-                if len(out) == n0 and pg > 1:
-                    break
-                time.sleep(0.5)
-        json.dump(out, open("/tmp/suumo_mountain.json", "w"))
+                if total is not None:
+                    if len(city_ids) > total: refuse(f"{city} more IDs than advertised")
+                    if len(city_ids) == total: break
+                time.sleep(1.5)
+            else:
+                refuse(f"{city} page limit reached")
         print(f"  running total: {len(out)}", file=sys.stderr)
-    json.dump(out, open("/tmp/suumo_mountain.json", "w"))
-    print(f"TOTAL {len(out)} rows -> /tmp/suumo_mountain.json", file=sys.stderr)
+    publish(OUT, out)
+    print(f"TOTAL {len(out)} rows -> {OUT}", file=sys.stderr)
 
 
 if __name__ == "__main__":

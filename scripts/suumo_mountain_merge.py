@@ -6,8 +6,9 @@ Japan has no foreign-ownership friction (freehold OK for foreigners).
 """
 import json, math, sys
 from collections import Counter
+from scrape_output import read_complete, refuse
 
-raw = json.load(open("/tmp/suumo_mountain.json"))
+raw = read_complete("/tmp/suumo_mountain.json")
 print(f"raw suumo mountain rows: {len(raw)}", file=sys.stderr)
 
 SKI = [(r["name"], r["lat"], r["lon"]) for r in json.load(open("/home/user/land-app/scripts/ski_resorts.json"))
@@ -89,6 +90,7 @@ existing = json.load(open("/home/user/land-app/docs/listings.json"))
 existing = [e for e in existing if "src:suumo-mtn" not in (e.get("rb", "") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
+if not rows: refuse("no eligible rows to replace the source")
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r", 0), reverse=True)
 json.dump(merged, open("/home/user/land-app/docs/listings.json", "w"), separators=(",", ":"))
