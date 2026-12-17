@@ -27,6 +27,13 @@ def by_u(rows):
 
 
 class RankTest(unittest.TestCase):
+    def test_home_price_and_size_band_use_living_area(self):
+        home = plot(0, tp="villa", m2=6000, plot_m2=6000, living_m2=200,
+                    usd=8_532_000, upm=1422)
+        unit, keys = rk.comparison(home)
+        self.assertEqual(unit, 42_660)
+        self.assertEqual(keys[0], ("Thailand", "villa", "Phuket", 2))  # 150–299 m²
+
     def test_fields_and_determinism(self):
         rows = market("Thailand", 40, 100) + market("USA", 40, 3)
         a, b = copy.deepcopy(rows), copy.deepcopy(rows)[::-1]

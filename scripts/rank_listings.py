@@ -58,7 +58,8 @@ def comparison(r):
         if tp not in ("villa", "house", "apartment") or beds <= 0:
             return 0, []
         return usd, [(cf, tp, region, "beds", beds) for region in ((rg, None) if rg else (None,))]
-    unit = number(r.get("upm")) or usd / size
+    # Stored upm can use the lot area even when size is the living area.
+    unit = usd / size
     limits = (1012, 4047, 20234, 101172) if tp == "land" else (
         (40, 70, 120) if tp == "apartment" else (80, 150, 300))
     band = bisect_right(limits, size)
@@ -68,7 +69,7 @@ def comparison(r):
     if rg:
         keys += [(cf, tp, rg, band), (cf, tp, rg, None)]
     keys += [(cf, tp, None, band), (cf, tp, None, None)]
-    return max(0, unit), keys
+    return unit, keys
 
 
 def setting(r):
