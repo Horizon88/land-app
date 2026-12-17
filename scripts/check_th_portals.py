@@ -1,0 +1,475 @@
+"""Offline checks for th_portals_scrape.py on small inline fixtures (no network, no repo files touched).
+
+  .venv/bin/python scripts/check_th_portals.py
+
+Covers: Livinginsider RSC initialData parsing, Thaihometown cp874 cards, Teedin108 list cards, offset
+pagination and detail JSON-LD, per-rai price detection, rai/ngan/wah -> m2, THB -> USD at 36, province
+mapping, URL dedupe, the >50 % drop guard, WAF/empty-body handling, rotating cursors, atomic writes, and an
+end-to-end offline run of main() against a fixtures dir.
+"""
+import argparse, gzip, json, os, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import th_portals_scrape as t
+
+FAILS = []
+
+
+def check(name, cond, detail=""):
+    print(f"{'ok  ' if cond else 'FAIL'} {name}" + (f"  ({detail})" if detail else ""))
+    if not cond:
+        FAILS.append(name)
+
+
+TODAY = "2026-12-17"
+
+# ---------------------------------------------------------------- fixtures
+
+
+def li_item(pid, title, slug, price, rai=0, ngan=0, wah=0, zone="ภูเก็ต", post_type=1, useful=0, rent=None):
+    return {"property": {
+        "id": pid, "listing": {"post_type": post_type, "building_type": 3},
+        "content": {"title": title, "slug": slug},
+        "commerce": {"pricing": {"current": price, "rent": rent}},
+        "specs": {"area_size": {"rai": rai, "ngan": ngan, "square_wa": wah}, "useful_space": useful},
+        "zone": {"id": 1, "name": zone},
+        "media": {"photos": {"base_path": "https://image.livinginsider.com/upload/topic1/", "files": ["a.jpeg", "b.jpeg"]}},
+        "activity": {"timeline": {"created_date": "2026-11-01T03:14:26.000Z"}}}}
+
+
+def li_page(items, sticky=(), page=1, total_page=316):
+    data = {"items": items, "sticky": list(sticky),
+            "meta": {"total": 15133, "totalPage": total_page, "hasNext": page < total_page, "page": page, "limit": 48}}
+    payload = '0:["$","$L1",null,{}]\na6:["$","$La8",null,' + json.dumps({"lang": "th", "initialUrl": "/land-buysell",
+                                                                         "initialData": data}, ensure_ascii=False) + "]\n"
+    half = len(payload) // 2                                     # split across two push() chunks, like the real page
+    chunks = [json.dumps(payload[:half], ensure_ascii=False), json.dumps(payload[half:], ensure_ascii=False)]
+    return "<html><body>" + "".join(f"<script>self.__next_f.push([1,{c}])</script>" for c in chunks) + "</body></html>"
+
+
+def tht_card(pid, title, zone_links, price, area, date_txt, promoted=False):
+    zone = (f'<a href="x">{zone_links[0]}</a> ' + " ".join(f'<a href="y">{z}</a>' for z in zone_links[1:])
+            if not promoted else f'<a href="z">{" ".join(zone_links)}</a>')
+    price_html = f'<div class="priceSP">฿ {price} <span>บาท</span></div>' if price else ""
+    return (f'<div class="showlisting" id="iDivThumb1" ><div class="thumbnail"><div class="SwiperS Sprem{pid}">'
+            f'<a href="https://www.thaihometown.com/land/ขายที่ดิน-{pid}"><img src="https://www.thaihometown.com/photo/'
+            f'image_file183/{pid}/{pid}-1.jpg" alt="ขายที่ดิน"></a><div class="dateSP"><span>{date_txt}</span></div>'
+            f'</div></div><div class="infoSP"> <div class="title"><a href="https://www.thaihometown.com/ขายที่ดิน-land-{pid}"'
+            f' target="_blank">{title}</a></div><div class="zoneSP">{zone}</div>{price_html}<div class="infomation">'
+            f'<div class="area"><a href="land-{pid}" target="_blank">{area}</a></div></div></div>')
+
+
+def tht_page(cards, total="87,281"):
+    return ('<html><head><meta charset="windows-874"></head><body><h3 class="h3name">ขายที่ดิน มีทรัพย์  '
+            f'{total} ประกาศ</h3>' + "".join(cards) + "</body></html>")
+
+
+def td_card(pid, title, price_txt, prov_id, prov, cat="land", picture=True, when="วันนี้ 11:46 น."):
+    if picture:
+        return (f'<div class="col-12 col-sm-4 column adslist"><div class="row card margin-right-5"><div class="img-thumb">'
+                f'<a target="_blank" href="https://www.teedin108.com/{cat}/view/{pid}/" title="{title}"><img class="img-fluid" '
+                f'src="https://www.teedin108.com/photo/2026_{pid}-267x200.jpeg"></a></div><div class="sub"><a href="https://'
+                f'www.teedin108.com/{cat}/view/{pid}/" title="{title}">{title}</a></div><div class="price padding-top-5">'
+                f'<i class="icon"></i>{price_txt}</div><div class="col-12 category"><a href="https://www.teedin108.com/{cat}/'
+                f'province/{prov_id}/" title="ขาย ที่ดิน {prov}">ขาย ที่ดิน {prov}</a></div></div></div>')
+    return (f'<div class="col-12 postlist"><div class="row"><div class="col-12"><a target="_blank" href="https://www.'
+            f'teedin108.com/{cat}/view/{pid}/" title="{title}">{title}</a></div><div class="col-12 priceinlist"><i></i>'
+            f'{price_txt}</div><div class="col-12 category"><a href="https://www.teedin108.com/{cat}/province/{prov_id}/" '
+            f'title="ขาย ที่ดิน {prov}">ขาย ที่ดิน {prov}</a></div><div class="col-12 postdate"><svg></svg>{when}</div></div></div>')
+
+
+def td_page(cards, provinces=(("66", "ภูเก็ต"), ("11", "ชลบุรี"), ("1", "กรุงเทพมหานคร"))):
+    links = "".join(f'<a href="https://www.teedin108.com/land/province/{i}/" title="ที่ดิน{n}">ที่ดิน{n}</a>' for i, n in provinces)
+    return f"<html><body><nav>{links}</nav>" + "".join(cards) + "</body></html>"
+
+
+def td_detail_page(pid, name, desc_full, price, lat=13.078944, lon=101.030823, region="ชลบุรี", locality="ศรีราชา"):
+    ld = {"@context": "https://schema.org", "@type": "RealEstateListing", "url": f"https://www.teedin108.com/land/view/{pid}/",
+          "name": name, "description": desc_full[:60] + "...",
+          "mainEntity": {"@type": "Place", "name": name,
+                         "address": {"@type": "PostalAddress", "addressLocality": locality, "addressRegion": region,
+                                     "addressCountry": "TH"},
+                         "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon} if lat else {}},
+          "datePublished": "2026-11-21T15:08:01+07:00", "offers": {"@type": "Offer", "priceCurrency": "THB", "price": price},
+          "image": ["https://www.teedin108.com/photo/a.jpg", "https://www.teedin108.com/photo/a.jpg"]}
+    return (f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body>'
+            f'<div>ที่ดิน จังหวัด{region} อำเภอ{locality}</div><h1>{name}</h1><div>ราคา {price:,} บาท</div>'
+            f'<div>{desc_full}</div><div>ดูตำแหน่งบนแผนที่</div><div>รายละเอียดผู้ประกาศ</div></body></html>')
+
+
+class FakeResp:
+    def __init__(self, status, headers, body):
+        self.status, self.headers, self.body = status, headers, body
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+class FakeFetch:
+    """Stands in for Fetcher in the scrape_* functions: pages from a dict, URLs recorded."""
+
+    def __init__(self, pages):
+        self.pages, self.urls, self.count = pages, [], 0
+
+    def get(self, url, encoding="utf-8"):
+        self.urls.append(url)
+        self.count += 1
+        v = self.pages.get(url)
+        if v is None:
+            raise t.PortalError(f"HTTP 404 for {url}")
+        if isinstance(v, Exception):
+            raise v
+        return v
+
+
+def ns(**kw):
+    base = dict(categories=["land"], max_pages=5, head_pages=1, max_details=5)
+    base.update(kw)
+    return argparse.Namespace(**base)
+
+
+FAR = time.monotonic() + 3600
+quiet = lambda *a, **k: None
+
+# ---------------------------------------------------------------- Livinginsider
+
+page = li_page([li_item(2060612, "ขายที่ดิน แปลงใหญ่ 12 ไร่", "land-for-sale-min-buri", 279966000, rai=12, wah=27,
+                        zone="มีนบุรี-ร่มเกล้า"),
+                li_item(3001, "ขายที่ดินหัวหิน 1 งาน", "land-hua-hin", 2500000, ngan=1, zone="หัวหิน ประจวบคีรีขันธ์"),
+                li_item(3002, "ให้เช่าที่ดิน", "land-rent", 0, rai=1, post_type=2, rent=20000)],
+               sticky=[li_item(3003, "ขายที่ดิน พัทยา", "land-pattaya", 9000000, wah=100,
+                               zone="พัทยา บางแสน ชลบุรี สัตหีบ", post_type=7, rent=50000)])
+d = t.li_initial_data(page)
+check("Livinginsider: initialData decoded across push() chunks, meta.totalPage", d["meta"]["totalPage"] == 316, d["meta"])
+cards = {c["pid"]: c for c in t.li_cards(d, "land")}
+c = cards.get("2060612", {})
+check("Livinginsider: sale cards kept (items + sticky), rent-only post dropped", set(cards) == {"2060612", "3001", "3003"}, sorted(cards))
+check("Livinginsider: price is pricing.current", c.get("thb") == 279966000)
+check("Livinginsider: 12 rai 0 ngan 27 wah -> 19308 m2", c.get("m2") == 12 * 1600 + 27 * 4, c.get("m2"))
+check("Livinginsider: detail URL from slug + id", c.get("u") == "https://www.livinginsider.com/detail/land-for-sale-min-buri-2060612", c.get("u"))
+check("Livinginsider: photos = base_path + files", c.get("imgs") == ["https://image.livinginsider.com/upload/topic1/a.jpeg",
+                                                                 "https://image.livinginsider.com/upload/topic1/b.jpeg"])
+check("Livinginsider: Bangkok zone -> Bangkok, Hua Hin zone -> Prachuap, Pattaya zone -> Chonburi",
+      (c.get("rg"), cards["3001"]["rg"], cards["3003"]["rg"]) == ("Bangkok", "Prachuap Khiri Khan", "Chonburi"))
+check("Livinginsider: sale+rent post (7) uses the sale price", cards["3003"]["thb"] == 9000000)
+try:
+    t.li_initial_data("<html><body>nothing here</body></html>")
+    check("Livinginsider: page without initialData is an error", False)
+except t.PortalError:
+    check("Livinginsider: page without initialData is an error", True)
+
+base = "https://www.livinginsider.com/land-buysell"
+ff = FakeFetch({base: li_page([li_item(1, "ขายที่ดิน 1 ไร่", "a", 3000000, rai=1)], total_page=3),
+                base + "/2": li_page([li_item(2, "ขายที่ดิน 2 ไร่", "b", 4000000, rai=2)], page=2, total_page=3),
+                base + "/3": li_page([li_item(3, "ขายที่ดิน 3 ไร่", "c", 5000000, rai=3)], page=3, total_page=3),
+                "https://www.livinginsider.com/house-buysell": t.PortalError("WAF challenge (202)")})
+state = {}
+out, cats = t.scrape_livinginsider(ff, state, ns(categories=["land", "house"]), FAR, quiet)
+check("Livinginsider: /land-buysell, /2, /3 walked to totalPage, complete sweep",
+      ff.urls[:3] == [base, base + "/2", base + "/3"] and cats["land"]["complete"] and len(out) == 3, (ff.urls, cats))
+check("Livinginsider: challenged house-buysell is skipped, not an error", "skipped" in cats.get("house", {}), cats.get("house"))
+
+# ---------------------------------------------------------------- Thaihometown (cp874)
+
+raw = tht_page([
+    tht_card(5320848, "ที่ดินเปล่า เนื้อที่ 119 ตรว. เขตบางเขน", ["ขายที่ดิน", "บางเขน", "กรุงเทพ"], "10,500,000",
+             "ที่ดินเนื้อที่ 119 ตร.ว.", "โพสต์ 16 ธ.ค. 2569"),
+    tht_card(5300001, "ขายที่ดิน 9 ไร่ ไร่ละ 1,300,000 บาท", ["ขายที่ดิน", "บางละมุง", "ชลบุรี"], "1,300,000",
+             "ขายที่ดิน เนื้อที่ 9 ไร่", "อัพเดท 7 ต.ค. 2569"),
+    tht_card(4749697, "โรงงาน บางบัวทอง", ["ขายโรงงาน", "บางบัวทอง,", "นนทบุรี"], "2,900,000", "พื้นที่ 400 ตร.ว.",
+             "อัพเดท 18 ก.ย. 2569", promoted=True),
+    tht_card(5300002, "ขายที่ดิน 2 งาน", ["ขายที่ดิน", "เมือง,", "ภูเก็ต"], "", "เนื้อที่ 2 งาน", "โพสต์ 1 พ.ย. 2569",
+             promoted=True),
+]).encode("cp874")
+check("Thaihometown: fixture really is cp874 (not UTF-8)", b"\xe0\xb8" not in raw)
+tmp = tempfile.mkdtemp()
+url1 = "https://www.thaihometown.com/land/th/%E0%B8%82%E0%B8%B2%E0%B8%A2%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%94%E0%B8%B4%E0%B8%99"
+open(os.path.join(tmp, t.Fetcher.fixture_name(url1)), "wb").write(raw)
+f = t.Fetcher(fixtures_dir=tmp)
+text = f.get(url1, encoding="cp874")
+cards = {c["pid"]: c for c in t.tht_cards(text)}
+c = cards.get("5320848", {})
+check("Thaihometown: land cards parsed, factory card skipped", set(cards) == {"5320848", "5300001", "5300002"}, sorted(cards))
+check("Thaihometown: price ฿ 10,500,000", c.get("thb") == 10500000)
+check("Thaihometown: 119 ตร.ว. -> 476 m2", c.get("m2") == 476, c.get("m2"))
+check("Thaihometown: district + province (กรุงเทพ -> Bangkok)", (c.get("a"), c.get("rg")) == ("บางเขน", "Bangkok"))
+check("Thaihometown: canonical URL land-<id>", c.get("u") == "https://www.thaihometown.com/land-5320848", c.get("u"))
+check("Thaihometown: Buddhist-era date 16 ธ.ค. 2569 -> 2026-12-16", c.get("posted") == "2026-12-16")
+check("Thaihometown: comma zone form 'เมือง, ภูเก็ต' -> Phuket, no price -> None",
+      cards["5300002"]["rg"] == "Phuket" and cards["5300002"]["thb"] is None and cards["5300002"]["m2"] == 800)
+check("Thaihometown: listing total from header", t.tht_total(text) == 87281)
+r = t.make_row("thaihometown_th", cards["5300001"], TODAY)
+check("Thaihometown: 'ไร่ละ 1,300,000' equal to the shown price -> x 9 rai", r["baht"] == 11_700_000 and r["price_basis"] == "per_rai", r.get("baht"))
+
+# gzip body over the (fake) network
+gz = gzip.compress(raw)
+f = t.Fetcher(opener=lambda req, timeout: FakeResp(200, {"Content-Encoding": "gzip"}, gz), sleep=quiet)
+check("Fetcher: gzip body decompressed and cp874-decoded", "มีทรัพย์" in f.get(url1, encoding="cp874"))
+
+# ---------------------------------------------------------------- WAF / empty body / throttling
+
+f = t.Fetcher(opener=lambda req, timeout: FakeResp(202, {"x-amzn-waf-action": "challenge"}, b""), sleep=quiet)
+try:
+    f.get("https://www.livinginsider.com/house-buysell")
+    check("Fetcher: 202 + x-amzn-waf-action challenge -> PortalError", False)
+except t.PortalError as e:
+    check("Fetcher: 202 + x-amzn-waf-action challenge -> PortalError", "WAF" in str(e), e)
+
+calls, slept = [], []
+f = t.Fetcher(opener=lambda req, timeout: calls.append(1) or FakeResp(200, {"Content-Length": "0"}, b""),
+              retries=2, backoff=30, sleep=slept.append, log=quiet)
+try:
+    f.get(url1, encoding="cp874")
+    check("Fetcher: empty 200 retried with backoff, then PortalError", False)
+except t.PortalError as e:
+    check("Fetcher: empty 200 retried with backoff, then PortalError",
+          len(calls) == 3 and 30 in slept and 60 in slept and "empty" in str(e), (len(calls), slept))
+
+f = t.Fetcher(opener=lambda req, timeout: FakeResp(200, {}, b"x"), sleep=quiet)
+check("Fetcher: delay is never below 1.5 s", t.Fetcher(delay=0.2).delay == 1.5)
+
+ff = FakeFetch({url1: t.PortalError("empty body (throttled?) for " + url1)})
+out, cats = t.scrape_thaihometown(ff, {}, ns(categories=[]), FAR, quiet)
+check("Thaihometown: throttled -> error, no rows, the other categories not hammered",
+      not out and "error" in cats["land"] and len(ff.urls) == 1, (cats, ff.urls))
+
+# ---------------------------------------------------------------- Teedin108
+
+p1 = td_page([td_card(4151047, "ที่ดินสำหรับทำหมู่บ้าน ต.บึง ขนาด 29.5 ไร่", "ราคา 3,500,000 บาท", "11", "ชลบุรี"),
+              td_card(4160001, "ขายที่ดิน 2 ไร่ ถลาง", "ไม่ระบุราคา", "66", "ภูเก็ต", picture=False),
+              td_card(4160002, "ให้เช่าที่ดินเปล่า 46 ตร.วา", "ราคา 10,000 บาท", "1", "กรุงเทพมหานคร", picture=False,
+                      when="เมื่อวาน 18:43 น.")])
+lc = {c["pid"]: c for c in t.td_cards(p1, "land", today=TODAY)}
+check("Teedin108: picture + text cards parsed, rent post skipped", set(lc) == {"4151047", "4160001"}, sorted(lc))
+check("Teedin108: card price, area from title, province", (lc["4151047"]["thb"], lc["4151047"]["m2"], lc["4151047"]["rg"])
+      == (3500000, 29.5 * 1600, "Chonburi"))
+check("Teedin108: 'ไม่ระบุราคา' -> no price", lc["4160001"]["thb"] is None and lc["4160001"]["rg"] == "Phuket")
+check("Teedin108: 'วันนี้' post date", lc["4160001"]["posted"] == TODAY)
+check("Teedin108: own province ids from the page links", t.td_provinces(p1) == {"66": "Phuket", "11": "Chonburi", "1": "Bangkok"})
+
+det = td_detail_page(4151047, "ที่ดินสำหรับทำหมู่บ้าน ต.บึง ขนาด 29.5 ไร่",
+                     "ทำเลเหมาะสำหรับทำโครงการ ใกล้นิคม 10 ไร่ ก็แบ่งได้ ราคา 3.5 ล้าน / ไร่ สอบถามเพิ่มเติม", 3500000)
+dd = t.td_detail(det)
+check("Teedin108: detail JSON-LD coords", (dd.get("lat"), dd.get("lon")) == (13.078944, 101.030823))
+check("Teedin108: detail address -> Chonburi / ศรีราชา", (dd.get("rg"), dd.get("a")) == ("Chonburi", "ศรีราชา"))
+check("Teedin108: full description taken from the body, not the cut JSON-LD", "3.5 ล้าน / ไร่" in dd.get("desc", ""))
+check("Teedin108: duplicate images collapsed", dd.get("imgs") == ["https://www.teedin108.com/photo/a.jpg"])
+check("Teedin108: 0/0 coordinates rejected", "lat" not in t.td_detail(td_detail_page(1, "x", "y", 1, lat=0.0, lon=0.0)))
+
+L = "https://www.teedin108.com/land/"
+p2 = td_page([td_card(4100000 + i, f"ขายที่ดิน {i} ไร่", "ราคา 1,000,000 บาท", "66", "ภูเก็ต") for i in range(1, 4)])
+p3 = td_page([td_card(4000000 + i, f"ขายที่ดิน {i} ไร่", "ราคา 2,000,000 บาท", "66", "ภูเก็ต") for i in range(1, 4)])
+ff = FakeFetch({L: p1, L + "page/50/": p2, L + "page/100/": p3, L + "page/150/": td_page([]),
+                "https://www.teedin108.com/land/view/4151047/": det})
+state = {}
+out, cats = t.scrape_teedin108(ff, state, ns(max_details=1), FAR, quiet, known={})
+check("Teedin108: offset pagination /land/, /page/50/, /page/100/, /page/150/",
+      ff.urls[:4] == [L, L + "page/50/", L + "page/100/", L + "page/150/"], ff.urls)
+check("Teedin108: empty offset page ends the sweep (complete, cursor wraps)",
+      cats["land"]["complete"] and state["teedin108_th"]["land"]["cursor"] == 1, (cats, state))
+row = t.make_row("teedin108_th", next(c for c in out if c["pid"] == "4151047"), TODAY)
+check("Teedin108: detail budget used once, coords on the row", cats["land"]["details"] == 1 and row["lat"] == 13.078944)
+ff2 = FakeFetch({L: p1, L + "page/50/": td_page([])})
+out2, cats2 = t.scrape_teedin108(ff2, {}, ns(max_details=5), FAR, quiet, known={
+    "https://www.teedin108.com/land/view/4151047/": {"lat": 13.1, "lon": 101.0},
+    "https://www.teedin108.com/land/view/4160001/": {"detail_checked": TODAY}})
+check("Teedin108: held coords reused, a recently checked pin-less detail is not refetched",
+      not any("/view/" in u for u in ff2.urls) and next(c for c in out2 if c["pid"] == "4151047")["lat"] == 13.1, ff2.urls)
+check("Teedin108: detail_checked stays out of listings rows", "detail_checked" in row and
+      "detail_checked" not in t.merge_listings([], [row], {}, TODAY)[0][0])
+check("Teedin108: 3.5M shown + '3.5 ล้าน / ไร่' + 29.5 rai -> 103.25M THB total",
+      row["baht"] == 103_250_000 and row["price_basis"] == "per_rai", row["baht"])
+check("THB -> USD at 36", row["usd"] == round(103_250_000 / 36), row["usd"])
+check("Row schema: rb src tag, src, source_platform, cur, ac, rai, upm",
+      row["rb"].startswith("src:teedin108_th+") and row["src"] == "teedin108_th" and row["source_platform"] == "teedin108.com"
+      and row["cur"] == "THB" and row["ac"] == round(47200 / 4046.86, 3) and row["rai"] == 29.5 and row["upm"] > 0, row)
+
+# ---------------------------------------------------------------- prices, areas, provinces
+
+check("Area: 2-1-50 ไร่ -> 3800 m2", t.parse_area("ขาย 2-1-50 ไร่") == 3800)
+check("Area: 12 ไร่ 2 งาน 50 ตร.ว. -> 20200 m2", t.parse_area("12 ไร่ 2 งาน 50 ตร.ว.") == 20200)
+check("Area: bare 10-2-19 -> 16876 m2, a phone number is not an area",
+      t.parse_area("แปลงใหญ่ 10-2-19") == 16876 and t.parse_area("โทร 062-979-8520") is None)
+check("Area: 75.2 ตารางวา / 35 ตร.ม.", t.parse_area("เนื้อที่ 75.2 ตารางวา") == 300.8 and t.parse_area("ห้อง 35 ตร.ม.") == 35)
+check("Area: rai/ngan/wah -> m2 (1600/400/4)", t.area_m2(1, 1, 1) == 2004)
+check("Price: no unit phrase -> total", t.resolve_price(5_000_000, "ขายที่ดิน 5 ไร่", 8000) == (5_000_000, "total"))
+check("Price: 'ตารางวาละ 25,000' equal to price -> x wah", t.resolve_price(25_000, "ที่ดิน 100 ตร.ว. ตารางวาละ 25,000 บาท", 400)
+      == (2_500_000, "per_wah"))
+check("Price: '15,000 บาท/ตร.ว.' equal to price, area unknown -> dropped", t.resolve_price(15_000, "ราคา 15,000 บาท/ตร.ว.", None)
+      == (None, "unit_no_area"))
+check("Price: derived 'ตกไร่ละ 1.2 ล้าน' next to a 6M total -> total kept",
+      t.resolve_price(6_000_000, "ขาย 5 ไร่ 6 ล้าน ตกไร่ละ 1.2 ล้าน", 8000) == (6_000_000, "total"))
+check("Price: unit marker without an amount -> dropped", t.resolve_price(2_900_000, "ราคาต่อไร่ สอบถาม", 1600) == (None, "unit_unclear"))
+check("Price: English 'per rai'", t.resolve_price(800_000, "Land 3 rai, 800,000 baht per rai", 4800) == (2_400_000, "per_rai"))
+for label, want in [("ภูเก็ต", "Phuket"), ("หัวหิน ประจวบคีรีขันธ์", "Prachuap Khiri Khan"),
+                    ("พัทยา บางแสน ชลบุรี สัตหีบ", "Chonburi"), ("ปากช่อง เขาใหญ่ ", "Nakhon Ratchasima"),
+                    ("เกาะสมุย", "Surat Thani"), ("Koh Samui", "Surat Thani"), ("พระราม 9 เพชรบุรีตัดใหม่ RCA", "Bangkok"),
+                    ("ชะอำ เพชรบุรี", "Phetchaburi"), ("พระราม 5 ราชพฤกษ์ บางกรวย", "Nonthaburi"), ("กรุงเทพ", "Bangkok"),
+                    ("อยุธยา", "Phra Nakhon Si Ayutthaya"), ("สุราษฎร์ธานี", "Surat Thani"), ("ที่ไหนก็ไม่รู้", None)]:
+    check(f"Province: {label!r} -> {want}", t.province_en(label) == want, t.province_en(label))
+
+# ---------------------------------------------------------------- dedupe, merge, guards
+
+
+def mk(portal, pid, u, lat=8.0, lon=98.3, usd=100_000, m2=1600, tp="land"):
+    return {"cf": "Thailand", "src": portal, "pid": str(pid), "u": u, "lat": lat, "lon": lon, "usd": usd, "m2": m2,
+            "tp": tp, "rb": f"src:{portal}", "lp": str(usd * 36), "baht": usd * 36, "first_seen": TODAY, "last_seen": TODAY}
+
+
+rows = t.dedupe([mk("teedin108_th", 1, "https://a/1"), mk("teedin108_th", 1, "https://a/1?dup"),
+                 mk("teedin108_th", 2, "https://a/2"), mk("livinginsider_th", 9, "https://a/2")])
+check("Dedupe: by (portal, id) and by canonical URL", sorted(r["u"] for r in rows) == ["https://a/1?dup", "https://a/2"], rows)
+
+other = {"cf": "Thailand", "u": "https://www.teedin108.com/land/view/77/", "rb": "src:dotproperty+acc+16", "lat": 9.0,
+         "lon": 99.0, "usd": 50_000}
+near = {"cf": "Thailand", "u": "https://www.fazwaz.com/x", "rb": "src:fazwaz-southth", "lat": 7.50, "lon": 98.50, "usd": 200_000}
+ours_old = dict(mk("teedin108_th", 5, "https://www.teedin108.com/land/view/5/"), first_seen="2026-01-01",
+                price_drops=[{"d": "2026-06-01"}], r=99, rb="src:teedin108_th+acc+16+scored")
+existing = [other, near, ours_old]
+new_rows = [dict(mk("teedin108_th", 77, other["u"])),                                  # URL held by another source
+            mk("teedin108_th", 78, "https://www.teedin108.com/land/view/78/", lat=7.5001, lon=98.5001, usd=205_000),  # geo dupe
+            dict(mk("teedin108_th", 5, ours_old["u"]), usd=90_000, lp="3240000"),         # our row, price changed
+            mk("teedin108_th", 79, "https://www.teedin108.com/land/view/79/"),            # new
+            mk("teedin108_th", 80, "https://www.teedin108.com/land/view/80/", lat=None, lon=None),  # no coords
+            mk("teedin108_th", 81, "https://www.teedin108.com/land/view/81/", m2=150),    # too small
+            mk("teedin108_th", 82, "https://www.teedin108.com/land/view/82/", usd=3000)]  # too cheap
+res = {"teedin108_th": {"error": False, "complete_tps": set(), "seen": {r["u"] for r in new_rows}}}
+merged, st = t.merge_listings(existing, new_rows, res, TODAY)
+mu = {e["u"]: e for e in merged}
+check("Merge: URL already held by another source is skipped (that row untouched)",
+      mu[other["u"]] == other and st["teedin108_th"]["skipped_other_src"] == 1)
+check("Merge: geo+price duplicate of another source skipped", "https://www.teedin108.com/land/view/78/" not in mu)
+check("Merge: own row refreshed (price), first_seen / price_drops / score / rb untouched",
+      mu[ours_old["u"]]["usd"] == 90_000 and mu[ours_old["u"]]["first_seen"] == "2026-01-01"
+      and mu[ours_old["u"]]["price_drops"] == [{"d": "2026-06-01"}] and mu[ours_old["u"]]["r"] == 99
+      and mu[ours_old["u"]]["rb"] == "src:teedin108_th+acc+16+scored")
+check("Merge: new row with coords added", "https://www.teedin108.com/land/view/79/" in mu and st["teedin108_th"]["new"] == 1)
+check("Merge: no coords / < 200 m2 land / < $5000 never reach listings",
+      not any(u in mu for u in ("https://www.teedin108.com/land/view/80/", "https://www.teedin108.com/land/view/81/",
+                                 "https://www.teedin108.com/land/view/82/")))
+check("Merge: input list not mutated", existing[2]["usd"] == 100_000)
+
+held = [mk("livinginsider_th", i, f"https://li/{i}") for i in range(10)]
+few = {f"https://li/{i}" for i in range(3)}
+for label, res, want_left, guard in [
+        ("complete sweep that kept 3 of 10 -> guard, nothing removed", {"error": False, "complete_tps": {"land"}, "seen": few}, 10, True),
+        ("partial run -> nothing removed", {"error": False, "complete_tps": set(), "seen": few}, 10, False),
+        ("portal error -> nothing removed", {"error": True, "complete_tps": {"land"}, "seen": set()}, 10, False),
+        ("complete sweep that kept 7 of 10 -> 3 delisted rows removed",
+         {"error": False, "complete_tps": {"land"}, "seen": {f"https://li/{i}" for i in range(7)}}, 7, False),
+        ("complete house sweep -> land rows untouched", {"error": False, "complete_tps": {"house"}, "seen": set()}, 10, False)]:
+    merged, st = t.merge_listings(held + [other], [], {"livinginsider_th": res}, TODAY)
+    left = sum(1 for e in merged if t.is_ours(e, "livinginsider_th"))
+    check(f"Drop guard: {label}", left == want_left and bool(st["livinginsider_th"].get("guard")) == guard
+          and other in merged, (left, st["livinginsider_th"]))
+
+# ---------------------------------------------------------------- cursor rotation
+
+state, got = {}, []
+
+
+def fp(n):
+    got.append(n)
+    return [{"pid": f"{n}-a"}], 6
+
+
+for run_no in range(3):
+    got.clear()
+    cards, s = t.walk("p", "land", fp, state, max_pages=3, head_pages=1, deadline=FAR, log=quiet)
+    if run_no == 0:
+        check("Cursor: run 1 fetches head page 1 then 2, 3; cursor saved at 4", got == [1, 2, 3]
+              and state["p"]["land"]["cursor"] == 4 and not s["complete"], (got, state))
+    elif run_no == 1:
+        check("Cursor: run 2 refreshes page 1, resumes at 4, reaches the last page and wraps", got == [1, 4, 5]
+              and state["p"]["land"]["cursor"] == 6, (got, state))
+    else:
+        check("Cursor: run 3 page 1 + page 6 (last) -> wraps to 1, partial (did not start at the top)",
+              got == [1, 6] and state["p"]["land"]["cursor"] == 1 and not s["complete"], (got, state, s))
+got.clear()
+cards, s = t.walk("p", "land", fp, state, max_pages=10, head_pages=1, deadline=FAR, log=quiet)
+check("Cursor: a run from the top to the last page is a complete sweep", got == [1, 2, 3, 4, 5, 6] and s["complete"], (got, s))
+got.clear()
+cards, s = t.walk("p", "land", fp, {}, max_pages=10, head_pages=1, deadline=time.monotonic() - 1, log=quiet)
+check("Cursor: past the deadline nothing is fetched", got == [])
+
+
+def boom(n):
+    if n == 1:
+        raise t.PortalError("HTTP 500")
+    return [], None
+
+
+try:
+    t.walk("p", "land", boom, {}, 3, 1, FAR, quiet)
+    check("Cursor: page 1 failure raises (portal error, not zero listings)", False)
+except t.PortalError:
+    check("Cursor: page 1 failure raises (portal error, not zero listings)", True)
+try:
+    t.walk("p", "land", lambda n: ([], 5), {}, 3, 1, FAR, quiet)
+    check("Cursor: page 1 with 0 cards raises", False)
+except t.PortalError:
+    check("Cursor: page 1 with 0 cards raises", True)
+
+# ---------------------------------------------------------------- atomic write
+
+d = tempfile.mkdtemp()
+p = os.path.join(d, "listings.json")
+t.write_json_atomic(p, [{"u": "a"}])
+check("Atomic write: file written", json.load(open(p)) == [{"u": "a"}])
+try:
+    t.write_json_atomic(p, [{"u": "b"}, {"bad": object()}])
+except TypeError:
+    pass
+check("Atomic write: a failed dump leaves the old file and no temp file",
+      json.load(open(p)) == [{"u": "a"}] and os.listdir(d) == ["listings.json"], os.listdir(d))
+
+# ---------------------------------------------------------------- end-to-end offline main()
+
+fx, work = tempfile.mkdtemp(), tempfile.mkdtemp()
+idx = {}
+for url, body in [(L, p1), (L + "page/50/", td_page([])), ("https://www.teedin108.com/land/view/4151047/", det)]:
+    name = t.Fetcher.fixture_name(url)
+    open(os.path.join(fx, name), "w", encoding="utf-8").write(body)
+    idx[url] = name
+json.dump(idx, open(os.path.join(fx, "index.json"), "w"))
+lpath = os.path.join(work, "listings.json")
+li_rows = [mk("livinginsider_th", i, f"https://www.livinginsider.com/detail/x-{i}") for i in range(4)]
+json.dump([other] + li_rows, open(lpath, "w", encoding="utf-8"))
+argv = ["--fixtures-dir", fx, "--listings", lpath, "--out", lpath, "--state", os.path.join(work, "state.json"),
+        "--store", os.path.join(work, "store.json"), "--categories", "land", "--max-pages", "4", "--head-pages", "1",
+        "--max-minutes", "1"]
+saved = sys.stdout
+sys.stdout = open(os.devnull, "w")
+try:
+    summary = t.main(argv)
+finally:
+    sys.stdout.close()
+    sys.stdout = saved
+after = json.load(open(lpath, encoding="utf-8"))
+au = {e["u"] for e in after}
+store = json.load(open(os.path.join(work, "store.json"), encoding="utf-8"))
+check("main(): Livinginsider fixture missing -> portal error, its 4 rows kept",
+      summary["livinginsider_th"]["errors"] and all(r["u"] in au for r in li_rows))
+check("main(): Teedin108 row with real coords merged into listings",
+      "https://www.teedin108.com/land/view/4151047/" in au, summary["teedin108_th"])
+check("main(): ungeocoded Teedin108 row kept in the store only",
+      "https://www.teedin108.com/land/view/4160001/" in store and "https://www.teedin108.com/land/view/4160001/" not in au)
+check("main(): state cursor written", json.load(open(os.path.join(work, "state.json")))["teedin108_th"]["land"]["cursor"] == 1)
+mtime = os.path.getmtime(lpath)
+sys.stdout = open(os.devnull, "w")
+try:
+    t.main(argv + ["--dry-run"])
+finally:
+    sys.stdout.close()
+    sys.stdout = saved
+check("main(): --dry-run writes nothing", os.path.getmtime(lpath) == mtime)
+
+print(f"\n{'FAILED: ' + ', '.join(FAILS) if FAILS else 'all checks passed'}")
+sys.exit(1 if FAILS else 0)

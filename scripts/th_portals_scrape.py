@@ -1,0 +1,1010 @@
+"""Thai portal scraper: Livinginsider, Thaihometown and Teedin108 (land first, then houses, then condos).
+
+  .venv/bin/python scripts/th_portals_scrape.py --max-minutes 60
+  .venv/bin/python scripts/th_portals_scrape.py --portals teedin108_th --max-pages 5 --dry-run
+  .venv/bin/python scripts/check_th_portals.py          # offline tests
+
+Portals and what is read
+  livinginsider_th  www.livinginsider.com/{land,pool-villa,house,condo}-buysell[/N]. Server-rendered Next.js:
+                    the cards sit as JSON in the RSC payload (self.__next_f.push chunks). We decode the chunks
+                    and json.raw_decode the object after '"initialData":' (items, sticky, meta.totalPage).
+                    /house-buysell answers 202 + "x-amzn-waf-action: challenge" (AWS WAF): it is probed once
+                    per run and used only if it answers 200 with initialData. Detail and zone pages are never
+                    fetched (also WAF-challenged), /api/ is disallowed by robots.txt and never used.
+  thaihometown_th   www.thaihometown.com/{land,home,condo}/th/<ขาย...> then /{cat}/N/tag/<ขาย...>. cp874 HTML,
+                    one div.showlisting per card. Page 2+ repeat promoted cards, so ids are deduped and a
+                    category stops after 3 pages with no new ids. The site sometimes answers 200 with an empty
+                    body for every URL (rate limiting): we back off, retry a few times, then give up on the
+                    portal for this run (error, not "no listings").
+  teedin108_th      www.teedin108.com/{land,house,condo}/ then /{cat}/page/<OFFSET>/ (offset steps of 50, not
+                    page numbers). Detail pages /{cat}/view/<id>/ carry JSON-LD RealEstateListing with geo,
+                    addressRegion/Locality, offers.price; up to --max-details are fetched per run.
+
+Politeness: plain HTTP (urllib), honest bot User-Agent, >= 1.5 s between requests to the same host (--delay
+can raise it, never lower it), no WAF/captcha bypass, no headless browser. The three portals run in parallel
+threads, each with its own host and its own delay.
+
+Pagination (rotating, time-budgeted). Each portal/category keeps a cursor in --state. Every run refreshes the
+first --head-pages pages (newest listings), then continues from the cursor for up to --max-pages pages or
+until the --max-minutes deadline. When a category reaches its last page the cursor wraps to the start. A run
+that walks a category from page 1 to its last page in one go is a "complete sweep" for that category.
+
+Coordinates (map safety). Only Teedin108 detail pages give real coordinates. Livinginsider and Thaihometown
+list pages carry none and their detail pages are challenged or hold no geo. We NEVER invent coordinates and
+never use province centroids. Rows without real lat/lon are kept only in the sidecar store (--store, default
+~/.cache/land-app/th_portals/store.json, outside the repo so the hourly `git add docs/` never picks it up).
+docs/listings.json only receives rows with real coordinates, usd >= 5000 and (for land) m2 >= 200 — the same
+bar as the other Thai merges. Coordinates already held for the same URL (store or listings) are reused.
+
+Prices. THB -> USD at 36 (usd = round(thb / 36)). Area: rai 1600 m2, ngan 400 m2, sq wah 4 m2. Some sellers
+put a per-rai / per-wah / per-m2 price in the price field (teedin108 4151047: "3,500,000 บาท" shown, "3.5 ล้าน /
+ไร่" in the text, 29.5 rai). resolve_price() looks for a unit price in the title/description equal to the
+shown price; if found it multiplies by the area (or drops the price if the area is unknown). A unit marker
+with no amount also drops the price. A unit price that differs from the shown price (a derived "ตกไร่ละ")
+leaves the total as is.
+
+Merge rules (docs/listings.json). Rows are tagged rb "src:<portal>+...", "src": <portal>, "source_platform":
+<domain>. URLs already present from another source are skipped, as are rows that sit within 80 m and 10 % in
+price of another source's Thai row. Our own rows already present only get their price fields, last_seen and
+missing coordinates refreshed: first_seen, price_drops, scores and everything else stay untouched. Our rows
+are only ever removed when the portal had no error and every category finished a complete sweep this run,
+and then only if the sweep kept >= 50 % of the rows we currently hold for that portal. listings.json is
+re-read just before writing and written atomically (temp file in the same dir + os.replace).
+"""
+import argparse, gzip, hashlib, html, json, math, os, re, sys, tempfile, threading, time, zlib
+import urllib.error, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LISTINGS = os.path.join(ROOT, "docs", "listings.json")
+CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "land-app", "th_portals")
+UA = "Mozilla/5.0 (compatible; land-app-research/1.0; +https://github.com/Horizon88/land-app)"
+MIN_DELAY = 1.5
+THB_PER_USD = 36
+RAI_M2, NGAN_M2, WAH_M2, ACRE_M2 = 1600, 400, 4, 4046.86
+UNIT_M2 = {"rai": RAI_M2, "ngan": NGAN_M2, "wah": WAH_M2, "sqm": 1}
+MIN_USD, MIN_LAND_M2 = 5000, 200
+DROP_GUARD = 0.5
+
+DOMAINS = {"livinginsider_th": "livinginsider.com", "thaihometown_th": "thaihometown.com",
+           "teedin108_th": "teedin108.com"}
+
+# (category, tp, list path) in priority order: land first, then houses, then condos.
+LI_CATS = [("land", "land", "land-buysell"), ("pool_villa", "house", "pool-villa-buysell"),
+           ("house", "house", "house-buysell"), ("condo", "apartment", "condo-buysell")]
+THT_CATS = [("land", "land", "land", "ขายที่ดิน"), ("house", "house", "home", "ขายบ้าน"),
+            ("condo", "apartment", "condo", "ขายคอนโด")]
+TD_CATS = [("land", "land", "land"), ("house", "house", "house"), ("condo", "apartment", "condo")]
+TD_PER_PAGE = 50
+DETAIL_RECHECK_DAYS = 30
+
+# ---------------------------------------------------------------- provinces
+
+PROVINCES = {
+    "กรุงเทพมหานคร": "Bangkok", "สมุทรปราการ": "Samut Prakan", "นนทบุรี": "Nonthaburi", "ปทุมธานี": "Pathum Thani",
+    "พระนครศรีอยุธยา": "Phra Nakhon Si Ayutthaya", "อ่างทอง": "Ang Thong", "ลพบุรี": "Lopburi", "สิงห์บุรี": "Sing Buri",
+    "ชัยนาท": "Chai Nat", "สระบุรี": "Saraburi", "ชลบุรี": "Chonburi", "ระยอง": "Rayong", "จันทบุรี": "Chanthaburi",
+    "ตราด": "Trat", "ฉะเชิงเทรา": "Chachoengsao", "ปราจีนบุรี": "Prachinburi", "นครนายก": "Nakhon Nayok",
+    "สระแก้ว": "Sa Kaeo", "นครราชสีมา": "Nakhon Ratchasima", "บุรีรัมย์": "Buriram", "สุรินทร์": "Surin",
+    "ศรีสะเกษ": "Sisaket", "อุบลราชธานี": "Ubon Ratchathani", "ยโสธร": "Yasothon", "ชัยภูมิ": "Chaiyaphum",
+    "อำนาจเจริญ": "Amnat Charoen", "หนองบัวลำภู": "Nong Bua Lamphu", "ขอนแก่น": "Khon Kaen", "อุดรธานี": "Udon Thani",
+    "เลย": "Loei", "หนองคาย": "Nong Khai", "มหาสารคาม": "Maha Sarakham", "ร้อยเอ็ด": "Roi Et", "กาฬสินธุ์": "Kalasin",
+    "สกลนคร": "Sakon Nakhon", "นครพนม": "Nakhon Phanom", "มุกดาหาร": "Mukdahan", "เชียงใหม่": "Chiang Mai",
+    "ลำพูน": "Lamphun", "ลำปาง": "Lampang", "อุตรดิตถ์": "Uttaradit", "แพร่": "Phrae", "น่าน": "Nan", "พะเยา": "Phayao",
+    "เชียงราย": "Chiang Rai", "แม่ฮ่องสอน": "Mae Hong Son", "นครสวรรค์": "Nakhon Sawan", "อุทัยธานี": "Uthai Thani",
+    "กำแพงเพชร": "Kamphaeng Phet", "ตาก": "Tak", "สุโขทัย": "Sukhothai", "พิษณุโลก": "Phitsanulok", "พิจิตร": "Phichit",
+    "เพชรบูรณ์": "Phetchabun", "ราชบุรี": "Ratchaburi", "กาญจนบุรี": "Kanchanaburi", "สุพรรณบุรี": "Suphan Buri",
+    "นครปฐม": "Nakhon Pathom", "สมุทรสาคร": "Samut Sakhon", "สมุทรสงคราม": "Samut Songkhram", "เพชรบุรี": "Phetchaburi",
+    "ประจวบคีรีขันธ์": "Prachuap Khiri Khan", "นครศรีธรรมราช": "Nakhon Si Thammarat", "กระบี่": "Krabi",
+    "พังงา": "Phang Nga", "ภูเก็ต": "Phuket", "สุราษฎร์ธานี": "Surat Thani", "ระนอง": "Ranong", "ชุมพร": "Chumphon",
+    "สงขลา": "Songkhla", "สตูล": "Satun", "ตรัง": "Trang", "พัทลุง": "Phatthalung", "ปัตตานี": "Pattani",
+    "ยะลา": "Yala", "นราธิวาส": "Narathiwat", "บึงกาฬ": "Bueng Kan",
+}
+# Short forms and towns/zones that name a province without spelling it out. Checked before the Bangkok
+# keywords and the full names, so "พระราม 5 ราชพฤกษ์ บางกรวย" lands in Nonthaburi and "ชะอำ เพชรบุรี" in
+# Phetchaburi. Longest key wins.
+ALIASES = {
+    "กรุงเทพ": "Bangkok", "กทม": "Bangkok", "bangkok": "Bangkok", "อยุธยา": "Phra Nakhon Si Ayutthaya",
+    "โคราช": "Nakhon Ratchasima", "ปากช่อง": "Nakhon Ratchasima", "เขาใหญ่": "Nakhon Ratchasima",
+    "พัทยา": "Chonburi", "บางแสน": "Chonburi", "ศรีราชา": "Chonburi", "สัตหีบ": "Chonburi", "แหลมฉบัง": "Chonburi",
+    "บ้านบึง": "Chonburi", "pattaya": "Chonburi", "หัวหิน": "Prachuap Khiri Khan", "ปราณบุรี": "Prachuap Khiri Khan",
+    "hua hin": "Prachuap Khiri Khan", "ชะอำ": "Phetchaburi", "สมุย": "Surat Thani", "samui": "Surat Thani",
+    "พะงัน": "Surat Thani", "phangan": "Surat Thani", "เกาะเต่า": "Surat Thani", "รังสิต": "Pathum Thani",
+    "ธรรมศาสตร์": "Pathum Thani", "สำโรง": "Samut Prakan", "บางพลี": "Samut Prakan", "มหาชัย": "Samut Sakhon",
+    "บางใหญ่": "Nonthaburi", "บางบัวทอง": "Nonthaburi", "บางกรวย": "Nonthaburi", "เมืองทอง": "Nonthaburi",
+    "แจ้งวัฒนะ": "Nonthaburi", "ศาลายา": "Nakhon Pathom", "พุทธมณฑล": "Nakhon Pathom", "เกาะช้าง": "Trat",
+    "ลันตา": "Krabi", "อ่าวนาง": "Krabi", "เขาหลัก": "Phang Nga", "ป่าตอง": "Phuket", "phuket": "Phuket",
+    "chiang mai": "Chiang Mai", "krabi": "Krabi", "หาดใหญ่": "Songkhla",
+}
+# Livinginsider names Bangkok zones by neighbourhood. Some contain a province word ("พระราม 9 เพชรบุรีตัดใหม่").
+BANGKOK_ZONES = (
+    "สุขุมวิท", "อโศก", "ทองหล่อ", "เอกมัย", "ลาดพร้าว", "นวมินทร์", "รามอินทรา", "ปิ่นเกล้า", "จรัญสนิทวงศ์", "จตุจักร",
+    "สะพานควาย", "คลองเตย", "กล้วยน้ำไท", "ราชเทวี", "พญาไท", "ลาดกระบัง", "สุวรรณภูมิ", "พระราม", "รัชดา", "ห้วยขวาง",
+    "มีนบุรี", "ร่มเกล้า", "พัฒนาการ", "ศรีนครินทร์", "อารีย์", "อนุสาวรีย์", "บางนา", "แบริ่ง", "ลาซาล", "อ่อนนุช",
+    "อุดมสุข", "วิภาวดี", "ดอนเมือง", "หลักสี่", "สยาม", "จุฬา", "สามย่าน", "วงเวียนใหญ่", "เจริญนคร", "เกษตร",
+    "ลาดปลาเค้า", "เอกชัย", "บางบอน", "สาทร", "สีลม", "ศาลาแดง", "บางรัก", "รัชโยธิน", "บางแค", "เพชรเกษม",
+    "โชคชัย4", "บางซื่อ", "วงศ์สว่าง", "เตาปูน", "ราษฎร์บูรณะ", "สุขสวัสดิ์", "บางเขน", "สะพานใหม่", "ประชาชื่น",
+    "ประตูน้ำ", "ราชดำริ", "ชิดลม", "เพลินจิต", "พร้อมพงษ์", "บางกะปิ", "หัวหมาก", "ตลิ่งชัน", "ทวีวัฒนา", "บางขุนเทียน",
+    "ประเวศ", "สวนหลวง", "นานา", "เอกมัย", "ปุณณวิถี", "อุดมสุข", "แบริ่ง", "ดินแดง", "บางพลัด", "ธนบุรี", "เยาวราช", "ท่าพระ", "บางหว้า", "หนองจอก", "คันนายาว",
+)
+_ALIAS_KEYS = sorted(ALIASES, key=len, reverse=True)
+_PROV_KEYS = sorted(PROVINCES, key=len, reverse=True)
+_EN_PROVS = {v.lower(): v for v in PROVINCES.values()}
+
+
+def province_en(text):
+    """English province for a Thai/English province, zone or address label; None if unknown."""
+    if not text:
+        return None
+    t = text.strip()
+    if t in PROVINCES:
+        return PROVINCES[t]
+    low = t.lower()
+    for k in _ALIAS_KEYS:
+        if k in low:
+            return ALIASES[k]
+    if any(k in t for k in BANGKOK_ZONES):
+        return "Bangkok"
+    for k in _PROV_KEYS:
+        if k in t:
+            return PROVINCES[k]
+    for k, v in _EN_PROVS.items():
+        if k in low:
+            return v
+    return None
+
+# ---------------------------------------------------------------- numbers, area, price
+
+_NUM = r"(\d[\d,]*(?:\.\d+)?)"
+_WAH = r"(?:ตร\.?\s*ว\.?|ตารางวา|ตรว\.?|ตร\.?\s*วา|sq\.?\s*wah|square\s*wah)"
+_SQM = r"(?:ตร\.?\s*ม\.?|ตารางเมตร|sq\.?\s*m\b|sqm|m2|ม\.²|m²)"
+_RAI = r"(?:ไร่|rai\b)"
+_NGAN = r"(?:งาน|ngan\b)"
+_MULT = {"ล้าน": 1_000_000, "แสน": 100_000, "หมื่น": 10_000, "พัน": 1_000, "m": 1_000_000, "mb": 1_000_000,
+         "million": 1_000_000, "k": 1_000}
+
+
+def num(s):
+    try:
+        return float(str(s).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def area_m2(rai=0, ngan=0, wah=0):
+    return (num(rai) or 0) * RAI_M2 + (num(ngan) or 0) * NGAN_M2 + (num(wah) or 0) * WAH_M2
+
+
+def parse_area(text):
+    """Area in m2 from Thai/English text: "2-1-50 ไร่", "10-2-19", "12 ไร่ 2 งาน 50 ตร.ว.", "29.5 ไร่", "75.2 ตร.วา", "35 ตร.ม."."""
+    if not text:
+        return None
+    t = text.lower()
+    m = re.search(r"(\d+)\s*-\s*(\d+)\s*-\s*(\d+(?:\.\d+)?)\s*" + _RAI, t)
+    if m:
+        return area_m2(m[1], m[2], m[3])
+    m = re.search(r"(?<![\d.-])(\d{1,4})-([0-3])-(\d{1,2}(?:\.\d+)?)(?![\d-])", t)    # bare 10-2-19 (not a phone/date)
+    if m:
+        return area_m2(m[1], m[2], m[3])
+    m = re.search(_NUM + r"\s*" + _RAI + r"(?:\s*" + _NUM + r"\s*" + _NGAN + r")?(?:\s*" + _NUM + r"\s*" + _WAH + r")?", t)
+    if m and num(m[1]):
+        return area_m2(m[1], m[2], m[3])
+    m = re.search(_NUM + r"\s*" + _NGAN + r"(?:\s*" + _NUM + r"\s*" + _WAH + r")?", t)
+    if m and num(m[1]):
+        return area_m2(0, m[1], m[2])
+    m = re.search(_NUM + r"\s*" + _WAH, t)
+    if m and num(m[1]):
+        return area_m2(0, 0, m[1])
+    m = re.search(_NUM + r"\s*" + _SQM, t)
+    if m and num(m[1]):
+        return num(m[1])
+    return None
+
+
+def _amount(n, mult):
+    v = num(n)
+    if v is None:
+        return None
+    return v * _MULT.get((mult or "").lower(), 1)
+
+
+_AMT = _NUM + r"\s*(ล้าน|แสน|หมื่น|พัน|million|mb|m|k)?\s*(?:บาท|baht|฿|thb)?"
+_UNITS = {"rai": _RAI, "ngan": _NGAN, "wah": _WAH, "sqm": _SQM}
+
+
+def unit_prices(text):
+    """[(unit, amount or None)] for every per-unit price phrase in text ("3.5 ล้าน / ไร่", "ไร่ละ 1.2 ล้าน",
+    "ราคาต่อตารางวา")."""
+    if not text:
+        return []
+    t = text.lower()
+    out, spans = [], []
+    for unit, u in _UNITS.items():
+        for m in re.finditer(_AMT + r"\s*(?:/|ต่อ|per)\s*" + u, t):
+            out.append((unit, _amount(m[1], m[2]))); spans.append(m.span())
+        for m in re.finditer(u + r"\s*ละ\s*" + _AMT, t):
+            out.append((unit, _amount(m[1], m[2]))); spans.append(m.span())
+        for m in re.finditer(r"(?:/|ต่อ|per)\s*" + u + r"|" + u + r"\s*ละ", t):
+            if not any(a <= m.start() < b for a, b in spans):
+                out.append((unit, None))
+    return out
+
+
+def resolve_price(price, text, m2):
+    """(total THB or None, basis). basis: 'total', 'per_<unit>' (converted with the area), 'unit_no_area',
+    'unit_unclear' or 'none'. A per-unit price that cannot be converted is dropped, never stored as a total."""
+    if not price or price <= 0:
+        return None, "none"
+    found = unit_prices(text)
+    if not found:
+        return price, "total"
+    for unit, amt in found:
+        if amt and abs(amt - price) <= 0.02 * price:
+            if m2:
+                return round(price * m2 / UNIT_M2[unit]), f"per_{unit}"
+            return None, "unit_no_area"
+    if any(amt for _, amt in found):
+        return price, "total"          # a derived unit price ("ตกไร่ละ ...") next to a total
+    return None, "unit_unclear"
+
+
+TH_MONTHS = {"ม.ค.": 1, "ก.พ.": 2, "มี.ค.": 3, "เม.ย.": 4, "พ.ค.": 5, "มิ.ย.": 6, "ก.ค.": 7, "ส.ค.": 8,
+             "ก.ย.": 9, "ต.ค.": 10, "พ.ย.": 11, "ธ.ค.": 12}
+
+
+def thai_date(s):
+    """'16 ธ.ค. 2569' or '15 ธ.ค. 69' (Buddhist era) -> '2026-12-16'."""
+    m = re.search(r"(\d{1,2})\s*([ก-๙]+\.[ก-๙]+\.)\s*(\d{2,4})", s or "")
+    if not m or m[2] not in TH_MONTHS:
+        return None
+    y = int(m[3])
+    y = y + 2500 if y < 100 else y
+    try:
+        return date(y - 543, TH_MONTHS[m[2]], int(m[1])).isoformat()
+    except ValueError:
+        return None
+
+
+def strip_tags(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def deed(text):
+    if re.search(r"chanote|โฉนด|น\.?ส\.?\s*4", text or "", re.I):
+        return "Chanote (verify)"
+    if re.search(r"nor ?sor ?3|น\.?ส\.?\s*3", text or "", re.I):
+        return "NS3"
+    return "verify title"
+
+# ---------------------------------------------------------------- HTTP
+
+
+class PortalError(Exception):
+    """The portal did not answer with a usable page (HTTP error, WAF challenge, empty body, layout change)."""
+
+
+class Fetcher:
+    """Polite per-host fetcher. With fixtures_dir, pages come from disk (offline runs) instead of the network."""
+
+    def __init__(self, delay=MIN_DELAY, deadline=None, fixtures_dir=None, save_dir=None, retries=2, backoff=45,
+                 opener=None, sleep=time.sleep, log=print):
+        self.delay = max(MIN_DELAY, delay)
+        self.deadline = deadline
+        self.fixtures_dir, self.save_dir = fixtures_dir, save_dir
+        self.retries, self.backoff = retries, backoff
+        self.opener = opener or urllib.request.urlopen
+        self.sleep, self.log = sleep, log
+        self.last = {}
+        self.lock = threading.Lock()
+        self.count = 0
+
+    @staticmethod
+    def fixture_name(url):
+        return hashlib.sha1(url.encode()).hexdigest()[:16] + ".html"
+
+    def _wait(self, host):
+        with self.lock:
+            last = self.last.get(host, 0)
+        gap = last + self.delay - time.monotonic()
+        if gap > 0:
+            self.sleep(gap)
+        with self.lock:
+            self.last[host] = time.monotonic()
+
+    def _once(self, url):
+        if self.fixtures_dir:
+            idx = os.path.join(self.fixtures_dir, "index.json")
+            name = None
+            if os.path.exists(idx):
+                name = json.load(open(idx, encoding="utf-8")).get(url)
+            p = os.path.join(self.fixtures_dir, name or self.fixture_name(url))
+            if not os.path.exists(p):
+                raise PortalError(f"no fixture for {url}")
+            return 200, {}, open(p, "rb").read()
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip, deflate",
+                                                   "Accept": "text/html,application/xhtml+xml",
+                                                   "Accept-Language": "th,en;q=0.8"})
+        try:
+            with self.opener(req, timeout=40) as r:
+                status, headers, body = r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+        except urllib.error.HTTPError as e:
+            raise PortalError(f"HTTP {e.code} for {url}")
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            raise PortalError(f"{type(e).__name__}: {e} for {url}")
+        enc = headers.get("content-encoding", "")
+        if body and "gzip" in enc:
+            body = gzip.decompress(body)
+        elif body and "deflate" in enc:
+            body = zlib.decompress(body, -zlib.MAX_WBITS)
+        return status, headers, body
+
+    def get(self, url, encoding="utf-8"):
+        """Text of url. Raises PortalError on non-200, WAF challenge, or an empty body that survives retries."""
+        host = urllib.parse.urlsplit(url).netloc
+        for attempt in range(self.retries + 1):
+            if not self.fixtures_dir:
+                self._wait(host)
+            self.count += 1
+            status, headers, body = self._once(url)
+            if "challenge" in headers.get("x-amzn-waf-action", "") or status == 202:
+                raise PortalError(f"WAF challenge ({status}) for {url}")
+            if status != 200:
+                raise PortalError(f"HTTP {status} for {url}")
+            if body and body.strip():
+                if self.save_dir:
+                    os.makedirs(self.save_dir, exist_ok=True)
+                    open(os.path.join(self.save_dir, self.fixture_name(url)), "wb").write(body)
+                return body.decode(encoding, errors="replace")
+            if self.fixtures_dir or attempt == self.retries:
+                break
+            wait = self.backoff * (attempt + 1)
+            if self.deadline and time.monotonic() + wait > self.deadline:
+                break
+            self.log(f"  empty 200 from {host}, backing off {wait}s")
+            self.sleep(wait)
+        raise PortalError(f"empty body (throttled?) for {url}")
+
+# ---------------------------------------------------------------- parsers
+
+
+def li_initial_data(page):
+    """The Livinginsider list payload: {'items': [...], 'sticky': [...], 'meta': {...}}."""
+    chunks = re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', page)
+    s = "".join(json.loads('"' + c + '"') for c in chunks) if chunks else page
+    m = re.search(r'"initialData"\s*:\s*', s)
+    if not m:
+        raise PortalError("livinginsider: no initialData in page")
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(s, m.end())
+    except ValueError as e:
+        raise PortalError(f"livinginsider: initialData did not decode: {e}")
+    if not isinstance(obj, dict) or "items" not in obj:
+        raise PortalError("livinginsider: initialData without items")
+    return obj
+
+
+def li_cards(data, tp):
+    """Sale cards from a Livinginsider initialData object."""
+    out = []
+    for it in (data.get("items") or []) + (data.get("sticky") or []):
+        p = (it or {}).get("property") or {}
+        pid, content = p.get("id"), p.get("content") or {}
+        if not pid or not content.get("slug"):
+            continue
+        if (p.get("listing") or {}).get("post_type") not in (1, 7):      # 1 sale, 7 sale+rent
+            continue
+        price = num(((p.get("commerce") or {}).get("pricing") or {}).get("current"))
+        specs = p.get("specs") or {}
+        a = specs.get("area_size") or {}
+        m2 = area_m2(a.get("rai"), a.get("ngan"), a.get("square_wa")) or None
+        if tp == "apartment" or not m2:
+            m2 = num(specs.get("useful_space")) or m2
+        zone = ((p.get("zone") or {}).get("name") or "").strip()
+        ph = (p.get("media") or {}).get("photos") or {}
+        imgs = [ph["base_path"] + f for f in (ph.get("files") or []) if ph.get("base_path")][:8]
+        created = ((p.get("activity") or {}).get("timeline") or {}).get("created_date") or ""
+        out.append({"pid": str(pid), "u": f"https://www.livinginsider.com/detail/{content['slug']}-{pid}",
+                    "name": content.get("title") or "", "tp": tp, "thb": price or None, "m2": m2,
+                    "rg": province_en(zone), "a": zone, "imgs": imgs, "posted": created[:10] or None,
+                    "price_text": content.get("title") or ""})
+    return out
+
+
+def tht_total(page):
+    m = re.search(r"มีทรัพย์\s*([\d,]+)\s*ประกาศ", page)
+    return int(m[1].replace(",", "")) if m else None
+
+
+THT_TP = (("ที่ดิน", "land"), ("บ้าน", "house"), ("คอนโด", "apartment"), ("ทาวน์โฮม", "townhouse"),
+          ("ทาวน์เฮ้าส์", "townhouse"))
+
+
+def tht_cards(page):
+    """Sale cards from a decoded (cp874) Thaihometown list page."""
+    out = []
+    for p in re.split(r'<div class="showlisting"[^>]*>', page)[1:]:
+        t = re.search(r'<div class="title"><a href="([^"]+)"[^>]*>(.*?)</a>', p, re.S)
+        if not t:
+            continue
+        idm = re.search(r"-(\d{5,})(?:\.html)?$", t[1]) or re.search(r"Sprem(\d+)", p)
+        if not idm:
+            continue
+        pid = idm[1]
+        zone = re.search(r'<div class="zoneSP">(.*?)</div>', p, re.S)
+        ztxt = strip_tags(zone[1]) if zone else ""
+        if not ztxt.startswith("ขาย"):
+            continue                                                    # rent-only or unknown
+        tp = next((v for k, v in THT_TP if ztxt[3:].startswith(k)), None)
+        if not tp:
+            continue                                                    # factory, shophouse, ...
+        # "ขายที่ดิน บางเขน กรุงเทพ" (links) or "ขายโรงงาน บางบัวทอง, นนทบุรี" (promoted cards)
+        places = [x for x in re.split(r"[,\s]+", ztxt)[1:] if x]
+        prov = province_en(places[-1]) if places else None
+        district = places[-2] if len(places) >= 2 else ""
+        pr = re.search(r'<div class="priceSP"[^>]*>(.*?)</div>', p, re.S)
+        price = None
+        if pr:
+            pm = re.search(r"([\d,]{3,})", strip_tags(pr[1]))
+            price = num(pm[1]) if pm else None
+        area = re.search(r'<div class="area">(.*?)</div>', p, re.S)
+        atxt = strip_tags(area[1]) if area else ""
+        title = strip_tags(t[2])
+        m2 = parse_area(title) or parse_area(atxt)
+        if m2 and parse_area(atxt) and parse_area(title) and abs(parse_area(title) - parse_area(atxt)) > 0.05 * m2:
+            m2 = parse_area(atxt)                                     # title mentions some other area
+        d = re.search(r'<div class="dateSP"><span>(.*?)</span>', p)
+        img = re.search(r'<img src="(https://www\.thaihometown\.com/photo/[^"]+)"', p)
+        canon = re.search(r'href="(?:https://www\.thaihometown\.com/)?([a-z]+-' + pid + r')"', p)
+        u = ("https://www.thaihometown.com/" + canon[1]) if canon else urllib.parse.quote(t[1], safe=":/-.%")
+        out.append({"pid": pid, "u": u, "name": title, "tp": tp, "thb": price, "m2": m2, "rg": prov,
+                    "a": district, "imgs": [img[1]] if img else [], "posted": thai_date(d[1]) if d else None,
+                    "price_text": title + " " + atxt})
+    return out
+
+
+def td_date(s, today=None):
+    today = date.fromisoformat(today) if today else date.today()
+    if "วันนี้" in (s or ""):
+        return today.isoformat()
+    if "เมื่อวาน" in (s or ""):
+        return date.fromordinal(today.toordinal() - 1).isoformat()
+    return thai_date(s)
+
+
+def td_cards(page, cat, today=None):
+    """Cards from a Teedin108 list page: picture cards (div.row.card) and text rows (div.postlist)."""
+    out, seen = [], set()
+    for p in re.split(r'<div class="(?:row card|col-12 postlist)', page)[1:]:
+        m = re.search(r'href="(https://www\.teedin108\.com/' + cat + r'/view/(\d+)/)"[^>]*title="([^"]*)"', p)
+        if not m or m[2] in seen:
+            continue
+        seen.add(m[2])
+        pr = re.search(r'<div class="[^"]*price[^"]*">(.*?)</div>', p, re.S)
+        ptxt = strip_tags(pr[1]) if pr else ""
+        pd = re.search(r'<div class="[^"]*postdate[^"]*">(.*?)</div>', p, re.S)
+        pm = re.search(r"([\d,]{3,})\s*บาท", ptxt)
+        loc = re.search(r'/' + cat + r'/(province|amphur)/(\d+)/"[^>]*title="([^"]*)"', p)
+        img = re.search(r'<img[^>]+src="(https://www\.teedin108\.com/photo/[^"]+)"', p)
+        title = html.unescape(m[3])
+        if re.match(r"\s*(?:ให้\s*)?เช่า", title) and "ขาย" not in title:
+            continue                                                    # rent post filed under sale
+        place = re.sub(r"^ขาย\s*\S+\s*", "", html.unescape(loc[3])) if loc else ""
+        is_prov = bool(loc) and loc[1] == "province"
+        rg = province_en(place) if is_prov else ("Bangkok" if place.startswith("เขต") else None)
+        out.append({"pid": m[2], "u": m[1], "name": title, "thb": num(pm[1]) if pm else None,
+                    "m2": parse_area(title), "rg": rg, "a": "" if is_prov else place[:40],
+                    "imgs": [img[1]] if img else [], "posted": td_date(strip_tags(pd[1]), today) if pd else None,
+                    "price_text": title + " " + ptxt, "td_province_id": loc[2] if is_prov else None})
+    return out
+
+
+def td_provinces(page, cat="land"):
+    """teedin108's own province ids (not official codes) -> English names, from the category page links."""
+    out = {}
+    for pid, label in re.findall(r'/' + cat + r'/province/(\d+)/"[^>]*>([^<]+)<', page):
+        name = province_en(re.sub(r"^(?:ขาย\s*)?(?:ที่ดิน|บ้าน|คอนโด)\s*", "", label.strip()))
+        if name:
+            out[pid] = name
+    return out
+
+
+def td_detail(page):
+    """Facts from a Teedin108 detail page: lat, lon, province, locality, price, posted, images, text."""
+    info = {}
+    for blob in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+        try:
+            d = json.loads(blob)
+        except ValueError:
+            continue
+        for x in d if isinstance(d, list) else [d]:
+            if not isinstance(x, dict) or x.get("@type") != "RealEstateListing":
+                continue
+            ent = x.get("mainEntity") or {}
+            geo, addr = ent.get("geo") or {}, ent.get("address") or {}
+            lat, lon = num(geo.get("latitude")), num(geo.get("longitude"))
+            if lat and lon and 5 < lat < 21 and 97 < lon < 106:          # inside Thailand, not 0/0
+                info["lat"], info["lon"] = round(lat, 6), round(lon, 6)
+            info["rg"] = province_en(addr.get("addressRegion"))
+            info["a"] = addr.get("addressLocality") or ""
+            info["thb"] = num((x.get("offers") or {}).get("price"))
+            info["posted"] = (x.get("datePublished") or "")[:10] or None
+            imgs = x.get("image") or []
+            info["imgs"] = list(dict.fromkeys(imgs if isinstance(imgs, list) else [imgs]))[:8]
+            info["name"] = x.get("name") or ""
+            info["desc"] = x.get("description") or ""
+    if not info:
+        raise PortalError("teedin108: detail page without RealEstateListing JSON-LD")
+    # the JSON-LD description is cut ("..."), the page body has all of it
+    body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", page, flags=re.S)
+    text = strip_tags(body)
+    i, j = text.find("จังหวัด"), text.find("รายละเอียดผู้ประกาศ")
+    if 0 <= i < j:
+        info["desc"] = text[i:j]
+    return info
+
+# ---------------------------------------------------------------- crawl
+
+
+def _cat_state(state, portal, cat):
+    return state.setdefault(portal, {}).setdefault(cat, {"cursor": 1})
+
+
+def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, stale_stop=None):
+    """Fetch the head pages (newest), then continue from the saved cursor. fetch_page(n) -> (cards, last_page or
+    None). Returns (cards, stats); stats['complete'] is True when this run walked page 1 to the last page.
+    Raises PortalError only when page 1 fails; a later failure ends the walk and keeps the cursor there."""
+    st = _cat_state(state, name, cat)
+    cursor = max(int(st.get("cursor") or 1), head_pages + 1)
+    from_top = cursor == head_pages + 1
+    last = st.get("last_page")
+    cards, ids, stale = [], set(), 0
+    stats = {"pages": 0, "complete": False, "error": None}
+
+    def wrap(last_page):
+        stats["complete"] = from_top
+        st.update(cursor=1, last_page=last_page, swept=datetime.now().isoformat(timespec="seconds"))
+
+    page_no = 0
+    for _ in range(max_pages):
+        page_no = page_no + 1 if page_no < head_pages else (cursor if page_no == head_pages else page_no + 1)
+        if last and page_no > last:
+            wrap(last)
+            break
+        if time.monotonic() > deadline:
+            break
+        try:
+            got, last_page = fetch_page(page_no)
+        except PortalError as e:
+            if page_no == 1:
+                raise
+            stats["error"] = str(e)
+            log(f"  {name}/{cat} page {page_no}: {e}")
+            break
+        stats["pages"] += 1
+        if page_no == 1 and not got:
+            raise PortalError(f"{name}/{cat}: page 1 parsed to 0 cards")
+        if last_page:
+            last = st["last_page"] = last_page
+        new = [c for c in got if c["pid"] not in ids]
+        ids.update(c["pid"] for c in new)
+        cards += new
+        if page_no > head_pages:
+            st["cursor"] = page_no + 1
+            stale = 0 if new else stale + 1
+            if not got or (stale_stop and stale >= stale_stop):
+                wrap(page_no - 1 if not got else page_no)
+                break
+        if last and page_no >= last:
+            wrap(last)
+            break
+    return cards, stats
+
+
+def scrape_livinginsider(f, state, args, deadline, log):
+    out, cats = [], {}
+    for cat, tp, path in LI_CATS:
+        if args.categories and cat not in args.categories:
+            continue
+        base = f"https://www.livinginsider.com/{path}"
+
+        def fetch_page(n, base=base, tp=tp):
+            d = li_initial_data(f.get(base if n == 1 else f"{base}/{n}"))
+            meta = d.get("meta") or {}
+            return li_cards(d, tp), meta.get("totalPage")
+        try:
+            cards, st = walk("livinginsider_th", cat, fetch_page, state, args.max_pages, args.head_pages, deadline, log)
+        except PortalError as e:
+            if cat == "house":                                         # WAF-challenged: skip, not a portal error
+                cats[cat] = {"skipped": str(e), "tp": tp}
+                continue
+            cats[cat] = {"error": str(e), "tp": tp}
+            continue
+        cats[cat] = dict(st, tp=tp)
+        out += cards
+    return out, cats
+
+
+def scrape_thaihometown(f, state, args, deadline, log):
+    out, cats = [], {}
+    for cat, tp, seg, tag in THT_CATS:
+        if args.categories and cat not in args.categories:
+            continue
+        q = urllib.parse.quote(tag)
+
+        def fetch_page(n, seg=seg, q=q):
+            url = f"https://www.thaihometown.com/{seg}/th/{q}" if n == 1 else f"https://www.thaihometown.com/{seg}/{n}/tag/{q}"
+            page = f.get(url, encoding="cp874")
+            got, total = tht_cards(page), tht_total(page)
+            last = math.ceil(total / 20) if total else None
+            if not got and (n == 1 or (last and n < last)):
+                raise PortalError(f"thaihometown: no cards on page {n} (layout change or throttle page)")
+            return got, last
+        try:
+            cards, st = walk("thaihometown_th", cat, fetch_page, state, args.max_pages, args.head_pages, deadline, log,
+                             stale_stop=3)
+        except PortalError as e:
+            cats[cat] = {"error": str(e), "tp": tp}
+            if "empty body" in str(e):
+                break                                                  # throttled: leave the site alone this run
+            continue
+        cats[cat] = dict(st, tp=tp)
+        st = cats[cat]
+        out += cards
+        if st.get("error") and "empty body" in st["error"]:
+            break
+    return out, cats
+
+
+def scrape_teedin108(f, state, args, deadline, log, known):
+    out, cats = [], {}
+    details_left = args.max_details
+    for cat, tp, seg in TD_CATS:
+        if args.categories and cat not in args.categories:
+            continue
+        provs = {}
+
+        def fetch_page(n, seg=seg, cat=cat):
+            url = f"https://www.teedin108.com/{seg}/" if n == 1 else f"https://www.teedin108.com/{seg}/page/{(n - 1) * TD_PER_PAGE}/"
+            page = f.get(url)
+            if n == 1:
+                provs.update(td_provinces(page, seg))
+            return td_cards(page, seg), None
+        try:
+            cards, st = walk("teedin108_th", cat, fetch_page, state, args.max_pages, args.head_pages, deadline, log)
+        except PortalError as e:
+            cats[cat] = {"error": str(e), "tp": tp}
+            continue
+        st["details"], st["tp"] = 0, tp
+        for c in cards:
+            c["tp"] = tp
+            if not c["rg"] and c.get("td_province_id") in provs:
+                c["rg"] = provs[c["td_province_id"]]
+        # details: newest first (list order), only for cards whose coordinates we do not hold yet
+        recheck = date.fromordinal(date.today().toordinal() - DETAIL_RECHECK_DAYS).isoformat()
+        for c in cards:
+            k = known.get(c["u"]) or {}
+            if k.get("lat") and k.get("lon"):
+                c.update({"lat": k["lat"], "lon": k["lon"]})
+                continue
+            if (k.get("detail_checked") or "") > recheck:
+                c["detail_checked"] = k["detail_checked"]                # seen recently without a map pin
+                continue
+            if details_left <= 0 or time.monotonic() > deadline:
+                continue
+            details_left -= 1
+            try:
+                d = td_detail(f.get(c["u"]))
+            except PortalError as e:
+                log(f"  teedin108 detail {c['pid']}: {e}")
+                continue
+            st["details"] += 1
+            c["detail_checked"] = date.today().isoformat()
+            for k2 in ("lat", "lon", "posted"):
+                if d.get(k2):
+                    c[k2] = d[k2]
+            c["rg"] = d.get("rg") or c["rg"]
+            c["a"] = d.get("a") or c["a"]
+            c["imgs"] = d.get("imgs") or c["imgs"]
+            c["m2"] = c["m2"] or parse_area(d.get("name")) or parse_area(d.get("desc"))
+            c["thb"] = d.get("thb") or c["thb"]
+            c["price_text"] = (d.get("name") or c["name"]) + " " + (d.get("desc") or "")
+        cats[cat] = st
+        out += cards
+    return out, cats
+
+# ---------------------------------------------------------------- rows
+
+SIZE_TIERS = [(0.1, -25), (0.25, -12), (0.5, 0), (1, 6), (2.5, 14), (5, 22), (10, 32), (25, 44), (50, 56),
+              (100, 68), (500, 80), (float("inf"), 92)]
+
+
+def make_row(portal, c, today):
+    """Listings-schema row from a parsed card (cards without a usable price keep thb None)."""
+    m2 = round(c["m2"]) if c.get("m2") else None
+    thb, basis = resolve_price(c.get("thb"), c.get("price_text") or c.get("name"), c.get("m2"))
+    usd = round(thb / THB_PER_USD) if thb else None
+    tp = c.get("tp") or "land"
+    rb, score = [f"src:{portal}"], 16
+    rb.append("acc+16")
+    ac = round(m2 / ACRE_M2, 3) if m2 else None
+    if tp == "land" and ac:
+        b = next(bonus for lim, bonus in SIZE_TIERS if ac < lim)
+        score += b; rb.append(f"size{'+' if b >= 0 else ''}{b}")
+        score -= 25; rb.append("foreign_th_land-25")
+    row = {
+        "cf": "Thailand", "rg": c.get("rg") or "", "a": (c.get("a") or "")[:40], "tp": tp,
+        "t": "apartment" if tp == "apartment" else deed(c.get("price_text") or c.get("name")),
+        "m2": m2, "ac": ac, "rai": round(m2 / RAI_M2, 2) if m2 else None,
+        "usd": usd, "upm": None, "cur": "THB", "lp": str(int(thb)) if thb else "", "baht": int(thb) if thb else None,
+        "lat": c.get("lat"), "lon": c.get("lon"), "u": c["u"], "name": (c.get("name") or "")[:180],
+        "imgs": c.get("imgs") or [], "img": (c.get("imgs") or [None])[0], "r": score, "rb": "+".join(rb),
+        "src": portal, "source_platform": DOMAINS[portal], "pid": c["pid"],
+        "first_seen": today, "last_seen": today, "posted": c.get("posted"),
+    }
+    if usd and m2:
+        upm = usd / m2
+        row["upm"] = round(upm, 3 if upm < 1 else (2 if upm < 10 else 1))
+    if thb and m2 and tp == "land":
+        row["baht_rai"] = round(thb / (m2 / RAI_M2))
+    if basis != "total":
+        row["price_basis"] = basis
+    if c.get("detail_checked"):
+        row["detail_checked"] = c["detail_checked"]                     # store only, stripped from listings
+    if c.get("posted"):
+        try:
+            row["days_on_market"] = max(0, (date.fromisoformat(today) - date.fromisoformat(c["posted"][:10])).days)
+        except ValueError:
+            pass
+    return row
+
+
+def dedupe(rows):
+    """One row per canonical URL and per (portal, listing id); later rows win."""
+    by_key = {}
+    for r in rows:
+        by_key[(r["src"], r["pid"])] = r
+    by_url = {}
+    for r in by_key.values():
+        by_url[r["u"]] = r
+    return list(by_url.values())
+
+
+def eligible(r):
+    """Fit for docs/listings.json: real coordinates, a price, and the size floor the other Thai merges use."""
+    if not (r.get("lat") and r.get("lon")):
+        return False
+    if not r.get("usd") or r["usd"] < MIN_USD:
+        return False
+    if r["tp"] == "land" and (not r.get("m2") or r["m2"] < MIN_LAND_M2):
+        return False
+    return True
+
+
+def is_ours(e, portal=None):
+    tag = (e.get("rb") or "").split("+")[0]
+    src = e.get("src") or (tag[4:] if tag.startswith("src:") else "")
+    return src in DOMAINS if portal is None else src == portal
+
+
+def hav_km(a, b, c, d):
+    dl, dlo = math.radians(c - a), math.radians(d - b)
+    h = math.sin(dl / 2) ** 2 + math.cos(math.radians(a)) * math.cos(math.radians(c)) * math.sin(dlo / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
+REFRESH = ("usd", "lp", "baht", "upm", "baht_rai", "price_basis", "last_seen")
+
+
+def merge_listings(existing, rows, results, today):
+    """New listings list + per-portal stats. results[portal] = {'error': bool, 'complete_tps': set of tp whose
+    categories all finished a complete sweep this run, 'seen': set(urls)}."""
+    by_url = {e.get("u"): i for i, e in enumerate(existing)}
+    geo = [(e["lat"], e["lon"], e.get("usd") or 0) for e in existing
+           if e.get("cf") == "Thailand" and e.get("lat") and e.get("lon") and not is_ours(e)]
+    out = list(existing)
+    stats = {p: {"new": 0, "updated": 0, "skipped_other_src": 0, "geo_dupes": 0, "removed": 0, "kept": 0}
+             for p in DOMAINS}
+    for r in rows:
+        if not eligible(r):
+            continue
+        s = stats[r["src"]]
+        i = by_url.get(r["u"])
+        if i is not None:
+            e = out[i]
+            if not is_ours(e, r["src"]):
+                s["skipped_other_src"] += 1
+                continue
+            e = dict(e)
+            for k in REFRESH:
+                if r.get(k) is not None:
+                    e[k] = r[k]
+            if not (e.get("lat") and e.get("lon")):
+                e["lat"], e["lon"] = r["lat"], r["lon"]
+            out[i] = e
+            s["updated"] += 1
+            continue
+        if any(abs(la - r["lat"]) < 0.002 and abs(lo - r["lon"]) < 0.002 and hav_km(la, lo, r["lat"], r["lon"]) < 0.08
+               and u and abs(u - r["usd"]) / max(u, r["usd"]) < 0.1 for la, lo, u in geo):
+            s["geo_dupes"] += 1
+            continue
+        by_url[r["u"]] = len(out)
+        out.append({k: v for k, v in r.items() if k != "detail_checked"})
+        s["new"] += 1
+    # removals: only after a complete, error-free sweep that did not shrink by more than half
+    for p, res in results.items():
+        stats[p]["kept"] = sum(1 for e in existing if is_ours(e, p))
+        held = [e for e in existing if is_ours(e, p) and e.get("tp") in (res.get("complete_tps") or ())]
+        if res.get("error") or not held:
+            continue
+        still = sum(1 for e in held if e.get("u") in res["seen"])
+        if still < DROP_GUARD * len(held):
+            stats[p]["guard"] = f"sweep kept {still} of {len(held)} held rows: nothing removed"
+            continue
+        gone = {e.get("u") for e in held if e.get("u") not in res["seen"]}
+        out = [e for e in out if not (is_ours(e, p) and e.get("u") in gone)]
+        stats[p]["removed"] = len(gone)
+        stats[p]["kept"] -= len(gone)
+    return out, stats
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json_atomic(path, data, compact=True):
+    d = os.path.dirname(os.path.abspath(path))
+    os.makedirs(d, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=d, prefix="." + os.path.basename(path) + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            if compact:
+                json.dump(data, fh, separators=(",", ":"), ensure_ascii=False)
+            else:
+                json.dump(data, fh, indent=1, ensure_ascii=False)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def update_store(store, rows, today):
+    """Sidecar of every row we scraped (with or without coordinates), keyed by URL; first_seen kept."""
+    for r in rows:
+        old = store.get(r["u"]) or {}
+        new = dict(r)
+        new["first_seen"] = old.get("first_seen") or r["first_seen"]
+        for k in ("lat", "lon"):
+            new[k] = r.get(k) or old.get(k)
+        store[r["u"]] = new
+    return store
+
+# ---------------------------------------------------------------- main
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--max-minutes", type=float, default=30)
+    ap.add_argument("--max-pages", type=int, default=25, help="list pages per portal/category per run")
+    ap.add_argument("--head-pages", type=int, default=2, help="newest pages refreshed every run")
+    ap.add_argument("--portals", default=",".join(DOMAINS), help="comma list: " + ",".join(DOMAINS))
+    ap.add_argument("--categories", default="", help="comma list subset of land,pool_villa,house,condo")
+    ap.add_argument("--delay", type=float, default=MIN_DELAY, help=f"seconds between requests per host (>= {MIN_DELAY})")
+    ap.add_argument("--listings", default=LISTINGS)
+    ap.add_argument("--out", default=LISTINGS)
+    ap.add_argument("--dry-run", action="store_true", help="write nothing (listings, store, state)")
+    ap.add_argument("--max-details", type=int, default=150, help="Teedin108 detail pages per run")
+    ap.add_argument("--state", default=os.path.join(CACHE_DIR, "state.json"))
+    ap.add_argument("--store", default=os.path.join(CACHE_DIR, "store.json"))
+    ap.add_argument("--fixtures-dir", default=None, help="read pages from here instead of the network")
+    ap.add_argument("--save-fixtures", default=None, help="also save every fetched page here")
+    ap.add_argument("--throttle-retries", type=int, default=2)
+    ap.add_argument("--throttle-backoff", type=float, default=45)
+    args = ap.parse_args(argv)
+    if args.delay < MIN_DELAY:
+        ap.error(f"--delay must be >= {MIN_DELAY}")
+    portals = [p.strip() for p in args.portals.split(",") if p.strip()]
+    bad = [p for p in portals if p not in DOMAINS]
+    if bad:
+        ap.error(f"unknown portal(s) {bad}; choose from {list(DOMAINS)}")
+    args.categories = [c.strip() for c in args.categories.split(",") if c.strip()]
+
+    t0 = time.monotonic()
+    deadline = t0 + args.max_minutes * 60
+    today = date.today().isoformat()
+    lock = threading.Lock()
+
+    def log(msg):
+        with lock:
+            print(msg, flush=True)
+
+    state = load_json(args.state, {})
+    store = load_json(args.store, {})
+    listings = load_json(args.listings, [])
+    known = {u: {"lat": r.get("lat"), "lon": r.get("lon"), "detail_checked": r.get("detail_checked")}
+             for u, r in store.items() if r.get("lat") or r.get("detail_checked")}
+    for e in listings:
+        if e.get("u") and e.get("lat") and e.get("lon"):
+            known[e["u"]] = {"lat": e["lat"], "lon": e["lon"]}
+
+    def run(portal):
+        f = Fetcher(args.delay, deadline, args.fixtures_dir, args.save_fixtures, args.throttle_retries,
+                    args.throttle_backoff, log=log)
+        try:
+            if portal == "livinginsider_th":
+                cards, cats = scrape_livinginsider(f, state, args, deadline, log)
+            elif portal == "thaihometown_th":
+                cards, cats = scrape_thaihometown(f, state, args, deadline, log)
+            else:
+                cards, cats = scrape_teedin108(f, state, args, deadline, log, known)
+        except Exception as e:                                         # a parser bug must not sink the others
+            cards, cats = [], {"*": {"error": f"{type(e).__name__}: {e}"}}
+        for c in cards:
+            k = known.get(c["u"])
+            if k and k.get("lat") and not c.get("lat"):
+                c["lat"], c["lon"] = k["lat"], k["lon"]
+        return portal, cards, cats, f.count
+
+    with ThreadPoolExecutor(max_workers=len(portals)) as ex:
+        done = list(ex.map(run, portals))
+
+    rows, results, summary = [], {}, {}
+    for portal, cards, cats, requests in done:
+        prow = dedupe([make_row(portal, c, today) for c in cards])
+        errors = [f"{k}: {v['error']}" for k, v in cats.items() if v.get("error")]
+        error = bool(errors) or not prow
+        tps = {v.get("tp") for v in cats.values() if v.get("tp")}
+        complete_tps = set() if errors else {tp for tp in tps if all(
+            v.get("complete") for v in cats.values() if v.get("tp") == tp)}
+        if args.categories:                                        # a filtered run cannot vouch for the rest
+            complete_tps &= {c[1] for c in LI_CATS + TD_CATS if c[0] in args.categories}
+        results[portal] = {"error": error, "complete_tps": complete_tps, "seen": {r["u"] for r in prow}}
+        complete = bool(complete_tps)
+        rows += prow
+        summary[portal] = {"requests": requests, "pages": sum(v.get("pages", 0) for v in cats.values()),
+                           "cards": len(cards), "rows": len(prow), "with_coords": sum(1 for r in prow if r.get("lat")),
+                           "eligible": sum(1 for r in prow if eligible(r)),
+                           "details": sum(v.get("details", 0) for v in cats.values()),
+                           "complete": complete, "complete_tps": sorted(complete_tps), "errors": errors,
+                           "skipped": [f"{k}: {v['skipped']}" for k, v in cats.items() if v.get("skipped")]}
+    rows = dedupe(rows)
+
+    merge_stats = {}
+    if not args.dry_run:
+        base = load_json(args.out, None)                           # re-read right before writing
+        if base is None:
+            base = load_json(args.listings, [])
+        merged, merge_stats = merge_listings(base, rows, results, today)
+        if any(s["new"] or s["updated"] or s["removed"] for s in merge_stats.values()):
+            write_json_atomic(args.out, merged)
+        write_json_atomic(args.store, update_store(load_json(args.store, {}), rows, today), compact=True)
+        write_json_atomic(args.state, state, compact=False)
+    else:
+        _, merge_stats = merge_listings(listings, rows, results, today)
+
+    print(f"\nth_portals_scrape: {time.monotonic() - t0:.0f}s{' (dry run, nothing written)' if args.dry_run else ''}")
+    for p, s in summary.items():
+        m = merge_stats.get(p, {})
+        print(f"  {p:17s} requests {s['requests']:4d}  pages {s['pages']:4d}  cards {s['cards']:5d}  rows {s['rows']:5d}"
+              f"  coords {s['with_coords']:4d}  details {s['details']:3d}  eligible {s['eligible']:4d}"
+              f"  new {m.get('new', 0):4d}  updated {m.get('updated', 0):4d}  kept {m.get('kept', 0):4d}"
+              f"  removed {m.get('removed', 0)}  other-src {m.get('skipped_other_src', 0)}  geo-dupes {m.get('geo_dupes', 0)}"
+              f"  sweep {'complete: ' + ','.join(s['complete_tps']) if s['complete'] else 'partial'}")
+        for e in s["errors"]:
+            print(f"    error   {e}")
+        for e in s["skipped"]:
+            print(f"    skipped {e}")
+        if m.get("guard"):
+            print(f"    guard   {m['guard']}")
+    return summary
+
+
+if __name__ == "__main__":
+    main()
