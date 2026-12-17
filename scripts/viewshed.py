@@ -5,8 +5,12 @@ nothing; a hillside 2 km up can see the whole bay. For each candidate listing
 this casts 72 sight lines (every 5°) over open terrain-elevation tiles (AWS
 Terrain Tiles, terrarium encoding, zoom 11 ≈ 55-75 m/px) and asks, per line,
 whether water is visible over the terrain within 7 km from an observer 8 m
-above ground (a 2-storey window). Water = sea (elevation ≤ 0) or, in Austria,
-a lake surface (flat at the lake's own level).
+above ground (a 2-storey window). Water = sea (elevation ≤ 0.5 m) or, in Austria,
+a lake surface (flat at the lake's own level). Bare-earth tiles read ~0-1 m on
+flat coastal plains, so when coast_km > 0.3 a ≤0.5 m pixel nearer than
+coast_km − 0.15 km is land, not sea (else inland suburbs look like open ocean).
+Each line also counts as "panorama" when nothing within 1 km rises > ~2° above
+eye level and it looks down onto ground ≥ 100 m below the eye (ridges, alps).
 
 Bare-earth terrain only: trees and buildings are not modelled, so this says
 "the land allows a view", which the listing text, photos and Claude's review
@@ -17,8 +21,13 @@ Writes onto each row:
   view_near_km distance to the nearest visible water
   elev_m       ground elevation
   prom_m       elevation above the median of the surrounding 1.5 km
-  view_score   0-100 combining the above + listing text + photo reviews
-Usage: python3 scripts/viewshed.py [docs/listings.json] [docs/saved_plots.json]
+  pano_deg     degrees of horizon with an open, downhill sightline (mountain panorama)
+  view_v       2 = computed with the coast-masked water rule (absent on older rows)
+  view_score   0-100: max(water view, prominence/elevation/panorama) + listing text
+               + photo reviews; flat lots (prom < 8 m) > 0.3 km from the sea cap at 35
+Usage: python3 scripts/viewshed.py [--missing|--rescore] [docs/listings.json] [docs/saved_plots.json]
+  --rescore  recompute view_score from stored fields only (no network); pre-fix flat-plain
+             rows (elev ≤ 2, prom ≤ 5, coast > 0.3 km) get their bogus water arc ignored
 """
 import io, json, math, os, re, subprocess, sys, threading
 from collections import OrderedDict
@@ -129,71 +138,122 @@ def lake_mask(x, y):
     _masks[(x, y)] = mask
     return mask
 
-def viewshed(lat, lon, cf):
+COAST_PAD_KM = 0.15     # slack on coast_km (coastline vector vs DEM pixel edge)
+PANO_DROP_M = 100.0     # a sight line "opens" when it looks down onto ground this far below the eye
+PANO_NEAR_M = 1000.0    # ... and nothing within this range rises more than PANO_BLOCK above eye level
+PANO_BLOCK = 0.035      # ~2°
+VIEW_V = 2              # rows computed with the coast-masked water rule + panorama
+
+def inland_m(coast_km):
+    """Radius (m) around the pin inside which a ≤0.5 m pixel is flat land, not sea.
+    Bare-earth tiles read ~0-1 m on flat coastal plains, so `e <= 0.5` alone turns
+    inland suburbs into open ocean; the coastline can't be nearer than coast_km."""
+    if coast_km is None or coast_km <= 0.3: return 0.0      # beachfront: trust the DEM
+    return max(0.0, (coast_km - COAST_PAD_KM) * 1000)
+
+def viewshed(lat, lon, cf, coast_km=None, elev_fn=None, mpp=None):
+    """elev_fn(fx, fy) and mpp (metres/pixel) are injectable for tests."""
+    elev_at = elev_fn or elev
     fx0, fy0 = tile_xy(lat, lon)
-    e0 = elev(fx0, fy0)
+    e0 = elev_at(fx0, fy0)
     if e0 is None: return None
     ground = max(e0, 0.0)
     eye = ground + EYE_M
     # metres per pixel at this latitude
-    mpp = 40075016.686 * math.cos(math.radians(lat)) / (2 ** Z) / 256
+    if mpp is None: mpp = 40075016.686 * math.cos(math.radians(lat)) / (2 ** Z) / 256
     step = mpp; nsteps = int(MAX_KM * 1000 / step)
-    use_lakes = cf == "Austria" and bool(LAKES)
-    vis_rays = 0; near = None; ring = []
+    use_lakes = cf == "Austria" and bool(LAKES) and elev_fn is None
+    land_r = inland_m(coast_km)
+    vis_rays = 0; open_rays = 0; near = None; ring = []
     for k in range(RAYS):
         az = 2 * math.pi * k / RAYS
         dx, dy = math.sin(az), -math.cos(az)
-        best = -1e9; seen = False
+        best = -1e9; seen = False; near_block = -1e9; drop = False
         for s in range(1, nsteps + 1):
             d = s * step
             fx = fx0 + dx * s / 256; fy = fy0 + dy * s / 256
-            e = elev(fx, fy)
+            e = elev_at(fx, fy)
             if e is None: break
             if 1300 <= d <= 1600: ring.append(e)
             curv = d * d / (2 * 6371000) * 0.87
             ang = (e - curv - eye) / d
-            water = e <= 0.5
+            water = e <= 0.5 and d >= land_r                       # flat land short of the coastline isn't sea
             if not water and use_lakes:
                 tx, ty = int(fx), int(fy)
                 lv = lake_mask(tx, ty)[min(255, int((fy - ty) * 256)), min(255, int((fx - tx) * 256))]
                 water = bool(lv == lv and abs(e - lv) < 2.0)      # inside the outline AND at the water's level
-            if water and ang >= best - 1e-4 and not seen:
+            visible = ang >= best - 1e-4
+            if water and visible and not seen:
                 seen = True
                 if near is None or d < near * 1000: near = d / 1000
+            if d <= PANO_NEAR_M: near_block = max(near_block, ang)
+            elif visible and not drop and eye - e >= PANO_DROP_M: drop = True   # looking down over open ground
             if ang > best: best = ang
-            if seen and d > 1500: break
+            if seen and d > 1500 and (drop or near_block > PANO_BLOCK): break
         vis_rays += seen
+        open_rays += drop and near_block <= PANO_BLOCK
     prom = ground - float(np.median(ring)) if ring else 0.0
     return {"view_deg": round(vis_rays * 360 / RAYS), "view_near_km": round(near, 2) if near is not None else None,
-            "elev_m": round(ground), "prom_m": round(prom)}
+            "elev_m": round(ground), "prom_m": round(prom), "pano_deg": round(open_rays * 360 / RAYS), "view_v": VIEW_V}
 
 VIEW_WORDS = re.compile(r"sea view|ocean view|water view|views? of the|panoram|vista|seaview|oceanfront|waterfront|"
                         r"seeblick|bergblick|fernblick|海一望|海が見え|眺望|絶景|オーシャン|vue mer|vista al mar|vista mar|"
                         r"widok|tầm nhìn|วิวทะเล|sea-view|lake view|mountain view", re.I)
 
+VIEW_FIELDS = ("view_deg", "view_near_km", "elev_m", "prom_m", "pano_deg", "view_v")
+FLAT_PROM_M = 8          # below this the lot doesn't stand above its surroundings
+FLAT_CAP = 35            # flat, not beachfront: no real view whatever the broker says
+PERK_RE = re.compile(r"sea view|ocean view|lake view|Fuji|great view|panorama|waterfront", re.I)
+
+def stale_flat(v, coast_km):
+    """Stored pre-fix row on a flat plain whose water arc came from the old
+    `e <= 0.5` rule (bare-earth ~0-1 m inland read as sea): arc/near are junk."""
+    return bool(v and not v.get("view_v") and coast_km is not None and coast_km > 0.3
+                and v.get("elev_m") is not None and v["elev_m"] <= 2 and (v.get("prom_m") or 0) <= 5)
+
 def score(r, v, review):
-    s = 0.0; why = []
+    """0-100 from stored fields only (no network): the better of water view and
+    terrain panorama, a bit for having both, then listing text and photo review."""
+    coast = r.get("coast_km")
     wet = bool(v and v.get("elev_m") is not None and v["elev_m"] <= 0.5)   # pin lands in the water: arc/prominence unreliable
     if wet: v = dict(v, prom_m=0)
-    if v:
-        deg = v["view_deg"]
-        s += min(45, deg / 180 * 45)
-        nk = v["view_near_km"]
+    water = terrain = 0.0
+    if v and not stale_flat(v, coast):
+        deg = v.get("view_deg") or 0; nk = v.get("view_near_km")
+        if nk is not None and not v.get("view_v") and nk * 1000 < inland_m(coast):
+            nk = None; deg = 0             # pre-fix "water" nearer than the coastline can be
+        water = min(45, deg / 180 * 45)
         if nk is not None:
-            s += 15 if nk <= 0.3 else 12 if nk <= 1 else 8 if nk <= 3 else 4
-        p = v["prom_m"] or 0
-        s += 10 if p >= 60 else 7 if p >= 30 else 4 if p >= 12 else 0
+            water += 15 if nk <= 0.3 else 12 if nk <= 1 else 8 if nk <= 3 else 4
+    if v:
+        p = v.get("prom_m") or 0; el = v.get("elev_m") or 0
+        terrain += 35 if p >= 200 else 30 if p >= 120 else 24 if p >= 60 else 16 if p >= 30 else 8 if p >= 12 else 0
+        terrain += 10 if el >= 1500 else 7 if el >= 1000 else 4 if el >= 600 else 0
+        pano = v.get("pano_deg")
+        if pano is None: pano = min(180, max(0, p) * 1.5)        # pre-panorama rows: prominence as a proxy
+        terrain += min(35, pano / 240 * 35)
+    s = min(80, max(water, terrain) + 0.4 * min(water, terrain))
+    flat = bool(v and (v.get("prom_m") or 0) < FLAT_PROM_M and coast is not None and coast > 0.3
+                and not (r.get("cf") == "Austria" and v.get("view_near_km") is not None and not stale_flat(v, coast)))
     txt = " ".join([r.get("name") or "", " ".join(r.get("perks") or [])])
-    if any(re.search(r"sea view|lake view|Fuji|great view|panorama|waterfront", p) for p in (r.get("perks") or [])):
-        s += 15
+    if any(PERK_RE.search(p) for p in (r.get("perks") or [])):
+        s += 5 if flat else 15         # a broker's 眺望 tag on a flat suburb is noise
     elif VIEW_WORDS.search(txt):
-        s += 10
+        s += 3 if flat else 10
     if r.get("v") in ("beachfront", "waterfront", "sea_view"): s += 6
     if review:
         s += 15 if review.get("thumb") == "up" else -30 if review.get("thumb") == "down" else 0
+    if flat and not (review and review.get("thumb") == "up"): s = min(s, FLAT_CAP)
     if wet: s = min(s, 75)
     if r.get("loc_approx"): s = min(s, 55)          # can't trust a town-centre pin for a view claim
     return max(0, min(100, round(s)))
+
+def rescore_row(r, review=None):
+    """Recompute view_score from the row's stored viewshed fields. No network."""
+    v = {k: r.get(k) for k in VIEW_FIELDS} if r.get("view_deg") is not None else None
+    if v and v["elev_m"] is not None and v["elev_m"] <= 0.5: r["prom_m"] = None
+    r["view_score"] = score(r, v, review)
+    return r["view_score"]
 
 def main(files):
     load_lakes()
@@ -208,11 +268,9 @@ def main(files):
             return (c is not None and c <= 8) or r.get("cf") == "Austria" or \
                    (r.get("ski_km") is not None and r["ski_km"] <= 10) or r.get("user_added")
         rows = [r for r in d if cand(r) and not (MISSING and r.get("view_deg") is not None)]
-        if RESCORE:    # recompute view_score from stored viewshed fields (after score() tweaks / new reviews)
-            for r in rows:
-                v = {k: r.get(k) for k in ("view_deg", "view_near_km", "elev_m", "prom_m")} if r.get("view_deg") is not None else None
-                if v and v["elev_m"] is not None and v["elev_m"] <= 0.5: r["prom_m"] = None
-                r["view_score"] = score(r, v, reviews.get(r.get("u")))
+        if RESCORE:    # recompute view_score from stored viewshed fields (after score() tweaks / new reviews), offline
+            rows = [r for r in d if cand(r) or r.get("view_deg") is not None or r.get("view_score") is not None]
+            for r in rows: rescore_row(r, reviews.get(r.get("u")))
             json.dump(d, open(f, "w"), separators=(",", ":"), ensure_ascii=False) if f.endswith("listings.json") \
                 else json.dump(d, open(f, "w"), ensure_ascii=False, indent=4)
             print(f"{f}: rescored {len(rows)}", file=sys.stderr); continue
@@ -230,7 +288,7 @@ def main(files):
         rows.sort(key=lambda r: tuple(int(c) for c in tile_xy(r["lat"], r["lon"])))
         done = 0
         for r in rows:
-            v = viewshed(r["lat"], r["lon"], r.get("cf"))
+            v = viewshed(r["lat"], r["lon"], r.get("cf"), r.get("coast_km"))
             if v: r.update(v)
             r["view_score"] = score(r, v, reviews.get(r.get("u")))
             done += 1
@@ -241,7 +299,8 @@ def main(files):
         print(f"{f}: view_score set on {len(rows)} rows; top:", file=sys.stderr)
         for r in top:
             print(f"   {r.get('view_score'):3} {r.get('code','')} {r.get('cf')}/{r.get('rg')} "
-                  f"{r.get('view_deg')}° water · near {r.get('view_near_km')} km · +{r.get('prom_m')} m", file=sys.stderr)
+                  f"{r.get('view_deg')}° water · near {r.get('view_near_km')} km · +{r.get('prom_m')} m · "
+                  f"{r.get('pano_deg')}° panorama", file=sys.stderr)
 
 RESCORE = "--rescore" in sys.argv
 MISSING = "--missing" in sys.argv    # only rows that have no viewshed yet (daily refresh)
