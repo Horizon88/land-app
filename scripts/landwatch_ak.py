@@ -18,11 +18,14 @@ BASE = "https://www.landwatch.com"
 SRC = "src:landwatch-ak"
 
 def get(url, tries=3):
+    status = ""
     for i in range(tries):
-        out = subprocess.run(["curl", "-s", "--max-time", "60", RELAY + urllib.parse.quote(url, safe="")],
+        out = subprocess.run(["curl", "-s", "--max-time", "60", "-w", "\n%{http_code}", RELAY + urllib.parse.quote(url, safe="")],
                              capture_output=True, text=True).stdout
+        out, _, status = out.rpartition("\n")
         if len(out) > 5000: return out
         time.sleep(2 * (i + 1))
+    print(f"  get gave up after {tries} tries (last HTTP {status or 'n/a'}): {url}", file=sys.stderr)
     return ""
 
 def text(x):
@@ -51,7 +54,7 @@ def cards(page, area=""):
         out.append({"pid": pid.group(1), "url": BASE + href.group(1), "price": int(price.group(1).replace(",", "")) if price else None,
                     "acres": float(acres.group(1).replace(",", "")) if acres else None, "beds": int(beds.group(1)) if beds else None,
                     "addr": addr.group(1).strip() if addr else "", "blurb": t})
-    return out, (f"/page-{page + 1}") in s
+    return out, (f"/page-{page + 1}") in s, bool(s)
 
 def detail(c):
     s = get(c["url"])
@@ -66,16 +69,22 @@ def detail(c):
     return c
 
 def main(max_pages):
-    allc, seen = [], set()
+    allc, seen, failed = [], set(), 0
     for area in BOROUGHS:
         page = 1
         while page <= max_pages:
-            cs, more = cards(page, area)
+            cs, more, ok = cards(page, area)
+            if not ok and page == 1: failed += 1
             new = [c for c in cs if c["pid"] not in seen]
             seen.update(c["pid"] for c in new); allc += new
             if not cs or not more: break
             page += 1
         print(f"  {area}: {len(allc)} cards so far", file=sys.stderr)
+    # an empty run (e.g. the Akamai 403 bot wall) would otherwise wipe every existing row
+    if not allc or failed == len(BOROUGHS):
+        print(f"landwatch_ak: {len(allc)} cards ({failed}/{len(BOROUGHS)} boroughs failed), likely blocked (403); "
+              "leaving existing rows untouched", file=sys.stderr)
+        return 2
     keep = [c for c in allc if c["price"] and c["acres"]]
     with ThreadPoolExecutor(max_workers=6) as ex:
         keep = list(ex.map(detail, keep))
@@ -106,6 +115,7 @@ def main(max_pages):
     d = [r for r in d if r.get("rb") != SRC or (r.get("ac") or 0) >= 1 or (r.get("coast_km") is not None and r["coast_km"] <= 0.3)]
     json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
     print(f"  kept {sum(1 for r in d if r.get('rb') == SRC)}", file=sys.stderr)
+    return 0
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 100)
+    sys.exit(main(int(sys.argv[1]) if len(sys.argv) > 1 else 100))
