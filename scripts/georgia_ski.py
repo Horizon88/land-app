@@ -4,8 +4,10 @@ Source (as of Dec 2026): geplace.com, plain HTML with JSON-LD. FEEDS are the cou
 /en/houses and /en/land searches (Batumi / Adjara and Guria coast, Kobuleti, Tbilisi outskirts,
 Kakheti, ...) plus the ski-town pages /en/{gudauri,bakuriani,goderdzi,stepantsminda}. Each feed is
 paginated (?page=N, 24 per page) until the unique cards reach the advertised count in the page's
-CollectionPage description; fewer is a failure. Each house / plot detail page has JSON-LD (pin,
-price, photos) and a "Land status" field, kept because foreigners cannot own agricultural land.
+CollectionPage description; fewer is a failure. Directory cards count toward that total but are
+not detail URLs. Details have JSON-LD (price, photos, usually a pin) and a "Land status" field,
+kept because foreigners cannot own agricultural land. If geo is absent, check the listing's own
+map marker. A (0, 0) placeholder counts toward the same limit as a detail that did not load.
 Every row shows its status in the app: warn "🚜 agricultural, foreigners can't own", perk
 "✅ non-agricultural land", or warn "land status unknown, check the registry".
 A held row whose card (ItemList offer) still shows the same price and currency is reused without
@@ -95,6 +97,23 @@ def jsonld(page):
         out += j.get("@graph", [j]) if isinstance(j, dict) else j
     return out
 
+def map_pin(page, url):
+    """Read only the matching pin from the map HTML embedded in a Next.js script."""
+    for script in re.findall(r'<script>self\.__next_f\.push\((.*?)\)</script>', page, re.S):
+        if "inlineMarkers" not in script: continue
+        try:
+            _, frame = json.loads(script)
+            if not isinstance(frame, str): continue
+            _, _, data = frame.partition("var inlineMarkers = ")
+            markers, _ = json.JSONDecoder().raw_decode(data)
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(markers, list): continue
+        for marker in markers:
+            if isinstance(marker, dict) and marker.get("href") == url.removeprefix("https://geplace.com"):
+                return float(marker["lat"]), float(marker["lon"])
+    raise ValueError("no matching map marker")
+
 class Blocked(Exception):
     pass
 
@@ -170,6 +189,10 @@ def geplace(health, held=None):
         kept = skipped = reused = 0
         for url, it in items.items():
             if failed: break
+            # The advertised total includes cards linking to /en/location (the directory).
+            if not re.fullmatch(r"https://geplace\.com/en/[^/?#]+/[0-9]+/?", url):
+                skipped += 1
+                continue
             if url in done: continue
             done.add(url)
             tp = classify(it.get("name") or "", it.get("description") or "")
@@ -190,7 +213,7 @@ def geplace(health, held=None):
             if not listing: failed += 1; print(f"  geplace: no listing data on {url}", file=sys.stderr); break
             geo, offer = listing.get("geo") or {}, listing.get("offers") or {}
             try:
-                lat, lon = float(geo["latitude"]), float(geo["longitude"])
+                lat, lon = (float(geo["latitude"]), float(geo["longitude"])) if geo else map_pin(p, url)
                 price = float(offer["price"])
                 if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 0 < price < math.inf
                         and offer.get("priceCurrency") and listing.get("name")):
@@ -199,6 +222,15 @@ def geplace(health, held=None):
                 failed += 1
                 print(f"  geplace: incomplete listing on {url}", file=sys.stderr)
                 break
+            if (lat, lon) == (0, 0):
+                if offer["priceCurrency"].upper() not in FX:
+                    failed += 1
+                    print(f"  geplace: unknown currency on {url}", file=sys.stderr)
+                    break
+                missed += 1
+                if prev: out.append({"reuse": prev})
+                print(f"  geplace: {url} has no pin" + (", kept the held row" if prev else ""), file=sys.stderr)
+                continue
             t = " | ".join(text(x) for x in re.split(r"<[^>]+>", re.sub(r"<script.*?</script>|<style.*?</style>", "", p, flags=re.S)) if text(x))
             field = lambda k: (re.search(rf"\| {k} \| ([^|]+)", t) or [None, None])[1]
             d = re.search(r"\| Description \| (.*?) \| (?:Amenities|Request|Listing number)", t)

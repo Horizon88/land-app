@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import georgia_ski as gs
 
+FIXTURES = Path(__file__).parent / "fixtures" / "geplace"
 GUDAURI = next(r for r in gs.RESORTS if "Gudauri" in r["name"] or "Gudauri" in r.get("area", ""))
 BATUMI = (41.64, 41.63)
 TBILISI = (41.75, 44.75)
@@ -86,6 +87,51 @@ class GeorgiaTest(unittest.TestCase):
         details[land[1][0]] = detail(land[1][0], land[1][1], 20000, *TBILISI, status="Agricultural")
         feeds = {"houses": (houses, len(houses)), "land": (land, 2), "gudauri": ([land[0]], 1)}
         return feeds, details
+
+    def test_directory_card_and_unpinned_house(self):
+        house, plot = url(1708, "makhinjauri"), url(1702, "khoni-2")
+        feeds, details = self.standard(1)
+        feeds["houses"] = ([(house, "House in Makhinjauri", 350000), (url(0), "House in Batumi", 100000)], 2)
+        del feeds["gudauri"]
+        details[house] = (FIXTURES / "house-no-pin.html").read_text()
+        details["https://geplace.com/en/land"] = (FIXTURES / "land.html").read_text()
+        details[plot] = detail(plot, "Land Plot in Khoni", 470000, 42.32, 42.42)
+        site = Site(feeds, details)
+        rows = self.run_site(site)
+        self.assertNotIn("https://geplace.com/en/location", site.calls)
+        self.assertNotIn(house, rows)
+        self.assertIn(url(0), rows)
+        self.assertIn(plot, rows)
+        held = {"u": house, "rb": gs.COUNTRY, "lp": "340000", "cur": "USD", "lat": 41.67, "lon": 41.71}
+        self.write([held])
+        self.assertEqual(self.run_site(site)[house], held)
+
+    def test_only_matching_detail_marker_can_supply_missing_geo(self):
+        house = url(1708, "makhinjauri")
+        feeds, details = self.standard(1)
+        feeds["houses"] = ([(house, "House in Makhinjauri", 350000)], 1)
+        page = (FIXTURES / "house-no-pin.html").read_text()
+        page = page.replace(r'\"lat\":0,\"lon\":0', r'\"lat\":41.68,\"lon\":41.72')
+        details[house] = page
+        row = self.run_site(Site(feeds, details))[house]
+        self.assertEqual((row["lat"], row["lon"], row["lp"]), (41.68, 41.72, "350000"))
+        self.write([])
+        before = self.path.read_bytes()
+        for bad in (page.replace("/1708", "/999"), page.replace("inlineMarkers", "other"),
+                    page.replace('"price"', '"missing"'), page.replace('"USD"', '"RUB"')):
+            details[house] = bad
+            self.run_site(Site(feeds, details), code=2)
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_many_placeholder_pins_refuse_merge(self):
+        feeds, details = self.standard(5)
+        page = (FIXTURES / "house-no-pin.html").read_text()
+        for i in range(4):
+            details[url(i)] = page.replace("makhinjauri/1708", f"batumi/{i}")
+        self.write([{"u": url(0), "rb": gs.COUNTRY}])
+        before = self.path.read_bytes()
+        self.run_site(Site(feeds, details), code=2)
+        self.assertEqual(self.path.read_bytes(), before)
 
     def test_paginates_to_advertised_count(self):
         feeds, details = self.standard()

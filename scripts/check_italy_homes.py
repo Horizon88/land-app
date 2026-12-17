@@ -42,8 +42,9 @@ def chalets(town, ids, price="100,000 €"):
 
 class Site:
     """Fake gate-away: province sidebar, town searches (by page) and detail pages."""
-    def __init__(self, towns, details=None, fail=()):
+    def __init__(self, towns, details=None, fail=(), pages=None):
         self.towns, self.details, self.fail, self.calls = towns, details or {}, set(fail), []
+        self.pages = pages or {}
 
     def get(self, url, detail=False):
         self.calls.append(url)
@@ -57,6 +58,7 @@ class Site:
         town, _, n = path.partition("?pag=")
         cards, advertised = self.towns[town]
         n = int(n or 1)
+        if (town, n) in self.pages: return self.pages[town, n]
         pages = max(1, -(-len(cards) // it.PAGE_SIZE))
         return search(town, cards[(n - 1) * it.PAGE_SIZE:n * it.PAGE_SIZE], advertised, n, pages)
 
@@ -134,6 +136,30 @@ class ItalyTest(unittest.TestCase):
         self.write([old_row(TOWN_A, 500)])
         mine, _ = self.run_site(Site({TOWN_A: (chalets(TOWN_A, range(1, 30)), 29)}), code=2, max_pages=1)
         self.assertEqual(len(mine), 13)
+
+    def test_pagination_reset_keeps_town_and_continues(self):
+        # Castellamonte: 25 advertised, then page 3 says 23 and points back to page 2.
+        held = old_row(TOWN_A, 100)
+        self.write([held])
+        towns = {TOWN_A: (chalets(TOWN_A, range(1, 26)), 25), TOWN_B: (chalets(TOWN_B, [50]), 1)}
+        reset = search(TOWN_A, chalets(TOWN_A, [26]), 23, page=1, pages=2)
+        site = Site(towns, pages={(TOWN_A, 3): reset})
+        mine, _ = self.run_site(site)
+        self.assertEqual(set(mine), {held["u"], f"{it.BASE}/{TOWN_B}/id/50"})
+        self.assertEqual(mine[held["u"]], held)
+        self.assertNotIn(URL + "1", site.calls)
+
+        # A backward link with no drop in the count is still a hard error.
+        broken = search(TOWN_A, chalets(TOWN_A, [25]), 25, page=1, pages=3)
+        mine, _ = self.run_site(Site(towns, pages={(TOWN_A, 3): broken}), code=2)
+        self.assertEqual(mine[held["u"]], held)
+
+    def test_repeated_pagination_resets_fail(self):
+        towns = {t: (chalets(t, range(1, 26)), 25) for t in (TOWN_A, TOWN_B)}
+        pages = {(t, 3): search(t, chalets(t, [1]), 23, page=1, pages=2) for t in towns}
+        towns[f"{PROV}/gamma"] = (chalets("gamma", [50]), 1)
+        mine, _ = self.run_site(Site(towns, pages=pages), code=2)
+        self.assertEqual(list(mine), [f"{it.BASE}/{PROV}/gamma/id/50"])
 
     def test_failed_town_keeps_rows(self):
         self.write([old_row(TOWN_A, 1), old_row(TOWN_B, 2)])
