@@ -1,11 +1,13 @@
 """Market-relative scores for cleaned listings. Run with --report for a read-only audit."""
 import argparse
 import json
+import logging
 import math
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
+from tempfile import TemporaryDirectory
 
 # Positive budgets sum to 100. Setting takes the best signal, so a beachfront
 # description, short coast distance and view score cannot earn three votes.
@@ -24,7 +26,8 @@ WEIGHTS = {
 }
 MIN_COMPS = 8
 MIN_CANDIDATE, MIN_STRONG = 40, 60
-TOP_SHARE, COUNTRY_FLOOR, REGION_CAP = 0.05, 10, 25
+# Aim to fit the current markets in the 600-row table while retaining small markets.
+TOP_SHARE, COUNTRY_FLOOR, REGION_CAP = 0.005, 10, 25
 LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
@@ -92,8 +95,9 @@ def setting(r):
 
 
 def motivation(r):
-    drops = r.get("price_drops") or []
-    cut = number(r.get("total_drop_pct")) or (number(drops[-1].get("pct")) if drops else 0)
+    drops = r.get("price_drops")
+    latest = drops[-1] if isinstance(drops, list) and drops else None
+    cut = number(r.get("total_drop_pct")) or (number(latest.get("pct")) if isinstance(latest, dict) else 0)
     days = number(r.get("days_on_market"))
     pressure = max(number(r.get("distress")), number(r.get("leverage")))
     # History enrichment also incorporates cuts and age into distress. Use
@@ -111,7 +115,7 @@ def score(r, groups):
     valid_pin = abs(number(r.get("lat"), 91)) <= 90 and abs(number(r.get("lon"), 181)) <= 180
     blocked = (not valid_price or not valid_pin or not r.get("cf") or not r.get("u")
                or tp == "abandoned_ski" or r.get("deal") or r.get("restricted_foreign")
-               or r.get("area_est") or (r.get("rb") or "").startswith("src:snowrecon"))
+               or r.get("area_est") or str(r.get("rb") or "").startswith("src:snowrecon"))
     warnings, reasons = [], []
     points = w["quality"]
     strong = 0
@@ -217,7 +221,7 @@ def rank_listings(rows):
     return rows
 
 
-def write_ranked(rows, path=LISTINGS):
+def prepare_feeds(rows):
     rank_listings(rows)
     slim = []
     for row in rows:
@@ -226,10 +230,34 @@ def write_ranked(rows, path=LISTINGS):
             if row.get("imgs"):
                 item["imgs"] = row["imgs"][:1]
             slim.append(item)
-    payload = {"counts": Counter(r.get("cf") or "" for r in rows), "rows": slim}
-    for dest, data in ((Path(path), rows), (Path(path).with_name("top_picks.json"), payload)):
-        with dest.open("w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        # The full feed ships through GitHub. Keep explanations for the default
+        # view there, and for both tiers in the optional local preview.
+        if row["rank_tier"] != "top":
+            row.pop("rank_reasons", None)
+    return {"counts": Counter(r.get("cf") or "" for r in rows), "rows": slim}
+
+
+def write_ranked(rows, path=LISTINGS):
+    try:
+        preview = prepare_feeds(rows)
+    except Exception:
+        logging.exception("Ranking failed, writing unranked listings")
+        # Both previous runs and a partly completed pass can leave rank fields.
+        for row in rows:
+            for key in ("rank_score", "rank_tier", "rank_reasons"):
+                row.pop(key, None)
+        preview = {"counts": {}, "rows": []}
+
+    # Stage both files on the destination filesystem. Write failures must
+    # propagate, and a partial JSON document must never replace a good feed.
+    path = Path(path)
+    with TemporaryDirectory(dir=path.parent) as tmp:
+        feeds = ((path, rows), (path.with_name("top_picks.json"), preview))
+        for dest, data in feeds:
+            with (Path(tmp) / dest.name).open("w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        for dest, _ in feeds:
+            (Path(tmp) / dest.name).replace(dest)
 
 
 def main():

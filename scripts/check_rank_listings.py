@@ -2,6 +2,7 @@
 import copy, json, tempfile, unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 import rank_listings as rk
 
@@ -52,12 +53,13 @@ class RankTest(unittest.TestCase):
         best = {cf: max(r["rank_score"] for r in rows if r["cf"] == cf) for cf in top}
         self.assertEqual(best["Thailand"], best["USA"])
 
-    def test_region_cap(self):
-        rows = market("USA", 600, 10, rg="Big") + market("USA", 30, 10, rg="Small")
+    def test_top_share_and_region_cap(self):
+        rows = market("USA", 5400, 10, rg="Big") + market("USA", 30, 10, rg="Small")
         for r in rows:
             r["coast_km"] = 0.2
         rk.rank_listings(rows)
         top = Counter(r["rg"] for r in rows if r["rank_tier"] == "top")
+        self.assertEqual(sum(top.values()), 28)  # 0.5% of 5430, rounded up
         self.assertEqual(top["Big"], rk.REGION_CAP)
         self.assertGreater(top["Small"], 0)
 
@@ -139,19 +141,70 @@ class RankTest(unittest.TestCase):
         self.assertEqual([r["rank_score"] for r in rows], [r["rank_score"] for r in alt])
 
     def test_write_ranked_slim_feed(self):
-        rows = market("Thailand", 40, 100)
+        rows = market("Thailand", 600, 100)
         for r in rows:
             r["coast_km"] = 0.2
+        baseline = len(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode())
+        for r in rows:
+            r["rank_reasons"] = ["stale"]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "listings.json"
             rk.write_ranked(rows, path)
+            # Budget for score and tier plus occasional UTF-8 explanations.
+            self.assertLessEqual(path.stat().st_size - baseline, 42 * len(rows))
             full = json.loads(path.read_text())
             slim = json.loads((Path(tmp) / "top_picks.json").read_text())
-        self.assertEqual(len(full), 40)
-        self.assertEqual(slim["counts"], {"Thailand": 40})
-        self.assertTrue(slim["rows"])
-        self.assertTrue(all(r["rank_tier"] in ("top", "strong") for r in slim["rows"]))
+            rk.write_ranked(copy.deepcopy(full), path)
+            self.assertEqual(json.loads(path.read_text()), full)
+        self.assertEqual(len(full), 600)
+        self.assertEqual(slim["counts"], {"Thailand": 600})
+        self.assertEqual({r["rank_tier"] for r in full}, {"top", "strong", "standard", "weak"})
+        self.assertEqual(sum(r["rank_tier"] == "top" for r in full), rk.COUNTRY_FLOOR)
+        for r in full:
+            self.assertIsInstance(r["rank_score"], int)
+            self.assertEqual("rank_reasons" in r, r["rank_tier"] == "top")
+        self.assertEqual(set(by_u(slim["rows"])), {r["u"] for r in full if r["rank_tier"] in ("top", "strong")})
+        self.assertTrue(all(r["rank_reasons"] and r["rank_reasons"] != ["stale"] for r in slim["rows"]))
         self.assertTrue(all(len(r.get("imgs", [])) <= 1 for r in slim["rows"]))
+
+    def test_malformed_optional_signals(self):
+        rows = [plot(0, price_drops=[None], rb=42), plot(1, price_drops={}), plot(2)]
+        for r in rows:
+            r.update(upm=100, usd=400000)
+        rk.rank_listings(rows)
+        self.assertEqual(len({r["rank_score"] for r in rows}), 1)
+        self.assertEqual(rk.motivation({"price_drops": [{"pct": 15}]})[0], 1)
+
+    def test_ranking_failure_removes_partial_and_previous_ranks(self):
+        original = [plot(0, r=42), plot(1, r=50)]
+        rows = copy.deepcopy(original)
+        rows[-1].update(rank_score=99, rank_tier="top", rank_reasons=["stale"])
+
+        def fail_after_first_row(batch):
+            rk.score(batch[0], {})
+            raise ValueError("bad signal")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            preview = path.with_name("top_picks.json")
+            preview.write_text(json.dumps({"rows": rows}))
+            with patch.object(rk, "rank_listings", fail_after_first_row), self.assertLogs(level="ERROR"):
+                rk.write_ranked(rows, path)
+            self.assertEqual(json.loads(path.read_text()), original)
+            self.assertEqual(json.loads(preview.read_text())["rows"], [])
+
+    def test_write_error_preserves_existing_feeds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            preview = path.with_name("top_picks.json")
+            path.write_text("[]")
+            preview.write_text("{}")
+            with patch.object(json, "dump", side_effect=[None, OSError("disk full")]):
+                with self.assertRaises(OSError):
+                    rk.write_ranked([plot(0)], path)
+            self.assertEqual(path.read_text(), "[]")
+            self.assertEqual(preview.read_text(), "{}")
+            self.assertEqual(set(Path(tmp).iterdir()), {path, preview})
 
 
 if __name__ == "__main__":

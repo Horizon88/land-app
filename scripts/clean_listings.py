@@ -91,6 +91,9 @@ fixed = Counter()
 keep = []
 for r in d:
     usd = r.get('usd') or 0
+    # Source checks throughout cleanup expect a string.
+    if 'rb' in r and not isinstance(r['rb'], str):
+        r.pop('rb')
     # abandoned-ski rows and SnowRecon terrain candidates are not priced
     # listings — they legitimately carry no ask
     rb = r.get('rb', '') or ''
