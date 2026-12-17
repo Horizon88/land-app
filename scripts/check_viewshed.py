@@ -39,6 +39,26 @@ class Score(unittest.TestCase):
         self.assertGreaterEqual(vs.score(ALPS, fields(ALPS), None), 75)
         self.assertGreaterEqual(vs.rescore_row(dict(ALPS, pano_deg=None, view_v=None)), 60)   # pre-panorama row
 
+    def test_legacy_hillside_sea_view_not_capped(self):
+        # Rows measured before relief_m: an even slope has prominence ~0 or below,
+        # but seeing valid sea from well above it is a real view (review examples).
+        for row in (dict(cf="Costa Rica", coast_km=0.59, elev_m=130, prom_m=-15, view_deg=120, view_near_km=1.28,
+                         perks=["🌊 sea view mentioned"], v=""),
+                    dict(cf="Fiji", coast_km=0.8, elev_m=51, prom_m=-48, view_deg=155, view_near_km=0.9, perks=[], v="")):
+            self.assertFalse(vs.invalid_water(row))
+            self.assertGreater(vs.rescore_row(row), vs.FLAT_CAP + 10)
+        # a low plain with the same arc stays capped
+        plain = dict(cf="Japan", coast_km=1.5, elev_m=6, prom_m=0, view_deg=120, view_near_km=1.4, perks=[], v="")
+        self.assertLessEqual(vs.rescore_row(plain), vs.FLAT_CAP)
+
+    def test_relief_decides_flatness(self):
+        slope = dict(CHIBA, view_deg=95, view_near_km=2.0, elev_m=200, prom_m=0, pano_deg=40, view_v=2, relief_m=200)
+        self.assertGreater(vs.score(slope, fields(slope), None), vs.FLAT_CAP + 10)
+        plain = dict(slope, elev_m=6, relief_m=4, view_deg=60, view_near_km=1.3)
+        self.assertLessEqual(vs.score(plain, fields(plain), None), vs.FLAT_CAP)
+        mountain = dict(ALPS, elev_m=1600, prom_m=-10, pano_deg=165, relief_m=400, perks=["⛰ panorama"])
+        self.assertGreater(vs.score(mountain, fields(mountain), None), vs.FLAT_CAP + 10)
+
     def test_range(self):
         top = dict(CLIFF, prom_m=500, elev_m=2500, pano_deg=360, view_deg=360, perks=["panorama"])
         self.assertEqual(vs.score(top, fields(top), {"thumb": "up"}), 100)
@@ -223,6 +243,38 @@ class Mask(unittest.TestCase):
         self.assertEqual(v["pano_deg"], 360)
         v = self.run_vs(lambda r: 50 + r * 0.3, coast_km=50)                    # bowl: valley floor, hemmed in
         self.assertEqual(v["pano_deg"], 0)
+
+class Slope(unittest.TestCase):
+    """Even slopes through the real viewshed(): prominence ~0, yet a wide view."""
+    def run_vs(self, fn, coast_km, km):
+        fx0, fy0 = vs.tile_xy(35.4, 140.4)
+        def elev_fn(fx, fy):                       # 1 m/px; y grows southward
+            return fn((fx - fx0) * 256, (fy - fy0) * 256)
+        with patch.object(vs, "MAX_KM", km):
+            return vs.viewshed(35.4, 140.4, "Japan", coast_km, elev_fn=elev_fn, mpp=1.0)
+
+    def test_seaward_hillside(self):
+        # 10 % slope down to the north; the pin is 200 m up, sea 2 km away
+        v = self.run_vs(lambda x, y: max(0.0, 200 + 0.1 * y), coast_km=2.0, km=2.6)
+        self.assertLess(abs(v["prom_m"]), vs.FLAT_PROM_M)
+        self.assertGreaterEqual(v["relief_m"], 150)
+        self.assertGreaterEqual(v["view_deg"], 60)
+        row = dict(cf="Japan", coast_km=2.0, perks=["🌊 sea view mentioned"], v="", **v)
+        self.assertFalse(vs.flat_lot(row, v, 1))
+        self.assertGreater(vs.rescore_row(row), vs.FLAT_CAP + 10)          # full perk, no cap
+
+    def test_alpine_slope(self):
+        v = self.run_vs(lambda x, y: 1600 + 0.25 * y, coast_km=180, km=1.6)
+        self.assertLess(abs(v["prom_m"]), vs.FLAT_PROM_M)
+        self.assertGreaterEqual(v["relief_m"], 400)
+        row = dict(cf="Italy", coast_km=180, perks=["⛰ panorama"], v="", **v)
+        self.assertGreater(vs.rescore_row(row), vs.FLAT_CAP + 10)
+
+    def test_flat_plain_relief(self):
+        v = self.run_vs(lambda x, y: 0.3 if math.hypot(x, y) < 1200 else 0.0, coast_km=1.24, km=1.45)
+        self.assertLess(v["relief_m"], vs.FLAT_RELIEF_M)
+        row = dict(CHIBA, **v)
+        self.assertLessEqual(vs.rescore_row(row), vs.FLAT_CAP)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
