@@ -8,7 +8,10 @@ mapping, URL dedupe, the >50 % drop guard, WAF/empty-body handling, rotating cur
 end-to-end offline run of main() against a fixtures dir. Review fixes: a stale saved page count, error
 pages, filtered pages and duplicate-page cut-offs never complete a sweep; cached Teedin108 unit prices; merge
 re-done when another writer changes listings.json; time budget before a request; duplicate --portals; cross-
-portal geo duplicates; zlib-wrapped and raw deflate.
+portal geo duplicates; zlib-wrapped and raw deflate. Round 3: pages that cannot be confirmed as read in full
+(another page served, no cards inside the advertised range, linked listings that did not parse) keep a sweep
+partial; the shared docs/ publication lock; verified unit prices across failed rechecks and changed prices;
+trickling bodies and stuck workers cut off at the budget; geo check on refreshed prices; file mode kept.
 """
 import argparse, gzip, io, json, os, sys, tempfile, time
 from contextlib import redirect_stderr, redirect_stdout
@@ -291,10 +294,16 @@ row = t.make_row("teedin108_th", next(c for c in out if c["pid"] == "4151047"), 
 check("Teedin108: detail budget used once, coords on the row", cats["land"]["details"] == 1 and row["lat"] == 13.078944)
 ff2 = FakeFetch({L: p1, L + "page/50/": td_page([])})
 out2, cats2 = t.scrape_teedin108(ff2, {}, ns(max_details=5), FAR, quiet, known={
-    "https://www.teedin108.com/land/view/4151047/": {"lat": 13.1, "lon": 101.0},
+    "https://www.teedin108.com/land/view/4151047/": {"lat": 13.1, "lon": 101.0, "shown_thb": 3_500_000},
     "https://www.teedin108.com/land/view/4160001/": {"detail_checked": TODAY}})
 check("Teedin108: held coords reused, a recently checked pin-less detail is not refetched",
       not any("/view/" in u for u in ff2.urls) and next(c for c in out2 if c["pid"] == "4151047")["lat"] == 13.1, ff2.urls)
+ff2 = FakeFetch({L: p1, L + "page/50/": td_page([])})
+out2, _ = t.scrape_teedin108(ff2, {}, ns(max_details=5), FAR, quiet, known={
+    "https://www.teedin108.com/land/view/4151047/": {"lat": 13.1, "lon": 101.0}})
+check("Teedin108: a held pin without a recorded shown price is rechecked, not published from the card",
+      "https://www.teedin108.com/land/view/4151047/" in ff2.urls
+      and next(c for c in out2 if c["pid"] == "4151047").get("price_pending"), ff2.urls)
 check("Teedin108: detail_checked stays out of listings rows", "detail_checked" in row and
       "detail_checked" not in t.merge_listings([], [row], {}, TODAY)[0][0])
 check("Teedin108: 3.5M shown + '3.5 ล้าน / ไร่' + 29.5 rai -> 103.25M THB total",
@@ -584,11 +593,11 @@ check("Sweep: a partial sweep removes nothing", heldA in t.merge_listings([heldA
 fx3, work3 = tempfile.mkdtemp(), tempfile.mkdtemp()
 
 
-def fixtures(d, pages):
+def fixtures(d, pages, encoding="utf-8"):
     idx = {}
     for url, body in pages:
         name = t.Fetcher.fixture_name(url)
-        open(os.path.join(d, name), "w", encoding="utf-8").write(body)
+        open(os.path.join(d, name), "w", encoding=encoding).write(body)
         idx[url] = name
     json.dump(idx, open(os.path.join(d, "index.json"), "w"))
 
@@ -689,6 +698,230 @@ raw_deflate = raw_deflate.compress(html_bytes) + raw_deflate.flush()
 for label, body in [("zlib-wrapped", zlib.compress(html_bytes)), ("raw", raw_deflate)]:
     f = t.Fetcher(opener=lambda req, timeout, body=body: FakeResp(200, {"Content-Encoding": "deflate"}, body), sleep=quiet)
     check(f"Fetcher: {label} deflate body decoded", "มีทรัพย์" in f.get(url1, encoding="cp874"))
+
+# ---------------------------------------------------------------- review fixes, round 3
+
+import fcntl, http.server, socketserver, stat, threading, urllib.request
+
+
+def e2e(portal, pages, held, extra=(), store=None):
+    """main() on one portal's land category against fixture pages, with held listings rows; returns the
+    listings rows by URL, the store and the summary."""
+    fx, work = tempfile.mkdtemp(), tempfile.mkdtemp()
+    fixtures(fx, pages, "cp874" if portal == "thaihometown_th" else "utf-8")
+    lp = os.path.join(work, "listings.json")
+    json.dump(held, open(lp, "w", encoding="utf-8"))
+    if store is not None:
+        json.dump(store, open(os.path.join(work, "store.json"), "w", encoding="utf-8"))
+    argv = ["--fixtures-dir", fx, "--listings", lp, "--out", lp, "--state", os.path.join(work, "state.json"),
+            "--store", os.path.join(work, "store.json"), "--categories", "land", "--portals", portal,
+            "--max-pages", "6", "--head-pages", "1", "--max-minutes", "1"] + list(extra)
+    with redirect_stdout(io.StringIO()):
+        summary = t.main(argv)
+    st = json.load(open(os.path.join(work, "store.json"), encoding="utf-8")) if os.path.exists(os.path.join(work, "store.json")) else {}
+    return {e["u"]: e for e in json.load(open(lp, encoding="utf-8"))}, st, summary
+
+
+# 1. Ambiguous pages never complete a sweep, so held rows not seen survive.
+LB = "https://www.livinginsider.com/land-buysell"
+li_a = li_item(6001, "ขายที่ดิน 1 ไร่", "a", 3000000, rai=1)
+li_b = li_item(6002, "ขายที่ดิน 2 ไร่", "b", 4000000, rai=2)
+li_ua, li_ub = "https://www.livinginsider.com/detail/a-6001", "https://www.livinginsider.com/detail/b-6002"
+held_li = [mk("livinginsider_th", 6001, li_ua, usd=83_333), mk("livinginsider_th", 6002, li_ub, lat=8.5, usd=111_111)]
+lst, _, sm = e2e("livinginsider_th", [(LB, li_page([li_a], total_page=2)), (LB + "/2", li_page([li_a], page=1, total_page=2))], held_li)
+check("Partial: Livinginsider page 2 answered with page 1 is no complete sweep, the unseen row stays",
+      li_ub in lst and not sm["livinginsider_th"]["complete"], sm["livinginsider_th"])
+lst, _, sm = e2e("livinginsider_th", [(LB, li_page([li_a], total_page=2)), (LB + "/2", li_page([li_b], page=2, total_page=2))], held_li)
+check("Partial: Livinginsider page 2 that really is page 2 completes the sweep", sm["livinginsider_th"]["complete"]
+      and li_ua in lst and li_ub in lst, sm["livinginsider_th"])
+lst, _, sm = e2e("livinginsider_th", [(LB, li_page([li_a, li_b], total_page=1))], held_li[:1] + [mk("livinginsider_th", 6003,
+                 "https://www.livinginsider.com/detail/c-6003", lat=8.6)])
+check("Partial: a verified Livinginsider sweep still removes a delisted row",
+      "https://www.livinginsider.com/detail/c-6003" not in lst and sm["livinginsider_th"]["complete"], sm["livinginsider_th"])
+
+THT1, THT2 = url1, f"https://www.thaihometown.com/land/2/tag/{q}"
+tht_a = tht_card(5500001, "ขายที่ดิน 1 ไร่", ["ขายที่ดิน", "เมือง", "ภูเก็ต"], "1,000,000", "1 ไร่", "โพสต์ 1 พ.ย. 2569")
+held_tht = [mk("thaihometown_th", 5500001, "https://www.thaihometown.com/land-5500001"),
+            mk("thaihometown_th", 5500002, "https://www.thaihometown.com/land-5500002", lat=8.5)]
+lst, _, sm = e2e("thaihometown_th", [(THT1, tht_page([tht_a], total="21")), (THT2, tht_page([], total="21"))], held_tht)
+check("Partial: Thaihometown page 2 of 21 listings with no cards is no complete sweep, the unseen row stays",
+      "https://www.thaihometown.com/land-5500002" in lst and not sm["thaihometown_th"]["complete"], sm["thaihometown_th"])
+lst, _, sm = e2e("thaihometown_th", [(THT1, tht_page([tht_a], total="21")),
+                                     (THT2, tht_page([tht_a.replace("5500001", "5500002")], total="21"))], held_tht)
+check("Partial: Thaihometown sweep with cards on every page is complete", sm["thaihometown_th"]["complete"]
+      and sm["thaihometown_th"]["rows"] == 2, sm["thaihometown_th"])
+
+td_a = td_card(4400001, "ขายที่ดิน 1 ไร่", "ราคา 1,000,000 บาท", "66", "ภูเก็ต")
+td_b = td_card(4400002, "ขายที่ดิน 2 ไร่", "ราคา 2,000,000 บาท", "66", "ภูเก็ต")
+td_ub = "https://www.teedin108.com/land/view/4400002/"
+held_td = [mk("teedin108_th", 4400001, "https://www.teedin108.com/land/view/4400001/"), mk("teedin108_th", 4400002, td_ub, lat=8.5)]
+store_td = {e["u"]: {"lat": e["lat"], "lon": e["lon"], "shown_thb": e["baht"]} for e in held_td}
+reordered = td_b.replace('class="row card margin-right-5"', 'class="card row margin-right-5"')
+check("Partial: Teedin108 card with its classes reordered still parses", [c["pid"] for c in t.td_cards(reordered, "land")]
+      == ["4400002"])
+lst, _, sm = e2e("teedin108_th", [(L, td_page([td_a])), (L + "page/50/", td_page([reordered])), (L + "page/100/", td_page([]))],
+                 held_td, ["--max-details", "0"], store=store_td)
+check("Partial: Teedin108 page 2 with reordered card classes is read, not taken as the end",
+      td_ub in lst and sm["teedin108_th"]["complete"] and sm["teedin108_th"]["rows"] == 2, sm["teedin108_th"])
+unparsed = td_b.replace('<div class="row card margin-right-5">', '<section class="tile">')
+lst, _, sm = e2e("teedin108_th", [(L, td_page([td_a])), (L + "page/50/", td_page([unparsed])), (L + "page/100/", td_page([]))],
+                 held_td, ["--max-details", "0"], store=store_td)
+check("Partial: Teedin108 page linking a listing that did not parse as a card is no end and no complete sweep",
+      td_ub in lst and not sm["teedin108_th"]["complete"], sm["teedin108_th"])
+
+# 2. The publication lock high_signal_scrape.publish takes on the output directory is honoured.
+work5 = tempfile.mkdtemp()
+lp5 = os.path.join(work5, "listings.json")
+argv5 = ["--fixtures-dir", fx3, "--listings", lp5, "--out", lp5, "--state", os.path.join(work5, "state.json"),
+         "--store", os.path.join(work5, "store.json"), "--categories", "land", "--portals", "teedin108_th",
+         "--max-pages", "4", "--head-pages", "1", "--max-minutes", "1"]
+fixtures(fx3, [(L, p1), (L + "page/50/", td_page([])), (U4, det)])
+json.dump([other], open(lp5, "w", encoding="utf-8"))
+before5 = open(lp5, "rb").read()
+dfd = os.open(work5, os.O_RDONLY)
+fcntl.flock(dfd, fcntl.LOCK_EX)
+try:
+    with patch.object(t, "PUBLISH_LOCK_WAIT", 0.5), redirect_stdout(io.StringIO()):
+        t.main(argv5)
+    check("Lock: a held docs/ publication lock blocks the write", False)
+except SystemExit as e:
+    check("Lock: a held docs/ publication lock blocks the write", open(lp5, "rb").read() == before5
+          and not os.path.exists(os.path.join(work5, "store.json")), e)
+rival = dict(other, u="https://example.invalid/high-signal-row")
+box = {}
+th = threading.Thread(target=lambda: box.update(s=t.main(argv5)))
+with redirect_stdout(io.StringIO()):
+    th.start()
+    time.sleep(1.0)
+    check("Lock: the scraper waits while the lock is held", th.is_alive() and open(lp5, "rb").read() == before5)
+    tmp5 = lp5 + ".rival"
+    json.dump([other, rival], open(tmp5, "w", encoding="utf-8"))
+    os.replace(tmp5, lp5)                                                # the rival publishes under its lock
+    fcntl.flock(dfd, fcntl.LOCK_UN)
+    th.join(30)
+os.close(dfd)
+after5 = {e["u"] for e in json.load(open(lp5, encoding="utf-8"))}
+check("Lock: a rival's replacement made under the lock survives our publish", rival["u"] in after5 and U4 in after5, after5)
+held_during = []
+
+
+def merge_probe(*a):
+    probe = os.open(work5, os.O_RDONLY)
+    try:
+        fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        held_during.append(False)
+        fcntl.flock(probe, fcntl.LOCK_UN)
+    except BlockingIOError:
+        held_during.append(True)
+    finally:
+        os.close(probe)
+    return merge(*a)
+
+
+with patch.object(t, "merge_listings", merge_probe), redirect_stdout(io.StringIO()):
+    t.main(argv5)
+check("Lock: high_signal's non-blocking docs/ lock fails while we merge and replace", held_during == [True], held_during)
+
+# 3. Verified unit prices survive a failed recheck; a changed price is rechecked before it is published.
+held_pr = dict(mk("teedin108_th", 4151047, U4, lat=13.078944, lon=101.030823, usd=round(103_250_000 / 36), m2=47200),
+               baht=103_250_000, lp="103250000", price_basis="per_rai")
+fx_pr = [(L, p1), (L + "page/50/", td_page([]))]                       # detail page fails
+lst, st1, _ = e2e("teedin108_th", fx_pr, [held_pr])
+check("Price: failed recheck with no sidecar keeps the held per-rai total", lst[U4]["baht"] == 103_250_000
+      and st1[U4].get("price_basis") == "per_rai" and "held_basis" not in st1[U4], st1.get(U4))
+lst2, st2, _ = e2e("teedin108_th", fx_pr, [held_pr], store=st1)
+check("Price: a second failed recheck still never publishes 3.5M as the total", lst2[U4]["baht"] == 103_250_000
+      and lst2[U4].get("price_basis") == "per_rai" and st2[U4].get("price_basis") == "per_rai", (lst2[U4].get("baht"), st2.get(U4)))
+U10 = "https://www.teedin108.com/land/view/4300001/"
+c10 = td_card(4300001, "ขายที่ดิน 10 ไร่", "ราคา 1,000,000 บาท", "11", "ชลบุรี")
+d10 = td_detail_page(4300001, "ขายที่ดิน 10 ไร่", "ขายที่ดิน 10 ไร่ ราคา 1 ล้าน / ไร่ ติดถนน", 1000000)
+held10 = dict(mk("teedin108_th", 4300001, U10, lat=13.07, lon=101.03, usd=round(10_000_000 / 36), m2=16000),
+              baht=10_000_000, lp="10000000")
+store10 = {U10: {"lat": 13.07, "lon": 101.03, "shown_thb": 10_000_000, "m2": 16000}}
+lst, st, _ = e2e("teedin108_th", [(L, td_page([c10])), (L + "page/50/", td_page([])), (U10, d10)], [held10], store=store10)
+check("Price: a total-priced listing now showing a per-rai price is rechecked -> 10M, not 1M",
+      lst[U10]["baht"] == 10_000_000 and lst[U10].get("price_basis") == "per_rai" and st[U10]["shown_thb"] == 1_000_000,
+      (lst[U10].get("baht"), lst[U10].get("price_basis")))
+lst, st, _ = e2e("teedin108_th", [(L, td_page([c10])), (L + "page/50/", td_page([]))], [held10], store=store10)
+check("Price: without the detail page the changed price is not published", lst[U10]["baht"] == 10_000_000
+      and st[U10]["shown_thb"] == 10_000_000, (lst[U10].get("baht"), st.get(U10)))
+
+# 4. A trickling body cannot outlive the time budget; neither can a stuck worker.
+
+
+class Trickle(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Length", "40")
+        self.end_headers()
+        try:
+            for _ in range(40):
+                self.wfile.write(b"x")
+                self.wfile.flush()
+                time.sleep(0.4)
+        except OSError:
+            pass
+
+    def log_message(self, *a):
+        pass
+
+
+srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Trickle)
+srv.daemon_threads = True
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+direct = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+f = t.Fetcher(deadline=time.monotonic() + 2.2, opener=direct, sleep=quiet)
+t0 = time.monotonic()
+try:
+    f.get(f"http://127.0.0.1:{srv.server_address[1]}/")
+    check("Budget: a body trickling in past the deadline is cut off", False, time.monotonic() - t0)
+except t.PortalError as e:
+    check("Budget: a body trickling in past the deadline is cut off", time.monotonic() - t0 < 3.0 and "budget" in str(e),
+          (round(time.monotonic() - t0, 2), e))
+srv.shutdown()
+srv.server_close()
+
+
+def stuck(f, state, *a):
+    state["teedin108_th"]["land"] = {"cursor": 99}
+    time.sleep(4)
+    return [], {}
+
+
+work6 = tempfile.mkdtemp()
+t0 = time.monotonic()
+with patch.object(t, "scrape_teedin108", stuck), patch.object(t, "WORKER_GRACE", 0), redirect_stdout(io.StringIO()):
+    sm = t.main(["--portals", "teedin108_th", "--max-minutes", "0.01", "--dry-run", "--listings", lp5,
+                 "--state", os.path.join(work6, "state.json"), "--store", os.path.join(work6, "store.json")])
+check("Budget: a worker stuck past the deadline is abandoned as an error", time.monotonic() - t0 < 3
+      and any("past the time budget" in e for e in sm["teedin108_th"]["errors"]), sm["teedin108_th"])
+
+# 5. The geo check sees a held row's refreshed price, whatever the row order.
+li_h = mk("livinginsider_th", 1, "https://www.livinginsider.com/detail/h-1", usd=200_000)
+li_r = dict(li_h, usd=100_000)
+td_n = mk("teedin108_th", 2, "https://www.teedin108.com/land/view/2/", usd=100_000)
+for label, rows5 in [("refresh first", [li_r, td_n]), ("new row first", [td_n, li_r])]:
+    merged, st = t.merge_listings([li_h], rows5, {}, TODAY)
+    check(f"Geo: refreshed held price is used for duplicates ({label})", [e["u"] for e in merged] == [li_h["u"]]
+          and merged[0]["usd"] == 100_000 and st["teedin108_th"]["geo_dupes"] == 1, merged)
+
+# 6. Publishing keeps the listings file's permissions.
+work7 = tempfile.mkdtemp()
+p7 = os.path.join(work7, "listings.json")
+json.dump([], open(p7, "w"))
+os.chmod(p7, 0o644)
+t.write_json_atomic(p7, [{"u": "a"}])
+check("Mode: a 0644 listings file stays 0644 after a replace", stat.S_IMODE(os.stat(p7).st_mode) == 0o644,
+      oct(stat.S_IMODE(os.stat(p7).st_mode)))
+os.chmod(p7, 0o664)
+t.write_json_atomic(p7, [{"u": "b"}])
+check("Mode: a 0664 listings file stays 0664", stat.S_IMODE(os.stat(p7).st_mode) == 0o664)
+mask = os.umask(0o022)
+try:
+    t.write_json_atomic(os.path.join(work7, "new.json"), [])
+finally:
+    os.umask(mask)
+check("Mode: a new file follows the umask, not mkstemp's 0600", stat.S_IMODE(os.stat(os.path.join(work7, "new.json")).st_mode) == 0o644)
 
 print(f"\n{'FAILED: ' + ', '.join(FAILS) if FAILS else 'all checks passed'}")
 sys.exit(1 if FAILS else 0)

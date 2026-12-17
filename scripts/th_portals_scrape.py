@@ -49,16 +49,20 @@ price of another source's Thai row. Our own rows already present only get their 
 missing coordinates refreshed: first_seen, price_drops, scores and everything else stay untouched. Our rows
 are only ever removed when the portal had no error and every category finished a complete sweep this run,
 and then only if the sweep kept >= 50 % of the rows we currently hold for that portal. A complete sweep needs a
-verified end: the page count the portal reports on this run, or (Teedin108) a recognised list page with no
-cards. A cut-off after repeated duplicate pages, an unrecognised page or a page of filtered cards never ends
-a sweep. The geo check covers held rows and rows accepted this run, from any other source. listings.json and
-the store are re-read, merged and written under an advisory lock (merge_lock: a file in the cache dir keyed by
-the output path, never in docs/); if either file still changes
-before os.replace, the merge is redone from the new contents.
+verified end: the page count the portal reports on this run, or (Teedin108) a recognised list page that links
+no listing. A cut-off after repeated duplicate pages, an unrecognised page or a page of filtered cards never
+ends a sweep, and neither does a page that cannot be confirmed as read in full: Livinginsider answering with
+another page number, Thaihometown with no cards inside its advertised range, Teedin108 linking listings that
+did not parse as cards. The geo check covers held rows (at their refreshed price) and rows accepted this run,
+from any other source. listings.json and the store are re-read, merged and written under advisory locks
+(merge_lock: the flock on the output directory that high_signal_scrape.publish takes, plus a file in the
+cache dir keyed by the output path, never in docs/); if either file still changes before os.replace, the
+merge is redone from the new contents. Replacements keep the file's permissions. A Teedin108 price whose
+shown amount changed is only published again after its detail page confirms it; until then the verified
+price and unit stay. Response bodies and portal workers are cut off at the time budget.
 """
-import argparse, contextlib, gzip, hashlib, html, json, math, os, re, sys, tempfile, threading, time, zlib
+import argparse, contextlib, copy, gzip, hashlib, html, json, math, os, re, stat, sys, tempfile, threading, time, zlib
 import urllib.error, urllib.parse, urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 
 try:
@@ -89,6 +93,8 @@ TD_CATS = [("land", "land", "land"), ("house", "house", "house"), ("condo", "apa
 PORTAL_CATS = {"livinginsider_th": LI_CATS, "thaihometown_th": THT_CATS, "teedin108_th": TD_CATS}
 TD_PER_PAGE = 50
 DETAIL_RECHECK_DAYS = 30
+PUBLISH_LOCK_WAIT = 300         # seconds to wait for another publisher (high_signal_scrape) to release docs/
+WORKER_GRACE = 15               # seconds past the deadline a portal worker may take before it is abandoned
 
 # ---------------------------------------------------------------- provinces
 
@@ -333,6 +339,21 @@ class Fetcher:
             return min(40, left)
         return 40
 
+    def _read(self, r, url):
+        """The body, read in chunks so a response that trickles in cannot outlive the deadline (the socket
+        timeout only limits inactivity)."""
+        read1 = getattr(r, "read1", None)
+        if read1 is None:
+            return r.read()
+        parts = []
+        while True:
+            if self.deadline and time.monotonic() >= self.deadline:
+                raise PortalError(f"time budget exhausted while reading {url}")
+            chunk = read1(65536)
+            if not chunk:
+                return b"".join(parts)
+            parts.append(chunk)
+
     def _once(self, url, timeout=40):
         if self.fixtures_dir:
             idx = os.path.join(self.fixtures_dir, "index.json")
@@ -348,7 +369,8 @@ class Fetcher:
                                                    "Accept-Language": "th,en;q=0.8"})
         try:
             with self.opener(req, timeout=timeout) as r:
-                status, headers, body = r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+                status, headers = r.status, {k.lower(): v for k, v in r.headers.items()}
+                body = self._read(r, url)
         except urllib.error.HTTPError as e:
             raise PortalError(f"HTTP {e.code} for {url}")
         except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -495,10 +517,19 @@ def td_date(s, today=None):
     return thai_date(s)
 
 
-def td_cards(page, cat, today=None):
-    """Cards from a Teedin108 list page: picture cards (div.row.card) and text rows (div.postlist)."""
+TD_CARD_DIV = r'<div class="(?=[^"]*(?<![\w-])(?:card|postlist)(?![\w-]))[^"]*"'
+
+
+def td_view_ids(page, cat):
+    """Every listing id the page links to (/{cat}/view/<id>/), parsed into a card or not."""
+    return set(re.findall(r'href="https://www\.teedin108\.com/' + cat + r'/view/(\d+)/"', page))
+
+
+def td_cards(page, cat, today=None, skipped=None):
+    """Cards from a Teedin108 list page: picture cards (div.card) and text rows (div.postlist), whatever the
+    class order. Ids of rent cards filtered out are added to skipped."""
     out, seen = [], set()
-    for p in re.split(r'<div class="(?:row card|col-12 postlist)', page)[1:]:
+    for p in re.split(TD_CARD_DIV, page)[1:]:
         m = re.search(r'href="(https://www\.teedin108\.com/' + cat + r'/view/(\d+)/)"[^>]*title="([^"]*)"', p)
         if not m or m[2] in seen:
             continue
@@ -511,6 +542,8 @@ def td_cards(page, cat, today=None):
         img = re.search(r'<img[^>]+src="(https://www\.teedin108\.com/photo/[^"]+)"', p)
         title = html.unescape(m[3])
         if re.match(r"\s*(?:ให้\s*)?เช่า", title) and "ขาย" not in title:
+            if skipped is not None:
+                skipped.add(m[2])
             continue                                                    # rent post filed under sale
         place = re.sub(r"^ขาย\s*\S+\s*", "", html.unescape(loc[3])) if loc else ""
         is_prov = bool(loc) and loc[1] == "province"
@@ -580,7 +613,10 @@ def _cat_state(state, portal, cat):
 
 def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, stale_stop=None):
     """Fetch the head pages (newest), then continue from the saved cursor. fetch_page(n) -> (cards, last_page or
-    None[, end]); end=True means n is a verified terminal page (a recognised list page with no cards).
+    None[, end[, partial]]); end=True means n is a verified terminal page (a recognised list page with no cards);
+    partial is a reason when the page could not be confirmed as page n read in full (another page served in its
+    place, cards that did not parse, an empty page inside the reported range): the walk goes on, but the run is
+    no complete sweep.
     Returns (cards, stats); stats['complete'] is True when this run walked page 1 to a verified last page: the
     page count reported on this run or an end page. A page count saved by an earlier run is never trusted (the
     result set may have grown), an empty or filtered page is not an end, and a duplicate-page cut-off
@@ -594,7 +630,7 @@ def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, sta
     stats = {"pages": 0, "complete": False, "error": None}
 
     def wrap(last_page):
-        stats["complete"] = from_top
+        stats["complete"] = from_top and not stats.get("partial")
         st.update(cursor=1, last_page=last_page, swept=datetime.now().isoformat(timespec="seconds"))
 
     page_no = 0
@@ -606,7 +642,7 @@ def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, sta
         if time.monotonic() > deadline:
             break
         try:
-            got, last_page, *end = fetch_page(page_no)
+            got, last_page, *rest = fetch_page(page_no)
         except PortalError as e:
             if page_no == 1:
                 raise
@@ -614,6 +650,10 @@ def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, sta
             log(f"  {name}/{cat} page {page_no}: {e}")
             break
         stats["pages"] += 1
+        end = bool(rest and rest[0])
+        if len(rest) > 1 and rest[1]:
+            stats.setdefault("partial", []).append(f"page {page_no}: {rest[1]}")
+            log(f"  {name}/{cat} page {page_no}: {rest[1]} (sweep stays partial)")
         if page_no == 1 and not got:
             raise PortalError(f"{name}/{cat}: page 1 parsed to 0 cards")
         if last_page:
@@ -624,7 +664,7 @@ def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, sta
         if page_no > head_pages:
             st["cursor"] = page_no + 1
             stale = 0 if new else stale + 1
-        if end and end[0]:
+        if end:
             wrap(page_no - 1 if not got else page_no)
             break
         if page_no > head_pages and stale_stop and stale >= stale_stop:
@@ -647,7 +687,13 @@ def scrape_livinginsider(f, state, args, deadline, log):
         def fetch_page(n, base=base, tp=tp):
             d = li_initial_data(f.get(base if n == 1 else f"{base}/{n}"))
             meta = d.get("meta") or {}
-            return li_cards(d, tp), meta.get("totalPage")
+            got, total = li_cards(d, tp), meta.get("totalPage")
+            partial = None
+            if str(meta.get("page")) != str(n):
+                partial = f"asked for page {n}, got meta.page {meta.get('page')!r}"
+            elif not d.get("items") and total and n <= total:
+                partial = f"no items on page {n} of {total}"
+            return got, total, False, partial
         try:
             cards, st = walk("livinginsider_th", cat, fetch_page, state, args.max_pages, args.head_pages, deadline, log)
         except PortalError as e:
@@ -673,8 +719,10 @@ def scrape_thaihometown(f, state, args, deadline, log):
             page = f.get(url, encoding="cp874")
             got, total = tht_cards(page), tht_total(page)
             last = math.ceil(total / 20) if total else None
-            if '<div class="showlisting"' not in page and (n == 1 or not last or n < last):
-                raise PortalError(f"thaihometown: no cards on page {n} (layout change or throttle page)")
+            if '<div class="showlisting"' not in page:
+                if n == 1 or not last or n < last:
+                    raise PortalError(f"thaihometown: no cards on page {n} (layout change or throttle page)")
+                return got, last, False, f"no cards on page {n} although the header advertises {total} listings"
             return got, last
         try:
             cards, st = walk("thaihometown_th", cat, fetch_page, state, args.max_pages, args.head_pages, deadline, log,
@@ -706,11 +754,15 @@ def scrape_teedin108(f, state, args, deadline, log, known):
             here = td_provinces(page, seg)
             if n == 1:
                 provs.update(here)
-            if not re.search(r'<div class="(?:row card|col-12 postlist)', page):
+            ids = td_view_ids(page, seg)
+            if not ids:
                 if not here:
                     raise PortalError(f"teedin108: page {n} is not a list page (layout change or error page)")
-                return [], None, True                                   # past the last offset: a verified end
-            return td_cards(page, seg), None, False
+                return [], None, True                                   # no listing links at all: a verified end
+            skipped = set()
+            got = td_cards(page, seg, skipped=skipped)
+            missed = ids - skipped - {c["pid"] for c in got}
+            return got, None, False, (f"{len(missed)} linked listings not parsed as cards" if missed else None)
         try:
             cards, st = walk("teedin108_th", cat, fetch_page, state, args.max_pages, args.head_pages, deadline, log)
         except PortalError as e:
@@ -729,13 +781,16 @@ def scrape_teedin108(f, state, args, deadline, log, known):
             if k.get("lat") and k.get("lon"):
                 c.update({"lat": k["lat"], "lon": k["lon"]})
                 basis = k.get("price_basis") or "total"
-                if basis == "total":
-                    continue
                 if c.get("thb") and k.get("shown_thb") == c["thb"]:
-                    c["price_basis_hint"] = basis                         # unchanged: keep the verified unit
-                    c["m2"] = c["m2"] or k.get("m2")
+                    if basis != "total":
+                        c["price_basis_hint"] = basis                     # unchanged: keep the verified unit
+                        c["m2"] = c["m2"] or k.get("m2")
                     continue
-                c["price_pending"] = True                                 # shown price changed: recheck detail
+                if c.get("thb"):
+                    # shown price changed or never recorded: the detail page may now name a unit (or drop one),
+                    # so nothing is published from the card until the detail confirms it
+                    c["price_pending"] = True
+                    c["held_basis"] = k.get("price_basis")
             elif (k.get("detail_checked") or "") > recheck:
                 c["detail_checked"] = k["detail_checked"]                # seen recently without a map pin
                 continue
@@ -813,6 +868,8 @@ def make_row(portal, c, today):
         row["shown_thb"] = c["thb"]                                     # store only: the price as the portal shows it
     if c.get("price_pending"):
         row["price_pending"] = True                                     # store only: keep the stored price
+        if c.get("held_basis"):
+            row["held_basis"] = c["held_basis"]                         # transient: the held listing's unit
     if c.get("posted"):
         try:
             row["days_on_market"] = max(0, (date.fromisoformat(today) - date.fromisoformat(c["posted"][:10])).days)
@@ -860,7 +917,7 @@ def hav_km(a, b, c, d):
 
 
 REFRESH = ("usd", "lp", "baht", "upm", "baht_rai", "price_basis", "last_seen")
-STORE_ONLY = ("detail_checked", "shown_thb", "price_pending")
+STORE_ONLY = ("detail_checked", "shown_thb", "price_pending", "held_basis")
 PRICE_FIELDS = REFRESH[:-1] + ("shown_thb",)
 
 
@@ -868,32 +925,38 @@ def merge_listings(existing, rows, results, today):
     """New listings list + per-portal stats. results[portal] = {'error': bool, 'complete_tps': set of tp whose
     categories all finished a complete sweep this run, 'seen': set(urls)}."""
     by_url = {e.get("u"): i for i, e in enumerate(existing)}
-    # every Thai pin with its source: a row is a duplicate of a nearby, similarly priced row from another source,
-    # whether held already or accepted earlier in this run
-    geo = [(e["lat"], e["lon"], e.get("usd") or 0, row_src(e)) for e in existing
-           if e.get("cf") == "Thailand" and e.get("lat") and e.get("lon")]
     out = list(existing)
     stats = {p: {"new": 0, "updated": 0, "skipped_other_src": 0, "geo_dupes": 0, "removed": 0, "kept": 0}
              for p in DOMAINS}
+    rows = [r for r in rows if eligible(r)]
+    # refreshes of rows we hold first, so the geo check below sees their current price and pin
+    fresh = []
     for r in rows:
-        if not eligible(r):
-            continue
         s = stats[r["src"]]
         i = by_url.get(r["u"])
-        if i is not None:
-            e = out[i]
-            if not is_ours(e, r["src"]):
-                s["skipped_other_src"] += 1
-                continue
-            e = dict(e)
-            e.pop("price_basis", None)  # make_row omits this field for a plain total
-            for k in REFRESH:
-                if r.get(k) is not None:
-                    e[k] = r[k]
-            if not (e.get("lat") and e.get("lon")):
-                e["lat"], e["lon"] = r["lat"], r["lon"]
-            out[i] = e
-            s["updated"] += 1
+        if i is None:
+            fresh.append(r)
+            continue
+        e = out[i]
+        if not is_ours(e, r["src"]):
+            s["skipped_other_src"] += 1
+            continue
+        e = dict(e)
+        e.pop("price_basis", None)  # make_row omits this field for a plain total
+        for k in REFRESH:
+            if r.get(k) is not None:
+                e[k] = r[k]
+        if not (e.get("lat") and e.get("lon")):
+            e["lat"], e["lon"] = r["lat"], r["lon"]
+        out[i] = e
+        s["updated"] += 1
+    # every Thai pin with its source: a row is a duplicate of a nearby, similarly priced row from another source,
+    # whether held already (as refreshed above) or accepted earlier in this run
+    geo = [(e["lat"], e["lon"], e.get("usd") or 0, row_src(e)) for e in out
+           if e.get("cf") == "Thailand" and e.get("lat") and e.get("lon")]
+    for r in fresh:
+        s = stats[r["src"]]
+        if r["u"] in by_url:                                            # same URL twice in rows: first one wins
             continue
         if any(src != r["src"] and abs(la - r["lat"]) < 0.002 and abs(lo - r["lon"]) < 0.002
                and hav_km(la, lo, r["lat"], r["lon"]) < 0.08 and u and abs(u - r["usd"]) / max(u, r["usd"]) < 0.1
@@ -944,25 +1007,50 @@ def file_sig(path):
         st = os.stat(path)
     except FileNotFoundError:
         return None
-    return st.st_ino, st.st_mtime_ns, st.st_size
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
 
 @contextlib.contextmanager
-def merge_lock(path):
-    """Advisory exclusive lock for the read-merge-write of path (no-op without fcntl). The lock file sits in the
-    cache dir, keyed by the absolute path, so nothing lands in docs/."""
+def merge_lock(path, wait=None):
+    """Advisory exclusive locks for the read-merge-write of path (no-op without fcntl): a flock on path's
+    directory, the publication lock high_signal_scrape.publish takes on docs/ for its version check and
+    os.replace, held here from the final read to the last replace; and a lock file in the cache dir keyed by
+    the path (nothing lands in docs/), which serialises our runs with each other. Waits up to wait seconds
+    (PUBLISH_LOCK_WAIT) for the directory lock, then gives up without writing."""
     if fcntl is None:
         yield
         return
+    wait = PUBLISH_LOCK_WAIT if wait is None else wait
     d = os.path.join(CACHE_DIR, "locks")
     os.makedirs(d, exist_ok=True)
     key = hashlib.sha1(os.path.realpath(path).encode()).hexdigest()[:16]
     with open(os.path.join(d, key + ".lock"), "a") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
+        dfd = os.open(os.path.dirname(os.path.realpath(path)), os.O_RDONLY)
         try:
-            yield
+            give_up = time.monotonic() + wait
+            while True:
+                try:
+                    fcntl.flock(dfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= give_up:
+                        raise SystemExit(f"{os.path.dirname(path)} stayed locked by another publisher for {wait:.0f}s:"
+                                         " nothing written")
+                    time.sleep(0.2)
+            try:
+                yield
+            finally:
+                fcntl.flock(dfd, fcntl.LOCK_UN)
         finally:
+            os.close(dfd)
             fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def _new_file_mode():
+    mask = os.umask(0)
+    os.umask(mask)
+    return 0o666 & ~mask
 
 
 def write_json_atomic(path, data, compact=True, expect=False):
@@ -972,6 +1060,11 @@ def write_json_atomic(path, data, compact=True, expect=False):
     os.makedirs(d, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=d, prefix="." + os.path.basename(path) + ".", suffix=".tmp")
     try:
+        try:
+            mode = stat.S_IMODE(os.stat(path).st_mode)                  # keep the published file's permissions
+        except FileNotFoundError:
+            mode = _new_file_mode()                                     # mkstemp's 0600 would hide it from readers
+        os.chmod(tmp, mode)
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             if compact:
                 json.dump(data, fh, separators=(",", ":"), ensure_ascii=False)
@@ -996,11 +1089,14 @@ def update_store(store, rows, today):
         new["first_seen"] = old.get("first_seen") or r["first_seen"]
         for k in ("lat", "lon"):
             new[k] = r.get(k) or old.get(k)
+        held = new.pop("held_basis", None)
         if r.get("price_pending"):
             for k in PRICE_FIELDS:                                      # an unconfirmed price never replaces a verified one
                 new.pop(k, None)
                 if k in old:
                     new[k] = old[k]
+            if held and "price_basis" not in old:
+                new["price_basis"] = held                               # verified in listings, not yet in the store
             new.pop("price_pending")
         store[r["u"]] = new
     return store
@@ -1055,29 +1151,45 @@ def main(argv=None):
         if e.get("u") and e.get("lat") and e.get("lon"):
             k = known.setdefault(e["u"], {})
             k.update(lat=e["lat"], lon=e["lon"])
-            if is_ours(e) and e.get("price_basis") and "shown_thb" not in k:
+            if is_ours(e) and e.get("price_basis") and not k.get("shown_thb"):
                 k["price_basis"] = e["price_basis"]                     # unit known, shown price not: recheck
 
-    def run(portal):
+    finished = {}
+
+    def run(portal, pstate):
         f = Fetcher(args.delay, deadline, args.fixtures_dir, args.save_fixtures, args.throttle_retries,
                     args.throttle_backoff, log=log)
         try:
             if portal == "livinginsider_th":
-                cards, cats = scrape_livinginsider(f, state, args, deadline, log)
+                cards, cats = scrape_livinginsider(f, pstate, args, deadline, log)
             elif portal == "thaihometown_th":
-                cards, cats = scrape_thaihometown(f, state, args, deadline, log)
+                cards, cats = scrape_thaihometown(f, pstate, args, deadline, log)
             else:
-                cards, cats = scrape_teedin108(f, state, args, deadline, log, known)
+                cards, cats = scrape_teedin108(f, pstate, args, deadline, log, known)
         except Exception as e:                                         # a parser bug must not sink the others
             cards, cats = [], {"*": {"error": f"{type(e).__name__}: {e}"}}
         for c in cards:
             k = known.get(c["u"])
             if k and k.get("lat") and not c.get("lat"):
                 c["lat"], c["lon"] = k["lat"], k["lon"]
-        return portal, cards, cats, f.count
+        finished[portal] = (portal, cards, cats, f.count, pstate)
 
-    with ThreadPoolExecutor(max_workers=len(portals)) as ex:
-        done = list(ex.map(run, portals))
+    # Daemon threads, joined against the deadline: a worker stuck past it is abandoned (its portal counts as an
+    # error, its cursor is not saved) instead of keeping the run, and the publish, waiting.
+    threads = [threading.Thread(target=run, args=(p, {p: copy.deepcopy(state.get(p, {}))}), daemon=True)
+               for p in portals]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join(timeout=max(0, deadline + WORKER_GRACE - time.monotonic()))
+    done = []
+    for p in portals:
+        if p in finished:
+            done.append(finished[p][:4])
+            state[p] = finished[p][4][p]
+        else:
+            log(f"  {p}: still running {WORKER_GRACE}s past the time budget, abandoned")
+            done.append((p, [], {"*": {"error": "worker still running past the time budget"}}, 0))
 
     rows, results, summary = [], {}, {}
     for portal, cards, cats, requests in done:
