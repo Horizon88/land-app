@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import italy_homes as it
+import viewshed
 
 PREFIX = "properties/veneto/belluno"
 URL = f"{it.BASE}/{PREFIX}/test/id/"
@@ -63,6 +64,17 @@ class ItalyTest(unittest.TestCase):
         self.assertEqual((fixed["lp"], fixed["cur"], fixed["loc_approx"]), ("100000", "EUR", True))
         self.assertEqual((rest[-1]["tp"], rest[-1]["m2"]), ("land", 1500))
         self.assertNotIn("living_m2", rest[-1])
+
+    def test_rescore_after_refresh(self):
+        rows = json.loads(self.path.read_text())
+        for row in rows[:2]:
+            row.update(view_deg=0, view_near_km=None, elev_m=1850, prom_m=220, pano_deg=0, view_v=2, view_score=45)
+        self.path.write_text(json.dumps(rows))
+        self.scrape(12)
+        _, moved, fixed, *_ = json.loads(self.path.read_text())
+        self.assertTrue(set(viewshed.VIEW_FIELDS).isdisjoint(moved))
+        self.assertEqual((fixed["pano_deg"], fixed["view_v"]), (0, 2))
+        self.assertEqual(viewshed.rescore_row(fixed), 45)
 
     def test_cross_listings_dedupe(self):
         self.scrape(14, dupes={5, 9})

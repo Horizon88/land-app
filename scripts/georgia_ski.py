@@ -30,16 +30,22 @@ Usage: python3 scripts/georgia_ski.py
 """
 import html, json, math, os, re, subprocess, sys, time
 
+if __package__:
+    from .view_fields import VIEW_CARRY
+else:
+    from view_fields import VIEW_CARRY
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 SRC = "src:georgia-ski"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 FX = {"USD": 1.0, "EUR": 1.08, "GEL": 0.37}
 GEPLACE_TOWNS = ("gudauri", "bakuriani", "goderdzi", "stepantsminda")
-RESORTS = [r for r in json.load(open(os.path.join(ROOT, "scripts", "ski_resorts.json"))) if r.get("region") == "GE"]
+with open(os.path.join(ROOT, "scripts", "ski_resorts.json")) as f:
+    RESORTS = [r for r in json.load(f) if r.get("region") == "GE"]
 # measured fields kept from yesterday's row when the pin hasn't moved (viewshed, history, codes, scores)
-CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "first_seen", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "coast_km", "ski_km", "ski_r", "ski_lifts")
+CARRY = VIEW_CARRY + ("v", "first_seen", "price_drops", "total_drop_pct",
+                      "distress", "distress_breakdown", "code", "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = ("Georgia: foreigners can buy houses, apartments and non-agricultural land freely, in their own name. "
            "Agricultural land: foreigners cannot own it (constitution, 2017; only a Georgian citizen or company). "
            "Property worth USD 150,000+ qualifies for a residence permit. Transfer is a cheap registry fee; "
