@@ -1,7 +1,7 @@
 """Offline checks for high_signal_scrape.py with small inline fixtures. Run python3 scripts/check_high_signal.py."""
-import json, os, tempfile, unittest
+import json, math, os, subprocess, tempfile, threading, unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import high_signal_scrape as hs
 
@@ -103,6 +103,18 @@ RESORT_HOME = """<ul id="bList"><li><a href="https://www.resort-home.jp/bsearch/
 
 
 class Units(unittest.TestCase):
+    def test_nonfinite_area_is_missing(self):
+        for value in ("NaN", "-Infinity", "inf", "1e999", "1e307"):
+            with self.subTest(value=value):
+                card = hs.parse_fay(FAY.replace("1,200", value))[0]
+                self.assertIsNone(card["plot_m2"])
+                out, _, _ = hs.merge([], [], {"fay": {"cards": [card], "status": "partial"}}, TODAY)
+                self.assertEqual(len(out), 1)
+                self.assertFalse({"plot_m2", "m2", "ac", "upm"}.intersection(out[0]))
+                json.dumps(out, allow_nan=False)
+        card = hs.parse_luxuryestate(LUXE.replace('"amount":1200', '"amount":NaN'))[0][0]
+        self.assertIsNone(card["plot_m2"])
+
     def test_area(self):
         self.assertAlmostEqual(hs.area_m2("1,411 +/- Deeded Acres"), 1411 * 4046.86, places=1)
         self.assertAlmostEqual(hs.area_m2("8,940 +/- Total Acres"), 8940 * 4046.86, places=1)
@@ -251,6 +263,61 @@ def held(n, src="src:fay"):
              "first_seen": "2026-01-01", "view_score": 40, "cf": "USA"} for i in range(n)]
 
 
+class Coverage(unittest.TestCase):
+    def scrape(self, name, pages, **ctx):
+        fetcher = Mock()
+        fetcher.get.side_effect = pages
+        result = hs.scrape_portal(name, fetcher, ctx)
+        self.assertEqual(fetcher.get.call_count, len(pages), result)
+        return result
+
+    def test_region_gap_cannot_delete_a_third_of_the_pins(self):
+        pages = [LUXE.replace("/p1-", f"/r{i}-") for i in range(3)]
+        old = [hs.to_row(hs.parse_luxuryestate(p)[0][0], "luxuryestate", TODAY) for p in pages]
+        with patch.object(hs, "LUXE_REGIONS", ["a", "b", "c"]):
+            for gap in (None, "<html>changed markup</html>", LUXE.replace('"numberOfItems"', '"unknown"')):
+                with self.subTest(gap=gap):
+                    res = self.scrape("luxuryestate", [pages[0], gap, pages[2]])
+                    self.assertEqual(res["status"], "partial")
+                    out, _, report = hs.merge(old, [], {"luxuryestate": res}, TODAY)
+                    self.assertEqual(report["luxuryestate"]["action"], "upserted (partial)")
+                    self.assertTrue({r["u"] for r in old}.issubset(r["u"] for r in out))
+            self.assertEqual(self.scrape("luxuryestate", pages)["status"], "complete")
+
+    def test_pagination_caps_and_previous_page_links(self):
+        with patch.object(hs, "LUXE_REGIONS", ["a"]):
+            page = LUXE.replace('"numberOfItems":3', '"numberOfItems":61')
+            self.assertIn("page cap", self.scrape("luxuryestate", [page] * 4)["note"])
+        with patch.object(hs, "IHFS_REGIONS", ["a"]):
+            pages = [IHFS.replace("page/2", f"page/{n}") for n in (2, 3, 4)]
+            self.assertIn("page cap", self.scrape("ihfs", pages)["note"])
+            self.assertEqual(self.scrape("ihfs", pages[:2] + [IHFS])["status"], "complete")
+        with patch.object(hs, "ROYAL_AREAS", hs.ROYAL_AREAS[:1]):
+            pages = [ROYAL.replace("page=2", f"page={n}") for n in (2, 3, 4)]
+            self.assertIn("page cap", self.scrape("royal_resort", pages * 2)["note"])
+            self.assertEqual(self.scrape("royal_resort", [ROYAL, None] * 2)["status"], "partial")
+        with patch.object(hs, "ATHOME_TOWNS", hs.ATHOME_TOWNS[:1]):
+            page = athome_page().replace('bukkenCount\\": 3', 'bukkenCount\\": 31')
+            res = self.scrape("athome_tochi", [page, ATHOME_DETAIL, ATHOME_DETAIL], cache={})
+            self.assertIn("page cap", res["note"])
+            res = self.scrape("athome_tochi", [athome_page(), None, ATHOME_DETAIL], cache={})
+            self.assertEqual(res["status"], "partial")
+
+    def test_unrecognized_pages_and_explicit_empty_results(self):
+        with patch.object(hs, "IHFS_REGIONS", ["a", "b"]):
+            pages = [IHFS, IHFS, "<html>changed markup</html>"]
+            self.assertEqual(self.scrape("ihfs", pages)["status"], "partial")
+            pages[-1] = "<p>No properties found.</p>"
+            self.assertEqual(self.scrape("ihfs", pages)["status"], "complete")
+        with patch.object(hs, "IHFS_REGIONS", ["a"]):
+            self.assertEqual(self.scrape("ihfs", [IHFS, "<p>No properties found.</p>"])["status"], "partial")
+        pages = [RESORT_HOME] * 5 + ["<html>changed markup</html>"]
+        self.assertEqual(self.scrape("resort_home", pages)["status"], "partial")
+        with patch.object(hs, "ATHOME_TOWNS", hs.ATHOME_TOWNS[:2]):
+            pages = [None, athome_page(), ATHOME_DETAIL, ATHOME_DETAIL]
+            self.assertEqual(self.scrape("athome_tochi", pages, cache={})["status"], "partial")
+
+
 class Merge(unittest.TestCase):
     other = {"u": "https://elsewhere/x", "rb": "src:redfin-us", "lat": 1, "lon": 1}
 
@@ -284,6 +351,25 @@ class Merge(unittest.TestCase):
         self.assertEqual(len(fay), 11)
         self.assertEqual(rep["fay"]["action"], "upserted (partial)")
 
+    def test_partial_card_retains_details_and_history_after_pin_moves(self):
+        c = cards(1)[0]
+        prev = hs.to_row(c, "fay", TODAY)
+        prev.update(code="A", price_drops=[{"pct": 4}], total_drop_pct=4, view_score=42, coast_km=3,
+                    beds=2, imgs=["/image"], desc="ridge", living_m2=120, a="valley", first_seen="2025-01-01")
+        c.update(lat=45.001, plot_m2=None, price=800_000, title="", region="")
+        for status in ("partial", "complete"):
+            out, _, _ = self.run_merge({"fay": {"cards": [c], "status": status}}, [prev])
+            row = out[0]
+            self.assertEqual(row["lat"], c["lat"])
+            for k in ("code", "price_drops", "total_drop_pct", "first_seen"):
+                self.assertEqual(row[k], prev[k])
+            self.assertNotIn("view_score", row)
+            self.assertNotIn("coast_km", row)
+            if status == "partial":
+                for k in ("m2", "plot_m2", "ac", "living_m2", "beds", "imgs", "desc", "a", "rg", "name"):
+                    self.assertEqual(row[k], prev[k])
+                self.assertEqual(row["upm"], round(c["price"] / prev["plot_m2"], 1))
+
     def test_url_dedupe_and_cross_source(self):
         dup = cards(3) + [hs.card(u="https://FAYRANCHES.com/property/r0/#gallery", lat=45.0, lon=-110.0, price=1_000_000, cur="USD"),
                           hs.card(u="https://elsewhere/x", lat=1.0, lon=1.0, price=1_000_000, cur="USD")]
@@ -311,6 +397,29 @@ class Io(unittest.TestCase):
                 with self.assertRaises(OSError):
                     hs.atomic_write_json(p, [{"a": 2}])
             self.assertEqual(json.loads(Path(p).read_text()), [{"a": 1}])  # original untouched
+            with self.assertRaises(ValueError):
+                hs.atomic_write_json(p, [{"a": float("nan")}])
+            self.assertEqual(json.loads(Path(p).read_text()), [{"a": 1}])
+            self.assertEqual(os.listdir(d), ["x.json"])
+
+    def test_503_challenge_is_never_retried(self):
+        session = Mock(headers={})
+        session.get.return_value = Mock(status_code=503, content=b"<title>Just a moment...</title>")
+        with self.assertRaisesRegex(hs.RateLimited, "challenge"):
+            hs.Fetcher(session=session).get("/list", delay=0)
+        session.get.assert_called_once()
+
+    def test_request_timeout_uses_remaining_budget_and_discards_late_response(self):
+        session = Mock(headers={})
+        with patch.object(hs.time, "time", return_value=100) as clock:
+            def late(url, timeout):
+                self.assertEqual(timeout, 1)
+                clock.return_value = 102
+                return Mock(status_code=200, content=b"x" * 3000)
+            session.get.side_effect = late
+            with self.assertRaises(hs.OutOfTime):
+                hs.Fetcher(deadline=101, session=session).get("/list", delay=0)
+        session.get.assert_called_once()
 
     def test_fetcher_challenge_and_status(self):
         class Resp:
@@ -361,6 +470,129 @@ class Io(unittest.TestCase):
                 hs.main(["--portals", "fay", "--no-distances"])
             self.assertEqual(len(json.loads(Path(path).read_text())), 5)
             self.assertEqual(json.loads(Path(side).read_text()), [])
+
+
+class Publication(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name, "listings.json")
+        self.side = Path(tmp.name, "side.json")
+        self.path.write_text(json.dumps(held(3)))
+        self.side.write_text("[]")
+        for p in (patch.multiple(hs, PATH=str(self.path), NOCOORDS_PATH=str(self.side)),
+                  patch("sys.stdout"), patch("sys.stderr")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def scrape(self, *args, runner=None):
+        portal = ("src:fay", "USA", runner or (lambda fetch, ctx: iter(cards(2))), "fixture")
+        with patch.dict(hs.PORTALS, {"fay": portal}):
+            return hs.main(["--portals", "fay", "--limit-per-portal", "1", *args])
+
+    def assert_untouched(self):
+        self.assertEqual(self.path.read_text(), json.dumps(held(3)))
+        self.assertEqual(self.side.read_text(), "[]")
+        self.assertEqual(set(self.path.parent.iterdir()), {self.path, self.side})
+
+    def test_failed_or_invalid_distances_publish_neither_file(self):
+        for returncode, output, error in ((1, "[{", subprocess.CalledProcessError),
+                                          (0, "[{", ValueError), (0, "[]", ValueError),
+                                          (0, json.dumps(held(3)), ValueError)):
+            def corrupt(cmd, timeout):
+                staged = Path(cmd[-1])
+                self.assertNotEqual(staged, self.path)
+                staged.write_text(output)
+                return subprocess.CompletedProcess(cmd, returncode)
+            with self.subTest(output=output, returncode=returncode), patch.object(hs.subprocess, "run", corrupt):
+                with self.assertRaises(error):
+                    self.scrape()
+                self.assert_untouched()
+
+    def test_distance_success_publishes_only_valid_values(self):
+        for value in (float("nan"), 1.2):
+            def enrich(cmd, timeout):
+                self.assertEqual(self.path.read_text(), json.dumps(held(3)))
+                rows = hs.load(cmd[-1])
+                rows[-1]["coast_km"] = value
+                Path(cmd[-1]).write_text(json.dumps(rows))
+                return subprocess.CompletedProcess(cmd, 0)
+            with patch.object(hs.subprocess, "run", enrich):
+                if math.isnan(value):
+                    with self.assertRaises(ValueError):
+                        self.scrape()
+                    self.assert_untouched()
+                else:
+                    self.scrape()
+                    rows = hs.load(self.path)
+                    self.assertEqual(len(rows), 3)
+                    self.assertEqual(rows[-1]["coast_km"], value)
+
+    def test_distance_timeout_keeps_original_files(self):
+        def timeout(cmd, timeout):
+            self.assertGreater(timeout, 0)
+            self.assertLessEqual(timeout, 60)
+            Path(cmd[-1]).write_text("[{")
+            raise subprocess.TimeoutExpired(cmd, timeout)
+        with patch.object(hs.subprocess, "run", timeout):
+            report = self.scrape("--max-minutes", "1")
+        self.assertEqual(report["fay"]["status"], "partial")
+        self.assert_untouched()
+
+    def test_merge_reads_both_files_after_network_work(self):
+        other = {"u": "/other", "rb": "src:other", "lat": 1, "lon": 1}
+        unpinned = {"u": "/side", "rb": "src:other", "lat": None, "lon": None}
+        def runner(fetch, ctx):
+            self.path.write_text(json.dumps(held(3) + [other]))
+            self.side.write_text(json.dumps([unpinned]))
+            yield from cards(1)
+        self.scrape("--no-distances", runner=runner)
+        self.assertIn(other, hs.load(self.path))
+        self.assertIn(unpinned, hs.load(self.side))
+
+    def test_cached_pin_uses_latest_coordinates(self):
+        parsed = hs.parse_athome_list(athome_page())[0]
+        rows = [dict(hs.to_row(c, "athome_tochi", TODAY), lat=36.3, lon=138.6) for c in parsed]
+        self.path.write_text(json.dumps(rows))
+        def update_pin(*args, **kwargs):
+            rows[0]["lat"] = 36.4
+            self.path.write_text(json.dumps(rows))
+            return athome_page()
+        with patch.object(hs, "ATHOME_TOWNS", hs.ATHOME_TOWNS[:1]), \
+                patch.object(hs.Fetcher, "get", side_effect=update_pin) as fetch:
+            hs.main(["--portals", "athome_tochi", "--no-distances"])
+        fetch.assert_called_once()
+        self.assertEqual(hs.load(self.path)[0]["lat"], 36.4)
+
+    def test_conflict_during_distance_pass_aborts_before_either_replace(self):
+        for target in (self.path, self.side):
+            def concurrent_write(cmd, timeout):
+                target.write_text('[{"u":"/concurrent"}]')
+                return subprocess.CompletedProcess(cmd, 0)
+            before = {p: p.read_text() for p in (self.path, self.side)}
+            with patch.object(hs.subprocess, "run", concurrent_write):
+                with self.assertRaisesRegex(RuntimeError, "changed during merge"):
+                    self.scrape()
+            for path, contents in before.items():
+                self.assertEqual(path.read_text(), '[{"u":"/concurrent"}]' if path == target else contents)
+                path.write_text(contents)
+
+    def test_deadline_does_not_wait_for_stalled_worker(self):
+        release, done = threading.Event(), threading.Event()
+        def stalled(fetch, ctx):
+            try:
+                release.wait(2)
+                yield from cards(1)
+            finally:
+                done.set()
+        try:
+            report = self.scrape("--max-minutes", "0.002", "--no-distances", runner=stalled)
+            self.assertFalse(done.is_set())
+            self.assertEqual(report["fay"]["status"], "partial")
+        finally:
+            release.set()
+            self.assertTrue(done.wait(2))
+        self.assert_untouched()
 
 
 if __name__ == "__main__":

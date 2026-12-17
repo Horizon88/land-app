@@ -15,17 +15,18 @@ Tokyu Resort (search 403), Hall and Hall (TLS failure), and the portals listed i
 Rows with coordinates merge into docs/listings.json; rows without go to
 docs/listings_nocoords_high_signal.json (never a fake pin). Per portal:
   - error/challenge before any card      -> keep the old rows untouched
-  - partial (challenge mid-way, --limit-per-portal, --max-minutes ran out) -> upsert, delete nothing
+  - partial (coverage gap, challenge mid-way, page or card cap) -> upsert, delete nothing
   - complete                             -> replace that portal's rows, unless the new count is
                                             < 50% of the held count (then keep the old rows)
-Writes are atomic (temp file + os.replace).
+Stage both files and validate distance enrichment before replacing either file.
+If the deadline expires before publication, keep both originals.
 
 Usage:
   python3 scripts/high_signal_scrape.py [--max-minutes 15] [--portals fay,mirr] [--dry-run]
                                         [--limit-per-portal N] [--no-distances]
 """
-import argparse, html, json, os, re, subprocess, sys, threading, time
-from concurrent.futures import ThreadPoolExecutor
+import argparse, fcntl, html, json, math, os, re, subprocess, sys, tempfile, threading, time
+from contextlib import contextmanager
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
@@ -39,8 +40,9 @@ FX = {"USD": 1.0, "EUR": 1.08, "JPY": 0.0064}
 SQM_PER_ACRE = 4046.86
 SQM_PER_TSUBO = 3.30579
 MIN_KEEP_RATIO = 0.5
-CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
+DISTANCES = {"coast_km", "ski_km", "ski_r", "ski_lifts"}
+PIN_FIELDS = DISTANCES | {"view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "loc_approx"}
+URL_FIELDS = {"price_drops", "total_drop_pct", "days_on_market", "distress", "distress_breakdown", "code", "warn"}
 FOREIGN = {
     "Italy": "Italy: non-EU buyers should check reciprocity and residency rules with a notary. "
              "Confirm local planning permission and any primary-residence restrictions before buying.",
@@ -77,6 +79,15 @@ class OutOfTime(Exception):
 
 # ---------------------------------------------------------------- fetching
 
+def remaining(deadline):
+    if deadline is None:
+        return None
+    seconds = deadline - time.time()
+    if seconds <= 0:
+        raise OutOfTime("time budget exhausted")
+    return seconds
+
+
 class Fetcher:
     """Polite GET: one request at a time per host, >= the host's delay apart, retries with backoff."""
 
@@ -94,20 +105,25 @@ class Fetcher:
         with hl:
             for attempt in range(retries):
                 wait = self.last.get(host, 0) + delay * (1 if attempt == 0 else 2 ** attempt) - time.time()
-                if self.deadline is not None and time.time() + max(wait, 0) > self.deadline:
+                if self.deadline is not None and time.time() + max(wait, 0) >= self.deadline:
                     raise OutOfTime(url)
                 if wait > 0:
                     time.sleep(wait)
                 try:
-                    r = self.session.get(url, timeout=45)
+                    r = self.session.get(url, timeout=min(45, remaining(self.deadline) or 45))
                 except (requests.Timeout, requests.ConnectionError) as e:
                     self.last[host] = time.time()
+                    remaining(self.deadline)
                     if attempt == retries - 1:
                         raise RateLimited(f"{url}: {e.__class__.__name__}")
                     continue
                 finally:
                     self.count += 1
                 self.last[host] = time.time()
+                remaining(self.deadline)
+                text = decode(r.content)
+                if CHALLENGE.search(text[:20000]):
+                    raise RateLimited(f"{url}: challenge (HTTP {r.status_code})")
                 if r.status_code == 404 and allow_404:
                     return None
                 if r.status_code in (403, 429):
@@ -116,9 +132,8 @@ class Fetcher:
                     continue
                 if r.status_code != 200:
                     raise RateLimited(f"{url}: HTTP {r.status_code}")
-                text = decode(r.content)
-                if len(text) < 2000 or CHALLENGE.search(text[:20000]):
-                    raise RateLimited(f"{url}: challenge or empty page ({len(text)} bytes)")
+                if len(text) < 2000:
+                    raise RateLimited(f"{url}: empty page ({len(text)} bytes)")
                 return text
         raise RateLimited(url)
 
@@ -136,10 +151,10 @@ def decode(raw):
 
 def num(s):
     """'1,411' -> 1411.0; '1.5' -> 1.5; None on junk."""
-    s = (s or "").replace(",", "").strip()
     try:
-        return float(s)
-    except ValueError:
+        value = float(s.replace(",", "") if isinstance(s, str) else s)
+        return value if math.isfinite(value) else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -161,7 +176,13 @@ def area_m2(text):
         v *= 10000
     elif unit == "坪":
         v *= SQM_PER_TSUBO
-    return round(v, 2)
+    return round(v, 2) if math.isfinite(v) else None
+
+
+def acres_m2(value):
+    acres = num(value)
+    area = acres * SQM_PER_ACRE if acres else None
+    return round(area, 2) if area and math.isfinite(area) else None
 
 
 def jpy(text):
@@ -187,9 +208,11 @@ def money(text):
 
 
 def usd(amount, cur):
+    amount = num(amount)
     if not amount or cur not in FX:
         return None
-    return int(round(amount * FX[cur]))
+    value = amount * FX[cur]
+    return round(value) if math.isfinite(value) else None
 
 
 def us_state(lat, lon):
@@ -241,18 +264,21 @@ LUXE_SKIP = re.compile(r"apartment|penthouse|loft|flat|office|shop|hotel|garage|
 def parse_luxuryestate(text):
     m = re.search(r'<script type="application/json" id="properties-hydration">(.*?)</script>', text, re.S)
     if not m:
-        return [], 0
+        return [], None
     total = re.search(r'"numberOfItems"\s*:\s*(\d+)', text)
     out = []
-    for p in json.loads(m.group(1)):
+    properties = json.loads(m.group(1))
+    if not isinstance(properties, list):
+        return [], None
+    for p in properties:
         kind = p.get("type") or (p.get("typeData") or {}).get("label") or ""
         price = (p.get("price") or {}).get("raw")
         cur = (p.get("price") or {}).get("currency", "")
         if not price or "EUR" not in cur or LUXE_SKIP.search(kind) or not LUXE_KEEP.search(kind):
             continue
         area = p.get("area") or {}
-        internal = (area.get("internal") or {}).get("amount") or None
-        external = (area.get("external") or {}).get("amount") or None
+        internal = num((area.get("internal") or {}).get("amount"))
+        external = num((area.get("external") or {}).get("amount"))
         plot = p.get("plotData") or {}
         geo = p.get("geoInfo") or {}
         img = (p.get("pictureCdn") or {}).get("url", "")
@@ -266,7 +292,8 @@ def parse_luxuryestate(text):
             kind="land" if ("land" in k or "plot" in k) else "chalet" if "chalet" in k
             else "farm" if re.search("farm|rustic|country|winery|vineyard", k) else "villa" if "villa" in k else "house",
             img=img, beds=int(p["bedrooms"]) if str(p.get("bedrooms") or "").isdigit() else None))
-    return out, int(total.group(1)) if total else 0
+    count = int(total.group(1)) if total else None
+    return out, count if properties or count == 0 else None
 
 
 IHFS_REGIONS = ["valle-daosta", "piedmont", "lombardy", "trentino-alto-adige", "veneto",
@@ -274,7 +301,7 @@ IHFS_REGIONS = ["valle-daosta", "piedmont", "lombardy", "trentino-alto-adige", "
 IHFS_SKIP = re.compile(r"apartment|commercial|shared ownership|hotel", re.I)
 
 
-def parse_ihfs(text):
+def parse_ihfs(text, page=1):
     if "No properties found" in text:
         return [], False
     out = []
@@ -301,7 +328,7 @@ def parse_ihfs(text):
             living_m2=num(m2.group(1)) if m2 else None, region=parts[-2] if len(parts) >= 2 else "",
             locality=parts[0], img=img.group(1) if img else "", beds=int(beds.group(1)) if beds else None,
             kind="farm" if re.search("farm|country|winery", k) else "villa" if re.search("villa|castle", k) else "house"))
-    has_next = bool(re.search(r'href="[^"]*/property-search-results/page/\d+/', text))
+    has_next = any(int(n) > page for n in re.findall(r'href="[^"]*/property-search-results/page/(\d+)/', text))
     return out, has_next
 
 
@@ -357,13 +384,12 @@ def parse_fay(text):
         img = re.search(r'<img src="([^"]+)"', body)
         blurb = re.search(r"<p>(.*?)</p>", body, re.S)
         types = attrs.get("type", "")
-        acres = num(attrs.get("acres"))
         if not link:
             continue
         out.append(card(
             u=link.group(1), title=html.unescape(title.group(1)).strip() if title else "",
             lat=num(attrs.get("latitude")), lon=num(attrs.get("longitude")),
-            price=int(num(attrs["price"])), cur="USD", plot_m2=round(acres * SQM_PER_ACRE, 2) if acres else None,
+            price=int(num(attrs["price"])), cur="USD", plot_m2=acres_m2(attrs.get("acres")),
             region=STATE_NAMES.get(st, st), state=st, locality=strip_tags(addr.group(1)).split(",")[0].title() if addr else "",
             img=img.group(1) if img else "", desc=strip_tags(blurb.group(1))[:600] if blurb else "",
             kind="ranch" if re.search("cattle|ranch|hunting|equestrian|agricult", types) else "land"))
@@ -408,13 +434,12 @@ def parse_swan(text):
         title = re.search(r'class="card__title"><a[^>]*>([^<]+)</a>', body)
         loc = re.search(r'card__meta text-uppercase"><li>([^<]+)</li>', body)
         feats = re.search(r'card__features">([^<]+)<', body)
-        acres = num(attrs.get("acreage"))
         if not link:
             continue
         out.append(card(
             u="https://www.swanlandco.com" + link.group(1), title=html.unescape(title.group(1)).strip() if title else "",
             lat=num(attrs.get("lat")), lon=num(attrs.get("lng")), price=int(num(attrs["price"])), cur="USD",
-            plot_m2=round(acres * SQM_PER_ACRE, 2) if acres else None, region=STATE_NAMES.get(st, st), state=st,
+            plot_m2=acres_m2(attrs.get("acreage")), region=STATE_NAMES.get(st, st), state=st,
             locality=html.unescape(loc.group(1)).split(",")[0].title() if loc else "", img=attrs.get("image", ""),
             desc=html.unescape(feats.group(1)).strip() if feats else "", kind="ranch"))
     return out
@@ -485,7 +510,7 @@ def parse_athome_list(text, town="", pref=""):
     """-> (cards, total). Single lots only (multi-lot 分譲 subdivisions are the suburban noise)."""
     state = _athome_state(text)
     if state is None:
-        return [], 0
+        return [], None
     data = None
     for k, v in state.items():
         if "bukken/list" in k and isinstance(v, dict) and isinstance(v.get("body"), str):
@@ -517,7 +542,10 @@ def parse_athome_list(text, town="", pref=""):
             plot_m2=m2, region=pref, locality=town, kind="land",
             img=("https://www.athome.co.jp" + imgs[0]) if imgs else "", desc=strip_tags(desc)[:600],
             address=b.get("location") or ""))
-    return out, int(bd.get("bukkenCount") or 0)
+    count = bd.get("bukkenCount")
+    if count is None or not isinstance(bd.get("bukkenList"), list) or (int(count) and not bd["bukkenList"]):
+        return out, None
+    return out, int(count)
 
 
 def parse_athome_detail(text):
@@ -532,7 +560,7 @@ ROYAL_AREAS = [("karuizawa", "Karuizawa", "Nagano"), ("atami", "Atami", "Shizuok
                ("ito", "Ito", "Shizuoka"), ("hakone", "Hakone", "Kanagawa")]
 
 
-def parse_royal(text, town="", pref=""):
+def parse_royal(text, town="", pref="", page=1):
     out = []
     parts = re.split(r'<h4 class="c-title u-wf_notoSerif">', text)[1:]
     for b in parts:
@@ -555,7 +583,7 @@ def parse_royal(text, town="", pref=""):
                         living_m2=area_m2(living.group(1)) if living else None, region=pref, locality=town,
                         img=img.group(1) if img else "", kind="land" if "土地" in name else "house",
                         address=addr.group(1) if addr else ""))
-    has_next = bool(re.search(r'[?&](?:amp;)?page=\d+', text))
+    has_next = any(int(n) > page for n in re.findall(r'[?&](?:amp;)?page=(\d+)', text))
     return out, has_next
 
 
@@ -579,25 +607,36 @@ def parse_resort_home(text):
                         region="Nagano", locality=f"Karuizawa ({name.split()[0]})" if name.split() else "Karuizawa",
                         img=img.group(1) if img else "", kind="land" if "土地" in name else "chalet",
                         desc=html.unescape(comment.group(1)).strip() if comment else ""))
+    if not out:
+        raise ValueError("unrecognized resort results or empty area")
     return out
 
 
 # ---------------------------------------------------------------- portal runners
 # Each runner(fetch, ctx) yields cards; it raises RateLimited/OutOfTime to stop early.
-# ctx: {"limit": int|None, "cache": {url: (lat, lon)}, "log": fn, "details": int}
+# ctx: limit, URLs with cached pins, detail budget and deadline
+
+def covered_page(ctx, cards, label, *, empty=False):
+    # A parser returning nothing is not evidence that the inventory disappeared.
+    if not cards and not empty:
+        ctx.setdefault("gap", f"missing or unrecognized page: {label}")
+    return cards
+
 
 def run_luxuryestate(fetch, ctx, pages=4):
     for region in LUXE_REGIONS:
         for n in range(1, pages + 1):
             url = f"https://www.luxuryestate.com/italy/{region}" + (f"?pag={n}" if n > 1 else "")
             text = fetch(url, 2.0, allow_404=True)
-            if text is None:
-                ctx["log"](f"luxuryestate: {region} 404, skipped")
+            cards, total = parse_luxuryestate(text or "")
+            yield from covered_page(ctx, cards, region, empty=n == 1 and total == 0)
+            if total is None:
+                ctx.setdefault("gap", f"unknown result count: {region}")
                 break
-            cards, total = parse_luxuryestate(text)
-            yield from cards
             if n * 15 >= total:
                 break
+        else:
+            ctx.setdefault("gap", f"page cap: {region}")
 
 
 def run_ihfs(fetch, ctx, pages=3):
@@ -605,10 +644,12 @@ def run_ihfs(fetch, ctx, pages=3):
         for n in range(1, pages + 1):
             base = "https://www.italianhousesforsale.com/property-search-results/"
             text = fetch((base + f"page/{n}/" if n > 1 else base) + f"?region={region}", 2.0)
-            cards, has_next = parse_ihfs(text)
-            yield from cards
+            cards, has_next = parse_ihfs(text or "", page=n)
+            yield from covered_page(ctx, cards, region, empty=n == 1 and "No properties found" in (text or ""))
             if not has_next:
                 break
+        else:
+            ctx.setdefault("gap", f"page cap: {region}")
 
 
 def run_lionard(fetch, ctx):
@@ -641,16 +682,26 @@ def run_athome(fetch, ctx, pages=1):
         for n in range(1, pages + 1):
             url = f"https://www.athome.co.jp/tochi/{pref}/{slug}-city/list/" + (f"page{n}/" if n > 1 else "")
             cards, total = parse_athome_list(fetch(url, ATHOME_DELAY, allow_404=True) or "", town, pref_en)
-            for c in cards:
-                hit = ctx["cache"].get(norm_url(c["u"]))
-                if hit:
-                    c["lat"], c["lon"] = hit
-                elif budget > 0:
+            for c in covered_page(ctx, cards, slug, empty=n == 1 and total == 0):
+                if norm_url(c["u"]) in ctx["cache"]:
+                    # Resolve cached pins from the fresh snapshot after scraping.
+                    yield c
+                    continue
+                if budget > 0:
                     budget -= 1
                     c["lat"], c["lon"] = parse_athome_detail(fetch(c["u"], ATHOME_DELAY, allow_404=True) or "")
+                    if c["lat"] is None:
+                        ctx.setdefault("gap", f"missing detail map: {slug}")
+                else:
+                    ctx.setdefault("gap", "detail cap")
                 yield c
+            if total is None:
+                ctx.setdefault("gap", f"unknown result count: {slug}")
+                break
             if n * 30 >= total:
                 break
+        else:
+            ctx.setdefault("gap", f"page cap: {slug}")
 
 
 def run_royal(fetch, ctx, pages=3):
@@ -660,12 +711,12 @@ def run_royal(fetch, ctx, pages=3):
                 url = (f"https://www.royal-resort.co.jp/{area}/estate_list_{area}/sell/?kind_code={kind_code}"
                        + (f"&page_limit=30&sort=default&page={n}" if n > 1 else ""))
                 text = fetch(url, 2.0, allow_404=True)
-                if text is None:
+                cards, has_next = parse_royal(text or "", town, pref, page=n)
+                yield from covered_page(ctx, cards, area)
+                if not has_next:
                     break
-                cards, _ = parse_royal(text, town, pref)
-                yield from cards
-                if not re.search(rf"page={n + 1}\b", text):
-                    break
+            else:
+                ctx.setdefault("gap", f"page cap: {area}")
 
 
 def run_resort_home(fetch, ctx):
@@ -696,10 +747,12 @@ DEFAULT_PORTALS = [n for n in PORTALS if n != "athome_tochi"]
 def scrape_portal(name, fetcher, ctx):
     """-> {"cards": [...], "status": "complete"|"partial"|"error", "note": str}"""
     _, _, runner, _ = PORTALS[name]
+    ctx = ctx.copy()  # Coverage gaps belong only to this portal.
     cards, seen, limit = [], set(), ctx.get("limit")
     fetch = lambda url, delay, allow_404=False: fetcher.get(url, delay, allow_404=allow_404)
     try:
         for c in runner(fetch, ctx):
+            remaining(ctx.get("deadline"))
             key = norm_url(c["u"])
             if key in seen:
                 continue
@@ -707,11 +760,15 @@ def scrape_portal(name, fetcher, ctx):
             cards.append(c)
             if limit and len(cards) >= limit:
                 return {"cards": cards, "status": "partial", "note": f"limit {limit}"}
+        remaining(ctx.get("deadline"))
     except (RateLimited, OutOfTime) as e:
         kind = "time budget" if isinstance(e, OutOfTime) else "rate limited"
         return {"cards": cards, "status": "partial" if cards else "error", "note": f"{kind}: {e}"}
     except Exception as e:  # a parser bug must not take the other portals down
         return {"cards": cards, "status": "partial" if cards else "error", "note": f"{e.__class__.__name__}: {e}"}
+    if ctx.get("gap") or not cards:
+        return {"cards": cards, "status": "partial" if cards else "error",
+                "note": ctx.get("gap", "no recognized cards")}
     return {"cards": cards, "status": "complete", "note": ""}
 
 
@@ -726,7 +783,7 @@ def to_row(c, name, today):
     price_usd = usd(c["price"], c["cur"])
     if not price_usd or price_usd < 1000:  # junk / placeholder asks (clean_listings drops these too)
         return None
-    plot, living = c.get("plot_m2"), c.get("living_m2")
+    plot, living = num(c.get("plot_m2")), num(c.get("living_m2"))
     kind = c.get("kind") or "land"
     tp = "villa" if kind == "villa" else "land" if kind in ("land", "ranch") or (kind == "farm" and not living) else "house"
     area_txt = f"{plot / SQM_PER_ACRE:,.0f} ac" if plot and cf == "USA" else f"{plot:,.0f} m²" if plot else ""
@@ -757,42 +814,79 @@ def to_row(c, name, today):
     if plot:
         row["plot_m2"] = round(plot, 1)
         row["ac"] = round(plot / SQM_PER_ACRE, 3)
-        row["upm"] = round(price_usd / plot, 1)
+        unit_price = num(price_usd / plot)
+        if unit_price is not None:
+            row["upm"] = round(unit_price, 1)
     return row
 
 
-def coord_cache(rows):
-    return {norm_url(r["u"]): (r["lat"], r["lon"]) for r in rows
-            if r.get("u") and valid_coords(r.get("lat"), r.get("lon"))}
+def coord_cache(rows, deadline=None):
+    pins = {}
+    for i, r in enumerate(rows):
+        if i % 1000 == 0:
+            remaining(deadline)
+        if src_of(r) == PORTALS["athome_tochi"][0] and r.get("u") and valid_coords(r.get("lat"), r.get("lon")):
+            pins[norm_url(r["u"])] = (r["lat"], r["lon"])
+    return pins
 
 
-def merge(listings, nocoords, results, today, log=print):
+def fill_missing(c, prev):
+    """Restore missing inputs before recomputing area and price per square metre."""
+    c = c.copy()
+    for key in ("plot_m2", "living_m2"):
+        if not num(c.get(key)):
+            c[key] = prev.get(key)
+    for key, field in (("region", "rg"), ("locality", "a"), ("state", "state"), ("beds", "beds"),
+                       ("address", "address"), ("desc", "desc")):
+        if not c.get(key):
+            c[key] = prev.get(field)
+    return c
+
+
+def merge(listings, nocoords, results, today, log=print, deadline=None):
     """Pure merge. results: {portal: scrape_portal() result}. -> (listings, nocoords, report)."""
     report = {}
-    other_urls = {norm_url(r["u"]) for r in listings + nocoords
-                  if r.get("u") and src_of(r) not in {PORTALS[n][0] for n in results}}
+    sources = {PORTALS[n][0] for n in results}
+    other_urls = set()
+    for i, r in enumerate(listings + nocoords):
+        if i % 1000 == 0:
+            remaining(deadline)
+        if r.get("u") and src_of(r) not in sources:
+            other_urls.add(norm_url(r["u"]))
     for name, res in results.items():
+        remaining(deadline)
         src = PORTALS[name][0]
         old = [r for r in listings + nocoords if src_of(r) == src]
         old_by_url = {norm_url(r["u"]): r for r in old}
         new, seen = [], set()
+        partial = res["status"] == "partial"
         for c in res["cards"]:
             key = norm_url(c["u"])
             if key in seen or key in other_urls:  # URL dedupe, within and across sources
                 continue
             seen.add(key)
+            prev = old_by_url.get(key)
+            if prev and partial:
+                c = fill_missing(c, prev)
             row = to_row(c, name, today)
             if not row:
                 continue
-            prev = old_by_url.get(key)
             if prev:
                 row["first_seen"] = prev.get("first_seen") or today
                 if row["lat"] is None and valid_coords(prev.get("lat"), prev.get("lon")):
                     row["lat"], row["lon"] = prev["lat"], prev["lon"]
+                carry = URL_FIELDS
                 if prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
-                    for k in CARRY:
-                        if k in prev:
-                            row[k] = prev[k]
+                    carry = carry | PIN_FIELDS
+                if partial:
+                    carry = carry | {"perks"}
+                    if not c.get("title"):
+                        carry.add("name")
+                    if not c.get("img"):
+                        carry.add("imgs")
+                    if "m2" not in row:
+                        carry.update(("m2", "ac"))
+                row.update({k: prev[k] for k in carry if k in prev})
             new.append(row)
         status, held = res["status"], len(old)
         if status == "error" or not new:
@@ -826,13 +920,106 @@ def load(path):
         return json.load(f)
 
 
-def atomic_write_json(path, data):
-    tmp = f"{path}.tmp.{os.getpid()}"
-    with open(tmp, "w") as f:
-        json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+def write_rows(path, rows, deadline=None):
+    with open(path, "w") as f:
+        f.write("[")
+        for i, row in enumerate(rows):
+            if i % 1000 == 0:
+                remaining(deadline)
+            if i:
+                f.write(",")
+            f.write(json.dumps(row, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
+        f.write("]")
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+
+
+@contextmanager
+def staged_json(path, data, deadline=None):
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(path)) as staging:
+        tmp = os.path.join(staging, os.path.basename(path))
+        write_rows(tmp, data, deadline)
+        yield tmp
+
+
+def atomic_write_json(path, data):
+    with staged_json(path, data) as tmp:
+        os.replace(tmp, path)
+
+
+def snapshot():
+    """Detect both in-place edits and atomic replacements, including file creation."""
+    versions = []
+    for path in (PATH, NOCOORDS_PATH):
+        try:
+            st = os.stat(path)
+            versions.append((st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
+        except FileNotFoundError:
+            versions.append(None)
+    return versions
+
+
+def validate_distances(path, rows, deadline):
+    def non_distance_fields(row):
+        return {k: v for k, v in row.items() if k not in DISTANCES}
+
+    enriched = load(path)
+    if not isinstance(enriched, list) or len(enriched) != len(rows):
+        raise ValueError("distance pass changed listing count")
+    for i, (before, after) in enumerate(zip(rows, enriched)):
+        if i % 1000 == 0:
+            remaining(deadline)
+        if not isinstance(after, dict) or non_distance_fields(before) != non_distance_fields(after):
+            raise ValueError(f"distance pass changed listing {i}")
+        for k in ("ski_km", "coast_km", "ski_lifts"):
+            v = after.get(k)
+            if v is not None and (type(v) not in (int, float) or not math.isfinite(v) or v < 0):
+                raise ValueError(f"invalid {k} on listing {i}")
+        if after.get("ski_r") is not None and not isinstance(after["ski_r"], str):
+            raise ValueError(f"invalid resort on listing {i}")
+
+
+def publish(listings, nocoords, versions, distances, deadline):
+    directory = os.path.dirname(PATH)
+    with staged_json(PATH, listings, deadline) as main, staged_json(NOCOORDS_PATH, nocoords, deadline) as side:
+        if distances and listings:
+            cmd = [sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), main]
+            result = subprocess.run(cmd, timeout=remaining(deadline))
+            if result.returncode:
+                raise subprocess.CalledProcessError(result.returncode, cmd)
+            remaining(deadline)
+            validate_distances(main, listings, deadline)
+
+        # Serialize the compare-and-replace step across scraper runs. A different
+        # writer may not take this lock, so check both versions again under it.
+        lock = os.open(directory, os.O_RDONLY)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            remaining(deadline)
+            if snapshot() != versions:
+                raise RuntimeError("listing files changed during merge, retry the scrape")
+            os.replace(main, PATH)
+            os.replace(side, NOCOORDS_PATH)
+        finally:
+            os.close(lock)
+
+
+def scrape_all(names, fetcher, ctx):
+    # Requests' timeout limits socket inactivity. A slow trickle can outlive it.
+    # Only the caller can publish, and it must never wait past the deadline.
+    results = {}
+
+    def worker(name):
+        results[name] = scrape_portal(name, fetcher, ctx)
+
+    threads = [threading.Thread(target=worker, args=(name,), daemon=True) for name in names]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=remaining(fetcher.deadline))
+        if thread.is_alive():
+            raise OutOfTime("portal still running")
+    return {name: results[name] for name in names}
 
 
 # ---------------------------------------------------------------- CLI
@@ -845,26 +1032,49 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="no writes; print counts and samples")
     ap.add_argument("--limit-per-portal", type=int, default=None)
     ap.add_argument("--athome-details", type=int, default=20, help="athome detail pages (coords) per run")
-    ap.add_argument("--no-distances", action="store_true", help="skip global_distances.py after writing")
+    ap.add_argument("--no-distances", action="store_true", help="skip global_distances.py before publishing")
     args = ap.parse_args(argv)
-    names = [n.strip() for n in args.portals.split(",") if n.strip()]
+    names = list(dict.fromkeys(n.strip() for n in args.portals.split(",") if n.strip()))
+    if not names or not math.isfinite(args.max_minutes * 60):
+        ap.error("provide at least one portal and a finite time budget")
     bad = [n for n in names if n not in PORTALS]
     if bad:
         ap.error(f"unknown portals {bad}; choose from {','.join(PORTALS)}")
 
     log = lambda *a: print(*a, file=sys.stderr, flush=True)
-    listings, nocoords = load(PATH), load(NOCOORDS_PATH)
-    fetcher = Fetcher(deadline=time.time() + args.max_minutes * 60)
-    ctx = {"limit": args.limit_per_portal, "cache": coord_cache(listings + nocoords), "log": log,
-           "details": args.athome_details}
     t0 = time.time()
-    with ThreadPoolExecutor(max_workers=len(names)) as pool:
-        futs = {n: pool.submit(scrape_portal, n, fetcher, ctx) for n in names}
-        results = {n: f.result() for n, f in futs.items()}
-    log(f"scraped {len(names)} portals in {time.time() - t0:.0f}s, {fetcher.count} requests")
+    deadline = t0 + args.max_minutes * 60
+    fetcher = Fetcher(deadline=deadline)
+    try:
+        remaining(deadline)
+        cache = coord_cache(load(PATH), deadline) if "athome_tochi" in names else {}
+        ctx = {"limit": args.limit_per_portal, "cache": cache, "deadline": deadline, "log": log,
+               "details": args.athome_details}
+        remaining(deadline)
+        results = scrape_all(names, fetcher, ctx)
+        log(f"scraped {len(names)} portals in {time.time() - t0:.0f}s, {fetcher.count} requests")
 
-    today = time.strftime("%Y-%m-%d")
-    new_listings, new_nocoords, report = merge(listings, nocoords, results, today, log)
+        remaining(deadline)
+        versions = snapshot()
+        listings = load(PATH)
+        remaining(deadline)
+        if cache:
+            pins = coord_cache(listings, deadline)
+            for c in results["athome_tochi"]["cards"]:
+                key = norm_url(c["u"])
+                if key in cache:
+                    c["lat"], c["lon"] = pins.get(key, (None, None))
+        nocoords = load(NOCOORDS_PATH)
+        today = time.strftime("%Y-%m-%d")
+        new_listings, new_nocoords, report = merge(listings, nocoords, results, today, log, deadline)
+        remaining(deadline)
+        changed = any(r["action"].startswith(("replaced", "upserted")) for r in report.values())
+        if changed and not args.dry_run:
+            publish(new_listings, new_nocoords, versions, not args.no_distances, deadline)
+    except (OutOfTime, subprocess.TimeoutExpired):
+        log("time budget exhausted: partial coverage, nothing written")
+        return {n: {"status": "partial", "action": "kept (time budget)", "note": "time budget",
+                    "new": 0, "held": None} for n in names}
     print(f"{'portal':<14}{'status':<10}{'rows':>6}{'coords':>8}{'held':>6}  action")
     for n in names:
         rep, cards = report[n], results[n]["cards"]
@@ -881,17 +1091,10 @@ def main(argv=None):
                           f"{row['lat']},{row['lon']}  {row['rg']} / {row['a']}  {row['name'][:50]}  {row['u']}")
         print("dry run: nothing written")
         return report
-    changed = any(r["action"].startswith(("replaced", "upserted")) for r in report.values())
     if not changed:
         print("nothing to write")
         return report
-    atomic_write_json(PATH, new_listings)
-    atomic_write_json(NOCOORDS_PATH, new_nocoords)
     print(f"wrote {len(new_listings)} rows to listings.json, {len(new_nocoords)} to {os.path.basename(NOCOORDS_PATH)}")
-    if not args.no_distances:
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH])
-        if r.returncode:
-            log("global_distances.py failed; coast/ski distances will be filled on its next run")
     return report
 
 
