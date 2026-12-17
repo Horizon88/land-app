@@ -11,20 +11,21 @@ distance pass and final filter have succeeded.
 
 Usage: python3 scripts/landwatch_ak.py [max_pages]
 """
-import html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse
+import json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+
+from bs4 import BeautifulSoup
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 RELAY = "https://landrelay.flag-theory.workers.dev/?url="
 BASE = "https://www.landwatch.com"
 SRC = "src:landwatch-ak"
-# A search page with no cards only counts as "no listings" when it says so; anything else
-# (an "Access denied" page, a changed layout) is treated as a failed search.
-EMPTY_RESULTS = re.compile(r"\bno (?:matching )?(?:results|listings|properties)(?: were)? found\b|\b0 (?:results|listings|properties)\b", re.I)
-# Likewise a listing page only counts as read when it has the map position or the listing's
-# JSON-LD block; an HTTP 200 "Access denied" or challenge page has neither.
-LISTING_PAGE = re.compile(r'"latitude"\s*:|<script[^>]*application/ld\+json', re.I)
+# Denial pages can include the site's normal markup and structured data.
+DENIED_PAGE = re.compile(r"\b(?:access(?:\s|&nbsp;|<[^>]+>)+denied|request\s+blocked|verify (?:that )?you are human|"
+                         r"you don't have permission to access)\b", re.I)
+EMPTY_RESULTS = re.compile(r"(?:no (?:matching )?(?:results|listings|properties)(?: were)? found|0 (?:results|listings|properties))[.!]?", re.I)
+POSITION = re.compile(r'"latitude"\s*:\s*(-?\d+(?:\.\d+)?),\s*"longitude"\s*:\s*(-?\d+(?:\.\d+)?)\b')
 
 def get(url, tries=3):
     status, exit_code = "n/a", "n/a"
@@ -34,15 +35,37 @@ def get(url, tries=3):
         exit_code = result.returncode
         body, sep, code = result.stdout.rpartition("\n")
         status = code if sep and re.fullmatch(r"[0-9]{3}", code) else "n/a"
-        if exit_code == 0 and status.startswith("2") and len(body) > 5000:
+        if exit_code == 0 and status == "200" and len(body) > 5000:
             return body
         if i + 1 < tries:
             time.sleep(2 * (i + 1))
     print(f"  get gave up after {tries} tries (last HTTP {status}, curl exit {exit_code}): {url}", file=sys.stderr)
     return ""
 
-def text(x):
-    return " | ".join(t for t in (html.unescape(s).strip() for s in re.findall(r">([^<]+)<", re.sub(r"<script.*?</script>", "", x, flags=re.S))) if t)
+def unusable_page(s):
+    # The HTML parser silently discards an unfinished opening tag at EOF.
+    return not s or s.rfind("<") > s.rfind(">") or DENIED_PAGE.search(s)
+
+def empty_results(soup):
+    # Ignore hidden placeholders, including those inside a hidden parent.
+    for tag in soup.select('template, noscript, [hidden], [aria-hidden="true"], .hidden, .d-none'):
+        tag.extract()
+    for tag in soup.find_all(style=re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)):
+        tag.extract()
+    sections = soup.select('#search-results, .search-results, [data-qa="search-results"], #results, .results, .no-results')
+    return any(EMPTY_RESULTS.fullmatch(" ".join(section.stripped_strings)) for section in sections)
+
+def has_listing_data(s):
+    # A listing without a map may still be identifiable. Site-wide WebSite
+    # metadata alone says nothing about whether the requested listing loaded.
+    for script in BeautifulSoup(s, "html.parser").find_all("script", type="application/ld+json"):
+        try:
+            data = json.loads(script.string or "")
+        except ValueError:
+            continue
+        if isinstance(data, dict) and data.get("@type") in ("Product", "RealEstateListing"):
+            return True
+    return False
 
 # LandWatch shows at most 20 pages (500 cards) per search, so search each borough separately
 BOROUGHS = ["aleutians-west", "anchorage", "bethel", "bristol-bay", "chugach", "copper-river", "denali", "dillingham",
@@ -53,30 +76,44 @@ BOROUGHS = ["aleutians-west", "anchorage", "bethel", "bristol-bay", "chugach", "
 def cards(page, area=""):
     path = f"{BASE}/alaska-land-for-sale" + (f"/{area}-borough" if area else "")
     s = get(path + ("" if page == 1 else f"/page-{page}"))
+    if unusable_page(s):
+        return [], False, False
+    soup = BeautifulSoup(s, "html.parser")
     out = []
-    parts = re.split(r'<div id="placard-container"', s)[1:]
-    for p in parts:
-        pid = re.search(r'data-qa-listing="(\d+)"', p)
-        href = re.search(r'href="(/[^"]+/pid/\d+)"', p)
-        if not (pid and href): continue
-        t = text(p[:8000])
+    for placard in soup.find_all(id="placard-container"):
+        marker = placard if placard.has_attr("data-qa-listing") else placard.find(attrs={"data-qa-listing": True})
+        pid = marker.get("data-qa-listing") if marker else ""
+        link = placard.find("a", href=re.compile(r"^/[^?]+/pid/\d+$"))
+        if not pid or not link or pid_of(link["href"]) != pid or placard.find(id="placard-container"):
+            # Without a reliable identity we cannot tell which old row to keep.
+            return [], False, False
+        t = " | ".join(placard.stripped_strings)
         price = re.search(r"\$([\d,]+)", t)
         acres = re.search(r"([\d,.]+)\s*acres?", t, re.I)
         beds = re.search(r"(\d+)\s*beds?", t)
         addr = re.search(r"\|\s*([^|]*,\s*AK,\s*\d{5}[^|]*)", t)
-        out.append({"pid": pid.group(1), "url": BASE + href.group(1), "price": int(price.group(1).replace(",", "")) if price else None,
-                    "acres": float(acres.group(1).replace(",", "")) if acres else None, "beds": int(beds.group(1)) if beds else None,
+        try:
+            price = int(price.group(1).replace(",", "")) if price else None
+            acres = float(acres.group(1).replace(",", "")) if acres else None
+        except ValueError:
+            price = acres = None
+        out.append({"pid": pid, "url": BASE + link["href"], "price": price,
+                    "acres": acres, "beds": int(beds.group(1)) if beds else None,
                     "addr": addr.group(1).strip() if addr else "", "blurb": t})
-    ok = bool(out) or bool(s and EMPTY_RESULTS.search(text(s)))
+    ok = bool(out) or empty_results(soup)
     return out, (f"/page-{page + 1}") in s, ok
 
 def detail(c):
     s = get(c["url"])
-    c["detail_ok"] = bool(s and LISTING_PAGE.search(s))
+    c["detail_ok"] = False
+    if unusable_page(s):
+        return c
+    ll = POSITION.search(s)
+    has_position = ll is not None and float(ll.group(1)) != 0
+    c["detail_ok"] = has_position or has_listing_data(s)
     if not c["detail_ok"]:
         return c
-    ll = re.search(r'"latitude":\s*(-?[0-9.]+),\s*"longitude":\s*(-?[0-9.]+)', s)
-    if ll and float(ll.group(1)) != 0:
+    if has_position:
         c["lat"], c["lon"] = round(float(ll.group(1)), 5), round(float(ll.group(2)), 5)
     ids = list(dict.fromkeys(re.findall(r'https://assets\.landwatch\.com/resizedimages/[^"\'\s\\)]*?/(1-\d+)', s)))
     # LandWatch's image host refuses hotlinks from many networks; the relay serves them reliably
@@ -100,11 +137,12 @@ def main(max_pages):
         page = 1
         while page <= max_pages:
             cs, more, ok = cards(page, area)
-            if not ok:
+            # A page cap with more results outstanding is a partial search.
+            if not ok or (more and (page == max_pages or not cs)):
                 failed.add(area)
                 break
             area_cards.extend(cs)
-            if not cs or not more: break
+            if not more: break
             page += 1
         if area not in failed:
             for c in area_cards:
@@ -112,27 +150,26 @@ def main(max_pages):
                     seen.add(c["pid"])
                     allc.append(c)
         print(f"  {area}: {len(allc)} cards so far", file=sys.stderr)
-    # an empty run (e.g. the Akamai 403 bot wall) would otherwise wipe every existing row
-    if not allc or len(failed) == len(BOROUGHS):
-        print(f"landwatch_ak: {len(allc)} cards ({len(failed)}/{len(BOROUGHS)} boroughs failed), likely blocked (403); "
-              "leaving existing rows untouched", file=sys.stderr)
-        return 2
     # Existing LandWatch URLs identify the borough even when its search failed mid-pagination.
     failed_prefixes = tuple(f"{BASE}/{area}-borough-alaska-" for area in failed)
-
-    keep = [c for c in allc if c["price"] and c["acres"] and not c["url"].startswith(failed_prefixes)]
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        keep = list(ex.map(detail, keep))
-    # Listing pages that could not be read keep their existing row rather than dropping out
-    detail_failed = {c["pid"] for c in keep if not c.get("detail_ok")}
-    if keep and len(detail_failed) == len(keep):
-        print(f"landwatch_ak: all {len(keep)} listing pages failed, likely blocked (403); "
+    unreadable = {c["pid"] for c in allc if not c["price"] or not c["acres"]}
+    keep = [c for c in allc if c["pid"] not in unreadable and not c["url"].startswith(failed_prefixes)]
+    if not keep:
+        print(f"landwatch_ak: 0 usable cards ({len(failed)}/{len(BOROUGHS)} boroughs failed); "
               "leaving existing rows untouched", file=sys.stderr)
         return 2
-    keep = [c for c in keep if c.get("detail_ok")]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        details = list(ex.map(detail, keep))
+    # Listing pages that could not be read keep their existing row rather than dropping out
+    unreadable.update(c["pid"] for c in details if not c["detail_ok"])
+    keep = [c for c in details if c["detail_ok"]]
+    if not keep:
+        print(f"landwatch_ak: all {len(details)} listing pages failed, likely blocked (403); "
+              "leaving existing rows untouched", file=sys.stderr)
+        return 2
 
     def preserved(r):
-        return r.get("rb") == SRC and ((r.get("u") or "").startswith(failed_prefixes) or pid_of(r.get("u")) in detail_failed)
+        return r.get("rb") == SRC and ((r.get("u") or "").startswith(failed_prefixes) or pid_of(r.get("u")) in unreadable)
 
     with open(PATH) as f:
         d = json.load(f)

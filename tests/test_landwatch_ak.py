@@ -2,15 +2,18 @@
 
 Run: python -m unittest tests.test_landwatch_ak
 """
-import json, os, subprocess, sys, tempfile, unittest
+import json, os, subprocess, sys, tempfile, unittest, urllib.parse
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import landwatch_ak as lw
 
 BASE = lw.BASE
+REAL_GET = lw.get
 DENIED = "<html><body><h1>Access denied</h1>" + "x" * 6000 + "</body></html>"
-EMPTY = "<html><body><h2>No results found</h2>" + "x" * 6000 + "</body></html>"
+EMPTY = '<html><body><section id="search-results"><h2>No results found</h2></section>' + "x" * 6000 + "</body></html>"
+WEBSITE = '<script type="application/ld+json">{"@type": "WebSite"}</script>'
+NEXT = '<a href="/page-2">Next</a>'
 
 
 def card(area, pid, price="$50,000", acres="10 acres"):
@@ -36,7 +39,9 @@ def old_row(area, pid, **kw):
 
 class LandWatchTest(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dir = temp.name
         self.path = os.path.join(self.dir, "listings.json")
         self.other = {"rb": "src:redfin", "state": "AK", "lat": 1.0, "lon": 2.0, "usd": 3}
         self.rows = [self.other, old_row("anchorage", "111"), old_row("anchorage", "112"), old_row("juneau", "222")]
@@ -76,6 +81,11 @@ class LandWatchTest(unittest.TestCase):
         with open(self.path) as f:
             return json.load(f)
 
+    def reset_listings(self):
+        with open(self.path, "wb") as f:
+            f.write(self.before)
+        self.distance_calls.clear()
+
     def assert_untouched(self):
         with open(self.path, "rb") as f:
             self.assertEqual(f.read(), self.before)
@@ -85,7 +95,17 @@ class LandWatchTest(unittest.TestCase):
     def lw_pids(self):
         return sorted(lw.pid_of(r["u"]) for r in self.load() if r.get("rb") == lw.SRC)
 
-    # Finding 1: detail-page failures
+    def refresh_juneau(self):
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
+        self.pages[self.detail_url("juneau", "222")] = listing(58.3, -134.4)
+
+    def assert_only_juneau_refreshed(self):
+        self.assertEqual(self.lw_pids(), ["111", "112", "222"])
+        names = {lw.pid_of(r["u"]): r["name"] for r in self.load() if r.get("rb") == lw.SRC}
+        self.assertEqual((names["111"], names["112"]), ("old 111", "old 112"))
+        self.assertNotEqual(names["222"], "old 222")
+
+    # Detail-page failures
     def test_all_detail_pages_blocked_exits_2_without_writing(self):
         self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "112"))
         self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
@@ -109,10 +129,14 @@ class LandWatchTest(unittest.TestCase):
         # HTTP 200 "Access denied" bodies pass get() but are not listing pages
         self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "112"))
         self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
-        for area, pid in (("anchorage", "111"), ("anchorage", "112"), ("juneau", "222")):
-            self.pages[self.detail_url(area, pid)] = DENIED
-        self.assertEqual(lw.main(1), 2)
-        self.assert_untouched()
+        for label, body in (("denied", DENIED), ("denied with metadata", DENIED + WEBSITE),
+                            ("denied with coordinates", DENIED + listing()), ("website", WEBSITE)):
+            with self.subTest(label=label):
+                self.reset_listings()
+                for area, pid in (("anchorage", "111"), ("anchorage", "112"), ("juneau", "222")):
+                    self.pages[self.detail_url(area, pid)] = body
+                self.assertEqual(lw.main(1), 2)
+                self.assert_untouched()
 
     def test_access_denied_listing_page_keeps_existing_row(self):
         self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), card("anchorage", "112"))
@@ -129,6 +153,10 @@ class LandWatchTest(unittest.TestCase):
         url = self.detail_url("anchorage", "111")
         self.pages[url] = DENIED
         self.assertFalse(lw.detail({"url": url})["detail_ok"])
+        self.pages[url] = listing(lat=0, lon=0)
+        self.assertFalse(lw.detail({"url": url})["detail_ok"])
+        self.pages[url] = '<h1>Access&nbsp;Denied</h1>' + listing()
+        self.assertFalse(lw.detail({"url": url})["detail_ok"])
         self.pages[url] = listing()
         self.assertTrue(lw.detail({"url": url})["detail_ok"])
         # a listing page with JSON-LD but no position is read (and later skipped), not kept forever
@@ -137,21 +165,31 @@ class LandWatchTest(unittest.TestCase):
         self.assertTrue(c["detail_ok"])
         self.assertNotIn("lat", c)
 
-    # Finding 2: cardless HTTP 200 pages
+    # Cardless HTTP 200 pages
     def test_cardless_error_page_keeps_that_boroughs_rows(self):
-        self.pages[self.search_url("anchorage")] = DENIED
-        self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
-        self.pages[self.detail_url("juneau", "222")] = listing(58.3, -134.4)
-        self.assertEqual(lw.main(1), 0)
-        self.assertEqual(self.lw_pids(), ["111", "112", "222"])
-        names = {lw.pid_of(r["u"]): r["name"] for r in self.load() if r.get("rb") == lw.SRC}
-        self.assertEqual((names["111"], names["112"]), ("old 111", "old 112"))
+        self.refresh_juneau()
+        for label, body in (("denied", DENIED), ("hidden count", DENIED + '<div hidden>0 results</div>'),
+                            ("denied with results section", DENIED + EMPTY)):
+            with self.subTest(label=label):
+                self.reset_listings()
+                self.pages[self.search_url("anchorage")] = body
+                self.assertEqual(lw.main(1), 0)
+                self.assert_only_juneau_refreshed()
 
     def test_cards_rejects_cardless_page_but_accepts_explicit_empty_results(self):
         self.pages[self.search_url("anchorage")] = DENIED
         self.assertEqual(lw.cards(1, "anchorage"), ([], False, False))
         self.pages[self.search_url("anchorage")] = EMPTY
         self.assertEqual(lw.cards(1, "anchorage"), ([], False, True))
+
+    def test_hidden_or_unrelated_empty_messages_are_not_authoritative(self):
+        for fragment in ('<footer>0 results</footer>', '<h2>No results found</h2>',
+                         '<section id="search-results" hidden>0 results</section>',
+                         '<div aria-hidden="true"><section id="search-results">0 results</section></div>',
+                         '<section id="search-results"><span style="display: none">0 results</span></section>'):
+            with self.subTest(fragment=fragment):
+                self.pages[self.search_url("anchorage")] = search(fragment)
+                self.assertFalse(lw.cards(1, "anchorage")[2])
 
     def test_explicit_empty_results_is_authoritative(self):
         self.pages[self.search_url("anchorage")] = EMPTY
@@ -166,7 +204,96 @@ class LandWatchTest(unittest.TestCase):
         self.assertEqual(lw.main(1), 2)
         self.assert_untouched()
 
-    # Finding 3: staged, atomic write
+    def test_no_usable_cards_exits_before_writing(self):
+        self.pages[self.search_url("anchorage")] = search(
+            card("anchorage", "111", acres="10 ac"), card("anchorage", "112", acres="10 ac"))
+        self.pages[self.search_url("juneau")] = search(card("juneau", "222", acres="10 ac"))
+        self.assertEqual(lw.main(1), 2)
+        self.assert_untouched()
+
+    def test_missing_price_or_acres_keeps_affected_rows(self):
+        self.refresh_juneau()
+        self.pages[self.search_url("anchorage")] = search(
+            card("anchorage", "111", price=""), card("anchorage", "112", acres="10 ac"))
+        self.assertEqual(lw.main(1), 0)
+        self.assert_only_juneau_refreshed()
+
+    def test_truncated_placard_invalidates_the_borough(self):
+        self.refresh_juneau()
+        self.pages[self.detail_url("anchorage", "111")] = listing()
+        first = card("anchorage", "111")
+        truncated = '<div id="placard-container" data-qa-listing="112">'
+        for body in (search(first, truncated), first + truncated[:-1], search(truncated, first)):
+            with self.subTest(body=body[-60:]):
+                self.reset_listings()
+                self.pages[self.search_url("anchorage")] = body
+                self.assertEqual(lw.main(1), 0)
+                self.assert_only_juneau_refreshed()
+
+    def test_bad_acreage_preserves_just_that_pid(self):
+        self.refresh_juneau()
+        self.pages[self.search_url("anchorage")] = search(
+            card("anchorage", "111"), card("anchorage", "112", acres="1..5 acres"))
+        self.pages[self.detail_url("anchorage", "111")] = listing()
+        self.assertEqual(lw.main(1), 0)
+        self.assertEqual(self.lw_pids(), ["111", "112", "222"])
+        self.assertEqual([r["name"] for r in self.load() if r.get("name", "").startswith("old ")], ["old 112"])
+
+    def test_all_searches_capped_exit_before_writing(self):
+        for area, pid in (("anchorage", "111"), ("juneau", "222")):
+            self.pages[self.search_url(area)] = search(card(area, pid), NEXT)
+            self.pages[self.detail_url(area, pid)] = listing()
+        self.assertEqual(lw.main(1), 2)
+        self.assert_untouched()
+
+    def test_incomplete_pagination_keeps_entire_borough(self):
+        self.refresh_juneau()
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), NEXT)
+        self.pages[self.detail_url("anchorage", "111")] = listing()
+        for limit in (1, 2):  # limit reached, or page 2 fetch failed
+            with self.subTest(limit=limit):
+                self.reset_listings()
+                self.assertEqual(lw.main(limit), 0)
+                self.assert_only_juneau_refreshed()
+
+    def test_complete_pagination_refreshes_both_pages_at_limit(self):
+        self.refresh_juneau()
+        self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"), NEXT)
+        self.pages[self.search_url("anchorage") + "/page-2"] = search(card("anchorage", "112"))
+        for pid in ("111", "112"):
+            self.pages[self.detail_url("anchorage", pid)] = listing()
+        self.assertEqual(lw.main(2), 0)
+        self.assertEqual(self.lw_pids(), ["111", "112", "222"])
+        self.assertFalse(any(r.get("name", "").startswith("old ") for r in self.load()))
+
+    def test_curl_partial_transfers_cannot_replace_older_rows(self):
+        self.refresh_juneau()
+        partial = self.search_url("anchorage")
+        self.pages[partial] = search(card("anchorage", "111"))
+        self.pages[self.detail_url("anchorage", "111")] = listing()
+
+        def run(args, **kw):
+            if args[0] != "curl":
+                return self.fake_distances(args, **kw)
+            url = urllib.parse.unquote(args[-1][len(lw.RELAY):])
+            code, status = failure if url == partial else (0, 200)
+            return subprocess.CompletedProcess(args, code, self.pages[url] + "x" * 6000 + f"\n{status}")
+
+        with mock.patch.object(lw, "get", REAL_GET), mock.patch.object(lw.time, "sleep"), \
+                mock.patch.object(lw.subprocess, "run", side_effect=run):
+            for failure in ((0, 206), (28, 200), (0, 403)):
+                with self.subTest(failure=failure):
+                    self.reset_listings()
+                    self.assertEqual(lw.main(1), 0)
+                    self.assert_only_juneau_refreshed()
+            # With no other borough to refresh, a partial transfer must abort the run.
+            with mock.patch.object(lw, "BOROUGHS", ["anchorage"]):
+                self.reset_listings()
+                failure = (0, 206)
+                self.assertEqual(lw.main(1), 2)
+                self.assert_untouched()
+
+    # Staged, atomic write
     def test_distance_failure_leaves_live_file_untouched(self):
         self.pages[self.search_url("anchorage")] = search(card("anchorage", "111"))
         self.pages[self.search_url("juneau")] = search(card("juneau", "222"))
