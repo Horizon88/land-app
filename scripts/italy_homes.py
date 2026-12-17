@@ -16,10 +16,12 @@ Health is per town (the third path part after /properties/region/province):
     of that town not seen this run are kept;
   - failed (a search page failed to load or parse): the town's old rows are kept unchanged.
 A province whose complete towns return < 80% of the rows held there (10+ held) is downgraded to
-upsert only. A 403/429 stops the run. Exit 2 if anything failed or was downgraded; complete and
-upserted towns are still merged. A detail page that 404s is skipped. Timeouts, 5xx and truncated
-pages are retried 3 times. A held row whose card still shows the same euro ask is reused without
-fetching its detail page again, so re-runs are cheap.
+upsert only. If a shrinking result set sends pagination back to page 1, keep the town's old
+rows and log a skip. A second such skip in one run counts as a failure. A 403/429 stops the run.
+Exit 2 if anything failed or was downgraded. Complete and upserted towns are still merged.
+A detail page that 404s is skipped. Timeouts, 5xx and truncated pages are retried 3 times.
+A held row whose card still shows the same euro ask is reused without fetching its detail
+page again, so re-runs are cheap.
 
 Cross-listings: the same property can be listed under two ids; keep the lowest id per pin (4 dp),
 euro ask, type, living area, plot and beds (many pins are an approximate town pin).
@@ -88,6 +90,9 @@ SESSION = requests.Session()
 
 class Blocked(Exception):
     """403/429: stop the whole run instead of hammering the site."""
+
+class PaginationReset(Exception):
+    """A requested page fell past the new end of the results and returned page 1."""
 
 def get(url, detail=False):
     for i in range(3):
@@ -163,8 +168,15 @@ def town_cards(town, max_pages=None):
         before = len(seen)
         items.update(cards(page, town, seen))
         nxt = page.select_one('link[rel="next"]')
-        if len(seen) == before or not nxt: break
-        if not nxt.get("href", "").endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
+        if not nxt: break
+        href = nxt.get("href", "")
+        # Gate-away serves page 1 (next = 2) when the requested page no longer exists.
+        if n > 2 and href == f"{url}?pag=2" and page.select_one(".property-card--result"):
+            current = number(page)
+            if PAGE_SIZE < current <= (n - 1) * PAGE_SIZE < advertised:
+                raise PaginationReset(f"page {n} reset to page 1 (count {advertised} -> {current})")
+        if len(seen) == before: break
+        if not href.endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
     return items, len(seen) >= advertised
 
 def sqm(value):
@@ -272,6 +284,7 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
         order = [(start + k) % len(SEARCHES) for k in range(min(max_searches, len(SEARCHES)))]
 
     results, failed, stop = {}, False, False      # town -> (rows, complete)
+    resets = 0
     for i in order:
         prefix = SEARCHES[i]
         if max_searches is not None: write_cursor(cursor, i + 1)
@@ -292,6 +305,10 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
                 results[town] = scrape_town(town, held[town], max_pages, today)
                 if not results[town][1]: failed = True
                 done.append(town)
+            except PaginationReset as e:
+                print(f"  {town}: {e}, skipping town and keeping old rows", file=sys.stderr)
+                resets += 1
+                if resets > 1: failed = True
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
             except (requests.RequestException, ValueError) as e:
