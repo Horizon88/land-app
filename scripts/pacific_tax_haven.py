@@ -23,7 +23,7 @@ province or department; all are kept.
 
 Rows get rb "src:pacific-<source>" and only that source's rows change. A complete refresh (the whole
 enumeration checked - a real sitemap, not cut by --max-per-source, at least half the URLs already
-cached - no block, and a cache entry for every listed URL) replaces them, unless it has fewer than
+cached - no block, and a current detail result for every listed URL) replaces them, unless it has fewer than
 half the rows held. Any other run is partial: it updates and adds rows, keeps the rows it didn't
 reach or couldn't fetch, and drops only confirmed removals (a page that is gone, sold, rented or
 commercial, a URL that left a checked enumeration, a duplicate of another source's listing).
@@ -44,6 +44,7 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,ni,vu,fj] [--max-per
 """
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.robotparser
+import xml.etree.ElementTree as ET
 from collections import Counter
 from urllib.parse import urljoin, urlparse
 
@@ -164,9 +165,10 @@ def norm(s):
 
 def text(node): return " ".join(node.stripped_strings) if node else ""
 
-# emails, international numbers (+679 ...) and local ones (6611-6049), but not year ranges (2019-2020)
+# Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
-                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b")
+                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:me\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
+                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
 
 def blurb(s, n=600):
     """Description text without the sentences that carry an email address or phone number (agent contacts)."""
@@ -238,13 +240,14 @@ KINDS = (("apartment", r"apartment|condo|penthouse|\bunits?\b|\bflat\b|studio|ap
          ("land", r"\bland|\blots?\b|plots?\b|acreage|vacant|rural|farms?\b|fincas?|terreno|hectares?|\bblock\b|"
                   r"horticulture|development site|island|estate lot|manzanas?"))
 
-def classify(kind, title=""):
-    """(tp, t) from the site's property type, else the title; None for commercial (type or title) or unknown."""
-    if COMMERCIAL.search(kind or "") or COMMERCIAL_TITLE.search(title or ""): return None
-    for s in (kind, title):
+def classify(kind, title="", description=""):
+    """(tp, t) or a skip reason. Only explicit commercial fields justify removal."""
+    if COMMERCIAL.search(kind or "") or COMMERCIAL_TITLE.search(title or ""): return "commercial"
+    if description and (COMMERCIAL.search(title) or COMMERCIAL_TITLE.search(description)): description = ""
+    for s in (kind, title, description):
         for tp, pat in KINDS:
             if s and re.search(pat, s, re.I): return tp, tp
-    return None
+    return "unknown type"
 
 def jsonld(soup, kind):
     for s in soup.select('script[type="application/ld+json"]'):
@@ -348,36 +351,53 @@ class Fetcher:
     def _robots(self, url):
         p = urlparse(url)
         host = p.netloc
-        if host not in self.robots:
+        origin = (p.scheme, host)
+        if origin not in self.robots:
             rp = urllib.robotparser.RobotFileParser()
             self._wait(host, MIN_GAP)
             try:
-                r = self.s.get(f"{p.scheme}://{host}/robots.txt", timeout=self.timeout)
+                r = self.s.get(f"{p.scheme}://{host}/robots.txt", timeout=self.timeout, allow_redirects=False)
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
-            if r.status_code in (401, 403, 429) or r.status_code >= 500 or CHALLENGE.search(r.text[:10000]):
-                self.blocked[host] = f"robots.txt HTTP {r.status_code}" + (" challenge" if r.status_code < 400 else "")
+            if (300 <= r.status_code < 400 or r.status_code in (401, 403, 429) or r.status_code >= 500
+                    or CHALLENGE.search(r.text[:10000])):
+                self.blocked[host] = f"robots.txt HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
                 raise Blocked(self.blocked[host])
             # Blank lines would end a group early (firstnationalvanuatu.com has one right after
             # "User-agent: *", which makes robotparser drop its Disallow and Crawl-delay lines).
             rp.parse([l for l in r.text.splitlines() if l.strip()] if r.status_code == 200 else [])
             delay = rp.crawl_delay(UA) if r.status_code == 200 else None
-            self.robots[host] = (rp, max(MIN_GAP, float(delay or 0)))
-        return self.robots[host]
+            self.robots[origin] = (rp, max(MIN_GAP, float(delay or 0)))
+        return self.robots[origin]
 
     def get(self, url):
         """Parsed page, or None for a 404/410. Raises Blocked or requests.RequestException."""
-        host = urlparse(url).netloc
-        if host in self.blocked: raise Blocked(f"{host} blocked earlier: {self.blocked[host]}")
-        try:
-            return self._get(url, host)
-        except Disallowed:
-            raise
-        except Blocked as e:
-            self.blocked.setdefault(host, str(e))
-            raise
+        data = self.get_bytes(url)
+        return BeautifulSoup(data, "html.parser") if data is not None else None
+
+    def get_bytes(self, url):
+        """Check the actual request target on every hop, including same-host redirects."""
+        for _ in range(self.s.max_redirects + 1):
+            url = requests.Request("GET", url).prepare().url
+            p = urlparse(url)
+            if p.scheme not in ("http", "https") or not p.hostname or p.username is not None:
+                raise requests.exceptions.InvalidURL("invalid request target")
+            host = p.netloc
+            if host in self.blocked: raise Blocked(f"{host} blocked earlier: {self.blocked[host]}")
+            try:
+                r = self._get(url, host)
+            except Disallowed:
+                raise
+            except Blocked as e:
+                self.blocked.setdefault(host, str(e))
+                raise
+            if r is None: return None
+            if not 300 <= r.status_code < 400: return r.content
+            if not r.is_redirect: raise requests.HTTPError("invalid redirect")
+            url = urljoin(url, r.headers["Location"])
+        raise requests.TooManyRedirects("redirect limit exceeded")
 
     def _get(self, url, host):
         rp, gap = self._robots(url)
@@ -385,7 +405,7 @@ class Fetcher:
         for i in range(RETRIES + 1):
             self._wait(host, gap if i == 0 else gap + 5 * i)
             try:
-                r = self.s.get(url, timeout=self.timeout)
+                r = self.s.get(url, timeout=self.timeout, allow_redirects=False)
             except (requests.Timeout, requests.ConnectionError) as e:
                 self.stats[e.__class__.__name__] += 1
                 if i == RETRIES: raise
@@ -396,21 +416,34 @@ class Fetcher:
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
-            return BeautifulSoup(r.content, "html.parser")
+            return r
 
-def sitemap(soup):
-    """[(loc, lastmod)] from a urlset; ValueError for anything else (a 404, an HTML error page)."""
-    if soup is None or not soup.find("urlset"): raise ValueError("not a sitemap (no <urlset>)")
-    return [(text(u.find("loc")), text(u.find("lastmod")) or None) for u in soup.find_all("url") if u.find("loc")]
+def sitemap(data, index=False):
+    """Parse the original XML strictly. HTML recovery would silently close a truncated map."""
+    root_name, item = ("sitemapindex", "sitemap") if index else ("urlset", "url")
+    try:
+        root = ET.fromstring(data or b"")
+    except (ET.ParseError, LookupError) as e:
+        raise ValueError("invalid sitemap XML") from e
+    ns = root.tag[:root.tag.rfind("}") + 1]
+    if root.tag != ns + root_name or not len(root): raise ValueError(f"expected nonempty {root_name}")
+    out = []
+    for child in root:
+        loc = (child.findtext(ns + "loc") or "").strip()
+        if child.tag != ns + item or not loc: raise ValueError(f"invalid {item} entry")
+        out.append((loc, (child.findtext(ns + "lastmod") or "").strip() or None))
+    return out
 
 # ---------------------------------------------------------------- Panama: Casa Solution
+CASA_INDEX = "https://casasolution.com/sitemap_index.xml"
+
 def casa_urls(f):
-    idx = f.get("https://casasolution.com/sitemap_index.xml")
-    maps = [text(l) for l in idx.find_all("loc") if "aios-listings-sitemap" in text(l)] if idx else []
+    idx = sitemap(f.get_bytes(CASA_INDEX), index=True)
+    maps = [u for u, _ in idx if "aios-listings-sitemap" in u]
     if not maps: raise ValueError("no aios-listings sitemaps in the index")
     out = []
     for m in maps:
-        out += [(u, lm) for u, lm in sitemap(f.get(m)) if "/listings/" in u]
+        out += [(u, lm) for u, lm in sitemap(f.get_bytes(m)) if "/listings/" in u]
     return out
 
 def casa_page(soup, url):
@@ -425,7 +458,7 @@ def casa_page(soup, url):
     status = text(soup.select_one(".listing-status, .ip-ld-content-status"))
     if not for_sale((types, status), (title,)): return "not for sale"
     kind = classify(types, title)
-    if not kind: return "commercial or unknown type"
+    if isinstance(kind, str): return kind
     listed = props.get("List Price")
     price = parse_price(f"${listed}") if listed else parse_price(text(soup.select_one(".listing-price")))
     plot = next((area_m2(v) for k, v in props.items() if k.startswith("Lot Size") and area_m2(v)), None)
@@ -448,7 +481,7 @@ def casa_page(soup, url):
 
 # ---------------------------------------------------------------- Nicaragua: RE/MAX
 def remax_urls(f):
-    return [(u, lm) for u, lm in sitemap(f.get("https://www.remax-nicaragua.com/sitemap.xml"))
+    return [(u, lm) for u, lm in sitemap(f.get_bytes("https://www.remax-nicaragua.com/sitemap.xml"))
             if re.search(r"/nicaragua/[^/]+/[^/]+-\d{6,}$", u)]
 
 def labelled(soup):
@@ -465,10 +498,12 @@ def remax_page(soup, url):
     f = labelled(soup)
     title = html.unescape(ld.get("name") or "")
     offer = ld.get("offers") or {}
-    if not for_sale((f.get("Contract type"),), (title,)) or "InStock" not in (offer.get("availability") or "InStock"):
+    availability = (offer.get("availability") or "InStock").rstrip("/").rsplit("/", 1)[-1]
+    if not for_sale((f.get("Contract type"),), (title,)) or availability in ("SoldOut", "OutOfStock", "Discontinued"):
         return "not for sale"
+    if availability != "InStock": return "unknown availability"
     kind = classify(f.get("Property type"), title)
-    if not kind: return "commercial or unknown type"
+    if isinstance(kind, str): return kind
     price = parse_price(f"{offer.get('priceCurrency', '')} {offer.get('price', '')}") or parse_price(f.get("Price"))
     addr = ((ld.get("about") or {}).get("address") or {})
     street, dept = addr.get("streetAddress") or "", addr.get("addressRegion") or ""
@@ -491,7 +526,7 @@ FN_LISTING = re.compile(r"/buy-(?:residential|rural)-real-estate/[^/?#]+-\d{8,}$
 
 def fn_urls(f):
     urls = {}
-    for u, lm in sitemap(f.get(FN + "/googlesitemap.xml")):
+    for u, lm in sitemap(f.get_bytes(FN + "/googlesitemap.xml")):
         if FN_LISTING.search(u): urls[u.replace("http://", "https://")] = lm
     for page in (FN + "/", FN + "/buy"):
         p = f.get(page)
@@ -512,7 +547,7 @@ def fn_page(soup, url):
         fields[text(s)] = html.unescape(str(v)).strip() if isinstance(v, str) else text(v)
     slug_kind = re.search(r"-real-estate/([a-z]+)", url)
     kind = classify(fields.get("Property Type"), (slug_kind[1] if slug_kind else "") + " " + title)
-    if not kind: return "commercial or unknown type"
+    if isinstance(kind, str): return kind
     price = parse_price(text(soup.select_one(".pull-right .price")) or fields.get("Price"))
     head = (soup.select_one('meta[property="og:title"]') or {}).get("content") or text(soup.title)
     suburb = head.split(",")[0].strip()
@@ -534,9 +569,7 @@ LJH = "https://www.ljhooker.vu"
 LJH_PAGES = 20
 
 def ljh_urls(f):
-    """Buying.aspx?Page=n until a results page past the last listing ("Sorry, no listings found.") or one that
-    only repeats earlier listings. A 404 or a page without the results grid (an error or maintenance page)
-    before that, or still more listings at the page limit, raises CutShort."""
+    """Only an explicit end marker confirms the end. Repeated pages may be stale responses."""
     urls = {}
     for n in range(1, LJH_PAGES + 1):
         url = f"{LJH}/Buying.aspx" + (f"?Page={n}" if n > 1 else "")
@@ -546,7 +579,8 @@ def ljh_urls(f):
         found = list(dict.fromkeys(urljoin(LJH, a["href"]) for a in grid.select('a[href*="Listing.aspx?Id="]')))
         new = [u for u in found if u not in urls]
         if not new:
-            if found or grid.select_one(".no-listings"): return list(urls.items())
+            if not found and grid.select_one(".no-listings"): return list(urls.items())
+            if found: raise CutShort(list(urls.items()), f"{url}: repeated listings")
             raise CutShort(list(urls.items()), f"{url}: results grid with no listings and no end marker")
         urls.update(dict.fromkeys(new))
     raise CutShort(list(urls.items()), f"still new listings on page {LJH_PAGES}")
@@ -566,9 +600,9 @@ def ljh_page(soup, url):
     info = {text(li.select_one(".property-info-key")): text(li.select_one(".property-info-value"))
             for li in soup.select("li.property-info-item")}
     desc = text(soup.select_one(".listing-description"))
-    kind = classify(info.get("Property Type") or info.get("Category"), f"{headline} {name}") or \
-        (classify("", desc[:300]) if not COMMERCIAL.search(f"{headline} {name}") else None)
-    if not kind: return "commercial or unknown type"
+    types = " ".join(filter(None, (info.get("Property Type"), info.get("Category"))))
+    kind = classify(types, f"{headline} {name}", desc[:300])
+    if isinstance(kind, str): return kind
     # The shown price ("Lots from 14,000,000 VUV", "Offers over $6,000,000 AUD") is the ask; the VUV base
     # amount behind the currency switcher is only a fallback (it can be a whole-estate figure).
     box = soup.select_one(".currency-convertible[data-base-amount]")
@@ -590,7 +624,7 @@ PF = "https://www.professionalsfiji.com"
 PF_SEARCH = PF + "/search/?show_in_sale=true&sold=0&order_by=listing_date&order=desc"
 
 def pf_urls(f):
-    return [(u, lm) for u, lm in sitemap(f.get(PF + "/wp-sitemap-realestate-sales-1.xml"))
+    return [(u, lm) for u, lm in sitemap(f.get_bytes(PF + "/wp-sitemap-realestate-sales-1.xml"))
             if "/real-estate/property/" in u]
 
 def pf_id(url): return re.search(r"/property/(\d+)/", url)[1]
@@ -607,7 +641,7 @@ def pf_page(soup, url):
         v = (props.get(name) or {}).get("valueReference") or {}
         return area_m2(f"{v.get('value')} {v.get('unitText')}") if v.get("value") else None
     kind = classify((props.get("Property Type") or {}).get("value"), title)
-    if not kind: return "commercial or unknown type"
+    if isinstance(kind, str): return kind
     town = (about.get("address") or {}).get("addressLocality") or ""
     beds = about.get("numberOfBedrooms") or (props.get("Bedrooms") or {}).get("value")
     floor = about.get("floorSize") or {}
@@ -636,8 +670,8 @@ def pf_cards(soup):
         if not for_sale((status,)):
             out.append((url, "not for sale")); continue
         kind = classify(kind_txt, town)
-        if not kind:
-            out.append((url, "commercial or unknown type")); continue
+        if isinstance(kind, str):
+            out.append((url, kind)); continue
         vals = {(li.img or {}).get("alt", ""): li.select_one("span").get_text("").strip()
                 for li in icons if li.img and li.select_one("span")}
         beds = vals.get("Bed icon", "")
@@ -670,21 +704,22 @@ SOURCES = {   # key: (country code, country, rb, display name, enumerate, parse 
     "pros-fiji": ("fj", "Fiji", "src:pacific-pros-fiji", "Professionals Fiji", pf_urls, pf_page),
 }
 
+REMOVALS = {"gone (404)", "not for sale", "commercial"}
+
 def stale(entry, lastmod, today):
     if entry.get("card"): return True       # a search card stands in until the detail page loads
+    if "c" not in entry and entry.get("why") not in REMOVALS: return True  # includes legacy ambiguous skips
     if lastmod: return entry.get("lm") != lastmod
     return (time.mktime(time.strptime(today, "%Y-%m-%d")) - time.mktime(time.strptime(entry["at"], "%Y-%m-%d"))) > REFRESH_DAYS * 86400
 
 def entry(lastmod, today, c):
     return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c or "no price or location"})}
 
-KEEPS_ROW = ("robots.txt disallows",)    # a cached reason that isn't a confirmed removal
-
 def scrape(key, f, cache, max_per_source, max_new, today):
     """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why", "card"?} is updated in place.
     status (for merge): complete - a complete refresh, so rows not in it can go; listed - every listing URL when
     the enumeration was checked and whole, else None; removed - URLs confirmed gone, sold, rented or commercial;
-    thin - URLs whose candidate is only a search card."""
+    thin - URLs whose candidate is only a search card or a stale detail."""
     cc, cf, rb, name, urls_fn, page_fn = SOURCES[key]
     rep = {"source": name, "country": cf, "enumerated": 0, "fetched": 0, "parsed": 0, "from_cache": 0,
            "skipped": Counter(), "errors": 0, "blocked": None, "mode": "detail", "complete": False}
@@ -712,15 +747,16 @@ def scrape(key, f, cache, max_per_source, max_new, today):
     else:
         status["listed"] = {u for u, _ in urls}
     rep["enumerated"] = len(urls)
-    todo = [u for u, lm in urls if u not in cache or stale(cache[u], lm, today)]
-    todo = set(sorted(todo, key=lambda u: u in cache)[:max_new])     # new URLs before stale ones
+    due = [u for u, lm in urls if u not in cache or stale(cache[u], lm, today)]
+    todo = set(sorted(due, key=lambda u: u in cache)[:max_new])     # new URLs before stale ones
+    pending = set(due)
     lastmods, fails = dict(urls), 0
     for u, lm in urls:
         if u not in todo or rep["mode"] != "detail": continue
         try:
             soup = f.get(u)
         except Disallowed:
-            cache[u] = entry(lm, today, "robots.txt disallows")
+            rep["skipped"]["robots.txt disallows"] += 1
             continue
         except Blocked as e:
             rep["blocked"] = str(e); log(f"  {name}: stopped, {e}")
@@ -740,7 +776,14 @@ def scrape(key, f, cache, max_per_source, max_new, today):
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
             rep["errors"] += 1; log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
+        if not isinstance(c, dict) and c not in REMOVALS:
+            rep["skipped"][c or "no price or location"] += 1
+            # Keep the last good detail and its old freshness markers. A first-time
+            # miss stays due, behind URLs we haven't tried yet.
+            if u not in cache: cache[u] = entry(lm, today, c)
+            continue
         cache[u] = entry(lm, today, c)
+        pending.remove(u)
     if rep["mode"] == "search fallback" and not rep["blocked"]:
         try:
             for u, c in pf_search(f, max_per_source).items():
@@ -751,19 +794,18 @@ def scrape(key, f, cache, max_per_source, max_new, today):
             rep["blocked"] = f"search fallback failed: {e}"; log(f"  {name}: {rep['blocked']}")
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
         for u in set(cache) - status["listed"]: del cache[u]
-    status["complete"] = rep["complete"] = (status["listed"] is not None and not rep["blocked"]
-                                            and all(u in cache for u, _ in urls))
+    status["complete"] = rep["complete"] = status["listed"] is not None and not rep["blocked"] and not pending
     out = []
     for u, _ in urls:
         e = cache.get(u)
         if e is None: continue
-        if e["at"] != today or u not in todo: rep["from_cache"] += 1
         if "c" in e:
+            if u not in todo or u in pending: rep["from_cache"] += 1
             out.append(e["c"])
-            if e.get("card"): status["thin"].add(u)
-        else:
+            if u in pending: status["thin"].add(u)
+        elif u not in pending or e.get("card"):
             rep["skipped"][e["why"]] += 1
-            if e["why"] not in KEEPS_ROW: status["removed"].add(u)
+            if u not in pending and e["why"] in REMOVALS: status["removed"].add(u)
     rep["parsed"] = len(out)
     rep["http"] = {str(k): v for k, v in sorted(f.stats.items(), key=str)}
     rep["skipped"] = dict(rep["skipped"])
@@ -774,16 +816,20 @@ def scrape(key, f, cache, max_per_source, max_new, today):
 
 def dedupe(cands):
     """[(key, candidate)] -> same list without repeats: within a source by listing id, across sources on
-    (type, price rounded to USD 1,000, area to 3 significant figures, town). Earlier entries win.
+    (country, type, price rounded to USD 1,000, area to 3 significant figures, town). Earlier entries win.
     Same-priced identical lots of one development at one agency are separate listings, so the second
     key only applies across sources."""
     seen_id, seen_kv, out = set(), {}, []
     for key, c in cands:
-        a = (key, str(c["id"]))
-        m2 = c.get("plot_m2") if c["tp"] == "land" else c.get("living_m2") or c.get("plot_m2")
-        b = (c["tp"], round(c["usd"], -3), float(f"{m2 or 0:.3g}"), norm(c.get("town")))
-        if a in seen_id or seen_kv.get(b, key) != key: continue
-        seen_id.add(a); seen_kv.setdefault(b, key); out.append((key, c))
+        ref = str(c.get("id") or "").strip()
+        if ref and (key, ref) in seen_id: continue
+        tp, usd, town = c.get("tp"), c.get("usd"), norm(c.get("town"))
+        m2 = c.get("plot_m2") if tp == "land" else c.get("living_m2") or c.get("plot_m2")
+        if ref and tp and town and usd and m2:
+            match = (SOURCES[key][1], tp, round(usd, -3), float(f"{m2:.3g}"), town)
+            if seen_kv.setdefault(match, key) != key: continue
+        if ref: seen_id.add((key, ref))
+        out.append((key, c))
     return out
 
 def to_row(key, c, today):
@@ -826,7 +872,7 @@ def merge(path, fresh, today, dest=None):
         new = {}
         for row in rows:
             prev = old.get(row["u"])
-            if prev and row["u"] in thin:          # a search card never replaces a held row
+            if prev and row["u"] in thin:          # a card or stale detail never replaces a held row
                 new[row["u"]] = prev; continue
             if prev:
                 row["first_seen"] = prev.get("first_seen") or today
@@ -877,6 +923,13 @@ def publish(listings, fresh, today):
         if os.path.exists(tmp): os.remove(tmp)
         if os.path.exists(tmp + ".tmp"): os.remove(tmp + ".tmp")
 
+def overlaps(a, b):
+    if os.path.realpath(a) == os.path.realpath(b): return True
+    try:
+        return os.path.samefile(a, b)  # hard links and case-insensitive filesystems
+    except FileNotFoundError:
+        return False
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--countries", default="pa,ni,vu,fj")
@@ -887,6 +940,10 @@ def main(argv=None):
     ap.add_argument("--listings", default=PATH)
     ap.add_argument("--cache", default=CACHE)
     a = ap.parse_args(argv)
+    if a.out and (overlaps(a.out, a.listings) or overlaps(a.out, a.cache)):
+        ap.error("--out must be separate from --listings and --cache")
+    if not a.dry_run and any(overlaps(a.listings, p) for p in (a.cache, a.cache + ".tmp")):
+        ap.error("--cache and its temporary file must be separate from --listings")
     want = {c.strip() for c in a.countries.split(",") if c.strip()}
     today = time.strftime("%Y-%m-%d")
     try:
@@ -900,7 +957,9 @@ def main(argv=None):
         got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), a.max_per_source,
                                                 a.max_per_source or a.max_new, today)
         cands += [(key, c) for c in got]
-    kept = dedupe(cands)
+    # A stale detail or fallback card cannot establish or lose a duplicate match.
+    kept = dedupe([(k, c) for k, c in cands if c["u"] not in status[k]["thin"]])
+    kept.extend((k, c) for k, c in cands if c["u"] in status[k]["thin"])
     if len(kept) < len(cands): log(f"  dropped {len(cands) - len(kept)} duplicate listings")
     kept_ids = {id(c) for _, c in kept}
     for key, c in cands:
