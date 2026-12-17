@@ -23,17 +23,22 @@ Writes onto each row:
   prom_m       elevation above the median of the surrounding 1.5 km
   pano_deg     degrees of horizon with an open, downhill sightline (mountain panorama)
   view_v       2 = computed with the coast-masked water rule (absent on older rows)
+  view_retry   retry an incomplete measurement or invalid legacy water claim
   view_score   0-100: max(water view, prominence/elevation/panorama) + listing text
                + photo reviews; flat lots (prom < 8 m) > 0.3 km from the sea cap at 35
 Usage: python3 scripts/viewshed.py [--missing|--rescore] [docs/listings.json] [docs/saved_plots.json]
-  --rescore  recompute view_score from stored fields only (no network); pre-fix flat-plain
-             rows (elev ≤ 2, prom ≤ 5, coast > 0.3 km) get their bogus water arc ignored
+  --rescore  recompute scores offline and withdraw invalid water claims until --missing succeeds
 """
-import io, json, math, os, re, subprocess, sys, threading
+import json, math, os, re, stat, subprocess, sys, tempfile, threading
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
+
+if __package__:
+    from .view_fields import VIEW_FIELDS
+else:
+    from view_fields import VIEW_FIELDS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.environ.get("DEM_CACHE", "/tmp/dem_cache")
@@ -64,9 +69,14 @@ def tile(x, y):
     p = tile_path(x, y)
     if not os.path.exists(p): download(k)
     try:
-        a = np.asarray(Image.open(p).convert("RGB"), dtype=np.float32)
+        with Image.open(p) as image:
+            if image.size != (256, 256): raise ValueError("Incomplete terrain tile")
+            a = np.asarray(image.convert("RGB"), dtype=np.float32)
         e = a[:, :, 0] * 256 + a[:, :, 1] + a[:, :, 2] / 256 - 32768
-    except Exception:
+    except (OSError, ValueError):
+        # A truncated image or an HTTP error body must not block the next download.
+        try: os.unlink(p)
+        except FileNotFoundError: pass
         e = None
     with _lock:
         _lru[k] = e
@@ -85,8 +95,9 @@ LAKES = []
 def load_lakes():
     p = os.path.join(ROOT, "scripts", "geo", "austria_lakes.json")
     if not os.path.exists(p): return
-    for L in json.load(open(p)):
-        LAKES.append({"name": L["name"], "pts": L["pts"], "hw": L.get("hw", 0)})
+    with open(p) as f:
+        LAKES[:] = json.load(f)
+    _masks.clear()
 
 _masks = {}
 def lake_level(L):
@@ -95,12 +106,13 @@ def lake_level(L):
         vals = []
         for la, lo in L["pts"][:: max(1, len(L["pts"]) // 30)]:
             fx, fy = tile_xy(la, lo); v = elev(fx, fy)
-            if v is not None: vals.append(v)
-        L["level"] = float(np.median(vals)) if vals else np.nan
+            if v is None: return None
+            vals.append(v)
+        L["level"] = float(np.median(vals))
     return L["level"]
 
 def lake_mask(x, y):
-    """Boolean 256×256 mask of lake pixels for tile (x, y), from the lake outlines
+    """256×256 water level mask of lake pixels for tile (x, y), from the lake outlines
     (polygons) and hand-drawn axes (polyline ± half-width). Cached per tile."""
     if (x, y) in _masks: return _masks[(x, y)]
     n = 2 ** Z
@@ -114,17 +126,17 @@ def lake_mask(x, y):
         P = np.array(L["pts"])                      # (lat, lon)
         if P[:, 1].max() < lo0 - .05 or P[:, 1].min() > lo1 + .05 or P[:, 0].max() < la0 - .05 or P[:, 0].min() > la1 + .05:
             continue
-        if L["hw"] > 0:                              # axis: within half-width of the polyline
+        if L.get("hw", 0) > 0:                       # axis: within half-width of the polyline
             kx = 111320 * np.cos(np.radians(LAT)); ky = 110540
             best = np.full(LAT.shape, 1e12)
             for (a0, b0), (a1, b1) in zip(P[:-1], P[1:]):
                 ax, ay = (b0 - LON) * kx, (a0 - LAT) * ky
                 bx, by = (b1 - LON) * kx, (a1 - LAT) * ky
                 vx, vy = bx - ax, by - ay
-                t = np.clip(-(ax * vx + ay * vy) / max(vx.max() ** 2 + vy.max() ** 2, 1e-9), 0, 1) if False else                     np.clip(-(ax * vx + ay * vy) / np.maximum(vx * vx + vy * vy, 1e-9), 0, 1)
+                t = np.clip(-(ax * vx + ay * vy) / np.maximum(vx * vx + vy * vy, 1e-9), 0, 1)
                 dx_, dy_ = ax + t * vx, ay + t * vy
                 best = np.minimum(best, dx_ * dx_ + dy_ * dy_)
-            mask[best <= (L["hw"] * 1000) ** 2] = lake_level(L)
+            inside = best <= (L["hw"] * 1000) ** 2
         else:                                        # polygon: even-odd ray casting
             inside = np.zeros(LAT.shape, dtype=bool)
             ys, xs = P[:, 0], P[:, 1]
@@ -134,7 +146,10 @@ def lake_mask(x, y):
                 cond = (LAT >= min(y0, y1)) & (LAT < max(y0, y1))
                 xint = x0 + (LAT - y0) * (x1 - x0) / (y1 - y0)
                 inside ^= cond & (LON < xint)
-            mask[inside] = lake_level(L)
+        if inside.any():
+            level = lake_level(L)
+            if level is None: return None
+            mask[inside] = level
     _masks[(x, y)] = mask
     return mask
 
@@ -173,14 +188,16 @@ def viewshed(lat, lon, cf, coast_km=None, elev_fn=None, mpp=None):
             d = s * step
             fx = fx0 + dx * s / 256; fy = fy0 + dy * s / 256
             e = elev_at(fx, fy)
-            if e is None: break
+            if e is None: return None
             if 1300 <= d <= 1600: ring.append(e)
             curv = d * d / (2 * 6371000) * 0.87
             ang = (e - curv - eye) / d
             water = e <= 0.5 and d >= land_r                       # flat land short of the coastline isn't sea
             if not water and use_lakes:
                 tx, ty = int(fx), int(fy)
-                lv = lake_mask(tx, ty)[min(255, int((fy - ty) * 256)), min(255, int((fx - tx) * 256))]
+                mask = lake_mask(tx, ty)
+                if mask is None: return None
+                lv = mask[min(255, int((fy - ty) * 256)), min(255, int((fx - tx) * 256))]
                 water = bool(lv == lv and abs(e - lv) < 2.0)      # inside the outline AND at the water's level
             visible = ang >= best - 1e-4
             if water and visible and not seen:
@@ -200,16 +217,22 @@ VIEW_WORDS = re.compile(r"sea view|ocean view|water view|views? of the|panoram|v
                         r"seeblick|bergblick|fernblick|海一望|海が見え|眺望|絶景|オーシャン|vue mer|vista al mar|vista mar|"
                         r"widok|tầm nhìn|วิวทะเล|sea-view|lake view|mountain view", re.I)
 
-VIEW_FIELDS = ("view_deg", "view_near_km", "elev_m", "prom_m", "pano_deg", "view_v")
 FLAT_PROM_M = 8          # below this the lot doesn't stand above its surroundings
 FLAT_CAP = 35            # flat, not beachfront: no real view whatever the broker says
 PERK_RE = re.compile(r"sea view|ocean view|lake view|Fuji|great view|panorama|waterfront", re.I)
 
-def stale_flat(v, coast_km):
-    """Stored pre-fix row on a flat plain whose water arc came from the old
-    `e <= 0.5` rule (bare-earth ~0-1 m inland read as sea): arc/near are junk."""
-    return bool(v and not v.get("view_v") and coast_km is not None and coast_km > 0.3
-                and v.get("elev_m") is not None and v["elev_m"] <= 2 and (v.get("prom_m") or 0) <= 5)
+def invalid_water(r, v=None):
+    """Legacy sea pixels on flat plains or closer than the coast need a new survey.
+    Austrian lake pixels were matched to lake outlines independently of the coast.
+    """
+    if v is None: v = r
+    if (v.get("view_v") or 0) >= VIEW_V or r.get("cf") == "Austria":
+        return False
+    coast = r.get("coast_km")
+    if coast is None or coast <= 0.3: return False
+    near = v.get("view_near_km")
+    flat = v.get("elev_m") is not None and v["elev_m"] <= 2 and (v.get("prom_m") or 0) <= 5
+    return (near is not None and near * 1000 < inland_m(coast)) or (flat and bool(v.get("view_deg")))
 
 def score(r, v, review):
     """0-100 from stored fields only (no network): the better of water view and
@@ -218,10 +241,8 @@ def score(r, v, review):
     wet = bool(v and v.get("elev_m") is not None and v["elev_m"] <= 0.5)   # pin lands in the water: arc/prominence unreliable
     if wet: v = dict(v, prom_m=0)
     water = terrain = 0.0
-    if v and not stale_flat(v, coast):
+    if v and not invalid_water(r, v):
         deg = v.get("view_deg") or 0; nk = v.get("view_near_km")
-        if nk is not None and not v.get("view_v") and nk * 1000 < inland_m(coast):
-            nk = None; deg = 0             # pre-fix "water" nearer than the coastline can be
         water = min(45, deg / 180 * 45)
         if nk is not None:
             water += 15 if nk <= 0.3 else 12 if nk <= 1 else 8 if nk <= 3 else 4
@@ -234,7 +255,7 @@ def score(r, v, review):
         terrain += min(35, pano / 240 * 35)
     s = min(80, max(water, terrain) + 0.4 * min(water, terrain))
     flat = bool(v and (v.get("prom_m") or 0) < FLAT_PROM_M and coast is not None and coast > 0.3
-                and not (r.get("cf") == "Austria" and v.get("view_near_km") is not None and not stale_flat(v, coast)))
+                and not (r.get("cf") == "Austria" and v.get("view_near_km") is not None))
     txt = " ".join([r.get("name") or "", " ".join(r.get("perks") or [])])
     if any(PERK_RE.search(p) for p in (r.get("perks") or [])):
         s += 5 if flat else 15         # a broker's 眺望 tag on a flat suburb is noise
@@ -248,32 +269,66 @@ def score(r, v, review):
     if r.get("loc_approx"): s = min(s, 55)          # can't trust a town-centre pin for a view claim
     return max(0, min(100, round(s)))
 
+def withdraw_water(r):
+    # The detail panel uses the presence of a score to show the water measurement.
+    for key in ("view_deg", "view_near_km", "view_score"):
+        r.pop(key, None)
+    r["view_retry"] = True
+
 def rescore_row(r, review=None):
     """Recompute view_score from the row's stored viewshed fields. No network."""
-    v = {k: r.get(k) for k in VIEW_FIELDS} if r.get("view_deg") is not None else None
-    if v and v["elev_m"] is not None and v["elev_m"] <= 0.5: r["prom_m"] = None
+    if invalid_water(r):
+        withdraw_water(r)
+        return None
+    if r.get("view_deg") is None:
+        r.pop("view_score", None)
+        return None
+    v = {k: r.get(k) for k in VIEW_FIELDS}
+    if v["elev_m"] is not None and v["elev_m"] <= 0.5: r["prom_m"] = None
     r["view_score"] = score(r, v, review)
     return r["view_score"]
 
+def write_rows(path, rows):
+    """Publish only after the full JSON file has been written and closed."""
+    formatting = {"separators": (",", ":")} if os.fspath(path).endswith("listings.json") else {"indent": 4}
+    tmp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=os.path.dirname(path), delete=False)
+    try:
+        with tmp:
+            json.dump(rows, tmp, ensure_ascii=False, **formatting)
+        os.chmod(tmp.name, stat.S_IMODE(os.stat(path).st_mode))
+        os.replace(tmp.name, path)
+    except BaseException:
+        os.unlink(tmp.name)
+        raise
+
+def candidate(r):
+    if r.get("lat") is None or r.get("lon") is None: return False
+    if r.get("view_retry") or invalid_water(r): return True
+    if MISSING and r.get("view_deg") is not None: return False
+    if r.get("tp") in ("apartment", "abandoned_ski", "penthouse"): return False
+    c = r.get("coast_km")
+    return (c is not None and c <= 8) or r.get("cf") == "Austria" or \
+           (r.get("ski_km") is not None and r["ski_km"] <= 10) or r.get("user_added")
+
 def main(files):
-    load_lakes()
+    if not RESCORE:
+        load_lakes()
+        # Cache failed downloads only within one run, to avoid repeated requests per pin.
+        with _lock:
+            for key in [k for k, value in _lru.items() if value is None]:
+                del _lru[key]
     reviews = {}
     rp = os.path.join(ROOT, "docs", "reviews.json")
-    if os.path.exists(rp): reviews = json.load(open(rp)).get("reviews", {})
+    if os.path.exists(rp):
+        with open(rp) as source: reviews = json.load(source).get("reviews", {})
     for f in files:
-        d = json.load(open(f))
-        def cand(r):
-            if r.get("tp") in ("apartment", "abandoned_ski", "penthouse") or r.get("lat") is None: return False
-            c = r.get("coast_km")
-            return (c is not None and c <= 8) or r.get("cf") == "Austria" or \
-                   (r.get("ski_km") is not None and r["ski_km"] <= 10) or r.get("user_added")
-        rows = [r for r in d if cand(r) and not (MISSING and r.get("view_deg") is not None)]
+        with open(f) as source: d = json.load(source)
         if RESCORE:    # recompute view_score from stored viewshed fields (after score() tweaks / new reviews), offline
-            rows = [r for r in d if cand(r) or r.get("view_deg") is not None or r.get("view_score") is not None]
+            rows = [r for r in d if r.get("view_deg") is not None or r.get("view_score") is not None or r.get("view_near_km") is not None]
             for r in rows: rescore_row(r, reviews.get(r.get("u")))
-            json.dump(d, open(f, "w"), separators=(",", ":"), ensure_ascii=False) if f.endswith("listings.json") \
-                else json.dump(d, open(f, "w"), ensure_ascii=False, indent=4)
+            write_rows(f, d)
             print(f"{f}: rescored {len(rows)}", file=sys.stderr); continue
+        rows = [r for r in d if candidate(r)]
         # pre-download every tile the sight lines can touch (parallel), then work tile-by-tile
         need = set()
         for r in rows:
@@ -286,24 +341,30 @@ def main(files):
             for i, _ in enumerate(ex.map(download, need), 1):
                 if i % 500 == 0: print(f"  tiles {i}/{len(need)}", file=sys.stderr)
         rows.sort(key=lambda r: tuple(int(c) for c in tile_xy(r["lat"], r["lon"])))
-        done = 0
+        measured = []
         for r in rows:
             v = viewshed(r["lat"], r["lon"], r.get("cf"), r.get("coast_km"))
-            if v: r.update(v)
+            if v is None:
+                if invalid_water(r):
+                    withdraw_water(r)
+                elif r.get("view_deg") is not None:
+                    r["view_retry"] = True
+                continue
+            r.update(v)
+            r.pop("view_retry", None)
             r["view_score"] = score(r, v, reviews.get(r.get("u")))
-            done += 1
-            if done % 1000 == 0: print(f"  viewshed {done}/{len(rows)}", file=sys.stderr)
-        json.dump(d, open(f, "w"), separators=(",", ":"), ensure_ascii=False) if f.endswith("listings.json") \
-            else json.dump(d, open(f, "w"), ensure_ascii=False, indent=4)
-        top = sorted(rows, key=lambda r: -r.get("view_score", 0))[:8]
-        print(f"{f}: view_score set on {len(rows)} rows; top:", file=sys.stderr)
+            measured.append(r)
+            if len(measured) % 1000 == 0: print(f"  viewshed {len(measured)}/{len(rows)}", file=sys.stderr)
+        write_rows(f, d)
+        top = sorted(measured, key=lambda r: -r["view_score"])[:8]
+        print(f"{f}: view_score set on {len(measured)}/{len(rows)} rows; top:", file=sys.stderr)
         for r in top:
             print(f"   {r.get('view_score'):3} {r.get('code','')} {r.get('cf')}/{r.get('rg')} "
                   f"{r.get('view_deg')}° water · near {r.get('view_near_km')} km · +{r.get('prom_m')} m · "
                   f"{r.get('pano_deg')}° panorama", file=sys.stderr)
 
 RESCORE = "--rescore" in sys.argv
-MISSING = "--missing" in sys.argv    # only rows that have no viewshed yet (daily refresh)
+MISSING = "--missing" in sys.argv    # new rows and pending retries
 if __name__ == "__main__":
     sys.argv = [a for a in sys.argv if a not in ("--rescore", "--missing")]
     main(sys.argv[1:] or [os.path.join(ROOT, "docs", "saved_plots.json"), os.path.join(ROOT, "docs", "listings.json")])

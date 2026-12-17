@@ -19,6 +19,11 @@ import json, os, re, subprocess, sys, time
 import requests
 from bs4 import BeautifulSoup
 
+if __package__:
+    from .view_fields import VIEW_CARRY
+else:
+    from view_fields import VIEW_CARRY
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 BASE = "https://www.gate-away.com"
@@ -43,8 +48,8 @@ TOWNS = {
 }
 HOMES = {"house", "detached house", "semi-detached house", "terraced house", "top-to-bottom house",
          "villa", "chalet", "country house", "farmhouse", "cottage", "maso", "townhouse"}
-CARRY = ("view_deg", "view_near_km", "elev_m", "prom_m", "view_score", "v", "first_seen", "price_drops", "total_drop_pct",
-         "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
+CARRY = VIEW_CARRY + ("v", "first_seen", "price_drops", "total_drop_pct",
+                      "distress", "distress_breakdown", "code", "warn", "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = ("Italy: non-EU buyers should check reciprocity and residency rules with a notary. "
            "Confirm local planning permission and any primary-residence restrictions before buying.")
 
