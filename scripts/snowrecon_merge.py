@@ -271,7 +271,7 @@ def load_decks(published_ids):
             sys.exit(f"refusing deck row: {pid} has a price")
         if r.get("rb") != SRC:
             sys.exit(f"refusing deck row: {pid} must use {SRC}")
-        if r.get("deck") not in ("north44", "multiparcel"):
+        if r.get("deck") not in ("north44", "multiparcel", "snowrecon-rankoshi"):
             sys.exit(f"refusing deck row: {pid} has deck {r.get('deck')!r}")
         if r.get("cf") != "Japan":
             sys.exit(f"refusing deck row: {pid} is not a Japan card")
@@ -293,7 +293,8 @@ def load_decks(published_ids):
             "snowrecon_decks.json and not listed in retire: "
             + ", ".join(sorted(dropped))
         )
-    rows.sort(key=lambda r: (0 if r["deck"] == "north44" else 1, r.get("deck_rank") or 0))
+    order = {"north44": 0, "multiparcel": 1, "snowrecon-rankoshi": 2}
+    rows.sort(key=lambda r: (order[r["deck"]], r.get("deck_rank") or 0))
     return rows
 
 
@@ -322,7 +323,7 @@ def main():
     published = [
         (raw, obj)
         for raw, obj in objs
-        if is_snow(obj) and obj.get("deck") in ("north44", "multiparcel")
+        if is_snow(obj) and obj.get("deck") in ("north44", "multiparcel", "snowrecon-rankoshi")
     ]
     published_ids = {obj.get("snowrecon_id") for _, obj in published if obj.get("snowrecon_id")}
     decks = load_decks(published_ids)
