@@ -182,7 +182,7 @@ class ItalyTest(unittest.TestCase):
         self.assertEqual(len(mine), 22)
         self.assertEqual(mine[held["u"]], held)
 
-    def test_pagination_reset_keeps_town_and_continues(self):
+    def test_pagination_reset_upserts_town_and_continues(self):
         # Castellamonte: 25 advertised, then page 3 says 23 and points back to page 2.
         held = old_row(TOWN_A, 100)
         self.write([held])
@@ -190,21 +190,60 @@ class ItalyTest(unittest.TestCase):
         reset = search(TOWN_A, chalets(TOWN_A, [26]), 23, page=1, pages=2)
         site = Site(towns, pages={(TOWN_A, 3): reset})
         mine, _ = self.run_site(site)
+        expected = {URL + str(i) for i in [*range(1, 25), 26]} | {held["u"], f"{it.BASE}/{TOWN_B}/id/50"}
+        self.assertEqual(set(mine), expected)
+        self.assertEqual(mine[held["u"]], held)
+
+        # Turin: a wrap back to page 1 while the count grows is the same quirk.
+        grown = search(TOWN_A, chalets(TOWN_A, [25]), 27, page=1, pages=3)
+        mine, _ = self.run_site(Site(towns, pages={(TOWN_A, 3): grown}))
+        self.assertEqual(mine[held["u"]], held)
+        self.assertIn(URL + "25", mine)
+
+        # A next link anywhere else is still a hard error that keeps the town's rows.
+        self.write([held])
+        jump = soup(str(search(TOWN_A, chalets(TOWN_A, range(13, 25)), 25, page=2, pages=3))
+                    .replace("?pag=3", "?pag=7"))
+        mine, _ = self.run_site(Site(towns, pages={(TOWN_A, 2): jump}), code=2)
         self.assertEqual(set(mine), {held["u"], f"{it.BASE}/{TOWN_B}/id/50"})
-        self.assertEqual(mine[held["u"]], held)
-        self.assertNotIn(URL + "1", site.calls)
 
-        # A backward link with no drop in the count is still a hard error.
-        broken = search(TOWN_A, chalets(TOWN_A, [25]), 25, page=1, pages=3)
-        mine, _ = self.run_site(Site(towns, pages={(TOWN_A, 3): broken}), code=2)
-        self.assertEqual(mine[held["u"]], held)
+    def test_drifting_count_outruns_page_limit(self):
+        # Page 1 advertises 13 (two pages, limit 3); later pages keep linking onward.
+        held = old_row(TOWN_A, 100)
+        self.write([held])
+        towns = {TOWN_A: (chalets(TOWN_A, range(1, 49)), 13)}
+        mine, _ = self.run_site(Site(towns))
+        self.assertEqual(set(mine), {URL + str(i) for i in range(1, 37)} | {held["u"]})
+        # An explicit diagnostic page limit is still incomplete.
+        self.run_site(Site(towns), code=2, max_pages=2)
 
-    def test_repeated_pagination_resets_fail(self):
-        towns = {t: (chalets(t, range(1, 26)), 25) for t in (TOWN_A, TOWN_B)}
-        pages = {(t, 3): search(t, chalets(t, [1]), 23, page=1, pages=2) for t in towns}
-        towns[f"{PROV}/gamma"] = (chalets("gamma", [50]), 1)
-        mine, _ = self.run_site(Site(towns, pages=pages), code=2)
-        self.assertEqual(list(mine), [f"{it.BASE}/{PROV}/gamma/id/50"])
+    def test_many_unstable_towns_fail(self):
+        names = ["alpha", "beta", "gamma", "delta"]
+        towns = {f"{PROV}/{t}": (chalets(f"{PROV}/{t}", range(k * 100, k * 100 + 25)), 25)
+                 for k, t in enumerate(names, 1)}
+        pages = {(t, 3): search(t, towns[t][0][:1], 23, page=1, pages=2) for t in towns}
+        self.run_site(Site(dict(list(towns.items())[:2]), pages=pages))      # two: tolerated
+        mine, _ = self.run_site(Site(towns, pages=pages), code=2)          # four of four: broken
+        self.assertEqual(len(mine), 4 * 24)                                 # still upserted
+
+    def test_overlap_reset_and_budget_stop_exit_cleanly(self):
+        # The 2026-12-18 12:00 ICT run: a reset town, an overlap town and a wrapped town,
+        # then the time budget ends the run. New rows are kept and the exit is clean.
+        names = ["castellamonte", "cuorgne", "turin", "zz-unvisited"]
+        t = {n: f"{PROV}/{n}" for n in names}
+        held = old_row(t["zz-unvisited"], 500)
+        self.write([held])
+        towns = {t["castellamonte"]: (chalets(t["castellamonte"], range(1, 26)), 25),
+                 t["cuorgne"]: (chalets(t["cuorgne"], list(range(101, 113)) + [110, 111, 112, 113, 114]), 17),
+                 t["turin"]: (chalets(t["turin"], range(201, 261)), 50),
+                 t["zz-unvisited"]: (chalets(t["zz-unvisited"], [1]), 1)}
+        pages = {(t["castellamonte"], 3): search(t["castellamonte"], chalets(t["castellamonte"], [1]), 23, 1, 2),
+                 (t["turin"], 4): search(t["turin"], chalets(t["turin"], [299]), 58, 1, 5)}
+        with patch.object(it.time, "time", side_effect=[0, 1, 2, 3, 601]):
+            mine, _ = self.run_site(Site(towns, pages=pages), budget_minutes=10)
+        count = lambda n: sum(1 for u in mine if f"/{n}/" in u)
+        self.assertEqual((count("castellamonte"), count("cuorgne"), count("turin")), (24, 14, 37))
+        self.assertEqual(mine[held["u"]], held)
 
     def test_failed_town_keeps_rows(self):
         self.write([old_row(TOWN_A, 1), old_row(TOWN_B, 2)])
