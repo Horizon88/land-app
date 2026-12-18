@@ -139,15 +139,18 @@
         "added": "2026-08-27",
         "xref_url": "https://www.facebook.com/photo/?fbid=27954154180885633&set=pcb.4670486556515209",
         "xref_note": "Part of a ฿120M Facebook assembly listing (Khao Thong)",
-        "view_deg": 175,
-        "view_near_km": 0.23,
         "elev_m": 67,
-        "prom_m": 57,
-        "view_score": 66,
+        "prom_m": 59,
         "pressure": 6,
         "pressure_why": [
             "10% of the area's price per m²"
-        ]
+        ],
+        "view_deg": 160,
+        "view_near_km": 0.53,
+        "pano_deg": 0,
+        "relief_m": 408,
+        "view_v": 3,
+        "view_score": 58
     },
     {
         "tp": "land",
@@ -185,7 +188,7 @@
         "view_near_km": 0.45,
         "elev_m": 58,
         "prom_m": 47,
-        "view_score": 60,
+        "view_score": 64,
         "pressure": 6,
         "pressure_why": [
             "9% of the area's price per m²"
@@ -227,7 +230,7 @@
         "view_near_km": 0.53,
         "elev_m": 67,
         "prom_m": 53,
-        "view_score": 54,
+        "view_score": 58,
         "pressure": 6,
         "pressure_why": [
             "4% of the area's price per m²"
@@ -269,7 +272,7 @@
         "view_near_km": 0.68,
         "elev_m": 110,
         "prom_m": 91,
-        "view_score": 57,
+        "view_score": 65,
         "pressure": 6,
         "pressure_why": [
             "4% of the area's price per m²"
@@ -310,13 +313,16 @@
         "for_rent": true,
         "for_sale": true,
         "note": "Built 6-bed/7-bath villa (1,320 m² indoor) on 1,566 m² (0.98 rai) at Cape Yamu, private beach + Yamu pier, elevated sea views over Phang Nga bay. Price is for the built villa — land $/m² is not comparable to raw-land comps.",
-        "view_deg": 360,
-        "view_near_km": 0.08,
         "elev_m": 0,
         "prom_m": 0,
-        "view_score": 75,
         "pressure": 0,
-        "pressure_why": []
+        "pressure_why": [],
+        "view_deg": 325,
+        "view_near_km": 1.29,
+        "pano_deg": 0,
+        "relief_m": 24,
+        "view_v": 3,
+        "view_score": 35
     },
     {
         "tp": "house",
@@ -440,7 +446,7 @@
         "view_near_km": 0.7,
         "elev_m": 90,
         "prom_m": 15,
-        "view_score": 53
+        "view_score": 54
     },
     {
         "code": "FR-65SBWC",
@@ -492,7 +498,7 @@
         "view_near_km": null,
         "elev_m": 44,
         "prom_m": 5,
-        "view_score": 0,
+        "view_score": 1,
         "coast_km": null,
         "ski_km": null,
         "ski_r": ""
@@ -620,7 +626,7 @@
         "view_near_km": null,
         "elev_m": 55,
         "prom_m": 7,
-        "view_score": 0,
+        "view_score": 2,
         "coast_km": null,
         "ski_km": null,
         "ski_r": ""
@@ -799,7 +805,7 @@
         "view_near_km": 1.35,
         "elev_m": 68,
         "prom_m": 31,
-        "view_score": 71,
+        "view_score": 73,
         "ski_km": null,
         "ski_r": ""
     },
@@ -864,7 +870,7 @@
         "view_near_km": null,
         "elev_m": 1710,
         "prom_m": -269,
-        "view_score": 10,
+        "view_score": 13,
         "coast_km": null,
         "ski_lifts": 7
     },
@@ -979,13 +985,16 @@
         ],
         "foreign_note": "Fiji: foreigners can buy freehold outside town boundaries; stamp duty abolished in 2020; 10% CGT on sale.",
         "source": "Bayleys Fiji · Sapna Vithal (Nadi) · listing 5000415 · Instagram @igmansions (listed by @adambrawer)",
-        "view_deg": 300,
-        "view_near_km": 0.29,
         "elev_m": 82,
         "prom_m": 82,
-        "view_score": 76,
         "ski_km": null,
-        "ski_r": ""
+        "ski_r": "",
+        "view_deg": 300,
+        "view_near_km": 0.51,
+        "pano_deg": 0,
+        "relief_m": 95,
+        "view_v": 3,
+        "view_score": 73
     },
     {
         "code": "JP-G8VV3Q",
@@ -1190,11 +1199,14 @@
         ],
         "foreign_note": "Japan: no restriction on foreign buyers owning land or houses.",
         "source": "SUUMO · 伊豆太陽ホーム(株)熱海支店, 0120-860679 (agent 青野哲也) · Instagram @japanhomehoshi",
-        "view_deg": 5,
-        "view_near_km": 6.38,
         "elev_m": 227,
         "prom_m": -142,
-        "view_score": 21
+        "view_deg": 5,
+        "view_near_km": 6.38,
+        "pano_deg": 10,
+        "relief_m": 401,
+        "view_v": 3,
+        "view_score": 22
     },
     {
         "code": "US-H6VH5P",
@@ -1289,10 +1301,13 @@
         ],
         "foreign_note": "Belize: foreigners can own freehold land like citizens; transfer tax ~8% for non-citizens.",
         "source": "Instagram @privateislandsinc · Vista Real Estate BILIS1385 (Hugo Moguel, +501 610-1404, findyours@vistabelize.com)",
-        "view_deg": 360,
-        "view_near_km": 0.66,
         "elev_m": 6,
         "prom_m": 8,
+        "view_deg": 360,
+        "view_near_km": 0.66,
+        "pano_deg": 0,
+        "relief_m": 9,
+        "view_v": 3,
         "view_score": 63
     },
     {
@@ -1354,7 +1369,7 @@
         "view_near_km": null,
         "elev_m": 2729,
         "prom_m": 4,
-        "view_score": 0
+        "view_score": 11
     },
     {
         "code": "GB-DCYXF3",
@@ -1406,10 +1421,13 @@
             "a working estate business with tenants and staff, and a listed building with costly upkeep"
         ],
         "source": "Instagram @mega_mansions · Savills Edinburgh EDR240042",
-        "view_deg": 90,
-        "view_near_km": 1.68,
         "elev_m": 32,
         "prom_m": 2,
+        "view_deg": 90,
+        "view_near_km": 1.68,
+        "pano_deg": 0,
+        "relief_m": 114,
+        "view_v": 3,
         "view_score": 36
     },
     {
@@ -1461,11 +1479,14 @@
         ],
         "foreign_note": "New Zealand: overseas persons generally can't buy residential land without Overseas Investment Office consent (NZ/Australian citizens and NZ residence-class visa holders are exempt). No stamp duty; no general capital gains tax (bright-line test applies to quick resales).",
         "source": "Instagram @oneroofnz · Bayleys Marlborough #4137301 (agent Jeremy Ryan, 021 485 565) · @thepoint_blackwoodbay",
-        "view_deg": 215,
-        "view_near_km": 0.17,
         "elev_m": 28,
         "prom_m": 24,
-        "view_score": 80
+        "view_deg": 95,
+        "view_near_km": 0.52,
+        "pano_deg": 0,
+        "relief_m": 242,
+        "view_v": 3,
+        "view_score": 55
     },
     {
         "code": "JP-CA84DT",
@@ -1521,11 +1542,14 @@
         ],
         "foreign_note": "Japan: no restrictions on foreign ownership of land or houses.",
         "source": "Mokomoko (ex-AkiyaMart), seen on Instagram @mokomoko.japan",
-        "view_deg": 25,
-        "view_near_km": 1.56,
         "elev_m": 108,
         "prom_m": -30,
-        "view_score": 29
+        "view_deg": 25,
+        "view_near_km": 1.56,
+        "pano_deg": 45,
+        "relief_m": 260,
+        "view_v": 3,
+        "view_score": 32
     },
     {
         "code": "BL-E0RXDP",
@@ -1578,10 +1602,13 @@
         ],
         "foreign_note": "Saint-Barthélemy (French overseas collectivity): no restrictions on foreign buyers.",
         "source": "Barnes St-Barth, seen on Instagram @barnesrealty",
-        "view_deg": 180,
-        "view_near_km": 1.96,
         "elev_m": 177,
         "prom_m": 169,
+        "view_deg": 180,
+        "view_near_km": 1.96,
+        "pano_deg": 185,
+        "relief_m": 199,
+        "view_v": 3,
         "view_score": 55
     },
     {
@@ -1635,7 +1662,7 @@
         "view_near_km": null,
         "elev_m": 1659,
         "prom_m": -54,
-        "view_score": 0
+        "view_score": 10
     },
     {
         "code": "TH-SSKY0K",
@@ -1688,7 +1715,7 @@
         "view_deg": 145,
         "view_near_km": 0.75,
         "prom_m": 215,
-        "view_score": 74
+        "view_score": 96
     },
     {
         "code": "JP-98D9KM",
@@ -1835,7 +1862,7 @@
         "view_near_km": null,
         "elev_m": 214,
         "prom_m": 46,
-        "view_score": 7
+        "view_score": 26
     },
     {
         "code": "JP-ZE27KF",
@@ -1908,7 +1935,7 @@
         "view_near_km": null,
         "elev_m": 686,
         "prom_m": -79,
-        "view_score": 0
+        "view_score": 4
     },
     {
         "code": "JP-AW1X01",
@@ -1979,7 +2006,7 @@
         "view_near_km": null,
         "elev_m": 1251,
         "prom_m": -24,
-        "view_score": 0
+        "view_score": 7
     },
     {
         "code": "JP-7SZB9S",
@@ -2119,7 +2146,7 @@
         "view_near_km": null,
         "elev_m": 66,
         "prom_m": 5,
-        "view_score": 0
+        "view_score": 1
     },
     {
         "code": "FJ-15K9R3",
@@ -2248,9 +2275,12 @@
             "listed by 2 agencies",
             "25% of the area's price per m²"
         ],
-        "view_deg": 185,
-        "view_near_km": 0.08,
         "prom_m": 3,
+        "view_deg": 180,
+        "view_near_km": 0.3,
+        "pano_deg": 0,
+        "relief_m": 57,
+        "view_v": 3,
         "view_score": 66
     },
     {
@@ -2307,10 +2337,13 @@
         "pressure_why": [
             "listed by 2 agencies"
         ],
-        "view_deg": 270,
-        "view_near_km": 0.23,
         "elev_m": 90,
         "prom_m": 90,
+        "view_deg": 270,
+        "view_near_km": 0.23,
+        "pano_deg": 10,
+        "relief_m": 124,
+        "view_v": 3,
         "view_score": 55
     },
     {
@@ -2358,10 +2391,13 @@
         "source": "Facebook group post 3221304194886977 (shared by family 2026-12-16), checked 2026-12-16",
         "pressure": 0,
         "pressure_why": [],
-        "view_deg": 55,
-        "view_near_km": 2.19,
         "elev_m": 37,
         "prom_m": -74,
-        "view_score": 38
+        "view_deg": 55,
+        "view_near_km": 3.47,
+        "pano_deg": 0,
+        "relief_m": 366,
+        "view_v": 3,
+        "view_score": 34
     }
 ]

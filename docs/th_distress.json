@@ -1,33 +1,33 @@
 {
  "generated": "2026-12-18",
  "counts": {
-  "thai_rows": 15747,
-  "npa_rows": 4519,
-  "score_ge_30": 4606,
-  "score_ge_50": 1714,
+  "thai_rows": 15850,
+  "npa_rows": 4614,
+  "score_ge_30": 4701,
+  "score_ge_50": 1771,
   "score_ge_70": 78,
   "by_province": {
-   "Nakhon Ratchasima": 682,
-   "Bangkok": 517,
+   "Nakhon Ratchasima": 683,
+   "Bangkok": 558,
    "Songkhla": 364,
-   "Samut Prakan": 281,
+   "Samut Prakan": 283,
    "Lamphun": 191,
-   "Chiang Mai": 181,
-   "Pathum Thani": 154,
+   "Chiang Mai": 182,
+   "Pathum Thani": 156,
    "Phitsanulok": 147,
-   "Lampang": 140,
-   "Rayong": 137,
-   "Ayutthaya": 125,
-   "Phetchabun": 114,
-   "Prachuap Khiri Khan": 101,
-   "Chonburi": 98,
+   "Lampang": 142,
+   "Rayong": 141,
+   "Ayutthaya": 126,
+   "Phetchabun": 117,
+   "Prachuap Khiri Khan": 103,
+   "Chonburi": 100,
    "Khon Kaen": 81,
    "Narathiwat": 73,
-   "Phetchaburi": 71,
+   "Phetchaburi": 72,
+   "Nonthaburi": 69,
    "Lopburi": 67,
+   "Chaiyaphum": 61,
    "Saraburi": 58,
-   "Nonthaburi": 56,
-   "Chaiyaphum": 47,
    "Ubon Ratchathani": 47,
    "Udon Thani": 46,
    "Nakhon Nayok": 45,
@@ -36,8 +36,8 @@
    "Surat Thani": 39,
    "Phuket": 37,
    "Kanchanaburi": 37,
-   "Nakhon Si Thammarat": 35,
    "Suphan Buri": 35,
+   "Nakhon Si Thammarat": 35,
    "Sakon Nakhon": 33,
    "Chiang Rai": 30,
    "Krabi": 27,
@@ -47,35 +47,35 @@
    "Nakhon Sawan": 22,
    "Roi Et": 21,
    "Samut Sakhon": 20,
-   "Ratchaburi": 16,
+   "Ratchaburi": 18,
    "Chai Nat": 15,
    "Pattani": 15,
+   "Chanthaburi": 15,
    "Kalasin": 14,
-   "Chanthaburi": 14,
-   "Sa Kaeo": 11,
+   "Sa Kaeo": 13,
+   "Tak": 11,
    "Phayao": 11,
    "Kamphaeng Phet": 10,
    "Prachin Buri": 10,
-   "Tak": 10,
    "Yasothon": 10,
    "Phang Nga": 9,
    "Satun": 9,
    "Bueng Kan": 9,
    "Surin": 9,
    "Phichit": 8,
-   "Trang": 8,
    "Loei": 8,
+   "Trang": 8,
    "Phatthalung": 8,
    "Nakhon Phanom": 7,
    "Sukhothai": 7,
    "Samut Songkhram": 6,
    "Nong Bua Lamphu": 6,
-   "Uttaradit": 5,
    "Amnat Charoen": 5,
+   "Uttaradit": 5,
    "Sing Buri": 5,
-   "Chumphon": 5,
-   "Phrae": 5,
    "Si Sa Ket": 5,
+   "Phrae": 5,
+   "Chumphon": 5,
    "Trat": 3,
    "Ang Thong": 3,
    "Yala": 2,
@@ -89,9 +89,9 @@
   },
   "by_source": {
    "src:bam": 3231,
-   "src:sam-npa": 1280,
+   "src:sam-npa": 1373,
    "src:propertyhub-th": 71,
-   "src:ghb-npa": 8,
+   "src:ghb-npa": 10,
    "src:bkk-rooftop": 6,
    "src:dotproperty": 4,
    "src:fazwaz-southth": 3,
@@ -99,8 +99,8 @@
    "src:teedin108_th": 1
   },
   "by_reason": {
-   "NPA / AMC origin": 4520,
-   "below province median": 1755,
+   "NPA / AMC origin": 4615,
+   "below province median": 1806,
    "below appraisal": 558,
    "stale on market": 70,
    "urgent-sale keywords": 24,
@@ -108,9 +108,9 @@
    "repeated price cuts": 2
   },
   "by_distress_type": {
-   "amc_npa": 4511,
+   "amc_npa": 4604,
    "listing": 87,
-   "bank_npa": 8
+   "bank_npa": 10
   }
  },
  "top": [
@@ -146,7 +146,7 @@
      15
     ],
     [
-     "14% of Chiang Mai median THB/rai (667 comps)",
+     "14% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -183,7 +183,7 @@
      15
     ],
     [
-     "35% of Chiang Mai median THB/rai (667 comps)",
+     "35% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -220,7 +220,7 @@
      15
     ],
     [
-     "35% of Chiang Mai median THB/rai (667 comps)",
+     "35% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -257,7 +257,7 @@
      10
     ],
     [
-     "6% of Chiang Mai median THB/rai (667 comps)",
+     "6% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -294,7 +294,7 @@
      10
     ],
     [
-     "11% of Ayutthaya median THB/rai (125 comps)",
+     "11% of Ayutthaya median THB/rai (126 comps)",
      20
     ]
    ]
@@ -368,7 +368,7 @@
      10
     ],
     [
-     "6% of Chiang Mai median THB/rai (667 comps)",
+     "6% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -405,7 +405,7 @@
      10
     ],
     [
-     "6% of Chiang Mai median THB/rai (667 comps)",
+     "6% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -442,7 +442,7 @@
      10
     ],
     [
-     "11% of Ayutthaya median THB/rai (125 comps)",
+     "11% of Ayutthaya median THB/rai (126 comps)",
      20
     ]
    ]
@@ -479,7 +479,7 @@
      10
     ],
     [
-     "10% of Chiang Mai median THB/rai (667 comps)",
+     "10% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -516,44 +516,7 @@
      10
     ],
     [
-     "13% of Ayutthaya median THB/rai (125 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/24717",
-   "name": "ที่ดินเปล่า โครงการบาโคนีฮิลล์ เชียงราย",
-   "rg": "Chiang Rai",
-   "a": "แม่สรวย",
-   "tp": "land",
-   "usd": 11111,
-   "lp": "400000",
-   "cur": "THB",
-   "m2": 1940,
-   "rai": 1.21,
-   "baht_rai": 329897,
-   "lat": 19.65843,
-   "lon": 99.51119,
-   "code": "TH-3ENY9K",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 510000,
-   "discount_pct": 21.6,
-   "distress": 70,
-   "th_distress_score": 70,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "21.6% below appraisal",
-     10
-    ],
-    [
-     "13% of Chiang Rai median THB/rai (303 comps)",
+     "13% of Ayutthaya median THB/rai (126 comps)",
      20
     ]
    ]
@@ -596,6 +559,43 @@
    ]
   },
   {
+   "u": "https://www.bam.co.th/th/npa/property/24717",
+   "name": "ที่ดินเปล่า โครงการบาโคนีฮิลล์ เชียงราย",
+   "rg": "Chiang Rai",
+   "a": "แม่สรวย",
+   "tp": "land",
+   "usd": 11111,
+   "lp": "400000",
+   "cur": "THB",
+   "m2": 1940,
+   "rai": 1.21,
+   "baht_rai": 329897,
+   "lat": 19.65843,
+   "lon": 99.51119,
+   "code": "TH-3ENY9K",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 510000,
+   "discount_pct": 21.6,
+   "distress": 70,
+   "th_distress_score": 70,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "21.6% below appraisal",
+     10
+    ],
+    [
+     "13% of Chiang Rai median THB/rai (303 comps)",
+     20
+    ]
+   ]
+  },
+  {
    "u": "https://www.bam.co.th/th/npa/property/16572",
    "name": "ที่ดินเปล่า โครงการอินทนนท์ไฮแลนด์ เชียงใหม่",
    "rg": "Chiang Mai",
@@ -627,7 +627,7 @@
      10
     ],
     [
-     "20% of Chiang Mai median THB/rai (667 comps)",
+     "20% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -664,7 +664,7 @@
      10
     ],
     [
-     "9% of Chiang Mai median THB/rai (667 comps)",
+     "9% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -738,7 +738,7 @@
      10
     ],
     [
-     "20% of Chiang Mai median THB/rai (667 comps)",
+     "20% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -812,7 +812,7 @@
      10
     ],
     [
-     "8% of Chiang Mai median THB/rai (667 comps)",
+     "8% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -849,7 +849,7 @@
      10
     ],
     [
-     "19% of Chiang Mai median THB/rai (667 comps)",
+     "19% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -923,44 +923,7 @@
      10
     ],
     [
-     "8% of Chiang Mai median THB/rai (667 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/13103",
-   "name": "ที่ดินเปล่า โครงการรอยัลปิง เชียงใหม่",
-   "rg": "Chiang Mai",
-   "a": "แม่แตง",
-   "tp": "land",
-   "usd": 17778,
-   "lp": "640000",
-   "cur": "THB",
-   "m2": 1768,
-   "rai": 1.1,
-   "baht_rai": 579186,
-   "lat": 19.21253,
-   "lon": 98.97286,
-   "code": "TH-5ZCK9N",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 929000,
-   "discount_pct": 31.1,
-   "distress": 70,
-   "th_distress_score": 70,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "31.1% below appraisal",
-     10
-    ],
-    [
-     "19% of Chiang Mai median THB/rai (667 comps)",
+     "8% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1003,6 +966,43 @@
    ]
   },
   {
+   "u": "https://www.bam.co.th/th/npa/property/13103",
+   "name": "ที่ดินเปล่า โครงการรอยัลปิง เชียงใหม่",
+   "rg": "Chiang Mai",
+   "a": "แม่แตง",
+   "tp": "land",
+   "usd": 17778,
+   "lp": "640000",
+   "cur": "THB",
+   "m2": 1768,
+   "rai": 1.1,
+   "baht_rai": 579186,
+   "lat": 19.21253,
+   "lon": 98.97286,
+   "code": "TH-5ZCK9N",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 929000,
+   "discount_pct": 31.1,
+   "distress": 70,
+   "th_distress_score": 70,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "31.1% below appraisal",
+     10
+    ],
+    [
+     "19% of Chiang Mai median THB/rai (668 comps)",
+     20
+    ]
+   ]
+  },
+  {
    "u": "https://www.bam.co.th/th/npa/property/63763",
    "name": "ที่ดินเปล่า โครงการมิสตี้ฮิลล์ เชียงใหม่",
    "rg": "Chiang Mai",
@@ -1034,7 +1034,7 @@
      10
     ],
     [
-     "8% of Chiang Mai median THB/rai (667 comps)",
+     "8% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1071,7 +1071,7 @@
      10
     ],
     [
-     "20% of Chiang Mai median THB/rai (667 comps)",
+     "20% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1108,7 +1108,7 @@
      10
     ],
     [
-     "20% of Nonthaburi median THB/rai (33 comps)",
+     "19% of Nonthaburi median THB/rai (36 comps)",
      20
     ]
    ]
@@ -1145,7 +1145,7 @@
      10
     ],
     [
-     "23% of Chiang Mai median THB/rai (667 comps)",
+     "23% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1182,7 +1182,7 @@
      10
     ],
     [
-     "19% of Chiang Mai median THB/rai (667 comps)",
+     "19% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1293,7 +1293,7 @@
      10
     ],
     [
-     "8% of Chiang Mai median THB/rai (667 comps)",
+     "8% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1367,7 +1367,7 @@
      10
     ],
     [
-     "24% of Chiang Mai median THB/rai (667 comps)",
+     "24% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1404,7 +1404,7 @@
      10
     ],
     [
-     "8% of Chiang Mai median THB/rai (667 comps)",
+     "8% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1441,7 +1441,7 @@
      10
     ],
     [
-     "9% of Chiang Mai median THB/rai (667 comps)",
+     "9% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1478,7 +1478,7 @@
      10
     ],
     [
-     "7% of Chiang Mai median THB/rai (667 comps)",
+     "7% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1663,7 +1663,7 @@
      10
     ],
     [
-     "7% of Chiang Mai median THB/rai (667 comps)",
+     "7% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1737,7 +1737,7 @@
      10
     ],
     [
-     "8% of Chiang Mai median THB/rai (667 comps)",
+     "8% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -1811,7 +1811,7 @@
      10
     ],
     [
-     "23% of Lampang median THB/rai (140 comps)",
+     "23% of Lampang median THB/rai (142 comps)",
      20
     ]
    ]
@@ -1848,7 +1848,7 @@
      10
     ],
     [
-     "7% of Chiang Mai median THB/rai (667 comps)",
+     "7% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -2070,7 +2070,7 @@
      10
     ],
     [
-     "7% of Chiang Mai median THB/rai (667 comps)",
+     "7% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -2144,7 +2144,7 @@
      10
     ],
     [
-     "12% of Pathum Thani median THB/rai (132 comps)",
+     "12% of Pathum Thani median THB/rai (134 comps)",
      20
     ]
    ]
@@ -2255,7 +2255,7 @@
      10
     ],
     [
-     "39% of Chiang Mai median THB/rai (667 comps)",
+     "39% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -2292,7 +2292,7 @@
      10
     ],
     [
-     "18% of Nonthaburi median THB/rai (33 comps)",
+     "17% of Nonthaburi median THB/rai (36 comps)",
      20
     ]
    ]
@@ -2366,7 +2366,7 @@
      10
     ],
     [
-     "12% of Chiang Mai median THB/rai (667 comps)",
+     "12% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -2477,7 +2477,7 @@
      10
     ],
     [
-     "14% of Pathum Thani median THB/rai (132 comps)",
+     "14% of Pathum Thani median THB/rai (134 comps)",
      20
     ]
    ]
@@ -2551,7 +2551,7 @@
      10
     ],
     [
-     "37% of Chiang Mai median THB/rai (667 comps)",
+     "37% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -2625,7 +2625,7 @@
      10
     ],
     [
-     "8% of Nonthaburi median THB/rai (33 comps)",
+     "7% of Nonthaburi median THB/rai (36 comps)",
      20
     ]
    ]
@@ -2699,7 +2699,7 @@
      10
     ],
     [
-     "35% of Chiang Mai median THB/rai (667 comps)",
+     "35% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -2736,7 +2736,7 @@
      10
     ],
     [
-     "10% of Ayutthaya median THB/rai (125 comps)",
+     "10% of Ayutthaya median THB/rai (126 comps)",
      20
     ]
    ]
@@ -2773,7 +2773,7 @@
      10
     ],
     [
-     "21% of Ayutthaya median THB/rai (125 comps)",
+     "21% of Ayutthaya median THB/rai (126 comps)",
      20
     ]
    ]
@@ -2810,7 +2810,7 @@
      10
     ],
     [
-     "36% of Ayutthaya median THB/rai (125 comps)",
+     "36% of Ayutthaya median THB/rai (126 comps)",
      20
     ]
    ]
@@ -3032,7 +3032,7 @@
      15
     ],
     [
-     "43% of Pathum Thani median THB/rai (132 comps)",
+     "42% of Pathum Thani median THB/rai (134 comps)",
      12
     ]
    ]
@@ -3106,7 +3106,7 @@
      10
     ],
     [
-     "43% of Pathum Thani median THB/rai (132 comps)",
+     "42% of Pathum Thani median THB/rai (134 comps)",
      12
     ]
    ]
@@ -3143,13 +3143,13 @@
      10
     ],
     [
-     "43% of Pathum Thani median THB/rai (132 comps)",
+     "42% of Pathum Thani median THB/rai (134 comps)",
      12
     ]
    ]
   },
   {
-   "u": "https://www.bam.co.th/th/npa/property/2676",
+   "u": "https://www.bam.co.th/th/npa/property/10256",
    "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
    "rg": "Khon Kaen",
    "a": "เขาสวนกวาง",
@@ -3160,157 +3160,9 @@
    "m2": 800,
    "rai": 0.5,
    "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-7RAQ5K",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "distress": 62,
-   "th_distress_score": 62,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "59% of Khon Kaen median THB/rai (80 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/2653",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-1YKY37",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "distress": 62,
-   "th_distress_score": 62,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "59% of Khon Kaen median THB/rai (80 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/21187",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-RM310Y",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "distress": 62,
-   "th_distress_score": 62,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "59% of Khon Kaen median THB/rai (80 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/21186",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-7ZS4VF",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 252000,
-   "discount_pct": 20.6,
-   "distress": 62,
-   "th_distress_score": 62,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "20.6% below appraisal",
-     10
-    ],
-    [
-     "59% of Khon Kaen median THB/rai (80 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/1852",
-   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
-   "rg": "Khon Kaen",
-   "a": "เขาสวนกวาง",
-   "tp": "land",
-   "usd": 5556,
-   "lp": "200000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 400000,
-   "lat": 16.86602,
-   "lon": 102.88355,
-   "code": "TH-GZP1DT",
+   "lat": 16.86544,
+   "lon": 102.88294,
+   "code": "TH-3PP2CM",
    "npa": true,
    "npa_bank": "BAM",
    "distress_type": "amc_npa",
@@ -3371,7 +3223,7 @@
    ]
   },
   {
-   "u": "https://www.bam.co.th/th/npa/property/10256",
+   "u": "https://www.bam.co.th/th/npa/property/1852",
    "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
    "rg": "Khon Kaen",
    "a": "เขาสวนกวาง",
@@ -3382,9 +3234,157 @@
    "m2": 800,
    "rai": 0.5,
    "baht_rai": 400000,
-   "lat": 16.86544,
-   "lon": 102.88294,
-   "code": "TH-3PP2CM",
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-GZP1DT",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "distress": 62,
+   "th_distress_score": 62,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "59% of Khon Kaen median THB/rai (80 comps)",
+     12
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/21186",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-7ZS4VF",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "distress": 62,
+   "th_distress_score": 62,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "59% of Khon Kaen median THB/rai (80 comps)",
+     12
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/21187",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-RM310Y",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "distress": 62,
+   "th_distress_score": 62,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "59% of Khon Kaen median THB/rai (80 comps)",
+     12
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/2653",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-1YKY37",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 252000,
+   "discount_pct": 20.6,
+   "distress": 62,
+   "th_distress_score": 62,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "20.6% below appraisal",
+     10
+    ],
+    [
+     "59% of Khon Kaen median THB/rai (80 comps)",
+     12
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/2676",
+   "name": "ที่ดินเปล่า โครงการเขาสวนกวางรีสอร์ท ขอนแก่น",
+   "rg": "Khon Kaen",
+   "a": "เขาสวนกวาง",
+   "tp": "land",
+   "usd": 5556,
+   "lp": "200000",
+   "cur": "THB",
+   "m2": 800,
+   "rai": 0.5,
+   "baht_rai": 400000,
+   "lat": 16.86602,
+   "lon": 102.88355,
+   "code": "TH-7RAQ5K",
    "npa": true,
    "npa_bank": "BAM",
    "distress_type": "amc_npa",
@@ -3624,7 +3624,7 @@
      10
     ],
     [
-     "57% of Lampang median THB/rai (140 comps)",
+     "57% of Lampang median THB/rai (142 comps)",
      12
     ]
    ]
@@ -3957,7 +3957,7 @@
      10
     ],
     [
-     "57% of Pathum Thani median THB/rai (132 comps)",
+     "55% of Pathum Thani median THB/rai (134 comps)",
      12
     ]
    ]
@@ -4031,7 +4031,7 @@
      10
     ],
     [
-     "56% of Pathum Thani median THB/rai (132 comps)",
+     "55% of Pathum Thani median THB/rai (134 comps)",
      12
     ]
    ]
@@ -4253,7 +4253,7 @@
      10
     ],
     [
-     "46% of Chiang Mai median THB/rai (667 comps)",
+     "46% of Chiang Mai median THB/rai (668 comps)",
      12
     ]
    ]
@@ -4327,7 +4327,7 @@
      10
     ],
     [
-     "44% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "44% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      12
     ]
    ]
@@ -4401,7 +4401,7 @@
      10
     ],
     [
-     "40% of Ayutthaya median THB/rai (125 comps)",
+     "40% of Ayutthaya median THB/rai (126 comps)",
      12
     ]
    ]
@@ -4433,7 +4433,7 @@
      40
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
      20
     ]
    ]
@@ -4465,7 +4465,7 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -4528,7 +4528,7 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -4560,487 +4560,7 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/53528",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-JY0BM2",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/52147",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-6XP8J4",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/52146",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-ZH1YVR",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/52145",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-QW2VNV",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/52144",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-VMC21G",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/52143",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-BQR9DB",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/52142",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-20K8KX",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51962",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-E1DQYW",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51857",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-7S6MJF",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51848",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-CZ0M6K",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51847",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-SWH8QF",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51846",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-8FHHHJ",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51845",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-K2DBV4",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51224",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-GY5HD6",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/51223",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 564,
-   "rai": 0.35,
-   "baht_rai": 212766,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-BZCPDN",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 75000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -5072,14 +4592,494 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
   },
   {
-   "u": "https://www.ghbhomecenter.com/property-1235180",
-   "name": "ขายที่ดิน (ทานตะวัน 3)",
+   "u": "https://www.bam.co.th/th/npa/property/51223",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-BZCPDN",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/51224",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-GY5HD6",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/51845",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-K2DBV4",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/51846",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-8FHHHJ",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/51847",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-SWH8QF",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/51848",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-CZ0M6K",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/51857",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-7S6MJF",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/51962",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-E1DQYW",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/52142",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-20K8KX",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/52143",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-BQR9DB",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/52144",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-VMC21G",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/52145",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-QW2VNV",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/52146",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-ZH1YVR",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/52147",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-6XP8J4",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/53528",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 2083,
+   "lp": "75000",
+   "cur": "THB",
+   "m2": 564,
+   "rai": 0.35,
+   "baht_rai": 212766,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-JY0BM2",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 75000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.ghbhomecenter.com/property-1233847",
+   "name": "ขายที่ดิน (องครักษ์การ์เด้นวิว)",
    "rg": "Nakhon Nayok",
    "a": "องครักษ์",
    "tp": "land",
@@ -5089,9 +5089,9 @@
    "m2": 400,
    "rai": 0.25,
    "baht_rai": 300000,
-   "lat": 14.0518,
-   "lon": 101.009,
-   "code": "TH-05AX37",
+   "lat": 14.1893,
+   "lon": 100.999,
+   "code": "TH-NFTHSQ",
    "npa": true,
    "npa_bank": "GHB",
    "distress_type": "bank_npa",
@@ -5140,68 +5140,6 @@
    ]
   },
   {
-   "u": "https://www.ghbhomecenter.com/property-1235177",
-   "name": "ขายที่ดิน (ทานตะวัน 3)",
-   "rg": "Nakhon Nayok",
-   "a": "องครักษ์",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 300000,
-   "lat": 14.0517,
-   "lon": 101.009,
-   "code": "TH-XQ30XN",
-   "npa": true,
-   "npa_bank": "GHB",
-   "distress_type": "bank_npa",
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "bank NPA (GHB)",
-     40
-    ],
-    [
-     "36% of Nakhon Nayok median THB/rai (45 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.ghbhomecenter.com/property-1233847",
-   "name": "ขายที่ดิน (องครักษ์การ์เด้นวิว)",
-   "rg": "Nakhon Nayok",
-   "a": "องครักษ์",
-   "tp": "land",
-   "usd": 2083,
-   "lp": "75000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 300000,
-   "lat": 14.1893,
-   "lon": 100.999,
-   "code": "TH-NFTHSQ",
-   "npa": true,
-   "npa_bank": "GHB",
-   "distress_type": "bank_npa",
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "bank NPA (GHB)",
-     40
-    ],
-    [
-     "36% of Nakhon Nayok median THB/rai (45 comps)",
-     20
-    ]
-   ]
-  },
-  {
    "u": "https://www.ghbhomecenter.com/property-1233850",
    "name": "ขายที่ดิน (องครักษ์การ์เด้นวิว)",
    "rg": "Nakhon Nayok",
@@ -5233,321 +5171,63 @@
    ]
   },
   {
-   "u": "https://www.bam.co.th/th/npa/property/9795",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
+   "u": "https://www.ghbhomecenter.com/property-1235177",
+   "name": "ขายที่ดิน (ทานตะวัน 3)",
+   "rg": "Nakhon Nayok",
+   "a": "องครักษ์",
    "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
+   "usd": 2083,
+   "lp": "75000",
    "cur": "THB",
    "m2": 400,
    "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-TJ59H3",
+   "baht_rai": 300000,
+   "lat": 14.0517,
+   "lon": 101.009,
+   "code": "TH-XQ30XN",
    "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
+   "npa_bank": "GHB",
+   "distress_type": "bank_npa",
    "distress": 60,
    "th_distress_score": 60,
    "th_distress_reasons": [
     [
-     "AMC NPA (BAM)",
+     "bank NPA (GHB)",
      40
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
+     "36% of Nakhon Nayok median THB/rai (45 comps)",
      20
     ]
    ]
   },
   {
-   "u": "https://www.bam.co.th/th/npa/property/2656",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
+   "u": "https://www.ghbhomecenter.com/property-1235180",
+   "name": "ขายที่ดิน (ทานตะวัน 3)",
+   "rg": "Nakhon Nayok",
+   "a": "องครักษ์",
    "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
+   "usd": 2083,
+   "lp": "75000",
    "cur": "THB",
    "m2": 400,
    "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-J6SHFR",
+   "baht_rai": 300000,
+   "lat": 14.0518,
+   "lon": 101.009,
+   "code": "TH-05AX37",
    "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
+   "npa_bank": "GHB",
+   "distress_type": "bank_npa",
    "distress": 60,
    "th_distress_score": 60,
    "th_distress_reasons": [
     [
-     "AMC NPA (BAM)",
+     "bank NPA (GHB)",
      40
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/2252",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-QH0P58",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/17502",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-NSX0KK",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/1719",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-2R2THQ",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/16287",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-FC9HC1",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/16285",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-6NCQNP",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/16132",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-0S70J7",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/14103",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-RDHEDG",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/13228",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-F5Z14D",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
+     "36% of Nakhon Nayok median THB/rai (45 comps)",
      20
     ]
    ]
@@ -5579,455 +5259,7 @@
      40
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/9202",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-EG6C5X",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/9201",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-6RQG87",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/8896",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-815CNH",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/7509",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-ZPQHKB",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/41597",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-F56PY4",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/41596",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-4QA64J",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/41595",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-WFF5X9",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/24343",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-YBSZ4E",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/24061",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-JP2ZD1",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/21087",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-F3AFRM",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/19583",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-2WQ6NA",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/19172",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-C0Q83D",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/19169",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-31R9SN",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/17759",
-   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
-   "rg": "Nakhon Ratchasima",
-   "a": "ปักธงชัย",
-   "tp": "land",
-   "usd": 2333,
-   "lp": "84000",
-   "cur": "THB",
-   "m2": 400,
-   "rai": 0.25,
-   "baht_rai": 336000,
-   "lat": 14.75457,
-   "lon": 101.98662,
-   "code": "TH-CB6W49",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 84000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
      20
     ]
    ]
@@ -6059,7 +5291,775 @@
      40
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/13228",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-F5Z14D",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/14103",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-RDHEDG",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/16132",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-0S70J7",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/16285",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-6NCQNP",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/16287",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-FC9HC1",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/1719",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-2R2THQ",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/17502",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-NSX0KK",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/17759",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-CB6W49",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/19169",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-31R9SN",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/19172",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-C0Q83D",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/19583",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-2WQ6NA",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/21087",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-F3AFRM",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/2252",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-QH0P58",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/24061",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-JP2ZD1",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/24343",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-YBSZ4E",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/2656",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-J6SHFR",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/41595",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-WFF5X9",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/41596",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-4QA64J",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/41597",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-F56PY4",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/7509",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-ZPQHKB",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/8896",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-815CNH",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/9201",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-6RQG87",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/9202",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-EG6C5X",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/9795",
+   "name": "ที่ดินเปล่า โครงการผืนทองแลนด์ นครราชสีมา",
+   "rg": "Nakhon Ratchasima",
+   "a": "ปักธงชัย",
+   "tp": "land",
+   "usd": 2333,
+   "lp": "84000",
+   "cur": "THB",
+   "m2": 400,
+   "rai": 0.25,
+   "baht_rai": 336000,
+   "lat": 14.75457,
+   "lon": 101.98662,
+   "code": "TH-TJ59H3",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 84000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
      20
     ]
    ]
@@ -6091,7 +6091,7 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -6123,7 +6123,7 @@
      40
     ],
     [
-     "12% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "12% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -6155,7 +6155,7 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -6219,7 +6219,7 @@
      40
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
      20
     ]
    ]
@@ -6251,7 +6251,7 @@
      40
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (949 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (956 comps)",
      20
     ]
    ]
@@ -6316,7 +6316,7 @@
      40
     ],
     [
-     "14% of Chiang Mai median THB/rai (667 comps)",
+     "14% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6349,7 +6349,7 @@
      40
     ],
     [
-     "14% of Chiang Mai median THB/rai (667 comps)",
+     "14% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6382,7 +6382,7 @@
      40
     ],
     [
-     "14% of Chiang Mai median THB/rai (667 comps)",
+     "14% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6476,7 +6476,7 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -6508,7 +6508,7 @@
      40
     ],
     [
-     "16% of Chiang Mai median THB/rai (667 comps)",
+     "16% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6540,7 +6540,7 @@
      40
     ],
     [
-     "25% of Pathum Thani median THB/rai (132 comps)",
+     "24% of Pathum Thani median THB/rai (134 comps)",
      20
     ]
    ]
@@ -6572,7 +6572,7 @@
      40
     ],
     [
-     "8% of Chiang Mai median THB/rai (667 comps)",
+     "8% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6604,7 +6604,7 @@
      40
     ],
     [
-     "15% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "15% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -6636,7 +6636,7 @@
      40
     ],
     [
-     "25% of Lampang median THB/rai (140 comps)",
+     "25% of Lampang median THB/rai (142 comps)",
      20
     ]
    ]
@@ -6668,7 +6668,7 @@
      40
     ],
     [
-     "5% of Chiang Mai median THB/rai (667 comps)",
+     "5% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6700,7 +6700,7 @@
      40
     ],
     [
-     "14% of Ayutthaya median THB/rai (125 comps)",
+     "14% of Ayutthaya median THB/rai (126 comps)",
      20
     ]
    ]
@@ -6732,7 +6732,7 @@
      40
     ],
     [
-     "5% of Chiang Mai median THB/rai (667 comps)",
+     "5% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6764,7 +6764,7 @@
      40
     ],
     [
-     "20% of Chiang Mai median THB/rai (667 comps)",
+     "20% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6796,7 +6796,7 @@
      40
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -6828,7 +6828,7 @@
      40
     ],
     [
-     "5% of Chiang Mai median THB/rai (667 comps)",
+     "5% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6860,7 +6860,7 @@
      40
     ],
     [
-     "22% of Chiang Mai median THB/rai (667 comps)",
+     "22% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
@@ -6929,38 +6929,6 @@
    ]
   },
   {
-   "u": "https://www.bam.co.th/th/npa/property/52273",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 4889,
-   "lp": "176000",
-   "cur": "THB",
-   "m2": 1340,
-   "rai": 0.84,
-   "baht_rai": 210149,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-X047QX",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 176000,
-   "distress": 60,
-   "th_distress_score": 60,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "6% of Prachuap Khiri Khan median THB/rai (1337 comps)",
-     20
-    ]
-   ]
-  },
-  {
    "u": "https://www.bam.co.th/th/npa/property/46440",
    "name": "ที่ดินเปล่า โครงการพรพรรณ วัลเล่ย์ บ้านแปะ",
    "rg": "Chiang Mai",
@@ -6987,7 +6955,39 @@
      40
     ],
     [
-     "5% of Chiang Mai median THB/rai (667 comps)",
+     "5% of Chiang Mai median THB/rai (668 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/52273",
+   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
+   "rg": "Prachuap Khiri Khan",
+   "a": "สามร้อยยอด",
+   "tp": "land",
+   "usd": 4889,
+   "lp": "176000",
+   "cur": "THB",
+   "m2": 1340,
+   "rai": 0.84,
+   "baht_rai": 210149,
+   "lat": 12.25962,
+   "lon": 99.79885,
+   "code": "TH-X047QX",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 176000,
+   "distress": 60,
+   "th_distress_score": 60,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "6% of Prachuap Khiri Khan median THB/rai (1339 comps)",
      20
     ]
    ]
@@ -7019,7 +7019,7 @@
      40
     ],
     [
-     "33% of Pathum Thani median THB/rai (132 comps)",
+     "32% of Pathum Thani median THB/rai (134 comps)",
      20
     ]
    ]
@@ -7083,7 +7083,7 @@
      40
     ],
     [
-     "20% of Chiang Mai median THB/rai (667 comps)",
+     "20% of Chiang Mai median THB/rai (668 comps)",
      20
     ]
    ]
