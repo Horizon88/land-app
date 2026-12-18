@@ -207,15 +207,56 @@ class ItalyTest(unittest.TestCase):
         mine, _ = self.run_site(Site(towns, pages={(TOWN_A, 2): jump}), code=2)
         self.assertEqual(set(mine), {held["u"], f"{it.BASE}/{TOWN_B}/id/50"})
 
+    def test_short_page_before_reset_still_fails(self):
+        held = old_row(TOWN_A, 100)
+        cards = chalets(TOWN_A, range(1, 37))
+        # A wrap cannot excuse a short first page. Turin's larger first page is still OK.
+        for size, code in ((11, 2), (24, None)):
+            with self.subTest(size=size):
+                self.write([held])
+                first = search(TOWN_A, cards[:size], 36, page=1, pages=3)
+                site = Site({TOWN_A: (cards, 36)}, pages={(TOWN_A, 1): first, (TOWN_A, 2): first})
+                mine, _ = self.run_site(site, code=code)
+                self.assertEqual(mine[held["u"]], held)
+                self.assertIn(URL + str(size), mine)
+
     def test_drifting_count_outruns_page_limit(self):
-        # Page 1 advertises 13 (two pages, limit 3); later pages keep linking onward.
+        # Page 1 advertises 13 (two pages, limit 3), then the count grows to 48.
+        cards = chalets(TOWN_A, range(1, 49))
+        first = search(TOWN_A, cards[:12], 13, page=1, pages=2)
+        held = old_row(TOWN_A, 100)
+        for cap, code in ((None, None), (2, 2), (3, 2)):
+            with self.subTest(max_pages=cap):
+                self.write([held])
+                site = Site({TOWN_A: (cards, 48)}, pages={(TOWN_A, 1): first})
+                mine, _ = self.run_site(site, code=code, max_pages=cap)
+                expected = {URL + str(i) for i in range(1, (cap or 3) * 12 + 1)}
+                self.assertEqual(set(mine), expected | {held["u"]})
+                self.assertEqual(mine[held["u"]], held)
+
+    def test_fixed_count_overrun_fails(self):
         held = old_row(TOWN_A, 100)
         self.write([held])
-        towns = {TOWN_A: (chalets(TOWN_A, range(1, 49)), 13)}
-        mine, _ = self.run_site(Site(towns))
+        site = Site({TOWN_A: (chalets(TOWN_A, range(1, 49)), 13)})
+        mine, _ = self.run_site(site, code=2)
         self.assertEqual(set(mine), {URL + str(i) for i in range(1, 37)} | {held["u"]})
-        # An explicit diagnostic page limit is still incomplete.
-        self.run_site(Site(towns), code=2, max_pages=2)
+        self.assertEqual(mine[held["u"]], held)
+
+    def test_single_page_towns_do_not_hide_page_two_loops(self):
+        towns = {f"{PROV}/single{i}": (chalets(f"{PROV}/single{i}", [i]), 1) for i in range(27)}
+        pages = {}
+        held = []
+        for i in range(1, 4):
+            town = f"{PROV}/multi{i}"
+            cards = chalets(town, range(i * 100, i * 100 + 13))
+            towns[town] = (cards, 13)
+            pages[town, 2] = search(town, cards[:12], 13, page=1, pages=2)
+            held.append(old_row(town, i * 100 + 12))
+        self.write(held)
+        mine, _ = self.run_site(Site(towns, pages=pages), code=2)
+        self.assertEqual(len(mine), 27 + 3 * 13)
+        for row in held:
+            self.assertEqual(mine[row["u"]], row)
 
     def test_many_unstable_towns_fail(self):
         names = ["alpha", "beta", "gamma", "delta"]
