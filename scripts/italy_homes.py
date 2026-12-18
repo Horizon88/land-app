@@ -14,13 +14,16 @@ Health is per town (the third path part after /properties/region/province):
   - complete (full pages, no repeated IDs, advertised count covered): replace the town's rows;
   - overlap (all expected pages and cards, but some IDs repeated across pages): upsert only,
     keeping unseen rows. Every page must contribute new IDs and pagination must end normally;
-  - incomplete (short or stalled search, page limit or unreadable details): upsert only and fail;
+  - unstable (pagination wrapped back to page 1, or the drifting count outran the page limit):
+    upsert the cards seen, keeping unseen rows. Gate-away does this to busy towns (Turin's count
+    swings 75-176 between pages) and to towns whose results shrink mid-crawl;
+  - incomplete (short or stalled search, --max-pages limit or unreadable details): upsert only and fail;
   - failed (a search page failed to load or parse): the town's old rows are kept unchanged.
 A province whose complete towns return < 80% of the rows held there (10+ held) is downgraded to
-upsert only. If a shrinking result set sends pagination back to page 1, keep the town's old
-rows and log a skip. A second such skip in one run counts as a failure. A 403/429 stops the run.
-A budget stop or page overlap alone is healthy. Exit 2 for failures, incomplete towns, province
-downgrades or no towns scraped. Complete and upserted towns are still merged.
+upsert only. A 403/429 stops the run. A budget stop, page overlap or a few unstable towns are
+healthy; more than max(2, 10% of towns that reached page 2) unstable towns means pagination broke.
+Exit 2 for failures, incomplete towns, too many unstable towns, province downgrades or no towns
+scraped. Complete and upserted towns are still merged.
 A detail page that 404s is skipped. Timeouts, 5xx and truncated pages are retried 3 times.
 A held row whose card still shows the same euro ask is reused without fetching its detail
 page again, so re-runs are cheap.
@@ -94,9 +97,6 @@ SESSION = requests.Session()
 class Blocked(Exception):
     """403/429: stop the whole run instead of hammering the site."""
 
-class PaginationReset(Exception):
-    """A requested page fell past the new end of the results and returned page 1."""
-
 def get(url, detail=False):
     for i in range(3):
         time.sleep(2 if i == 0 else 5 * i)
@@ -161,17 +161,19 @@ def cards(page, town, seen):
 class Coverage(Enum):
     COMPLETE = auto()
     OVERLAP = auto()
+    UNSTABLE = auto()
     INCOMPLETE = auto()
 
 def town_cards(town, max_pages=None):
-    """Read one town, distinguishing overlap between full pages from missing cards."""
+    """Return a town's cards, coverage and number of search pages fetched."""
     url, items, seen = f"{BASE}/{town}", {}, set()
     page = get(url)
-    if no_results(page): return {}, Coverage.COMPLETE
+    if no_results(page): return {}, Coverage.COMPLETE, 1
     advertised = current = number(page)
     limit = -(-advertised // PAGE_SIZE) + 1        # a page past the end serves page 1 again
-    if max_pages: limit = min(limit, max_pages)
+    if max_pages: limit = min(max_pages, limit)
     full_pages = True
+    short_page = False
     repeated = False
     for n in range(1, limit + 1):
         if n > 1:
@@ -187,20 +189,31 @@ def town_cards(town, max_pages=None):
         nxt = page.select_one('link[rel="next"]')
         if not nxt: break
         href = nxt.get("href", "")
-        # Gate-away serves page 1 (next = 2) when the requested page no longer exists.
-        if n > 2 and href == f"{url}?pag=2" and page.select_one(".property-card--result"):
-            if PAGE_SIZE < current <= (n - 1) * PAGE_SIZE < advertised:
-                raise PaginationReset(f"page {n} reset to page 1 (count {advertised} -> {current})")
+        # Gate-away serves page 1 (next = 2) when the requested page no longer exists, either
+        # because the results shrank or because a busy town's count drifts between pages.
+        if n > 1 and href == f"{url}?pag=2" and page_ids:
+            if short_page: break
+            return unstable(town, items, seen, n, f"page {n} reset to page 1 (count {advertised} -> {current})")
         if len(seen) == before: break
         if not href.endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
+        # A reset can have a different layout, but cannot excuse earlier missing cards.
+        if len(page_ids) < expected: short_page = True
+    else:
+        # Only growth that actually requires another page explains an overrun.
+        if limit != max_pages and not short_page and current > limit * PAGE_SIZE:
+            return unstable(town, items, seen, n, f"count {advertised} -> {current} outran {limit} pages")
     # A growing count can mask repeated IDs even when we reach page 1's total.
     finished = full_pages and not nxt and n * PAGE_SIZE >= current
     if finished and not repeated and len(seen) >= max(advertised, current):
-        return items, Coverage.COMPLETE
+        return items, Coverage.COMPLETE, n
     overlap = finished and repeated
     print(f"  {town}: {len(seen)}/{current} unique cards "
           f"({'page overlap' if overlap else 'incomplete search'}), upsert only", file=sys.stderr)
-    return items, Coverage.OVERLAP if overlap else Coverage.INCOMPLETE
+    return items, Coverage.OVERLAP if overlap else Coverage.INCOMPLETE, n
+
+def unstable(town, items, seen, pages, why):
+    print(f"  {town}: {why}, {len(seen)} unique cards, upsert only", file=sys.stderr)
+    return items, Coverage.UNSTABLE, pages
 
 def sqm(value):
     m = re.fullmatch(r"([\d,.]+)\s*(m²|ha)", value or "")
@@ -255,8 +268,8 @@ def to_row(c, prev, today):
     return row
 
 def scrape_town(town, held, max_pages, today):
-    """Rows for one town search and whether it reconciled. held: url -> old row."""
-    items, coverage = town_cards(town, max_pages)
+    """Rows, coverage and page count for one town search. held: url -> old row."""
+    items, coverage, pages = town_cards(town, max_pages)
     region = town.split("/")[1].replace("-", " ").title()
     rows, bad = [], 0
     for ref, (link, city, eur) in items.items():
@@ -274,7 +287,7 @@ def scrape_town(town, held, max_pages, today):
             coverage = Coverage.INCOMPLETE
             continue
         if c: rows.append(to_row(c, prev, today))
-    return rows, coverage
+    return rows, coverage, pages
 
 def dedupe(rows):
     """Drop cross-listings: same pin (4 dp), euro ask, type, living area, plot and beds; keep the lowest id.
@@ -307,7 +320,7 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
         order = [(start + k) % len(SEARCHES) for k in range(min(max_searches, len(SEARCHES)))]
 
     results, failed, stop = {}, False, False      # town -> (rows, complete)
-    resets = 0
+    paginated = unsteady = 0
     for i in order:
         prefix = SEARCHES[i]
         if max_searches is not None: write_cursor(cursor, i + 1)
@@ -325,14 +338,12 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
                 if max_searches is not None: write_cursor(cursor, i)
                 stop = True; break
             try:
-                rows, coverage = scrape_town(town, held[town], max_pages, today)
+                rows, coverage, pages = scrape_town(town, held[town], max_pages, today)
                 results[town] = (rows, coverage is Coverage.COMPLETE)
                 if coverage is Coverage.INCOMPLETE: failed = True
+                if pages > 1: paginated += 1
+                if coverage is Coverage.UNSTABLE: unsteady += 1
                 done.append(town)
-            except PaginationReset as e:
-                print(f"  {town}: {e}, skipping town and keeping old rows", file=sys.stderr)
-                resets += 1
-                if resets > 1: failed = True
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
             except (requests.RequestException, ValueError) as e:
@@ -350,6 +361,9 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
     if not results:
         print("italy-homes: nothing scraped, kept the old rows", file=sys.stderr)
         sys.exit(2)
+    if unsteady > max(2, paginated // 10):
+        print(f"italy-homes: {unsteady} of {paginated} paginated towns had unstable pagination", file=sys.stderr)
+        failed = True
     # Only fresh candidates compete for the lowest ID. A matching approximate
     # pin cannot displace a row from a failed, unvisited or incomplete town.
     new = {r["u"]: r for rows, _ in results.values() for r in rows}
