@@ -17,7 +17,7 @@ Ski rows: within 15 km of a lift base (20 km for the Svaneti resorts) in the reg
 of scripts/ski_resorts.json (Gudauri, Bakuriani, Mestia, Goderdzi): rb "src:georgia-ski-geplace",
 v "mountain", rg the resort area. Every other row: rb "src:georgia-geplace" (kept out of the ski
 hunt, which keys on the "src:georgia-ski" prefix), rg a coarse area from AREAS.
-A re-run replaces both; the JamesEdition "src:je-alpine-georgia" rows are never touched.
+A complete run replaces both; the JamesEdition "src:je-alpine-georgia" rows are never touched.
 
 Not used: korter.ge is excluded by owner decision (it sits behind a Cloudflare challenge, and we
 don't route it through the relay's headless browser); myhome.ge and ss.ge are Cloudflare-blocked
@@ -27,13 +27,15 @@ Villas are stored as tp "house" with t "villa" (clean_listings.py takes a house'
 
 Guards: exit 2 and keep the old rows if any search page failed to load or parse or fell short of
 its advertised count, a detail page had no listing data, more than max(3, 2%) detail pages did
-not load (fewer: the held row is kept), a price is in an unknown currency, or the scrape found
-fewer than 80% of the rows already held, or no rows at all. A detail page that 404s is only
-skipped. Nothing is written on a partial scrape; the file is replaced atomically.
+not load (fewer: the held row is kept), a price is in an unknown currency, a complete crawl found
+fewer than 80% of the rows already held, or the scrape found no rows at all. A detail page that 404s is only
+skipped. Only a healthy budget stop can merge a partial crawl. Upsert by URL in that case,
+so unseen rows survive and the next run can skip the newly cached details. Reserve 90 seconds
+(at most a third of the budget) for distance enrichment and atomic replacement.
 
-Usage: python3 scripts/georgia_ski.py
+Usage: python3 scripts/georgia_ski.py [--budget-minutes 15]
 """
-import html, json, math, os, re, subprocess, sys, time
+import argparse, html, json, math, os, re, signal, subprocess, sys, time
 
 if __package__:
     from .listings_update import edit_listings
@@ -117,13 +119,27 @@ def map_pin(page, url):
 class Blocked(Exception):
     pass
 
-def geplace_get(url):
-    for i in range(3):
-        status, body = curl(url)
+class BudgetSpent(Exception):
+    pass
+
+def geplace_get(url, deadline):
+    for attempt, delay in enumerate((2, 5, 10)):
+        # Keep the normal pacing, including retries. Never give curl a zero (unlimited) timeout.
+        if time.monotonic() + delay + 1 >= deadline:
+            if attempt: return None  # an earlier request failed and cannot be retried
+            raise BudgetSpent
+        time.sleep(delay)
+        left = deadline - time.monotonic()
+        if left < 1:
+            if attempt: return None
+            raise BudgetSpent
+        status, body = curl(url, timeout=min(60, int(left)))
         if status in ("403", "429"): raise Blocked(status)
         if status == "200" and "application/ld+json" in body: return body
         if status == "404": return ""
-        time.sleep(5 * (i + 1))
+        if status == "000" and left < 60 and time.monotonic() + 1 >= deadline:
+            if attempt: return None  # a retry timeout cannot erase the earlier failure
+            raise BudgetSpent
     return None
 
 def classify(name, desc):
@@ -152,16 +168,20 @@ def area(lat, lon):
     """Coarse area name for a row that is not near a ski lift."""
     return next((name for name, a, b, r in AREAS if km(lat, lon, a, b) <= r), "Georgia")
 
-def geplace(health, held=None):
+def geplace(health, held, deadline):
     """Candidates from every FEED, paginated to the advertised count. A held row (url -> row) whose card
     still shows the same price is reused as is, without reading its detail page again."""
-    held = held or {}
+    partial = False
     out, done, missed = [], set(), 0       # a URL listed under two feeds is read once
     for feed in FEEDS:
         items, failed, pages, advertised = {}, 0, 0, None
         n = 1
         while True:
-            p = geplace_get(f"https://geplace.com/en/{feed}" + (f"?page={n}" if n > 1 else ""))
+            try:
+                p = geplace_get(f"https://geplace.com/en/{feed}" + (f"?page={n}" if n > 1 else ""), deadline)
+            except BudgetSpent:
+                partial = True
+                break
             if p is None or (p == "" and n == 1): failed += 1; break
             pages += 1
             if not p: break
@@ -184,7 +204,7 @@ def geplace(health, held=None):
             # a page past the end serves the last page again; stop well after the advertised count
             if not new or len(items) >= advertised or n > advertised // PAGE_SIZE + 2: break
             n += 1
-            time.sleep(2)
+        if partial: break  # discard this feed's unverified cards, keep earlier feeds
         if not failed and len(items) != advertised: failed += 1
         kept = skipped = reused = 0
         for url, it in items.items():
@@ -201,8 +221,11 @@ def geplace(health, held=None):
             if prev and card.get("price") and prev.get("lp") == str(int(card["price"])) \
                     and prev.get("cur") == (card.get("priceCurrency") or "").upper():
                 out.append({"reuse": prev}); reused += 1; continue
-            time.sleep(2)
-            p = geplace_get(url)
+            try:
+                p = geplace_get(url, deadline)
+            except BudgetSpent:
+                partial = True
+                break
             if p == "": skipped += 1; print(f"  geplace: {url} is gone (404), skipped", file=sys.stderr); continue
             if p is None:           # transient: keep the held row; too many of these fail the run
                 missed += 1
@@ -260,8 +283,9 @@ def geplace(health, held=None):
         health[f"geplace/{feed}"] = {"pages": pages, "failed": failed, "listings": len(items), "advertised": advertised}
         print(f"  geplace {feed}: {len(items)} of {advertised} listings over {pages} pages, {kept} houses / plots read, "
               f"{reused} unchanged, {skipped} skipped" + (" (FAILED)" if failed else ""), file=sys.stderr)
+        if failed or partial: break
     health["geplace/details"] = {"failed": int(missed > max(3, len(done) // 50)), "missed": missed}
-    return out
+    return out, partial
 
 # ---------------------------------------------------------------- merge
 def agricultural(c):
@@ -275,12 +299,16 @@ def mine(r):
     rb = (r.get("rb") or "").split("+")[0]
     return rb.startswith(SKI) or rb == COUNTRY
 
-def main():
+DEFAULT_MINUTES = 15
+
+def main(budget_minutes=DEFAULT_MINUTES):
+    seconds = budget_minutes * 60
+    deadline = time.monotonic() + seconds - min(90, seconds / 3)
     health = {}
     with open(PATH) as f:
         old = {r["u"]: r for r in json.load(f) if mine(r)}
     try:
-        raw = geplace(health, old)
+        raw, partial = geplace(health, old, deadline)
     except Blocked as e:
         print(f"georgia: HTTP {e}, stopping without merging", file=sys.stderr)
         sys.exit(2)
@@ -300,7 +328,7 @@ def main():
           file=sys.stderr)
     held = len(old)
     total = len(raw) + len(reused)
-    if any(h["failed"] for h in health.values()) or not total or total < held * 0.8:
+    if any(h["failed"] for h in health.values()) or not total or (not partial and total < held * 0.8):
         bad = [k for k, h in health.items() if h["failed"]]
         print(f"georgia: {total} scraped vs {held} held" + (f", failed: {', '.join(bad)}" if bad else "")
               + ": kept the old rows, did not merge", file=sys.stderr)
@@ -335,6 +363,10 @@ def main():
         elif prev:
             row["first_seen"] = prev.get("first_seen") or today      # moved pin: keep the date, re-measure the view
         out.append(row)
+    if partial:
+        updated = {r["u"] for r in out}
+        out.extend(r for u, r in old.items() if u not in updated)
+        print(f"georgia: time budget spent, kept {len(out) - total} other held rows", file=sys.stderr)
     with edit_listings(PATH) as d:
         if {r["u"]: r for r in d if mine(r)} != old:
             print("georgia: source changed during crawl, keeping current rows", file=sys.stderr)
@@ -348,4 +380,16 @@ def main():
           + ", ".join(f"{k[0]} {k[1]} {v}" for k, v in sorted(by.items(), key=str)), file=sys.stderr)
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--budget-minutes", type=float, default=DEFAULT_MINUTES)
+    args = parser.parse_args()
+    if not math.isfinite(args.budget_minutes) or args.budget_minutes <= 0:
+        parser.error("--budget-minutes must be finite and positive")
+
+    # Backstop a stalled inventory lock or enrichment helper. edit_listings stages
+    # its output and only replaces the inventory after successful enrichment.
+    def deadline_exceeded(signum, frame):
+        sys.exit("georgia: run exceeded its time budget")
+    signal.signal(signal.SIGALRM, deadline_exceeded)
+    signal.setitimer(signal.ITIMER_REAL, args.budget_minutes * 60)
+    main(args.budget_minutes)

@@ -66,7 +66,7 @@ class GeorgiaTest(unittest.TestCase):
         self.path.write_text(json.dumps([self.je] + rows))
 
     def run_site(self, site, code=None):
-        with patch.multiple(gs, PATH=str(self.path), geplace_get=site.get), patch.object(gs.time, "sleep"), \
+        with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), patch.object(gs.time, "sleep"), \
                 patch.object(gs.subprocess, "run") as run:
             if code is None:
                 gs.main()
@@ -87,6 +87,89 @@ class GeorgiaTest(unittest.TestCase):
         details[land[1][0]] = detail(land[1][0], land[1][1], 20000, *TBILISI, status="Agricultural")
         feeds = {"houses": (houses, len(houses)), "land": (land, 2), "gudauri": ([land[0]], 1)}
         return feeds, details
+
+    def run_budget(self, site, minutes, code=None):
+        # Each request takes three seconds plus the real fetcher's pacing.
+        now = 0
+        def advance(seconds):
+            nonlocal now
+            now += seconds
+        def curl(u, timeout):
+            self.assertGreater(timeout, 0)
+            self.assertLessEqual(timeout, minutes * 40 - now)  # one third reserved on short runs
+            advance(min(timeout, 3))
+            page = site.get(u)
+            if timeout < 3: return "000", ""
+            return ("200", page) if page else ("503", "")
+
+        with patch.multiple(gs, PATH=str(self.path), curl=curl), \
+                patch.object(gs.time, "monotonic", lambda: now), patch.object(gs.time, "sleep", advance), \
+                patch.object(gs.subprocess, "run") as enrich:
+            if code is None:
+                gs.main(minutes)
+                enrich.assert_called_once()
+            else:
+                with self.assertRaises(SystemExit) as e: gs.main(minutes)
+                self.assertEqual(e.exception.code, code)
+                enrich.assert_not_called()
+        self.assertLessEqual(now, minutes * 40)
+        rows = json.loads(self.path.read_text())
+        self.assertEqual(rows[0], self.je)
+        self.assertEqual(len(rows), len({r["u"] for r in rows}))
+        return {r["u"]: r for r in rows[1:]}
+
+    def test_budget_upserts_then_skips_cached_details(self):
+        feeds, details = self.standard(5)
+        held = [{"u": url(i), "rb": gs.COUNTRY, "lp": "1", "cur": "USD"} for i in range(5, 10)]
+        held.append({"u": url(500, "gudauri"), "rb": gs.SKI + "-geplace", "view_score": 88})
+        self.write(held + [{"u": url(0), "rb": gs.COUNTRY, "lp": "1", "first_seen": "2026-01-01"}])
+        site = Site(feeds, details)
+        rows = self.run_budget(site, 0.4)
+        self.assertEqual(site.calls[1:], [url(0), url(1)])
+        self.assertEqual((rows[url(0)]["lp"], rows[url(0)]["first_seen"]), ("100000", "2026-01-01"))
+        self.assertEqual([rows[r["u"]] for r in held], held)
+        site.calls.clear()
+        more = self.run_budget(site, 0.4)
+        self.assertEqual(site.calls[1:], [url(2), url(3)])
+        self.assertEqual(set(more), set(rows) | {url(2), url(3)})
+
+    def test_budget_cuts_transfer_short(self):
+        site = Site(*self.standard(3))
+        # 14s for crawling. After the search and one detail, the next
+        # transfer has only 2s left and times out before returning a page.
+        self.assertEqual(set(self.run_budget(site, 0.35)), {url(0)})
+        self.assertEqual(site.calls[1:], [url(0), url(1)])
+
+    def test_budget_during_pagination_or_backoff(self):
+        feeds, details = self.standard(1)
+        land = "https://geplace.com/en/land"
+        feeds["land"] = ([(url(i), "Plot", i) for i in range(10, 36)], 26)
+        site = Site(feeds, details)
+        self.assertEqual(set(self.run_budget(site, 0.4)), {url(0)})
+        self.assertEqual(site.calls[-1], land)  # no second page, no unverified land details
+        self.write([])
+        site = Site(feeds, details, fail={land})
+        self.assertEqual(self.run_budget(site, 0.45, code=2), {})
+        self.assertEqual(site.calls.count(land), 1)  # retry delay would overshoot
+
+    def test_budget_timeout_on_retry_preserves_search_failure(self):
+        land = "https://geplace.com/en/land"
+        site = Site(*self.standard(1), fail={land})
+        self.write([{"u": url(77), "rb": gs.COUNTRY}])
+        before = self.path.read_bytes()
+        # 22s crawl: houses and one detail take 10s, land returns 503 at
+        # 15s, then the 5s backoff leaves only 2s for the retry.
+        self.run_budget(site, 0.55, code=2)
+        self.assertEqual(site.calls, ["https://geplace.com/en/houses", url(0), land, land])
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_budget_cannot_hide_failure_or_empty_result(self):
+        feeds, details = self.standard(5)
+        before = self.path.read_bytes()
+        self.run_budget(Site(feeds, details), 0.2, code=2)
+        details[url(1)] = detail(url(1), "House", 5, *BATUMI, cur="RUB")
+        self.run_budget(Site(feeds, details), 0.4, code=2)
+        self.assertEqual(self.path.read_bytes(), before)
 
     def test_directory_card_and_unpinned_house(self):
         house, plot = url(1708, "makhinjauri"), url(1702, "khoni-2")
