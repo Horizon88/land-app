@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-18",
+ "generated": "2026-12-19",
  "counts": {
-  "thai_rows": 15952,
-  "npa_rows": 4698,
-  "score_ge_30": 4783,
-  "score_ge_50": 3663,
-  "score_ge_70": 529,
+  "thai_rows": 16002,
+  "npa_rows": 4720,
+  "score_ge_30": 4805,
+  "score_ge_50": 3664,
+  "score_ge_70": 535,
   "by_province": {
    "Nakhon Ratchasima": 684,
    "Bangkok": 565,
    "Songkhla": 364,
-   "Samut Prakan": 307,
+   "Samut Prakan": 327,
    "Lamphun": 191,
    "Chiang Mai": 183,
    "Pathum Thani": 158,
@@ -22,7 +22,7 @@
    "Prachuap Khiri Khan": 103,
    "Chonburi": 100,
    "Khon Kaen": 82,
-   "Nonthaburi": 76,
+   "Nonthaburi": 77,
    "Narathiwat": 73,
    "Phetchaburi": 72,
    "Chaiyaphum": 67,
@@ -49,7 +49,7 @@
    "Samut Sakhon": 20,
    "Ratchaburi": 19,
    "Chanthaburi": 18,
-   "Chai Nat": 16,
+   "Chai Nat": 17,
    "Pattani": 15,
    "Sa Kaeo": 14,
    "Kalasin": 14,
@@ -89,27 +89,27 @@
   },
   "by_source": {
    "src:bam": 3231,
-   "src:sam-npa": 1455,
+   "src:sam-npa": 1475,
    "src:propertyhub-th": 71,
-   "src:ghb-npa": 12,
+   "src:ghb-npa": 14,
    "src:bkk-rooftop": 6,
    "src:dotproperty": 3,
    "src:fazwaz-southth": 3,
    "src:fazwaz-cent-east": 2
   },
   "by_reason": {
-   "NPA / AMC origin": 4699,
+   "NPA / AMC origin": 4721,
    "stale on market": 3294,
-   "below province median": 1836,
+   "below province median": 1855,
    "below appraisal": 558,
    "urgent-sale keywords": 24,
    "price cut": 3,
    "repeated price cuts": 2
   },
   "by_distress_type": {
-   "amc_npa": 4686,
+   "amc_npa": 4706,
    "listing": 85,
-   "bank_npa": 12
+   "bank_npa": 14
   }
  },
  "top": [
@@ -624,7 +624,7 @@
      15
     ],
     [
-     "13% of Chiang Rai median THB/rai (302 comps)",
+     "14% of Chiang Rai median THB/rai (303 comps)",
      20
     ]
    ]
@@ -667,7 +667,7 @@
      15
     ],
     [
-     "13% of Chiang Rai median THB/rai (302 comps)",
+     "14% of Chiang Rai median THB/rai (303 comps)",
      20
     ]
    ]
@@ -796,7 +796,7 @@
      15
     ],
     [
-     "12% of Chiang Rai median THB/rai (302 comps)",
+     "12% of Chiang Rai median THB/rai (303 comps)",
      20
     ]
    ]
@@ -882,7 +882,7 @@
      15
     ],
     [
-     "26% of Chiang Rai median THB/rai (302 comps)",
+     "27% of Chiang Rai median THB/rai (303 comps)",
      20
     ]
    ]
@@ -1011,7 +1011,7 @@
      15
     ],
     [
-     "23% of Chiang Rai median THB/rai (302 comps)",
+     "23% of Chiang Rai median THB/rai (303 comps)",
      20
     ]
    ]
@@ -1097,7 +1097,7 @@
      15
     ],
     [
-     "23% of Chiang Rai median THB/rai (302 comps)",
+     "23% of Chiang Rai median THB/rai (303 comps)",
      20
     ]
    ]
@@ -1398,7 +1398,7 @@
      15
     ],
     [
-     "23% of Chiang Rai median THB/rai (302 comps)",
+     "23% of Chiang Rai median THB/rai (303 comps)",
      20
     ]
    ]
@@ -1785,7 +1785,7 @@
      15
     ],
     [
-     "38% of Bangkok median THB/rai (120 comps)",
+     "36% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -1828,7 +1828,7 @@
      15
     ],
     [
-     "38% of Bangkok median THB/rai (120 comps)",
+     "36% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -1871,7 +1871,50 @@
      15
     ],
     [
-     "40% of Samut Prakan median THB/rai (318 comps)",
+     "40% of Samut Prakan median THB/rai (321 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/50976",
+   "name": "ที่ดินเปล่า โครงการฉลองกรุงริเวอร์วิลล์ รีสอร์ท หนองจอก",
+   "rg": "Bangkok",
+   "a": "หนองจอก",
+   "tp": "land",
+   "usd": 42833,
+   "lp": "1542000",
+   "cur": "THB",
+   "m2": 1142,
+   "rai": 0.71,
+   "baht_rai": 2160420,
+   "lat": 13.78022,
+   "lon": 100.82441,
+   "code": "TH-8JX8GX",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 2279000,
+   "discount_pct": 32.3,
+   "total_drop_pct": 0,
+   "days_on_market": 1706,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "32.3% below appraisal",
+     10
+    ],
+    [
+     "1706 days on market",
+     15
+    ],
+    [
+     "39% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -2043,7 +2086,7 @@
      15
     ],
     [
-     "17% of Udon Thani median THB/rai (46 comps)",
+     "17% of Udon Thani median THB/rai (48 comps)",
      20
     ]
    ]
@@ -2172,7 +2215,7 @@
      15
     ],
     [
-     "17% of Udon Thani median THB/rai (46 comps)",
+     "17% of Udon Thani median THB/rai (48 comps)",
      20
     ]
    ]
@@ -2215,7 +2258,93 @@
      15
     ],
     [
-     "38% of Bangkok median THB/rai (120 comps)",
+     "36% of Bangkok median THB/rai (122 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/44910",
+   "name": "ที่ดินเปล่า โครงการฉลองกรุงริเวอร์วิลล์ รีสอร์ท หนองจอก",
+   "rg": "Bangkok",
+   "a": "หนองจอก",
+   "tp": "land",
+   "usd": 65944,
+   "lp": "2374000",
+   "cur": "THB",
+   "m2": 1696,
+   "rai": 1.06,
+   "baht_rai": 2239623,
+   "lat": 13.78022,
+   "lon": 100.82441,
+   "code": "TH-SXFXXF",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 3206000,
+   "discount_pct": 26.0,
+   "total_drop_pct": 0,
+   "days_on_market": 1706,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "26% below appraisal",
+     10
+    ],
+    [
+     "1706 days on market",
+     15
+    ],
+    [
+     "40% of Bangkok median THB/rai (122 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/47520",
+   "name": "ที่ดินเปล่า โครงการฉลองกรุงริเวอร์วิลล์ รีสอร์ท หนองจอก",
+   "rg": "Bangkok",
+   "a": "หนองจอก",
+   "tp": "land",
+   "usd": 70472,
+   "lp": "2537000",
+   "cur": "THB",
+   "m2": 1812,
+   "rai": 1.13,
+   "baht_rai": 2240177,
+   "lat": 13.78022,
+   "lon": 100.82441,
+   "code": "TH-HF6XGS",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 3806000,
+   "discount_pct": 33.3,
+   "total_drop_pct": 0,
+   "days_on_market": 1706,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "33.3% below appraisal",
+     10
+    ],
+    [
+     "1706 days on market",
+     15
+    ],
+    [
+     "40% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -2258,7 +2387,7 @@
      15
     ],
     [
-     "38% of Bangkok median THB/rai (120 comps)",
+     "36% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -2301,7 +2430,7 @@
      15
     ],
     [
-     "38% of Bangkok median THB/rai (120 comps)",
+     "36% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -2344,7 +2473,7 @@
      15
     ],
     [
-     "38% of Bangkok median THB/rai (120 comps)",
+     "36% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -2559,7 +2688,7 @@
      15
     ],
     [
-     "15% of Nakhon Pathom median THB/rai (48 comps)",
+     "15% of Nakhon Pathom median THB/rai (49 comps)",
      20
     ]
    ]
@@ -2688,7 +2817,7 @@
      15
     ],
     [
-     "39% of Udon Thani median THB/rai (46 comps)",
+     "39% of Udon Thani median THB/rai (48 comps)",
      20
     ]
    ]
@@ -2731,7 +2860,7 @@
      15
     ],
     [
-     "37% of Bangkok median THB/rai (120 comps)",
+     "36% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -2946,7 +3075,7 @@
      15
     ],
     [
-     "30% of Bangkok median THB/rai (120 comps)",
+     "29% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -3333,7 +3462,7 @@
      15
     ],
     [
-     "26% of Bangkok median THB/rai (120 comps)",
+     "25% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -3419,7 +3548,7 @@
      15
     ],
     [
-     "17% of Chachoengsao median THB/rai (29 comps)",
+     "17% of Chachoengsao median THB/rai (30 comps)",
      20
     ]
    ]
@@ -3462,7 +3591,7 @@
      15
     ],
     [
-     "18% of Bangkok median THB/rai (120 comps)",
+     "17% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -3505,7 +3634,7 @@
      15
     ],
     [
-     "33% of Udon Thani median THB/rai (46 comps)",
+     "33% of Udon Thani median THB/rai (48 comps)",
      20
     ]
    ]
@@ -3591,7 +3720,7 @@
      15
     ],
     [
-     "48% of Bangkok median THB/rai (120 comps)",
+     "46% of Bangkok median THB/rai (122 comps)",
      12
     ]
    ]
@@ -3720,7 +3849,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -3763,7 +3892,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -3806,7 +3935,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -3849,7 +3978,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -3892,7 +4021,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -3935,7 +4064,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -3978,7 +4107,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -4021,7 +4150,7 @@
      15
     ],
     [
-     "56% of Khon Kaen median THB/rai (81 comps)",
+     "55% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -4107,7 +4236,7 @@
      15
     ],
     [
-     "54% of Khon Kaen median THB/rai (81 comps)",
+     "53% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -4150,7 +4279,7 @@
      15
     ],
     [
-     "54% of Lamphun median THB/rai (191 comps)",
+     "54% of Lamphun median THB/rai (192 comps)",
      12
     ]
    ]
@@ -4279,50 +4408,7 @@
      15
     ],
     [
-     "45% of Bangkok median THB/rai (120 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/50976",
-   "name": "ที่ดินเปล่า โครงการฉลองกรุงริเวอร์วิลล์ รีสอร์ท หนองจอก",
-   "rg": "Bangkok",
-   "a": "หนองจอก",
-   "tp": "land",
-   "usd": 42833,
-   "lp": "1542000",
-   "cur": "THB",
-   "m2": 1142,
-   "rai": 0.71,
-   "baht_rai": 2160420,
-   "lat": 13.78022,
-   "lon": 100.82441,
-   "code": "TH-8JX8GX",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 2279000,
-   "discount_pct": 32.3,
-   "total_drop_pct": 0,
-   "days_on_market": 1706,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "32.3% below appraisal",
-     10
-    ],
-    [
-     "1706 days on market",
-     15
-    ],
-    [
-     "40% of Bangkok median THB/rai (120 comps)",
+     "43% of Bangkok median THB/rai (122 comps)",
      12
     ]
    ]
@@ -4366,92 +4452,6 @@
     ],
     [
      "56% of Loei median THB/rai (8 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/44910",
-   "name": "ที่ดินเปล่า โครงการฉลองกรุงริเวอร์วิลล์ รีสอร์ท หนองจอก",
-   "rg": "Bangkok",
-   "a": "หนองจอก",
-   "tp": "land",
-   "usd": 65944,
-   "lp": "2374000",
-   "cur": "THB",
-   "m2": 1696,
-   "rai": 1.06,
-   "baht_rai": 2239623,
-   "lat": 13.78022,
-   "lon": 100.82441,
-   "code": "TH-SXFXXF",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 3206000,
-   "discount_pct": 26.0,
-   "total_drop_pct": 0,
-   "days_on_market": 1706,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "26% below appraisal",
-     10
-    ],
-    [
-     "1706 days on market",
-     15
-    ],
-    [
-     "42% of Bangkok median THB/rai (120 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/47520",
-   "name": "ที่ดินเปล่า โครงการฉลองกรุงริเวอร์วิลล์ รีสอร์ท หนองจอก",
-   "rg": "Bangkok",
-   "a": "หนองจอก",
-   "tp": "land",
-   "usd": 70472,
-   "lp": "2537000",
-   "cur": "THB",
-   "m2": 1812,
-   "rai": 1.13,
-   "baht_rai": 2240177,
-   "lat": 13.78022,
-   "lon": 100.82441,
-   "code": "TH-HF6XGS",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 3806000,
-   "discount_pct": 33.3,
-   "total_drop_pct": 0,
-   "days_on_market": 1706,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "33.3% below appraisal",
-     10
-    ],
-    [
-     "1706 days on market",
-     15
-    ],
-    [
-     "42% of Bangkok median THB/rai (120 comps)",
      12
     ]
    ]
@@ -4537,7 +4537,7 @@
      15
     ],
     [
-     "45% of Bangkok median THB/rai (120 comps)",
+     "43% of Bangkok median THB/rai (122 comps)",
      12
     ]
    ]
@@ -4623,7 +4623,7 @@
      15
     ],
     [
-     "46% of Khon Kaen median THB/rai (81 comps)",
+     "45% of Khon Kaen median THB/rai (82 comps)",
      12
     ]
    ]
@@ -4666,7 +4666,7 @@
      15
     ],
     [
-     "46% of Samut Prakan median THB/rai (318 comps)",
+     "46% of Samut Prakan median THB/rai (321 comps)",
      12
     ]
    ]
@@ -4752,7 +4752,7 @@
      15
     ],
     [
-     "46% of Bangkok median THB/rai (120 comps)",
+     "44% of Bangkok median THB/rai (122 comps)",
      12
     ]
    ]
@@ -4795,7 +4795,7 @@
      15
     ],
     [
-     "55% of Nakhon Pathom median THB/rai (48 comps)",
+     "53% of Nakhon Pathom median THB/rai (49 comps)",
      12
     ]
    ]
@@ -6938,7 +6938,7 @@
      15
     ],
     [
-     "8% of Bangkok median THB/rai (120 comps)",
+     "7% of Bangkok median THB/rai (122 comps)",
      20
     ]
    ]
@@ -7739,7 +7739,7 @@
      15
     ],
     [
-     "25% of Chachoengsao median THB/rai (29 comps)",
+     "25% of Chachoengsao median THB/rai (30 comps)",
      20
     ]
    ]
@@ -7815,7 +7815,7 @@
      15
     ],
     [
-     "27% of Udon Thani median THB/rai (46 comps)",
+     "27% of Udon Thani median THB/rai (48 comps)",
      20
     ]
    ]
@@ -8081,7 +8081,7 @@
      15
     ],
     [
-     "25% of Phetchaburi median THB/rai (63 comps)",
+     "20% of Phetchaburi median THB/rai (65 comps)",
      20
     ]
    ]
