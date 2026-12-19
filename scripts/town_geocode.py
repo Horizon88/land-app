@@ -31,9 +31,9 @@ NOMINATIM = "https://nominatim.openstreetmap.org/search"
 UA = "land-app-research/1.0 (+https://github.com/Horizon88/land-app; personal property research)"
 NOMINATIM_DELAY = 1.1
 ANCHOR_KM = 25
-COUNTRY_CODES = {"Japan": "jp", "Italy": "it", "USA": "us"}
+COUNTRY_CODES = {"Japan": "jp", "Italy": "it", "USA": "us", "Croatia": "hr"}
 COUNTRY_BOXES = {"Japan": (24.0, 46.0, 122.0, 146.5), "Italy": (35.4, 47.2, 6.5, 18.6),
-                 "USA": (18.0, 71.5, -180.0, -66.0)}
+                 "USA": (18.0, 71.5, -180.0, -66.0), "Croatia": (42.3, 46.6, 13.4, 19.5)}
 # Settlements and administrative areas; anything else (stations, shops, lakes) is a miss.
 PLACE_TYPES = {"city", "town", "village", "hamlet", "suburb", "quarter", "neighbourhood", "borough",
                "municipality", "city_district", "district", "locality", "isolated_dwelling"}
