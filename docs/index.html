@@ -1899,6 +1899,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const cluster = L.markerClusterGroup({maxClusterRadius:40, chunkedLoading:true});
   map.addLayer(cluster);
 
+  // Lift distance a ski-in/out or walk-to-lift claim may use. An approximate (town-centre) pin's
+  // ski_km is measured from the town, not the property, so it claims nothing from distance alone
+  // unless the listing itself says ski-in / by the piste (README: approximate locations).
+  function liftClaimKm(r){
+    if(r.ski_km == null) return null;
+    if(!r.loc_approx && r.loc_src !== 'town') return r.ski_km;
+    return r.ski_km <= 2 && (r.perks||[]).some(p=>/ski-in|piste/.test(p)) ? r.ski_km : null;
+  }
+
   function filt(rows){
     return rows.filter(r=>{
       const tp = r.tp || 'land';
@@ -1937,8 +1946,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         if(state.ski === 'rope'){
           if((r.ac||0) < 5 || r.ski_km == null || r.ski_km > 30) return false;
         } else {
-          const max = parseFloat(state.ski);
-          if(r.ski_km == null || r.ski_km > max) return false;
+          const max = parseFloat(state.ski), km = max <= 1 ? liftClaimKm(r) : r.ski_km;
+          if(km == null || km > max) return false;
         }
       }
       if(state.terraceOnly && !r.terrace_zone) return false;
@@ -2413,7 +2422,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         ${r.el?`<div><div class="k">elevation</div><div class="v">${r.el} m</div></div>`:''}
         ${r.apt_km!=null?`<div><div class="k">nearest airport</div><div class="v">${r.apt_km} km · ${r.apt}</div></div>`:''}
         ${r.coast_km!=null?`<div><div class="k">coast distance</div><div class="v">${r.coast_km} km</div></div>`:''}
-        ${r.ski_km!=null?`<div><div class="k">⛷ nearest ski</div><div class="v">${r.ski_km} km · ${r.ski_r||''}${r.ski_km<=0.5?' · <b style="color:#9fd96d">ski-in/out</b>':r.ski_km<=2?' · <b style="color:#9fd96d">walk to lift</b>':''}</div></div>`:''}
+        ${r.ski_km!=null?`<div><div class="k">⛷ nearest ski</div><div class="v">${r.ski_km} km · ${r.ski_r||''}${liftClaimKm(r)==null?'':liftClaimKm(r)<=0.5?' · <b style="color:#9fd96d">ski-in/out</b>':liftClaimKm(r)<=2?' · <b style="color:#9fd96d">walk to lift</b>':''}</div></div>`:''}
         ${r.terrace_zone?`<div><div class="k">🏔 Terrance zone</div><div class="v"><b style="color:#9fd96d">${r.terrace_zone}</b> · ${r.terrace_km} km · +${r.terrace_bonus} rating</div></div>`:''}
         ${r.viewpoints?`<div><div class="k">👁 Iconic viewpoints nearby</div><div class="v"><b style="color:#9fd96d">${r.viewpoints.map(v=>`${v.name} · ${v.km} km`).join(' · ')}</b></div></div>`:''}
         ${r.distress?`<div style="grid-column:1/-1"><div class="k">🔥 Distress Index</div><div class="v"><b style="color:${r.distress>=60?'#ff8080':r.distress>=40?'#ffb86c':'#ffd166'}">${r.distress}/100</b><div style="font-size:11px;color:var(--txt-dim);margin-top:4px;line-height:1.5">${(r.distress_breakdown||[]).map(p=>`• ${p[0]} <span style="color:#ffb86c">+${p[1]}</span>`).join('<br>')}</div></div></div>`:''}

@@ -12,3 +12,6 @@ venv/
 /docs/.listings_mirror.json
 /docs/shards/.*
 /docs/.listings_migration.sha256
+
+# Local Nominatim responses, including negative lookups
+/data/geocode_cache.json
