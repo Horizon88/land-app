@@ -41,7 +41,7 @@ euro ask, type, living area, plot and beds (many pins are an approximate town pi
 Run time: a full crawl (~66 provinces) takes many hours on first run. Bound it with
   --max-searches N     crawl at most N provinces, starting at the cursor in data/raw/italy_homes.cursor
                        and advancing it, so scheduled runs rotate through all provinces;
-  --budget-minutes M   stop starting new towns after M minutes; the cursor is rewound to the
+  --budget-minutes M   stop starting requests after M minutes; the cursor is rewound to the
                        unfinished province so the next run resumes it (reused rows make it cheap).
 The cursor is advanced before a province starts, so a crash or kill never pins the rotation.
 
@@ -102,9 +102,9 @@ SWEEPS = {"lands": LAND, "farmhouses": {"rustico", "farmhouse", "country house",
                                         "ruin", "stone house", "baita", "chalet", "cottage"}}
 SWEEP_REGIONS = ("valle-d-aosta", "piedmont", "lombardy", "trentino-south-tyrol", "veneto", "friuli-venezia-giulia")
 # Aosta Valley, Via Lattea/Monte Rosa/Ossola/Cuneo alps, Valtellina/Bergamo/Brescia/lakes alps,
-# Dolomites (Bolzano, Trento, Belluno, Asiago in Vicenza) and the Friulian alps.
+# Dolomites (Bolzano, Trento, Belluno) and the Friulian alps.
 ALPINE_PROVINCES = {"aosta", "turin", "cuneo", "biella", "vercelli", "verbano-cusio-ossola", "sondrio",
-                    "bergamo", "brescia", "como", "lecco", "bolzano", "trento", "belluno", "vicenza",
+                    "bergamo", "brescia", "como", "lecco", "bolzano", "trento", "belluno",
                     "udine", "pordenone"}
 SWEEP_PAGES = 6
 RENOVATE = re.compile(r"\b(?:to (?:be )?(?:renovate|restore|refurbish)d?|in need of (?:renovation|restoration)|"
@@ -118,11 +118,21 @@ SESSION = requests.Session()
 class Blocked(Exception):
     """403/429: stop the whole run instead of hammering the site."""
 
-def get(url, detail=False):
-    for i in range(3):
-        time.sleep(2 if i == 0 else 5 * i)
+class BudgetExpired(Exception):
+    """No time for another request in this sweep or rotation."""
+
+def get(url, detail=False, deadline=None):
+    for i, delay in enumerate((2, 5, 10)):
+        # Preserve the crawl delay even at the end of the budget. Skip the
+        # attempt if the delay cannot fit, and check again after sleeping.
+        if deadline is not None and time.time() + delay >= deadline:
+            raise BudgetExpired
+        time.sleep(delay)
+        timeout = 60 if deadline is None else min(60, deadline - time.time())
+        if timeout <= 0:
+            raise BudgetExpired
         try:
-            r = SESSION.get(url, timeout=60)
+            r = SESSION.get(url, timeout=timeout)
         except (requests.Timeout, requests.ConnectionError):
             if i == 2: raise
             continue
@@ -148,9 +158,9 @@ def owner(row):
     if (row.get("rb") or "").split("+")[0] != SRC: return None
     return "/".join(row["u"].split("/")[3:7])
 
-def province_towns(prefix):
+def province_towns(prefix, deadline=None):
     """Town search paths in a province with their sidebar counts; the counts must cover the total."""
-    page = get(f"{BASE}/{prefix}")
+    page = get(f"{BASE}/{prefix}", deadline=deadline)
     if no_results(page): return {}
     towns = {}
     for a in page.select(f'a[href^="/{prefix}/"]'):
@@ -185,10 +195,10 @@ class Coverage(Enum):
     UNSTABLE = auto()
     INCOMPLETE = auto()
 
-def town_cards(town, max_pages=None):
+def town_cards(town, max_pages=None, deadline=None):
     """Return a town's cards, coverage and number of search pages fetched."""
     url, items, seen = f"{BASE}/{town}", {}, set()
-    page = get(url)
+    page = get(url, deadline=deadline)
     if no_results(page): return {}, Coverage.COMPLETE, 1
     advertised = current = number(page)
     limit = -(-advertised // PAGE_SIZE) + 1        # a page past the end serves page 1 again
@@ -198,7 +208,7 @@ def town_cards(town, max_pages=None):
     repeated = False
     for n in range(1, limit + 1):
         if n > 1:
-            page = get(f"{url}?pag={n}")
+            page = get(f"{url}?pag={n}", deadline=deadline)
             current = number(page)
         before = len(seen)
         page_ids = set()
@@ -290,20 +300,20 @@ def to_row(c, prev, today):
         row["first_seen"] = prev.get("first_seen") or today
     return row
 
-def scrape_town(town, held, max_pages, today):
+def scrape_town(town, held, max_pages, today, deadline=None):
     """Rows, coverage and page count for one town search. held: url -> old row."""
-    items, coverage, pages = town_cards(town, max_pages)
+    items, coverage, pages = town_cards(town, max_pages, deadline)
     region = town.split("/")[1].replace("-", " ").title()
     rows, bad = [], 0
     for ref, (link, city, eur) in items.items():
         prev = held.get(link)
         if prev and eur is not None and prev.get("lp") == str(eur):
             rows.append(prev); continue
-        page = get(link, detail=True)
-        if page is None: continue
         try:
+            page = get(link, detail=True, deadline=deadline)
+            if page is None: continue
             c = listing(page, link, city, region)
-        except ValueError as e:
+        except (requests.RequestException, ValueError) as e:
             print(f"    {e}", file=sys.stderr)
             bad += 1
             if bad > max(2, len(items) // 10): raise
@@ -323,7 +333,8 @@ def sweep_cards(page, region, kinds):
         if not match or " in " not in title or "POA" in price:
             continue
         kind, city = title.split(" in ", 1)
-        if match[2] != region or match[3] not in ALPINE_PROVINCES or kind.lower() not in kinds:
+        if (match[2] != region or match[3] not in ALPINE_PROVINCES
+                or match[3] not in PROVINCES[region].split() or kind.lower() not in kinds):
             continue
         eur = re.search(r"([\d,]+)\s*€", price)
         out[match[4]] = (BASE + match[0], match[1], city, int(eur[1].replace(",", "")) if eur else None)
@@ -336,27 +347,32 @@ def sweep(held, today, deadline, pages=SWEEP_PAGES):
         for region in SWEEP_REGIONS:
             url, seen = f"{BASE}/{index}/{region}", set()
             for n in range(1, pages + 1):
-                if time.time() > deadline:
+                if time.time() >= deadline:
                     print(f"  sweep: time budget spent at {index}/{region}", file=sys.stderr)
                     return rows
                 try:
-                    page = get(f"{url}?pag={n}" if n > 1 else url)
+                    page = get(f"{url}?pag={n}" if n > 1 else url, deadline=deadline)
+                except BudgetExpired:
+                    return rows
                 except (requests.RequestException, ValueError) as e:
                     print(f"  sweep {index}/{region}: {e}", file=sys.stderr); break
                 found = sweep_cards(page, region, kinds)
-                ids = {i for i in page_ids(page)} - seen
+                ids = page_ids(page) - seen
                 seen |= ids
-                for ref, (link, town, city, eur) in found.items():
-                    if link in rows or time.time() > deadline: continue
+                for ref, (link, _, city, eur) in found.items():
+                    if time.time() >= deadline: return rows
+                    if ref not in ids or link in rows: continue
                     prev = held.get(link)
                     if prev and eur is not None and prev.get("lp") == str(eur):
                         rows[link] = prev; continue
-                    detail = get(link, detail=True)
                     details += 1
                     try:
-                        c = detail and listing(detail, link, city, town.split("/")[1].replace("-", " ").title())
-                    except ValueError as e:
-                        print(f"    {e}", file=sys.stderr); continue
+                        detail = get(link, detail=True, deadline=deadline)
+                        c = detail and listing(detail, link, city, region.replace("-", " ").title())
+                    except BudgetExpired:
+                        return rows
+                    except (requests.RequestException, ValueError) as e:
+                        print(f"    sweep {link}: {e}", file=sys.stderr); continue
                     if c: rows[link] = to_row(c, prev, today)
                 nxt = page.select_one('link[rel="next"]')
                 # Stop at the end, on a wrap back to page 1, or when a page shows nothing new.
@@ -387,6 +403,7 @@ def write_cursor(cursor, i):
 def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, sweep_minutes=None,
          sweep_pages=SWEEP_PAGES):
     started, today = time.time(), time.strftime("%Y-%m-%d")
+    deadline = started + budget_minutes * 60 if budget_minutes is not None else None
     with open(PATH) as f:
         d = json.load(f)
     held = defaultdict(dict)
@@ -409,11 +426,14 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
             print(f"  sweep: {e}, stopping", file=sys.stderr); failed = stop = True
     paginated = unsteady = 0
     for i in order:
-        if stop: break
+        if stop or (deadline is not None and time.time() >= deadline): break
         prefix = SEARCHES[i]
         if max_searches is not None: write_cursor(cursor, i + 1)
         try:
-            towns = province_towns(prefix)
+            towns = province_towns(prefix, deadline)
+        except BudgetExpired:
+            if max_searches is not None: write_cursor(cursor, i)
+            break
         except Blocked as e:
             print(f"  {prefix}: {e}, stopping", file=sys.stderr); failed = True; break
         except (requests.RequestException, ValueError) as e:
@@ -421,17 +441,19 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
         towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
         done = []
         for town in towns:
-            if budget_minutes and time.time() - started > budget_minutes * 60:
-                print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
-                if max_searches is not None: write_cursor(cursor, i)
-                stop = True; break
             try:
-                rows, coverage, pages = scrape_town(town, held[town], max_pages, today)
+                if deadline is not None and time.time() >= deadline:
+                    raise BudgetExpired
+                rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline)
                 results[town] = (rows, coverage is Coverage.COMPLETE)
                 if coverage is Coverage.INCOMPLETE: failed = True
                 if pages > 1: paginated += 1
                 if coverage is Coverage.UNSTABLE: unsteady += 1
                 done.append(town)
+            except BudgetExpired:
+                print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
+                if max_searches is not None: write_cursor(cursor, i)
+                stop = True; break
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
             except (requests.RequestException, ValueError) as e:
@@ -457,12 +479,13 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
     new = {r["u"]: r for rows, _ in results.values() for r in rows}
     for u, r in swept.items(): new.setdefault(u, r)      # a town crawl's fresher row wins
     fresh = dedupe(new.values())
+    fresh_urls = {r["u"] for r in fresh}
     with edit_listings(PATH) as d:
         held_n = sum(1 for r in d if owner(r))
         protected = []
         for r in d:
             town = owner(r)
-            if town and r["u"] not in new and (town not in results or not results[town][1]):
+            if town and r["u"] not in fresh_urls and (town not in results or not results[town][1]):
                 protected.append(r)
         rows = protected + fresh
         d[:] = [r for r in d if not owner(r)] + rows

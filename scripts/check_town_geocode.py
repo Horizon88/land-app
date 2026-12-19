@@ -104,12 +104,58 @@ class Geo(unittest.TestCase):
         session = Nominatim({"追分, 長野県": [hit(36.2555, 137.9768, "village")]},
                             default=[hit(10.0, 10.0, "town")])
         geo = self.geo(session)
-        self.assertEqual(geo.locate(row(rg="Nagano", a="Karuizawa (追分)")), tg.STATIC["Japan", "karuizawa"])
+        self.assertEqual(geo.locate(row(rg="Nagano", a="Karuizawa (追分)")), tg.STATIC["Japan", "nagano"]["karuizawa"])
         self.assertIsNone(geo.locate(row(cf="Italy", rg="Molise", a="Nowhere")))   # out of the country box
         geo.save()
         cache = json.loads(Path(self.path).read_text())
         self.assertIsNone(cache["Italy|Nowhere, Molise, Italy"])                  # misses are cached too
         self.assertEqual(list(cache), sorted(cache))
+
+    def test_explicit_municipality_overrides_search_area(self):
+        geo = self.geo(Nominatim(), lookups=0)
+        cases = [
+            ("Ito", "静岡県下田市白浜", "静岡県下田市白浜", "Shimoda", "Shizuoka", 34.70403, 138.97147),
+            ("Atami", "神奈川県足柄上郡開成町吉田島", "神奈川県開成町吉田島", "Kaisei", "Kanagawa", 35.33305, 139.13049),
+            ("Atami", "神奈川県足柄下郡湯河原町宮上", "神奈川県湯河原町宮上", "Yugawara", "Kanagawa", 35.16205, 139.0533),
+        ]
+        for area, address, query, town, region, lat, lon in cases:
+            with self.subTest(address=address):
+                r = row(a=area, address=address, name=f"House · {area}, Shizuoka — title")
+                geo.cache["Japan|" + query] = {"lat": lat, "lon": lon, "type": "quarter"}
+                self.assertTrue(geo.pin(r))
+                self.assertEqual((r["lat"], r["lon"], r["a"], r["rg"]), (lat, lon, town, region))
+                self.assertEqual(r["name"], f"House · {town}, {region} — title")
+        geo.cache.clear()
+        self.assertIsNone(geo.locate(row(a="Atami", address="神奈川県足柄上郡開成町吉田島")))
+        self.assertEqual(geo.locate(row(address="静岡県下田市白浜")), (34.6795, 138.9453))
+
+    def test_anchors_are_region_specific(self):
+        geo = self.geo(Nominatim(), lookups=0)
+        self.assertEqual(geo.locate(row("USA", "Wyoming", "Jackson")), (43.4799, -110.7624))
+        for cf, region, town in [("USA", "Montana", "Jackson"), ("Japan", "Hokkaido", "Hokuto"),
+                                 ("Italy", "Abruzzo", "Corvara")]:
+            self.assertIsNone(geo.locate(row(cf, region, town)))
+
+    def test_corrupt_cache_cannot_promote(self):
+        key = "Italy|Sirmione, Lombardy, Italy"
+        r = row("Italy", "Lombardy", "Sirmione")
+        geo = self.geo(Nominatim(), lookups=0)
+        for bad in [[], True, "invalid", {"type": "town"}, {"lat": 0, "lon": 0, "type": "town"},
+                    {"lat": 45.5, "lon": 10.6, "type": "railway"}, {"lat": 45.5, "lon": 10.6, "type": []},
+                    {"lat": "oops", "lon": 10.6, "type": "town"}, {"lat": float("nan"), "lon": 10.6, "type": "town"}]:
+            with self.subTest(bad=bad):
+                geo.cache[key] = bad
+                self.assertFalse(geo.pin(r))
+        session = Nominatim(default=[hit(45.5, 10.6, "town")])
+        geo = self.geo(session)
+        geo.cache[key] = {"lat": 0, "lon": 0, "type": "town"}
+        self.assertEqual(geo.locate(r), (45.5, 10.6))
+        self.assertEqual(session.queries, [key.split("|")[1]])
+        self.assertEqual(geo.cache[key]["lat"], 45.5)
+        for contents in ("[]", '{"broken":'):
+            Path(self.path).parent.mkdir(exist_ok=True)
+            Path(self.path).write_text(contents)
+            self.assertIsNone(self.geo(Nominatim(), lookups=0).locate(r))
 
     def test_budget_rate_limit_and_block(self):
         session = Nominatim(default=[hit(45.5, 10.6, "town")])
@@ -189,6 +235,15 @@ class Merge(unittest.TestCase):
                                                            "status": "complete"}}, TODAY, geocode=self.geo.pin)
         self.assertEqual((out[0]["lat"], out[0]["loc_approx"], "loc_src" in out[0], "ski_km" in out[0]),
                          (34.95, False, False, False))
+
+    def test_unresolved_address_does_not_restore_conflicting_town_pin(self):
+        c = self.royal(1, town="Atami", address="神奈川県足柄上郡開成町吉田島")
+        prev = dict(hs.to_row(c, "royal_resort", TODAY), lat=35.0961, lon=139.0717,
+                    loc_approx=True, loc_src="town")
+        out, side, _ = hs.merge([prev], [], {"royal_resort": {"cards": [c], "status": "complete"}},
+                                TODAY, geocode=self.geo.pin)
+        self.assertEqual(out, [])
+        self.assertIsNone(side[0]["lat"])
 
     def test_town_pin_is_no_athome_detail_cache(self):
         rows = [{"u": "https://www.athome.co.jp/tochi/1/", "rb": "src:athome_tochi", "lat": 36.3, "lon": 138.6,

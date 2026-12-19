@@ -865,7 +865,8 @@ def place_pin(row, prev, geocode):
     exact = prev and valid_coords(prev.get("lat"), prev.get("lon"))
     if exact and not town_pin(prev):
         row["lat"], row["lon"] = prev["lat"], prev["lon"]
-    elif not (geocode and geocode(row)) and exact:
+    elif (not (geocode and geocode(row)) and exact
+          and (row["a"], row["rg"]) == (prev.get("a"), prev.get("rg"))):
         row.update(lat=prev["lat"], lon=prev["lon"], loc_approx=True, loc_src=TOWN_PIN)
 
 

@@ -7,3 +7,6 @@ venv/
 
 # Optional local first-paint feed generated during cleanup
 /docs/top_picks.json
+
+# Local Nominatim responses, including negative lookups
+/data/geocode_cache.json

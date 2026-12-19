@@ -46,7 +46,7 @@ class Site:
         self.towns, self.details, self.fail, self.calls = towns, details or {}, set(fail), []
         self.pages = pages or {}
 
-    def get(self, url, detail=False):
+    def get(self, url, detail=False, deadline=None):
         self.calls.append(url)
         path = url[len(it.BASE) + 1:]
         if path in self.fail: raise it.requests.HTTPError("500")
@@ -144,7 +144,7 @@ class ItalyTest(unittest.TestCase):
         self.write([held])
         towns = {TOWN_A: (chalets(TOWN_A, ids), 17), TOWN_B: (chalets(TOWN_B, [20]), 1)}
         site = Site(towns)
-        with patch.object(it.time, "time", side_effect=[0, 1, 601]):
+        with patch.object(it.time, "time", side_effect=[0, 0, 1, 601]):
             mine, _ = self.run_site(site, budget_minutes=10)
         self.assertEqual(set(mine), {URL + str(i) for i in range(1, 16)})
         self.assertEqual(mine[held["u"]], held)
@@ -280,7 +280,7 @@ class ItalyTest(unittest.TestCase):
                  t["zz-unvisited"]: (chalets(t["zz-unvisited"], [1]), 1)}
         pages = {(t["castellamonte"], 3): search(t["castellamonte"], chalets(t["castellamonte"], [1]), 23, 1, 2),
                  (t["turin"], 4): search(t["turin"], chalets(t["turin"], [299]), 58, 1, 5)}
-        with patch.object(it.time, "time", side_effect=[0, 1, 2, 3, 601]):
+        with patch.object(it.time, "time", side_effect=[0, 0, 1, 2, 3, 601]):
             mine, _ = self.run_site(Site(towns, pages=pages), budget_minutes=10)
         count = lambda n: sum(1 for u in mine if f"/{n}/" in u)
         self.assertEqual((count("castellamonte"), count("cuorgne"), count("turin")), (24, 14, 37))
@@ -306,7 +306,7 @@ class ItalyTest(unittest.TestCase):
         self.write([old_row(TOWN_A, 1)])
         before = self.path.read_bytes()
         site = Site({TOWN_A: (chalets(TOWN_A, [1]), 1)})
-        def blocked(url, detail=False): raise it.Blocked("403")
+        def blocked(url, detail=False, deadline=None): raise it.Blocked("403")
         site.get = blocked
         self.run_site(site, code=2)
         self.assertEqual(self.path.read_bytes(), before)
@@ -321,7 +321,7 @@ class ItalyTest(unittest.TestCase):
         self.write([old_row(TOWN_A, 1)])
         site = Site({TOWN_A: ([(2, "Chalet", "1 €")], 1)})
         real = site.get
-        def get(url, detail=False):
+        def get(url, detail=False, deadline=None):
             page = real(url, detail)
             if not detail and "alpha" in url: page.select_one("a")["href"] = f"/{PROV}/elsewhere/id/2"
             return page
@@ -362,7 +362,7 @@ class ItalyTest(unittest.TestCase):
         towns = {TOWN_A: (chalets(TOWN_A, [1]), 1), TOWN_B: (chalets(TOWN_B, [2]), 1)}
         self.write([held])
         site = Site(towns)
-        with patch.object(it.time, "time", side_effect=[0, 1, 601]):
+        with patch.object(it.time, "time", side_effect=[0, 0, 1, 601]):
             mine, _ = self.run_site(site, budget_minutes=10)
         self.assertEqual(set(mine), {URL + "1", held["u"]})
         self.assertEqual(mine[held["u"]], held)
@@ -370,7 +370,7 @@ class ItalyTest(unittest.TestCase):
 
         # A late budget stop cannot turn a failed search into success.
         towns[f"{PROV}/gamma"] = (chalets("gamma", [3]), 1)
-        with patch.object(it.time, "time", side_effect=[0, 1, 2, 601]):
+        with patch.object(it.time, "time", side_effect=[0, 0, 1, 2, 601]):
             mine, _ = self.run_site(Site(towns, fail={TOWN_B}), budget_minutes=10, code=2)
         self.assertEqual(mine[held["u"]], held)
 
@@ -422,6 +422,47 @@ class ItalyTest(unittest.TestCase):
         with patch.object(it.SESSION, "get", side_effect=it.requests.Timeout()), patch.object(it.time, "sleep"):
             with self.assertRaises(it.requests.Timeout): it.get(URL)
 
+    def test_request_deadline_bounds_delay_retry_and_timeout(self):
+        now = [0]
+        def sleep(seconds):
+            now[0] += seconds
+        with patch.object(it.time, "time", side_effect=lambda: now[0]), patch.object(it.time, "sleep", side_effect=sleep) as delay, \
+                patch.object(it.SESSION, "get", side_effect=it.requests.Timeout()) as request:
+            with self.assertRaises(it.BudgetExpired): it.get(URL, deadline=2)
+            delay.assert_not_called()
+            request.assert_not_called()
+            with self.assertRaises(it.BudgetExpired): it.get(URL, deadline=9)
+            self.assertEqual([c.kwargs["timeout"] for c in request.call_args_list], [7, 2])
+            self.assertEqual(now[0], 7)
+            # The scheduler may wake us late even if the delay originally fit.
+            delay.side_effect = lambda seconds: now.__setitem__(0, 20)
+            with self.assertRaises(it.BudgetExpired): it.get(URL, deadline=19)
+            self.assertEqual(request.call_count, 2)
+
+    def test_rotation_detail_failure_keeps_held_row_and_other_details(self):
+        held = old_row(TOWN_A, 1, lp="1")
+        self.write([held])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1, 2]), 2)}, fail={f"{TOWN_A}/id/1"})
+        mine, _ = self.run_site(site, code=2)
+        self.assertEqual(mine[held["u"]], held)
+        self.assertIn(URL + "2", mine)
+
+    def test_expiry_during_rotation_resumes_unfinished_province(self):
+        cursor = self.dir / "cursor"
+        site = Site({TOWN_A: (chalets(TOWN_A, [1]), 1)})
+        real = site.get
+        calls = []
+        def expire(url, deadline=None, **kw):
+            calls.append((url, deadline))
+            if kw.get("detail"): raise it.BudgetExpired()
+            return real(url, **kw)
+        site.get = expire
+        with patch.object(it.time, "time", return_value=100):
+            self.run_site(site, searches=[PROV, "properties/veneto/other"], budget_minutes=1,
+                          max_searches=2, cursor=cursor, code=2)
+        self.assertEqual(calls, [(f"{it.BASE}/{PROV}", 160), (f"{it.BASE}/{TOWN_A}", 160), (URL + "1", 160)])
+        self.assertEqual(cursor.read_text(), "0")
+
     def test_detail_types_and_currency(self):
         for kind in ["Agricultural land", "Apartment", "Hotel"]:
             self.assertIsNone(it.listing(detail(kind), URL, "Test", "Veneto"))
@@ -454,14 +495,14 @@ class SweepSite(Site):
         super().__init__({TOWN_A: (chalets(TOWN_A, [1]), 1)}, **kw)
         self.indexes = indexes
 
-    def get(self, url, detail=False):
+    def get(self, url, detail=False, deadline=None):
         path = url[len(it.BASE) + 1:]
         kind, _, rest = path.partition("/")
         if kind in it.SWEEPS and not detail:
             self.calls.append(url)
             region, _, n = rest.partition("?pag=")
             return self.indexes.get((kind, region, int(n or 1))) or soup("<html></html>")
-        return super().get(url, detail)
+        return super().get(url, detail, deadline)
 
 def rustico(i, desc="Stone rustico to renovate, panoramic"):
     page = detail("Rustico", pin(i), "Garden")
@@ -506,6 +547,85 @@ class Sweep(unittest.TestCase):
         self.assertIn(f"{it.BASE}/lands/trentino-south-tyrol?pag=3", site.calls)
         self.assertEqual(sum("lands/trentino-south-tyrol" in c for c in site.calls), 3)
 
+    def test_unchanged_held_plot_survives_dedupe_in_unvisited_town(self):
+        held = old_row(SWEEP_TOWN, 904, lp="120000", lat=pin(900), t="land", living_m2=None,
+                       loc_approx=True)
+        self.write([held])
+        site = self.site()
+        site.details[900] = detail("Building plot", pin(900), price="120,000")
+        mine, _ = self.run_site(site, sweep_minutes=5)
+        self.assertNotIn(held["u"], site.calls)
+        self.assertIn(f"{it.BASE}/{SWEEP_TOWN}/id/900", mine)
+        self.assertEqual(mine[held["u"]], held)
+
+    def test_failed_detail_keeps_held_plot_and_rotation_continues(self):
+        held = old_row(SWEEP_TOWN, 900, lp="70000", t="land")
+        for error in (it.requests.HTTPError("500"), it.requests.Timeout(), ValueError("incomplete page")):
+            with self.subTest(error=error):
+                self.write([held])
+                site = self.site()
+                real = site.get
+                def broken(url, **kw):
+                    if url == held["u"]:
+                        site.calls.append(url)
+                        raise error
+                    return real(url, **kw)
+                site.get = broken
+                mine, _ = self.run_site(site, sweep_minutes=5)
+                self.assertEqual(mine[held["u"]], held)
+                self.assertEqual(site.calls.count(held["u"]), 1)
+                self.assertIn(f"{it.BASE}/{SWEEP_TOWN}/id/904", mine)
+                self.assertIn(URL + "1", mine)
+
+    def test_detail_block_stops_before_rotation(self):
+        for status in (403, 429):
+            site = self.site()
+            real = site.get
+            def blocked(url, detail=False, **kw):
+                if detail: raise it.Blocked(str(status))
+                return real(url, **kw)
+            site.get = blocked
+            self.run_site(site, sweep_minutes=5, code=2)
+            self.assertNotIn(f"{it.BASE}/{PROV}", site.calls)
+
+    def test_sweep_provinces_are_rotated(self):
+        rotated = {p for region in it.SWEEP_REGIONS for p in it.PROVINCES[region].split()}
+        self.assertLessEqual(it.ALPINE_PROVINCES, rotated)
+        for province in ("vicenza", "trento"):
+            page = index([(f"properties/veneto/{province}/delta", 900, "Land", "80,000 €")])
+            self.assertEqual(it.sweep_cards(page, "veneto", it.LAND), {})
+
+    def test_sweep_consumes_overall_budget_without_advancing_cursor(self):
+        cursor = self.dir / "cursor"
+        site = self.site()
+        now = [0]
+        real = site.get
+        def expire(url, **kw):
+            page = real(url, **kw)
+            if url.endswith("/id/900"):
+                now[0] = 60
+            return page
+        site.get = expire
+        with patch.object(it.time, "time", side_effect=lambda: now[0]):
+            mine, _ = self.run_site(site, sweep_minutes=5, budget_minutes=1, max_searches=1, cursor=cursor)
+        self.assertIn(f"{it.BASE}/{SWEEP_TOWN}/id/900", mine)
+        self.assertTrue(site.calls[-1].endswith("/id/900"))
+        self.assertFalse(cursor.exists())
+
+    def test_sweep_deadline_leaves_rest_of_budget_for_rotation(self):
+        site = self.site()
+        real = site.get
+        deadlines = []
+        def expire(url, deadline=None, **kw):
+            deadlines.append(deadline)
+            if url.endswith("/id/900"): raise it.BudgetExpired
+            return real(url, **kw)
+        site.get = expire
+        with patch.object(it.time, "time", return_value=100):
+            mine, _ = self.run_site(site, sweep_minutes=1, budget_minutes=5)
+        self.assertEqual(set(mine), {URL + "1"})
+        self.assertEqual(deadlines, [160] * 5 + [400] * 3)
+
     def test_sweep_off_by_default_and_within_budget(self):
         site = self.site()
         self.run_site(site)
@@ -515,13 +635,13 @@ class Sweep(unittest.TestCase):
         with patch.object(it.time, "time", side_effect=[0] + [10 ** 6] * 50):   # budget gone at once
             mine, _ = self.run_site(site, sweep_minutes=5, budget_minutes=1, code=2)
         self.assertEqual(set(mine), set())                                 # the province was skipped as well
-        self.assertFalse(any("/id/" in c for c in site.calls))
+        self.assertEqual(site.calls, [])
 
     def test_sweep_blocked_stops_and_keeps_file(self):
         self.write([old_row(SWEEP_TOWN, 950)])
         before = self.path.read_bytes()
         site = self.site()
-        def blocked(url, detail=False): raise it.Blocked("429")
+        def blocked(url, detail=False, deadline=None): raise it.Blocked("429")
         site.get = blocked
         self.run_site(site, sweep_minutes=5, code=2)
         self.assertEqual(self.path.read_bytes(), before)
