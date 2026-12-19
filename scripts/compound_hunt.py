@@ -21,7 +21,7 @@ if __package__:
 else:
     import shards
 
-d = shards.read_json('/home/user/land-app/docs/listings.json')
+d = shards.load()
 
 # Elite resorts: name → (annual_snow_inches, tier)
 ELITE_SKI = {

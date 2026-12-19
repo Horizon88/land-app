@@ -71,7 +71,9 @@ def main(files):
         g = ft["geometry"]
         lines = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
         for ln in lines: cpts += densify(ln, 0.2, near)
-    ca = np.array(cpts)
+    # An empty regional selection is still an (n, 2) array. An empty
+    # cKDTree returns infinite distances, outside both reporting cutoffs.
+    ca = np.asarray(cpts).reshape(-1, 2)
     ctree = cKDTree(xyz(ca[:, 0], ca[:, 1]))
     print(f"coast points near listings: {len(ca):,}", file=sys.stderr)
 
@@ -93,7 +95,7 @@ def main(files):
         for ln in lines:
             for la, lo in densify(ln, 0.1, near):
                 spts.append((la, lo)); sidx.append(aid)
-    sa = np.array(spts)
+    sa = np.asarray(spts).reshape(-1, 2)
     stree = cKDTree(xyz(sa[:, 0], sa[:, 1]))
     print(f"ski lift points near listings: {len(sa):,} from {len(names):,} ski areas", file=sys.stderr)
 

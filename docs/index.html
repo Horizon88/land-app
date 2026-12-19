@@ -854,20 +854,29 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // a catalogue of a million rows never downloads in one go. Without a manifest
   // (an older deployment) it falls back to the single listings.json.
   let MANIFEST;
-  const shardEntries=new Map();
-  try {
-    MANIFEST=await readJSON('shards/manifest.json');
+  let shardEntries, refreshingManifest, onManifestChange;
+  const SHARD_CACHE=new Map();          // shard path -> Promise of its rows
+  const loadedCountries=new Set();      // countries whose shards are all in memory
+  let legacyRequest;
+  function readLegacy(){
+    // The map and saved views share one large fallback download.
+    if(!legacyRequest) legacyRequest=readJSON('listings.json').catch(e=>{ legacyRequest=null; throw e; });
+    return legacyRequest;
+  }
+  async function readManifest(){
+    const entries=new Map();
+    const manifest=await readJSON('shards/manifest.json');
     const paths=new Set();
-    for(const e of MANIFEST.shards){
-      if(shardEntries.has(e.path) || !Number.isInteger(e.rows) || e.rows<=0)
+    for(const e of manifest.shards){
+      if(entries.has(e.path) || !Number.isInteger(e.rows) || e.rows<=0)
         throw new Error('Invalid shard entry: '+e.path);
-      shardEntries.set(e.path,e);
+      entries.set(e.path,e);
     }
     let total=0;
-    for(const [cf,country] of Object.entries(MANIFEST.countries)){
+    for(const [cf,country] of Object.entries(manifest.countries)){
       let count=0;
       for(const path of country.shards){
-        const e=shardEntries.get(path);
+        const e=entries.get(path);
         if(!e || (e.cf||'')!==cf || paths.has(path)) throw new Error('Invalid shard: '+path);
         paths.add(path);
         count+=e.rows;
@@ -875,29 +884,69 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(count!==country.rows) throw new Error('Invalid listing count: '+cf);
       total+=count;
     }
-    if(total!==MANIFEST.total || paths.size!==shardEntries.size) throw new Error('Incomplete listing manifest');
+    if(total!==manifest.total || paths.size!==entries.size) throw new Error('Incomplete listing manifest');
+    // A CDN may still serve the old manifest. Keep the current snapshot
+    // intact in that case and let the user retry after propagation.
+    if(MANIFEST && JSON.stringify(manifest)===JSON.stringify(MANIFEST)) return;
+    // Only install a complete, validated manifest.
+    const replacing=!!MANIFEST;
+    MANIFEST=manifest;
+    shardEntries=entries;
+    if(replacing){
+      SHARD_CACHE.clear();
+      loadedCountries.clear();
+      if(onManifestChange) onManifestChange();
+    }
+  }
+  try {
+    await readManifest();
   } catch(e){
     if(e.status!==404){ loadingEl.textContent='Could not load listing manifest. '+e.message; return; }
     MANIFEST=null;
   }
-  const SHARD_CACHE=new Map();          // shard path -> Promise of its rows
-  const loadedCountries=new Set();      // countries whose shards are all in memory
+  // A deployment can retire content-addressed paths while this tab is open.
+  // Retry the whole operation once, so no view or saved set mixes generations.
+  async function withSnapshot(read){
+    const snapshot=MANIFEST;
+    try {
+      const result=await read();
+      if(snapshot===MANIFEST) return result;
+    } catch(e){
+      if(!snapshot || e.status!==404) throw e;
+      if(snapshot===MANIFEST){
+        if(!refreshingManifest) refreshingManifest=readManifest().finally(()=>{ refreshingManifest=null; });
+        await refreshingManifest;
+      }
+    }
+    const current=MANIFEST;
+    const result=await read();
+    if(current!==MANIFEST) throw new Error('Listings changed again. Please retry.');
+    return result;
+  }
   function fetchShard(path){
     if(!SHARD_CACHE.has(path)){
       const entry=shardEntries.get(path);
-      SHARD_CACHE.set(path, readJSON(path).then(rows=>{
+      const request=readJSON(path).then(rows=>{
         if(!Array.isArray(rows) || rows.length!==entry.rows ||
            rows.some(r=>!r || typeof r!=='object' || Array.isArray(r) || (r.cf||'')!==(entry.cf||'')))
           throw new Error('Incomplete or incorrect shard: '+path);
         return rows;
-      }).catch(e=>{ SHARD_CACHE.delete(path); throw e; }));
+      }).catch(e=>{
+        if(SHARD_CACHE.get(path)===request) SHARD_CACHE.delete(path);
+        throw e;
+      });
+      SHARD_CACHE.set(path,request);
     }
     return SHARD_CACHE.get(path);
   }
   async function loadCountries(cfs){
-    const want=cfs.filter(cf=>!loadedCountries.has(cf) && MANIFEST.countries[cf]);
-    await Promise.all(want.flatMap(cf=>MANIFEST.countries[cf].shards.map(fetchShard)));
-    want.forEach(cf=>loadedCountries.add(cf));
+    const requested=new Set([...loadedCountries,...cfs]);
+    await withSnapshot(async ()=>{
+      const snapshot=MANIFEST;
+      const want=[...requested].filter(cf=>!loadedCountries.has(cf) && snapshot.countries[cf]);
+      await Promise.all(want.flatMap(cf=>snapshot.countries[cf].shards.map(fetchShard)));
+      if(snapshot===MANIFEST) want.forEach(cf=>loadedCountries.add(cf));
+    });
   }
   async function loadedRows(){
     const paths=MANIFEST.shards.filter(e=>loadedCountries.has(e.cf||'')).map(e=>e.path);
@@ -915,7 +964,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   try {
     if(slim) DATA=slim.rows;
     else if(MANIFEST){ await loadCountries(Object.keys(MANIFEST.countries)); DATA=await loadedRows(); }
-    else DATA=await readJSON('listings.json');
+    else DATA=await readLegacy();
   } catch(e){
     loadingEl.textContent='Failed to load listings: '+e.message;
     return;
@@ -1186,13 +1235,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function watchedRow(u){
     return watchRows.get(u) || DATA.find(r=>r.u===u);
   }
-  // Watch URLs are independent of the map, hidden countries and the active tier.
+  // Saved URLs are independent of the map, hidden countries and the active tier.
   // Fetch the recorded countries first. Older saves and moved listings may need
   // a wider search. Never infer a delisting from a failed or partial request.
-  async function resolveWatchlist(entries){
+  function resolveSaved(entries){
+    return withSnapshot(()=>findSaved(entries));
+  }
+  async function findSaved(entries){
     const found=new Map();
     const missing=new Set(entries.map(([u])=>u));
-    const countries=new Set(entries.map(([,m])=>m.cf||''));
+    const countries=new Set(entries.map(([u,m])=>m?.cf || DATA.find(r=>r.u===u)?.cf).filter(Boolean));
     for(const row of [...userListings,...savedPlots]){
       if(row && missing.delete(row.u)) found.set(row.u,DATA.find(r=>r.u===row.u)||row);
     }
@@ -1205,7 +1257,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }
     }
     if(!MANIFEST){
-      if(missing.size) collect(await readJSON('listings.json'));
+      if(missing.size) collect(await readLegacy());
     } else {
       for(const preferred of [true,false]){
         if(!missing.size) break;
@@ -1213,9 +1265,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         await Promise.all(parts.map(e=>fetchShard(e.path).then(collect)));
       }
     }
-    watchRows=found;
-    updateWatchChip();
     return found;
+  }
+  async function resolveWatchlist(entries){
+    watchRows=await resolveSaved(entries);
+    updateWatchChip();
+    return watchRows;
   }
   function updateWatchChip(){
     const wc = document.getElementById('wlChip');
@@ -1457,7 +1512,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const GEM_LIMIT = 300;
   // personal taste: lean toward what you star, away from what you archive
   function gemEffective(rows){
-    const starred=Object.keys(shortlist).map(u=>DATA.find(x=>x.u===u)).filter(Boolean);
+    const starred=selectedRows(shortlist,pickedRows);
     const ref = starred.length>=2 ? centroid(starred) : null;
     rows.forEach(r=>{
       let e=r._gem||0; r._taste=null;
@@ -1737,7 +1792,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(fullRequest) return fullRequest;
     loadingEl.textContent='Loading all listings…';
     document.body.appendChild(loadingEl);
-    fullRequest=readJSON('listings.json').then(rows=>{
+    fullRequest=readLegacy().then(rows=>{
       slim=null;
       DATA=mergeListings(rows);
       DATA.forEach(applyXref);
@@ -2198,7 +2253,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   window.__draftOffer = (u)=>{
     const url = decodeURIComponent((u||'').replace(/%27/g,"'"));
-    const r = DATA.find(x=>x.u===url); if(!r) return;
+    const r = pickedRows.get(url) || packageRows.get(url) || DATA.find(x=>x.u===url); if(!r) return;
     const om = offerMessage(r);
     document.getElementById('offerDraftNums').innerHTML =
       `Ask <b>${_usd(r.usd)}</b> · Fair <b style="color:#9fd96d">${om.fv?_usd(om.fv.fair):'—'}</b> · Your offer <b style="color:#ffd166">${_usd(om.target)}</b> (${_thb(om.target)})`;
@@ -2214,7 +2269,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   let openDetailUrl=null;
   function openDetail(r){
-    if(slim) return openFullDetail(r.u);
+    if(slim && r!==pickedRows.get(r.u) && r!==packageRows.get(r.u)) return openFullDetail(r.u);
     openDetailUrl=r.u;
     const color=COLORS[r.cf]||'#999';
     // imgs[] is the multi-image gallery; r.img is the legacy single thumb. Merge & dedupe.
@@ -2381,7 +2436,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const dp=document.getElementById('detailPin'); if(dp) dp.onclick=()=>{ detailBg.classList.remove('show'); showOnMap(r); };
     const ab=document.getElementById('detailArch'); if(ab) ab.onclick=()=>{ detailBg.classList.remove('show'); openArchive(r.u); };
     const ub=document.getElementById('detailUnarch'); if(ub) ub.onclick=()=>{ unarchiveUrl(r.u); detailBg.classList.remove('show'); render(); };
-    const pkb=document.getElementById('detailPackage'); if(pkb) pkb.onclick=()=>{ if(pkg[r.u]) delete pkg[r.u]; else pkg[r.u]=true; savePkg(pkg); openDetail(r); renderPackage(); };
+    const pkb=document.getElementById('detailPackage'); if(pkb) pkb.onclick=()=>{ if(pkg[r.u]) delete pkg[r.u]; else pkg[r.u]={cf:r.cf}; savePkg(pkg); openDetail(r); renderPackage(); };
     const xrb=document.getElementById('detailXref'); if(xrb) xrb.onclick=()=>openXref(r);
     const pb=document.getElementById('detailPromote'); if(pb) pb.onclick=()=>{ detailBg.classList.remove('show'); openPromote(r.u); };
     const fs=document.getElementById('detailFindSimilar'); if(fs) fs.onclick=()=>{ detailBg.classList.remove('show'); openShortlistView(); };
@@ -2469,7 +2524,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(unstarred.has(u)){ unstarred.delete(u); saveUnstar(); }
     const prev = shortlist[u] || {};
     const tags = (extra.tags && extra.tags.length) ? extra.tags : (prev.tags && prev.tags.length ? prev.tags : ['swipe-keep']);
-    shortlist[u] = {tags, reason: extra.reason!=null ? extra.reason : (prev.reason||''), ts: extra.ts || prev.ts || Date.now(), repo: !!prev.repo};
+    shortlist[u] = {tags, cf:prev.cf||DATA.find(r=>r.u===u)?.cf, reason: extra.reason!=null ? extra.reason : (prev.reason||''), ts: extra.ts || prev.ts || Date.now(), repo: !!prev.repo};
     saveShortlist(shortlist);
     triaged[u] = {k:'keep', ts: shortlist[u].ts};
     saveTriaged();
@@ -2520,7 +2575,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let pendingPromoteUrl = null;
   let pendingPromoteTags = new Set();
   function openPromote(url){
-    const r = DATA.find(x=>x.u===url); if(!r) return;
+    const r = pickedRows.get(url) || packageRows.get(url) || DATA.find(x=>x.u===url); if(!r) return;
     const existing = shortlist[url];
     pendingPromoteUrl = url;
     pendingPromoteTags = new Set(existing?.tags || []);
@@ -2614,6 +2669,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return scored.slice(0,k||12);
   }
 
+  // The map may contain only one tier or a slim preview. Saved selections
+  // use full rows and never expand the set of countries visible on the map.
+  let pickedRows=new Map(), packageRows=new Map();
+  let winnerRequest=0, packageRequest=0, shortlistRequest=0;
+  const selectedRows=(selection,found)=>Object.keys(selection).map(u=>found.get(u)).filter(Boolean);
   // ---- shortlist viewer ----
   const shortlistBg=document.getElementById('shortlistBg');
   const shortlistBody=document.getElementById('shortlistBody');
@@ -2625,10 +2685,24 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     renderWinners();
   }
   // ---- winners strip (starred plots, pinned on the main screen) ----
-  function renderWinners(){
+  async function renderWinners(){
     const strip=document.getElementById('winnersStrip'); if(!strip) return;
-    const rows=Object.keys(shortlist).map(u=>DATA.find(x=>x.u===u)).filter(Boolean)
-      .sort((a,b)=>(b.r||0)-(a.r||0));
+    const request=++winnerRequest;
+    strip.style.display='none';
+    pickedRows=new Map();
+    if(!Object.keys(shortlist).length) return;
+    try {
+      const found=await resolveSaved(Object.entries(shortlist));
+      if(request!==winnerRequest) return;
+      pickedRows=found;
+    } catch(e){
+      if(request===winnerRequest){
+        strip.style.display='';
+        strip.textContent='Could not verify starred listings. Open the shortlist to retry.';
+      }
+      return;
+    }
+    const rows=selectedRows(shortlist,pickedRows).sort((a,b)=>(b.r||0)-(a.r||0));
     let hidden=false; try{ hidden=localStorage.getItem('winners_hidden')==='1'; }catch(e){}
     if(!rows.length || hidden){ strip.style.display='none'; strip.innerHTML=''; return; }
     strip.style.display='';
@@ -2646,18 +2720,33 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           <div class="wbid">open ${_usd(om.target)}${(om.fv && Math.abs(om.fv.overFair)<1)?` · fair ${_usd(om.fv.fair)}`:''}</div>
           ${tags.length?`<div class="wtags">${tags.slice(0,3).map(t=>`<span class="wtag">${t}</span>`).join('')}</div>`:''}
         </div>`; }).join('')}</div>`;
-    strip.querySelectorAll('[data-wdetail]').forEach(el=>el.onclick=(e)=>{ if(e.target.classList.contains('wx'))return; const u=decodeURIComponent(el.dataset.wdetail); const r=DATA.find(x=>x.u===u); if(r) openDetail(r); });
+    strip.querySelectorAll('[data-wdetail]').forEach(el=>el.onclick=(e)=>{ if(e.target.classList.contains('wx'))return; const u=decodeURIComponent(el.dataset.wdetail); const r=pickedRows.get(u); if(r) openDetail(r); });
     strip.querySelectorAll('[data-wremove]').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); unstar(decodeURIComponent(el.dataset.wremove)); refreshShortlistChip(); });
     document.getElementById('draftAllBtn').onclick=()=>window.__draftAllOffers();
     document.getElementById('winnersFold').onclick=()=>{ try{ localStorage.setItem('winners_folded', folded?'0':'1'); }catch(e){} renderWinners(); };
     document.getElementById('winnersHide').onclick=()=>{ try{ localStorage.setItem('winners_hidden','1'); }catch(e){} renderWinners(); };
   }
   // ---- plot package: combined price / size / commitment for adjacent parcels ----
-  function renderPackage(){
+  async function renderPackage(){
     const bar=document.getElementById('packageBar'); if(!bar) return;
-    const rows=Object.keys(pkg).map(u=>DATA.find(x=>x.u===u)).filter(Boolean);
-    if(!rows.length){ bar.style.display='none'; bar.innerHTML=''; return; }
+    const request=++packageRequest;
+    packageRows=new Map(); // also disables programmatic drafting while pending
+    const entries=Object.entries(pkg);
+    if(!entries.length){ bar.style.display='none'; bar.innerHTML=''; return; }
     bar.style.display='';
+    bar.textContent='Checking package listings…';
+    let found;
+    try { found=await resolveSaved(entries); } catch(e){ /* retry below */ }
+    if(request!==packageRequest) return;
+    if(!found || found.size!==entries.length){
+      bar.innerHTML='Package incomplete. Could not verify every listing. '+
+        '<button class="btn" id="pkRetry">Retry</button> <button class="btn" id="pkClear">Clear package</button>';
+      document.getElementById('pkRetry').onclick=renderPackage;
+      document.getElementById('pkClear').onclick=()=>{ pkg={}; savePkg(pkg); renderPackage(); };
+      return;
+    }
+    packageRows=found;
+    const rows=selectedRows(pkg,packageRows);
     const usd=rows.reduce((s,r)=>s+(r.usd||0),0);
     const m2=rows.reduce((s,r)=>s+(r.m2||0),0);
     const ac=m2/4046.86, rai=m2/1600;
@@ -2684,13 +2773,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <button class="btn" id="pkClear" style="padding:4px 11px;font-size:12px;border-color:#5a3a6a;color:var(--txt-dim)">clear</button>
       </div></div>
       <div class="pkchips">${rows.map(r=>`<span class="pkchip" data-pkopen="${encodeURIComponent(r.u)}">${(r.rg||r.cf||'').slice(0,16)} · ${fmtUsd(r.usd)}<span class="x" data-pkremove="${encodeURIComponent(r.u)}">✕</span></span>`).join('')}</div>`;
-    bar.querySelectorAll('[data-pkopen]').forEach(el=>el.onclick=(e)=>{ if(e.target.dataset.pkremove!==undefined)return; const r=DATA.find(x=>x.u===decodeURIComponent(el.dataset.pkopen)); if(r) openDetail(r); });
+    bar.querySelectorAll('[data-pkopen]').forEach(el=>el.onclick=(e)=>{ if(e.target.dataset.pkremove!==undefined)return; const r=packageRows.get(decodeURIComponent(el.dataset.pkopen)); if(r) openDetail(r); });
     bar.querySelectorAll('[data-pkremove]').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); delete pkg[decodeURIComponent(el.dataset.pkremove)]; savePkg(pkg); renderPackage(); });
     document.getElementById('pkClear').onclick=()=>{ pkg={}; savePkg(pkg); renderPackage(); };
     document.getElementById('pkDraft').onclick=()=>window.__draftPackageOffer();
   }
   window.__draftPackageOffer=()=>{
-    const rows=Object.keys(pkg).map(u=>DATA.find(x=>x.u===u)).filter(Boolean); if(!rows.length)return;
+    const rows=selectedRows(pkg,packageRows);
+    if(!rows.length || rows.length!==Object.keys(pkg).length) return;
     const usd=rows.reduce((s,r)=>s+(r.usd||0),0), m2=rows.reduce((s,r)=>s+(r.m2||0),0);
     // combined opening: sum of each plot's suggested opening (fallback 12% under ask)
     let openTot=0; rows.forEach(r=>{ const om=offerMessage(r); openTot += (om && om.target!=null) ? om.target : ((r.usd||0)*0.88); });
@@ -2718,14 +2808,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const ask_usd = amt ? (cur==='USD'?Math.round(amt):Math.round(amt/36)) : null;
       if(!url && !ask_usd){ document.getElementById('xrefUrl').focus(); return; }
       xrefs[r.u]={url, ask_usd, ask_cur:cur, note:document.getElementById('xrefNote').value.trim(), ts:Date.now()};
-      saveXref(xrefs); applyXref(r);
+      saveXref(xrefs); applyXref(r); renderPackage();
       xrefBg.classList.remove('show'); render(); openDetail(r);
     };
     document.getElementById('xrefUnlink').onclick=()=>{
       delete xrefs[r.u]; saveXref(xrefs);
       if(r._orig_usd!==undefined){ r.usd=r._orig_usd; r.upm=r.m2?+(r.usd/r.m2).toFixed(2):r.upm; delete r._orig_usd; }
       if(r.source==='dol' && r.official_value_thb) r.price_is_official=true;
-      r.xref_url=''; r.has_market_ask=false;
+      r.xref_url=''; r.has_market_ask=false; renderPackage();
       xrefBg.classList.remove('show'); render(); openDetail(r);
     };
     xrefBg.classList.add('show');
@@ -2734,7 +2824,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   xrefBg.onclick=(e)=>{ if(e.target===xrefBg) xrefBg.classList.remove('show'); };
   // ---- batch outreach: a ready message per starred plot ----
   window.__draftAllOffers=()=>{
-    const rows=Object.keys(shortlist).map(u=>DATA.find(x=>x.u===u)).filter(Boolean).sort((a,b)=>(b.r||0)-(a.r||0));
+    const rows=selectedRows(shortlist,pickedRows).sort((a,b)=>(b.r||0)-(a.r||0));
+    if(rows.length!==Object.keys(shortlist).length){
+      alert('Some starred listings could not be verified. Check the shortlist before drafting.');
+      return;
+    }
     const box=document.getElementById('outreachList');
     if(!rows.length){ box.innerHTML='<p style="color:var(--txt-dim);padding:12px">No starred plots yet.</p>'; document.getElementById('outreachBg').classList.add('show'); return; }
     box.innerHTML=rows.map((r,i)=>{ const om=offerMessage(r); const contact=r.contact?` · 📞 ${r.contact}`:'';
@@ -2780,14 +2874,25 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       </div>
     </div>`;
   }
-  function openShortlistView(){
+  async function openShortlistView(){
+    const request=++shortlistRequest;
+    shortlistBg.classList.add('show');
+    shortlistBody.textContent='Checking starred listings…';
+    let found;
+    try { found=await resolveSaved(Object.entries(shortlist)); }
+    catch(e){
+      if(request===shortlistRequest) shortlistBody.textContent='Could not verify starred listings. Reopen the shortlist to retry.';
+      return;
+    }
+    if(request!==shortlistRequest) return;
+    pickedRows=found;
     const urls=Object.keys(shortlist);
     shortlistCountEl.textContent = urls.length ? `· ${urls.length} listings` : '';
     if(!urls.length){
       shortlistBody.innerHTML='<p style="color:var(--txt-dim);padding:16px">Nothing on the shortlist yet. Click a listing → <b>★ Promote</b> to add it.</p>';
       shortlistBg.classList.add('show'); return;
     }
-    const groups={};
+    const groups=Object.create(null);
     for(const u of urls){
       const meta=shortlist[u];
       const key=(meta.tags && meta.tags.length) ? meta.tags.slice().sort().join(' + ') : (meta.reason || 'untagged');
@@ -2795,11 +2900,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     const html=[];
     for(const [name, gUrls] of Object.entries(groups)){
-      const gRows=gUrls.map(u=>DATA.find(r=>r.u===u)).filter(Boolean);
+      const gRows=gUrls.map(u=>found.get(u)).filter(Boolean);
+      const unavailable=gUrls.filter(u=>!found.has(u));
       const similar=findSimilar(gRows, 12);
       html.push(`<div class="sl-group">
         <h4>${name} <span class="ct">${gRows.length} picked · ${similar.length} similar</span></h4>
-        <div class="sl-picks">${gRows.map(r=>slCard(r,true)).join('')}</div>
+        <div class="sl-picks">${gRows.map(r=>slCard(r,true)).join('')}
+          ${unavailable.map(u=>`<div>Unavailable · ${escHtml(u)} <button class="btn" data-unpromote="${encodeURIComponent(u)}">remove</button></div>`).join('')}
+        </div>
         <div class="sl-similar">
           <span class="lbl">Most similar (not yet shortlisted or archived)</span>
           ${similar.map(({r,why})=>slCard(r,false,why)).join('')}
@@ -2811,7 +2919,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       el.onclick=(e)=>{
         if(e.target.tagName==='BUTTON') return;
         shortlistBg.classList.remove('show');
-        const r=DATA.find(x=>x.u===decodeURIComponent(el.dataset.detail));
+        const u=decodeURIComponent(el.dataset.detail);
+        const r=found.get(u) || DATA.find(x=>x.u===u);
         if(r) openDetail(r);
       };
     });
@@ -2821,11 +2930,17 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     shortlistBody.querySelectorAll('[data-unpromote]').forEach(el=>{
       el.onclick=(e)=>{ e.stopPropagation(); unstar(decodeURIComponent(el.dataset.unpromote)); refreshShortlistChip(); openShortlistView(); render(); };
     });
-    shortlistBg.classList.add('show');
   }
   document.getElementById('shortlistClose').onclick=()=>shortlistBg.classList.remove('show');
   shortlistBg.onclick=(e)=>{ if(e.target===shortlistBg) shortlistBg.classList.remove('show'); };
   document.getElementById('slChip').onclick=()=>{ try{ localStorage.removeItem('winners_hidden'); }catch(e){} renderWinners(); openShortlistView(); };
+  onManifestChange=()=>{
+    watchRows.clear();
+    pickedRows.clear();
+    packageRows.clear();
+    // A saved-URL lookup can discover the deployment before a map request.
+    if(!fullRequest) ensureFull();
+  };
   refreshShortlistChip();
   renderPackage();
 
@@ -4686,7 +4801,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       try{ set('mFilters', activeFilters().length>0); }catch(e){} };
     setInterval(dots, 1200); }
   // These controls need fields or listings omitted by the compact payload.
-  for(const id of ['mCountries','mHunts','mFilters','mMore','mMap','slChip','copyArchBtn']){
+  for(const id of ['mCountries','mHunts','mFilters','mMore','mMap','copyArchBtn']){
     const button=document.getElementById(id), action=button.onclick;
     button.onclick=async e=>{ if(await ensureFull()) action.call(button,e); };
   }
@@ -4710,8 +4825,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   } else {
     map.setView([15,20],2);
     render();
-    if(slim && (document.querySelector('body.m-countries,body.m-hunts,body.m-more,body.m-filters') ||
-                Object.keys(pkg).length || Object.keys(shortlist).length)) ensureFull();
+    if(slim && document.querySelector('body.m-countries,body.m-hunts,body.m-more,body.m-filters')) ensureFull();
   }
   if(window.TaxTiers) TaxTiers.bind(()=>render());   // enables the Tax selector, now that state exists
 })();

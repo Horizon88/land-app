@@ -384,8 +384,68 @@ class BackwardCompat(Tmp):
 
 
 class ThaiDaily(Tmp):
-    def test_fresh_checkout_syncs_guard_and_snowrecon_restores(self):
+    def run_daily(self, offline):
         import th_daily
+        with patch.multiple(th_daily, LIST=str(self.store.legacy), ROOT=str(self.docs),
+                            OUT_DIR=str(self.docs / "reports"), MD=str(self.docs / "daily.md"),
+                            LOG=str(self.docs / "log.json"), run=offline), \
+                patch.object(th_daily.sys, "argv", ["th_daily.py", "--skip-scrape"]):
+            th_daily.main()
+
+    def test_failed_final_mirror_write_cannot_mask_manifest_loss(self):
+        rows = [row(i, src="src:test") for i in range(100)]
+        self.store.save(rows)
+
+        def offline(script, timeout):
+            if script == "th_pressure.py":
+                with patch.object(self.store, "_write_mirror", side_effect=OSError("disk full")), \
+                        self.assertRaises(OSError):
+                    self.store.save(rows[:1])
+                self.assertEqual(self.store.manifest()["total"], 1)
+                self.assertEqual(json.loads(self.store.legacy.read_text()), rows)
+                return False, 0, "disk full"
+            return True, 0, "offline"
+
+        self.run_daily(offline)
+        self.assertEqual(self.store.read_parts(self.store.manifest()), rows)
+        self.assertEqual(json.loads(self.store.legacy.read_text()), rows)
+        self.assertIn("undone: listings went 100 -> 1", (self.docs / "daily.md").read_text())
+
+    def test_failed_merge_checks_source_even_when_total_is_unchanged(self):
+        import th_daily
+        rows = [row(i, src="src:test" if i < 10 else "src:other") for i in range(100)]
+        self.store.save(rows)
+        tmp = self.docs / "scraped.json"
+
+        def offline(script, timeout):
+            if script == "scrape":
+                tmp.write_text(json.dumps(rows[:10]))
+                return True, 0, "offline"
+            self.store.save([row(i, src="src:other") for i in range(100)], refresh_mirror=False)
+            return False, 0, "interrupted"
+
+        with patch.multiple(th_daily, LIST=str(self.store.legacy), run=offline):
+            report = th_daily.scrape_and_merge("test", "scrape", "merge", tmp, "src:test")
+        self.assertIn("src:test rows went 10 -> 0", report["note"])
+        self.assertEqual(self.store.read_parts(self.store.manifest()), rows)
+
+    def test_ranked_rollback_rebuilds_preview_from_accepted_rows(self):
+        rows = [row(i, src="src:test", coast_km=0.2) for i in range(100)]
+        self.store.save(rows)
+
+        def offline(script, timeout):
+            if script == "snapshot_history.py":
+                rk.write_ranked([row(i, coast_km=0.2) for i in range(200, 270)], self.store.legacy)
+                self.assertEqual(json.loads((self.docs / "top_picks.json").read_text())["total"], 70)
+            return True, 0, "offline"
+
+        self.run_daily(offline)
+        self.assertEqual(self.store.read_parts(self.store.manifest()), rows)
+        preview = json.loads((self.docs / "top_picks.json").read_text())
+        self.assertTrue(preview["rows"])
+        self.assertEqual(preview, rk.prepare_feeds([dict(r) for r in rows]))
+
+    def test_fresh_checkout_syncs_guard_and_snowrecon_restores(self):
         rows = [row(i) for i in range(100)] + [row(101, "Japan", src="src:snowrecon")]
         self.store.save(rows)
         self.store.legacy.unlink()
@@ -400,11 +460,9 @@ class ThaiDaily(Tmp):
                 self.store.save(rows[:1])  # final step must be rolled back
             return True, 0, "offline"
 
-        with patch.multiple(th_daily, LIST=str(self.store.legacy), ROOT=str(self.docs),
-                            OUT_DIR=str(self.docs / "reports"), MD=str(self.docs / "daily.md"),
-                            LOG=str(self.docs / "log.json"), run=offline), \
-                patch.object(th_daily.sys, "argv", ["th_daily.py", "--skip-scrape"]):
-            th_daily.main()
+        self.run_daily(offline)
+        preview = json.loads((self.docs / "top_picks.json").read_text())
+        self.assertEqual(preview["counts"], {"Thailand": 100, "Japan": 1})
         self.assertEqual(self.store.source(), "shards")
         self.assertEqual(self.store.read_parts(self.store.manifest()), rows)
 
@@ -450,6 +508,15 @@ class Migration(Tmp):
         migrate_to_shards.main(["--no-git", "--delete"], store=self.store)
         self.assertFalse((self.docs / "listings.json").exists())
         self.assertEqual(len(self.store.load()), 154)
+
+    def test_digest_only_retry_keeps_interleaved_preview_identical(self):
+        rows = [row(i, cf, coast_km=0.2) for i in range(30) for cf in ("Thailand", "Canada")]
+        self.store.legacy.write_text(json.dumps(rows))
+        migrate_to_shards.main(["--no-git", "--delete"], store=self.store)
+        preview = self.docs / "top_picks.json"
+        first = preview.read_bytes()
+        migrate_to_shards.main(["--no-git"], store=self.store)
+        self.assertEqual(preview.read_bytes(), first)
 
     def test_retry_rejects_a_self_consistent_mixed_snapshot(self):
         rows = [row(0), row(1)]
@@ -514,16 +581,13 @@ class RepoWiring(unittest.TestCase):
         self.assertIn("readJSON('top_picks.json')", html)
 
     def test_no_script_writes_the_monolith_directly(self):
-        # th_daily.py manages guarded restores through the local copy.
         bad = []
         for path in sorted((ROOT / "scripts").glob("*.py")):
-            if path.name in ("th_daily.py", "check_shards.py") or path.name.startswith("check_"):
+            if path.name.startswith("check_"):
                 continue
             text = path.read_text(encoding="utf-8")
-            for needle in ('json.load(open("/home/user/land-app/docs/listings.json"))',
-                           "json.load(open('docs/listings.json'))"):
-                if needle in text:
-                    bad.append(path.name)
+            if re.search(r"""json\.load\(open\(["'](?:[^"']*/)?docs/listings\.json["']\)\)""", text):
+                bad.append(path.name)
         self.assertEqual(bad, [])
 
     def test_committed_shards_stay_under_github_limit(self):

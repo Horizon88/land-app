@@ -23,7 +23,7 @@ SLUGS = [
 ]
 
 if __name__ == "__main__":
-    have = {r.get("u") for r in shards.read_json("/home/user/land-app/docs/listings.json")}
+    have = {r.get("u") for r in shards.load()}
     out_path = "/tmp/fazwaz_deep.json"
     results = json.load(open(out_path)) if os.path.exists(out_path) else []
     done = {r["url"] for r in results}

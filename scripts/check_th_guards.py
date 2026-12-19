@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory() as d:
     root = Path(d)
     scripts = root / "scripts"
     scripts.mkdir()
-    for name in ("propertyhub_th_merge.py", "shards.py"):
+    for name in ("propertyhub_th_merge.py", "propertyhub_th_scrape.py", "th_guard.py", "shards.py"):
         shutil.copy(Path(HERE) / name, scripts)
     docs = root / "docs"
     docs.mkdir()

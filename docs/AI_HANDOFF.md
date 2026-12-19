@@ -32,9 +32,9 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   indexed by `docs/shards/manifest.json`. Read and write it with `scripts/shards.py`
   (`shards.load()` / `shards.save(rows)`, or `shards.read_json(PATH)` /
   `shards.write_json(PATH, rows)` with the old `docs/listings.json` path). `docs/listings.json`
-  is now a gitignored local copy kept in step for scripts that still open it
-  (`scripts/th_daily.py`). Never stage the local copy. Thai daily materializes it at
-  startup and syncs final restores before staging. Use the manifest for paths.
+  is a gitignored local copy. Never stage it. Thai daily materializes it at startup,
+  checks the published shards after every step and rebuilds Top Picks on recovery.
+  Stop before staging if verification fails. Use the manifest for paths.
   Writers publish new content-addressed files before switching the manifest.
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
@@ -156,7 +156,8 @@ needed. From repo root:
 ```bash
 # 1. clear caches for a genuine fresh fetch, snapshot current URLs to diff
 rm -f /tmp/dotproperty.json /tmp/fazwaz_south.json /tmp/propertyhub_th.json
-python3 -c "import json,sys;sys.path.insert(0,'scripts');import shards;json.dump([r['u'] for r in shards.load()],open('/tmp/pre.json','w'))"
+before_urls=$(mktemp)
+python3 -c "import json; from scripts import shards; print(json.dumps([r['u'] for r in shards.load()]))" > "$before_urls"
 
 # 2. scrape (each takes a few min; can run in parallel)
 python3 scripts/dotproperty_scrape.py       # 10 South-Thai provinces, list-page JSON-LD

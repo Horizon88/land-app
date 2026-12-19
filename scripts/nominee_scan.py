@@ -121,7 +121,7 @@ def scan(desc):
 
 if __name__ == "__main__":
     import sys as _s
-    listings = shards.read_json('/home/user/land-app/docs/listings.json')
+    listings = shards.load()
     targets = [r for r in listings if r.get('cf') == 'Thailand'
                and 'fazwaz.com' in (r.get('u') or '')]
     print(f"{len(targets)} FazWaz Thailand listings to scan", file=sys.stderr)

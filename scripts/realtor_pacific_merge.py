@@ -76,13 +76,13 @@ for r in raw:
 # Merge — strip prior Pacific rows
 PAC_COUNTRIES = {"Fiji","French Polynesia","Vanuatu","New Caledonia","Samoa","Tonga",
                  "Cook Islands","Papua New Guinea","Solomon Islands","Palau"}
-existing = shards.read_json("/home/user/land-app/docs/listings.json")
+existing = shards.load()
 existing = [e for e in existing if e.get("cf") not in PAC_COUNTRIES]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-shards.write_json("/home/user/land-app/docs/listings.json", merged)
+shards.save(merged)
 print(f"merged: {len(rows)} new Pacific rows; total {len(merged)}", file=sys.stderr)
 
 by_cf = Counter(r["cf"] for r in rows)

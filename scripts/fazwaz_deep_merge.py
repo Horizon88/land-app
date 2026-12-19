@@ -71,11 +71,11 @@ for r in raw:
         "foreign_friction": -25,
     })
 
-existing = shards.read_json("/home/user/land-app/docs/listings.json")
+existing = shards.load()
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-shards.write_json("/home/user/land-app/docs/listings.json", merged, separators=(",", ":"))
+shards.save(merged)
 print(f"merged: {len(rows)} new deep rows; total {len(merged)}", file=sys.stderr)
 print("by province:", Counter(r["rg"] for r in rows).most_common(), file=sys.stderr)

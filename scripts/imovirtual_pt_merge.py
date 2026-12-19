@@ -102,13 +102,13 @@ for r in raw:
         "foreign_note": "Portugal: freehold for anyone; Golden Visa no longer covers residential real estate (post-2024).",
     })
 
-existing = shards.read_json("/home/user/land-app/docs/listings.json")
+existing = shards.load()
 existing = [e for e in existing if e.get("cf") != "Portugal" and "src:imovirtual-pt" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-shards.write_json("/home/user/land-app/docs/listings.json", merged)
+shards.save(merged)
 print(f"merged: {len(rows)} new PT rows; total {len(merged)}", file=sys.stderr)
 
 top = sorted(rows, key=lambda r: r.get("r",0), reverse=True)[:10]

@@ -1,15 +1,16 @@
 """Merge PropertyHub Thai listings into docs/listings.json."""
 import json, math, os, sys, statistics
 if __package__:
-    from . import shards
+    from . import propertyhub_th_scrape, shards
 else:
-    import shards
+    import propertyhub_th_scrape, shards
 from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 
-raw = json.load(open(os.environ.get("PROPERTYHUB_INPUT", "/tmp/propertyhub_th.json")))
+with open(os.environ.get("PROPERTYHUB_INPUT", propertyhub_th_scrape.OUT)) as source:
+    raw = json.load(source)
 print(f"raw PropertyHub rows: {len(raw)}", file=sys.stderr)
 
 SIZE_TIERS = [(0.1,-25),(0.25,-12),(0.5,0),(1,6),(2.5,14),(5,22),(10,32),(25,44),(50,56),(100,68),(500,80),(float("inf"),92)]

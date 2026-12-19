@@ -68,7 +68,7 @@ COAST = [
 ]
 
 # Global median $/m² for value scoring — pull from existing dataset
-existing_all = shards.read_json("/home/user/land-app/docs/listings.json")
+existing_all = shards.load()
 usa_ca = [r for r in existing_all if r.get('cf') in ('USA','Canada','British Columbia') and r.get('upm')]
 med_upm = statistics.median(r['upm'] for r in usa_ca) if usa_ca else 25
 
@@ -131,13 +131,13 @@ for r in raw:
         "foreign_note":"US/CA: freehold OK for non-residents (some state-specific ag-land restrictions).",
     })
 
-existing = shards.read_json("/home/user/land-app/docs/listings.json")
+existing = shards.load()
 existing = [e for e in existing if "src:landsearch-exp" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-shards.write_json("/home/user/land-app/docs/listings.json", merged)
+shards.save(merged)
 print(f"merged: {len(rows)} new rows; total {len(merged)}", file=sys.stderr)
 
 by = Counter(r["rg"] for r in rows)

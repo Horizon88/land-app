@@ -19,8 +19,8 @@ listings.json and plain JSON for any other file (staging files, test fixtures):
     shards.write_json(PATH, rows)
 
 Legacy mirror: docs/listings.json itself becomes a gitignored local copy of the
-shards, rewritten on every save, so a script that still opens the file directly
-(scripts/th_daily.py) keeps working. If that script writes the file, the next
+shards, rewritten on every save for scripts that still open the file directly.
+If a script writes the file, the next
 load notices (the copy no longer matches what we wrote and is newer than the
 manifest) and uses it; the next save folds it back into the shards. Set
 LAND_LISTINGS_MIRROR=0 to stop writing the copy.
@@ -411,8 +411,8 @@ STORE = Store()
 def store_for(path):
     """The Store behind `path` if it is a listings.json the shards replace, else None.
 
-    That is the repo's docs/listings.json (also through the /home/user/land-app
-    symlink), or any listings.json with a shards/manifest.json beside it.
+    That is the repo's docs/listings.json (including symlinks), or any
+    listings.json with a shards/manifest.json beside it.
     Staging files and test fixtures stay plain JSON files."""
     p = Path(path)
     if p.name != "listings.json":

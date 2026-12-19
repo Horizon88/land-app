@@ -34,16 +34,17 @@ Report
   candidates  the 15 highest-pressure Thai plots (pressure 30+) not yet in data/th_distressed_log.json,
               for the scheduled task to check by hand
 
-Usage: python3 scripts/th_daily.py [--skip-scrape]   (exit code is 0 unless listings.json is unreadable)
+Usage: python3 scripts/th_daily.py [--skip-scrape]   (exits nonzero if inventory verification fails)
 """
-import glob, json, os, re, shutil, subprocess, sys, time
+import glob, json, os, re, subprocess, sys, time
 from datetime import date
+from functools import partial
 from pathlib import Path
 
 if __package__:
-    from . import shards
+    from . import rank_listings, shards
 else:
-    import shards
+    import rank_listings, shards
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LIST = os.path.join(ROOT, "docs", "listings.json")
@@ -115,44 +116,90 @@ def annotate_streaks(health):
         if n >= LOUD_AFTER:
             h["note"] = f"FAILING FOR {n} CONSECUTIVE DAYS. {note}".strip()
 
-def restore_snowrecon(snow):
-    """PR #3's SnowRecon rows must survive a Thai refresh. Put back any this run dropped."""
-    if not snow:
-        return 0
-    cur = load(LIST, [])
-    if cur is None:
-        return 0
-    have = {r.get("u") for r in cur}
-    missing = [r for r in snow if r.get("u") not in have]
-    if not missing:
-        return 0
-    shards._atomic_write(LIST, shards.row_line(cur + missing).encode())
-    return len(missing)
+def source_count(rows, src):
+    return sum(1 for r in rows if (r.get("rb") or "").split("+")[0] == src)
+
 
 class Guard:
-    """Snapshot listings.json; put it back if a step loses rows it shouldn't."""
+    """Keep the last accepted snapshot independent of subprocess writes."""
     def __init__(self):
-        self.bak = LIST + ".bak"
-        shutil.copyfile(LIST, self.bak)
-        self.n = len(load(LIST, []))
-    def check(self, max_drop=0.02):
-        d = load(LIST, None)
-        if d is None or len(d) < self.n * (1 - max_drop):
-            shards._atomic_write(LIST, Path(self.bak).read_bytes())
-            return f"undone: listings went {self.n} -> {len(d) if d is not None else 'unreadable'}"
-        self.n = len(d); shutil.copyfile(LIST, self.bak)
-        return None
-    def done(self):
-        if os.path.exists(self.bak): os.remove(self.bak)
+        self.store = shards.store_for(LIST) or shards.Store(Path(LIST).parent)
+        with self.store.locked():
+            self._accept(self._snapshot())
 
-def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
-    held = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
+    def _snapshot(self):
+        # A subprocess can fail *after* the manifest switches but before the
+        # compatibility copy changes. Never judge a sharded save by that copy.
+        manifest = self.store.manifest()
+        if manifest is None:
+            return self.store.load()  # also refuses a missing manifest after migration
+        rows = self.store.read_parts(manifest)
+        if self.store._mirror_edited() and load(LIST, None) != rows:
+            raise RuntimeError("Unexpected direct mirror edit, refusing to publish")
+        return rows
+
+    def _accept(self, rows):
+        # Do not copy an unverified or rejected generation over a good mirror.
+        if self.store.manifest_path.exists() and not self.store._mirror_current():
+            self.store._write_mirror(rows)
+        self.rows = rows
+
+    def _restore(self, rows):
+        # Re-rank copies so rollback preserves every field in the accepted rows.
+        # A failure leaves no rejected preview and stops the run before staging.
+        rank_listings.invalidate_preview(LIST)
+        shards.write_json(LIST, rows)
+        restored = self._snapshot()
+        # The store groups countries but preserves order within each country.
+        def country(row):
+            return row.get("cf") or ""
+        if sorted(restored, key=country) != sorted(rows, key=country):
+            raise RuntimeError("Inventory rollback verification failed")
+        self._accept(restored)
+        preview = rank_listings.prepare_feeds([dict(r) for r in restored])
+        shards._atomic_write(Path(LIST).with_name("top_picks.json"), shards.row_line(preview).encode())
+
+    def check(self, max_drop=0.02, src=None):
+        with self.store.locked():
+            current = self._snapshot()
+            reason = None
+            if len(current) < len(self.rows) * (1 - max_drop):
+                reason = f"listings went {len(self.rows)} -> {len(current)}"
+            elif src:
+                held, now = source_count(self.rows, src), source_count(current, src)
+                if now < held * 0.8:
+                    reason = f"{src} rows went {held} -> {now}"
+            if reason:
+                self._restore(self.rows)
+                return "undone: " + reason
+            self._accept(current)
+            return None
+
+    def restore_snowrecon(self, snow):
+        if not snow:
+            return 0
+        with self.store.locked():
+            current = self._snapshot()
+            have = {r.get("u") for r in current}
+            missing = [r for r in snow if r.get("u") not in have]
+            if missing:
+                self._restore(current + missing)
+            return len(missing)
+
+
+def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None, *, guard=None):
+    guard = guard or Guard()
+    held = source_count(guard.rows, src)
     for path in (tmp, health_file):
         if path and os.path.exists(path):
             os.remove(path)
     ok, secs, out = run(scrape, 1500)
+    undo = guard.check(0.10, src)
     got = len(load(tmp, []))
     h = {"step": name, "seconds": secs, "held": held, "scraped": got, "at": time.strftime("%H:%M UTC", time.gmtime())}
+    if undo:
+        h.update(status="failed", note=undo)
+        return h
     if health_file: h["detail"] = load(health_file, {})
     if not ok:
         # a failed or timed-out scrape can still leave checkpoint rows behind; the merge would read the
@@ -168,13 +215,12 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     if got < max(10, held * 0.8):          # no real day sells a fifth of a source
         h.update(status="blocked" if got == 0 else "too few",
                  note=f"scrape found {got} vs {held} held: kept the old rows, did not merge"); return h
-    snap = load(LIST, None)
     ok, s2, out = run(merge, 600)
     h["seconds"] += s2
-    now = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
-    if ok and now < held * 0.8 and snap is not None:      # the source itself lost more than a fifth of its rows
-        shards._atomic_write(LIST, shards.row_line(snap).encode())
-        h.update(status="failed", note=f"undone: {src} rows went {held} -> {now}"); return h
+    undo = guard.check(0.10, src)
+    if undo:
+        h.update(status="failed", note=undo)
+        return h
     h.update(status="ok" if ok else "failed", note=tail(out))
     # gaps the scraper put down to drift: merged, but named so a slow leak shows up in the report
     warn = {k: v["warn"] for k, v in (h.get("detail") or {}).items() if isinstance(v, dict) and v.get("warn")}
@@ -191,43 +237,36 @@ def note_dead_regions(h):
     return h
 
 def main():
-    # The guard and its subprocesses exchange snapshots through the local copy.
     os.environ["LAND_LISTINGS_MIRROR"] = "1"
-    store = shards.store_for(LIST)
-    if store:
-        store.materialize()
-    if load(LIST, None) is None: sys.exit("docs/listings.json is unreadable")
-    before = {r.get("u"): r for r in load(LIST, []) if thai(r) and r.get("u")}
+    g = Guard()
+    before = {r.get("u"): r for r in g.rows if thai(r) and r.get("u")}
     try:
         head = json.loads(subprocess.run(["git", "show", "HEAD:docs/listings.json"], cwd=ROOT, capture_output=True,
                                          text=True, timeout=120).stdout)
         before = {r.get("u"): r for r in head if thai(r) and r.get("u")}
     except Exception:
         pass
-    snow = [r for r in load(LIST, []) if (r.get("rb") or "").startswith("src:snowrecon")]
-    g = Guard(); health = []
+    snow = [r for r in g.rows if (r.get("rb") or "").startswith("src:snowrecon")]
+    health = []
     if "--skip-scrape" not in sys.argv:
+        refresh_source = partial(scrape_and_merge, guard=g)
         print("th_daily: propertyhub", file=sys.stderr, flush=True)
-        health.append(scrape_and_merge("propertyhub", "propertyhub_th_scrape.py", "propertyhub_th_merge.py",
+        health.append(refresh_source("propertyhub", "propertyhub_th_scrape.py", "propertyhub_th_merge.py",
                                        "/tmp/propertyhub_th.json", "src:propertyhub-th", "/tmp/propertyhub_th_health.json"))
-        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         print(f"th_daily: propertyhub {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         print("th_daily: fazwaz-south", file=sys.stderr, flush=True)
-        health.append(scrape_and_merge("fazwaz-south", "fazwaz_south_th_scrape.py", "fazwaz_south_th_merge.py",
+        health.append(refresh_source("fazwaz-south", "fazwaz_south_th_scrape.py", "fazwaz_south_th_merge.py",
                                        "/tmp/fazwaz_south.json", "src:fazwaz-southth", "/tmp/fazwaz_south_health.json"))
-        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         note_dead_regions(health[-1])
         print(f"th_daily: fazwaz-south {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         # Dot Property and Thailand-Property still answer when PropertyHub / FazWaz / Hipflat / DDproperty block us
         print("th_daily: dotproperty", file=sys.stderr, flush=True)
-        health.append(scrape_and_merge("dotproperty", "dotproperty_scrape.py", "dotproperty_merge.py",
+        health.append(refresh_source("dotproperty", "dotproperty_scrape.py", "dotproperty_merge.py",
                                        "/tmp/dotproperty.json", "src:dotproperty", "/tmp/dotproperty_health.json"))
-        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         print(f"th_daily: dotproperty {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
         print("th_daily: bam", file=sys.stderr, flush=True)
-        health.append(scrape_and_merge("bam", "bam_scrape.py", "bam_merge.py",
+        health.append(refresh_source("bam", "bam_scrape.py", "bam_merge.py",
                                        "/tmp/bam_full.json", "src:bam", "/tmp/bam_health.json"))
-        health[-1]["note"] = g.check(0.10) or health[-1].get("note")
         print(f"th_daily: bam {health[-1].get('status')} {health[-1].get('scraped')}/{health[-1].get('held')}", file=sys.stderr, flush=True)
     else:
         # a score-only refresh (e.g. after adding news): keep this morning's scrape results in the report
@@ -249,16 +288,13 @@ def main():
         undo = g.check()
         if undo: h.update(status="failed", note=undo)
         health.append(h)
-    put_back = restore_snowrecon(snow)
+    put_back = g.restore_snowrecon(snow)
     if put_back:
         health.append({"step": "snowrecon", "status": "ok",
                        "note": f"restored {put_back} SnowRecon rows a Thai merge had dropped"})
-    if store:
-        store.sync()  # include final pressure rollback and any restored SnowRecon rows
     annotate_streaks(health)
-    g.done()
 
-    now = [r for r in load(LIST, []) if thai(r) and r.get("u")]
+    now = [r for r in g.rows if thai(r) and r.get("u")]
     logged = {x.get("url") for x in load(LOG, [])}
     alerts, new = [], []
     for r in now:

@@ -26,19 +26,21 @@ def fingerprint(rows):
 
 def verify(store, rows):
     """Compare against an independent input, never an automatically refreshed mirror."""
-    return verify_digest(store, fingerprint(rows))
+    manifest, _ = verified_snapshot(store, fingerprint(rows))
+    return manifest
 
 
-def verify_digest(store, expected):
+def verified_snapshot(store, expected):
     m = store.manifest()
     if m is None:
         raise SystemExit("migrate: shards were not written")
-    if fingerprint(store.read_parts(m)) != expected:
+    published = store.read_parts(m)
+    if fingerprint(published) != expected:
         raise SystemExit("migrate: shards differ from the original listings.json")
     for e in m["shards"]:
         if e["rows"] > store.max_rows or e["bytes"] > store.max_bytes:
             raise SystemExit(f"migrate: {e['path']} exceeds shard limits")
-    return m
+    return m, published
 
 
 def git(root, *args):
@@ -96,19 +98,16 @@ def main(argv=None, store=None, use_git=True):
             shards._atomic_write(receipt, expected.encode())
             store.save(rows, refresh_mirror=False)  # leave the source intact through staging
         elif blob is not None:
-            rows = json.loads(blob)
-            expected = fingerprint(rows)
+            expected = fingerprint(json.loads(blob))
         elif receipt.exists():
             expected = receipt.read_text().strip()
-            rows = None
         else:
             raise SystemExit("migrate: no independent source for verification")
-        m = verify_digest(store, expected)
+        # Always rank the disposable readback in manifest order. On retries with
+        # only a digest, the original cross-country ordering is unavailable.
+        m, published = verified_snapshot(store, expected)
         preview = store.docs / "top_picks.json"
-        if rows is None:
-            rows = store.read_parts(m)
-        # Ranking mutates its input. Compute only the preview on disposable copies.
-        feed = rank_listings.prepare_feeds([dict(r) for r in rows])
+        feed = rank_listings.prepare_feeds(published)
         shards._atomic_write(preview, shards.row_line(feed).encode())
         if use_git:
             stage(root, rel, m)
