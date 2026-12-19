@@ -66,6 +66,7 @@ BOUNDS = {
     'Australia':        (-43.7, -10.0, 112.9, 153.7),
     'Indonesia':        (-11.0, 6.0, 95.0, 141.0),
     'Argentina':        (-55.1, -21.7, -73.6, -53.6),
+    'Dominican Republic': (17.3, 20.0, -72.1, -68.2),   # Haiti border to Isla Saona, Beata to Montecristi
 }
 WRAP = {'Fiji', 'Kiribati'}
 
