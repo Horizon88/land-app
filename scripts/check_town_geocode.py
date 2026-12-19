@@ -1,6 +1,6 @@
 """Offline checks for town_geocode.py and the town pins in high_signal_scrape / viewshed.
 Run python3 scripts/check_town_geocode.py (no network: Nominatim is a fake session)."""
-import json, os, tempfile, unittest
+import json, os, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -288,6 +288,35 @@ class Viewshed(unittest.TestCase):
         self.assertIsNone(vs.rescore_row(stale))
         self.assertFalse(any(k in stale for k in ("view_deg", "prom_m", "view_score", "view_retry")))
 
+
+
+class SkiClaims(unittest.TestCase):
+    """docs/index.html: a town-centre pin's ski_km is the town's, never a ski-in/out or walk-to-lift claim."""
+    HTML = (Path(__file__).parent.parent / "docs" / "index.html").read_text(encoding="utf-8")
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_town_pin_beside_a_lift_claims_nothing(self):
+        html = self.HTML
+        src = html[html.index("  function liftClaimKm"):html.index("  // applyWeights() overwrites r.r")]
+        label = next(l.strip() for l in html.splitlines() if "⛷ nearest ski" in l)
+        js = src + """
+const window={}, archives={}, shortlist={}, REGION_TABS={}, HUNTS={};
+const base={cf:'Italy', tp:'house', u:'x', usd:900000, ski_km:0.04, ski_r:'Malcesine'};
+const rows={exact:{...base, loc_approx:false}, town:{...base, u:'t', loc_approx:true, loc_src:'town'},
+  town_ski_in:{...base, u:'p', loc_approx:true, loc_src:'town', perks:['⛷ ski-in / by the piste']}};
+const out={}; let state;
+for(const ski of ['0.5','1','2']){
+  state={type:'all', countries:new Set(['Italy']), maxU:10000, ski};
+  out[ski]=Object.keys(rows).filter(k=>filt([rows[k]]).length);
+}
+const show=r=>/ski-in\/out|walk to lift/.exec(""" + label[2:-1] + """)?.[0]||'';
+out.label=Object.fromEntries(Object.entries(rows).map(([k,r])=>[k, show(r)]));
+console.log(JSON.stringify(out));"""
+        out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out["0.5"], ["exact", "town_ski_in"])       # the listing's own words still count
+        self.assertEqual(out["1"], ["exact", "town_ski_in"])
+        self.assertEqual(out["2"], ["exact", "town", "town_ski_in"])  # plain distance bands stay
+        self.assertEqual(out["label"], {"exact": "ski-in/out", "town": "", "town_ski_in": "ski-in/out"})
 
 class Ihfs(unittest.TestCase):
     def test_land_is_land(self):
