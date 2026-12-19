@@ -250,5 +250,19 @@
   "source": "propertyhub",
   "decision": "skip",
   "reason": "Checked via API: ฿7,000,000 for 7.5 rai filled land near Phetkasem road, Bang Muang, Takua Pa (under ฿1M a rai); listing says 'selling at a loss, reduced' but gives no earlier price and no title deed type; first seen today so no history; worth asking the agent for the title and previous price"
+ },
+ {
+  "date": "2026-12-19",
+  "url": "https://www.propertyhub.in.th/en/listings/ขายเกาะ-66512-ตารางเมตร-ใน-เกาะทะลุ-id-1234642---4638243",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: generic agency (PropertyScout) listing, 'island' 66,512 m² (41.57 rai) at 'Koh Talu', Koh Samui, ฿80,000,000; no description, no title deed, map pin is a generic Samui point; no price cut"
+ },
+ {
+  "date": "2026-12-19",
+  "url": "https://www.propertyhub.in.th/en/listings/own-a-unique-piece-of-land-in-the-most-popular-area-of-srithanu-koh-phangan---5837215",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: ฿2,500,000 for 400 m² chanote in Srithanu, Koh Phangan (฿6,250/m²); no price cut; seller bundles free 'company set-up' (nominee-style package: only the land itself at the land office or a registered lease is a legal route)"
  }
 ]
