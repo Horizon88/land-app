@@ -1,5 +1,4 @@
 """Serialize the final inventory merge and publish only fully enriched listings."""
-import fcntl
 import json
 import os
 import subprocess
@@ -30,44 +29,42 @@ def enrich(rows, scratch):
 
 
 @contextmanager
-def edit_listings(path, countries=None):
-    """Lock a stable directory inode across read, enrichment and atomic replacement.
-
-    `path` is docs/listings.json: the per-country shards behind it are read and
-    written through scripts/shards.py. Any other listings.json (a test fixture)
-    is edited as a plain file. With `countries`, only those countries' rows are
-    loaded and yielded, and only their shards are replaced."""
+def locked_listings(path):
+    """Serialize publishers and detect changes from writers outside the lock."""
     path = Path(path)
     store = shards.store_for(path)
-    if store is not None:
-        with store.locked():
-            before = store.fingerprint()
-            rows = store.load(countries)
-            yield rows
-            with tempfile.TemporaryDirectory(dir=path.parent, prefix=".listings-") as scratch:
-                with enrich(rows, scratch).open() as f:
-                    rows = json.load(f)
-                # Also detect writers that don't participate in our advisory lock.
-                if store.fingerprint() != before:
-                    raise RuntimeError("Inventory changed during enrichment, refusing to overwrite it")
-                store.save(rows, countries)
-        return
-    directory = os.open(path.parent, os.O_RDONLY)
-    try:
-        fcntl.flock(directory, fcntl.LOCK_EX)
-        with path.open() as source:
-            original = version(os.fstat(source.fileno()))
-            rows = json.load(source)
+    current = store.fingerprint if store else lambda: version(path.stat())
+    with (store or shards.Store(path.parent)).locked():
+        original = current()
+
+        def check_unchanged():
+            if current() != original:
+                raise RuntimeError("Inventory changed during enrichment, refusing to overwrite it")
+
+        yield check_unchanged
+
+
+@contextmanager
+def edit_listings(path, countries=None):
+    """Enrich and publish just the requested countries, or the full inventory."""
+    path = Path(path)
+    with locked_listings(path) as check_unchanged:
+        store = shards.store_for(path)
         want = None if countries is None else set(countries)
-        mine = rows if want is None else [r for r in rows if r.get("cf") in want]
+        if store:
+            mine = store.load(want)
+        else:
+            rows = shards.read_json(path)
+            mine = rows if want is None else [r for r in rows if r.get("cf") in want]
         yield mine
         with tempfile.TemporaryDirectory(dir=path.parent, prefix=".listings-") as scratch:
-            if want is not None:
+            if not store and want is not None:
                 mine = [r for r in rows if r.get("cf") not in want] + mine
             staged = enrich(mine, scratch)
-            # Also detect writers that don't participate in our advisory lock.
-            if version(path.stat()) != original:
-                raise RuntimeError("Inventory changed during enrichment, refusing to overwrite it")
-            os.replace(staged, path)
-    finally:
-        os.close(directory)
+            if store:
+                enriched = shards.read_json(staged)
+                check_unchanged()
+                store.save(enriched, want)
+            else:
+                check_unchanged()
+                os.replace(staged, path)

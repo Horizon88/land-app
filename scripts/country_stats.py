@@ -83,6 +83,15 @@ TAX = {
  "Germany":      dict(purchase=7.5, foreign=0,  annual=0.3,  note="land transfer tax 3.5-6.5% + notary ~2%; Grundsteuer"),
  "Andorra":      dict(purchase=4.0, foreign=0,  annual=0.1,  note="4% transfer tax; foreign buyers need an investment authorisation"),
  "United Kingdom":dict(purchase=10.0,foreign=8, annual=0.2,  note="Scotland: LBTT up to 12% (~10% effective at £2M) + 8% ADS if you own another home anywhere (reclaimable if it becomes your main home); council tax"),
+ "Paraguay": dict(purchase=0.3, foreign=0, annual=0.1, note="Municipal transfer and annual real estate taxes depend on assessed value."),
+ "Cayman Islands": dict(purchase=7.5, foreign=0, annual=0, note="Standard stamp duty estimate. Higher rates for high-value transfers. No annual property tax."),
+ "Turks and Caicos": dict(purchase=10, foreign=0, annual=0, note="Providenciales at the model price. Lower rates on some islands. No annual property tax."),
+ "Bermuda": dict(purchase=5, foreign=12.5, annual=0.5, note="Non-Bermudian house licence estimate. Restricted inventory, different condo fees and land tax based on annual rental value."),
+ "British Virgin Islands": dict(purchase=4, foreign=8, annual=0.05, note="Non-belonger stamp duty 12% versus 4% for belongers. Landholding licence required."),
+ "Barbados": dict(purchase=0, foreign=0, annual=0.6, note="Transfer tax and stamp duty normally payable by seller. Annual land tax is progressive."),
+ "Hungary": dict(purchase=4, foreign=0, annual=0.1, note="Standard acquisition duty below HUF 1bn. Local building and land taxes vary."),
+ "Singapore": dict(purchase=2.5, foreign=60, annual=0.6, note="Foreign individual residential ABSD 60% unless relief applies. Annual tax depends on rental value."),
+ "Hong Kong": dict(purchase=3, foreign=0, annual=0.3, note="Ad valorem stamp duty by price band. Buyer stamp duty abolished in 2024. Rates depend on rental value."),
 }
 
 # Personal income tax for a resident (2026, rough; confirm with a local adviser).
@@ -139,10 +148,19 @@ INCOME = {
  "Albania":       dict(top=23, abroad=15, note="rough: 23% top; capital income ~15%."),
  "Morocco":       dict(top=37, abroad=37, note="worldwide; foreign pensions brought in get a large allowance."),
  "Colombia":      dict(top=39, abroad=39, note="worldwide for residents; wealth tax on big fortunes."),
- "Dominican Republic":dict(top=25, abroad=25, note="foreign investment income only taxed from your 3rd year of residence."),
+ "Dominican Republic":dict(top=25, abroad=25, note="Generally territorial. Residents pay tax on foreign investments and financial gains after the third year. The model uses the long-run top rate on these gains."),
  "Germany":       dict(top=47.5, abroad=26.4, note="45% + solidarity surcharge; 25% + soli on capital income."),
  "Andorra":       dict(top=10, abroad=10, note="10% maximum; 'passive residence' needs 90 days/yr and investment."),
  "United Kingdom":dict(top=48, abroad=48, note="Scotland 48% top rate; new arrivals: foreign income and gains exempt for the first 4 years (FIG regime)."),
+ "Paraguay": dict(top=10, abroad=0, note="Territorial. Work performed in Paraguay can be local income even if paid abroad."),
+ "Cayman Islands": dict(top=0, abroad=0, note="No personal income tax."),
+ "Turks and Caicos": dict(top=0, abroad=0, note="No personal income tax."),
+ "Bermuda": dict(top=0, abroad=0, note="No personal income tax. Local payroll tax applies."),
+ "British Virgin Islands": dict(top=0, abroad=0, note="Personal income tax rate zero. Payroll tax can apply."),
+ "Barbados": dict(top=27.5, abroad=0, note="Assumes non-domiciled resident and no benefit obtained in Barbados from foreign income. Domiciled residents taxed worldwide."),
+ "Hungary": dict(top=15, abroad=15, note="Flat personal income tax. Social contribution tax may also apply."),
+ "Singapore": dict(top=24, abroad=0, note="Foreign income generally exempt for individuals, with exceptions including Singapore partnerships. Local work is taxable."),
+ "Hong Kong": dict(top=17, abroad=0, note="Territorial. Work performed locally can be taxable regardless of payment location."),
 }
 
 # When you become tax-resident. days = days per year that make you resident (for
@@ -150,6 +168,7 @@ INCOME = {
 # home = what having a home there (house/flat you can stay in; bare land usually
 # doesn't count) does: kind "hard" = resident above home.days; "soft" = may make you
 # resident depending on your ties; "opt" = lets you CHOOSE residency (useful if low tax).
+# 366 puts jurisdictions without a day-based income tax trigger beyond the UI slider.
 RES = {
  "Japan":        dict(days=365, note="resident only if your domicile is in Japan or you've lived there a year; 90-day visa-free visits stay non-resident."),
  "Canada":       dict(days=183, home=dict(kind="soft", days=0, note="a home in Canada is a significant residential tie: with weak ties elsewhere CRA can treat you as resident (worldwide income taxed) even under 183 days. A vacation home with strong ties abroad usually stays non-resident, but it's a real risk."), note="183 days (sojourner rule) or residential ties."),
@@ -204,6 +223,15 @@ RES = {
  "Dominican Republic":dict(days=183, note="183 days."),
  "Germany":      dict(days=183, home=dict(kind="hard", days=0, note="any home you keep and use (owned or rented) makes you resident even for short stays; a tax treaty may still assign you to your home country.")),
  "Andorra":      dict(days=183, note="183 days; passive residence needs 90 days a year."),
+ "Paraguay": dict(days=121, note="More than 120 days in the calendar year is a residence test."),
+ "Cayman Islands": dict(days=366, note="No personal income tax day test. Immigration rules are separate."),
+ "Turks and Caicos": dict(days=366, note="Immigration status is separate from tax."),
+ "Bermuda": dict(days=366, note="Immigration and property licences are separate."),
+ "British Virgin Islands": dict(days=366, note="Immigration and landholding licences are separate."),
+ "Barbados": dict(days=183, note="More than 182 days or ordinarily resident. Domicile matters separately."),
+ "Hungary": dict(days=183, note="Permanent home and centre of vital interests can also determine residence."),
+ "Singapore": dict(days=183, note="Generally 183 days. Special multi-year tests apply."),
+ "Hong Kong": dict(days=366, note="Income source generally determines liability. Treaty residence has separate tests."),
 }
 
 # Countries without listings in the app yet: weather sample points (sea / ski areas).
@@ -237,6 +265,15 @@ EXTRA = {
  "Dominican Republic": [(19.31, -69.54), (19.75, -70.41)],
  "Germany": [(47.49, 11.09), (54.90, 8.31)],
  "Andorra": [(42.58, 1.67), (42.51, 1.52)],
+ "Paraguay": [(-25.3, -57.6)],
+ "Cayman Islands": [(19.3, -81.38)],
+ "Turks and Caicos": [(21.79, -72.26)],
+ "Bermuda": [(32.29, -64.78)],
+ "British Virgin Islands": [(18.43, -64.62)],
+ "Barbados": [(13.1, -59.62)],
+ "Hungary": [(47.5, 19.04)],
+ "Singapore": [(1.35, 103.82)],
+ "Hong Kong": [(22.32, 114.17)],
 }
 
 # rough FX to show band thresholds in US$ (labelled "≈" in the UI)
