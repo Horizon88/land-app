@@ -1,5 +1,9 @@
 """Merge JamesEdition Alpine (Switzerland / Austria / Georgia mountain homes)."""
 import json, math, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/je_alpine.json"))
@@ -87,13 +91,13 @@ for r in raw:
     })
 
 # Strip prior alpine rows for idempotency
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if "src:je-alpine" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.save(merged)
 print(f"merged: {len(rows)} new alpine rows; total {len(merged)}", file=sys.stderr)
 
 by_cf = Counter(r["cf"] for r in rows)

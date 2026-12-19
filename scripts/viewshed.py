@@ -40,8 +40,10 @@ import numpy as np
 from PIL import Image
 
 if __package__:
+    from . import shards
     from .view_fields import VIEW_FIELDS
 else:
+    import shards
     from view_fields import VIEW_FIELDS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -356,7 +358,10 @@ def rescore_row(r, review=None):
     return r["view_score"]
 
 def write_rows(path, rows):
-    """Publish only after the full JSON file has been written and closed."""
+    """Publish only after the full JSON file has been written and closed (docs/listings.json: the shards)."""
+    if shards.store_for(path) is not None:
+        shards.write_json(path, rows)
+        return
     formatting = {"separators": (",", ":")} if os.fspath(path).endswith("listings.json") else {"indent": 4}
     tmp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=os.path.dirname(path), delete=False)
     try:
@@ -389,7 +394,7 @@ def main(files):
     if os.path.exists(rp):
         with open(rp) as source: reviews = json.load(source).get("reviews", {})
     for f in files:
-        with open(f) as source: d = json.load(source)
+        d = shards.read_json(f)
         if RESCORE:    # recompute view_score from stored viewshed fields (after score() tweaks / new reviews), offline
             rows = [r for r in d if r.get("view_deg") is not None or r.get("view_score") is not None or r.get("view_near_km") is not None]
             for r in rows: rescore_row(r, reviews.get(r.get("u")))

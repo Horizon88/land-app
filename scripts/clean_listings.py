@@ -1,4 +1,5 @@
-"""Data-quality pass over docs/listings.json.
+"""Data-quality pass over the inventory (docs/shards/, read and written through
+scripts/shards.py; PATH keeps the old docs/listings.json name).
 
 Fixes the error classes found in the Aug-2026 audit:
 
@@ -24,7 +25,13 @@ Idempotent: safe to re-run. Prints a summary of what changed.
 """
 import json, re, sys
 from collections import Counter
-from rank_listings import write_ranked
+from contextlib import ExitStack
+if __package__:
+    from . import shards
+    from .rank_listings import write_ranked
+else:
+    import shards
+    from rank_listings import write_ranked
 
 PATH = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'docs', 'listings.json')
 
@@ -82,7 +89,13 @@ def richness(r):
     return (len(r.get('imgs') or []), 1 if r.get('name') else 0,
             1 if r.get('v') else 0, len(r.get('rb', '') or ''))
 
-d = json.load(open(PATH))
+# Hold the publish lock from the read to the save, so no concurrent publication
+# lands in between and is then overwritten by this pass. The version also
+# catches a direct edit of the legacy copy, which takes no lock.
+_hold = ExitStack()
+_hold.enter_context(shards.locked(PATH))
+d = shards.read_json(PATH)
+_version = shards.version(PATH)
 n0 = len(d)
 dropped = Counter()
 fixed = Counter()
@@ -262,6 +275,8 @@ for r in d:
         fixed['area_suspect_upm_nulled'] += 1
         keep.append(r)
 d = keep
+# the first sidecar write: nothing is written for an input that is no longer current
+shards.check_version(PATH, _version)
 if quarantine:
     qpath = PATH.replace('listings.json', 'quarantine.json')
     try:
@@ -391,7 +406,8 @@ for r in d:
     if isinstance(r.get('r'), float): r['r'] = round(r['r'], 1)
 
 d.sort(key=lambda r: r.get('r', 0), reverse=True)
-write_ranked(d, PATH)
+write_ranked(d, PATH, expect=_version)
+_hold.close()
 
 print(f'{n0} → {len(d)} rows ({n0 - len(d)} removed)', file=sys.stderr)
 print('\ndropped:', file=sys.stderr)

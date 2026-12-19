@@ -5,6 +5,10 @@ need company-structure or reciprocity treaty. Score as -10 (medium friction
 — easier than Thailand/Turkey, harder than USA/UK).
 """
 import json, math, sys, statistics
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/olx_ro.json"))
@@ -96,13 +100,13 @@ for r in raw:
     })
 
 # Merge
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if e.get("cf") != "Romania" and "src:olx-ro" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.save(merged)
 print(f"merged: {len(rows)} new RO rows; total {len(merged)}", file=sys.stderr)
 
 top = sorted(rows, key=lambda r: r.get("r",0), reverse=True)[:10]

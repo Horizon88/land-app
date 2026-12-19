@@ -1,6 +1,10 @@
 """Merge FazWaz Southern Thailand into listings.json with distress detection."""
 import json, math, os, sys, statistics
 from collections import Counter
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
@@ -125,13 +129,13 @@ for r in raw:
     })
 
 # Merge — strip prior fazwaz-southth rows
-existing = json.load(open(LISTINGS))
+existing = shards.read_json(LISTINGS)
 existing = [e for e in existing if "src:fazwaz-southth" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open(LISTINGS, "w"), separators=(",", ":"), ensure_ascii=False)
+shards.write_json(LISTINGS, merged, separators=(",", ":"), ensure_ascii=False)
 print(f"merged: {len(rows)} new FazWaz-SoTH rows; total {len(merged)}", file=sys.stderr)
 
 by_prov = Counter(r["rg"] for r in rows)

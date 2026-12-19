@@ -5,6 +5,10 @@ overlaps DotProperty). Scores like the other Thai sources; distress from
 description keywords only (no reliable datePosted on these detail pages).
 """
 import json, math, re, statistics, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 from pathlib import Path
 
@@ -37,7 +41,7 @@ DISTRESS_PATS = [
     (r'divorce','divorce',15),(r'negotiab|ต่อรอง','negotiable',8),
 ]
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 th_exist = [(e["lat"], e["lon"], e.get("usd") or 0) for e in existing
             if e.get("cf") == "Thailand" and e.get("lat") and e.get("usd")
             and "src:thailand-property" not in (e.get("rb") or "")]   # not this source's own old rows: they would match themselves
@@ -109,6 +113,6 @@ existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 print(f"merged: {len(rows)} new thailand-property rows ({dup} dropped as dupes); total {len(merged)}", file=sys.stderr)
 print("by province:", Counter(r["rg"] for r in rows).most_common(), file=sys.stderr)

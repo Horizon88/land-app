@@ -14,6 +14,10 @@ Usage: python3 scripts/bkk_rooftop.py [max_list_pages]
 """
 import gzip, html, json, os, re, subprocess, sys, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -144,14 +148,14 @@ def main(max_pages):
     # 4. rows. Guard first: the merge below replaces every BKK row, so a blocked or partial scrape would
     # read as "everything sold". On 9 Dec 2026 PropertyHub's bot wall did exactly that (0 units -> 4,632 rows
     # wiped). Refuse unless the list was fully read and the unit count is at least 80% of what we hold.
-    held = sum(1 for r in json.load(open(PATH)) if r.get("rb", "").split("+")[0] == SRC)
+    held = sum(1 for r in shards.read_json(PATH) if r.get("rb", "").split("+")[0] == SRC)
     if not npages or failed_pages or len(units) < held * 0.8:
         print(f"bkk-rooftop: scrape incomplete ({len(units)} units, {failed_pages if npages else 'all'} list pages failed, "
               f"{held} rows held): kept the old rows, did not merge", file=sys.stderr)
         sys.exit(2)
     roofs = {s: p for s, p in c["projects"].items() if p.get("roof")}
-    d = [r for r in json.load(open(PATH)) if r.get("rb", "").split("+")[0] != SRC]
-    old = {r.get("u"): r for r in json.load(open(PATH)) if r.get("rb", "").split("+")[0] == SRC}
+    d = [r for r in shards.read_json(PATH) if r.get("rb", "").split("+")[0] != SRC]
+    old = {r.get("u"): r for r in shards.read_json(PATH) if r.get("rb", "").split("+")[0] == SRC}
     rows = []
     for u in units.values():
         p = roofs.get(u["pslug"])
@@ -176,7 +180,7 @@ def main(max_pages):
     if len(rows) < held * 0.8:      # measure what will actually replace the held rows, not all scraped condos
         print(f"bkk-rooftop: only {len(rows)} rooftop-pool rows built vs {held} held: kept the old rows, did not merge", file=sys.stderr)
         sys.exit(2)
-    json.dump(d + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(PATH, d + rows, separators=(",", ":"), ensure_ascii=False)
     pools = sum(1 for p in c["projects"].values() if p["pool"])
     print(f"bkk-rooftop: {len(roofs)} rooftop-pool buildings of {pools} with a pool; {len(rows)} units for sale in them", file=sys.stderr)
 

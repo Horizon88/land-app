@@ -59,10 +59,12 @@ from bs4 import BeautifulSoup
 
 if __package__:
     from .view_fields import VIEW_CARRY
+    from . import shards
     from .listings_update import locked_listings
     from .ca_signals import FOREIGN as CA_FOREIGN, signals
 else:
     from view_fields import VIEW_CARRY
+    import shards
     from listings_update import locked_listings
     from ca_signals import FOREIGN as CA_FOREIGN, signals
 
@@ -990,8 +992,7 @@ def merge(path, fresh, today, dest=None):
     """fresh[key] = {"rows", "complete", "listed", "removed", "thin"} (see scrape) -> each source's rows updated,
     written to dest (default path) when anything changed. Returns {key: (rows now, rows before)} for the
     sources that changed."""
-    with open(path) as fh:
-        d = json.load(fh)
+    d = shards.read_json(path)
     rb0 = lambda r: (r.get("rb") or "").split("+")[0]
     merged = {}
     for key, (_, cf, rb, name, _, _) in SOURCES.items():
@@ -1031,7 +1032,7 @@ def merge(path, fresh, today, dest=None):
         dest = dest or path
         with open(dest + ".tmp", "w") as fh:
             json.dump(d, fh, separators=(",", ":"), ensure_ascii=False)
-        os.replace(dest + ".tmp", dest)
+        shards.replace_file(dest + ".tmp", dest)
     return merged
 
 def check_listings(path, n):
@@ -1059,7 +1060,7 @@ def _publish_locked(listings, fresh, today, check_unchanged):
             check_listings(tmp, n)
             os.chmod(tmp, os.stat(listings).st_mode & 0o7777 if os.path.exists(listings) else 0o644)
             check_unchanged()
-            os.replace(tmp, listings)
+            shards.replace_file(tmp, listings)
         return merged
     finally:
         if os.path.exists(tmp): os.remove(tmp)

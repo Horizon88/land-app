@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import shards
 from listings_update import edit_listings
 
 
@@ -49,6 +50,27 @@ class UpdateTest(unittest.TestCase):
                     rows.append({"u": "old"})
         self.assertEqual(self.path.read_text(), '[{"u":"new"}]')
         self.assertEqual(list(self.root.iterdir()), [self.path])
+
+    def test_country_only_distances_without_nearby_lifts_or_coast(self):
+        store = shards.Store(self.root)
+        other = {"cf": "Italy", "lat": 46, "lon": 11, "ski_km": 1}
+        store.save([other, {"cf": "Panama", "lat": 9, "lon": -79, "ski_km": 2,
+                            "ski_r": "stale", "ski_lifts": 5},
+                    {"cf": "Paraguay", "lat": -25, "lon": -57, "coast_km": 2}])
+        coast = {"type": "LineString", "coordinates": [[-79, 9], [-79.01, 9]]}
+        (self.root / "ne_10m_coastline.geojson").write_text(json.dumps({"features": [{"geometry": coast}]}))
+        (self.root / "lifts.geojson").write_text('{"features":[]}')
+        with patch.dict(os.environ, GEO_CACHE=str(self.root)):
+            for country in ("Panama", "Paraguay"):
+                with edit_listings(self.path, countries=[country]) as rows:
+                    self.assertEqual([r["cf"] for r in rows], [country])
+        result = {r["cf"]: r for r in store.load()}
+        self.assertEqual(result["Italy"], other)
+        self.assertEqual(result["Panama"]["coast_km"], 0)
+        self.assertIsNone(result["Paraguay"]["coast_km"])
+        self.assertIsNone(result["Panama"]["ski_km"])
+        self.assertEqual(result["Panama"]["ski_r"], "")
+        self.assertNotIn("ski_lifts", result["Panama"])
 
     def test_real_helper_keeps_compact_json(self):
         geometry = {"type": "LineString", "coordinates": [[11, 46], [11.01, 46]]}

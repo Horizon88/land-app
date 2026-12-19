@@ -14,6 +14,11 @@ Usage: python3 scripts/southcoast_prices.py
 """
 import json, os, re, subprocess, sys, urllib.parse
 
+if __package__:
+    from . import shards
+else:
+    import shards
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 # Little Compton RI to the Cape Cod Canal (all of Wareham, Onset, Buzzards Bay village). Redfin's map search
@@ -57,7 +62,7 @@ def main():
             if h.get("url"): homes["https://www.redfin.com" + h["url"]] = h
     if failed == len(boxes):
         print("southcoast-prices: Redfin did not answer, nothing changed", file=sys.stderr); sys.exit(2)
-    d = json.load(open(PATH))
+    d = shards.read_json(PATH)
     seen = changed = 0
     for r in d:
         h = homes.get(r.get("u") or "")
@@ -71,7 +76,7 @@ def main():
             if r.get("sqft_living"): r["usd_per_sqft"] = round(p / r["sqft_living"])    # what the app shows
         r["redfin_status"] = h.get("mlsStatus") or ""
         r["water_words"] = water_words(h.get("listingRemarks") or "")
-    json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(PATH, d, separators=(",", ":"), ensure_ascii=False)
     print(f"southcoast-prices: {len(homes)} houses from Redfin ({failed} of {len(boxes)} boxes failed), {seen} matched, {changed} new prices", file=sys.stderr)
 
 if __name__ == "__main__":

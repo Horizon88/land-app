@@ -33,6 +33,11 @@ import argparse, json, os, re, statistics, sys, tempfile
 from collections import Counter, defaultdict
 from datetime import date
 
+if __package__:
+    from . import shards
+else:
+    import shards
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 OUT = os.path.join(ROOT, "docs", "th_distress.json")
@@ -252,6 +257,9 @@ def report(thai):
     }
 
 def write_atomic(path, data, compact=True):
+    if shards.store_for(path) is not None:   # docs/listings.json: the shard store writes atomically itself
+        shards.write_json(path, data)
+        return
     d = os.path.dirname(os.path.abspath(path))
     fd, tmp = tempfile.mkstemp(prefix=".th_distress_", suffix=".json", dir=d)
     try:
@@ -273,7 +281,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.listings)), "th_distress.json")
-    listings = json.load(open(a.listings))
+    listings = shards.read_json(a.listings)
     before = Counter()
     for r in listings:
         if r.get("cf") == "Thailand":

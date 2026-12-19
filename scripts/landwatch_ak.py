@@ -6,8 +6,8 @@ its map position and photos. Skips lots under 1 acre (unless on the water),
 listings without a price or position, and ones Redfin already has (same spot and
 price). Rows carry rb 'src:landwatch-ak' and are replaced on each run, except rows
 whose borough search or listing page could not be read, which are kept as they were.
-The refresh is staged in a temporary file and only replaces listings.json once the
-distance pass and final filter have succeeded.
+The refresh is staged in a temporary file and only replaces listings.json (the
+per-country shards behind it) once the distance pass and final filter have succeeded.
 
 Usage: python3 scripts/landwatch_ak.py [max_pages]
 """
@@ -15,6 +15,11 @@ import json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 from bs4 import BeautifulSoup
+
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -171,8 +176,7 @@ def main(max_pages):
     def preserved(r):
         return r.get("rb") == SRC and ((r.get("u") or "").startswith(failed_prefixes) or pid_of(r.get("u")) in unreadable)
 
-    with open(PATH) as f:
-        d = json.load(f)
+    d = shards.read_json(PATH)
     previous = [r for r in d if preserved(r)]
     d = [r for r in d if r.get("rb") != SRC]
     redfin = {(round(r["lat"], 3), round(r["lon"], 3), r.get("usd")) for r in d if r.get("state") == "AK" and r.get("lat") is not None}
@@ -197,7 +201,10 @@ def main(max_pages):
     fd, tmp = tempfile.mkstemp(prefix=".landwatch_ak.", suffix=".listings.json", dir=os.path.dirname(PATH))
     os.close(fd)
     try:
-        shutil.copymode(PATH, tmp)
+        try:
+            shutil.copymode(PATH, tmp)
+        except FileNotFoundError:
+            pass   # the legacy copy is optional with the shards
         dump(d + previous + rows, tmp)
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), tmp], check=True)
         # keep only 1+ acre, or anything within 300 m of the sea
@@ -205,7 +212,7 @@ def main(max_pages):
             d = json.load(f)
         d = [r for r in d if r.get("rb") != SRC or preserved(r) or (r.get("ac") or 0) >= 1 or (r.get("coast_km") is not None and r["coast_km"] <= 0.3)]
         dump(d, tmp)
-        os.replace(tmp, PATH)
+        shards.replace_file(tmp, PATH)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)

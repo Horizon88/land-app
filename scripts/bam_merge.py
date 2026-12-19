@@ -5,6 +5,10 @@ Filter to land + condo + commercial. Skip houses/townhouses (covered elsewhere,
 and they don't help the land-hunt thesis). Use real province_name / city_name /
 gps coords / col_typedesc from the structured asset record."""
 import json, math, os, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -152,7 +156,7 @@ print(f"keeping: {len(rows)}", file=sys.stderr)
 
 # Merge: strip prior BAM rows (any bam.co.th URL or src:bam tag — covers
 # legacy /en/npa rows from the first scraper too).
-existing = json.load(open(LISTINGS))
+existing = shards.read_json(LISTINGS)
 def is_bam(e):
     return "src:bam" in (e.get("rb","") or "") or "bam.co.th" in (e.get("u","") or "")
 existing = [e for e in existing if not is_bam(e)]
@@ -160,7 +164,7 @@ existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open(LISTINGS, "w"), separators=(",", ":"), ensure_ascii=False)
+shards.write_json(LISTINGS, merged, separators=(",", ":"), ensure_ascii=False)
 print(f"merged: {len(rows)} new BAM rows; total {len(merged)}", file=sys.stderr)
 
 by_tp = Counter(r["tp"] for r in rows)

@@ -1,6 +1,7 @@
 """Snapshot pipeline: track first_seen date + price history per listing URL.
 
-Runs after all scrapers/merges finish. Reads docs/listings.json + data/history.json,
+Runs after all scrapers/merges finish. Reads the listings (docs/shards via
+shards.read_json on docs/listings.json) + data/history.json,
 updates history for every URL in current listings:
   - if URL is new -> record today as first_seen
   - if the asking price changed vs the latest history entry -> append (date, usd, lp, cur).
@@ -23,11 +24,19 @@ Capped at 100.
 
 Usage: python3 scripts/snapshot_history.py [--date YYYY-MM-DD] [--listings FILE]
   --date / --listings replay an old copy of listings.json (from git) into the
-  history only, to backfill first_seen and price changes.
+  history only, to backfill first_seen and price changes. FILE is a plain JSON
+  array (e.g. `git show REV:docs/listings.json` from an older commit), or a
+  listings.json with a shards/manifest.json beside it (a newer commit's
+  docs/shards checked out next to it), which is read from those shards.
 """
 import json, os, sys
 from datetime import date
 from urllib.parse import urlparse
+
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")
@@ -36,7 +45,7 @@ OURS = ("on-market ≥", "price dropped ")       # breakdown labels this script 
 
 def load_json(p, default):
     if not os.path.exists(p): return default
-    try: return json.load(open(p))
+    try: return shards.read_json(p)
     except Exception: return default
 
 def num(x):
@@ -138,7 +147,7 @@ def main():
     args = sys.argv[1:]
     today = args[args.index("--date") + 1] if "--date" in args else date.today().isoformat()
     path = args[args.index("--listings") + 1] if "--listings" in args else LIST
-    listings = json.load(open(path))
+    listings = shards.read_json(path)
     hist = load_json(HIST, {})
     n, c = update(hist, listings, today)
     os.makedirs(os.path.dirname(HIST), exist_ok=True)

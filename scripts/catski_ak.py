@@ -16,7 +16,12 @@ Usage: python3 scripts/catski_ak.py [docs/listings.json] [docs/saved_plots.json]
 import json, math, os, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import viewshed as vs
+if __package__:
+    from . import shards
+    from . import viewshed as vs
+else:
+    import shards
+    import viewshed as vs
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 # heavy-snow maritime belts (name, lat, lon): where Alaska's deep, stable snowpack and heli/cat operations are
@@ -71,7 +76,7 @@ def analyse(r):
 
 def main(files):
     for f in files:
-        d = json.load(open(f))
+        d = shards.read_json(f)
         rows = [r for r in d if r.get("state") == "AK" and r.get("lat") is not None and (r.get("ac") or 0) >= 20]
         need = set()
         for r in rows:
@@ -84,8 +89,8 @@ def main(files):
         for r in rows:
             a = analyse(r)
             if a: r.update(a)
-        json.dump(d, open(f, "w"), separators=(",", ":"), ensure_ascii=False) if f.endswith("listings.json") \
-            else json.dump(d, open(f, "w"), ensure_ascii=False, indent=4)
+        shards.write_json(f, d, separators=(",", ":"), ensure_ascii=False) if f.endswith("listings.json") \
+            else shards.write_json(f, d, ensure_ascii=False, indent=4)
         top = sorted((r for r in rows if r.get("cat_score")), key=lambda r: -r["cat_score"])[:15]
         for r in top:
             print(f"  {r['cat_score']:3} {r.get('code', '')} {r.get('ac')} ac ${r.get('usd') or 0:,} vert {r['cat_vert']} m "
