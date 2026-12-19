@@ -71,7 +71,7 @@ README "Ranking". `--report` prints tier counts without writing.
 | Emlakjet TR | **ScraperAPI render=true** | 250 TR mountain-province land (10 of 15 provinces; 5 hit rate-limit) |
 | Wikipedia 廃止スキー場 | direct + Wikipedia coords API | 345 closed JP ski resorts |
 | geplace.com (Georgia ski, `scripts/georgia_ski.py`, daily workflow; korter.ge excluded by owner decision) | direct | ~14 houses / plots at Gudauri, Bakuriani, Goderdzi |
-| gate-away.com (Italy ski towns and coast, `scripts/italy_homes.py`, daily workflow) | direct | houses, chalets and building plots; cross-listed ids deduped by pin, euro ask, type, size and beds |
+| gate-away.com (Italy ski towns and coast, `scripts/italy_homes.py`, daily workflow) | direct | houses, chalets and building plots; cross-listed ids deduped by pin, euro ask, type, size and beds; `--sweep-minutes` first reads the alpine `/lands` and `/farmhouses` indexes (plots, rustici; upsert only) |
 
 ## Fetch fallback chain (`scripts/fetch.py`)
 

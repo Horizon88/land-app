@@ -12,8 +12,11 @@ so per-host politeness holds while the slow hosts (Lionard's 30 s crawl-delay, a
 Skipped (bot walls / blocks for an honest UA, see the PR): JamesEdition (Cloudflare challenge),
 Tokyu Resort (search 403), Hall and Hall (TLS failure), and the portals listed in the brief.
 
-Rows with coordinates merge into docs/listings.json; rows without go to
-docs/listings_nocoords_high_signal.json (never a fake pin). Per portal:
+Rows with coordinates merge into docs/listings.json. A row without one gets an approximate town
+pin (loc_approx, loc_src="town", see town_geocode.py: static anchors for the resort towns plus
+cached Nominatim lookups, --geocode-lookups per run) when its town is known; rows naming only a
+region stay in docs/listings_nocoords_high_signal.json (never a region-centroid pin). A previous
+exact pin beats a town pin, and a fresh town pin beats an earlier one. Per portal:
   - error/challenge before any card      -> keep the old rows untouched
   - partial (coverage gap, challenge mid-way, page or card cap) -> upsert, delete nothing
   - complete                             -> replace that portal's rows, unless the new count is
@@ -24,6 +27,9 @@ If the deadline expires before publication, keep both originals.
 Usage:
   python3 scripts/high_signal_scrape.py [--max-minutes 15] [--portals fay,mirr] [--dry-run]
                                         [--limit-per-portal N] [--no-distances]
+                                        [--geocode-lookups 30 | --no-geocode]
+  python3 scripts/high_signal_scrape.py --geocode-only [--geocode-lookups 400] [--dry-run]
+      (no scraping: pin side-file rows whose town is known and move them into listings.json)
 """
 import argparse, fcntl, html, json, math, os, re, subprocess, sys, tempfile, threading, time
 from contextlib import contextmanager
@@ -32,9 +38,11 @@ from urllib.parse import urlsplit, urlunsplit
 import requests
 
 if __package__:
-    from .view_fields import VIEW_CARRY
+    from .town_geocode import Geocoder
+    from .view_fields import TOWN_PIN, VIEW_CARRY, town_pin
 else:
-    from view_fields import VIEW_CARRY
+    from town_geocode import Geocoder
+    from view_fields import TOWN_PIN, VIEW_CARRY, town_pin
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -46,7 +54,7 @@ SQM_PER_ACRE = 4046.86
 SQM_PER_TSUBO = 3.30579
 MIN_KEEP_RATIO = 0.5
 DISTANCES = {"coast_km", "ski_km", "ski_r", "ski_lifts"}
-PIN_FIELDS = DISTANCES | set(VIEW_CARRY) | {"v", "loc_approx"}
+PIN_FIELDS = DISTANCES | set(VIEW_CARRY) | {"v", "loc_approx", "loc_src"}
 URL_FIELDS = {"price_drops", "total_drop_pct", "days_on_market", "distress", "distress_breakdown", "code", "warn"}
 FOREIGN = {
     "Italy": "Italy: non-EU buyers should check reciprocity and residency rules with a notary. "
@@ -328,11 +336,14 @@ def parse_ihfs(text, page=1):
         k = kind_txt.lower()
         label = {"villas": "Villa", "castles": "Castle", "town houses": "Town house", "winery": "Winery",
                  "farmhouses & country houses": "Farmhouse"}.get(k, kind_txt or "Property")
+        land = bool(re.search(r"\bland\b|plot|terren", k))
         out.append(card(
             u=link.group(1), title=f"{label} in {parts[0]}", price=int(eur.group(1)), cur="EUR",
-            living_m2=num(m2.group(1)) if m2 else None, region=parts[-2] if len(parts) >= 2 else "",
+            living_m2=None if land else num(m2.group(1)) if m2 else None,
+            plot_m2=num(m2.group(1)) if land and m2 else None, region=parts[-2] if len(parts) >= 2 else "",
             locality=parts[0], img=img.group(1) if img else "", beds=int(beds.group(1)) if beds else None,
-            kind="farm" if re.search("farm|country|winery", k) else "villa" if re.search("villa|castle", k) else "house"))
+            kind="land" if land else "farm" if re.search("farm|country|winery", k)
+            else "villa" if re.search("villa|castle", k) else "house"))
     has_next = any(int(n) > page for n in re.findall(r'href="[^"]*/property-search-results/page/(\d+)/', text))
     return out, has_next
 
@@ -830,7 +841,8 @@ def coord_cache(rows, deadline=None):
     for i, r in enumerate(rows):
         if i % 1000 == 0:
             remaining(deadline)
-        if src_of(r) == PORTALS["athome_tochi"][0] and r.get("u") and valid_coords(r.get("lat"), r.get("lon")):
+        if (src_of(r) == PORTALS["athome_tochi"][0] and r.get("u") and valid_coords(r.get("lat"), r.get("lon"))
+                and not town_pin(r)):  # a town pin must not stand in for the detail page's pin
             pins[norm_url(r["u"])] = (r["lat"], r["lon"])
     return pins
 
@@ -848,8 +860,19 @@ def fill_missing(c, prev):
     return c
 
 
-def merge(listings, nocoords, results, today, log=print, deadline=None):
-    """Pure merge. results: {portal: scrape_portal() result}. -> (listings, nocoords, report)."""
+def place_pin(row, prev, geocode):
+    """A row without a pin: the previous exact pin, else a fresh town pin, else the previous town pin."""
+    exact = prev and valid_coords(prev.get("lat"), prev.get("lon"))
+    if exact and not town_pin(prev):
+        row["lat"], row["lon"] = prev["lat"], prev["lon"]
+    elif (not (geocode and geocode(row)) and exact
+          and (row["a"], row["rg"]) == (prev.get("a"), prev.get("rg"))):
+        row.update(lat=prev["lat"], lon=prev["lon"], loc_approx=True, loc_src=TOWN_PIN)
+
+
+def merge(listings, nocoords, results, today, log=print, deadline=None, geocode=None):
+    """Pure merge. results: {portal: scrape_portal() result}. -> (listings, nocoords, report).
+    geocode(row) -> bool sets an approximate town pin on a row without coordinates."""
     report = {}
     sources = {PORTALS[n][0] for n in results}
     other_urls = set()
@@ -876,10 +899,10 @@ def merge(listings, nocoords, results, today, log=print, deadline=None):
             row = to_row(c, name, today)
             if not row:
                 continue
+            if row["lat"] is None:
+                place_pin(row, prev, geocode)
             if prev:
                 row["first_seen"] = prev.get("first_seen") or today
-                if row["lat"] is None and valid_coords(prev.get("lat"), prev.get("lon")):
-                    row["lat"], row["lon"] = prev["lat"], prev["lon"]
                 carry = URL_FIELDS
                 if prev.get("lat") == row["lat"] and prev.get("lon") == row["lon"]:
                     carry = carry | PIN_FIELDS
@@ -916,6 +939,21 @@ def merge(listings, nocoords, results, today, log=print, deadline=None):
         report[name] = {"status": status, "new": len(new), "held": held, "action": action, "note": res.get("note", ""),
                         "with_coords": sum(r["lat"] is not None for r in new)}
     return listings, nocoords, report
+
+
+def promote(listings, nocoords, geocode, deadline=None):
+    """Move side-file rows that gain a town pin into listings. -> (listings, nocoords, moved)."""
+    taken = {norm_url(r["u"]) for r in listings if r.get("u")}
+    moved, kept = [], []
+    for i, r in enumerate(nocoords):
+        if i % 100 == 0:
+            remaining(deadline)
+        row = dict(r)
+        if r.get("u") and norm_url(r["u"]) not in taken and geocode(row):
+            moved.append(row)
+        else:
+            kept.append(r)
+    return listings + moved, kept, len(moved)
 
 
 def load(path):
@@ -1029,6 +1067,24 @@ def scrape_all(names, fetcher, ctx):
 
 # ---------------------------------------------------------------- CLI
 
+def geocode_only(geo, dry_run, distances, deadline, log):
+    try:
+        versions = snapshot()
+        listings, nocoords = load(PATH), load(NOCOORDS_PATH)
+        new_listings, new_nocoords, moved = promote(listings, nocoords, geo.pin, deadline)
+        log(f"town pins: {moved} of {len(nocoords)} side-file rows ({geo.requests} Nominatim requests)")
+        if moved and not dry_run:
+            publish(new_listings, new_nocoords, versions, distances, deadline)
+        if not dry_run:
+            geo.save()
+    except (OutOfTime, subprocess.TimeoutExpired):
+        log("time budget exhausted: nothing written")
+        return {"moved": 0}
+    print(f"{'dry run: would move' if dry_run else 'moved'} {moved} rows into listings.json, "
+          f"{len(new_nocoords)} left in {os.path.basename(NOCOORDS_PATH)}")
+    return {"moved": moved}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--max-minutes", type=float, default=15)
@@ -1038,7 +1094,15 @@ def main(argv=None):
     ap.add_argument("--limit-per-portal", type=int, default=None)
     ap.add_argument("--athome-details", type=int, default=20, help="athome detail pages (coords) per run")
     ap.add_argument("--no-distances", action="store_true", help="skip global_distances.py before publishing")
+    ap.add_argument("--geocode-lookups", type=int, default=None,
+                    help="uncached Nominatim lookups per run (default 30; 400 with --geocode-only)")
+    ap.add_argument("--no-geocode", action="store_true", help="no town pins: pinless rows stay in the side file")
+    ap.add_argument("--geocode-only", action="store_true",
+                    help="no scraping: pin side-file rows by town and move them into listings.json")
     args = ap.parse_args(argv)
+    if args.geocode_only and args.no_geocode:
+        ap.error("--geocode-only needs geocoding")
+    lookups = args.geocode_lookups if args.geocode_lookups is not None else 400 if args.geocode_only else 30
     names = list(dict.fromkeys(n.strip() for n in args.portals.split(",") if n.strip()))
     if not names or not math.isfinite(args.max_minutes * 60):
         ap.error("provide at least one portal and a finite time budget")
@@ -1049,6 +1113,9 @@ def main(argv=None):
     log = lambda *a: print(*a, file=sys.stderr, flush=True)
     t0 = time.time()
     deadline = t0 + args.max_minutes * 60
+    geo = None if args.no_geocode else Geocoder(lookups=max(0, lookups), deadline=deadline, log=log)
+    if args.geocode_only:
+        return geocode_only(geo, args.dry_run, not args.no_distances, deadline, log)
     fetcher = Fetcher(deadline=deadline)
     try:
         remaining(deadline)
@@ -1071,11 +1138,14 @@ def main(argv=None):
                     c["lat"], c["lon"] = pins.get(key, (None, None))
         nocoords = load(NOCOORDS_PATH)
         today = time.strftime("%Y-%m-%d")
-        new_listings, new_nocoords, report = merge(listings, nocoords, results, today, log, deadline)
+        new_listings, new_nocoords, report = merge(listings, nocoords, results, today, log, deadline,
+                                                   geocode=geo.pin if geo else None)
         remaining(deadline)
         changed = any(r["action"].startswith(("replaced", "upserted")) for r in report.values())
         if changed and not args.dry_run:
             publish(new_listings, new_nocoords, versions, not args.no_distances, deadline)
+        if geo and not args.dry_run:
+            geo.save()
     except (OutOfTime, subprocess.TimeoutExpired):
         log("time budget exhausted: partial coverage, nothing written")
         return {n: {"status": "partial", "action": "kept (time budget)", "note": "time budget",

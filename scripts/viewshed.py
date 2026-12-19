@@ -29,6 +29,8 @@ Writes onto each row:
   view_retry   retry an incomplete measurement or invalid legacy water claim
   view_score   0-100: max(water view, prominence/elevation/panorama) + listing text
                + photo reviews; flat lots (relief < 30 m, see flat_lot) > 0.3 km from the sea cap at 35
+Rows pinned only to their town (loc_src="town", scripts/town_geocode.py) are never measured, and
+--rescore strips any view fields from them: a town-centre pin says nothing about the lot's view.
 Usage: python3 scripts/viewshed.py [--missing|--rescore] [docs/listings.json] [docs/saved_plots.json]
   --rescore  recompute scores offline and withdraw invalid water claims until --missing succeeds
 """
@@ -40,9 +42,9 @@ import numpy as np
 from PIL import Image
 
 if __package__:
-    from .view_fields import VIEW_FIELDS
+    from .view_fields import VIEW_CARRY, VIEW_FIELDS, town_pin
 else:
-    from view_fields import VIEW_FIELDS
+    from view_fields import VIEW_CARRY, VIEW_FIELDS, town_pin
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.environ.get("DEM_CACHE", "/tmp/dem_cache")
@@ -344,6 +346,9 @@ def withdraw_water(r):
 
 def rescore_row(r, review=None):
     """Recompute view_score from the row's stored viewshed fields. No network."""
+    if town_pin(r):                # a town-centre pin measures the town, not the property
+        for key in VIEW_CARRY: r.pop(key, None)
+        return None
     if invalid_water(r):
         withdraw_water(r)
         return None
@@ -369,7 +374,7 @@ def write_rows(path, rows):
         raise
 
 def candidate(r):
-    if r.get("lat") is None or r.get("lon") is None: return False
+    if r.get("lat") is None or r.get("lon") is None or town_pin(r): return False
     if r.get("view_retry") or invalid_water(r): return True
     if MISSING and r.get("view_deg") is not None: return False
     if r.get("tp") in ("apartment", "abandoned_ski", "penthouse"): return False
