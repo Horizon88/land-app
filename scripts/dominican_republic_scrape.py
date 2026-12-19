@@ -327,8 +327,10 @@ def save_skip(path, skip, today):
         except (KeyError, TypeError, ValueError):
             return False
     keep = {k: v for k, v in skip.items() if fresh(v)}
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    parent = Path(path).parent
+    if not parent.exists():
+        parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=parent, suffix=".tmp")
     try:
         with os.fdopen(fd, "w") as f:
             json.dump(keep, f, indent=0, sort_keys=True)
@@ -340,7 +342,7 @@ def save_skip(path, skip, today):
 
 def upsert(path, fresh):
     """Lock, load only the Dominican Republic shard, merge, enrich distances and save it back."""
-    with edit_listings(path, [CF]) as rows:
+    with edit_listings(path, [CF], create=True) as rows:
         return merge(rows, fresh)
 
 

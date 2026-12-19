@@ -3,6 +3,9 @@ import ast
 import contextlib
 import io
 import json
+import os
+import runpy
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -155,6 +158,26 @@ class Parsing(unittest.TestCase):
         r = d.row("villa", dict(ad, u="x"))
         self.assertEqual((r["tp"], r["t"], r["rg"], r["m2"], r["living_m2"], r["plot_m2"], r["beds"], r["usd"]),
                          ("villa", "villa", "Bávaro", 1710, 1710, 2500, 10, 5900000))
+
+    def test_clean_villa_keeps_lot_acres_and_assigns_country_code(self):
+        ad = d.parse(villa_page(), 1438287)
+        villa = d.row("villa", ad)
+        self.assertTrue(d.locate(FakeGeo(ANY_PIN), villa, ad["city"]))
+        self.assertEqual(villa["ac"], 0.618)
+        # The cleaner resolves docs/listings.json relative to its own script.
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts, docs = Path(tmp) / "scripts", Path(tmp) / "docs"
+            scripts.mkdir()
+            docs.mkdir()
+            cleaner = shutil.copy(Path(__file__).with_name("clean_listings.py"), scripts)
+            path = docs / "listings.json"
+            path.write_text(json.dumps([villa]))
+            with contextlib.redirect_stderr(io.StringIO()):
+                runpy.run_path(cleaner)
+            cleaned, = json.loads(path.read_text())
+        self.assertEqual((cleaned["plot_m2"], cleaned["ac"]), (2500, 0.618))
+        self.assertEqual((cleaned["m2"], cleaned["living_m2"], cleaned["upm"]), (1710, 1710, 3450.3))
+        self.assertTrue(cleaned["code"].startswith("DO-"), cleaned["code"])
 
     def test_currencies(self):
         ad = d.parse(detail(sale="RD$ 25,000,000", slug="fincas-venta-guerra", plot="0", built="385"), 1452331)
@@ -316,6 +339,24 @@ class Crawling(unittest.TestCase):
                     patch.object(d.Geocoder, "save"):
                 self.assertEqual(quiet(d.main), 1)
             self.assertEqual((out.read_text(), skip.exists()), ("[]", False))
+
+    def test_main_relative_paths(self):
+        pages = {d.SITEMAP: smap("solares-hato-nuevo/1452331", "solares-gone/3"), self.LAND: detail()}
+        for existing in (True, False):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+                stack.callback(os.chdir, Path.cwd())
+                os.chdir(tmp)
+                out = Path("rows.json")
+                if existing:
+                    out.write_text("[]")
+                skip = Path("skip.json") if existing else Path("data/skip.json")
+                argv = ["x", "--out", str(out), "--skip-file", str(skip)]
+                with patch("sys.argv", argv), patch.object(d, "TimedFetcher", return_value=FakeFetch(pages)), \
+                        patch.object(d.Geocoder, "lookup", return_value=(18.5, -69.9)), \
+                        patch.object(d.Geocoder, "save"), patch("subprocess.run"):
+                    self.assertEqual(quiet(d.main), 0)
+                self.assertEqual([r["u"] for r in json.loads(out.read_text())], [self.LAND])
+                self.assertEqual(json.loads(skip.read_text())["3"]["why"], "gone")
 
     def test_main_end_to_end_on_a_plain_file(self):
         pages = {d.SITEMAP: smap("solares-hato-nuevo/1452331", "solares-renta/3", "oficinas-naco/9"),

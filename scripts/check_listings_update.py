@@ -51,6 +51,25 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(self.path.read_text(), '[{"u":"new"}]')
         self.assertEqual(list(self.root.iterdir()), [self.path])
 
+    def test_new_plain_file_is_published_only_after_enrichment(self):
+        path = self.root / "rows.json"
+        with self.assertRaises(FileNotFoundError):
+            with edit_listings(path):
+                self.fail("creating a new file requires opt-in")
+        with patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, "enrich")):
+            with self.assertRaises(subprocess.CalledProcessError):
+                with edit_listings(path, create=True) as rows:
+                    rows.append({"u": "pending"})
+        self.assertFalse(path.exists())
+
+    def test_concurrent_creation_survives_enrichment(self):
+        path = self.root / "rows.json"
+        with patch("subprocess.run", side_effect=lambda *a, **kw: path.write_text('[{"u":"other"}]')):
+            with self.assertRaises(shards.StaleInventory):
+                with edit_listings(path, create=True) as rows:
+                    rows.append({"u": "pending"})
+        self.assertEqual(json.loads(path.read_text()), [{"u": "other"}])
+
     def test_country_only_distances_without_nearby_lifts_or_coast(self):
         store = shards.Store(self.root)
         other = {"cf": "Italy", "lat": 46, "lon": 11, "ski_km": 1}
