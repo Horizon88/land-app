@@ -8,22 +8,34 @@ Searches (TYPES): /property/cyprus/{villa,houses,townhouse}/propperpage/90/page/
 all-types search /property/cyprus/propperpage/90/page/<n> for the "Land" and "Plot" cards (the site
 has no land type of its own; its type filter is house/villa, apartment, townhouse, mobile home,
 commercial, other). Each search is read until a page brings nothing new or the site's "Page not
-found"; MAX_PAGES only guards against a runaway loop (the all-types search is ~135 pages).
+found" (the all-types search is ~135 pages of ~2 MB each, so a full pass takes 10-15 minutes).
 A plot's size comes from its blurb ("1,633 m²", "552 sq.m") when it states one.
 
 Rows get rb "src:apits-cy", cf "Cyprus", and the usual coast / ski distances
-(scripts/global_distances.py). Health is per search: a search that failed (a page did not load,
-had no cards or hit MAX_PAGES) or found < 80% of its rows already held (10+ held) keeps its old
-rows; the other searches still replace theirs, and the run exits 2.
+(scripts/global_distances.py, run over the Cyprus shard only). Health is per search:
+  - complete (read to its end): replaces that search's rows, unless it found < 80% of the rows
+    already held (10+ held), which downgrades it to upsert only and exits 2;
+  - partial (stopped by --max-minutes, --limit or --max-pages): upserts the cards it read and
+    keeps every old row it did not see. A time or --limit stop is a healthy hourly outcome
+    (exit 0); hitting --max-pages exits 2. Searches never started keep their rows unchanged;
+  - failed (a page did not load or had unrecognized cards): keeps its old rows, exits 2.
+A 403/429 stops the run without merging. As a last guard, a merge that would drop more than 20%
+of the apits-cy rows held (10+ held) is refused and nothing is written.
 
-Usage: python3 scripts/cyprus_apits.py [max_pages_per_search]
+Usage: python3 scripts/cyprus_apits.py [--max-minutes M] [--max-pages N] [--limit N]
+                                       [--types villa,houses,townhouse,land] [--dry-run] [--out PATH]
+       python3 scripts/cyprus_apits.py [max_pages_per_search]      (old positional form)
+  --max-minutes M  stop starting requests after M minutes (default 9, inside an hourly
+                   runner's 12-minute window; the daily workflow passes a full-pass budget)
 """
-import html, os, re, subprocess, sys, time
+import argparse, html, math, os, re, subprocess, sys, time
 
 if __package__:
+    from . import shards
     from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
 else:
+    import shards
     from listings_update import edit_listings
     from view_fields import VIEW_CARRY
 
@@ -32,7 +44,11 @@ PATH = os.path.join(ROOT, "docs", "listings.json")
 BASE = "https://www.aplaceinthesun.com"
 SRC = "src:apits-cy"
 EUR_USD = 1.08
-MAX_PAGES = 400
+MAX_PAGES = 400               # runaway guard per search
+MAX_MINUTES = 9               # default crawl budget; the merge + enrichment of ~5k rows follows
+REQUEST_TIMEOUT = 60          # seconds per page transfer (curl -m), capped by the time left
+CONNECT_TIMEOUT = 15
+clock = time.monotonic        # patched by the tests
 # search -> (path, tp, t, card names kept or None for all); the first search that lists a card owns it
 TYPES = {"villa": ("/property/cyprus/villa", "villa", "villa", None),
          "houses": ("/property/cyprus/houses", "house", "house", None),
@@ -49,9 +65,16 @@ FOREIGN = ("Cyprus: EU citizens buy freely. Non-EU buyers need permission from t
 class Blocked(Exception):
     pass
 
-def get(url):
+class Budget(Exception):
+    """The time budget ran out before or during a page."""
+
+def get(url, deadline=None):
     for i in range(3):
-        p = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True, text=True)
+        left = math.inf if deadline is None else deadline - clock()
+        if left < 5: raise Budget()
+        timeout = int(min(REQUEST_TIMEOUT, left))
+        p = subprocess.run(["curl", "-s", "-L", "--connect-timeout", str(min(CONNECT_TIMEOUT, timeout)), "-m", str(timeout),
+                            "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True, text=True)
         out, _, status = p.stdout.rpartition("\n")
         if status in ("403", "429"): raise Blocked(status)
         # a transfer cut short (curl 18 partial file, 28 timeout) can still hold some cards: only a finished page counts
@@ -60,6 +83,7 @@ def get(url):
                 return out
             if status in ("200", "404") and "Page not found" in out:
                 return ""
+        if deadline is not None and clock() + 5 * (i + 1) >= deadline: raise Budget()
         time.sleep(5 * (i + 1))
     return None
 
@@ -102,62 +126,128 @@ def owner(r):
     if (r.get("rb") or "").split("+")[0] != SRC: return None
     return OWNER.get((r.get("tp"), r.get("t")), "other")
 
-def main(max_pages=MAX_PAGES):
-    searches = {}
-    for slug, (path, tp, t, keep) in TYPES.items():
-        seen, staged = set(), {}
+def ref_of(u):
+    m = re.search(r"/details/(ap\d+)/", u or "", re.I)
+    return m[1].upper() if m else None
+
+def crawl(slugs, max_pages=MAX_PAGES, deadline=None, limit=None):
+    """Read each search in order. Returns (complete, partial, failed, capped):
+    complete/partial map slug -> {ref: card}; failed and capped are sets of slugs."""
+    complete, partial, failed, capped = {}, {}, set(), set()
+    total = 0
+    for slug in slugs:
+        path, tp, t, keep = TYPES[slug]
+        seen, staged, why, n = set(), {}, None, 0
         try:
             for n in range(1, max_pages + 1):
-                page = get(f"{BASE}{path}/propperpage/90/page/{n}")
+                if deadline is not None and clock() >= deadline: raise Budget()
+                if limit is not None and total >= limit:
+                    why = "limit"; break
+                page = get(f"{BASE}{path}/propperpage/90/page/{n}", deadline)
                 if page is None: raise ValueError("page failed")
                 if not page: break
                 got, refs = cards(page, tp, t, keep)
                 if refs <= seen: break
                 seen.update(refs)
                 for c in got:
-                    staged.setdefault(c["ref"], c)
-                time.sleep(1)
+                    if c["ref"] not in staged:
+                        staged[c["ref"]] = c
+                        total += 1
+                if deadline is None or clock() + 1 < deadline: time.sleep(1)
             else:
-                raise ValueError("page limit reached")
+                why = "page limit"
         except Blocked as e:
             print(f"cyprus-apits: HTTP {e}, stopping without merging", file=sys.stderr)
             sys.exit(2)
+        except Budget:
+            why = "time budget"
         except ValueError as e:
             print(f"  {slug}: {e}, keeping old rows", file=sys.stderr)
+            failed.add(slug)
             continue
-        searches[slug] = staged
-        print(f"  {slug}: {n} pages, {len(staged)} listings", file=sys.stderr)
+        if why:
+            partial[slug] = staged
+            if why == "page limit": capped.add(slug)
+            print(f"  {slug}: stopped by {why} at page {n}, {len(staged)} listings (upsert only)", file=sys.stderr)
+            if why != "page limit": break        # the budget is spent: later searches keep their rows
+        else:
+            complete[slug] = staged
+            print(f"  {slug}: {n} pages, {len(staged)} listings", file=sys.stderr)
+    return complete, partial, failed, capped
 
-    with edit_listings(PATH) as d:
-        old = {r["u"]: r for r in d if owner(r) is not None}
-        held = {slug: sum(owner(r) == slug for r in old.values()) for slug in TYPES}
-        # A floor failure reserves that search's old references too. Recompute
-        # ownership before judging any subsequent search.
-        while True:
-            protected = [r for r in old.values() if owner(r) not in searches]
-            urls = {r["u"] for r in protected}
-            reserved = {m[1].upper() for u in urls if (m := re.search(r"/details/(ap\d+)/", u, re.I))}
-            rows = {}
-            for slug, staged in searches.items():
-                before = len(rows)
-                for ref, c in staged.items():
-                    if ref not in reserved and c["u"] not in urls:
-                        rows.setdefault(ref, c)
-                got = len(rows) - before
-                if held[slug] >= 10 and got < held[slug] * 0.8:
-                    print(f"  {slug}: {got} scraped vs {held[slug]} held, keeping old rows", file=sys.stderr)
-                    break
-            else:
+def merge(d, complete, partial):
+    """New apits-cy rows for inventory `d` (modified in place). Returns (merged, kept, held, downgraded).
+    Complete searches replace their rows; partial ones only add and refresh."""
+    complete, partial = dict(complete), dict(partial)
+    old = {r["u"]: r for r in d if owner(r) is not None}
+    held = {slug: sum(owner(r) == slug for r in old.values()) for slug in TYPES}
+    downgraded = []
+    # A floor failure downgrades that search to upsert only, which reserves its old references
+    # too. Recompute ownership before judging any subsequent search.
+    while True:
+        protected = [r for r in old.values() if owner(r) not in complete]
+        urls = {r["u"] for r in protected}
+        reserved = {ref for r in protected if (ref := ref_of(r["u"]))}
+        rows = {}
+        for slug, staged in complete.items():
+            before = len(rows)
+            for ref, c in staged.items():
+                if ref not in reserved and c["u"] not in urls:
+                    rows.setdefault(ref, c)
+            got = len(rows) - before
+            if held[slug] >= 10 and got < held[slug] * 0.8:
+                print(f"  {slug}: {got} scraped vs {held[slug]} held, upsert only", file=sys.stderr)
                 break
-            del searches[slug]
-        if not rows:
-            print("cyprus-apits: no healthy results, keeping old rows", file=sys.stderr)
-            sys.exit(2)
-        out = to_rows(rows, old)
-        d[:] = [r for r in d if owner(r) is None] + protected + out
-    print(f"cyprus-apits: {len(out)} merged, {len(protected)} kept from failed searches "
-          f"({sum(held.values())} before)", file=sys.stderr)
-    if len(searches) < len(TYPES): sys.exit(2)
+        else:
+            break
+        partial[slug] = complete.pop(slug)
+        downgraded.append(slug)
+    # Partial searches refresh the rows they own and add new ones; another search's rows stay.
+    by_ref = {ref_of(r["u"]): r for r in protected}
+    refreshed = set()
+    for slug, staged in partial.items():
+        for ref, c in staged.items():
+            if ref in rows: continue
+            prev = by_ref.get(ref) or old.get(c["u"])
+            if prev is not None and (prev["u"] not in urls or owner(prev) != slug): continue
+            if prev is not None: refreshed.add(prev["u"])
+            rows[ref] = c
+    kept = [r for r in protected if r["u"] not in refreshed]
+    out = to_rows(rows, old)
+    before, after = len(old), len(kept) + len(out)
+    if before >= 10 and after < before * 0.8:
+        raise ValueError(f"merge would keep {after} of {before} rows")
+    d[:] = [r for r in d if owner(r) is None] + kept + out
+    return out, kept, held, downgraded
+
+def load(path):
+    """Read-only Cyprus rows for a dry run."""
+    store = shards.store_for(path)
+    rows = store.load({"Cyprus"}) if store else shards.read_json(path)
+    return [r for r in rows if r.get("cf") == "Cyprus"]
+
+def main(max_pages=MAX_PAGES, max_minutes=None, limit=None, slugs=None, dry_run=False, path=None):
+    path = path or PATH
+    deadline = None if max_minutes is None else clock() + 60 * max_minutes
+    t0 = clock()
+    complete, partial, failed, capped = crawl(list(slugs or TYPES), max_pages, deadline, limit)
+    print(f"cyprus-apits: crawl {clock() - t0:.0f}s", file=sys.stderr)
+    if not complete and not any(partial.values()):
+        print("cyprus-apits: no healthy results, keeping old rows", file=sys.stderr)
+        sys.exit(2)
+    try:
+        if dry_run:
+            d = load(path)
+            out, kept, held, downgraded = merge(d, complete, partial)
+        else:
+            with edit_listings(path, ["Cyprus"]) as d:
+                out, kept, held, downgraded = merge(d, complete, partial)
+    except ValueError as e:
+        print(f"cyprus-apits: {e}, keeping old rows", file=sys.stderr)
+        sys.exit(2)
+    print(f"cyprus-apits: {'would merge' if dry_run else 'merged'} {len(out)}, kept {len(kept)} unseen or from "
+          f"failed searches ({sum(held.values())} before)", file=sys.stderr)
+    if failed or capped or downgraded: sys.exit(2)
 
 def to_rows(rows, old):
     today = time.strftime("%Y-%m-%d"); out = []
@@ -179,5 +269,22 @@ def to_rows(rows, old):
         out.append(row)
     return out
 
+def cli(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("pages", nargs="?", type=int, help=argparse.SUPPRESS)      # old positional max_pages
+    ap.add_argument("--max-pages", type=int, help=f"pages per search (default {MAX_PAGES})")
+    ap.add_argument("--max-minutes", type=float, default=MAX_MINUTES, help=f"crawl budget (default {MAX_MINUTES})")
+    ap.add_argument("--limit", type=int, help="stop after this many listings across all searches")
+    ap.add_argument("--types", default=",".join(TYPES), help="comma-separated: " + ", ".join(TYPES))
+    ap.add_argument("--dry-run", action="store_true", help="crawl and report the merge, write nothing")
+    ap.add_argument("--out", default=PATH, help="listings path (a shard store's listings.json or a JSON array)")
+    a = ap.parse_args(argv)
+    slugs = [x.strip() for x in a.types.split(",") if x.strip()]
+    if not slugs or set(slugs) - TYPES.keys(): ap.error("--types: choose from " + ", ".join(TYPES))
+    pages = a.max_pages or a.pages or MAX_PAGES
+    if pages < 1 or not 0 < a.max_minutes < math.inf or (a.limit is not None and a.limit < 1):
+        ap.error("bounds must be positive and finite")
+    main(pages, a.max_minutes, a.limit, slugs, a.dry_run, a.out)
+
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else MAX_PAGES)
+    cli()
