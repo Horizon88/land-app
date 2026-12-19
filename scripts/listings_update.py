@@ -13,10 +13,6 @@ except ImportError:
     import shards
 
 
-def version(stat):
-    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
-
-
 def enrich(rows, scratch):
     """Run global_distances.py over `rows` in a staged file and return the enriched rows."""
     # The helper uses the basename to select compact JSON.
@@ -31,30 +27,28 @@ def enrich(rows, scratch):
 @contextmanager
 def locked_listings(path):
     """Serialize publishers and detect changes from writers outside the lock."""
-    path = Path(path)
-    store = shards.store_for(path)
-    current = store.fingerprint if store else lambda: version(path.stat())
-    with (store or shards.Store(path.parent)).locked():
-        original = current()
+    with shards.locked(path):
+        original = shards.version(path)  # None for a plain file that doesn't exist yet
 
         def check_unchanged():
-            if current() != original:
-                raise RuntimeError("Inventory changed during enrichment, refusing to overwrite it")
+            shards.check_version(path, original)
 
         yield check_unchanged
 
 
 @contextmanager
-def edit_listings(path, countries=None):
-    """Enrich and publish just the requested countries, or the full inventory."""
+def edit_listings(path, countries=None, *, create=False):
+    """Enrich and publish listings. With create=True a missing plain file starts empty."""
     path = Path(path)
+    if create and not path.parent.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
     with locked_listings(path) as check_unchanged:
         store = shards.store_for(path)
         want = None if countries is None else set(countries)
         if store:
             mine = store.load(want)
         else:
-            rows = shards.read_json(path)
+            rows = shards.read_json(path, default=[] if create else None)
             mine = rows if want is None else [r for r in rows if r.get("cf") in want]
         yield mine
         with tempfile.TemporaryDirectory(dir=path.parent, prefix=".listings-") as scratch:
