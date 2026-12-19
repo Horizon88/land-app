@@ -17,6 +17,7 @@ import json, math, os, sys, urllib.request
 from collections import Counter, defaultdict
 import numpy as np
 from scipy.spatial import cKDTree
+import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.environ.get("GEO_CACHE", "/tmp/geo_cache")
@@ -54,7 +55,7 @@ def densify(coords, step_km, keep=None):
     return out
 
 def main(files):
-    rows_by_file = {f: json.load(open(f)) for f in files}
+    rows_by_file = {f: shards.read_json(f) for f in files}
     pts = [(r["lat"], r.get("lon", r.get("lng"))) for d in rows_by_file.values() for r in d
            if r.get("lat") is not None and r.get("lon", r.get("lng")) is not None]
     cells = {(int(math.floor(a)) + di, int(math.floor(b)) + dj) for a, b in pts for di in (-1, 0, 1) for dj in (-1, 0, 1)}
@@ -110,8 +111,9 @@ def main(files):
             else:
                 r["ski_km"] = None; r["ski_r"] = ""; r.pop("ski_lifts", None)
             if r["coast_km"] is not None and r["coast_km"] <= 1: after[r.get("cf")] += 1
-        json.dump(d, open(f, "w"), separators=(",", ":"), ensure_ascii=False) if f.endswith("listings.json") \
-            else json.dump(d, open(f, "w"), ensure_ascii=False, indent=4)
+        # docs/listings.json -> the shards; a staged *listings.json -> plain compact JSON
+        shards.write_json(f, d, separators=(",", ":"), ensure_ascii=False) if f.endswith("listings.json") \
+            else shards.write_json(f, d, ensure_ascii=False, indent=4)
         ski2 = Counter(d[i].get("cf") for i in idx if (d[i].get("ski_km") or 99) <= 2)
         print(f"{os.path.basename(f)}: {len(idx)} rows · within 1 km of the sea, before→after: "
               + ", ".join(f"{c} {before[c]}→{after[c]}" for c in sorted(set(before) | set(after), key=lambda c: -after[c])[:12])

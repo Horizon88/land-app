@@ -11,6 +11,7 @@ summary of any drops caught.
 import json, re, sys, time
 sys.path.insert(0, "/home/user/land-app/scripts")
 from nominee_scan import via_relay
+import shards
 
 LIST = "/home/user/land-app/docs/listings.json"
 
@@ -26,7 +27,7 @@ def current_price(url):
     return int(m.group(1).replace(",", "")) if m else None
 
 def main():
-    d = json.load(open(LIST))
+    d = shards.read_json(LIST)
     flagged = [r for r in d if r.get("nominee") and "fazwaz.com" in (r.get("u") or "")]
     print(f"re-checking {len(flagged)} flagged listings", file=sys.stderr)
 
@@ -44,11 +45,11 @@ def main():
                 drops += 1
                 print(f"  DROP {r['rg']}: ${old:,} -> ${price:,} ({round((1-price/old)*100)}%) {r['u']}", file=sys.stderr)
         if (i + 1) % 40 == 0:
-            json.dump(d, open(LIST, "w"), separators=(",", ":"))
+            shards.write_json(LIST, d, separators=(",", ":"))
             print(f"  {i+1}/{len(flagged)}", file=sys.stderr)
         time.sleep(0.25)
 
-    json.dump(d, open(LIST, "w"), separators=(",", ":"))
+    shards.write_json(LIST, d, separators=(",", ":"))
     print(f"done: {changed} price changes, {drops} drops", file=sys.stderr)
 
 if __name__ == "__main__":

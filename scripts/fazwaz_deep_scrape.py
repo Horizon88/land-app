@@ -7,6 +7,7 @@ Emits /tmp/fazwaz_deep.json for fazwaz_deep_merge.py.
 import json, sys, time, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fazwaz_south_th_scrape import via_relay, parse_list_urls, parse_detail
+import shards
 
 SLUGS = [
     ("Koh Samui (Surat Thani)", "koh-samui",   9.51, 100.02),
@@ -19,7 +20,7 @@ SLUGS = [
 ]
 
 if __name__ == "__main__":
-    have = {r.get("u") for r in json.load(open("/home/user/land-app/docs/listings.json"))}
+    have = {r.get("u") for r in shards.read_json("/home/user/land-app/docs/listings.json")}
     out_path = "/tmp/fazwaz_deep.json"
     results = json.load(open(out_path)) if os.path.exists(out_path) else []
     done = {r["url"] for r in results}

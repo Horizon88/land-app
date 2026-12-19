@@ -9,6 +9,8 @@ from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
 
+import shards
+
 # Positive budgets sum to 100. Setting takes the best signal, so a beachfront
 # description, short coast distance and view score cannot earn three votes.
 WEIGHTS = {
@@ -28,6 +30,9 @@ MIN_COMPS = 8
 MIN_CANDIDATE, MIN_STRONG = 40, 60
 # Aim to fit the current markets in the 600-row table while retaining small markets.
 TOP_SHARE, COUNTRY_FLOOR, REGION_CAP = 0.005, 10, 25
+# docs/top_picks.json is the app's first paint, so it stays a few MB however big
+# the catalogue gets: every top row, then strong rows taken a country at a time.
+PREVIEW_MAX = 5000
 LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
@@ -222,24 +227,55 @@ def rank_listings(rows):
     return rows
 
 
+def preview_rows(rows, limit=PREVIEW_MAX):
+    """Top and strong rows in feed order, capped at `limit`.
+
+    Top rows go first (if they alone pass the limit, each country keeps its
+    COUNTRY_FLOOR best, then the best overall). Strong rows fill what is left
+    one country at a time, best first, so small markets keep a share."""
+    best = lambda r: (-r["rank_score"], r.get("u") or "")
+    top = [r for r in rows if r["rank_tier"] == "top"]
+    if len(top) > limit:
+        by_cf = defaultdict(list)
+        for r in sorted(top, key=best):
+            by_cf[r.get("cf")].append(r)
+        floor = [r for market in by_cf.values() for r in market[:COUNTRY_FLOOR]]
+        picked = {id(r) for r in sorted(floor, key=best)[:limit]}
+        rest = [r for r in sorted(top, key=best) if id(r) not in picked]
+        picked |= {id(r) for r in rest[:limit - len(picked)]}
+    else:
+        picked = {id(r) for r in top}
+        queues = defaultdict(list)
+        for r in sorted((r for r in rows if r["rank_tier"] == "strong"), key=best):
+            queues[r.get("cf")].append(r)
+        queues = [q[::-1] for _, q in sorted(queues.items(), key=lambda kv: str(kv[0]))]
+        while queues and len(picked) < limit:
+            for q in queues:
+                if len(picked) >= limit:
+                    break
+                picked.add(id(q.pop()))
+            queues = [q for q in queues if q]
+    return [r for r in rows if id(r) in picked]
+
+
 def prepare_feeds(rows):
     rank_listings(rows)
     slim = []
+    for row in preview_rows(rows):
+        item = {k: row[k] for k in SLIM_FIELDS if row.get(k) is not None}
+        if row.get("imgs"):
+            item["imgs"] = row["imgs"][:1]
+        slim.append(item)
     for row in rows:
-        if row["rank_tier"] in ("top", "strong"):
-            item = {k: row[k] for k in SLIM_FIELDS if row.get(k) is not None}
-            if row.get("imgs"):
-                item["imgs"] = row["imgs"][:1]
-            slim.append(item)
         # The full feed ships through GitHub. Keep explanations for the default
-        # view there, and for both tiers in the optional local preview.
+        # view there, and for both tiers in the preview.
         if row["rank_tier"] != "top":
             row.pop("rank_reasons", None)
-    return {"counts": Counter(r.get("cf") or "" for r in rows), "rows": slim}
+    return {"counts": Counter(r.get("cf") or "" for r in rows), "total": len(rows), "rows": slim}
 
 
 def invalidate_preview(path=LISTINGS):
-    """Remove the optional preview beside a full feed that is about to change.
+    """Remove the preview beside a full feed that is about to change.
 
     The app falls back to the full feed when the preview is missing, so this
     keeps an interrupted refresh or a restored catalogue from showing old picks.
@@ -261,6 +297,17 @@ def write_ranked(rows, path=LISTINGS):
     # Stage both files on the destination filesystem. Write failures must
     # propagate, and a partial JSON document must never replace a good feed.
     path = Path(path)
+    store = shards.store_for(path)
+    if store is not None:
+        # docs/listings.json: the full feed is the per-country shards
+        with store.locked(), TemporaryDirectory(dir=path.parent) as tmp:
+            staged = Path(tmp) / "top_picks.json"
+            with staged.open("w", encoding="utf-8") as f:
+                json.dump(preview, f, ensure_ascii=False, separators=(",", ":"))
+            invalidate_preview(path)
+            store.save(rows)
+            staged.replace(path.with_name("top_picks.json"))
+        return
     with TemporaryDirectory(dir=path.parent) as tmp:
         feeds = ((path, rows), (path.with_name("top_picks.json"), preview))
         for dest, data in feeds:
@@ -277,7 +324,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", action="store_true", help="print country counts without writing files")
     args = parser.parse_args()
-    rows = json.loads(LISTINGS.read_text(encoding="utf-8"))
+    rows = shards.read_json(LISTINGS)
     if not args.report:
         write_ranked(rows)
         return

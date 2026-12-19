@@ -11,10 +11,11 @@ Rules:
              (the existing val+ tag stays untouched; steal stacks on top)
 """
 import json, re, statistics, sys
+import shards
 from collections import defaultdict
 
 LISTINGS = "/home/user/land-app/docs/listings.json"
-d = json.load(open(LISTINGS))
+d = shards.read_json(LISTINGS)
 print(f"listings: {len(d)}", file=sys.stderr)
 
 # Strip any existing view/dualview/steal tags
@@ -87,7 +88,7 @@ for r in d:
         r["r"] = round((r.get("r") or 0) + add_bonus, 1)
         r["rb"] = (rb + ("+" if rb and not rb.endswith("+") else "")) + "+".join(add_tags)
 
-json.dump(d, open(LISTINGS, "w"))
+shards.write_json(LISTINGS, d)
 print(f"applied: view {n_view}, dualview {n_dual}, steal {n_steal}", file=sys.stderr)
 
 # Show top 10 after rescore

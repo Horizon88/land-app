@@ -11,6 +11,8 @@ sets coast_km on Japan rows; lake_km + lake on Austria rows.
 import json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)   # `python3 -I` (build) leaves the script dir off sys.path
+import shards
 GEO = os.path.join(HERE, "geo")
 JP_BBOX = (122.0, 24.0, 146.5, 46.0)      # lon/lat
 AT_BBOX = (9.4, 46.3, 17.2, 49.1)
@@ -114,7 +116,7 @@ def apply(files):
         for p in L["pts"]: lake_pts.append(tuple(p)); lake_meta.append(k)
     lake_grid = Grid(lake_pts, cell=0.05)
     for f in files:
-        d = json.load(open(f)); nj = na = 0
+        d = shards.read_json(f); nj = na = 0
         for r in d:
             la, lo = r.get("lat"), r.get("lon", r.get("lng"))
             if la is None or lo is None: continue
@@ -129,7 +131,7 @@ def apply(files):
                 else:
                     r.pop("lake_km", None); r.pop("lake", None)
                 na += 1
-        json.dump(d, open(f, "w"), separators=(",", ":"), ensure_ascii=False)
+        shards.write_json(f, d, separators=(",", ":"), ensure_ascii=False)
         print(f"{f}: coast_km on {nj} Japan rows · lake_km on {na} Austria rows", file=sys.stderr)
 
 if __name__ == "__main__":

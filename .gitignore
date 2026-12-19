@@ -5,5 +5,9 @@ __pycache__/
 .venv/
 venv/
 
-# Optional local first-paint feed generated during cleanup
-/docs/top_picks.json
+# The inventory lives in docs/shards/ (see scripts/shards.py). docs/listings.json
+# is a local copy for scripts that still open it directly; never commit it, it
+# passes GitHub's 100 MiB file limit.
+/docs/listings.json
+/docs/.listings_mirror.json
+/docs/shards/.*

@@ -12,6 +12,7 @@ Usage: python3 scripts/detail_enrich.py [max_new_fetches]
 """
 import json, os, re, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
+import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -123,7 +124,7 @@ def enrich_one(u):
     return u, (parse_suumo(h) if "suumo.jp" in u else parse_willhaben(h))
 
 def main():
-    d = json.load(open(PATH))
+    d = shards.read_json(PATH)
     cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
     cands = [r for r in d if special(r)]
     todo = [r["u"] for r in sorted(cands, key=lambda r: -(r.get("r") or 0)) if r["u"] not in cache][:MAX_NEW]
@@ -151,7 +152,7 @@ def main():
         for k in ("zoning", "land_cat", "road", "tenure"):
             if c.get(k): r[k] = c[k]
         r["detail_checked"] = True
-    json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(PATH, d, separators=(",", ":"), ensure_ascii=False)
     print(f"applied: {stats}", file=sys.stderr)
 
 if __name__ == "__main__":

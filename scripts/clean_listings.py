@@ -1,4 +1,5 @@
-"""Data-quality pass over docs/listings.json.
+"""Data-quality pass over the inventory (docs/shards/, read and written through
+scripts/shards.py; PATH keeps the old docs/listings.json name).
 
 Fixes the error classes found in the Aug-2026 audit:
 
@@ -25,6 +26,7 @@ Idempotent: safe to re-run. Prints a summary of what changed.
 import json, re, sys
 from collections import Counter
 from rank_listings import write_ranked
+import shards
 
 PATH = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'docs', 'listings.json')
 
@@ -82,7 +84,7 @@ def richness(r):
     return (len(r.get('imgs') or []), 1 if r.get('name') else 0,
             1 if r.get('v') else 0, len(r.get('rb', '') or ''))
 
-d = json.load(open(PATH))
+d = shards.read_json(PATH)
 n0 = len(d)
 dropped = Counter()
 fixed = Counter()

@@ -5,6 +5,7 @@ requires Ministry permit; non-agri land < 30m from sea or border restricted.
 Score -10 for non-EU friction (similar to Romania).
 """
 import json, math, sys, statistics
+import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/olx_pl.json"))
@@ -89,13 +90,13 @@ for r in raw:
         "foreign_note": "EU: freehold. Non-EU: needs Ministry permit for ag-land >1ha; border/coastal land restricted.",
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.read_json("/home/user/land-app/docs/listings.json")
 existing = [e for e in existing if e.get("cf") != "Poland" and "src:olx-pl" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.write_json("/home/user/land-app/docs/listings.json", merged)
 print(f"merged: {len(rows)} new PL rows; total {len(merged)}", file=sys.stderr)
 
 top = sorted(rows, key=lambda r: r.get("r",0), reverse=True)[:10]

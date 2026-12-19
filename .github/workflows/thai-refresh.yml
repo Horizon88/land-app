@@ -88,7 +88,7 @@ jobs:
         run: |
           git config user.email "noreply@anthropic.com"
           git config user.name "Claude (Thai refresh)"
-          git add docs/listings.json docs/quarantine.json docs/foreign_notes.json data/history.json 2>/dev/null || true
+          git add docs/shards docs/top_picks.json docs/quarantine.json docs/foreign_notes.json data/history.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "thai refresh: listings + nominee + price/age tracking ($(date -u +%Y-%m-%d))"
             git push origin HEAD:main

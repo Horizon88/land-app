@@ -8,6 +8,7 @@ and merges them into listings.json with rb 'src:a5'. Re-running replaces them.
 Usage: python3 scripts/a5_ranches.py
 """
 import html, json, os, re, subprocess, sys, time, urllib.parse
+import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -74,8 +75,8 @@ def main():
             "warn": warn, "r": 50, "rb": SRC, "source": "A5 Real Estate (a5realestate.com)",
         })
         print(f"  {name}: ${usd:,} · {acres:,.0f} ac · {loc} @ {lat},{lon} · {len(imgs)} photos", file=sys.stderr)
-    d = [r for r in json.load(open(PATH)) if r.get("rb") != SRC]
-    json.dump(d + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    d = [r for r in shards.read_json(PATH) if r.get("rb") != SRC]
+    shards.write_json(PATH, d + rows, separators=(",", ":"), ensure_ascii=False)
     print(f"A5: {len(rows)} ranches for sale", file=sys.stderr)
     if rows:
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)

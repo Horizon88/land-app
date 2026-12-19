@@ -27,7 +27,14 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 - **Branch:** `main`
 - **The app:** `docs/index.html` — one ~200 KB vanilla-JS file (Leaflet map +
   filterable table + localStorage workspaces). No build step, no framework.
-- **The data:** `docs/listings.json` — the entire inventory, one flat JSON array.
+- **The data:** `docs/shards/` — the entire inventory, one JSON array per country
+  (`<country>.json`, split into `<country>_01.json`, `_02`… past 25,000 rows / 25 MiB),
+  indexed by `docs/shards/manifest.json`. Read and write it with `scripts/shards.py`
+  (`shards.load()` / `shards.save(rows)`, or `shards.read_json(PATH)` /
+  `shards.write_json(PATH, rows)` with the old `docs/listings.json` path). `docs/listings.json`
+  is now a gitignored local copy kept in step for scripts that still open it
+  (`scripts/th_daily.py`); never `git add` it — it passes GitHub's 100 MiB file limit.
+  `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
 - **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
@@ -45,7 +52,8 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 | Path | What it is |
 |---|---|
 | `docs/index.html` | the whole app (UI, filters, scoring display, deal tracking, offer drafts) |
-| `docs/listings.json` | full listing inventory (flat array; see §4) |
+| `docs/shards/*.json` + `manifest.json` | full listing inventory, per country (rows as in §4) |
+| `docs/top_picks.json` | first-paint preview: every Top Pick + strong rows, ≤5,000 |
 | `docs/saved_plots.json` | manually-saved DOL parcels incl. the live Khao Thong target |
 | `docs/foreign_notes.json` | per-country foreign-ownership notes (sidecar) |
 | `docs/plans/*.html` | standalone deliverables (site layouts, DD letter) |
@@ -144,7 +152,7 @@ needed. From repo root:
 ```bash
 # 1. clear caches for a genuine fresh fetch, snapshot current URLs to diff
 rm -f /tmp/dotproperty.json /tmp/fazwaz_south.json /tmp/propertyhub_th.json
-python3 -c "import json;d=json.load(open('docs/listings.json'));json.dump([r['u'] for r in d],open('/tmp/pre.json','w'))"
+python3 -c "import json,sys;sys.path.insert(0,'scripts');import shards;json.dump([r['u'] for r in shards.load()],open('/tmp/pre.json','w'))"
 
 # 2. scrape (each takes a few min; can run in parallel)
 python3 scripts/dotproperty_scrape.py       # 10 South-Thai provinces, list-page JSON-LD

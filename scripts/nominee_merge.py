@@ -10,10 +10,11 @@ strongest single signal that the land sits in a foreigner-controlled Thai
 company — a legally-exposed structure whose seller cannot hold out.
 """
 import json, sys
+import shards
 from collections import Counter
 
 scan = json.load(open("/tmp/nominee_scan.json"))
-d = json.load(open("/home/user/land-app/docs/listings.json"))
+d = shards.read_json("/home/user/land-app/docs/listings.json")
 
 def title_quality(deed, own):
     """Classify what's actually being sold. The leverage thesis needs a
@@ -91,7 +92,7 @@ for r in d:
     if rec.get("e", 0) >= 15 or stale >= 15:
         lever += 1
 
-json.dump(d, open("/home/user/land-app/docs/listings.json", "w"), separators=(",", ":"))
+shards.write_json("/home/user/land-app/docs/listings.json", d, separators=(",", ":"))
 print(f"flagged {flagged} nominee rows ({lever} with active exit pressure; {leaseskip} leaseholds excluded)", file=sys.stderr)
 tq = Counter(r["nominee"]["title_q"] for r in d if r.get("nominee"))
 print("title quality:", tq.most_common(), file=sys.stderr)

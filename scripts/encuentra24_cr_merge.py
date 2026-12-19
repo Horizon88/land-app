@@ -9,6 +9,7 @@ the rest goes to data/raw/costa_rica.json.gz.
 """
 import gzip, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 from collections import Counter
+import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RAW = "/tmp/encuentra24_cr.json"
@@ -41,7 +42,7 @@ def geocode(names):
 def main():
     raw = json.load(open(RAW))
     geo = geocode([r["location"] for r in raw if r.get("location")])
-    existing = [e for e in json.load(open(PATH)) if SRC not in (e.get("rb") or "")]
+    existing = [e for e in shards.read_json(PATH) if SRC not in (e.get("rb") or "")]
     rows = []
     for r in raw:
         g = geo.get(r.get("location"))
@@ -70,10 +71,10 @@ def main():
             rows.append({**base, "tp": "house", "t": "house", "ac": 0, "m2": int(m2) if m2 else None,
                          "living_m2": int(m2) if m2 else None, "beds": beds,
                          "upm": round(r["usd"] / m2, 1) if m2 else None, "r": score, "rb": "+".join(rb)})
-    json.dump(existing + rows, open(PATH, "w"), separators=(",", ":"))
+    shards.write_json(PATH, existing + rows, separators=(",", ":"))
     print(f"merged {len(rows)} Costa Rica rows; distances...", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
-    d = json.load(open(PATH)); keep, rest = [], []
+    d = shards.read_json(PATH); keep, rest = [], []
     for r in d:
         if SRC in (r.get("rb") or ""):
             c = r.get("coast_km")
@@ -81,7 +82,7 @@ def main():
             (keep if ok else rest).append(r)
         else:
             keep.append(r)
-    json.dump(keep, open(PATH, "w"), separators=(",", ":"))
+    shards.write_json(PATH, keep, separators=(",", ":"))
     os.makedirs(os.path.dirname(REST), exist_ok=True)
     json.dump(rest, gzip.open(REST, "wt"), separators=(",", ":"))
     kept = [r for r in keep if SRC in (r.get("rb") or "")]

@@ -10,6 +10,8 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
+import shards
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 QUOTA = {"Cyprus": 60, "Japan": 65, "USA": 90, "Alaska": 70, "Okinawa": 30, "Costa Rica": 25, "Canada": 15, "Thailand": 12, "Austria": 12, "Georgia": 40, "Italy": 40}
 OTHER = 4                  # every other country
@@ -53,7 +55,7 @@ def fetch(url):
         return None
 
 def main(out, n_cards):
-    d = json.load(open(os.path.join(ROOT, "docs", "listings.json"))) + json.load(open(os.path.join(ROOT, "docs", "saved_plots.json")))
+    d = shards.read_json(os.path.join(ROOT, "docs", "listings.json")) + json.load(open(os.path.join(ROOT, "docs", "saved_plots.json")))
     arch = set(json.load(open(os.path.join(ROOT, "docs", "archived.json"))).get("archives", {}))
     arch |= set((json.load(open(os.path.join(ROOT, "docs", "decisions.json"))).get("skip") or {}))   # skipped in the app or a swipe
     hidden = set(json.load(open(os.path.join(ROOT, "docs", "prefs.json"))).get("hidden_countries", []))

@@ -14,8 +14,10 @@ import gzip, json, os, statistics, subprocess, sys
 from collections import Counter, defaultdict
 
 if __package__:
+    from . import shards
     from .view_fields import VIEW_CARRY
 else:
+    import shards
     from view_fields import VIEW_CARRY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -49,7 +51,7 @@ def load_scrape(path):
 
 def main():
     raw, complete = load_scrape(RAW)
-    existing = json.load(open(PATH))
+    existing = shards.read_json(PATH)
     have = {e.get("u") for e in existing if SRC not in (e.get("rb") or "")}
     prev = {e.get("u"): e for e in existing if SRC in (e.get("rb") or "")}   # keep computed fields on re-crawl
     upa, ppsf = defaultdict(list), defaultdict(list)
@@ -107,11 +109,11 @@ def main():
     for r in rows:
         p = prev.get(r["u"])
         if p: carry_forward(r, p)
-    json.dump(existing + rows, open(PATH, "w"), separators=(",", ":"))
+    shards.write_json(PATH, existing + rows, separators=(",", ":"))
     print(f"merged {len(rows)} US rows {dict(Counter(r['tp'] for r in rows))}, kept {len(held)} held rows "
           f"from incomplete regions; computing distances...", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
-    d = json.load(open(PATH))
+    d = shards.read_json(PATH)
     keep, rest = [], []
     for r in d:
         if SRC in (r.get("rb") or ""):
@@ -122,7 +124,7 @@ def main():
         else:
             keep.append(r)
     keep.sort(key=lambda x: x.get("r", 0), reverse=True)
-    json.dump(keep, open(PATH, "w"), separators=(",", ":"))
+    shards.write_json(PATH, keep, separators=(",", ":"))
     os.makedirs(os.path.dirname(REST), exist_ok=True)
     json.dump(rest, gzip.open(REST, "wt"), separators=(",", ":"))
     kept = [r for r in keep if SRC in (r.get("rb") or "")]

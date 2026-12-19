@@ -40,9 +40,11 @@ import argparse, html, json, math, os, re, signal, subprocess, sys, time
 if __package__:
     from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
+    from . import shards
 else:
     from listings_update import edit_listings
     from view_fields import VIEW_CARRY
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -305,8 +307,7 @@ def main(budget_minutes=DEFAULT_MINUTES):
     seconds = budget_minutes * 60
     deadline = time.monotonic() + seconds - min(90, seconds / 3)
     health = {}
-    with open(PATH) as f:
-        old = {r["u"]: r for r in json.load(f) if mine(r)}
+    old = {r["u"]: r for r in shards.read_json(PATH) if mine(r)}
     try:
         raw, partial = geplace(health, old, deadline)
     except Blocked as e:

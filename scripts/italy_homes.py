@@ -52,9 +52,11 @@ from bs4 import BeautifulSoup
 if __package__:
     from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
+    from . import shards
 else:
     from listings_update import edit_listings
     from view_fields import VIEW_CARRY
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -308,8 +310,7 @@ def write_cursor(cursor, i):
 
 def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR):
     started, today = time.time(), time.strftime("%Y-%m-%d")
-    with open(PATH) as f:
-        d = json.load(f)
+    d = shards.read_json(PATH)
     held = defaultdict(dict)
     for r in d:
         if owner(r): held[owner(r)][r["u"]] = r

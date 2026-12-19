@@ -1,5 +1,6 @@
 """Merge PropertyHub Thai listings into docs/listings.json."""
 import json, math, os, sys, statistics
+import shards
 from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -49,7 +50,7 @@ PREMIUM_TH = {'Krabi','Krabi/Andaman','Phuket','Phang Nga','Koh Samui (Surat Tha
 
 # a listing whose detail call gave no coordinates today keeps the point we already hold for its URL;
 # one we have never placed is dropped (one row, not the province)
-held_pt = {e.get("u"): (e["lat"], e["lon"]) for e in json.load(open(LISTINGS))
+held_pt = {e.get("u"): (e["lat"], e["lon"]) for e in shards.read_json(LISTINGS)
            if "src:propertyhub-th" in (e.get("rb") or "") and e.get("lat") is not None and e.get("lon") is not None}
 no_pt = 0
 
@@ -132,13 +133,13 @@ for r in raw:
         "rai_display": r.get("rai_display",""),
     })
 
-existing = json.load(open(LISTINGS))
+existing = shards.read_json(LISTINGS)
 existing = [e for e in existing if "src:propertyhub-th" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open(LISTINGS, "w"), separators=(",", ":"), ensure_ascii=False)
+shards.write_json(LISTINGS, merged, separators=(",", ":"), ensure_ascii=False)
 print(f"merged: {len(rows)} new PropertyHub rows ({no_pt} without coordinates dropped); total {len(merged)}", file=sys.stderr)
 
 by_prov = Counter(r["rg"] for r in rows)

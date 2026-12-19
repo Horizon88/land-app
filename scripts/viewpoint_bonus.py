@@ -17,6 +17,7 @@ strips any existing viewpoint tags (starting with "vp:") before re-scoring
 so it's idempotent.
 """
 import json, math, re
+import shards
 
 LISTINGS = "/home/user/land-app/docs/listings.json"
 
@@ -33,7 +34,7 @@ def hav(a, b, c, d):
     h = math.sin(dl/2)**2 + math.cos(math.radians(a))*math.cos(math.radians(c))*math.sin(dlo/2)**2
     return 2*R*math.asin(math.sqrt(h))
 
-listings = json.load(open(LISTINGS))
+listings = shards.read_json(LISTINGS)
 print(f"listings: {len(listings)}, viewpoints: {len(VIEWPOINTS)}")
 
 # Strip any previous viewpoint bonuses/tags for idempotency
@@ -88,7 +89,7 @@ for r in listings:
     r["viewpoints"] = [{"name": n, "km": d} for n, d in matches]
     n_applied += 1
 
-json.dump(listings, open(LISTINGS, "w"))
+shards.write_json(LISTINGS, listings)
 print(f"applied viewpoint bonus to {n_applied} listings")
 
 # Show the top 10 that got boosted

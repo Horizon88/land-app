@@ -71,6 +71,11 @@ try:
 except ImportError:                                                     # not on Windows
     fcntl = None
 
+try:
+    from . import shards
+except ImportError:
+    import shards
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "land-app", "th_portals")
@@ -1000,8 +1005,7 @@ def merge_listings(existing, rows, results, today):
 def load_json(path, expected):
     """Return None only for a missing file. Never treat damaged input as an empty dataset."""
     try:
-        with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
+        data = shards.read_json(path)                                   # docs/listings.json: the shards
     except (OSError, ValueError) as exc:
         if isinstance(exc, FileNotFoundError) and not os.path.lexists(path):
             return None
@@ -1016,6 +1020,9 @@ class Changed(Exception):
 
 
 def file_sig(path):
+    store = shards.store_for(path)
+    if store is not None:                                               # the shard store: manifest + legacy copy
+        return store.fingerprint()
     try:
         st = os.stat(path)
     except FileNotFoundError:
@@ -1034,11 +1041,21 @@ def merge_lock(path, wait=None):
         yield
         return
     wait = PUBLISH_LOCK_WAIT if wait is None else wait
+    store = shards.store_for(path)
     d = os.path.join(CACHE_DIR, "locks")
     os.makedirs(d, exist_ok=True)
     key = hashlib.sha1(os.path.realpath(path).encode()).hexdigest()[:16]
     with open(os.path.join(d, key + ".lock"), "a") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
+        if store is not None:
+            # the shard store's own lock is the same docs/ flock; taking it here (not a second flock on a new
+            # descriptor, which would deadlock this process when it saves) lets the save nest inside it
+            try:
+                with store.locked():
+                    yield
+            finally:
+                fcntl.flock(fh, fcntl.LOCK_UN)
+            return
         dfd = os.open(os.path.dirname(os.path.realpath(path)), os.O_RDONLY)
         try:
             give_up = time.monotonic() + wait
@@ -1068,7 +1085,14 @@ def _new_file_mode():
 
 def write_json_atomic(path, data, compact=True, expect=False):
     """Write via a temp file + os.replace. With expect (a file_sig), raise Changed instead of replacing a file
-    that no longer matches it."""
+    that no longer matches it. docs/listings.json is saved to the shard store instead."""
+    store = shards.store_for(path)
+    if store is not None:
+        with store.locked():
+            if expect is not False and store.fingerprint() != expect:
+                raise Changed(path)
+            store.save(data)
+        return
     d = os.path.dirname(os.path.abspath(path))
     os.makedirs(d, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=d, prefix="." + os.path.basename(path) + ".", suffix=".tmp")

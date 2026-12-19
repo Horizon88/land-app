@@ -6,6 +6,7 @@ Freehold (cleanly foreign-ownable above the state price floor) > Leasehold
 RM→USD at a fixed ~4.7. Coast distance from a coarse Malaysia outline.
 """
 import json, math, re, statistics, sys
+import shards
 from collections import Counter
 
 RAW = "/tmp/mudah.json"
@@ -41,7 +42,7 @@ FOREIGN_NOTE = ("Malaysia: foreigners may own freehold land above a state price 
 def sea_view(txt):
     return bool(re.search(r'sea|beach|pantai|island|pulau|laut|coast|waterfront|langkawi', txt or "", re.I))
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 existing = [e for e in existing if "src:mudah" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 
@@ -91,7 +92,7 @@ for r in raw:
 
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 print(f"merged: {len(rows)} mudah rows; total {len(merged)}", file=sys.stderr)
 print("by state:", Counter(r["rg"] for r in rows).most_common(12), file=sys.stderr)
 print("by title:", Counter(r["t"] for r in rows).most_common(), file=sys.stderr)

@@ -13,6 +13,7 @@ sys.path.insert(0, HERE)
 import dotproperty_scrape as dp
 import propertyhub_th_scrape as ph
 import th_daily
+import shards
 
 FAILS = []
 
@@ -90,10 +91,14 @@ with tempfile.TemporaryDirectory() as d:
     json.dump(listings, open(os.path.join(d, "listings.json"), "w"))
     real_open = builtins.open
     builtins.open = lambda p, *a, **k: real_open(paths.get(os.path.abspath(p) if not str(p).startswith("/tmp/") else p, p), *a, **k)
+    # the repo's docs/listings.json goes to the shard store, which open() redirection can't reach:
+    # aim the store at this temp folder so the merge treats the path as a plain file
+    real_store, shards.STORE = shards.STORE, shards.Store(d)
     try:
         runpy.run_path(os.path.join(HERE, "propertyhub_th_merge.py"), run_name="__main__")
     finally:
         builtins.open = real_open
+        shards.STORE = real_store
     out = {r["u"]: r for r in json.load(open(os.path.join(d, "listings.json")))}
     check("PropertyHub merge: a no-coordinate row keeps the held point, an unplaced one is dropped",
           len(out) == 8 and (out[held_url]["lat"], out[held_url]["lon"]) == (19.9, 99.8), f"{len(out)} rows")

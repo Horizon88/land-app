@@ -1,0 +1,458 @@
+"""Per-country listing shards: the storage behind the old docs/listings.json.
+
+One file per country keeps every committed file far below GitHub's 100 MiB
+push limit as the catalogue grows:
+
+  docs/shards/<country_slug>.json           a country under the limits below
+  docs/shards/<country_slug>_01.json, _02   a country split into parts
+  docs/shards/manifest.json                 every shard: path, cf, rows, bytes, tier, plus the total
+
+A shard is a JSON array with one row per line (small git deltas). A country is
+split when a part would pass MAX_ROWS rows or MAX_BYTES bytes; parts keep the
+input row order, so a split never reorders rows.
+
+Most scripts never call this module directly. They pass the old path to
+read_json() / write_json(), which use the shards when the path is a store's
+listings.json and plain JSON for any other file (staging files, test fixtures):
+
+    rows = shards.read_json(PATH)        # PATH = docs/listings.json
+    shards.write_json(PATH, rows)
+
+Legacy mirror: docs/listings.json itself becomes a gitignored local copy of the
+shards, rewritten on every save, so a script that still opens the file directly
+(scripts/th_daily.py) keeps working. If that script writes the file, the next
+load notices (the copy no longer matches what we wrote and is newer than the
+manifest) and uses it; the next save folds it back into the shards. Set
+LAND_LISTINGS_MIRROR=0 to stop writing the copy.
+
+CLI:
+  python3 scripts/shards.py status        manifest summary
+  python3 scripts/shards.py materialize   write the legacy copy from the shards
+  python3 scripts/shards.py sync          fold a directly edited legacy copy back into the shards
+"""
+import fcntl
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import unicodedata
+from collections import Counter
+from contextlib import contextmanager
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+SCHEMA = "listings_shards_v1"
+MAX_ROWS = 25_000
+MAX_BYTES = 25 * 1024 * 1024
+TIER_DEFAULT = 2   # countries missing from tax_tiers.json, as in tax_tiers.js
+
+
+def slug(cf):
+    """'Saint Barthélemy' -> 'saint_barthelemy'; no country -> 'unknown'."""
+    text = unicodedata.normalize("NFKD", str(cf or "")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_") or "unknown"
+
+
+def row_line(row):
+    return json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+
+
+def split_rows(rows, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
+    """Cut one country's rows into consecutive parts under both limits."""
+    parts, part, size = [], [], 2   # "[\n" ... "]\n"
+    for row in rows:
+        line = row_line(row)
+        n = len(line.encode()) + 2  # ",\n"
+        if part and (len(part) >= max_rows or size + n > max_bytes):
+            parts.append(part)
+            part, size = [], 2
+        part.append(line)
+        size += n
+    if part or not parts:
+        parts.append(part)
+    return parts
+
+
+def encode_part(lines):
+    return ("[\n" + ",\n".join(lines) + "\n]\n" if lines else "[]\n").encode()
+
+
+_UMASK = os.umask(0)
+os.umask(_UMASK)
+
+
+def _atomic_write(path, data):
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix="." + path.name + ".")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.chmod(tmp, 0o666 & ~_UMASK)   # mkstemp makes 0600; served and committed files are 0644
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+def _stat_key(path):
+    try:
+        st = os.stat(path)
+    except FileNotFoundError:
+        return None
+    return [st.st_ino, st.st_size, st.st_mtime_ns]
+
+
+def mirror_enabled():
+    return os.environ.get("LAND_LISTINGS_MIRROR", "1") not in ("0", "false", "no", "")
+
+
+# One process lock across nested store calls: flock locks belong to the open
+# file, so a second flock on a new descriptor would deadlock the same process.
+_held = threading.local()
+
+
+class Store:
+    """The shards of one docs directory (the repo's, or a test's)."""
+
+    def __init__(self, docs=DOCS, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
+        self.docs = Path(docs)
+        self.dir = self.docs / "shards"
+        self.manifest_path = self.dir / "manifest.json"
+        self.legacy = self.docs / "listings.json"
+        self.state_path = self.docs / ".listings_mirror.json"
+        self.max_rows, self.max_bytes = max_rows, max_bytes
+
+    # ── locking ───────────────────────────────────────────────────────
+    @contextmanager
+    def locked(self):
+        """Exclusive lock on the docs directory (the inode edit_listings always locked)."""
+        key = str(self.docs.resolve())
+        held = getattr(_held, "dirs", None)
+        if held is None:
+            held = _held.dirs = Counter()
+        if held[key]:
+            held[key] += 1
+            try:
+                yield
+            finally:
+                held[key] -= 1
+            return
+        fd = os.open(self.docs, os.O_RDONLY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            held[key] += 1
+            try:
+                yield
+            finally:
+                held[key] -= 1
+        finally:
+            os.close(fd)
+
+    # ── reading ───────────────────────────────────────────────────────
+    def manifest(self):
+        """The manifest, or None before the first save / migration."""
+        try:
+            with self.manifest_path.open(encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return None
+
+    def fingerprint(self):
+        """Changes whenever anyone rewrites the shards, or edits the legacy file directly.
+
+        Our own refresh of the legacy copy (load() after a git pull) leaves it alone."""
+        if self.manifest_path.exists():
+            return _stat_key(self.manifest_path), self._mirror_edited() and _stat_key(self.legacy)
+        return None, _stat_key(self.legacy)
+
+    def _state(self):
+        try:
+            state = json.loads(self.state_path.read_text())
+            return state if isinstance(state, dict) else {}
+        except (FileNotFoundError, ValueError):
+            return {}
+
+    def _mirror_edited(self):
+        """True when the legacy copy was written by someone else after our last save."""
+        mirror, manifest = _stat_key(self.legacy), _stat_key(self.manifest_path)
+        if mirror is None or manifest is None or mirror[2] <= manifest[2]:
+            return False   # no copy, or the shards are newer (a later save, or a git pull)
+        return self._state().get("mirror") != mirror
+
+    def _mirror_current(self):
+        state = self._state()
+        return (state.get("mirror") == _stat_key(self.legacy) is not None
+                and state.get("manifest") == _stat_key(self.manifest_path))
+
+    def source(self):
+        """Where load() reads from: 'shards', 'legacy' or None (no data at all)."""
+        if self.manifest_path.exists():
+            return "legacy" if self._mirror_edited() else "shards"
+        return "legacy" if self.legacy.exists() else None
+
+    def load(self, countries=None):
+        """All rows (or only `countries`), country by country in manifest order."""
+        want = None if countries is None else set(countries)
+        src = self.source()
+        if src is None:
+            raise FileNotFoundError(f"no listings: neither {self.manifest_path} nor {self.legacy}")
+        if src == "legacy":
+            if self.manifest_path.exists():
+                print(f"shards: {self.legacy} was edited directly, reading it instead of the shards",
+                      file=sys.stderr)
+            with self.legacy.open(encoding="utf-8") as f:
+                rows = json.load(f)
+            return rows if want is None else [r for r in rows if r.get("cf") in want]
+        rows = []
+        for entry in self.manifest()["shards"]:
+            if want is not None and entry["cf"] not in want:
+                continue
+            with (self.docs / entry["path"]).open(encoding="utf-8") as f:
+                rows.extend(json.load(f))
+        if want is None and mirror_enabled() and not self._mirror_current():
+            # new shards (a git pull, a fresh clone): bring the copy direct readers use up to date
+            try:
+                with self.locked():
+                    if self.source() == "shards":
+                        self.materialize(rows)
+            except OSError as e:
+                print(f"shards: could not refresh {self.legacy}: {e}", file=sys.stderr)
+        return rows
+
+    def counts(self):
+        """{country: rows} from the manifest without reading any shard."""
+        m = self.manifest()
+        if m is None or self.source() != "shards":
+            return Counter(r.get("cf") for r in self.load())
+        return Counter({cf: c["rows"] for cf, c in m["countries"].items()})
+
+    # ── writing ───────────────────────────────────────────────────────
+    def tiers(self):
+        try:
+            with (self.docs / "tax_tiers.json").open(encoding="utf-8") as f:
+                countries = json.load(f).get("countries") or {}
+        except (FileNotFoundError, ValueError):
+            countries = {}
+        return lambda cf: (countries.get(cf) or {}).get("tier", TIER_DEFAULT)
+
+    def save(self, rows, countries=None, allow_empty=False):
+        """Replace every shard with `rows`, or only the shards of `countries`.
+
+        A partial save must only carry rows of those countries: the other
+        countries' shards stay as they are. Saving no rows at all over a
+        non-empty inventory is refused (a failed read that fell back to [])
+        unless allow_empty."""
+        if not rows and countries is None and not allow_empty and self.source() is not None:
+            try:
+                held = self.counts()
+            except (OSError, ValueError):
+                held = Counter()
+            if sum(held.values()):
+                raise ValueError(f"refusing to replace {sum(held.values())} listings with an empty inventory")
+        with self.locked():
+            self.dir.mkdir(parents=True, exist_ok=True)
+            if self.source() == "legacy" and self.manifest_path.exists() and countries is not None:
+                # fold direct edits of the legacy copy in before replacing part of it
+                self._write(self.load(), None)
+            self._write(rows, countries)
+
+    def _write(self, rows, countries):
+        groups = {}
+        for row in rows:
+            groups.setdefault(row.get("cf") or None, []).append(row)
+        keep = []
+        if countries is not None:
+            replace = set(countries)
+            stray = set(groups) - replace
+            if stray:
+                raise ValueError(f"rows for countries outside the partial save: {sorted(map(str, stray))}")
+            old = self.manifest() if self.source() == "shards" else None
+            if old is None and self.legacy.exists():
+                # first save of a partial set: the other countries come from the legacy file
+                for row in self.load():
+                    if (row.get("cf") or None) not in replace:
+                        groups.setdefault(row.get("cf") or None, []).append(row)
+            elif old is not None:
+                keep = [e for e in old["shards"] if e["cf"] not in replace]
+
+        tier = self.tiers()
+        taken = {e["slug"] for e in keep}
+        names, entries = {}, list(keep)
+        for cf in sorted(groups, key=lambda c: (c is None, str(c))):
+            base = slug(cf)
+            if base in taken or base in names.values():
+                # slug collision, e.g. 'Côte' and 'Cote': a stable suffix from the full name
+                base = f"{base}_{hashlib.blake2b(str(cf).encode(), digest_size=2).hexdigest()}"
+            names[cf] = base
+        staged = []
+        for cf, base in names.items():
+            parts = split_rows(groups[cf], self.max_rows, self.max_bytes)
+            for i, lines in enumerate(parts, 1):
+                name = f"{base}.json" if len(parts) == 1 else f"{base}_{i:02d}.json"
+                data = encode_part(lines)
+                staged.append((name, data))
+                entries.append({"path": f"shards/{name}", "cf": cf, "slug": base, "rows": len(lines),
+                                "bytes": len(data), "tier": tier(cf)})
+        totals = Counter()
+        for e in entries:
+            totals[e["cf"]] += e["rows"]
+        entries.sort(key=lambda e: (-totals[e["cf"]], str(e["cf"]), e["path"]))
+        by_country = {}
+        for e in entries:
+            c = by_country.setdefault(e["cf"] or "", {"rows": 0, "bytes": 0, "tier": e["tier"], "shards": []})
+            c["rows"] += e["rows"]
+            c["bytes"] += e["bytes"]
+            c["shards"].append(e["path"])
+        manifest = {
+            "schema": SCHEMA,
+            "total": sum(e["rows"] for e in entries),
+            "bytes": sum(e["bytes"] for e in entries),
+            "max_rows": self.max_rows, "max_bytes": self.max_bytes,
+            "tiers": {str(t): sum(e["rows"] for e in entries if e["tier"] == t) for t in (1, 2)},
+            "countries": by_country,
+            "shards": entries,
+        }
+        # Shards first, manifest last: a reader that sees the new manifest sees its files.
+        for name, data in staged:
+            path = self.dir / name
+            if not (path.exists() and path.stat().st_size == len(data) and path.read_bytes() == data):
+                _atomic_write(path, data)
+        _atomic_write(self.manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode())
+        live = {e["path"].split("/", 1)[1] for e in entries} | {"manifest.json"}
+        for path in self.dir.glob("*.json"):
+            if path.name not in live:
+                path.unlink()
+        if mirror_enabled():
+            # same order as load(): country by country in manifest order
+            order = dict.fromkeys(e["cf"] for e in entries)
+            self._write_mirror([r for cf in order for r in groups[cf]] if not keep else None)
+        return manifest
+
+    def materialize(self, rows=None):
+        """Write the legacy listings.json copy from the shards and remember its stamp."""
+        with self.locked():
+            if self.source() != "shards":
+                return None
+            return self._write_mirror(rows)
+
+    def _write_mirror(self, rows=None):
+        """The legacy copy of what the shards now hold (`rows`, or read back from them)."""
+        with self.locked():
+            if rows is None:
+                rows = [r for e in self.manifest()["shards"]
+                        for r in json.loads((self.docs / e["path"]).read_text(encoding="utf-8"))]
+            _atomic_write(self.legacy, json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode())
+            _atomic_write(self.state_path, json.dumps(
+                {"mirror": _stat_key(self.legacy), "manifest": _stat_key(self.manifest_path)}).encode())
+            return len(rows)
+
+    def sync(self):
+        """Fold a directly edited legacy copy back into the shards. Returns True if it did."""
+        with self.locked():
+            if self.source() != "legacy":
+                return False
+            self._write(self.load(), None)
+            return True
+
+
+STORE = Store()
+
+
+def store_for(path):
+    """The Store behind `path` if it is a listings.json the shards replace, else None.
+
+    That is the repo's docs/listings.json (also through the /home/user/land-app
+    symlink), or any listings.json with a shards/manifest.json beside it.
+    Staging files and test fixtures stay plain JSON files."""
+    p = Path(path)
+    if p.name != "listings.json":
+        return None
+    try:
+        if p.resolve() == STORE.legacy.resolve():
+            return STORE
+    except OSError:
+        pass
+    if (p.parent / "shards" / "manifest.json").exists():
+        return Store(p.parent)
+    return None
+
+
+def read_json(path, default=None):
+    """json.load(open(path)) that reads the shards when `path` is the inventory."""
+    store = store_for(path)
+    if store is not None:
+        try:
+            return store.load()
+        except FileNotFoundError:
+            if default is not None:
+                return default
+            raise
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        if default is not None:
+            return default
+        raise
+
+
+def write_json(path, rows, **dump_kw):
+    """json.dump(rows, open(path, 'w')) that writes the shards when `path` is the inventory."""
+    store = store_for(path)
+    if store is not None:
+        store.save(rows)
+        return
+    dump_kw.setdefault("ensure_ascii", False)
+    if "indent" not in dump_kw:
+        dump_kw.setdefault("separators", (",", ":"))
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(rows, f, **dump_kw)
+
+
+def replace_file(staged, path):
+    """os.replace(staged, path) for a fully written staging file of the inventory."""
+    store = store_for(path)
+    if store is None:
+        os.replace(staged, path)
+        return
+    with open(staged, encoding="utf-8") as f:
+        rows = json.load(f)
+    store.save(rows)
+    os.remove(staged)
+
+
+def load(countries=None):
+    return STORE.load(countries)
+
+
+def save(rows, countries=None):
+    return STORE.save(rows, countries)
+
+
+def main(argv):
+    cmd = argv[0] if argv else "status"
+    if cmd == "materialize":
+        n = STORE.materialize()
+        print(f"wrote {STORE.legacy} ({n} rows)" if n is not None else "no shards yet, nothing to write")
+    elif cmd == "sync":
+        print("folded docs/listings.json into the shards" if STORE.sync() else "shards already current")
+    elif cmd == "status":
+        m = STORE.manifest()
+        if m is None:
+            print(f"no manifest (reading {STORE.source()})")
+            return 0
+        print(f"{m['total']:,} rows in {len(m['shards'])} shards, {m['bytes'] / 2**20:.1f} MiB, source={STORE.source()}")
+        for e in m["shards"]:
+            print(f"  {e['path']:42} {str(e['cf']):20} {e['rows']:>7,} {e['bytes'] / 2**20:7.2f} MiB  tier {e['tier']}")
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

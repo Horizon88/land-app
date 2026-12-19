@@ -23,7 +23,8 @@ are kept; a lower price is appended to price_drops / total_drop_pct), new rows a
 source are removed only after all requested kinds have verified coverage and all candidates are placed.
 A source that fails, is blocked, returns 0 rows or < 50% of what we hold is not merged; the failure goes
 to /tmp/th_npa_health.json and the exit code is 1 (other sources still merge). A budget- or
---limit-truncated scrape only adds and updates. listings.json is written atomically (temp + rename).
+--limit-truncated scrape only adds and updates. listings.json is written atomically (temp + rename; the
+docs/shards store when it is docs/listings.json), and not at all if it changed during the scrape.
 
 Usage: python3 scripts/th_npa_scrape.py [--sources ghb,sam,bam] [--limit N] [--budget MIN]
                                          [--dry-run] [--houses] [--listings FILE]
@@ -31,6 +32,11 @@ Usage: python3 scripts/th_npa_scrape.py [--sources ghb,sam,bam] [--limit N] [--b
 import argparse, html as htmlmod, json, math, os, re, sys, tempfile, time
 import urllib.error, urllib.parse, urllib.request
 from datetime import date
+
+try:
+    from . import shards
+except ImportError:
+    import shards
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -525,6 +531,13 @@ def file_version(st):
     return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
 def write_atomic(path, data, expected_version=None):
+    store = shards.store_for(path)
+    if store is not None:   # docs/listings.json: the shard store; its fingerprint is the version
+        with store.locked():
+            if expected_version is not None and store.fingerprint() != expected_version:
+                raise ListingsChanged("listings changed during scrape, refusing to overwrite")
+            store.save(data)
+        return
     d = os.path.dirname(os.path.abspath(path))
     fd, tmp = tempfile.mkstemp(prefix=".th_npa_", suffix=".json", dir=d)
     try:
@@ -824,9 +837,14 @@ def main(argv=None):
         ap.error(f"unknown source(s): {', '.join(bad)} (known: {', '.join(SOURCES)})")
     if a.limit is not None and a.limit <= 0:
         ap.error("--limit must be positive")
-    with open(a.listings) as f:
-        version = file_version(os.fstat(f.fileno()))
-        listings = json.load(f)
+    store = shards.store_for(a.listings)
+    if store is not None:
+        listings = store.load()
+        version = store.fingerprint()
+    else:
+        with open(a.listings) as f:
+            version = file_version(os.fstat(f.fileno()))
+            listings = json.load(f)
     today = date.today().isoformat()
     scraped, health = run(sources, listings, limit=a.limit, budget_min=a.budget, houses=a.houses, today=today)
     n_before = len(listings)

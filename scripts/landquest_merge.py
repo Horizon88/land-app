@@ -6,6 +6,7 @@ foreign-buyer ban (2023-2026, extended to Jan 2027) exempts VACANT LAND —
 raw land is one of the few property classes foreigners can still buy.
 """
 import json, math, statistics, sys
+import shards
 from collections import Counter
 from html import unescape
 
@@ -89,12 +90,12 @@ for r in raw:
         "alpine": True,
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.read_json("/home/user/land-app/docs/listings.json")
 existing = [e for e in existing if "src:landquest" not in (e.get("rb", "") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r", 0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json", "w"), separators=(",", ":"))
+shards.write_json("/home/user/land-app/docs/listings.json", merged, separators=(",", ":"))
 print(f"merged: {len(rows)} new LandQuest rows; total {len(merged)}", file=sys.stderr)
 print("by region:", Counter(r["rg"] for r in rows).most_common(), file=sys.stderr)

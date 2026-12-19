@@ -1,5 +1,6 @@
 """Merge LandSearch expansion (Pacific + Southeast + Maine + HI + AK + ON) into listings.json."""
 import json, math, sys, statistics
+import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/expand_landsearch.json"))
@@ -64,7 +65,7 @@ COAST = [
 ]
 
 # Global median $/m² for value scoring — pull from existing dataset
-existing_all = json.load(open("/home/user/land-app/docs/listings.json"))
+existing_all = shards.read_json("/home/user/land-app/docs/listings.json")
 usa_ca = [r for r in existing_all if r.get('cf') in ('USA','Canada','British Columbia') and r.get('upm')]
 med_upm = statistics.median(r['upm'] for r in usa_ca) if usa_ca else 25
 
@@ -127,13 +128,13 @@ for r in raw:
         "foreign_note":"US/CA: freehold OK for non-residents (some state-specific ag-land restrictions).",
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.read_json("/home/user/land-app/docs/listings.json")
 existing = [e for e in existing if "src:landsearch-exp" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.write_json("/home/user/land-app/docs/listings.json", merged)
 print(f"merged: {len(rows)} new rows; total {len(merged)}", file=sys.stderr)
 
 by = Counter(r["rg"] for r in rows)

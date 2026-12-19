@@ -848,6 +848,30 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!response.ok) throw new Error(path+' '+response.status);
     return response.json();
   }
+  // ---- per-country shards (docs/shards/, written by scripts/shards.py) ----
+  // manifest.json lists every shard with its country, rows and tax tier. The app
+  // fetches only the shards the current view needs and keeps them in memory, so
+  // a catalogue of a million rows never downloads in one go. Without a manifest
+  // (an older deployment) it falls back to the single listings.json.
+  const MANIFEST=await readJSON('shards/manifest.json')
+    .then(m=>Array.isArray(m.shards) && m.countries ? m : null).catch(()=>null);
+  const SHARD_CACHE=new Map();          // shard path -> Promise of its rows
+  const loadedCountries=new Set();      // countries whose shards are all in memory
+  function fetchShard(path){
+    if(!SHARD_CACHE.has(path)){
+      SHARD_CACHE.set(path, readJSON(path).catch(e=>{ SHARD_CACHE.delete(path); throw e; }));
+    }
+    return SHARD_CACHE.get(path);
+  }
+  async function loadCountries(cfs){
+    const want=cfs.filter(cf=>!loadedCountries.has(cf) && MANIFEST.countries[cf]);
+    await Promise.all(want.flatMap(cf=>MANIFEST.countries[cf].shards.map(fetchShard)));
+    want.forEach(cf=>loadedCountries.add(cf));
+  }
+  async function loadedRows(){
+    const paths=MANIFEST.shards.filter(e=>loadedCountries.has(e.cf||'')).map(e=>e.path);
+    return (await Promise.all(paths.map(fetchShard))).flat();
+  }
   // A code, import or Swipe link can point to any row in the catalogue.
   if(!location.hash && !location.search){
     try {
@@ -858,9 +882,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     } catch(e){} // Optional file, absent on older or git-only deployments.
   }
   try {
-    DATA=slim ? slim.rows : await readJSON('listings.json');
+    if(slim) DATA=slim.rows;
+    else if(MANIFEST){ await loadCountries(Object.keys(MANIFEST.countries)); DATA=await loadedRows(); }
+    else DATA=await readJSON('listings.json');
   } catch(e){
-    loadingEl.textContent='Failed to load listings.json: '+e.message;
+    loadingEl.textContent='Failed to load listings: '+e.message;
     return;
   }
   // ⭐ Top List / Secondary tax tiers: load them before the first render; the selector
@@ -921,9 +947,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function saveUserListings(a){ localStorage.setItem(UL_KEY, JSON.stringify(a)); }
   let userListings = loadUserListings();
   const savedPlots=await readJSON('saved_plots.json').catch(()=>[]);
+  // the catalogue's real size per country: the manifest, else the preview, else the rows
+  const manifestCounts=()=>Object.fromEntries(Object.entries(MANIFEST.countries).filter(([cf])=>cf).map(([cf,c])=>[cf,c.rows]));
   function mergeListings(rows){
-    COUNTRY_COUNTS_ALL=slim ? slim.counts : {};
-    if(!slim) for(const r of rows) if(r.cf) COUNTRY_COUNTS_ALL[r.cf]=(COUNTRY_COUNTS_ALL[r.cf]||0)+1;
+    COUNTRY_COUNTS_ALL=MANIFEST ? manifestCounts() : slim ? slim.counts : {};
+    if(!slim && !MANIFEST) for(const r of rows) if(r.cf) COUNTRY_COUNTS_ALL[r.cf]=(COUNTRY_COUNTS_ALL[r.cf]||0)+1;
     const seen=new Set(userListings.map(r=>r.u));
     const saved=new Map(savedPlots.filter(r=>r && r.u).map(r=>[r.u,r]));
     // User rows win over scraped copies. Hand-checked saved fields win over both.
@@ -954,8 +982,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let ALL_COUNTRIES, countryCounts, totalListings;
   function countCountries(){
     countryCounts={};
-    if(slim){
-      for(const [cf,n] of Object.entries(slim.counts)) if(!HIDDEN.has(cf)) countryCounts[cf]=n;
+    if(MANIFEST || slim){
+      for(const [cf,n] of Object.entries(MANIFEST ? manifestCounts() : slim.counts)) if(!HIDDEN.has(cf)) countryCounts[cf]=n;
     } else {
       for(const r of DATA) if(r.cf) countryCounts[r.cf]=(countryCounts[r.cf]||0)+1;
     }
@@ -1234,12 +1262,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // ---- region tabs (e.g. Massachusetts: land + homes in one view) ----
 
     Object.entries(REGION_TABS).forEach(([key, t])=>{
-      const n = DATA.filter(t.match).length;
-      if(!n) return;
+      // a country whose shard is not loaded yet still gets its tab, without a count
+      const n = (!MANIFEST || loadedCountries.has(t.cf)) ? DATA.filter(t.match).length : null;
+      if(n===0 || (n===null && !countryCounts[t.cf])) return;
       const tab=document.createElement('span');
-      tab.className='chip'; tab.dataset.rt=key;
+      tab.className='chip'+(state.region===key?' on':''); tab.dataset.rt=key;
       tab.style.cssText='border-color:#7cc4ff;color:#9fd4ff;font-weight:600';
-      tab.innerHTML=`${t.label} ${n}`;
+      tab.innerHTML=n===null ? t.label : `${t.label} ${n}`;
       tab.title='Region tab — shows only this region (land + homes). Click again to leave.';
       tab.onclick=()=>{
         leaveHunt(); leaveTopPicks();
@@ -1541,7 +1570,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     [['new','🆕 New this week',isNew,'#7ce38b',`Listed or first seen since ${NEW_SINCE} (last refresh ${LATEST})`],
      ['cut','📉 Price cuts',isCut,'#ffb86c',`Asking price cut since ${CUT_SINCE}`]].forEach(([k,lab,fn,col,tip])=>{
       const n=DATA.filter(fn).length; if(!n) return;
-      const c=document.createElement('span'); c.className='chip'; c.dataset.fresh=k;
+      const c=document.createElement('span'); c.className='chip'+(state.fresh===k?' on':''); c.dataset.fresh=k;
       c.style.cssText=`border-color:${col};color:${col};font-weight:700`; c.textContent=`${lab} ${n.toLocaleString()}`;
       c.title=tip+' · combines with hunts and country chips · click again to clear';
       c.onclick=()=>{ state.fresh=state.fresh===k?null:k;
@@ -1551,7 +1580,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     Object.entries(HUNTS).forEach(([key,h])=>{
       const n=DATA.filter(r=>h.match(r) && !(r.deal&&r.deal.length)).length;
       if(!n) return;
-      const c=document.createElement('span'); c.className='chip'; c.dataset.hunt=key;
+      const c=document.createElement('span'); c.className='chip'+(state.hunt===key?' on':''); c.dataset.hunt=key;
       c.style.cssText='border-color:#7ce38b;color:#9ff0b0';
       c.innerHTML=`${h.label} ${n.toLocaleString()}`; c.title=h.desc+' · ⛔ deal-killers hidden · click again to leave';
       c.onclick=()=>{ state.hunt===key ? leaveHunt() : enterHunt(key); render(); };
@@ -1591,9 +1620,53 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     };
   };
   huntRow.appendChild(hideChip);
-  // Hydrate once on demand. Full rows replace the preview and receive the
+  // The countries the current view can show: the selected ones, narrowed by the
+  // tax tier (region tabs and SnowRecon decks ignore the tier), plus `extra`.
+  function neededCountries(extra=[]){
+    const pick=[...state.countries].filter(cf=>!window.TaxTiers || TaxTiers.pass({cf}, state));
+    return [...new Set([...pick, ...extra])].filter(cf=>MANIFEST.countries[cf] && !HIDDEN.has(cf));
+  }
+  const missingCountries=extra=>neededCountries(extra).filter(cf=>!loadedCountries.has(cf));
+  // Full rows replace the preview, and each newly loaded shard joins them, with the
   // same saved overrides, comparisons and source weights as a direct load.
-  async function ensureFull(){
+  async function hydrate(){
+    const first=!!slim;
+    slim=null;
+    DATA=mergeListings(await loadedRows());
+    DATA.forEach(applyXref);
+    countCountries();
+    if(first) state.countries=new Set(ALL_COUNTRIES);
+    prepareRanks(); setFreshness(); prepareWeights(); applyWeights();
+    // chips carry counts of the loaded rows: rebuild them, keeping what is switched on
+    [...stats.querySelectorAll('.chip[data-cf], .chip[data-rt]'), ...huntRow.querySelectorAll('.chip[data-hunt], .chip[data-fresh]')]
+      .forEach(ch=>ch.remove());
+    buildMarketChips(); buildHunts();
+    refreshShortlistChip(); updateWatchChip(); renderPackage();
+    applyMsi();
+  }
+  // Load what the view needs. With shards that is the needed countries (and
+  // `extra`, e.g. a row's own country); without them the whole listings.json.
+  async function ensureFull(extra){
+    if(MANIFEST){
+      if(!Array.isArray(extra)) extra=[];   // also an event handler (map pointerdown)
+      if(fullRequest){ await fullRequest.catch(()=>{}); }
+      const want=missingCountries(extra);
+      if(!slim && !want.length) return true;
+      const n=want.reduce((a,cf)=>a+MANIFEST.countries[cf].rows,0);
+      loadingEl.textContent=`Loading ${n.toLocaleString()} listings (${want.slice(0,3).join(', ')}${want.length>3?` +${want.length-3} more`:''})…`;
+      document.body.appendChild(loadingEl);
+      fullRequest=loadCountries(want).then(hydrate).then(()=>{
+        loadingEl.remove();
+        fullRequest=null;
+        render();
+        return true;
+      }).catch(e=>{
+        loadingEl.textContent='Could not load listings. Try again. '+e.message;
+        fullRequest=null;
+        return false;
+      });
+      return fullRequest;
+    }
     if(!slim) return true;
     if(fullRequest) return fullRequest;
     loadingEl.textContent='Loading all listings…';
@@ -1798,6 +1871,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(ds && [...ds.options].some(o=>o.value===state.sortKey)) ds.value=state.sortKey;
   }
   function render(){
+    // a country chip, tax tier, hunt or region tab may need shards not loaded yet:
+    // show what is here now, and render again once they arrive
+    if(MANIFEST && !slim && !fullRequest && missingCountries().length) ensureFull();
     syncSortControls();
     const {regionTags, regionTotal, flags} = computeFlags();
     activeFlags = flags;
@@ -1819,6 +1895,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     } else
     counter.textContent = `${all.length} listings · ${all.filter(r=>r.lat).length} on map · top rating ${(all.length?Math.max(...all.map(r=>r.r)).toFixed(1):'—')} · ${Object.keys(flags).length} flagged by archive patterns`;
     if(window.TaxTiers) counter.textContent += TaxTiers.note(state);
+    if(MANIFEST && !slim && fullRequest) counter.textContent += ' · loading more countries…';
 
     // markers
     cluster.clearLayers();
@@ -1905,7 +1982,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   async function openFullDetail(url){
     // A map popup can outlive the preview row that opened it.
-    if(!await ensureFull()) return;
+    const cf=(DATA.find(x=>x.u===url)||{}).cf;
+    if(!await ensureFull(cf?[cf]:[])) return;
     const full=DATA.find(x=>x.u===url);
     if(full) openDetail(full);
   }
