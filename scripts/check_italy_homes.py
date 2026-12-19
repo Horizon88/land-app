@@ -52,7 +52,8 @@ class Site:
         if path in self.fail: raise it.requests.HTTPError("500")
         if detail:
             i = int(url.rsplit("/", 1)[1])
-            return self.details.get(i) or detail_page(i)
+            if i in self.details: return self.details[i]  # None simulates a detail 404
+            return detail_page(i)
         if path == PROV:
             return province({t.rsplit("/", 1)[1]: len(c) for t, (c, adv) in self.towns.items()})
         town, _, n = path.partition("?pag=")
@@ -546,6 +547,31 @@ class Sweep(unittest.TestCase):
         # page 3 shows nothing new: the sweep stops there instead of paging on.
         self.assertIn(f"{it.BASE}/lands/trentino-south-tyrol?pag=3", site.calls)
         self.assertEqual(sum("lands/trentino-south-tyrol" in c for c in site.calls), 3)
+
+    def test_complete_town_removes_stale_sweep_plot(self):
+        held = old_row(TOWN_A, 900, t="land", living_m2=None)
+        indexes = {("lands", "veneto", 1): index([(TOWN_A, 900, "Building plot", "100,000 €")])}
+        for omitted in (False, True):
+            with self.subTest(omitted=omitted):
+                self.write([held])
+                site = SweepSite(indexes, details={900: None})
+                cards = chalets(TOWN_A, [1])
+                if not omitted: cards.append((900, "Building plot", "105,000 €"))
+                site.towns[TOWN_A] = (cards, len(cards))
+                mine, _ = self.run_site(site, sweep_minutes=5)
+                self.assertIn(f"{it.BASE}/lands/veneto", site.calls)
+                self.assertEqual(site.calls.count(held["u"]), 0 if omitted else 1)
+                self.assertEqual(set(mine), {URL + "1"})
+
+    def test_sweep_adds_plot_when_town_is_incomplete_or_failed(self):
+        indexes = {("lands", "veneto", 1): index([(TOWN_A, 900, "Building plot", "100,000 €")])}
+        for failed in (False, True):
+            with self.subTest(failed=failed):
+                self.write([])
+                site = SweepSite(indexes, fail={TOWN_A} if failed else set())
+                site.towns[TOWN_A] = (chalets(TOWN_A, [1]), 2)
+                mine, _ = self.run_site(site, sweep_minutes=5, code=2)
+                self.assertIn(URL + "900", mine)
 
     def test_unchanged_held_plot_survives_dedupe_in_unvisited_town(self):
         held = old_row(SWEEP_TOWN, 904, lp="120000", lat=pin(900), t="land", living_m2=None,

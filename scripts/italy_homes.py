@@ -476,8 +476,12 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
         failed = True
     # Only fresh candidates compete for the lowest ID. A matching approximate
     # pin cannot displace a row from a failed, unvisited or incomplete town.
+    complete_towns = {town for town, (_, complete) in results.items() if complete}
     new = {r["u"]: r for rows, _ in results.values() for r in rows}
-    for u, r in swept.items(): new.setdefault(u, r)      # a town crawl's fresher row wins
+    # A complete crawl supersedes the earlier index, including URLs it dropped.
+    for u, r in swept.items():
+        if owner(r) not in complete_towns:
+            new.setdefault(u, r)
     fresh = dedupe(new.values())
     fresh_urls = {r["u"] for r in fresh}
     with edit_listings(PATH) as d:
@@ -485,12 +489,12 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
         protected = []
         for r in d:
             town = owner(r)
-            if town and r["u"] not in fresh_urls and (town not in results or not results[town][1]):
+            if town and r["u"] not in fresh_urls and town not in complete_towns:
                 protected.append(r)
         rows = protected + fresh
         d[:] = [r for r in d if not owner(r)] + rows
     print(f"italy-homes: {len(rows)} Italian homes and plots held ({held_n} before; {len(results)} towns "
-          f"crawled, {sum(1 for _, c in results.values() if c)} complete)", file=sys.stderr)
+          f"crawled, {len(complete_towns)} complete)", file=sys.stderr)
     if failed: sys.exit(2)
 
 if __name__ == "__main__":
