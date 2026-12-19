@@ -66,6 +66,7 @@ BOUNDS = {
     'Australia':        (-43.7, -10.0, 112.9, 153.7),
     'Indonesia':        (-11.0, 6.0, 95.0, 141.0),
     'Argentina':        (-55.1, -21.7, -73.6, -53.6),
+    'Croatia':          (42.3, 46.6, 13.4, 19.5),
 }
 WRAP = {'Fiji', 'Kiribati'}
 
@@ -359,7 +360,7 @@ _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
        'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
        'New Caledonia':'NC','Vanuatu':'VU','Australia':'AU','Grenada':'GD',
-       'Malaysia':'MY','Brazil':'BR','France':'FR','United Kingdom':'GB','Costa Rica':'CR','South Africa':'ZA','Panama':'PA','Nicaragua':'NI','Belize':'BZ','El Salvador':'SV','Guatemala':'GT','Honduras':'HN','Saint Barthélemy':'BL','Cyprus':'CY'}
+       'Malaysia':'MY','Brazil':'BR','France':'FR','United Kingdom':'GB','Costa Rica':'CR','South Africa':'ZA','Panama':'PA','Nicaragua':'NI','Belize':'BZ','El Salvador':'SV','Guatemala':'GT','Honduras':'HN','Saint Barthélemy':'BL','Cyprus':'CY','Croatia':'HR'}
 _B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'   # Crockford-ish: no I L O U
 def _plot_code(url, cf):
     n = int(_hl.blake2b((url or '').encode(), digest_size=8).hexdigest(), 16)
