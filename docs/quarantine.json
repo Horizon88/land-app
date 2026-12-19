@@ -11470,5 +11470,63 @@
   "total_drop_pct": 0,
   "rank_score": 0,
   "rank_tier": "weak"
+ },
+ {
+  "cf": "Paraguay",
+  "rg": "Cordillera",
+  "a": "San Bernardino",
+  "tp": "land",
+  "t": "land",
+  "beds": null,
+  "usd": 1500000,
+  "cur": "USD",
+  "lp": "1500000",
+  "lat": -25.24707,
+  "lon": -57.31264,
+  "u": "https://www.infocasas.com.py/hectareas-para-desarrollo/193238807",
+  "name": "Hect\u00e1reas para desarrollo",
+  "desc": "",
+  "imgs": [
+   "https://cdn1.infocasas.com.uy/repo/img/b6e0e92d2633efe926d6bafda710d6d6f6889e65.jpg"
+  ],
+  "perks": [],
+  "r": 50,
+  "rb": "src:infocasas-py",
+  "source": "InfoCasas",
+  "loc_approx": false,
+  "m2": 50000000.0,
+  "plot_m2": 50000000.0,
+  "ac": 12355.258,
+  "first_seen": "2026-12-19",
+  "upm": 0.03
+ },
+ {
+  "cf": "Paraguay",
+  "rg": "Presidente Hayes",
+  "a": "Villa Hayes",
+  "tp": "land",
+  "t": "land",
+  "beds": null,
+  "usd": 621350,
+  "cur": "USD",
+  "lp": "621350",
+  "lat": -24.46591,
+  "lon": -58.96051,
+  "u": "https://www.infocasas.com.py/estanciacampo-venta-general-jose-maria-bruguez-presidente-hayes-paraguay/193806993",
+  "name": "Estancia/Campo - Venta - General Jos\u00e9 Mar\u00eda Brugu\u00e9z, Presidente Hayes, Paraguay",
+  "desc": "",
+  "imgs": [
+   "https://cdn1.infocasas.com.uy/repo/img/a5fe5300b550b4f1d386d803b8dfe79b79b50ec0.jpg"
+  ],
+  "perks": [],
+  "r": 50,
+  "rb": "src:infocasas-py",
+  "source": "InfoCasas",
+  "loc_approx": false,
+  "m2": 7310000.0,
+  "plot_m2": 7310000.0,
+  "ac": 1806.339,
+  "first_seen": "2026-12-19",
+  "upm": 0.085
  }
 ]
