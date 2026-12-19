@@ -11460,6 +11460,9 @@
   "plot_m2": 50000000.0,
   "ac": 12355.258,
   "first_seen": "2026-12-19",
+  "coast_km": null,
+  "ski_km": null,
+  "ski_r": "",
   "upm": 0.03
  },
  {
@@ -11489,6 +11492,9 @@
   "plot_m2": 7310000.0,
   "ac": 1806.339,
   "first_seen": "2026-12-19",
+  "coast_km": null,
+  "ski_km": null,
+  "ski_r": "",
   "upm": 0.085
  }
 ]
