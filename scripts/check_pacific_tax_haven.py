@@ -282,6 +282,89 @@ class Pages:
         if isinstance(v, Exception): raise v
         return v
 
+class EstateTest(HeldRows):
+    def test_blue_property_pin_and_acres(self):
+        page = soup("""
+            <h1>Ocean view ridge farm</h1><p class="feature">Uvita, Puntarenas 60504, Costa Rica</p>
+            <div class="map-container" data-lat="9.21" data-lng="-83.69"></div>
+            <div class="property-intro-2-bg-slider"><img src="/farm.jpg"><img src="/farm.jpg"></div>
+            <li><strong>Status</strong><span class="feature">For Sale</span></li>
+            <li><strong>Lot Area</strong><span class="feature">79 <span>Acres</span></span></li>
+            <li><strong>Type</strong><span class="feature">Land</span></li>
+            <li><strong>Sales Price</strong><span class="feature">$785,000</span></li>""")
+        url = pt.BLUE + "/properties/farm"
+        row = pt.to_row("bluezone", pt.blue_page(page, url), TODAY)
+        self.assertEqual((row["ac"], row["usd"], row["rg"]), (79, 785000, "Puntarenas"))
+        self.assertEqual((row["lat"], row["lon"], row["loc_approx"]), (9.21, -83.69, False))
+        self.assertEqual(row["imgs"], [pt.BLUE + "/farm.jpg"])
+        self.assertEqual(row["ca_signals"], ["big", "pacific"])
+        page.select_one(".map-container")["data-lat"] = "0"
+        self.assertEqual(pt.blue_page(page, url), "invalid map pin")
+
+    def test_osa_lot_not_floor_and_status_not_related_cards(self):
+        page = soup("""
+            <h1>Mountain villa</h1><span class="pd-header__badge">For Sale</span>
+            <p class="pd-header__price">$425,000 <small>ID 9912</small></p>
+            <p class="pd-header__location">Phase 3 · Ojochal, Puntarenas</p>
+            <ul class="pd-stats">
+              <li><svg><use href="#icon-house"></use></svg>Home / Villa</li>
+              <li><svg><use href="#icon-bed"></use></svg>3 Beds</li>
+              <li><svg><use href="#icon-area"></use></svg>164 m²</li>
+              <li><svg><use href="#icon-lot"></use></svg>5.2 ha</li>
+            </ul><div class="pd-gallery"><img src="/photo"></div><p>For Sale $99,000</p>""")
+        url = pt.OSA + "/property/villa-1"
+        row = pt.to_row("osa", pt.osa_page(page, url), TODAY)
+        self.assertEqual((row["plot_m2"], row["beds"], row["usd"]), (52000, 3, 425000))
+        self.assertEqual((row["a"], row["loc_approx"], row["rb"]), ("Ojochal", True, "src:pacific-osa"))
+        page.select_one(".pd-header__price").string = "USD on request ID 9912"
+        self.assertEqual(pt.osa_page(page, url), "missing plot or price")
+        page.select_one(".pd-header__badge").string = "Sold"
+        self.assertEqual(pt.osa_page(page, url), "not for sale")
+
+    def test_panama_sale_and_land_area(self):
+        page = soup(ld({"@type": "Product", "location": {"addressCountry": "PA", "addressLocality": "David",
+                                                         "addressRegion": "Chiriqui"}})
+                    + ld({"@type": "BreadcrumbList", "itemListElement": [
+                        {"name": "Home"}, {"name": "For Sale"}, {"name": "Land & Farms"}]})
+                    + """<h1>Mountain farm</h1><div class="carousel-item"><img src="/farm.webp"></div>
+                    <div><div class="lpb-label">Sale Price</div><div class="lpb-value">$585,000</div></div>
+                    <div><div class="lpb-label">Total Area</div><div class="lpb-value">18 ha (180,012 m²)</div></div>""")
+        url = pt.PANAMARE + "/property/farm-1/"
+        row = pt.to_row("panamare", pt.panamare_page(page, url), TODAY)
+        self.assertEqual((row["plot_m2"], row["usd"], row["loc_approx"]), (180012, 585000, True))
+        self.assertEqual(row["imgs"], [pt.PANAMARE + "/farm.webp"])
+        page.select_one(".lpb-label").string = "Rental Price"
+        self.assertNotIsInstance(pt.panamare_page(page, url), dict)
+
+    def test_all_property_sitemaps_only(self):
+        base = pt.PANAMARE
+        maps = [base + f"/sitemap-listings-{i}.xml" for i in (1, 2)]
+        def xml(links):
+            return ("<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in links) + "</urlset>").encode()
+        lot, farm = base + "/property/ocean-lot/", base + "/property/large-farm/"
+        pages = Pages({base + "/sitemap.xml": ("<sitemapindex>" + "".join(
+            f"<sitemap><loc>{u}</loc></sitemap>" for u in maps + [base + "/sitemap-agents.xml"])
+            + "</sitemapindex>").encode(), maps[0]: xml([lot, lot, base + "/fr/property/farm/"]),
+            maps[1]: xml([farm, base + "/property/farm-for-rent/", "https://elsewhere.test/property/farm/"])})
+        self.assertEqual(list(dict(pt.panamare_urls(pages))), [farm, lot])
+        self.assertEqual(pages.seen, [base + "/sitemap.xml"] + maps)
+
+    def test_zero_cards_even_with_removals(self):
+        held = dict(self.other, rb="src:pacific-osa")
+        self.path.write_text(json.dumps([held]))
+        result = pt.merge(str(self.path), {"osa": fresh([], removed={held["u"]}, listed={"different"})}, TODAY)
+        self.assertEqual(result, {})
+        self.assertEqual(json.loads(self.path.read_text()), [held])
+
+    def test_budget_stops_before_wait_or_request(self):
+        f = pt.Fetcher()
+        f.deadline = pt.time.monotonic() + 1
+        f.last["example.test"] = pt.time.time()
+        with patch.object(f.s, "get") as get, self.assertRaisesRegex(pt.Blocked, "budget"):
+            f.get("https://example.test/property/farm")
+        get.assert_not_called()
+
+
 class PartialRunTest(HeldRows):
     """Only a complete refresh may drop rows it didn't see; partial runs drop confirmed removals only."""
     def run_fn(self, pages, cache, urls=FN_URLS, max_per_source=0):
