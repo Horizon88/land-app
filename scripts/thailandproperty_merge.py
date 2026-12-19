@@ -5,7 +5,10 @@ overlaps DotProperty). Scores like the other Thai sources; distress from
 description keywords only (no reliable datePosted on these detail pages).
 """
 import json, math, re, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 from pathlib import Path
 

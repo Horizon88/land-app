@@ -11,3 +11,4 @@ venv/
 /docs/listings.json
 /docs/.listings_mirror.json
 /docs/shards/.*
+/docs/.listings_migration.sha256

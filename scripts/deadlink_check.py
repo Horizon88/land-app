@@ -21,8 +21,12 @@ Usage:  python3 scripts/deadlink_check.py [CAP]   (default 1200)
 """
 import json, subprocess, sys, time, urllib.parse
 from datetime import date
-from rank_listings import invalidate_preview
-import shards
+if __package__:
+    from . import shards
+    from .rank_listings import invalidate_preview
+else:
+    import shards
+    from rank_listings import invalidate_preview
 
 PATH = "/home/user/land-app/docs/listings.json"
 CACHE = "/tmp/deadlink_checked.json"

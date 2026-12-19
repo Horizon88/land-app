@@ -11,7 +11,10 @@ Rules:
              (the existing val+ tag stays untouched; steal stacks on top)
 """
 import json, re, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import defaultdict
 
 LISTINGS = "/home/user/land-app/docs/listings.json"

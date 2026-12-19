@@ -33,7 +33,10 @@ import json, os, sys
 from datetime import date
 from urllib.parse import urlparse
 
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")

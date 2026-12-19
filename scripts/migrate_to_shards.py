@@ -1,123 +1,124 @@
-"""One-time move from the monolithic docs/listings.json to docs/shards/.
-
-  1. reads docs/listings.json (the committed file, before any shard exists)
-  2. writes docs/shards/<country>.json (split into _01, _02... past
-     shards.MAX_ROWS rows or shards.MAX_BYTES bytes) and docs/shards/manifest.json
-  3. checks the shards hold exactly the same rows: same count, same rows per
-     country and per src: tag, every row byte-identical
-  4. rebuilds docs/top_picks.json (now committed) from the ranked rows
-  5. untracks docs/listings.json (git rm --cached); the file stays on disk as
-     the gitignored local copy scripts/shards.py keeps in step, unless --delete
-
-Idempotent: once the shards exist it only re-checks them. Nothing is committed;
-the caller commits docs/shards, docs/top_picks.json and the removal.
+"""Move docs/listings.json to per-country shards without changing a single row.
 
 Usage: python3 scripts/migrate_to_shards.py [--delete] [--no-git]
+
+Verify the inventory before staging the shards, preview and monolith removal.
+Retries check the original committed monolith or the pre-write digest saved
+locally for an uncommitted source. Nothing is committed by this script.
 """
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
-from collections import Counter
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import shards  # noqa: E402
-
-
-def src(row):
-    rb = row.get("rb") or ""
-    return rb.split("+")[0] if isinstance(rb, str) and rb.startswith("src:") else ""
+if __package__:
+    from . import shards, rank_listings
+else:
+    import shards, rank_listings
 
 
 def fingerprint(rows):
-    """Order-free identity of a row set: per-country and per-source counts, row bytes."""
-    return (len(rows), Counter(r.get("cf") or None for r in rows), Counter(src(r) for r in rows),
-            Counter(shards.row_line(r) for r in rows))
+    """Order-independent multiset digest, including duplicates and every field."""
+    hashes = sorted(hashlib.sha256(shards.row_line(r).encode()).digest() for r in rows)
+    return hashlib.sha256(b"".join(hashes)).hexdigest()
 
 
 def verify(store, rows):
-    got = store.load() if store.source() == "shards" else None
-    if got is None:
-        raise SystemExit("migrate: shards were not written")
-    if fingerprint(got) != fingerprint(rows):
-        a, b = fingerprint(rows), fingerprint(got)
-        raise SystemExit(f"migrate: shards differ from listings.json ({a[0]} rows -> {b[0]}; "
-                         f"countries {dict(a[1] - b[1]) or ''} {dict(b[1] - a[1]) or ''}; "
-                         f"sources {dict(a[2] - b[2]) or ''} {dict(b[2] - a[2]) or ''})")
+    """Compare against an independent input, never an automatically refreshed mirror."""
+    return verify_digest(store, fingerprint(rows))
+
+
+def verify_digest(store, expected):
     m = store.manifest()
+    if m is None:
+        raise SystemExit("migrate: shards were not written")
+    if fingerprint(store.read_parts(m)) != expected:
+        raise SystemExit("migrate: shards differ from the original listings.json")
     for e in m["shards"]:
-        size = (store.docs / e["path"]).stat().st_size
-        if size != e["bytes"] or e["rows"] > store.max_rows or size > store.max_bytes:
-            raise SystemExit(f"migrate: {e['path']} breaks the shard limits or the manifest ({e})")
-    if m["total"] != len(rows):
-        raise SystemExit(f"migrate: manifest total {m['total']} != {len(rows)}")
+        if e["rows"] > store.max_rows or e["bytes"] > store.max_bytes:
+            raise SystemExit(f"migrate: {e['path']} exceeds shard limits")
     return m
 
 
-def git(*args, cwd):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+def git(root, *args):
+    result = subprocess.run(["git", *args], cwd=root, capture_output=True)
+    if result.returncode:
+        raise SystemExit(f"migrate: git {args[0]} failed: {result.stderr.decode().strip()}")
+    return result.stdout
+
+
+def original_blob(root, rel):
+    # HEAD is still available after git rm --cached. An unborn repo may have
+    # only an index, e.g. a scratch clone built for an offline migration.
+    if git(root, "rev-list", "--all", "--max-count=1").strip():
+        if git(root, "ls-tree", "HEAD", "--", rel):
+            return git(root, "show", "HEAD:" + rel)
+    if git(root, "ls-files", "--", rel):
+        return git(root, "show", ":" + rel)
+    return None
+
+
+def stage(root, rel, m):
+    # Never stage a deletion before every replacement is in the index.
+    git(root, "add", "--", "docs/shards", "docs/top_picks.json")
+    paths = ["docs/shards/manifest.json", "docs/top_picks.json"]
+    paths.extend("docs/" + e["path"] for e in m["shards"])
+    git(root, "ls-files", "--error-unmatch", "--", *paths)
+    git(root, "diff", "--quiet", "--", "docs/shards", "docs/top_picks.json")
+    if git(root, "ls-files", "--", rel):
+        git(root, "rm", "--cached", "-q", "--", rel)
 
 
 def main(argv=None, store=None, use_git=True):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--delete", action="store_true", help="also delete the local docs/listings.json copy")
-    ap.add_argument("--no-git", action="store_true", help="don't run git rm --cached")
+    ap.add_argument("--no-git", action="store_true", help="verify locally without using git")
     args = ap.parse_args(argv)
     store = store or shards.STORE
     use_git = use_git and not args.no_git
-
-    if store.manifest() is None:
-        if not store.legacy.exists():
-            raise SystemExit(f"migrate: neither {store.legacy} nor {store.manifest_path} exists")
-        with store.legacy.open(encoding="utf-8") as f:
-            rows = json.load(f)
-        if not isinstance(rows, list):
-            raise SystemExit("migrate: listings.json is not a list of rows")
-        print(f"migrate: {len(rows):,} rows from {store.legacy}", file=sys.stderr)
-        # write_ranked ranks the rows (as clean_listings does), then writes the
-        # shards and docs/top_picks.json; ranking only adds rank fields, so
-        # verify against the rows it actually saved.
-        from rank_listings import write_ranked
-        if store is shards.STORE:
-            write_ranked(rows, store.legacy)
+    root = store.docs.parent
+    rel = store.legacy.relative_to(root).as_posix()
+    receipt = store.docs / ".listings_migration.sha256"
+    with store.locked():
+        blob = original_blob(root, rel) if use_git else None
+        first = store.manifest() is None
+        if first:
+            if not store.legacy.exists():
+                raise SystemExit("migrate: missing source listings.json")
+            rows = json.loads(store.legacy.read_bytes())
+            if not isinstance(rows, list) or not rows:
+                raise SystemExit("migrate: expected a non-empty listings array")
+            expected = fingerprint(rows)
+            if blob is not None and fingerprint(json.loads(blob)) != expected:
+                raise SystemExit("migrate: local inventory differs from git, refusing migration")
+            # Preserve a pre-write identity even when no Git history is available.
+            shards._atomic_write(receipt, expected.encode())
+            store.save(rows, refresh_mirror=False)  # leave the source intact through staging
+        elif blob is not None:
+            rows = json.loads(blob)
+            expected = fingerprint(rows)
+        elif receipt.exists():
+            expected = receipt.read_text().strip()
+            rows = None
         else:
-            with store.locked():
-                write_ranked_into(store, rows)
-        rows_saved = rows
-    else:
-        print("migrate: shards already exist, re-checking them", file=sys.stderr)
-        rows_saved = store.load()
-    m = verify(store, rows_saved)
-    print(f"migrate: {m['total']:,} rows in {len(m['shards'])} shards "
-          f"({m['bytes'] / 2**20:.1f} MiB, largest {max(e['bytes'] for e in m['shards']) / 2**20:.1f} MiB)",
-          file=sys.stderr)
-
-    if use_git:
-        root = store.docs.parent
-        rel = str(store.legacy.relative_to(root))
-        if git("ls-files", "--error-unmatch", rel, cwd=root).returncode == 0:
-            r = git("rm", "--cached", "-q", "-f", rel, cwd=root)   # the file stays on disk
-            if r.returncode:
-                raise SystemExit(f"migrate: git rm --cached {rel} failed: {r.stderr.strip()}")
-            print(f"migrate: untracked {rel} (kept on disk as the local copy)", file=sys.stderr)
-        for path in ("docs/shards", "docs/top_picks.json"):
-            if (root / path).exists():
-                git("add", path, cwd=root)
-    if args.delete:
-        store.legacy.unlink(missing_ok=True)
-        store.state_path.unlink(missing_ok=True)
-        print(f"migrate: deleted {store.legacy}", file=sys.stderr)
-    return m
-
-
-def write_ranked_into(store, rows):
-    """write_ranked for a Store outside the repo (tests): ranks, saves shards, writes the preview."""
-    from rank_listings import prepare_feeds
-    preview = prepare_feeds(rows)
-    store.save(rows)
-    (store.docs / "top_picks.json").write_text(
-        json.dumps(preview, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            raise SystemExit("migrate: no independent source for verification")
+        m = verify_digest(store, expected)
+        preview = store.docs / "top_picks.json"
+        if rows is None:
+            rows = store.read_parts(m)
+        # Ranking mutates its input. Compute only the preview on disposable copies.
+        feed = rank_listings.prepare_feeds([dict(r) for r in rows])
+        shards._atomic_write(preview, shards.row_line(feed).encode())
+        if use_git:
+            stage(root, rel, m)
+        if args.delete:
+            store.legacy.unlink(missing_ok=True)
+            store.state_path.unlink(missing_ok=True)
+        largest = max(e["bytes"] for e in m["shards"])
+        print(f"migrate: verified {m['total']:,} rows in {len(m['shards'])} shards "
+              f"(largest {largest / 2**20:.1f} MiB)", file=sys.stderr)
+        return m
 
 
 if __name__ == "__main__":

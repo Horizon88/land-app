@@ -7,7 +7,10 @@ Emits /tmp/fazwaz_deep.json for fazwaz_deep_merge.py.
 import json, sys, time, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fazwaz_south_th_scrape import via_relay, parse_list_urls, parse_detail
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 SLUGS = [
     ("Koh Samui (Surat Thani)", "koh-samui",   9.51, 100.02),

@@ -11,7 +11,10 @@ Currency: idmoneda=2 is USD on Argenprop; anything else without explicit
 USD text is skipped (ARS asks are stale-inflation noise).
 """
 import json, math, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 from html import unescape
 

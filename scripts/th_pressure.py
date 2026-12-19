@@ -28,7 +28,10 @@ import json, math, os, re, statistics, sys
 from collections import defaultdict
 from datetime import date, timedelta
 
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")

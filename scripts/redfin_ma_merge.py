@@ -6,7 +6,10 @@ median, living size and staleness; carries beds/baths/living area/lot/year.
 All rows get rg='Massachusetts' so the app's Massachusetts tab can scope them.
 """
 import json, math, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 RAW = "/tmp/redfin_ma.json"

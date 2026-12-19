@@ -1,6 +1,9 @@
 """Merge JamesEdition Pacific listings into listings.json."""
 import json, math, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/jamesedition_pacific.json"))

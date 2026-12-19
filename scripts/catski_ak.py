@@ -16,8 +16,12 @@ Usage: python3 scripts/catski_ak.py [docs/listings.json] [docs/saved_plots.json]
 import json, math, os, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import shards
-import viewshed as vs
+if __package__:
+    from . import shards
+    from . import viewshed as vs
+else:
+    import shards
+    import viewshed as vs
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 # heavy-snow maritime belts (name, lat, lon): where Alaska's deep, stable snowpack and heli/cat operations are

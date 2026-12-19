@@ -13,7 +13,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "ai-repo" / "exports" / "atlas.json"

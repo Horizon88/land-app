@@ -13,7 +13,10 @@ Usage: python3 scripts/digest.py [--since YYYY-MM-DD] [--no-issue]
 """
 import hashlib, json, os, re, sys, urllib.request
 from datetime import date, timedelta
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")

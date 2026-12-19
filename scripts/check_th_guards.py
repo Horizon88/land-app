@@ -6,7 +6,8 @@ Accepted: the 2026-12-15 shape (PropertyHub pages that repeat cards, a few cards
 DotProperty a few listings short of the count). Refused: a page that did not load, an empty answer,
 a real gap, a detail lookup that gives no coordinates at all.
 """
-import builtins, json, os, runpy, sys, tempfile
+import hashlib, json, os, shutil, subprocess, sys, tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -85,21 +86,26 @@ with tempfile.TemporaryDirectory() as d:
     raw = [dict(r) for r in ph.scrape_one(57, "Chiang Rai", ph_points(no_coord=3), ph_search(10))[0]]
     held_url = raw[0]["url"]
     listings = [{"u": held_url, "rb": "src:propertyhub-th+acc+16", "lat": 19.9, "lon": 99.8, "r": 1}]
-    paths = {"/tmp/propertyhub_th.json": os.path.join(d, "raw.json"),
-             os.path.join(os.path.dirname(HERE), "docs", "listings.json"): os.path.join(d, "listings.json")}
-    json.dump(raw, open(paths["/tmp/propertyhub_th.json"], "w"))
-    json.dump(listings, open(os.path.join(d, "listings.json"), "w"))
-    real_open = builtins.open
-    builtins.open = lambda p, *a, **k: real_open(paths.get(os.path.abspath(p) if not str(p).startswith("/tmp/") else p, p), *a, **k)
-    # the repo's docs/listings.json goes to the shard store, which open() redirection can't reach:
-    # aim the store at this temp folder so the merge treats the path as a plain file
-    real_store, shards.STORE = shards.STORE, shards.Store(d)
-    try:
-        runpy.run_path(os.path.join(HERE, "propertyhub_th_merge.py"), run_name="__main__")
-    finally:
-        builtins.open = real_open
-        shards.STORE = real_store
-    out = {r["u"]: r for r in json.load(open(os.path.join(d, "listings.json")))}
+    def original_shards():
+        return {p.name: hashlib.sha256(p.read_bytes()).digest()
+                for p in shards.STORE.dir.glob("*.json")}
+
+    before = original_shards()
+    root = Path(d)
+    scripts = root / "scripts"
+    scripts.mkdir()
+    for name in ("propertyhub_th_merge.py", "shards.py"):
+        shutil.copy(Path(HERE) / name, scripts)
+    docs = root / "docs"
+    docs.mkdir()
+    fixture = shards.Store(docs)
+    fixture.save(listings)
+    source = root / "raw.json"
+    source.write_text(json.dumps(raw))
+    subprocess.run([sys.executable, "scripts/propertyhub_th_merge.py"], cwd=root, check=True,
+                   env=dict(os.environ, PROPERTYHUB_INPUT=str(source)))
+    check("PropertyHub fixture leaves the checkout's shards unchanged", original_shards() == before)
+    out = {r["u"]: r for r in fixture.load()}
     check("PropertyHub merge: a no-coordinate row keeps the held point, an unplaced one is dropped",
           len(out) == 8 and (out[held_url]["lat"], out[held_url]["lon"]) == (19.9, 99.8), f"{len(out)} rows")
 

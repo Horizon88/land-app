@@ -1,6 +1,9 @@
 """Merge USA LandWatch scrape into listings.json. Apply ski + size bonuses."""
 import json, math, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 raw = json.load(open("/tmp/usa_landsearch.json"))
 print(f"raw USA rows: {len(raw)}", file=sys.stderr)

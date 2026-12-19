@@ -33,7 +33,10 @@ import argparse, json, os, re, statistics, sys, tempfile
 from collections import Counter, defaultdict
 from datetime import date
 
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")

@@ -17,7 +17,10 @@ strips any existing viewpoint tags (starting with "vp:") before re-scoring
 so it's idempotent.
 """
 import json, math, re
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 LISTINGS = "/home/user/land-app/docs/listings.json"
 

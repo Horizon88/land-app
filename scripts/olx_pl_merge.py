@@ -5,7 +5,10 @@ requires Ministry permit; non-agri land < 30m from sea or border restricted.
 Score -10 for non-EU friction (similar to Romania).
 """
 import json, math, sys, statistics
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/olx_pl.json"))

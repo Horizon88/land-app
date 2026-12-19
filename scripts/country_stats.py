@@ -16,7 +16,10 @@ Usage: python3 scripts/country_stats.py   (climate cached in scripts/geo/climate
 """
 import csv, io, json, os, statistics, subprocess, sys, time, urllib.request
 from collections import defaultdict
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.path.join(ROOT, "scripts", "geo", "climate_cache.json")

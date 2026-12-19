@@ -12,7 +12,10 @@ Usage: python3 scripts/detail_enrich.py [max_new_fetches]
 """
 import json, os, re, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")

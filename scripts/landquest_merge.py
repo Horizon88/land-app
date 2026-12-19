@@ -6,7 +6,10 @@ foreign-buyer ban (2023-2026, extended to Jan 2027) exempts VACANT LAND —
 raw land is one of the few property classes foreigners can still buy.
 """
 import json, math, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 from html import unescape
 

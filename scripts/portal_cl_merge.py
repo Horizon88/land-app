@@ -7,7 +7,10 @@ sometimes needs decree. Score -5 as light friction (Andes/coastal near
 national borders may hit border-zone rules).
 """
 import json, math, sys, statistics
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 UF_USD = 40.0    # UF ≈ $40 in mid-2026 (inflation-indexed, floats)

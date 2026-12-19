@@ -9,7 +9,10 @@ for commercial. −20 like other lease-only jurisdictions.
 """
 import json, math, statistics, sys
 from collections import Counter
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 raw = json.load(open("/tmp/fazwaz_id.json"))
 print(f"raw FazWaz ID: {len(raw)}", file=sys.stderr)

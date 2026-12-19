@@ -12,7 +12,10 @@ import json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   # `python3 -I` (build) leaves the script dir off sys.path
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 GEO = os.path.join(HERE, "geo")
 JP_BBOX = (122.0, 24.0, 146.5, 46.0)      # lon/lat
 AT_BBOX = (9.4, 46.3, 17.2, 49.1)

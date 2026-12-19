@@ -1,6 +1,9 @@
 """Merge Realtor.com International Pacific listings into listings.json."""
 import json, math, sys, statistics
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/realtor_pacific.json"))

@@ -1,7 +1,10 @@
 """Merge FazWaz Southern Thailand into listings.json with distress detection."""
 import json, math, sys, statistics
 from collections import Counter
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 raw = json.load(open("/tmp/fazwaz_central_east.json"))
 print(f"raw FazWaz SoTH: {len(raw)}", file=sys.stderr)

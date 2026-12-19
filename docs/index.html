@@ -845,7 +845,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let DATA, slim=null, fullRequest=null;
   async function readJSON(path){
     const response=await fetch(path,{cache:'no-cache'});
-    if(!response.ok) throw new Error(path+' '+response.status);
+    if(!response.ok) throw Object.assign(new Error(path+' '+response.status), {status:response.status});
     return response.json();
   }
   // ---- per-country shards (docs/shards/, written by scripts/shards.py) ----
@@ -853,13 +853,44 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // fetches only the shards the current view needs and keeps them in memory, so
   // a catalogue of a million rows never downloads in one go. Without a manifest
   // (an older deployment) it falls back to the single listings.json.
-  const MANIFEST=await readJSON('shards/manifest.json')
-    .then(m=>Array.isArray(m.shards) && m.countries ? m : null).catch(()=>null);
+  let MANIFEST;
+  const shardEntries=new Map();
+  try {
+    MANIFEST=await readJSON('shards/manifest.json');
+    const paths=new Set();
+    for(const e of MANIFEST.shards){
+      if(shardEntries.has(e.path) || !Number.isInteger(e.rows) || e.rows<=0)
+        throw new Error('Invalid shard entry: '+e.path);
+      shardEntries.set(e.path,e);
+    }
+    let total=0;
+    for(const [cf,country] of Object.entries(MANIFEST.countries)){
+      let count=0;
+      for(const path of country.shards){
+        const e=shardEntries.get(path);
+        if(!e || (e.cf||'')!==cf || paths.has(path)) throw new Error('Invalid shard: '+path);
+        paths.add(path);
+        count+=e.rows;
+      }
+      if(count!==country.rows) throw new Error('Invalid listing count: '+cf);
+      total+=count;
+    }
+    if(total!==MANIFEST.total || paths.size!==shardEntries.size) throw new Error('Incomplete listing manifest');
+  } catch(e){
+    if(e.status!==404){ loadingEl.textContent='Could not load listing manifest. '+e.message; return; }
+    MANIFEST=null;
+  }
   const SHARD_CACHE=new Map();          // shard path -> Promise of its rows
   const loadedCountries=new Set();      // countries whose shards are all in memory
   function fetchShard(path){
     if(!SHARD_CACHE.has(path)){
-      SHARD_CACHE.set(path, readJSON(path).catch(e=>{ SHARD_CACHE.delete(path); throw e; }));
+      const entry=shardEntries.get(path);
+      SHARD_CACHE.set(path, readJSON(path).then(rows=>{
+        if(!Array.isArray(rows) || rows.length!==entry.rows ||
+           rows.some(r=>!r || typeof r!=='object' || Array.isArray(r) || (r.cf||'')!==(entry.cf||'')))
+          throw new Error('Incomplete or incorrect shard: '+path);
+        return rows;
+      }).catch(e=>{ SHARD_CACHE.delete(path); throw e; }));
     }
     return SHARD_CACHE.get(path);
   }
@@ -1151,6 +1182,41 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     syncApplying = false;
   }
   function setDealNotes(u,v){ const m=ensureDeal(u); if(!m||m.notes===v)return; m.notes=v; saveWatch(watchlist); syncPush(u); }
+  let watchRows=new Map();
+  function watchedRow(u){
+    return watchRows.get(u) || DATA.find(r=>r.u===u);
+  }
+  // Watch URLs are independent of the map, hidden countries and the active tier.
+  // Fetch the recorded countries first. Older saves and moved listings may need
+  // a wider search. Never infer a delisting from a failed or partial request.
+  async function resolveWatchlist(entries){
+    const found=new Map();
+    const missing=new Set(entries.map(([u])=>u));
+    const countries=new Set(entries.map(([,m])=>m.cf||''));
+    for(const row of [...userListings,...savedPlots]){
+      if(row && missing.delete(row.u)) found.set(row.u,DATA.find(r=>r.u===row.u)||row);
+    }
+    function collect(rows){
+      for(const row of rows){
+        if(!missing.delete(row.u)) continue;
+        const current={...row};
+        applyXref(current);
+        found.set(row.u,current);
+      }
+    }
+    if(!MANIFEST){
+      if(missing.size) collect(await readJSON('listings.json'));
+    } else {
+      for(const preferred of [true,false]){
+        if(!missing.size) break;
+        const parts=MANIFEST.shards.filter(e=>countries.has(e.cf||'')===preferred);
+        await Promise.all(parts.map(e=>fetchShard(e.path).then(collect)));
+      }
+    }
+    watchRows=found;
+    updateWatchChip();
+    return found;
+  }
   function updateWatchChip(){
     const wc = document.getElementById('wlChip');
     if (!wc) return;
@@ -1158,7 +1224,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // Highlight if any watched listing has current price below seed_usd
     let drops = 0;
     for (const u in watchlist) {
-      const row = DATA.find(r=>r.u===u);
+      const row = watchedRow(u);
       if (row && watchlist[u].seed_usd && row.usd < watchlist[u].seed_usd) drops++;
     }
     wc.style.display = n ? '' : 'none';
@@ -2765,11 +2831,22 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   // ---- watchlist modal ----
   const watchlistBg = document.getElementById('watchlistBg');
-  function openWatchlistView(){
+  async function openWatchlistView(){
     const body = document.getElementById('watchlistBody');
     const count = document.getElementById('watchlistCount');
-    const entries = Object.entries(watchlist).map(([u, meta]) => {
-      const row = DATA.find(r=>r.u===u);
+    watchlistBg.classList.add('show');
+    count.textContent='';
+    body.textContent='Checking watched listings…';
+    const watched=Object.entries(watchlist);
+    let currentRows;
+    try {
+      currentRows=await resolveWatchlist(watched);
+    } catch(e){
+      body.textContent='Could not verify watched listings. Reopen the watchlist to retry. '+e.message;
+      return;
+    }
+    const entries = watched.map(([u, meta]) => {
+      const row = currentRows.get(u);
       const cur = row ? row.usd : null;
       const seed = meta.seed_usd || null;
       const drop = (seed && cur && cur < seed) ? Math.round((seed - cur)/seed*100) : 0;
@@ -2780,7 +2857,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     count.textContent = `— ${entries.length} watched`;
     if (!entries.length) {
       body.innerHTML = `<p style="color:var(--txt-dim);padding:20px;text-align:center">Nothing watched yet. Open any listing's popover and click 👁 Watch price to add it here.</p>`;
-      watchlistBg.classList.add('show');
       return;
     }
     body.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px">
@@ -2813,7 +2889,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     body.querySelectorAll('[data-unwatch]').forEach(el=>{
       el.onclick=(e)=>{ e.stopPropagation(); delete watchlist[decodeURIComponent(el.dataset.unwatch)]; saveWatch(watchlist); updateWatchChip(); openWatchlistView(); };
     });
-    watchlistBg.classList.add('show');
   }
   document.getElementById('watchlistClose').onclick=()=>watchlistBg.classList.remove('show');
   watchlistBg.onclick=(e)=>{ if(e.target===watchlistBg) watchlistBg.classList.remove('show'); };
@@ -4611,7 +4686,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       try{ set('mFilters', activeFilters().length>0); }catch(e){} };
     setInterval(dots, 1200); }
   // These controls need fields or listings omitted by the compact payload.
-  for(const id of ['mCountries','mHunts','mFilters','mMore','mMap','slChip','wlChip','copyArchBtn']){
+  for(const id of ['mCountries','mHunts','mFilters','mMore','mMap','slChip','copyArchBtn']){
     const button=document.getElementById(id), action=button.onclick;
     button.onclick=async e=>{ if(await ensureFull()) action.call(button,e); };
   }

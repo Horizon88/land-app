@@ -38,6 +38,12 @@ Usage: python3 scripts/th_daily.py [--skip-scrape]   (exit code is 0 unless list
 """
 import glob, json, os, re, shutil, subprocess, sys, time
 from datetime import date
+from pathlib import Path
+
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LIST = os.path.join(ROOT, "docs", "listings.json")
@@ -120,7 +126,7 @@ def restore_snowrecon(snow):
     missing = [r for r in snow if r.get("u") not in have]
     if not missing:
         return 0
-    json.dump(cur + missing, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards._atomic_write(LIST, shards.row_line(cur + missing).encode())
     return len(missing)
 
 class Guard:
@@ -132,7 +138,7 @@ class Guard:
     def check(self, max_drop=0.02):
         d = load(LIST, None)
         if d is None or len(d) < self.n * (1 - max_drop):
-            shutil.copyfile(self.bak, LIST)
+            shards._atomic_write(LIST, Path(self.bak).read_bytes())
             return f"undone: listings went {self.n} -> {len(d) if d is not None else 'unreadable'}"
         self.n = len(d); shutil.copyfile(LIST, self.bak)
         return None
@@ -167,7 +173,7 @@ def scrape_and_merge(name, scrape, merge, tmp, src, health_file=None):
     h["seconds"] += s2
     now = sum(1 for r in load(LIST, []) if (r.get("rb") or "").split("+")[0] == src)
     if ok and now < held * 0.8 and snap is not None:      # the source itself lost more than a fifth of its rows
-        json.dump(snap, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
+        shards._atomic_write(LIST, shards.row_line(snap).encode())
         h.update(status="failed", note=f"undone: {src} rows went {held} -> {now}"); return h
     h.update(status="ok" if ok else "failed", note=tail(out))
     # gaps the scraper put down to drift: merged, but named so a slow leak shows up in the report
@@ -185,6 +191,11 @@ def note_dead_regions(h):
     return h
 
 def main():
+    # The guard and its subprocesses exchange snapshots through the local copy.
+    os.environ["LAND_LISTINGS_MIRROR"] = "1"
+    store = shards.store_for(LIST)
+    if store:
+        store.materialize()
     if load(LIST, None) is None: sys.exit("docs/listings.json is unreadable")
     before = {r.get("u"): r for r in load(LIST, []) if thai(r) and r.get("u")}
     try:
@@ -242,6 +253,8 @@ def main():
     if put_back:
         health.append({"step": "snowrecon", "status": "ok",
                        "note": f"restored {put_back} SnowRecon rows a Thai merge had dropped"})
+    if store:
+        store.sync()  # include final pressure rollback and any restored SnowRecon rows
     annotate_streaks(health)
     g.done()
 
@@ -284,7 +297,8 @@ def main():
            "new": [row(r) for r in sorted(new, key=lambda r: -(r.get("pressure") or 0))[:20]], "candidates": [row(r) for r in cands],
            "thai_listings": len(now)}
     os.makedirs(OUT_DIR, exist_ok=True)
-    json.dump(rep, open(os.path.join(OUT_DIR, f"{TODAY}.json"), "w"), ensure_ascii=False, indent=1)
+    with open(os.path.join(OUT_DIR, f"{TODAY}.json"), "w") as f:
+        json.dump(rep, f, ensure_ascii=False, indent=1)
 
     icon = {"ok": "✅", "off": "⏸", "skipped": "⚠️", "blocked": "⛔", "too few": "⛔", "incomplete": "⛔", "failed": "❌"}
     L = [f"# Thai distressed run · {TODAY}", "", f"{len(now)} Thai land and house listings tracked.", "", "## Sources", "",
@@ -303,7 +317,7 @@ def main():
                 f"pressure {x['pressure']}" + (f" · **{'; '.join(x['change'])}**" if x.get("change") else "") + (f" · {'; '.join(x['why'])}" if x['why'] else ""))
     for title, key in (("Alerts: they just blinked", "alerts"), ("New today", "new"), ("Candidates to check by hand", "candidates")):
         L += ["", f"## {title}", ""] + ([line(x) for x in rep[key]] or ["Nothing today."])
-    open(MD, "w").write("\n".join(L) + "\n")
+    Path(MD).write_text("\n".join(L) + "\n", encoding="utf-8")
     bad = [h["step"] for h in health if h["status"] in ("failed", "blocked", "too few", "incomplete")]
     print(f"th_daily: {len(alerts)} alerts, {len(new)} new, {len(cands)} candidates; "
           f"sources needing attention: {', '.join(bad) or 'none'} -> docs/th_daily.md", file=sys.stderr)

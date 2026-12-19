@@ -16,7 +16,10 @@ Emits:
   Prints ranked table to stdout
 """
 import json, math, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 d = shards.read_json('/home/user/land-app/docs/listings.json')
 

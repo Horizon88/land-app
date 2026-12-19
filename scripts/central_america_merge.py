@@ -7,7 +7,10 @@ Also re-applies the rule to the Encuentra24 Costa Rica crawl (/tmp/encuentra24_c
 if present): rows the coastal filter archived come back when they pass 2 of 3.
 """
 import json, os, subprocess, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ca_signals import signals, FOREIGN

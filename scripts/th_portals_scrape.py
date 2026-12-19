@@ -1007,7 +1007,7 @@ def load_json(path, expected):
     try:
         data = shards.read_json(path)                                   # docs/listings.json: the shards
     except (OSError, ValueError) as exc:
-        if isinstance(exc, FileNotFoundError) and not os.path.lexists(path):
+        if isinstance(exc, FileNotFoundError) and shards.store_for(path) is None and not os.path.lexists(path):
             return None
         raise SystemExit(f"Cannot read {path}: {exc}") from exc
     if not isinstance(data, expected):

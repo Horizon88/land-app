@@ -17,7 +17,10 @@ import json, math, os, sys, urllib.request
 from collections import Counter, defaultdict
 import numpy as np
 from scipy.spatial import cKDTree
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.environ.get("GEO_CACHE", "/tmp/geo_cache")

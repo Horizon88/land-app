@@ -20,7 +20,10 @@ that don't sell at auction become over-the-counter parcels, first at +30%, then
 Usage: python3 scripts/alaska_state_land.py [--brochure BROCHURE_FILE_ID] (57 = auction #498)
 """
 import html, json, os, re, subprocess, sys, time, urllib.parse
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")

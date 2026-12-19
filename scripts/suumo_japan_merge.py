@@ -5,7 +5,10 @@ suumo-mtn rows) so they gain address-level coordinates; codes and archives
 are keyed by URL, so they carry over unchanged.
 """
 import json, math, re, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 RAW = "/tmp/suumo_japan.json"

@@ -1,6 +1,9 @@
 """Merge JamesEdition Alpine (Switzerland / Austria / Georgia mountain homes)."""
 import json, math, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/je_alpine.json"))

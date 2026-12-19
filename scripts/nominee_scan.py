@@ -18,7 +18,10 @@ scores two things:
 Emits /tmp/nominee_scan.json for nominee_merge.py.
 """
 import json, re, subprocess, sys, time, urllib.parse, os
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 RELAY = "https://landrelay.flag-theory.workers.dev"
 

@@ -5,9 +5,13 @@ and the foreign-ownership note. Region = parish (Grenada) or state (Brazil)
 parsed from the address.
 """
 import json, math, re, statistics, sys
-import shards
+if __package__:
+    from . import shards
+    from .scrape_output import read_complete, refuse
+else:
+    import shards
+    from scrape_output import read_complete, refuse
 from collections import Counter
-from scrape_output import read_complete, refuse
 
 RAW = "/tmp/realtor_intl.json"
 PATH = "/home/user/land-app/docs/listings.json"

@@ -17,7 +17,10 @@ from datetime import date, datetime, timedelta
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import command_center as cc
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from digest import HUNTS
 
 STATE = os.path.join(ROOT, "data", "cc_state.json")

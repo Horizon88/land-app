@@ -9,7 +9,10 @@ the rest goes to data/raw/costa_rica.json.gz.
 """
 import gzip, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 from collections import Counter
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RAW = "/tmp/encuentra24_cr.json"

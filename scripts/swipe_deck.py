@@ -10,7 +10,10 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 QUOTA = {"Cyprus": 60, "Japan": 65, "USA": 90, "Alaska": 70, "Okinawa": 30, "Costa Rica": 25, "Canada": 15, "Thailand": 12, "Austria": 12, "Georgia": 40, "Italy": 40}

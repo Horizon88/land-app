@@ -5,7 +5,10 @@ too, no Golden Visa required (though Golden Visa now excludes residential
 real estate as of 2024). Score 0 (unusually foreigner-friendly).
 """
 import json, math, sys, statistics
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/imovirtual_pt.json"))

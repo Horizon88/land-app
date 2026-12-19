@@ -5,9 +5,13 @@ regional median, ski proximity against the 65 JP resorts in ski_resorts.json.
 Japan has no foreign-ownership friction (freehold OK for foreigners).
 """
 import json, math, sys
-import shards
+if __package__:
+    from . import shards
+    from .scrape_output import read_complete, refuse
+else:
+    import shards
+    from scrape_output import read_complete, refuse
 from collections import Counter
-from scrape_output import read_complete, refuse
 
 raw = read_complete("/tmp/suumo_mountain.json")
 print(f"raw suumo mountain rows: {len(raw)}", file=sys.stderr)

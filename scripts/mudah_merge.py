@@ -6,7 +6,10 @@ Freehold (cleanly foreign-ownable above the state price floor) > Leasehold
 RM→USD at a fixed ~4.7. Coast distance from a coarse Malaysia outline.
 """
 import json, math, re, statistics, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 RAW = "/tmp/mudah.json"

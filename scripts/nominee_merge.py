@@ -10,7 +10,10 @@ strongest single signal that the land sits in a foreigner-controlled Thai
 company — a legally-exposed structure whose seller cannot hold out.
 """
 import json, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 scan = json.load(open("/tmp/nominee_scan.json"))

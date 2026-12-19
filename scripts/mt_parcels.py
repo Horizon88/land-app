@@ -15,7 +15,10 @@ Rows get mt_parcel {id, acres, parcels, card, match}, mt_vert, mt_ski, mt_north,
 Parcel outlines for the top 150 go to docs/mt_parcels.geojson.
 """
 import json, math, os, subprocess, sys, time, urllib.parse
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terrain

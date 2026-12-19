@@ -15,7 +15,10 @@ Usage: python3 scripts/quality_gate.py
 """
 import gzip, json, os, sys
 from collections import Counter
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")

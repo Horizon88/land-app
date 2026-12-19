@@ -10,7 +10,10 @@ For each listing:
   - Same for rb tag string
 """
 import json, math, re
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 REPO_LISTINGS = "/home/user/land-app/docs/listings.json"
 

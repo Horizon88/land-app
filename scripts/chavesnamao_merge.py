@@ -8,7 +8,10 @@ restriction note.
 """
 import json, math, re, statistics, sys
 from collections import Counter
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 RAW = "/tmp/chavesnamao.json"
 PATH = "/home/user/land-app/docs/listings.json"

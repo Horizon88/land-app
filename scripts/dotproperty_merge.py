@@ -9,7 +9,10 @@ import json, math, re, statistics, sys
 from datetime import date, datetime
 from collections import Counter
 from pathlib import Path
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 PATH = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 raw = json.load(open("/tmp/dotproperty.json"))

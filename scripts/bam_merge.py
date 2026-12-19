@@ -5,7 +5,10 @@ Filter to land + condo + commercial. Skip houses/townhouses (covered elsewhere,
 and they don't help the land-hunt thesis). Use real province_name / city_name /
 gps coords / col_typedesc from the structured asset record."""
 import json, math, os, sys
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))

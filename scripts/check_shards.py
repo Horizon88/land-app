@@ -4,7 +4,9 @@ Run: cd scripts && python3 check_shards.py
 """
 import json
 import os
+import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from collections import Counter
@@ -47,7 +49,8 @@ class Tmp(unittest.TestCase):
         self.addCleanup(env.stop)
 
     def shard_files(self):
-        return sorted(p.name for p in (self.docs / "shards").glob("*.json"))
+        return sorted(re.sub(r"\.[a-f0-9]{64}\.json$", ".json", p.name)
+                      for p in (self.docs / "shards").glob("*.json"))
 
     def bump(self, path):
         """Make `path` newer than the manifest whatever the clock resolution."""
@@ -91,14 +94,68 @@ class SlugAndSplit(unittest.TestCase):
 class StoreTest(Tmp):
     def test_more_than_25k_rows_split_into_numbered_parts(self):
         rows = [row(i) for i in range(25_001)] + [row(i, "Canada") for i in range(3)]
-        m = self.store.save(rows) or self.store.manifest()
+        m = self.store.save(rows)
         self.assertEqual(self.shard_files(), ["canada.json", "manifest.json", "thailand_01.json", "thailand_02.json"])
         th = [e for e in m["shards"] if e["cf"] == "Thailand"]
         self.assertEqual([e["rows"] for e in th], [25_000, 1])
-        self.assertEqual(m["countries"]["Thailand"]["shards"], ["shards/thailand_01.json", "shards/thailand_02.json"])
+        self.assertEqual(m["countries"]["Thailand"]["shards"], [e["path"] for e in th])
         loaded = self.store.load()
         self.assertEqual(len(loaded), 25_004)
         self.assertEqual([r["u"] for r in loaded if r["cf"] == "Thailand"], [r["u"] for r in rows[:25_001]])
+
+    def test_corrupt_parts_never_fall_back_to_empty_inventory(self):
+        import high_signal_scrape
+        import th_portals_scrape
+        m = self.store.save([row(0), row(1, "Canada")])
+        path = self.docs / m["shards"][0]["path"]
+        self.store.legacy.unlink()
+        original = path.read_bytes()
+        for bad in (None, b"[]", original.replace(b"Canada", b"Mexico"), b"{}"):
+            with self.subTest(bad=bad):
+                if bad is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    high_signal_scrape.load(self.store.legacy)
+                with self.assertRaises(SystemExit):
+                    th_portals_scrape.load_json(self.store.legacy, list)
+                with self.assertRaises(ValueError):
+                    self.store.materialize()
+                with self.assertRaises(ValueError):
+                    self.store.save([row(5)])
+                self.assertFalse(self.store.legacy.exists())
+                self.assertEqual(m, self.store.manifest())
+
+    def test_missing_manifest_entry_rejected(self):
+        m = self.store.save([row(0), row(1, "Canada")])
+        m["shards"].pop()
+        self.store.manifest_path.write_text(json.dumps(m))
+        with self.assertRaises(ValueError):
+            shards.read_json(self.store.legacy, default=[])
+
+    def test_missing_manifest_cannot_fall_back_to_the_mirror(self):
+        self.store.save([row(0)])
+        self.store.manifest_path.unlink()
+        with self.assertRaises(ValueError):
+            shards.read_json(self.store.legacy, default=[])
+
+    def test_interrupted_second_part_keeps_previous_generation(self):
+        store = shards.Store(self.docs, max_rows=1)
+        original = [row(0), row(1)]
+        m = store.save(original)
+        write = shards._atomic_write
+        def fail_second(path, data):
+            if path.name.startswith("thailand_02."):
+                raise OSError("interrupted")
+            write(path, data)
+        with patch.object(shards, "_atomic_write", fail_second), self.assertRaises(OSError):
+            store.save(original[::-1])
+        self.assertEqual(store.manifest(), m)
+        self.assertEqual(store.load(), original)
+        store.save(original[::-1])
+        self.assertEqual(store.load(), original[::-1])
+        self.assertEqual(len(self.shard_files()), 3)
 
     def test_manifest_contents(self):
         rows = [row(i) for i in range(30)] + [row(i, "Canada") for i in range(5)] + [row(i, "Nowhere") for i in range(2)]
@@ -139,10 +196,11 @@ class StoreTest(Tmp):
     def test_partial_save_touches_only_its_countries(self):
         rows = [row(i) for i in range(20)] + [row(i, "Canada") for i in range(5)]
         self.store.save(rows)
-        canada = (self.docs / "shards" / "canada.json").read_bytes()
+        path = self.docs / self.store.manifest()["countries"]["Canada"]["shards"][0]
+        canada = path.read_bytes()
         self.assertEqual(len(self.store.load(["Thailand"])), 20)
         self.store.save([row(i, src="src:new") for i in range(3)], countries=["Thailand"])
-        self.assertEqual((self.docs / "shards" / "canada.json").read_bytes(), canada)
+        self.assertEqual(path.read_bytes(), canada)
         got = self.store.load()
         self.assertEqual(Counter(r["cf"] for r in got), {"Thailand": 3, "Canada": 5})
         self.assertEqual(by_src(r for r in got if r["cf"] == "Canada"), by_src(rows[20:]))
@@ -325,6 +383,32 @@ class BackwardCompat(Tmp):
         self.assertEqual(by_src(got), by_src(rows))
 
 
+class ThaiDaily(Tmp):
+    def test_fresh_checkout_syncs_guard_and_snowrecon_restores(self):
+        import th_daily
+        rows = [row(i) for i in range(100)] + [row(101, "Japan", src="src:snowrecon")]
+        self.store.save(rows)
+        self.store.legacy.unlink()
+        self.store.state_path.unlink()
+
+        def offline(script, timeout):
+            self.assertTrue(self.store.legacy.exists())
+            if script == "clean_listings.py":
+                # Small enough to pass the general guard, restored by the SnowRecon guard.
+                self.store.save(rows[:-1])
+            if script == "th_pressure.py":
+                self.store.save(rows[:1])  # final step must be rolled back
+            return True, 0, "offline"
+
+        with patch.multiple(th_daily, LIST=str(self.store.legacy), ROOT=str(self.docs),
+                            OUT_DIR=str(self.docs / "reports"), MD=str(self.docs / "daily.md"),
+                            LOG=str(self.docs / "log.json"), run=offline), \
+                patch.object(th_daily.sys, "argv", ["th_daily.py", "--skip-scrape"]):
+            th_daily.main()
+        self.assertEqual(self.store.source(), "shards")
+        self.assertEqual(self.store.read_parts(self.store.manifest()), rows)
+
+
 class PreviewCap(unittest.TestCase):
     def test_cap_keeps_every_top_row_and_shares_the_rest(self):
         rows = []
@@ -367,6 +451,28 @@ class Migration(Tmp):
         self.assertFalse((self.docs / "listings.json").exists())
         self.assertEqual(len(self.store.load()), 154)
 
+    def test_retry_rejects_a_self_consistent_mixed_snapshot(self):
+        rows = [row(0), row(1)]
+        self.store.legacy.write_text(json.dumps(rows))
+        migrate_to_shards.main(["--no-git"], store=self.store)
+        self.assertEqual(self.store.load(), rows)  # preview ranking must not mutate originals
+        self.store.save([rows[1], rows[1]])
+        with self.assertRaisesRegex(SystemExit, "differ"):
+            migrate_to_shards.main(["--no-git"], store=self.store)
+
+    def test_failed_git_add_keeps_monolith_tracked(self):
+        repo = self.docs / "repo"
+        docs = repo / "docs"
+        docs.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        store = shards.Store(docs)
+        store.legacy.write_text(json.dumps([row(0)]))
+        subprocess.run(["git", "add", "docs/listings.json"], cwd=repo, check=True)
+        (repo / ".gitignore").write_text("docs/shards/\n")
+        with self.assertRaisesRegex(SystemExit, "git add failed"):
+            migrate_to_shards.main([], store=store)
+        self.assertIn(b"docs/listings.json", subprocess.check_output(["git", "ls-files"], cwd=repo))
+
     def test_verify_catches_a_lost_row(self):
         rows = [row(i) for i in range(10)]
         self.store.save(rows)
@@ -390,6 +496,12 @@ class Migration(Tmp):
 
 
 class RepoWiring(unittest.TestCase):
+    def test_package_imports_share_one_store(self):
+        subprocess.run([sys.executable, "-c",
+                        "from scripts import global_distances, viewshed, rank_listings, shards; "
+                        "assert global_distances.shards is viewshed.shards is rank_listings.shards is shards"],
+                       cwd=ROOT, check=True)
+
     def test_gitignore(self):
         lines = (ROOT / ".gitignore").read_text().splitlines()
         self.assertIn("/docs/listings.json", lines)
@@ -402,7 +514,7 @@ class RepoWiring(unittest.TestCase):
         self.assertIn("readJSON('top_picks.json')", html)
 
     def test_no_script_writes_the_monolith_directly(self):
-        # th_daily.py is left as it is on purpose (the legacy copy keeps it working)
+        # th_daily.py manages guarded restores through the local copy.
         bad = []
         for path in sorted((ROOT / "scripts").glob("*.py")):
             if path.name in ("th_daily.py", "check_shards.py") or path.name.startswith("check_"):

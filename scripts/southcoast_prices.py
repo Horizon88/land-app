@@ -14,7 +14,10 @@ Usage: python3 scripts/southcoast_prices.py
 """
 import json, os, re, subprocess, sys, urllib.parse
 
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")

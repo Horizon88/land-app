@@ -28,12 +28,16 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
 - **The app:** `docs/index.html` — one ~200 KB vanilla-JS file (Leaflet map +
   filterable table + localStorage workspaces). No build step, no framework.
 - **The data:** `docs/shards/` — the entire inventory, one JSON array per country
-  (`<country>.json`, split into `<country>_01.json`, `_02`… past 25,000 rows / 25 MiB),
+  (`<country>.<sha256>.json`, numbered parts past 25,000 rows or 25 MiB),
   indexed by `docs/shards/manifest.json`. Read and write it with `scripts/shards.py`
   (`shards.load()` / `shards.save(rows)`, or `shards.read_json(PATH)` /
   `shards.write_json(PATH, rows)` with the old `docs/listings.json` path). `docs/listings.json`
   is now a gitignored local copy kept in step for scripts that still open it
-  (`scripts/th_daily.py`); never `git add` it — it passes GitHub's 100 MiB file limit.
+  (`scripts/th_daily.py`). Never stage the local copy. Thai daily materializes it at
+  startup and syncs final restores before staging. Use the manifest for paths.
+  Writers publish new content-addressed files before switching the manifest.
+  Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
+  verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
 - **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:

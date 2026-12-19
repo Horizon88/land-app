@@ -25,8 +25,12 @@ Idempotent: safe to re-run. Prints a summary of what changed.
 """
 import json, re, sys
 from collections import Counter
-from rank_listings import write_ranked
-import shards
+if __package__:
+    from . import shards
+    from .rank_listings import write_ranked
+else:
+    import shards
+    from rank_listings import write_ranked
 
 PATH = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'docs', 'listings.json')
 

@@ -839,8 +839,9 @@ def main(argv=None):
         ap.error("--limit must be positive")
     store = shards.store_for(a.listings)
     if store is not None:
-        listings = store.load()
-        version = store.fingerprint()
+        with store.locked():
+            version = store.fingerprint()
+            listings = store.load()
     else:
         with open(a.listings) as f:
             version = file_version(os.fstat(f.fileno()))

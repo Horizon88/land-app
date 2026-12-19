@@ -7,9 +7,13 @@ Adds the Grundverkehr foreign-ownership warning (Tirol/Salzburg/Vorarlberg
 restrict non-resident + vacation-home purchases hard).
 """
 import json, math, sys
-import shards
+if __package__:
+    from . import shards
+    from .scrape_output import read_complete, refuse
+else:
+    import shards
+    from scrape_output import read_complete, refuse
 from collections import Counter
-from scrape_output import read_complete, refuse
 
 RAW = "/tmp/willhaben.json"
 PATH = "/home/user/land-app/docs/listings.json"

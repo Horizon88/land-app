@@ -15,7 +15,10 @@ are rewritten on every run, with the same checks as the snapshot rows.
 """
 import hashlib, json, os, sys
 
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")

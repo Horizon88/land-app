@@ -8,7 +8,10 @@ and merges them into listings.json with rb 'src:a5'. Re-running replaces them.
 Usage: python3 scripts/a5_ranches.py
 """
 import html, json, os, re, subprocess, sys, time, urllib.parse
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")

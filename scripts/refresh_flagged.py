@@ -11,7 +11,10 @@ summary of any drops caught.
 import json, re, sys, time
 sys.path.insert(0, "/home/user/land-app/scripts")
 from nominee_scan import via_relay
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 LIST = "/home/user/land-app/docs/listings.json"
 

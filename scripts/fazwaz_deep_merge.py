@@ -2,7 +2,10 @@
 Scoring mirrors fazwaz_south_th_merge."""
 import json, math, statistics, sys
 from collections import Counter
-import shards
+if __package__:
+    from . import shards
+else:
+    import shards
 
 raw = json.load(open("/tmp/fazwaz_deep.json"))
 print(f"raw deep rows: {len(raw)}", file=sys.stderr)
