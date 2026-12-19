@@ -36,7 +36,7 @@ Report
 
 Usage: python3 scripts/th_daily.py [--skip-scrape]   (exits nonzero if inventory verification fails)
 """
-import glob, json, os, re, subprocess, sys, time
+import glob, hashlib, json, os, re, subprocess, sys, time
 from datetime import date
 from functools import partial
 from pathlib import Path
@@ -83,6 +83,47 @@ def tail(out, n=2):
 
 def thai(r):
     return r.get("cf") == "Thailand" and not (r.get("rb") or "").startswith("src:bkk-rooftop") and r.get("tp") != "apartment"
+
+def git_show(rev_path):
+    """Bytes of `rev:./path` (relative to ROOT), or None when that revision has no such file."""
+    p = subprocess.run(["git", "show", rev_path], cwd=ROOT, capture_output=True, timeout=300)
+    return p.stdout if p.returncode == 0 else None
+
+
+def committed_thai(rev="HEAD"):
+    """{url: row} for the Thai rows of one commit: the shard manifest and its Thai parts, all
+    read from `rev`, else that commit's monolithic listings.json. None when `rev` has neither.
+
+    A --skip-scrape rerun compares against this, so the alerts and new listings of the morning's
+    scrape survive it. The working tree already holds the refreshed rows."""
+    docs = os.path.relpath(os.path.dirname(LIST), ROOT).replace(os.sep, "/")
+    manifest = git_show(f"{rev}:./{docs}/shards/manifest.json")
+    if manifest is not None:
+        m = json.loads(manifest)
+        if m.get("schema") != shards.SCHEMA or not isinstance(m.get("shards"), list):
+            raise ValueError(f"invalid shard manifest at {rev}")
+        rows = []
+        for e in m["shards"]:
+            if e.get("cf") != "Thailand":
+                continue
+            data = git_show(f"{rev}:./{docs}/{e['path']}")
+            if data is None or len(data) != e["bytes"] or \
+                    hashlib.sha256(data).hexdigest() != e["path"].rsplit(".", 2)[-2]:
+                raise ValueError(f"shard {e['path']} missing or altered at {rev}")
+            part = json.loads(data)
+            if not isinstance(part, list) or len(part) != e["rows"]:
+                raise ValueError(f"shard {e['path']} disagrees with its manifest at {rev}")
+            rows.extend(part)
+        if sum(e["rows"] for e in m["shards"] if e.get("cf") == "Thailand") != \
+                (m.get("countries", {}).get("Thailand") or {}).get("rows", 0):
+            raise ValueError(f"Thai shard counts disagree at {rev}")
+    else:
+        legacy = git_show(f"{rev}:./{docs}/{os.path.basename(LIST)}")
+        if legacy is None:
+            return None
+        rows = json.loads(legacy)
+    return {r.get("u"): r for r in rows if thai(r) and r.get("u")}
+
 
 def prior_health():
     """Earlier daily reports, newest first, not including today."""
@@ -239,16 +280,25 @@ def note_dead_regions(h):
 def main():
     os.environ["LAND_LISTINGS_MIRROR"] = "1"
     g = Guard()
-    before = {r.get("u"): r for r in g.rows if thai(r) and r.get("u")}
+    rerun = "--skip-scrape" in sys.argv
+    # alerts compare with the last commit: manifest and Thai parts from that one revision
     try:
-        head = json.loads(subprocess.run(["git", "show", "HEAD:docs/listings.json"], cwd=ROOT, capture_output=True,
-                                         text=True, timeout=120).stdout)
-        before = {r.get("u"): r for r in head if thai(r) and r.get("u")}
-    except Exception:
-        pass
+        before = committed_thai()
+        why = None if before is not None else "no committed inventory"
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError) as e:
+        before, why = None, str(e)
+    if before is None:
+        if rerun:
+            # the working rows are already this morning's refresh: comparing with them would
+            # report no alerts and no new listings and overwrite the morning's report
+            raise SystemExit(f"th_daily: cannot read the committed Thai baseline ({why}); "
+                             "kept the existing report, rerun after fixing git")
+        print(f"th_daily: no committed baseline ({why}), comparing with the rows at the start of this run",
+              file=sys.stderr)
+        before = {r.get("u"): r for r in g.rows if thai(r) and r.get("u")}
     snow = [r for r in g.rows if (r.get("rb") or "").startswith("src:snowrecon")]
     health = []
-    if "--skip-scrape" not in sys.argv:
+    if not rerun:
         refresh_source = partial(scrape_and_merge, guard=g)
         print("th_daily: propertyhub", file=sys.stderr, flush=True)
         health.append(refresh_source("propertyhub", "propertyhub_th_scrape.py", "propertyhub_th_merge.py",

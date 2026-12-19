@@ -4,7 +4,8 @@ Usage: python3 scripts/migrate_to_shards.py [--delete] [--no-git]
 
 Verify the inventory before staging the shards, preview and monolith removal.
 Retries check the original committed monolith or the pre-write digest saved
-locally for an uncommitted source. Nothing is committed by this script.
+locally for an uncommitted source. --delete removes the local copy only when it
+matches the published shards row for row. Nothing is committed by this script.
 """
 import argparse
 import hashlib
@@ -106,6 +107,16 @@ def main(argv=None, store=None, use_git=True):
         # Always rank the disposable readback in manifest order. On retries with
         # only a digest, the original cross-country ordering is unavailable.
         m, published = verified_snapshot(store, expected)
+        if args.delete and store.legacy.exists():
+            # The local copy may carry edits made after the shards were written
+            # (load() then prefers it). Only delete an exact copy of the shards.
+            try:
+                local = fingerprint(json.loads(store.legacy.read_bytes()))
+            except ValueError:
+                local = None
+            if local != fingerprint(published):
+                raise SystemExit(f"migrate: {store.legacy} differs from the published shards, kept it for "
+                                 "reconciliation (fold it in with scripts/shards.py sync, then retry)")
         preview = store.docs / "top_picks.json"
         feed = rank_listings.prepare_feeds(published)
         shards._atomic_write(preview, shards.row_line(feed).encode())

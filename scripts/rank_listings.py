@@ -286,7 +286,13 @@ def invalidate_preview(path=LISTINGS):
     Path(path).with_name("top_picks.json").unlink(missing_ok=True)
 
 
-def write_ranked(rows, path=LISTINGS):
+def write_ranked(rows, path=LISTINGS, expect=None):
+    """Publish `rows` and their preview. With `expect` (shards.version() taken
+    when the rows were read), refuse before touching any file if the inventory
+    changed in between."""
+    path = Path(path)
+    if expect is not None:
+        shards.check_version(path, expect)
     try:
         preview = prepare_feeds(rows)
     except Exception:
@@ -299,11 +305,12 @@ def write_ranked(rows, path=LISTINGS):
 
     # Stage both files on the destination filesystem. Write failures must
     # propagate, and a partial JSON document must never replace a good feed.
-    path = Path(path)
     store = shards.store_for(path)
     if store is not None:
         # docs/listings.json: the full feed is the per-country shards
         with store.locked(), TemporaryDirectory(dir=path.parent) as tmp:
+            if expect is not None:   # ranking ran unlocked: check again under the write lock
+                shards.check_version(path, expect)
             staged = Path(tmp) / "top_picks.json"
             with staged.open("w", encoding="utf-8") as f:
                 json.dump(preview, f, ensure_ascii=False, separators=(",", ":"))
@@ -311,7 +318,9 @@ def write_ranked(rows, path=LISTINGS):
             store.save(rows)
             staged.replace(path.with_name("top_picks.json"))
         return
-    with TemporaryDirectory(dir=path.parent) as tmp:
+    with shards.locked(path), TemporaryDirectory(dir=path.parent) as tmp:
+        if expect is not None:
+            shards.check_version(path, expect)
         feeds = ((path, rows), (path.with_name("top_picks.json"), preview))
         for dest, data in feeds:
             with (Path(tmp) / dest.name).open("w", encoding="utf-8") as f:

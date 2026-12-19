@@ -63,13 +63,14 @@ def row_line(row):
 
 def split_rows(rows, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
     """Cut one country's rows into consecutive parts under both limits."""
-    parts, part, size = [], [], 2   # "[\n" ... "]\n"
+    # encode_part: "[\n" + rows joined by ",\n" + "\n]\n" = 3 bytes plus each row and its 2-byte separator
+    parts, part, size = [], [], 3
     for row in rows:
         line = row_line(row)
         n = len(line.encode()) + 2  # ",\n"
         if part and (len(part) >= max_rows or size + n > max_bytes):
             parts.append(part)
-            part, size = [], 2
+            part, size = [], 3
         part.append(line)
         size += n
     if part or not parts:
@@ -425,6 +426,27 @@ def store_for(path):
     if (p.parent / "shards").is_dir() or (p.parent / ".listings_mirror.json").exists():
         return Store(p.parent)
     return None
+
+
+class StaleInventory(RuntimeError):
+    """The inventory changed after it was read: saving would discard that write."""
+
+
+def locked(path):
+    """The lock every store save takes, for the inventory at `path` or the directory of a plain file."""
+    return (store_for(path) or Store(Path(path).parent)).locked()
+
+
+def version(path):
+    """Changes whenever anyone publishes the inventory at `path` (or rewrites a plain file)."""
+    store = store_for(path)
+    return store.fingerprint() if store is not None else _stat_key(path)
+
+
+def check_version(path, expect):
+    """Refuse a read-modify-write whose input is no longer what is published."""
+    if version(path) != expect:
+        raise StaleInventory(f"{path} changed after it was read, refusing to overwrite it")
 
 
 def read_json(path, default=None):

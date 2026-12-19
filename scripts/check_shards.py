@@ -80,6 +80,19 @@ class SlugAndSplit(unittest.TestCase):
             self.assertLessEqual(len(shards.encode_part(p)), 10_000)
         self.assertEqual(sum(map(len, parts)), 50)
 
+    def test_rows_exactly_at_the_byte_limit_split_instead_of_failing(self):
+        rows = [{"pad": "x" * 300} for _ in range(3)]
+        exact = len(shards.encode_part([shards.row_line(r) for r in rows]))
+        self.assertEqual(shards.split_rows(rows, max_bytes=exact), [[shards.row_line(r) for r in rows]])
+        for limit in range(exact - 400, exact):   # every boundary one byte short and below
+            parts = shards.split_rows(rows, max_bytes=limit)
+            self.assertGreater(len(parts), 1, limit)
+            for p in parts:
+                self.assertLessEqual(len(shards.encode_part(p)), limit, limit)
+        with tempfile.TemporaryDirectory() as tmp:
+            m = shards.Store(tmp, max_bytes=exact - 1).save([dict(r, cf="X") for r in rows])
+            self.assertEqual([e["rows"] for e in m["shards"]], [2, 1])
+
     def test_one_oversized_row_still_gets_a_part(self):
         parts = shards.split_rows([{"pad": "x" * 500}, {"u": 1}], max_bytes=100)
         self.assertEqual([len(p) for p in parts], [1, 1])
@@ -383,14 +396,163 @@ class BackwardCompat(Tmp):
         self.assertEqual(by_src(got), by_src(rows))
 
 
+class ConcurrentPublication(Tmp):
+    NEW = {"u": "https://example.test/new", "cf": "Thailand", "rg": "R", "tp": "land",
+           "usd": 90_000, "m2": 2000, "lat": 8.05, "lon": 98.3, "r": 10}
+
+    def published(self):
+        return {p.name: p.read_bytes() for p in sorted(self.docs.rglob("*")) if p.is_file()}
+
+    def test_stale_ranked_save_is_refused_before_any_file_changes(self):
+        rows = [row(i, coast_km=0.2) for i in range(40)]
+        rk.write_ranked([dict(r) for r in rows], self.store.legacy)
+        expect = shards.version(self.store.legacy)
+        self.store.save(rows + [self.NEW])        # a concurrent publisher wins the race
+        before = self.published()
+        with self.assertRaises(shards.StaleInventory):
+            rk.write_ranked(rows, self.store.legacy, expect=expect)
+        self.assertEqual(self.published(), before)
+        # a direct edit of the legacy copy is a change too
+        expect = shards.version(self.store.legacy)
+        self.store.legacy.write_text(json.dumps(rows))
+        self.bump(self.store.legacy)
+        with self.assertRaises(shards.StaleInventory):
+            rk.write_ranked(rows, self.store.legacy, expect=expect)
+        self.assertEqual(json.loads(self.store.legacy.read_text()), rows)
+        # plain files: the same refusal
+        plain = self.docs / "plain" / "feed.json"
+        plain.parent.mkdir()
+        plain.write_text("[]")
+        expect = shards.version(plain)
+        plain.write_text("[1]")
+        with self.assertRaises(shards.StaleInventory):
+            rk.write_ranked(rows, plain, expect=expect)
+        self.assertEqual(plain.read_text(), "[1]")
+
+    def test_cleanup_holds_the_lock_so_a_concurrent_publication_survives(self):
+        """Interleave a second publisher right after cleanup has read its input."""
+        import runpy
+        import shutil
+        scripts = self.docs / "scripts"
+        docs = self.docs / "docs"
+        scripts.mkdir()
+        docs.mkdir()
+        shutil.copy(Path(__file__).with_name("clean_listings.py"), scripts)
+        store = shards.Store(docs)
+        rows = [dict(self.NEW, u=f"https://example.test/{i}", usd=50_000 + i) for i in range(20)]
+        store.save(rows)
+        writer = (f"import json, sys; sys.path.insert(0, {str(Path(__file__).parent)!r}); import shards\n"
+                  f"st = shards.Store({str(docs)!r})\n"
+                  "try:\n"
+                  "    with st.locked(blocking=False): print('free', flush=True)\n"
+                  "except BlockingIOError: print('blocked', flush=True)\n"
+                  f"rows = st.load(); rows.append({self.NEW!r}); st.save(rows); print('saved', flush=True)\n")
+        procs, real_read = [], shards.read_json
+
+        def read_then_interleave(path, default=None):
+            got = real_read(path, default)
+            if Path(path).name == "listings.json" and not procs:
+                p = subprocess.Popen([sys.executable, "-c", writer], stdout=subprocess.PIPE, text=True)
+                procs.append((p, p.stdout.readline().strip()))
+                if procs[0][1] == "free":
+                    p.wait(timeout=60)     # the race the lock prevents: the write lands mid-cleanup
+            return got
+
+        try:
+            with open(os.devnull, "w") as quiet, patch.object(shards, "read_json", read_then_interleave), \
+                    patch.object(sys, "stderr", quiet):
+                runpy.run_path(str(scripts / "clean_listings.py"))
+        finally:
+            for p, first in procs:
+                if p.poll() is None and first != "blocked":
+                    p.kill()
+        p, first = procs[0]
+        self.assertEqual(p.wait(timeout=60), 0)
+        p.stdout.close()
+        self.assertEqual(first, "blocked")
+        got = store.load()
+        self.assertEqual(sorted(r["u"] for r in got), sorted([r["u"] for r in rows] + [self.NEW["u"]]))
+        self.assertTrue(all(r.get("code") for r in got if r["u"] != self.NEW["u"]))   # the cleaned rows
+
+
 class ThaiDaily(Tmp):
-    def run_daily(self, offline):
+    def commit(self):
+        """Commit the inventory as it is now: the baseline a daily run compares with."""
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.test"]
+        if not (self.docs / ".git").exists():
+            subprocess.run(["git", "init", "-q"], cwd=self.docs, check=True)
+            (self.docs / ".gitignore").write_text("/listings.json\n/.listings_mirror.json\n/reports/\n")
+        subprocess.run(["git", "add", "-A"], cwd=self.docs, check=True)
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "baseline"], cwd=self.docs, check=True)
+
+    def run_daily(self, offline, argv=("--skip-scrape",), scrape=None):
         import th_daily
+        if not (self.docs / ".git").exists():
+            self.commit()
+        extra = {"scrape_and_merge": scrape} if scrape else {}
         with patch.multiple(th_daily, LIST=str(self.store.legacy), ROOT=str(self.docs),
                             OUT_DIR=str(self.docs / "reports"), MD=str(self.docs / "daily.md"),
-                            LOG=str(self.docs / "log.json"), run=offline), \
-                patch.object(th_daily.sys, "argv", ["th_daily.py", "--skip-scrape"]):
+                            LOG=str(self.docs / "log.json"), run=offline, **extra), \
+                patch.object(th_daily.sys, "argv", ["th_daily.py", *argv]):
             th_daily.main()
+        return json.loads((self.docs / "reports" / f"{th_daily.TODAY}.json").read_text())
+
+    def test_skip_scrape_rerun_keeps_alerts_and_new_listings_from_the_committed_shards(self):
+        import th_daily
+        rows = [row(i, src="src:propertyhub-th", pressure=5, price_drops=[]) for i in range(60)]
+        self.store.save(rows)
+        self.commit()
+        cut = {"date": th_daily.TODAY, "pct": 10}
+        fresh = row(99, src="src:propertyhub-th", pressure=25, first_seen=th_daily.TODAY)
+
+        def merged(name, *args, guard):
+            if name == "propertyhub":   # the morning's merge: one 10% cut and one new listing
+                now = self.store.load()
+                now[0] = dict(now[0], price_drops=[cut], usd=int(now[0]["usd"] * 0.9))
+                self.store.save(now + [fresh])
+                guard.check(0.10)
+            return {"step": name, "status": "ok", "scraped": 1, "held": 1}
+
+        def offline(script, timeout):
+            return True, 0, "offline"
+
+        first = self.run_daily(offline, argv=(), scrape=merged)
+        self.assertEqual([a["url"] for a in first["alerts"]], [rows[0]["u"]])
+        self.assertEqual(first["alerts"][0]["change"], ["price cut 10%"])
+        self.assertEqual([n["url"] for n in first["new"]], [fresh["u"]])
+        # news added: the documented rerun rescoring the same, uncommitted rows
+        again = self.run_daily(offline)
+        self.assertEqual(again["alerts"], first["alerts"])
+        self.assertEqual(again["new"], first["new"])
+        # the working tree was refreshed and is not what is committed
+        self.assertEqual(len(self.store.load()), 61)
+
+    def test_rerun_without_a_readable_baseline_keeps_the_report(self):
+        import th_daily
+        self.store.save([row(i) for i in range(20)])
+        self.commit()
+        (self.docs / "reports").mkdir()
+        report = self.docs / "reports" / f"{th_daily.TODAY}.json"
+        report.write_text('{"alerts": ["kept"]}')
+        manifest = subprocess.check_output(["git", "show", "HEAD:shards/manifest.json"], cwd=self.docs)
+        part = json.loads(manifest)["shards"][0]["path"]
+        subprocess.run(["git", "rm", "-q", "--cached", part], cwd=self.docs, check=True)
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-q", "-m", "x"],
+                       cwd=self.docs, check=True)
+        with self.assertRaisesRegex(SystemExit, "committed Thai baseline"):
+            self.run_daily(lambda script, timeout: (True, 0, "offline"))
+        self.assertEqual(report.read_text(), '{"alerts": ["kept"]}')
+
+    def test_committed_baseline_reads_the_pre_migration_monolith(self):
+        import th_daily
+        rows = [row(i) for i in range(5)] + [row(0, "Japan")]
+        self.store.legacy.write_text(json.dumps(rows))
+        subprocess.run(["git", "init", "-q"], cwd=self.docs, check=True)
+        subprocess.run(["git", "add", "listings.json"], cwd=self.docs, check=True)
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-q", "-m", "x"],
+                       cwd=self.docs, check=True)
+        with patch.multiple(th_daily, LIST=str(self.store.legacy), ROOT=str(self.docs)):
+            self.assertEqual(sorted(th_daily.committed_thai()), sorted(r["u"] for r in rows[:5]))
 
     def test_failed_final_mirror_write_cannot_mask_manifest_loss(self):
         rows = [row(i, src="src:test") for i in range(100)]
@@ -526,6 +688,43 @@ class Migration(Tmp):
         self.store.save([rows[1], rows[1]])
         with self.assertRaisesRegex(SystemExit, "differ"):
             migrate_to_shards.main(["--no-git"], store=self.store)
+
+    def test_delete_retry_keeps_a_local_copy_edited_after_migration(self):
+        rows = [row(0)]
+        self.store.legacy.write_text(json.dumps(rows))
+        migrate_to_shards.main(["--no-git"], store=self.store)
+        edited = rows + [row(1)]
+        self.store.legacy.write_text(json.dumps(edited))
+        self.bump(self.store.legacy)
+        self.assertEqual(self.store.load(), edited)
+        preview = (self.docs / "top_picks.json").read_bytes()
+        with self.assertRaisesRegex(SystemExit, "differs from the published shards"):
+            migrate_to_shards.main(["--no-git", "--delete"], store=self.store)
+        self.assertEqual(json.loads(self.store.legacy.read_text()), edited)
+        self.assertEqual(self.store.load(), edited)
+        self.assertEqual((self.docs / "top_picks.json").read_bytes(), preview)
+        self.store.legacy.write_text("[{")   # an unreadable copy is kept too
+        self.bump(self.store.legacy)
+        with self.assertRaisesRegex(SystemExit, "differs"):
+            migrate_to_shards.main(["--no-git", "--delete"], store=self.store)
+        self.assertEqual(self.store.legacy.read_text(), "[{")
+
+    def test_delete_retry_with_git_keeps_an_edited_copy(self):
+        repo = self.docs / "repo"
+        docs = repo / "docs"
+        docs.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        store = shards.Store(docs)
+        store.legacy.write_text(json.dumps([row(0)]))
+        subprocess.run(["git", "add", "docs/listings.json"], cwd=repo, check=True)
+        migrate_to_shards.main([], store=store)
+        store.legacy.write_text(json.dumps([row(0), row(1)]))
+        with self.assertRaisesRegex(SystemExit, "differs"):
+            migrate_to_shards.main(["--delete"], store=store)
+        self.assertEqual(len(json.loads(store.legacy.read_text())), 2)
+        store.legacy.write_text(json.dumps([row(0)]))
+        migrate_to_shards.main(["--delete"], store=store)
+        self.assertFalse(store.legacy.exists())
 
     def test_failed_git_add_keeps_monolith_tracked(self):
         repo = self.docs / "repo"
