@@ -28,6 +28,11 @@ import json, math, os, re, statistics, sys
 from collections import defaultdict
 from datetime import date, timedelta
 
+if __package__:
+    from . import shards
+else:
+    import shards
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")
 SAVED = os.path.join(ROOT, "docs", "saved_plots.json")
@@ -82,7 +87,7 @@ def discount(h, r):
     return round((1 - now / peak) * 100, 1), cuts
 
 def load(p, default):
-    try: return json.load(open(p))
+    try: return shards.read_json(p)
     except Exception: return default
 
 def main():
@@ -144,7 +149,7 @@ def main():
         why.sort(key=lambda x: -x[0])
         r["pressure"] = min(100, sum(p for p, _ in why))
         r["pressure_why"] = [w for _, w in why]
-    json.dump(d, open(LIST, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(LIST, d, separators=(",", ":"), ensure_ascii=False)
     json.dump(saved, open(SAVED, "w"), ensure_ascii=False, indent=4)
     top = sorted(rows, key=lambda r: -r["pressure"])[:12]
     print(f"Thai pressure score on {len(rows)} listings; {sum(1 for r in rows if r['pressure'] >= 30)} at 30+", file=sys.stderr)

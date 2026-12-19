@@ -13,6 +13,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
+if __package__:
+    from . import shards
+else:
+    import shards
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "ai-repo" / "exports" / "atlas.json"
 OUT = ROOT / "docs" / "atlas.json"
@@ -44,7 +49,7 @@ def main():
         by_id[t["id"]] = rec
         by_name[t["name"].lower()] = rec
 
-    listings = json.loads((ROOT / "docs" / "listings.json").read_text())
+    listings = shards.read_json(ROOT / "docs" / "listings.json")
     countries, missing = {}, []
     for cf in sorted({r.get("cf") for r in listings if r.get("cf")}):
         j = by_id.get(ALIASES.get(cf, "")) or by_name.get(cf.lower())

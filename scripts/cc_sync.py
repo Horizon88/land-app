@@ -17,6 +17,10 @@ from datetime import date, datetime, timedelta
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import command_center as cc
+if __package__:
+    from . import shards
+else:
+    import shards
 from digest import HUNTS
 
 STATE = os.path.join(ROOT, "data", "cc_state.json")
@@ -24,7 +28,7 @@ APP = "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#"
 DRY = "--dry-run" in sys.argv
 
 def load(p, d):
-    try: return json.load(open(p))
+    try: return shards.read_json(p)
     except Exception: return d
 
 def as_date(v):

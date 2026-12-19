@@ -5,8 +5,13 @@ regional median, ski proximity against the 65 JP resorts in ski_resorts.json.
 Japan has no foreign-ownership friction (freehold OK for foreigners).
 """
 import json, math, sys
+if __package__:
+    from . import shards
+    from .scrape_output import read_complete, refuse
+else:
+    import shards
+    from scrape_output import read_complete, refuse
 from collections import Counter
-from scrape_output import read_complete, refuse
 
 raw = read_complete("/tmp/suumo_mountain.json")
 print(f"raw suumo mountain rows: {len(raw)}", file=sys.stderr)
@@ -86,13 +91,13 @@ for r in raw:
         "alpine": True,
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if "src:suumo-mtn" not in (e.get("rb", "") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 if not rows: refuse("no eligible rows to replace the source")
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r", 0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json", "w"), separators=(",", ":"))
+shards.save(merged)
 print(f"merged: {len(rows)} new suumo-mtn rows; total {len(merged)}", file=sys.stderr)
 print("by pref:", Counter(r["rg"] for r in rows).most_common(), file=sys.stderr)

@@ -1,5 +1,9 @@
 """Merge Realtor.com International Pacific listings into listings.json."""
 import json, math, sys, statistics
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/realtor_pacific.json"))
@@ -72,13 +76,13 @@ for r in raw:
 # Merge — strip prior Pacific rows
 PAC_COUNTRIES = {"Fiji","French Polynesia","Vanuatu","New Caledonia","Samoa","Tonga",
                  "Cook Islands","Papua New Guinea","Solomon Islands","Palau"}
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if e.get("cf") not in PAC_COUNTRIES]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.save(merged)
 print(f"merged: {len(rows)} new Pacific rows; total {len(merged)}", file=sys.stderr)
 
 by_cf = Counter(r["cf"] for r in rows)

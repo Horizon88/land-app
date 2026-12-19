@@ -31,16 +31,18 @@ Usage:
   python3 scripts/high_signal_scrape.py --geocode-only [--geocode-lookups 400] [--dry-run]
       (no scraping: pin side-file rows whose town is known and move them into listings.json)
 """
-import argparse, fcntl, html, json, math, os, re, subprocess, sys, tempfile, threading, time
+import argparse, html, json, math, os, re, subprocess, sys, tempfile, threading, time
 from contextlib import contextmanager
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
 if __package__:
+    from . import shards
     from .town_geocode import Geocoder
     from .view_fields import TOWN_PIN, VIEW_CARRY, town_pin
 else:
+    import shards
     from town_geocode import Geocoder
     from view_fields import TOWN_PIN, VIEW_CARRY, town_pin
 
@@ -957,10 +959,7 @@ def promote(listings, nocoords, geocode, deadline=None):
 
 
 def load(path):
-    if not os.path.exists(path):
-        return []
-    with open(path) as f:
-        return json.load(f)
+    return shards.read_json(path, default=[])
 
 
 def write_rows(path, rows, deadline=None):
@@ -994,6 +993,10 @@ def snapshot():
     """Detect both in-place edits and atomic replacements, including file creation."""
     versions = []
     for path in (PATH, NOCOORDS_PATH):
+        store = shards.store_for(path)
+        if store is not None:   # the shards (and the legacy copy) behind docs/listings.json
+            versions.append(store.fingerprint())
+            continue
         try:
             st = os.stat(path)
             versions.append((st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
@@ -1035,16 +1038,19 @@ def publish(listings, nocoords, versions, distances, deadline):
 
         # Serialize the compare-and-replace step across scraper runs. A different
         # writer may not take this lock, so check both versions again under it.
-        lock = os.open(directory, os.O_RDONLY)
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with publish_lock(directory):
             remaining(deadline)
             if snapshot() != versions:
                 raise RuntimeError("listing files changed during merge, retry the scrape")
-            os.replace(main, PATH)
+            shards.replace_file(main, PATH)
             os.replace(side, NOCOORDS_PATH)
-        finally:
-            os.close(lock)
+
+
+@contextmanager
+def publish_lock(directory):
+    """Use the same non-blocking docs lock for the snapshot and publication."""
+    with shards.Store(directory).locked(blocking=False):
+        yield
 
 
 def scrape_all(names, fetcher, ctx):
@@ -1069,8 +1075,11 @@ def scrape_all(names, fetcher, ctx):
 
 def geocode_only(geo, dry_run, distances, deadline, log):
     try:
-        versions = snapshot()
-        listings, nocoords = load(PATH), load(NOCOORDS_PATH)
+        with publish_lock(os.path.dirname(PATH)):
+            versions = snapshot()
+            listings, nocoords = load(PATH), load(NOCOORDS_PATH)
+            if snapshot() != versions:
+                raise RuntimeError("listing files changed during load, retry")
         new_listings, new_nocoords, moved = promote(listings, nocoords, geo.pin, deadline)
         log(f"town pins: {moved} of {len(nocoords)} side-file rows ({geo.requests} Nominatim requests)")
         if moved and not dry_run:
@@ -1127,8 +1136,12 @@ def main(argv=None):
         log(f"scraped {len(names)} portals in {time.time() - t0:.0f}s, {fetcher.count} requests")
 
         remaining(deadline)
-        versions = snapshot()
-        listings = load(PATH)
+        with publish_lock(os.path.dirname(PATH)):
+            versions = snapshot()
+            listings = load(PATH)
+            nocoords = load(NOCOORDS_PATH)
+            if snapshot() != versions:
+                raise RuntimeError("listing files changed during merge, retry the scrape")
         remaining(deadline)
         if cache:
             pins = coord_cache(listings, deadline)
@@ -1136,7 +1149,6 @@ def main(argv=None):
                 key = norm_url(c["u"])
                 if key in cache:
                     c["lat"], c["lon"] = pins.get(key, (None, None))
-        nocoords = load(NOCOORDS_PATH)
         today = time.strftime("%Y-%m-%d")
         new_listings, new_nocoords, report = merge(listings, nocoords, results, today, log, deadline,
                                                    geocode=geo.pin if geo else None)

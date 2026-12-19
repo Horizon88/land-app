@@ -21,7 +21,12 @@ Usage:  python3 scripts/deadlink_check.py [CAP]   (default 1200)
 """
 import json, subprocess, sys, time, urllib.parse
 from datetime import date
-from rank_listings import invalidate_preview
+if __package__:
+    from . import shards
+    from .rank_listings import invalidate_preview
+else:
+    import shards
+    from rank_listings import invalidate_preview
 
 PATH = "/home/user/land-app/docs/listings.json"
 CACHE = "/tmp/deadlink_checked.json"
@@ -78,7 +83,7 @@ def status(url, cfg):
     return "unknown"
 
 def main():
-    d = json.load(open(PATH))
+    d = shards.read_json(PATH)
     try:
         checked = json.load(open(CACHE))
     except Exception:
@@ -116,7 +121,7 @@ def main():
         # The Top Picks preview still lists the pruned rows; drop it before the
         # catalogue changes so the app falls back to the pruned full feed.
         invalidate_preview(PATH)
-        json.dump(d, open(PATH, "w"), separators=(",", ":"))
+        shards.write_json(PATH, d, separators=(",", ":"))
         print(f"PRUNED {before - len(d)} dead listings "
               f"(dead {dead}, alive {alive}, unknown {unknown}); total now {len(d)}", file=sys.stderr)
     else:

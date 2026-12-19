@@ -18,6 +18,10 @@ from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from digest import HUNTS, skipped_urls
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "docs", "recon_feed.json")
@@ -30,7 +34,7 @@ def compact(r, flags, hunts):
             "dom": r.get("days_on_market"), "drop": r.get("total_drop_pct") or None}
 
 def main():
-    d = json.load(open(os.path.join(ROOT, "docs", "listings.json")))
+    d = shards.read_json(os.path.join(ROOT, "docs", "listings.json"))
     picks = json.load(open(os.path.join(ROOT, "docs", "saved_plots.json")))
     skip = skipped_urls()
     latest = max((r.get("first_seen") or "" for r in d), default="")

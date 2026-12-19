@@ -6,6 +6,10 @@ median, living size and staleness; carries beds/baths/living area/lot/year.
 All rows get rg='Massachusetts' so the app's Massachusetts tab can scope them.
 """
 import json, math, statistics, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 RAW = "/tmp/redfin_ma.json"
@@ -25,7 +29,7 @@ def hav(a,b,c,d):
     h=math.sin(dl/2)**2+math.cos(math.radians(a))*math.cos(math.radians(c))*math.sin(dlo/2)**2
     return 2*R*math.asin(math.sqrt(h))
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 existing = [e for e in existing if "src:redfin-ma" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 
@@ -100,6 +104,6 @@ for r in raw:
 
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 print(f"merged: {len(rows)} redfin-ma rows {dict(Counter(r['tp'] for r in rows))}; total {len(merged)}", file=sys.stderr)
 print(f"median home $/sqft: {round(med_ppsf)} · waterfront homes: {sum(1 for r in rows if r['tp']=='house' and r['coast_km']<=0.2)}", file=sys.stderr)

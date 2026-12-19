@@ -20,8 +20,9 @@ git checkout -B "$BRANCH" "origin/$BRANCH" -q 2>/dev/null || git checkout "$BRAN
 
 # snapshot current URL set so we can measure genuine net-new
 python3 - <<'PY'
-import json
-d=json.load(open('docs/listings.json'))
+import json, sys
+sys.path.insert(0, 'scripts'); import shards
+d=shards.load()
 json.dump([r.get('u') for r in d], open('/tmp/pre_refresh_urls.json','w'))
 print('snapshot', len(d))
 PY
@@ -53,8 +54,9 @@ python3 scripts/clean_listings.py 2>>/tmp/hr.log || true
 # and would otherwise fool the gate into committing noise hourly. Only count
 # net-new from the stable-URL sources (fazwaz / propertyhub / thailand-property).
 NEW=$(python3 - <<'PY'
-import json
-d=json.load(open('docs/listings.json'))
+import json, sys
+sys.path.insert(0, 'scripts'); import shards
+d=shards.load()
 pre=set(json.load(open('/tmp/pre_refresh_urls.json')))
 new=[r for r in d if r.get('cf')=='Thailand'
      and r.get('u') not in pre
@@ -79,7 +81,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 else
   # no net-new listings — discard any incidental churn so the tree stays clean
   git checkout -- docs/ 2>/dev/null || true
-  rm -f docs/top_picks.json   # untracked preview of the discarded feed; the app falls back to listings.json
+  git clean -fdq -- docs/shards 2>/dev/null || true   # shards of a country new in the discarded feed
+  python3 scripts/shards.py materialize >/dev/null 2>&1 || true   # local docs/listings.json copy back in step
   log "no net-new listings — no commit"
 fi
 exit 0

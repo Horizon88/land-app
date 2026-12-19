@@ -1,5 +1,9 @@
 """Merge USA LandWatch scrape into listings.json. Apply ski + size bonuses."""
 import json, math, statistics, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 
 raw = json.load(open("/tmp/usa_landsearch.json"))
 print(f"raw USA rows: {len(raw)}", file=sys.stderr)
@@ -93,13 +97,13 @@ for r in raw:
     })
 
 # Merge: strip prior cf=USA rows (idempotent)
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if e.get("cf") != "USA"]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.save(merged)
 print(f"merged: {len(rows)} new USA rows; total {len(merged)}", file=sys.stderr)
 
 # Top USA

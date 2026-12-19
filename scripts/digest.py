@@ -13,6 +13,10 @@ Usage: python3 scripts/digest.py [--since YYYY-MM-DD] [--no-issue]
 """
 import hashlib, json, os, re, sys, urllib.request
 from datetime import date, timedelta
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LIST = os.path.join(ROOT, "docs", "listings.json")
@@ -171,7 +175,7 @@ def rank_changes(rows, previous):
 
 
 def build(since, today, state=None):
-    d = json.load(open(LIST))
+    d = shards.read_json(LIST)
     skip = skipped_urls()
     live = [r for r in d if r.get("u") not in skip and not r.get("deal")]
     new = {r["u"] for r in live if (r.get("first_seen") or "") > since}

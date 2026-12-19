@@ -19,6 +19,8 @@ seller sells, the buyer buys the LAND at the land office, or a registered lease,
    `python3 -m pip install --break-system-packages -q numpy pillow scipy`.
 
 2. **Run** `python3 scripts/th_daily.py` (about 20-30 minutes; FazWaz uses the relay's browser).
+   It materializes the local copy, checks the published inventory after each step and
+   rebuilds Top Picks on recovery. If the daily script exits nonzero, stop before staging.
    It refreshes four sources (PropertyHub, FazWaz south, Dot Property, BAM), reports Thailand-Property
    as off, refuses any merge that would lose rows, runs clean / history / company lookups / the
    pressure score, and writes `docs/th_daily.md` plus `data/th_daily/<date>.json`.
@@ -62,7 +64,8 @@ seller sells, the buyer buys the LAND at the land office, or a registered lease,
    {id: "th-<CODE>", url, note: "Distressed Thai find", who: "", at: now ISO, status: "added",
    reply: one or two plain sentences, app_url: "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#<CODE>"}.
 
-5. **Save.** `git add docs data && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "Thai distressed YYYY-MM-DD"`,
+5. **Save.** Only after the daily script succeeds, run
+   `git add docs data && git -c user.name=Horizon88 -c user.email=Horizon88@users.noreply.github.com commit -m "Thai distressed YYYY-MM-DD"`,
    `git pull --rebase origin main`, `git push origin main`. Never open pull requests. Retry a
    failed push twice; if it still fails, say so.
 

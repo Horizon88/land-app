@@ -15,6 +15,10 @@ Rows get mt_parcel {id, acres, parcels, card, match}, mt_vert, mt_ski, mt_north,
 Parcel outlines for the top 150 go to docs/mt_parcels.geojson.
 """
 import json, math, os, subprocess, sys, time, urllib.parse
+if __package__:
+    from . import shards
+else:
+    import shards
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terrain
@@ -76,7 +80,7 @@ def measure(r):
     return res
 
 def apply(cache):
-    d = json.load(open(PATH)); n = 0; feats = []
+    d = shards.read_json(PATH); n = 0; feats = []
     for r in d:
         for k in ("mt_parcel", "mt_vert", "mt_ski", "mt_north", "mt_relief3", "mt_score"): r.pop(k, None)
         if r.get("perks"): r["perks"] = [p for p in r["perks"] if not p.startswith("⛰ parcel")]
@@ -90,7 +94,7 @@ def apply(cache):
         n += 1
         feats.append((c["score"], {"type": "Feature", "geometry": c["geom"], "properties": {"code": r.get("code"), "name": r.get("name"), "usd": r.get("usd"),
                      "score": c["score"], "vert": t["vert"], "ski": t["ski"], "north": t["north"], "parcel": pc.get("id"), "match": pc["match"], "url": r.get("u")}}))
-    json.dump(d, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(PATH, d, separators=(",", ":"), ensure_ascii=False)
     feats.sort(key=lambda x: -x[0])
     json.dump({"type": "FeatureCollection", "features": [f for _, f in feats[:150]]}, open(GEO, "w"), separators=(",", ":"))
     print(f"mt-parcels: wrote terrain for {n} listings; top 150 outlines in docs/mt_parcels.geojson", file=sys.stderr)
@@ -98,7 +102,7 @@ def apply(cache):
 def main():
     cache = json.load(open(OUT)) if os.path.exists(OUT) else {}
     if "--apply" not in sys.argv:
-        rows = [r for r in json.load(open(PATH)) if in_mt(r) and (r.get("ac") or 0) >= 10 and r.get("u")]
+        rows = [r for r in shards.read_json(PATH) if in_mt(r) and (r.get("ac") or 0) >= 10 and r.get("u")]
         todo = [r for r in rows if r["u"] not in cache or cache[r["u"]].get("lat") != r["lat"]]
         print(f"mt-parcels: {len(rows)} Montana listings with 10+ acres, {len(todo)} to measure", file=sys.stderr)
         with ThreadPoolExecutor(max_workers=6) as ex:

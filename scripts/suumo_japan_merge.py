@@ -5,6 +5,10 @@ suumo-mtn rows) so they gain address-level coordinates; codes and archives
 are keyed by URL, so they carry over unchanged.
 """
 import json, math, re, statistics, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 RAW = "/tmp/suumo_japan.json"
@@ -39,7 +43,7 @@ FOREIGN_NOTE = ("Japan: foreigners can buy land and property freehold with no re
                 "requirement. Budget ~7-10% for acquisition tax, registration and agent fees; "
                 "property tax ~1.4%/yr of the assessed value.")
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 raw_urls = {r["url"] for r in raw}
 replaced = sum(1 for e in existing if e.get("u") in raw_urls)
 existing = [e for e in existing if e.get("u") not in raw_urls]
@@ -99,7 +103,7 @@ for r in raw:
 
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 print(f"merged: {len(rows)} suumo-jp rows {dict(Counter(r['tp'] for r in rows))} "
       f"({replaced} older rows upgraded); total {len(merged)}", file=sys.stderr)
 print("Japan by prefecture (top):", Counter(r['rg'] for r in rows).most_common(10), file=sys.stderr)

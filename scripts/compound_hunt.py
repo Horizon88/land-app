@@ -16,8 +16,12 @@ Emits:
   Prints ranked table to stdout
 """
 import json, math, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 
-d = json.load(open('/home/user/land-app/docs/listings.json'))
+d = shards.load()
 
 # Elite resorts: name → (annual_snow_inches, tier)
 ELITE_SKI = {

@@ -80,7 +80,7 @@ jobs:
         continue-on-error: true
 
       - name: Sea views for new listings
-        run: python3 scripts/viewshed.py --missing docs/listings.json
+        run: python3 scripts/viewshed.py --missing docs/listings.json   # the shards, through scripts/shards.py
         continue-on-error: true
 
       - name: Cat-ski scoring for Alaska parcels

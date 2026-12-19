@@ -8,6 +8,10 @@ restriction note.
 """
 import json, math, re, statistics, sys
 from collections import Counter
+if __package__:
+    from . import shards
+else:
+    import shards
 
 RAW = "/tmp/chavesnamao.json"
 PATH = "/home/user/land-app/docs/listings.json"
@@ -35,7 +39,7 @@ NOTE_FARM = ("Brazil RURAL land: foreign ownership is CAPPED by Law 5.709/71 —
 PREMIUM = re.compile(r'jurere|campeche|praia|jardim|ponta|lagoa|santinho|ingleses|'
                      r'canasvieiras|rosa|mole|joaquina|brava|estaleiro', re.I)
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 raw_urls = {r["url"] for r in raw}
 # additive: drop only the rows we're about to re-add (same URLs); keep other regions
 existing = [e for e in existing if e.get("u") not in raw_urls]
@@ -104,6 +108,6 @@ def build(r):
 rows = [x for x in (build(r) for r in raw) if x]
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 print(f"merged: {len(rows)} chavesnamao rows; total {len(merged)}", file=sys.stderr)
 print("by region:", Counter(r["rg"] for r in rows).most_common(12), file=sys.stderr)

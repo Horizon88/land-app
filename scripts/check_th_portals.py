@@ -13,7 +13,7 @@ portal geo duplicates; zlib-wrapped and raw deflate. Round 3: pages that cannot 
 partial; the shared docs/ publication lock; verified unit prices across failed rechecks and changed prices;
 trickling bodies and stuck workers cut off at the budget; geo check on refreshed prices; file mode kept.
 """
-import argparse, gzip, io, json, os, sys, tempfile, time
+import argparse, gzip, io, json, os, subprocess, sys, tempfile, time
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -841,6 +841,35 @@ def merge_probe(*a):
 with patch.object(t, "merge_listings", merge_probe), redirect_stdout(io.StringIO()):
     t.main(argv5)
 check("Lock: high_signal's non-blocking docs/ lock fails while we merge and replace", held_during == [True], held_during)
+
+# A child with a hard deadline catches regressions to a blocking flock without
+# hanging the suite. Probe the initial sharded read and publication separately.
+with tempfile.TemporaryDirectory() as work:
+    inventory = t.shards.Store(work)
+    manifest = inventory.save([other])
+    inventory.legacy.unlink()
+    probe = """
+import sys
+import th_portals_scrape as t
+t.CACHE_DIR, path, op = sys.argv[1:]
+t.PUBLISH_LOCK_WAIT = 0
+if op == 'read':
+    t.load_json(path, list)
+else:
+    with t.merge_lock(path, wait=0):
+        t.write_json_atomic(path, [])
+"""
+    with inventory.locked():
+        for op in ("read", "publish"):
+            result = subprocess.run([sys.executable, "-c", probe, t.CACHE_DIR, str(inventory.legacy), op],
+                                    cwd=HERE, timeout=5, capture_output=True, text=True)
+            check(f"Lock: sharded {op} respects zero wait", result.returncode != 0
+                  and "stayed locked" in result.stderr and not inventory.legacy.exists()
+                  and inventory.manifest() == manifest, result.stderr.strip())
+    with t.merge_lock(inventory.legacy, wait=0):
+        base = t.load_json(inventory.legacy, list)
+        t.write_json_atomic(inventory.legacy, base + [rival], expect=t.file_sig(inventory.legacy))
+    check("Lock: nested shard read and publish reuse the directory lock", inventory.load() == [other, rival])
 
 # 3. Verified unit prices survive a failed recheck; a changed price is rechecked before it is published.
 held_pr = dict(mk("teedin108_th", 4151047, U4, lat=13.078944, lon=101.030823, usd=round(103_250_000 / 36), m2=47200),

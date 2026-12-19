@@ -5,8 +5,13 @@ and the foreign-ownership note. Region = parish (Grenada) or state (Brazil)
 parsed from the address.
 """
 import json, math, re, statistics, sys
+if __package__:
+    from . import shards
+    from .scrape_output import read_complete, refuse
+else:
+    import shards
+    from scrape_output import read_complete, refuse
 from collections import Counter
-from scrape_output import read_complete, refuse
 
 RAW = "/tmp/realtor_intl.json"
 PATH = "/home/user/land-app/docs/listings.json"
@@ -58,7 +63,7 @@ def sea_view(addr):
 raw = read_complete(RAW)
 print(f"raw realtor-intl rows: {len(raw)}", file=sys.stderr)
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 existing = [e for e in existing if "src:realtor-intl" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 
@@ -104,6 +109,6 @@ for r in raw:
 if not rows: refuse("no eligible rows to replace the source")
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 print(f"merged: {len(rows)} realtor-intl rows; total {len(merged)}", file=sys.stderr)
 print("by country/region:", Counter((r["cf"],r["rg"]) for r in rows).most_common(), file=sys.stderr)
