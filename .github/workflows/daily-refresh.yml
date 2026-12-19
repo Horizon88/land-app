@@ -59,8 +59,10 @@ jobs:
         run: python3 scripts/landwatch_ak.py
         continue-on-error: true
 
-      - name: Cyprus houses and villas (top priority; exits 2 and keeps the old rows on a partial scrape)
-        run: python3 scripts/cyprus_apits.py
+      # A full pass is ~185 pages (~17 min); the script's 9-minute default suits hourly runs and
+      # upserts only, so this daily run gets the budget to finish and prune delisted rows.
+      - name: Cyprus houses and villas (top priority; exits 2 and keeps the old rows on a failed search)
+        run: python3 scripts/cyprus_apits.py --max-minutes 30
         continue-on-error: true
 
       - name: Georgia houses and plots (geplace country-wide; ski rows near Gudauri, Bakuriani, Mestia, Goderdzi; exits 2 and keeps the old rows on a partial scrape)

@@ -23,11 +23,16 @@ NOT_FOUND = ""
 
 class Site:
     """search path -> list of pages (each a list of card html); past the end: Page not found."""
-    def __init__(self, searches, fail=()):
-        self.searches, self.fail, self.calls = searches, set(fail), []
+    def __init__(self, searches, fail=(), seconds=0):
+        self.searches, self.fail, self.calls, self.seconds, self.now = searches, set(fail), [], seconds, 0.0
 
-    def get(self, url):
+    def clock(self):
+        return self.now
+
+    def get(self, url, deadline=None):
+        if deadline is not None: assert self.now < deadline, "request started past the deadline"
         self.calls.append(url)
+        self.now += self.seconds
         path, _, n = url[len(cy.BASE):].partition("/propperpage/90/page/")
         if path in self.fail: return None
         pages = self.searches.get(path, [])
@@ -58,11 +63,11 @@ class CyprusTest(unittest.TestCase):
         self.path.write_text(json.dumps([self.other] + rows))
 
     def run_site(self, site, code=None, **kw):
-        with patch.multiple(cy, PATH=str(self.path), get=site.get), patch.object(cy.time, "sleep"), \
+        with patch.multiple(cy, PATH=str(self.path), get=site.get, clock=site.clock), patch.object(cy.time, "sleep"), \
                 patch.object(cy.subprocess, "run") as run:
             if code is None:
                 cy.main(**kw)
-                run.assert_called_once()
+                if not kw.get("dry_run"): run.assert_called_once()
             else:
                 with self.assertRaises(SystemExit) as e: cy.main(**kw)
                 self.assertEqual(e.exception.code, code)
@@ -85,8 +90,8 @@ class CyprusTest(unittest.TestCase):
         self.assertIn(f"{cy.BASE}/property/cyprus/propperpage/90/page/3", site.calls)   # read to the end
 
     def test_failed_search_keeps_its_rows(self):
-        old_land = {"u": f"{cy.BASE}/property/details/ap999/x", "rb": cy.SRC, "tp": "land", "t": "land"}
-        old_villa = {"u": f"{cy.BASE}/property/details/ap998/x", "rb": cy.SRC + "+view", "tp": "villa", "t": "villa",
+        old_land = {"cf": "Cyprus", "u": f"{cy.BASE}/property/details/ap999/x", "rb": cy.SRC, "tp": "land", "t": "land"}
+        old_villa = {"cf": "Cyprus", "u": f"{cy.BASE}/property/details/ap998/x", "rb": cy.SRC + "+view", "tp": "villa", "t": "villa",
                      "lat": 34.77, "lon": 32.4}
         self.write([old_land, old_villa])
         rows = self.run_site(Site(standard(), fail={"/property/cyprus"}), code=2)
@@ -131,25 +136,103 @@ class CyprusTest(unittest.TestCase):
                 self.assertEqual(self.path.read_bytes(), before)
 
     def test_carry_and_floor(self):
-        old = {"u": f"{cy.BASE}/property/details/ap1/1-for-sale", "rb": cy.SRC, "tp": "villa", "t": "villa",
+        old = {"cf": "Cyprus", "u": f"{cy.BASE}/property/details/ap1/1-for-sale", "rb": cy.SRC, "tp": "villa", "t": "villa",
                "lat": 34.77, "lon": 32.4, "view_score": 80, "first_seen": "2026-01-01"}
         self.write([old])
         rows = self.run_site(Site(standard()))
         self.assertEqual((rows["ap1"]["view_score"], rows["ap1"]["first_seen"]), (80, "2026-01-01"))
-        # 20 held townhouses, 3 found: the townhouse search keeps its rows, the rest merge
-        held = [{"u": f"{cy.BASE}/property/details/ap{900 + i}/x", "rb": cy.SRC, "tp": "house", "t": "townhouse"}
+        # 20 held townhouses, 3 found: the townhouse search keeps its rows and only upserts, the rest merge
+        held = [{"cf": "Cyprus", "u": f"{cy.BASE}/property/details/ap{900 + i}/x", "rb": cy.SRC, "tp": "house", "t": "townhouse"}
                 for i in range(20)]
         self.write(held)
         rows = self.run_site(Site(standard()), code=2)
-        self.assertEqual(sum(1 for r in rows.values() if r["t"] == "townhouse"), 20)
+        self.assertEqual(sum(1 for r in rows.values() if r["t"] == "townhouse"), 23)
         self.assertEqual(sum(1 for r in rows.values() if r["tp"] == "land"), 4)
 
     def test_page_limit_and_total_failure(self):
         before = self.path.read_bytes()
         self.run_site(Site(standard(), fail=set(standard())), code=2)
         self.assertEqual(self.path.read_bytes(), before)
-        rows = self.run_site(Site(standard()), code=2, max_pages=1)   # every search stopped early
-        self.assertEqual(rows, {})
+        site = Site(standard())
+        rows = self.run_site(site, code=2, max_pages=1)   # every search stopped early: page 1 upserted
+        self.assertEqual(len(site.calls), 4)
+        self.assertEqual(sum(1 for r in rows.values() if r["tp"] == "villa"), 90)
+        self.assertEqual(sum(1 for r in rows.values() if r["tp"] == "land"), 3)
+
+    def held_villas(self, n=50):
+        return [{"cf": "Cyprus", "u": f"{cy.BASE}/property/details/ap{5000 + i}/x", "rb": cy.SRC, "tp": "villa", "t": "villa",
+                 "lat": 34.0, "lon": 33.0} for i in range(n)]
+
+    def test_budget_cutoff_upserts_without_deleting(self):
+        held = self.held_villas()
+        land = {"cf": "Cyprus", "u": f"{cy.BASE}/property/details/ap999/x", "rb": cy.SRC, "tp": "land", "t": "land"}
+        self.write(held + [land])
+        site = Site(standard(), seconds=60)
+        rows = self.run_site(site, max_minutes=1.5)        # a time stop is healthy: exit 0
+        self.assertEqual(site.calls, [f"{cy.BASE}/property/cyprus/villa/propperpage/90/page/{n}" for n in (1, 2)])
+        for r in held + [land]: self.assertIn(r["u"].split("/")[5], rows)    # nothing unseen is dropped
+        self.assertEqual(sum(1 for r in rows.values() if r["tp"] == "villa"), 150)
+
+    def test_partial_refreshes_owned_rows_and_respects_others(self):
+        old = self.run_site(Site(standard()))
+        self.assertEqual(old["ap200"]["t"], "house")
+        searches = standard()
+        villa = searches[cy.TYPES["villa"][0]]
+        villa[0][0] = card(1, "3 Bed Villa for sale", eur="250,000")
+        villa[0].append(card(200, "House for sale"))          # held by the houses search
+        rows = self.run_site(Site(searches), limit=50)
+        self.assertEqual(rows["ap1"]["lp"], "250000")          # refreshed in place
+        self.assertEqual(rows["ap200"]["t"], "house")          # not claimed by the partial villa search
+        self.assertEqual(set(rows), set(old))                  # no row lost
+
+    def test_limit_stops_all_searches(self):
+        site = Site(standard())
+        rows = self.run_site(site, limit=90)
+        self.assertEqual(len(site.calls), 1)
+        self.assertEqual(len(rows), 90)
+
+    def test_dry_run_writes_nothing(self):
+        before = self.path.read_bytes()
+        self.run_site(Site(standard()), dry_run=True)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_merge_refuses_big_loss(self):
+        d = self.held_villas(20)
+        before = list(d)
+        # the floor downgrades a short complete search, so force the last guard with a lossy to_rows
+        with patch.object(cy, "to_rows", return_value=[]), self.assertRaises(ValueError):
+            cy.merge(d, {}, {"villa": {f"AP{5000 + i}": {"u": d[i]["u"]} for i in range(5)}})
+        self.assertEqual(d, before)
+        new = cy.cards(page([card(1, "Villa for sale")]), "villa", "villa")[0][0]
+        out, kept, _, downgraded = cy.merge(d, {"villa": {"AP1": new}}, {})
+        self.assertEqual((len(out), len(kept), downgraded), (1, 20, ["villa"]))   # upserted, nothing lost
+
+class GetTest(unittest.TestCase):
+    def test_timeout_capped_by_budget(self):
+        reply = CompletedProcess([], 0, "<html>Page not found</html>\n404")
+        with patch.object(cy, "clock", return_value=100.0), \
+                patch.object(cy.subprocess, "run", return_value=reply) as run:
+            self.assertEqual(cy.get("u", deadline=130.0), "")
+            argv = run.call_args[0][0]
+            self.assertEqual(argv[argv.index("-m") + 1], "30")
+            self.assertEqual(argv[argv.index("--connect-timeout") + 1], "15")
+            with self.assertRaises(cy.Budget): cy.get("u", deadline=103.0)
+            self.assertEqual(run.call_count, 1)
+
+    def test_no_retry_past_budget(self):
+        with patch.object(cy, "clock", return_value=100.0), patch.object(cy.time, "sleep") as sleep, \
+                patch.object(cy.subprocess, "run", return_value=CompletedProcess([], 28, "\n000")):
+            with self.assertRaises(cy.Budget): cy.get("u", deadline=105.0)
+            sleep.assert_not_called()
+
+    def test_cli(self):
+        with patch.object(cy, "main") as main:
+            cy.cli(["7"])
+            self.assertEqual(main.call_args[0][:4], (7, cy.MAX_MINUTES, None, list(cy.TYPES)))
+            cy.cli(["--max-pages", "3", "--max-minutes", "1", "--limit", "10", "--types", "land", "--dry-run"])
+            self.assertEqual(main.call_args[0][:5], (3, 1.0, 10, ["land"], True))
+            for bad in (["--max-minutes", "0"], ["--types", "flat"], ["--limit", "0"]):
+                with self.assertRaises(SystemExit), patch("sys.stderr"): cy.cli(bad)
 
 if __name__ == "__main__":
     unittest.main()
