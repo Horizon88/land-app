@@ -9,6 +9,10 @@ import json, math, re, statistics, sys
 from datetime import date, datetime
 from collections import Counter
 from pathlib import Path
+if __package__:
+    from . import shards
+else:
+    import shards
 
 PATH = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 raw = json.load(open("/tmp/dotproperty.json"))
@@ -52,7 +56,7 @@ def dom_from(s):
         except Exception: return None
     return None
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 # spatial+price index of existing Thai rows for dedup
 th_exist = [(e["lat"], e["lon"], e.get("usd") or 0) for e in existing
             if e.get("cf") == "Thailand" and e.get("lat") and e.get("usd")
@@ -130,6 +134,6 @@ existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 print(f"merged: {len(rows)} new DotProperty rows ({dup} dropped as FazWaz dupes); total {len(merged)}", file=sys.stderr)
 print("by province:", Counter(r["rg"] for r in rows).most_common(), file=sys.stderr)

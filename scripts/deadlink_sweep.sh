@@ -16,18 +16,21 @@ log(){ echo "[$(date -u +%H:%M:%S)] $*" >&2; }
 git fetch origin "$BRANCH" -q 2>/dev/null || true
 git checkout -B "$BRANCH" "origin/$BRANCH" -q 2>/dev/null || git checkout "$BRANCH" -q 2>/dev/null || true
 
-before=$(python3 -c "import json;print(len(json.load(open('docs/listings.json'))))")
+count(){ python3 -c "import sys;sys.path.insert(0,'scripts');import shards;print(shards.STORE.manifest()['total'] if shards.STORE.source()=='shards' else len(shards.load()))"; }
+before=$(count)
 log "sweeping up to $CAP rows for dead links…"
-# A prune changes listings.json but not the untracked Top Picks preview; drop
-# the preview up front so neither branch below can leave pruned rows in it.
+# A prune changes the shards but not the Top Picks preview; drop the preview up
+# front so neither branch below can leave pruned rows in it, and rebuild it
+# (with the ranks) before a commit.
 rm -f docs/top_picks.json
 OUT=$(python3 scripts/deadlink_check.py "$CAP" 2>&1); echo "$OUT" >&2
-after=$(python3 -c "import json;print(len(json.load(open('docs/listings.json'))))")
+after=$(count)
 pruned=$(( before - after ))
 log "pruned $pruned dead listings ($before -> $after)"
 
-if [ "$pruned" -gt 0 ] && ! git diff --quiet -- docs/listings.json; then
-  git add docs/listings.json
+if [ "$pruned" -gt 0 ] && ! git diff --quiet -- docs/shards; then
+  python3 scripts/rank_listings.py || true
+  git add docs/shards docs/top_picks.json
   git commit -q -m "Dead-link sweep: pruned $pruned expired listings
 
 Automated across SUUMO + Thai portals (removed only definitive 404 /
@@ -37,7 +40,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   for i in 1 2 3 4; do git push -u origin "$BRANCH" -q && { log "pushed (-$pruned)"; break; }; sleep $((2**i)); done
 else
   git checkout -- docs/ 2>/dev/null || true
-  rm -f docs/top_picks.json   # untracked preview of the discarded feed; the app falls back to listings.json
+  python3 scripts/shards.py materialize >/dev/null 2>&1 || true   # local docs/listings.json copy back in step
   log "nothing pruned — no commit"
 fi
 exit 0

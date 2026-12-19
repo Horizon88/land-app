@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.email "noreply@anthropic.com"
           git config user.name "Claude"
-          git add data/history.json docs/listings.json docs/regulatory_watch.json 2>/dev/null || true
+          git add data/history.json docs/shards docs/top_picks.json docs/regulatory_watch.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "weekly snapshot: age + price-drop tracking $(date -u +%Y-%m-%d)"
             git push origin HEAD:${{ github.ref_name }}

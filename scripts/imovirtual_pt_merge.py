@@ -5,6 +5,10 @@ too, no Golden Visa required (though Golden Visa now excludes residential
 real estate as of 2024). Score 0 (unusually foreigner-friendly).
 """
 import json, math, sys, statistics
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 raw = json.load(open("/tmp/imovirtual_pt.json"))
@@ -98,13 +102,13 @@ for r in raw:
         "foreign_note": "Portugal: freehold for anyone; Golden Visa no longer covers residential real estate (post-2024).",
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if e.get("cf") != "Portugal" and "src:imovirtual-pt" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.save(merged)
 print(f"merged: {len(rows)} new PT rows; total {len(merged)}", file=sys.stderr)
 
 top = sorted(rows, key=lambda r: r.get("r",0), reverse=True)[:10]

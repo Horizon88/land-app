@@ -45,7 +45,7 @@ shows comes from JSON files in `docs/`, refreshed by the Python scripts in `scri
 
 ## How listings get filtered
 
-1. **Scrape** list pages per source (`scripts/*_scrape.py`), then **merge** into `docs/listings.json` (`*_merge.py`).
+1. **Scrape** list pages per source (`scripts/*_scrape.py`), then **merge** into the per-country shards in `docs/shards/` (`*_merge.py`, through `scripts/shards.py`; tests: `python scripts/check_shards.py`).
 2. **Geo enrichment** (`scripts/geo_enrich.py`): real distance to the sea (Japan) and to lakes (Austria), from Natural Earth plus hand-drawn lake axes.
 3. **Quality gate** (`scripts/quality_gate.py`): Japan and Austria listings stay only if they're near the sea, a ski lift or a lake (or are Tokyo / Vienna apartments). Everything else goes to `data/raw/*.json.gz`.
 4. **Detail checks** (`scripts/detail_enrich.py`): for the candidates that pass, the listing's own page is read for deal-killers (leasehold, unbuildable zone, farmland, can't-rebuild, no road, Grünland, Baurecht), warnings and perks (onsen rights, sea / Fuji / lake views, ski-in), plus photos. Cached in `data/detail_cache.json`.
@@ -67,7 +67,7 @@ Each source scores on its own scale (`r`: USA median ~31, Thailand ~53, Cyprus a
 - **Penalties**: no price, no pin, no area, estimated area, approximate pin, no photos, foreign ownership restricted, listing warnings, deal-killers.
 - **Tiers**: `strong` = strong on 2+ dimensions, no deal-killer, score ≥ 60. `top` = the best gated rows per country (0.5% of the market, at least 10, at most 25 per region, duplicates dropped), so every market contributes. Otherwise `standard`, or `weak` below 25 or when blocked.
 
-All weights and limits sit in `WEIGHTS` and the constants at the top of the script. `python scripts/rank_listings.py --report` prints tier counts per country without writing. The app opens on **⭐ Top Picks** (the `top` tier, interleaved by country); **All listings** loads the full feed. A cleanup run also writes `docs/top_picks.json` (top + strong rows, compact fields) for a fast first paint; it is gitignored, and the app falls back to `listings.json` (and to the in-browser Gems engine when rows have no rank fields). The digest leads with new or improved Top Picks and keeps a small rank snapshot in `data/digest_state.json`. Tests: `python scripts/check_rank_listings.py`.
+All weights and limits sit in `WEIGHTS` and the constants at the top of the script. `python scripts/rank_listings.py --report` prints tier counts per country without writing. The app opens on **⭐ Top Picks** (the `top` tier, interleaved by country); **All listings** loads the full feed. A cleanup run also writes `docs/top_picks.json` (every top row plus strong rows, at most 5,000, compact fields) for a fast first paint; it is committed. The app then fetches only the country shards the view needs (selected countries, narrowed by the tax tier) from `docs/shards/manifest.json`, falls back to a single `listings.json` on deployments without shards, (and to the in-browser Gems engine when rows have no rank fields). The digest leads with new or improved Top Picks and keeps a small rank snapshot in `data/digest_state.json`. Tests: `python scripts/check_rank_listings.py`.
 
 ## Refreshing
 
@@ -88,7 +88,7 @@ Scrapers that hit bot-protected sites go through a small Cloudflare Worker relay
 
 | Path | What |
 |---|---|
-| `docs/` | The app (`index.html`) and its data: `listings.json`, `archived.json`, `reviews.json`, `prefs.json`, `saved_plots.json`, plans |
+| `docs/` | The app (`index.html`) and its data: `shards/` (per-country listings + `manifest.json`), `top_picks.json`, `archived.json`, `reviews.json`, `prefs.json`, `saved_plots.json`, plans |
 | `scripts/` | Scrapers, merges, enrichment, gate, cleaner, refresh jobs; `scripts/geo/` coastline + lake point sets |
 | `data/` | Raw archives, detail-page cache, history |
 | `browser_ext/` | Chrome extension to capture listings from Facebook groups, BAM and Thailand's DOL map |

@@ -9,6 +9,10 @@ for commercial. −20 like other lease-only jurisdictions.
 """
 import json, math, statistics, sys
 from collections import Counter
+if __package__:
+    from . import shards
+else:
+    import shards
 
 raw = json.load(open("/tmp/fazwaz_id.json"))
 print(f"raw FazWaz ID: {len(raw)}", file=sys.stderr)
@@ -116,12 +120,12 @@ for r in raw:
         "viewpoints": vp_hits or None,
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if "src:fazwaz-id" not in (e.get("rb", "") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r", 0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json", "w"), separators=(",", ":"))
+shards.save(merged)
 print(f"merged: {len(rows)} new Indonesia rows; total {len(merged)}", file=sys.stderr)
 print("by region:", Counter(r["rg"] for r in rows).most_common(), file=sys.stderr)

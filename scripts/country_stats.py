@@ -16,6 +16,10 @@ Usage: python3 scripts/country_stats.py   (climate cached in scripts/geo/climate
 """
 import csv, io, json, os, statistics, subprocess, sys, time, urllib.request
 from collections import defaultdict
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.path.join(ROOT, "scripts", "geo", "climate_cache.json")
@@ -328,7 +332,7 @@ def climate(lat, lon, cache, years=10):
     return out
 
 def main():
-    d = json.load(open(os.path.join(ROOT, "docs", "listings.json"))) + \
+    d = shards.read_json(os.path.join(ROOT, "docs", "listings.json")) + \
         json.load(open(os.path.join(ROOT, "docs", "saved_plots.json")))
     hidden = set(json.load(open(os.path.join(ROOT, "docs", "prefs.json"))).get("hidden_countries", []))
     hdi = hdi_table()

@@ -7,6 +7,10 @@ sometimes needs decree. Score -5 as light friction (Andes/coastal near
 national borders may hit border-zone rules).
 """
 import json, math, sys, statistics
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 
 UF_USD = 40.0    # UF ≈ $40 in mid-2026 (inflation-indexed, floats)
@@ -119,13 +123,13 @@ for r in raw:
         "foreign_note": "Chile: freehold OK. Border zone (10km from AR/PE/BO border) needs presidential decree for foreigners.",
     })
 
-existing = json.load(open("/home/user/land-app/docs/listings.json"))
+existing = shards.load()
 existing = [e for e in existing if e.get("cf") != "Chile" and "src:portal-cl" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]
 merged = existing + rows
 merged.sort(key=lambda r: r.get("r",0), reverse=True)
-json.dump(merged, open("/home/user/land-app/docs/listings.json","w"))
+shards.save(merged)
 print(f"merged: {len(rows)} new CL rows; total {len(merged)}", file=sys.stderr)
 
 top = sorted(rows, key=lambda r: r.get("r",0), reverse=True)[:10]

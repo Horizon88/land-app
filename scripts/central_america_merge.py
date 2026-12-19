@@ -7,6 +7,10 @@ Also re-applies the rule to the Encuentra24 Costa Rica crawl (/tmp/encuentra24_c
 if present): rows the coastal filter archived come back when they pass 2 of 3.
 """
 import json, os, subprocess, sys
+if __package__:
+    from . import shards
+else:
+    import shards
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ca_signals import signals, FOREIGN
@@ -24,7 +28,7 @@ def perks(sig, acres, pkm):
     return p
 
 def main():
-    d = json.load(open(PATH))
+    d = shards.read_json(PATH)
     have = {r.get("u"): r for r in d}
     d = [r for r in d if SRC not in (r.get("rb") or "")]
     rows, n_in = [], 0
@@ -74,7 +78,7 @@ def main():
             row["perks"] = list(dict.fromkeys((row.get("perks") or []) + perks(sig, ac, pkm)))
             e24 += 1
     d += rows
-    json.dump(d, open(PATH, "w"), separators=(",", ":"))
+    shards.write_json(PATH, d, separators=(",", ":"))
     print(f"realtor.com Central America: {len(rows)} of {n_in} pass 2 of 3 · {dict(Counter(r['cf'] for r in rows))}", file=sys.stderr)
     print(f"  signal mix: {dict(Counter('+'.join(r['ca_signals']) for r in rows))}", file=sys.stderr)
     print(f"Encuentra24 Costa Rica rows passing 2 of 3: {e24}", file=sys.stderr)

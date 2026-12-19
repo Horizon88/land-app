@@ -10,6 +10,10 @@ For each listing:
   - Same for rb tag string
 """
 import json, math, re
+if __package__:
+    from . import shards
+else:
+    import shards
 
 REPO_LISTINGS = "/home/user/land-app/docs/listings.json"
 
@@ -20,7 +24,7 @@ def hav(a, b, c, d):
     return 2*R*math.asin(math.sqrt(h))
 
 SKI = json.load(open("/tmp/ski_resorts.json"))
-listings = json.load(open(REPO_LISTINGS))
+listings = shards.read_json(REPO_LISTINGS)
 print(f"listings: {len(listings)}, ski resorts: {len(SKI)}")
 
 # Old ski bonus tags to strip from rb
@@ -80,7 +84,7 @@ for r in listings:
     old_r = r.get("r") or 0
     r["r"] = round(old_r - old_bonus + new_bonus, 1)
 
-json.dump(listings, open(REPO_LISTINGS, "w"))
+shards.write_json(REPO_LISTINGS, listings)
 print(f"updated ski_km on {n_updated_ski} listings; {n_new_near_ski} newly ≤8km from ski")
 
 # Report Japan ≤8km change

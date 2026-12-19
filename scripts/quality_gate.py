@@ -1,6 +1,6 @@
 """Quality gate: keep only *special* Japan / Austria listings in the app.
 
-The app loads every row in docs/listings.json, and most raw Japan/Austria
+The app loads every row in docs/listings.json (the per-country shards), and most raw Japan/Austria
 listings are ordinary (random farmhouses, inland suburbs). Rows that aren't
 special move to data/raw/<country>.json.gz — kept for re-mining, not loaded
 by the app. A row stays in the app if ANY of:
@@ -15,6 +15,10 @@ Usage: python3 scripts/quality_gate.py
 """
 import gzip, json, os, sys
 from collections import Counter
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -42,7 +46,7 @@ def load_raw(cf):
     return json.load(gzip.open(p, "rt", encoding="utf-8")) if os.path.exists(p) else []
 
 def main():
-    d = json.load(open(PATH))
+    d = shards.read_json(PATH)
     os.makedirs(RAW_DIR, exist_ok=True)
     keep = [r for r in d if r.get("cf") not in GATED]
     report = {}
@@ -55,10 +59,12 @@ def main():
         json.dump(raw, gzip.open(raw_path(cf), "wt", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
         report[cf] = (len(app), len(raw), Counter(r.get("tp") or "land" for r in app))
     keep.sort(key=lambda x: x.get("r", 0), reverse=True)
-    json.dump(keep, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(PATH, keep, separators=(",", ":"), ensure_ascii=False)
     for cf, (a, rw, kinds) in report.items():
         print(f"{cf}: {a} special rows in the app {dict(kinds)} · {rw} ordinary rows moved to data/raw/", file=sys.stderr)
-    print(f"app total: {len(keep)} rows · {os.path.getsize(PATH)/1e6:.1f} MB", file=sys.stderr)
+    store = shards.store_for(PATH)
+    size = store.manifest()["bytes"] if store is not None else os.path.getsize(PATH)
+    print(f"app total: {len(keep)} rows · {size/1e6:.1f} MB", file=sys.stderr)
 
 if __name__ == "__main__":
     main()

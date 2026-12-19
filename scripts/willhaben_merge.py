@@ -7,8 +7,13 @@ Adds the Grundverkehr foreign-ownership warning (Tirol/Salzburg/Vorarlberg
 restrict non-resident + vacation-home purchases hard).
 """
 import json, math, sys
+if __package__:
+    from . import shards
+    from .scrape_output import read_complete, refuse
+else:
+    import shards
+    from scrape_output import read_complete, refuse
 from collections import Counter
-from scrape_output import read_complete, refuse
 
 RAW = "/tmp/willhaben.json"
 PATH = "/home/user/land-app/docs/listings.json"
@@ -57,7 +62,7 @@ FOREIGN_NOTE = ("Austria (Grundverkehr): EU/EEA nationals are largely treated as
                 "cap vacation/secondary homes (Freizeitwohnsitz) for everyone. Still verify "
                 "Widmung (zoning: Bauland vs Freiland) + any Freizeitwohnsitz limitation.")
 
-existing = json.load(open(PATH))
+existing = shards.read_json(PATH)
 existing = [e for e in existing if "src:willhaben" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 
@@ -158,7 +163,7 @@ print(f"approximate (shared town-centre) locations: {sum(1 for x in rows if x.ge
 if not rows: refuse("no eligible rows to replace the source")
 merged = existing + rows
 merged.sort(key=lambda x: x.get("r",0), reverse=True)
-json.dump(merged, open(PATH,"w"), separators=(",",":"))
+shards.write_json(PATH, merged, separators=(",",":"))
 from collections import Counter
 print(f"merged: {len(rows)} willhaben rows ({skipped_far} chalets dropped >4km from a lift); total {len(merged)}", file=sys.stderr)
 print("kinds:", Counter(r["tp"] for r in rows), "| ski-in/out ≤0.5km:", sum(1 for r in rows if (r["ski_km"] is not None and r["ski_km"]<=0.5)), file=sys.stderr)

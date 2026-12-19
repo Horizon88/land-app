@@ -71,6 +71,11 @@ try:
 except ImportError:                                                     # not on Windows
     fcntl = None
 
+try:
+    from . import shards
+except ImportError:
+    import shards
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "land-app", "th_portals")
@@ -1000,10 +1005,12 @@ def merge_listings(existing, rows, results, today):
 def load_json(path, expected):
     """Return None only for a missing file. Never treat damaged input as an empty dataset."""
     try:
-        with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
+        # The initial read happens before merge_lock. Bound it too, including
+        # when reading a separate input during a merge into another directory.
+        with merge_lock(path, serialize=False) if shards.store_for(path) else contextlib.nullcontext():
+            data = shards.read_json(path)
     except (OSError, ValueError) as exc:
-        if isinstance(exc, FileNotFoundError) and not os.path.lexists(path):
+        if isinstance(exc, FileNotFoundError) and shards.store_for(path) is None and not os.path.lexists(path):
             return None
         raise SystemExit(f"Cannot read {path}: {exc}") from exc
     if not isinstance(data, expected):
@@ -1016,6 +1023,9 @@ class Changed(Exception):
 
 
 def file_sig(path):
+    store = shards.store_for(path)
+    if store is not None:                                               # the shard store: manifest + legacy copy
+        return store.fingerprint()
     try:
         st = os.stat(path)
     except FileNotFoundError:
@@ -1024,40 +1034,38 @@ def file_sig(path):
 
 
 @contextlib.contextmanager
-def merge_lock(path, wait=None):
-    """Advisory exclusive locks for the read-merge-write of path (no-op without fcntl): a flock on path's
-    directory, the publication lock high_signal_scrape.publish takes on docs/ for its version check and
-    os.replace, held here from the final read to the last replace; and a lock file in the cache dir keyed by
-    the path (nothing lands in docs/), which serialises our runs with each other. Waits up to wait seconds
-    (PUBLISH_LOCK_WAIT) for the directory lock, then gives up without writing."""
+def merge_lock(path, wait=None, *, serialize=True):
+    """Bound the entire wait, including the per-target lock shared by portal runs.
+
+    Store.locked uses the same directory flock for plain and sharded targets.
+    Nested reads and saves reuse it. Only retry acquisition, never the merge.
+    """
     if fcntl is None:
         yield
         return
     wait = PUBLISH_LOCK_WAIT if wait is None else wait
-    d = os.path.join(CACHE_DIR, "locks")
-    os.makedirs(d, exist_ok=True)
-    key = hashlib.sha1(os.path.realpath(path).encode()).hexdigest()[:16]
-    with open(os.path.join(d, key + ".lock"), "a") as fh:
-        fcntl.flock(fh, fcntl.LOCK_EX)
-        dfd = os.open(os.path.dirname(os.path.realpath(path)), os.O_RDONLY)
-        try:
-            give_up = time.monotonic() + wait
-            while True:
-                try:
-                    fcntl.flock(dfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    break
-                except BlockingIOError:
-                    if time.monotonic() >= give_up:
-                        raise SystemExit(f"{os.path.dirname(path)} stayed locked by another publisher for {wait:.0f}s:"
-                                         " nothing written")
-                    time.sleep(0.2)
+    deadline = time.monotonic() + wait
+    store = shards.store_for(path) or shards.Store(os.path.dirname(os.path.realpath(path)))
+
+    def retry(acquire):
+        while True:
             try:
-                yield
-            finally:
-                fcntl.flock(dfd, fcntl.LOCK_UN)
-        finally:
-            os.close(dfd)
-            fcntl.flock(fh, fcntl.LOCK_UN)
+                return acquire()
+            except BlockingIOError:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SystemExit(f"{store.docs} stayed locked by another publisher for {wait:.0f}s: nothing written")
+                time.sleep(min(0.2, remaining))
+
+    with contextlib.ExitStack() as locks:
+        if serialize:
+            d = os.path.join(CACHE_DIR, "locks")
+            os.makedirs(d, exist_ok=True)
+            key = hashlib.sha1(os.path.realpath(path).encode()).hexdigest()[:16]
+            fh = locks.enter_context(open(os.path.join(d, key + ".lock"), "a"))
+            retry(lambda: fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB))
+        retry(lambda: locks.enter_context(store.locked(blocking=False)))
+        yield
 
 
 def _new_file_mode():
@@ -1068,7 +1076,14 @@ def _new_file_mode():
 
 def write_json_atomic(path, data, compact=True, expect=False):
     """Write via a temp file + os.replace. With expect (a file_sig), raise Changed instead of replacing a file
-    that no longer matches it."""
+    that no longer matches it. docs/listings.json is saved to the shard store instead."""
+    store = shards.store_for(path)
+    if store is not None:
+        with merge_lock(path, serialize=False):
+            if expect is not False and store.fingerprint() != expect:
+                raise Changed(path)
+            store.save(data)
+        return
     d = os.path.dirname(os.path.abspath(path))
     os.makedirs(d, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=d, prefix="." + os.path.basename(path) + ".", suffix=".tmp")

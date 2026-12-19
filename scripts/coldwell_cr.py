@@ -15,6 +15,10 @@ import gzip, html, json, os, re, subprocess, sys, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ca_signals import signals, FOREIGN
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -92,7 +96,7 @@ def main(cap):
                 json.dump(cache, gzip.open(CACHE, "wt")); print(f"  {i}/{len(todo)}", file=sys.stderr)
     json.dump(cache, gzip.open(CACHE, "wt"))
     if throttled: print(f"coldwell-cr: {throttled} pages throttled, will retry next run", file=sys.stderr)
-    d = [r for r in json.load(open(PATH)) if r.get("rb", "").split("+")[0] != SRC]
+    d = [r for r in shards.read_json(PATH) if r.get("rb", "").split("+")[0] != SRC]
     have = {r.get("u") for r in d}
     rows = []
     for u, c in cache.items():
@@ -116,7 +120,7 @@ def main(cap):
                "foreign_note": FOREIGN["Costa Rica"], "source": "Coldwell Banker Costa Rica"}
         if len(sig) >= 2: row.update({"ca_signals": sig, "pacific_km": pkm})
         rows.append(row)
-    json.dump(d + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(PATH, d + rows, separators=(",", ":"), ensure_ascii=False)
     print(f"coldwell-cr: {len(rows)} listings ({sum(1 for r in rows if r['tp'] == 'land')} land); "
           f"{sum(1 for r in rows if r.get('ca_signals'))} meet the Central America 2-of-3", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)

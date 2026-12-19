@@ -1,7 +1,8 @@
 """Replace src:snowrecon rows in docs/listings.json from the committed snapshot.
 
 A re-run deletes the previous SnowRecon rows and writes the current snapshot.
-Every other listing is copied byte for byte, so a refresh cannot reshuffle or
+Every other listing is copied unchanged (byte for byte in a plain JSON file,
+row for row in the docs/shards store), so a refresh cannot reshuffle or
 rewrite the rest of the inventory.
 
     python3 scripts/snowrecon_merge.py
@@ -13,6 +14,11 @@ North-of-44 and multi-parcel cards come from data/snowrecon_decks.json and
 are rewritten on every run, with the same checks as the snapshot rows.
 """
 import hashlib, json, os, sys
+
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
@@ -318,7 +324,11 @@ def main():
         sys.exit("Japan rows must stay on the default SnowRecon deck")
     if any(r["rb"] != SRC_US for r in usa):
         sys.exit("US rows must not use the default SnowRecon tag")
-    text = open(LISTINGS, encoding="utf-8").read()
+    if shards.store_for(LISTINGS) is not None:
+        # the shard store: rebuild the array text from its rows, one compact object each
+        text = "[" + ",".join(shards.row_line(r) for r in shards.read_json(LISTINGS)) + "]"
+    else:
+        text = open(LISTINGS, encoding="utf-8").read()
     objs = raw_objects(text)
     published = [
         (raw, obj)
@@ -366,7 +376,10 @@ def main():
         summary.append(
             f"  {float(r['r']):5.1f}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}"
         )
-    open(LISTINGS, "w", encoding="utf-8").write(new)
+    if shards.store_for(LISTINGS) is not None:
+        shards.write_json(LISTINGS, json.loads(new))
+    else:
+        open(LISTINGS, "w", encoding="utf-8").write(new)
     extra = len(preserved)
     print(
         f"snowrecon: removed {removed}, wrote {len(written) + extra}, total {len(kept) + len(written) + extra}",

@@ -36,6 +36,11 @@ Usage: python3 scripts/tax_tiers.py   (writes docs/tax_tiers.json)
 import datetime, json, os, sys
 from collections import Counter
 
+try:
+    from . import shards
+except ImportError:
+    import shards
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 COUNTRIES = os.path.join(ROOT, "docs", "countries.json")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
@@ -242,10 +247,7 @@ def main(argv=None):
                           ("docs/listings.json", LISTINGS), ("docs/countries.json", COUNTRIES)):
             if _same_file(target, src):
                 ap.error(f"--out {a.out} would overwrite {name} ({src})")
-    rows = []
-    if os.path.exists(a.listings):
-        with open(a.listings) as f:
-            rows = json.load(f)
+    rows = shards.read_json(a.listings, default=[])   # the shards for docs/listings.json; missing -> []
     doc = build(load_countries(a.countries), rows)
     # write a temp file and swap it in, so a failed run never leaves a truncated file
     text = dumps(doc)

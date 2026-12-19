@@ -20,6 +20,10 @@ that don't sell at auction become over-the-counter parcels, first at +30%, then
 Usage: python3 scripts/alaska_state_land.py [--brochure BROCHURE_FILE_ID] (57 = auction #498)
 """
 import html, json, os, re, subprocess, sys, time, urllib.parse
+if __package__:
+    from . import shards
+else:
+    import shards
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -139,11 +143,11 @@ def brochure(file_id):
 
 def main_brochure(file_id):
     rows = brochure(file_id)
-    live = {r["u"] for r in json.load(open(PATH)) if (r.get("rb") or "").startswith(SRC + "+")}
+    live = {r["u"] for r in shards.read_json(PATH) if (r.get("rb") or "").startswith(SRC + "+")}
     rows = [r for r in rows if r["u"] not in live]          # the live OTC list wins
     tag = f"{SRC}-brochure"
-    d = [r for r in json.load(open(PATH)) if tag not in (r.get("rb") or "")]
-    json.dump(d + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    d = [r for r in shards.read_json(PATH) if tag not in (r.get("rb") or "")]
+    shards.write_json(PATH, d + rows, separators=(",", ":"), ensure_ascii=False)
     print(f"Alaska brochure #{file_id}: {len(rows)} parcels", file=sys.stderr)
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
 
@@ -189,12 +193,12 @@ def main():
             "foreign_note": "Over-the-counter state parcels are open to anyone, including non-residents; auctions are Alaska residents only.",
         })
         print(f"  {pid}: {acres:g} ac ${usd:,} {'OTC' if otc else 'auction'} @ {ll}", file=sys.stderr)
-    d = [r for r in json.load(open(PATH)) if not (r.get("rb") or "").startswith(SRC + "+")]
+    d = [r for r in shards.read_json(PATH) if not (r.get("rb") or "").startswith(SRC + "+")]
     # once an auction's leftovers are on the live list, its brochure rows are history:
     # parcels not on the list sold at auction (or were withdrawn)
     live_auctions = {r["u"].rsplit("/", 1)[-1].split("-")[0] for r in rows}
     d = [r for r in d if not any(f"{SRC}-brochure+auction{a}" in (r.get("rb") or "") for a in live_auctions)]
-    json.dump(d + rows, open(PATH, "w"), separators=(",", ":"), ensure_ascii=False)
+    shards.write_json(PATH, d + rows, separators=(",", ":"), ensure_ascii=False)
     print(f"Alaska state land: {len(rows)} parcels from {len(cards)} on the DNR list", file=sys.stderr)
     if rows:
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)

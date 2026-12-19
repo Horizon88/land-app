@@ -20,8 +20,12 @@ from urllib.parse import urljoin
 import requests
 
 if __package__:
+    from . import shards
+    from .listings_update import locked_listings
     from .pacific_tax_haven import Blocked, CARRY, Fetcher, PATH, to_usd
 else:
+    import shards
+    from listings_update import locked_listings
     from pacific_tax_haven import Blocked, CARRY, Fetcher, PATH, to_usd
 
 # Country, portal, search base, bounds (south, north, west, east).
@@ -176,8 +180,12 @@ def parse(code, page, soup):
 
 def upsert(path, fresh):
     """Read only after crawling. Refuse to overwrite a concurrent edit."""
-    before = path.stat()
-    rows = json.loads(path.read_bytes())
+    with locked_listings(path) as check_unchanged:
+        return _upsert_locked(path, fresh, check_unchanged)
+
+
+def _upsert_locked(path, fresh, check_unchanged):
+    rows = shards.read_json(path)
     if not isinstance(rows, list):
         raise ValueError("expected a listings array")
     index = {r.get("u"): r for r in rows}
@@ -207,11 +215,9 @@ def upsert(path, fresh):
             tmp = Path(f.name)
         try:
             tmp.write_text(json.dumps(rows, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf8")
-            tmp.chmod(before.st_mode)
-            after = path.stat()
-            if (before.st_ino, before.st_mtime_ns, before.st_size) != (after.st_ino, after.st_mtime_ns, after.st_size):
-                raise RuntimeError("listings changed during merge")
-            os.replace(tmp, path)
+            tmp.chmod(path.stat().st_mode if path.exists() else 0o644)
+            check_unchanged()
+            shards.replace_file(tmp, path)
         finally:
             tmp.unlink(missing_ok=True)
     return added, updated
