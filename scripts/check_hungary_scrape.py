@@ -3,6 +3,8 @@ import ast
 import contextlib
 import io
 import json
+import runpy
+import shutil
 import subprocess
 import tempfile
 import time
@@ -30,7 +32,8 @@ def ad(ref="HZ046630", **change):
                  "contractTypeName": "Eladó", "propertyTypeName": "Ház", "referenceNumber": ref, "hideStreet": 1,
                  "description": "Új építésű családi ház, 607 m²-es önálló telken, a Balaton északi partján.",
                  "alternativeAddress": "BALATONI PANORÁMÁS CSALÁDI HÁZ", "price": "144 900 000 Ft",
-                 "combined_targetPrice": "144900000.00", "combined_targetPriceCurrency_text": "HUF",
+                 "combined_targetPrice": change.get("priceNumeric", "144900000.00"),
+                 "combined_targetPriceCurrency_text": "HUF",
                  "area": "106", "alias": alias(ref), "rooms": 4, "bathrooms": 2,
                  "lat": 46.820988, "lng": 17.5656981, "isSold": False, "priceNumeric": "144900000",
                  "priceOriginal": "144 900 000", "priceOriginalCurrency": "HUF",
@@ -105,9 +108,36 @@ class Rows(unittest.TestCase):
         self.assertEqual(r["name"], "Plot for sale in Fót")
         self.assertFalse({"living_m2", "rooms"} & r.keys())
         farm = h.row(plot("ME043170", propertyTypeName="Mezőgazdasági", area="10000", priceOriginalCurrency="EUR",
-                          priceNumeric="150000", alias=alias("ME043170", "elado-mezogazdasagi-pest-megye-aszod")))
+                          priceNumeric="54897000", combined_targetPrice="150000.00", combined_targetPriceCurrency_text="EUR",
+                          alias=alias("ME043170", "elado-mezogazdasagi-pest-megye-aszod")))
         self.assertEqual((farm["tp"], farm["t"], farm["cur"], farm["usd"], farm["name"]),
                          ("land", "farm", "EUR", 162000, "Farmland for sale in Fót"))
+
+    def test_euro_plot_uses_the_original_amount_for_both_prices(self):
+        item = plot("TK022351", price="30 527 124 Ft", priceNumeric="30527124",
+                    priceOriginal="83 412", priceOriginalCurrency="EUR",
+                    combined_targetPrice="83412.00", combined_targetPriceCurrency_text="EUR")
+        r = h.row(item)
+        self.assertEqual((r["lp"], r["cur"], r["usd"]), ("83412", "EUR", 90085))
+        for missing in ("combined_targetPrice", "combined_targetPriceCurrency_text"):
+            with self.subTest(missing=missing):
+                r = h.row(dict(item, **{missing: None}))
+                self.assertEqual((r["lp"], r["cur"], r["usd"]), ("30527124", "HUF", 85476))
+
+    def test_house_titles_use_property_words(self):
+        for title, kind in [("Azonnal birtokba vehető családi ház", ("house", "house")),
+                            ("Családi ház villamos közelében", ("house", "house")),
+                            ("Eladó tanya", ("house", "farm")), ("Birtok tóval", ("house", "farm")),
+                            ("Felújított kastély", ("villa", "villa"))]:
+            with self.subTest(title=title):
+                r = h.row(ad(alternativeAddress=title))
+                self.assertEqual((r["tp"], r["t"]), kind)
+
+    def test_house_plot_accepts_both_telek_and_telk_forms(self):
+        for text in ("340 m²-es telek", "340 m²-es telken", "340 nm-es építési telek", "340 m²-es telekkel"):
+            with self.subTest(text=text):
+                r = h.row(ad(description=text))
+                self.assertEqual((r["plot_m2"], r["ac"]), (340, 0.084))
 
     def test_villas_estates_and_plot_sizes(self):
         villa = h.row(ad(alternativeAddress="Exkluzív villa medencével", description="Nappali + 5 szoba."))
@@ -335,6 +365,26 @@ class Merging(unittest.TestCase):
 
 
 class Publishing(unittest.TestCase):
+    def test_dry_run_geocodes_without_writing_the_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "geocode_cache.json"
+            cache.write_text("{}")
+            with patch.object(town_geocode, "CACHE_PATH", str(cache)), \
+                    patch.object(requests.Session, "get") as get, patch.object(h, "upsert") as upsert:
+                get.return_value.status_code = 200
+                get.return_value.json.return_value = [{"lat": "47.61", "lon": "19.2", "type": "town"}]
+                for dry_run in (True, False):
+                    item = h.row(plot(lat=None))
+                    with patch.object(h, "crawl", return_value=({"TK057288": item}, [])):
+                        argv = ["--geocode", "1"] + (["--dry-run"] if dry_run else [])
+                        self.assertEqual(quiet(h.main, argv), 0)
+                    self.assertEqual((item["lat"], item["lon"]), (47.61, 19.2))
+                    if dry_run:
+                        self.assertEqual(cache.read_text(), "{}")
+                        upsert.assert_not_called()
+                self.assertIn("Hungary|Fót, Pest vármegye", json.loads(cache.read_text()))
+                upsert.assert_called_once()
+
     def test_new_tier_one_shard_leaves_other_shards_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             docs = Path(tmp)
@@ -384,6 +434,25 @@ class Publishing(unittest.TestCase):
 
 
 class Classification(unittest.TestCase):
+    def test_cleanup_uses_only_the_lot_for_villa_acreage(self):
+        villa = h.row(ad(alternativeAddress="Eladó villa"))
+        no_lot = h.row(ad("HZ1234", alternativeAddress="Eladó villa", alias=alias("HZ1234"), description=""))
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts, docs = Path(tmp) / "scripts", Path(tmp) / "docs"
+            scripts.mkdir()
+            docs.mkdir()
+            script = shutil.copy(Path(__file__).with_name("clean_listings.py"), scripts)
+            store = shards.Store(docs)
+            store.save([villa, no_lot])
+            with contextlib.redirect_stderr(io.StringIO()):
+                runpy.run_path(script)
+            cleaned = {r["u"]: r for r in store.load()}
+        lot = cleaned[villa["u"]]
+        self.assertEqual((lot["tp"], lot["m2"], lot["plot_m2"], lot["ac"]), ("villa", 106, 607, 0.15))
+        bare = cleaned[no_lot["u"]]
+        self.assertEqual((bare["tp"], bare["m2"]), ("villa", 106))
+        self.assertFalse({"plot_m2", "ac"} & bare.keys())
+
     def test_hungary_is_tier_one(self):
         self.assertEqual(tax_tiers.tier_for(h.CF), 1)
         tiers = json.loads((Path(__file__).resolve().parent.parent / "docs" / "tax_tiers.json").read_text())

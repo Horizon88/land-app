@@ -70,8 +70,10 @@ COUNTIES = {
     "tolna": "Tolna", "vas": "Vas", "veszprem": "Veszprém", "zala": "Zala",
 }
 COUNTY = re.compile(r"/elado-[a-z]+-(?:(" + "|".join(sorted(COUNTIES, key=len, reverse=True)) + r")-megye|(budapest))-")
-VILLA = re.compile(r"\b(?:villa\w*|kúri\w*|kastél\w*)", re.I)
-ESTATE = re.compile(r"\b(?:tany\w*|birto\w*|farm\w*|majo\w*)", re.I)
+# Match property nouns and common inflections, excluding "villamos" (tram)
+# and "birtokba vehető" (ready for possession).
+VILLA = re.compile(r"\b(?:(?:vill|kúri)(?:a|át|ák|ában|ával)|kastély(?:t|ok|ban)?)\b", re.I)
+ESTATE = re.compile(r"\b(?:tany(?:a|át|ák|án|ával)|birtok(?:on|ot|kal)?|farm(?:on|ot|mal)?|major(?:ban|t|ral)?)\b", re.I)
 # On the water (Balaton, Velence, the Danube, Tisza): "közvetlen vízparti", "vízparti telek", "saját stég".
 # Not "a Duna-part közelében" (near the river bank) or "vízparti környezet" (a waterside area).
 WATER = re.compile(r"\b(?:közvetlen(?:ül)?\s+(?:a\s+)?(?:vízpart|duna-?part|balaton-?part|tisza-?part|tópart)\w*|"
@@ -79,7 +81,7 @@ WATER = re.compile(r"\b(?:közvetlen(?:ül)?\s+(?:a\s+)?(?:vízpart|duna-?part|b
                    re.I)
 # "607 m²-es önálló telken", "1 200 nm-es telek": the plot under a house
 PLOT_M2 = re.compile(r"(\d{1,3}(?:[ .]\d{3})+|\d+)(?:,\d+)?\s*(?:m2|m²|nm|négyzetméter\w*)(?:-?[eoaö]s)?,?\s+"
-                     r"(?:[\wáéíóöőúüű]+\s+){0,2}?telk", re.I)
+                     r"(?:\w+\s+){0,2}?(?:telek(?:kel)?\b|telk\w*)", re.I)
 HECTARES = re.compile(r"(\d+(?:[,.]\d+)?)\s*(?:ha|hektár\w*)\b", re.I)
 
 
@@ -162,8 +164,11 @@ def row(ad):
             or ad.get("contractTypeName") != "Eladó" or ad.get("isSold")):
         return None
     tp, t = kind
-    cur = ad.get("priceOriginalCurrency") or ad.get("combined_targetPriceCurrency_text")
-    amount = float(ad["priceNumeric"])
+    # priceNumeric is the HUF display price even when the seller asks for EUR.
+    amount, cur = ad.get("combined_targetPrice"), ad.get("combined_targetPriceCurrency_text")
+    if amount in (None, "") or not cur:
+        amount, cur = ad["priceNumeric"], "HUF"
+    amount = float(amount)
     if not 0 < amount < math.inf:
         return None
     usd = to_usd(amount, cur)
@@ -410,7 +415,7 @@ def main(argv=None):
     geocoder = Geocoder(lookups=args.geocode, deadline=time.time() + max(0, deadline - time.monotonic()),
                         log=print) if args.geocode else None
     print("pins added:", pin(fresh, geocoder))
-    if geocoder:
+    if geocoder and not args.dry_run:
         geocoder.save()
     print("Unique listings:", len(fresh), dict(Counter(r["t"] for r in fresh)),
           "waterfront:", sum(r.get("v") == "waterfront" for r in fresh))

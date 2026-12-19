@@ -15,7 +15,7 @@ Fixes the error classes found in the Aug-2026 audit:
      land size) — produces garbage $/m² (e.g. villa price ÷ 607 m² default).
      Marked area_est=true and upm nulled so they can't pollute comps/sorts.
   5. upm recomputed from usd/m2 everywhere else (293 rows were inconsistent)
-  6. ac recomputed from m2 (single source of truth)
+  6. ac recomputed from plot_m2 for houses and villas, m2 otherwise
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
@@ -200,8 +200,8 @@ for r in d:
         if r.get('upm') != new_upm:
             r['upm'] = new_upm
             fixed['upm_recomputed'] += 1
-        # a house's m2 is its living area: acres come from the lot (plot_m2), never the floor
-        lot = r.get('plot_m2') if r.get('tp') == 'house' else m2
+        # Houses and villas report living area in m2. Only the lot contributes acres.
+        lot = r.get('plot_m2') if r.get('tp') in ('house', 'villa') else m2
         new_ac = round(lot / 4046.86, 3) if lot else r.get('ac')
         if r.get('ac') != new_ac:
             r['ac'] = new_ac
