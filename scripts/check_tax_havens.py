@@ -81,12 +81,33 @@ class Checks(unittest.TestCase):
         second = dict(LAND, id=456, link="/other/456")
         f.get.side_effect = [parcels(1, LAND, LAND), h.Blocked("403"), parcels(2, LAND, second)]
         found, failed = h.crawl(["py", "uy"], 1, 2, f)
-        self.assertEqual(failed, ["uy"])
+        self.assertEqual(list(failed), ["uy"])
+        self.assertIn("403", failed["uy"])
         self.assertEqual(len(found["py"]), 2)
         self.assertEqual(f.get.call_count, 3)
         self.assertTrue(f.get.call_args.args[0].endswith("/pagina2"))
         f.get.side_effect = [TimeoutError()]
         self.assertFalse(h.crawl(["py"], 1, None, f)[0]["py"])
+        f.get.side_effect = [h.Blocked("crawl budget exhausted")]
+        self.assertEqual(h.crawl(["py"], 1, None, f), ({"py": {}}, {}))
+
+    def test_rate_limited_source_is_isolated(self):
+        # 21:46 and 22:46 ICT, 2026-12-19: one portal's HTTP 429 made the whole run exit 1.
+        f = Mock()
+        uy = dict(LAND, country_id=1, latitude=-34.8, currency="$", id=789, link="/uy/789")
+        second = dict(LAND, id=456, link="/other/456")
+        f.get.side_effect = [parcels(1, LAND), parcels(1, uy), parcels(2, second),
+                             h.Blocked("HTTP 429 on https://www.infocasas.com.uy/venta/terrenos/pagina2"),
+                             TimeoutError()]
+        found, failed = h.crawl(["py", "uy"], 1, None, f)
+        self.assertEqual((len(found["py"]), len(found["uy"])), (2, 1))  # uy keeps its first page
+        self.assertEqual(list(failed), ["uy"])
+        self.assertIn("429", failed["uy"])
+        self.assertEqual(h.exit_code(["py", "uy"], found, failed), 0)
+        self.assertEqual(h.exit_code(["py", "uy"], found, failed, strict=True), 1)
+        self.assertEqual(h.exit_code(["py"], found, {}, strict=True), 0)
+        self.assertEqual(h.exit_code(["ie"], dict(found, ie={}), {"ie": "page 1: HTTP 403"}), 1)
+        self.assertEqual(h.exit_code(["py", "uy"], {"py": {}, "uy": {}}, {}), 1)
 
     def test_partial_upsert(self):
         r = h.infocasas("py", LAND)

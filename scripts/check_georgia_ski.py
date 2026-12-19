@@ -1,4 +1,4 @@
-"""Offline checks with synthetic geplace.com HTML / JSON-LD. Run python3 scripts/check_georgia_ski.py."""
+"""Offline checks with synthetic geplace.ge HTML / JSON-LD. Run python3 scripts/check_georgia_ski.py."""
 import json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -29,14 +29,14 @@ def detail(url, name, price, lat, lon, status="Non-agricultural", cur="USD", fie
                "address": {"@type": "PostalAddress", "addressCountry": "GE", "addressLocality": "Town", "addressRegion": ""},
                "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
                "offers": {"@type": "Offer", "price": price, "priceCurrency": cur},
-               "image": ["https://geplace.com/uploads/a.webp"]}
+               "image": ["https://geplace.ge/uploads/a.webp"]}
     return (f"<html><head>{ld({'@graph': [listing]})}</head><body>"
             f"<h1>{name}</h1><div>Land area</div><div>800 m²</div><div>Total area</div><div>150 m²</div>"
             f"<div>Bedrooms</div><div>3</div><div>Land status</div><div>{status}</div>{fields}"
             f"<div>Description</div><div>A nice place.</div><div>Amenities</div></body></html>")
 
 def url(i, town="batumi"):
-    return f"https://geplace.com/en/{town}/{i}"
+    return f"https://geplace.ge/en/{town}/{i}"
 
 class Site:
     def __init__(self, feeds, details, fail=()):
@@ -46,7 +46,7 @@ class Site:
         self.calls.append(u)
         if u in self.fail: return None
         if u in self.details: return self.details[u]
-        if u.startswith("https://geplace.com/en/") and u.count("/") == 4:
+        if u.startswith("https://geplace.ge/en/") and u.count("/") == 4:
             feed, _, n = u.rsplit("/", 1)[1].partition("?page=")
             cards, advertised = self.feeds.get(feed, ([], 0))
             n = int(n or 1)
@@ -142,7 +142,7 @@ class GeorgiaTest(unittest.TestCase):
 
     def test_budget_during_pagination_or_backoff(self):
         feeds, details = self.standard(1)
-        land = "https://geplace.com/en/land"
+        land = "https://geplace.ge/en/land"
         feeds["land"] = ([(url(i), "Plot", i) for i in range(10, 36)], 26)
         site = Site(feeds, details)
         self.assertEqual(set(self.run_budget(site, 0.4)), {url(0)})
@@ -153,14 +153,14 @@ class GeorgiaTest(unittest.TestCase):
         self.assertEqual(site.calls.count(land), 1)  # retry delay would overshoot
 
     def test_budget_timeout_on_retry_preserves_search_failure(self):
-        land = "https://geplace.com/en/land"
+        land = "https://geplace.ge/en/land"
         site = Site(*self.standard(1), fail={land})
         self.write([{"u": url(77), "rb": gs.COUNTRY}])
         before = self.path.read_bytes()
         # 22s crawl: houses and one detail take 10s, land returns 503 at
         # 15s, then the 5s backoff leaves only 2s for the retry.
         self.run_budget(site, 0.55, code=2)
-        self.assertEqual(site.calls, ["https://geplace.com/en/houses", url(0), land, land])
+        self.assertEqual(site.calls, ["https://geplace.ge/en/houses", url(0), land, land])
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_budget_cannot_hide_failure_or_empty_result(self):
@@ -177,11 +177,11 @@ class GeorgiaTest(unittest.TestCase):
         feeds["houses"] = ([(house, "House in Makhinjauri", 350000), (url(0), "House in Batumi", 100000)], 2)
         del feeds["gudauri"]
         details[house] = (FIXTURES / "house-no-pin.html").read_text()
-        details["https://geplace.com/en/land"] = (FIXTURES / "land.html").read_text()
+        details["https://geplace.ge/en/land"] = (FIXTURES / "land.html").read_text()
         details[plot] = detail(plot, "Land Plot in Khoni", 470000, 42.32, 42.42)
         site = Site(feeds, details)
         rows = self.run_site(site)
-        self.assertNotIn("https://geplace.com/en/location", site.calls)
+        self.assertNotIn("https://geplace.ge/en/location", site.calls)
         self.assertNotIn(house, rows)
         self.assertIn(url(0), rows)
         self.assertIn(plot, rows)
@@ -193,18 +193,64 @@ class GeorgiaTest(unittest.TestCase):
         house = url(1708, "makhinjauri")
         feeds, details = self.standard(1)
         feeds["houses"] = ([(house, "House in Makhinjauri", 350000)], 1)
-        page = (FIXTURES / "house-no-pin.html").read_text()
-        page = page.replace(r'\"lat\":0,\"lon\":0', r'\"lat\":41.68,\"lon\":41.72')
-        details[house] = page
-        row = self.run_site(Site(feeds, details))[house]
-        self.assertEqual((row["lat"], row["lon"], row["lp"]), (41.68, 41.72, "350000"))
+        for fixture, marker in (("house-no-pin.html", '\\"markers\\"'), ("house-no-pin-inline.html", "inlineMarkers")):
+            page = (FIXTURES / fixture).read_text()
+            page = page.replace(r'\"lat\":0,\"lon\":0', r'\"lat\":41.68,\"lon\":41.72')
+            details[house] = page
+            self.write([])
+            row = self.run_site(Site(feeds, details))[house]
+            self.assertEqual((row["lat"], row["lon"], row["lp"]), (41.68, 41.72, "350000"))
+            self.write([])
+            before = self.path.read_bytes()
+            for bad in (page.replace("/1708", "/999"), page.replace(marker, "other"),
+                        page.replace('"price"', '"missing"'), page.replace('"USD"', '"RUB"')):
+                details[house] = bad
+                self.run_site(Site(feeds, details), code=2)
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_old_host_rows_and_cards_move_to_current_host(self):
+        # geplace.com now 301-redirects to geplace.ge; every card URL is on the new host.
+        feeds, details = self.standard(3)
+        old = lambda u: u.replace(gs.SITE, "https://geplace.com")
+        same = {"u": old(url(0)), "rb": gs.COUNTRY, "lp": "100000", "cur": "USD", "view_score": 70, "first_seen": "2026-01-01"}
+        moved = {"u": old(url(1)), "rb": gs.COUNTRY, "lp": "5", "cur": "USD", "first_seen": "2026-02-02"}
+        self.write([same, moved])
+        feeds["houses"][0][2] = (old(url(2)),) + feeds["houses"][0][2][1:]   # a card still on the old host
+        site = Site(feeds, details)
+        rows = self.run_site(site)
+        self.assertTrue(all(u.startswith(gs.SITE) for u in rows))
+        self.assertEqual(rows[url(0)], {**same, "u": url(0)})               # reused, not re-read
+        self.assertNotIn(url(0), site.calls)
+        self.assertEqual((rows[url(1)]["lp"], rows[url(1)]["first_seen"]), ("100001", "2026-02-02"))
+        self.assertIn(url(2), rows)
+        self.assertEqual(len(rows), 5)                                       # 3 houses + 2 plots, no duplicates
+
+    def test_limit_merges_like_a_budget_stop(self):
+        feeds, details = self.standard(5)
+        held = {"u": "https://geplace.com/en/batumi/77", "rb": gs.COUNTRY, "lp": "1", "cur": "USD"}
+        self.write([held])
+        site = Site(feeds, details)
+        with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), \
+                patch.object(gs.time, "sleep"), patch.object(gs.subprocess, "run"):
+            gs.main(limit=2)
+        rows = {r["u"]: r for r in json.loads(self.path.read_text())[1:]}
+        self.assertEqual(site.calls[1:], [url(0), url(1)])
+        self.assertEqual(set(rows), {url(0), url(1), url(77)})              # unseen held row kept, moved host
+        self.assertEqual(rows[url(77)], {**held, "u": url(77)})
+        site.calls.clear()
         self.write([])
         before = self.path.read_bytes()
-        for bad in (page.replace("/1708", "/999"), page.replace("inlineMarkers", "other"),
-                    page.replace('"price"', '"missing"'), page.replace('"USD"', '"RUB"')):
-            details[house] = bad
-            self.run_site(Site(feeds, details), code=2)
-            self.assertEqual(self.path.read_bytes(), before)
+        with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), \
+                patch.object(gs.time, "sleep"), patch.object(gs.subprocess, "run"):
+            with self.assertRaises(SystemExit) as e: gs.main(limit=0)       # nothing read: never merges empty
+        self.assertEqual(e.exception.code, 2)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_canon(self):
+        self.assertEqual(gs.canon("https://geplace.com/en/gudauri/1674"), "https://geplace.ge/en/gudauri/1674")
+        self.assertEqual(gs.canon("https://www.geplace.com/en/land"), "https://geplace.ge/en/land")
+        self.assertEqual(gs.canon("https://geplace.ge/en/gudauri/1674"), "https://geplace.ge/en/gudauri/1674")
+        self.assertEqual(gs.canon("https://geplace.com.evil/en/x/1"), "https://geplace.com.evil/en/x/1")
 
     def test_many_placeholder_pins_refuse_merge(self):
         feeds, details = self.standard(5)
@@ -221,8 +267,8 @@ class GeorgiaTest(unittest.TestCase):
         site = Site(feeds, details)
         rows = self.run_site(site)
         self.assertEqual(len(rows), 32)                         # 30 houses + 2 plots, no apartment
-        self.assertIn("https://geplace.com/en/houses?page=2", site.calls)
-        self.assertNotIn("https://geplace.com/en/houses?page=3", site.calls)
+        self.assertIn("https://geplace.ge/en/houses?page=2", site.calls)
+        self.assertNotIn("https://geplace.ge/en/houses?page=3", site.calls)
         self.assertNotIn(url(900), site.calls)
         self.assertEqual(site.calls.count(url(500, "gudauri")), 1)  # listed in two feeds, read once
 
