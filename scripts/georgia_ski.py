@@ -1,17 +1,19 @@
-"""Georgia (the country) houses, cottages, villas and plots from geplace.com -> listings.json.
+"""Georgia (the country) houses, cottages, villas and plots from geplace.ge -> listings.json.
 
-Source (as of Dec 2026): geplace.com, plain HTML with JSON-LD. FEEDS are the country-wide
-/en/houses and /en/land searches (Batumi / Adjara and Guria coast, Kobuleti, Tbilisi outskirts,
-Kakheti, ...) plus the ski-town pages /en/{gudauri,bakuriani,goderdzi,stepantsminda}. Each feed is
+Source (as of Dec 2026): geplace.ge (geplace.com 301-redirects there), plain HTML with JSON-LD.
+FEEDS are the country-wide /en/houses and /en/land searches (Batumi / Adjara and Guria coast,
+Kobuleti, Tbilisi outskirts, Kakheti, ...) plus the ski-town pages /en/{gudauri,bakuriani,goderdzi,stepantsminda}. Each feed is
 paginated (?page=N, 24 per page) until the unique cards reach the advertised count in the page's
 CollectionPage description; fewer is a failure. Directory cards count toward that total but are
 not detail URLs. Details have JSON-LD (price, photos, usually a pin) and a "Land status" field,
 kept because foreigners cannot own agricultural land. If geo is absent, check the listing's own
-map marker. A (0, 0) placeholder counts toward the same limit as a detail that did not load.
+map marker (the "markers" list of the page's map). A (0, 0) placeholder counts toward the same
+limit as a detail that did not load.
 Every row shows its status in the app: warn "🚜 agricultural, foreigners can't own", perk
 "✅ non-agricultural land", or warn "land status unknown, check the registry".
 A held row whose card (ItemList offer) still shows the same price and currency is reused without
-reading its detail page again.
+reading its detail page again. Rows are matched by listing path, so rows held under the old
+geplace.com host are kept (moved to the geplace.ge URL) instead of being dropped and re-read.
 
 Ski rows: within 15 km of a lift base (20 km for the Svaneti resorts) in the region "GE" entries
 of scripts/ski_resorts.json (Gudauri, Bakuriani, Mestia, Goderdzi): rb "src:georgia-ski-geplace",
@@ -33,9 +35,12 @@ skipped. Only a healthy budget stop can merge a partial crawl. Upsert by URL in 
 so unseen rows survive and the next run can skip the newly cached details. Reserve 90 seconds
 (at most a third of the budget) for distance enrichment and atomic replacement.
 
-Usage: python3 scripts/georgia_ski.py [--budget-minutes 15]
+--limit N stops after N detail-page reads and merges like a budget stop (for a bounded smoke test).
+
+Usage: python3 scripts/georgia_ski.py [--budget-minutes 15] [--limit N]
 """
 import argparse, html, json, math, os, re, signal, subprocess, sys, time
+from urllib.parse import urlsplit
 
 if __package__:
     from .listings_update import edit_listings
@@ -49,6 +54,7 @@ else:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+SITE = "https://geplace.ge"   # geplace.com has 301-redirected here since Dec 2026
 FX = {"USD": 1.0, "EUR": 1.08, "GEL": 0.37}
 # Country-wide house and land feeds (Batumi / Adjara and Guria coast, Kobuleti, Tbilisi outskirts,
 # Kakheti, ...), then the ski-town pages, which repeat some of them (read once).
@@ -90,9 +96,13 @@ def curl(url, timeout=60):
     body, _, status = p.stdout.rpartition("\n")
     return (status if p.returncode == 0 or status in ("403", "429") else "000"), body
 
+def canon(u):
+    """A geplace URL on the current host (rows and cards from geplace.com map to the same listing)."""
+    return re.sub(r"^https?://(?:www\.)?geplace\.(?:com|ge)(?=/|$)", SITE, u or "")
+
 def text(s): return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
 
-# ---------------------------------------------------------------- geplace.com
+# ---------------------------------------------------------------- geplace.ge
 def jsonld(page):
     out = []
     for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
@@ -102,20 +112,23 @@ def jsonld(page):
     return out
 
 def map_pin(page, url):
-    """Read only the matching pin from the map HTML embedded in a Next.js script."""
+    """Read only the matching pin from the map markers embedded in a Next.js script: the map's
+    "markers" prop (current pages) or the older inline `var inlineMarkers = [...]`."""
+    path = urlsplit(url).path
     for script in re.findall(r'<script>self\.__next_f\.push\((.*?)\)</script>', page, re.S):
-        if "inlineMarkers" not in script: continue
+        if "inlineMarkers" not in script and "markers" not in script: continue
         try:
             _, frame = json.loads(script)
-            if not isinstance(frame, str): continue
-            _, _, data = frame.partition("var inlineMarkers = ")
-            markers, _ = json.JSONDecoder().raw_decode(data)
         except (ValueError, TypeError):
             continue
-        if not isinstance(markers, list): continue
-        for marker in markers:
-            if isinstance(marker, dict) and marker.get("href") == url.removeprefix("https://geplace.com"):
-                return float(marker["lat"]), float(marker["lon"])
+        if not isinstance(frame, str): continue
+        for m in re.finditer(r'var inlineMarkers = |"markers":', frame):
+            try: markers, _ = json.JSONDecoder().raw_decode(frame, m.end())
+            except ValueError: continue
+            if not isinstance(markers, list): continue
+            for marker in markers:
+                if isinstance(marker, dict) and marker.get("href") == path:
+                    return float(marker["lat"]), float(marker["lon"])
     raise ValueError("no matching map marker")
 
 class Blocked(Exception):
@@ -170,17 +183,18 @@ def area(lat, lon):
     """Coarse area name for a row that is not near a ski lift."""
     return next((name for name, a, b, r in AREAS if km(lat, lon, a, b) <= r), "Georgia")
 
-def geplace(health, held, deadline):
+def geplace(health, held, deadline, limit=None):
     """Candidates from every FEED, paginated to the advertised count. A held row (url -> row) whose card
-    still shows the same price is reused as is, without reading its detail page again."""
-    partial = False
+    still shows the same price is reused as is, without reading its detail page again. After `limit`
+    detail reads the crawl stops as if the budget were spent."""
+    partial, reads = False, 0
     out, done, missed = [], set(), 0       # a URL listed under two feeds is read once
     for feed in FEEDS:
         items, failed, pages, advertised = {}, 0, 0, None
         n = 1
         while True:
             try:
-                p = geplace_get(f"https://geplace.com/en/{feed}" + (f"?page={n}" if n > 1 else ""), deadline)
+                p = geplace_get(f"{SITE}/en/{feed}" + (f"?page={n}" if n > 1 else ""), deadline)
             except BudgetSpent:
                 partial = True
                 break
@@ -201,7 +215,8 @@ def geplace(health, held, deadline):
                 if not it.get("url") or not (it.get("item") or {}).get("name"):
                     failed += 1
                     break
-                if it["url"] not in items: items[it["url"]] = it["item"]; new += 1
+                u = canon(it["url"])
+                if u not in items: items[u] = it["item"]; new += 1
             if failed: break
             # a page past the end serves the last page again; stop well after the advertised count
             if not new or len(items) >= advertised or n > advertised // PAGE_SIZE + 2: break
@@ -212,7 +227,7 @@ def geplace(health, held, deadline):
         for url, it in items.items():
             if failed: break
             # The advertised total includes cards linking to /en/location (the directory).
-            if not re.fullmatch(r"https://geplace\.com/en/[^/?#]+/[0-9]+/?", url):
+            if not re.fullmatch(re.escape(SITE) + r"/en/[^/?#]+/[0-9]+/?", url):
                 skipped += 1
                 continue
             if url in done: continue
@@ -220,14 +235,19 @@ def geplace(health, held, deadline):
             tp = classify(it.get("name") or "", it.get("description") or "")
             if not tp: skipped += 1; continue
             prev, card = held.get(url), it.get("offers") or {}
+            if prev: prev = {**prev, "u": url}     # a row held under geplace.com moves to the current URL
             if prev and card.get("price") and prev.get("lp") == str(int(card["price"])) \
                     and prev.get("cur") == (card.get("priceCurrency") or "").upper():
                 out.append({"reuse": prev}); reused += 1; continue
+            if limit is not None and reads >= limit:
+                partial = True
+                break
             try:
                 p = geplace_get(url, deadline)
             except BudgetSpent:
                 partial = True
                 break
+            reads += 1
             if p == "": skipped += 1; print(f"  geplace: {url} is gone (404), skipped", file=sys.stderr); continue
             if p is None:           # transient: keep the held row; too many of these fail the run
                 missed += 1
@@ -303,13 +323,13 @@ def mine(r):
 
 DEFAULT_MINUTES = 15
 
-def main(budget_minutes=DEFAULT_MINUTES):
+def main(budget_minutes=DEFAULT_MINUTES, limit=None):
     seconds = budget_minutes * 60
     deadline = time.monotonic() + seconds - min(90, seconds / 3)
     health = {}
-    old = {r["u"]: r for r in shards.read_json(PATH) if mine(r)}
+    old = {canon(r["u"]): r for r in shards.read_json(PATH) if mine(r)}
     try:
-        raw, partial = geplace(health, old, deadline)
+        raw, partial = geplace(health, old, deadline, limit)
     except Blocked as e:
         print(f"georgia: HTTP {e}, stopping without merging", file=sys.stderr)
         sys.exit(2)
@@ -366,10 +386,10 @@ def main(budget_minutes=DEFAULT_MINUTES):
         out.append(row)
     if partial:
         updated = {r["u"] for r in out}
-        out.extend(r for u, r in old.items() if u not in updated)
-        print(f"georgia: time budget spent, kept {len(out) - total} other held rows", file=sys.stderr)
+        out.extend({**r, "u": u} for u, r in old.items() if u not in updated)
+        print(f"georgia: crawl stopped early (time budget or --limit), kept {len(out) - total} other held rows", file=sys.stderr)
     with edit_listings(PATH) as d:
-        if {r["u"]: r for r in d if mine(r)} != old:
+        if {canon(r["u"]): r for r in d if mine(r)} != old:
             print("georgia: source changed during crawl, keeping current rows", file=sys.stderr)
             sys.exit(2)
         d[:] = [r for r in d if not mine(r)] + out
@@ -382,10 +402,13 @@ def main(budget_minutes=DEFAULT_MINUTES):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--budget-minutes", type=float, default=DEFAULT_MINUTES)
+    parser.add_argument("--budget-minutes", "--max-minutes", type=float, default=DEFAULT_MINUTES)
+    parser.add_argument("--limit", type=int, help="stop after this many detail-page reads (merges like a budget stop)")
     args = parser.parse_args()
     if not math.isfinite(args.budget_minutes) or args.budget_minutes <= 0:
         parser.error("--budget-minutes must be finite and positive")
+    if args.limit is not None and args.limit < 0:
+        parser.error("--limit must not be negative")
 
     # Backstop a stalled inventory lock or enrichment helper. edit_listings stages
     # its output and only replaces the inventory after successful enrichment.
@@ -393,4 +416,4 @@ if __name__ == "__main__":
         sys.exit("georgia: run exceeded its time budget")
     signal.signal(signal.SIGALRM, deadline_exceeded)
     signal.setitimer(signal.ITIMER_REAL, args.budget_minutes * 60)
-    main(args.budget_minutes)
+    main(args.budget_minutes, args.limit)
