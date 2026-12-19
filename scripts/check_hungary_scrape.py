@@ -21,6 +21,10 @@ import town_geocode
 from pacific_tax_haven import Blocked, Disallowed
 
 SITE = h.SITE
+# Two live agricultural ads (2026-12-20) whose API area is a building: a 70 m² guesthouse on
+# 5,723 m² of land, and 23 m² on a 3,642 m² lot. Trimmed to the fields row() reads.
+FARMS = {a["referenceNumber"]: a for a in
+         json.loads((Path(__file__).parent / "fixtures" / "dh_hu" / "farm_buildings.json").read_text())}
 
 
 def alias(ref, slug="elado-haz-veszprem-megye-abrahamhegy-balatoni-panoramas-haz"):
@@ -84,6 +88,20 @@ class FakeGeocoder:
 def quiet(fn, *a):
     with contextlib.redirect_stdout(io.StringIO()):
         return fn(*a)
+
+
+def cleanup(rows):
+    """Run clean_listings.py over a scratch shard store holding rows. Returns {url: row}."""
+    with tempfile.TemporaryDirectory() as tmp:
+        scripts, docs = Path(tmp) / "scripts", Path(tmp) / "docs"
+        scripts.mkdir()
+        docs.mkdir()
+        script = shutil.copy(Path(__file__).with_name("clean_listings.py"), scripts)
+        store = shards.Store(docs)
+        store.save(rows)
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            runpy.run_path(script)
+        return {r["u"]: r for r in store.load()}
 
 
 HOUSE, LAND, FARM = (h.TYPES[k] for k in ("house", "land", "farm"))
@@ -152,6 +170,29 @@ class Rows(unittest.TestCase):
         self.assertEqual(big["plot_m2"], 1200)
         tiny = h.row(ad(description="A 40 m²-es telken álló ház.", area="106"))   # smaller than the house
         self.assertNotIn("plot_m2", tiny)
+
+    def test_farmland_uses_parcel_sizes_not_building_areas(self):
+        guesthouse, lot = h.row(FARMS["ME025984"]), h.row(FARMS["ME097193"])
+        self.assertEqual((guesthouse["t"], guesthouse["m2"], guesthouse["plot_m2"], guesthouse["ac"], guesthouse["upm"]),
+                         ("farm", 5723, 5723, 1.414, 23.0))
+        self.assertEqual((lot["t"], lot["m2"], lot["plot_m2"], lot["ac"], lot["upm"]), ("farm", 3642, 3642, 0.9, 6.07))
+        farm = dict(propertyTypeName="Mezőgazdasági", alias=alias("ME1234", "elado-mezogazdasagi-pest-megye-fot"))
+        for area, text, land in [("70", "Szőlő 70 m²-es présházzal.", None),        # only a building size
+                                 ("40", "Hétvégi kert.", None),                     # too small to be land
+                                 ("70", "A telken álló 70 m²-es ház.", None),
+                                 ("8000", "Szántó, 8000 m², tanyával.", 8000),
+                                 ("900", "Kb. 2,5 ha legelő.", 25000),
+                                 (None, "Eladó 1 200 nm-es zártkert.", 1200),
+                                 ("854", "Eladó 14 000 m²-es birtok.", 14000),     # 854 m² is the house
+                                 ("6300", "Eladó 6300 m²-es szántóföld Kópházán.", 6300),   # a town, not a ház
+                                 # neighbouring and combined parcels do not replace a plausible API area
+                                 ("15161", "1,5 ha szántó, mellette 7,5 ha, együtt csaknem 9 hektáros.", 15161),
+                                 ("23390", "23 390 m²-es rét, összesen 25 ha földterülettel.", 23390)]:
+            with self.subTest(text=text):
+                r = h.row(plot("ME1234", area=area, description=text, **farm))
+                self.assertEqual((r.get("m2"), r.get("plot_m2")), (land, land))
+                if land is None:
+                    self.assertFalse({"ac", "upm"} & r.keys())
 
     def test_waterfront_claims(self):
         for text, v in [("Közvetlen vízparti telek a Velencei-tónál.", "waterfront"),
@@ -357,6 +398,23 @@ class Merging(unittest.TestCase):
         self.assertEqual(h.merge(rows, [h.row(ad())], "2026-12-20"), (0, 1, 0))
         self.assertNotIn("loc_src", pinned)
 
+    def test_unit_price_follows_the_current_price_and_area(self):
+        house = h.row(ad(description="Családi ház."))
+        self.assertEqual((house["m2"], house["upm"]), (106, 3827.5))
+        rows = list(cleanup([dict(house, first_seen="2026-01-01")]).values())
+        self.assertEqual(rows[0]["upm"], 3827.5)
+        refreshed = h.row(ad(description="Családi ház.", area=None, priceNumeric="80000000"))
+        self.assertEqual((refreshed["usd"], refreshed.get("m2")), (224000, None))
+        self.assertEqual(h.merge(rows, [refreshed]), (0, 1, 0))
+        self.assertFalse({"m2", "living_m2", "upm"} & rows[0].keys())
+        again = cleanup(rows)[house["u"]]
+        self.assertEqual(again["usd"], 224000)
+        self.assertFalse({"m2", "upm"} & again.keys())
+        # a new price with the same area gives a new unit price
+        self.assertEqual(h.merge(rows, [h.row(ad(description="Családi ház.", priceNumeric="80000000"))]), (0, 1, 0))
+        self.assertEqual(rows[0]["upm"], 2113.2)
+        self.assertEqual(cleanup(rows)[house["u"]]["upm"], 2113.2)
+
     def test_someone_elses_row_at_the_same_url_is_left_alone(self):
         theirs = dict(h.row(ad()), rb="src:other", usd=1)
         rows = [theirs]
@@ -426,6 +484,18 @@ class Publishing(unittest.TestCase):
                 self.assertEqual(quiet(h.main, argv + ["--geocode", "0"]), status)
                 self.assertEqual(upsert.called, argv == [] and bool(found))
 
+    def test_out_can_start_a_new_json_array(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "hungary.json"
+            with patch("subprocess.run", lambda *a, **kw: subprocess.CompletedProcess(a, 0)):
+                self.assertEqual(h.upsert(out, [h.row(plot())]), (1, 0, 0))
+                self.assertEqual(h.upsert(out, [h.row(ad())]), (1, 0, 0))   # an existing array is kept
+            self.assertEqual(sorted(r["tp"] for r in json.loads(out.read_text())), ["house", "land"])
+            with patch.object(h, "crawl") as crawl, contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    h.main(["--out", str(Path(tmp) / "missing" / "listings.json")])
+                crawl.assert_not_called()   # checked before crawling
+
     def test_failed_pages_report_failure_but_keep_the_partial_batch(self):
         with patch.object(h, "crawl", lambda *a: ({"TK057288": h.row(plot())}, ["house p3"])), \
                 patch.object(h, "upsert", return_value=(1, 0, 0)) as upsert:
@@ -437,21 +507,19 @@ class Classification(unittest.TestCase):
     def test_cleanup_uses_only_the_lot_for_villa_acreage(self):
         villa = h.row(ad(alternativeAddress="Eladó villa"))
         no_lot = h.row(ad("HZ1234", alternativeAddress="Eladó villa", alias=alias("HZ1234"), description=""))
-        with tempfile.TemporaryDirectory() as tmp:
-            scripts, docs = Path(tmp) / "scripts", Path(tmp) / "docs"
-            scripts.mkdir()
-            docs.mkdir()
-            script = shutil.copy(Path(__file__).with_name("clean_listings.py"), scripts)
-            store = shards.Store(docs)
-            store.save([villa, no_lot])
-            with contextlib.redirect_stderr(io.StringIO()):
-                runpy.run_path(script)
-            cleaned = {r["u"]: r for r in store.load()}
+        cleaned = cleanup([villa, no_lot])
         lot = cleaned[villa["u"]]
         self.assertEqual((lot["tp"], lot["m2"], lot["plot_m2"], lot["ac"]), ("villa", 106, 607, 0.15))
         bare = cleaned[no_lot["u"]]
         self.assertEqual((bare["tp"], bare["m2"]), ("villa", 106))
         self.assertFalse({"plot_m2", "ac"} & bare.keys())
+
+    def test_cleanup_keeps_farm_parcel_sizes(self):
+        cleaned = cleanup([h.row(a) for a in FARMS.values()])
+        guesthouse = cleaned[SITE + FARMS["ME025984"]["alias"]]
+        self.assertEqual((guesthouse["m2"], guesthouse["ac"], guesthouse["upm"]), (5723, 1.414, 23.0))
+        lot = cleaned[SITE + FARMS["ME097193"]["alias"]]
+        self.assertEqual((lot["m2"], lot["ac"], lot["upm"]), (3642, 0.9, 6.07))
 
     def test_hungary_is_tier_one(self):
         self.assertEqual(tax_tiers.tier_for(h.CF), 1)

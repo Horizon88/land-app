@@ -33,6 +33,7 @@ import requests
 
 if __package__:
     from .country_stats import FX_USD
+    from . import shards
     from .listings_update import edit_listings
     from .pacific_tax_haven import Blocked, CARRY, CHALLENGE, Disallowed, PATH, RETRIES, UA
     from .tax_havens_global_scrape import TimedFetcher
@@ -40,6 +41,7 @@ if __package__:
     from .view_fields import TOWN_PIN
 else:
     from country_stats import FX_USD
+    import shards
     from listings_update import edit_listings
     from pacific_tax_haven import Blocked, CARRY, CHALLENGE, Disallowed, PATH, RETRIES, UA
     from tax_havens_global_scrape import TimedFetcher
@@ -83,6 +85,19 @@ WATER = re.compile(r"\b(?:közvetlen(?:ül)?\s+(?:a\s+)?(?:vízpart|duna-?part|b
 PLOT_M2 = re.compile(r"(\d{1,3}(?:[ .]\d{3})+|\d+)(?:,\d+)?\s*(?:m2|m²|nm|négyzetméter\w*)(?:-?[eoaö]s)?,?\s+"
                      r"(?:\w+\s+){0,2}?(?:telek(?:kel)?\b|telk\w*)", re.I)
 HECTARES = re.compile(r"(\d+(?:[,.]\d+)?)\s*(?:ha|hektár\w*)\b", re.I)
+# Agricultural ads sometimes give a building's floor area as the API area ("70 m²-es vendégházzal").
+# Then the land size comes from the parcels the text names: "3642 m²-es telekterület",
+# "telek ... (összesen 5 723 m²)", "2 469 m² zártkert". A size named for a building never counts.
+_M2 = r"(\d{1,3}(?:[ .]\d{3})+|\d+)(?:,\d+)?\s*(?:m2|m²|nm|négyzetméter\w*)"
+_LAND = r"(?:telek\w*|telk\w*|birtok\w*|\w*terület\w*|zártkert\w*|szántó\w*|legelő\w*|gyep\w*|kert\b|rét\b)"
+# "ház" with its case endings, not the -háza of town names (Kópházán, Orosháza)
+_BUILDING = r"(?:\w*ház(?:[^\Waá]\w*|a[tk]\w*)?\b|\w*(?:épület|pince|tároló|garázs|nyaraló|szob|terasz)\w*)"
+LAND_AFTER = re.compile(_M2 + r"(?:-?[eoaö]s)?,?\s+(?:\w+\s+){0,2}?" + _LAND, re.I)
+LAND_BEFORE = re.compile(r"\b" + _LAND + r"\W+(?:\w+\W+){0,4}?" + _M2
+                         + r"(?!(?:-?[eoaö]s)?,?\s+(?:\w+\s+)?" + _BUILDING + ")", re.I)
+BUILDING_M2 = re.compile(_M2 + r"(?:-?[eoaö]s)?,?\s+(?:\w+\s+){0,2}?" + _BUILDING, re.I)
+MIN_FARM_M2 = 100   # a smaller "agricultural" area is a building, not land
+BUILDING_RATIO = 10   # a stated parcel this many times the API area means the API gave a building
 
 
 class Fetcher(TimedFetcher):
@@ -140,6 +155,31 @@ def house_plot(text, title):
     found += [round(float(m.replace(",", ".")) * 10_000) for m in HECTARES.findall(title)]
     found = [x for x in found if 50 <= x <= 10_000_000]
     return max(found) if found else None
+
+
+def farm_land(area, text):
+    """Land area in m² of an agricultural ad: the API area when it is plausibly land, else the
+    largest parcel the ad states. The API area is a building's when the text gives it as one, when
+    it is too small to be land, or when a stated parcel is BUILDING_RATIO times larger (unless the
+    text states the API area as a parcel too).
+    Descriptions also name neighbouring or combined parcels, so a stated size never replaces a
+    plausible API area."""
+    buildings = {_num(m) for m in BUILDING_M2.findall(text)}
+    found = [_num(m) for m in LAND_AFTER.findall(text) + LAND_BEFORE.findall(text)]
+    found = [x for x in found if x not in buildings]
+    confirmed = area in found
+    found += [round(float(m.replace(",", ".")) * 10_000) for m in HECTARES.findall(text)]
+    stated = max((x for x in found if 50 <= x <= 10_000_000), default=None)
+    if area is not None and area >= MIN_FARM_M2 and area not in buildings and (
+            confirmed or not (stated and stated > BUILDING_RATIO * area)):
+        return area
+    return stated
+
+
+def unit_price(usd, m2):
+    """USD per m², rounded like clean_listings.py so a cleanup leaves it unchanged."""
+    raw = usd / m2
+    return round(raw, 3 if raw < 1 else (2 if raw < 10 else 1))
 
 
 def county(alias, city):
@@ -205,8 +245,11 @@ def row(ad):
                   loc_approx=lat is None or ad.get("hideStreet") != 0)
     if tp != "land" and type(rooms) is int and 0 < rooms < 50:
         result["rooms"] = rooms
+    if t == "farm" and tp == "land":
+        area = farm_land(area, text)
     if area:
         result["m2"] = round(area, 1)
+        result["upm"] = unit_price(usd, result["m2"])
         if tp == "land":
             result.update(plot_m2=result["m2"], ac=round(area / 4046.86, 3))
         else:
@@ -365,8 +408,9 @@ def merge(rows, fresh, today=None):
         moved = (old.get("lat"), old.get("lon")) != (item["lat"], item["lon"])
         # Keep scores and enrichment from other jobs; drop location-derived fields when the pin
         # moved, a town-pin marker once the portal gives coordinates, a plot size or waterfront
-        # claim the current ad no longer makes, and areas from the other side of a land/home switch.
-        stale = {"loc_src"} | {k for k in ("plot_m2", "ac", "living_m2", "rooms", "m2") if k not in item}
+        # claim the current ad no longer makes, areas from the other side of a land/home switch, and
+        # a unit price the current price and area do not give (row() sets one whenever it can).
+        stale = {"loc_src"} | {k for k in ("plot_m2", "ac", "living_m2", "rooms", "m2", "upm") if k not in item}
         if old.get("v") == "waterfront":
             stale.add("v")
         item.update({k: v for k, v in old.items()
@@ -384,7 +428,15 @@ def merge(rows, fresh, today=None):
 
 
 def upsert(path, fresh):
-    """Lock, load only the Hungary shard, merge, enrich distances and save it back."""
+    """Lock, load only the Hungary shard, merge, enrich distances and save it back.
+    A path that is neither a shard store nor an existing file starts as an empty JSON array."""
+    path = Path(path)
+    if shards.store_for(path) is None:
+        try:
+            with open(path, "x") as f:
+                f.write("[]")
+        except FileExistsError:
+            pass
     with edit_listings(path, [CF]) as rows:
         return merge(rows, fresh)
 
@@ -397,7 +449,7 @@ def main(argv=None):
     ap.add_argument("--max-pages", type=int, help=f"maximum API pages ({PER_PAGE} ads) per type")
     ap.add_argument("--geocode", type=int, default=200, help="Nominatim lookups for ads without a pin (0: none)")
     ap.add_argument("--dry-run", action="store_true", help="crawl and print, write nothing")
-    ap.add_argument("--out", type=Path, default=Path(PATH), help="listings path (a shard store's listings.json or a JSON array)")
+    ap.add_argument("--out", type=Path, default=Path(PATH), help="listings path: a shard store's listings.json, a JSON array, or a new file to start as one")
     args = ap.parse_args(argv)
     kinds = list(dict.fromkeys(k.strip() for k in args.types.lower().split(",") if k.strip()))
     if not kinds or set(kinds) - TYPES.keys():
@@ -405,6 +457,8 @@ def main(argv=None):
     if (not 0 < args.max_minutes < math.inf or (args.limit is not None and args.limit < 1)
             or (args.max_pages is not None and args.max_pages < 1) or args.geocode < 0):
         ap.error("bounds must be positive and finite")
+    if not args.dry_run and not args.out.parent.is_dir():
+        ap.error(f"--out directory {args.out.parent} does not exist")
     deadline = time.monotonic() + 60 * args.max_minutes
     # Keep part of the budget for town pins (Nominatim allows about one lookup a second).
     reserve = min(12 * args.max_minutes, 1.2 * args.geocode)
