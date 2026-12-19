@@ -5,6 +5,10 @@ python scripts/tax_havens_global_scrape.py --country py,uy,ie,bg,me --max-minute
 Limit is per country (default unlimited). Pages rotate between countries under
 one crawl deadline. Use --start-page to continue a long crawl. All runs are
 partial upserts. No pruning, ranking, distance jobs or daily scheduling.
+
+A country that fails (block, rate limit, bad page) is reported and skipped; the
+rest are still upserted and the exit code is 0. Exit 1 only when no country
+produced rows, or with --strict when any country failed or came back empty.
 """
 import argparse
 import datetime
@@ -238,9 +242,11 @@ class TimedFetcher(Fetcher):
 
 
 def crawl(codes, start, limit, fetch):
+    """Rows per country, and why each failed country stopped early. A country that
+    fails (HTTP 403/429, bad page) keeps its earlier pages and the others carry on."""
     pages = dict.fromkeys(codes, start)
     seen = {code: {} for code in codes}
-    failures = []
+    failures = {}
     empty_pages = dict.fromkeys(codes, 0)
     while pages:
         for code, page in list(pages.items()):
@@ -251,8 +257,11 @@ def crawl(codes, start, limit, fetch):
                 print("Crawl deadline reached")
                 return seen, failures
             except (Blocked, requests.RequestException, ValueError, KeyError, AttributeError, TypeError, IndexError) as exc:
-                failures.append(code)
-                print(f"{code} page {page} stopped: {exc}")
+                if isinstance(exc, Blocked) and str(exc) == "crawl budget exhausted":
+                    print("Crawl deadline reached")
+                    return seen, failures
+                failures[code] = f"page {page}: {exc or type(exc).__name__}"
+                print(f"{code} page {page} stopped: {exc}", flush=True)
                 del pages[code]
                 continue
             found = seen[code]
@@ -265,13 +274,22 @@ def crawl(codes, start, limit, fetch):
             empty_pages[code] = 0 if rows else empty_pages[code] + 1
             if empty_pages[code] >= 10 or (rows and len(found) == previous):
                 print(f"{code} stopped: stalled pagination or no usable cards")
-                failures.append(code)
+                failures[code] = f"page {page}: stalled pagination or no usable cards"
                 del pages[code]
             elif not more or len(found) == limit:
                 del pages[code]
             else:
                 pages[code] += 1
     return seen, failures
+
+
+def exit_code(codes, found, failures, strict=False):
+    """0 when any country produced rows, so one blocked portal can't discard the
+    others' upsert. 1 when nothing usable came back, or with strict on any gap."""
+    healthy = [code for code in codes if found[code]]
+    if not healthy:
+        return 1
+    return int(strict and (bool(failures) or len(healthy) < len(codes)))
 
 
 def main():
@@ -281,6 +299,7 @@ def main():
     ap.add_argument("--limit", type=int, help="maximum unique rows per country")
     ap.add_argument("--start-page", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any country failed or found nothing")
     ap.add_argument("--out", type=Path, default=Path(PATH), help="existing listings JSON array")
     args = ap.parse_args()
     aliases = {v[0].lower(): k for k, v in SOURCES.items()}
@@ -295,8 +314,12 @@ def main():
         print(code, len(items), next(iter(items), "no usable listings"))
     if not args.dry_run and any(found.values()):
         print("added, updated:", upsert(args.out, (r for items in found.values() for r in items.values())))
-    return int(bool(failures) or not all(found.values()))
-
+    healthy = [code for code in codes if found[code]]
+    print("ok:", ",".join(healthy) or "none")
+    for code, reason in failures.items():
+        print(f"failed: {code} ({SOURCES[code][1]} {SOURCES[code][0]}) {reason}"
+              + (f", kept {len(found[code])} rows" if found[code] else ""))
+    return exit_code(codes, found, failures, args.strict)
 
 if __name__ == "__main__":
     raise SystemExit(main())
