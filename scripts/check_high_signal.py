@@ -4,8 +4,20 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import high_signal_scrape as hs
+import town_geocode
 
 TODAY = "2026-12-17"
+
+
+def setUpModule():
+    # Offline: main() pins towns from static anchors only and never writes data/geocode_cache.json.
+    tmp = tempfile.TemporaryDirectory()
+    cache = os.path.join(tmp.name, "geocode_cache.json")
+    geocoder = lambda **kw: town_geocode.Geocoder(cache, **dict(kw, lookups=0))
+    patcher = patch.object(hs, "Geocoder", geocoder)
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+    unittest.addModuleCleanup(tmp.cleanup)
 
 LUXE = """<script type="application/ld+json">{"@type":"ItemList","numberOfItems":3}</script>
 <script type="application/json" id="properties-hydration">[

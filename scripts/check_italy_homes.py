@@ -436,5 +436,100 @@ class ItalyTest(unittest.TestCase):
         for s in ["properties/valle-d-aosta/aosta", "properties/sardinia/sassari", "properties/trentino-south-tyrol/bolzano"]:
             self.assertIn(s, it.SEARCHES)
 
+SWEEP_TOWN = "properties/trentino-south-tyrol/trento/delta"
+
+def index(cards, page=1, pages=1, url=f"{it.BASE}/lands/trentino-south-tyrol"):
+    html = "".join(f"""
+        <div class="property-card--result">
+          <a href="/agency/1"></a><a href="/{town}/id/{i}"></a>
+          <div class="property-card__title">{kind} in {town.rsplit('/', 1)[1].title()}</div>
+          <div class="property-card__price">Price: {price}</div>
+        </div>""" for town, i, kind, price in cards)
+    nxt = f'<link rel="next" href="{url}?pag={page + 1}">' if page < pages else ""
+    return soup(f"{nxt}{html}")
+
+class SweepSite(Site):
+    """Site plus the /lands and /farmhouses type indexes: {(index, region, page): soup}."""
+    def __init__(self, indexes, **kw):
+        super().__init__({TOWN_A: (chalets(TOWN_A, [1]), 1)}, **kw)
+        self.indexes = indexes
+
+    def get(self, url, detail=False):
+        path = url[len(it.BASE) + 1:]
+        kind, _, rest = path.partition("/")
+        if kind in it.SWEEPS and not detail:
+            self.calls.append(url)
+            region, _, n = rest.partition("?pag=")
+            return self.indexes.get((kind, region, int(n or 1))) or soup("<html></html>")
+        return super().get(url, detail)
+
+def rustico(i, desc="Stone rustico to renovate, panoramic"):
+    page = detail("Rustico", pin(i), "Garden")
+    tag = page.new_tag("div", id="collapseDescription")
+    tag.string = desc
+    page.append(tag)
+    return page
+
+class Sweep(unittest.TestCase):
+    setUp, write, run_site = ItalyTest.setUp, ItalyTest.write, ItalyTest.run_site
+
+    def site(self, **kw):
+        lands = [(SWEEP_TOWN, 900, "Building plot", "80,000 €"), (SWEEP_TOWN, 901, "Agricultural land", "9,000 €"),
+                 ("properties/trentino-south-tyrol/trento/delta", 2, "Apartment", "200,000 €"),
+                 ("properties/veneto/venice/lido", 902, "Building plot", "300,000 €"),      # other region
+                 (SWEEP_TOWN, 903, "Land", "POA")]
+        page2 = [(SWEEP_TOWN, 904, "Building plot", "120,000 €"), (SWEEP_TOWN, 900, "Building plot", "80,000 €")]
+        farms = [(SWEEP_TOWN, 30, "Rustico", "60,000 €"), (SWEEP_TOWN, 31, "Villa", "900,000 €")]
+        idx = {("lands", "trentino-south-tyrol", 1): index(lands, 1, 3), ("lands", "trentino-south-tyrol", 2): index(page2, 2, 3),
+               ("lands", "trentino-south-tyrol", 3): index(page2, 3, 3),
+               ("farmhouses", "trentino-south-tyrol", 1): index(farms, url=f"{it.BASE}/farmhouses/trentino-south-tyrol")}
+        return SweepSite(idx, details={30: rustico(30)}, **kw)
+
+    def test_sweep_upserts_alpine_plots_and_rustici(self):
+        unvisited = old_row(SWEEP_TOWN, 950)
+        same_price = old_row(SWEEP_TOWN, 904, lp="120000", t="land", view_score=70)
+        self.write([unvisited, same_price])
+        site = self.site()
+        mine, _ = self.run_site(site, sweep_minutes=5)
+        url = f"{it.BASE}/{SWEEP_TOWN}/id/"
+        self.assertEqual(set(mine), {URL + "1", unvisited["u"], *(url + i for i in ("900", "904", "30"))})
+        self.assertEqual(mine[unvisited["u"]], unvisited)                 # the sweep never deletes
+        self.assertEqual(mine[url + "904"]["view_score"], 70)             # unchanged ask: row reused...
+        self.assertNotIn(url + "904", site.calls)                         # ...without its detail page
+        plot, farm = mine[url + "900"], mine[url + "30"]
+        self.assertEqual((plot["tp"], plot["t"], plot["rg"], plot["a"]), ("land", "land", "Trentino South Tyrol", "Delta"))
+        self.assertEqual((farm["t"], farm["perks"]), ("rustico", ["to renovate"]))
+        self.assertEqual(plot["perks"], [])
+        for skipped in ("901", "902", "903", "2", "31"):                  # farm land, other region, POA, flat, villa
+            self.assertFalse(any(c.endswith(f"/id/{skipped}") for c in site.calls), skipped)
+        # page 3 shows nothing new: the sweep stops there instead of paging on.
+        self.assertIn(f"{it.BASE}/lands/trentino-south-tyrol?pag=3", site.calls)
+        self.assertEqual(sum("lands/trentino-south-tyrol" in c for c in site.calls), 3)
+
+    def test_sweep_off_by_default_and_within_budget(self):
+        site = self.site()
+        self.run_site(site)
+        self.assertFalse(any("/lands/" in c for c in site.calls))
+        self.write([])
+        site = self.site()
+        with patch.object(it.time, "time", side_effect=[0] + [10 ** 6] * 50):   # budget gone at once
+            mine, _ = self.run_site(site, sweep_minutes=5, budget_minutes=1, code=2)
+        self.assertEqual(set(mine), set())                                 # the province was skipped as well
+        self.assertFalse(any("/id/" in c for c in site.calls))
+
+    def test_sweep_blocked_stops_and_keeps_file(self):
+        self.write([old_row(SWEEP_TOWN, 950)])
+        before = self.path.read_bytes()
+        site = self.site()
+        def blocked(url, detail=False): raise it.Blocked("429")
+        site.get = blocked
+        self.run_site(site, sweep_minutes=5, code=2)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_renovation_words(self):
+        for text, hit in (("Rustico to be renovated with view", True), ("da ristrutturare", True), ("old ruin", True),
+                          ("renovated in 2020", False), ("Recently restored chalet", False)):
+            self.assertEqual(bool(it.RENOVATE.search(text)), hit, text)
+
 if __name__ == "__main__":
     unittest.main()
