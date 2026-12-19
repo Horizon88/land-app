@@ -153,6 +153,8 @@ def classify(name, c):
         tier, reasons = 2, fails
     else:
         tier, reasons = 1, oks
+    if name in ("Barbados", "Dominican Republic") and inc.get("note"):
+        reasons.append(inc["note"])
     return dict(tier=tier, label=LABELS[tier], reasons=reasons, abroad=abroad, total10=total10,
                 foreign=foreign, residency_days=res.get("days"), home_kind=(res.get("home") or {}).get("kind"))
 
