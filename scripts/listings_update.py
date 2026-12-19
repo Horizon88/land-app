@@ -14,14 +14,28 @@ def version(stat):
 
 
 @contextmanager
-def edit_listings(path):
+def locked_listings(path):
     """Lock a stable directory inode across read, enrichment and atomic replacement."""
     path = Path(path)
     directory = os.open(path.parent, os.O_RDONLY)
     try:
         fcntl.flock(directory, fcntl.LOCK_EX)
+        original = version(path.stat())
+
+        def check_unchanged():
+            if version(path.stat()) != original:
+                raise RuntimeError("Inventory changed during enrichment, refusing to overwrite it")
+
+        yield check_unchanged
+    finally:
+        os.close(directory)
+
+
+@contextmanager
+def edit_listings(path):
+    path = Path(path)
+    with locked_listings(path) as check_unchanged:
         with path.open() as source:
-            original = version(os.fstat(source.fileno()))
             rows = json.load(source)
         yield rows
         with tempfile.TemporaryDirectory(dir=path.parent, prefix=".listings-") as scratch:
@@ -31,9 +45,5 @@ def edit_listings(path):
                 json.dump(rows, f, ensure_ascii=False, separators=(",", ":"))
             helper = Path(__file__).with_name("global_distances.py")
             subprocess.run([sys.executable, str(helper), str(staged)], check=True)
-            # Also detect writers that don't participate in our advisory lock.
-            if version(path.stat()) != original:
-                raise RuntimeError("Inventory changed during enrichment, refusing to overwrite it")
+            check_unchanged()
             os.replace(staged, path)
-    finally:
-        os.close(directory)

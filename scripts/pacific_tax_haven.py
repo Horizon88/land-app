@@ -1,6 +1,10 @@
 """Tax-advantaged Pacific listings from open agency sites -> listings.json.
 
 Sources (plain HTML, enumerated from their sitemaps or index pages, checked Dec 2026):
+  cr  bluezonerealty.com, osatropicalproperties.com (property sitemaps)
+  pa  www.panama-real-estate.com (PanamaRE listing sitemaps)
+      These three sources target 10+ acres or at least one acre with coastal/mountain features.
+      Blue Zone uses property pins, Osa and PanamaRE use approximate centres.
   pa  casasolution.com (Panama; Chiriqui-heavy)  sitemap_index -> aios-listings-sitemap*.xml
   ni  remax-nicaragua.com                          sitemap.xml -> /nicaragua/<town>/<slug>-<id>
   vu  firstnationalvanuatu.com (Port Vila)         googlesitemap.xml + /, /buy links (robots: 10 s crawl delay)
@@ -39,9 +43,11 @@ Each run fetches at most --max-new detail pages per source that are not in the c
 refetched after REFRESH_DAYS), so the first full crawl is spread over several hourly runs. Fiji
 search cards only fill URLs without a detail entry, and stay due for a detail fetch.
 
-Usage: python3 scripts/pacific_tax_haven.py [--countries pa,ni,vu,fj] [--max-per-source N]
+Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-per-source N]
+                                            [--portals bluezone,osa,panamare] [--budget-minutes N]
                                             [--max-new N] [--dry-run] [--out PATH]
 """
+import math
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.robotparser
 import xml.etree.ElementTree as ET
@@ -53,8 +59,12 @@ from bs4 import BeautifulSoup
 
 if __package__:
     from .view_fields import VIEW_CARRY
+    from .listings_update import locked_listings
+    from .ca_signals import FOREIGN as CA_FOREIGN, signals
 else:
     from view_fields import VIEW_CARRY
+    from listings_update import locked_listings
+    from ca_signals import FOREIGN as CA_FOREIGN, signals
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
@@ -66,6 +76,7 @@ FX = {"USD": 1.0, "VUV": 1 / 120, "FJD": 0.43, "AUD": 0.64, "NZD": 0.57, "EUR": 
 CARRY = VIEW_CARRY + ("v", "price_drops", "total_drop_pct", "distress", "distress_breakdown", "code", "warn",
                       "coast_km", "ski_km", "ski_r", "ski_lifts")
 FOREIGN = {
+    "Costa Rica": CA_FOREIGN["Costa Rica"],
     "Panama": ("Panama: territorial tax - foreign-source income untaxed; no tax on foreign dividends/interest. "
                "Foreigners can hold titled freehold in their own name or via a company; restrictions within 10 km "
                "of borders and on some islands; many beach/island plots are ROP rights-of-possession, not titled - "
@@ -82,9 +93,9 @@ FOREIGN = {
              "urban residential areas subject to approval; urban freehold land must be built on within 2 years."),
 }
 # Same scale as the other merges (realtor_pacific_scrape.py uses -20 for Fiji and Vanuatu leases).
-FRICTION = {"Panama": 0, "Nicaragua": -10, "Vanuatu": -20, "Fiji": -20}
+FRICTION = {"Costa Rica": 0, "Panama": 0, "Nicaragua": -10, "Vanuatu": -20, "Fiji": -20}
 # Lat/lon bounds used to reject a bad map pin (Fiji crosses the antimeridian).
-BOX = {"Panama": (7.0, 9.7, -83.1, -77.1), "Nicaragua": (10.7, 15.1, -87.7, -82.6),
+BOX = {"Costa Rica": (8, 11.5, -86.2, -82.4), "Panama": (7.0, 9.7, -83.1, -77.1), "Nicaragua": (10.7, 15.1, -87.7, -82.6),
        "Vanuatu": (-20.3, -13.0, 166.5, 170.3), "Fiji": (-21.1, -12.4, 176.0, -178.0)}
 PA_CARIBBEAN, NI_CARIBBEAN = {"bocas del toro", "colon", "guna yala", "kuna yala"}, \
     {"raccn", "raccs", "costa caribe norte", "costa caribe sur", "atlantico norte", "atlantico sur", "rio san juan",
@@ -101,6 +112,13 @@ NI_DEPARTMENTS = {**dict.fromkeys(("rivas", "managua", "granada", "leon", "china
 
 # Approximate centres (lat, lon) for towns, suburbs and provinces, most specific first when matched.
 TOWNS = {
+    "Costa Rica": {
+        "ojochal": (9.086, -83.649), "uvita": (9.165, -83.738), "dominical": (9.254, -83.863),
+        "dominicalito": (9.223, -83.834), "platanillo": (9.282, -83.823), "quepos": (9.431, -84.162),
+        "manuel antonio": (9.401, -84.156), "portalon": (9.352, -83.969), "sierpe": (8.865, -83.473),
+        "puerto jimenez": (8.538, -83.305), "san isidro": (9.373, -83.703), "tinamastes": (9.295, -83.769),
+        "coronado": (9.052, -83.611), "palmar norte": (8.963, -83.469),
+    },
     "Panama": {
         "alto boquete": (8.735, -82.435), "bajo boquete": (8.781, -82.433), "volcancito": (8.797, -82.449),
         "jaramillo": (8.800, -82.420), "los naranjos": (8.832, -82.433), "valle escondido": (8.775, -82.445),
@@ -337,7 +355,7 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|attention required|access denied|verify you are human)|"
+CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attention required|access denied|verify you are human)|"
                        r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
 
 class Fetcher:
@@ -348,8 +366,14 @@ class Fetcher:
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
         self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
 
+    deadline = None
+
     def _wait(self, host, gap):
         dt = self.last.get(host, 0) + gap - time.time()
+        if self.deadline is not None:
+            remaining = self.deadline - time.monotonic() - max(0, dt)
+            if remaining <= 0: raise Blocked("crawl budget exhausted")
+            self.timeout = min(self.timeout, remaining)
         if dt > 0: time.sleep(dt)
         self.last[host] = time.time()
 
@@ -701,15 +725,119 @@ def pf_search(f, limit):
     return out
 
 # ---------------------------------------------------------------- driver
+# ---------------------------------------------------------------- Costa Rica / Panama estates
+BLUE = "https://bluezonerealty.com"
+OSA = "https://osatropicalproperties.com"
+PANAMARE = "https://www.panama-real-estate.com"
+ESTATES = {"bluezone", "osa", "panamare"}
+ACREAGE = re.compile(r"\b(?:acres?|hectares?|ha|farms?|fincas?|ranch(?:es)?)\b")
+SCENERY = re.compile(r"\b(?:ocean|pacific|sea|beach(?:front)?|coast(?:al)?|mountains?|ridge|waterfalls?|highlands?)\b")
+
+def estate_urls(f, base, path, child=None):
+    index = base + "/sitemap.xml"
+    maps = [index]
+    if child:
+        maps = [u for u, _ in sitemap(f.get_bytes(index), index=True)
+                if re.fullmatch(re.escape(base) + child, u)]
+    found = []
+    for url in maps:
+        for u, lm in sitemap(f.get_bytes(url)):
+            if not re.fullmatch(re.escape(base + path) + r"[\w-]+/?", u): continue
+            slug = norm(u[len(base + path):])
+            if re.search(r"\b(?:rent|rental|sold|condo|apartment|commercial|hotel|office)\b", slug): continue
+            if ACREAGE.search(slug) or SCENERY.search(slug) or re.search(r"\b(?:land|lot|estate|villa)\b", slug):
+                found.append((u, lm))
+    # Slugs are discovery hints only. Confirm the plot size on the detail page.
+    if base == PANAMARE:  # older maps contain many expired listings
+        found.sort(key=lambda pair: pair[1] or "", reverse=True)
+    return sorted(found, key=lambda pair: not ACREAGE.search(norm(pair[0])))
+
+def blue_urls(f):
+    return estate_urls(f, BLUE, "/properties/", r"/sitemap-properties-dpages--\d+\.xml")
+
+def osa_urls(f):
+    return estate_urls(f, OSA, "/property/")
+
+def panamare_urls(f):
+    return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
+
+def estate(soup, url, cf, status, kind, price, plot, town, region, gallery, coords=None, beds=""):
+    title = text(soup.h1)
+    if not title or not status: return "missing title or status"
+    if not for_sale([status], [title]): return "not for sale"
+    if norm(status) != "for sale": return "unknown status"
+    if not kind: return "unknown type"
+    if norm(kind) in ("residential", "single family residential"): kind = "house"
+    result = classify(kind, title)
+    if isinstance(result, str): return result
+    tp, label = result
+    if tp not in ("land", "house", "villa"): return "outside estate scope"
+    if not plot or not price or price[1] != "USD" or price[0] <= 0: return "missing plot or price"
+    desc = blurb(text(soup.select_one(".pd-overview")) or (soup.select_one('meta[name="description"]') or {}).get("content"))
+    if plot < 4047 or (plot < 40469 and not SCENERY.search(norm(title + " " + desc))):
+        return "outside estate scope"
+    photos = (urljoin(url, img["src"]) for img in soup.select(gallery) if img.get("src"))
+    imgs = list(dict.fromkeys(u for u in photos if u.startswith("https://") and urlparse(u).hostname))[:12]
+    if not imgs or not town: return "missing photos or town"
+    lat = lon = None
+    if coords:
+        lat, lon = map(float, coords)
+        if not in_box(cf, lat, lon): return "invalid map pin"
+    bed = re.match(r"\d+", beds)
+    return candidate(cf, u=url, id=url.rstrip("/").split("/")[-1], title=title, town=town, region=region,
+                     places=(town, region), lat=lat, lon=lon, price=price, plot_m2=plot,
+                     tp=tp, t=label, beds=int(bed[0]) if bed else None, imgs=imgs, desc=desc)
+
+def blue_page(soup, url):
+    fields = {text(k): text(k.parent.select_one(".feature")) for k in soup.select("li > strong")}
+    # The JSON-LD agent coordinates are the office, not the listing.
+    pin = soup.select_one(".map-container[data-lat][data-lng]")
+    if not pin: return "missing property pin"
+    address = text(soup.select_one("p.feature")).split(",")
+    region = re.sub(r"\s*\d+$", "", address[-2].strip()) if len(address) >= 3 else ""
+    return estate(soup, url, "Costa Rica", fields.get("Status"), fields.get("Type"),
+                  parse_price(fields.get("Sales Price")), area_m2(fields.get("Lot Area")),
+                  fields.get("Neighborhood") or address[0].strip(), region, ".property-intro-2-bg-slider img",
+                  (pin["data-lat"], pin["data-lng"]), fields.get("Bedrooms", ""))
+
+def osa_page(soup, url):
+    def stat(icon):
+        node = soup.select_one(f'.pd-stats use[href="#icon-{icon}"]')
+        return text(node.find_parent("li")) if node else ""
+    town, _, region = text(soup.select_one(".pd-header__location")).split("·")[-1].partition(",")
+    price = text(soup.select_one(".pd-header__price")).partition("ID")[0]
+    return estate(soup, url, "Costa Rica", text(soup.select_one(".pd-header__badge")), stat("house"),
+                  parse_price(price), area_m2(stat("lot")),
+                  town.strip(), region.strip(), ".pd-gallery img", beds=stat("bed"))
+
+def panamare_page(soup, url):
+    product = jsonld(soup, "Product")
+    address = product.get("location", {})
+    crumbs = jsonld(soup, "BreadcrumbList").get("itemListElement", [])
+    if len(crumbs) < 3 or address.get("addressCountry") != "PA": return "missing property data"
+    # Product calls even undeveloped acreage Floor Size. Only use a labelled land area.
+    kind = crumbs[2]["name"]
+    fields = {text(k): text(k.parent.select_one(".lpb-value")) for k in soup.select(".lpb-label")}
+    area = fields.get("Land Area") or fields.get("Lot Size")
+    if not area and re.search(r"land|farm|lot", kind, re.I): area = fields.get("Total Area")
+    if area and "(" in area and "m²" in area:
+        area = area.split("(", 1)[1]  # exact m² after rounded hectares
+    return estate(soup, url, "Panama", crumbs[1]["name"], kind, parse_price(fields.get("Sale Price")),
+                  area_m2(area), address.get("addressLocality"), address.get("addressRegion"),
+                  ".carousel-item img")
+
 SOURCES = {   # key: (country code, country, rb, display name, enumerate, parse detail page)
     "casasolution": ("pa", "Panama", "src:pacific-casasolution", "Casa Solution", casa_urls, casa_page),
+    "bluezone": ("cr", "Costa Rica", "src:pacific-bluezone", "Blue Zone Realty", blue_urls, blue_page),
+    "osa": ("cr", "Costa Rica", "src:pacific-osa", "Osa Tropical Properties", osa_urls, osa_page),
+    "panamare": ("pa", "Panama", "src:pacific-panamare", "PanamaRE", panamare_urls, panamare_page),
     "remax-ni": ("ni", "Nicaragua", "src:pacific-remax-ni", "RE/MAX Nicaragua", remax_urls, remax_page),
     "fn-vanuatu": ("vu", "Vanuatu", "src:pacific-fn-vanuatu", "First National Vanuatu", fn_urls, fn_page),
     "ljhooker-vu": ("vu", "Vanuatu", "src:pacific-ljhooker-vu", "LJ Hooker Vanuatu", ljh_urls, ljh_page),
     "pros-fiji": ("fj", "Fiji", "src:pacific-pros-fiji", "Professionals Fiji", pf_urls, pf_page),
 }
 
-REMOVALS = {"gone (404)", "not for sale", "commercial"}
+REMOVALS = {"outside estate scope", "gone (404)", "not for sale", "commercial"}
 
 def stale(entry, lastmod, today):
     if entry.get("card"): return True       # a search card stands in until the detail page loads
@@ -852,6 +980,9 @@ def to_row(key, c, today):
     if m2: row["m2"] = m2
     if living and c["tp"] != "land": row["living_m2"] = living
     if plot: row["plot_m2"] = plot; row["ac"] = round(plot / 4046.86, 3)
+    if key in ESTATES and plot:
+        sig, km = signals(c["title"] + " " + row["desc"], row["lat"], row["lon"], row["ac"], cf)
+        if len(sig) >= 2: row.update(ca_signals=sig, pacific_km=km)
     if c.get("side"): row["coast_side"] = c["side"]
     return row
 
@@ -867,6 +998,7 @@ def merge(path, fresh, today, dest=None):
         if key not in fresh: continue
         st = fresh[key]
         rows, held = st["rows"], [r for r in d if rb0(r) == rb]
+        if key in ESTATES and not rows: continue  # never clear a source on a zero-card run
         listed, removed, thin = st.get("listed"), st.get("removed") or set(), st.get("thin") or set()
         complete = bool(st.get("complete") and rows and len(rows) >= KEEP_SHARE * len(held))
         if st.get("complete") and not complete and held:
@@ -912,6 +1044,10 @@ def check_listings(path, n):
 def publish(listings, fresh, today):
     """Merge and run global_distances.py on a temporary copy next to listings, check it, then swap it in.
     Raises (leaving listings untouched) on any failure."""
+    with locked_listings(listings) as check_unchanged:
+        return _publish_locked(listings, fresh, today, check_unchanged)
+
+def _publish_locked(listings, fresh, today, check_unchanged):
     fd, tmp = tempfile.mkstemp(prefix=".pacific-", suffix="-listings.json", dir=os.path.dirname(os.path.abspath(listings)))
     os.close(fd)
     try:
@@ -922,6 +1058,7 @@ def publish(listings, fresh, today):
             if rc: raise RuntimeError(f"global_distances.py exited {rc}")
             check_listings(tmp, n)
             os.chmod(tmp, os.stat(listings).st_mode & 0o7777 if os.path.exists(listings) else 0o644)
+            check_unchanged()
             os.replace(tmp, listings)
         return merged
     finally:
@@ -937,8 +1074,10 @@ def overlaps(a, b):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--countries", default="pa,ni,vu,fj")
-    ap.add_argument("--max-per-source", type=int, default=0, help="only the first N listing URLs per source")
+    ap.add_argument("--countries", default="pa,cr,ni,vu,fj")
+    ap.add_argument("--portals", help="comma-separated source keys: " + ", ".join(SOURCES))
+    ap.add_argument("--budget-minutes", "--max-minutes", type=float, help="total crawl budget")
+    ap.add_argument("--max-per-source", "--limit", type=int, default=0, help="only the first N listing URLs per source")
     ap.add_argument("--max-new", type=int, default=MAX_NEW, help="detail pages to fetch per source per run")
     ap.add_argument("--dry-run", action="store_true", help="don't touch listings.json or the cache")
     ap.add_argument("--out", help="also write {report, rows} JSON here")
@@ -950,6 +1089,13 @@ def main(argv=None):
     if not a.dry_run and any(overlaps(a.listings, p) for p in (a.cache, a.cache + ".tmp")):
         ap.error("--cache and its temporary file must be separate from --listings")
     want = {c.strip() for c in a.countries.split(",") if c.strip()}
+    portals = {k.strip() for k in a.portals.split(",")} if a.portals else set(SOURCES)
+    if portals - SOURCES.keys(): ap.error("unknown portal")
+    if a.max_per_source < 0 or a.max_new < 0: ap.error("negative page limit")
+    deadline = None
+    if a.budget_minutes is not None:
+        if not 0 < a.budget_minutes * 60 < math.inf: ap.error("invalid crawl budget")
+        deadline = time.monotonic() + a.budget_minutes * 60
     today = time.strftime("%Y-%m-%d")
     try:
         with open(a.cache) as fh: cache = {} if a.dry_run else json.load(fh)
@@ -957,8 +1103,10 @@ def main(argv=None):
         cache = {}
     cands, reports, status = [], {}, {}
     for key, (cc, *_rest) in SOURCES.items():
-        if cc not in want: continue
+        if cc not in want or key not in portals: continue
+        if deadline is not None and time.monotonic() >= deadline: break
         f = Fetcher()
+        f.deadline = deadline
         got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), a.max_per_source,
                                                 a.max_per_source or a.max_new, today)
         cands += [(key, c) for c in got]
