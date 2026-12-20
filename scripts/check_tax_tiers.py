@@ -15,6 +15,7 @@ for c in ("Portugal", "Canada", "Switzerland"):
     assert e["tier"] == 2, (c, e)
     assert e["reasons"][0] == "owner: not good tax", (c, e)
 assert tt.info_for("Austria")["tier"] == 2
+assert tt.info_for("Hungary")["tier"] == 2 and tt.info_for("Hungary")["reasons"][0] == "owner: tax too high"
 assert tt.tier_for("Thailand") == 1
 for c in ("Italy", "Japan", "USA"):
     e = tt.info_for(c)

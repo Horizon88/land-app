@@ -283,7 +283,7 @@ EXTRA = {
 FX_USD = {"USD": 1, "CAD": 0.73, "GBP": 1.27, "EUR": 1.08, "JPY": 0.0064, "THB": 0.029, "MYR": 0.22,
           "AUD": 0.66, "NZD": 0.60, "CLP": 0.00105, "IDR": 0.000062, "PHP": 0.0175, "MXN": 0.054,
           "CRC": 0.0019, "PAB": 1, "GEL": 0.37, "RON": 0.217, "BGN": 0.55, "AED": 0.272, "UYU": 0.025,
-          "FJD": 0.44, "ZAR": 0.056, "CHF": 1.13, "PLN": 0.25, "TRY": 0.029, "BRL": 0.18, "HUF": 0.0028}
+          "FJD": 0.44, "ZAR": 0.056, "CHF": 1.13, "PLN": 0.25, "TRY": 0.029, "BRL": 0.18}
 BANDS_PATH = os.path.join(ROOT, "scripts", "geo", "income_bands.json")
 
 def hdi_table():
