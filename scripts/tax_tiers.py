@@ -28,6 +28,8 @@ Overrides (the owner's situation):
     Alien Landholding Licence and worldwide income tax), so the tax reality is
     never hidden. A featured island missing from countries.json is rated from the
     TAX / INCOME / RES tables in country_stats.py until country_stats.py next runs.
+  - British Virgin Islands: Tier 1 despite the 8% non-belonger surcharge.
+    Keep the cost warning without adding a featured-island chip.
   - HOME_BASE (Thailand): always Tier 1, even if its tax metadata is missing or
     partial. The owner already lives there, and Thailand only taxes foreign
     income remitted into it.
@@ -82,6 +84,10 @@ OWNER_FEATURED_ISLANDS = {
     "St. Lucia":    "owner: featured island (Alien Landholding Licence + 2% stamp duty, or the CBI real-estate route; "
                     "residents taxed on worldwide income)",
 }
+TIER1_ISLANDS = {
+    **OWNER_FEATURED_ISLANDS,
+    "British Virgin Islands": "Tier 1 island: zero personal income tax, non-belongers need a landholding licence",
+}
 CAVEAT = "⚠ "
 # the owner holds an EU passport: no foreign-buyer surcharge or non-EU limits here
 EU = {"Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland",
@@ -103,6 +109,7 @@ RULES = [
     "home base (Tier 1 always, foreign income only taxed if remitted): " + ", ".join(sorted(HOME_BASE)),
     "owner featured islands (Tier 1 always; numbers that would fail stay in the reasons with ⚠): "
     + ", ".join(OWNER_FEATURED_ISLANDS),
+    "British Virgin Islands: Tier 1 with the foreign-buyer surcharge shown as a caveat",
     "manual Tier 1, rough (territorial, not in countries.json): " + ", ".join(sorted(MANUAL)),
     "any other country missing from countries.json: Tier 2, unrated - needs review",
 ]
@@ -135,7 +142,7 @@ def _stats_entry(name):
 
 def classify(name, c):
     """Tier entry for one country. c is its countries.json entry, or None."""
-    if c is None and name in OWNER_FEATURED_ISLANDS:
+    if c is None and name in TIER1_ISLANDS:
         c = _stats_entry(name)
     if c is None:
         abroad = None
@@ -145,8 +152,8 @@ def classify(name, c):
             tier, reasons = 1, [OWNER_TIER1[name]]
         elif name in HOME_BASE:
             tier, reasons = 1, [_home_reason(name)]
-        elif name in OWNER_FEATURED_ISLANDS:
-            tier, reasons = 1, [OWNER_FEATURED_ISLANDS[name], CAVEAT + "tax metadata missing"]
+        elif name in TIER1_ISLANDS:
+            tier, reasons = 1, [TIER1_ISLANDS[name], CAVEAT + "tax metadata missing"]
         elif name in MANUAL:
             abroad = 0
             tier, reasons = 1, [MANUAL[name], "0% on foreign income if resident"]
@@ -196,9 +203,9 @@ def classify(name, c):
     elif forced1:
         # an unknown number never demotes an owner override or the home base
         tier, reasons = 1, oks
-    elif name in OWNER_FEATURED_ISLANDS:
+    elif name in TIER1_ISLANDS:
         # Tier 1 by the owner's call, with every failing number kept as a caveat
-        tier, reasons = 1, [OWNER_FEATURED_ISLANDS[name]] + oks + [CAVEAT + f for f in fails]
+        tier, reasons = 1, [TIER1_ISLANDS[name]] + oks + [CAVEAT + f for f in fails]
     elif fails:
         tier, reasons = 2, fails
     else:
@@ -247,7 +254,7 @@ def build(countries, rows):
     # every explicit override is listed, even with 0 rows: the page can add listings
     # (saved plots, local additions) for a country the generator never saw, and a
     # country missing from this file falls back to Tier 2 in tax_tiers.js
-    overrides = set(OWNER_TIER1) | set(OWNER_TIER2) | HOME_BASE | set(MANUAL) | set(OWNER_FEATURED_ISLANDS)
+    overrides = set(OWNER_TIER1) | set(OWNER_TIER2) | HOME_BASE | set(MANUAL) | set(TIER1_ISLANDS)
     names = sorted(set(countries) | overrides | set(n))
     out = {}
     for name in names:
@@ -260,7 +267,7 @@ def build(countries, rows):
             "labels": {str(k): v for k, v in LABELS.items()},
             "owner_tier2": sorted(OWNER_TIER2), "owner_tier1": sorted(OWNER_TIER1),
             "home_base": sorted(HOME_BASE), "featured_islands": list(OWNER_FEATURED_ISLANDS), "eu": sorted(EU),
-            "countries": out, "counts": counts}
+            "tier1_islands": list(TIER1_ISLANDS), "countries": out, "counts": counts}
 
 
 def dumps(doc):

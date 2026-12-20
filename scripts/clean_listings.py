@@ -73,6 +73,9 @@ BOUNDS = {
     'Argentina':        (-55.1, -21.7, -73.6, -53.6),
     'Croatia':          (42.3, 46.6, 13.4, 19.5),
     'Dominican Republic': (17.3, 20.0, -72.1, -68.2),   # Haiti border to Isla Saona, Beata to Montecristi
+    'Cayman Islands':   (19.2, 19.8, -81.5, -79.6),
+    'Turks and Caicos': (21.0, 22.0, -72.6, -71.0),
+    'British Virgin Islands': (18.3, 18.8, -64.9, -64.2),
     'Albania':          (39.6, 42.7, 19.2, 21.1),     # Konispol to Vermosh, Sazan to Lake Prespa
     'Andorra':          (42.42, 42.66, 1.40, 1.80),
     'Malta':            (35.79, 36.10, 14.17, 14.59),  # includes Gozo and Comino
@@ -185,6 +188,10 @@ for r in d:
     if src(r).startswith('src:je-'):
         dropped[f'je_geo_mismatch ({cf})'] += 1
         continue
+    # The broad USA box overlaps the Caribbean. Never turn a bad island pin into a US listing.
+    if src(r).startswith('src:ky-tc-vg-'):
+        dropped[f'geo_mismatch ({cf})'] += 1
+        continue
     # anything else: try to relabel to whichever country the point is in
     hit = next((c for c in BOUNDS if in_bounds(c, lat, lon)), None)
     if hit:
@@ -230,7 +237,10 @@ for r in d:
             r['upm'] = new_upm
             fixed['upm_recomputed'] += 1
         # Houses and villas can report living area in m2. Only the lot gives acreage.
-        lot = r.get('plot_m2') if r.get('tp') in ('house', 'villa') else m2
+        # These portals also report apartments in floor m², with no individual lot.
+        building = r.get('tp') in ('house', 'villa') or (
+            r.get('tp') == 'apartment' and src(r).startswith('src:ky-tc-vg-'))
+        lot = r.get('plot_m2') if building else m2
         new_ac = round(lot / 4046.86, 3) if lot else r.get('ac')
         if r.get('ac') != new_ac:
             r['ac'] = new_ac
@@ -381,13 +391,13 @@ if _flagged:
     fixed['value_flag_bottom_quartile'] = _flagged
 
 # ── 6c. stable plot code + Thai units (rai, ฿/rai, ฿/talang-wah) ──────
-# `code` is a short human-distinguishable id derived only from the URL, so
-# it is STABLE across re-scrapes/re-scores (never renumbers). Thai rows also
-# carry rai + baht-denominated per-area prices, the units the buyer thinks in.
+# Plot codes normally derive from the URL. Thai rows also carry rai and
+# baht-denominated per-area prices.
 import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO','Albania':'AL',
        'Andorra':'AD','Malta':'MT',
+       'Cayman Islands':'KY','Turks and Caicos':'TC','British Virgin Islands':'VG',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
        'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
        'New Caledonia':'NC','Vanuatu':'VU','Australia':'AU','Grenada':'GD',
@@ -400,9 +410,18 @@ def _plot_code(url, cf):
         s = _B32[n % 32] + s; n //= 32
     return f"{_CC.get(cf, 'XX')}-{s}"
 
+def _keep_remax_code(r):
+    # The island scraper carries the original code across URL slug changes
+    # when the country and RE/MAX listing key still match.
+    prefix = _CC.get(r.get('cf'))
+    if prefix not in ('KY', 'TC', 'VG') or src(r) != 'src:ky-tc-vg-remax':
+        return False
+    code = r.get('code')
+    return isinstance(code, str) and re.fullmatch(rf'{prefix}-[{_B32}]{{6}}', code) is not None
+
 _coded = 0; _thai_units = 0
 for r in d:
-    if r.get('u'):
+    if r.get('u') and not _keep_remax_code(r):
         r['code'] = _plot_code(r['u'], r.get('cf', '')); _coded += 1
     if r.get('cf') == 'Thailand' and r.get('m2'):
         m2 = r['m2']
