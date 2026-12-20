@@ -1,7 +1,8 @@
 """Offline checks: python scripts/check_caribbean_pacific_islands.py
 
 Fixtures in scripts/fixtures/caribpac/ are real pages from each portal (December 2026), trimmed to the parts the
-parsers read, with agent e-mail addresses and phone numbers replaced.
+parsers read, with agent and photographer names, e-mail addresses, phone and WhatsApp numbers and profile
+links removed or replaced.
 """
 import json
 import subprocess
@@ -27,11 +28,13 @@ def soup(name): return BeautifulSoup((FX / name).read_bytes(), "html.parser")
 
 
 class Pages:
-    """A Fetcher stand-in serving fixtures by URL; any other URL is a 404 (None)."""
-    def __init__(self, pages): self.pages, self.stats = pages, {}
+    """A Fetcher stand-in serving fixtures (a file name, or the page itself as bytes) by URL; any other URL is
+    a 404 (None). fetched lists the URLs asked for."""
+    def __init__(self, pages): self.pages, self.stats, self.fetched = pages, {}, []
     def get_bytes(self, url):
+        self.fetched.append(url)
         name = self.pages.get(url)
-        return (FX / name).read_bytes() if name else None
+        return name if isinstance(name, bytes) else (FX / name).read_bytes() if name else None
     def get(self, url):
         data = self.get_bytes(url)
         return BeautifulSoup(data, "html.parser") if data is not None else None
@@ -55,6 +58,21 @@ RMC_LC = "https://www.remax-caribbeanislands.com/st-lucia/gros-islet/near-beach-
 RMC_GD = "https://www.remax-caribbeanislands.com/grenada/petit-calivigny/villa-lotu-002952892037"
 RS = "https://realtystlucia.com/listings/"
 SH = "https://www.7thheavenproperties.com/real-estate/"
+SH_LC = SH + "st-lucia/marigot-bay-villa-for-sale-29201/"
+SH_GD = SH + "grenada/true-blue-waterfront-home-for-sale-rg-8106/"
+ERROR_PAGE = b"<html><body class='error'><h1>Temporarily unavailable</h1></body></html>"
+
+
+def sh_archive(*urls, end=None):
+    """A 7th Heaven country archive page listing these URLs (and an 'end' link to page `end`)."""
+    cards = "".join(f'<div class="property property--preview"><a href="{u}">x</a></div>' for u in urls)
+    nav = f'<a class="end page-numbers" href="{urls[0].rsplit("/", 2)[0]}/page/{end}/">&raquo;</a>' if end else ""
+    return f'<html><body class="archive post-type-archive-property">{cards}{nav}</body></html>'.encode()
+
+
+def sh_site():
+    return Pages({SH + "st-lucia/": sh_archive(SH_LC), SH + "grenada/": sh_archive(SH_GD),
+                  SH_LC: "7thheaven_villa.html", SH_GD: "7thheaven_grenada_house.html"})
 
 
 class Money(unittest.TestCase):
@@ -163,6 +181,11 @@ class Classify(unittest.TestCase):
         self.assertEqual((f["tp"], f["beds"]), ("house", 3))
         f = c.finalize("Grenada", dict(base, beds=3, living_m2=150))
         self.assertEqual((f["tp"], f["beds"], f["living_m2"]), ("land", None, None))
+        # an ambiguous 'Residential' type with a floor area but no bedrooms is still a building
+        f = c.finalize("Grenada", dict(base, kind="Residential", title="Absolute Waterfront", living_m2=650))
+        self.assertEqual((f["tp"], f["living_m2"]), ("house", 650))
+        self.assertEqual(c.finalize("Grenada", dict(base, kind="Residential", title="Absolute Waterfront",
+                                                     living_m2=None)), "unknown type")
         # ... but when only the title or description says land, a floor area proves a building
         f = c.finalize("Grenada", dict(base, kind="Residential", title="Waterfront acreage", living_m2=150))
         self.assertEqual((f["tp"], f["living_m2"]), ("house", 150))
@@ -203,6 +226,15 @@ class Vanuatu(unittest.TestCase):
         r = parse("myvanuatu", "myvanuatu_island_house.html", "https://myvanuatu.vu/properties/33186/")
         self.assertEqual((r["tp"], r["beds"], r["living_m2"], r["plot_m2"], r["region"]),
                          ("house", 6, 650, 1581, "Efate"))
+        # ... nor without its description and bedroom count, from the floor area alone
+        page = soup("myvanuatu_island_house.html")
+        for n in page.select(".property_default_bedrooms, #wpestate_property_description_section, "
+                             ".wpestate_property_description"):
+            n.decompose()
+        raw = c.SOURCES["myvanuatu"][3](page, "https://myvanuatu.vu/properties/33186/")
+        raw.update(desc="", beds=None)
+        r = c.finalize("Vanuatu", raw)
+        self.assertEqual((r["tp"], r["beds"], r["living_m2"]), ("house", None, 650))
 
 
 class CookIslands(unittest.TestCase):
@@ -295,14 +327,25 @@ class StLucia(unittest.TestCase):
         g = parse("7thheaven", "7thheaven_grenada_house.html", SH + "grenada/true-blue-waterfront-home-for-sale-rg-8106/")
         self.assertEqual((g["cf"], g["usd"], g["town"], g["region"], g["t"]),
                          ("Grenada", 1800000, "True Blue", "St. George", "beachfront house"))
-        # a removed listing redirects to the country archive
-        self.assertEqual(c.sevenheaven_page(soup("7thheaven_archive.html"), SH + "grenada/gone-1154268/"), "gone (404)")
+        # a removed listing redirects to its country archive; any other page is not proof of removal
+        self.assertEqual(c.sevenheaven_page(soup("7thheaven_archive.html"), SH + "st-lucia/gone-1154268/"),
+                         "gone (404)")
+        self.assertEqual(c.sevenheaven_page(BeautifulSoup(ERROR_PAGE, "html.parser"), SH_LC), "unrecognized page")
+        self.assertEqual(c.sevenheaven_page(soup("7thheaven_archive.html"), SH + "grenada/gone-1154268/"),
+                         "unrecognized page")      # another country's archive
         self.assertEqual(c.sevenheaven_page(soup("7thheaven_villa.html"), SH + "bahamas/x/"), "other country")
-        urls = c.sevenheaven_urls(Pages({f"{SH}{cc}/" + (f"page/{n}/" if n > 1 else ""): "7thheaven_archive.html"
-                                         for cc in ("st-lucia", "grenada") for n in range(1, 16)}))
-        self.assertTrue(len(urls) >= 12 and all("/real-estate/st-lucia/" in u for u, _ in urls))
+        urls = c.sevenheaven_urls(Pages({SH + "grenada/": sh_archive(SH_GD), **{
+            SH + "st-lucia/" + (f"page/{n}/" if n > 1 else ""): "7thheaven_archive.html" for n in range(1, 16)}}))
+        self.assertTrue(len(urls) >= 13 and (SH_GD, None) in urls and
+                        all("/real-estate/st-lucia/" in u for u, _ in urls if u != SH_GD))
         with self.assertRaises(CutShort):     # page 2 missing
             c.sevenheaven_urls(Pages({SH + "st-lucia/": "7thheaven_archive.html"}))
+        # an HTTP 200 page that is not an archive, or a page count past the cap, leaves the list partial
+        with self.assertRaises(CutShort) as e:
+            c.sevenheaven_urls(Pages({SH + "st-lucia/": sh_archive(SH_LC), SH + "grenada/": ERROR_PAGE}))
+        self.assertEqual(e.exception.urls, [(SH_LC, None)])
+        with patch.object(c, "SH_MAX_PAGES", 1), self.assertRaises(CutShort):
+            c.sevenheaven_urls(Pages({SH + "st-lucia/": sh_archive(SH_LC, end=2), SH + "grenada/": sh_archive(SH_GD)}))
 
 
 def row(key, u, **kw):
@@ -437,6 +480,76 @@ class Crawl(unittest.TestCase):
         got, rep, st = c.scrape("remax-caribbean", f, cache, {"St. Lucia"}, 0, 10, TODAY)
         self.assertEqual((got, st["removed"]), ([], {listing}))
 
+    def test_7thheaven_error_page_keeps_the_listing(self):
+        f, cache = sh_site(), {}
+        got, _, st = c.scrape("7thheaven", f, cache, {"St. Lucia", "Grenada"}, 0, 10, TODAY)
+        self.assertEqual(({g["u"] for g in got}, st["listed"]), ({SH_LC, SH_GD}, {SH_LC, SH_GD}))
+        rows = [c.to_row("7thheaven", g, TODAY) for g in got]
+        # the villa's page now serves a temporary error with HTTP 200 (with and without --limit)
+        f.pages[SH_LC] = ERROR_PAGE
+        for limit in (1, 0):
+            for e in cache.values(): e["at"] = "2026-01-01"
+            got, rep, st = c.scrape("7thheaven", f, cache, {"St. Lucia", "Grenada"}, limit, 10, TODAY)
+            self.assertIn(SH_LC, [g["u"] for g in got])
+            self.assertEqual((st["removed"], rep["skipped"]), (set(), {"unrecognized page": 1}))
+            self.assertIn("c", cache[SH_LC])
+            kept = [dict(r) for r in rows]
+            c.merge(kept, {"7thheaven": {**st, "rows": [c.to_row("7thheaven", g, TODAY) for g in got]}}, TODAY)
+            self.assertEqual({r["u"] for r in kept}, {SH_LC, SH_GD})
+        # a redirect to its country archive is a removal
+        f.pages[SH_LC] = sh_archive(SH + "st-lucia/another-villa-for-sale-1/")
+        cache[SH_LC]["at"] = "2026-01-01"
+        got, _, st = c.scrape("7thheaven", f, cache, {"St. Lucia", "Grenada"}, 0, 10, TODAY)
+        self.assertEqual(([g["u"] for g in got], st["removed"]), ([SH_GD], {SH_LC}))
+
+    def test_7thheaven_error_archive_keeps_the_country(self):
+        f, cache = sh_site(), {}
+        got, _, _ = c.scrape("7thheaven", f, cache, {"St. Lucia", "Grenada"}, 0, 10, TODAY)
+        rows = [c.to_row("7thheaven", g, TODAY) for g in got]
+        # Grenada's archive serves a temporary error with HTTP 200: one cached listing per country passes the
+        # 50% share check, so only the page check stops the Grenada listing being pruned
+        f.pages[SH + "grenada/"] = ERROR_PAGE
+        got, _, st = c.scrape("7thheaven", f, cache, {"St. Lucia", "Grenada"}, 0, 10, TODAY)
+        self.assertEqual(([g["u"] for g in got], st["listed"], st["removed"]), ([SH_LC], None, set()))
+        self.assertIn(SH_GD, cache)
+        c.merge(rows, {"7thheaven": {**st, "rows": [c.to_row("7thheaven", g, TODAY) for g in got]}}, TODAY)
+        self.assertEqual({r["u"] for r in rows}, {SH_LC, SH_GD})
+
+    def test_one_country_run_on_a_two_country_portal_is_whole(self):
+        f, cache = sh_site(), {}
+        c.scrape("7thheaven", f, cache, {"St. Lucia", "Grenada"}, 0, 10, TODAY)
+        cache[SH + "st-lucia/sold-villa-for-sale-2/"] = c.entry(None, TODAY, "not for sale")
+        _, _, st = c.scrape("7thheaven", f, cache, {"St. Lucia"}, 0, 10, TODAY)
+        self.assertEqual(st["listed"], {SH_LC})
+        self.assertEqual(set(cache), {SH_LC, SH_GD})     # Grenada's entry is untouched
+
+    def test_ambiguous_retries_go_last(self):
+        sm = c.RMC + "/sitemap.xml"
+        f = Pages({sm: "remax-caribbean_sitemap.xml", RMC_GD: "remax-caribbean_grenada_villa.html",
+                   RMC_LC: "remax-caribbean_stlucia_land.html"})
+        cand = parse("remax-caribbean", "remax-caribbean_stlucia_land.html", RMC_LC)
+        # Grenada (first in index order) parsed as 'no price' today; St. Lucia is due a refresh
+        cache = {RMC_GD: c.entry(None, TODAY, "no price"), RMC_LC: c.entry(None, "2026-01-01", cand)}
+        c.scrape("remax-caribbean", f, cache, {"St. Lucia", "Grenada"}, 0, 1, TODAY)
+        self.assertEqual(f.fetched[1:], [RMC_LC])
+        self.assertEqual((cache[RMC_LC]["at"], cache[RMC_GD]["why"]), (TODAY, "no price"))
+        f.fetched.clear()
+        c.scrape("remax-caribbean", f, cache, {"St. Lucia", "Grenada"}, 0, 1, TODAY)
+        self.assertEqual(f.fetched[1:], [RMC_GD])     # retried once nothing else is due
+
+    def test_limit_and_max_new_together(self):
+        sm = c.RMC + "/sitemap.xml"
+        for max_new, fetched in ((1, 1), (0, 0), (5, 2)):
+            f = Pages({sm: "remax-caribbean_sitemap.xml", RMC_GD: "remax-caribbean_grenada_villa.html",
+                       RMC_LC: "remax-caribbean_stlucia_land.html"})
+            with tempfile.TemporaryDirectory() as d, patch.object(c, "Fetcher", lambda: f):
+                out = Path(d) / "out.json"
+                c.main(["--countries", "gd,lc", "--portals", "remax-caribbean", "--limit", "2",
+                        "--max-new", str(max_new), "--dry-run", "--out", str(out)])
+                rep = json.loads(out.read_text())["report"]["remax-caribbean"]
+            self.assertEqual((rep["enumerated"], rep["fetched"], len(f.fetched) - 1), (2, fetched, fetched),
+                             msg=f"--limit 2 --max-new {max_new}")
+
     def test_blocked_source_is_skipped(self):
         class Walled:
             stats = {}
@@ -458,7 +571,7 @@ class Crawl(unittest.TestCase):
         with patch.object(c, "scrape", fake):
             self.assertEqual(c.main(["--countries", "St. Lucia", "--limit", "5", "--dry-run"]), 0)
         self.assertEqual([k for k, *_ in calls], ["remax-caribbean", "realtystlucia", "7thheaven"])
-        self.assertEqual(calls[0][1:], (["St. Lucia"], 5, 5))
+        self.assertEqual(calls[0][1:], (["St. Lucia"], 5, c.MAX_NEW))
 
     def test_excluded_portals_are_not_registered(self):
         hosts = " ".join(c.SOURCES) + " " + " ".join(

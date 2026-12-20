@@ -940,24 +940,39 @@ SH_COMMERCIAL = re.compile(r"commercial|business|hotel|guest ?house|office|retai
                            r"\bresorts? for sale\b|\bshops?\b", re.I)
 
 
+def sevenheaven_cards(soup, slug):
+    """Listing URLs on a page that is positively one of the country's archive pages, else None (an error page,
+    a challenge or an unrelated template served with HTTP 200)."""
+    body = soup.find("body") if soup else None
+    if not body or "post-type-archive-property" not in (body.get("class") or []): return None
+    hrefs = [a["href"] for a in soup.select(".property--preview a[href]")]
+    own = [h for h in hrefs if (m := SH_LISTING.match(h)) and m[1] == slug]
+    return own or None
+
+
 def sevenheaven_urls(f):
-    """Every page of each country archive; the 'end' pagination link gives the page count. A missing page
-    raises CutShort with what was found so far."""
-    seen = {}
+    """Every page of each country archive; the 'end' pagination link gives the page count. A missing or
+    unrecognized page, or a page count past SH_MAX_PAGES, raises CutShort with what was found."""
+    seen, short = {}, []
     for slug in SH_COUNTRIES:
         base = f"{SH}/real-estate/{slug}/"
         first = f.get(base)
-        if first is None: raise CutShort(list(seen.items()), f"{base} missing")
+        cards = sevenheaven_cards(first, slug)
+        if cards is None:
+            short.append(f"{base} " + ("missing" if first is None else "not an archive page")); continue
         end = first.select_one("a.page-numbers.end[href], a.end.page-numbers[href]")
-        last = min(int(re.search(r"/page/(\d+)/", end["href"])[1]), SH_MAX_PAGES) if end else 1
-        pages = [first]
-        for n in range(2, last + 1):
+        last = int(re.search(r"/page/(\d+)/", end["href"])[1]) if end else 1
+        if last > SH_MAX_PAGES: short.append(f"{base}: {last} pages, only {SH_MAX_PAGES} read")
+        found = [cards]
+        for n in range(2, min(last, SH_MAX_PAGES) + 1):
             pg = f.get(f"{base}page/{n}/")
-            if pg is None: raise CutShort(list(seen.items()), f"{base}page/{n}/ missing")
-            pages.append(pg)
-        for pg in pages:
-            for a in pg.select(".property--preview a[href]"):
-                if SH_LISTING.match(a["href"]): seen.setdefault(a["href"], None)
+            cards = sevenheaven_cards(pg, slug)
+            if cards is None:
+                short.append(f"{base}page/{n}/ " + ("missing" if pg is None else "not an archive page")); break
+            found.append(cards)
+        for cards in found:
+            for u in cards: seen.setdefault(u, None)
+    if short: raise CutShort(list(seen.items()), "; ".join(short))
     return list(seen.items())
 
 
@@ -967,11 +982,13 @@ def _types(g):
 
 
 def sevenheaven_page(soup, url):
-    body = soup.find("body")
-    # Removed listings redirect to the country archive.
-    if not body or "single-property" not in (body.get("class") or []): return "gone (404)"
     m = SH_LISTING.match(url)
     if not m: return "other country"
+    body = soup.find("body")
+    if not body or "single-property" not in (body.get("class") or []):
+        # Removed listings redirect to their country archive; any other page (an error or maintenance page
+        # served with HTTP 200) says nothing about the listing.
+        return "gone (404)" if sevenheaven_cards(soup, m[1]) else "unrecognized page"
     cf = SH_COUNTRIES[m[1]]
     graph = list(ld_nodes(soup))
     prop = next((g for g in graph if "Product" in _types(g) and str(g.get("@id", "")).endswith("#property")), {})
@@ -1082,7 +1099,10 @@ def finalize(cf, raw):
     if not title or not raw.get("u"): return "not a listing"
     if gone((raw.get("status") or "",), (title,)): return "not for sale"
     tp = classify(raw.get("kind"), title, raw.get("desc") or "")
-    if tp == "unknown type" and isinstance(raw.get("beds"), int) and raw["beds"] > 0: tp = "house"   # "4 Bedroom Ocean Vista"
+    # "4 Bedroom Ocean Vista", or a 'Residential' listing with a floor area
+    if tp == "unknown type" and (isinstance(raw.get("beds"), int) and raw["beds"] > 0
+                                 or isinstance(raw.get("living_m2"), (int, float)) and 20 <= raw["living_m2"] < 1e5):
+        tp = "house"
     if tp in ("commercial", "unknown type"): return tp
     price = raw.get("price")
     if not price or price[1] not in FX or not _num(price[0]): return "no price"
@@ -1176,10 +1196,13 @@ def dedupe(rows):
 REMOVALS = {"gone (404)", "not for sale", "commercial", "other country"}
 
 
-def stale(entry, lastmod, today):
-    if "c" not in entry and entry.get("why") not in REMOVALS: return True   # retry ambiguous skips
-    if lastmod: return entry.get("lm") != lastmod
-    return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(entry["at"])).days > REFRESH_DAYS
+def due(entry, lastmod, today):
+    """Refetch rank of a cached URL: 0 not due, 1 changed or due a refresh, 2 only a retry of an ambiguous skip
+    (no price, unknown type ...) whose page has not changed - those go last so they can't starve changed pages."""
+    if lastmod and entry.get("lm") != lastmod: return 1
+    if not lastmod and (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(entry["at"])).days > REFRESH_DAYS:
+        return 1
+    return 2 if "c" not in entry and entry.get("why") not in REMOVALS else 0
 
 
 def entry(lastmod, today, c): return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
@@ -1210,13 +1233,13 @@ def scrape(key, f, cache, want, limit, max_new, today):
     urls.sort(key=lambda p: p[1] or "", reverse=True)       # newest first (stable: index order without lastmod)
     if limit: urls = urls[:limit]
     elif cut: log(f"  {name}: enumeration cut short ({cut}), {len(urls)} URLs treated as partial")
-    elif len(urls) < KEEP_SHARE * len(cache):
-        log(f"  {name}: {len(urls)} URLs vs {len(cache)} cached - enumeration looks cut short, treated as partial")
+    elif len(urls) < KEEP_SHARE * (held := sum(url_country(key, u) in want for u in cache)):
+        log(f"  {name}: {len(urls)} URLs vs {held} cached - enumeration looks cut short, treated as partial")
     else:
         status["listed"] = {u for u, _ in urls}
     rep["enumerated"] = len(urls)
-    due = [u for u, lm in urls if u not in cache or stale(cache[u], lm, today)]
-    todo = set(sorted(due, key=lambda u: u in cache)[:max_new])     # new URLs before stale ones
+    rank = {u: due(cache[u], lm, today) if u in cache else -1 for u, lm in urls}    # new URLs first
+    todo = set(sorted((u for u in rank if rank[u]), key=rank.get)[:max_new])
     for u, lm in urls:
         if u not in todo: continue
         try:
@@ -1352,7 +1375,7 @@ def main(argv=None):
         f = Fetcher()
         f.deadline = deadline
         got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), want, a.limit,
-                                                a.limit or a.max_new, today)
+                                                a.max_new, today)
         cands += [(key, c.get("id"), to_row(key, c, today)) for c in got]
     kept, dropped = dedupe(cands)
     if dropped: log(f"  dropped {len(dropped)} cross-portal duplicates")
