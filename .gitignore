@@ -15,3 +15,6 @@ venv/
 
 # Local Nominatim responses, including negative lookups
 /data/geocode_cache.json
+
+# SuperCasas (Dominican Republic) rentals and unusable ads, skipped for 30 days
+/data/supercasas_do_skip.json

@@ -67,6 +67,7 @@ BOUNDS = {
     'Indonesia':        (-11.0, 6.0, 95.0, 141.0),
     'Argentina':        (-55.1, -21.7, -73.6, -53.6),
     'Croatia':          (42.3, 46.6, 13.4, 19.5),
+    'Dominican Republic': (17.3, 20.0, -72.1, -68.2),   # Haiti border to Isla Saona, Beata to Montecristi
     'Hungary':          (45.7, 48.6, 16.1, 22.9),
 }
 WRAP = {'Fiji', 'Kiribati'}
@@ -200,7 +201,7 @@ for r in d:
         if r.get('upm') != new_upm:
             r['upm'] = new_upm
             fixed['upm_recomputed'] += 1
-        # Houses and villas report living area in m2. Only the lot contributes acres.
+        # Houses and villas can report living area in m2. Only the lot gives acreage.
         lot = r.get('plot_m2') if r.get('tp') in ('house', 'villa') else m2
         new_ac = round(lot / 4046.86, 3) if lot else r.get('ac')
         if r.get('ac') != new_ac:
@@ -357,7 +358,7 @@ if _flagged:
 # carry rai + baht-denominated per-area prices, the units the buyer thinks in.
 import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
-       'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID',
+       'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
        'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
        'New Caledonia':'NC','Vanuatu':'VU','Australia':'AU','Grenada':'GD',
