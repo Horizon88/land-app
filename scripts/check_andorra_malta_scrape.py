@@ -13,6 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import andorra_malta_scrape as a
+import rank_listings
 import shards
 import tax_tiers
 
@@ -51,7 +52,7 @@ def ad_index(price="1.000.000 €", url=DETAIL, more=False):
 def card(label="Apartment", town="Mosta", price="€522,000", area="126 sqm", status="", url=ZANZI):
     return f"""<div class="properties-item filtration-box">
         <div class="img-holder"><img src="/lazy.jpg" data-original="https://www.zanzihomes.com/photo.png"></div>
-        <div class="available">{status}</div><div class="hide-info-prop"><span>{area}</span></div>
+        <div class="available">{status}</div><div class="hide-info-prop">Property Size <span>{area}</span></div>
         <ul class="flat-info"><li>3 Bedrooms</li><li>2 Bathrooms</li></ul>
         <span class="apart-name">{label}</span><div class="info">
         <a class="city" href="{url}"><span>{town}</span></a>
@@ -125,7 +126,7 @@ class Parsing(unittest.TestCase):
         r = mt_row()
         self.assertEqual((r["cf"], r["rg"], r["a"], r["tp"]), ("Malta", "Mosta", "Mosta", "apartment"))
         self.assertEqual((r["lp"], r["cur"], r["usd"]), ("522000", "EUR", 563760))
-        self.assertEqual((r["m2"], r["living_m2"], r["beds"]), (126, 126, 3))
+        self.assertEqual(r["beds"], 3)
         self.assertEqual((r["lat"], r["lon"], r["loc_src"], r["loc_approx"]), (35.91, 14.426, "town", True))
         self.assertEqual(r["imgs"], ["https://www.zanzihomes.com/photo.png"])
         self.assertNotEqual(mt_row(town="Gozo - Zebbug")["lat"], mt_row(town="Zebbug")["lat"])
@@ -133,6 +134,14 @@ class Parsing(unittest.TestCase):
         for lat, lon in a.TOWNS.values():
             south, north, west, east = a.BOX["mt"]
             self.assertTrue(south <= lat <= north and west <= lon <= east)
+
+    def test_mosta_ref_93037_property_size_is_not_internal_area(self):
+        # The detail describes ~106 m² inside and 12 m² outside. The card says 126 m².
+        r = mt_row()
+        self.assertEqual((r["u"], r["property_m2"]), (ZANZI, 126))
+        self.assertFalse({"living_m2", "m2", "upm"}.intersection(r))
+        price, cohorts = rank_listings.comparison(r)
+        self.assertEqual((price, cohorts[0]), (r["usd"], ("Malta", "apartment", "Mosta", "beds", 3)))
 
     def test_malta_types_and_size(self):
         for tp, labels in (("apartment", ("Penthouse", "Maisonette", "Duplex", "Studio")),
@@ -144,7 +153,7 @@ class Parsing(unittest.TestCase):
         plot = mt_row(label="Plot", area="1,205.5 sqm")
         self.assertEqual((plot["plot_m2"], plot["ac"], plot["beds"]), (1205.5, 0.298, None))
         self.assertIsNone(mt_row(label="Land", area=""))
-        self.assertNotIn("m2", mt_row(area="0 sqm"))
+        self.assertNotIn("property_m2", mt_row(area="0 sqm"))
         for label in ("Industrial Land", "Block", "Garage", "Commercial", "Hotel", "Airspace"):
             self.assertIsNone(mt_row(label=label), label)
 
@@ -227,6 +236,35 @@ class CrawlAndMerge(unittest.TestCase):
         self.assertNotIn("coast_km", old)
         self.assertEqual(old["rank_score"], 90)
 
+    def test_refresh_removes_legacy_malta_card_area(self):
+        old = dict(mt_row(), m2=126, living_m2=126, ac=0.031, upm=4474.3)
+        old.pop("property_m2", None)
+        self.assertEqual(a.merge([old], [mt_row()], TODAY), (0, 1))
+        self.assertFalse({"m2", "living_m2", "ac", "upm"}.intersection(old))
+        self.assertEqual(old["property_m2"], 126)
+
+    def test_refresh_home_to_land(self):
+        old = dict(mt_row(), living_m2=126, m2=126, upm=4474.3)
+        plot = mt_row(label="Plot", area="980 sqm")
+        self.assertEqual(a.merge([old], [plot], TODAY), (0, 1))
+        self.assertEqual((old["tp"], old["m2"], old["plot_m2"], old["ac"]), ("land", 980, 980, 0.242))
+        self.assertIsNone(old["beds"])
+        self.assertFalse({"living_m2", "property_m2", "upm"}.intersection(old))
+
+    def test_refresh_land_to_home_without_size(self):
+        old = dict(mt_row(label="Plot", area="980 sqm"), upm=575.3)
+        self.assertEqual(a.merge([old], [mt_row(area="")], TODAY), (0, 1))
+        self.assertEqual((old["tp"], old["beds"]), ("apartment", 3))
+        self.assertFalse({"m2", "plot_m2", "living_m2", "ac", "upm"}.intersection(old))
+        self.assertEqual(rank_listings.area(old), 0)
+
+    def test_refresh_keeps_compatible_home_fields_and_invalidates_old_price(self):
+        old = dict(ad_row(title="Apartment"), upm=110.1)
+        fresh = dict(ad_row(title="Apartment", unit="FTK"), beds=None, usd=1200000)
+        self.assertEqual(a.merge([old], [fresh], TODAY), (0, 1))
+        self.assertEqual((old["beds"], old["living_m2"], old["m2"]), (3, 9805, 9805))
+        self.assertNotIn("upm", old)
+
     def test_foreign_ownership_and_empty_merge(self):
         other = dict(mt_row(), rb="src:other+score", usd=456789)
         inventory = [other.copy(), ad_row()]
@@ -292,8 +330,10 @@ class CrawlAndMerge(unittest.TestCase):
             for code, cf in a.COUNTRIES.items():
                 self.assertEqual(env["BOUNDS"][cf], a.BOX[code])
                 self.assertTrue(rows[cf]["code"].startswith(code.upper() + "-"))
-                self.assertGreater(rows[cf]["upm"], 0)
                 self.assertFalse(env["in_bounds"](cf, 0, 0))
+            self.assertGreater(rows["Andorra"]["upm"], 0)
+            self.assertEqual(rows["Malta"]["property_m2"], 126)
+            self.assertFalse({"living_m2", "m2", "ac", "upm"}.intersection(rows["Malta"]))
 
 
 if __name__ == "__main__":

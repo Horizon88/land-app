@@ -4,9 +4,9 @@ python scripts/andorra_malta_scrape.py --limit 15 --max-minutes 2 --dry-run
 python scripts/andorra_malta_scrape.py --countries ad,mt --max-minutes 30
 
 Andorra Sotheby's International Realty: sale index -> RealEstateListing JSON-LD,
-locality and map coordinates in the detail HTML. Zanzi Homes: the residential
-sale cards include all fields except coordinates. Use approximate town centres,
-keeping Gozo separate from the main island. Skip unknown towns and POA ads.
+locality and map coordinates in the detail HTML. Zanzi Homes: residential sale
+cards report property size, which may include outdoor space. Use approximate
+town centres, keeping Gozo separate from the main island. Skip unknown towns and POA ads.
 
 --limit counts unique ads examined per country, including rejected ads. Alternate
 index pages under one deadline. The shared Fetcher respects robots.txt, delays
@@ -122,11 +122,14 @@ def listing(code, url, title, tp, town, region, point, eur, area, beds, image, d
     if code == "mt":
         row["loc_src"] = TOWN_PIN
     if isinstance(area, (int, float)) and 0 < area < (1e9 if tp == "land" else 1e5):
-        row["m2"] = round(area, 1)
+        size = round(area, 1)
         if tp == "land":
-            row.update(plot_m2=row["m2"], ac=round(area / 4046.86, 3))
+            row.update(m2=size, plot_m2=size, ac=round(area / 4046.86, 3))
+        elif code == "mt":
+            # Comparisons fall back to m2 when living_m2 is absent.
+            row["property_m2"] = size
         else:
-            row["living_m2"] = row["m2"]
+            row.update(m2=size, living_m2=size)
     elif tp == "land":
         return None
     return row
@@ -289,10 +292,21 @@ def merge(rows, fresh, today=None):
             continue
         item["first_seen"] = old.get("first_seen") or today
         moved = (old.get("lat"), old.get("lon")) != (row["lat"], row["lon"])
+        changed_type = old.get("tp") != row["tp"]
+        skip = {"loc_src"}
+        if changed_type or row["tp"] == "land":
+            skip.update(("beds", "living_m2", "property_m2"))
+        # Earlier Zanzi imports used Property Size as living area, even for the same home.
+        if changed_type or (key[0] == "mt" and row["tp"] != "land"):
+            skip.update(("living_m2", "m2", "plot_m2", "ac", "area_est", "upm"))
+        elif old.get("usd") != row["usd"] or ("m2" in row and old.get("m2") != row["m2"]):
+            skip.add("upm")
         for k, v in old.items():
+            if k in skip or (moved and k in CARRY):
+                continue
             if k in ("r", "rb", "perks") or (k in ("imgs", "beds", "desc") and not item.get(k)):
                 item[k] = v
-            elif k not in item and k != "loc_src" and not (moved and k in CARRY):
+            elif k not in item:
                 item[k] = v
         if old != item:
             old.clear()
