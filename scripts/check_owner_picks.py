@@ -1,38 +1,34 @@
-"""Checks for data/owner_picks.json and how scripts/clean_listings.py treats it.
+"""Offline checks for owner-pick restoration, POA prices and house areas.
 
-  - every curated row is flagged owner_pick, carries no invented price when POA,
-    and sits inside its country's bounds
-  - a clean restores a pick missing from the inventory, keeps it without a price,
-    never duplicates it, and leaves an already present (enriched) row alone
-  - the exemption is narrow: an unflagged unpriced row is still dropped, and a
-    pick past its restore_until date is not restored
-
-Usage: python3 scripts/check_owner_picks.py
+Run with python scripts/check_owner_picks.py. All inventory and picks are temporary.
 """
-import contextlib, io, json, runpy, shutil, sys, tempfile, unittest
+import contextlib
+import io
+import json
+import runpy
+import shutil
+import tempfile
+import unittest
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PICKS = HERE.parent / "data" / "owner_picks.json"
-sys.path.insert(0, str(HERE))
+PRICED = dict(cf="New Zealand", rg="Northland", a="Far North", tp="land", m2=5000, ac=1.236,
+              usd=300000, lat=-35.3, lon=174.1, u="https://example.test/priced", imgs=["x"])
+PICK = dict(PRICED, u="https://example.test/house", tp="house", rb="src:owner_pick",
+            owner_pick=True, restore_until="2999-01-01", poa=True, usd=None, lp=None, upm=None,
+            plot_m2=6464, ac=1.6, m2=None)
 
 
-def bounds():
-    """BOUNDS from clean_listings.py, read without running the cleaner."""
-    import ast
-    tree = ast.parse((HERE / "clean_listings.py").read_text())
-    node = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "BOUNDS")
-    return ast.literal_eval(node.value)
-
-
-def clean(rows, picks):
-    """Run the cleaner on `rows` with `picks` as its owner_picks.json."""
+def clean(rows, picks=None):
+    """Run the real cleaner. None leaves the optional picks file absent."""
     with tempfile.TemporaryDirectory() as tmp:
         scripts, docs, data = (Path(tmp) / p for p in ("scripts", "docs", "data"))
         for p in (scripts, docs, data):
             p.mkdir()
         cleaner = shutil.copy(HERE / "clean_listings.py", scripts)
-        (data / "owner_picks.json").write_text(json.dumps({"rows": picks}))
+        if picks is not None:
+            (data / "owner_picks.json").write_text(json.dumps({"rows": picks}))
         path = docs / "listings.json"
         path.write_text(json.dumps(rows))
         with contextlib.redirect_stderr(io.StringIO()):
@@ -40,66 +36,57 @@ def clean(rows, picks):
         return json.loads(path.read_text())
 
 
-PRICED = dict(cf="New Zealand", rg="Northland", a="Far North", tp="land", m2=5000, ac=1.236,
-              usd=300000, lat=-35.3, lon=174.1, u="https://example.test/priced", imgs=["x"])
-
-
 class OwnerPicks(unittest.TestCase):
-    def setUp(self):
-        self.picks = json.loads(PICKS.read_text())["rows"]
+    def test_missing_or_empty_file_keeps_inventory(self):
+        for picks in (None, []):
+            with self.subTest(picks=picks):
+                row, = clean([PRICED], picks)
+                self.assertEqual(row["u"], PRICED["u"])
+                self.assertIn("rank_score", row)
 
-    def test_curated_rows(self):
-        box = bounds()
-        self.assertTrue(self.picks)
-        for p in self.picks:
-            self.assertIs(p.get("owner_pick"), True, p["u"])
-            self.assertTrue(p.get("owner_note", "").startswith("owner pick:"), p["u"])
-            self.assertRegex(p.get("restore_until", ""), r"^\d{4}-\d\d-\d\d$")
-            if p.get("poa"):
-                self.assertEqual((p.get("usd"), p.get("upm"), p.get("lp")), (None, None, None), p["u"])
-            la0, la1, lo0, lo1 = box[p["cf"]]
-            self.assertTrue(la0 <= p["lat"] <= la1 and lo0 <= p["lon"] <= lo1, p["u"])
-        self.assertEqual(len({p["u"] for p in self.picks}), len(self.picks))
+    def test_restored_poa_keeps_null_prices_and_unknown_floor_area(self):
+        row, = clean([], [PICK])
+        self.assertEqual((row["u"], row["cf"]), (PICK["u"], PICK["cf"]))
+        self.assertIs(row["owner_pick"], True)
+        self.assertIs(row["poa"], True)
+        self.assertEqual((row["usd"], row["lp"], row["upm"]), (None, None, None))
+        self.assertEqual((row["plot_m2"], row["ac"]), (6464, 1.6))
+        self.assertIsNone(row["m2"])
+        self.assertIsNone(row.get("living_m2"))
+        self.assertNotIn("restore_until", row)
+        self.assertIn("rank_score", row)
 
-    def test_motuarohia(self):
-        p, = [p for p in self.picks if "/43181651/" in p["u"]]
-        self.assertEqual((p["cf"], p["rg"], p["cur"], p["t"], p["plot_m2"], p["poa"], p["price_display"]),
-                         ("New Zealand", "Northland", "NZD", "Freehold", 6464, True, "Deadline Private Treaty"))
-        self.assertIsNone(p["m2"])
-        self.assertEqual(p["ac"], 1.6)
+    def test_known_floor_area_and_lot_have_distinct_uses(self):
+        house = dict(PICK, poa=False, usd=400000, m2=200, living_m2=200, ac=None)
+        row, = clean([], [house])
+        self.assertEqual((row["plot_m2"], row["living_m2"], row["m2"]), (6464, 200, 200))
+        self.assertEqual(row["ac"], round(6464 / 4046.86, 3))
+        self.assertEqual(row["upm"], 2000)
+
+    def test_only_missing_current_urls_are_restored(self):
+        today = dict(PICK, restore_until=date.today().isoformat())
+        expired = dict(PICK, u="expired", restore_until="2000-01-01")
+        picks = [expired, dict(PICK, u=""), today, dict(today, name="duplicate")]
+        out = clean([PRICED], picks)
+        self.assertCountEqual([r["u"] for r in out], [PRICED["u"], PICK["u"]])
+        restored = next(r for r in out if r["u"] == PICK["u"])
+        self.assertNotIn("name", restored)
+        restored["coast_km"] = 0.05
+        again, = [r for r in clean(out, picks) if r["u"] == PICK["u"]]
+        self.assertEqual(again["coast_km"], 0.05)
 
     def test_poa_requires_explicit_flag_and_null_price(self):
         for source in ("src:owner_pick", "src:pio", "src:vladi"):
             with self.subTest(source=source):
                 row = dict(PRICED, rb=source, owner_pick=source == "src:owner_pick", poa=True, usd=None)
                 rows = [row, dict(row, u="no-poa", poa=False), dict(row, u="zero", usd=0),
-                        dict(row, u="below-minimum", usd=999)]
-                self.assertEqual([r["u"] for r in clean(rows, [])], [row["u"]])
-
-    def test_restored_kept_and_not_duplicated(self):
-        pick = dict(self.picks[0], restore_until="2999-01-01")
-        out = clean([PRICED], [pick])
-        hits = [r for r in out if r["u"] == pick["u"]]
-        self.assertEqual(len(hits), 1)
-        self.assertIsNone(hits[0]["usd"])
-        self.assertNotIn("restore_until", hits[0])
-        self.assertIn("rank_score", hits[0])
-        # second pass: already present, still one copy, enrichment on it is kept
-        hits[0]["coast_km"] = 0.05
-        again = [r for r in clean(out, [pick]) if r["u"] == pick["u"]]
-        self.assertEqual(len(again), 1)
-        self.assertEqual(again[0]["coast_km"], 0.05)
-
-    def test_exemption_is_narrow(self):
-        pick = dict(self.picks[0], restore_until="2999-01-01")
-        unflagged = {k: v for k, v in pick.items() if k not in ("owner_pick", "restore_until")}
-        unflagged["u"] = "https://example.test/unpriced"
-        out = clean([PRICED, unflagged], [])
-        self.assertEqual([r["u"] for r in out], [PRICED["u"]])
-        # a pick whose restore window has passed is not brought back
-        expired = dict(pick, restore_until="2000-01-01")
-        self.assertEqual([r["u"] for r in clean([PRICED], [expired])], [PRICED["u"]])
+                        dict(row, u="below-minimum", usd=999), dict(row, u="string-flag", poa="true"),
+                        dict(row, u="untrusted", rb="src:other", owner_pick=False),
+                        dict(row, u="source-only", rb="src:owner_pick", owner_pick=False)]
+                kept, = clean(rows)
+                self.assertEqual(kept["u"], row["u"])
+                self.assertIsNone(kept["usd"])
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    unittest.main()

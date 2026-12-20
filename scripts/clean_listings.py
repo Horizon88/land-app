@@ -36,7 +36,9 @@ else:
     import shards
     from rank_listings import write_ranked
 
-PATH = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'docs', 'listings.json')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PATH = os.path.join(ROOT, 'docs', 'listings.json')
+PICKS = os.path.join(ROOT, 'data', 'owner_picks.json')
 
 # lat_min, lat_max, lon_min, lon_max  (wrap=True → box crosses the antimeridian)
 BOUNDS = {
@@ -110,14 +112,19 @@ fixed = Counter()
 
 # ── 0. owner picks: restore curated rows the inventory lacks ─────────
 # Rows already present are left alone, so later enrichment on them is kept.
-PICKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'owner_picks.json')
-_today = datetime.date.today().isoformat()
-_have = {r.get('u') for r in d}
-for pick in (json.load(open(PICKS)) if os.path.exists(PICKS) else {}).get('rows', []):
-    if pick.get('u') and pick['u'] not in _have and _today <= pick.get('restore_until', ''):
-        d.append({k: v for k, v in pick.items() if k != 'restore_until'})
-        _have.add(pick['u'])
-        fixed['owner_pick_restored'] += 1
+try:
+    with open(PICKS, encoding='utf-8') as f:
+        picks = json.load(f).get('rows', [])
+except FileNotFoundError:
+    picks = []
+if picks:
+    today = datetime.date.today().isoformat()
+    have = {r.get('u') for r in d}
+    for pick in picks:
+        if pick.get('u') and pick['u'] not in have and today <= pick.get('restore_until', ''):
+            d.append({k: v for k, v in pick.items() if k != 'restore_until'})
+            have.add(pick['u'])
+            fixed['owner_pick_restored'] += 1
 
 # ── 1. hard drops: price / coords sanity ─────────────────────────────
 keep = []
