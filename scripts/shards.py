@@ -290,7 +290,17 @@ class Store:
     def tiers(self):
         try:
             with (self.docs / "tax_tiers.json").open(encoding="utf-8") as f:
-                countries = json.load(f).get("countries") or {}
+                snapshot = json.load(f)
+            countries = snapshot.get("countries") or {}
+            if snapshot.get("schema") == "tax_tiers_v1" and "featured_islands" not in snapshot:
+                # Match the app when writing shards before the next tax tier rebuild.
+                if __package__:
+                    from .tax_tiers import OWNER_FEATURED_ISLANDS
+                else:
+                    from tax_tiers import OWNER_FEATURED_ISLANDS
+                for cf in OWNER_FEATURED_ISLANDS:
+                    if cf not in snapshot.get("owner_tier2", []):
+                        countries[cf] = {"tier": 1}
         except (FileNotFoundError, ValueError):
             countries = {}
         return lambda cf: (countries.get(cf) or {}).get("tier", TIER_DEFAULT)

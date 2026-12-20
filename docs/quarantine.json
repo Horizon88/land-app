@@ -11559,11 +11559,6 @@
   "coast_km": 16.32,
   "ski_km": null,
   "ski_r": "",
-  "days_on_market": 0,
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "rank_score": 0,
-  "rank_tier": "weak",
   "upm": 0.018
  },
  {
@@ -11596,11 +11591,6 @@
   "coast_km": 48.59,
   "ski_km": null,
   "ski_r": "",
-  "days_on_market": 0,
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "rank_score": 0,
-  "rank_tier": "weak",
   "upm": 0.029
  },
  {
@@ -11633,11 +11623,6 @@
   "coast_km": 10.28,
   "ski_km": null,
   "ski_r": "",
-  "days_on_market": 0,
-  "price_drops": [],
-  "total_drop_pct": 0,
-  "rank_score": 0,
-  "rank_tier": "weak",
   "upm": 0.018
  },
  {
@@ -12188,5 +12173,37 @@
   "rank_score": 0,
   "rank_tier": "weak",
   "upm": 0.018
+ },
+ {
+  "cf": "Hungary",
+  "rg": "Pest",
+  "a": "S\u00fclys\u00e1p",
+  "tp": "land",
+  "t": "farm",
+  "beds": null,
+  "usd": 113400,
+  "cur": "HUF",
+  "lp": "40500000",
+  "lat": 47.46803,
+  "lon": 19.55677,
+  "u": "https://dh.hu/ingatlan/ME094839/elado-mezogazdasagi-pest-megye-sulysap-szanto,-egyeb-felhasznalasra-is-alkalmas-terulet",
+  "name": "Sz\u00e1nt\u00f3, egy\u00e9b felhaszn\u00e1l\u00e1sra is alkalmas ter\u00fclet",
+  "desc": "",
+  "imgs": [
+   "https://cdn5.fs2.matrixhu.com/storage/production/fileID/69d8c3576d2edc4028300854/fileVersionKey/MwNzdjY2ExMDNlNjQxNz/fileVersionID/propertyListCard/fileVersionForceKey/a3d25229399a0202387735404b228551"
+  ],
+  "perks": [],
+  "r": 50,
+  "rb": "src:dh-hu",
+  "source": "Duna House",
+  "loc_approx": true,
+  "m2": 2322989.0,
+  "upm": 0.049,
+  "plot_m2": 2322989.0,
+  "ac": 574.023,
+  "first_seen": "2026-12-20",
+  "coast_km": null,
+  "ski_km": null,
+  "ski_r": ""
  }
 ]

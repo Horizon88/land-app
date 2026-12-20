@@ -12,8 +12,9 @@ Rules, per country:
   Otherwise Tier 2 "Secondary (higher-tax)".
 
 Overrides (the owner's situation):
-  - OWNER_TIER2 (Portugal, Canada, Switzerland: "not good tax"; Austria: owning
-    a home there can make you tax-resident): always Tier 2.
+  - OWNER_TIER2 (Portugal, Canada, Switzerland: "not good tax"; Hungary: "tax
+    too high"; Austria: owning a home there can make you tax-resident): always
+    Tier 2.
   - OWNER_TIER1 (Japan, USA, Italy): always Tier 1. The owner plans to stay under
     ~90 days a year there and assumes that keeps them non-resident, so the
     resident income-tax rate is not applied. (Days are not the only residency
@@ -64,6 +65,7 @@ OWNER_TIER2 = {
     "Canada":      "owner: not good tax",
     "Switzerland": "owner: not good tax",
     "Austria":     "owner: owning a home there can trigger tax residency",
+    "Hungary":     "owner: tax too high",
 }
 NONRESIDENT_SAFE = "owner: plans <90 days/yr, assumed non-resident"
 OWNER_TIER1 = {"Japan": NONRESIDENT_SAFE, "USA": NONRESIDENT_SAFE, "Italy": NONRESIDENT_SAFE}

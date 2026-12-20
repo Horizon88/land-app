@@ -569,7 +569,7 @@ class TaxAndUi(unittest.TestCase):
         self.assertTrue(any("foreign-buyer" in r for r in caveats["Grenada"]))
         self.assertIn("Alien Landholding Licence", tax_tiers.OWNER_FEATURED_ISLANDS["Grenada"])
         self.assertIn("Alien Landholding Licence", tax_tiers.OWNER_FEATURED_ISLANDS["St. Lucia"])
-        for cf in ("Portugal", "Canada", "Switzerland", "Austria"):
+        for cf in ("Portugal", "Canada", "Switzerland", "Austria", "Hungary"):
             self.assertEqual(tax_tiers.tier_for(cf), 2, cf)
             self.assertIn(cf, tax_tiers.OWNER_TIER2)
         # an ordinary country with the same numbers stays Tier 2
@@ -577,8 +577,8 @@ class TaxAndUi(unittest.TestCase):
         self.assertEqual(tax_tiers.tier_for("Lookalike", {"Lookalike": st_lucia}), 2)
         self.assertEqual(io_.SOURCES["barnes"][0], "mu")
 
-    def test_committed_tiers_and_page(self):
-        doc = json.load(open(os.path.join(tax_tiers.ROOT, "docs", "tax_tiers.json")))
+    def test_generated_tiers_and_page(self):
+        doc = tax_tiers.build(tax_tiers.load_countries(), [])
         self.assertEqual(doc["featured_islands"], ISLANDS)
         for cf in ISLANDS:
             self.assertEqual(doc["countries"][cf]["tier"], 1, cf)

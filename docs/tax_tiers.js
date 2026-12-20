@@ -26,6 +26,44 @@
     .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
     .then(d => {
       tiers = d.countries || {};
+      // Older snapshots predate the island override. Keep the filter, badges and
+      // chip tooltips in sync until the next tax_tiers.py build supplies the reasons.
+      if (!d.featured_islands) {
+        const islandReasons = {
+          "Mauritius": [
+            "owner: featured island (foreign income taxed only if remitted; foreigners buy through approved schemes)",
+            "0% on foreign income if resident",
+            "5% purchase + 10 yrs holding tax"],
+          "Seychelles": [
+            "owner: featured island (territorial income tax, but ~17.5% to buy as a foreigner with Government sanction)",
+            "0% on foreign income if resident",
+            "⚠ 17.5% purchase + 10 yrs holding tax (limit < 14%)",
+            "⚠ 12.5% foreign-buyer surcharge"],
+          "Cook Islands": [
+            "owner: featured island (leasehold only for foreigners; residents taxed on worldwide income)",
+            "2% purchase + 10 yrs holding tax",
+            "⚠ 30% on foreign income if resident"],
+          "Vanuatu": [
+            "owner: featured island (no income tax; 75-yr leases only)",
+            "0% on foreign income if resident",
+            "5% purchase + 10 yrs holding tax"],
+          "Grenada": [
+            "owner: featured island (10% Alien Landholding Licence unless bought through an approved CBI project; residents taxed on worldwide income)",
+            "⚠ 28% on foreign income if resident",
+            "⚠ 14% purchase + 10 yrs holding tax (limit < 14%)",
+            "⚠ 10% foreign-buyer surcharge"],
+          "St. Lucia": [
+            "owner: featured island (Alien Landholding Licence + 2% stamp duty, or the CBI real-estate route; residents taxed on worldwide income)",
+            "5.1% purchase + 10 yrs holding tax",
+            "0.6% foreign-buyer surcharge",
+            "⚠ 30% on foreign income if resident"],
+        };
+        for (const [cf, reasons] of Object.entries(islandReasons)) {
+          if (!(d.owner_tier2 || []).includes(cf)) {
+            tiers[cf] = {...tiers[cf], tier:1, label:d.labels?.['1'], reasons};
+          }
+        }
+      }
       // show the remembered choice while the selector waits (disabled) for bind()
       const sel = document.getElementById('taxTier'); if (sel) sel.value = mode;
     })
