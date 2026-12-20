@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as d:
 
 # Explicit overrides are in the generated file even with no metadata and no rows,
 # so a listing the browser adds later (saved plot, local addition) keeps its tier.
-pinned = sorted(set(tt.OWNER_TIER1) | tt.HOME_BASE)
+pinned = sorted(set(tt.OWNER_TIER1) | tt.HOME_BASE | set(tt.OWNER_FEATURED_ISLANDS))
 bare = {k: v for k, v in countries.items() if k not in pinned and k not in tt.OWNER_TIER2}
 doc = tt.build(bare, [{"cf": "Poland"}])
 for c in pinned:
@@ -210,19 +210,23 @@ eval(fs.readFileSync(js, 'utf8'));
 TaxTiers.ready.then(() => {
   TaxTiers.bind(() => {});
   const out = {};
-  for (const cf of JSON.parse(process.env.CFS)) out[cf] = {tier: TaxTiers.tierOf(cf), top: TaxTiers.pass({cf}, {})};
+  for (const cf of JSON.parse(process.env.CFS)) out[cf] = {
+    tier: TaxTiers.tierOf(cf), top: TaxTiers.pass({cf}, {}), reasons: TaxTiers.info(cf).reasons
+  };
   console.log(JSON.stringify(out));
 });
 """
         cfs = pinned + sorted(tt.OWNER_TIER2) + ["Atlantis"]
-        p = subprocess.run([node, "-e", script, os.path.join(tt.ROOT, "docs", "tax_tiers.js"), tiers],
-                           capture_output=True, text=True, env=dict(os.environ, CFS=json.dumps(cfs)))
-        assert p.returncode == 0, p.stderr
-        got = json.loads(p.stdout)
-        for c in pinned:
-            assert got[c] == {"tier": 1, "top": True}, ("browser hides a pinned Tier 1 listing", c, got[c])
-        for c in list(tt.OWNER_TIER2) + ["Atlantis"]:
-            assert got[c] == {"tier": 2, "top": False}, (c, got[c])
+        for snapshot in (tiers, tt.OUT):
+            p = subprocess.run([node, "-e", script, os.path.join(tt.ROOT, "docs", "tax_tiers.js"), snapshot],
+                               capture_output=True, text=True, env=dict(os.environ, CFS=json.dumps(cfs)))
+            assert p.returncode == 0, p.stderr
+            got = json.loads(p.stdout)
+            for c in cfs:
+                tier = tt.tier_for(c)
+                assert (got[c]["tier"], got[c]["top"]) == (tier, tier == 1), (snapshot, c, got[c])
+                if c in tt.OWNER_FEATURED_ISLANDS:
+                    assert got[c]["reasons"] == tt.info_for(c)["reasons"], (snapshot, c, got[c])
 else:
     print("node missing: skipped the browser tier check", file=sys.stderr)
 
@@ -232,7 +236,9 @@ if os.path.exists(committed):
     assert doc["schema"] == "tax_tiers_v1"
     for c in set(tt.OWNER_TIER1) | set(tt.OWNER_TIER2) | tt.HOME_BASE | set(tt.MANUAL):
         assert c in doc["countries"], ("docs/tax_tiers.json is missing an override, rerun scripts/tax_tiers.py", c)
-    for name, e in doc["countries"].items():
-        assert e["tier"] == tt.tier_for(name), ("docs/tax_tiers.json is stale, rerun scripts/tax_tiers.py", name)
+    # Check effective tiers for both pre-island snapshots and newly generated ones.
+    tier = tt.shards.Store().tiers()
+    for name in set(doc["countries"]) | set(tt.OWNER_FEATURED_ISLANDS):
+        assert tier(name) == tt.tier_for(name), ("docs/tax_tiers.json is stale, rerun scripts/tax_tiers.py", name)
 
 print("check_tax_tiers: ok")

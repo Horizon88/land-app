@@ -69,6 +69,8 @@ BOUNDS = {
     'Croatia':          (42.3, 46.6, 13.4, 19.5),
     'Dominican Republic': (17.3, 20.0, -72.1, -68.2),   # Haiti border to Isla Saona, Beata to Montecristi
     'Albania':          (39.6, 42.7, 19.2, 21.1),     # Konispol to Vermosh, Sazan to Lake Prespa
+    'Mauritius':        (-20.6, -19.6, 57.2, 63.6),      # Mauritius island to Rodrigues
+    'Seychelles':       (-10.5, -3.5, 46.0, 56.4),       # Aldabra to Bird / Denis islands
 }
 WRAP = {'Fiji', 'Kiribati'}
 
@@ -362,7 +364,7 @@ _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
        'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
        'New Caledonia':'NC','Vanuatu':'VU','Australia':'AU','Grenada':'GD',
-       'Malaysia':'MY','Brazil':'BR','France':'FR','United Kingdom':'GB','Costa Rica':'CR','South Africa':'ZA','Panama':'PA','Nicaragua':'NI','Belize':'BZ','El Salvador':'SV','Guatemala':'GT','Honduras':'HN','Saint Barthélemy':'BL','Cyprus':'CY','Croatia':'HR'}
+       'Malaysia':'MY','Brazil':'BR','France':'FR','United Kingdom':'GB','Costa Rica':'CR','South Africa':'ZA','Panama':'PA','Nicaragua':'NI','Belize':'BZ','El Salvador':'SV','Guatemala':'GT','Honduras':'HN','Saint Barthélemy':'BL','Cyprus':'CY','Croatia':'HR','Mauritius':'MU','Seychelles':'SC'}
 _B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'   # Crockford-ish: no I L O U
 def _plot_code(url, cf):
     n = int(_hl.blake2b((url or '').encode(), digest_size=8).hexdigest(), 16)

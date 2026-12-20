@@ -20,6 +20,14 @@ Overrides (the owner's situation):
     resident income-tax rate is not applied. (Days are not the only residency
     test: Japan also looks at domicile, Italy at habitual abode and centre of
     interests. This is the owner's assumption, not a guarantee.)
+  - OWNER_FEATURED_ISLANDS (Mauritius, Seychelles, Cook Islands, Vanuatu, Grenada,
+    St. Lucia): always Tier 1, the owner's featured island markets. Mauritius and
+    Vanuatu pass on the numbers anyway. The others don't, and their failing numbers
+    stay in the reasons, marked "⚠" (Seychelles: ~17.5% to buy as a foreigner;
+    Cook Islands and St. Lucia: worldwide income tax for residents; Grenada: 10%
+    Alien Landholding Licence and worldwide income tax), so the tax reality is
+    never hidden. A featured island missing from countries.json is rated from the
+    TAX / INCOME / RES tables in country_stats.py until country_stats.py next runs.
   - HOME_BASE (Thailand): always Tier 1, even if its tax metadata is missing or
     partial. The owner already lives there, and Thailand only taxes foreign
     income remitted into it.
@@ -62,6 +70,19 @@ OWNER_TIER2 = {
 NONRESIDENT_SAFE = "owner: plans <90 days/yr, assumed non-resident"
 OWNER_TIER1 = {"Japan": NONRESIDENT_SAFE, "USA": NONRESIDENT_SAFE, "Italy": NONRESIDENT_SAFE}
 HOME_BASE = {"Thailand"}
+# The owner's featured island markets (the 🏝 Featured Islands chips in index.html).
+# Tier 1 whatever the numbers say; each note states the catch.
+OWNER_FEATURED_ISLANDS = {
+    "Mauritius":    "owner: featured island (foreign income taxed only if remitted; foreigners buy through approved schemes)",
+    "Seychelles":   "owner: featured island (territorial income tax, but ~17.5% to buy as a foreigner with Government sanction)",
+    "Cook Islands": "owner: featured island (leasehold only for foreigners; residents taxed on worldwide income)",
+    "Vanuatu":      "owner: featured island (no income tax; 75-yr leases only)",
+    "Grenada":      "owner: featured island (10% Alien Landholding Licence unless bought through an approved CBI project; "
+                    "residents taxed on worldwide income)",
+    "St. Lucia":    "owner: featured island (Alien Landholding Licence + 2% stamp duty, or the CBI real-estate route; "
+                    "residents taxed on worldwide income)",
+}
+CAVEAT = "⚠ "
 # the owner holds an EU passport: no foreign-buyer surcharge or non-EU limits here
 EU = {"Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland",
       "France", "Germany", "Greece", "Hungary", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg",
@@ -80,6 +101,8 @@ RULES = [
     "owner Tier 1 (always): " + "; ".join(f"{k} ({v})" for k, v in sorted(OWNER_TIER1.items())),
     "EU passport: foreign-buyer surcharges ignored in EU member states",
     "home base (Tier 1 always, foreign income only taxed if remitted): " + ", ".join(sorted(HOME_BASE)),
+    "owner featured islands (Tier 1 always; numbers that would fail stay in the reasons with ⚠): "
+    + ", ".join(OWNER_FEATURED_ISLANDS),
     "manual Tier 1, rough (territorial, not in countries.json): " + ", ".join(sorted(MANUAL)),
     "any other country missing from countries.json: Tier 2, unrated - needs review",
 ]
@@ -97,8 +120,23 @@ def _home_reason(name):
     return "home base: foreign income only taxed if remitted into " + name
 
 
+def _stats_entry(name):
+    """A countries.json-shaped entry from country_stats.py's tables, or None."""
+    try:
+        from . import country_stats
+    except ImportError:
+        import country_stats
+    if name not in country_stats.TAX:
+        return None
+    t = country_stats.TAX[name]
+    return {"tax": dict(t, total10=round(t["purchase"] + t["foreign"] + 10 * t["annual"], 1)),
+            "income_tax": country_stats.INCOME.get(name) or {}, "residency": country_stats.RES.get(name) or {}}
+
+
 def classify(name, c):
     """Tier entry for one country. c is its countries.json entry, or None."""
+    if c is None and name in OWNER_FEATURED_ISLANDS:
+        c = _stats_entry(name)
     if c is None:
         abroad = None
         if name in OWNER_TIER2:
@@ -107,6 +145,8 @@ def classify(name, c):
             tier, reasons = 1, [OWNER_TIER1[name]]
         elif name in HOME_BASE:
             tier, reasons = 1, [_home_reason(name)]
+        elif name in OWNER_FEATURED_ISLANDS:
+            tier, reasons = 1, [OWNER_FEATURED_ISLANDS[name], CAVEAT + "tax metadata missing"]
         elif name in MANUAL:
             abroad = 0
             tier, reasons = 1, [MANUAL[name], "0% on foreign income if resident"]
@@ -156,6 +196,9 @@ def classify(name, c):
     elif forced1:
         # an unknown number never demotes an owner override or the home base
         tier, reasons = 1, oks
+    elif name in OWNER_FEATURED_ISLANDS:
+        # Tier 1 by the owner's call, with every failing number kept as a caveat
+        tier, reasons = 1, [OWNER_FEATURED_ISLANDS[name]] + oks + [CAVEAT + f for f in fails]
     elif fails:
         tier, reasons = 2, fails
     else:
@@ -204,7 +247,7 @@ def build(countries, rows):
     # every explicit override is listed, even with 0 rows: the page can add listings
     # (saved plots, local additions) for a country the generator never saw, and a
     # country missing from this file falls back to Tier 2 in tax_tiers.js
-    overrides = set(OWNER_TIER1) | set(OWNER_TIER2) | HOME_BASE | set(MANUAL)
+    overrides = set(OWNER_TIER1) | set(OWNER_TIER2) | HOME_BASE | set(MANUAL) | set(OWNER_FEATURED_ISLANDS)
     names = sorted(set(countries) | overrides | set(n))
     out = {}
     for name in names:
@@ -216,7 +259,7 @@ def build(countries, rows):
     return {"schema": "tax_tiers_v1", "built": datetime.date.today().isoformat(), "rules": RULES,
             "labels": {str(k): v for k, v in LABELS.items()},
             "owner_tier2": sorted(OWNER_TIER2), "owner_tier1": sorted(OWNER_TIER1),
-            "home_base": sorted(HOME_BASE), "eu": sorted(EU),
+            "home_base": sorted(HOME_BASE), "featured_islands": list(OWNER_FEATURED_ISLANDS), "eu": sorted(EU),
             "countries": out, "counts": counts}
 
 
