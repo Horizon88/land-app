@@ -69,6 +69,9 @@ BOUNDS = {
     'Argentina':        (-55.1, -21.7, -73.6, -53.6),
     'Croatia':          (42.3, 46.6, 13.4, 19.5),
     'Dominican Republic': (17.3, 20.0, -72.1, -68.2),   # Haiti border to Isla Saona, Beata to Montecristi
+    'Cayman Islands':   (19.2, 19.8, -81.5, -79.6),
+    'Turks and Caicos': (21.0, 22.0, -72.6, -71.0),
+    'British Virgin Islands': (18.3, 18.8, -64.9, -64.2),
     'Albania':          (39.6, 42.7, 19.2, 21.1),     # Konispol to Vermosh, Sazan to Lake Prespa
     'Mauritius':        (-20.6, -19.6, 57.2, 63.6),      # Mauritius island to Rodrigues
     'Seychelles':       (-10.5, -3.5, 46.0, 56.4),       # Aldabra to Bird / Denis islands
@@ -163,6 +166,10 @@ for r in d:
     if src(r).startswith('src:je-'):
         dropped[f'je_geo_mismatch ({cf})'] += 1
         continue
+    # The broad USA box overlaps the Caribbean. Never turn a bad island pin into a US listing.
+    if src(r).startswith('src:ky-tc-vg-'):
+        dropped[f'geo_mismatch ({cf})'] += 1
+        continue
     # anything else: try to relabel to whichever country the point is in
     hit = next((c for c in BOUNDS if in_bounds(c, lat, lon)), None)
     if hit:
@@ -208,7 +215,10 @@ for r in d:
             r['upm'] = new_upm
             fixed['upm_recomputed'] += 1
         # Houses and villas can report living area in m2. Only the lot gives acreage.
-        lot = r.get('plot_m2') if r.get('tp') in ('house', 'villa') else m2
+        # These portals also report apartments in floor m², with no individual lot.
+        building = r.get('tp') in ('house', 'villa') or (
+            r.get('tp') == 'apartment' and src(r).startswith('src:ky-tc-vg-'))
+        lot = r.get('plot_m2') if building else m2
         new_ac = round(lot / 4046.86, 3) if lot else r.get('ac')
         if r.get('ac') != new_ac:
             r['ac'] = new_ac
@@ -365,6 +375,7 @@ if _flagged:
 import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO','Albania':'AL',
+       'Cayman Islands':'KY','Turks and Caicos':'TC','British Virgin Islands':'VG',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
        'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
        'New Caledonia':'NC','Vanuatu':'VU','Australia':'AU','Grenada':'GD',
