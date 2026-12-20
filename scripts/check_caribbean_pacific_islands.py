@@ -109,6 +109,8 @@ class Places(unittest.TestCase):
         self.assertEqual(c.locate("St. Lucia", "Saint Lucia, Gros-Islet, Rodney Bay")[0], "rodney bay")
         self.assertEqual(c.locate("St. Lucia", "Marigot Bay")[1], "Castries")
         self.assertEqual(c.locate("Cook Islands", "Aitutaki")[1], "Aitutaki")
+        self.assertEqual(c.locate("Cook Islands", "Inland - Blackrock")[:2], ("blackrock", "Rarotonga"))
+        self.assertEqual(c.locate("Cook Islands", "Inland - Muri")[0], "muri")
         self.assertEqual(c.locate("Vanuatu", "Luganville, Santo")[:2], ("luganville", "Espiritu Santo"))
         self.assertIsNone(c.locate("Vanuatu", "Paris", None, ""))
         self.assertEqual(c.place("Bois Joli, Dennery"), ("Bois Joli", "Dennery"))
@@ -130,6 +132,8 @@ class Classify(unittest.TestCase):
         self.assertEqual(c.classify("Land, Commercial (Sale)", "Eton lots"), "land")  # land tagged commercial
         self.assertEqual(c.classify("", "Hotel for sale"), "commercial")
         self.assertEqual(c.classify("", "Ocean Vista"), "unknown type")
+        self.assertEqual(c.classify("residential", "Absolute Waterfront on Nabukatau Island"), "unknown type")
+        self.assertEqual(c.classify("", "Private Island for Sale"), "land")
 
     def test_labels(self):
         self.assertEqual(c.label("land", "20 acre lot", "", 80937), "estate")
@@ -159,6 +163,9 @@ class Classify(unittest.TestCase):
         self.assertEqual((f["tp"], f["beds"]), ("house", 3))
         f = c.finalize("Grenada", dict(base, beds=3, living_m2=150))
         self.assertEqual((f["tp"], f["beds"], f["living_m2"]), ("land", None, None))
+        # ... but when only the title or description says land, a floor area proves a building
+        f = c.finalize("Grenada", dict(base, kind="Residential", title="Waterfront acreage", living_m2=150))
+        self.assertEqual((f["tp"], f["living_m2"]), ("house", 150))
         f = c.finalize("Cook Islands", dict(base, kind="", title="4 Bedroom Ocean Vista", beds=4, town="Atupa",
                                             region="", lat=None, lon=None))
         self.assertEqual((f["tp"], f["region"], f["approx"]), ("house", "Rarotonga", True))
@@ -192,6 +199,10 @@ class Vanuatu(unittest.TestCase):
         self.assertAlmostEqual(r["lat"], -17.76996, 4)
         r = parse("myvanuatu", "myvanuatu_listing.html", MYV)
         self.assertEqual((r["cf"], r["tp"], r["price"][1], r["region"]), ("Vanuatu", "land", "AUD", "Efate"))
+        # a built house on a named island is not a land sale
+        r = parse("myvanuatu", "myvanuatu_island_house.html", "https://myvanuatu.vu/properties/33186/")
+        self.assertEqual((r["tp"], r["beds"], r["living_m2"], r["plot_m2"], r["region"]),
+                         ("house", 6, 650, 1581, "Efate"))
 
 
 class CookIslands(unittest.TestCase):
@@ -308,13 +319,19 @@ class Dedupe(unittest.TestCase):
         self.assertFalse(c.same_listing(a, row("altman-gd", "https://b/1", usd=170000)))        # price > 2%
         self.assertFalse(c.same_listing(a, row("altman-gd", "https://b/1", plot_m2=6000)))      # size > 5%
         self.assertFalse(c.same_listing(a, row("altman-gd", "https://b/1", cf="St. Lucia")))
-        self.assertFalse(c.same_listing(a, row("altman-gd", "https://b/1", tp="house", living_m2=4128)))
+        self.assertFalse(c.same_listing(a, row("altman-gd", "https://b/1", tp="house", living_m2=4128,
+                                                 title="Villa in Content")))
         # without a size: the same title, or the same town at (almost) the same price
         no_size = row("altman-gd", "https://b/2", plot_m2=None, title="Other words")
         self.assertTrue(c.same_listing(row("remax-caribbean", "https://a/2", plot_m2=None), no_size))
         self.assertFalse(c.same_listing(row("remax-caribbean", "https://a/2", plot_m2=None, town="Grenville"), no_size))
         self.assertTrue(c.same_listing(row("remax-caribbean", "https://a/3", plot_m2=None, title="Land in Content"),
                                        row("7thheaven", "https://b/3", plot_m2=None, town="Elsewhere", usd=163000)))
+        # portals disagreeing on land vs building: only the same title at (almost) the same price
+        house = row("altman-gd", "https://b/4", tp="house", living_m2=200, usd=160500)
+        self.assertTrue(c.same_listing(a, house))
+        self.assertFalse(c.same_listing(a, dict(house, usd=162000)))
+        self.assertFalse(c.same_listing(a, dict(house, name="House in Content")))
 
     def test_dedupe_keeps_the_earlier_portal(self):
         cands = [("remax-caribbean", "R1", row("remax-caribbean", "https://r/1")),

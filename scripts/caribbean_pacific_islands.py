@@ -160,7 +160,8 @@ PLACES = {
     "Cook Islands": {
         "avarua": ("Rarotonga", -21.207, -159.775), "avatiu": ("Rarotonga", -21.205, -159.785),
         "atupa": ("Rarotonga", -21.206, -159.785), "nikao": ("Rarotonga", -21.205, -159.800),
-        "black rock": ("Rarotonga", -21.210, -159.820), "ruaau": ("Rarotonga", -21.220, -159.825),
+        "black rock": ("Rarotonga", -21.210, -159.820),
+        "blackrock": ("Rarotonga", -21.210, -159.820), "ruaau": ("Rarotonga", -21.220, -159.825),
         "arorangi": ("Rarotonga", -21.230, -159.825), "akaoa": ("Rarotonga", -21.245, -159.830),
         "rutaki": ("Rarotonga", -21.265, -159.800), "vaimaanga": ("Rarotonga", -21.262, -159.790),
         "titikaveka": ("Rarotonga", -21.268, -159.760), "tikioki": ("Rarotonga", -21.270, -159.745),
@@ -241,7 +242,7 @@ def locate(cf, *strings):
     else matched."""
     country = None
     for s in strings:
-        n = norm(s).replace("saint ", "st ")
+        n = re.sub(r"^inland ", "", norm(s)).replace("saint ", "st ")   # Cook Islands "Inland - Muri"
         if not n: continue
         for rx, k in _PLACE_RX[cf]:
             if rx.search(n):
@@ -612,7 +613,7 @@ def cookislands_re_page(soup, url):
     if section == "land" or re.search(r"vacant|land|section", kind, re.I) and not re.search(r"home|house", kind, re.I):
         beds = None
     town = (f.get("Village") or f.get("Location") or "").strip(" .")
-    town = re.sub(r"^(?:front|main|inland|back)\s+r(?:oa)?d\s*-?\s*", "", town, flags=re.I).strip(" -")
+    town = re.sub(r"^(?:(?:front|main|inland|back)\s+r(?:oa)?d\s*-?|inland\s*-)\s*", "", town, flags=re.I).strip(" -")
     island_text = " ".join((f.get("Island") or "", town, title, f.get("Location") or "", body[:1500]))
     hit = locate("Cook Islands", f.get("Island"), town, title, f.get("Location"), body[:1500])
     region = "Aitutaki" if re.search(r"aitutaki", island_text, re.I) else hit[1] if hit else None
@@ -1047,7 +1048,7 @@ KINDS = (("apartment", r"apartment|condo|penthouse|\bunits?\b|\bflat\b|studio|du
          ("villa", r"\bvillas?\b"),
          ("house", r"house|\bhomes?\b|cottage|chalet|bungalow|cabin|townhouse|residence\b|single family"),
          ("land", r"\bland\b|\blots?\b|plots?\b|parcel|acreage|vacant|rural|farm|section|hectares?|\bacres?\b|"
-                  r"\bblock\b|subdivision|development site|island\b|estate lot"))
+                  r"\bblock\b|subdivision|development site|(?:private|whole|entire) island\b|estate lot"))
 BUILDING = re.compile(r"house|\bhomes?\b|villa|cottage|bungalow|residence\b|apartment|condo")
 BEACH = re.compile(r"\b(?:beach\s?front|ocean\s?front|sea\s?front|water\s?front|absolute beach|on the beach|"
                    r"beachside|beach side)\b", re.I)
@@ -1091,7 +1092,10 @@ def finalize(cf, raw):
     living = living if living and 0 < living < 1e5 else None
     plot = plot if plot and 0 < plot < 1e9 else None
     beds = raw.get("beds") if isinstance(raw.get("beds"), int) and 0 < raw["beds"] < 50 else None
-    if tp == "land" and beds and BUILDING.search(f"{raw.get('kind') or ''} {title}".lower()): tp = "house"
+    # bedrooms or a floor area prove a building unless the portal's own type field says land
+    if tp == "land" and (beds or living) and (not re.search(KINDS[3][1], raw.get("kind") or "", re.I)
+                                              or beds and BUILDING.search(f"{raw.get('kind') or ''} {title}".lower())):
+        tp = "house"
     if tp == "land": beds, living = None, None
     town, region = (raw.get("town") or "").strip(" ,.") or None, (raw.get("region") or "").strip(" ,.") or None
     hit = locate(cf, town, region, title, _slug(raw["u"]).replace("-", " "), (raw.get("desc") or "")[:400])
@@ -1141,12 +1145,14 @@ def _close(a, b, tol): return bool(a and b) and abs(a - b) <= tol * max(a, b)
 
 def same_listing(a, b):
     """Two rows (or candidates) for one property: same country and land / building group, prices within 2%, and
-    sizes within 5% - or, when a size is missing, the same title or the same town at a price within 0.5%."""
-    if a.get("cf") != b.get("cf") or _group(a.get("tp")) != _group(b.get("tp")) or not _close(a.get("usd"), b.get("usd"), 0.02):
-        return False
+    sizes within 5% - or, when a size is missing, the same title or the same town at a price within 0.5%. The
+    same title at a price within 0.5% matches even when the portals disagree on land vs building."""
+    if a.get("cf") != b.get("cf") or not _close(a.get("usd"), b.get("usd"), 0.02): return False
+    ta, tb = norm(a.get("name") or a.get("title")), norm(b.get("name") or b.get("title"))
+    if _group(a.get("tp")) != _group(b.get("tp")):
+        return bool(ta) and ta == tb and _close(a.get("usd"), b.get("usd"), 0.005)
     sa, sb = _size(a), _size(b)
     if sa and sb: return _close(sa, sb, 0.05)
-    ta, tb = norm(a.get("name") or a.get("title")), norm(b.get("name") or b.get("title"))
     if ta and ta == tb: return True
     town_a, town_b = norm(a.get("a") or a.get("town")), norm(b.get("a") or b.get("town"))
     return bool(town_a) and town_a == town_b and _close(a.get("usd"), b.get("usd"), 0.005)
@@ -1158,7 +1164,7 @@ def dedupe(rows):
     kept, dropped, seen_id, buckets = [], [], set(), {}
     for key, ref, r in rows:
         ref = (key, r["cf"], str(ref or r["u"]))
-        bucket = buckets.setdefault((r["cf"], _group(r["tp"])), [])
+        bucket = buckets.setdefault(r["cf"], [])
         if ref in seen_id or any(k != key and same_listing(r, o) for k, o in bucket):
             dropped.append((key, r)); continue
         seen_id.add(ref)
