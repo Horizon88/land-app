@@ -1,5 +1,9 @@
 """Offline excerpts and isolated, real country shards."""
+import contextlib
+import io
 from pathlib import Path
+import runpy
+import shutil
 import sys
 import tempfile
 import unittest
@@ -7,12 +11,14 @@ from unittest.mock import Mock, patch
 
 from bs4 import BeautifulSoup
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
 import private_islands_scrape as islands
 
 FIXTURES = Path(__file__).parent / "fixtures" / "private_islands"
 MALDIVES = islands.PIO + "/asia-middle-east/maldives/villingilivaru-island"
 GREECE = islands.DETAIL + "europe-mediterranean/greece/st-athanasios-island"
+ST_JOHNS = islands.PIO + "/europe/greece/st-johns-island"
 
 
 def fixture(name):
@@ -25,6 +31,8 @@ class Details(unittest.TestCase):
         self.assertEqual((row["name"], row["cf"], row["rg"]),
                          ("Villingilivaru Island", "Maldives", "Asia & Middle East"))
         self.assertEqual((row["cur"], row["lp"], row["usd"], row["ac"]), ("USD", "3500000", 3500000, 6.6))
+        # m2 is truncated like scripts/clean_listings.py does; plot_m2 keeps the decimals.
+        self.assertEqual((row["m2"], row["plot_m2"], row["poa"]), (26709, 26709.3, False))
         self.assertEqual((row["status"], row["perks"], row["development"]), ("Available", ["Leasehold"], "Developed"))
         self.assertIn("South Ari Atoll", row["desc"])
         self.assertTrue(row["imgs"][0].startswith(islands.PIO + "/uploads/"))
@@ -57,10 +65,35 @@ class Details(unittest.TestCase):
         page.select_one(".island-details-description").string = "A whole island in Bocas del Toro."
         self.assertEqual(islands.parse(page, url)["usd"], 185000)
 
+    def test_island_with_mainland_lots(self):
+        desc = ("an 11.75-acre island carries a five-bedroom cedar house, while two mainland parcels "
+                "at the end of the village supply a guest house: an undeveloped mainland peninsula of "
+                "about 2.98 acres and a 0.98-acre mainland lot")
+        self.assertTrue(islands.whole_island("Redmond Island & Mainland Lots", desc, island=True))
+        self.assertTrue(islands.whole_island("Redmond Island and Mainland Property", desc))
+        self.assertFalse(islands.whole_island("Isla Popa Parcel & Mainland Lots", desc, island=True))
+        self.assertFalse(islands.whole_island("Harbour View & Mainland Lots", desc))
+        self.assertFalse(islands.whole_island("Mainland Lots", desc, island=True))
+        self.assertFalse(islands.whole_island("Bay Island", "On the peninsula of Bay Point", island=True))
+        self.assertFalse(islands.whole_island("Redmond Island & Mainland Lots",
+                                              "One of three lots on the island", island=True))
+        page = fixture("villingilivaru")
+        page.select_one("h1").string = "Redmond Island & Mainland Lots"
+        self.assertEqual(islands.parse(page, islands.PIO + "/canada/novascotia/redmond-island-mainland-lots")["cf"],
+                         "Canada")
+
     def test_poa(self):
-        row = islands.parse(fixture("poa"), islands.PIO + "/europe/greece/st-johns-island")
-        self.assertEqual((row["usd"], row["cur"], row["lp"]), (None, None, None))
+        row = islands.parse(fixture("poa"), ST_JOHNS)
+        self.assertEqual((row["usd"], row["cur"], row["lp"], row["poa"]), (None, None, None, True))
         self.assertEqual(row["development"], "Non Developed")
+        self.assertEqual((row["ac"], row["m2"], row["plot_m2"]), (750.0, 3035145, 3035145.0))
+        # No price and no explicit wording is a failed parse, not price on request.
+        page = fixture("poa")
+        page.select_one(".infobox_label").string = "Contact the broker"
+        self.assertEqual((islands.parse(page, ST_JOHNS)["usd"], islands.parse(page, ST_JOHNS)["poa"]), (None, False))
+        page = fixture("vladi")
+        page.select_one(".price").string = "Price on request"
+        self.assertEqual((islands.parse(page, GREECE)["usd"], islands.parse(page, GREECE)["poa"]), (None, True))
 
     def test_vladi(self):
         page = fixture("vladi")
@@ -97,13 +130,14 @@ class Details(unittest.TestCase):
             page = fixture("villingilivaru")
             page.select_one(".infobox_price").string = ask[4:]
             row = islands.parse(page, MALDIVES)
-            self.assertEqual(row["usd"], usd)
+            self.assertEqual((row["usd"], row["poa"]), (usd, False))
             if usd is None:
                 self.assertEqual((row["cur"], row["lp"]), (None, None))
         for acres in ("0.00", "2000000"):
             page = fixture("villingilivaru")
             page.select_one(".infobox-feature-status_feature b:last-child").string = acres
-            self.assertEqual((islands.parse(page, MALDIVES)["ac"], islands.parse(page, MALDIVES)["m2"]), (None, None))
+            row = islands.parse(page, MALDIVES)
+            self.assertEqual((row["ac"], row["m2"], row["plot_m2"]), (None, None, None))
 
     def test_whole_island(self):
         self.assertTrue(islands.whole_island("Norra Idskär", "Unique private island near Stockholm"))
@@ -197,7 +231,9 @@ class Publication(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.store = islands.shards.Store(tmp.name)
+        self.root = Path(tmp.name)
+        (self.root / "docs").mkdir()
+        self.store = islands.shards.Store(self.root / "docs")
         self.other = dict(cf="Greece", u="other", source="other", usd=100)
         self.store.save([self.other, dict(cf="Italy", u="italy")])
         self.row = islands.parse(fixture("vladi"), GREECE)
@@ -234,6 +270,41 @@ class Publication(unittest.TestCase):
         self.assertEqual((saved["lat"], saved["loc_approx"], saved["loc_src"]), (38.419637, False, None))
         islands.upsert([dict(self.row, lat=1.0)], self.store)  # enrichment-era pins are kept
         self.assertEqual(self.store.load(["Greece"])[1]["lat"], 38.419637)
+
+    def clean(self):
+        """Run the real daily cleaner against this temporary shard store."""
+        with contextlib.redirect_stderr(io.StringIO()):
+            runpy.run_path(str(self.cleaner))
+
+    def test_poa_survives_cleanup(self):
+        # The cleaner resolves docs/listings.json relative to its own script.
+        (self.root / "scripts").mkdir()
+        self.cleaner = shutil.copy(SCRIPTS / "clean_listings.py", self.root / "scripts")
+        poa = islands.parse(fixture("poa"), ST_JOHNS)
+        page = fixture("villingilivaru")  # an ask below the sanity bound
+        page.select_one(".infobox_price").string = "5,000"
+        invalid = islands.parse(page, MALDIVES)
+        self.assertEqual((invalid["usd"], invalid["poa"]), (None, False))
+        with patch.object(islands, "date") as day:
+            day.today.return_value.isoformat.return_value = "2026-01-02"
+            islands.upsert([poa, self.row, invalid], self.store)
+        self.clean()
+        rows = {row["u"]: row for row in self.store.load()}
+        self.assertNotIn(MALDIVES, rows)  # the invalid ask still fails validation
+        self.assertEqual((rows[ST_JOHNS]["poa"], rows[ST_JOHNS]["usd"], rows[ST_JOHNS]["first_seen"]),
+                         (True, None, "2026-01-02"))
+        self.assertEqual(rows[GREECE]["m2"], 10521)
+        # Refreshing identical pages after the clean changes nothing.
+        fresh = [islands.parse(fixture("poa"), ST_JOHNS), islands.parse(fixture("vladi"), GREECE)]
+        self.assertEqual(islands.upsert(fresh, self.store), 0)
+        self.clean()
+        rows = {row["u"]: row for row in self.store.load()}
+        self.assertEqual(rows[ST_JOHNS]["first_seen"], "2026-01-02")
+        self.assertEqual([row["u"] for row in self.store.load() if row["u"] == ST_JOHNS], [ST_JOHNS])
+        # A POA flag on a row from another source is not exempt.
+        self.store.save(list(rows.values()) + [dict(poa, u="x", rb="src:other", source="other")])
+        self.clean()
+        self.assertNotIn("x", {row["u"] for row in self.store.load()})
 
     def test_stale_inventory(self):
         with patch.object(self.store, "fingerprint", side_effect=["before", "after"]):

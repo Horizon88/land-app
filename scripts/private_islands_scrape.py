@@ -117,6 +117,10 @@ AREA = re.compile(rf"({NUMBER})\s*(acres?|ha|hectares?|m²|sq\.?\s*m|m2)\b", re.
 INACTIVE = re.compile(r"\b(sold|off[ -](?:the[ -])?market|historical[ -]vault|for rent|rental|withdrawn)\b", re.I)
 PART = re.compile(r"\b(parcels?|peninsula|chalet|apartments?|lots?|propert(?:y|ies)|villa|vineyard)\b", re.I)
 ISLAND = re.compile(r"\b(islands?|isle|caye?s?|keys?|isla|isola|ilha|motu)\b", re.I)
+# A whole island sold together with mainland support parcels ("Redmond Island & Mainland Lots").
+MAINLAND = re.compile(r"\s*(?:&|\+|and|with|plus)\s+mainland\s+(?:lots?|parcels?|propert(?:y|ies))\s*$", re.I)
+# Explicit price-on-request wording, as opposed to an ask that failed to parse.
+POA = re.compile(r"\b(?:POA|P\.O\.A\.|price (?:up)?on request|(?:up)?on request|price on application)\b", re.I)
 # Plausible whole-island asks and sizes; anything outside is a parse slip, so it is dropped.
 USD_MIN, USD_MAX, AC_MAX = 10_000, 1e9, 1e6
 
@@ -124,9 +128,12 @@ USD_MIN, USD_MAX, AC_MAX = 10_000, 1e9, 1e6
 def whole_island(name, desc, island=False):
     """Both portals mix islands with mainland estates, villas and individual building lots.
     island: the portal itself classes the listing as a private island."""
-    if PART.search(name) or re.match(r"Islands in the ", name, re.I):
+    island_name = MAINLAND.sub("", name)
+    if island_name != name and not ISLAND.search(island_name):
         return False
-    if re.search(r"\b(this parcel|peninsula of|island-like|coastal freehold [\d.]+ acre site"
+    if PART.search(island_name) or re.match(r"Islands in the ", name, re.I):
+        return False
+    if re.search(r"\b(this parcel|(?<!mainland )peninsula of|island-like|coastal freehold [\d.]+ acre site"
                  r"|one of (?:\w+ ){0,3}lots|(?:this|a|the) lot (?:on|of) (?:the|this) island)\b", desc, re.I):
         return False
     return island or bool(ISLAND.search(name) or re.search(
@@ -294,6 +301,7 @@ def parse(soup, url):
         select = box.select_one("[data-listing-currency]")
         currency = select["data-listing-currency"] if select else text(box.select_one("option[selected]"))
         ask = currency + " " + text(box.select_one(".infobox_price"))
+        evidence = text(box.select_one(".infobox-header")) or ask
         features = text(box.select_one(".infobox-features"))
         if not kind and "private island" not in features.lower():
             return None
@@ -314,6 +322,7 @@ def parse(soup, url):
         if not facts:
             return None
         size, ask = facts.get("size", ""), facts.get("price", "")
+        evidence = ask
         status = " ".join([facts.get("status", ""), ask, text(soup.select_one(".singlehead .status"))])
         if INACTIVE.search(status):
             return None
@@ -331,6 +340,8 @@ def parse(soup, url):
     development = re.search(r"\b(partially developed|non[ -]developed|undeveloped|developed|resort / business)\b",
                             features if origin == PIO else features + " " + desc, re.I)
     cur, lp, usd = price(ask)
+    # Only the portal's explicit wording marks a listing as price on request.
+    poa = cur is None and bool(POA.search(evidence))
     if cur and usd is None and origin == VLADI:
         # Use the portal's own USD quote for currencies outside the repo tables.
         for quote in soup.select(".islandfacts .calculator li"):
@@ -342,12 +353,18 @@ def parse(soup, url):
     ac = acreage(size)
     if ac is not None and not 0 < ac <= AC_MAX:
         ac = None
-    m2 = round(ac * 4046.86, 1) if ac else None
+    plot_m2 = round(ac * 4046.86, 1) if ac else None
+    # Store m2 and ac exactly as scripts/clean_listings.py normalises them, so a replay
+    # after a clean changes nothing. plot_m2 keeps the precise area.
+    m2 = (int(plot_m2) if plot_m2 >= 100 else plot_m2) if plot_m2 else None
+    if m2:
+        ac = round(m2 / 4046.86, 3)
     cf = country(url)
     lat, lon, approx = coordinates(soup, url, cf)
     return dict(cf=cf, rg=region, a=area, name=name, u=url, source=SOURCES[origin],
-                tp="land", t="land", beds=None, ac=ac, m2=m2, plot_m2=m2, lat=lat, lon=lon,
-                loc_approx=approx, loc_src="region" if approx else None, cur=cur, lp=lp, usd=usd, status=status.title(), desc=desc[:1200],
+                tp="land", t="land", beds=None, ac=ac, m2=m2, plot_m2=plot_m2, lat=lat, lon=lon,
+                loc_approx=approx, loc_src="region" if approx else None, cur=cur, lp=lp, usd=usd, poa=poa,
+                status=status.title(), desc=desc[:1200],
                 imgs=photos(soup, url, gallery), perks=[tenure[0].title()] if tenure else [],
                 development=development[0].title() if development else None,
                 r=50, rb="src:pio" if origin == PIO else "src:vladi")
