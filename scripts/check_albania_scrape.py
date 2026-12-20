@@ -463,6 +463,30 @@ class Crawling(unittest.TestCase):
                 self.assertEqual(quiet(a.main), 0)
             self.assertEqual(out.read_text(), "[]")
 
+    def test_dry_run_does_not_write_the_geocode_cache(self):
+        pages = self.pages(("land",), pages=1, last=2)
+        fake = FakeFetch(pages)
+
+        def lookup(self, q, cf):
+            self.cache[q] = list(PINS[q]) if q in PINS else None
+            self.dirty = True
+            return PINS.get(q)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache, out = Path(tmp) / "data" / "geocode_cache.json", Path(tmp) / "rows.json"
+            argv = ["x", "--out", str(out), "--types", "land", "--sources", "c21", "--max-minutes", "1"]
+            self.assertIs(a.Geocoder, town_geocode.Geocoder)
+            with patch.object(town_geocode, "CACHE_PATH", str(cache)), \
+                    patch.object(a.TimedFetcher, "get_bytes", lambda self, url: fake.get_bytes(url)), \
+                    patch.object(a.Geocoder, "lookup", lookup):
+                with patch("sys.argv", argv + ["--dry-run"]):
+                    self.assertEqual(quiet(a.main), 0)
+                self.assertFalse(cache.exists() or out.exists())
+                # a real run does save what it looked up
+                with patch("sys.argv", argv), patch("subprocess.run", lambda *args, **kw: subprocess.CompletedProcess(args, 0)):
+                    self.assertEqual(quiet(a.main), 0)
+                self.assertTrue(json.loads(cache.read_text()))
+
     def test_main_new_file_and_blocked_sources(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "data" / "rows.json"

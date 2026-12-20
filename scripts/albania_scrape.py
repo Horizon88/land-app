@@ -17,7 +17,8 @@ on them. A coordinate shared by many ads is a default pin and is marked approxim
 
 Only active for-sale ads are kept: a card badged anything but "Shitje" (sale) is skipped.
 Limit is the total across types and sources (default unlimited). All runs are partial
-upserts of the Albania shard only: no pruning, ranking or scheduling.
+upserts of the Albania shard only: no pruning, ranking or scheduling. --dry-run writes
+nothing: it reads a warm geocode cache but does not save new lookups to it.
 """
 import argparse
 import datetime
@@ -506,7 +507,7 @@ def main():
     ap.add_argument("--limit", type=int, help="maximum unique rows across all types and sources")
     ap.add_argument("--max-pages", type=int, help="maximum Century 21 search pages per type (newest first)")
     ap.add_argument("--geocode", type=int, default=300, help="uncached Nominatim lookups for town pins (0: none)")
-    ap.add_argument("--dry-run", action="store_true", help="crawl and print, write nothing (the geocode cache excepted)")
+    ap.add_argument("--dry-run", action="store_true", help="crawl and print, write nothing (not even the geocode cache)")
     ap.add_argument("--out", type=Path, default=Path(PATH), help="listings path (a shard store's listings.json or a JSON array)")
     args = ap.parse_args()
     kinds = list(dict.fromkeys(k.strip() for k in args.types.lower().split(",") if k.strip()))
@@ -530,7 +531,7 @@ def main():
     try:
         print("pins added:", pin(fresh, geocoder))
     finally:
-        if geocoder:
+        if geocoder and not args.dry_run:
             geocoder.save()
     for item in fresh[:3]:
         print(json.dumps({k: item.get(k) for k in ("tp", "rg", "a", "usd", "m2", "lat", "lon", "u")}, ensure_ascii=False))
