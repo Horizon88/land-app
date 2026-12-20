@@ -253,7 +253,40 @@ class Crawl(unittest.TestCase):
             write.assert_not_called()
 
 
+def clean(rows):
+    with tempfile.TemporaryDirectory() as tmp:
+        scripts, docs = Path(tmp) / "scripts", Path(tmp) / "docs"
+        scripts.mkdir()
+        docs.mkdir()
+        cleaner = shutil.copy(Path(__file__).with_name("clean_listings.py"), scripts)
+        store = shards.Store(docs)
+        store.save(rows)
+        with contextlib.redirect_stderr(io.StringIO()):
+            runpy.run_path(cleaner)
+        return store.load()
+
+
 class Inventory(unittest.TestCase):
+    def test_remax_slug_refresh_keeps_plot_link_after_cleanup(self):
+        first = c.remax_page(remax(), KY, REMAX)
+        rows = clean([dict(first, first_seen="2024-02-01", rb=first["rb"] + "+view")])
+        code = rows[0]["code"]
+        self.assertEqual(code, "KY-BY08TN")
+        new_url = REMAX.replace("ocean-view", "sea-view")
+        fresh = c.remax_page(remax(listprice=400000), KY, new_url)
+        self.assertEqual(c.merge(rows, [fresh], "2026-01-01"), (0, 1))
+        refreshed, = clean(rows)
+        self.assertEqual((refreshed["code"], refreshed["first_seen"]), (code, "2024-02-01"))
+        self.assertEqual((refreshed["u"], refreshed["usd"]), (new_url, 480000))
+
+    def test_cleanup_replaces_invalid_or_unowned_plot_codes(self):
+        first = c.remax_page(remax(), KY, REMAX)
+        for changes in (dict(code="VG-ABCDEF"), dict(code="KY-ABCDEL"), dict(code="KY-ABC"),
+                        dict(code=123), dict(code="KY-ABCDEF", rb="src:other")):
+            with self.subTest(changes=changes):
+                row, = clean([dict(first, **changes)])
+                self.assertEqual(row["code"], "KY-BY08TN")
+
     def test_remax_slug_refresh_preserves_first_seen_and_ownership(self):
         first = c.remax_page(remax(), KY, REMAX)
         new_url = REMAX.replace("ocean-view", "sea-view")

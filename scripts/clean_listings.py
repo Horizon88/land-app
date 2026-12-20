@@ -391,9 +391,8 @@ if _flagged:
     fixed['value_flag_bottom_quartile'] = _flagged
 
 # ── 6c. stable plot code + Thai units (rai, ฿/rai, ฿/talang-wah) ──────
-# `code` is a short human-distinguishable id derived only from the URL, so
-# it is STABLE across re-scrapes/re-scores (never renumbers). Thai rows also
-# carry rai + baht-denominated per-area prices, the units the buyer thinks in.
+# Plot codes normally derive from the URL. Thai rows also carry rai and
+# baht-denominated per-area prices.
 import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO','Albania':'AL',
@@ -411,9 +410,18 @@ def _plot_code(url, cf):
         s = _B32[n % 32] + s; n //= 32
     return f"{_CC.get(cf, 'XX')}-{s}"
 
+def _keep_remax_code(r):
+    # The island scraper carries the original code across URL slug changes
+    # when the country and RE/MAX listing key still match.
+    prefix = _CC.get(r.get('cf'))
+    if prefix not in ('KY', 'TC', 'VG') or src(r) != 'src:ky-tc-vg-remax':
+        return False
+    code = r.get('code')
+    return isinstance(code, str) and re.fullmatch(rf'{prefix}-[{_B32}]{{6}}', code) is not None
+
 _coded = 0; _thai_units = 0
 for r in d:
-    if r.get('u'):
+    if r.get('u') and not _keep_remax_code(r):
         r['code'] = _plot_code(r['u'], r.get('cf', '')); _coded += 1
     if r.get('cf') == 'Thailand' and r.get('m2'):
         m2 = r['m2']
