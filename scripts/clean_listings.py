@@ -19,12 +19,14 @@ Fixes the error classes found in the Aug-2026 audit:
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
-     for price on purpose and must survive a clean. So are private islands the
-     portal itself lists as price on request (poa: true, no usd).
+     for price on purpose and must survive a clean. Owner picks and private
+     islands from PIO or Vladi may have an explicit POA flag and no USD price.
+  8. Owner picks (data/owner_picks.json): each row whose URL is missing from
+     the inventory is restored until its restore_until date.
 
 Idempotent: safe to re-run. Prints a summary of what changed.
 """
-import json, re, sys
+import datetime, json, os, re, sys
 from collections import Counter
 from contextlib import ExitStack
 if __package__:
@@ -34,7 +36,9 @@ else:
     import shards
     from rank_listings import write_ranked
 
-PATH = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'docs', 'listings.json')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PATH = os.path.join(ROOT, 'docs', 'listings.json')
+PICKS = os.path.join(ROOT, 'data', 'owner_picks.json')
 
 # lat_min, lat_max, lon_min, lon_max  (wrap=True → box crosses the antimeridian)
 BOUNDS = {
@@ -73,6 +77,8 @@ BOUNDS = {
     'Turks and Caicos': (21.0, 22.0, -72.6, -71.0),
     'British Virgin Islands': (18.3, 18.8, -64.9, -64.2),
     'Albania':          (39.6, 42.7, 19.2, 21.1),     # Konispol to Vermosh, Sazan to Lake Prespa
+    'Andorra':          (42.42, 42.66, 1.40, 1.80),
+    'Malta':            (35.79, 36.10, 14.17, 14.59),  # includes Gozo and Comino
     'Mauritius':        (-20.6, -19.6, 57.2, 63.6),      # Mauritius island to Rodrigues
     'Seychelles':       (-10.5, -3.5, 46.0, 56.4),       # Aldabra to Bird / Denis islands
 }
@@ -109,6 +115,22 @@ n0 = len(d)
 dropped = Counter()
 fixed = Counter()
 
+# ── 0. owner picks: restore curated rows the inventory lacks ─────────
+# Rows already present are left alone, so later enrichment on them is kept.
+try:
+    with open(PICKS, encoding='utf-8') as f:
+        picks = json.load(f).get('rows', [])
+except FileNotFoundError:
+    picks = []
+if picks:
+    today = datetime.date.today().isoformat()
+    have = {r.get('u') for r in d}
+    for pick in picks:
+        if pick.get('u') and pick['u'] not in have and today <= pick.get('restore_until', ''):
+            d.append({k: v for k, v in pick.items() if k != 'restore_until'})
+            have.add(pick['u'])
+            fixed['owner_pick_restored'] += 1
+
 # ── 1. hard drops: price / coords sanity ─────────────────────────────
 keep = []
 for r in d:
@@ -120,9 +142,9 @@ for r in d:
     # listings — they legitimately carry no ask
     rb = r.get('rb', '') or ''
     is_poi = r.get('tp') == 'abandoned_ski' or rb.startswith('closed-ski') or rb.startswith('src:snowrecon')
-    # private_islands_scrape.py sets poa only on explicit portal wording; a failed or
-    # out-of-range parse leaves it false and is still dropped below
-    is_poa = r.get('poa') is True and r.get('usd') is None and src(r) in ('src:pio', 'src:vladi')
+    # Only explicit POA listings from these sources may omit the asking price.
+    is_poa = (r.get('poa') is True and r.get('usd') is None
+              and (r.get('owner_pick') is True or src(r) in ('src:pio', 'src:vladi')))
     if usd < 1000 and not (is_poi or is_poa):
         dropped['no_or_junk_price'] += 1
         continue
@@ -375,6 +397,7 @@ if _flagged:
 import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO','Albania':'AL',
+       'Andorra':'AD','Malta':'MT',
        'Cayman Islands':'KY','Turks and Caicos':'TC','British Virgin Islands':'VG',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
        'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
