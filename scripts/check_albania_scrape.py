@@ -423,6 +423,68 @@ class RateLimits(unittest.TestCase):
         self.assertEqual(self.waits, [3.5, 3.5, 10, 20])
         self.assertEqual(self.get.call_count, 5)  # no later types or fourth attempt
 
+    def test_malformed_retry_dates_keep_prior_rows_and_back_off(self):
+        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)),
+                                response(429, **{"Retry-After": "1 Jan , 12:34:56 GMT"}),
+                                response(429, **{"Retry-After": "1 Jan 2027 12.34.56.78 GMT"}),
+                                response(429)]
+        with patch("sys.argv", ["x", "--sources", "c21", "--geocode", "0"]), patch.object(a, "upsert") as save:
+            self.assertEqual(quiet(a.main), 0)
+        self.assertEqual(len(save.call_args.args[1]), a.PER_PAGE)
+        self.assertEqual(self.waits, [3.5, 3.5, 10, 20])
+
+    def test_robots_gap_prevents_retry_but_only_independent_failures_are_fatal(self):
+        for sources, expected in (("c21", 0), ("realestate,c21", 1)):
+            with self.subTest(sources=sources):
+                self.get.reset_mock()
+                self.waits.clear()
+                before = [] if sources == "c21" else [response(404), response(403)]
+                self.get.side_effect = before + [response(200, "User-agent: *\nCrawl-delay: 30"), response(429)]
+                # 48s crawl budget. The 10s backoff fits, but another 30s gap does not.
+                with patch("sys.argv", ["x", "--sources", sources, "--max-minutes", "1", "--dry-run"]):
+                    self.assertEqual(quiet(a.main), expected)
+                self.assertEqual(self.waits, ([1.5] if before else []) + [30])
+                self.assertEqual(self.get.call_count, len(before) + 2)
+
+    def test_deadline_during_backoff_is_still_a_soft_stop(self):
+        self.get.side_effect = [response(404), response(429)]
+
+        def oversleep(delay):
+            self.sleep(delay + 2 if delay == 10 else delay)
+
+        # 15s budget, 3.5s pacing, then a 10s backoff that wakes up late.
+        argv = ["x", "--sources", "c21", "--max-minutes", "0.25", "--geocode", "0", "--dry-run"]
+        with patch("sys.argv", argv), patch.object(a.time, "sleep", oversleep):
+            self.assertEqual(quiet(a.main), 0)
+        self.assertEqual(self.get.call_count, 2)
+
+    def test_retry_counts_time_spent_receiving_the_429_towards_robots_gap(self):
+        def reply(url, **kwargs):
+            if url.endswith("/robots.txt"):
+                return response(200, "User-agent: *\nCrawl-delay: 30")
+            if self.get.call_count == 2:
+                self.now += 15
+                return response(429)
+            return response(200, search_page(cards=[card()]))
+
+        self.get.side_effect = reply
+        fetch = a.AlbaniaFetcher(self.now + 65)
+        found, failed = quiet(a.crawl, ["land"], ["c21"], None, fetch)
+        self.assertEqual((len(found), failed), (1, []))
+        self.assertEqual(self.now, fetch.deadline - 5)
+
+    def test_soft_stop_keeps_later_map_types_in_order_up_to_unique_limit(self):
+        body = map_page(marker(1), marker(2, category="apartment-sale"), marker(3, category="villa-sale"),
+                        marker(3, category="villa-sale"), marker(4, category="apartment-sale"))
+        self.get.side_effect = [response(404), response(200, body), response(404),
+                                response(429, **{"Retry-After": "600"})]
+        fetch = a.AlbaniaFetcher(self.now + 120)
+        found, failed = quiet(a.crawl, ["land", "house", "villa", "apartment"], a.SRCS, 3, fetch)
+        self.assertEqual(failed, [])
+        self.assertEqual([url.rsplit(".", 1)[1] for url in found], ["1", "3", "2"])
+        self.assertEqual([call.args[0] for call in self.get.call_args_list],
+                         [REAL + "/robots.txt", a.MAP, C21 + "/robots.txt", a.search_url("land")])
+
     def test_cooldown_cannot_fit_leaves_inventory_untouched(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "rows.json"
@@ -446,6 +508,16 @@ class RateLimits(unittest.TestCase):
             with patch("sys.argv", ["x", "--sources", "c21", "--dry-run"]):
                 self.assertEqual(quiet(a.main), 1)
             self.assertEqual(self.get.call_count, len(replies))
+
+    def test_header_only_challenge_stops_before_retry_or_robots_parse(self):
+        for status in (429, 503, 200):
+            with self.subTest(status=status):
+                challenge = response(status, **{"CF-Mitigated": " ChAlLeNgE "})
+                self.get.reset_mock()
+                self.get.side_effect = [challenge] if status == 200 else [response(404), challenge]
+                with patch("sys.argv", ["x", "--sources", "c21", "--dry-run"]):
+                    self.assertEqual(quiet(a.main), 1)
+                self.assertEqual(self.get.call_count, 1 if status == 200 else 2)
 
     def test_rate_limit_does_not_hide_another_source_failure(self):
         self.get.side_effect = [response(404), response(403),  # map

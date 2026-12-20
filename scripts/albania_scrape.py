@@ -336,7 +336,8 @@ def retry_after(value):
         if when.tzinfo is None:
             when = when.replace(tzinfo=datetime.timezone.utc)
         return max(0, when.timestamp() - time.time())
-    except (ValueError, TypeError, OverflowError, OSError):
+    except (ValueError, TypeError, OverflowError, OSError, IndexError, UnboundLocalError):
+        # Python 3.9's email parser can raise the last two on malformed dates.
         return 0
 
 
@@ -355,17 +356,19 @@ class AlbaniaFetcher(TimedFetcher):
             try:
                 return super()._get(url, host)
             except RateLimited as exc:
-                headers = exc.response.headers
-                if headers.get("cf-mitigated", "").lower() == "challenge":
-                    raise Blocked("Century 21 challenge") from exc
-                delay = max(10 * 2 ** attempt, retry_after(headers.get("Retry-After", "")))
+                # The cached robots gap runs from request start, Retry-After from the response.
+                _, gap = self._robots(url)
+                gap_left = self.last[host] + gap - time.time()
+                delay = max(10 * 2 ** attempt, retry_after(exc.response.headers.get("Retry-After", "")), gap_left)
                 # Never shorten a server cooldown to fit the remaining crawl budget.
-                if (attempt == C21_RETRIES or delay > MAX_RETRY_WAIT
-                        or delay >= self.deadline - time.monotonic()):
-                    self.c21_paused = True
-                    raise
-                print(f"Century 21 HTTP 429, retrying in {delay:.1f}s", flush=True)
-                time.sleep(delay)
+                if (attempt < C21_RETRIES and delay <= MAX_RETRY_WAIT
+                        and delay < self.deadline - time.monotonic()):
+                    print(f"Century 21 HTTP 429, retrying in {delay:.1f}s", flush=True)
+                    time.sleep(delay)
+                    if time.monotonic() < self.deadline:
+                        continue
+                self.c21_paused = True
+                raise
 
 
 def crawl(kinds, sources, limit, fetch, max_pages=None):
@@ -380,7 +383,7 @@ def crawl(kinds, sources, limit, fetch, max_pages=None):
                 return True
         return False
 
-    for kind in kinds:
+    for index, kind in enumerate(kinds):
         if "realestate" in sources and TYPES[kind][1] and mapped is not False:
             if mapped is None:
                 try:
@@ -429,6 +432,8 @@ def crawl(kinds, sources, limit, fetch, max_pages=None):
                 break
             except Blocked as exc:
                 if isinstance(exc, RateLimited) and fetch.c21_paused:
+                    if mapped:
+                        add(row for later in kinds[index + 1:] for row in mapped.get(later, ()))
                     print(f"{url} stopped: HTTP 429, keeping existing rows and {len(found)} fetched rows")
                 elif "budget" not in str(exc):
                     failures.append(url)

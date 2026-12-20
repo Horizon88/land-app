@@ -543,7 +543,9 @@ class LJHPaginationTest(unittest.TestCase):
         self.assertEqual(len(e.exception.urls), pt.LJH_PAGES)
 
 class Resp:
-    def __init__(self, code, body=""): self.status_code, self.text, self.content = code, body, body.encode()
+    def __init__(self, code, body=""):
+        self.status_code, self.text, self.content = code, body, body.encode()
+        self.headers = {}
     def raise_for_status(self):
         if self.status_code >= 400: raise pt.requests.HTTPError(str(self.status_code))
 

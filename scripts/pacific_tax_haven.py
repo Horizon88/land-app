@@ -366,6 +366,10 @@ class CutShort(Exception):
 CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attention required|access denied|verify you are human)|"
                        r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
 
+def is_challenge(response):
+    return (response.headers.get("CF-Mitigated", "").strip().lower() == "challenge"
+            or CHALLENGE.search(response.text[:10000]) is not None)
+
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
     Once a host blocks (or its robots.txt can't be read) every later request to it raises Blocked unsent."""
@@ -399,7 +403,7 @@ class Fetcher:
                 raise Blocked(self.blocked[host])
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
             if (300 <= r.status_code < 400 or r.status_code in (401, 403, 429) or r.status_code >= 500
-                    or CHALLENGE.search(r.text[:10000])):
+                    or is_challenge(r)):
                 self.blocked[host] = f"robots.txt HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
                 raise Blocked(self.blocked[host])
             # Blank lines would end a group early (firstnationalvanuatu.com has one right after
@@ -449,7 +453,7 @@ class Fetcher:
                 continue
             self.stats[r.status_code] += 1
             if r.status_code == 403: raise Blocked(f"HTTP 403 on {url}")
-            if CHALLENGE.search(r.text[:10000]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if is_challenge(r): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
             if r.status_code == 429: raise RateLimited(url, r)
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
