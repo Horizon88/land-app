@@ -25,6 +25,7 @@ REMAX = c.islands.RMC + "/cayman-islands/bodden-town/ocean-view-00003003104"
 BASE = c.archive(TC)
 URL = BASE + "ocean-view/"
 NEXT = BASE + "page/2/"
+LOT = {"@type": ["Place", "Product"], "category": ["Land - Residential"], "name": "Residential lot"}
 
 
 def soup(body):
@@ -123,11 +124,39 @@ class Parsing(unittest.TestCase):
         r = c.seven_page(seven(spec={"Living area": "185 m²", "Lot size": "1 acre"}), TC, URL)
         self.assertEqual((r["m2"], r["plot_m2"], r["ac"]), (185, 4047, 1))
         url = c.archive(VG) + "little-mountain/"
-        land = seven(VG, url, prop={"@type": ["Place", "Product"], "category": ["Land - Residential"],
-                                    "name": "Residential lot"}, spec={"Total area": "23,522 ft²"})
+        land = seven(VG, url, prop=LOT, spec={"Total area": "23,522 ft²"})
         r = c.seven_page(land, VG, url)
         self.assertEqual((r["cf"], r["tp"], r["plot_m2"], r["m2"]), (VG, "land", 2185, 2185))
         self.assertNotIn("beds", r)
+
+    def test_complete_decimal_and_fractional_areas(self):
+        for value in (".5", "0.50", "1/2"):
+            with self.subTest(value=value):
+                land = c.seven_page(seven(prop=LOT, spec={"Total area": value + " acres"}), TC, URL)
+                self.assertEqual((land["plot_m2"], land["m2"], land["ac"]), (2023, 2023, .5))
+                house = c.seven_page(seven(spec={"Living area": value + " acres"}), TC, URL)
+                self.assertEqual((house["living_m2"], house["m2"]), (2023, 2023))
+                lot = c.remax_page(remax(lotsizearea=value, lotsizeUnit="acre"), KY, REMAX)
+                self.assertEqual(lot["m2"], 2023)
+        house = c.seven_page(seven(spec={"Internal area": "1,200.5 sq ft", "Land area": ".5 acres"}), TC, URL)
+        self.assertEqual((house["living_m2"], house["m2"], house["plot_m2"]), (112, 112, 2023))
+
+    def test_invalid_measurements_never_supply_a_denominator(self):
+        for value in ("-500", "−500", "-.500", "0", "1/0", "1 1/2", "1/2/3", "1,20", "1..5",
+                      "1e3", "around 500", "100-500", "500 m² or 600"):
+            with self.subTest(value=value):
+                area = value + " m²"
+                self.assertIsNone(c.seven_page(seven(prop=LOT, spec={"Plot size": area}), TC, URL))
+                self.assertIsNone(c.seven_page(seven(spec={"Internal area": area}), TC, URL))
+                self.assertIsNone(c.remax_page(remax(lotsizearea=value, lotsizeUnit="m²"), KY, REMAX))
+                condo = remax(propertytype="Apartment/Condo", constructionsizeliving=value, constructionsizeunit="m²")
+                self.assertIsNone(c.remax_page(condo, KY, REMAX))
+                house = c.seven_page(seven(spec={"Living area": "150 m²", "Lot size": area}), TC, URL)
+                self.assertNotIn("plot_m2", house)
+        for unit in ("m² approx", "m²/month", "100 m²", "sq ft or acres"):
+            with self.subTest(unit=unit):
+                self.assertIsNone(c.remax_page(remax(lotsizeUnit=unit), KY, REMAX))
+                self.assertIsNone(c.seven_page(seven(spec={"Living area": "500 " + unit}), TC, URL))
 
     def test_seven_skip_missing_private_or_unrelated_offers(self):
         for args in (dict(offer={"price": None}), dict(offer={"price": 0}), dict(offer={"price": "POA"}),
@@ -225,6 +254,35 @@ class Crawl(unittest.TestCase):
 
 
 class Inventory(unittest.TestCase):
+    def test_remax_slug_refresh_preserves_first_seen_and_ownership(self):
+        first = c.remax_page(remax(), KY, REMAX)
+        new_url = REMAX.replace("ocean-view", "sea-view")
+        fresh = c.remax_page(remax(listprice=400000), KY, new_url)
+        old = dict(first, first_seen="2024-02-01", rb=first["rb"] + "+view", code="KY-ABCDEF")
+        rows = [old]
+        self.assertEqual(c.merge(rows, [fresh, fresh], "2026-01-01"), (0, 1))
+        self.assertEqual(len(rows), 1)
+        self.assertIs(rows[0], old)
+        self.assertEqual((old["u"], old["usd"], old["code"]), (new_url, 480000, "KY-ABCDEF"))
+        self.assertEqual((old["first_seen"], old["last_seen"]), ("2024-02-01", "2026-01-01"))
+        rows = []
+        self.assertEqual(c.merge(rows, [first, fresh], "2026-01-01"), (1, 1))
+        self.assertEqual([r["u"] for r in rows], [new_url])
+
+    def test_remax_key_scoped_to_country_and_source(self):
+        first = c.remax_page(remax(), KY, REMAX)
+        fresh = dict(first, u=REMAX.replace("ocean-view", "sea-view"))
+        others = [dict(first, rb="src:other"),
+                  dict(first, cf=VG, u=REMAX.replace("cayman-islands", "british-virgin-islands")),
+                  dict(first, u=REMAX.replace("03104", "03105"))]
+        rows = [dict(r) for r in others]
+        self.assertEqual(c.merge(rows, [fresh], "2026-01-01"), (1, 0))
+        self.assertEqual(rows[:-1], others)
+        occupied = dict(fresh, rb="src:other")
+        rows = [dict(first), dict(occupied)]
+        self.assertEqual(c.merge(rows, [fresh], "2026-01-01"), (0, 0))
+        self.assertEqual(rows, [first, occupied])
+
     def test_refresh_replaces_measurements_and_keeps_only_compatible_history(self):
         r = c.seven_page(seven(), TC, URL)
         old = dict(r, first_seen="2024-02-01", usd=100, price_drops=[10], view_deg=100, r=75,
@@ -295,7 +353,10 @@ class Inventory(unittest.TestCase):
             url = c.archive(VG) + "villa/"
             villa = c.seven_page(seven(VG, url), VG, url)
             bad = dict(villa, u="invalid", lat=25, lon=-80)
-            store.save([other, bad, dict(land, u="prior")])
+            lot_url = BASE + "half-acre/"
+            lot = c.seven_page(seven(TC, lot_url, prop=LOT, spec={"Total area": ".5 acres"}), TC, lot_url)
+            prior = dict(land, u=REMAX.replace("ocean-view", "old-slug"), first_seen="2024-02-01", usd=600000)
+            store.save([other, bad, prior, dict(land, u="unseen")])
             italy = store.manifest()["countries"]["Italy"]
             lines = [[[lon, lat], [lon + .01, lat]] for lat, lon in PINS.values()]
             lines.append([[-81.25, 19.28], [-81.24, 19.28]])
@@ -303,14 +364,16 @@ class Inventory(unittest.TestCase):
             (root / "ne_10m_coastline.geojson").write_text(json.dumps(coast))
             (root / "lifts.geojson").write_text('{"features":[]}')
             with patch.dict(os.environ, GEO_CACHE=tmp):
-                self.assertEqual(c.upsert(store.legacy, [land, condo, villa]), (3, 0))
+                self.assertEqual(c.upsert(store.legacy, [land, condo, villa, lot]), (3, 1))
             self.assertEqual(store.manifest()["countries"]["Italy"], italy)
-            self.assertEqual(len(store.load()), 6)
+            self.assertEqual(len(store.load()), 7)
             with contextlib.redirect_stderr(io.StringIO()):
                 clean = runpy.run_path(cleaner)
             self.assertEqual({cf: clean["BOUNDS"][cf] for cf in c.SLUG}, c.BOX)
             rows = {r["u"]: r for r in store.load()}
-            self.assertEqual(set(rows), {"other", "prior", REMAX, URL, url})
+            self.assertEqual(set(rows), {"other", "unseen", REMAX, URL, url, lot_url})
+            self.assertEqual((rows[REMAX]["first_seen"], rows[REMAX]["usd"]), ("2024-02-01", 516000))
+            self.assertEqual((rows[lot_url]["m2"], rows[lot_url]["upm"]), (2023, 790.9))
             codes = {KY: "KY-", TC: "TC-", VG: "VG-"}
             for item in (land, condo, villa):
                 r = rows[item["u"]]
@@ -326,7 +389,7 @@ class Inventory(unittest.TestCase):
                 self.assertEqual(store.manifest()["countries"][cf]["tier"], 1)
             doc = tax_tiers.build(tax_tiers.load_countries(), list(rows.values()))
             tiers.write_text(tax_tiers.dumps(doc))
-            self.assertEqual(doc["counts"], {"tier1_rows": 5, "tier2_rows": 0})
+            self.assertEqual(doc["counts"], {"tier1_rows": 6, "tier2_rows": 0})
             self.assertTrue(all(store.tiers()(cf) == 1 for cf in c.SLUG))
 
 

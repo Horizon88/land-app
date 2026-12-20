@@ -23,13 +23,13 @@ import requests
 if __package__:
     from . import caribbean_pacific_islands as islands
     from .listings_update import edit_listings
-    from .pacific_tax_haven import Blocked, PATH, area_m2, blurb, sitemap
+    from .pacific_tax_haven import Blocked, PATH, UNITS, blurb, sitemap
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import VIEW_CARRY
 else:
     import caribbean_pacific_islands as islands
     from listings_update import edit_listings
-    from pacific_tax_haven import Blocked, PATH, area_m2, blurb, sitemap
+    from pacific_tax_haven import Blocked, PATH, UNITS, blurb, sitemap
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import VIEW_CARRY
 
@@ -52,6 +52,33 @@ def number(value):
         n = float(s.replace(",", ""))
         if math.isfinite(n):
             return n
+
+
+def convert_area(value, unit):
+    """Require one positive quantity and an exact unit, even for separate RE/MAX fields."""
+    value = str(value).strip()
+    fraction = re.fullmatch(r"(\d+)/(\d+)", value)
+    if fraction:
+        numerator, denominator = map(float, fraction.groups())
+        if not denominator:
+            return None
+        n = numerator / denominator
+    else:
+        n = number("0" + value if value.startswith(".") else value)
+    if not n or n <= 0 or not isinstance(unit, str):
+        return None
+    for pattern, factor in UNITS:
+        if re.fullmatch(pattern, unit.strip(), re.I):
+            size = n * factor
+            if math.isfinite(size):
+                return round(size, 1) if size < 100 else round(size)
+
+
+def area_m2(text):
+    """7th Heaven specifications are complete measurements, not free-form descriptions."""
+    match = re.fullmatch(r"(\d+/\d+|[\d,.]+)\s*([a-z].*)", html.unescape(text or "").strip(), re.I)
+    if match:
+        return convert_area(*match.groups())
 
 
 def row(source, cf, url, title, kind, amount, currency, lat, lon, *, town="", region="", beds=None,
@@ -185,12 +212,6 @@ def remax_urls(fetch, cf, index):
     yield from index[cf].values()
 
 
-def remax_area(value, unit):
-    n = number(value)
-    if n and n > 0 and unit:
-        return area_m2(f"{value} {unit}")
-
-
 def remax_page(soup, cf, url):
     info = islands._rmc_info(soup)
     match = RMC_URL.fullmatch(url)
@@ -211,9 +232,9 @@ def remax_page(soup, cf, url):
     return row("remax", cf, url, info.get("listingtitle_en"), kind, info.get("listprice"),
                info.get("CurrencyListPrice"), info.get("latitude"), info.get("longitude"),
                town=info.get("location"), region=info.get("StateDepProv"), beds=info.get("bedroomstotal"),
-               plot=remax_area(info.get("lotsizearea"), info.get("lotsizeUnit")),
-               living=remax_area(info.get("constructionsizeliving"), unit),
-               built=remax_area(info.get("constructionsize"), unit),
+               plot=convert_area(info.get("lotsizearea"), info.get("lotsizeUnit")),
+               living=convert_area(info.get("constructionsizeliving"), unit),
+               built=convert_area(info.get("constructionsize"), unit),
                imgs=photos or [info.get("mainPhoto")], desc=info.get("PublicRemarks_enNoHTML"))
 
 
@@ -259,15 +280,28 @@ def crawl(fetch, countries, sources, limit=None):
     return list(found.values()), failures
 
 
+def remax_key(row):
+    """Only our own country-verified RE/MAX URLs have a stable listing key."""
+    if islands.rb0(row) == PREFIX + "remax":
+        match = RMC_URL.fullmatch(row.get("u") or "")
+        if match and match[1] in RMC_COUNTRY and RMC_COUNTRY[match[1]] == row.get("cf"):
+            return row["cf"], match[2]
+
+
 def merge(rows, fresh, today):
-    """Replace only our own matching URLs. Absence is never evidence of removal."""
+    """Refresh owned URLs or renamed RE/MAX listings. Absence never implies removal."""
     held = {r.get("u"): r for r in rows}
+    by_key = {key: r for r in rows if (key := remax_key(r))}
     added = updated = 0
     for incoming in fresh:
         item = dict(incoming, first_seen=today, last_seen=today)
-        old = held.get(item["u"])
+        key = remax_key(item)
+        # An occupied URL takes precedence so we cannot overwrite another source's row.
+        old = held.get(item["u"]) or by_key.get(key)
         if old is None:
             held[item["u"]] = item
+            if key:
+                by_key[key] = item
             rows.append(item)
             added += 1
             continue
@@ -285,6 +319,9 @@ def merge(rows, fresh, today):
                     carry.append("r")
         item.update({k: old[k] for k in carry if k in old})
         if old != item:
+            if old["u"] != item["u"]:
+                del held[old["u"]]
+                held[item["u"]] = old
             old.clear()
             old.update(item)
             updated += 1
