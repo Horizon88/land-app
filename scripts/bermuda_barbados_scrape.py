@@ -56,27 +56,39 @@ EXCLUDE = re.compile(r"\b(?:under offer|reserved|pending|sale agreed|withdrawn|o
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 PRICE = re.compile(rf"(?:(USD?|BMD?|BBD|BDS)\s*)?\$?\s*({NUMBER})\s*(USD?|BMD|BBD|BDS)?", re.I)
 CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM": "BMD"}
-SIZE = re.compile(rf"{NUMBER}\s*(?:sq\.?\s*ft\.?|square feet|ft²|sq\.?\s*m|sqm|m²|acres?)", re.I)
+SQUARE_UNITS = r"(?:sq\.?\s*ft\.?|square feet|ft²|sq\.?\s*m|sqm|m²)"
+INDOOR_SIZE = re.compile(rf"{NUMBER}\s*{SQUARE_UNITS}", re.I)
+SIZE = re.compile(rf"{NUMBER}\s*(?:{SQUARE_UNITS}|acres?)", re.I)
 
 
 # Only accept a single measurement with the parcel as the subject. Nearby
 # parks, surrounding developments and adjoining lots can also quote acreage.
 ACRES = re.compile(rf"(?<![\w.,/])({NUMBER})\s*-?\s*acres?\b", re.I)
 PARCEL = r"(?:lot|plot|parcel)"
+PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
+AMBIGUOUS_LOT = re.compile(
+    rf"\b(?:{PARCEL}s|{PARCEL}\s+#?\d+|sub-?div\w*|divided|split|separate\w*|adjoining|adjacent|"
+    rf"(?:another|other|additional|second|remaining) {PARCEL}|"
+    r"neighbou?ring|next door|(?:part|portion|section|share) of|parent parcel|hectares?)\b", re.I)
 LOT_DESCRIPTION = re.compile(
-    rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{ACRES.pattern}\s+(?:building |residential )?{PARCEL}\b",
-    re.I)
+    rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{ACRES.pattern}\s+(?:building |residential )?{PARCEL}"
+    r"(?: (?:is (?:(?:offered|available) )?for sale|has planning permission))?(?=[.!?]|$)", re.I)
 LOT_MEASURE = re.compile(
     rf"(?:^|[.!?]\s+)(?:(?:this |the )?{PARCEL} (?:measures|comprises|is)|"
     rf"(?:lot size|land area)\s*[:\-]|(?:this |the )?(?:house|home|villa) sits on)\s*"
-    rf"{ACRES.pattern}(?: of land)?(?=[.,;!]|$)", re.I)
+    rf"{ACRES.pattern}(?: of land)?(?=[.!?]|$)", re.I)
 
 
 def described_lot(desc):
-    if len(ACRES.findall(desc)) == 1:
-        match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
-        if match:
-            return size(match[1] + " acres")
+    # Plans can give a future building's size. Other measurements anywhere
+    # in the description make the acreage unsafe for a price comparison.
+    desc = " ".join(desc.split())
+    if (AMBIGUOUS_LOT.search(desc) or len(ACRES.findall(desc)) != 1
+            or INDOOR_SIZE.search(PLANS.sub("", desc))):
+        return None
+    match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
+    if match:
+        return size(match[1] + " acres")
 
 
 def price(code, raw):
@@ -95,13 +107,13 @@ def price(code, raw):
         return dict(cur=cur, lp=match[2].replace(",", ""), usd=round(usd))
 
 
-def size(raw):
-    if SIZE.fullmatch(raw or ""):
+def size(raw, *, indoor=False):
+    if (INDOOR_SIZE if indoor else SIZE).fullmatch(raw or ""):
         return area_m2(raw)
 
 
 def sale_title(title):
-    title = " ".join((title or "").split())
+    title = re.sub(r"[\s\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+", " ", title or "").strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not COMMERCIAL_TITLE.search(title))
 
@@ -142,7 +154,9 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
             if value and 1 <= value < 100_000:
                 row[key] = value
         # Screen out placeholders and unit mistakes while keeping the home.
-        if living and max(15, 8 * (row["beds"] or 0)) <= living <= 5_000:
+        # Allow for rounding when gross floor and living areas use different units.
+        if (living and max(15, 8 * (row["beds"] or 0)) <= living <= 5_000
+                and ("floor_m2" not in row or living <= row["floor_m2"] * 1.05)):
             row.update(living_m2=living, m2=living)
     return row
 
@@ -160,7 +174,7 @@ def bermuda(soup, url, card):
             or ask != price("bm", text(card.select_one(".price")))):
         return None
     title = text(soup.select_one(".title + .location"))
-    desc = text(soup.select_one(".block.detail .description p"))
+    desc = text(soup.select_one(".block.detail .description"))
     marker = soup.select_one("#map-display")
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
     lot = size(attrs.get("Lot Size") or attrs.get("Land Area"))
@@ -169,8 +183,8 @@ def bermuda(soup, url, card):
     image = soup.select_one('meta[property="og:image"]')
     return listing("bm", url, ref["value"], title, kind, parish, pin, ask, attrs.get("Bedrooms", ""),
                    image.get("content", "") if image else "", desc, lot=lot,
-                   living=size(attrs.get("Living Area")), construction=size(attrs.get("Construction Area")),
-                   floor=size(attrs.get("Floor Area")), unqualified=size(attrs.get("Property Size")))
+                   living=size(attrs.get("Living Area"), indoor=True), construction=size(attrs.get("Construction Area")),
+                   floor=size(attrs.get("Floor Area"), indoor=True), unqualified=size(attrs.get("Property Size")))
 
 
 def barbados(soup, url, card):
@@ -196,8 +210,8 @@ def barbados(soup, url, card):
     return listing("bb", url, ref[1], text(node.select_one(".field-name-title")), field("property-type"),
                    parish, geo["content"].split(","), ask, field("bedrooms"),
                    image.get("content", "") if image else "", text(node.select_one(".field-name-body")),
-                   lot=size(field("land-area")), living=size(field("living-area")),
-                   construction=size(field("construction-area")), floor=size(field("floor-area")),
+                   lot=size(field("land-area")), living=size(field("living-area"), indoor=True),
+                   construction=size(field("construction-area")), floor=size(field("floor-area"), indoor=True),
                    unqualified=size(field("property-size")))
 
 

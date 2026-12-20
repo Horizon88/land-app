@@ -650,6 +650,9 @@ class RateLimited(Blocked):
         super().__init__(f"HTTP 429 on {url}")
         self.response = response
 
+class _RequestDeadline(Exception):
+    """Interrupt urllib3 without its OSError handling wrapping requests.Timeout as a protocol error."""
+
 class CutShort(Exception):
     """Enumeration stopped before a genuine end of results: the URLs found so far are usable, but the list
     may be missing listings, so the run is partial and nothing is dropped for being absent from it."""
@@ -731,26 +734,50 @@ class Fetcher:
 
         # Requests resets its socket timeout whenever more bytes arrive. An
         # interval timer also interrupts a trickle inside a single buffered read.
-        def expired(signum, frame):
-            if remaining <= self.timeout:
-                raise Blocked("crawl budget exhausted")
-            raise requests.Timeout("request deadline exceeded")
-
         timeout = min(remaining, self.timeout)
-        timer, interval = signal.getitimer(signal.ITIMER_REAL)
-        previous = signal.signal(signal.SIGALRM, expired)
+        deadline = start + timeout
+        saved = None
+
+        def arm_deadline():
+            nonlocal saved
+            now = time.monotonic()
+            if now >= deadline:
+                raise _RequestDeadline
+            # Leave an earlier caller timer running, including its repeat cycle.
+            delay, interval = signal.getitimer(signal.ITIMER_REAL)
+            if not delay or now + delay >= deadline:
+                saved = (now + delay if delay else None, interval)
+                signal.setitimer(signal.ITIMER_REAL, max(1e-6, deadline - now))
+
+        def alarm(signum, frame):
+            if saved is not None:
+                raise _RequestDeadline
+            if previous == signal.SIG_DFL:
+                signal.signal(signum, previous)
+                signal.raise_signal(signum)
+            elif callable(previous):
+                previous(signum, frame)
+            # The caller may have rearmed or cancelled its own timer.
+            arm_deadline()
+
+        previous = signal.signal(signal.SIGALRM, alarm)
         try:
-            # Don't postpone a shorter alarm already armed by the caller.
-            signal.setitimer(signal.ITIMER_REAL, min(timeout, timer or timeout))
+            arm_deadline()
             response = self.s.get(url, timeout=timeout, allow_redirects=False)
-            if time.monotonic() >= self.deadline:
-                raise Blocked("crawl budget exhausted")
+            if time.monotonic() >= deadline:
+                raise _RequestDeadline
             return response
+        except _RequestDeadline:
+            if remaining <= self.timeout:
+                raise Blocked("crawl budget exhausted") from None
+            raise requests.Timeout("request deadline exceeded") from None
         finally:
-            signal.setitimer(signal.ITIMER_REAL, 0)
+            if saved is not None:
+                signal.setitimer(signal.ITIMER_REAL, 0)
             signal.signal(signal.SIGALRM, previous)
-            if timer:
-                signal.setitimer(signal.ITIMER_REAL, max(1e-6, timer - (time.monotonic() - start)), interval)
+            if saved is not None and saved[0] is not None:
+                due, interval = saved
+                signal.setitimer(signal.ITIMER_REAL, max(1e-6, due - time.monotonic()), interval)
 
     def _robots(self, url):
         p = urlparse(url)

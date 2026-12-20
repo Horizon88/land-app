@@ -5,6 +5,7 @@ import json
 import os
 import runpy
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
@@ -132,6 +133,22 @@ def slow_server(slow_path, delay):
             thread.join()
 
 
+@contextlib.contextmanager
+def caller_alarm(delay, interval=0):
+    calls = []
+
+    def handler(signum, frame):
+        calls.append(time.monotonic())
+
+    previous = signal.signal(signal.SIGALRM, handler)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, delay, interval)
+        yield handler, calls
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
 class Parse(unittest.TestCase):
     def test_pegs_and_currency_context(self):
         for code, raw, currency, local, usd in (
@@ -179,6 +196,37 @@ class Parse(unittest.TestCase):
                      "This 1.25-acre residential plot has planning permission."):
             self.assertEqual(bm(desc=desc)["m2"], 5059)
         self.assertEqual(bm(desc="Adjacent to a 4-acre park.", **{"Lot Size": "800 sqm"})["m2"], 800)
+
+    def test_description_must_identify_one_offered_lot_across_paragraphs(self):
+        for desc in ("The 50-acre parcel has been subdivided into 10 lots. Lot 3 is for sale.",
+                     "A 4-acre lot next door is available separately.",
+                     "This 4-acre plot belongs to the neighbouring estate.",
+                     "This lot measures 4 acres.</p><p>Only part of the parcel is for sale.",
+                     "A 4-acre lot.</p><p>Lot size: 1.25 acres.",
+                     "A 4-acre plot.</p><p>Only the remaining parcel is offered.",
+                     "The parcel is 4 acres.</p><p>Land area: 800 sqm.",
+                     "Lot size: 4 acres.</p><p>The land was divided into two lots."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bm(desc=desc))
+                home = bm(kind="House", desc=desc, **{"Living Area": "100 sqm"})
+                self.assertEqual(home["m2"], 100)
+                self.assertFalse({"plot_m2", "ac"}.intersection(home))
+        self.assertEqual(bm(desc="Sea views.</p><p>This 1.25-acre plot is for sale.")["m2"], 5059)
+
+    def test_living_area_requires_indoor_units_and_consistent_floor_on_refresh(self):
+        for raw in ("1 acre", "0.05 acres", "4,047 m²", "10,000 sq ft"):
+            for row in (bb(**{"living-area": raw}),
+                        bm(kind="Villa", **{"Living Area": raw, "Floor Area": "3,000 sq ft"})):
+                with self.subTest(raw=raw, country=row["cf"]):
+                    self.assertEqual(row["floor_m2"], 279)
+                    self.assertGreater(row["plot_m2"], 0)
+                    old = dict(row, living_m2=150, m2=150, upm=1234)
+                    self.assertEqual(b.merge([old], [row], TODAY), (0, 1))
+                    for item in (row, old):
+                        self.assertFalse({"living_m2", "m2", "upm"}.intersection(item))
+                        self.assertEqual(rank_listings.area(item), 0)
+        self.assertNotIn("m2", bb(**{"living-area": "1 acre", "floor-area": ""}))
+        self.assertEqual(bb(**{"living-area": "280 sqm"})["living_m2"], 280)
 
     def test_suspect_living_area_keeps_home_out_of_unit_prices(self):
         for raw in ("1 m²", "20 sqm", "99,000 sqm"):
@@ -235,8 +283,78 @@ class Parse(unittest.TestCase):
             self.assertIsNone(b.detail("bm", BM, soup(bm_card()), client), heading)
             client.get.assert_called_once_with(BM)
 
+    def test_stale_card_with_dashed_unavailable_detail(self):
+        for status in ("UNDER-OFFER", "Under-Contract", "Under‑Offer", "Under – Contract",
+                       "UNDER—OFFER", "Off‐Market", "Sale−Agreed"):
+            for label in ("Land For Sale in Paget", "Bay, Paget"):
+                with self.subTest(status=status, label=label):
+                    page = bm_page().replace(label, label + " - " + status)
+                    client = site({BM: soup(page)})
+                    self.assertIsNone(b.detail("bm", BM, soup(bm_card()), client))
+                    client.get.assert_called_once_with(BM)
+
 
 class Crawl(unittest.TestCase):
+    def test_caller_alarms_during_robots_and_page_reads(self):
+        for path in ("/robots.txt", "/page"):
+            for interval in (0, 0.06):
+                for budget in (2, 0.25):
+                    with self.subTest(path=path, interval=interval, budget=budget), \
+                            slow_server(path, 0.025) as (origin, paths), patch("pacific_tax_haven.MIN_GAP", 0):
+                        start = time.monotonic()
+                        client = b.robots_fetcher(start + budget)
+                        with client.s, caller_alarm(0.06, interval) as (handler, calls):
+                            if budget == 2:
+                                self.assertTrue(client.get_bytes(origin + "/page"))
+                                self.assertFalse(client.blocked)
+                                self.assertEqual(paths, ["/robots.txt", "/page"])
+                            else:
+                                with self.assertRaisesRegex(b.Blocked, "crawl budget exhausted"):
+                                    client.get_bytes(origin + "/page")
+                                self.assertTrue(0.22 <= time.monotonic() - start < 0.55)
+                            self.assertIs(signal.getsignal(signal.SIGALRM), handler)
+                            delay, repeat = signal.getitimer(signal.ITIMER_REAL)
+                            if interval:
+                                self.assertGreaterEqual(len(calls), 2)
+                                self.assertAlmostEqual(repeat, interval, places=4)
+                                self.assertTrue(0 < delay <= interval + 0.005)
+                            else:
+                                self.assertEqual(len(calls), 1)
+                                self.assertEqual((delay, repeat), (0, 0))
+                            self.assertLess(calls[0] - start, 0.2)
+
+    def test_request_timeout_preserves_later_caller_alarm(self):
+        with slow_server("/page", 0.025) as (origin, paths), caller_alarm(2, 1) as (handler, calls):
+            client = b.robots_fetcher(time.monotonic() + 5)
+            client.timeout = 0.2
+            with client.s, self.assertRaisesRegex(requests.Timeout, "request deadline exceeded"):
+                client._request(origin + "/page")
+            self.assertEqual(paths, ["/page"])
+            self.assertIs(signal.getsignal(signal.SIGALRM), handler)
+            delay, repeat = signal.getitimer(signal.ITIMER_REAL)
+            self.assertTrue(1 < delay < 1.9)
+            self.assertEqual(repeat, 1)
+            self.assertFalse(calls)
+
+    def test_raising_caller_alarm_propagates_without_blocking_host(self):
+        def stop(signum, frame):
+            raise RuntimeError("caller stopped")
+
+        with slow_server("/robots.txt", 0.025) as (origin, paths):
+            client = b.robots_fetcher(time.monotonic() + 2)
+            previous = signal.signal(signal.SIGALRM, stop)
+            try:
+                signal.setitimer(signal.ITIMER_REAL, 0.08)
+                with client.s, self.assertRaisesRegex(RuntimeError, "caller stopped"):
+                    client.get_bytes(origin + "/page")
+                self.assertEqual(paths, ["/robots.txt"])
+                self.assertFalse(client.blocked)
+                self.assertIs(signal.getsignal(signal.SIGALRM), stop)
+                self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0, 0))
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.signal(signal.SIGALRM, previous)
+
     def test_deadline_interrupts_trickling_robots_and_page_bodies(self):
         for path in ("/robots.txt", "/page"):
             with self.subTest(path=path), slow_server(path, 0.08) as (origin, paths), \
@@ -372,6 +490,7 @@ class Publication(unittest.TestCase):
             store = shards.Store(folder)
             path = Path(folder) / "tax_tiers.json"
             snapshot = {"schema": "tax_tiers_v1", "featured_islands": ["Vanuatu"],
+                        "tier1_islands": ["Vanuatu", "British Virgin Islands"],
                         "countries": {"Bermuda": {"tier": 2}, "Barbados": {"tier": 1}}}
             path.write_text(json.dumps(snapshot))
             self.assertEqual([store.tiers()(cf) for cf in b.COUNTRIES.values()], [1, 1])
@@ -391,7 +510,7 @@ class Publication(unittest.TestCase):
             store.save([dict(bm(), lat=0, lon=0, u=BM + "bad", source_id="18")])
             with patch("subprocess.run"):  # skip the global dataset downloads
                 apt = dict(bm(kind="Condo", **{"Living Area": "120 sqm"}), source_id="99", u=BM + "99")
-                villa = bb(**{"living-area": "1 m²"})
+                villa = bb(**{"living-area": "1 acre"})
                 self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt]), (3, 0))
                 before = store.manifest()["countries"]["Barbados"]
                 b.upsert(store.legacy, [bm()])
