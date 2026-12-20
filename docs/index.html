@@ -21,6 +21,10 @@
   .stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
   .chip{padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);font-size:12px;cursor:pointer;user-select:none}
   .chip.on{background:#2a3340;color:#fff}
+  #islandRow{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:6px;align-items:center}
+  #islandRow .chip[data-island="*"]{border-color:#5eead4;color:#99f6e4}
+  #islandRow .chip.on{border-color:#5eead4;box-shadow:inset 0 0 0 1px #5eead4}
+  #islandRow .chip.empty{opacity:.55}
   .chip[data-cs=Th].on{border-color:var(--th);box-shadow:inset 0 0 0 1px var(--th)}
   .chip[data-cs=Ne].on{border-color:var(--nz);box-shadow:inset 0 0 0 1px var(--nz)}
   .chip[data-cs=Br].on{border-color:var(--bc);box-shadow:inset 0 0 0 1px var(--bc)}
@@ -317,6 +321,9 @@
     #huntRow{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;flex:0 0 100%!important;min-width:0}
     #huntRow::-webkit-scrollbar{display:none}
     #huntRow .chip{flex:0 0 auto}
+    #islandRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0}
+    #islandRow::-webkit-scrollbar{display:none}
+    #islandRow .chip{flex:0 0 auto}
     #plotCheckChip,#deedLogChip,#importChip,#addLinkChip,#syncChip,#regChip,#msiChip,#forestChip,#hideChip,
     header>a.chip[href="countries.html"],header>a.chip[href*="digest.md"],header>a.chip[href*="snowrecon"],#wlChip{display:none!important}
     body.m-more #plotCheckChip,body.m-more #deedLogChip,body.m-more #importChip,body.m-more #addLinkChip,
@@ -1767,6 +1774,63 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     };
   };
   huntRow.appendChild(hideChip);
+  // ---- 🏝 Featured Islands: one-click filter to the owner's six island markets ----
+  // Counts come from the shard manifest (the full catalogue, not just loaded rows).
+  // A click shows that market (or all six) in the All listings feed; clicking the
+  // active chip again restores every country. Tax tiers: tax_tiers.OWNER_FEATURED_ISLANDS.
+  const FEATURED_ISLANDS=['Mauritius','Seychelles','Cook Islands','Vanuatu','Grenada','St. Lucia'];
+  const islandRow=document.createElement('div');
+  islandRow.id='islandRow'; islandRow.setAttribute('role','group'); islandRow.setAttribute('aria-label','Featured island markets');
+  const islandCount=cf=>(COUNTRY_COUNTS_ALL&&COUNTRY_COUNTS_ALL[cf])||0;
+  const islandMarkets=()=>FEATURED_ISLANDS.filter(cf=>!HIDDEN.has(cf));
+  const sameSet=(a,b)=>a.size===b.length && b.every(x=>a.has(x));
+  // render() and hydrate() may run before this block: they only touch the row once it is in the page
+  function syncIslandChips(){
+    const row=document.getElementById('islandRow');
+    if(!row) return;
+    const free=!state.hunt && !state.region;
+    row.querySelectorAll('.chip[data-island]').forEach(ch=>{
+      const want=ch.dataset.island==='*' ? islandMarkets() : [ch.dataset.island];
+      ch.classList.toggle('on', free && sameSet(state.countries, want));
+    });
+  }
+  async function pickIslands(want, chip){
+    const active=chip.classList.contains('on');
+    leaveHunt();
+    if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
+    state.countries=new Set(active ? ALL_COUNTRIES : want);
+    if(!active){ leaveTopPicks(); search.value=state.query=''; }
+    document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.toggle('on', state.countries.has(ch.dataset.cf)));
+    render();
+    if(active || !await ensureFull()) return;
+    const pts=DATA.filter(r=>want.includes(r.cf) && r.lat!=null && r.lon!=null);
+    if(pts.length){ try{ map.fitBounds(L.latLngBounds(pts.map(r=>[r.lat,r.lon])).pad(0.15), {maxZoom:11}); }catch(e){} }
+  }
+  function buildIslandChips(){
+    islandRow.innerHTML='';
+    const markets=islandMarkets();
+    if(!markets.length) return;
+    const total=markets.reduce((a,cf)=>a+islandCount(cf),0);
+    const all=document.createElement('span');
+    all.className='chip'; all.dataset.island='*';
+    all.innerHTML=`🏝 <b>Featured Islands</b> ${total.toLocaleString()}`;
+    all.title='Show all six featured island markets together · click again to show every country';
+    all.onclick=()=>pickIslands(islandMarkets(), all);
+    islandRow.appendChild(all);
+    for(const cf of markets){
+      const n=islandCount(cf);
+      const c=document.createElement('span');
+      c.className='chip'+(n?'':' empty'); c.dataset.island=cf;
+      c.innerHTML=`<span class="dot" style="background:${COLORS[cf]||'#5eead4'}"></span>${cf} ${n.toLocaleString()}`;
+      const tier=window.TaxTiers ? TaxTiers.info(cf) : null;
+      c.title=`${cf}: ${n.toLocaleString()} listings`+(tier&&tier.reasons?` · Tier ${tier.tier}: ${tier.reasons.join('; ')}`:'')+' · click again to show every country';
+      c.onclick=()=>pickIslands([cf], c);
+      islandRow.appendChild(c);
+    }
+    syncIslandChips();
+  }
+  buildIslandChips();
+  stats.after(islandRow);    // between the country chips and the hunts
   // The countries the current view can show: the selected ones, narrowed by the
   // tax tier (region tabs and SnowRecon decks ignore the tier), plus `extra`.
   function neededCountries(extra=[]){
@@ -1788,6 +1852,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     [...stats.querySelectorAll('.chip[data-cf], .chip[data-rt]'), ...huntRow.querySelectorAll('.chip[data-hunt], .chip[data-fresh]')]
       .forEach(ch=>ch.remove());
     buildMarketChips(); buildHunts();
+    if(document.getElementById('islandRow')) buildIslandChips();
     refreshShortlistChip(); updateWatchChip(); renderPackage();
     applyMsi();
   }
@@ -2030,7 +2095,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // a country chip, tax tier, hunt or region tab may need shards not loaded yet:
     // show what is here now, and render again once they arrive
     if(MANIFEST && !slim && !fullRequest && missingCountries().length) ensureFull();
-    syncSortControls();
+    syncSortControls(); syncIslandChips();
     const {regionTags, regionTotal, flags} = computeFlags();
     activeFlags = flags;
     archN.textContent = Object.keys(archives).length;

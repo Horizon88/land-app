@@ -26,9 +26,11 @@ CACHE = os.path.join(ROOT, "scripts", "geo", "climate_cache.json")
 HDR_URL = "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv"
 
 # HDR country names that differ from the app's
-HDR_NAME = {"USA": "United States", "Turkey": "Türkiye", "UAE": "United Arab Emirates", "Vietnam": "Viet Nam"}
+HDR_NAME = {"USA": "United States", "Turkey": "Türkiye", "UAE": "United Arab Emirates", "Vietnam": "Viet Nam",
+            "St. Lucia": "Saint Lucia"}
 # not in the UN data set: plotted with a proxy, flagged in the UI
-HDI_PROXY = {"New Caledonia": ("France", "French territory, not in UN data: France's HDI used as a stand-in")}
+HDI_PROXY = {"New Caledonia": ("France", "French territory, not in UN data: France's HDI used as a stand-in"),
+             "Cook Islands": ("New Zealand", "in free association with New Zealand, not in UN data: NZ's HDI used as a stand-in")}
 
 # purchase = one-off taxes on buying (% of price); foreign = extra levies/licences on
 # foreign buyers; annual = recurring property/wealth tax (% of market value per year).
@@ -95,6 +97,9 @@ TAX = {
  "Hungary": dict(purchase=4, foreign=0, annual=0.1, note="Standard acquisition duty below HUF 1bn. Local building and land taxes vary."),
  "Singapore": dict(purchase=2.5, foreign=60, annual=0.6, note="Foreign individual residential ABSD 60% unless relief applies. Annual tax depends on rental value."),
  "Hong Kong": dict(purchase=3, foreign=0, annual=0.3, note="Ad valorem stamp duty by price band. Buyer stamp duty abolished in 2024. Rates depend on rental value."),
+ "Seychelles": dict(purchase=5.0, foreign=12.5, annual=0, note="Non-Seychellois need Government sanction: 5% stamp duty + 11% sanction fee + 1.5% processing fee. No general annual property tax (a foreign-owned property tax was proposed in 2019)."),
+ "Cook Islands": dict(purchase=2.0, foreign=0, annual=0, note="Rough. No freehold for foreigners: native land is leased (up to 60 years) with Leases Approval Tribunal consent; stamp duty and legal costs. No property tax."),
+ "St. Lucia": dict(purchase=2.0, foreign=0.6, annual=0.25, note="Buyer pays 2% stamp duty. Alien Landholding Licence: US$3,000 eligibility certificate + EC$1,500 application + EC$5,000-10,020 licence (~0.6% at US$1M). Residential property tax 0.25% of market value."),
 }
 
 # Personal income tax for a resident (2026, rough; confirm with a local adviser).
@@ -164,6 +169,9 @@ INCOME = {
  "Hungary": dict(top=15, abroad=15, note="Flat personal income tax. Social contribution tax may also apply."),
  "Singapore": dict(top=24, abroad=0, note="Foreign income generally exempt for individuals, with exceptions including Singapore partnerships. Local work is taxable."),
  "Hong Kong": dict(top=17, abroad=0, note="Territorial. Work performed locally can be taxable regardless of payment location."),
+ "Seychelles": dict(top=30, abroad=0, note="Individuals pay income tax on Seychelles employment income (0-30% bands). Foreign investment income, pensions and capital gains are generally outside the scope."),
+ "Cook Islands": dict(top=30, abroad=30, note="Residents are taxed on worldwide income (top rate 30%). No capital gains, inheritance or gift tax."),
+ "St. Lucia": dict(top=30, abroad=30, note="Residents are taxed on worldwide income (top rate 30%), with a credit for foreign tax. Non-residents pay on St. Lucia income and remitted foreign income."),
 }
 
 # When you become tax-resident. days = days per year that make you resident (for
@@ -235,6 +243,9 @@ RES = {
  "Hungary": dict(days=183, note="Permanent home and centre of vital interests can also determine residence."),
  "Singapore": dict(days=183, note="Generally 183 days. Special multi-year tests apply."),
  "Hong Kong": dict(days=366, note="Income source generally determines liability. Treaty residence has separate tests."),
+ "Seychelles": dict(days=183, note="183 days in the year. Only Seychelles employment income is taxed either way."),
+ "Cook Islands": dict(days=183, home=dict(kind="soft", days=0, note="a permanent place of abode in the Cook Islands makes you resident."), note="183 days in any 12 months, or a permanent place of abode."),
+ "St. Lucia": dict(days=183, note="183 days in the year, or ordinarily resident."),
 }
 
 # Countries without listings in the app yet: weather sample points (sea / ski areas).
@@ -277,6 +288,9 @@ EXTRA = {
  "Hungary": [(47.5, 19.04)],
  "Singapore": [(1.35, 103.82)],
  "Hong Kong": [(22.32, 114.17)],
+ "Seychelles": [(-4.62, 55.45), (-4.33, 55.73)],
+ "Cook Islands": [(-21.23, -159.78)],
+ "St. Lucia": [(14.08, -60.95), (13.85, -61.06)],
 }
 
 # rough FX to show band thresholds in US$ (labelled "≈" in the UI)
