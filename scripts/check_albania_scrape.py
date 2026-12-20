@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from email.utils import formatdate
 from pathlib import Path
 from unittest.mock import patch
 
@@ -363,6 +364,96 @@ class Pinning(unittest.TestCase):
         self.assertEqual((cleaned[villa["u"]]["living_m2"], cleaned[villa["u"]]["upm"]), (320, 1518.8))
         self.assertEqual((cleaned[mapped["u"]]["lat"], cleaned[mapped["u"]]["plot_m2"]), (41.36971, 5200))
         self.assertTrue(all(r["code"].startswith("AL-") for r in cleaned.values()), [r["code"] for r in cleaned.values()])
+
+
+def response(status, body="", **headers):
+    result = requests.Response()
+    result.status_code, result._content = status, body.encode()
+    result.headers.update(headers)
+    return result
+
+
+class RateLimits(unittest.TestCase):
+    """Exercise the real robots, pacing and block checks with a virtual clock."""
+    def setUp(self):
+        self.now = 1800000000
+        self.waits = []
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        for name in ("time", "monotonic"):
+            stack.enter_context(patch.object(a.time, name, lambda: self.now))
+        stack.enter_context(patch.object(a.time, "sleep", self.sleep))
+        stack.enter_context(patch.object(a.random, "random", return_value=0.5))
+        self.get = stack.enter_context(patch.object(requests.Session, "get"))
+
+    def sleep(self, delay):
+        self.waits.append(delay)
+        self.now += delay
+
+    def test_retry_after_and_limit(self):
+        # HTTP dates are relative to the time the response arrived.
+        date = formatdate(self.now + 60, usegmt=True)
+        self.get.side_effect = [response(200, "User-agent: *\nCrawl-delay: 5"),
+                                response(429, **{"Retry-After": "15"}),
+                                response(429, **{"Retry-After": date}),
+                                response(200, full_page("land", 1, 100))]
+        fetch = a.AlbaniaFetcher(self.now + 65)
+        found, failed = quiet(a.crawl, ["land", "villa"], ["c21"], 2, fetch)
+        self.assertEqual((len(found), failed), (2, []))
+        self.assertEqual(self.waits, [5, 15, 40])
+        self.assertEqual([c.args[0] for c in self.get.call_args_list],
+                         [C21 + "/robots.txt"] + [a.search_url("land")] * 3)
+        self.assertEqual(self.get.call_args.kwargs["timeout"], 5)
+        self.assertEqual(fetch.stats, {429: 2, 200: 1})
+
+    def test_backoff_and_partial_upsert(self):
+        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)),
+                                response(429), response(429, **{"Retry-After": "invalid"}), response(429)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.json"
+            old = dict(land(), lat=DURRES[0], lon=DURRES[1], last_seen=TODAY)
+            path.write_text(json.dumps([old]))
+            argv = ["x", "--sources", "c21", "--out", str(path), "--max-minutes", "1"]
+            with patch("sys.argv", argv), patch.object(a.Geocoder, "lookup", side_effect=lambda q, cf: PINS.get(q)), \
+                    patch.object(a.Geocoder, "save"), patch("subprocess.run"):
+                self.assertEqual(quiet(a.main), 0)
+            rows = json.loads(path.read_text())
+        self.assertEqual(rows[0], old)
+        self.assertEqual(len(rows), 1 + a.PER_PAGE)
+        self.assertEqual(self.waits, [3.5, 3.5, 10, 20])
+        self.assertEqual(self.get.call_count, 5)  # no later types or fourth attempt
+
+    def test_cooldown_cannot_fit_leaves_inventory_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.json"
+            original = json.dumps([dict(land(), lat=DURRES[0], lon=DURRES[1])])
+            path.write_text(original)
+            for minutes, delay in [(1, "50"), (30, "600")]:  # geocode reserve, then per-wait cap
+                self.get.side_effect = [response(404), response(429, **{"Retry-After": delay})]
+                argv = ["x", "--sources", "c21", "--out", str(path), "--max-minutes", str(minutes)]
+                with patch("sys.argv", argv), patch.object(a, "upsert") as save:
+                    self.assertEqual(quiet(a.main), 0)
+                    save.assert_not_called()
+                self.assertEqual(path.read_text(), original)
+            self.assertEqual(self.waits, [3.5, 3.5])
+
+    def test_no_retries_on_walls_or_robots(self):
+        for replies in ([response(429)], [response(404), response(403)],
+                        [response(404), response(429, "<title>Just a moment...</title>")],
+                        [response(404), response(429, **{"cf-mitigated": "challenge"})]):
+            self.get.reset_mock()
+            self.get.side_effect = replies
+            with patch("sys.argv", ["x", "--sources", "c21", "--dry-run"]):
+                self.assertEqual(quiet(a.main), 1)
+            self.assertEqual(self.get.call_count, len(replies))
+
+    def test_rate_limit_does_not_hide_another_source_failure(self):
+        self.get.side_effect = [response(404), response(403),  # map
+                                response(404), response(429), response(429)]  # search
+        with patch("sys.argv", ["x", "--max-minutes", "0.5", "--dry-run"]):
+            self.assertEqual(quiet(a.main), 1)
+        self.assertEqual(self.waits, [1.5, 3.5, 10])  # second backoff exceeds remaining time
+        self.assertEqual(self.get.call_count, 5)
 
 
 class Crawling(unittest.TestCase):

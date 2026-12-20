@@ -350,6 +350,12 @@ def candidate(cf, **c):
 class Blocked(Exception): pass
 class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumeration it skips the source
 
+class RateLimited(Blocked):
+    """A non-challenge 429. Hosts remain blocked unless a source handles it inside _get."""
+    def __init__(self, url, response):
+        super().__init__(f"HTTP 429 on {url}")
+        self.response = response
+
 class CutShort(Exception):
     """Enumeration stopped before a genuine end of results: the URLs found so far are usable, but the list
     may be missing listings, so the run is partial and nothing is dropped for being absent from it."""
@@ -442,8 +448,9 @@ class Fetcher:
                 if i == RETRIES: raise
                 continue
             self.stats[r.status_code] += 1
-            if r.status_code in (403, 429): raise Blocked(f"HTTP {r.status_code} on {url}")
+            if r.status_code == 403: raise Blocked(f"HTTP 403 on {url}")
             if CHALLENGE.search(r.text[:10000]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if r.status_code == 429: raise RateLimited(url, r)
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
