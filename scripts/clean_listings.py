@@ -76,6 +76,9 @@ BOUNDS = {
     'Cayman Islands':   (19.2, 19.8, -81.5, -79.6),
     'Turks and Caicos': (21.0, 22.0, -72.6, -71.0),
     'British Virgin Islands': (18.3, 18.8, -64.9, -64.2),
+    'St. Lucia':        (13.70, 14.12, -61.10, -60.86),   # same boxes as caribbean_pacific_islands.BOX
+    'Grenada':          (11.95, 12.56, -61.85, -61.35),   # with Carriacou and Petite Martinique
+    'Cook Islands':     (-22.0, -8.9, -166.0, -157.3),
     'Albania':          (39.6, 42.7, 19.2, 21.1),     # Konispol to Vermosh, Sazan to Lake Prespa
     'Andorra':          (42.42, 42.66, 1.40, 1.80),
     'Malta':            (35.79, 36.10, 14.17, 14.59),  # includes Gozo and Comino
@@ -189,7 +192,7 @@ for r in d:
         dropped[f'je_geo_mismatch ({cf})'] += 1
         continue
     # The broad USA box overlaps the Caribbean. Never turn a bad island pin into a US listing.
-    if src(r).startswith('src:ky-tc-vg-'):
+    if src(r).startswith(('src:ky-tc-vg-', 'src:caribpac-')):
         dropped[f'geo_mismatch ({cf})'] += 1
         continue
     # anything else: try to relabel to whichever country the point is in
@@ -398,6 +401,7 @@ _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO','Albania':'AL',
        'Andorra':'AD','Malta':'MT',
        'Cayman Islands':'KY','Turks and Caicos':'TC','British Virgin Islands':'VG',
+       'St. Lucia':'LC',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
        'Switzerland':'CH','French Polynesia':'PF','Fiji':'FJ','Georgia':'GE','Italy':'IT',
        'New Caledonia':'NC','Vanuatu':'VU','Australia':'AU','Grenada':'GD',

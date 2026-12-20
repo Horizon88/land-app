@@ -570,7 +570,7 @@ class Crawl(unittest.TestCase):
             return [], {"blocked": None, "fetched": 0}, {"listed": None, "removed": set()}
         with patch.object(c, "scrape", fake):
             self.assertEqual(c.main(["--countries", "St. Lucia", "--limit", "5", "--dry-run"]), 0)
-        self.assertEqual([k for k, *_ in calls], ["remax-caribbean", "realtystlucia", "7thheaven"])
+        self.assertEqual([k for k, *_ in calls], ["remax-caribbean", "realtystlucia", "7thheaven", "ghg-lc", "paradise-lc"])
         self.assertEqual(calls[0][1:], (["St. Lucia"], 5, c.MAX_NEW))
 
     def test_excluded_portals_are_not_registered(self):

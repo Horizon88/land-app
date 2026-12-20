@@ -16,10 +16,13 @@ Sources (plain HTML, enumerated from sitemaps or index pages, checked Dec 2026):
   gd  remax-caribbeanislands.com sitemap.xml /grenada/ and /st-lucia/ paths (one source, two countries)
   lc  realtystlucia.com          property-sitemap.xml          Houzez; data-map pins
   lc  7thheavenproperties.com    /real-estate/<country>/page/N archives (St. Lucia and Grenada)
+  lc  ghgrealestate.com          /wp-json/wp/v2/properties     Houzez REST records (pins, units); page confirms
+  lc  paradisepropertiesstlucia.com /real-estate/properties/index/1?page=N  sale index; USD + EC$, no pins
 Not used: waterfront.com.vu and copalrealestate.com (HTTP 403), remaxgrenada.com (503), terracaribbean.com
 (403 on its sitemap and home page), caribbeanrealestatemls.com (its terms forbid bulk extraction; it
 offers an account-gated feed instead), coralreefstlucia.com (a client-side app whose pages carry no price;
-the data is only behind its keyed database API).
+the data is only behind its keyed database API), realestate.co.nz (its terms forbid automated access by
+listing aggregators; it carries most Cook Islands ads) and chestertonsstlucia.com (HTTP 502).
 
 Politeness: pacific_tax_haven.Fetcher - one UA naming the project, robots.txt honoured, at least 1.5 s
 between requests to a host (or the robots Crawl-delay if longer), retries only on timeouts / 5xx. A 403,
@@ -51,13 +54,13 @@ if __package__:
     from . import shards
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
-                                    PATH, ROOT, area_m2, blurb, for_sale, jsonld, sitemap, text)
+                                    PATH, ROOT, UNITS, area_m2, blurb, for_sale, jsonld, sitemap, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
-                                   PATH, ROOT, area_m2, blurb, for_sale, jsonld, sitemap, text)
+                                   PATH, ROOT, UNITS, area_m2, blurb, for_sale, jsonld, sitemap, text)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1026,6 +1029,159 @@ def sevenheaven_page(soup, url):
                 imgs=_imgs(imgs if isinstance(imgs, list) else [imgs], url),
                 desc=soup_text(desc) or html.unescape(prop.get("description") or ""))
 
+
+def strict_area(value, unit):
+    """One complete quantity ('0.35', '.35', '1,500') and an exact unit ('acres', 'Sq Ft') -> m², else None.
+    Ranges ('.2 - 1.25'), 'N/A', a missing unit and anything else ambiguous give no denominator."""
+    value, unit = str(value or "").strip(), re.sub(r"[,\s]+negotiable$", "", str(unit or "").strip(), flags=re.I)
+    if not re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+", value) or not unit: return None
+    n = float(value.replace(",", ""))
+    for pat, factor in UNITS + [(r"sf|sq\.?\s*ft\.?|square\s+feet", 0.09290304)]:
+        if re.fullmatch(pat, unit, re.I) and n > 0:
+            m2 = n * factor
+            return round(m2, 1) if m2 < 100 else int(round(m2))
+    return None
+
+
+# ghgrealestate.com (Golden Hour Group, Houzez). Its WordPress REST route lists every property it carries (St.
+# Lucia, the Dominican Republic, Mexico ...) with the Houzez meta: price and its postfix currency, lot and floor
+# size with their units, bedrooms and the map pin; country, status and type are class_list taxonomy slugs. The
+# detail page is still fetched: it confirms the listing is live and carries the description and photo.
+GHG = "https://ghgrealestate.com"
+GHG_API = GHG + "/wp-json/wp/v2/properties?per_page=100&_fields=id,link,modified,title,class_list,property_meta&page="
+GHG_LISTING = re.compile(re.escape(GHG) + r"/property/[^/?#]+/")
+GHG_PAGES = 10
+GHG_RECORDS = {}     # listing URL -> its REST record, filled by ghg_urls() for ghg_page()
+GHG_COMMERCIAL = {"commercial-property", "hotel", "office", "retail", "restaurant", "warehouse", "industrial",
+                  "manufacturing", "religious-commercial-property", "sports-fitness"}
+GHG_RESIDENTIAL = {"residential-land", "agricultural-land", "agricultural", "residential-property", "house-for-sale",
+                   "villa", "apartment-residential-property"}
+POA = re.compile(r"request|inquire|enquire|application|call|contact|\bpoa\b|\bper\b|/\s*(?:sf|sq)", re.I)
+
+
+def _terms(rec, tax):
+    return [c[len(tax) + 1:] for c in rec.get("class_list") or [] if isinstance(c, str) and c.startswith(tax + "-")]
+
+
+def ghg_urls(f):
+    """St. Lucia records from the REST pages, every page until a short one; a missing or non-JSON page or one
+    past GHG_PAGES raises CutShort with what was read."""
+    GHG_RECORDS.clear()
+    out = {}
+    for n in range(1, GHG_PAGES + 1):
+        data = f.get_bytes(GHG_API + str(n))
+        try: recs = json.loads(data) if data is not None else None
+        except ValueError: recs = None
+        if not isinstance(recs, list):
+            if n == 1: raise ValueError("REST route missing or not JSON")
+            raise CutShort(list(out.items()), f"page {n} unreadable")
+        for rec in recs:
+            u = rec.get("link") if isinstance(rec, dict) else None
+            if isinstance(u, str) and GHG_LISTING.fullmatch(u) and "saint-lucia" in _terms(rec, "property_country") \
+                    and "for-sale" in _terms(rec, "property_status"):
+                GHG_RECORDS[u] = rec
+                out[u] = rec.get("modified")
+        if len(recs) < 100: return list(out.items())
+    raise CutShort(list(out.items()), f"more than {GHG_PAGES} REST pages")
+
+
+def ghg_page(soup, url):
+    rec = GHG_RECORDS.get(url)
+    body = soup.find("body")
+    if not rec or not body or "single-property" not in (body.get("class") or []): return "not a listing"
+    meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
+    title = html.unescape((rec.get("title") or {}).get("rendered") or "").strip()
+    status = _terms(rec, "property_status") + _terms(rec, "property_label")
+    if "for-sale" not in status or gone([s.replace("-", " ") for s in status], (title,)): return "not for sale"
+    if "saint-lucia" not in _terms(rec, "property_country"): return "other country"
+    types = set(_terms(rec, "property_type"))
+    # Commercial land only counts as land when the agency also files it as residential or agricultural.
+    if types & GHG_COMMERCIAL or "commercial-land" in types and not types & GHG_RESIDENTIAL: return "commercial"
+    postfix, prefix = str(meta.get("fave_property_price_postfix") or ""), str(meta.get("fave_property_price_prefix") or "")
+    amount = _num(meta.get("fave_property_price"))
+    # 'Starting At' / 'From' is a development's cheapest unit, 'Price Upon Request' / 'XCD per SF' no total ask.
+    if (str(meta.get("fave_show_price_placeholder")) == "1" or not amount or POA.search(postfix)
+            or re.search(r"start|from", prefix, re.I)):
+        return "no price"
+    price = parse_price(f"{amount} {postfix or 'USD'}")
+    if not price or price[0] != amount: return "no price"
+    og = soup.select_one('meta[property="og:image"]')
+    desc = soup.select_one("#property-description-wrap")
+    if desc:
+        for h in desc.select("h2, h3, .block-title-wrap"): h.decompose()
+    areas = [t.replace("-", " ") for t in _terms(rec, "property_area")]
+    return dict(u=url, id=str(rec.get("id") or _slug(url)), title=title, kind=" ".join(sorted(types)).replace("-", " "),
+                status=" ".join(status), price=price, beds=_int(meta.get("fave_property_bedrooms")),
+                living_m2=strict_area(meta.get("fave_property_size"), meta.get("fave_property_size_prefix")),
+                plot_m2=strict_area(meta.get("fave_property_land"), meta.get("fave_property_land_postfix")),
+                town=None, region=", ".join(areas) or None,
+                lat=_num(meta.get("houzez_geolocation_lat")), lon=_num(meta.get("houzez_geolocation_long")),
+                imgs=_imgs([og and og.get("content")], url), desc=soup_text(desc))
+
+
+# paradisepropertiesstlucia.com (custom CMS). /real-estate/properties/index/1 is "All Properties for Sale", 12
+# cards a page (?page=N); its sitemap is stale (old /property/ slugs redirect to the index). Detail pages carry a
+# label/value list (Status, Offer Type, Type, sizes in Sq Ft) and both the USD and the EC$ figure; no map pin.
+PP = "https://paradisepropertiesstlucia.com"
+PP_INDEX = PP + "/real-estate/properties/index/1"
+PP_LISTING = re.compile(re.escape(PP) + r"/property/[a-z0-9-]+")
+PP_PAGES = 30
+
+
+def paradise_cards(soup):
+    if not soup or not soup.select_one("a.property-card"): return None
+    return [u for a in soup.select("a.property-card[href]") if PP_LISTING.fullmatch(u := urljoin(PP, a["href"]))]
+
+
+def paradise_urls(f):
+    first = f.get(PP_INDEX)
+    cards = paradise_cards(first)
+    if cards is None: raise ValueError(f"{PP_INDEX} " + ("missing" if first is None else "has no listing cards"))
+    last = max([int(m[1]) for a in first.select("a[href]") if (m := re.search(r"/index/1\?page=(\d+)$", a["href"]))]
+               or [1])
+    seen = dict.fromkeys(cards)
+    for n in range(2, min(last, PP_PAGES) + 1):
+        cards = paradise_cards(f.get(f"{PP_INDEX}?page={n}"))
+        if not cards: raise CutShort([(u, None) for u in seen], f"{PP_INDEX}?page={n} has no listing cards")
+        seen.update(dict.fromkeys(cards))
+    if last > PP_PAGES: raise CutShort([(u, None) for u in seen], f"{last} index pages, only {PP_PAGES} read")
+    return [(u, None) for u in seen]
+
+
+def paradise_page(soup, url):
+    fields = {}
+    for k in soup.select(".detail-list-grid .fea-title"):
+        v = k.find_next_sibling(class_="pro-data")
+        if v: fields.setdefault(soup_text(k).rstrip(":").strip(), soup_text(v))
+    if not fields.get("Property ID"): return "not a listing"
+    og = soup.select_one('meta[property="og:title"]')
+    title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
+    status, kind = fields.get("Status", ""), "; ".join(filter(None, (fields.get("Type"), fields.get("Pro. Style"))))
+    if fields.get("Offer Type", "").lower() != "sale" or gone((status,), (title,)): return "not for sale"
+    if re.search(r"commercial", fields.get("Type", ""), re.I) or COMMERCIAL_TITLE.search(title): return "commercial"
+    # The listing's own currency is the round figure; the other is the site's conversion.
+    usd = _num((soup.select_one(".detail-list-grid .currency_change[data-og-value]") or {}).get("data-og-value"))
+    xcd = _num((soup.select_one(".detail-list-grid .currency_change_xcd[data-og-value]") or {}).get("data-og-value"))
+    if usd and (usd % 1000 == 0 or not xcd or xcd % 1000): price = (usd, "USD")
+    elif xcd: price = (xcd, "XCD")
+    else: return "no price"
+    imgs = []
+    for s in soup.select("script.w-json"):
+        try: imgs += [i.get("url") for i in json.loads(s.string or "").get("items", []) if isinstance(i, dict)]
+        except (ValueError, AttributeError): continue
+    head = soup.find(["h3", "h4"], string=re.compile(r"^\s*Property Description\s*$"))
+    body = head.find_parent(class_="w-richtext") if head else None
+    if body: head.decompose()
+    desc = soup_text(body)
+    meta_desc = soup.select_one('meta[property="og:description"]')
+    split = lambda s: re.fullmatch(r"([\d,.]+)\s*(.+)", s or "")
+    living, plot = split(fields.get("Property Size")), split(fields.get("Lot Size"))
+    return dict(u=url, id=fields["Property ID"], title=title, kind=kind, status=status, price=price,
+                beds=_int(fields.get("Bedrooms")), living_m2=strict_area(*living.groups()) if living else None,
+                plot_m2=strict_area(*plot.groups()) if plot else None, town=fields.get("Location"), region=None,
+                lat=None, lon=None, imgs=_imgs(imgs, url),
+                desc=desc or (meta_desc.get("content") if meta_desc else ""))
+
 # ---------------------------------------------------------------- registry
 # key: (countries, display name, enumerate, parse detail page). Order is priority: when two portals carry the
 # same listing the earlier one keeps it, so agencies come before the aggregators that copy their feeds.
@@ -1041,6 +1197,8 @@ SOURCES = {
     "remax-caribbean": (("Grenada", "St. Lucia"), "RE/MAX Caribbean Islands", remax_caribbean_urls, remax_caribbean_page),
     "realtystlucia": (("St. Lucia",), "Realty St. Lucia", realtystlucia_urls, realtystlucia_page),
     "7thheaven": (("St. Lucia", "Grenada"), "7th Heaven Properties", sevenheaven_urls, sevenheaven_page),
+    "ghg-lc": (("St. Lucia",), "Golden Hour Group Real Estate", ghg_urls, ghg_page),
+    "paradise-lc": (("St. Lucia",), "Paradise Properties St. Lucia", paradise_urls, paradise_page),
 }
 
 

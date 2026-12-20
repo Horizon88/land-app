@@ -1,0 +1,550 @@
+"""Offline checks for the St. Lucia and Mauritius portals: python scripts/check_island_portals.py
+
+St. Lucia: Golden Hour Group (ghgrealestate.com REST) and Paradise Properties, in caribbean_pacific_islands.py.
+Mauritius: Seeff and Pam Golding, in indian_ocean_islands.py.
+
+Fixtures in scripts/fixtures/islands/ are real December 2026 pages and REST records, trimmed to the parts the
+parsers read; e-mail addresses and phone numbers are replaced and agent names, forms and scripts removed.
+"""
+import ast
+import contextlib
+import copy
+import io
+import json
+import time
+import unittest
+import warnings
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+warnings.filterwarnings("ignore")   # urllib3 / LibreSSL notice on macOS Pythons
+
+from bs4 import BeautifulSoup  # noqa: E402
+
+import caribbean_pacific_islands as c  # noqa: E402
+import indian_ocean_islands as io_  # noqa: E402
+import tax_tiers  # noqa: E402
+from pacific_tax_haven import Blocked, CutShort, Fetcher  # noqa: E402
+from tax_havens_global_scrape import TimedFetcher  # noqa: E402
+
+FX = Path(__file__).resolve().parent / "fixtures" / "islands"
+TODAY = "2026-12-20"
+GHG_HOUSE = c.GHG + "/property/6-bedroom-home-for-sale-in/"
+GHG_LOT = c.GHG + "/property/modest-lot-for-sale-in-canelles/"
+GHG_DEV = c.GHG + "/property/prime-development-opportunity-in-monier-gros-islet-st-lucia/"
+PP_HOUSE = c.PP + "/property/sea-star-villa"
+PP_LAND = c.PP + "/property/land-at-sea-breeze-hills"
+SEEFF = "https://seeff.mu/property/prime-residential-plot-in-gated-estate-domaine-de-belle-vue-ii/"
+PG = "https://www.pamgolding.mu/en/property-details/offer/"
+PG_LAND = PG + "balaclava/property/133681/for-sale-land-royal-park-park-view-west-balaclava.html"
+PG_VILLA = PG + "riviere-noire/property/132816/luxurious-3-bedroom-beachfront-villa-with-private-pool-in-les-salines-black-river.html"
+PG_RENT = PG + "la-gaulette/property/131423/3-bedroom-house-for-rent-in-la-gaulette.html"
+
+
+def raw(name): return (FX / name).read_bytes()
+def soup(data):
+    """A fixture file name, or the page itself (bytes or markup)."""
+    if isinstance(data, str) and "<" not in data: data = raw(data)
+    return BeautifulSoup(data, "html.parser")
+def records(): return json.loads(raw("ghg_api.json"))
+
+
+def quiet(fn, *a, **kw):
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return fn(*a, **kw)
+
+
+class Pages:
+    """A Fetcher stand-in: URL -> fixture name, bytes or an exception to raise; anything else is a 404 (None)."""
+    def __init__(self, pages): self.pages, self.stats, self.fetched = pages, {}, []
+
+    def get_bytes(self, url):
+        self.fetched.append(url)
+        v = self.pages.get(url)
+        if isinstance(v, BaseException): raise v
+        return v if isinstance(v, bytes) else raw(v) if v else None
+
+    def get(self, url):
+        data = self.get_bytes(url)
+        return soup(data) if data is not None else None
+
+
+def ghg_site(recs=None, page=b""):
+    """REST page 1 with these records, each detail URL served by the trimmed house page."""
+    recs = records() if recs is None else recs
+    pages = {c.GHG_API + "1": json.dumps(recs).encode()}
+    for r in recs: pages[r["link"]] = page or "ghg_house.html"
+    return Pages(pages)
+
+
+def ghg(url, mutate=None):
+    """Finalized GHG candidate for one fixture record (optionally edited), or the skip reason."""
+    recs = records()
+    rec = next(r for r in recs if r["link"] == url)
+    if mutate: mutate(rec)
+    c.GHG_RECORDS.clear()
+    c.GHG_RECORDS[url] = rec
+    out = c.ghg_page(soup("ghg_house.html"), url)
+    return c.finalize("St. Lucia", out) if isinstance(out, dict) else out
+
+
+def paradise(name, url, edit=None):
+    html = raw(name).decode()
+    for old, new in (edit or {}).items():
+        assert old in html, old
+        html = html.replace(old, new)
+    out = c.paradise_page(soup(html), url)
+    return c.finalize("St. Lucia", out) if isinstance(out, dict) else out
+
+
+def edit(name, changes):
+    html = raw(name).decode()
+    for old, new in changes.items():
+        assert old in html, old
+        html = html.replace(old, new)
+    return soup(html)
+
+
+def table(name):
+    """A literal table from clean_listings.py, read without running the cleaner."""
+    tree = ast.parse(Path(tax_tiers.ROOT, "scripts", "clean_listings.py").read_text(encoding="utf-8"))
+    node = next(n for n in tree.body if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == name for t in n.targets))
+    return ast.literal_eval(node.value)
+
+
+# ---------------------------------------------------------------- St. Lucia
+class Areas(unittest.TestCase):
+    def test_strict_area(self):
+        good = {(".35", "acres"): 1416, ("0.35", "Acres"): 1416, ("1.5", "acres"): 6070, ("5400", "sqft"): 502,
+                ("4,000", "Sq Ft"): 372, ("1500", "sf"): 139, ("2", "Acres, Negotiable"): 8094,
+                ("1", "Acres Negotiable"): 4047, ("27125", "Square Feet"): 2520, ("1,114", "m²"): 1114}
+        for (v, u), want in good.items():
+            self.assertEqual(c.strict_area(v, u), want, (v, u))
+        for v, u in ((".2 - 1.25", "acres"), ("1500", None), ("1500", ""), ("N/A", "sqft"), ("0", "acres"),
+                     ("-5", "acres"), ("1,20", "acres"), ("1e3", "sqft"), ("1500", "units"), ("", "acres"),
+                     (None, None), ("12 acres", "acres"), ("1..5", "acres")):
+            self.assertIsNone(c.strict_area(v, u), (v, u))
+
+
+class Ghg(unittest.TestCase):
+    def test_enumeration_keeps_st_lucia_for_sale_only(self):
+        f = ghg_site()
+        urls = c.ghg_urls(f)
+        self.assertEqual([u for u, _ in urls], [GHG_HOUSE, GHG_LOT, GHG_DEV])      # not the DR villa, not the sold lots
+        self.assertEqual(urls[0][1], "2026-09-17T21:27:31")                         # modified -> lastmod
+        self.assertEqual(f.fetched, [c.GHG_API + "1"])                              # a short page is the last
+        self.assertEqual(set(c.GHG_RECORDS), {GHG_HOUSE, GHG_LOT, GHG_DEV})
+
+    def test_house(self):
+        r = ghg(GHG_HOUSE)
+        self.assertEqual((r["tp"], r["usd"], r["price"], r["beds"]), ("house", 634328, (634328.0, "USD"), 6))
+        self.assertEqual((r["living_m2"], r["plot_m2"], r["approx"]), (502, 6070, False))
+        self.assertTrue(c.in_box("St. Lucia", r["lat"], r["lon"]))
+        self.assertEqual((r["town"], r["region"]), ("Rodney Bay", "Gros Islet"))
+        self.assertTrue(r["desc"].startswith("Introducing to you Cocoa House"))
+        self.assertTrue(r["imgs"][0].startswith(c.GHG + "/wp-content/uploads/"))
+
+    def test_leading_dot_acreage_is_not_35_acres(self):
+        r = ghg(GHG_LOT)
+        self.assertEqual((r["tp"], r["plot_m2"], r["living_m2"], r["beds"], r["town"]), ("land", 1416, None, None, "Micoud"))
+        row = c.to_row("ghg-lc", r, TODAY)
+        self.assertEqual((row["m2"], row["ac"], row["rb"], row["source"]), (1416, 0.35, "src:caribpac-ghg-lc",
+                                                                            "Golden Hour Group Real Estate"))
+
+    def test_commercial_and_mixed_use(self):
+        self.assertEqual(ghg(GHG_DEV), "commercial")
+        def only(*types):
+            return lambda rec: rec.update(class_list=[x for x in rec["class_list"] if not x.startswith("property_type-")]
+                                          + [f"property_type-{t}" for t in types])
+        self.assertEqual(ghg(GHG_LOT, only("commercial-land", "land-for-sale")), "commercial")
+        self.assertEqual(ghg(GHG_LOT, only("commercial-land", "land-for-sale", "residential-land"))["tp"], "land")
+        self.assertEqual(ghg(GHG_HOUSE, only("hotel", "villa", "house-for-sale")), "commercial")
+
+    def test_status_filtering(self):
+        def status(*s):
+            return lambda rec: rec.update(class_list=[x for x in rec["class_list"] if not x.startswith("property_status-")]
+                                          + [f"property_status-{t}" for t in s])
+        for s in (("for-sale", "under-offer"), ("for-sale", "sold"), ("for-rent",), (), ("for-sale", "pending")):
+            self.assertEqual(ghg(GHG_HOUSE, status(*s)), "not for sale", s)
+        sold_label = lambda rec: rec["class_list"].append("property_label-sold")
+        self.assertEqual(ghg(GHG_HOUSE, sold_label), "not for sale")
+        self.assertEqual(ghg(GHG_HOUSE, status("for-sale", "featured", "new-listing"))["tp"], "house")
+        other = lambda rec: rec["class_list"].remove("property_country-saint-lucia")
+        self.assertEqual(ghg(GHG_HOUSE, other), "other country")
+
+    def test_price_rules(self):
+        def meta(**kv):
+            return lambda rec: rec["property_meta"].update({k: [v] for k, v in kv.items()})
+        for kv in (dict(fave_property_price_postfix="Price Upon Request"), dict(fave_property_price_postfix="Inquire Within"),
+                   dict(fave_property_price_postfix="XCD per SF"), dict(fave_property_price_prefix="Starting At"),
+                   dict(fave_property_price_prefix="From"), dict(fave_show_price_placeholder="1"),
+                   dict(fave_property_price=""), dict(fave_property_price="0"), dict(fave_property_price="POA")):
+            self.assertEqual(ghg(GHG_HOUSE, meta(**kv)), "no price", kv)
+        self.assertEqual(ghg(GHG_HOUSE, meta(fave_property_price="1350000", fave_property_price_postfix="XCD"))["usd"], 500000)
+        self.assertEqual(ghg(GHG_HOUSE, meta(fave_property_price_postfix="USD Negotiable"))["usd"], 634328)
+        self.assertEqual(ghg(GHG_HOUSE, meta(fave_property_price_postfix=""))["price"], (634328.0, "USD"))
+        self.assertEqual(ghg(GHG_HOUSE, meta(fave_property_price="1000")), "implausible price")
+
+    def test_bad_sizes_and_pins(self):
+        def meta(**kv):
+            return lambda rec: rec["property_meta"].update({k: [v] for k, v in kv.items()})
+        r = ghg(GHG_HOUSE, meta(fave_property_size="5400", fave_property_size_prefix="", fave_property_land=".2 - 1.25"))
+        self.assertEqual((r["living_m2"], r["plot_m2"]), (None, None))                # never a guessed denominator
+        r = ghg(GHG_HOUSE, meta(houzez_geolocation_lat="25.76", houzez_geolocation_long="-80.19"))   # a Miami pin
+        self.assertEqual((r["approx"], r["town"]), (True, "Rodney Bay"))
+        self.assertTrue(c.in_box("St. Lucia", r["lat"], r["lon"]))
+
+    def test_page_must_be_the_listing(self):
+        c.GHG_RECORDS.clear()
+        self.assertEqual(c.ghg_page(soup("ghg_house.html"), GHG_HOUSE), "not a listing")     # no REST record
+        c.GHG_RECORDS[GHG_HOUSE] = records()[0]
+        self.assertEqual(c.ghg_page(soup(b"<html><body class='error404'></body></html>"), GHG_HOUSE), "not a listing")
+
+    def test_enumeration_failures(self):
+        self.assertRaises(ValueError, c.ghg_urls, Pages({}))                              # REST route gone
+        self.assertRaises(ValueError, c.ghg_urls, Pages({c.GHG_API + "1": b"<html>not json</html>"}))
+        full = [dict(records()[0], link=f"{c.GHG}/property/lot-{i}/") for i in range(100)]
+        with self.assertRaises(CutShort) as e:
+            c.ghg_urls(Pages({c.GHG_API + "1": json.dumps(full).encode()}))               # page 2 missing
+        self.assertEqual(len(e.exception.urls), 100)
+
+
+class Paradise(unittest.TestCase):
+    def test_index_pages(self):
+        f = Pages({c.PP_INDEX: "pp_index.html", **{f"{c.PP_INDEX}?page={n}": "pp_index.html" for n in (2, 3, 4)}})
+        urls = c.paradise_urls(f)
+        self.assertEqual(f.fetched, [c.PP_INDEX] + [f"{c.PP_INDEX}?page={n}" for n in (2, 3, 4)])
+        self.assertEqual(len(urls), 3)
+        self.assertTrue(all(c.PP_LISTING.fullmatch(u) and lm is None for u, lm in urls))
+
+    def test_index_failures(self):
+        self.assertRaises(ValueError, c.paradise_urls, Pages({}))
+        self.assertRaises(ValueError, c.paradise_urls, Pages({c.PP_INDEX: b"<html><body>maintenance</body></html>"}))
+        with self.assertRaises(CutShort) as e:
+            c.paradise_urls(Pages({c.PP_INDEX: "pp_index.html", f"{c.PP_INDEX}?page=2": "pp_index.html"}))
+        self.assertEqual(len(e.exception.urls), 3)
+
+    def test_house_on_acreage(self):
+        r = paradise("pp_house.html", PP_HOUSE)
+        self.assertEqual((r["tp"], r["t"], r["price"], r["usd"], r["beds"]), ("villa", "estate", (795000.0, "USD"), 795000, 3))
+        self.assertEqual((r["living_m2"], r["plot_m2"], r["town"], r["region"], r["approx"]),
+                         (174, 25091, "Anse La Raye", "Anse La Raye", True))
+        self.assertTrue(c.in_box("St. Lucia", r["lat"], r["lon"]))
+        self.assertTrue(r["desc"].startswith("A stunning residence") and "Property Description" not in r["desc"])
+        self.assertEqual(r["imgs"][0], c.PP + "/files/re_property_pics/955/Image00011.jpg")
+
+    def test_land(self):
+        r = paradise("pp_land.html", PP_LAND)
+        self.assertEqual((r["tp"], r["plot_m2"], r["living_m2"], r["beds"], r["town"], r["region"]),
+                         ("land", 2520, None, None, "Cap Estate", "Gros Islet"))
+
+    def test_listing_currency(self):
+        # An EC$ ask shows a converted, unround US$ figure; the round one is the listing's own.
+        xcd = {'data-og-value="450000"': 'data-og-value="481027"', 'data-og-value="1219500"': 'data-og-value="1300000"'}
+        r = paradise("pp_land.html", PP_LAND, xcd)
+        self.assertEqual((r["price"], r["usd"]), ((1300000.0, "XCD"), 481481))
+        r = paradise("pp_land.html", PP_LAND, {'data-og-value="1219500"': 'data-og-value="0"'})
+        self.assertEqual(r["price"], (450000.0, "USD"))
+        both = {'data-og-value="450000"': 'data-og-value=""', 'data-og-value="1219500"': 'data-og-value=""'}
+        self.assertEqual(paradise("pp_land.html", PP_LAND, both), "no price")
+
+    def test_status_and_type_filters(self):
+        active = '<div class="pro-data">Active</div>'
+        for status in ("Sold", "Under Contract", "Pending", "Rented"):
+            self.assertEqual(paradise("pp_land.html", PP_LAND, {active: f'<div class="pro-data">{status}</div>'}),
+                             "not for sale", status)
+        self.assertEqual(paradise("pp_land.html", PP_LAND, {active: '<div class="pro-data">Reduced Price</div>'})["tp"], "land")
+        self.assertEqual(paradise("pp_land.html", PP_LAND, {'<div class="pro-data">Sale</div>': '<div class="pro-data">Rent</div>'}),
+                         "not for sale")
+        self.assertEqual(paradise("pp_land.html", PP_LAND, {"Residential Land</div>": "Commercial Land</div>"}), "commercial")
+        self.assertEqual(c.paradise_page(soup(b"<html><body><h1>Properties</h1></body></html>"), PP_LAND), "not a listing")
+
+    def test_na_and_bad_sizes(self):
+        r = paradise("pp_house.html", PP_HOUSE, {"1875 Sq Ft": "N/A", "270072 Sq Ft": "1,2 acres"})
+        self.assertEqual((r["living_m2"], r["plot_m2"], r["t"]), (None, None, "villa"))
+
+
+class StLuciaCrawl(unittest.TestCase):
+    def test_scrape_and_cross_portal_dedupe(self):
+        got, rep, status = quiet(c.scrape, "ghg-lc", ghg_site(), {}, {"St. Lucia"}, 0, 80, TODAY)
+        self.assertEqual((len(got), rep["skipped"], rep["blocked"]), (2, {"commercial": 1}, None))
+        self.assertEqual(status["listed"], {GHG_HOUSE, GHG_LOT, GHG_DEV})
+        rows = [("ghg-lc", g["id"], c.to_row("ghg-lc", g, TODAY)) for g in got]
+        # The same lot at another agency: same country, type and price, size within 5%
+        copy_ = dict(rows[1][2], u="https://realtystlucia.com/listings/canelles-lot/", rb="src:caribpac-realtystlucia",
+                     m2=1400, plot_m2=1400, name="Lot in Canelles, Micoud")
+        kept, dropped = c.dedupe([("realtystlucia", "x", copy_)] + rows)
+        self.assertEqual([k for k, _ in kept], ["realtystlucia", "ghg-lc"])
+        self.assertEqual([r["u"] for _, r in dropped], [GHG_LOT])
+
+    def test_limit_and_budget(self):
+        f = ghg_site()
+        got, rep, _ = quiet(c.scrape, "ghg-lc", f, {}, {"St. Lucia"}, 1, 80, TODAY)
+        self.assertEqual((rep["enumerated"], rep["fetched"]), (1, 1))
+        got, rep, _ = quiet(c.scrape, "ghg-lc", ghg_site(), {}, {"St. Lucia"}, 0, 0, TODAY)
+        self.assertEqual((rep["fetched"], got), (0, []))                               # --max-new 0 fetches nothing
+
+    def test_block_mid_crawl_and_at_the_index(self):
+        f = ghg_site()
+        f.pages[GHG_HOUSE] = Blocked("HTTP 429 on " + GHG_HOUSE)
+        got, rep, _ = quiet(c.scrape, "ghg-lc", f, {}, {"St. Lucia"}, 0, 80, TODAY)
+        self.assertIn("429", rep["blocked"])
+        self.assertNotIn(GHG_LOT, f.fetched)                                           # the source stops
+        got, rep, status = quiet(c.scrape, "paradise-lc", Pages({c.PP_INDEX: Blocked("HTTP 403 on " + c.PP_INDEX)}),
+                                 {}, {"St. Lucia"}, 0, 80, TODAY)
+        self.assertEqual((got, status["listed"]), ([], None))
+        self.assertIn("403", rep["blocked"])
+
+    def test_zero_rows_never_wipe(self):
+        held = [c.to_row("ghg-lc", ghg(GHG_HOUSE), TODAY), c.to_row("ghg-lc", ghg(GHG_LOT), TODAY)]
+        rows = copy.deepcopy(held)
+        # A whole but empty enumeration (an emptied REST route) is far under KEEP_SHARE: nothing removed.
+        n = c.merge(rows, {"ghg-lc": {"rows": [], "listed": set(), "removed": set()}}, TODAY)
+        self.assertEqual((rows, n["ghg-lc"]["removed"]), (held, 0))
+        n = c.merge(rows, {"ghg-lc": {"rows": [], "listed": None, "removed": set()}}, TODAY)
+        self.assertEqual(rows, held)
+        n = c.merge(rows, {"ghg-lc": {"rows": [], "listed": None, "removed": {GHG_LOT}}}, TODAY)
+        self.assertEqual(([r["u"] for r in rows], n["ghg-lc"]["removed"]), ([GHG_HOUSE], 1))   # confirmed sale only
+
+    def test_merge_never_touches_other_sources(self):
+        other = dict(c.to_row("ghg-lc", ghg(GHG_LOT), TODAY), u="https://example.com/lot", rb="src:realtor-intl")
+        rows = [other]
+        n = c.merge(rows, {"ghg-lc": {"rows": [c.to_row("ghg-lc", ghg(GHG_LOT), TODAY)], "listed": None,
+                                      "removed": set()}}, TODAY)
+        self.assertEqual((rows, n["ghg-lc"]["duplicate"]), ([other], 1))
+
+
+class RealFetcher(unittest.TestCase):
+    """pacific_tax_haven.Fetcher on mocked HTTP: 403 / 429 stop the host, the deadline stops everything."""
+    def response(self, code, body=b"", url=""):
+        r = Mock(status_code=code, content=body, text=body.decode(), is_redirect=False, headers={})
+        r.raise_for_status = Mock()
+        return r
+
+    def fetcher(self, codes):
+        f = Fetcher()
+        f.last = {}
+        seq = iter(codes)
+        f.s.get = Mock(side_effect=lambda url, **kw: self.response(*next(seq)))
+        return f
+
+    def test_403_and_429_block_the_host(self):
+        for code in (403, 429):
+            f = self.fetcher([(200, b"User-agent: *\nAllow: /\n"), (code,)])
+            with patch("time.sleep"):
+                self.assertRaises(Blocked, f.get, c.PP_INDEX)
+                self.assertRaises(Blocked, f.get, PP_LAND)                   # unsent: the host stays blocked
+            self.assertEqual(f.s.get.call_count, 2)
+
+    def test_robots_disallow_and_challenge(self):
+        f = self.fetcher([(200, b"User-agent: *\nDisallow: /real-estate/\n")])
+        with patch("time.sleep"):
+            self.assertRaises(Blocked, f.get, c.PP_INDEX)                    # Disallowed is a Blocked
+        f = self.fetcher([(200, b"User-agent: *\nAllow: /\n"), (200, b"<title>Just a moment...</title>")])
+        with patch("time.sleep"):
+            self.assertRaises(Blocked, f.get, c.PP_INDEX)
+
+    def test_deadline(self):
+        f = Fetcher()
+        f.deadline = time.monotonic() - 1
+        f.s.get = Mock()
+        self.assertRaises(Blocked, f.get, c.PP_INDEX)
+        self.assertFalse(f.s.get.called)
+        t = TimedFetcher(time.monotonic() - 1)
+        t.s.get = Mock()
+        self.assertRaises((TimeoutError, Blocked), t.get, SEEFF)
+        self.assertFalse(t.s.get.called)
+
+
+# ---------------------------------------------------------------- Mauritius
+class Seeff(unittest.TestCase):
+    def test_sitemaps(self):
+        index = (b'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                 b"<sitemap><loc>https://seeff.mu/post-sitemap.xml</loc></sitemap>"
+                 b"<sitemap><loc>https://seeff.mu/property-sitemap1.xml</loc></sitemap>"
+                 b"<sitemap><loc>https://seeff.mu/property-sitemap2.xml</loc></sitemap></sitemapindex>")
+        def urlset(*locs):
+            return ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
+                f"<url><loc>{u}</loc><lastmod>2026-12-18</lastmod></url>" for u in locs) + "</urlset>").encode()
+        f = Pages({io_.SEEFF_INDEX: index,
+                   "https://seeff.mu/property-sitemap1.xml": urlset("https://seeff.mu/property/", SEEFF,
+                                                                    "https://seeff.mu/fr/property/terrain/"),
+                   "https://seeff.mu/property-sitemap2.xml": urlset(
+                       "https://seeff.mu/property/charming-3-storey-townhouse-for-rent-port-chambly/",
+                       "https://seeff.mu/property/villa-to-let-tamarin/", "https://seeff.mu/property/family-sanctuary/", SEEFF)})
+        self.assertEqual(io_.seeff_urls(f), [(SEEFF, "2026-12-18", None),
+                                             ("https://seeff.mu/property/family-sanctuary/", "2026-12-18", None)])
+        self.assertNotIn("https://seeff.mu/post-sitemap.xml", f.fetched)
+        self.assertRaises(ValueError, io_.seeff_urls, Pages({}))
+        self.assertRaises(ValueError, io_.seeff_urls, Pages({io_.SEEFF_INDEX: index}))       # a part gone
+
+    def test_land(self):
+        r = io_.seeff_page(soup("seeff_land.html"), SEEFF)
+        self.assertEqual((r["tp"], r["price"], r["plot_m2"], r["living_m2"], r["beds"], r["id"]),
+                         ("land", (17300000.0, "MUR"), 1114, None, None, "MRL-002941"))
+        self.assertEqual((r["town"], r["region"], r["lat"], r["lon"]), ("Belle Vue Harel", "North", -20.064468, 57.606965))
+        done = io_.finish(r)
+        self.assertEqual((done["usd"], done["approx"]), (371950, False))
+        row = io_.to_row("seeff", done, TODAY)
+        self.assertEqual((row["rb"], row["m2"], row["ac"], row["cur"], row["lp"]), ("src:seeff-mu", 1114, 0.275, "MUR", "17300000"))
+
+    def test_euro_penthouse(self):
+        r = io_.finish(io_.seeff_page(soup("seeff_penthouse.html"), SEEFF))
+        self.assertEqual((r["tp"], r["price"], r["usd"], r["living_m2"], r["beds"], r["town"]),
+                         ("apartment", (548000.0, "EUR"), 591840, 275, 3, "Black River"))
+
+    def test_rentals_and_status(self):
+        self.assertEqual(io_.seeff_page(soup("seeff_rent.html"), SEEFF), "not for sale")       # 'per month' box
+        for tag in ("Under Offer", "Sold", "Under Contract"):
+            self.assertEqual(io_.seeff_page(edit("seeff_land.html", {">Just Listed<": f">{tag}<"}), SEEFF), "not for sale", tag)
+        self.assertEqual(io_.seeff_page(edit("seeff_land.html", {">Just Listed<": ">Price Reduced<"}), SEEFF)["tp"], "land")
+        out = edit("seeff_land.html", {"https://schema.org/InStock": "https://schema.org/OutOfStock"})
+        self.assertEqual(io_.seeff_page(out, SEEFF), "not for sale")
+        self.assertEqual(io_.seeff_page(soup(b"<html><body class='home'></body></html>"), SEEFF), "not a listing")
+
+    def test_price_and_pin_guards(self):
+        for changes in ({'"priceCurrency": "MUR"': '"priceCurrency": "XYZ"'}, {'"price": "17300000"': '"price": "POA"'},
+                        {'"price": "17300000"': '"price": "0"'}, {'"price": "17300000"': '"price": "nan"'}):
+            self.assertEqual(io_.seeff_page(edit("seeff_land.html", changes), SEEFF), "no price", changes)
+        r = io_.seeff_page(edit("seeff_land.html", {'"latitude": "-20.064468"': '"latitude": "48.85"'}), SEEFF)
+        self.assertEqual((r["lat"], r["lon"]), (None, None))
+        self.assertEqual(io_.finish(r), "no location")             # Belle Vue Harel is not a TOWNS centre
+        r = io_.seeff_page(edit("seeff_land.html", {'"latitude": "-20.064468"': '"latitude": "48.85"',
+                                                    "Belle Vue Harel, North": "Grand Baie, North"}), SEEFF)
+        done = io_.finish(r)
+        self.assertEqual((done["approx"], (done["lat"], done["lon"])), (True, io_.TOWNS["Mauritius"]["grand baie"]))
+        s = edit("seeff_land.html", {"1,114 m": "about 1,114 m"})
+        self.assertEqual(io_.seeff_page(s, SEEFF)["plot_m2"], 1114)
+
+
+class PamGolding(unittest.TestCase):
+    def test_price(self):
+        self.assertEqual(io_.pg_price("Rs 6,900,000"), (6900000.0, "MUR"))
+        self.assertEqual(io_.pg_price("Rs 181,512,554 (3 590 000 €   )"), (3590000.0, "EUR"))
+        self.assertEqual(io_.pg_price("Rs\xa017,700,000"), (17700000.0, "MUR"))
+        self.assertEqual(io_.pg_price("Rs 20,233,586 ($ 433,000 )"), (433000.0, "USD"))
+        self.assertEqual(io_.pg_price("Rs 59,000,000 (£1,000,000)"), (1000000.0, "GBP"))
+        self.assertEqual(io_.pg_price("Rs 181,512,554 (3\u202f590\u202f000 €)"), (3590000.0, "EUR"))
+        for s in ("Rs 80,000 per month", "Rs 3,500 / night", "Price on request", "", None, "Rs 1,00,000", "€",
+                  "Rs 20,233,586 (433,000)", "Rs 20,233,586 ($ 433,000 €)"):
+            self.assertIsNone(io_.pg_price(s), s)
+
+    def test_land_and_villa(self):
+        r = io_.pg_page(soup("pg_land.html"), PG_LAND)
+        self.assertEqual((r["tp"], r["price"], r["plot_m2"], r["living_m2"], r["id"], r["town"]),
+                         ("land", (6900000.0, "MUR"), 404, None, "133681", "Balaclava"))
+        done = io_.finish(r)
+        self.assertEqual((done["approx"], (done["lat"], done["lon"])), (True, io_.TOWNS["Mauritius"]["balaclava"]))
+        v = io_.finish(io_.pg_page(soup("pg_villa.html"), PG_VILLA))
+        # The subtitle says Rivière du Rempart; the URL and title say Black River (Rivière Noire).
+        self.assertEqual((v["tp"], v["t"], v["price"], v["usd"], v["beds"], v["living_m2"], v["town"]),
+                         ("villa", "beachfront villa", (3590000.0, "EUR"), 3877200, 3, 315, "Riviere Noire"))
+        self.assertEqual((v["lat"], v["lon"]), io_.TOWNS["Mauritius"]["riviere noire"])
+        row = io_.to_row("pamgolding", v, TODAY)
+        self.assertEqual((row["rb"], row["source"], row["loc_approx"]), ("src:pamgolding-mu", "Pam Golding Properties Mauritius", True))
+
+    def test_rentals_and_sold(self):
+        self.assertEqual(io_.pg_page(soup("pg_rent.html"), PG_RENT), "not for sale")
+        s = edit("pg_land.html", {"Accessible to local": "Sold"})
+        self.assertEqual(io_.pg_page(s, PG_LAND), "not for sale")
+        s = edit("pg_land.html", {"6,900,000": "25,000 per month"})
+        self.assertEqual(io_.pg_page(s, PG_LAND), "no price")
+        s = edit("pg_land.html", {"Residential land": "Commercial building"})
+        self.assertEqual(io_.pg_page(s, PG_LAND), "commercial")
+        self.assertEqual(io_.pg_page(soup(b"<html><body><p>x</p></body></html>"), PG_LAND), "not a listing")
+
+    def test_sitemap_filter(self):
+        xml = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
+            f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>" for u in (
+                PG_LAND, PG_RENT, PG + "flic-en-flac/property/133724/2-bedroom-apartment-to-let-near-the-beach.html",
+                PG + "mont-choisy/property/133379/la-reserve-short-term-rental-le-lac.html",
+                "https://www.pamgolding.mu/fr/annonces-immobilieres/offre/balaclava/propriete/133681/terrain.html",
+                "https://www.pamgolding.mu/en/buy-properties-mauritius/residential-clients"))) + "</urlset>"
+        self.assertEqual(io_.pg_urls(Pages({io_.PG_MAP: xml.encode()})), [(PG_LAND, "2026-12-11", None)])
+        self.assertRaises(ValueError, io_.pg_urls, Pages({}))
+        self.assertRaises(ValueError, io_.pg_urls, Pages({io_.PG_MAP: b"<html>oops</html>"}))
+
+
+class MauritiusCrawl(unittest.TestCase):
+    def test_dedupe_across_portals(self):
+        a = io_.finish(io_.pg_page(soup("pg_land.html"), PG_LAND))
+        b = dict(a, u=SEEFF, id="MRL-1")
+        kept = io_.dedupe([("seeff", b), ("pamgolding", a), ("pamgolding", dict(a))])
+        self.assertEqual([k for k, _ in kept], ["seeff"])
+
+    def test_scrape_blocks_and_deadline(self):
+        f = Pages({io_.PG_MAP: Blocked("HTTP 403 on " + io_.PG_MAP)})
+        got, removed, rep = quiet(io_.scrape, "pamgolding", f, {}, None, 80, TODAY)
+        self.assertEqual((got, removed, rep["blocked"]), ([], set(), "HTTP 403 on " + io_.PG_MAP))
+        xml = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
+            f"<url><loc>{u}</loc></url>" for u in (PG_LAND, PG_VILLA)) + "</urlset>").encode()
+        f = Pages({io_.PG_MAP: xml, PG_LAND: Blocked("HTTP 429 on " + PG_LAND), PG_VILLA: "pg_villa.html"})
+        got, _, rep = quiet(io_.scrape, "pamgolding", f, {}, None, 80, TODAY)
+        self.assertEqual((got, rep["stopped"]), ([], "HTTP 429 on " + PG_LAND))
+        self.assertNotIn(PG_VILLA, f.fetched)
+        f = Pages({io_.PG_MAP: xml, PG_LAND: TimeoutError(), PG_VILLA: "pg_villa.html"})
+        got, _, rep = quiet(io_.scrape, "pamgolding", f, {}, None, 80, TODAY)
+        self.assertEqual((got, rep["stopped"]), ([], "deadline"))
+        f = Pages({io_.PG_MAP: TimeoutError()})
+        self.assertEqual(quiet(io_.scrape, "pamgolding", f, {}, None, 80, TODAY)[2], {"blocked": "deadline"})
+
+    def test_scrape_limit_and_removals(self):
+        xml = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
+            f"<url><loc>{u}</loc></url>" for u in (PG_LAND, PG_VILLA)) + "</urlset>").encode()
+        f = Pages({io_.PG_MAP: xml, PG_LAND: "pg_land.html", PG_VILLA: "pg_rent.html"})
+        got, removed, rep = quiet(io_.scrape, "pamgolding", f, {}, 1, 80, TODAY)
+        self.assertEqual((len(got), rep["listed"], rep["fetched"]), (1, 1, 1))
+        got, removed, rep = quiet(io_.scrape, "pamgolding", f, {}, None, 80, TODAY)
+        self.assertEqual((len(got), removed), (1, {PG_VILLA}))                         # a page that turned rental
+
+    def test_zero_rows_never_wipe(self):
+        row = io_.to_row("pamgolding", io_.finish(io_.pg_page(soup("pg_land.html"), PG_LAND)), TODAY)
+        rows = [row]
+        self.assertEqual(io_.merge(rows, [], set(), TODAY), (0, 0, 0))
+        self.assertEqual(rows, [row])
+        self.assertEqual(io_.merge(rows, [], {("pamgolding", PG_LAND.replace("for-sale-land", "renamed"))}, TODAY),
+                         (0, 0, 1))                                                    # matched by listing id
+
+
+# ---------------------------------------------------------------- wiring
+class Wiring(unittest.TestCase):
+    def test_sources_and_tags(self):
+        self.assertEqual(c.SOURCES["ghg-lc"][0], ("St. Lucia",))
+        self.assertEqual(c.SOURCES["paradise-lc"][0], ("St. Lucia",))
+        self.assertEqual({c.rb_of(k) for k in ("ghg-lc", "paradise-lc")}, {"src:caribpac-ghg-lc", "src:caribpac-paradise-lc"})
+        self.assertEqual({io_.SOURCES[k][1] for k in ("seeff", "pamgolding")}, {"src:seeff-mu", "src:pamgolding-mu"})
+        self.assertEqual(len({v[1] for v in io_.SOURCES.values()}), len(io_.SOURCES))
+        # Agencies keep a listing over the later portals; RE/MAX and Realty St. Lucia stay first.
+        order = list(c.SOURCES)
+        self.assertLess(order.index("realtystlucia"), order.index("ghg-lc"))
+
+    def test_clean_listings_boxes_codes_and_geo_guard(self):
+        bounds = table("BOUNDS")
+        for cf in ("St. Lucia", "Grenada", "Cook Islands"):
+            self.assertEqual(bounds[cf], c.BOX[cf], cf)
+        self.assertEqual(bounds["Mauritius"][:2], (-20.6, -19.6))
+        self.assertEqual(table("_CC")["St. Lucia"], "LC")
+        src = Path(tax_tiers.ROOT, "scripts", "clean_listings.py").read_text(encoding="utf-8")
+        self.assertIn("src(r).startswith(('src:ky-tc-vg-', 'src:caribpac-'))", src)
+        # Every published St. Lucia pin passes the cleaner's box (it drops caribpac rows outside it).
+        r = ghg(GHG_HOUSE)
+        la0, la1, lo0, lo1 = bounds["St. Lucia"]
+        self.assertTrue(la0 <= r["lat"] <= la1 and lo0 <= r["lon"] <= lo1)
+
+    def test_priority_islands_are_tier_1(self):
+        for cf in ("St. Lucia", "Cook Islands", "Mauritius"):
+            self.assertEqual(tax_tiers.tier_for(cf), 1, cf)
+            self.assertIn(cf, tax_tiers.OWNER_FEATURED_ISLANDS)
+        self.assertEqual(tax_tiers.tier_for("St. Lucia", {}), 1)          # even with no countries.json entry
+
+    def test_cli_bounds(self):
+        for argv in (["--max-minutes", "0"], ["--max-minutes", "inf"], ["--limit", "-1"], ["--portals", "nope"]):
+            with self.assertRaises(SystemExit):
+                quiet(c.main, ["--dry-run"] + argv)
+        for argv in (["--max-minutes", "0"], ["--max-minutes", "nan"], ["--limit", "0"], ["--portals", "nope"]):
+            with self.assertRaises(SystemExit):
+                quiet(io_.main, ["--dry-run"] + argv)
+
+
+if __name__ == "__main__":
+    unittest.main()

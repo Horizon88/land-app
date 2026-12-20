@@ -9,6 +9,12 @@ Sources (plain HTML, robots.txt honoured, checked Dec 2026):
                    (~580 sale URLs). JSON-LD RealEstateListing (price + currency, area, rooms, photos) and the
                    page's map marker for the listing id. A few ads are on Mahé: the JSON-LD country says
                    so, or the marker falls inside the Seychelles.
+  mu  seeff        seeff.mu: sitemap_index.xml -> property-sitemapN.xml -> /property/<slug>/ (sale and rent, plus
+                   /fr/ copies). JSON-LD RealEstateListing (price + currency, map pin, photos); rentals are
+                   only marked "per month" in the price box, status tags (Under Offer / Sold) above the title.
+  mu  pamgolding   pamgolding.mu: sitemap.xml -> /en/property-details/offer/<town>/property/<id>/<slug>.html
+                   (~600, sale and rent). "Property for Sale - <type> - <place>" subtitle, Rs price (with the
+                   EUR asking price in brackets for foreign sales), Characteristics list. No pins: town centres.
   sc  remax-sc     remax-paradise-seychelles.com: sitemap.xml -> /<place>-<type>-for-sale-<id> (~66 ads). Price
                    from product:price meta, fields from the property-features table, island / district from
                    the breadcrumbs. No coordinates: town pins.
@@ -503,8 +509,154 @@ def seyprop_page(soup, url, card=None):
                 imgs=[i for i in imgs if i], desc=first(soup, 'meta[property="og:description"]'))
 
 
+# ---------------------------------------------------------------- Mauritius: Seeff
+SEEFF_INDEX = "https://seeff.mu/sitemap_index.xml"
+SEEFF_MAP = re.compile(r"https://seeff\.mu/property-sitemap\d*\.xml")
+SEEFF_AD = re.compile(r"https://seeff\.mu/property/([a-z0-9-]+)/")
+RENT_SLUG = re.compile(r"(?:^|-)(?:for-rent|to-let|to-rent|rental|long-term-rental|short-term-rental)(?:-|$)")
+
+
+def seeff_urls(f):
+    """English listing URLs from every property sitemap; /fr/ copies, the archive page and rental slugs are left
+    out (rentals share the sitemap and the page says so only in the price box)."""
+    data = f.get_bytes(SEEFF_INDEX)
+    if data is None:
+        raise ValueError("sitemap index gone")
+    maps = [loc for loc, _ in sitemap(data, index=True) if SEEFF_MAP.fullmatch(loc)]
+    if not maps:
+        raise ValueError("no property sitemaps")
+    out = {}
+    for m in maps:
+        part = f.get_bytes(m)
+        if part is None:
+            raise ValueError(f"{m} gone")
+        for loc, lm in sitemap(part):
+            ad = SEEFF_AD.fullmatch(loc)
+            if ad and not RENT_SLUG.search(ad[1]):
+                out.setdefault(loc, lm)
+    return [(u, lm, None) for u, lm in out.items()]
+
+
+def seeff_page(soup, url, card=None):
+    body = soup.find("body")
+    if not body or "single-property" not in (body.get("class") or []):
+        return "not a listing"
+    ld = jsonld(soup, "RealEstateListing")
+    offer, about = ld.get("offers") or {}, ld.get("about") or {}
+    box = soup.select_one(".property-price-holder")
+    tags = " ".join(text(t) for t in soup.select(".pipeline-status-tag"))
+    title = text(soup.select_one("h1.custom-page-title")) or (ld.get("name") or "").strip()
+    if (not ld or "InStock" not in (offer.get("availability") or "")
+            or (box and (box.select_one(".per-month") or re.search(r"per (?:month|week|night)", text(box), re.I)))
+            or SOLD.search(tags) or SOLD.search(title)):
+        return "not for sale"
+    fields = {}
+    for el in soup.select(".property-main-features-wrapper-inner > div"):
+        k, v = el.select_one(".property-main-feature-title"), el.select_one(".property-main-feature-value")
+        if k and v:
+            fields[text(k)] = " ".join(v.get_text(" ").split())
+    desc = text(soup.select_one(".property-description, .about-property")) or ld.get("description") or ""
+    k = kind(fields.get("Type"), title, desc)
+    if isinstance(k, str):
+        return k
+    try:
+        price = (float(offer["price"]), offer.get("priceCurrency"))
+    except (KeyError, TypeError, ValueError):
+        return "no price"
+    if price[1] not in FX or not 0 < price[0] < math.inf:
+        return "no price"
+    geo = about.get("geo") or {}
+    try:
+        lat, lon = float(geo["latitude"]), float(geo["longitude"])
+    except (KeyError, TypeError, ValueError):
+        lat = lon = None
+    if lat is not None and not (math.isfinite(lat) and math.isfinite(lon) and in_country("Mauritius", lat, lon)):
+        lat = lon = None
+    region = text(soup.select_one(".property-region"))              # 'Trou Aux Biches, North'
+    town, _, district = region.partition(",")
+    ref = re.sub(r"^Ref:\s*", "", text(soup.select_one(".property-reference")))
+    land = k[0] == "land"
+    plot = area_m2(fields.get("Lot Size") or fields.get("Land Size"))
+    living = None if land else area_m2(fields.get("Building Size") or fields.get("Floor Size"))
+    beds = number(fields.get("Bedrooms"))
+    imgs = [i.get("url") for i in ld.get("image") or [] if isinstance(i, dict) and isinstance(i.get("url"), str)]
+    return dict(cf="Mauritius", id=ref or SEEFF_AD.match(url)[1], u=url, title=title, tp=k[0], t=k[1],
+                price=price, beds=beds or None, plot_m2=plot or None, living_m2=living or None,
+                town=town.strip().title(), region=district.strip(), places=(town, title, region),
+                lat=lat, lon=lon, imgs=imgs, desc=desc)
+
+
+# ---------------------------------------------------------------- Mauritius: Pam Golding
+PG_MAP = "https://www.pamgolding.mu/sitemap.xml"
+PG_AD = re.compile(r"https://www\.pamgolding\.mu/en/property-details/offer/([a-z0-9-]+)/property/(\d+)/[^/?#]+\.html")
+PG_FOREIGN = re.compile(r"\(\s*([€$£]?)\s*(\d{1,3}(?:[ .,]\d{3})+|\d+)\s*([€$£]?)\s*\)")
+PG_SIGNS = {"€": "EUR", "$": "USD", "£": "GBP"}
+
+
+def pg_urls(f):
+    data = f.get_bytes(PG_MAP)
+    if data is None:
+        raise ValueError("sitemap gone")
+    return [(loc, lm, None) for loc, lm in sitemap(data)
+            if (m := PG_AD.fullmatch(loc)) and not RENT_SLUG.search(loc.rsplit("/", 1)[-1][:-5])]
+
+
+def pg_price(s):
+    """'Rs 6,900,000' -> (6900000, 'MUR'); 'Rs 181,512,554 (3 590 000 €)' -> (3590000, 'EUR') and
+    'Rs 20,233,586 ($ 433,000 )' -> (433000, 'USD'): the foreign ask the rupee figure was converted from. Anything
+    per month / week is a rental; a bracket with no currency sign, or two different ones, is not a price."""
+    s = " ".join(html.unescape(s or "").split())          # split() also takes the narrow no-break spaces
+    if re.search(r"\bper\b|/\s*(?:month|week|night)", s, re.I):
+        return None
+    foreign = PG_FOREIGN.search(s)
+    if foreign:
+        signs = {x for x in (foreign[1], foreign[3]) if x}
+        return (float(re.sub(r"\D", "", foreign[2])), PG_SIGNS[signs.pop()]) if len(signs) == 1 else None
+    m = re.fullmatch(r"Rs\s*(\d{1,3}(?:,\d{3})+|\d+)", s)
+    return (float(m[1].replace(",", "")), "MUR") if m else None
+
+
+def pg_page(soup, url, card=None):
+    h1 = soup.select_one("h1")
+    sub = h1.find_next("p") if h1 else None
+    tag = text(sub)                                          # 'Property for Sale - Apartment - Roches Noires'
+    if not h1 or not tag:
+        return "not a listing"
+    title = text(h1)
+    badges = " ".join(text(li) for li in soup.select("li.badge"))
+    if not tag.startswith("Property for Sale") or SOLD.search(f"{title} {badges}"):
+        return "not for sale"
+    fields = {}
+    for h5 in soup.select(".media-body h5"):
+        v = h5.find_next_sibling("p")
+        if v:
+            fields.setdefault(text(h5), text(v))
+    parts = [p.strip() for p in tag.split(" - ")]
+    desc = re.sub(r"^Rs[\s\d,]+\|\s*", "", first(soup, 'meta[name="description"]'))
+    k = kind(fields.get("Type") or (parts[1] if len(parts) > 1 else ""), title, desc)
+    if isinstance(k, str):
+        return k
+    price = pg_price(text(sub.find_next("p")))
+    if not price or price[0] <= 0:
+        return "no price"
+    m = PG_AD.fullmatch(url)
+    # The URL's town and the title agree; the subtitle's place is sometimes another district.
+    town = m[1].replace("-", " ").title() if m else (parts[-1] if len(parts) > 2 else "")
+    land = k[0] == "land"
+    plot = area_m2(fields.get("Land area"))
+    living = None if land else area_m2(fields.get("Living space area"))
+    imgs = [urljoin(url, a.get("href") or a.get("src")) for a in soup.select('a[href*="/photo/"], img[src*="/photo/"]')]
+    imgs = list(dict.fromkeys([first(soup, 'meta[property="og:image"]')] + imgs))
+    return dict(cf="Mauritius", id=m[2] if m else url, u=url, title=title, tp=k[0], t=k[1],
+                price=price, beds=number(fields.get("Bedroom(s)")) or None, plot_m2=plot or None,
+                living_m2=living or None, town=town, region="", places=(town, title, parts[-1] if parts else ""),
+                lat=None, lon=None, imgs=[i for i in imgs if i], desc=desc)
+
+
 SOURCES = {   # key: (country code, rb, display name, enumerate -> [(url, lastmod, card)], parse detail page)
     "barnes": ("mu", "src:barnes-mu", "BARNES Mauritius", barnes_urls, barnes_page),
+    "seeff": ("mu", "src:seeff-mu", "Seeff Mauritius", seeff_urls, seeff_page),
+    "pamgolding": ("mu", "src:pamgolding-mu", "Pam Golding Properties Mauritius", pg_urls, pg_page),
     "remax-sc": ("sc", "src:remax-sc", "RE/MAX Paradise Seychelles", remax_urls, remax_page),
     "arriva": ("sc", "src:arriva-sc", "Arriva Real Estate Seychelles", arriva_urls, arriva_page),
     "seyprop": ("sc", "src:premium-realty-sc", "Premium Realty Seychelles", seyprop_urls, seyprop_page),
@@ -514,7 +666,7 @@ REMOVALS = {"gone (404)", "not for sale", "commercial"}
 
 def ref_of(key, url):
     """The listing id a portal keeps when it edits a slug."""
-    m = {"barnes": BARNES_AD, "remax-sc": REMAX_AD, "seyprop": SEYPROP_AD}.get(key)
+    m = {"barnes": BARNES_AD, "remax-sc": REMAX_AD, "seyprop": SEYPROP_AD, "pamgolding": PG_AD}.get(key)
     hit = m.match(url) if m else None
     return hit[hit.lastindex] if hit else url
 
