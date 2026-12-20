@@ -18,3 +18,6 @@ venv/
 
 # SuperCasas (Dominican Republic) rentals and unusable ads, skipped for 30 days
 /data/supercasas_do_skip.json
+
+# Mauritius / Seychelles detail pages already read (scripts/indian_ocean_islands.py)
+/data/indian_ocean_islands_cache.json
