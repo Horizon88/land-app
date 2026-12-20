@@ -48,6 +48,7 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
                                             [--max-new N] [--dry-run] [--out PATH]
 """
 import math
+import signal
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.parse
 import urllib.robotparser
@@ -705,36 +706,51 @@ def is_challenge(response):
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
     Once a host blocks (or its robots.txt can't be read) every later request to it raises Blocked unsent."""
-    def __init__(self, timeout=TIMEOUT):
+    def __init__(self, timeout=TIMEOUT, *, deadline=None):
         self.s = requests.Session()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
         self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
-
-    deadline = None
+        self.deadline = deadline
 
     def _wait(self, host, gap):
         dt = self.last.get(host, 0) + gap - time.time()
         if self.deadline is not None:
             remaining = self.deadline - time.monotonic() - max(0, dt)
             if remaining <= 0: raise Blocked("crawl budget exhausted")
-            self.timeout = min(self.timeout, remaining)
         if dt > 0: time.sleep(dt)
         self.last[host] = time.time()
 
-    def _request(self, url, *, robots=False):
-        """Check HTML titles on every hop, including error pages and robots.txt."""
-        response = self.s.get(url, timeout=self.timeout, allow_redirects=False)
-        # The short raw-body scan misses attributes, entities and split words.
-        # Check just title text without parsing every listing or sitemap as HTML.
-        # HTTP 429 already gets a full markup and encoding check in is_challenge.
-        if response.status_code not in (403, 429):
-            for title in re.finditer(r"<title(?:\s[^<>]*)?>([^<]*)", response.text, re.I):
-                if CHALLENGE_TITLE.search(" ".join(html.unescape(title[1]).split())):
-                    if robots:
-                        raise Blocked(f"robots.txt HTTP {response.status_code} challenge")
-                    self.stats[response.status_code] += 1
-                    raise Blocked(f"challenge page (HTTP {response.status_code}) on {url}")
-        return response
+    def _request(self, url):
+        """Bound the entire eager GET, including headers and body, in the CLI's main thread."""
+        if self.deadline is None:
+            return self.s.get(url, timeout=self.timeout, allow_redirects=False)
+        start = time.monotonic()
+        remaining = self.deadline - start
+        if remaining <= 0:
+            raise Blocked("crawl budget exhausted")
+
+        # Requests resets its socket timeout whenever more bytes arrive. An
+        # interval timer also interrupts a trickle inside a single buffered read.
+        def expired(signum, frame):
+            if remaining <= self.timeout:
+                raise Blocked("crawl budget exhausted")
+            raise requests.Timeout("request deadline exceeded")
+
+        timeout = min(remaining, self.timeout)
+        timer, interval = signal.getitimer(signal.ITIMER_REAL)
+        previous = signal.signal(signal.SIGALRM, expired)
+        try:
+            # Don't postpone a shorter alarm already armed by the caller.
+            signal.setitimer(signal.ITIMER_REAL, min(timeout, timer or timeout))
+            response = self.s.get(url, timeout=timeout, allow_redirects=False)
+            if time.monotonic() >= self.deadline:
+                raise Blocked("crawl budget exhausted")
+            return response
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous)
+            if timer:
+                signal.setitimer(signal.ITIMER_REAL, max(1e-6, timer - (time.monotonic() - start)), interval)
 
     def _robots(self, url):
         p = urlparse(url)
@@ -744,7 +760,7 @@ class Fetcher:
             rp = urllib.robotparser.RobotFileParser()
             self._wait(host, MIN_GAP)
             try:
-                r = self._request(f"{p.scheme}://{host}/robots.txt", robots=True)
+                r = self._request(f"{p.scheme}://{host}/robots.txt")
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])

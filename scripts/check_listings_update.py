@@ -22,7 +22,8 @@ class UpdateTest(unittest.TestCase):
 
     def test_failure_cleans_unique_files_and_holds_lock(self):
         paths = set()
-        def fail(cmd, check):
+        def fail(cmd, check, timeout):
+            self.assertGreater(timeout, 0)
             staged = Path(cmd[-1])
             paths.add(staged)
             self.assertEqual(staged.name, "listings.json")
@@ -50,6 +51,16 @@ class UpdateTest(unittest.TestCase):
                     rows.append({"u": "old"})
         self.assertEqual(self.path.read_text(), '[{"u":"new"}]')
         self.assertEqual(list(self.root.iterdir()), [self.path])
+
+    def test_helper_timeout_leaves_inventory_unchanged(self):
+        helper = self.root / "global_distances.py"
+        helper.write_text("import time\ntime.sleep(2)\n")
+        with patch("listings_update.__file__", str(self.root / "listings_update.py")), \
+                patch("listings_update.ENRICH_TIMEOUT", 0.1), self.assertRaises(subprocess.TimeoutExpired):
+            with edit_listings(self.path) as rows:
+                rows.append({"u": "pending"})
+        self.assertEqual(self.path.read_text(), "[]")
+        self.assertEqual(set(self.root.iterdir()), {self.path, helper})
 
     def test_new_plain_file_is_published_only_after_enrichment(self):
         path = self.root / "rows.json"

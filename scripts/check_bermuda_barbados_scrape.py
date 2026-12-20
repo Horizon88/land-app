@@ -2,10 +2,15 @@
 import contextlib
 import io
 import json
+import os
 import runpy
 import shutil
+import subprocess
 import tempfile
+import threading
+import time
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -13,6 +18,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import bermuda_barbados_scrape as b
+import global_distances
 import rank_listings
 import shards
 import tax_tiers
@@ -89,6 +95,43 @@ def site(pages):
     return client
 
 
+@contextlib.contextmanager
+def slow_server(slow_path, delay):
+    """Serve a finite trickle so a broken deadline fails without hanging the suite."""
+    stop = threading.Event()
+    paths = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            paths.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            if self.path != slow_path:
+                self.wfile.write(b"User-agent: *\nAllow: /\n")
+                return
+            for _ in range(24):
+                try:
+                    self.wfile.write(b"x")
+                except ConnectionError:
+                    return
+                if stop.wait(delay):
+                    return
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, \
+            patch.dict(os.environ, no_proxy="127.0.0.1"):
+        thread = threading.Thread(target=server.serve_forever, args=(0.02,))
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}", paths
+        finally:
+            stop.set()
+            server.shutdown()
+            thread.join()
+
+
 class Parse(unittest.TestCase):
     def test_pegs_and_currency_context(self):
         for code, raw, currency, local, usd in (
@@ -122,6 +165,31 @@ class Parse(unittest.TestCase):
         self.assertNotIn("plot_m2", bm(kind="Condo", desc="Within a 50-acre development."))
         self.assertEqual(bb(**{"property-type": "Land"})["m2"], 1115)
         self.assertIsNone(bb(**{"property-type": "Land", "land-area": ""}))
+
+    def test_only_the_offered_parcel_supplies_acreage(self):
+        for desc in ("A building lot within a 50-acre development.", "Adjacent to a 4-acre park.",
+                     "Next to a 4-acre lot.", "The adjoining parcel measures 4 acres.",
+                     "A 1.25-acre lot near a 4-acre park.", "This lot measures 1 to 2 acres."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bm(desc=desc))
+                for kind in ("House", "Villa"):
+                    row = bm(kind=kind, desc=desc)
+                    self.assertFalse({"plot_m2", "ac", "m2"}.intersection(row))
+        for desc in ("This lot measures 1.25 acres.", "Sea views. Lot size: 1.25 acres.",
+                     "This 1.25-acre residential plot has planning permission."):
+            self.assertEqual(bm(desc=desc)["m2"], 5059)
+        self.assertEqual(bm(desc="Adjacent to a 4-acre park.", **{"Lot Size": "800 sqm"})["m2"], 800)
+
+    def test_suspect_living_area_keeps_home_out_of_unit_prices(self):
+        for raw in ("1 m²", "20 sqm", "99,000 sqm"):
+            row = bb(**{"living-area": raw})
+            self.assertEqual((row["beds"], row["usd"], row["plot_m2"]), (4, 680000, 1115))
+            self.assertFalse({"living_m2", "m2", "upm"}.intersection(row))
+            self.assertEqual(rank_listings.area(row), 0)
+            self.assertEqual(rank_listings.comparison(row)[0], row["usd"])
+        for old in (dict(bb(**{"living-area": "100 sqm"}), upm=6800), dict(bb(), upm=6800)):
+            b.merge([old], [bb(**{"living-area": "1 m²"})], TODAY)
+            self.assertFalse({"living_m2", "m2", "upm"}.intersection(old))
 
     def test_no_home_size_from_plot_floor_or_related_ad(self):
         row = bb()
@@ -158,8 +226,28 @@ class Parse(unittest.TestCase):
             self.assertIsNone(bm(kind=kind))
             self.assertIsNone(bb(**{"property-type": kind}))
 
+    def test_stale_bermuda_card_cannot_override_detail_heading(self):
+        for heading in ("SOLD - Land For Sale in Paget", "Land For Sale in Paget - Under Offer",
+                        "Land For Sale in Paget - Under\n Offer",
+                        "Pending - Land For Sale in Paget", "Commercial Land For Sale in Paget"):
+            page = bm_page().replace("Land For Sale in Paget", heading)
+            client = site({BM: soup(page)})
+            self.assertIsNone(b.detail("bm", BM, soup(bm_card()), client), heading)
+            client.get.assert_called_once_with(BM)
+
 
 class Crawl(unittest.TestCase):
+    def test_deadline_interrupts_trickling_robots_and_page_bodies(self):
+        for path in ("/robots.txt", "/page"):
+            with self.subTest(path=path), slow_server(path, 0.08) as (origin, paths), \
+                    patch("pacific_tax_haven.MIN_GAP", 0):
+                start = time.monotonic()
+                client = b.robots_fetcher(start + 0.25)
+                with client.s, self.assertRaisesRegex(b.Blocked, "crawl budget exhausted"):
+                    client.get_bytes(origin + "/page")
+                self.assertLess(time.monotonic() - start, 0.8)
+                self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", "/page"])
+
     def test_examined_limit_and_no_promos(self):
         client = site({b.INDEX["land"]: index("bm", bm_card(price="POA") + bm_card(BM + "_2")),
                        b.INDEX["bb"]: index("bb", bb_card("https://example.org/for-sale/ad") + bb_card()),
@@ -225,6 +313,20 @@ class Crawl(unittest.TestCase):
 
 
 class Publication(unittest.TestCase):
+    def test_stalled_cold_cache_download_leaves_no_partial_file(self):
+        with tempfile.TemporaryDirectory() as cache, slow_server("/stall", 1) as (origin, paths), \
+                patch.object(global_distances, "CACHE", cache), patch.object(global_distances, "DOWNLOAD_TIMEOUT", 0.25):
+            start = time.monotonic()
+            with self.assertRaises(subprocess.CalledProcessError) as caught:
+                global_distances.fetch(origin + "/stall", "coast.geojson")
+            self.assertEqual(caught.exception.returncode, 28)  # curl transfer timeout
+            self.assertLess(time.monotonic() - start, 1.5)
+            self.assertEqual(list(Path(cache).iterdir()), [])
+            path = global_distances.fetch(origin + "/retry", "coast.geojson")
+            self.assertEqual(Path(path).read_bytes(), b"User-agent: *\nAllow: /\n")
+            self.assertEqual(global_distances.fetch(origin + "/stall", "coast.geojson"), path)
+            self.assertEqual(paths, ["/stall", "/retry"])
+
     def test_idempotent_upsert_without_absence_pruning(self):
         old = dict(bm(), first_seen="2026-10-11", perks=["views"], view_deg=90, rb=b.RB["bm"] + "+view",
                    upm=1, r=88, code="BM-123456")
@@ -289,7 +391,8 @@ class Publication(unittest.TestCase):
             store.save([dict(bm(), lat=0, lon=0, u=BM + "bad", source_id="18")])
             with patch("subprocess.run"):  # skip the global dataset downloads
                 apt = dict(bm(kind="Condo", **{"Living Area": "120 sqm"}), source_id="99", u=BM + "99")
-                self.assertEqual(b.upsert(store.legacy, [bm(), bb(), apt]), (3, 0))
+                villa = bb(**{"living-area": "1 m²"})
+                self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt]), (3, 0))
                 before = store.manifest()["countries"]["Barbados"]
                 b.upsert(store.legacy, [bm()])
                 self.assertEqual(store.manifest()["countries"]["Barbados"], before)

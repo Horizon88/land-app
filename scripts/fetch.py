@@ -61,9 +61,7 @@ def robots_fetcher(deadline=None):
         from .pacific_tax_haven import Fetcher
     else:
         from pacific_tax_haven import Fetcher
-    client = Fetcher()
-    client.deadline = deadline
-    return client
+    return Fetcher(deadline=deadline)
 
 
 def _curl(url: str, timeout: int = 18, proxy: str | None = None) -> tuple[int, str]:

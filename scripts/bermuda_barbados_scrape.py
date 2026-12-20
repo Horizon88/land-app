@@ -59,9 +59,24 @@ CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM"
 SIZE = re.compile(rf"{NUMBER}\s*(?:sq\.?\s*ft\.?|square feet|ft²|sq\.?\s*m|sqm|m²|acres?)", re.I)
 
 
-# A quoted range, a fraction or acreage of an adjoining plot is not a lot size.
+# Only accept a single measurement with the parcel as the subject. Nearby
+# parks, surrounding developments and adjoining lots can also quote acreage.
 ACRES = re.compile(rf"(?<![\w.,/])({NUMBER})\s*-?\s*acres?\b", re.I)
-AMBIGUOUS = re.compile(r"(?:\d\s*(?:to|[-–/])|\b(?:over|under|nearly|adjoining|adjacent|another))\s*$", re.I)
+PARCEL = r"(?:lot|plot|parcel)"
+LOT_DESCRIPTION = re.compile(
+    rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{ACRES.pattern}\s+(?:building |residential )?{PARCEL}\b",
+    re.I)
+LOT_MEASURE = re.compile(
+    rf"(?:^|[.!?]\s+)(?:(?:this |the )?{PARCEL} (?:measures|comprises|is)|"
+    rf"(?:lot size|land area)\s*[:\-]|(?:this |the )?(?:house|home|villa) sits on)\s*"
+    rf"{ACRES.pattern}(?: of land)?(?=[.,;!]|$)", re.I)
+
+
+def described_lot(desc):
+    if len(ACRES.findall(desc)) == 1:
+        match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
+        if match:
+            return size(match[1] + " acres")
 
 
 def price(code, raw):
@@ -86,6 +101,7 @@ def size(raw):
 
 
 def sale_title(title):
+    title = " ".join((title or "").split())
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not COMMERCIAL_TITLE.search(title))
 
@@ -121,12 +137,13 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     else:
         # Ranking falls back to m2 for homes. Neither a gross floor area
         # nor an unspecified property size establishes usable living space.
-        for key, value in (("living_m2", living), ("construction_m2", construction),
-                           ("floor_m2", floor), ("property_m2", unqualified)):
+        for key, value in (("construction_m2", construction), ("floor_m2", floor),
+                           ("property_m2", unqualified)):
             if value and 1 <= value < 100_000:
                 row[key] = value
-        if "living_m2" in row:
-            row["m2"] = living
+        # Screen out placeholders and unit mistakes while keeping the home.
+        if living and max(15, 8 * (row["beds"] or 0)) <= living <= 5_000:
+            row.update(living_m2=living, m2=living)
     return row
 
 
@@ -137,8 +154,9 @@ def bermuda(soup, url, card):
     parish, _, country = attrs.get("Location", "").rpartition(", ")
     ref = card.select_one('input[name="compare"][value]')
     ask = price("bm", text(soup.select_one(".price span")))
+    heading = text(soup.select_one(".title h2"))
     if (not ref or not ref["value"].isdigit() or not attrs.get("Property Reference", "").endswith("#" + ref["value"])
-            or country != "Bermuda" or "For Sale in " not in text(soup.select_one(".title h2"))
+            or country != "Bermuda" or "For Sale in " not in heading or not sale_title(heading)
             or ask != price("bm", text(card.select_one(".price")))):
         return None
     title = text(soup.select_one(".title + .location"))
@@ -147,11 +165,7 @@ def bermuda(soup, url, card):
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
     lot = size(attrs.get("Lot Size") or attrs.get("Land Area"))
     if not lot and kind in ("Land", "House", "Villa"):
-        # Land descriptions also give the floor area of proposed buildings.
-        # Accept only a single acreage, never arbitrary square footage.
-        acres = list(ACRES.finditer(desc))
-        if len(acres) == 1 and not AMBIGUOUS.search(desc[:acres[0].start()]):
-            lot = size(acres[0][1] + " acres")
+        lot = described_lot(desc)
     image = soup.select_one('meta[property="og:image"]')
     return listing("bm", url, ref["value"], title, kind, parish, pin, ask, attrs.get("Bedrooms", ""),
                    image.get("content", "") if image else "", desc, lot=lot,
@@ -301,7 +315,7 @@ def merge(rows, fresh, today=None):
         item["first_seen"] = old.get("first_seen") or today
         skip = {"loc_src", "living_m2", "plot_m2", "construction_m2", "floor_m2", "property_m2",
                 "m2", "ac", "area_est", "poa"}
-        if any(old.get(k) != item.get(k) for k in ("tp", "usd", "m2")):
+        if not item.get("m2") or any(old.get(k) != item.get(k) for k in ("tp", "usd", "m2")):
             skip.add("upm")
         if old.get("u") != row["u"]:
             skip.add("code")
