@@ -1,0 +1,354 @@
+"""For-sale homes and lots on propertyskipper (Bermuda) and Barbados Property Search.
+
+python scripts/bermuda_barbados_scrape.py --limit 10 --max-minutes 2 --out /tmp/sample.json
+python scripts/bermuda_barbados_scrape.py --countries bm,bb --max-minutes 30
+
+Alternate public sale indexes under one robots-aware crawl deadline. --limit
+counts unique ads examined per country including rejections. Skip POA, rentals,
+unavailable and commercial ads. Only upsert fetched rows, never prune absences.
+"""
+import argparse
+import datetime
+import math
+import re
+import time
+from collections import Counter
+from urllib.parse import unquote, urljoin
+
+import requests
+
+if __package__:
+    from .fetch import robots_fetcher
+    from .listings_update import edit_listings
+    from .pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, PATH, area_m2, blurb, for_sale, text
+    from .view_fields import TOWN_PIN
+else:
+    from fetch import robots_fetcher
+    from listings_update import edit_listings
+    from pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, PATH, area_m2, blurb, for_sale, text
+    from view_fields import TOWN_PIN
+
+COUNTRIES = {"bm": "Bermuda", "bb": "Barbados"}
+SOURCES = {"bm": "propertyskipper", "bb": "Barbados Property Search"}
+RB = {"bm": "src:propertyskipper-bm", "bb": "src:barbadospropertysearch-bb"}
+BOX = {"bm": (32.23, 32.40, -64.90, -64.63), "bb": (13.03, 13.35, -59.66, -59.40)}
+BM = "https://www.propertyskipper.com"
+BB = "https://www.barbadospropertysearch.com"
+FEEDS = {"bm": ("land", "residential"), "bb": ("bb",)}
+INDEX = {"land": BM + "/properties/all/tender_type/sale/property_type/land",
+         "residential": BM + "/properties/all/tender_type/sale/property_type/residential",
+         "bb": BB + "/for-sale"}
+LINK = {"bm": re.compile(re.escape(BM) + r"/property/[a-zA-Z0-9_-]+"),
+        "bb": re.compile(re.escape(BB) + r"/for-sale/(?:[a-zA-Z0-9_.~-]|%[0-9a-fA-F]{2})+")}
+# propertyskipper's geo.position is the same site-wide pin, including on
+# search pages. Only use #map-display, or a marked approximate parish centre.
+PARISHES = {
+    "City of Hamilton": (32.294, -64.782), "Devonshire": (32.305, -64.755),
+    "Hamilton Parish": (32.337, -64.727), "Paget": (32.282, -64.777),
+    "Pembroke": (32.300, -64.795), "Sandys": (32.298, -64.868),
+    "Smith's": (32.318, -64.733), "Southampton": (32.254, -64.837),
+    "St. Georges": (32.380, -64.678), "Warwick": (32.266, -64.808),
+}
+TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
+         "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
+EXCLUDE = re.compile(r"\b(?:under offer|reserved|pending|sale agreed|withdrawn|off market|"
+                     r"fractional|timeshare|POA|POR|price on (?:request|application))\b", re.I)
+NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+PRICE = re.compile(rf"(?:(USD?|BMD?|BBD|BDS)\s*)?\$?\s*({NUMBER})\s*(USD?|BMD|BBD|BDS)?", re.I)
+CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM": "BMD"}
+SIZE = re.compile(rf"{NUMBER}\s*(?:sq\.?\s*ft\.?|square feet|ft²|sq\.?\s*m|sqm|m²|acres?)", re.I)
+
+
+# A quoted range, a fraction or acreage of an adjoining plot is not a lot size.
+ACRES = re.compile(rf"(?<![\w.,/])({NUMBER})\s*-?\s*acres?\b", re.I)
+AMBIGUOUS = re.compile(r"(?:\d\s*(?:to|[-–/])|\b(?:over|under|nearly|adjoining|adjacent|another))\s*$", re.I)
+
+
+def price(code, raw):
+    """Whole USD asks. Only propertyskipper specifies a default for bare dollars."""
+    match = PRICE.fullmatch((raw or "").strip().upper())
+    if not match or (match[1] and match[3]):
+        return None
+    cur = CUR.get(match[1] or match[3])
+    if not cur and code == "bm" and raw.strip().startswith("$"):
+        cur = "BMD"
+    if cur not in ("USD", "BMD" if code == "bm" else "BBD"):
+        return None
+    amount = float(match[2].replace(",", ""))
+    usd = amount / 2 if cur == "BBD" else amount
+    if 10_000 <= usd <= 500_000_000:
+        return dict(cur=cur, lp=match[2].replace(",", ""), usd=round(usd))
+
+
+def size(raw):
+    if SIZE.fullmatch(raw or ""):
+        return area_m2(raw)
+
+
+def sale_title(title):
+    return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
+            and not COMMERCIAL_TITLE.search(title))
+
+
+def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
+            lot=None, living=None, construction=None, floor=None, unqualified=None):
+    tp = TYPES.get(kind)
+    if not ask or not ref or not tp or not parish or not sale_title(title):
+        return None
+    point = PARISHES.get(parish) if pin is None and code == "bm" else pin
+    if not point or len(point) != 2:
+        return None
+    try:
+        lat, lon = map(float, point)
+    except (ValueError, TypeError):
+        return None
+    south, north, west, east = BOX[code]
+    if not (south <= lat <= north and west <= lon <= east):
+        return None
+    row = dict(cf=COUNTRIES[code], rg=parish[:40], a=parish[:40], tp=tp, t=tp, u=url,
+               name=title[:140], desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
+               r=50, rb=RB[code], source=SOURCES[code], source_id=ref, perks=[], **ask,
+               imgs=[image] if image.startswith("https://") else [],
+               beds=int(beds) if tp != "land" and re.fullmatch(r"[1-9]\d?", beds) else None)
+    if pin is None:
+        row["loc_src"] = TOWN_PIN
+    if lot and 1 <= lot < 1e8:
+        row.update(plot_m2=lot, ac=round(lot / 4046.86, 3))
+    if tp == "land":
+        if not row.get("plot_m2"):
+            return None
+        row["m2"] = lot
+    else:
+        # Ranking falls back to m2 for homes. Neither a gross floor area
+        # nor an unspecified property size establishes usable living space.
+        for key, value in (("living_m2", living), ("construction_m2", construction),
+                           ("floor_m2", floor), ("property_m2", unqualified)):
+            if value and 1 <= value < 100_000:
+                row[key] = value
+        if "living_m2" in row:
+            row["m2"] = living
+    return row
+
+
+def bermuda(soup, url, card):
+    attrs = {text(label).rstrip(":"): text(label.find_parent(class_="row").select_one(".data-data"))
+             for label in soup.select(".block.detail .attribute .data-label")}
+    kind = attrs.get("Type")
+    parish, _, country = attrs.get("Location", "").rpartition(", ")
+    ref = card.select_one('input[name="compare"][value]')
+    ask = price("bm", text(soup.select_one(".price span")))
+    if (not ref or not ref["value"].isdigit() or not attrs.get("Property Reference", "").endswith("#" + ref["value"])
+            or country != "Bermuda" or "For Sale in " not in text(soup.select_one(".title h2"))
+            or ask != price("bm", text(card.select_one(".price")))):
+        return None
+    title = text(soup.select_one(".title + .location"))
+    desc = text(soup.select_one(".block.detail .description p"))
+    marker = soup.select_one("#map-display")
+    pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
+    lot = size(attrs.get("Lot Size") or attrs.get("Land Area"))
+    if not lot and kind in ("Land", "House", "Villa"):
+        # Land descriptions also give the floor area of proposed buildings.
+        # Accept only a single acreage, never arbitrary square footage.
+        acres = list(ACRES.finditer(desc))
+        if len(acres) == 1 and not AMBIGUOUS.search(desc[:acres[0].start()]):
+            lot = size(acres[0][1] + " acres")
+    image = soup.select_one('meta[property="og:image"]')
+    return listing("bm", url, ref["value"], title, kind, parish, pin, ask, attrs.get("Bedrooms", ""),
+                   image.get("content", "") if image else "", desc, lot=lot,
+                   living=size(attrs.get("Living Area")), construction=size(attrs.get("Construction Area")),
+                   floor=size(attrs.get("Floor Area")), unqualified=size(attrs.get("Property Size")))
+
+
+def barbados(soup, url, card):
+    node = soup.select_one(".node-property-for-sale.view-mode-full.status_live")
+    canonical = soup.select_one('link[rel="canonical"][href]')
+    short = soup.select_one('link[rel="shortlink"][href]')
+    ref = short and re.fullmatch(re.escape(BB) + r"/node/(\d+)", short["href"])
+    if not node or not canonical or unquote(canonical["href"]) != unquote(url) or not ref:
+        return None
+
+    def field(name):
+        return text(node.select_one(".field-name-field-" + name + " .field-item"))
+
+    if (field("property-status") != "live" or text(node.select_one(".field-name-listing-type-ds-")) != "sale"
+            or node.select_one(".field-name-old-listing-ds-")):
+        return None
+    ask = price("bb", text(node.select_one(".field-name-sale-price .field-item")))
+    parish, _, country = text(node.select_one(".field-name-location-ds-")).rpartition(", ")
+    geo = soup.select_one('meta[name="geo.position"][content]')
+    if country != "Barbados" or not geo or ask != price("bb", text(card.select_one(".field-name-sale-price"))):
+        return None
+    image = soup.select_one('meta[property="og:image"]')
+    return listing("bb", url, ref[1], text(node.select_one(".field-name-title")), field("property-type"),
+                   parish, geo["content"].split(","), ask, field("bedrooms"),
+                   image.get("content", "") if image else "", text(node.select_one(".field-name-body")),
+                   lot=size(field("land-area")), living=size(field("living-area")),
+                   construction=size(field("construction-area")), floor=size(field("floor-area")),
+                   unqualified=size(field("property-size")))
+
+
+def page_url(feed, page):
+    suffix = f"?page={page}" if feed == "bb" else f"/rec/{10 * page}"
+    return INDEX[feed] + (suffix if page else "")
+
+
+def cards(code, feed, fetch):
+    """Follow only advertised next pages, excluding promos, sidebars and related ads."""
+    page, seen = 0, set()
+    while True:
+        soup = fetch.get(page_url(feed, page))
+        if not soup or f"for sale in {COUNTRIES[code].lower()}" not in text(soup.h1).lower():
+            raise ValueError("missing sale index")
+        if code == "bm":
+            items, link = soup.select(".search-list .item"), "a.p-detail[href]"
+        else:
+            items, link = soup.select("#content .view-properties .node-property-for-sale"), "h5 a[href]"
+        before = len(seen)
+        for card in items:
+            anchor = card.select_one(link)
+            url = urljoin(INDEX[feed], anchor["href"]) if anchor else ""
+            if not LINK[code].fullmatch(url) or url in seen:
+                continue
+            seen.add(url)
+            yield url, card
+        if len(seen) == before:
+            raise ValueError("empty or repeated results")
+        page += 1
+        if not any(urljoin(INDEX[feed], a["href"]) == page_url(feed, page) for a in soup.select("a[href]")):
+            return
+
+
+def detail(code, url, card, fetch):
+    if code == "bb":
+        if "status_live" not in card.get("class", []) or card.select_one(".field-name-old-listing-ds-"):
+            return None
+        title, amount = text(card.h5), text(card.select_one(".field-name-sale-price"))
+    else:
+        title, amount = text(card.h4), text(card.select_one(".price"))
+    if not price(code, amount) or not sale_title(title):
+        return None
+    soup = fetch.get(url)
+    if soup:
+        return barbados(soup, url, card) if code == "bb" else bermuda(soup, url, card)
+
+
+def crawl(codes, limit, fetch):
+    feeds = {(code, feed): cards(code, feed, fetch) for code in codes for feed in FEEDS[code]}
+    seen = {code: set() for code in codes}
+    found, errors = {}, Counter()
+    while feeds:
+        for code, feed in list(feeds):
+            if (code, feed) not in feeds:
+                continue
+            if len(seen[code]) == limit:
+                del feeds[code, feed]
+                continue
+            try:
+                url, card = next(feeds[code, feed])
+                if url in seen[code]:
+                    continue
+                seen[code].add(url)
+                try:
+                    row = detail(code, url, card, fetch)
+                except (requests.RequestException, ValueError, AttributeError, OverflowError) as exc:
+                    errors[code] += 1
+                    print(url, exc, flush=True)
+                    continue
+                if row:
+                    found.setdefault((code, row["source_id"]), row)
+            except StopIteration:
+                del feeds[code, feed]
+            except (Blocked, requests.RequestException, ValueError) as exc:
+                if isinstance(exc, Blocked) and str(exc) == "crawl budget exhausted":
+                    print("Crawl deadline reached")
+                    return list(found.values()), errors
+                print(feed, "stopped:", exc, flush=True)
+                errors[code] += 1
+                del feeds[code, feed]
+                if isinstance(exc, Blocked):
+                    for sibling in FEEDS[code]:
+                        feeds.pop((code, sibling), None)
+    for code in codes:
+        print(COUNTRIES[code], len(seen[code]), "examined")
+    return list(found.values()), errors
+
+
+def merge(rows, fresh, today=None):
+    """Keep other sources, absent ads, first-seen dates and compatible enrichment."""
+    today = today or datetime.date.today().isoformat()
+    held = {(r.get("cf"), r["source_id"]): r for r in rows
+            if r.get("source_id") and (r.get("rb") or "").split("+")[0] in RB.values()}
+    urls = {r.get("u"): r for r in rows}
+    added = updated = 0
+    for row in fresh:
+        code = next((c for c in COUNTRIES if COUNTRIES[c] == row.get("cf")), None)
+        if (not code or row.get("rb") != RB[code] or not LINK[code].fullmatch(row.get("u") or "")
+                or not row.get("source_id")):
+            continue
+        key = row["cf"], row["source_id"]
+        old = held.get(key)
+        if row["u"] in urls and urls[row["u"]] is not old:
+            continue
+        item = dict(row, last_seen=today)
+        if old is None:
+            item["first_seen"] = today
+            rows.append(item)
+            held[key] = urls[item["u"]] = item
+            added += 1
+            continue
+        if (old.get("rb") or "").split("+")[0] != row["rb"]:
+            continue
+        item["first_seen"] = old.get("first_seen") or today
+        skip = {"loc_src", "living_m2", "plot_m2", "construction_m2", "floor_m2", "property_m2",
+                "m2", "ac", "area_est", "poa"}
+        if any(old.get(k) != item.get(k) for k in ("tp", "usd", "m2")):
+            skip.add("upm")
+        if old.get("u") != row["u"]:
+            skip.add("code")
+        if any(old.get(k) != item.get(k) for k in ("lat", "lon", "loc_src")):
+            skip.update(CARRY)
+        for k, v in old.items():
+            if k not in skip and (k not in item or k in ("r", "rb", "perks") or
+                                  (k in ("desc", "imgs") and not item[k])):
+                item[k] = v
+        if old != item:
+            urls.pop(old.get("u"), None)
+            old.clear()
+            old.update(item)
+            urls[item["u"]] = old
+            updated += 1
+    return added, updated
+
+
+def upsert(path, fresh):
+    with edit_listings(path, sorted({row["cf"] for row in fresh}), create=True) as rows:
+        return merge(rows, fresh)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--countries", default="bm,bb", help="comma-separated codes or names")
+    ap.add_argument("--max-minutes", type=float, default=30)
+    ap.add_argument("--limit", type=int, help="maximum unique ads examined per country")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--out", default=PATH, help="listings.json in a shard store or a plain JSON array")
+    args = ap.parse_args(argv)
+    aliases = {v.lower(): k for k, v in COUNTRIES.items()}
+    codes = list(dict.fromkeys(aliases.get(k.strip(), k.strip()) for k in args.countries.lower().split(",")))
+    if set(codes) - COUNTRIES.keys():
+        ap.error("choose bm (Bermuda) and/or bb (Barbados)")
+    if not 0 < args.max_minutes * 60 < math.inf or (args.limit is not None and args.limit < 1):
+        ap.error("budgets must be positive and finite")
+    fetch = robots_fetcher(time.monotonic() + args.max_minutes * 60)
+    fresh, errors = crawl(codes, args.limit, fetch)
+    print("HTTP statuses:", dict(fetch.stats), "errors:", dict(errors))
+    for code in codes:
+        group = [r for r in fresh if r["cf"] == COUNTRIES[code]]
+        print(COUNTRIES[code], len(group), dict(Counter(r["tp"] for r in group)))
+    if fresh and not args.dry_run:
+        print("added, updated:", upsert(args.out, fresh))
+    return int(bool(errors) or not fresh)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

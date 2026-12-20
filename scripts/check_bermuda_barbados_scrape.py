@@ -1,0 +1,312 @@
+"""Offline checks: python scripts/check_bermuda_barbados_scrape.py"""
+import contextlib
+import io
+import json
+import runpy
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import requests
+from bs4 import BeautifulSoup
+
+import bermuda_barbados_scrape as b
+import rank_listings
+import shards
+import tax_tiers
+
+BM = b.BM + "/property/agent_17_bay"
+BB = b.BB + "/for-sale/bay"
+TODAY = "2026-12-21"
+
+
+def soup(body):
+    return BeautifulSoup(body, "html.parser")
+
+
+def bm_card(url=BM, price="$1,200,000"):
+    return f"""<div class="item"><h4>Land in Paget, Bermuda</h4><li class="price">{price}</li>
+    <input name="compare" value="17"><a class="p-detail" href="{url}">Details</a></div>"""
+
+
+def bm_page(kind="Land", parish="Paget", price="$1,200,000", desc="A 1.25-acre lot. Plans for 5,000 sq. ft.",
+            pin='<div id="map-display" data-lat="32.28134" data-lng="-64.77771"></div>', **attrs):
+    fields = {"Property Reference": "agent_17 - #17", "Location": parish + ", Bermuda", "Type": kind,
+              "Bedrooms": "3", **attrs}
+    rows = "".join(f'<div class="row"><div class="data-label">{k}:</div><div class="data-data">{v}</div></div>'
+                   for k, v in fields.items())
+    return f"""<meta name="geo.position" content="32.31121925;-64.79187012">
+    <div class="title"><h2>{kind} For Sale in {parish}</h2></div><div class="location">Bay, {parish}</div>
+    <div class="price"><span>{price}</span></div><div class="block detail"><div class="attribute">{rows}</div>
+    <div class="description"><p>{desc}</p></div></div>{pin}"""
+
+
+def bb_card(url=BB, price="$680,000 US"):
+    return f"""<div class="node-property-for-sale status_live"><h5><a href="{url}">Bay</a></h5>
+    <div class="field-name-sale-price">{price}</div></div>"""
+
+
+def bb_page(price="$680,000 US", pin="13.135,-59.598", **changes):
+    fields = {"property-status": "live", "property-type": "Villa", "bedrooms": "4", "land-area": "12,000sq. ft",
+              "floor-area": "3,000sq. ft", **changes}
+    rows = "".join(f'<div class="field-name-field-{k}"><div class="field-item">{v}</div></div>'
+                   for k, v in fields.items())
+    return f"""<link rel="shortlink" href="{b.BB}/node/17"><link rel="canonical" href="{BB}">
+    <meta name="geo.position" content="{pin}"><meta property="og:image" content="https://example.org/bay.jpg">
+    <div class="node-property-for-sale view-mode-full status_live">
+    <div class="field-name-title">Bay</div><div class="field-name-location-ds-">Saint James, Barbados</div>
+    <div class="field-name-listing-type-ds-">sale</div>
+    <div class="field-name-sale-price"><span class="field-item">{price}</span></div>{rows}
+    <div class="field-name-body">Sea view. Call 555-1234.</div></div>
+    <div class="node-property-for-sale"><div class="field-name-field-living-area">
+    <div class="field-item">6,000sq. ft</div></div></div>"""
+
+
+def bm(**kwargs):
+    return b.bermuda(soup(bm_page(**kwargs)), BM, soup(bm_card()))
+
+
+def bb(**kwargs):
+    return b.barbados(soup(bb_page(**kwargs)), BB, soup(bb_card()))
+
+
+def index(code, body):
+    if code == "bm":
+        return soup(f'<h1>Land for Sale in Bermuda</h1><div class="search-list">{body}</div>')
+    return soup(f'<h1>Real Estate For Sale in Barbados</h1><div id="content"><div class="view-properties">{body}</div></div>')
+
+
+def site(pages):
+    def get(url):
+        response = pages[url]
+        if isinstance(response, Exception):
+            raise response
+        return response
+    client = Mock(stats={})
+    client.get.side_effect = get
+    return client
+
+
+class Parse(unittest.TestCase):
+    def test_pegs_and_currency_context(self):
+        for code, raw, currency, local, usd in (
+            ("bm", "$125,000", "BMD", "125000", 125000), ("bm", "BMD $120000", "BMD", "120000", 120000),
+            ("bb", "BDS$ 500,000", "BBD", "500000", 250000), ("bb", "$500000 BBD", "BBD", "500000", 250000),
+            ("bb", "$250,000 US", "USD", "250000", 250000), ("bm", "US$ 250,000", "USD", "250000", 250000)):
+            self.assertEqual(b.price(code, raw), dict(cur=currency, lp=local, usd=usd))
+        raw = "BBD$1,360,000"
+        row = b.barbados(soup(bb_page(price=raw)), BB, soup(bb_card(price=raw)))
+        self.assertEqual((row["cur"], row["usd"]), ("BBD", 680000))
+
+    def test_no_price_inference(self):
+        for raw in (None, "", "POA", "$0 US", "Price on request", "US$1", "€50,000", "CAD$700,000",
+                    "$600,000 US per week", "US$300,000-$500,000", "100000", "$50,00 US", "USD 500000001"):
+            for code in b.COUNTRIES:
+                self.assertIsNone(b.price(code, raw), raw)
+        self.assertIsNone(b.price("bb", "$300,000"))
+        self.assertIsNone(b.price("bb", "BMD 300000"))
+        self.assertIsNone(b.price("bm", "BBD 300000"))
+        self.assertIsNone(bb(price="POA"))
+        self.assertIsNone(bm(price="Under Offer"))
+
+    def test_lot_and_unbuilt_plans(self):
+        row = bm()
+        self.assertEqual((row["tp"], row["m2"], row["plot_m2"], row["ac"]), ("land", 5059, 5059, 1.25))
+        self.assertIsNone(row["beds"])
+        self.assertNotIn("living_m2", row)
+        for desc in ("Plans for 5,000 sq. ft.", "Two lots: 1.1 acres and 2.3 acres",
+                     "Lots of 1-2 acres", "Adjoining 4-acre plot", "Over 3 acres", ""):
+            self.assertIsNone(bm(desc=desc))
+        self.assertNotIn("plot_m2", bm(kind="Condo", desc="Within a 50-acre development."))
+        self.assertEqual(bb(**{"property-type": "Land"})["m2"], 1115)
+        self.assertIsNone(bb(**{"property-type": "Land", "land-area": ""}))
+
+    def test_no_home_size_from_plot_floor_or_related_ad(self):
+        row = bb()
+        self.assertEqual((row["tp"], row["floor_m2"], row["plot_m2"], row["beds"]), ("villa", 279, 1115, 4))
+        self.assertEqual(rank_listings.area(row), 0)
+        self.assertNotIn("555", row["desc"])
+        row = bb(**{"construction-area": "400 sqm", "property-size": "600 m²", "living-area": "2,000 sq. ft."})
+        self.assertEqual((row["construction_m2"], row["property_m2"], row["living_m2"], row["m2"]),
+                         (400, 600, 186, 186))
+        row = bm(kind="House", **{"Property Size": "1,950 sq ft", "Construction Area": "2,100 sq ft"})
+        self.assertEqual((row["property_m2"], row["construction_m2"]), (181, 195))
+        self.assertFalse({"m2", "living_m2"}.intersection(row))
+        for raw in ("-500 sqm", "1,20 sqm", "0 sqm", "500", "500-800 sq ft", "500 sq ft extra"):
+            self.assertNotIn("floor_m2", bb(**{"floor-area": raw}))
+
+    def test_listing_pin_or_marked_parish_only(self):
+        self.assertEqual(bm()["lat"], 32.28134)
+        row = bm(pin="")
+        self.assertEqual((row["lat"], row["lon"]), b.PARISHES["Paget"])
+        self.assertEqual(row["loc_src"], b.TOWN_PIN)
+        self.assertIsNone(bm(pin="", parish="Unknown"))
+        self.assertIsNone(bm(pin='<div id="map-display" data-lat="13" data-lng="-59"></div>'))
+        for pin in ("", "NaN,-59.5", "13.1,inf", "bad,number", "32.27,-64.77", "13.1,59.5", "13,-59,0"):
+            self.assertIsNone(bb(pin=pin))
+
+    def test_sale_identity_status_and_scope(self):
+        for before, after in (("For Sale", "For Rent"), ("#17", "#18"), ("Paget, Bermuda", "Paget, Canada"),
+                              ("Bay,", "Sold,"), ("$1,200,000", "$1,250,000")):
+            self.assertIsNone(b.bermuda(soup(bm_page().replace(before, after)), BM, soup(bm_card())))
+        for before, after in ((BB, BB + "-other"), (">sale<", ">rent<"), (">live<", ">sold<"),
+                              (">Bay<", ">Withdrawn<"), ("Barbados", "Grenada"), ("$680,000", "$685,000")):
+            self.assertIsNone(b.barbados(soup(bb_page().replace(before, after)), BB, soup(bb_card())))
+        for kind in ("Commercial", "Fractional Condo", "Hotel Residence", ""):
+            self.assertIsNone(bm(kind=kind))
+            self.assertIsNone(bb(**{"property-type": kind}))
+
+
+class Crawl(unittest.TestCase):
+    def test_examined_limit_and_no_promos(self):
+        client = site({b.INDEX["land"]: index("bm", bm_card(price="POA") + bm_card(BM + "_2")),
+                       b.INDEX["bb"]: index("bb", bb_card("https://example.org/for-sale/ad") + bb_card()),
+                       BB: soup(bb_page())})
+        rows, errors = b.crawl(["bm", "bb"], 1, client)
+        self.assertEqual((rows, errors), ([bb()], {}))
+        self.assertEqual(client.get.call_count, 3)
+
+    def test_follow_advertised_pages_once(self):
+        for feed, code, url, card, suffix in (("land", "bm", BM, bm_card, "/rec/10"),
+                                               ("bb", "bb", BB, bb_card, "?page=1")):
+            first = b.INDEX[feed]
+            link = f'<a href="{first + suffix}">More</a>'
+            client = site({first: index(code, card() + card() + link),
+                           first + suffix: index(code, card() + card(url + "2"))})
+            self.assertEqual([u for u, _ in b.cards(code, feed, client)], [url, url + "2"])
+            client = site({first: index(code, card() + link), first + suffix: index(code, card())})
+            with self.assertRaisesRegex(ValueError, "repeated"):
+                list(b.cards(code, feed, client))
+
+    def test_deadline_and_partial_failure(self):
+        for exc in (b.Blocked("crawl budget exhausted"), b.Blocked("HTTP 403"), requests.Timeout(), None):
+            client = site({b.INDEX["land"]: index("bm", bm_card()), BM: soup(bm_page()),
+                           b.INDEX["residential"]: index("bm", bm_card()),
+                           b.INDEX["bb"]: index("bb", bb_card()), BB: exc})
+            rows, errors = b.crawl(["bm", "bb"], 1, client)
+            self.assertEqual(rows, [bm()])
+            self.assertEqual(bool(errors), exc is not None and "budget" not in str(exc))
+
+    def test_direct_client_honours_robots_and_stops_on_block(self):
+        def response(status, body):
+            r = requests.Response()
+            r.status_code, r._content = status, body.encode()
+            return r
+
+        for rules, reply in (("Disallow: /properties", None), ("", response(403, "no")),
+                             ("", response(429, "slow down")), ("", response(200, "<title>Just a moment...</title>"))):
+            f = b.robots_fetcher()
+            pages = [response(200, "User-agent: *\n" + rules)]
+            if reply is not None:
+                pages.append(reply)
+            with patch.object(f.s, "get", side_effect=pages) as get, patch("time.sleep"), patch("fetch.fetch") as fallback:
+                rows, errors = b.crawl(["bm"], None, f)
+                self.assertEqual((rows, errors), ([], {"bm": 1}))
+                self.assertEqual(get.call_count, len(pages))
+                self.assertEqual(get.call_args_list[0].args[0], b.BM + "/robots.txt")
+                fallback.assert_not_called()
+
+    def test_cli_budgets_and_dry_run(self):
+        with contextlib.redirect_stderr(io.StringIO()), patch.object(b, "robots_fetcher") as factory:
+            for args in (["--limit", "0"], ["--limit", "-1"], ["--countries", "xx"], ["--max-minutes", "nan"],
+                         ["--max-minutes", "inf"], ["--max-minutes", "0"]):
+                with self.assertRaises(SystemExit):
+                    b.main(args)
+            factory.assert_not_called()
+            factory.return_value = site({b.INDEX["bb"]: index("bb", bb_card()), BB: soup(bb_page())})
+            with patch.object(b.time, "monotonic", return_value=100), patch.object(b, "upsert") as write:
+                self.assertEqual(b.main(["--dry-run", "--countries", "Barbados", "--max-minutes", "2"]), 0)
+                factory.assert_called_with(220)
+                factory.return_value = site({b.INDEX["bb"]: b.Blocked("403")})
+                self.assertEqual(b.main(["--countries", "bb"]), 1)
+                write.assert_not_called()
+
+
+class Publication(unittest.TestCase):
+    def test_idempotent_upsert_without_absence_pruning(self):
+        old = dict(bm(), first_seen="2026-10-11", perks=["views"], view_deg=90, rb=b.RB["bm"] + "+view",
+                   upm=1, r=88, code="BM-123456")
+        other = dict(bm(), u=BM + "other", source_id="18", rb="src:other")
+        unseen = dict(bm(), u=BM + "unseen", source_id="19")
+        rows = [old, other.copy(), unseen.copy()]
+        fresh = [dict(bm(), u=BM + "renamed", usd=999000), bb(), bb(),
+                 dict(bm(), u=other["u"], source_id="18"), dict(bm(), cf="Barbados")]
+        self.assertEqual(b.merge(rows, fresh, TODAY), (1, 1))
+        self.assertEqual(b.merge(rows, fresh, TODAY), (0, 0))
+        self.assertEqual(rows[1:3], [other, unseen])
+        self.assertEqual((old["first_seen"], old["last_seen"], old["view_deg"], old["r"]),
+                         ("2026-10-11", TODAY, 90, 88))
+        self.assertFalse({"code", "upm"}.intersection(old))
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(b.merge(rows, [bm(kind="House", pin="", desc="")], TODAY), (0, 1))
+        self.assertFalse({"view_deg", "ac", "m2", "plot_m2"}.intersection(old))
+        self.assertEqual(old["loc_src"], b.TOWN_PIN)
+
+    def test_failed_enrichment_preserves_inventory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "listings.json"
+            original = json.dumps([bm()])
+            path.write_text(original)
+            with patch("subprocess.run", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+                b.upsert(path, [bb()])
+            self.assertEqual(path.read_text(), original)
+
+    def test_tiers_retain_tax_caveats(self):
+        for countries in (tax_tiers.load_countries(), {}):
+            result = tax_tiers.build(countries, [bm(), bb()])
+            self.assertEqual(result["counts"], {"tier1_rows": 2, "tier2_rows": 0})
+            bermuda = result["countries"]["Bermuda"]
+            self.assertEqual((bermuda["foreign"], bermuda["total10"]), (12.5, 22.5))
+            warnings = [s for s in bermuda["reasons"] if s.startswith(tax_tiers.CAVEAT)]
+            self.assertTrue(any("12.5%" in s for s in warnings))
+            self.assertTrue(any("22.5%" in s for s in warnings))
+            self.assertIn("non-domiciled", " ".join(result["countries"]["Barbados"]["reasons"]))
+            self.assertEqual(tax_tiers.classify("Other", tax_tiers._stats_entry("Bermuda"))["tier"], 2)
+
+    def test_previous_snapshot_and_owner_precedence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = shards.Store(folder)
+            path = Path(folder) / "tax_tiers.json"
+            snapshot = {"schema": "tax_tiers_v1", "featured_islands": ["Vanuatu"],
+                        "countries": {"Bermuda": {"tier": 2}, "Barbados": {"tier": 1}}}
+            path.write_text(json.dumps(snapshot))
+            self.assertEqual([store.tiers()(cf) for cf in b.COUNTRIES.values()], [1, 1])
+            snapshot["owner_tier2"] = ["Bermuda"]
+            path.write_text(json.dumps(snapshot))
+            self.assertEqual(store.tiers()("Bermuda"), 2)
+
+    def test_cleaner_shards_and_codes(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as folder:
+            docs, scripts = Path(folder) / "docs", Path(folder) / "scripts"
+            docs.mkdir()
+            scripts.mkdir()
+            cleaner = shutil.copy(root / "scripts" / "clean_listings.py", scripts)
+            shutil.copy(root / "docs" / "tax_tiers.json", docs)
+            store = shards.Store(docs)
+            store.save([dict(bm(), lat=0, lon=0, u=BM + "bad", source_id="18")])
+            with patch("subprocess.run"):  # skip the global dataset downloads
+                apt = dict(bm(kind="Condo", **{"Living Area": "120 sqm"}), source_id="99", u=BM + "99")
+                self.assertEqual(b.upsert(store.legacy, [bm(), bb(), apt]), (3, 0))
+                before = store.manifest()["countries"]["Barbados"]
+                b.upsert(store.legacy, [bm()])
+                self.assertEqual(store.manifest()["countries"]["Barbados"], before)
+            with contextlib.redirect_stderr(io.StringIO()):
+                env = runpy.run_path(cleaner)
+            self.assertEqual(store.manifest()["tiers"], {"1": 3, "2": 0})
+            unit = next(r for r in store.load() if r["tp"] == "apartment")
+            self.assertEqual(unit["living_m2"], 120)
+            self.assertNotIn("ac", unit)
+            rows = {r["cf"]: r for r in store.load() if r["tp"] != "apartment"}
+            for code, cf in b.COUNTRIES.items():
+                self.assertEqual(env["BOUNDS"][cf], b.BOX[code])
+                self.assertTrue(rows[cf]["code"].startswith(code.upper() + "-"))
+                self.assertTrue(env["in_bounds"](cf, rows[cf]["lat"], rows[cf]["lon"]))
+            self.assertGreater(rows["Bermuda"]["upm"], 0)
+            self.assertNotIn("upm", rows["Barbados"])
+
+
+if __name__ == "__main__":
+    unittest.main()
