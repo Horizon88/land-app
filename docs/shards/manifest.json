@@ -2,11 +2,11 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 125167,
- "bytes": 134748772,
+ "total": 125168,
+ "bytes": 134753040,
  "tiers": {
   "1": 109707,
-  "2": 15460
+  "2": 15461
  },
  "countries": {
   "Japan": {
@@ -194,11 +194,11 @@
    ]
   },
   "New Zealand": {
-   "rows": 555,
-   "bytes": 686489,
+   "rows": 556,
+   "bytes": 690757,
    "tier": 2,
    "shards": [
-    "shards/new_zealand.989d1d492c3ab2acbf588f76354c162e44d3e051f2fcb32afd0c8e94770ab889.json"
+    "shards/new_zealand.b50b04fb59013705cefc40c5524f3634dc4ea50a076081880600b2b69b70d993.json"
    ]
   },
   "Argentina": {
@@ -572,11 +572,11 @@
    "tier": 2
   },
   {
-   "path": "shards/new_zealand.989d1d492c3ab2acbf588f76354c162e44d3e051f2fcb32afd0c8e94770ab889.json",
+   "path": "shards/new_zealand.b50b04fb59013705cefc40c5524f3634dc4ea50a076081880600b2b69b70d993.json",
    "cf": "New Zealand",
    "slug": "new_zealand",
-   "rows": 555,
-   "bytes": 686489,
+   "rows": 556,
+   "bytes": 690757,
    "tier": 2
   },
   {
