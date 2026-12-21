@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -15,7 +15,7 @@ test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: 1, x: 1.2, y: 0.3}), null);
   assert.equal(api.snowCleanPin({slideIndex: 1, x: 'nope', y: 0.3}), null);
   const pin = api.snowCleanPin({slideIndex: 1, x: 0.25, y: 0.5, text: '<b>edge</b>', src: 'img/snowrecon/MP-01-region.jpg'});
-  assert.deepEqual(pin, {slideIndex: 1, x: 0.25, y: 0.5, text: '<b>edge</b>', src: 'img/snowrecon/MP-01-region.jpg'});
+  assert.deepEqual(pin, {id: '', slideIndex: 1, x: 0.25, y: 0.5, text: '<b>edge</b>', src: 'img/snowrecon/MP-01-region.jpg'});
   const rec = api.snowCleanRecord({id: 'MP-01', u: 'https://example.test/mp-01', note: 'keep', pins: [
     {slideIndex: '<i>index</i>', x: 0.2, y: 0.2},
     {slideIndex: 1, x: 0.4, y: 0.6, text: 'ok', src: 'img/snowrecon/MP-01-region.jpg'}
@@ -46,19 +46,59 @@ test('a newer room tombstone beats an older local note', () => {
   assert.equal(out.writes.length, 0);
 });
 
-test('an empty snapshot clears a note that came from the room', () => {
-  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'keep', pins: [], ts: 10, room: true}};
-  const out = api.snowReconcileNotes(local, {});
+test('an empty snapshot clears a note that came from the same room', () => {
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'keep', pins: [], ts: 10, rooms: {A: true}}};
+  const out = api.snowReconcileNotes(local, {}, 'A');
   assert.equal(out.notes['MP-01'].deleted, true);
   assert.equal(out.writes[0].deleted, true);
   assert.equal(out.writes[0].u, 'u1');
 });
 
+test('an empty snapshot in another room does not delete a note', () => {
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'from A', pins: [], ts: 10, rooms: {A: true}}};
+  const out = api.snowReconcileNotes(local, {}, 'B');
+  assert.equal(out.notes['MP-01'].note, 'from A');
+  assert.equal(out.notes['MP-01'].deleted, undefined);
+  assert.equal(out.writes[0].note, 'from A');
+});
+
 test('an unsynced local note is pushed when the room is empty', () => {
-  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'draft', pins: [], ts: 10, room: false}};
-  const out = api.snowReconcileNotes(local, {});
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'draft', pins: [], ts: 10, rooms: {}}};
+  const out = api.snowReconcileNotes(local, {}, 'B');
   assert.equal(out.notes['MP-01'].note, 'draft');
   assert.equal(out.writes[0].note, 'draft');
+});
+
+test('a deletion survives reload and stays out of the export shape', () => {
+  const loaded = api.snowLoadNotes({'MP-01': {id: 'MP-01', u: 'u1', note: '', pins: [], ts: 30, deleted: true, rooms: {A: true}}});
+  assert.equal(loaded['MP-01'].deleted, true);
+  assert.equal(loaded['MP-01'].ts, 30);
+  const remote = {k: {id: 'MP-01', u: 'u1', note: 'old', pins: [], ts: 10}};
+  const out = api.snowReconcileNotes(loaded, remote, 'A');
+  assert.equal(out.notes['MP-01'].deleted, true);
+  assert.equal(out.writes[0].deleted, true);
+});
+
+test('a malformed pin does not throw and a long label is kept', () => {
+  assert.doesNotThrow(() => api.snowCleanPin({slideIndex: {toString: 0}, x: 0.1, y: 0.2}));
+  assert.equal(api.snowCleanPin({slideIndex: {toString: 0}, x: 0.1, y: 0.2}), null);
+  const long = 'a'.repeat(503);
+  const pin = api.snowCleanPin({slideIndex: 0, x: 0.2, y: 0.2, text: long});
+  assert.equal(pin.text, long);
+  const note = 'a'.repeat(4000) + 'END';
+  const rec = api.snowCleanRecord({id: 'MP-01', u: 'u1', note, pins: [], ts: 1});
+  assert.equal(rec.note, note);
+});
+
+test('a pin edit is rejected when that pin id is gone', () => {
+  const pins = [
+    {id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
+    {id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
+  ];
+  assert.equal(api.snowApplyPinText(pins.slice(1), 'a', 'A changed'), null);
+  const next = api.snowApplyPinText(pins, 'a', 'A changed');
+  assert.equal(next[0].text, 'A changed');
+  assert.equal(next[1].text, 'B');
 });
 
 test('a pin stays on its image when an earlier photo fails', () => {
@@ -79,6 +119,9 @@ test('slide changes keep full screen, and Escape checks the photo first', () => 
   assert.equal(gestures.length, 2);
   gestures.forEach(block => assert.doesNotMatch(block.slice(0, 280), /snowPhotoFull=false/));
   assert.match(html, /if\(snowMode && snowPhotoFull\) return;/);
+  assert.match(html, /if\(snowMode && k==='escape' && snowPhotoFull\)/);
+  assert.match(html, /if\(snowPhotoFull\)\{ snowPhotoFull=false; applySnowZoom\(\);/);
+  assert.match(html, /area\.onblur=/);
   assert.match(html, /snowIgnoreDblclick=now\+700/);
   assert.match(html, /touchControl=true/);
 });
