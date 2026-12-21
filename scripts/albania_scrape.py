@@ -341,6 +341,17 @@ def retry_after(value):
         return 0
 
 
+def retry_delay(response):
+    """Honor the longest cooldown, even if a proxy or Requests combined fields."""
+    headers = getattr(response.raw, "headers", None)
+    values = headers.getlist("Retry-After") if hasattr(headers, "getlist") else []
+    if not values:
+        values = [response.headers.get("Retry-After", "")]
+    # Keep the weekday comma in HTTP dates (e.g. Sun, 06 Nov ... or Sunday, 06-Nov-...).
+    return max(retry_after(part) for value in values
+               for part in re.split(r",(?!\s*\d{1,2}[ -][A-Za-z]{3}[ -])", value))
+
+
 class AlbaniaFetcher(TimedFetcher):
     c21_paused = False
 
@@ -359,7 +370,7 @@ class AlbaniaFetcher(TimedFetcher):
                 # The cached robots gap runs from request start, Retry-After from the response.
                 _, gap = self._robots(url)
                 gap_left = self.last[host] + gap - time.time()
-                delay = max(10 * 2 ** attempt, retry_after(exc.response.headers.get("Retry-After", "")), gap_left)
+                delay = max(10 * 2 ** attempt, retry_delay(exc.response), gap_left)
                 # Never shorten a server cooldown to fit the remaining crawl budget.
                 if (attempt < C21_RETRIES and delay <= MAX_RETRY_WAIT
                         and delay < self.deadline - time.monotonic()):

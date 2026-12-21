@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import requests
+from urllib3 import HTTPResponse
 
 import albania_scrape as a
 import shards
@@ -373,6 +374,14 @@ def response(status, body="", **headers):
     return result
 
 
+def repeated_header(status, name, *values):
+    """Let Requests fold separate HTTP fields just as it does on the wire."""
+    raw = HTTPResponse(status=status, headers=[(name, v) for v in values],
+                       body=io.BytesIO(), preload_content=False)
+    request = requests.Request("GET", C21).prepare()
+    return requests.adapters.HTTPAdapter().build_response(request, raw)
+
+
 class RateLimits(unittest.TestCase):
     """Exercise the real robots, pacing and block checks with a virtual clock."""
     def setUp(self):
@@ -406,22 +415,41 @@ class RateLimits(unittest.TestCase):
         self.assertEqual(self.get.call_args.kwargs["timeout"], 5)
         self.assertEqual(fetch.stats, {429: 2, 200: 1})
 
-    def test_backoff_and_partial_upsert(self):
-        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)),
-                                response(429), response(429, **{"Retry-After": "invalid"}), response(429)]
+    def assert_partial_upsert(self, *replies, minutes=30):
+        self.get.reset_mock()
+        self.waits.clear()
+        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)), *replies]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "rows.json"
             old = dict(land(), lat=DURRES[0], lon=DURRES[1], last_seen=TODAY)
             path.write_text(json.dumps([old]))
-            argv = ["x", "--sources", "c21", "--out", str(path), "--max-minutes", "1"]
+            argv = ["x", "--sources", "c21", "--out", str(path), "--max-minutes", str(minutes)]
             with patch("sys.argv", argv), patch.object(a.Geocoder, "lookup", side_effect=lambda q, cf: PINS.get(q)), \
                     patch.object(a.Geocoder, "save"), patch("subprocess.run"):
                 self.assertEqual(quiet(a.main), 0)
             rows = json.loads(path.read_text())
         self.assertEqual(rows[0], old)
         self.assertEqual(len(rows), 1 + a.PER_PAGE)
+        self.assertEqual(self.get.call_count, 2 + len(replies))
+
+    def test_backoff_and_partial_upsert(self):
+        self.assert_partial_upsert(response(429), response(429, **{"Retry-After": "invalid"}), response(429), minutes=1)
         self.assertEqual(self.waits, [3.5, 3.5, 10, 20])
-        self.assertEqual(self.get.call_count, 5)  # no later types or fourth attempt
+
+    def test_repeated_long_cooldown_keeps_prior_rows_without_retry(self):
+        for limited in (repeated_header(429, "Retry-After", "600", "600"),
+                        response(429, **{"Retry-After": "600, 600"})):
+            with self.subTest(raw=limited.raw is not None):
+                self.assert_partial_upsert(limited)
+                self.assertEqual(self.waits, [3.5, 3.5])
+
+    def test_longest_retry_after_preserves_http_dates(self):
+        date = formatdate(self.now + 40, usegmt=True)
+        self.get.side_effect = [response(404), repeated_header(429, "Retry-After", "15", date, "invalid"),
+                                response(429, **{"Retry-After": date + ", 30"}), response(404)]
+        fetch = a.AlbaniaFetcher(self.now + 90)
+        self.assertIsNone(quiet(fetch.get_bytes, a.search_url("land")))
+        self.assertEqual(self.waits, [3.5, 36.5, 30])
 
     def test_malformed_retry_dates_keep_prior_rows_and_back_off(self):
         self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)),
@@ -509,15 +537,29 @@ class RateLimits(unittest.TestCase):
                 self.assertEqual(quiet(a.main), 1)
             self.assertEqual(self.get.call_count, len(replies))
 
+    def assert_challenge_stops(self, challenge):
+        self.get.reset_mock()
+        self.waits.clear()
+        robots = challenge.status_code == 200
+        replies = [challenge] if robots else [response(404), challenge]
+        self.get.side_effect = replies + [response(200, search_page(cards=[card()]))]
+        argv = ["x", "--types", "land", "--sources", "c21", "--geocode", "0", "--dry-run"]
+        with patch("sys.argv", argv):
+            self.assertEqual(quiet(a.main), 1)
+        self.assertEqual(self.get.call_count, len(replies))
+        self.assertEqual(self.waits, [] if robots else [3.5])
+
+    def test_late_challenge_marker_stops_before_retry(self):
+        body = "<style>" + " " * 10500 + '</style><form id="challenge-form">'
+        self.assert_challenge_stops(response(429, body))
+
     def test_header_only_challenge_stops_before_retry_or_robots_parse(self):
         for status in (429, 503, 200):
-            with self.subTest(status=status):
-                challenge = response(status, **{"CF-Mitigated": " ChAlLeNgE "})
-                self.get.reset_mock()
-                self.get.side_effect = [challenge] if status == 200 else [response(404), challenge]
-                with patch("sys.argv", ["x", "--sources", "c21", "--dry-run"]):
-                    self.assertEqual(quiet(a.main), 1)
-                self.assertEqual(self.get.call_count, 1 if status == 200 else 2)
+            for challenge in (response(status, **{"CF-Mitigated": " ChAlLeNgE "}),
+                              repeated_header(status, "CF-Mitigated", "challenge", "challenge"),
+                              repeated_header(status, "CF-Mitigated", "other", " ChAlLeNgE ")):
+                with self.subTest(status=status, headers=challenge.headers):
+                    self.assert_challenge_stops(challenge)
 
     def test_rate_limit_does_not_hide_another_source_failure(self):
         self.get.side_effect = [response(404), response(403),  # map

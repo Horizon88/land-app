@@ -367,8 +367,12 @@ CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attentio
                        r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
 
 def is_challenge(response):
-    return (response.headers.get("CF-Mitigated", "").strip().lower() == "challenge"
-            or CHALLENGE.search(response.text[:10000]) is not None)
+    # Requests joins repeated fields with commas.
+    if any(value.strip().lower() == "challenge" for value in response.headers.get("CF-Mitigated", "").split(",")):
+        return True
+    # A 429 must be clear of challenge markers before it can be retried.
+    body = response.text
+    return CHALLENGE.search(body if response.status_code == 429 else body[:10000]) is not None
 
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
