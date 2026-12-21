@@ -290,10 +290,13 @@ def _int(v):
 
 
 def _num(v):
-    try:
-        n = float(str(v).replace(",", ""))
-        return n if math.isfinite(n) else None
-    except (TypeError, ValueError): return None
+    # Commas are thousands separators only. Stripping a decimal comma can
+    # turn a perfectly plausible asking price into another one 100 times larger.
+    value = str(v).strip()
+    if not re.fullmatch(r"-?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)", value, re.ASCII):
+        return None
+    n = float(value.replace(",", ""))
+    return n if math.isfinite(n) else None
 
 
 def _slug(url): return urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
@@ -1029,11 +1032,11 @@ def sevenheaven_page(soup, url):
 def strict_area(value, unit):
     """One complete quantity ('0.35', '.35', '1,500') and an exact unit ('acres', 'Sq Ft') -> m², else None.
     Ranges ('.2 - 1.25'), 'N/A', a missing unit and anything else ambiguous give no denominator."""
-    value, unit = str(value or "").strip(), re.sub(r"[,\s]+negotiable$", "", str(unit or "").strip(), flags=re.I)
-    if not re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+", value) or not unit: return None
-    n = float(value.replace(",", ""))
+    n = _num(value)
+    unit = re.sub(r"[,\s]+negotiable$", "", str(unit or "").strip(), flags=re.I)
+    if n is None or n <= 0 or not unit: return None
     for pat, factor in UNITS + [(r"sf|sq\.?\s*ft\.?|square\s+feet", 0.09290304)]:
-        if re.fullmatch(pat, unit, re.I) and n > 0:
+        if re.fullmatch(pat, unit, re.I):
             m2 = n * factor
             return round(m2, 1) if m2 < 100 else int(round(m2))
     return None
@@ -1078,6 +1081,18 @@ def _terms(rec, tax):
     return [c[len(tax) + 1:] for c in rec.get("class_list") or [] if isinstance(c, str) and c.startswith(tax + "-")]
 
 
+def ghg_offer(rec):
+    """REST can establish a withdrawal even when no detail is due or accessible."""
+    rendered = rec.get("title")
+    rendered = rendered.get("rendered") if isinstance(rendered, dict) else None
+    title = " ".join(html.unescape(rendered).split()) if isinstance(rendered, str) else ""
+    offers = _terms(rec, "property_status")
+    status = offers + _terms(rec, "property_label")
+    if gone(status, (title,)):
+        return title, status, "not for sale"
+    return title, status, None if "for-sale" in offers else "unknown offer"
+
+
 def ghg_urls(f, withdrawn=None):
     """Read active St. Lucia records and separately collect verified withdrawals by URL and REST ID.
     Keep both on a partial enumeration, including when a later page cannot be read."""
@@ -1108,12 +1123,12 @@ def ghg_urls(f, withdrawn=None):
             if not re.fullmatch(r"[1-9]\d*", str(rec.get("id"))):
                 partial = True
                 continue
-            status = _terms(rec, "property_status")
-            if gone(status + _terms(rec, "property_label")):
+            _, _, reason = ghg_offer(rec)
+            if reason == "not for sale":
                 if withdrawn is not None:
                     withdrawn[u] = str(rec["id"])
                 continue
-            if "for-sale" not in status:
+            if reason:
                 partial = True
                 continue
             GHG_RECORDS[u] = rec
@@ -1140,10 +1155,8 @@ def ghg_page(soup, url, final_url=None):
     if len(countries) > 1: return "conflicting country"
     if "saint-lucia" not in countries: return "other country"
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
-    title = html.unescape((rec.get("title") or {}).get("rendered") or "").strip()
-    status = _terms(rec, "property_status") + _terms(rec, "property_label")
-    if gone(status, (title,)): return "not for sale"
-    if "for-sale" not in _terms(rec, "property_status"): return "unknown offer"
+    title, status, reason = ghg_offer(rec)
+    if reason: return reason
     types = set(_terms(rec, "property_type"))
     # Commercial land only counts as land when the agency also files it as residential or agricultural.
     if types & GHG_COMMERCIAL or "commercial-land" in types and not types & GHG_RESIDENTIAL: return "commercial"
@@ -1504,19 +1517,23 @@ def entry(lastmod, today, c): return {"lm": lastmod, "at": today, **({"c": c} if
 
 def reconcile_paradise(urls, cache, status):
     """Choose the latest verified detail per property before URL-order deduplication."""
+    def verified_ref(e):
+        # Legacy skips may still carry a source_id from an earlier withdrawal.
+        return e.get("source_id") if e.get("why") in DETAIL_REMOVALS else e.get("c", {}).get("id")
+
     aliases = {}
     listed = {u for u, _ in urls}
     # Cards carry no ID. Any unresolved detail could be a renamed property, so
     # only explicit withdrawals can retire old inventory until we resolve it.
     for u in listed:
         e = cache.get(u, {})
-        if not (e.get("c", {}).get("id") or e.get("source_id")):
+        if not verified_ref(e):
             status["listed"] = None
             break
     for u, e in cache.items():
         if status["listed"] is not None and u not in listed:
             continue
-        ref = e.get("source_id") or e.get("c", {}).get("id")
+        ref = verified_ref(e)
         if ref:
             aliases.setdefault(str(ref), []).append(u)
     superseded = set()
@@ -1524,11 +1541,14 @@ def reconcile_paradise(urls, cache, status):
         if listed.isdisjoint(group):
             continue
         # One crawl shares a timestamp. A confirmed withdrawal wins a tie.
-        latest = max(group, key=lambda u: (cache[u]["at"], cache[u].get("verified_ns", 0), "why" in cache[u], u))
-        if "why" in cache[latest]:
+        latest = max(group, key=lambda u: (cache[u]["at"], cache[u].get("verified_ns", 0),
+                                           cache[u].get("why") in DETAIL_REMOVALS, u))
+        if cache[latest].get("why") in DETAIL_REMOVALS:
             status.setdefault("withdrawn_ids", set()).add(ref)
+            # The withdrawal applies to the ID. Retry order belongs to each URL.
+            evidence = {k: v for k, v in cache[latest].items() if k != "attempt"}
             for u in group:
-                cache[u] = dict(cache[latest])
+                cache[u] = dict(evidence, attempt=cache[u]["attempt"]) if "attempt" in cache[u] else dict(evidence)
         else:
             superseded.update(u for u in group if u != latest)
     if status["listed"] is not None:
@@ -1696,8 +1716,9 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
             continue
         if isinstance(c, dict) and c["cf"] not in want: c = "other country"
         if not isinstance(c, dict) and c not in REMOVALS:
-            if "c" in cache[u]:
-                rep["skipped"][c] += 1  # Keep the last good detail and its original refresh date.
+            if "c" in cache[u] or (key == "paradise-lc" and cache[u].get("why") in DETAIL_REMOVALS):
+                # Only the attempt time advances. Keep the last verified sale or withdrawal.
+                rep["skipped"][c] += 1
             else:
                 cache[u].update(entry(lm, today, c))
             continue

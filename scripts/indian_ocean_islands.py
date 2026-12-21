@@ -568,7 +568,8 @@ def seeff_stored_ref(url, value):
 
 
 def unavailable(status, title):
-    return gone((status,)) or SOLD.search(title_without_sale_terms(title))
+    title = " ".join(title.split())
+    return gone((status,), (title,)) or SOLD.search(title_without_sale_terms(title))
 
 
 def seeff_page(soup, url, card=None, expected=()):
@@ -640,12 +641,14 @@ PG_PRICE = re.compile(r"Rs\s*(\d{1,3}(?:,\d{3})+|\d+)"
 PG_SIGNS = {"€": "EUR", "$": "USD", "£": "GBP"}
 
 
-def pg_urls(f):
+def pg_urls(f, held_ids=()):
+    """Keep rental slugs only for existing sales. Normal detail limits and identity checks still apply."""
     data = f.get_bytes(PG_MAP)
     if data is None:
         raise ValueError("sitemap gone")
     return [(loc, lm, None) for loc, lm in dict(sitemap(data)).items()
-            if PG_AD.fullmatch(loc) and not RENT_SLUG.search(loc.rsplit("/", 1)[-1][:-5])]
+            if (ad := PG_AD.fullmatch(loc))
+            and (ad[2] in held_ids or not RENT_SLUG.search(loc.rsplit("/", 1)[-1][:-5]))]
 
 
 def pg_price(s):
@@ -888,7 +891,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     removed = set()
     try:
         with interrupt_at(getattr(f, "deadline", None)):
-            listed = urls_fn(f)
+            listed = urls_fn(f, set((saved_ids or {}).values())) if key == "pamgolding" else urls_fn(f)
     except (TimeoutError, BudgetExpired):
         log(f"  {name}: crawl deadline reached before the listing index")
         return [], removed, {"blocked": "deadline"}
