@@ -194,7 +194,7 @@ def text(node): return " ".join(node.stripped_strings) if node else ""
 class ListingHistory:
     """Keep URL identity checks separate from the history of retired URLs."""
 
-    def __init__(self, path, country, rb, cache, stored_ref=None):
+    def __init__(self, path, country, rb, cache, key, stored_ref=None):
         store = shards.store_for(path)
         rows = store.load([country]) if store else shards.read_json(path, default=[])
         self.saved, self.ids = {}, {}
@@ -207,27 +207,27 @@ class ListingHistory:
                 ref = stored_ref(url, ref)
             if ref:
                 self.ids[url] = str(ref)
-                self.saved[url] = {"source_id": str(ref), **{k: row[k] for k in ("r", "first_seen") if k in row}}
-        # Snapshot before scraping can prune a missing URL or replace its cache entry.
-        self.retired = {u: e["history"] for u, e in cache.items() if "history" in e}
+                self.saved[url] = {k: row[k] for k in ("r", "first_seen") if k in row}
+        # Keep unresolved IDs outside the page cache, which can be pruned or
+        # overwritten by a different occupant. Migrate old URL-bound backups first.
+        self.retired = cache.setdefault("_history", {}).setdefault(key, {})
+        for entry in cache[key].values():
+            old = entry.pop("history", None)
+            if old and old.get("source_id"):
+                self.retired.setdefault(str(old["source_id"]), {k: old[k] for k in ("r", "first_seen") if k in old})
+        # The cache is saved before publication. Only a row read back from the
+        # shard proves recovery succeeded and supersedes the backup.
+        for ref in self.ids.values():
+            self.retired.pop(ref, None)
 
-    def reconcile(self, cache, withdrawn):
-        """A direct miss retires the URL immediately. Preserve only score and first
-        sighting until a verified replacement is published or the ID is withdrawn."""
-        resolved = set(self.ids.values()) | withdrawn
-        history = {r["source_id"]: {k: r[k] for k in ("r", "first_seen") if k in r}
-                   for r in self.retired.values() if r["source_id"] not in resolved}
-        for url, entry in cache.items():
-            if entry.get("why") != "gone (404)":
-                continue
-            old = self.saved.get(entry.get("target", url)) or self.saved.get(url)
-            if old and old["source_id"] not in withdrawn:
-                entry["history"] = old
-            elif url in self.retired and self.retired[url]["source_id"] in history:
-                entry["history"] = self.retired[url]
-            else:
-                entry.pop("history", None)
-        return history
+    def reconcile(self, missing, withdrawn):
+        """A direct miss retires a URL. Only a verified withdrawal retires the ID."""
+        for url in missing:
+            if url in self.ids:
+                self.retired[self.ids[url]] = self.saved[url]
+        for ref in withdrawn:
+            self.retired.pop(ref, None)
+        return self.retired
 
 
 def detail_matches(soup, url, ref, expected):
@@ -320,6 +320,17 @@ def for_sale(status=(), titles=()):
     only on explicit phrases; descriptions are never checked ('sold unfurnished' is fine there)."""
     return not (any(NOT_FOR_SALE.search(s or "") for s in status) or
                 any(NOT_FOR_SALE_TITLE.search(title_without_sale_terms(s)) for s in titles))
+
+
+# Additional explicit status labels used by the St. Lucia and Mauritius portals.
+GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
+                  r"deposit taken|off market|withdrawn|not for sale|leased|rented)\b", re.I)
+
+
+def gone(status, titles=()):
+    labels = [status_text(s) for s in status]
+    return not for_sale(labels, titles) or any(GONE.search(s) or re.search(r"\bto let\b", s, re.I) for s in labels)
+
 
 COMMERCIAL = re.compile(r"commercial|office|retail|showroom|business|industrial|warehouse|medical|hotel|hostel|"
                         r"restaurant|\bshops?\b|bodega|\blocal\b|resort|motel", re.I)

@@ -56,7 +56,7 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    ListingHistory, sitemap, status_text, text)
+                                    GONE, ListingHistory, gone, sitemap, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -64,7 +64,7 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   ListingHistory, sitemap, status_text, text)
+                                   GONE, ListingHistory, gone, sitemap, text)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -325,15 +325,6 @@ def ld_nodes(soup):
         for g in (j if isinstance(j, list) else j.get("@graph", [j]) if isinstance(j, dict) else []):
             if isinstance(g, dict): yield g
 
-
-# Status words for_sale() does not know.
-GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
-                  r"deposit taken|off market|withdrawn|not for sale|leased|rented)\b", re.I)
-
-
-def gone(status, titles=()):
-    labels = [status_text(s) for s in status]
-    return not for_sale(labels, titles) or any(GONE.search(s) or re.search(r"\bto let\b", s, re.I) for s in labels)
 
 # Portal parsers. Each portal has <key>_urls(f) -> [(url, lastmod or None)] and <key>_page(soup, url) -> a raw
 # listing dict (u, id, title, kind, status, price, beds, living_m2, plot_m2, town, region, lat, lon, imgs, desc;
@@ -1724,10 +1715,15 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 cache[u]["source_id"] = fields["Property ID"]
     if rep["blocked"]:
         status["listed"] = None  # partial refresh cannot establish that old listings disappeared
+    # Capture direct misses before reconciliation filters pending occupants or
+    # marks a missing replacement for retry. Neither makes the old URL usable.
+    if key in ("ghg-lc", "paradise-lc"):
+        status["missing"] = {u for u, _ in urls if cache.get(u, {}).get("why") in ("gone (404)", "missing replacement")}
     if key == "ghg-lc":
         urls = reconcile_ghg(urls, withdrawn, saved_ids, cache, status)
     elif key == "paradise-lc":
         urls = reconcile_paradise(urls, cache, status)
+    status["removed"].update(status.get("missing", ()))
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
         for u in set(cache) - status["listed"]:
             if url_country(key, u) in want: del cache[u]
@@ -1899,12 +1895,12 @@ def run(a, want, portals, deadline):
         pages = cache.setdefault(key, {})
         prior = None
         if not a.dry_run and key in ("ghg-lc", "paradise-lc"):
-            prior = ListingHistory(a.listings, "St. Lucia", rb_of(key), pages)
+            prior = ListingHistory(a.listings, "St. Lucia", rb_of(key), cache, key)
         got, reports[key], status[key] = scrape(key, f, pages, want, a.limit, a.max_new, today,
                                                 prior.ids if prior else None)
         history = {}
-        if prior and key == "paradise-lc":
-            history = prior.reconcile(pages, status[key].get("withdrawn_ids", set()))
+        if prior:
+            history = prior.reconcile(status[key].get("missing", ()), status[key].get("withdrawn_ids", ()))
         for candidate in got:
             row = to_row(key, candidate, today)
             row.update(history.get(row.get("source_id"), {}))
@@ -1928,7 +1924,7 @@ def run(a, want, portals, deadline):
         log("caribbean-pacific-islands: dry run, nothing merged")
         return 0 if ok else 1
     # A host block stops further requests, but does not invalidate earlier explicit withdrawals.
-    fresh = {k: {**st, "rows": []} for k, st in status.items() if k in ok or st["removed"]}
+    fresh = {k: {**st, "rows": []} for k, st in status.items() if k in ok or st["removed"] or st.get("withdrawn_ids")}
     if not fresh:
         return 1
     # Recheck cross-portal ambiguity with stored rows before applying any duplicate removals.

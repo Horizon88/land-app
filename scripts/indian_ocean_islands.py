@@ -59,13 +59,15 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    for_sale, norm, ListingHistory, sitemap, status_text, text, title_without_sale_terms)
+                                    gone, norm, ListingHistory, sitemap, text, title_without_sale_terms)
+    from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   for_sale, norm, ListingHistory, sitemap, status_text, text, title_without_sale_terms)
+                                   gone, norm, ListingHistory, sitemap, text, title_without_sale_terms)
+    from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
 
@@ -566,9 +568,7 @@ def seeff_stored_ref(url, value):
 
 
 def unavailable(status, title):
-    label = status_text(status)
-    return (not for_sale((label,)) or SOLD.search(label) or re.search(r"\b(sale pending|reserved)\b", label, re.I)
-            or SOLD.search(title_without_sale_terms(title)))
+    return gone((status,)) or SOLD.search(title_without_sale_terms(title))
 
 
 def seeff_page(soup, url, card=None, expected=()):
@@ -887,8 +887,9 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     rep = Counter()
     removed = set()
     try:
-        listed = urls_fn(f)
-    except TimeoutError:
+        with interrupt_at(getattr(f, "deadline", None)):
+            listed = urls_fn(f)
+    except (TimeoutError, BudgetExpired):
         log(f"  {name}: crawl deadline reached before the listing index")
         return [], removed, {"blocked": "deadline"}
     except Blocked as e:
@@ -916,8 +917,9 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
             continue
         cache.setdefault(u, {})["attempt"] = time.time_ns()
         try:
-            soup = f.get(u)
-        except TimeoutError:
+            with interrupt_at(getattr(f, "deadline", None)):
+                soup = f.get(u)
+        except (TimeoutError, BudgetExpired):
             stop = "deadline"
             continue
         except Disallowed:
@@ -1136,17 +1138,17 @@ def main(argv=None):
         pages = cache.setdefault(key, {})
         prior = None
         if key in ("seeff", "pamgolding") and not args.dry_run:
-            prior = ListingHistory(args.out, "Mauritius", SOURCES[key][1], pages,
+            prior = ListingHistory(args.out, "Mauritius", SOURCES[key][1], cache, key,
                                    seeff_stored_ref if key == "seeff" else pg_stored_ref)
         got, gone, reports[key] = scrape(key, f, pages, args.limit,
                                          min(args.max_new, args.limit or args.max_new), today,
                                          prior.ids if prior else None)
-        withdrawn = set()
+        dead_urls, withdrawn = set(), set()
         for u in gone:
             if key in ("seeff", "pamgolding") and pages[u]["why"] == "gone (404)":
-                missing.add((key, u))
+                dead_urls.add(u)
                 if key == "pamgolding":
-                    missing.add((key, pages[u].get("target", u)))
+                    dead_urls.add(pages[u].get("target", u))
             else:
                 removed.add((key, u))
                 if key == "seeff" and pages[u].get("source_id"):
@@ -1155,7 +1157,8 @@ def main(argv=None):
                     withdrawn.add(ref)
                 elif key == "pamgolding":
                     withdrawn.add(ref_of(key, u))
-        history = prior.reconcile(pages, withdrawn) if prior else {}
+        missing.update((key, u) for u in dead_urls)
+        history = prior.reconcile(dead_urls, withdrawn) if prior else {}
         for candidate in got:
             if candidate["tp"] in types:
                 row = to_row(key, candidate, today)
