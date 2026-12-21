@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -104,7 +104,15 @@ test('an unacknowledged note survives a rollback snapshot', () => {
   const out = api.snowReconcileNotes(local, {}, 'A', {'MP-01': {ts: 8}});
   assert.equal(out.notes['MP-01'].note, 'first note');
   assert.equal(out.notes['MP-01'].deleted, undefined);
-  assert.equal(out.writes[0].note, 'first note');
+  assert.equal(out.writes.length, 0);
+});
+
+test('an optimistic echo does not queue another write', () => {
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'first note', pins: [], ts: 8, rooms: {}}};
+  const remote = {k: {id: 'MP-01', u: 'u1', note: 'first note', pins: [], ts: 8}};
+  const out = api.snowReconcileNotes(local, remote, 'A', {'MP-01': {ts: 8}});
+  assert.equal(out.writes.length, 0);
+  assert.equal(out.notes['MP-01'].note, 'first note');
 });
 
 test('missing pin ids are derived from the pin itself, not its position', () => {
@@ -124,6 +132,21 @@ test('reconnect flushes note writes after the applying flag is cleared', () => {
   assert.ok(fn.indexOf('finally{ syncApplying=false; }') < fn.indexOf('snowNoteSyncPush'));
   assert.match(html, /next\.pins\.findIndex\(p=>p\.id===pinId\)/);
   assert.match(html, /if\(snowPhotoFull\)\{ snowPhotoFull=false; applySnowZoom\(\); const fullBtn=document\.getElementById\('snowFull'\)/);
+});
+
+test('a note typed before the room read keeps the room pins', () => {
+  const local = {id: 'MP-01', note: 'typed early', pins: [], ts: 9};
+  const remote = {id: 'MP-01', note: '', pins: [{id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}], ts: 3};
+  const kept = api.snowKeepRemotePins(local, remote, false);
+  assert.equal(kept.note, 'typed early');
+  assert.equal(kept.pins.length, 1);
+  assert.equal(kept.pins[0].id, 'a');
+});
+
+test('a photo marker resolves the pin id after an earlier pin is deleted', () => {
+  const pins = [{id: 'b', text: 'B'}];
+  assert.equal(api.snowPinIndex(pins, 'a'), -1);
+  assert.equal(api.snowPinIndex(pins, 'b'), 0);
 });
 
 test('a pin edit is rejected when that pin id is gone', () => {
