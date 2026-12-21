@@ -572,9 +572,17 @@ class RateLimits(unittest.TestCase):
 
     def test_challenge_form_id_variants_stop_before_retry(self):
         for attr in ('id = "challenge-form"', "id= 'challenge-form'", "id=challenge-form",
-                     "ID\t=\nchallenge-form", "id ='challenge-form'", 'id="challenge&#45;form"'):
+                     "ID\t=\nchallenge-form", "id ='challenge-form'", 'id="challenge&#45;form"',
+                     'id="challenge&#45;form-1"'):
             with self.subTest(attr=attr):
                 self.assert_challenge_stops(response(429, f'<form {attr} action="/verify"></form>'))
+
+    def test_suffixed_challenge_ids_stop_before_retry(self):
+        for status in (429, 503):
+            for marker in ("challenge-form", "challenge-running", "challenge-error-text"):
+                with self.subTest(status=status, marker=marker):
+                    body = f'<form id="{marker}-1" action="/verify"></form>'
+                    self.assert_challenge_stops(response(status, body))
 
     def test_challenge_title_variants_stop_before_retry(self):
         for body in ('<title lang="en">Verify you are human</title>',
@@ -583,6 +591,14 @@ class RateLimits(unittest.TestCase):
                      '<title> Just  a\t moment... </title>'):
             with self.subTest(body=body):
                 self.assert_challenge_stops(response(429, body, **{"Content-Type": "text/html; charset=utf-8"}))
+
+    def test_challenge_title_uses_requests_latin1_default(self):
+        body = b'<title lang="en">Verify you\xa0are human</title>'
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html", body=body))
+
+    def test_challenge_script_uses_bom_encoding(self):
+        body = '<script>window._cf_chl_opt = {};</script>'.encode("utf-16")
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html", body=body))
 
     def test_challenge_title_uses_document_charset_without_http_charset(self):
         body = ('<!doctype html><html><head><meta charset="utf-8">'

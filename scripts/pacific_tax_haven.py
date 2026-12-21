@@ -56,7 +56,7 @@ from email.message import Message
 from urllib.parse import urljoin, urlparse
 
 import requests
-from bs4 import BeautifulSoup, ParserRejectedMarkup
+from bs4 import BeautifulSoup, ParserRejectedMarkup, UnicodeDammit
 
 if __package__:
     from .view_fields import VIEW_CARRY
@@ -365,12 +365,17 @@ class CutShort(Exception):
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
 CHALLENGE_TITLE = re.compile(r"just a moment|captcha|attention required|access denied|verify you are human", re.I)
-CHALLENGE_ID = re.compile(r"challenge-(?:form|running|error-text)", re.I)
+CHALLENGE_ID = re.compile(r"challenge-(?:form|running|error-text)(?:-[^\"'\s<>]+)?", re.I)
 CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
                        r"attention required! \| cloudflare|"
                        rf"(?:^|\s)id\s*=\s*[\"']?{CHALLENGE_ID.pattern}(?=[\"'\s>]|$)", re.I)
 
-def _has_challenge_markup(page):
+def _has_challenge_body(body):
+    if CHALLENGE.search(body):
+        return True
+    if "<" not in body:
+        return False
+    page = BeautifulSoup(body, "html.parser")
     for title in page.find_all("title"):
         if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
             return True
@@ -384,26 +389,22 @@ def is_challenge(response):
     body = response.text
     if response.status_code != 429:
         return CHALLENGE.search(body[:10000]) is not None
-    if CHALLENGE.search(body):
-        return True
-    if "<" not in body:
+    if not body:
         return False
-    # Requests defaults text/html to Latin-1. Give the parser the original bytes so a
-    # document charset can take effect when the server didn't specify one.
-    headers = Message()
-    headers["Content-Type"] = response.headers.get("Content-Type", "")
-    charset = headers.get_content_charset()
     try:
-        page = BeautifulSoup(response.content, "html.parser", from_encoding=charset)
-        if _has_challenge_markup(page):
+        if _has_challenge_body(body):
             return True
-        # A stray byte or commented-out meta tag can mislead encoding detection.
-        # Also check the HTTP charset (or UTF-8) without guessing another encoding.
-        encoding = charset or "utf-8"
-        if page.original_encoding == encoding:
-            return False
-        decoded = response.content.decode(encoding, errors="replace")
-        return _has_challenge_markup(BeautifulSoup(decoded, "html.parser"))
+        # Requests defaults HTML to Latin-1. Check the BOM or document encoding
+        # independently, then the HTTP charset or UTF-8 in case detection was misled.
+        detected = UnicodeDammit(response.content, is_html=True).unicode_markup
+        if detected is None:
+            raise Blocked("Cannot decode HTTP 429 markup for a challenge")
+        if detected != body and _has_challenge_body(detected):
+            return True
+        headers = Message()
+        headers["Content-Type"] = response.headers.get("Content-Type", "")
+        fallback = response.content.decode(headers.get_content_charset() or "utf-8", errors="replace")
+        return fallback not in (body, detected) and _has_challenge_body(fallback)
     except (ParserRejectedMarkup, LookupError, ValueError) as exc:
         raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
 
