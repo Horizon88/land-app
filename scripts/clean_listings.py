@@ -241,10 +241,11 @@ for r in d:
             fixed['upm_recomputed'] += 1
         # Houses and villas can report living area in m2. Only the lot gives acreage.
         # These portals also report apartments in floor m², with no individual lot.
-        building = r.get('tp') in ('house', 'villa') or (
-            r.get('tp') == 'apartment' and src(r).startswith('src:ky-tc-vg-'))
+        apartment = r.get('tp') == 'apartment' and src(r).startswith((
+            'src:ky-tc-vg-', 'src:caribpac-', 'src:seeff-mu', 'src:pamgolding-mu'))
+        building = r.get('tp') in ('house', 'villa') or apartment
         lot = r.get('plot_m2') if building else m2
-        new_ac = round(lot / 4046.86, 3) if lot else r.get('ac')
+        new_ac = round(lot / 4046.86, 3) if lot else (None if apartment else r.get('ac'))
         if r.get('ac') != new_ac:
             r['ac'] = new_ac
             fixed['ac_recomputed'] += 1

@@ -1056,7 +1056,26 @@ GHG_COMMERCIAL = {"commercial-property", "hotel", "office", "retail", "restauran
                   "manufacturing", "religious-commercial-property", "sports-fitness"}
 GHG_RESIDENTIAL = {"residential-land", "agricultural-land", "agricultural", "residential-property", "house-for-sale",
                    "villa", "apartment-residential-property"}
-POA = re.compile(r"request|inquire|enquire|application|call|contact|\bpoa\b|\bper\b|/\s*(?:sf|sq)", re.I)
+
+
+def ghg_price(meta):
+    """Only a total ask, with an optional currency on either side and no conflicting qualifiers."""
+    amount = _num(meta.get("fave_property_price"))
+    if str(meta.get("fave_show_price_placeholder")) == "1" or not amount or amount <= 0:
+        return None
+    currencies = set()
+    for field in ("fave_property_price_prefix", "fave_property_price_postfix"):
+        label = str(meta.get(field) or "").strip()
+        label = re.sub(r"(?:^|[,\s]+)negotiable$", "", label, flags=re.I)
+        if not label:
+            continue
+        currency = next((cur or "USD" for pat, cur in CURRENCIES if re.fullmatch(pat, label, re.I)), None)
+        if not currency:
+            return None
+        currencies.add(currency)
+    if len(currencies) > 1:
+        return None
+    return amount, next(iter(currencies), "USD")
 
 
 def _terms(rec, tax):
@@ -1089,6 +1108,9 @@ def ghg_page(soup, url):
     rec = GHG_RECORDS.get(url)
     body = soup.find("body")
     if not rec or not body or "single-property" not in (body.get("class") or []): return "not a listing"
+    post = re.search(r"\bpostid-(\d+)\b", " ".join(body["class"]))
+    if post and rec.get("id") is not None and post[1] != str(rec["id"]):
+        return "not a listing"
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
     title = html.unescape((rec.get("title") or {}).get("rendered") or "").strip()
     status = _terms(rec, "property_status") + _terms(rec, "property_label")
@@ -1097,14 +1119,8 @@ def ghg_page(soup, url):
     types = set(_terms(rec, "property_type"))
     # Commercial land only counts as land when the agency also files it as residential or agricultural.
     if types & GHG_COMMERCIAL or "commercial-land" in types and not types & GHG_RESIDENTIAL: return "commercial"
-    postfix, prefix = str(meta.get("fave_property_price_postfix") or ""), str(meta.get("fave_property_price_prefix") or "")
-    amount = _num(meta.get("fave_property_price"))
-    # 'Starting At' / 'From' is a development's cheapest unit, 'Price Upon Request' / 'XCD per SF' no total ask.
-    if (str(meta.get("fave_show_price_placeholder")) == "1" or not amount or POA.search(postfix)
-            or re.search(r"start|from", prefix, re.I)):
-        return "no price"
-    price = parse_price(f"{amount} {postfix or 'USD'}")
-    if not price or price[0] != amount: return "no price"
+    price = ghg_price(meta)
+    if not price: return "no price"
     og = soup.select_one('meta[property="og:image"]')
     desc = soup.select_one("#property-description-wrap")
     if desc:
@@ -1136,13 +1152,14 @@ def paradise_cards(soup):
 def paradise_urls(f):
     first = f.get(PP_INDEX)
     cards = paradise_cards(first)
-    if cards is None: raise ValueError(f"{PP_INDEX} " + ("missing" if first is None else "has no listing cards"))
+    if not cards: raise ValueError(f"{PP_INDEX} " + ("missing" if first is None else "has no listing cards"))
     last = max([int(m[1]) for a in first.select("a[href]") if (m := re.search(r"/index/1\?page=(\d+)$", a["href"]))]
                or [1])
     seen = dict.fromkeys(cards)
     for n in range(2, min(last, PP_PAGES) + 1):
         cards = paradise_cards(f.get(f"{PP_INDEX}?page={n}"))
-        if not cards: raise CutShort([(u, None) for u in seen], f"{PP_INDEX}?page={n} has no listing cards")
+        if not cards or not set(cards).difference(seen):
+            raise CutShort(list(seen.items()), f"{PP_INDEX}?page={n} has no new listing cards")
         seen.update(dict.fromkeys(cards))
     if last > PP_PAGES: raise CutShort([(u, None) for u in seen], f"{last} index pages, only {PP_PAGES} read")
     return [(u, None) for u in seen]
@@ -1157,7 +1174,9 @@ def paradise_page(soup, url):
     og = soup.select_one('meta[property="og:title"]')
     title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
     status, kind = fields.get("Status", ""), "; ".join(filter(None, (fields.get("Type"), fields.get("Pro. Style"))))
-    if fields.get("Offer Type", "").lower() != "sale" or gone((status,), (title,)): return "not for sale"
+    offer = fields.get("Offer Type", "").lower()
+    if gone((status, offer), (title,)): return "not for sale"
+    if offer != "sale": return "unknown offer"
     if re.search(r"commercial", fields.get("Type", ""), re.I) or COMMERCIAL_TITLE.search(title): return "commercial"
     # The listing's own currency is the round figure; the other is the site's conversion.
     usd = _num((soup.select_one(".detail-list-grid .currency_change[data-og-value]") or {}).get("data-og-value"))
