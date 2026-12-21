@@ -19,8 +19,9 @@ Fixes the error classes found in the Aug-2026 audit:
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
-     for price on purpose and must survive a clean. Owner picks and private
-     islands from PIO or Vladi may have an explicit POA flag and no USD price.
+     for price on purpose and must survive a clean. Explicit POA rows may omit
+     USD for owner picks, PIO, Vladi and Cook Islands listings from the
+     dedicated scraper's Cook Islands Real Estate and Bayleys feeds.
   8. Owner picks (data/owner_picks.json): each row whose URL is missing from
      the inventory is restored until its restore_until date.
 

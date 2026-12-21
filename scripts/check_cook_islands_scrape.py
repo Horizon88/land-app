@@ -55,11 +55,36 @@ class CookIslands(unittest.TestCase):
     def test_status(self):
         for banner in ("N<strong>OW</strong> S‍OLD", "Offer <em>now</em> accepted", "WITHDRAWN",
                        "removed from sale", "sale on hold till further notice", "under contract",
+                       "SOLD SOLD SOLD ( Nov 2025 )", "ASKING NOW SOLD : NOW SOLD : 2023",
+                       "ON HOLD", "REMOVED", "Status: Sold December 2026",
                        "UNDER OFFER", "Offer Presented - Offer Accepted :July 2025"):
             with self.subTest(banner=banner):
                 page = PALMS.replace("</main>", "<h3>" + banner + "</h3></main>")
                 self.assertEqual(ck.cire_page(html(page), URL), ck.INACTIVE)
+        self.assertTrue(ck.inactive(html("<div><strong>ON HOLD</strong></div>")))
         self.assertEqual(ck.cire_page(html(PALMS), URL + "-deleted"), ck.INACTIVE)
+
+    def test_sold_in_context_is_not_a_status(self):
+        for copy in ("From start to <strong>sold</strong>", "Sold with all chattels and equipment",
+                     "From start to <span><strong>sold</strong></span>", "Freezers (under 5 years old)",
+                     "<strong>Sold</strong> with all chattels and equipment"):
+            with self.subTest(copy=copy):
+                page = PALMS.replace("From start to sold", copy)
+                self.assertEqual(ck.cire_page(html(page), URL)["u"], URL)
+
+    def test_commercial_acreage_after_cleanup(self):
+        jt = ck.jt_page(html(JT), ck.islands.JT + "/listings/jt084-tumunu-restaurant-avarua")
+        warehouse = ck.cire_page(html("""<title>Concrete Constructions</title><main>
+            <p><strong>Location</strong> Arorangi</p><p><strong>Business Type</strong> Vacant Building</p>
+            <p>400 m2 of warehouse and approx 25 m2 of office space</p>
+            <p>Asking Price NZD $1,272,000.00 + refundable VAT</p></main>"""), CIRE + "/concrete-constructions")
+        rows = {r["u"]: r for r in clean([jt, warehouse])}
+        site = rows[jt["u"]]
+        self.assertEqual((site["living_m2"], site["plot_m2"], site["m2"], site["ac"]), (413, 1931, 1931, 0.477))
+        building = rows[warehouse["u"]]
+        self.assertEqual(building["living_m2"], 400)
+        for key in ("plot_m2", "m2", "ac"):
+            self.assertNotIn(key, building)
 
     def test_property_evidence_and_million(self):
         page = PALMS.replace("Rental property with owner’s accommodation", "Going Concern, Restaurant")

@@ -48,14 +48,35 @@ def text(node):
     return clean(islands.text(node))
 
 
+# Compact labels tolerate split words, repeated SOLD stamps and dated banners.
+# Full matching keeps terms such as "sold with all chattels" out of this rule.
+STATUS = re.compile(
+    r"(?:(?:property)?status|asking(?:price)?)?"
+    r"(?:removed|onhold|(?:property|thispropertyis)?(?:(?:now|just)?sold)+)"
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
+    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)?"
+)
+
+
 def inactive(node):
-    # A banner can span several inline tags. Ignore the agency's sales slogan.
-    for el in node.select("h1,h2,h3,h4,h5,p,strong,s,del"):
+    # Read the whole block once. A nested <strong>sold</strong> may be
+    # part of a slogan or the terms of sale, not a separate status.
+    blocks = ("h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "div")
+    # Group inline fragments by their closest block, including bare bold
+    # labels outside a paragraph. Never inspect the nested label a second time.
+    seen = set()
+    for part in node.find_all(blocks + ("strong", "s", "del")):
+        if part.name in ("div", "li") and part.find(blocks):
+            continue
+        el = part if part.name in blocks else part.find_parent(blocks) or part.parent
+        if id(el) in seen:
+            continue
+        seen.add(id(el))
         banner = re.sub("[^a-z]", "", text(el).lower()).replace("fromstarttosold", "")
         if re.search("undercontract|underoffer|offer(?:now)?accepted|withdrawn|removedfromsale|"
                      "saleonhold|salepending|deposittaken", banner):
             return True
-        if re.search(r"^(?:now|just|property|thispropertyis(?:now)?)?sold|nowsold|sold$", banner):
+        if STATUS.fullmatch(banner):
             return True
     return False
 
@@ -79,8 +100,10 @@ def row(key, url, name, location, tp, desc, images, price, *, beds=None, plot=No
         result.update(plot_m2=plot, ac=round(plot / 4046.86, 3))
     if floor:
         result["living_m2"] = floor
-    if floor or plot:
-        result["m2"] = floor or plot
+    # Cleanup derives commercial acreage from m2. Never substitute floor area.
+    area = plot if tp == "commercial" else floor or plot
+    if area:
+        result["m2"] = area
     return result
 
 
