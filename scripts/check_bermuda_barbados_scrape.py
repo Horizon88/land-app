@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 import unittest
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -101,8 +102,8 @@ def site(pages):
 
 @contextlib.contextmanager
 def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", rules="Allow: /",
-                location="/for-sale/bay", page=None, encoding="identity", chunked=False,
-                gzip_policy=None, retry_after=None):
+                location="/for-sale/bay", wire_page=None, encoding="identity", chunked=False,
+                gzip_policy=None, retry_after=None, content_range=None):
     """Serve a finite trickle so a broken deadline fails without hanging the suite."""
     stop = threading.Event()
     paths = []
@@ -123,10 +124,12 @@ def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", ru
                 self.end_headers()
                 self.wfile.write(gzip_policy)
                 return
-            if self.path == "/page" and page is not None:
-                data = gzip.compress(page) if encoding == "gzip" else page
-                self.send_response(200)
+            if self.path == "/page" and wire_page is not None:
+                data = wire_page
+                self.send_response(status)
                 self.send_header("Content-Encoding", encoding)
+                if content_range:
+                    self.send_header("Content-Range", content_range)
                 if chunked:
                     self.send_header("Transfer-Encoding", "chunked")
                     data = f"{len(data):x}\r\n".encode() + data + b"\r\n0\r\n\r\n"
@@ -197,6 +200,76 @@ def caller_alarm(delay, interval=0, action=None):
 
 
 class Parse(unittest.TestCase):
+    def test_whole_price_field_must_match_card(self):
+        for code, url, card, page, nested in (
+                ("bm", BM, bm_card(), bm_page(), "<span>$1,200,000</span>"),
+                ("bb", BB, bb_card(), bb_page(**{"living-area": "200 m²"}),
+                 '<span class="field-item">$680,000 US</span>')):
+            for extra in (" per acre", " per month", "<small>/m²</small>", "<span>$950,000</span>"):
+                for before in (False, True):
+                    with self.subTest(code=code, extra=extra, before=before):
+                        changed = page.replace(nested, extra + nested if before else nested + extra)
+                        self.assertIsNone(b.detail(code, url, soup(card).div, site({url: soup(changed)})))
+
+    def test_lot_claims_in_card_heading_and_name(self):
+        land = bm_page(desc="Sea views.", **{"Lot Size": "4 acres"})
+        house = bm_page(kind="House", desc="Sea views.", **{"Lot Size": "4 acres", "Living Area": "120 m²"})
+        plot = bb_page(**{"property-type": "Land"})
+        villa = bb_page(**{"living-area": "120 m²"})
+        for claim in ("Lot size: 800 m²", "800 m² lot"):
+            for code, url, card, page, home in (
+                    ("bm", BM, bm_card().replace("Land in Paget", claim), land, house),
+                    ("bm", BM, bm_card(), land.replace("Bay, Paget", claim), house.replace("Bay, Paget", claim)),
+                    ("bm", BM, bm_card(), land.replace("</h2>", f" - {claim}</h2>"),
+                     house.replace("</h2>", f" - {claim}</h2>")),
+                    ("bb", BB, bb_card().replace(">Bay<", f">{claim}<"), plot, villa),
+                    ("bb", BB, bb_card(), plot.replace(">Bay<", f">{claim}<"), villa.replace(">Bay<", f">{claim}<"))):
+                with self.subTest(code=code, claim=claim, card=card):
+                    self.assertIsNone(b.detail(code, url, soup(card).div, site({url: soup(page)})))
+                    fresh = b.detail(code, url, soup(card).div, site({url: soup(home)}))
+                    old = dict(fresh, plot_m2=5000, ac=1.236)
+                    b.merge([old], [fresh], TODAY)
+                    for row in (old, fresh):
+                        self.assertEqual(row["m2"], 120)
+                        self.assertFalse({"plot_m2", "ac"}.intersection(row))
+
+    def test_headline_must_agree_with_inferred_lot(self):
+        def parse(title):
+            page = bm_page().replace("Bay, Paget", title)
+            return b.detail("bm", BM, soup(bm_card()).div, site({BM: soup(page)}))
+
+        self.assertIsNone(parse("Lot size: 800 m²"))
+        self.assertEqual(parse("1.25-acre lot")["m2"], 5059)
+        self.assertEqual(parse("Lot size: 5,059 m²")["m2"], 5059)
+
+    def test_current_status_rent_only_and_plural_shares(self):
+        for desc in ("This villa is currently under contract.", "Currently under contract.",
+                     "This villa is available to rent only.", "This villa is only available to lease.",
+                     "This villa is being sold in 1/8 shares.", "Offered in one-eighth shares."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
+        for desc in ("This villa is currently sold unfurnished.", "This villa is not available to rent.",
+                     "This villa is available to rent or buy.", "This villa is for sale with rental income."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200)
+
+    def test_linked_and_retained_local_contacts(self):
+        for link in ('<a href="tel:5550100">555 0100</a>', '<a href=" TEL:5550100"><b>5550100</b></a>',
+                     '<a href="tel:5550100"><span>555</span> 01 00</a>'):
+            copy = f"Views. {link}. Sunny deck."
+            for code, url, card, page, name in (
+                    ("bm", BM, bm_card(), bm_page(kind="House", desc=copy), "Bay, Paget"),
+                    ("bb", BB, bb_card(), bb_page(desc=copy), "Bay")):
+                with self.subTest(code=code, link=link):
+                    html = page.replace(f">{name}<", f">{name} - {link}<")
+                    row = b.detail(code, url, soup(card).div, site({url: soup(html)}))
+                    self.assertEqual((row["name"], row["desc"]), (name, "Views. Sunny deck."))
+        for number in ("555 0100", "5550100", "555 0100x123"):
+            old = dict(bb(), desc=f"Views. {number}. Sunny deck.")
+            b.merge([old], [bb(desc="")], TODAY)
+            self.assertEqual(old["desc"], "Views. Sunny deck.")
+        self.assertEqual(b.blurb("Asking $1200000. Built 1990–1992."), "Asking $1200000. Built 1990–1992.")
+
     def test_pegs_and_currency_context(self):
         for code, raw, currency, local, usd in (
             ("bm", "$125,000", "BMD", "125000", 125000), ("bm", "BMD $120000", "BMD", "120000", 120000),
@@ -729,6 +802,73 @@ class Parse(unittest.TestCase):
 
 
 class Crawl(unittest.TestCase):
+    def test_late_challenge_stops_all_host_traffic(self):
+        prefix = b"<style>" + b" " * 10000 + b'</style><title>Just a moment...</title><form id="challenge-form">'
+        for path, status in (("/robots.txt", 200), ("/for-sale/bay", 200), ("/for-sale/bay", 503)):
+            with self.subTest(path=path, status=status), patch("pacific_tax_haven.MIN_GAP", 0), \
+                    slow_server(path, .005, status, prefix=prefix) as (origin, paths):
+                client = b.robots_fetcher(time.monotonic() + 10)
+                with client.s:
+                    with self.assertRaisesRegex(b.Blocked, "challenge"):
+                        client.get_bytes(origin + "/for-sale/bay")
+                    with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                        client.get_bytes(origin + "/other")
+                self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", path])
+
+    def test_buffered_late_challenge_blocks_before_retry(self):
+        reply = requests.Response()
+        reply.status_code = 503
+        reply._content = b" " * 70000 + b'<form id="challenge-form">'
+        reply._content_consumed = True
+        client = b.robots_fetcher(time.monotonic() + 5)
+        with client.s, patch.object(client, "_robots", return_value=([], 0)), \
+                patch.object(client.s, "send", return_value=reply) as send:
+            with self.assertRaisesRegex(b.Blocked, "challenge"):
+                client.get_bytes(BB)
+            with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                client.get_bytes(BB)
+            send.assert_called_once()
+
+    def test_interrupted_challenge_scan_stops_before_retry(self):
+        with slow_server("/page", .025, 503, prefix=b" " * 12000) as (origin, paths), \
+                patch("pacific_tax_haven.MIN_GAP", 0):
+            client = b.robots_fetcher(time.monotonic() + 10)
+            client.timeout = .2
+            with client.s:
+                with self.assertRaisesRegex(b.Blocked, "challenge"):
+                    client.get_bytes(origin + "/page")
+                with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                    client.get_bytes(origin + "/other")
+            self.assertEqual(paths, ["/robots.txt", "/page"])
+
+    def test_partial_detail_must_not_hide_sold_notice(self):
+        body = bb_page(desc="Sea views. This property has been sold.", **{"living-area": "200 m²"}).encode()
+        prefix = body.split(b" This property")[0]
+        span = f"bytes 0-{len(prefix) - 1}/{len(body)}"
+        compressor = zlib.compressobj(wbits=16 + zlib.MAX_WBITS)
+        partial = compressor.compress(prefix) + compressor.flush(zlib.Z_SYNC_FLUSH)
+        full = partial + compressor.compress(body[len(prefix):]) + compressor.flush()
+        members = gzip.compress(prefix) + gzip.compress(body[len(prefix):])
+        self.assertEqual(gzip.decompress(full), body)
+        self.assertIsNotNone(b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(prefix)})))
+        for status, data, encoding, header in (
+                (206, prefix, "identity", span), (206, prefix, "identity", None), (200, prefix, "identity", span),
+                (200, partial, "gzip", None), (200, full[:-1], "gzip", None), (200, full, "gzip", None),
+                (200, members[:-1], "gzip", None), (200, members, "gzip", None)):
+            with self.subTest(status=status, length=len(data), header=header), patch("pacific_tax_haven.MIN_GAP", 0), \
+                    slow_server(None, 0, status, wire_page=data, encoding=encoding, content_range=header) as (origin, paths):
+                client = b.robots_fetcher(time.monotonic() + 5)
+                with client.s:
+                    if data in (full, members):
+                        page = client.get(origin + "/page")
+                        self.assertIsNone(b.detail("bb", BB, soup(bb_card()).div, site({BB: page})))
+                    else:
+                        with self.assertRaises(b.Blocked):
+                            client.get(origin + "/page")
+                        with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                            client.get(origin + "/other")
+                self.assertEqual(paths, ["/robots.txt", "/page"])
+
     def test_robots_gzip_must_be_complete(self):
         policy = gzip.compress(b"User-agent: *\nDisallow: /for-sale/\nCrawl-delay: 10\n")
         for data in (policy[:28], policy[:-1], policy):
@@ -974,7 +1114,8 @@ class Crawl(unittest.TestCase):
         for encoding in ("identity", "gzip"):
             for chunked in (True, False):
                 with self.subTest(encoding=encoding, chunked=chunked), patch("pacific_tax_haven.MIN_GAP", 0), \
-                        slow_server(None, 0, page=body, encoding=encoding, chunked=chunked) as (origin, paths):
+                        slow_server(None, 0, wire_page=gzip.compress(body) if encoding == "gzip" else body,
+                                    encoding=encoding, chunked=chunked) as (origin, paths):
                     client = b.robots_fetcher(time.monotonic() + 5)
                     with client.s:
                         self.assertEqual(client.get_bytes(origin + "/page"), body)
@@ -987,6 +1128,7 @@ class Crawl(unittest.TestCase):
                 reply = requests.Response()
                 reply.status_code = 200
                 data = gzip.compress(body) if encoding == "gzip" else body
+                reply.headers["Content-Encoding"] = encoding
                 reply.raw = urllib3.response.HTTPResponse(body=io.BytesIO(data), preload_content=False,
                                                          headers={"Content-Encoding": encoding}, decode_content=False)
                 client = b.robots_fetcher(time.monotonic() + 2)
@@ -1292,6 +1434,7 @@ class Publication(unittest.TestCase):
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
+                                    '<a href="tel:5550100">555 0100</a>. '
                                     "Call A.B. Example on 555 0100. Email sales<span>@</span>example.org. "
                                     'Email <a href="mailto:sales@example.org">sales@<wbr>example.org</a>. '
                                     "Call A. Example on 555 0100. Agent: 555 0100. "

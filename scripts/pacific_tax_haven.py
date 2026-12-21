@@ -47,7 +47,6 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
                                             [--portals bluezone,osa,panamare] [--budget-minutes N]
                                             [--max-new N] [--dry-run] [--out PATH]
 """
-import gzip
 import math
 import signal
 import zlib
@@ -360,9 +359,11 @@ HONORIFIC = r"(?:mr|mrs|ms|dr|prof|sr|jr)\."
 # Older copy may include spaces inserted around inline @ signs and domain dots.
 EMAIL = r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w-]+(?:\.[\w-]+)*"
 REGIONAL_PREFIX = r"(?:\+?1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*"
-CONTACT = re.compile(rf"{EMAIL}|"
+CONTACT = re.compile(rf"{EMAIL}|\[phone\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}\d{{3}}[\s.-]*|"
+                     # Previously flattened phone links can lack both a cue and an area code.
+                     r"(?<![\w$])\d{3}\s?|"
                      r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b[\s:.-]*"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
@@ -679,6 +680,7 @@ class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumerat
 
 class _RequestDeadline(Exception):
     """Interrupt urllib3 without its OSError handling wrapping requests.Timeout as a protocol error."""
+    response = None
 
 class _CallerAlarm(BaseException):
     """Carry cancellation through HTTP error translation and retry handling."""
@@ -696,7 +698,6 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE_LIMIT = 10000
 CHALLENGE_TITLE = re.compile(r"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|verify\s+you\s+are\s+human", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
@@ -730,10 +731,9 @@ def _body_challenge(response):
     # A 429 must be clear of challenge markers before it can be retried.
     body = response.text
     if response.status_code != 429:
-        # Gzip policies and already-buffered responses bypass the streaming scan.
-        prefix = response.content[:CHALLENGE_LIMIT].decode("utf-8", "replace")
-        body = body[:CHALLENGE_LIMIT]
-        return _challenge_marker(prefix) or (prefix != body and _challenge_marker(body))
+        # Also cover buffered responses and markers spanning arbitrary reads.
+        utf8 = response.content.decode("utf-8", "replace")
+        return _challenge_marker(utf8) or (utf8 != body and _challenge_marker(body))
     if not body:
         return False
     try:
@@ -754,41 +754,47 @@ def _body_challenge(response):
         raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
 
 def _body_chunks(response):
-    # Stay on the same decoder through EOF. Switching from read1 to Requests'
-    # iter_content mid-chunk makes urllib3 read payload bytes as a chunk size.
+    """Decode the wire stream ourselves. urllib3 can accept an unfinished gzip member."""
+    encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
+    if encoding not in ("identity", "gzip"):
+        raise requests.exceptions.ContentDecodingError("unsupported content encoding")
     raw = response.raw
-    if not hasattr(raw, "read1"):  # Older urllib3: keep one iterator for the entire stream.
-        yield from response.iter_content(1)
-        return
-    raw.decode_content = True
-    remaining = CHALLENGE_LIMIT
-    try:
-        while True:
-            # read1 returns available bytes without waiting for a slow challenge body.
-            chunk = raw.read1(remaining if remaining > 0 else 65536)
-            if not chunk:
-                return
+    raw.decode_content = False
+    # read1 returns available bytes without waiting for a slow challenge body.
+    read, amount = (raw.read1, 65536) if hasattr(raw, "read1") else (raw.read, 1)
+    decoder = None
+    while chunk := read(amount):
+        if encoding == "identity":
             yield chunk
-            remaining -= len(chunk)
-    except Urllib3Error as exc:
-        raise requests.ConnectionError(exc) from exc
+            continue
+        # Each concatenated member must end with a valid checksum and size.
+        while chunk:
+            if decoder is None or decoder.eof:
+                decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            decoded = decoder.decompress(chunk)
+            if decoded:
+                yield decoded
+            chunk = decoder.unused_data
+    if encoding == "gzip" and (decoder is None or not decoder.eof):
+        raise requests.exceptions.ContentDecodingError("incomplete gzip response")
+    if getattr(raw, "length_remaining", None):
+        raise requests.exceptions.ContentDecodingError("incomplete HTTP response")
 
 def _read_body(response, *, policy=False):
+    if response.status_code in (202, 206) or "Content-Range" in response.headers:
+        what = "robots.txt policy" if policy else "response"
+        raise Blocked(f"incomplete {what} (HTTP {response.status_code})")
     if response._content is not False:
+        if response.headers.get("Content-Encoding", "identity").strip().lower() != "identity":
+            raise Blocked("Cannot verify predecoded response")
         return
     body = bytearray()
     for chunk in _body_chunks(response):
-        if len(body) >= CHALLENGE_LIMIT:
-            body.extend(chunk)
-            continue
-        # Keep overlap for split markers and the entire open title, without
-        # rescanning the whole page for every byte on older urllib3.
-        start = max(0, len(body) - 64)
-        tag = body.rfind(b"<")
-        if tag >= 0 and body[tag:tag + 6].lower() == b"<title":
-            start = min(start, tag)
+        # Scan every read with overlap for split markers. The final full scan
+        # handles arbitrarily long tags without quadratic rescanning on trickles.
+        start = max(0, len(body) - 512)
         body.extend(chunk)
-        if _challenge_marker(body[start:CHALLENGE_LIMIT].decode("utf-8", "replace")):
+        if _challenge_marker(body[start:].decode("utf-8", "replace")):
             # Never expose a truncated response for a second decoding pass.
             # The response context closes the unread stream as we unwind.
             if policy:
@@ -796,24 +802,6 @@ def _read_body(response, *, policy=False):
             raise Blocked(f"challenge page (HTTP {response.status_code})")
     response._content_consumed = True
     response._content = bytes(body)
-
-def _read_policy(response):
-    # urllib3 may return a decoded prefix at EOF even when a gzip member
-    # is incomplete. Check the stream and its trailer before caching rules.
-    encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
-    if encoding == "identity":
-        return _read_body(response, policy=True)
-    if encoding != "gzip":
-        raise requests.exceptions.ContentDecodingError("unsupported robots.txt encoding")
-    try:
-        response.raw.decode_content = False
-        data = response.raw.read()
-        if not data:
-            raise EOFError
-        response._content = gzip.decompress(data)
-        response._content_consumed = True
-    except (EOFError, OSError, zlib.error, Urllib3Error) as exc:
-        raise requests.exceptions.ContentDecodingError("invalid gzip robots.txt") from exc
 
 def _robots_path(value):
     # requote_uri keeps brackets for IPv6 hosts, but request preparation
@@ -894,7 +882,8 @@ class Fetcher:
 
     def __init__(self, timeout=TIMEOUT, *, deadline=None):
         self.s = _CrawlSession()
-        self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
+        self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9",
+                               "Accept-Encoding": "identity, gzip"})
         self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
         self.retry_at = {}
         self.deadline = deadline
@@ -948,21 +937,20 @@ class Fetcher:
                     # Python 3.9's email date parser can raise the last two on malformed dates.
                     raise Blocked("invalid Retry-After") from exc
                 self.retry_at[urlsplit(request.url).netloc] = time.monotonic() + delay
-            if request.path_url == "/robots.txt":
-                _read_policy(response)
-            else:
-                try:
-                    _read_body(response)
-                except Blocked:
-                    # A confirmed challenge counts as a response even though
-                    # we discarded the stream. Cancelled reads still do not.
+            policy = request.path_url == "/robots.txt"
+            try:
+                _read_body(response, policy=policy)
+            except Blocked:
+                if not policy:
                     self.stats[response.status_code] += 1
-                    raise
-                except (requests.RequestException, _RequestDeadline) as exc:
-                    # A failed challenge check must never trigger a transport retry.
-                    if response.status_code == 429:
-                        raise Blocked("Cannot check HTTP 429 body for a challenge") from exc
-                    raise
+                raise
+            except _RequestDeadline as exc:
+                exc.response = response
+                raise
+            except (Urllib3Error, OSError, zlib.error) as exc:
+                # An unreadable body may hide a challenge or a listing status.
+                what = "robots.txt" if policy else f"HTTP {response.status_code}"
+                raise Blocked(f"Cannot check {what} body for a challenge") from exc
             return response
 
     def _request(self, request):
@@ -1013,16 +1001,18 @@ class Fetcher:
             arm_deadline()
 
         previous = signal.signal(signal.SIGALRM, alarm)
+        response = None
         try:
             arm_deadline()
             response = self._read(request, timeout)
             if time.monotonic() >= deadline:
                 raise _RequestDeadline
             return response
-        except _RequestDeadline:
+        except _RequestDeadline as exc:
             if remaining <= self.timeout:
                 raise Blocked("crawl budget exhausted") from None
-            raise requests.Timeout("request deadline exceeded") from None
+            received = response if response is not None else exc.response
+            raise requests.Timeout("request deadline exceeded", response=received) from None
         finally:
             if saved is not None:
                 signal.setitimer(signal.ITIMER_REAL, 0)
@@ -1039,7 +1029,6 @@ class Fetcher:
             self._wait(host, MIN_GAP)
             try:
                 request = self._prepare(f"{p.scheme}://{host}/robots.txt")
-                request.headers["Accept-Encoding"] = "identity, gzip"
                 r = self._request(request)
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
@@ -1048,10 +1037,6 @@ class Fetcher:
             reason = _header_block(r)
             if not reason and _body_challenge(r):
                 reason = f"HTTP {r.status_code} challenge"
-            # A successful representation (including 203) carries rules. Never
-            # treat a partial response or an unfinished request as an empty policy.
-            if r.status_code in (202, 206) or "Content-Range" in r.headers:
-                reason = reason or f"incomplete policy (HTTP {r.status_code})"
             success = 200 <= r.status_code < 300
             missing = 400 <= r.status_code < 500 and r.status_code != 401
             if reason or not (success or missing):
@@ -1110,6 +1095,8 @@ class Fetcher:
                 r = self._request(request)
             except (requests.Timeout, requests.ConnectionError) as e:
                 self.stats[e.__class__.__name__] += 1
+                if e.response is not None:
+                    raise Blocked("Cannot check incomplete response for a challenge") from e
                 if i == RETRIES: raise
                 continue
             self.stats[r.status_code] += 1

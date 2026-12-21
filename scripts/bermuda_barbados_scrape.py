@@ -73,16 +73,17 @@ PARCEL = r"(?:lot|plot|parcel)"
 LOT_SUBJECT = rf"(?:{PARCEL}|land|site)"
 HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
 SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
+RENTAL = r"(?:for|to) (?:rent|lease)"
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
     rf"{SUBJECT} has (?:already |now )?been sold\b|"
-    rf"(?:{SUBJECT} (?:is |has been )?(?:now |already )?|"
-    r"(?:^|[.!?]\s+)(?:status\s*:\s*)?)"
-    r"(?:(?:only (?:available )?|available only )for (?:rent|lease)|"
-    r"(?:available )?(?:for (?:rent|lease)|rental)(?: only|[,;: ]+not for sale)|"
+    rf"(?:{SUBJECT} (?:is |has been )?|"
+    r"(?:^|[.!?]\s+)(?:status\s*:\s*)?)(?:now |already |currently )?"
+    rf"(?:(?:only (?:available )?|available only ){RENTAL}|"
+    rf"(?:available )?(?:{RENTAL}|rental)(?: only|[,;: ]+not for sale)|"
     r"sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
-    r"(?:for sale|available(?! for (?:rent|lease))|on the market)|"
+    rf"(?:for sale|available(?! {RENTAL})|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
     r"(?:pending|offer (?:(?:has been|was|is) )?accepted|sale (?:completed|cancelled|canceled|closed)|"
     r"subject to contract|in contract|reserved|closed|inactive|expired)(?=[.!?,;:]|$))\b", re.I)
@@ -115,7 +116,7 @@ TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|avail
                    rf"\btime[ -]?share (?:ownership\b|{SALE_TERMS})|(?:^|[.!?] )(?:a )?time[ -]?share(?=[.!?]|$)")
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
-    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interest|share)\b|"
+    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interests?|shares?)\b|"
     rf"{FRACTION} (?:is|will be) (?:being )?sold\b|"
     rf"\b(?:selling|offering|sale of|price (?:is )?for) {HOME_PORTION}|"
     rf"{HOME_PORTION}(?: {SALE_TERMS}|(?=[.!?]|$))", re.I)
@@ -157,6 +158,7 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) )"
                        rf"(?:{LOT_SUBJECT} (?:measures|comprises) |"
                        rf"(?:{LOT_SUBJECT} is|(?:house|home|villa) sits on) (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\bthis {SIZED_PARCEL}", re.I)
+TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
 
 
 def normalize_square_units(raw):
@@ -182,7 +184,7 @@ def described_lot(desc):
     return size(match[1].replace("-", " "))
 
 
-def lot_agrees(lot, desc):
+def lot_agrees(lot, desc, *, headline=False):
     """Check structured sizes against explicit claims, not every nearby area."""
     desc = normalize_square_units(desc)
 
@@ -208,7 +210,8 @@ def lot_agrees(lot, desc):
     for claim in LOT_CLAIM.finditer(desc):
         if not agrees(CLAIM_VALUE.match(desc, claim.end())):
             return False
-    return all(agrees(m) for pattern in (LOT_DESCRIPTION, THIS_PARCEL) for m in pattern.finditer(desc))
+    patterns = (TITLE_PARCEL,) if headline else (LOT_DESCRIPTION, THIS_PARCEL)
+    return all(agrees(m) for pattern in patterns for m in pattern.finditer(desc))
 
 
 def price(code, raw):
@@ -225,6 +228,14 @@ def price(code, raw):
     usd = amount / 2 if cur == "BBD" else amount
     if 10_000 <= usd <= 500_000_000:
         return dict(cur=cur, lp=match[2].replace(",", ""), usd=round(usd))
+
+
+def detail_price(code, field, selector):
+    """The nested amount must be the entire price, without rates or competing asks."""
+    if field:
+        amount = text(field.select_one(selector))
+        if amount == text(field):
+            return price(code, amount)
 
 
 def size(raw, *, indoor=False):
@@ -246,6 +257,15 @@ def sale_title(title):
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not FRACTIONAL_INTEREST.search(title) and not PARTIAL_LOT.search(title)
             and not UNIT_ASK.search(normalize_square_units(title)) and not COMMERCIAL_TITLE.search(title))
+
+
+def without_phone_links(node):
+    # Keep a contact marker so blurb can remove the surrounding solicitation
+    # even when the visible label is just a name or an unformatted number.
+    if node:
+        for link in node.find_all("a", href=re.compile(r"^\s*tel:", re.I)):
+            link.replace_with(" [phone] ")
+    return node
 
 
 def description(node):
@@ -270,7 +290,7 @@ def description(node):
                     parts.append("\n")
 
     if node:
-        visit(node)
+        visit(without_phone_links(node))
     return "\n".join(" ".join(line.split()) for line in "".join(parts).splitlines() if line.strip())
 
 
@@ -285,7 +305,7 @@ def partial_home(offer):
 
 
 def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
-            lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
+            headlines=(), lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
     tp = TYPES.get(kind)
     if not ask or not ref or not tp or not parish or not sale_title(title):
         return None
@@ -302,7 +322,8 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
         status = re.sub(r"\s+([.!?,;:])", r"\1", status)
         if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status)):
             return None
-    if lot and (PARTIAL_LOT.search(offer) or not lot_agrees(lot, offer)):
+    if lot and (PARTIAL_LOT.search(offer) or not lot_agrees(lot, offer)
+                or any(not lot_agrees(lot, field, headline=True) for field in (title, *headlines))):
         lot = None
     point = PARISHES.get(parish) if pin is None and code == "bm" else pin
     if not point or len(point) != 2:
@@ -359,13 +380,13 @@ def bermuda(soup, url, card):
     kind = attrs.get("Type")
     parish, _, country = attrs.get("Location", "").rpartition(", ")
     ref = card.select_one('input[name="compare"][value]')
-    ask = price("bm", text(soup.select_one(".price span")))
+    ask = detail_price("bm", soup.select_one(".price"), "span")
     heading = text(soup.select_one(".title h2"))
     if (not ref or not ref["value"].isdigit() or not attrs.get("Property Reference", "").endswith("#" + ref["value"])
             or country != "Bermuda" or "For Sale in " not in heading or not sale_title(heading)
             or ask != price("bm", text(card.select_one(".price")))):
         return None
-    title = text(soup.select_one(".title + .location"))
+    title = text(without_phone_links(soup.select_one(".title + .location")))
     desc = description(soup.select_one(".block.detail .description"))
     marker = soup.select_one("#map-display")
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
@@ -375,7 +396,7 @@ def bermuda(soup, url, card):
         lot = described_lot(desc)
     image = soup.select_one('meta[property="og:image"]')
     return listing("bm", url, ref["value"], title, kind, parish, pin, ask, attrs.get("Bedrooms", ""),
-                   image.get("content", "") if image else "", desc, lot=lot,
+                   image.get("content", "") if image else "", desc, headlines=(text(card.h4), heading), lot=lot,
                    living=size(attrs.get("Living Area"), indoor=True), construction=size(attrs.get("Construction Area")),
                    floor_raw=attrs.get("Floor Area"), unqualified=size(attrs.get("Property Size")))
 
@@ -394,16 +415,18 @@ def barbados(soup, url, card):
     if (field("property-status") != "live" or text(node.select_one(".field-name-listing-type-ds-")) != "sale"
             or node.select_one(".field-name-old-listing-ds-")):
         return None
-    ask = price("bb", text(node.select_one(".field-name-sale-price .field-item")))
+    ask = detail_price("bb", node.select_one(".field-name-sale-price"), ".field-item")
     parish, _, country = text(node.select_one(".field-name-location-ds-")).rpartition(", ")
     geo = soup.select_one('meta[name="geo.position"][content]')
     if country != "Barbados" or not geo or ask != price("bb", text(card.select_one(".field-name-sale-price"))):
         return None
     image = soup.select_one('meta[property="og:image"]')
-    return listing("bb", url, ref[1], text(node.select_one(".field-name-title")), field("property-type"),
+    title = text(without_phone_links(node.select_one(".field-name-title")))
+    return listing("bb", url, ref[1], title, field("property-type"),
                    parish, geo["content"].split(","), ask, field("bedrooms"),
                    image.get("content", "") if image else "", description(node.select_one(".field-name-body")),
-                   lot=size(field("land-area")), living=size(field("living-area"), indoor=True),
+                   headlines=(text(card.h5),), lot=size(field("land-area")),
+                   living=size(field("living-area"), indoor=True),
                    construction=size(field("construction-area")), floor_raw=field("floor-area"),
                    unqualified=size(field("property-size")))
 
