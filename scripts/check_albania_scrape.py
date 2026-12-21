@@ -374,10 +374,10 @@ def response(status, body="", **headers):
     return result
 
 
-def repeated_header(status, name, *values):
-    """Let Requests fold separate HTTP fields just as it does on the wire."""
+def adapter_response(status, name, *values, body=b""):
+    """Let Requests apply its encoding defaults and fold repeated HTTP fields."""
     raw = HTTPResponse(status=status, headers=[(name, v) for v in values],
-                       body=io.BytesIO(), preload_content=False)
+                       body=io.BytesIO(body), preload_content=False)
     request = requests.Request("GET", C21).prepare()
     return requests.adapters.HTTPAdapter().build_response(request, raw)
 
@@ -415,7 +415,7 @@ class RateLimits(unittest.TestCase):
         self.assertEqual(self.get.call_args.kwargs["timeout"], 5)
         self.assertEqual(fetch.stats, {429: 2, 200: 1})
 
-    def assert_partial_upsert(self, *replies, minutes=30, with_old=True):
+    def assert_partial_upsert(self, *replies, minutes=30, with_old=True, expected_exit=0):
         self.get.reset_mock()
         self.waits.clear()
         self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)), *replies,
@@ -428,7 +428,7 @@ class RateLimits(unittest.TestCase):
                     "--max-minutes", str(minutes)]
             with patch("sys.argv", argv), patch.object(a.Geocoder, "lookup", side_effect=lambda q, cf: PINS.get(q)), \
                     patch.object(a.Geocoder, "save"), patch("subprocess.run"):
-                self.assertEqual(quiet(a.main), 0)
+                self.assertEqual(quiet(a.main), expected_exit)
             rows = json.loads(path.read_text())
         self.assertEqual(rows[:len(old)], old)
         self.assertCountEqual([a.ad_key(row) for row in rows[len(old):]],
@@ -439,8 +439,13 @@ class RateLimits(unittest.TestCase):
         self.assert_partial_upsert(response(429), response(429, **{"Retry-After": "invalid"}), response(429), minutes=1)
         self.assertEqual(self.waits, [3.5, 3.5, 10, 20])
 
+    def test_rejected_429_markup_stops_and_saves_prior_rows(self):
+        body = "<!doctype html><title>Too Many Requests</title><![error]>"
+        self.assert_partial_upsert(response(429, body), expected_exit=1)
+        self.assertEqual(self.waits, [3.5, 3.5])
+
     def test_repeated_long_cooldown_keeps_prior_rows_without_retry(self):
-        for limited in (repeated_header(429, "Retry-After", "600", "600"),
+        for limited in (adapter_response(429, "Retry-After", "600", "600"),
                         response(429, **{"Retry-After": "600, 600"})):
             with self.subTest(raw=limited.raw is not None):
                 self.assert_partial_upsert(limited)
@@ -456,7 +461,7 @@ class RateLimits(unittest.TestCase):
         for stamp in (date, "Friday, 15-Jan-27 08:00:40 GMT"):
             with self.subTest(stamp=stamp):
                 self.assertEqual(a.retry_delay(response(429, **{"Retry-After": f"15, {stamp}, 30"})), 40)
-        self.get.side_effect = [response(404), repeated_header(429, "Retry-After", "15", date, "invalid"),
+        self.get.side_effect = [response(404), adapter_response(429, "Retry-After", "15", date, "invalid"),
                                 response(429, **{"Retry-After": date + ", 30"}), response(404)]
         fetch = a.AlbaniaFetcher(self.now + 90)
         self.assertIsNone(quiet(fetch.get_bytes, a.search_url("land")))
@@ -579,6 +584,18 @@ class RateLimits(unittest.TestCase):
             with self.subTest(body=body):
                 self.assert_challenge_stops(response(429, body, **{"Content-Type": "text/html; charset=utf-8"}))
 
+    def test_challenge_title_uses_document_charset_without_http_charset(self):
+        body = ('<!doctype html><html><head><meta charset="utf-8">'
+                '<title lang="en">Verify you\u00a0are human</title>'
+                '</head><body></body></html>').encode("utf-8")
+        challenge = adapter_response(429, "Content-Type", "text/html", body=body)
+        self.assertEqual(challenge.encoding, "ISO-8859-1")
+        self.assert_challenge_stops(challenge)
+
+    def test_challenge_title_prefers_explicit_http_charset(self):
+        body = ('<meta charset="iso-8859-1"><title lang="en">Verify you\u00a0are human</title>').encode("utf-8")
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html; charset=utf-8", body=body))
+
     def test_ordinary_rate_limit_title_allows_backoff(self):
         self.get.side_effect = [response(404), response(429, '<title lang="en">Too Many Requests</title>'),
                                 response(200, search_page(cards=[card()]))]
@@ -592,8 +609,8 @@ class RateLimits(unittest.TestCase):
     def test_header_only_challenge_stops_before_retry_or_robots_parse(self):
         for status in (429, 503, 200):
             for challenge in (response(status, **{"CF-Mitigated": " ChAlLeNgE "}),
-                              repeated_header(status, "CF-Mitigated", "challenge", "challenge"),
-                              repeated_header(status, "CF-Mitigated", "other", " ChAlLeNgE ")):
+                              adapter_response(status, "CF-Mitigated", "challenge", "challenge"),
+                              adapter_response(status, "CF-Mitigated", "other", " ChAlLeNgE ")):
                 with self.subTest(status=status, headers=challenge.headers):
                     self.assert_challenge_stops(challenge)
 

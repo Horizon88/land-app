@@ -673,6 +673,17 @@ class FetcherBlockTest(unittest.TestCase):
             with self.assertRaises(pt.Blocked): f.get(RX + "/start")
             self.assertEqual(seen, list(routes) + [RX + "/start"])
 
+    def test_rejected_429_markup_blocks_host(self):
+        routes = {RX + "/robots.txt": (404, ""), RX + "/start": (429, "<![error]>")}
+        f, seen = self.redirect_fetcher(routes)
+        with patch.object(f, "_wait"):
+            with self.assertRaises(pt.Blocked) as stopped:
+                f.get(RX + "/start")
+            self.assertNotIsInstance(stopped.exception, pt.RateLimited)
+            with self.assertRaises(pt.Blocked):
+                f.get(RX + "/later")
+        self.assertEqual(seen, list(routes))
+
     def test_redirect_loop_is_bounded(self):
         f, seen = self.redirect_fetcher({RX + "/robots.txt": (404, ""), RX + "/start": (302, "/start")})
         f.s.max_redirects = 2

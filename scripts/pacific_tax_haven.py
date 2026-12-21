@@ -52,10 +52,11 @@ import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedat
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
+from email.message import Message
 from urllib.parse import urljoin, urlparse
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, ParserRejectedMarkup
 
 if __package__:
     from .view_fields import VIEW_CARRY
@@ -381,8 +382,14 @@ def is_challenge(response):
         return True
     if "<" not in body:
         return False
-    # HTML parsing handles title attributes and decodes character references in text and IDs.
-    page = BeautifulSoup(body, "html.parser")
+    # Requests defaults text/html to Latin-1. Give the parser the original bytes so a
+    # document charset can take effect when the server didn't specify one.
+    headers = Message()
+    headers["Content-Type"] = response.headers.get("Content-Type", "")
+    try:
+        page = BeautifulSoup(response.content, "html.parser", from_encoding=headers.get_content_charset())
+    except ParserRejectedMarkup as exc:
+        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
     for title in page.find_all("title"):
         if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
             return True
