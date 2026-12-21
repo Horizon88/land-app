@@ -41,7 +41,7 @@ euro ask, type, living area, plot and beds (many pins are an approximate town pi
 Run time: a full crawl (~66 provinces) takes many hours on first run. Bound it with
   --max-searches N     crawl at most N provinces, starting at the cursor in data/raw/italy_homes.cursor
                        and advancing it, so scheduled runs rotate through all provinces;
-  --budget-minutes M   stop starting requests after M minutes; the cursor is rewound to the
+  --budget-minutes M   bound the entire run, reserving time to publish; the cursor is rewound to the
                        unfinished province so the next run resumes it (reused rows make it cheap).
 The cursor is advanced before a province starts, so a crash or kill never pins the rotation.
 
@@ -49,7 +49,7 @@ Usage: python3 scripts/italy_homes.py [--max-searches N] [--budget-minutes M] [-
                                      [--sweep-pages N] [--cursor PATH] [max_pages]
 (max_pages is a diagnostic per-town page limit; hitting it marks the town incomplete.)
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, math, os, re, subprocess, sys, tempfile, time
 from collections import defaultdict
 from enum import Enum, auto
 from pathlib import Path
@@ -58,10 +58,14 @@ import requests
 from bs4 import BeautifulSoup
 
 if __package__:
+    from .pacific_tax_haven import CHALLENGE
+    from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
     from . import shards
 else:
+    from pacific_tax_haven import CHALLENGE
+    from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from listings_update import edit_listings
     from view_fields import VIEW_CARRY
     import shards
@@ -120,26 +124,26 @@ SESSION = requests.Session()
 class Blocked(Exception):
     """403/429: stop the whole run instead of hammering the site."""
 
-class BudgetExpired(Exception):
-    """No time for another request in this sweep or rotation."""
-
 def get(url, detail=False, deadline=None):
     for i, delay in enumerate((2, 5, 10)):
         # Preserve the crawl delay even at the end of the budget. Skip the
         # attempt if the delay cannot fit, and check again after sleeping.
-        if deadline is not None and time.time() + delay >= deadline:
+        if deadline is not None and time.monotonic() + delay >= deadline:
             raise BudgetExpired
         time.sleep(delay)
-        timeout = 60 if deadline is None else min(60, deadline - time.time())
+        timeout = 60 if deadline is None else min(60, deadline - time.monotonic())
         if timeout <= 0:
             raise BudgetExpired
         try:
-            r = SESSION.get(url, timeout=timeout)
+            with interrupt_at(deadline):
+                r = SESSION.get(url, timeout=timeout)
         except (requests.Timeout, requests.ConnectionError):
             if i == 2: raise
             continue
         if detail and r.status_code == 404: return None
         if r.status_code in (403, 429): raise Blocked(f"{r.status_code} on {url}")
+        if CHALLENGE.search(r.content[:10000].decode("utf-8", "ignore")):
+            raise Blocked(f"challenge page on {url}")
         if r.status_code >= 500 and i < 2: continue
         r.raise_for_status()
         if r.status_code == 200 and r.content.rstrip().lower().endswith(b"</html>"):
@@ -349,7 +353,7 @@ def sweep(held, today, deadline, pages=SWEEP_PAGES):
         for region in SWEEP_REGIONS:
             url, seen = f"{BASE}/{index}/{region}", set()
             for n in range(1, pages + 1):
-                if time.time() >= deadline:
+                if time.monotonic() >= deadline:
                     print(f"  sweep: time budget spent at {index}/{region}", file=sys.stderr)
                     return rows
                 try:
@@ -362,7 +366,7 @@ def sweep(held, today, deadline, pages=SWEEP_PAGES):
                 ids = page_ids(page) - seen
                 seen |= ids
                 for ref, (link, _, city, eur) in found.items():
-                    if time.time() >= deadline: return rows
+                    if time.monotonic() >= deadline: return rows
                     if ref not in ids or link in rows: continue
                     prev = held.get(link)
                     if prev and eur is not None and prev.get("lp") == str(eur):
@@ -398,15 +402,22 @@ def dedupe(rows):
 
 def write_cursor(cursor, i):
     cursor.parent.mkdir(parents=True, exist_ok=True)
-    tmp = cursor.with_suffix(".tmp")
-    tmp.write_text(str(i % len(SEARCHES)))
-    tmp.replace(cursor)
+    with tempfile.TemporaryDirectory(dir=cursor.parent, prefix=".cursor-") as scratch:
+        tmp = Path(scratch) / "pending"
+        tmp.write_text(str(i % len(SEARCHES)))
+        tmp.replace(cursor)
 
 def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, sweep_minutes=None,
          sweep_pages=SWEEP_PAGES):
-    started, today = time.time(), time.strftime("%Y-%m-%d")
-    deadline = started + budget_minutes * 60 if budget_minutes is not None else None
-    d = shards.read_json(PATH)
+    with run_budget(budget_minutes) as (started, deadline):
+        return run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, deadline)
+
+
+def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, deadline):
+    today = time.strftime("%Y-%m-%d")
+    store = shards.store_for(PATH)
+    countries = {"Italy"} if store else None
+    d = store.load(countries) if store else shards.read_json(PATH)
     held = defaultdict(dict)
     for r in d:
         if owner(r): held[owner(r)][r["u"]] = r
@@ -419,15 +430,17 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
     results, failed, stop = {}, False, False      # town -> (rows, complete)
     swept = {}                                     # url -> row, upsert only
     if sweep_minutes:
-        minutes = min(sweep_minutes, budget_minutes or sweep_minutes)
+        sweep_deadline = started + sweep_minutes * 60
+        if deadline is not None:
+            sweep_deadline = min(sweep_deadline, deadline)
         try:
             swept = sweep({u: r for town in held.values() for u, r in town.items()}, today,
-                          started + minutes * 60, sweep_pages)
+                          sweep_deadline, sweep_pages)
         except Blocked as e:
             print(f"  sweep: {e}, stopping", file=sys.stderr); failed = stop = True
     paginated = unsteady = 0
     for i in order:
-        if stop or (deadline is not None and time.time() >= deadline): break
+        if stop or (deadline is not None and time.monotonic() >= deadline): break
         prefix = SEARCHES[i]
         if max_searches is not None: write_cursor(cursor, i + 1)
         try:
@@ -443,7 +456,7 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
         done = []
         for town in towns:
             try:
-                if deadline is not None and time.time() >= deadline:
+                if deadline is not None and time.monotonic() >= deadline:
                     raise BudgetExpired
                 rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline)
                 results[town] = (rows, coverage is Coverage.COMPLETE)
@@ -485,7 +498,7 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
             new.setdefault(u, r)
     fresh = dedupe(new.values())
     fresh_urls = {r["u"] for r in fresh}
-    with edit_listings(PATH) as d:
+    with publication(store), edit_listings(PATH, countries) as d:
         held_n = sum(1 for r in d if owner(r))
         protected = []
         for r in d:
@@ -502,12 +515,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("max_pages", nargs="?", type=int)
     parser.add_argument("--max-searches", type=int)
-    parser.add_argument("--budget-minutes", type=float)
+    parser.add_argument("--budget-minutes", "--max-minutes", type=float)
     parser.add_argument("--cursor", type=Path, default=CURSOR)
     parser.add_argument("--sweep-minutes", type=float, help="alpine plot/rustico sweep first (within the budget)")
     parser.add_argument("--sweep-pages", type=int, default=SWEEP_PAGES)
     args = parser.parse_args()
-    if any(n is not None and n <= 0 for n in (args.max_pages, args.max_searches, args.budget_minutes,
-                                              args.sweep_minutes, args.sweep_pages)):
-        parser.error("limits must be positive")
+    limits = (args.max_pages, args.max_searches, args.budget_minutes, args.sweep_minutes, args.sweep_pages)
+    if any(n is not None and not 0 < n < math.inf for n in limits):
+        parser.error("limits must be positive and finite")
     main(args.max_pages, args.max_searches, args.budget_minutes, args.cursor, args.sweep_minutes, args.sweep_pages)
