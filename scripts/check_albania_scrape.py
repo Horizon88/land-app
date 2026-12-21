@@ -573,15 +573,16 @@ class RateLimits(unittest.TestCase):
     def test_challenge_form_id_variants_stop_before_retry(self):
         for attr in ('id = "challenge-form"', "id= 'challenge-form'", "id=challenge-form",
                      "ID\t=\nchallenge-form", "id ='challenge-form'", 'id="challenge&#45;form"',
-                     'id="challenge&#45;form-1"'):
+                     'id="challenge&#45;form-1"', 'id="challenge&#45;form_1"', 'id="challenge&#45;form2"'):
             with self.subTest(attr=attr):
                 self.assert_challenge_stops(response(429, f'<form {attr} action="/verify"></form>'))
 
-    def test_suffixed_challenge_ids_stop_before_retry(self):
-        for status in (429, 503):
-            for marker in ("challenge-form", "challenge-running", "challenge-error-text"):
+    def test_suffixed_challenge_ids_stop_before_retry_or_robots_parse(self):
+        for status in (200, 429, 503):
+            for marker in ("challenge-form-1", "challenge-running-1", "challenge-error-text-1",
+                           "challenge-form_1", "challenge-form2"):
                 with self.subTest(status=status, marker=marker):
-                    body = f'<form id="{marker}-1" action="/verify"></form>'
+                    body = f'<form id="{marker}" action="/verify"></form>'
                     self.assert_challenge_stops(response(status, body))
 
     def test_challenge_title_variants_stop_before_retry(self):

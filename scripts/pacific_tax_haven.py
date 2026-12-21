@@ -365,10 +365,10 @@ class CutShort(Exception):
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
 CHALLENGE_TITLE = re.compile(r"just a moment|captcha|attention required|access denied|verify you are human", re.I)
-CHALLENGE_ID = re.compile(r"challenge-(?:form|running|error-text)(?:-[^\"'\s<>]+)?", re.I)
+CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
                        r"attention required! \| cloudflare|"
-                       rf"(?:^|\s)id\s*=\s*[\"']?{CHALLENGE_ID.pattern}(?=[\"'\s>]|$)", re.I)
+                       rf"(?:^|\s)id\s*=\s*[\"']?{CHALLENGE_ID_PREFIX.pattern}", re.I)
 
 def _has_challenge_body(body):
     if CHALLENGE.search(body):
@@ -379,7 +379,7 @@ def _has_challenge_body(body):
     for title in page.find_all("title"):
         if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
             return True
-    return any(CHALLENGE_ID.fullmatch(tag["id"]) for tag in page.find_all(id=True))
+    return any(CHALLENGE_ID_PREFIX.match(tag["id"]) for tag in page.find_all(id=True))
 
 def is_challenge(response):
     # Requests joins repeated fields with commas.
