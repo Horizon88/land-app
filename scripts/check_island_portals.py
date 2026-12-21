@@ -182,6 +182,25 @@ class Areas(unittest.TestCase):
 
 
 class Ghg(unittest.TestCase):
+    def test_mixed_country_is_inconclusive_even_for_withdrawals(self):
+        house, lot, _, foreign = records()[:4]
+        for rec, extra in ((foreign, "saint-lucia"), (lot, "dominican-republic"), (lot, "hungary")):
+            for sold in (False, True):
+                with self.subTest(extra=extra, sold=sold):
+                    mixed = copy.deepcopy(rec)
+                    mixed["class_list"].append("property_country-" + extra)
+                    if sold:
+                        mixed["class_list"].append("property_label-sold")
+                    f = ghg_site([house, mixed])
+                    _, rows, cache = refresh("ghg-lc", f, [ghg(GHG_LOT)], budget=2)
+                    self.assertEqual(f.fetched, [c.GHG_API + "1", GHG_HOUSE])
+                    self.assertEqual({r["u"] for r in rows}, {GHG_HOUSE, GHG_LOT})
+                    self.assertEqual(cache[GHG_LOT]["at"], "2026-01-01")
+                    c.GHG_RECORDS[mixed["link"]] = mixed
+                    result = c.ghg_page(soup(ghg_detail(mixed)), mixed["link"])
+                    self.assertIsInstance(result, str)
+                    self.assertNotIn(result, c.REMOVALS)
+
     def test_enumeration_keeps_st_lucia_for_sale_only(self):
         f = ghg_site()
         urls = c.ghg_urls(f)
@@ -287,6 +306,20 @@ class Ghg(unittest.TestCase):
 
 
 class Paradise(unittest.TestCase):
+    def test_missing_values_do_not_borrow_the_next_field(self):
+        house = paradise("pp_house.html", PP_HOUSE, {'<div class="pro-data">1875 Sq Ft</div>': ""})
+        self.assertEqual((house["living_m2"], house["plot_m2"]), (None, 25091))
+
+    def test_missing_property_ids_cannot_merge_same_town_cards(self):
+        missing = raw("pp_land.html").replace(b'<div class="pro-data">956</div>', b'')
+        self.assertNotIn("Property ID", c.paradise_fields(soup(missing)))
+        other = PP_LAND + "-other"
+        f = Pages({c.PP_INDEX: paradise_index(PP_LAND, other), PP_LAND: missing,
+                   other: missing.replace(PP_LAND.encode(), other.encode())})
+        _, rows, cache = refresh("paradise-lc", f, [], budget=2)
+        self.assertEqual(rows, [])
+        self.assertEqual([cache[u]["why"] for u in (PP_LAND, other)], ["not a listing"] * 2)
+
     def test_index_pages(self):
         f = Pages({c.PP_INDEX: "pp_index.html", **{f"{c.PP_INDEX}?page={n}": raw("pp_index.html").replace(
             b"commercial-lot", f"lot-{n}".encode()) for n in (2, 3, 4)}})
@@ -329,7 +362,7 @@ class Paradise(unittest.TestCase):
 
     def test_status_and_type_filters(self):
         active = '<div class="pro-data">Active</div>'
-        for status in ("Sold", "Under Contract", "Pending", "Rented"):
+        for status in ("Sold", "Under Contract", "Pending", "Rented", "Not for Sale"):
             self.assertEqual(paradise("pp_land.html", PP_LAND, {active: f'<div class="pro-data">{status}</div>'}),
                              "not for sale", status)
         self.assertEqual(paradise("pp_land.html", PP_LAND, {active: '<div class="pro-data">Reduced Price</div>'})["tp"], "land")
@@ -344,6 +377,70 @@ class Paradise(unittest.TestCase):
 
 
 class StLuciaCrawl(unittest.TestCase):
+    def test_ghg_partial_index_keeps_displaced_id_until_resolved(self):
+        key, lot = "ghg-lc", ghg(GHG_LOT)
+        house, moved = records()[:2]
+        house["link"], moved["link"] = GHG_LOT, GHG_LOT.rstrip("/") + "-new/"
+        moved["class_list"].remove("property_status-for-sale")
+        today = c.datetime.date.today().isoformat()
+        rows = [dict(c.to_row(key, lot, "2025-12-01"), r=88)]
+        cache = {key: {GHG_LOT: c.entry(house["modified"], today, lot)}}
+        _, rows, cache = run_refresh(c, key, ghg_site([house, moved]), rows, cache, 1, runs=2)
+        self.assertEqual([(r["source_id"], r["r"]) for r in rows], [("24125", 88)])
+        moved["class_list"].append("property_status-for-sale")
+        _, rows, _ = run_refresh(c, key, ghg_site([house, moved]), rows, cache, 1)
+        self.assertEqual({r["source_id"]: (r["u"], r["r"], r["first_seen"]) for r in rows},
+                         {"24125": (moved["link"], 88, "2025-12-01"), "23035": (GHG_LOT, 50, today)})
+
+    def test_ghg_partial_index_defers_a_chain_of_reused_urls(self):
+        key = "ghg-lc"
+        old_house = GHG_HOUSE.rstrip("/") + "-old/"
+        held = [ghg(GHG_LOT), dict(ghg(GHG_HOUSE), u=old_house)]
+        rows = [dict(c.to_row(key, item, "2025-12-01"), r=88) for item in held]
+        house, lot = records()[:2]
+        newcomer = dict(house, id=30000, link=old_house)
+        house["link"], lot["link"] = GHG_LOT, GHG_LOT.rstrip("/") + "-new/"
+        lot["class_list"].remove("property_status-for-sale")
+        _, rows, cache = run_refresh(c, key, ghg_site([newcomer, house, lot]), rows, {}, 2)
+        self.assertEqual({r["source_id"]: r["u"] for r in rows}, {"24125": GHG_LOT, "23035": old_house})
+        # An explicit sale resolves the displacement even if another record remains incomplete.
+        lot["class_list"].append("property_status-sold")
+        unknown = dict(records()[2], class_list=["property_country-saint-lucia"])
+        f = ghg_site([newcomer, house, lot, unknown])
+        _, rows, _ = run_refresh(c, key, f, rows, cache, 0)
+        self.assertEqual({r["source_id"]: (r["u"], r["r"]) for r in rows},
+                         {"23035": (GHG_LOT, 88), "30000": (old_house, 50)})
+
+    def test_paradise_rename_waits_for_a_verified_replacement(self):
+        key, new = "paradise-lc", PP_LAND + "-new"
+        land = paradise("pp_land.html", PP_LAND)
+        today = c.datetime.date.today().isoformat()
+        for budget, detail in ((1, c.requests.ConnectionError()), (0, None), (1, b"<h1>Maintenance</h1>")):
+            with self.subTest(budget=budget, detail=detail):
+                rows = [dict(c.to_row(key, land, "2025-12-01"), r=88)]
+                cache = {key: {PP_LAND: c.entry(None, today, land)}}
+                f = Pages({c.PP_INDEX: paradise_index(new), new: detail})
+                _, rows, cache = run_refresh(c, key, f, rows, cache, budget)
+                self.assertEqual([r["u"] for r in rows], [PP_LAND])
+                self.assertEqual(cache[key][PP_LAND]["c"]["id"], "956")
+                f.pages[new] = raw("pp_land.html").replace(PP_LAND.encode(), new.encode())
+                _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+                self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
+                                 [(new, "956", 88, "2025-12-01")])
+                self.assertEqual(set(cache[key]), {new})
+
+    def test_sale_terms_in_st_lucia_titles_keep_active_rows(self):
+        lot = records()[1]
+        lot["title"]["rendered"] += " - Sold as is"
+        house = raw("pp_house.html").replace(b'content="Sea Star Villa"', b'content="Sea Star Villa - Sold fully furnished"')
+        for key, f, held in (("ghg-lc", ghg_site([lot]), ghg(GHG_LOT)),
+                             ("paradise-lc", Pages({c.PP_INDEX: paradise_index(PP_HOUSE), PP_HOUSE: house}),
+                              paradise("pp_house.html", PP_HOUSE))):
+            with self.subTest(key=key):
+                _, rows, _ = refresh(key, f, [held])
+                self.assertEqual([r["source_id"] for r in rows], [held["id"]])
+                self.assertIn("Sold", rows[0]["name"])
+
     def test_ghg_reused_active_url_keeps_history_with_rest_id(self):
         key, lot = "ghg-lc", ghg(GHG_LOT)
         house, moved = records()[:2]
@@ -813,6 +910,32 @@ class RealFetcher(unittest.TestCase):
                         self.assertEqual(cache[key][PG_LAND]["why"], "gone (404)")
                         self.assertEqual(cache[key][new]["c"]["id"], "133681")
 
+    def test_pam_golding_dead_redirect_retires_target_and_its_cached_copies(self):
+        key = "pamgolding"
+        target = PG_LAND.replace("for-sale-land", "new-slug")
+        alias = PG_LAND.replace("for-sale-land", "another-slug")
+        live = PG_LAND.replace("for-sale-land", "live-slug")
+        xml = f"<urlset><url><loc>{PG_LAND}</loc></url></urlset>".encode()
+        for code in (404, 410):
+            with self.subTest(code=code), patch("time.sleep"):
+                f = TimedFetcher(time.monotonic() + 60)
+                hop = self.response(302)
+                hop.is_redirect, hop.headers = True, {"Location": target}
+                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+                                            self.response(200, xml), hop, self.response(200, raw("pg_land.html")),
+                                            self.response(200, xml), hop, self.response(code)])
+                _, rows, cache = run_refresh(io_, key, f, [], {}, 1)
+                self.assertEqual([r["u"] for r in rows], [target])
+                cache[key][alias] = cache[key][target] = dict(cache[key][PG_LAND])
+                cache[key][PG_LAND]["at"] = "2026-01-01"
+                _, rows, cache = run_refresh(io_, key, f, rows, cache, 1)
+                self.assertEqual(rows, [])
+                self.assertFalse(any(e.get("c", {}).get("u") == target for e in cache[key].values()))
+                # A different live slug for the same ID can still be published alongside the cached 404.
+                xml2 = xml.replace(b"</urlset>", f"<url><loc>{live}</loc></url></urlset>".encode())
+                _, rows, _ = run_refresh(io_, key, Pages({io_.PG_MAP: xml2, live: "pg_land.html"}), [], cache, 1)
+                self.assertEqual([r["u"] for r in rows], [live])
+
     def test_pam_golding_redirect_checks_final_property_before_status_or_details(self):
         land = io_.pg_page(soup("pg_land.html"), PG_LAND)
         renamed = PG_LAND.replace("for-sale-land", "new-slug")
@@ -977,6 +1100,40 @@ class PamGolding(unittest.TestCase):
 
 
 class MauritiusCrawl(unittest.TestCase):
+    def test_seeff_missing_original_moves_history_to_verified_alias(self):
+        key, new = "seeff", "https://seeff.mu/property/new-slug/"
+        land = io_.seeff_page(soup("seeff_land.html"), SEEFF)
+        page = raw("seeff_land.html").replace(SEEFF.encode(), new.encode())
+        for a, b in ((SEEFF, new), (new, SEEFF)):
+            with self.subTest(first=a):
+                f = seeff_site(page, new)
+                part = "https://seeff.mu/property-sitemap1.xml"
+                f.pages[part] = f"<urlset><url><loc>{a}</loc></url><url><loc>{b}</loc></url></urlset>".encode()
+                rows = [dict(io_.to_row(key, io_.finish(land), "2025-12-01"), r=88)]
+                cache = {key: {SEEFF: c.entry(None, "2026-01-01", land)}}
+                _, rows, cache = run_refresh(io_, key, f, rows, cache, 2, runs=2)
+                self.assertEqual(cache[key][SEEFF]["why"], "gone (404)")
+                self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
+                                 [(new, "MRL-002941", 88, "2025-12-01")])
+
+    def test_mauritius_sale_terms_and_explicit_withdrawals(self):
+        for key, url, name, parse, title, badge in (
+                ("seeff", SEEFF, "seeff_land.html", io_.seeff_page, "Residential Plot - Sold as is", "Just Listed"),
+                ("pamgolding", PG_VILLA, "pg_villa.html", io_.pg_page,
+                 "Beachfront Villa - Sold fully furnished", "Accessible to foreigners")):
+            page = soup(name)
+            held = parse(page, url)
+            xml = f"<urlset><url><loc>{url}</loc></url></urlset>".encode()
+            for sale_terms, withdrawn in ((True, False), (False, True), (True, True)):
+                with self.subTest(key=key, sale_terms=sale_terms, withdrawn=withdrawn):
+                    page.h1.string = title if sale_terms else held["title"]
+                    detail = page.encode().replace(badge.encode(), b"Withdrawn") if withdrawn else page.encode()
+                    f = seeff_site(detail) if key == "seeff" else Pages({io_.PG_MAP: xml, url: detail})
+                    _, rows, cache = refresh(key, f, [held])
+                    self.assertEqual([r["name"] for r in rows], [] if withdrawn else [title])
+                    if withdrawn:
+                        self.assertEqual(cache[url]["why"], "not for sale")
+
     def test_pg_missing_url_only_retires_its_own_slug(self):
         xml = f"<urlset><url><loc>{PG_LAND}</loc></url></urlset>".encode()
         for url in (PG_LAND, PG_LAND.replace("for-sale-land", "new-slug")):

@@ -95,6 +95,15 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(A("315.00 Sq. Vr."), 220)
         self.assertIsNone(A("8000m frontage, 12 km to town"))
 
+    def test_sale_terms_are_only_exempt_in_titles(self):
+        for terms in ("Sold fully furnished", "sold unfurnished", "Sold as is", "SOLD AS-IS"):
+            with self.subTest(terms=terms):
+                self.assertTrue(pt.for_sale(["Active"], [f"Villa - {terms}"]))
+                self.assertFalse(pt.for_sale([terms], ["Villa"]))
+                self.assertFalse(pt.for_sale(["Sold"], [f"Villa - {terms}"]))
+                self.assertFalse(pt.for_sale(["Active"], [f"SOLD - Villa - {terms}"]))
+                self.assertFalse(pt.for_sale(["Active"], [f"Villa - {terms} - Under Contract"]))
+
     def test_rent_and_sold_filtered(self):
         self.assertEqual(pt.casa_page(casa(["Rentals"], "Casita for Rent in Alto Boquete", "550"), "https://c/l/r/"),
                          "not for sale")

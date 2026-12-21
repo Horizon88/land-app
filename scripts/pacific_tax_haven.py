@@ -271,12 +271,19 @@ NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
 NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|for rent|for lease|alquiler|se alquila|per month)\b|"
                                 r"/\s*month|^\W*rental\b", re.I)
+# These describe what a buyer receives. Keep independent status markers in the same title.
+SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
+
+
+def title_without_sale_terms(title):
+    return SALE_TERMS.sub(" ", title or "")
+
 
 def for_sale(status=(), titles=()):
     """False for rentals and sold / under-contract listings. Status / type fields are matched broadly, titles
     only on explicit phrases; descriptions are never checked ('sold unfurnished' is fine there)."""
     return not (any(NOT_FOR_SALE.search(s or "") for s in status) or
-                any(NOT_FOR_SALE_TITLE.search(s or "") for s in titles))
+                any(NOT_FOR_SALE_TITLE.search(title_without_sale_terms(s)) for s in titles))
 
 COMMERCIAL = re.compile(r"commercial|office|retail|showroom|business|industrial|warehouse|medical|hotel|hostel|"
                         r"restaurant|\bshops?\b|bodega|\blocal\b|resort|motel", re.I)

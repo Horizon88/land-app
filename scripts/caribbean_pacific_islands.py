@@ -328,7 +328,7 @@ def ld_nodes(soup):
 
 # Status words for_sale() does not know.
 GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
-                  r"deposit taken|off market|withdrawn|leased|rented)\b", re.I)
+                  r"deposit taken|off market|withdrawn|not for sale|leased|rented)\b", re.I)
 
 
 def gone(status, titles=()):
@@ -1107,10 +1107,11 @@ def ghg_urls(f, withdrawn=None):
             raise CutShort(list(out.items()), f"page {n} unreadable")
         for rec in recs:
             u = rec.get("link") if isinstance(rec, dict) else None
-            if not isinstance(u, str) or not GHG_LISTING.fullmatch(u) or not _terms(rec, "property_country"):
+            countries = set(_terms(rec, "property_country")) if isinstance(rec, dict) else set()
+            if not isinstance(u, str) or not GHG_LISTING.fullmatch(u) or len(countries) != 1:
                 partial = True
                 continue
-            if "saint-lucia" not in _terms(rec, "property_country"):
+            if "saint-lucia" not in countries:
                 continue
             if not re.fullmatch(r"[1-9]\d*", str(rec.get("id"))):
                 partial = True
@@ -1140,12 +1141,14 @@ def ghg_page(soup, url):
     post = re.search(r"\bpostid-(\d+)\b", " ".join(body["class"]))
     if post and rec.get("id") is not None and post[1] != str(rec["id"]):
         return "not a listing"
+    countries = set(_terms(rec, "property_country"))
+    if len(countries) > 1: return "conflicting country"
+    if "saint-lucia" not in countries: return "other country"
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
     title = html.unescape((rec.get("title") or {}).get("rendered") or "").strip()
     status = _terms(rec, "property_status") + _terms(rec, "property_label")
     if gone([s.replace("-", " ") for s in status], (title,)): return "not for sale"
     if "for-sale" not in _terms(rec, "property_status"): return "unknown offer"
-    if "saint-lucia" not in _terms(rec, "property_country"): return "other country"
     types = set(_terms(rec, "property_type"))
     # Commercial land only counts as land when the agency also files it as residential or agricultural.
     if types & GHG_COMMERCIAL or "commercial-land" in types and not types & GHG_RESIDENTIAL: return "commercial"
@@ -1232,14 +1235,15 @@ def paradise_urls(f):
 def paradise_fields(soup):
     fields = {}
     for k in soup.select(".detail-list-grid .fea-title"):
-        v = k.find_next_sibling(class_="pro-data")
-        if v: fields.setdefault(soup_text(k).rstrip(":").strip(), soup_text(v))
+        v = k.find_next_sibling(class_=["fea-title", "pro-data"])
+        if v and "pro-data" in v["class"]:
+            fields.setdefault(soup_text(k).rstrip(":").strip(), soup_text(v))
     return fields
 
 
 def paradise_page(soup, url, expected=(), fields=None):
     if fields is None: fields = paradise_fields(soup)
-    if not fields.get("Property ID"): return "not a listing"
+    if not re.fullmatch(r"[1-9]\d*", fields.get("Property ID", "")): return "not a listing"
     if not detail_matches(soup, url, fields["Property ID"], expected): return "conflicting identity"
     og = soup.select_one('meta[property="og:title"]')
     title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
@@ -1506,6 +1510,13 @@ def reconcile_paradise(urls, cache, status):
     """Choose the latest verified detail per property before URL-order deduplication."""
     aliases = {}
     listed = {u for u, _ in urls}
+    # Cards carry no ID. Any unresolved detail could be a renamed property, so
+    # only explicit withdrawals can retire old inventory until we resolve it.
+    for u in listed:
+        e = cache.get(u, {})
+        if not e.get("c", {}).get("id") and e.get("why") not in REMOVALS:
+            status["listed"] = None
+            break
     for u, e in cache.items():
         if status["listed"] is not None and u not in listed:
             continue
@@ -1531,6 +1542,7 @@ def reconcile_paradise(urls, cache, status):
 
 def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
     """REST IDs survive slug edits. Keep the previous detail until the new one validates."""
+    partial_index = status["listed"] is None
     known = {u: str(e["c"]["id"]) for u, e in cache.items() if e.get("c", {}).get("id")}
     conflicts = set()
     for u, ref in (saved_ids or {}).items():
@@ -1568,9 +1580,18 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
         cache.pop(u, None)
     # If the new occupant was fetched first, keep it cached until the previous
     # occupant can move. Publishing it now would overwrite the only stored history.
-    verified = {ref for ref, u in active.items() if cache.get(u, {}).get("c", {}).get("id") == ref}
-    pending = {u for u, ref in (saved_ids or {}).items() if u in GHG_RECORDS and
-               str(ref) != str(GHG_RECORDS[u]["id"]) and str(ref) in rest_ids and str(ref) not in verified}
+    resolved = sold | {ref for ref, u in active.items() if cache.get(u, {}).get("c", {}).get("id") == ref}
+    displaced = {str(ref): u for u, ref in (saved_ids or {}).items()
+                 if u in GHG_RECORDS and str(ref) != str(GHG_RECORDS[u]["id"])}
+    pending = set()
+    for ref, u in displaced.items():
+        # Only a complete index can establish that a displaced ID disappeared.
+        if ref in resolved or (not partial_index and ref not in rest_ids):
+            continue
+        # If B cannot move into A's URL, C must also wait to take B's URL.
+        while u and u not in pending:
+            pending.add(u)
+            u = displaced.get(str(GHG_RECORDS[u]["id"]))
     return [(u, lm) for u, lm in urls if u not in pending]
 
 

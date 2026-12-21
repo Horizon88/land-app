@@ -59,13 +59,13 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    norm, saved_listing_ids, sitemap, text)
+                                    norm, saved_listing_ids, sitemap, text, title_without_sale_terms)
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   norm, saved_listing_ids, sitemap, text)
+                                   norm, saved_listing_ids, sitemap, text, title_without_sale_terms)
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
 
@@ -152,7 +152,8 @@ ISLANDS = {"mahe": "Mahé", "praslin": "Praslin", "la digue": "La Digue", "eden 
 
 COMMERCIAL = re.compile(r"\b(commercial|offices?|retail|shops?|warehouse|industrial|hotel|guest ?house|restaurant|"
                         r"business)\b", re.I)
-SOLD = re.compile(r"\b(sold|under offer|under contract|rented|let agreed|for rent|to let)\b", re.I)
+SOLD = re.compile(r"\b(sold|under offer|under contract|rented|let agreed|for rent|to let|withdrawn|"
+                  r"off market|not for sale)\b", re.I)
 BEACHFRONT = re.compile(r"\b(beach ?front|pieds dans l.eau|direct beach access|on the beach|ocean ?front|"
                         r"sea ?front|water ?front|frontage)\b", re.I)
 VILLA = re.compile(r"\bvillas?\b", re.I)
@@ -581,7 +582,7 @@ def seeff_page(soup, url, card=None, expected=()):
     availability = str(offer.get("availability") or "").rsplit("/", 1)[-1] if isinstance(offer, dict) else ""
     if (availability in {"OutOfStock", "SoldOut", "Discontinued"}
             or (box and (box.select_one(".per-month") or re.search(r"(?:per\s+|/\s*)(?:month|week|night)", text(box), re.I)))
-            or SOLD.search(tags) or SOLD.search(title)):
+            or SOLD.search(tags) or SOLD.search(title_without_sale_terms(title))):
         return "not for sale"
     # InStock applies to rentals too. Only the visible price distinguishes a monthly rate.
     visible = text(box.select_one("#originalpricevalue")) if box else ""
@@ -664,7 +665,8 @@ def pg_page(soup, url, card=None):
         return "not a listing"
     title = text(h1)
     badges = " ".join(text(li) for li in soup.select("li.badge"))
-    if SOLD.search(f"{title} {badges}") or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I):
+    if (SOLD.search(badges) or SOLD.search(title_without_sale_terms(title))
+            or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I)):
         return "not for sale"
     if tag.split(" - ", 1)[0] != "Property for Sale":
         return "unknown offer"
@@ -882,6 +884,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     todo = set(sorted(todo, key=lambda u: (u in cache, cache.get(u, {}).get("attempt", 0)))[:max_new])
     stop = None
     verified_ns = time.time_ns()
+    dead_targets = set()
     for u, lm, card in listed:
         if isinstance(card, dict) and (u not in cache or cache[u].get("card")):
             cache.setdefault(u, {}).update(lm=lm, at=today, c=card, card=True)
@@ -935,8 +938,17 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
         if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
             cache[u]["verified_ns"] = verified_ns
+        if key == "pamgolding" and soup is None:
+            cache[u]["target"] = target
+            dead_targets.add(target)
         if key == "seeff" and soup is not None and isinstance(c, str) and c in REMOVALS:
             cache[u]["source_id"] = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
+    if dead_targets:
+        # Multiple sitemap URLs can cache the same redirect destination. Don't
+        # let a stale copy win alias selection or suppress a different live slug.
+        for url, e in list(cache.items()):
+            if e.get("c", {}).get("u") in dead_targets and e.get("verified_ns") != verified_ns:
+                del cache[url]
     preferred = reconcile_aliases(key, cache) if key in ("seeff", "pamgolding") else {}
     out = []
     for u in dict.fromkeys(preferred.get(url, url) for url, _, _ in listed):
@@ -1107,8 +1119,10 @@ def main(argv=None):
                                          min(args.max_new, args.limit or args.max_new), today, saved_ids)
         cands += [(key, c) for c in got if c["tp"] in types]
         for u in gone:
-            if key == "pamgolding" and cache[key][u]["why"] == "gone (404)":
+            if key in ("seeff", "pamgolding") and cache[key][u]["why"] == "gone (404)":
                 missing.add((key, u))
+                if key == "pamgolding":
+                    missing.add((key, cache[key][u].get("target", u)))
             else:
                 removed.add((key, u))
         if key == "seeff":
