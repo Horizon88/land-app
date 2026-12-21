@@ -255,6 +255,33 @@ class Parse(unittest.TestCase):
         self.assertEqual(bm(desc="Sea views.</p><p>This 1.25-acre plot is for sale.")["m2"], 5059)
         self.assertEqual(bm(desc="A 1.25-acre lot. Half a mile to town. 24/7 security. 10% deposit.")["m2"], 5059)
 
+    def test_partial_offers_override_structured_and_described_lots(self):
+        for offer in ("Only half of the lot is for sale.", "Only 1/3 of the parcel is for sale.",
+                      "Only part of the plot is offered.", "Only 50% is offered.", "Selling half."):
+            with self.subTest(offer=offer):
+                desc = "A 4-acre lot. " + offer
+                self.assertIsNone(b.described_lot(desc))
+                self.assertIsNone(bm(desc=desc))
+                self.assertIsNone(bm(desc=desc, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bb(desc=desc, **{"property-type": "Land"}))
+                home = bm(kind="House", desc=desc, **{"Lot Size": "4 acres", "Living Area": "100 sqm"})
+                self.assertEqual(home["m2"], 100)
+                self.assertFalse({"plot_m2", "ac"}.intersection(home))
+
+    def test_fractional_interests_never_supply_whole_property_prices(self):
+        for offer in ("For sale: 50% ownership.", "A 1/3 share.", "Half interest for sale.",
+                      "Fractional ownership.", "Only a 25% interest is available."):
+            with self.subTest(offer=offer):
+                desc = "A 4-acre lot. " + offer
+                self.assertIsNone(b.described_lot(desc))
+                self.assertIsNone(bm(desc=desc))
+                self.assertIsNone(bm(desc=desc, **{"Land Area": "4 acres"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "100 sqm"}))
+                self.assertIsNone(bb(desc=desc, **{"living-area": "100 sqm"}))
+        desc = "A 4-acre lot. 100% ownership. Half a mile to town. 10% deposit."
+        self.assertEqual(bm(desc=desc)["m2"], 16187)
+        self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187)
+
     def test_living_area_requires_indoor_units_and_consistent_floor_on_refresh(self):
         for raw in ("1 acre", "0.05 acres", "4,047 m²", "10,000 sq ft"):
             for row in (bb(**{"living-area": raw}),
@@ -351,11 +378,14 @@ class Parse(unittest.TestCase):
         self.assertEqual(old["desc"], "Views.")
 
     def test_local_contact_labels_stay_with_their_numbers(self):
-        for label in ("Contact us:", "Contact me on:", "Tel.", "TEL.:", "Phone:"):
+        for label in ("Contact us:", "Contact me on:", "Tel.", "TEL.:", "Phone:", "Telephone:", "Cell:"):
             with self.subTest(label=label):
                 desc = f"Views. {label} 555 0100 for a tour. Built 1990–1992."
                 for row in (bm(kind="House", desc=desc), bb(desc=desc)):
                     self.assertEqual(row["desc"], "Views. Built 1990–1992.")
+                    old = dict(row, desc=desc)
+                    b.merge([old], [dict(row, desc="")], TODAY)
+                    self.assertEqual(old["desc"], "Views. Built 1990–1992.")
 
     def test_suspect_living_area_keeps_home_out_of_unit_prices(self):
         for raw in ("1 m²", "20 sqm", "99,000 sqm"):
@@ -425,7 +455,8 @@ class Parse(unittest.TestCase):
     def test_explicit_status_and_negative_sale_phrases_override_card(self):
         for status in ("SOLD", "NOT FOR SALE", "UNAVAILABLE", "Not–For–Sale", "No longer available",
                        "Under-Contract", "Off Market", "Not available for sale", "Sale Completed", "Offer Accepted",
-                       "Sale Closed", "Sale Subject to Contract", "Subject-to-Contract", "Closed"):
+                       "Sale Closed", "Sale Subject to Contract", "Subject-to-Contract", "Closed",
+                       "Sale Cancelled", "Sale Canceled", "In Contract", "Offer has been accepted"):
             for page in (bm_page(Status=status), bm_page(**{"Property Status": status}),
                          bm_page().replace("</h2>", " - " + status + "</h2>")):
                 with self.subTest(status=status):
@@ -441,12 +472,24 @@ class Parse(unittest.TestCase):
         for fields in ({}, {"Status": "Available"}, {"Availability": "For Sale"}):
             self.assertIsNotNone(b.detail("bm", BM, soup(bm_card()), site({BM: soup(bm_page(**fields))})))
 
+    def test_buyer_eligibility_does_not_override_sale_status(self):
+        for eligibility in ("International", "Bermudian"):
+            with self.subTest(eligibility=eligibility):
+                self.assertIsNotNone(bm(kind="House", Availability=eligibility))
+                self.assertIsNone(bm(Status=eligibility))
+                self.assertIsNone(bm(Availability=eligibility, Status="In Contract"))
+                self.assertIsNone(bm(Availability=eligibility + " - Pending"))
+                page = bm_page(Availability=eligibility).replace("</h2>", " - Sale Cancelled</h2>")
+                self.assertIsNone(b.detail("bm", BM, soup(bm_card()), site({BM: soup(page)})))
+
 
 class Crawl(unittest.TestCase):
     def test_robots_specificity_and_wildcards_on_every_hop(self):
         for rules in ("Allow: /\nDisallow: /for-sale/", "Disallow: /for-sale/*", "Disallow: /for-sale/",
                       "Disallow: /*/bay$\nAllow: /", "Allow: /\nUser-agent: *\nDisallow: /for-sale/",
-                      "Allow: /\nUser-agent: land-app\n\nDisallow: /for-*/b*y$ # listings"):
+                      "Allow: /\nUser-agent: land-app\n\nDisallow: /for-*/b*y$ # listings",
+                      "Allow: /\nUser-agent: land-app\nDisallow: /for-sale/\nUser-agent: Mozilla\nAllow: /for-sale/bay",
+                      "Disallow: /for-sale/\nUser-agent: Mozilla\nAllow: /for-sale/bay"):
             with self.subTest(rules=rules), slow_server(None, 0, rules=rules) as (origin, paths), \
                     patch("pacific_tax_haven.MIN_GAP", 0):
                 client = b.robots_fetcher(time.monotonic() + 25)
@@ -468,8 +511,11 @@ class Crawl(unittest.TestCase):
         for rule, path in (("/for-sale/bay", "/for-sale/%2e/bay"),
                            ("/for-sale/bay", "/%2e//for-sale/bay"),
                            ("/for-sale/bay", "/for-sale/old/%2E%2e/bay"),
-                           ("/for-sale/caf%c3%a9", "/for-sale/caf%C3%A9")):
-            with self.subTest(path=path), patch("pacific_tax_haven.MIN_GAP", 0), \
+                           ("/for-sale/caf%c3%a9", "/for-sale/caf%C3%A9"),
+                           ("/for-sale?filter[]=1", "/for-sale?filter%5B%5D=1"),
+                           ("/for-sale?filter%5B%5D=1", "/for-sale?filter[]=1"),
+                           ("/for-sale/*?filter[]=1$", "/for-sale/bay?filter[]=1")):
+            with self.subTest(rule=rule, path=path), patch("pacific_tax_haven.MIN_GAP", 0), \
                     slow_server(None, 0, rules="Disallow: " + rule, location=path) as (origin, paths):
                 client = b.robots_fetcher(time.monotonic() + 25)
                 with client.s:
@@ -824,13 +870,13 @@ class Publication(unittest.TestCase):
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 mixed = bb(desc="Views. Call 246–555–0100x123 for a tour. Call us at 555 0100 for a tour. "
-                           "Tel. 555 0100 for a tour.",
+                           "Tel. 555 0100 for a tour. Cell: 555 0100 for a tour.",
                            **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
                 self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]
                 house = bm(kind="House", desc="A 4-acre lot.</p><p>Lot size: 8,000 S.F. "
                            "Views. Call (441) 555‑0100x123 for a tour. Call us at 555 0100 for a tour. "
-                           "Contact us: 555 0100 for a tour.")
+                           "Contact us: 555 0100 for a tour. Telephone: 555 0100 for a tour.")
                 self.assertEqual(b.upsert(store.legacy, [dict(house, source_id="20", u=BM + "20")]), (0, 1))
                 self.assertEqual(store.manifest()["countries"]["Barbados"], before)
             with contextlib.redirect_stderr(io.StringIO()):

@@ -73,7 +73,8 @@ else:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 CACHE = os.path.join(ROOT, "data", "pacific_tax_haven_cache.json")
-UA = "Mozilla/5.0 (compatible; land-app research; +https://horizon88.github.io/land-app)"
+ROBOTS_PRODUCT = "land-app"
+UA = f"Mozilla/5.0 (compatible; {ROBOTS_PRODUCT} research; +https://horizon88.github.io/land-app)"
 TIMEOUT, RETRIES, MIN_GAP, REFRESH_DAYS, MAX_NEW, KEEP_SHARE = 30, 2, 1.5, 14, 60, 0.5
 # USD per unit, mid-market mid-December 2026 (VUV ~120/USD, FJD ~2.3/USD), rounded.
 FX = {"USD": 1.0, "VUV": 1 / 120, "FJD": 0.43, "AUD": 0.64, "NZD": 0.57, "EUR": 1.08}
@@ -353,7 +354,7 @@ def redact_title(value):
 DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
-                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*"
+                     r"\b(?:call|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact)\b[\s:.-]*"
                      r"(?:(?:me|us)\b[\s:.-]*)?(?:(?:on|at)\b[\s:.-]*)?\d{3,4}\s?|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
                      r"\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
@@ -723,8 +724,11 @@ def _read_body(response):
     response._content = bytes(body)
 
 def _robots_path(value):
+    # requote_uri keeps brackets for IPv6 hosts, but request preparation
+    # escapes them in paths and queries (e.g. filter[]=1).
+    value = requests.utils.requote_uri(value).replace("[", "%5B").replace("]", "%5D")
     # Compare percent escapes by octet, without decoding reserved characters like /.
-    return re.sub(r"%[0-9a-fA-F]{2}", lambda m: m[0].upper(), requests.utils.requote_uri(value))
+    return re.sub(r"%[0-9a-fA-F]{2}", lambda m: m[0].upper(), value)
 
 def _robots_policy(body):
     """Combine matching groups. Python 3.9's robotparser stops at the first rule."""
@@ -745,8 +749,8 @@ def _robots_policy(body):
                 groups.append((agents, directives))
             directives.append((key, value))
 
-    tokens = {UA.split("/")[0].lower(), "land-app"}
-    selected = [rules for names, rules in groups if tokens.intersection(names)]
+    # Mozilla is a compatibility token, not this crawler's product name.
+    selected = [rules for names, rules in groups if ROBOTS_PRODUCT in names]
     if not selected:
         selected = [rules for names, rules in groups if "*" in names]
     rules, gap = [], MIN_GAP

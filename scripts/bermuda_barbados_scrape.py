@@ -51,7 +51,8 @@ PARISHES = {
 }
 TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
-EXCLUDE = re.compile(r"\b(?:under offer|offer accepted|reserved|pending|sale (?:agreed|completed)|"
+EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|in contract|reserved|pending|"
+                     r"sale (?:agreed|completed|cancelled|canceled)|"
                      r"closed|subject to contract|withdrawn|off market|"
                      r"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|for sale|on the market)|"
                      r"fractional|timeshare|POA|POR|price on (?:request|application))\b", re.I)
@@ -73,15 +74,20 @@ PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 # unsupported units can all contradict an otherwise valid decimal acreage.
 AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
                        r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
-FRACTION = r"(?:\b(?:half|halves|thirds?|quarters?)\b|\b\d+\s*/\s*\d+|[¼½¾⅐-⅞]|\b\d+\s*%)"
+FRACTION = (r"(?:\b(?:half|halves|thirds?|quarters?)\b|\b\d+\s*/\s*\d+|[¼½¾⅐-⅞]|"
+            r"(?<![\w.])\d{1,2}(?:\.\d+)?\s*%)")
+FRACTIONAL_INTEREST = re.compile(
+    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interest|share)\b", re.I)
+# A fraction must describe the offer, not e.g. a third floor or 24/7 security.
+PARTIAL_LOT = re.compile(
+    rf"\bpartial sale\b|\b(?:part|portion|section|share) of (?:the |this |a )?(?:{PARCEL}|land|property)\b|"
+    rf"\b(?:selling|offering|sale of) {FRACTION}|"
+    rf"{FRACTION}[\s-]*(?:of|{PARCEL}|only|is|will be|for sale|offered|available)\b", re.I)
 AMBIGUOUS_LOT = re.compile(
     rf"\b(?:{PARCEL}s|{PARCEL}\s+#?\d+|sub-?div\w*|divided|split|separate\w*|adjoining|adjacent|"
     rf"(?:another|other|additional|second|remaining) {PARCEL}|"
     r"neighbou?ring|next door|(?:part|portion|section|share) of|parent parcel|hectares?|"
-    r"fractional|undivided|partial (?:sale|interest|ownership))\b|"
-    # A fraction must describe the offer, not e.g. a third floor or 24/7 security.
-    rf"\b(?:selling|offering|sale of) {FRACTION}|"
-    rf"{FRACTION}[\s-]*(?:of|{PARCEL}|interest|share|only|is|will be|for sale|offered|available)\b", re.I)
+    r"fractional|undivided)\b", re.I)
 LOT_LABEL = re.compile(rf"\b(?:{PARCEL}|land|site)[\s-]+(?:size|area)\b", re.I)
 LOT_DESCRIPTION = re.compile(
     rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{ACRES.pattern}\s+(?:building |residential )?{PARCEL}"
@@ -102,7 +108,8 @@ def described_lot(desc):
     # Plans can give a future building's size. Other measurements anywhere
     # in the description make the acreage unsafe for a price comparison.
     desc = normalize_square_units(" ".join(desc.split()))
-    if AMBIGUOUS_LOT.search(desc) or len(AREA_UNIT.findall(PLANS.sub("", desc))) != 1:
+    if (FRACTIONAL_INTEREST.search(desc) or PARTIAL_LOT.search(desc) or AMBIGUOUS_LOT.search(desc)
+            or len(AREA_UNIT.findall(PLANS.sub("", desc))) != 1):
         return None
     match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
     if not match:
@@ -136,14 +143,18 @@ def size(raw, *, indoor=False):
         return area_m2(raw)
 
 
-def available_status(value):
+def available_status(key, value):
     status = re.sub(r"[\s-]+", " ", DASHES.sub("-", value)).strip().casefold()
+    # Propertyskipper also uses Availability for buyer eligibility.
+    if key.casefold() == "availability" and status in {"bermudian", "international"}:
+        return True
     return status in {"available", "for sale", "available for sale", "active"}
 
 
 def sale_title(title):
     title = re.sub(r"[\s-]+", " ", DASHES.sub("-", title or "")).strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
+            and not FRACTIONAL_INTEREST.search(title) and not PARTIAL_LOT.search(title)
             and not COMMERCIAL_TITLE.search(title))
 
 
@@ -152,6 +163,13 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     tp = TYPES.get(kind)
     if not ask or not ref or not tp or not parish or not sale_title(title):
         return None
+    # A share price cannot value the whole property. A partial parcel
+    # invalidates either source of lot size, even a structured field.
+    offer = DASHES.sub("-", " ".join(desc.split()))
+    if FRACTIONAL_INTEREST.search(offer):
+        return None
+    if lot and PARTIAL_LOT.search(offer):
+        lot = None
     point = PARISHES.get(parish) if pin is None and code == "bm" else pin
     if not point or len(point) != 2:
         return None
@@ -197,7 +215,7 @@ def bermuda(soup, url, card):
     for label in soup.select(".block.detail .attribute .data-label"):
         key = text(label).rstrip(":").strip()
         value = text(label.find_parent(class_="row").select_one(".data-data"))
-        if key.lower().endswith(("status", "availability")) and value and not available_status(value):
+        if key.lower().endswith(("status", "availability")) and value and not available_status(key, value):
             return None
         if key.lower() in ("lot size", "land area") and value:
             lot_sizes.add(size(value))
