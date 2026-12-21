@@ -354,7 +354,8 @@ def redact_title(value):
 DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
-                     r"\b(?:call|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact)\b[\s:.-]*"
+                     r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact)\b[\s:.-]*"
+                     r"(?:(?:number|no)\b[\s:.-]*)?"
                      r"(?:(?:me|us)\b[\s:.-]*)?(?:(?:on|at)\b[\s:.-]*)?\d{3,4}\s?|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
                      r"\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
@@ -363,7 +364,7 @@ def blurb(s, n=600):
     """Description text without the sentences that carry an email address or phone number (agent contacts)."""
     s = " ".join(html.unescape(s or "").split())
     # Keep abbreviated phone labels and extensions with their numbers.
-    sentences = re.split(r"(?<=[.!?])(?<!\btel\.)(?<!\bext\.)\s+", s, flags=re.I)
+    sentences = re.split(r"(?<=[.!?])(?<!\btel\.)(?<!\bext\.)(?<!\bno\.)\s+", s, flags=re.I)
     return " ".join(x for x in sentences if not CONTACT.search(DASHES.sub("-", x)))[:n]
 
 # Only forward simple public resize, quality and version parameters. Media
@@ -904,11 +905,17 @@ class Fetcher:
             reason = _header_block(r)
             if not reason and CHALLENGE.search(r.text[:CHALLENGE_LIMIT]):
                 reason = f"HTTP {r.status_code} challenge"
-            if reason or 300 <= r.status_code < 400 or r.status_code == 401 or r.status_code >= 500:
+            # A successful representation (including 203) carries rules. Never
+            # treat a partial response or an unfinished request as an empty policy.
+            if r.status_code in (202, 206) or "Content-Range" in r.headers:
+                reason = reason or f"incomplete policy (HTTP {r.status_code})"
+            success = 200 <= r.status_code < 300
+            missing = 400 <= r.status_code < 500 and r.status_code != 401
+            if reason or not (success or missing):
                 reason = reason or f"HTTP {r.status_code}"
                 self.blocked[host] = f"robots.txt {reason}"
                 raise Blocked(self.blocked[host])
-            self.robots[origin] = _robots_policy(r.content.decode("utf-8", "replace") if r.status_code == 200 else "")
+            self.robots[origin] = _robots_policy(r.content.decode("utf-8", "replace") if success else "")
         return self.robots[origin]
 
     def get(self, url):

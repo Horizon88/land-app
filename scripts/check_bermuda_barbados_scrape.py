@@ -256,7 +256,8 @@ class Parse(unittest.TestCase):
         self.assertEqual(bm(desc="A 1.25-acre lot. Half a mile to town. 24/7 security. 10% deposit.")["m2"], 5059)
 
     def test_partial_offers_override_structured_and_described_lots(self):
-        for offer in ("Only half of the lot is for sale.", "Only 1/3 of the parcel is for sale.",
+        for offer in ("Only half of the lot is for sale.", "Only half of the original lot is for sale.",
+                      "Only 1/3 of the parcel is for sale.",
                       "Only part of the plot is offered.", "Only 50% is offered.", "Selling half."):
             with self.subTest(offer=offer):
                 desc = "A 4-acre lot. " + offer
@@ -281,6 +282,22 @@ class Parse(unittest.TestCase):
         desc = "A 4-acre lot. 100% ownership. Half a mile to town. 10% deposit."
         self.assertEqual(bm(desc=desc)["m2"], 16187)
         self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187)
+
+    def test_home_shares_land_portions_and_payment_terms(self):
+        for desc in ("Only 50% of this villa is for sale.", "Only half of this house is for sale.",
+                     "Selling 1/3 of the apartment.", "Only part of this property is offered."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
+        home = bb(desc="Only half of the land is included.", **{"living-area": "200 m²"})
+        self.assertEqual(home["m2"], 200)
+        self.assertFalse({"plot_m2", "ac"}.intersection(home))
+        for terms in ("10% of the purchase price is due on signing.", "Half of the asking price is due now.",
+                      "10% is payable on signing.", "10% of the property price is due now."):
+            with self.subTest(terms=terms):
+                self.assertEqual(bm(desc="A 4-acre lot. " + terms)["m2"], 16187)
+                self.assertEqual(bb(desc=terms)["plot_m2"], 1115)
+        self.assertIsNotNone(bb(desc="Part of this villa has been renovated."))
 
     def test_living_area_requires_indoor_units_and_consistent_floor_on_refresh(self):
         for raw in ("1 acre", "0.05 acres", "4,047 m²", "10,000 sq ft"):
@@ -335,12 +352,30 @@ class Parse(unittest.TestCase):
         self.assertEqual(bm(desc="", **{"Lot Size": "3,000 ft<sup>2</sup>", "Land Area": "279 m2"})["m2"], 279)
         self.assertIsNone(bm(**{"Lot Size": "800 m2", "Land Area": "4 acres"}))
 
+    def test_body_and_structured_lot_must_agree(self):
+        for desc in ("Lot size: 800 m².", "Sea views. Land area: 800 square metres.",
+                     "This parcel measures 800 m2.", "A 2-acre lot.", "Site area: 1/4 acre.",
+                     "Lot size: 4 acres. Plot size: 800 m².", "Lot size: 4 acres or 800 m²."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bm(desc=desc, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bb(desc=desc, **{"property-type": "Land"}))
+                for old, home in ((bm(kind="House"), bm(kind="House", desc=desc,
+                                   **{"Lot Size": "4 acres", "Living Area": "120 m²"})),
+                                  (bb(), bb(desc=desc, **{"living-area": "120 m²"}))):
+                    b.merge([old], [home], TODAY)
+                    self.assertEqual(old["m2"], 120)
+                    self.assertFalse({"plot_m2", "ac"}.intersection(old))
+        for desc in ("Lot size: 16,187 m².", "A 4-acre lot. Adjacent to a 2-acre park.",
+                     "The adjoining lot measures 800 m².", "Next door is an 800 m² plot."):
+            self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187)
+        self.assertEqual(bb(desc="Land area: 12,000 ft<sup>2</sup>.")["plot_m2"], 1115)
+
     def test_mixed_floor_units_still_bound_living_area_on_refresh(self):
         for floor in ("279 m2", "3,000 ft2", "279 square metres", "279 square meters",
                       "3,000 ft<sup>2</sup>", "279 m<sup>2</sup>", "3,000 SF", "3,000 sf.",
                       "3,000 ft2.", "3,000 ft<sup>2</sup>.", "3,000 S.F.", "3,000 S. F."):
             with self.subTest(floor=floor):
-                self.assertEqual(bm(**{"Lot Size": floor})["plot_m2"], 279)
+                self.assertEqual(bm(desc="", **{"Lot Size": floor})["plot_m2"], 279)
                 row = bb(**{"floor-area": floor, "living-area": "4,047 m²"})
                 self.assertEqual(row["floor_m2"], 279)
                 old = dict(bb(**{"living-area": "100 m²"}), upm=6800)
@@ -378,7 +413,8 @@ class Parse(unittest.TestCase):
         self.assertEqual(old["desc"], "Views.")
 
     def test_local_contact_labels_stay_with_their_numbers(self):
-        for label in ("Contact us:", "Contact me on:", "Tel.", "TEL.:", "Phone:", "Telephone:", "Cell:"):
+        for label in ("Contact us:", "Contact me on:", "Tel.", "TEL.:", "Phone:", "Telephone:", "Cell:",
+                      "Call or text", "Telephone number:", "Phone no."):
             with self.subTest(label=label):
                 desc = f"Views. {label} 555 0100 for a tour. Built 1990–1992."
                 for row in (bm(kind="House", desc=desc), bb(desc=desc)):
@@ -463,6 +499,18 @@ class Parse(unittest.TestCase):
                     self.assertIsNone(b.detail("bm", BM, soup(bm_card()), site({BM: soup(page)})))
         self.assertIsNotNone(bm(Status="Available"))
 
+    def test_detail_body_overrides_live_status_only_for_unavailable_listing(self):
+        for desc in ("This property is no longer for sale.", "This villa has been sold.",
+                     "This villa has been sold to a new owner.", "The house is now under contract.",
+                     "This lot is off-market.", "SOLD!"):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bm(desc="A 4-acre lot. " + desc))
+                self.assertIsNone(bb(desc=desc))
+        for desc in ("This villa is sold unfurnished.", "To be sold as is.", "This property is not available for rent.",
+                     "The neighbouring villa has been sold.", "A nearby lot is no longer for sale."):
+            self.assertIsNotNone(bb(desc=desc), desc)
+            self.assertIsNotNone(bm(desc="A 4-acre lot. " + desc, **{"Lot Size": "4 acres"}), desc)
+
     def test_structured_status_must_confirm_availability(self):
         for field in ("Status", "Property Status", "Availability"):
             for status in ("Sale Completed", "Closed", "Offer Accepted", "Unknown", "Available pending sale"):
@@ -484,6 +532,29 @@ class Parse(unittest.TestCase):
 
 
 class Crawl(unittest.TestCase):
+    def test_complete_robots_success_enforces_rules_and_delay_on_every_hop(self):
+        policy = b"User-agent: *\nDisallow: /for-sale/\nCrawl-delay: 10\n#"
+        for status in (200, 203):
+            with self.subTest(status=status), slow_server("/robots.txt", 0, status, prefix=policy) as (origin, paths):
+                client = b.robots_fetcher(time.monotonic() + 25)
+                with client.s, patch.object(client, "_wait") as wait:
+                    for path in ("/for-sale/bay", "/redirect"):
+                        with self.assertRaisesRegex(b.Blocked, "robots.txt disallows"):
+                            client.get_bytes(origin + path)
+                self.assertEqual(paths, ["/robots.txt", "/redirect"])
+                self.assertEqual(wait.call_args.args[1], 10)
+
+    def test_incomplete_robots_response_stops_host(self):
+        policy = b"User-agent: *\nAllow: /\n#"
+        for status in (202, 206):
+            with self.subTest(status=status), slow_server("/robots.txt", 0, status, prefix=policy) as (origin, paths):
+                client = b.robots_fetcher(time.monotonic() + 25)
+                with client.s, patch.object(client, "_wait"):
+                    for path in ("/for-sale/bay", "/redirect"):
+                        with self.assertRaisesRegex(b.Blocked, "robots.txt"):
+                            client.get_bytes(origin + path)
+                self.assertEqual(paths, ["/robots.txt"])
+
     def test_robots_specificity_and_wildcards_on_every_hop(self):
         for rules in ("Allow: /\nDisallow: /for-sale/", "Disallow: /for-sale/*", "Disallow: /for-sale/",
                       "Disallow: /*/bay$\nAllow: /", "Allow: /\nUser-agent: *\nDisallow: /for-sale/",
@@ -814,6 +885,27 @@ class Publication(unittest.TestCase):
         self.assertFalse({"view_deg", "ac", "m2", "plot_m2"}.intersection(old))
         self.assertEqual(old["loc_src"], b.TOWN_PIN)
 
+    def test_pin_change_resets_view_and_scores_but_keeps_history(self):
+        history = dict(price_drops=[{"pct": 20}], total_drop_pct=20, code="BM-123456")
+        located = dict(v="sea_visible", view_deg=90, view_score=80, coast_km=0.1, ski_km=1,
+                       rank_score=90, rank_tier="top", rank_reasons=["sea"])
+        old = dict(bm(), **history, **located, r=58, rb=b.RB["bm"] + "+view+8")
+        for fresh in (bm(pin=""), dict(bm(), lat=32.3)):
+            row = old.copy()
+            self.assertEqual(b.merge([row], [fresh], TODAY), (0, 1))
+            self.assertEqual((row["r"], row["rb"]), (50, b.RB["bm"]))
+            self.assertFalse(located.keys() & row.keys())
+            self.assertEqual({k: row[k] for k in history}, history)
+            self.assertEqual(b.merge([row], [fresh], TODAY), (0, 0))
+        with tempfile.TemporaryDirectory() as folder, patch("subprocess.run"):
+            store = shards.Store(folder)
+            store.save([old])
+            self.assertEqual(b.upsert(store.legacy, [bm(pin="")]), (0, 1))
+            row, = store.load()
+            self.assertEqual((row["loc_src"], row["r"], row["rb"]), (b.TOWN_PIN, 50, b.RB["bm"]))
+            self.assertFalse(located.keys() & row.keys())
+            self.assertEqual({k: row[k] for k in history}, history)
+
     def test_failed_enrichment_preserves_inventory(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "listings.json"
@@ -869,14 +961,18 @@ class Publication(unittest.TestCase):
                 self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt, old_house]), (4, 0))
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
-                mixed = bb(desc="Views. Call 246–555–0100x123 for a tour. Call us at 555 0100 for a tour. "
-                           "Tel. 555 0100 for a tour. Cell: 555 0100 for a tour.",
-                           **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
+                page = bb_page(desc="Views. Telephone number: 555 0100 for a tour. "
+                                    "Call 246–555–0100x123 for a tour. Call us at 555 0100 for a tour. "
+                                    "Tel. 555 0100 for a tour. Cell: 555 0100 for a tour.",
+                               **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
+                page = page.replace(">Bay<", ">Bay - Call (246) 555 0100<")
+                mixed = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
                 self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]
                 house = bm(kind="House", desc="A 4-acre lot.</p><p>Lot size: 8,000 S.F. "
                            "Views. Call (441) 555‑0100x123 for a tour. Call us at 555 0100 for a tour. "
-                           "Contact us: 555 0100 for a tour. Telephone: 555 0100 for a tour.")
+                           "Contact us: 555 0100 for a tour. Telephone: 555 0100 for a tour. "
+                           "Call or text 555 0100 for a tour.")
                 self.assertEqual(b.upsert(store.legacy, [dict(house, source_id="20", u=BM + "20")]), (0, 1))
                 self.assertEqual(store.manifest()["countries"]["Barbados"], before)
             with contextlib.redirect_stderr(io.StringIO()):
@@ -896,6 +992,7 @@ class Publication(unittest.TestCase):
                 self.assertTrue(env["in_bounds"](cf, rows[cf]["lat"], rows[cf]["lon"]))
             self.assertGreater(rows["Bermuda"]["upm"], 0)
             self.assertEqual(rows["Barbados"]["desc"], "Views.")
+            self.assertEqual(rows["Barbados"]["name"], "Bay")
             self.assertEqual(rows["Barbados"]["floor_m2"], 279)
             self.assertFalse({"living_m2", "m2", "upm"}.intersection(rows["Barbados"]))
 

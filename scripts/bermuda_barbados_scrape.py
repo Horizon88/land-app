@@ -20,13 +20,13 @@ import requests
 if __package__:
     from .fetch import robots_fetcher
     from .listings_update import edit_listings
-    from .pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
-    from .view_fields import TOWN_PIN
+    from .pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
+    from .view_fields import TOWN_PIN, VIEW_CARRY
 else:
     from fetch import robots_fetcher
     from listings_update import edit_listings
-    from pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
-    from view_fields import TOWN_PIN
+    from pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
+    from view_fields import TOWN_PIN, VIEW_CARRY
 
 COUNTRIES = {"bm": "Bermuda", "bb": "Barbados"}
 SOURCES = {"bm": "propertyskipper", "bb": "Barbados Property Search"}
@@ -67,8 +67,19 @@ SIZE = re.compile(rf"{NUMBER}\s*(?:{SQUARE_UNITS}|acres?)", re.I)
 
 # Only accept a single measurement with the parcel as the subject. Nearby
 # parks, surrounding developments and adjoining lots can also quote acreage.
-ACRES = re.compile(rf"(?<![\w.,/])({NUMBER})\s*-?\s*acres?\b", re.I)
+LOT_SIZE = rf"({NUMBER}\s*-?\s*(?:acres?|{SQUARE_UNITS}))(?!\w)"
 PARCEL = r"(?:lot|plot|parcel)"
+HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
+SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
+# Body copy also discusses other homes and sale terms ("sold unfurnished").
+# Require a statement about the listing or a standalone status announcement.
+UNAVAILABLE = re.compile(
+    rf"{SUBJECT} has (?:already |now )?been sold\b|"
+    rf"(?:{SUBJECT} (?:is |has been )?(?:now |already )?|"
+    r"(?:^|[.!?]\s+)(?:status: )?)"
+    r"(?:sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
+    r"(?:for sale|available(?! for (?:rent|lease))|on the market)|"
+    r"under (?:offer|contract)|off market|withdrawn|unavailable|sale agreed)\b", re.I)
 PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 # Count unit mentions independently of conversion. Fractions, words and
 # unsupported units can all contradict an otherwise valid decimal acreage.
@@ -76,26 +87,32 @@ AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
                        r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
 FRACTION = (r"(?:\b(?:half|halves|thirds?|quarters?)\b|\b\d+\s*/\s*\d+|[¼½¾⅐-⅞]|"
             r"(?<![\w.])\d{1,2}(?:\.\d+)?\s*%)")
+PORTION = rf"(?:{FRACTION}|\b(?:part|portion|section|share)) of (?:the |this |an? )?"
+HOME_PORTION = rf"{PORTION}(?:entire |whole |original )?{HOME}\b"
 FRACTIONAL_INTEREST = re.compile(
-    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interest|share)\b", re.I)
+    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interest|share)\b|"
+    rf"\b(?:selling|offering|sale of|price (?:is )?for) {HOME_PORTION}|"
+    rf"{HOME_PORTION}(?: (?:(?:is|will be) )?(?:being )?(?:for sale|sold|offered|available)\b|(?=[.!?]|$))", re.I)
 # A fraction must describe the offer, not e.g. a third floor or 24/7 security.
 PARTIAL_LOT = re.compile(
-    rf"\bpartial sale\b|\b(?:part|portion|section|share) of (?:the |this |a )?(?:{PARCEL}|land|property)\b|"
+    rf"\bpartial sale\b|{PORTION}(?:entire |whole |original )?(?:{PARCEL}|land)\b|"
     rf"\b(?:selling|offering|sale of) {FRACTION}|"
-    rf"{FRACTION}[\s-]*(?:of|{PARCEL}|only|is|will be|for sale|offered|available)\b", re.I)
+    rf"{FRACTION}[\s-]*(?:{PARCEL}|only|(?:(?:is|will be) )?(?:for sale|offered|available))\b", re.I)
 AMBIGUOUS_LOT = re.compile(
     rf"\b(?:{PARCEL}s|{PARCEL}\s+#?\d+|sub-?div\w*|divided|split|separate\w*|adjoining|adjacent|"
     rf"(?:another|other|additional|second|remaining) {PARCEL}|"
     r"neighbou?ring|next door|(?:part|portion|section|share) of|parent parcel|hectares?|"
     r"fractional|undivided)\b", re.I)
 LOT_LABEL = re.compile(rf"\b(?:{PARCEL}|land|site)[\s-]+(?:size|area)\b", re.I)
+LABEL_VALUE = re.compile(rf"\s*(?:[:-]|is|of)?\s*{LOT_SIZE}", re.I)
+ALTERNATIVE_SIZE = re.compile(rf"\s*(?:or|to|and|/|-)\s*{LOT_SIZE}", re.I)
 LOT_DESCRIPTION = re.compile(
-    rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{ACRES.pattern}\s+(?:building |residential )?{PARCEL}"
+    rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{LOT_SIZE}\s+(?:building |residential )?{PARCEL}"
     r"(?: (?:is (?:(?:offered|available) )?for sale|has planning permission))?(?=[.!?]|$)", re.I)
 LOT_MEASURE = re.compile(
     rf"(?:^|[.!?]\s+)(?:(?:this |the )?{PARCEL} (?:measures|comprises|is)|"
     rf"(?:lot size|land area)\s*[:\-]|(?:this |the )?(?:house|home|villa) sits on)\s*"
-    rf"{ACRES.pattern}(?: of land)?(?=[.!?]|$)", re.I)
+    rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
 
 
 def normalize_square_units(raw):
@@ -112,13 +129,27 @@ def described_lot(desc):
             or len(AREA_UNIT.findall(PLANS.sub("", desc))) != 1):
         return None
     match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
-    if not match:
+    if not match or not match[1].lower().endswith(("acre", "acres")):
         return None
     # Any other labeled measurement must veto inference, even if its value
     # has no recognizable unit. The matched phrase can itself be "Lot size: …".
     if LOT_LABEL.search(desc, 0, match.start()) or LOT_LABEL.search(desc, match.end()):
         return None
-    return size(match[1] + " acres")
+    return size(match[1].replace("-", " "))
+
+
+def lot_agrees(lot, desc):
+    """Check structured sizes against explicit claims, not every nearby area."""
+    desc = normalize_square_units(desc)
+    for label in LOT_LABEL.finditer(desc):
+        if re.search(r"\b(?:adjoining|adjacent|nearby|neighbou?ring) $", desc[:label.start()], re.I):
+            continue
+        value = LABEL_VALUE.match(desc, label.end())
+        if (not value or size(value[1].replace("-", " ")) != lot
+                or ALTERNATIVE_SIZE.match(desc, value.end())):
+            return False
+    return all(size(m[1].replace("-", " ")) == lot
+               for pattern in (LOT_DESCRIPTION, LOT_MEASURE) for m in pattern.finditer(desc))
 
 
 def price(code, raw):
@@ -166,9 +197,9 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     # A share price cannot value the whole property. A partial parcel
     # invalidates either source of lot size, even a structured field.
     offer = DASHES.sub("-", " ".join(desc.split()))
-    if FRACTIONAL_INTEREST.search(offer):
+    if FRACTIONAL_INTEREST.search(offer) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", offer)):
         return None
-    if lot and PARTIAL_LOT.search(offer):
+    if lot and (PARTIAL_LOT.search(offer) or not lot_agrees(lot, offer)):
         lot = None
     point = PARISHES.get(parish) if pin is None and code == "bm" else pin
     if not point or len(point) != 2:
@@ -180,8 +211,10 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     south, north, west, east = BOX[code]
     if not (south <= lat <= north and west <= lon <= east):
         return None
+    # Keep the property name before a contact suffix when blurb drops the full title.
+    name = blurb(title, 140) or blurb(re.split(r"\s+[-–—|]\s+", title, maxsplit=1)[0], 140) or kind
     row = dict(cf=COUNTRIES[code], rg=parish[:40], a=parish[:40], tp=tp, t=tp, u=url,
-               name=title[:140], desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
+               name=name, desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
                r=50, rb=RB[code], source=SOURCES[code], source_id=ref, perks=[], **ask,
                imgs=[image] if image.startswith("https://") else [],
                beds=int(beds) if tp != "land" and re.fullmatch(r"[1-9]\d?", beds) else None)
@@ -391,7 +424,11 @@ def merge(rows, fresh, today=None):
         if old.get("u") != row["u"]:
             skip.add("code")
         if any(old.get(k) != item.get(k) for k in ("lat", "lon", "loc_src")):
-            skip.update(CARRY)
+            # Price history and the URL-based code survive a pin correction.
+            # Start again from the source score until the new pin is enriched.
+            skip.update(VIEW_CARRY)
+            skip.update(("v", "coast_km", "ski_km", "ski_r", "ski_lifts",
+                         "r", "rb", "rank_score", "rank_tier", "rank_reasons"))
         for k, v in old.items():
             if k not in skip and (k not in item or k in ("r", "rb", "perks") or
                                   (k in ("desc", "imgs") and not item[k])):
