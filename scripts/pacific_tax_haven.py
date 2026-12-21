@@ -370,6 +370,12 @@ CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
                        r"attention required! \| cloudflare|"
                        rf"(?:^|\s)id\s*=\s*[\"']?{CHALLENGE_ID.pattern}(?=[\"'\s>]|$)", re.I)
 
+def _has_challenge_markup(page):
+    for title in page.find_all("title"):
+        if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
+            return True
+    return any(CHALLENGE_ID.fullmatch(tag["id"]) for tag in page.find_all(id=True))
+
 def is_challenge(response):
     # Requests joins repeated fields with commas.
     if any(value.strip().lower() == "challenge" for value in response.headers.get("CF-Mitigated", "").split(",")):
@@ -386,14 +392,20 @@ def is_challenge(response):
     # document charset can take effect when the server didn't specify one.
     headers = Message()
     headers["Content-Type"] = response.headers.get("Content-Type", "")
+    charset = headers.get_content_charset()
     try:
-        page = BeautifulSoup(response.content, "html.parser", from_encoding=headers.get_content_charset())
-    except ParserRejectedMarkup as exc:
-        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
-    for title in page.find_all("title"):
-        if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
+        page = BeautifulSoup(response.content, "html.parser", from_encoding=charset)
+        if _has_challenge_markup(page):
             return True
-    return any(CHALLENGE_ID.fullmatch(tag["id"]) for tag in page.find_all(id=True))
+        # A stray byte or commented-out meta tag can mislead encoding detection.
+        # Also check the HTTP charset (or UTF-8) without guessing another encoding.
+        encoding = charset or "utf-8"
+        if page.original_encoding == encoding:
+            return False
+        decoded = response.content.decode(encoding, errors="replace")
+        return _has_challenge_markup(BeautifulSoup(decoded, "html.parser"))
+    except (ParserRejectedMarkup, LookupError, ValueError) as exc:
+        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
 
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.

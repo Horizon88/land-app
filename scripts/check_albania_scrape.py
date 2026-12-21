@@ -596,6 +596,17 @@ class RateLimits(unittest.TestCase):
         body = ('<meta charset="iso-8859-1"><title lang="en">Verify you\u00a0are human</title>').encode("utf-8")
         self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html; charset=utf-8", body=body))
 
+    def test_challenge_title_survives_invalid_byte_outside_title(self):
+        title = '<title lang="en">Verify you\u00a0are human</title>'.encode("utf-8")
+        self.assert_challenge_stops(adapter_response(
+            429, "Content-Type", "text/html; charset=utf-8", body=title + b"<body>It\x92s me</body>"))
+
+    def test_challenge_title_survives_commented_out_charset(self):
+        title = '<title lang="en">Verify you\u00a0are human</title>'.encode("utf-8")
+        body = (b'<!doctype html><html><head><!-- <meta charset="iso-8859-1"> -->'
+                b'<meta charset="utf-8">' + title + b'</head><body></body></html>')
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html", body=body))
+
     def test_ordinary_rate_limit_title_allows_backoff(self):
         self.get.side_effect = [response(404), response(429, '<title lang="en">Too Many Requests</title>'),
                                 response(200, search_page(cards=[card()]))]
