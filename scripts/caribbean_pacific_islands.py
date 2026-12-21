@@ -1086,14 +1086,19 @@ def _terms(rec, tax):
     return [c[len(tax) + 1:] for c in rec.get("class_list") or [] if isinstance(c, str) and c.startswith(tax + "-")]
 
 
-def ghg_urls(f):
-    """St. Lucia records from the REST pages, every page until a short one; a missing or non-JSON page or one
-    past GHG_PAGES raises CutShort with what was read."""
+def ghg_urls(f, withdrawn=None):
+    """Read active St. Lucia records and separately collect verified withdrawals by URL and REST ID.
+    Keep both on a partial enumeration, including when a later page cannot be read."""
     GHG_RECORDS.clear()
     partial = False
     out = {}
     for n in range(1, GHG_PAGES + 1):
-        data = f.get_bytes(GHG_API + str(n))
+        try:
+            data = f.get_bytes(GHG_API + str(n))
+        except requests.RequestException as e:
+            if n == 1:
+                raise
+            raise CutShort(list(out.items()), f"page {n}: {type(e).__name__}") from e
         try: recs = json.loads(data) if data is not None else None
         except ValueError: recs = None
         if not isinstance(recs, list):
@@ -1107,9 +1112,12 @@ def ghg_urls(f):
             if "saint-lucia" not in _terms(rec, "property_country"):
                 continue
             status = _terms(rec, "property_status")
+            if gone([s.replace("-", " ") for s in status + _terms(rec, "property_label")]):
+                if withdrawn is not None:
+                    withdrawn[u] = str(rec.get("id") or "")
+                continue
             if "for-sale" not in status:
-                if not gone([s.replace("-", " ") for s in status + _terms(rec, "property_label")]):
-                    partial = True
+                partial = True
                 continue
             GHG_RECORDS[u] = rec
             out[u] = rec.get("modified")
@@ -1164,13 +1172,17 @@ PP_PAGES = 30
 def paradise_cards(soup):
     """Keep a placeholder for every unresolved card so a partial index cannot authorize pruning."""
     cards = []
-    for a in soup.select("a.property-card") if soup else ():
-        try:
-            target = urlsplit(urljoin(PP_INDEX, (a.get("href") or "").strip()))
-            url = target._replace(query="", fragment="").geturl().removesuffix("/")
-        except ValueError:
-            url = ""
-        cards.append(url if PP_LISTING.fullmatch(url) else None)
+    for card in soup.select(".property-card") if soup else ():
+        urls = set()
+        for a in [card] if card.name == "a" else card.select("a[href]"):
+            try:
+                target = urlsplit(urljoin(PP_INDEX, (a.get("href") or "").strip()))
+                url = target._replace(query="", fragment="").geturl().removesuffix("/")
+            except ValueError:
+                continue
+            if PP_LISTING.fullmatch(url):
+                urls.add(url)
+        cards.append(urls.pop() if len(urls) == 1 else None)
     return cards
 
 
@@ -1179,7 +1191,12 @@ def paradise_urls(f):
     last = 1
     for n in range(1, PP_PAGES + 1):
         url = PP_INDEX if n == 1 else f"{PP_INDEX}?page={n}"
-        page = f.get(url)
+        try:
+            page = f.get(url)
+        except requests.RequestException as e:
+            if not seen:
+                raise
+            raise CutShort(list(seen.items()), f"page {n}: {type(e).__name__}") from e
         cards = paradise_cards(page)
         if None in cards:
             seen.update(dict.fromkeys(u for u in cards if u))
@@ -1361,7 +1378,7 @@ def to_row(key, c, today):
            "perks": ["🏖 beachfront"] if c["t"].startswith("beachfront") else [], "r": 50, "rb": rb_of(key),
            "source": SOURCES[key][1], "foreign_note": FOREIGN[cf], "foreign_friction": FRICTION[cf],
            "first_seen": today, "last_seen": today, "loc_approx": bool(c.get("approx"))}
-    if key == "paradise-lc" and c.get("id"): row["source_id"] = str(c["id"])
+    if key in ("paradise-lc", "ghg-lc") and c.get("id"): row["source_id"] = str(c["id"])
     if c.get("approx"): row["loc_src"] = TOWN_PIN
     living, plot = c.get("living_m2"), c.get("plot_m2")
     m2 = plot if c["tp"] == "land" else living or plot
@@ -1463,6 +1480,35 @@ def due(entry, lastmod, today):
 def entry(lastmod, today, c): return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
 
 
+def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
+    """REST IDs survive slug edits. Keep the previous detail until the new one validates."""
+    known = {u: e["c"]["id"] for u, e in cache.items() if e.get("c", {}).get("id")}
+    known.update(saved_ids or {})
+    active = {str(GHG_RECORDS[u]["id"]): u for u, _ in urls if GHG_RECORDS[u].get("id")}
+    sold = set(withdrawn.values()) - {""}
+    status["removed"].update(withdrawn)
+    for old, ref in known.items():
+        ref = str(ref)
+        if ref in sold:
+            status["removed"].add(old)
+            continue
+        new = active.get(ref)
+        if not new or new == old:
+            continue
+        replacement = cache.get(new, {})
+        if replacement.get("c", {}).get("id") == ref:
+            status.setdefault("renamed", {})[old] = new
+            cache.pop(old, None)
+        else:
+            if status["listed"] is not None:
+                status["listed"].add(old)
+            if replacement.get("why") == "gone (404)":
+                # The REST link can change before the new detail goes live. Allow a retry.
+                replacement["why"] = "missing replacement"
+    for u in status["removed"]:
+        cache.pop(u, None)
+
+
 def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why"} is updated in place.
     status: listed - every listing URL (of the wanted countries) when the enumeration was whole and not cut by
@@ -1471,14 +1517,15 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     rep = {"source": name, "countries": [c for c in countries if c in want], "enumerated": 0, "fetched": 0,
            "parsed": 0, "from_cache": 0, "skipped": Counter(), "examples": {}, "errors": 0, "blocked": None}
     status = {"listed": None, "removed": set()}
+    withdrawn = {}
     cut = None
     try:
         try:
             with interrupt_at(getattr(f, "deadline", None)):
-                urls = urls_fn(f)
+                urls = urls_fn(f, withdrawn) if key == "ghg-lc" else urls_fn(f)
         except CutShort as e:
             urls, cut = e.urls, str(e)
-        if not urls: raise ValueError(cut or "no listing URLs")
+        if not urls and not withdrawn: raise ValueError(cut or "no listing URLs")
     except BudgetExpired:
         rep["blocked"] = "crawl budget exhausted"
         log(f"  {name}: stopped, crawl budget exhausted")
@@ -1525,7 +1572,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         rep["fetched"] += 1
         try:
             if soup is None:
-                raw = "gone (404)"
+                redirected = key in ("ghg-lc", "paradise-lc") and getattr(f, "final_url", u) != u
+                raw = "conflicting identity" if redirected else "gone (404)"
             elif key == "paradise-lc":
                 expected = (cache.get(u, {}).get("c", {}).get("id"), (saved_ids or {}).get(u))
                 raw = page_fn(soup, u, expected=expected)
@@ -1545,6 +1593,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         cache[u] = entry(lm, today, c)
     if rep["blocked"]:
         status["listed"] = None  # partial refresh cannot establish that old listings disappeared
+    if key == "ghg-lc":
+        reconcile_ghg(urls, withdrawn, saved_ids, cache, status)
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
         for u in set(cache) - status["listed"]:
             if url_country(key, u) in want: del cache[u]
@@ -1576,11 +1626,20 @@ def merge(rows, fresh, today):
     out = {key: Counter() for key in fresh}
     for key, st in fresh.items():
         rb = rb_of(key)
-        held = {r["u"] for r in rows if rb0(r) == rb}
-        listed, removed = st.get("listed"), st.get("removed") or set()
+        held = {r["u"]: r for r in rows if rb0(r) == rb}
+        listed, removed = st.get("listed"), set(st.get("removed") or ())
+        # Update in place so the regular upsert retains first_seen, scores and enrichment.
+        for old, new in st.get("renamed", {}).items():
+            if old not in held:
+                continue
+            if new in held:
+                removed.add(old)
+            else:
+                held[new] = held.pop(old)
+                held[new]["u"] = new
         if listed is not None and len(listed) < KEEP_SHARE * len(held): listed = None
         seen = {r["u"] for r in st["rows"]}
-        drop = {u for u in held - seen if u in removed or (listed is not None and u not in listed)}
+        drop = {u for u in held.keys() - seen if u in removed or (listed is not None and u not in listed)}
         if drop:
             rows[:] = [r for r in rows if not (rb0(r) == rb and r["u"] in drop)]
             out[key]["removed"] += len(drop)
@@ -1693,7 +1752,7 @@ def run(a, want, portals, deadline):
         f = Fetcher()
         f.deadline = deadline
         saved_ids = None
-        if key == "paradise-lc" and not a.dry_run and a.max_new:
+        if not a.dry_run and (key == "ghg-lc" or (key == "paradise-lc" and a.max_new)):
             saved_ids = saved_listing_ids(a.listings, "St. Lucia", rb_of(key))
         got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), want, a.limit,
                                                 a.max_new, today, saved_ids)

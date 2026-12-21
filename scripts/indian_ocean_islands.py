@@ -816,6 +816,27 @@ def due(entry, lastmod, today):
     return age.days > REFRESH_DAYS
 
 
+def reconcile_seeff(cache, refreshed):
+    """A verified sale applies to every cached slug for the reference, even outside today's sitemap."""
+    aliases = {}
+    for url, e in cache.items():
+        ref = e.get("source_id") or e.get("c", {}).get("id")
+        if ref:
+            aliases.setdefault(str(ref), []).append(url)
+    for urls in aliases.values():
+        if len(urls) < 2:
+            continue
+        # A newly checked detail beats a cache hit. Prefer withdrawal on a tie.
+        latest = max(urls, key=lambda u: (u in refreshed, cache[u].get("at", ""), "why" in cache[u]))
+        evidence = cache[latest]
+        for u in urls:
+            if "why" in evidence and "c" in cache[u]:
+                cache[u] = dict(evidence, lm=cache[u].get("lm"))
+            elif "c" in evidence and "why" in cache[u]:
+                # A later confirmed relisting leaves the old withdrawal local to its URL.
+                cache[u].pop("source_id", None)
+
+
 def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     """-> (candidates, removed URLs, report). Cache entries keep the last good detail and any failed attempt time."""
     _, _, name, urls_fn, page_fn = SOURCES[key]
@@ -839,6 +860,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     # Untried URLs first, then due details in least-recently-attempted order.
     todo = set(sorted(todo, key=lambda u: (u in cache, cache.get(u, {}).get("attempt", 0)))[:max_new])
     stop = None
+    refreshed = set()
     for u, lm, card in listed:
         if isinstance(card, dict) and (u not in cache or cache[u].get("card")):
             cache.setdefault(u, {}).update(lm=lm, at=today, c=card, card=True)
@@ -873,9 +895,12 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
                     rep["conflicting identity"] += 1
                     continue
             if soup is None:
+                if key == "seeff" and getattr(f, "final_url", u) != u:
+                    rep["conflicting identity"] += 1
+                    continue
                 c = "gone (404)"
             elif key == "seeff":
-                expected = (cache.get(u, {}).get("c", {}).get("id"), (saved_ids or {}).get(u))
+                expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
                 c = page_fn(soup, u, card, expected=expected)
             else:
                 c = page_fn(soup, target, card)
@@ -887,8 +912,11 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
             rep[c] += 1
             continue  # Retry the inconclusive refresh without losing the last good detail.
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
+        refreshed.add(u)
         if key == "seeff" and soup is not None and isinstance(c, str) and c in REMOVALS:
             cache[u]["source_id"] = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
+    if key == "seeff":
+        reconcile_seeff(cache, refreshed)
     out = []
     for u, _, _ in listed:
         e = cache.get(u)
