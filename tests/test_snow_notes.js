@@ -389,6 +389,15 @@ test('clearing text after a send keeps a pin the user never removed', () => {
   assert.deepEqual(applied.pins.map(p => p.id), ['b']);
 });
 
+test('an unsent edit that returns to the baseline is not kept as a deletion', () => {
+  const base = {id: 'MP-01', note: 'valuable', pins: []};
+  const cleared = api.snowDiffForSync(base, null, {id: 'MP-01', note: '', pins: [], deleted: true});
+  assert.equal(cleared.noteEdited, true);
+  const undone = api.snowDiffForSync(base, null, {id: 'MP-01', note: 'valuable', pins: []});
+  assert.equal(undone.noteEdited, false);
+  assert.equal(undone.pinsEdited, false);
+});
+
 test('note helpers copy pins and keep a pending connect queue', () => {
   assert.match(html, /pins:\(rec\.pins\|\|\[\]\)\.map\(p=>Object\.assign\(\{\}, p\)\)/);
   assert.match(html, /snowrecon_note_queue_v1/);
