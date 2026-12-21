@@ -2,10 +2,10 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 128175,
- "bytes": 136681484,
+ "total": 128188,
+ "bytes": 136710312,
  "tiers": {
-  "1": 113291,
+  "1": 113304,
   "2": 14884
  },
  "countries": {
@@ -329,6 +329,14 @@
     "shards/new_caledonia.6505e6830d3362d1e86baa463ad5bccbec778bb7ba8ec3006a6018cc0d4ae69f.json"
    ]
   },
+  "Cook Islands": {
+   "rows": 29,
+   "bytes": 63435,
+   "tier": 1,
+   "shards": [
+    "shards/cook_islands.1b3a4dcdcf43a35c15ba3df04af8c276e8c162d013bcfb0e554dccc70d691550.json"
+   ]
+  },
   "Turks and Caicos": {
    "rows": 24,
    "bytes": 60398,
@@ -351,14 +359,6 @@
    "tier": 2,
    "shards": [
     "shards/bahamas.3a2b69f27a1b78d0522656fdd5263f1b97dd13fac2ddef81ce2bda0039c6fca3.json"
-   ]
-  },
-  "Cook Islands": {
-   "rows": 16,
-   "bytes": 34607,
-   "tier": 1,
-   "shards": [
-    "shards/cook_islands.ca71180284d8edda6a26b7a3e3277e121c15172162b6caa99bd659369982fcb7.json"
    ]
   },
   "Cayman Islands": {
@@ -780,6 +780,14 @@
    "tier": 2
   },
   {
+   "path": "shards/cook_islands.1b3a4dcdcf43a35c15ba3df04af8c276e8c162d013bcfb0e554dccc70d691550.json",
+   "cf": "Cook Islands",
+   "slug": "cook_islands",
+   "rows": 29,
+   "bytes": 63435,
+   "tier": 1
+  },
+  {
    "path": "shards/turks_and_caicos.24e1a372a598fd55da9797fd6f2e9f09fd905a969f09990dd99d56c7beeec4a6.json",
    "cf": "Turks and Caicos",
    "slug": "turks_and_caicos",
@@ -802,14 +810,6 @@
    "rows": 16,
    "bytes": 37326,
    "tier": 2
-  },
-  {
-   "path": "shards/cook_islands.ca71180284d8edda6a26b7a3e3277e121c15172162b6caa99bd659369982fcb7.json",
-   "cf": "Cook Islands",
-   "slug": "cook_islands",
-   "rows": 16,
-   "bytes": 34607,
-   "tier": 1
   },
   {
    "path": "shards/cayman_islands.5dcd36ed0a82556805ea44b9b6a2e3ae5b4a945ad4d933013ebde4ca1505b144.json",
