@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -150,7 +150,7 @@ test('a note typed before the room read keeps the room pins', () => {
   const merged = api.snowReconcileNotes({'MP-01': typed}, {k: remote}, api.snowRoomScope('https://x.example', 'A'));
   assert.equal(merged.writes[0].pins.length, 2);
   assert.match(html, /snowNotesConnecting=true/);
-  assert.match(html, /queueDb && queueRoom && \(!snowNotesReady \|\| !snowNoteRef\)/);
+  assert.match(html, /if\(ok && queueDb && queueRoom\)\{/);
 });
 
 test('the same room name in another database does not delete notes', () => {
@@ -291,6 +291,24 @@ test('a room deletion keeps new text and does not restore the old pin', () => {
   const kept = api.snowReconcileNotes({'MP-01': empty}, {}, 'scope', {}, {'MP-01': true});
   assert.equal(kept.notes['MP-01'].note, 'new');
   assert.equal(kept.writes[0].note, 'new');
+});
+
+test('a never-synced pin stays in the first patch for a populated room', () => {
+  const snap = {id: 'MP-01', note: '', pins: [{id: 'c', slideIndex: 0, x: 0.5, y: 0.5, text: 'C'}]};
+  const local = {id: 'MP-01', note: 'mine', pins: snap.pins, ts: 4};
+  const diff = api.snowDiffForSync(null, snap, local);
+  assert.equal(diff.noteEdited, true);
+  assert.deepEqual(diff.addedPins.map(p => p.id), ['c']);
+  const remote = {id: 'MP-01', note: '', pins: [{id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}], ts: 3};
+  const merged = api.snowMergeUnsynced(remote, local, diff, false);
+  assert.equal(merged.note, 'mine');
+  assert.deepEqual(merged.pins.map(p => p.id), ['a', 'c']);
+});
+
+test('a record confirmed in another room is not treated as this room', () => {
+  const rec = {id: 'MP-01', rooms: {'https://x.example\nA': true}};
+  assert.equal(api.snowSeenElsewhere(rec, 'https://x.example\nB'), true);
+  assert.equal(api.snowSeenElsewhere(rec, 'https://x.example\nA'), false);
 });
 
 test('note helpers copy pins and keep a pending connect queue', () => {
