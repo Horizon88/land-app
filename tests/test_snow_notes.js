@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -150,7 +150,7 @@ test('a note typed before the room read keeps the room pins', () => {
   const merged = api.snowReconcileNotes({'MP-01': typed}, {k: remote}, api.snowRoomScope('https://x.example', 'A'));
   assert.equal(merged.writes[0].pins.length, 2);
   assert.match(html, /snowNotesConnecting=true/);
-  assert.match(html, /!snowNotesReady && queueDb && queueRoom/);
+  assert.match(html, /queueDb && queueRoom && \(!snowNotesReady \|\| !snowNoteRef\)/);
 });
 
 test('the same room name in another database does not delete notes', () => {
@@ -238,6 +238,59 @@ test('adding then deleting a pin before the room read cancels that addition', ()
   assert.equal(queue.removedIds.length, 0);
   const patched = api.snowApplyConnectPatch(remote, Object.assign({id: 'MP-01', noteEdited: false, ts: 9}, queue), null);
   assert.deepEqual(patched.pins.map(p => p.id), ['a', 'b']);
+});
+
+test('a newer pin snapshot keeps an unsynced note edit', () => {
+  const remote = {id: 'MP-01', u: 'u1', note: '', pins: [
+    {id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
+    {id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
+  ], ts: 20};
+  const local = {id: 'MP-01', u: 'u1', note: 'mine', pins: [], ts: 19};
+  const merged = api.snowMergeUnsynced(remote, local, api.snowDiffFromBase(null, local), false);
+  assert.equal(merged.note, 'mine');
+  assert.deepEqual(merged.pins.map(p => p.id), ['a', 'b']);
+  assert.ok(merged.ts > remote.ts);
+});
+
+test('an offline note edit keeps a pin the peer added', () => {
+  const base = {id: 'MP-01', note: '', pins: [{id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}], ts: 4};
+  const local = {id: 'MP-01', u: 'u1', note: 'mine', pins: base.pins, ts: 8};
+  const remote = {id: 'MP-01', u: 'u1', note: '', pins: [
+    base.pins[0],
+    {id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
+  ], ts: 6};
+  const merged = api.snowMergeUnsynced(remote, local, api.snowDiffFromBase(base, local), true);
+  assert.equal(merged.note, 'mine');
+  assert.deepEqual(merged.pins.map(p => p.id), ['a', 'b']);
+});
+
+test('an offline pin survives a later note-only edit', () => {
+  const base = {id: 'MP-01', note: '', pins: [{id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}], ts: 4};
+  const local = {id: 'MP-01', u: 'u1', note: 'mine', pins: [
+    base.pins[0],
+    {id: 'c', slideIndex: 0, x: 0.5, y: 0.5, text: 'C'}
+  ], ts: 9};
+  const remote = {id: 'MP-01', u: 'u1', note: '', pins: base.pins, ts: 4};
+  const merged = api.snowMergeUnsynced(remote, local, api.snowDiffFromBase(base, local), true);
+  assert.deepEqual(merged.pins.map(p => p.id), ['a', 'c']);
+  const removed = api.snowMergeUnsynced(remote, {id: 'MP-01', note: 'mine', pins: [], ts: 9}, api.snowDiffFromBase(base, {id: 'MP-01', note: 'mine', pins: [], ts: 9}), true);
+  assert.equal(removed.pins.length, 0);
+  assert.equal(removed.note, 'mine');
+});
+
+test('a room deletion keeps new text and does not restore the old pin', () => {
+  const base = {id: 'MP-01', note: 'old', pins: [{id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}], ts: 4};
+  const local = {id: 'MP-01', u: 'u1', note: 'new', pins: base.pins, ts: 9};
+  const deleted = {id: 'MP-01', u: 'u1', deleted: true, ts: 6};
+  const merged = api.snowMergeUnsynced(deleted, local, api.snowDiffFromBase(base, local), true);
+  assert.equal(merged.note, 'new');
+  assert.equal(merged.pins.length, 0);
+  const empty = api.snowMergeUnsynced(null, local, api.snowDiffFromBase(base, local), true);
+  assert.equal(empty.note, 'new');
+  assert.equal(empty.deleted, undefined);
+  const kept = api.snowReconcileNotes({'MP-01': empty}, {}, 'scope', {}, {'MP-01': true});
+  assert.equal(kept.notes['MP-01'].note, 'new');
+  assert.equal(kept.writes[0].note, 'new');
 });
 
 test('note helpers copy pins and keep a pending connect queue', () => {
