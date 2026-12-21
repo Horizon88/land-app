@@ -366,9 +366,11 @@ class CutShort(Exception):
 # reCAPTCHA form, so neither counts on its own.
 CHALLENGE_TITLE = re.compile(r"just a moment|captcha|attention required|access denied|verify you are human", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
+# Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
+# Keep the leading boundary for unquoted IDs.
 CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
                        r"attention required! \| cloudflare|"
-                       rf"(?:^|\s)id\s*=\s*[\"']?{CHALLENGE_ID_PREFIX.pattern}", re.I)
+                       rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
 
 def _has_challenge_body(body):
     if CHALLENGE.search(body):

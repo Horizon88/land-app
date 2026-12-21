@@ -577,6 +577,18 @@ class RateLimits(unittest.TestCase):
             with self.subTest(attr=attr):
                 self.assert_challenge_stops(response(429, f'<form {attr} action="/verify"></form>'))
 
+    def test_quoted_challenge_ids_without_leading_space_stop_requests(self):
+        bodies = (
+            '<form action="/verify">Verify you are human</form>'
+            '<script>document.forms[0].id="challenge-form";</script>',
+            '<form method="post"id="challenge-form" action="/verify">',
+            "<script>document.forms[0].id = 'challenge-form';</script>",
+        )
+        for status in (200, 429, 503):
+            for body in bodies:
+                with self.subTest(status=status, body=body):
+                    self.assert_challenge_stops(response(status, body))
+
     def test_suffixed_challenge_ids_stop_before_retry_or_robots_parse(self):
         for status in (200, 429, 503):
             for marker in ("challenge-form-1", "challenge-running-1", "challenge-error-text-1",
