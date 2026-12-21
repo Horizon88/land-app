@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowPinsKey};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowPinsKey};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -359,6 +359,22 @@ test('a retry echo still accepts a peer pin when the merged payload already has 
   const echoed = api.snowApplyEcho(local, remote, {noteEdited: true, note: 'newer', pinsEdited: false}, {sent: {note: 'mine', pins: [pinA], ts: 20}, payload: {note: 'mine', pins: [pinA, pinB], ts: 50}});
   assert.equal(echoed.note, 'newer');
   assert.deepEqual(echoed.pins.map(p => p.id), ['a', 'b']);
+});
+
+test('a queued pin addition updates that pin when it already exists', () => {
+  const pins = api.snowApplyPinDiff(
+    [{id: 'c', slideIndex: 0, x: 0.5, y: 0.5, text: 'C'}],
+    {pinsEdited: true, addedPins: [{id: 'c', slideIndex: 0, x: 0.5, y: 0.5, text: 'revised'}], removedIds: [], pinTexts: []}
+  );
+  assert.equal(pins[0].text, 'revised');
+});
+
+test('a delete echo keeps a pin the commit left in the room', () => {
+  const local = {id: 'MP-01', note: '', pins: [], ts: 20, deleted: true};
+  const remote = {id: 'MP-01', note: '', pins: [{id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}], ts: 30};
+  const echoed = api.snowApplyEcho(local, remote, null, {sent: {deleted: true, note: '', pins: []}});
+  assert.equal(echoed.deleted, undefined);
+  assert.deepEqual(echoed.pins.map(p => p.id), ['b']);
 });
 
 test('note helpers copy pins and keep a pending connect queue', () => {

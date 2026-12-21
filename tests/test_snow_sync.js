@@ -47,6 +47,9 @@ function harness(server){
     snowNoteAgain: {},
     snowNoteRev: {},
     snowNoteFreshRead: false,
+    snowNoteQueueScope: SCOPE,
+    snowNoteSyncErrorScope: '',
+    snowNoteSyncErrorPlot: '',
     snowConnectSnap: null,
     snowLegacyRoomDb: '',
     snowBaseDb: 'https://x.example',
@@ -116,6 +119,21 @@ test('reconcileSnowNotes keeps a pin added during a retry and stops writing', as
   vm.runInContext('reconcileSnowNotes(' + JSON.stringify({k: ctx.server}) + ')', ctx);
   await new Promise(r => setTimeout(r, 30));
   assert.equal(ctx.commits.length, writes);
+});
+
+test('snowNoteSyncPush rebases a later revert onto the committed note', async () => {
+  const ctx = harness({id: 'MP-01', u: 'u1', note: 'old', pins: [PIN_A], ts: 10});
+  ctx.snowNotes['MP-01'] = {id: 'MP-01', u: 'u1', note: 'mine', pins: [PIN_A], ts: 20, rooms: {[SCOPE]: true}};
+  ctx.snowNoteRev['MP-01'] = 1;
+  ctx.snowNoteQueued['MP-01'] = {noteEdited: true, note: 'mine', pinsEdited: false, addedPins: [], removedIds: [], pinTexts: [], rev: 1};
+  vm.runInContext('snowNoteSyncPush("MP-01")', ctx);
+  ctx.snowNotes['MP-01'] = {id: 'MP-01', u: 'u1', note: 'old', pins: [PIN_A, PIN_C], ts: 30, rooms: {[SCOPE]: true}};
+  ctx.snowNoteRev['MP-01'] = 2;
+  ctx.snowNoteQueued['MP-01'] = {noteEdited: false, note: 'old', pinsEdited: true, addedPins: [PIN_C], removedIds: [], pinTexts: [], rev: 2};
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(ctx.server.note, 'old');
+  assert.equal(pins(ctx.server), 'a,c');
+  assert.equal(ctx.snowNotes['MP-01'].note, 'old');
 });
 
 test('reconcileSnowNotes retries a rejected edit after a fresh room read', async () => {
