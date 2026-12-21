@@ -353,14 +353,16 @@ def redact_title(value):
 DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
-                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:(?:me|us)\s+)?(?:on\s+|at\s+)?\d{3,4}\s?|"
+                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*"
+                     r"(?:(?:me|us)\b[\s:.-]*)?(?:(?:on|at)\b[\s:.-]*)?\d{3,4}\s?|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
                      r"\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
 
 def blurb(s, n=600):
     """Description text without the sentences that carry an email address or phone number (agent contacts)."""
     s = " ".join(html.unescape(s or "").split())
-    sentences = re.split(r"(?<=[.!?])(?<!\bext\.)\s+", s, flags=re.I)
+    # Keep abbreviated phone labels and extensions with their numbers.
+    sentences = re.split(r"(?<=[.!?])(?<!\btel\.)(?<!\bext\.)\s+", s, flags=re.I)
     return " ".join(x for x in sentences if not CONTACT.search(DASHES.sub("-", x)))[:n]
 
 # Only forward simple public resize, quality and version parameters. Media
@@ -941,6 +943,10 @@ class Fetcher:
             # Preparing after robots.txt also picks up session cookies. Check
             # and send this exact request, including normalized dot segments.
             request = self._prepare(url)
+            # HTTPAdapter can collapse leading slashes after preparation.
+            # Refuse ambiguous paths regardless of proxy or transport.
+            if request.path_url.startswith("//"):
+                raise Disallowed("robots.txt disallows ambiguous leading slashes")
             target = _robots_path(request.path_url)
             allowed = next((allow for pattern, allow in rules if _robots_match(pattern, target)), True)
             if not allowed:

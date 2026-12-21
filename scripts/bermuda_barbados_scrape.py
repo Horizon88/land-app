@@ -52,7 +52,7 @@ PARISHES = {
 TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
 EXCLUDE = re.compile(r"\b(?:under offer|offer accepted|reserved|pending|sale (?:agreed|completed)|"
-                     r"withdrawn|off market|"
+                     r"closed|subject to contract|withdrawn|off market|"
                      r"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|for sale|on the market)|"
                      r"fractional|timeshare|POA|POR|price on (?:request|application))\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
@@ -73,10 +73,16 @@ PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 # unsupported units can all contradict an otherwise valid decimal acreage.
 AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
                        r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
+FRACTION = r"(?:\b(?:half|halves|thirds?|quarters?)\b|\b\d+\s*/\s*\d+|[¼½¾⅐-⅞]|\b\d+\s*%)"
 AMBIGUOUS_LOT = re.compile(
     rf"\b(?:{PARCEL}s|{PARCEL}\s+#?\d+|sub-?div\w*|divided|split|separate\w*|adjoining|adjacent|"
     rf"(?:another|other|additional|second|remaining) {PARCEL}|"
-    r"neighbou?ring|next door|(?:part|portion|section|share) of|parent parcel|hectares?)\b", re.I)
+    r"neighbou?ring|next door|(?:part|portion|section|share) of|parent parcel|hectares?|"
+    r"fractional|undivided|partial (?:sale|interest|ownership))\b|"
+    # A fraction must describe the offer, not e.g. a third floor or 24/7 security.
+    rf"\b(?:selling|offering|sale of) {FRACTION}|"
+    rf"{FRACTION}[\s-]*(?:of|{PARCEL}|interest|share|only|is|will be|for sale|offered|available)\b", re.I)
+LOT_LABEL = re.compile(rf"\b(?:{PARCEL}|land|site)[\s-]+(?:size|area)\b", re.I)
 LOT_DESCRIPTION = re.compile(
     rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{ACRES.pattern}\s+(?:building |residential )?{PARCEL}"
     r"(?: (?:is (?:(?:offered|available) )?for sale|has planning permission))?(?=[.!?]|$)", re.I)
@@ -89,7 +95,7 @@ LOT_MEASURE = re.compile(
 def normalize_square_units(raw):
     # Joining HTML text nodes separates the exponent in e.g. ft<sup>2</sup>.
     raw = re.sub(r"(?<![a-z])(ft|m|yd)\s*[2²]\b", r"\1²", raw, flags=re.I)
-    return re.sub(r"(?<![a-z])sf\b", "ft²", raw, flags=re.I)
+    return re.sub(r"(?<![a-z])s\.?\s*f\b", "ft²", raw, flags=re.I)
 
 
 def described_lot(desc):
@@ -99,8 +105,13 @@ def described_lot(desc):
     if AMBIGUOUS_LOT.search(desc) or len(AREA_UNIT.findall(PLANS.sub("", desc))) != 1:
         return None
     match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
-    if match:
-        return size(match[1] + " acres")
+    if not match:
+        return None
+    # Any other labeled measurement must veto inference, even if its value
+    # has no recognizable unit. The matched phrase can itself be "Lot size: …".
+    if LOT_LABEL.search(desc, 0, match.start()) or LOT_LABEL.search(desc, match.end()):
+        return None
+    return size(match[1] + " acres")
 
 
 def price(code, raw):
