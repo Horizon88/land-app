@@ -340,6 +340,29 @@ class Crawling(unittest.TestCase):
                 self.assertEqual(quiet(d.main), 1)
             self.assertEqual((out.read_text(), skip.exists()), ("[]", False))
 
+    def test_zero_rows_is_clean_for_skips_and_budget_but_not_errors(self):
+        pages = {d.SITEMAP: smap("solares-renta/3", "solares-hato-nuevo/1"),
+                 f"{SITE}/solares-renta/3/": detail(3, slug="solares-alquiler-x")}
+        for error, status in [(d.BudgetExpired(), 0), (TimeoutError(), 0), (Blocked("HTTP 403"), 1),
+                              (ValueError("bad detail"), 1), (requests.ConnectionError(), 1)]:
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as tmp:
+                out, skip = Path(tmp) / "rows.json", Path(tmp) / "skip.json"
+                out.write_text("[]")
+                fetch = FakeFetch(pages, {f"{SITE}/solares-hato-nuevo/1/": error})
+                with patch("sys.argv", ["x", "--out", str(out), "--skip-file", str(skip)]), \
+                        patch.object(d, "TimedFetcher", return_value=fetch):
+                    self.assertEqual(quiet(d.main), status)
+                self.assertEqual(set(json.loads(skip.read_text())), {"3"})
+                self.assertEqual(out.read_text(), "[]")
+
+    def test_geocoding_timeout_keeps_completed_rows(self):
+        fetch = FakeFetch({self.LAND: detail(), self.VILLA: villa_page()})
+        queue = [("land", 1452331, self.LAND), ("villa", 1438287, self.VILLA)]
+        with patch.object(d, "locate", side_effect=[True, d.BudgetExpired()]):
+            rows, skipped, failures, blocked = quiet(d.crawl, queue, None, fetch, FakeGeo(), TODAY)
+        self.assertEqual(list(rows), [self.LAND])
+        self.assertEqual((skipped, failures, blocked), ({}, [], False))
+
     def test_main_relative_paths(self):
         pages = {d.SITEMAP: smap("solares-hato-nuevo/1452331", "solares-gone/3"), self.LAND: detail()}
         for existing in (True, False):
