@@ -351,6 +351,7 @@ def redact_title(value):
 
 
 # Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
+DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*\d{4}\b|"
                      r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:me\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
@@ -359,7 +360,7 @@ CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
 def blurb(s, n=600):
     """Description text without the sentences that carry an email address or phone number (agent contacts)."""
     s = " ".join(html.unescape(s or "").split())
-    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(x))[:n]
+    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(DASHES.sub("-", x)))[:n]
 
 # Only forward simple public resize, quality and version parameters. Media
 # providers use many different names for signatures and access tokens.
@@ -712,6 +713,12 @@ def is_challenge(response):
     except (ParserRejectedMarkup, LookupError, ValueError) as exc:
         raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
 
+def _header_block(response):
+    if response.headers.get("cf-mitigated", "").strip().lower() == "challenge":
+        return f"challenge page (HTTP {response.status_code})"
+    if response.status_code in (403, 429):
+        return f"HTTP {response.status_code}"
+
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
     Once a host blocks (or its robots.txt can't be read) every later request to it raises Blocked unsent."""
@@ -733,7 +740,7 @@ class Fetcher:
         # Return block headers immediately. Waiting for a denial body can
         # turn it into a retryable timeout, sending more traffic to that host.
         with self.s.get(url, timeout=timeout, allow_redirects=False, stream=True) as response:
-            if response.status_code not in (403, 429):
+            if not _header_block(response):
                 response.content  # cache the body while the deadline is active
             return response
 
@@ -816,9 +823,11 @@ class Fetcher:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
-            if (300 <= r.status_code < 400 or r.status_code in (401, 403, 429) or r.status_code >= 500
-                    or is_challenge(r)):
-                self.blocked[host] = f"robots.txt HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
+            reason = _header_block(r)
+            if (reason or 300 <= r.status_code < 400 or r.status_code == 401 or r.status_code >= 500
+                    or CHALLENGE.search(r.text[:10000])):
+                reason = reason or f"HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
+                self.blocked[host] = f"robots.txt {reason}"
                 raise Blocked(self.blocked[host])
             # Blank lines would end a group early (firstnationalvanuatu.com has one right after
             # "User-agent: *", which makes robotparser drop its Disallow and Crawl-delay lines).
@@ -869,9 +878,9 @@ class Fetcher:
                 if i == RETRIES: raise
                 continue
             self.stats[r.status_code] += 1
-            if r.status_code == 403: raise Blocked(f"HTTP 403 on {url}")
-            if is_challenge(r): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
-            if r.status_code == 429: raise RateLimited(url, r)
+            reason = _header_block(r)
+            if reason: raise Blocked(f"{reason} on {url}")
+            if CHALLENGE.search(r.text[:10000]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()

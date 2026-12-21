@@ -20,12 +20,12 @@ import requests
 if __package__:
     from .fetch import robots_fetcher
     from .listings_update import edit_listings
-    from .pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, PATH, area_m2, blurb, for_sale, text
+    from .pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
     from .view_fields import TOWN_PIN
 else:
     from fetch import robots_fetcher
     from listings_update import edit_listings
-    from pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, PATH, area_m2, blurb, for_sale, text
+    from pacific_tax_haven import Blocked, CARRY, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
     from view_fields import TOWN_PIN
 
 COUNTRIES = {"bm": "Bermuda", "bb": "Barbados"}
@@ -85,10 +85,15 @@ LOT_MEASURE = re.compile(
     rf"{ACRES.pattern}(?: of land)?(?=[.!?]|$)", re.I)
 
 
+def normalize_square_units(raw):
+    # Joining HTML text nodes separates the exponent in e.g. ft<sup>2</sup>.
+    return re.sub(r"(?<![a-z])(ft|m|yd)\s+[2²]\b", r"\1²", raw, flags=re.I)
+
+
 def described_lot(desc):
     # Plans can give a future building's size. Other measurements anywhere
     # in the description make the acreage unsafe for a price comparison.
-    desc = " ".join(desc.split())
+    desc = normalize_square_units(" ".join(desc.split()))
     if AMBIGUOUS_LOT.search(desc) or len(AREA_UNIT.findall(PLANS.sub("", desc))) != 1:
         return None
     match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
@@ -113,12 +118,13 @@ def price(code, raw):
 
 
 def size(raw, *, indoor=False):
-    if (INDOOR_SIZE if indoor else SIZE).fullmatch(raw or ""):
+    raw = normalize_square_units(raw or "")
+    if (INDOOR_SIZE if indoor else SIZE).fullmatch(raw):
         return area_m2(raw)
 
 
 def sale_title(title):
-    title = re.sub(r"[\s\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+", " ", title or "").strip()
+    title = re.sub(r"[\s-]+", " ", DASHES.sub("-", title or "")).strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not COMMERCIAL_TITLE.search(title))
 
@@ -168,11 +174,14 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
 
 def bermuda(soup, url, card):
     attrs = {}
+    lot_sizes = set()
     for label in soup.select(".block.detail .attribute .data-label"):
         key = text(label).rstrip(":").strip()
         value = text(label.find_parent(class_="row").select_one(".data-data"))
         if key.lower().endswith(("status", "availability")) and not sale_title(value):
             return None
+        if key.lower() in ("lot size", "land area") and value:
+            lot_sizes.add(size(value))
         attrs[key] = value
     kind = attrs.get("Type")
     parish, _, country = attrs.get("Location", "").rpartition(", ")
@@ -187,8 +196,9 @@ def bermuda(soup, url, card):
     desc = text(soup.select_one(".block.detail .description"))
     marker = soup.select_one("#map-display")
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
-    lot = size(attrs.get("Lot Size") or attrs.get("Land Area"))
-    if not lot and kind in ("Land", "House", "Villa"):
+    # Keep None for unparsed fields. Only absent measurements allow inference.
+    lot = next(iter(lot_sizes)) if len(lot_sizes) == 1 else None
+    if not lot_sizes and kind in ("Land", "House", "Villa"):
         lot = described_lot(desc)
     image = soup.select_one('meta[property="og:image"]')
     return listing("bm", url, ref["value"], title, kind, parish, pin, ask, attrs.get("Bedrooms", ""),

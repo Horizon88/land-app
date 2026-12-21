@@ -55,7 +55,7 @@ def bb_card(url=BB, price="$680,000 US"):
     <div class="field-name-sale-price">{price}</div></div>"""
 
 
-def bb_page(price="$680,000 US", pin="13.135,-59.598", **changes):
+def bb_page(price="$680,000 US", pin="13.135,-59.598", desc="Sea view. Call 555-1234.", **changes):
     fields = {"property-status": "live", "property-type": "Villa", "bedrooms": "4", "land-area": "12,000sq. ft",
               "floor-area": "3,000sq. ft", **changes}
     rows = "".join(f'<div class="field-name-field-{k}"><div class="field-item">{v}</div></div>'
@@ -66,7 +66,7 @@ def bb_page(price="$680,000 US", pin="13.135,-59.598", **changes):
     <div class="field-name-title">Bay</div><div class="field-name-location-ds-">Saint James, Barbados</div>
     <div class="field-name-listing-type-ds-">sale</div>
     <div class="field-name-sale-price"><span class="field-item">{price}</span></div>{rows}
-    <div class="field-name-body">Sea view. Call 555-1234.</div></div>
+    <div class="field-name-body">{desc}</div></div>
     <div class="node-property-for-sale"><div class="field-name-field-living-area">
     <div class="field-item">6,000sq. ft</div></div></div>"""
 
@@ -97,7 +97,7 @@ def site(pages):
 
 
 @contextlib.contextmanager
-def slow_server(slow_path, delay, status=200):
+def slow_server(slow_path, delay, status=200, *, challenge=False):
     """Serve a finite trickle so a broken deadline fails without hanging the suite."""
     stop = threading.Event()
     paths = []
@@ -109,17 +109,22 @@ def slow_server(slow_path, delay, status=200):
         def do_GET(self):
             paths.append(self.path)
             self.send_response(status if self.path == slow_path else 200)
+            if challenge and self.path == slow_path:
+                self.send_header("cf-mitigated", "challenge")
+                self.send_header("Content-Type", "text/html")
             self.end_headers()
             if self.path != slow_path:
                 self.wfile.write(b"User-agent: *\nAllow: /\n")
                 return
-            for _ in range(24):
-                try:
+            try:
+                if challenge:
+                    self.wfile.write(b"<title>Just a moment...</title>")
+                for _ in range(24):
                     self.wfile.write(b"x")
-                except ConnectionError:
-                    return
-                if stop.wait(delay):
-                    return
+                    if stop.wait(delay):
+                        return
+            except ConnectionError:
+                return
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, \
             patch.dict(os.environ, no_proxy="127.0.0.1"):
@@ -235,6 +240,7 @@ class Parse(unittest.TestCase):
                      "A 4-acre lot.</p><p>Lot size: 1/4 acre.",
                      "This plot is 4 acres. Site area: ¼ acre.",
                      "A 4-acre lot. Land area: 8,000 ft2.",
+                     "A 4-acre lot.</p><p>Lot size: 8,000 ft<sup>2</sup>.",
                      "A 4-acre lot. Site area: 800 square metres.",
                      "A 4-acre lot. Site area: 900 square yards."):
             with self.subTest(desc=desc):
@@ -245,8 +251,25 @@ class Parse(unittest.TestCase):
                 b.merge([old], [home], TODAY)
                 self.assertFalse({"plot_m2", "ac", "m2"}.intersection(old))
 
+    def test_structured_lots_must_parse_and_agree_before_refresh(self):
+        for fields in ({"Lot Size": "1/4 acre"}, {"Land Area": "¼ acre"},
+                       {"Lot Size": "800 m2", "Land Area": "4 acres"},
+                       {"Lot Size": "1/4 acre", "Land Area": "800 m2"}):
+            with self.subTest(fields=fields):
+                self.assertIsNone(bm(desc="A 4-acre lot.", **fields))
+                home = bm(kind="House", desc="A 4-acre lot.", **{"Living Area": "120 m2", **fields})
+                old = bm(kind="House")
+                self.assertEqual(b.merge([old], [home], TODAY), (0, 1))
+                for row in (home, old):
+                    self.assertEqual(row["m2"], 120)
+                    self.assertFalse({"plot_m2", "ac"}.intersection(row))
+        self.assertEqual(bm(desc="A 4-acre lot.", **{"Lot Size": ""})["m2"], 16187)
+        self.assertEqual(bm(desc="", **{"Lot Size": "3,000 ft<sup>2</sup>", "Land Area": "279 m2"})["m2"], 279)
+        self.assertIsNone(bm(**{"Lot Size": "800 m2", "Land Area": "4 acres"}))
+
     def test_mixed_floor_units_still_bound_living_area_on_refresh(self):
-        for floor in ("279 m2", "3,000 ft2", "279 square metres", "279 square meters"):
+        for floor in ("279 m2", "3,000 ft2", "279 square metres", "279 square meters",
+                      "3,000 ft<sup>2</sup>", "279 m<sup>2</sup>"):
             with self.subTest(floor=floor):
                 row = bb(**{"floor-area": floor, "living-area": "4,047 m²"})
                 self.assertEqual(row["floor_m2"], 279)
@@ -259,13 +282,14 @@ class Parse(unittest.TestCase):
 
     def test_regional_phone_numbers_removed_from_both_descriptions(self):
         for code in ("441", "246"):
-            for number in (f"({code}) 555 0100", f"{code} 555 0100", f"1 ({code}) 555-0100"):
+            for number in (f"({code}) 555 0100", f"{code} 555 0100", f"1 ({code}) 555-0100",
+                           f"({code}) 555‑0100", f"{code}–555–0100"):
                 with self.subTest(number=number):
                     desc = f"Views. Call {number} for a tour. Sunny deck."
-                    page = bb_page().replace("Sea view. Call 555-1234.", desc)
-                    for row in (bm(kind="House", desc=desc), b.barbados(soup(page), BB, soup(bb_card()))):
+                    for row in (bm(kind="House", desc=desc), bb(desc=desc)):
                         self.assertEqual(row["desc"], "Views. Sunny deck.")
         self.assertEqual(bm(kind="House", desc="Views. Built 1990-1992.")["desc"], "Views. Built 1990-1992.")
+        self.assertEqual(b.blurb("Built 1990–1992. Call 246–555–0100."), "Built 1990–1992.")
         old = dict(bm(kind="House"), desc="Views. Call (441) 555 0100.")
         b.merge([old], [bm(kind="House", desc="Call 246 555 0100.")], TODAY)
         self.assertEqual(old["desc"], "Views.")
@@ -346,6 +370,24 @@ class Parse(unittest.TestCase):
 
 
 class Crawl(unittest.TestCase):
+    def test_explicit_challenge_closes_unread_and_stops_host(self):
+        for path in ("/page", "/robots.txt"):
+            with self.subTest(path=path), slow_server(path, 0.025, 503, challenge=True) as (origin, paths), \
+                    patch("pacific_tax_haven.MIN_GAP", 0):
+                client = b.robots_fetcher(time.monotonic() + 25)
+                client.timeout = 0.2
+                responses = []
+                client.s.hooks["response"].append(lambda r, **kw: responses.append(r))
+                with client.s:
+                    with self.assertRaisesRegex(b.Blocked, "HTTP 503"):
+                        client.get_bytes(origin + "/page")
+                    self.assertTrue(responses[-1].raw.closed)
+                    self.assertEqual(responses[-1].raw.tell(), 0)
+                    with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                        client.get_bytes(origin + "/other")
+                self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", "/page"])
+                self.assertEqual(client.stats, {} if path == "/robots.txt" else {503: 1})
+
     def test_slow_block_headers_stop_all_traffic_to_host(self):
         for status in (403, 429):
             for path in ("/page", "/robots.txt"):
@@ -615,26 +657,35 @@ class Publication(unittest.TestCase):
             with patch("subprocess.run"):  # skip the global dataset downloads
                 apt = dict(bm(kind="Condo", **{"Living Area": "120 sqm"}), source_id="99", u=BM + "99")
                 villa = bb(**{"living-area": "1 acre"})
-                self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt]), (3, 0))
+                old_house = dict(bm(kind="House"), source_id="20", u=BM + "20")
+                self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt, old_house]), (4, 0))
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
-                mixed = bb(**{"floor-area": "279 m2", "living-area": "4,047 m²"})
+                mixed = bb(desc="Views. Call 246–555–0100 for a tour.",
+                           **{"floor-area": "3,000 ft<sup>2</sup>", "living-area": "4,047 m²"})
                 self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]
-                b.upsert(store.legacy, [bm()])
+                house = bm(kind="House", desc="A 4-acre lot.</p><p>Lot size: 8,000 ft<sup>2</sup>. "
+                           "Views. Call (441) 555‑0100 for a tour.")
+                self.assertEqual(b.upsert(store.legacy, [dict(house, source_id="20", u=BM + "20")]), (0, 1))
                 self.assertEqual(store.manifest()["countries"]["Barbados"], before)
             with contextlib.redirect_stderr(io.StringIO()):
                 env = runpy.run_path(cleaner)
-            self.assertEqual(store.manifest()["tiers"], {"1": 3, "2": 0})
-            unit = next(r for r in store.load() if r["tp"] == "apartment")
+            self.assertEqual(store.manifest()["tiers"], {"1": 4, "2": 0})
+            cleaned = {r["tp"]: r for r in store.load()}
+            unit = cleaned["apartment"]
             self.assertEqual(unit["living_m2"], 120)
             self.assertNotIn("ac", unit)
-            rows = {r["cf"]: r for r in store.load() if r["tp"] != "apartment"}
+            self.assertFalse({"plot_m2", "ac", "m2", "upm"}.intersection(cleaned["house"]))
+            self.assertIn("Views.", cleaned["house"]["desc"])
+            self.assertNotIn("555", cleaned["house"]["desc"])
+            rows = {"Bermuda": cleaned["land"], "Barbados": cleaned["villa"]}
             for code, cf in b.COUNTRIES.items():
                 self.assertEqual(env["BOUNDS"][cf], b.BOX[code])
                 self.assertTrue(rows[cf]["code"].startswith(code.upper() + "-"))
                 self.assertTrue(env["in_bounds"](cf, rows[cf]["lat"], rows[cf]["lon"]))
             self.assertGreater(rows["Bermuda"]["upm"], 0)
+            self.assertEqual(rows["Barbados"]["desc"], "Views.")
             self.assertEqual(rows["Barbados"]["floor_m2"], 279)
             self.assertFalse({"living_m2", "m2", "upm"}.intersection(rows["Barbados"]))
 
