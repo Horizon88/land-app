@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -150,7 +150,7 @@ test('a note typed before the room read keeps the room pins', () => {
   const merged = api.snowReconcileNotes({'MP-01': typed}, {k: remote}, api.snowRoomScope('https://x.example', 'A'));
   assert.equal(merged.writes[0].pins.length, 2);
   assert.match(html, /snowNotesConnecting=true/);
-  assert.match(html, /!snowNotesReady && \(snowNotesConnecting \|\| snowNoteRef\)/);
+  assert.match(html, /!snowNotesReady && queueDb && queueRoom/);
 });
 
 test('the same room name in another database does not delete notes', () => {
@@ -217,4 +217,34 @@ test('slide changes keep full screen, and Escape checks the photo first', () => 
 test('a failed save is reported and the draft stays in memory', () => {
   assert.match(html, /Not saved — storage is full/);
   assert.match(html, /function persistSnowNotes/);
+});
+
+test('an empty room keeps an unsynced local pin when only the note changes', () => {
+  const local = {id: 'MP-01', u: 'u1', note: 'offline', pins: [{id: 'c', slideIndex: 0, x: 0.4, y: 0.4, text: 'C'}], ts: 4};
+  const patched = api.snowApplyConnectPatch(null, {id: 'MP-01', noteEdited: true, note: 'offline edited', pinsEdited: false, ts: 8}, local);
+  assert.equal(patched.note, 'offline edited');
+  assert.equal(patched.pins.length, 1);
+  assert.equal(patched.pins[0].id, 'c');
+});
+
+test('adding then deleting a pin before the room read cancels that addition', () => {
+  const remote = {id: 'MP-01', note: '', pins: [
+    {id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
+    {id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
+  ], ts: 3};
+  let queue = api.snowQueuePinEdit({addedPins: [], removedIds: [], pinTexts: []}, [], [{id: 'c', slideIndex: 0, x: 0.5, y: 0.5, text: 'C'}]);
+  queue = api.snowQueuePinEdit(queue, [{id: 'c', slideIndex: 0, x: 0.5, y: 0.5, text: 'C'}], []);
+  assert.equal(queue.addedPins.length, 0);
+  assert.equal(queue.removedIds.length, 0);
+  const patched = api.snowApplyConnectPatch(remote, Object.assign({id: 'MP-01', noteEdited: false, ts: 9}, queue), null);
+  assert.deepEqual(patched.pins.map(p => p.id), ['a', 'b']);
+});
+
+test('note helpers copy pins and keep a pending connect queue', () => {
+  assert.match(html, /pins:\(rec\.pins\|\|\[\]\)\.map\(p=>Object\.assign\(\{\}, p\)\)/);
+  assert.match(html, /snowrecon_note_queue_v1/);
+  assert.match(html, /snowLoadQueue\(snowNoteDb, snowNoteRoom\)/);
+  assert.match(html, /area\.dataset\.saved=snowNoteOf\(r\)\.note/);
+  assert.match(html, /if\(list\.dataset\.sig===sig\) return;/);
+  assert.match(html, /focusId && p\.id===focusId/);
 });
