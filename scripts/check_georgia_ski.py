@@ -1,5 +1,5 @@
 """Offline checks with synthetic geplace.ge HTML / JSON-LD. Run python3 scripts/check_georgia_ski.py."""
-import io, json, os, tempfile, unittest
+import io, json, os, signal, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -53,6 +53,95 @@ class Site:
             page = cards[(n - 1) * gs.PAGE_SIZE:n * gs.PAGE_SIZE] or cards[-gs.PAGE_SIZE:]
             return search(feed, page, advertised)
         return ""
+
+class PublicationTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.store = gs.shards.Store(tmp.name)
+        self.house = dict(cf="Georgia", u=url(1), rb=gs.COUNTRY, usd=90000, lp="90000", cur="USD",
+                          lat=BATUMI[0], lon=BATUMI[1], coast_km=1, ski_km=None)
+        self.japan = dict(cf="Japan", u="other", usd=50000)
+        self.site = Site({"houses": ([(url(1), "House", 100000)], 1)},
+                         {url(1): detail(url(1), "House", 100000, *BATUMI)})
+        for p in (patch.dict(os.environ, LAND_LISTINGS_MIRROR="1"),
+                  patch.multiple(gs, PATH=str(self.store.legacy), geplace_get=lambda u, deadline: self.site.get(u))):
+            p.start()
+            self.addCleanup(p.stop)
+        self.store.save([self.japan, self.house])
+
+    def prices(self):
+        return {r["cf"]: r["usd"] for r in self.store.read_parts(self.store.manifest())}
+
+    def edit_japan(self):
+        rows = json.loads(self.store.legacy.read_bytes())
+        next(r for r in rows if r["cf"] == "Japan")["usd"] = 60000
+        self.store.legacy.write_text(json.dumps(rows))
+        stamp = self.store.manifest_path.stat().st_mtime_ns + 1000000
+        os.utime(self.store.legacy, ns=(stamp, stamp))
+
+    def test_alarm_cannot_split_manifest_and_mirror(self):
+        write = gs.shards.Store._write_mirror
+        def enrich(cmd, check):
+            self.assertGreater(signal.getitimer(signal.ITIMER_REAL)[0], 0)
+
+        def slow_mirror(store, rows=None):
+            self.assertEqual(self.prices()["Georgia"], 100000)
+            self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
+            time.sleep(0.35)  # past the real 0.3s budget
+            return write(store, rows)
+
+        with patch.object(gs.shards.Store, "_write_mirror", slow_mirror), patch.object(gs.subprocess, "run", enrich):
+            gs.main(budget_minutes=0.005)
+        self.assertTrue(self.store._mirror_current())
+        self.assertEqual(json.loads(self.store.legacy.read_bytes()), self.store.read_parts(self.store.manifest()))
+
+    def test_stalled_enrichment_still_times_out_before_save(self):
+        with patch.object(gs.subprocess, "run", side_effect=lambda *a, **kw: time.sleep(0.5)), \
+                self.assertRaisesRegex(SystemExit, "deadline reached"):
+            gs.main(budget_minutes=0.005)
+        self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
+        self.assertEqual(self.prices()["Georgia"], 90000)
+        self.assertTrue(self.store._mirror_current())
+
+    def test_cached_retry_repairs_interrupted_mirror_before_unrelated_edit(self):
+        with patch.object(gs.shards.Store, "_write_mirror", side_effect=OSError("disk full")), \
+                patch.object(gs.subprocess, "run"), self.assertRaises(OSError):
+            gs.main()
+        self.assertEqual(self.prices()["Georgia"], 100000)
+        self.assertIn(self.house, json.loads(self.store.legacy.read_bytes()))
+
+        self.site.calls.clear()
+        with patch.object(gs, "edit_listings") as edit:
+            gs.main()
+            self.assertTrue(self.store._mirror_current())
+            with patch.object(gs.shards.Store, "_write_mirror") as write:
+                gs.main()
+                write.assert_not_called()
+            edit.assert_not_called()
+        self.assertNotIn(url(1), self.site.calls)
+        self.edit_japan()
+        self.assertTrue(self.store.sync())
+        self.assertEqual(self.prices(), {"Georgia": 100000, "Japan": 60000})
+
+    def test_cached_run_preserves_direct_edit(self):
+        self.edit_japan()
+        before = self.store.legacy.read_bytes()
+        self.site.feeds["houses"] = ([(url(1), "House", 90000)], 1)
+        with self.assertRaises(gs.shards.StaleInventory):
+            gs.main()
+        self.assertEqual(self.store.legacy.read_bytes(), before)
+        self.assertTrue(self.store.sync())
+        self.assertEqual(self.prices()["Japan"], 60000)
+
+    def test_disabled_mirror_stays_disabled_on_save_and_retry(self):
+        before = self.store.legacy.read_bytes()
+        with patch.dict(os.environ, LAND_LISTINGS_MIRROR="0"), patch.object(gs.subprocess, "run") as enrich:
+            gs.main()
+            gs.main()
+            enrich.assert_called_once()
+        self.assertEqual(self.prices()["Georgia"], 100000)
+        self.assertEqual(self.store.legacy.read_bytes(), before)
 
 class GeorgiaTest(unittest.TestCase):
     def setUp(self):

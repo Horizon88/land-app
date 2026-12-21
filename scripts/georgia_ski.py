@@ -33,21 +33,24 @@ not load (fewer: the held row is kept), a price is in an unknown currency, a com
 fewer than 80% of the rows already held, or the scrape found no rows at all. A detail page that 404s is only
 skipped. Budget stops and tolerated transient detail errors upsert by URL, keeping unseen rows.
 Reserve up to 20 seconds (at most a third of the budget) for Georgia-only enrichment and
-publication. An unchanged, fully enriched inventory needs neither.
+publication. Unchanged, fully enriched rows skip enrichment and shard writes,
+but a stale compatibility mirror is still repaired.
 
 --limit N stops after N detail-page reads and merges like a budget stop (for a bounded smoke test).
 
 Usage: python3 scripts/georgia_ski.py [--max-minutes 2.5] [--limit N]
 """
-import argparse, html, json, math, os, re, signal, subprocess, sys, time
+import argparse, html, json, math, os, re, subprocess, sys, time
 from urllib.parse import urlsplit
 
 if __package__:
     from .listings_update import edit_listings
+    from .scrape_budget import publication, run_budget
     from .view_fields import VIEW_CARRY
     from . import shards
 else:
     from listings_update import edit_listings
+    from scrape_budget import publication, run_budget
     from view_fields import VIEW_CARRY
     import shards
 
@@ -358,8 +361,10 @@ def distances_complete(row):
     return row["ski_km"] is None or bool(row.get("ski_r") and row.get("ski_lifts"))
 
 def main(budget_minutes=DEFAULT_MINUTES, limit=None):
-    seconds = budget_minutes * 60
-    deadline = time.monotonic() + seconds - min(20, seconds / 3)
+    with run_budget(budget_minutes) as (_, deadline):
+        return run(deadline, limit)
+
+def run(deadline, limit):
     health = {}
     store = shards.store_for(PATH)
     countries = {"Georgia"} if store else None
@@ -426,9 +431,11 @@ def main(budget_minutes=DEFAULT_MINUTES, limit=None):
         out.extend({**r, "u": u} for u, r in old.items() if u not in updated)
         print(f"georgia: upsert only (budget, --limit or transient error), kept {len(out) - total} other held rows", file=sys.stderr)
     if {r["u"]: r for r in out} == old and all(distances_complete(r) for r in out):
-        print("georgia: inventory unchanged, skipping enrichment and write", file=sys.stderr)
-        return
-    with edit_listings(PATH, countries=countries) as d:
+        # A previous save may have published its manifest but missed the mirror.
+        with publication(store):
+            print("georgia: rows unchanged, skipping enrichment and shard writes", file=sys.stderr)
+            return
+    with edit_listings(PATH, countries=countries, publish=publication(store)) as d:
         if {canon(r["u"]): r for r in d if mine(r)} != old:
             print("georgia: source changed during crawl, keeping current rows", file=sys.stderr)
             sys.exit(2)
@@ -450,10 +457,7 @@ if __name__ == "__main__":
     if args.limit is not None and args.limit < 0:
         parser.error("--limit must not be negative")
 
-    # Backstop a stalled inventory lock or enrichment helper. edit_listings stages
-    # its output and only replaces the inventory after successful enrichment.
-    def deadline_exceeded(signum, frame):
-        sys.exit("georgia: run exceeded its time budget")
-    signal.signal(signal.SIGALRM, deadline_exceeded)
-    signal.setitimer(signal.ITIMER_REAL, args.budget_minutes * 60)
-    main(args.budget_minutes, args.limit)
+    try:
+        main(args.budget_minutes, args.limit)
+    except shards.StaleInventory as exc:
+        sys.exit(f"georgia: {exc}")
