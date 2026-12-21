@@ -17,14 +17,16 @@ Health is per town (the third path part after /properties/region/province):
   - unstable (pagination wrapped back to page 1, or the drifting count outran the page limit):
     upsert the cards seen, keeping unseen rows. Gate-away does this to busy towns (Turin's count
     swings 75-176 between pages) and to towns whose results shrink mid-crawl;
+  - unreachable detail: upsert readable listings and keep unseen rows;
   - incomplete (short or stalled search, --max-pages limit or unreadable details): upsert only and fail;
   - failed (a search page failed to load or parse): the town's old rows are kept unchanged.
 A province whose complete towns return < 80% of the rows held there (10+ held) is downgraded to
 upsert only. A 403/429 stops the run. A budget stop, page overlap or a few unstable towns are
 healthy; more than max(2, 10% of towns that reached page 2) unstable towns means pagination broke.
-Exit 2 for failures, incomplete towns, too many unstable towns, province downgrades or no towns
-scraped. Complete and upserted towns are still merged.
-A detail page that 404s is skipped. Timeouts, 5xx and truncated pages are retried 3 times.
+Exit 2 for failures, incomplete towns, too many unstable towns, province downgrades or unexplained
+empty runs. A network outage or crawl deadline alone is a clean stop, even before the first town.
+A detail page that 404s is skipped. Network errors, 5xx and truncated pages get up to 3 attempts.
+Unreachable provinces and town searches are skipped, preserving their previous rows.
 A held row whose card still shows the same euro ask is reused without fetching its detail
 page again, so re-runs are cheap.
 
@@ -120,31 +122,49 @@ CARRY = VIEW_CARRY + ("v", "first_seen", "price_drops", "total_drop_pct",
 FOREIGN = ("Italy: non-EU buyers should check reciprocity and residency rules with a notary. "
            "Confirm local planning permission and any primary-residence restrictions before buying.")
 SESSION = requests.Session()
+CONNECT_TIMEOUT, READ_TIMEOUT = 4, 10
+DELAYS = (2, 5, 10)
+NETWORK_ERRORS = (requests.Timeout, requests.ConnectionError)
 
 class Blocked(Exception):
     """403/429: stop the whole run instead of hammering the site."""
 
+def request_page(url, deadline):
+    # Socket timeouts alone don't bound DNS, redirects or a trickling response.
+    now = time.monotonic()
+    end = now + CONNECT_TIMEOUT + READ_TIMEOUT
+    if deadline is not None:
+        end = min(end, deadline)
+    remaining = end - now
+    if remaining <= 0:
+        raise BudgetExpired
+    timeout = (min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining))
+    try:
+        with interrupt_at(end):
+            return SESSION.get(url, timeout=timeout)
+    except BudgetExpired:
+        if end == deadline:
+            raise
+        raise requests.Timeout(f"request deadline reached on {url}") from None
+
 def get(url, detail=False, deadline=None):
-    for i, delay in enumerate((2, 5, 10)):
+    for attempt, delay in enumerate(DELAYS, 1):
         # Preserve the crawl delay even at the end of the budget. Skip the
         # attempt if the delay cannot fit, and check again after sleeping.
         if deadline is not None and time.monotonic() + delay >= deadline:
             raise BudgetExpired
-        time.sleep(delay)
-        timeout = 60 if deadline is None else min(60, deadline - time.monotonic())
-        if timeout <= 0:
-            raise BudgetExpired
+        with interrupt_at(deadline):
+            time.sleep(delay)
         try:
-            with interrupt_at(deadline):
-                r = SESSION.get(url, timeout=timeout)
-        except (requests.Timeout, requests.ConnectionError):
-            if i == 2: raise
+            r = request_page(url, deadline)
+        except NETWORK_ERRORS:
+            if attempt == len(DELAYS): raise
             continue
-        if detail and r.status_code == 404: return None
         if r.status_code in (403, 429): raise Blocked(f"{r.status_code} on {url}")
         if CHALLENGE.search(r.content[:10000].decode("utf-8", "ignore")):
             raise Blocked(f"challenge page on {url}")
-        if r.status_code >= 500 and i < 2: continue
+        if detail and r.status_code == 404: return None
+        if r.status_code >= 500 and attempt < len(DELAYS): continue
         r.raise_for_status()
         if r.status_code == 200 and r.content.rstrip().lower().endswith(b"</html>"):
             return BeautifulSoup(r.content, "html.parser", from_encoding="utf-8")
@@ -199,6 +219,7 @@ class Coverage(Enum):
     COMPLETE = auto()
     OVERLAP = auto()
     UNSTABLE = auto()
+    UNREACHABLE_DETAIL = auto()
     INCOMPLETE = auto()
 
 def town_cards(town, max_pages=None, deadline=None):
@@ -319,6 +340,11 @@ def scrape_town(town, held, max_pages, today, deadline=None):
             page = get(link, detail=True, deadline=deadline)
             if page is None: continue
             c = listing(page, link, city, region)
+        except NETWORK_ERRORS as e:
+            print(f"    skipping {link}: {e}", file=sys.stderr)
+            if coverage is Coverage.COMPLETE:
+                coverage = Coverage.UNREACHABLE_DETAIL
+            continue
         except (requests.RequestException, ValueError) as e:
             print(f"    {e}", file=sys.stderr)
             bad += 1
@@ -427,8 +453,9 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
         start = int(cursor.read_text()) if cursor.exists() else 0
         order = [(start + k) % len(SEARCHES) for k in range(min(max_searches, len(SEARCHES)))]
 
-    results, failed, stop = {}, False, False      # town -> (rows, complete)
-    swept = {}                                     # url -> row, upsert only
+    results = {}  # town -> (rows, complete)
+    swept = {}    # url -> row, upsert only
+    failed = stop = skipped = False
     if sweep_minutes:
         sweep_deadline = started + sweep_minutes * 60
         if deadline is not None:
@@ -440,25 +467,35 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
             print(f"  sweep: {e}, stopping", file=sys.stderr); failed = stop = True
     paginated = unsteady = 0
     for i in order:
-        if stop or (deadline is not None and time.monotonic() >= deadline): break
+        if stop: break
         prefix = SEARCHES[i]
-        if max_searches is not None: write_cursor(cursor, i + 1)
         try:
-            towns = province_towns(prefix, deadline)
+            # Include parsing and local work between requests in the crawl budget.
+            with interrupt_at(deadline):
+                if max_searches is not None: write_cursor(cursor, i + 1)
+                towns = province_towns(prefix, deadline)
+                towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
         except BudgetExpired:
-            if max_searches is not None: write_cursor(cursor, i)
+            print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
+            if max_searches is not None and cursor.exists(): write_cursor(cursor, i)
+            stop = True
             break
         except Blocked as e:
             print(f"  {prefix}: {e}, stopping", file=sys.stderr); failed = True; break
+        except NETWORK_ERRORS as e:
+            print(f"  skipping {prefix}: {e}", file=sys.stderr)
+            skipped = True
+            continue
         except (requests.RequestException, ValueError) as e:
             print(f"  {prefix}: {e}", file=sys.stderr); failed = True; continue
-        towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
         done = []
         for town in towns:
             try:
-                if deadline is not None and time.monotonic() >= deadline:
-                    raise BudgetExpired
-                rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline)
+                with interrupt_at(deadline):
+                    rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline)
+                if coverage is Coverage.UNREACHABLE_DETAIL and not rows:
+                    skipped = True
+                    continue
                 results[town] = (rows, coverage is Coverage.COMPLETE)
                 if coverage is Coverage.INCOMPLETE: failed = True
                 if pages > 1: paginated += 1
@@ -470,6 +507,9 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
                 stop = True; break
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
+            except NETWORK_ERRORS as e:
+                print(f"  skipping {town}: {e}", file=sys.stderr)
+                skipped = True
             except (requests.RequestException, ValueError) as e:
                 print(f"  {town}: {e}", file=sys.stderr); failed = True
         whole = [t for t in done if results[t][1]]
@@ -484,6 +524,8 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
 
     if not results and not swept:
         print("italy-homes: nothing scraped, kept the old rows", file=sys.stderr)
+        if not failed and (skipped or stop):
+            return
         sys.exit(2)
     if unsteady > max(2, paginated // 10):
         print(f"italy-homes: {unsteady} of {paginated} paginated towns had unstable pagination", file=sys.stderr)

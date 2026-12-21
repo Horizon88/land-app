@@ -1,5 +1,5 @@
 """Offline checks with synthetic Gate-away HTML. Run python3 scripts/check_italy_homes.py."""
-import json, tempfile, unittest
+import io, json, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -360,11 +360,11 @@ class ItalyTest(unittest.TestCase):
         site.calls.clear()
         self.run_site(site, searches, code=2, max_searches=2, cursor=cursor)
         self.assertEqual(cursor.read_text(), "1")         # wrapped: two, then belluno
-        # an exhausted budget rewinds the cursor to the unfinished province
+        # An exhausted budget leaves the cursor and inventory untouched.
         cursor.write_text("0")
         with patch.object(it.time, "monotonic", side_effect=[0] + [10_000] * 10):
-            with self.assertRaises(SystemExit):
-                self.run_site(Site(towns), searches, max_searches=1, budget_minutes=1, cursor=cursor)
+            _, publish = self.run_site(Site(towns), searches, max_searches=1, budget_minutes=1, cursor=cursor)
+        publish.assert_not_called()
         self.assertEqual(cursor.read_text(), "0")
 
     def test_budget_keeps_unvisited_towns_and_real_failures(self):
@@ -444,12 +444,107 @@ class ItalyTest(unittest.TestCase):
             delay.assert_not_called()
             request.assert_not_called()
             with self.assertRaises(it.BudgetExpired): it.get(URL, deadline=9)
-            self.assertEqual([c.kwargs["timeout"] for c in request.call_args_list], [7, 2])
+            self.assertEqual([c.kwargs["timeout"] for c in request.call_args_list], [(4, 7), (2, 2)])
             self.assertEqual(now[0], 7)
             # The scheduler may wake us late even if the delay originally fit.
             delay.side_effect = lambda seconds: now.__setitem__(0, 20)
             with self.assertRaises(it.BudgetExpired): it.get(URL, deadline=19)
             self.assertEqual(request.call_count, 2)
+
+    def test_outage_retries_then_skips_without_publishing(self):
+        self.write([old_row(TOWN_A, 1)])
+        before = self.path.read_bytes()
+        cursor = self.dir / "cursor"
+        with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV, "properties/x/next"]), \
+                patch.object(it.SESSION, "get", side_effect=it.requests.ConnectTimeout("offline")) as request, \
+                patch.object(it.time, "sleep"), patch.object(it.subprocess, "run") as publish, \
+                patch.object(it.sys, "stderr", new_callable=io.StringIO) as log:
+            it.main(max_searches=1, cursor=cursor)
+        self.assertEqual([c.kwargs["timeout"] for c in request.call_args_list], [(4, 10)] * 3)
+        self.assertIn(f"skipping {PROV}: offline", log.getvalue())
+        self.assertEqual(cursor.read_text(), "1")
+        self.assertEqual(self.path.read_bytes(), before)
+        publish.assert_not_called()
+
+    def test_region_timeout_preserves_rows_and_next_region_refreshes(self):
+        aosta = "properties/valle-d-aosta/aosta"
+        held = old_row(aosta + "/aosta", 9, lat=pin(1))
+        self.write([held, old_row(TOWN_A, 3)])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1]), 1)})
+        real = site.get
+        def get(url, **kw):
+            if url == f"{it.BASE}/{aosta}":
+                raise it.requests.ConnectionError("Max retries exceeded")
+            return real(url, **kw)
+        site.get = get
+        mine, _ = self.run_site(site, searches=[aosta, PROV])
+        self.assertEqual(set(mine), {held["u"], URL + "1"})
+        self.assertEqual(mine[held["u"]], held)
+
+    def test_page_and_detail_timeouts_keep_rows_and_continue(self):
+        held = [old_row(TOWN_A, 40), old_row(TOWN_B, 50, lp="1"), old_row(TOWN_B, 51)]
+        self.write(held)
+        site = Site({TOWN_A: (chalets(TOWN_A, range(1, 14)), 13), TOWN_B: (chalets(TOWN_B, [50, 52]), 2)})
+        real = site.get
+        def get(url, **kw):
+            if url in (f"{it.BASE}/{TOWN_A}?pag=2", held[1]["u"]):
+                raise it.requests.ReadTimeout("stalled")
+            return real(url, **kw)
+        site.get = get
+        mine, _ = self.run_site(site)
+        self.assertEqual([mine[r["u"]] for r in held], held)
+        self.assertEqual(set(mine) - {r["u"] for r in held}, {f"{it.BASE}/{TOWN_B}/id/52"})
+        # A timeout must not hide an independent HTTP failure.
+        site.fail.add(f"{TOWN_B}/id/52")
+        self.write(held)
+        self.run_site(site, code=2)
+
+    def test_retry_budget_stops_before_next_province(self):
+        cursor = self.dir / "cursor"
+        now = [0]
+        def advance(seconds):
+            now[0] += seconds
+        def timeout(url, timeout):
+            advance(timeout[0])
+            raise it.requests.ConnectTimeout("offline")
+        # 15s total gives 10s of crawl time. After 2s delay and 4s connect,
+        # neither the 5s retry delay nor any further province should start.
+        with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV, "properties/x/next"]), \
+                patch.object(it.time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(it.time, "sleep", side_effect=advance), \
+                patch.object(it.SESSION, "get", side_effect=timeout) as request:
+            it.main(max_searches=2, cursor=cursor, budget_minutes=0.25)
+        request.assert_called_once_with(f"{it.BASE}/{PROV}", timeout=(4, 8))
+        self.assertEqual(now[0], 6)
+        self.assertEqual(cursor.read_text(), "0")
+
+    def test_blocking_request_obeys_earlier_of_attempt_and_crawl_deadline(self):
+        with patch.object(it.SESSION, "get", side_effect=lambda *a, **kw: time.sleep(2)):
+            with patch.multiple(it, CONNECT_TIMEOUT=0.025, READ_TIMEOUT=0.025):
+                with self.assertRaises(it.requests.Timeout):
+                    it.request_page(URL, None)
+            with self.assertRaises(it.BudgetExpired):
+                it.request_page(URL, time.monotonic() + 0.05)
+
+    def test_slow_province_lookup_stops_rotation_and_rewinds(self):
+        cursor = self.dir / "cursor"
+        site = Site({})
+        with patch.object(it, "province_towns", side_effect=lambda *a: time.sleep(2)) as lookup:
+            _, publish = self.run_site(site, searches=[PROV, "properties/x/next"], max_searches=2,
+                                       cursor=cursor, budget_minutes=0.005)
+        lookup.assert_called_once()
+        self.assertEqual(cursor.read_text(), "0")
+        publish.assert_not_called()
+
+    def test_bot_walls_stop_without_retry(self):
+        for status, body in [(403, b""), (429, b""), (503, b"<title>Just a moment...</title>")]:
+            with self.subTest(status=status):
+                response = it.requests.Response()
+                response.status_code, response._content = status, body
+                with patch.object(it.SESSION, "get", return_value=response) as request, patch.object(it.time, "sleep"):
+                    with self.assertRaises(it.Blocked):
+                        it.get(URL)
+                request.assert_called_once()
 
     def test_only_italian_rows_reach_distance_enrichment(self):
         store = it.shards.Store(self.dir)
@@ -488,8 +583,9 @@ class ItalyTest(unittest.TestCase):
             return real(url, **kw)
         site.get = expire
         with patch.object(it.time, "monotonic", return_value=100):
-            self.run_site(site, searches=[PROV, "properties/veneto/other"], budget_minutes=1,
-                          max_searches=2, cursor=cursor, code=2)
+            _, publish = self.run_site(site, searches=[PROV, "properties/veneto/other"], budget_minutes=1,
+                                       max_searches=2, cursor=cursor)
+        publish.assert_not_called()
         self.assertEqual(calls, [(f"{it.BASE}/{PROV}", 140), (f"{it.BASE}/{TOWN_A}", 140), (URL + "1", 140)])
         self.assertEqual(cursor.read_text(), "0")
 
@@ -688,7 +784,8 @@ class Sweep(unittest.TestCase):
         self.write([])
         site = self.site()
         with patch.object(it.time, "monotonic", side_effect=[0] + [10 ** 6] * 50):   # budget gone at once
-            mine, _ = self.run_site(site, sweep_minutes=5, budget_minutes=1, code=2)
+            mine, publish = self.run_site(site, sweep_minutes=5, budget_minutes=1)
+        publish.assert_not_called()
         self.assertEqual(set(mine), set())                                 # the province was skipped as well
         self.assertEqual(site.calls, [])
 
