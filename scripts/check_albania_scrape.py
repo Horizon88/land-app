@@ -557,7 +557,8 @@ class RateLimits(unittest.TestCase):
         argv = ["x", "--types", "land", "--sources", "c21", "--geocode", "0", "--dry-run"]
         with patch("sys.argv", argv):
             self.assertEqual(quiet(a.main), 1)
-        self.assertEqual(self.get.call_count, len(replies))
+        expected = [C21 + "/robots.txt"] if robots else [C21 + "/robots.txt", a.search_url("land")]
+        self.assertEqual([call.args[0] for call in self.get.call_args_list], expected)
         self.assertEqual(self.waits, [] if robots else [3.5])
 
     def test_late_challenge_marker_stops_before_retry(self):
@@ -566,9 +567,27 @@ class RateLimits(unittest.TestCase):
 
     def test_challenge_form_id_variants_stop_before_retry(self):
         for attr in ('id = "challenge-form"', "id= 'challenge-form'", "id=challenge-form",
-                     "ID\t=\nchallenge-form", "id ='challenge-form'"):
+                     "ID\t=\nchallenge-form", "id ='challenge-form'", 'id="challenge&#45;form"'):
             with self.subTest(attr=attr):
                 self.assert_challenge_stops(response(429, f'<form {attr} action="/verify"></form>'))
+
+    def test_challenge_title_variants_stop_before_retry(self):
+        for body in ('<title lang="en">Verify you are human</title>',
+                     '<title data-rh="true">Just a moment...</title>',
+                     '<title>Verify you\nare human</title>',
+                     '<title> Just  a\t moment... </title>'):
+            with self.subTest(body=body):
+                self.assert_challenge_stops(response(429, body, **{"Content-Type": "text/html; charset=utf-8"}))
+
+    def test_ordinary_rate_limit_title_allows_backoff(self):
+        self.get.side_effect = [response(404), response(429, '<title lang="en">Too Many Requests</title>'),
+                                response(200, search_page(cards=[card()]))]
+        argv = ["x", "--types", "land", "--sources", "c21", "--geocode", "0", "--dry-run"]
+        with patch("sys.argv", argv):
+            self.assertEqual(quiet(a.main), 0)
+        self.assertEqual([call.args[0] for call in self.get.call_args_list],
+                         [C21 + "/robots.txt"] + [a.search_url("land")] * 2)
+        self.assertEqual(self.waits, [3.5, 10])
 
     def test_header_only_challenge_stops_before_retry_or_robots_parse(self):
         for status in (429, 503, 200):

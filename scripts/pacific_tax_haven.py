@@ -363,9 +363,11 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attention required|access denied|verify you are human)|"
+CHALLENGE_TITLE = re.compile(r"just a moment|captcha|attention required|access denied|verify you are human", re.I)
+CHALLENGE_ID = re.compile(r"challenge-(?:form|running|error-text)", re.I)
+CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
                        r"attention required! \| cloudflare|"
-                       r"(?:^|\s)id\s*=\s*[\"']?challenge-(?:form|running|error-text)(?=[\"'\s>]|$)", re.I)
+                       rf"(?:^|\s)id\s*=\s*[\"']?{CHALLENGE_ID.pattern}(?=[\"'\s>]|$)", re.I)
 
 def is_challenge(response):
     # Requests joins repeated fields with commas.
@@ -373,7 +375,18 @@ def is_challenge(response):
         return True
     # A 429 must be clear of challenge markers before it can be retried.
     body = response.text
-    return CHALLENGE.search(body if response.status_code == 429 else body[:10000]) is not None
+    if response.status_code != 429:
+        return CHALLENGE.search(body[:10000]) is not None
+    if CHALLENGE.search(body):
+        return True
+    if "<" not in body:
+        return False
+    # HTML parsing handles title attributes and decodes character references in text and IDs.
+    page = BeautifulSoup(body, "html.parser")
+    for title in page.find_all("title"):
+        if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
+            return True
+    return any(CHALLENGE_ID.fullmatch(tag["id"]) for tag in page.find_all(id=True))
 
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
