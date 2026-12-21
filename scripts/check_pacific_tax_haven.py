@@ -1,5 +1,5 @@
 """Offline checks with synthetic agency HTML (no network). Run python3 scripts/check_pacific_tax_haven.py."""
-import json, os, subprocess, tempfile, unittest
+import io, json, os, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -587,12 +587,10 @@ class LJHPaginationTest(unittest.TestCase):
             pt.ljh_urls(pages)
         self.assertEqual(len(e.exception.urls), pt.LJH_PAGES)
 
-class Resp:
+class Resp(pt.requests.Response):
     def __init__(self, code, body=""):
-        self.status_code, self.text, self.content = code, body, body.encode()
-        self.headers = {}
-    def raise_for_status(self):
-        if self.status_code >= 400: raise pt.requests.HTTPError(str(self.status_code))
+        super().__init__()
+        self.status_code, self.raw = code, io.BytesIO(body.encode())
 
 RX = "https://www.remax-nicaragua.com"
 RX_URLS = [f"{RX}/nicaragua/tola/lot-{i:06d}" for i in range(4)]
@@ -691,7 +689,7 @@ class FetcherBlockTest(unittest.TestCase):
             code, body = routes[request.url]
             r = pt.requests.Response()
             r.status_code, r.url, r.request = code, request.url, request
-            r._content = body.encode()
+            r.raw = io.BytesIO(body.encode())
             if code == 302: r.headers["Location"] = body
             return r
         adapter = patch.object(f.s.get_adapter(RX), "send", send)
@@ -738,10 +736,11 @@ class FetcherBlockTest(unittest.TestCase):
 
     def run_remax(self, responses):
         f, seen = pt.Fetcher(), []
-        def get(url, timeout, allow_redirects):
+        def get(url, timeout, allow_redirects, stream):
             self.assertFalse(allow_redirects)
+            self.assertTrue(stream)
             seen.append(url)
-            return responses.get(url) or Resp(200, "<p>ok</p>")
+            return responses.get(url, Resp(200, "<p>ok</p>"))
         with patch.object(f.s, "get", get), patch.object(pt.time, "sleep"):
             got, rep, st = pt.scrape("remax-ni", f, {}, 0, 10, TODAY)
             with self.assertRaises(pt.Blocked):       # and the fetcher refuses the host from now on
@@ -770,7 +769,7 @@ class FetcherBlockTest(unittest.TestCase):
         f = pt.Fetcher()
         page = ('<html><head><title>Lot in Tola</title><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js">'
                 '</script></head><body><div class="g-recaptcha"></div>captcha</body></html>')
-        with patch.object(f.s, "get", lambda url, timeout, allow_redirects: Resp(404) if url.endswith("robots.txt") else Resp(200, page)), \
+        with patch.object(f.s, "get", lambda url, **kwargs: Resp(404) if url.endswith("robots.txt") else Resp(200, page)), \
                 patch.object(pt.time, "sleep"):
             self.assertEqual(pt.text(f.get(RX_URLS[0]).title), "Lot in Tola")
 

@@ -298,43 +298,43 @@ PHONE_PREFIX = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b
                 r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*")
 PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
                r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
-EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+TITLE_EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Match periods inside honorifics and initials before blurb() splits sentences.
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
 OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
 OWNER_INSTRUCTION = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})"
-OWNER_ROLE = r"\b(?:the\s+)?(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?"
-OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{OWNER_ROLE}|\bowned\s+by\b)"
+TITLE_OWNER_ROLE = r"\b(?:the\s+)?(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?"
+OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{TITLE_OWNER_ROLE}|\bowned\s+by\b)"
                 rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
-OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
-OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
+OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{TITLE_EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
+TITLE_OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
 OWNER_NAME_JOIN = r"(?:,?\s+|\s*[&/+]\s*)"
 OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNER_WORD})*"
 # Predicates can introduce a name without punctuation. Keep ordinary sale terms.
 OWNER_PREDICATE = (r"\s+(?:is|are)(?:\s*:\s*|\s+)(?!(?:offering|selling|willing|open|available|seeking|looking|"
                    r"accepting|financing|motivated|ready|negotiable)\b)")
-OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
+TITLE_OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
 # A contact instruction identifies the person even without a colon or commas.
-OWNER_DIRECT = rf"{OWNER_INSTRUCTION}{OWNER_ROLE}\s+{OWNER_NAMES}"
+OWNER_DIRECT = rf"{OWNER_INSTRUCTION}{TITLE_OWNER_ROLE}\s+{OWNER_NAMES}"
 # Anchor a trailing role to a contact instruction so a title before the name survives.
-OWNER_AFTER_NAME = (rf"{OWNER_INSTRUCTION}{OWNER_NAMES}\s*(?:\(\s*{OWNER_ROLE}\s*\)|[,\u2010-\u2015-]\s*{OWNER_ROLE})"
+OWNER_AFTER_NAME = (rf"{OWNER_INSTRUCTION}{OWNER_NAMES}\s*(?:\(\s*{TITLE_OWNER_ROLE}\s*\)|[,\u2010-\u2015-]\s*{TITLE_OWNER_ROLE})"
                     r"(?:,?\s+for\s+(?:(?:a|more)\s+)?(?:viewing|details|information)\b)?")
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
 PHONE_LIST = rf"{PHONE_NUMBER}(?:{CONTACT_JOIN}(?:\+\s*)?{PHONE_NUMBER})*"
-OWNER_VALUE = rf"(?:\(?{EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
+OWNER_VALUE = rf"(?:\(?{TITLE_EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
 OWNER_VALUES = rf"{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*"
 # Joint owners may share a number, including one given before the last name.
-OWNER_CONTACT = (rf"(?:{OWNER_LABEL}|{OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
+OWNER_CONTACT = (rf"(?:{TITLE_OWNER_LABEL}|{TITLE_OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES})?")
-CONTACT = re.compile(
-    rf"{OWNER_CONTACT}|{OWNER_FIELD}|{OWNER_DIRECT}|{OWNER_AFTER_NAME}|"
+TITLE_CONTACT = re.compile(
+    rf"{OWNER_CONTACT}|{TITLE_OWNER_FIELD}|{OWNER_DIRECT}|{OWNER_AFTER_NAME}|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
-    rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
+    rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{TITLE_EMAIL}|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
     r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
@@ -344,19 +344,22 @@ def redact_title(value):
     """Remove just the contact from a heading or place, preserving the listing name."""
     if not value:
         return value
-    cleaned, count = CONTACT.subn(" ", " ".join(html.unescape(value).split()))
+    cleaned, count = TITLE_CONTACT.subn(" ", " ".join(html.unescape(value).split()))
     if not count:
         return value
     return " ".join(cleaned.removesuffix(" .").split()).strip(" |,:;–—-")
 
 
-def blurb(s, n=600):
-    """Drop contact sentences, matching before splitting so 'Tel. 12345678' stays together."""
-    s = " ".join(html.unescape(s or "").split())
-    # A final initial can also end the contact sentence.
-    masked = CONTACT.sub(lambda m: "\0." if m[0].endswith(".") else "\0", s)
-    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", masked) if "\0" not in x)[:n]
+# Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
+                     r"(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*\d{4}\b|"
+                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:me\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
+                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
 
+def blurb(s, n=600):
+    """Description text without the sentences that carry an email address or phone number (agent contacts)."""
+    s = " ".join(html.unescape(s or "").split())
+    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(x))[:n]
 
 # Only forward simple public resize, quality and version parameters. Media
 # providers use many different names for signatures and access tokens.
@@ -653,6 +656,9 @@ class RateLimited(Blocked):
 class _RequestDeadline(Exception):
     """Interrupt urllib3 without its OSError handling wrapping requests.Timeout as a protocol error."""
 
+class _CallerAlarm(BaseException):
+    """Carry cancellation through HTTP error translation and retry handling."""
+
 class CutShort(Exception):
     """Enumeration stopped before a genuine end of results: the URLs found so far are usable, but the list
     may be missing listings, so the run is partial and nothing is dropped for being absent from it."""
@@ -723,10 +729,18 @@ class Fetcher:
         if dt > 0: time.sleep(dt)
         self.last[host] = time.time()
 
+    def _read(self, url, timeout):
+        # Return block headers immediately. Waiting for a denial body can
+        # turn it into a retryable timeout, sending more traffic to that host.
+        with self.s.get(url, timeout=timeout, allow_redirects=False, stream=True) as response:
+            if response.status_code not in (403, 429):
+                response.content  # cache the body while the deadline is active
+            return response
+
     def _request(self, url):
         """Bound the entire eager GET, including headers and body, in the CLI's main thread."""
         if self.deadline is None:
-            return self.s.get(url, timeout=self.timeout, allow_redirects=False)
+            return self._read(url, self.timeout)
         start = time.monotonic()
         remaining = self.deadline - start
         if remaining <= 0:
@@ -750,20 +764,30 @@ class Fetcher:
                 signal.setitimer(signal.ITIMER_REAL, max(1e-6, deadline - now))
 
         def alarm(signum, frame):
+            nonlocal previous
             if saved is not None:
                 raise _RequestDeadline
             if previous == signal.SIG_DFL:
                 signal.signal(signum, previous)
                 signal.raise_signal(signum)
             elif callable(previous):
-                previous(signum, frame)
+                try:
+                    previous(signum, frame)
+                except BaseException as exc:
+                    raise _CallerAlarm from exc
+                finally:
+                    # A caller can replace or ignore its own handler. Keep
+                    # that disposition for later alarms and for restoration.
+                    handler = signal.signal(signum, alarm)
+                    if handler is not alarm:
+                        previous = handler
             # The caller may have rearmed or cancelled its own timer.
             arm_deadline()
 
         previous = signal.signal(signal.SIGALRM, alarm)
         try:
             arm_deadline()
-            response = self.s.get(url, timeout=timeout, allow_redirects=False)
+            response = self._read(url, timeout)
             if time.monotonic() >= deadline:
                 raise _RequestDeadline
             return response
@@ -819,6 +843,8 @@ class Fetcher:
             if host in self.blocked: raise Blocked(f"{host} blocked earlier: {self.blocked[host]}")
             try:
                 r = self._get(url, host)
+            except _CallerAlarm as alarm:
+                raise alarm.__cause__ from None
             except Disallowed:
                 raise
             except Blocked as e:

@@ -179,7 +179,7 @@ class Crawling(unittest.TestCase):
     def test_real_fetcher_stops_on_blocks_without_retry(self):
         def response(status, text):
             r = requests.Response()
-            r.status_code, r._content = status, text.encode()
+            r.status_code, r.raw = status, io.BytesIO(text.encode())
             return r
 
         for status in (403, 429, 200):

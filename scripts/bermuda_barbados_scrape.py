@@ -52,11 +52,13 @@ PARISHES = {
 TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
 EXCLUDE = re.compile(r"\b(?:under offer|reserved|pending|sale agreed|withdrawn|off market|"
+                     r"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|for sale|on the market)|"
                      r"fractional|timeshare|POA|POR|price on (?:request|application))\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 PRICE = re.compile(rf"(?:(USD?|BMD?|BBD|BDS)\s*)?\$?\s*({NUMBER})\s*(USD?|BMD|BBD|BDS)?", re.I)
 CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM": "BMD"}
-SQUARE_UNITS = r"(?:sq\.?\s*ft\.?|square feet|ft²|sq\.?\s*m|sqm|m²)"
+SQUARE_UNITS = (r"(?:sq\.?\s*(?:ft|feet|m(?:t|tr|eters?|etres?)?)\.?|"
+                r"square\s+(?:feet|foot|met(?:er|re)s?)|ft[²2]|m\s*[²2])")
 INDOOR_SIZE = re.compile(rf"{NUMBER}\s*{SQUARE_UNITS}", re.I)
 SIZE = re.compile(rf"{NUMBER}\s*(?:{SQUARE_UNITS}|acres?)", re.I)
 
@@ -66,6 +68,10 @@ SIZE = re.compile(rf"{NUMBER}\s*(?:{SQUARE_UNITS}|acres?)", re.I)
 ACRES = re.compile(rf"(?<![\w.,/])({NUMBER})\s*-?\s*acres?\b", re.I)
 PARCEL = r"(?:lot|plot|parcel)"
 PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
+# Count unit mentions independently of conversion. Fractions, words and
+# unsupported units can all contradict an otherwise valid decimal acreage.
+AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
+                       r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
 AMBIGUOUS_LOT = re.compile(
     rf"\b(?:{PARCEL}s|{PARCEL}\s+#?\d+|sub-?div\w*|divided|split|separate\w*|adjoining|adjacent|"
     rf"(?:another|other|additional|second|remaining) {PARCEL}|"
@@ -83,8 +89,7 @@ def described_lot(desc):
     # Plans can give a future building's size. Other measurements anywhere
     # in the description make the acreage unsafe for a price comparison.
     desc = " ".join(desc.split())
-    if (AMBIGUOUS_LOT.search(desc) or len(ACRES.findall(desc)) != 1
-            or INDOOR_SIZE.search(PLANS.sub("", desc))):
+    if AMBIGUOUS_LOT.search(desc) or len(AREA_UNIT.findall(PLANS.sub("", desc))) != 1:
         return None
     match = LOT_DESCRIPTION.search(desc) or LOT_MEASURE.search(desc)
     if match:
@@ -162,8 +167,13 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
 
 
 def bermuda(soup, url, card):
-    attrs = {text(label).rstrip(":"): text(label.find_parent(class_="row").select_one(".data-data"))
-             for label in soup.select(".block.detail .attribute .data-label")}
+    attrs = {}
+    for label in soup.select(".block.detail .attribute .data-label"):
+        key = text(label).rstrip(":").strip()
+        value = text(label.find_parent(class_="row").select_one(".data-data"))
+        if key.lower().endswith(("status", "availability")) and not sale_title(value):
+            return None
+        attrs[key] = value
     kind = attrs.get("Type")
     parish, _, country = attrs.get("Location", "").rpartition(", ")
     ref = card.select_one('input[name="compare"][value]')
@@ -338,7 +348,7 @@ def merge(rows, fresh, today=None):
         for k, v in old.items():
             if k not in skip and (k not in item or k in ("r", "rb", "perks") or
                                   (k in ("desc", "imgs") and not item[k])):
-                item[k] = v
+                item[k] = blurb(v) if k == "desc" else v
         if old != item:
             urls.pop(old.get("u"), None)
             old.clear()

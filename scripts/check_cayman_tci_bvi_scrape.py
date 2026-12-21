@@ -217,7 +217,7 @@ class Crawl(unittest.TestCase):
     def test_robots_challenges_and_rate_limits_stop_before_more_requests(self):
         def response(code, body):
             r = requests.Response()
-            r.status_code, r._content = code, body.encode()
+            r.status_code, r.raw = code, io.BytesIO(body.encode())
             return r
 
         allow = response(200, "User-agent: *\nAllow: /")

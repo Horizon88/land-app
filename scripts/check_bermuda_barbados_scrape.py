@@ -97,7 +97,7 @@ def site(pages):
 
 
 @contextlib.contextmanager
-def slow_server(slow_path, delay):
+def slow_server(slow_path, delay, status=200):
     """Serve a finite trickle so a broken deadline fails without hanging the suite."""
     stop = threading.Event()
     paths = []
@@ -108,7 +108,7 @@ def slow_server(slow_path, delay):
 
         def do_GET(self):
             paths.append(self.path)
-            self.send_response(200)
+            self.send_response(status if self.path == slow_path else 200)
             self.end_headers()
             if self.path != slow_path:
                 self.wfile.write(b"User-agent: *\nAllow: /\n")
@@ -134,11 +134,13 @@ def slow_server(slow_path, delay):
 
 
 @contextlib.contextmanager
-def caller_alarm(delay, interval=0):
+def caller_alarm(delay, interval=0, action=None):
     calls = []
 
     def handler(signum, frame):
         calls.append(time.monotonic())
+        if action:
+            action(signum, frame)
 
     previous = signal.signal(signal.SIGALRM, handler)
     try:
@@ -228,6 +230,46 @@ class Parse(unittest.TestCase):
         self.assertNotIn("m2", bb(**{"living-area": "1 acre", "floor-area": ""}))
         self.assertEqual(bb(**{"living-area": "280 sqm"})["living_m2"], 280)
 
+    def test_conflicting_sizes_do_not_need_to_be_convertible(self):
+        for desc in ("The parcel is 4 acres.</p><p>Land area: 800 m2.",
+                     "A 4-acre lot.</p><p>Lot size: 1/4 acre.",
+                     "This plot is 4 acres. Site area: ¼ acre.",
+                     "A 4-acre lot. Land area: 8,000 ft2.",
+                     "A 4-acre lot. Site area: 800 square metres.",
+                     "A 4-acre lot. Site area: 900 square yards."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bm(desc=desc))
+                home = bm(kind="House", desc=desc)
+                self.assertFalse({"plot_m2", "ac", "m2"}.intersection(home))
+                old = bm(kind="House")
+                b.merge([old], [home], TODAY)
+                self.assertFalse({"plot_m2", "ac", "m2"}.intersection(old))
+
+    def test_mixed_floor_units_still_bound_living_area_on_refresh(self):
+        for floor in ("279 m2", "3,000 ft2", "279 square metres", "279 square meters"):
+            with self.subTest(floor=floor):
+                row = bb(**{"floor-area": floor, "living-area": "4,047 m²"})
+                self.assertEqual(row["floor_m2"], 279)
+                old = dict(bb(**{"living-area": "100 m²"}), upm=6800)
+                b.merge([old], [row], TODAY)
+                for item in (row, old):
+                    self.assertFalse({"living_m2", "m2", "upm"}.intersection(item))
+                    self.assertEqual(rank_listings.area(item), 0)
+                self.assertEqual(bb(**{"living-area": floor})["living_m2"], 279)
+
+    def test_regional_phone_numbers_removed_from_both_descriptions(self):
+        for code in ("441", "246"):
+            for number in (f"({code}) 555 0100", f"{code} 555 0100", f"1 ({code}) 555-0100"):
+                with self.subTest(number=number):
+                    desc = f"Views. Call {number} for a tour. Sunny deck."
+                    page = bb_page().replace("Sea view. Call 555-1234.", desc)
+                    for row in (bm(kind="House", desc=desc), b.barbados(soup(page), BB, soup(bb_card()))):
+                        self.assertEqual(row["desc"], "Views. Sunny deck.")
+        self.assertEqual(bm(kind="House", desc="Views. Built 1990-1992.")["desc"], "Views. Built 1990-1992.")
+        old = dict(bm(kind="House"), desc="Views. Call (441) 555 0100.")
+        b.merge([old], [bm(kind="House", desc="Call 246 555 0100.")], TODAY)
+        self.assertEqual(old["desc"], "Views.")
+
     def test_suspect_living_area_keeps_home_out_of_unit_prices(self):
         for raw in ("1 m²", "20 sqm", "99,000 sqm"):
             row = bb(**{"living-area": raw})
@@ -293,8 +335,68 @@ class Parse(unittest.TestCase):
                     self.assertIsNone(b.detail("bm", BM, soup(bm_card()), client))
                     client.get.assert_called_once_with(BM)
 
+    def test_explicit_status_and_negative_sale_phrases_override_card(self):
+        for status in ("SOLD", "NOT FOR SALE", "UNAVAILABLE", "Not–For–Sale", "No longer available",
+                       "Under-Contract", "Off Market", "Not available for sale"):
+            for page in (bm_page(Status=status), bm_page(**{"Property Status": status}),
+                         bm_page().replace("</h2>", " - " + status + "</h2>")):
+                with self.subTest(status=status):
+                    self.assertIsNone(b.detail("bm", BM, soup(bm_card()), site({BM: soup(page)})))
+        self.assertIsNotNone(bm(Status="Available"))
+
 
 class Crawl(unittest.TestCase):
+    def test_slow_block_headers_stop_all_traffic_to_host(self):
+        for status in (403, 429):
+            for path in ("/page", "/robots.txt"):
+                with self.subTest(status=status, path=path), slow_server(path, 0.025, status) as (origin, paths):
+                    client = b.robots_fetcher(time.monotonic() + 25)
+                    client.timeout = 0.2
+                    with client.s, patch.object(client, "_wait"):
+                        with self.assertRaisesRegex(b.Blocked, f"HTTP {status}"):
+                            client.get_bytes(origin + "/page")
+                        with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                            client.get_bytes(origin + "/other")
+                    self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", "/page"])
+                    self.assertEqual(client.stats, {} if path == "/robots.txt" else {status: 1})
+
+    def test_disposition_change_survives_without_disabling_deadline(self):
+        def ignore(signum, frame):
+            signal.signal(signum, signal.SIG_IGN)
+
+        for path in ("/robots.txt", "/page"):
+            with self.subTest(path=path), slow_server(path, 0.025) as (origin, paths), \
+                    patch("pacific_tax_haven.MIN_GAP", 0):
+                start = time.monotonic()
+                client = b.robots_fetcher(start + 0.25)
+                with client.s, caller_alarm(0.08, action=ignore) as (_, calls):
+                    with self.assertRaisesRegex(b.Blocked, "crawl budget exhausted"):
+                        client.get_bytes(origin + "/page")
+                    self.assertTrue(0.22 <= time.monotonic() - start < 0.55)
+                    self.assertEqual(len(calls), 1)
+                    self.assertEqual(signal.getsignal(signal.SIGALRM), signal.SIG_IGN)
+                    self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0, 0))
+
+    def test_caller_timeout_escapes_requests_unchanged(self):
+        for path in ("/robots.txt", "/page"):
+            with self.subTest(path=path), slow_server(path, 0.025) as (origin, paths), \
+                    patch("pacific_tax_haven.MIN_GAP", 0):
+                error = TimeoutError("caller stopped")
+
+                def stop(signum, frame):
+                    raise error
+
+                client = b.robots_fetcher(time.monotonic() + 2)
+                with client.s, caller_alarm(0.08, action=stop) as (handler, calls):
+                    with self.assertRaises(TimeoutError) as caught:
+                        client.get_bytes(origin + "/page")
+                    self.assertIs(caught.exception, error)
+                    self.assertEqual(len(calls), 1)
+                    self.assertFalse(client.blocked)
+                    self.assertFalse(client.stats)
+                    self.assertIs(signal.getsignal(signal.SIGALRM), handler)
+                    self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0, 0))
+
     def test_caller_alarms_during_robots_and_page_reads(self):
         for path in ("/robots.txt", "/page"):
             for interval in (0, 0.06):
@@ -398,7 +500,7 @@ class Crawl(unittest.TestCase):
     def test_direct_client_honours_robots_and_stops_on_block(self):
         def response(status, body):
             r = requests.Response()
-            r.status_code, r._content = status, body.encode()
+            r.status_code, r.raw = status, io.BytesIO(body.encode())
             return r
 
         for rules, reply in (("Disallow: /properties", None), ("", response(403, "no")),
@@ -412,6 +514,8 @@ class Crawl(unittest.TestCase):
                 self.assertEqual((rows, errors), ([], {"bm": 1}))
                 self.assertEqual(get.call_count, len(pages))
                 self.assertEqual(get.call_args_list[0].args[0], b.BM + "/robots.txt")
+                if reply is not None and reply.status_code in (403, 429):
+                    self.assertTrue(reply.raw.closed)
                 fallback.assert_not_called()
 
     def test_cli_budgets_and_dry_run(self):
@@ -512,6 +616,10 @@ class Publication(unittest.TestCase):
                 apt = dict(bm(kind="Condo", **{"Living Area": "120 sqm"}), source_id="99", u=BM + "99")
                 villa = bb(**{"living-area": "1 acre"})
                 self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt]), (3, 0))
+                priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
+                self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
+                mixed = bb(**{"floor-area": "279 m2", "living-area": "4,047 m²"})
+                self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]
                 b.upsert(store.legacy, [bm()])
                 self.assertEqual(store.manifest()["countries"]["Barbados"], before)
@@ -527,7 +635,8 @@ class Publication(unittest.TestCase):
                 self.assertTrue(rows[cf]["code"].startswith(code.upper() + "-"))
                 self.assertTrue(env["in_bounds"](cf, rows[cf]["lat"], rows[cf]["lon"]))
             self.assertGreater(rows["Bermuda"]["upm"], 0)
-            self.assertNotIn("upm", rows["Barbados"])
+            self.assertEqual(rows["Barbados"]["floor_m2"], 279)
+            self.assertFalse({"living_m2", "m2", "upm"}.intersection(rows["Barbados"]))
 
 
 if __name__ == "__main__":

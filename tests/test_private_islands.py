@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from bs4 import BeautifulSoup
+from requests import Response
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -25,6 +26,13 @@ ST_JOHNS = islands.PIO + "/europe/greece/st-johns-island"
 
 def fixture(name):
     return BeautifulSoup((FIXTURES / (name + ".html")).read_text(), "html.parser")
+
+
+def response(code, body, **headers):
+    reply = Response()
+    reply.status_code, reply.raw = code, io.BytesIO(body.encode())
+    reply.headers.update(headers)
+    return reply
 
 
 class Details(unittest.TestCase):
@@ -181,8 +189,7 @@ class Details(unittest.TestCase):
         for code, body in [(403, ""), (429, ""), (200, "<title>Just a moment</title>")]:
             fetch = islands.Fetcher()
             fetch._wait = Mock()
-            fetch.s.get = Mock(side_effect=[Mock(status_code=200, text="User-agent: *\nAllow: /", headers={}),
-                                            Mock(status_code=code, text=body, headers={})])
+            fetch.s.get = Mock(side_effect=[response(200, "User-agent: *\nAllow: /"), response(code, body)])
             for url in (GREECE, GREECE + "-other"):
                 with self.assertRaises(islands.pacific.Blocked):
                     fetch.get(url)
@@ -191,8 +198,8 @@ class Details(unittest.TestCase):
     def test_redirect_rules(self):
         fetch = islands.Fetcher()
         fetch._wait = Mock()
-        fetch.s.get = Mock(side_effect=[Mock(status_code=200, text="User-agent: *\nAllow: /\nDisallow: /*hidden", headers={}),
-                                        Mock(status_code=302, text="", is_redirect=True, headers={"Location": "/hidden"})])
+        fetch.s.get = Mock(side_effect=[response(200, "User-agent: *\nAllow: /\nDisallow: /*hidden"),
+                                        response(302, "", Location="/hidden")])
         with self.assertRaises(islands.pacific.Disallowed):
             fetch.get(GREECE)
         for url in (GREECE + "?id=12", GREECE + "?cHash=x", islands.VLADI + "/typo3/index"):
