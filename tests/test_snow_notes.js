@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowPinsKey};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowAssignPinIds, snowPinsKey};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -157,7 +157,7 @@ test('a note typed before the room read keeps the room pins', () => {
   const merged = api.snowReconcileNotes({'MP-01': typed}, {k: remote}, api.snowRoomScope('https://x.example', 'A'));
   assert.equal(merged.writes[0].pins.length, 2);
   assert.match(html, /snowNotesConnecting=true/);
-  assert.match(html, /if\(ok && queueDb && queueRoom\)\{/);
+  assert.match(html, /if\(queueDb && queueRoom\)\{/);
 });
 
 test('the same room name in another database does not delete notes', () => {
@@ -175,7 +175,7 @@ test('the same room name in another database does not delete notes', () => {
 test('typing stops when the stored note no longer matches the last saved text', () => {
   assert.equal(api.snowNoteWriteAllowed('peer', 'mine'), false);
   assert.equal(api.snowNoteWriteAllowed('mine', 'mine'), true);
-  assert.match(html, /snowNoteWriteAllowed\(snowNoteOf\(r\)\.note, area\.dataset\.saved\)/);
+  assert.match(html, /area\.dataset\.saved=snowNoteOf\(r\)\.note/);
   assert.match(html, /snowRefreshPinList\(r\)/);
 });
 
@@ -396,6 +396,14 @@ test('an unsent edit that returns to the baseline is not kept as a deletion', ()
   const undone = api.snowDiffForSync(base, null, {id: 'MP-01', note: 'valuable', pins: []});
   assert.equal(undone.noteEdited, false);
   assert.equal(undone.pinsEdited, false);
+});
+
+test('pins without ids get the same identity on every copy', () => {
+  const pins = [{slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}, {slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}];
+  const first = api.snowAssignPinIds('MP-01', pins).map(p => p.id);
+  const second = api.snowCleanRecord({id: 'MP-01', note: 'keep', pins, ts: 1}).pins.map(p => p.id);
+  assert.deepEqual(first, second);
+  assert.equal(new Set(first).size, 2);
 });
 
 test('note helpers copy pins and keep a pending connect queue', () => {
