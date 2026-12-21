@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -135,12 +135,41 @@ test('reconnect flushes note writes after the applying flag is cleared', () => {
 });
 
 test('a note typed before the room read keeps the room pins', () => {
-  const local = {id: 'MP-01', note: 'typed early', pins: [], ts: 9};
-  const remote = {id: 'MP-01', note: '', pins: [{id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}], ts: 3};
-  const kept = api.snowKeepRemotePins(local, remote, false);
-  assert.equal(kept.note, 'typed early');
-  assert.equal(kept.pins.length, 1);
-  assert.equal(kept.pins[0].id, 'a');
+  const remote = {id: 'MP-01', u: 'u1', note: '', pins: [
+    {id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
+    {id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
+  ], ts: 3};
+  const typed = api.snowApplyConnectPatch(remote, {id: 'MP-01', u: 'u1', noteEdited: true, note: 'typed early', pinsEdited: false, ts: 9});
+  assert.equal(typed.note, 'typed early');
+  assert.deepEqual(typed.pins.map(p => p.id), ['a', 'b']);
+  const cached = api.snowApplyConnectPatch(remote, {id: 'MP-01', noteEdited: true, note: 'typed early', pinsEdited: false, ts: 9});
+  assert.equal(cached.pins.length, 2);
+  const cleared = api.snowApplyConnectPatch(remote, {id: 'MP-01', noteEdited: true, note: '', pinsEdited: false, ts: 10});
+  assert.equal(cleared.deleted, undefined);
+  assert.equal(cleared.pins.length, 2);
+  const merged = api.snowReconcileNotes({'MP-01': typed}, {k: remote}, api.snowRoomScope('https://x.example', 'A'));
+  assert.equal(merged.writes[0].pins.length, 2);
+  assert.match(html, /snowNotesConnecting=true/);
+  assert.match(html, /!snowNotesReady && \(snowNotesConnecting \|\| snowNoteRef\)/);
+});
+
+test('the same room name in another database does not delete notes', () => {
+  const roomX = api.snowRoomScope('https://x.example', 'A');
+  const roomY = api.snowRoomScope('https://y.example', 'A');
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'from X', pins: [], ts: 10, rooms: {[roomX]: true}}};
+  const out = api.snowReconcileNotes(local, {}, roomY);
+  assert.equal(out.notes['MP-01'].note, 'from X');
+  assert.equal(out.notes['MP-01'].deleted, undefined);
+  const legacy = api.snowAdoptLegacyRoom({id: 'MP-01', rooms: {A: true}}, 'https://x.example', 'A');
+  assert.equal(legacy.rooms[roomX], true);
+  assert.match(html, /snowReconcileNotes\(snowNotes, remote, snowActiveRoom\(\)/);
+});
+
+test('typing stops when the stored note no longer matches the last saved text', () => {
+  assert.equal(api.snowNoteWriteAllowed('peer', 'mine'), false);
+  assert.equal(api.snowNoteWriteAllowed('mine', 'mine'), true);
+  assert.match(html, /snowNoteWriteAllowed\(snowNoteOf\(r\)\.note, area\.dataset\.saved\)/);
+  assert.match(html, /snowRefreshPinList\(r\)/);
 });
 
 test('a photo marker resolves the pin id after an earlier pin is deleted', () => {
