@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowPinsKey};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -330,6 +330,35 @@ test('a kept local note survives a newer remote echo', () => {
   const remote = {k: {id: 'MP-01', u: 'u1', note: 'mine', pins: [], ts: 20}};
   const out = api.snowReconcileNotes(local, remote, 'https://x.example\nA', {}, {'MP-01': true});
   assert.equal(out.notes['MP-01'].note, 'newer');
+});
+
+test('an echo drops a pin the other device removed', () => {
+  const local = {id: 'MP-01', note: 'mine', pins: [{id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'}], ts: 20};
+  const remote = {id: 'MP-01', note: 'mine', pins: [{id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}], ts: 30};
+  const pending = {payload: {note: 'mine', pins: local.pins, ts: 20}};
+  const echoed = api.snowApplyEcho(local, remote, null, pending);
+  assert.deepEqual(echoed.pins.map(p => p.id), ['b']);
+});
+
+test('an echo keeps a pin added after the write and accepts the peer pin', () => {
+  const pinA = {id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'};
+  const pinB = {id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'};
+  const pinC = {id: 'c', slideIndex: 0, x: 0.5, y: 0.5, text: 'C'};
+  const local = {id: 'MP-01', note: 'mine', pins: [pinA, pinC], ts: 40};
+  const remote = {id: 'MP-01', note: 'mine', pins: [pinA, pinB], ts: 50};
+  const queued = {pinsEdited: true, addedPins: [pinC], removedIds: [], pinTexts: []};
+  const echoed = api.snowApplyEcho(local, remote, queued, {sent: {note: 'mine', pins: [pinA], ts: 20}, payload: {note: 'mine', pins: [pinA, pinB], ts: 50}});
+  assert.deepEqual(echoed.pins.map(p => p.id), ['a', 'b', 'c']);
+});
+
+test('a retry echo still accepts a peer pin when the merged payload already has it', () => {
+  const pinA = {id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'};
+  const pinB = {id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'};
+  const local = {id: 'MP-01', note: 'newer', pins: [pinA], ts: 40};
+  const remote = {id: 'MP-01', note: 'mine', pins: [pinA, pinB], ts: 50};
+  const echoed = api.snowApplyEcho(local, remote, {noteEdited: true, note: 'newer', pinsEdited: false}, {sent: {note: 'mine', pins: [pinA], ts: 20}, payload: {note: 'mine', pins: [pinA, pinB], ts: 50}});
+  assert.equal(echoed.note, 'newer');
+  assert.deepEqual(echoed.pins.map(p => p.id), ['a', 'b']);
 });
 
 test('note helpers copy pins and keep a pending connect queue', () => {
