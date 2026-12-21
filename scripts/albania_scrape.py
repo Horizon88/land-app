@@ -19,36 +19,43 @@ Only active for-sale ads are kept: a card badged anything but "Shitje" (sale) is
 Limit is the total across types and sources (default unlimited). All runs are partial
 upserts of the Albania shard only: no pruning, ranking or scheduling. --dry-run writes
 nothing: it reads a warm geocode cache but does not save new lookups to it.
+An unresolved Century 21 search rate limit ends the crawl with a partial upsert
+(exit 0, even if no pages arrived). Other failures still exit 1.
 """
 import argparse
 import datetime
 import html
 import json
 import math
+import random
 import re
 import time
 import unicodedata
 from collections import Counter
+from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import requests
 
 if __package__:
     from .listings_update import edit_listings
-    from .pacific_tax_haven import Blocked, CARRY, Disallowed, PATH
+    from .pacific_tax_haven import Blocked, CARRY, Disallowed, PATH, RateLimited
     from .tax_havens_global_scrape import TimedFetcher
     from .town_geocode import Geocoder
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
-    from pacific_tax_haven import Blocked, CARRY, Disallowed, PATH
+    from pacific_tax_haven import Blocked, CARRY, Disallowed, PATH, RateLimited
     from tax_havens_global_scrape import TimedFetcher
     from town_geocode import Geocoder
     from view_fields import TOWN_PIN
 
 CF = "Albania"
 C21 = "https://www.century21albania.com"
+C21_HOST = urlsplit(C21).netloc
+C21_RETRIES = 2
+MAX_RETRY_WAIT = 120
 REAL = "https://www.realestate.al"
 MAP = REAL + "/en/searchbymap"
 SRCS = {"c21": "src:century21-al", "realestate": "src:realestate-al"}
@@ -319,6 +326,62 @@ def parse_map(kinds, body):
 
 # ------------------------------------------------------------------ crawl, pin, merge
 
+def retry_after(value):
+    """Retry-After can be delay seconds or an HTTP date."""
+    value = value.strip()
+    if value.isascii() and value.isdigit():
+        return float(value)
+    try:
+        when = parsedate_to_datetime(value)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=datetime.timezone.utc)
+        return max(0, when.timestamp() - time.time())
+    except (ValueError, TypeError, OverflowError, OSError, IndexError, UnboundLocalError):
+        # Python 3.9's email parser can raise the last two on malformed dates.
+        return 0
+
+
+def retry_delay(response):
+    """Honor the longest cooldown, even if a proxy or Requests combined fields."""
+    headers = getattr(response.raw, "headers", None)
+    values = headers.getlist("Retry-After") if hasattr(headers, "getlist") else []
+    if not values:
+        values = [response.headers.get("Retry-After", "")]
+    # parsedate_to_datetime accepts both HTTP date formats without the weekday
+    # before the comma. Split every time so a malformed date can't absorb a delay.
+    return max(retry_after(part) for value in values for part in value.split(","))
+
+
+class AlbaniaFetcher(TimedFetcher):
+    c21_paused = False
+
+    def _wait(self, host, gap):
+        if host == C21_HOST:
+            gap = max(gap, 3 + random.random())
+        super()._wait(host, gap)
+
+    def _get(self, url, host):
+        if not url.startswith(C21 + "/properties?"):
+            return super()._get(url, host)
+        for attempt in range(C21_RETRIES + 1):
+            try:
+                return super()._get(url, host)
+            except RateLimited as exc:
+                # The cached robots gap runs from request start, Retry-After from the response.
+                _, gap = self._robots(url)
+                gap_left = self.last[host] + gap - time.time()
+                delay = max(10 * 2 ** attempt, retry_delay(exc.response), gap_left)
+                # Never shorten a server cooldown to fit the remaining crawl budget.
+                if (attempt < C21_RETRIES and delay <= MAX_RETRY_WAIT
+                        and delay < self.deadline - time.monotonic()):
+                    print(f"Century 21 HTTP 429, retrying in {delay:.1f}s", flush=True)
+                    time.sleep(delay)
+                    if time.monotonic() < self.deadline:
+                        continue
+                self.c21_paused = True
+                raise
+
+
 def crawl(kinds, sources, limit, fetch, max_pages=None):
     """Each type in order: realestate.al's map rows, then every Century 21 search page.
     Returns {url: row} and failed URLs."""
@@ -331,7 +394,7 @@ def crawl(kinds, sources, limit, fetch, max_pages=None):
                 return True
         return False
 
-    for kind in kinds:
+    for index, kind in enumerate(kinds):
         if "realestate" in sources and TYPES[kind][1] and mapped is not False:
             if mapped is None:
                 try:
@@ -379,7 +442,11 @@ def crawl(kinds, sources, limit, fetch, max_pages=None):
                 print(f"{url} stopped: {exc}")
                 break
             except Blocked as exc:
-                if "budget" not in str(exc):
+                if isinstance(exc, RateLimited) and fetch.c21_paused:
+                    if mapped:
+                        add(row for later in kinds[index + 1:] for row in mapped.get(later, ()))
+                    print(f"{url} stopped: HTTP 429, keeping existing rows and {len(found)} fetched rows")
+                elif "budget" not in str(exc):
                     failures.append(url)
                     print(f"{url} stopped: {exc}")
                 else:
@@ -522,7 +589,7 @@ def main():
     deadline = time.monotonic() + 60 * args.max_minutes
     # Keep part of the budget for town pins (Nominatim allows about one lookup a second).
     reserve = min(12 * args.max_minutes, 1.2 * args.geocode) if "c21" in sources else 0
-    fetch = TimedFetcher(deadline - reserve)
+    fetch = AlbaniaFetcher(deadline - reserve)
     found, failures = crawl(kinds, sources, args.limit, fetch, args.max_pages)
     print("HTTP statuses:", dict(fetch.stats))
     fresh = list(found.values())
@@ -537,7 +604,7 @@ def main():
         print(json.dumps({k: item.get(k) for k in ("tp", "rg", "a", "usd", "m2", "lat", "lon", "u")}, ensure_ascii=False))
     if not args.dry_run and fresh:
         print("added, updated, skipped (no pin):", upsert(args.out, fresh))
-    return int(bool(failures) or not fresh)
+    return int(bool(failures) or (not fresh and not fetch.c21_paused))
 
 
 if __name__ == "__main__":
