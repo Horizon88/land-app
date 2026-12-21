@@ -264,5 +264,19 @@
   "source": "propertyhub",
   "decision": "skip",
   "reason": "Checked via PropertyHub API: ฿2,500,000 for 400 m² chanote in Srithanu, Koh Phangan (฿6,250/m²); no price cut; seller bundles free 'company set-up' (nominee-style package: only the land itself at the land office or a registered lease is a legal route)"
+ },
+ {
+  "date": "2026-12-21",
+  "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับปล่อยขาย-12-452-ตารางเมตร-แถว-ใน-แม่น้ำ-id-1336912---4638358",
+  "source": "propertyhub",
+  "decision": "skip",
+  "reason": "Checked via PropertyHub API: generic PropertyScout listing, 12,452 m² (7.78 rai) in Maenam, Koh Samui, ฿28,000,000 (~฿3.6M a rai); no description, no title deed, no price cut"
+ },
+ {
+  "date": "2026-12-21",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-mai-khao-phuket-u81964",
+  "source": "fazwaz",
+  "decision": "skip",
+  "reason": "฿45,000,000 for 9,600 m² (6 rai) chanote in Mai Khao, Phuket; only an 8.2% cut, not a distressed discount"
  }
 ]

@@ -44,7 +44,7 @@ Each run fetches at most --max-new detail pages per portal that are not in the c
 refetched after REFRESH_DAYS), so the first full crawl is spread over several runs. --dry-run reads no
 cache and writes nothing.
 """
-import argparse, datetime, html, json, math, os, re, sys, time, unicodedata
+import argparse, datetime, html, json, math, os, re, sys, tempfile, time, unicodedata
 from collections import Counter
 from urllib.parse import urljoin, urlparse, urlsplit
 
@@ -52,6 +52,7 @@ import requests
 
 if __package__:
     from . import shards
+    from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
@@ -59,6 +60,7 @@ if __package__:
     from .view_fields import TOWN_PIN
 else:
     import shards
+    from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
@@ -1472,10 +1474,15 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     cut = None
     try:
         try:
-            urls = urls_fn(f)
+            with interrupt_at(getattr(f, "deadline", None)):
+                urls = urls_fn(f)
         except CutShort as e:
             urls, cut = e.urls, str(e)
         if not urls: raise ValueError(cut or "no listing URLs")
+    except BudgetExpired:
+        rep["blocked"] = "crawl budget exhausted"
+        log(f"  {name}: stopped, crawl budget exhausted")
+        return [], rep, status
     except Blocked as e:
         rep["blocked"] = str(e); log(f"  {name}: skipped, {e}")
         return [], rep, status
@@ -1497,17 +1504,24 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     todo = set(order[:max_new])
     for u, lm in urls:
         if u not in todo: continue
-        cache.setdefault(u, {})["attempt"] = time.time_ns()
         try:
-            soup = f.get(u)
+            with interrupt_at(getattr(f, "deadline", None)):
+                soup = f.get(u)
+        except BudgetExpired:
+            rep["blocked"] = "crawl budget exhausted"
+            log(f"  {name}: stopped, crawl budget exhausted")
+            break
         except Disallowed:
+            cache.setdefault(u, {})["attempt"] = time.time_ns()
             rep["skipped"]["robots.txt disallows"] += 1; continue
         except Blocked as e:
             rep["blocked"] = str(e); log(f"  {name}: stopped, {e}")
             break
         except requests.RequestException as e:
+            cache.setdefault(u, {})["attempt"] = time.time_ns()
             rep["errors"] += 1; log(f"  {name}: {u}: {e.__class__.__name__}")
             continue
+        cache.setdefault(u, {})["attempt"] = time.time_ns()
         rep["fetched"] += 1
         try:
             if soup is None:
@@ -1529,6 +1543,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 cache[u].update(entry(lm, today, c))
             continue
         cache[u] = entry(lm, today, c)
+    if rep["blocked"]:
+        status["listed"] = None  # partial refresh cannot establish that old listings disappeared
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
         for u in set(cache) - status["listed"]:
             if url_country(key, u) in want: del cache[u]
@@ -1632,7 +1648,7 @@ def main(argv=None):
     ap.add_argument("--portals", help="comma-separated: " + ", ".join(SOURCES))
     ap.add_argument("--limit", type=int, default=0, help="only the first N listing URLs per portal (a partial run)")
     ap.add_argument("--max-new", type=int, default=MAX_NEW, help="detail pages to fetch per portal per run")
-    ap.add_argument("--max-minutes", type=float, help="total crawl budget")
+    ap.add_argument("--max-minutes", type=float, help="total run budget including publication")
     ap.add_argument("--dry-run", action="store_true", help="crawl and print; no cache, nothing written")
     ap.add_argument("--out", help="also write {report, rows} JSON here")
     ap.add_argument("--listings", default=PATH)
@@ -1645,10 +1661,23 @@ def main(argv=None):
     portals = [k.strip() for k in a.portals.split(",") if k.strip()] if a.portals else list(SOURCES)
     if set(portals) - SOURCES.keys(): ap.error("unknown portal: " + ", ".join(sorted(set(portals) - SOURCES.keys())))
     if a.limit < 0 or a.max_new < 0: ap.error("negative page limit")
-    deadline = None
-    if a.max_minutes is not None:
-        if not 0 < a.max_minutes * 60 < math.inf: ap.error("invalid crawl budget")
-        deadline = time.monotonic() + a.max_minutes * 60
+    if a.max_minutes is not None and not 0 < a.max_minutes * 60 < math.inf:
+        ap.error("invalid run budget")
+    with run_budget(a.max_minutes, reserve=2 if a.dry_run else 20) as (_, deadline):
+        return run(a, want, portals, deadline)
+
+
+def write_json(path, value, **options):
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=parent, prefix=".caribpac-") as scratch:
+        staged = os.path.join(scratch, "pending.json")
+        with open(staged, "w") as fh:
+            json.dump(value, fh, ensure_ascii=False, **options)
+        os.replace(staged, path)
+
+
+def run(a, want, portals, deadline):
     today = datetime.date.today().isoformat()
     cache = {}
     if not a.dry_run:
@@ -1676,10 +1705,8 @@ def main(argv=None):
         report["rows"] = sum(counts.values())
         report["by_country"] = dict(counts)
     if a.out:
-        with open(a.out, "w") as fh:
-            json.dump({"generated": today, "report": reports,
-                       "rows": [r for _, r in kept]}, fh, indent=1, ensure_ascii=False)
-    ok = [k for k, rep in reports.items() if not rep["blocked"] or rep["fetched"]]
+        write_json(a.out, {"generated": today, "report": reports, "rows": [r for _, r in kept]}, indent=1)
+    ok = [k for k, rep in reports.items() if not rep["blocked"] or rep["fetched"] or rep["parsed"]]
     by_cf = Counter(r["cf"] for _, r in kept)
     log("caribbean-pacific-islands: " + ", ".join(f"{cf} {n}" for cf, n in sorted(by_cf.items())) +
         f" rows from {len(ok)}/{len(reports)} portals")
@@ -1689,20 +1716,20 @@ def main(argv=None):
                                                        "lat", "lon", "loc_approx", "u")}, ensure_ascii=False))
         log("caribbean-pacific-islands: dry run, nothing merged")
         return 0 if ok else 1
-    os.makedirs(os.path.dirname(os.path.abspath(a.cache)), exist_ok=True)
-    with open(a.cache + ".tmp", "w") as fh:
-        json.dump(cache, fh, separators=(",", ":"), ensure_ascii=False)
-    os.replace(a.cache + ".tmp", a.cache)
+    if not ok:
+        return 1
     # Recheck cross-portal ambiguity with stored rows before applying any duplicate removals.
     unique, repeated = unique_listings(cands)
-    fresh = {k: {**status[k], "rows": []} for k in reports}
+    fresh = {k: {**status[k], "rows": []} for k in ok}
     for key, r in unique: fresh[key]["rows"].append(r)
     for key, r in repeated: fresh[key]["removed"].add(r["u"])
-    touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
     try:
-        merged = upsert(a.listings, fresh, touched, today)
+        write_json(a.cache, cache, separators=(",", ":"))
+        touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
+        with publication(shards.store_for(a.listings)):
+            merged = upsert(a.listings, fresh, touched, today)
     except (OSError, ValueError, RuntimeError, shards.StaleInventory) as e:
-        log(f"caribbean-pacific-islands: {e.__class__.__name__}: {e} - {a.listings} left unchanged")
+        log(f"caribbean-pacific-islands: {e.__class__.__name__}: {e} while publishing {a.listings}")
         return 1
     log("caribbean-pacific-islands: merged " + "; ".join(f"{SOURCES[k][1]} {dict(n)}" for k, n in merged.items()))
     return 0 if ok else 1

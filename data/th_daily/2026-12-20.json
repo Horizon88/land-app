@@ -1,0 +1,836 @@
+{
+ "date": "2026-12-20",
+ "health": [
+  {
+   "step": "propertyhub",
+   "seconds": 124,
+   "held": 2167,
+   "scraped": 2191,
+   "at": "23:52 UTC",
+   "detail": {
+    "Surat Thani": {
+     "listed": 283,
+     "pages": 2,
+     "seen": 283,
+     "kept": 282,
+     "no_coord": 0
+    },
+    "Phuket": {
+     "listed": 127,
+     "pages": 1,
+     "seen": 127,
+     "kept": 125,
+     "no_coord": 0
+    },
+    "Krabi": {
+     "listed": 94,
+     "pages": 1,
+     "seen": 94,
+     "kept": 90,
+     "no_coord": 0
+    },
+    "Phang Nga": {
+     "listed": 33,
+     "pages": 1,
+     "seen": 33,
+     "kept": 32,
+     "no_coord": 0
+    },
+    "Trat": {
+     "listed": 11,
+     "pages": 1,
+     "seen": 11,
+     "kept": 10,
+     "no_coord": 0
+    },
+    "Prachuap Khiri Khan": {
+     "listed": 504,
+     "pages": 3,
+     "seen": 495,
+     "kept": 494,
+     "no_coord": 1,
+     "warn": "9 of 504 listed not found (within drift)"
+    },
+    "Chiang Mai": {
+     "listed": 537,
+     "pages": 3,
+     "seen": 537,
+     "kept": 533,
+     "no_coord": 8
+    },
+    "Chiang Rai": {
+     "listed": 274,
+     "pages": 2,
+     "seen": 274,
+     "kept": 274,
+     "no_coord": 1
+    },
+    "Nakhon Ratchasima": {
+     "listed": 284,
+     "pages": 2,
+     "seen": 284,
+     "kept": 276,
+     "no_coord": 1
+    },
+    "Trang": {
+     "listed": 38,
+     "pages": 1,
+     "seen": 38,
+     "kept": 38,
+     "no_coord": 0
+    },
+    "Chumphon": {
+     "listed": 24,
+     "pages": 1,
+     "seen": 24,
+     "kept": 23,
+     "no_coord": 0
+    },
+    "Ranong": {
+     "listed": 4,
+     "pages": 1,
+     "seen": 4,
+     "kept": 4,
+     "no_coord": 0
+    },
+    "Satun": {
+     "listed": 10,
+     "pages": 1,
+     "seen": 10,
+     "kept": 10,
+     "no_coord": 0
+    }
+   },
+   "status": "ok",
+   "note": "by province: [('Chiang Mai', 521), ('Prachuap Khiri Khan', 491), ('Surat Thani', 282), ('Nakhon Ratchasima', 275), ('Chiang Rai', 273), ('Phuket', 123), ('Krabi', 86), ('Trang', 37), ('Phang Nga', 32), ('Chumphon', 22), ('Trat', 10), ('Satun', 8), ('Ranong', 4)] / distressed: 57 / drift: Prachuap Khiri Khan: 9 of 504 listed not found (within drift)"
+  },
+  {
+   "step": "fazwaz-south",
+   "seconds": 967,
+   "held": 594,
+   "scraped": 743,
+   "at": "00:08 UTC",
+   "detail": {
+    "Phuket": {
+     "listed": 987,
+     "pages": 3,
+     "kept": 90,
+     "slug": "phuket",
+     "real_coord": 90
+    },
+    "Krabi": {
+     "listed": 225,
+     "pages": 3,
+     "kept": 90,
+     "slug": "krabi",
+     "real_coord": 90
+    },
+    "Phang Nga": {
+     "listed": 185,
+     "pages": 3,
+     "kept": 90,
+     "slug": "phangnga",
+     "real_coord": 90
+    },
+    "Surat Thani": {
+     "listed": 629,
+     "pages": 3,
+     "kept": 90,
+     "slug": "surat-thani",
+     "real_coord": 90
+    },
+    "Trang": {
+     "listed": 20,
+     "pages": 1,
+     "kept": 20,
+     "slug": "trang",
+     "real_coord": 20
+    },
+    "Songkhla": {
+     "listed": 110,
+     "pages": 3,
+     "kept": 90,
+     "slug": "songkhla",
+     "real_coord": 90
+    },
+    "Ranong": {
+     "listed": 13,
+     "pages": 2,
+     "kept": 12,
+     "slug": "ranong",
+     "real_coord": 12
+    },
+    "Chumphon": {
+     "listed": 51,
+     "pages": 3,
+     "kept": 48,
+     "slug": "chumphon",
+     "real_coord": 48
+    },
+    "Nakhon Si Thammarat": {
+     "listed": 86,
+     "pages": 3,
+     "kept": 86,
+     "slug": "nakhon-si-thammarat",
+     "real_coord": 86
+    },
+    "Pattani": {
+     "listed": 18,
+     "pages": 1,
+     "kept": 18,
+     "slug": "pattani",
+     "real_coord": 18
+    },
+    "Satun": {
+     "listed": 5,
+     "pages": 1,
+     "kept": 5,
+     "slug": "satun",
+     "real_coord": 5
+    },
+    "Koh Samui": {
+     "listed": 530,
+     "pages": 3,
+     "kept": 90,
+     "slug": "surat-thani/ko-samui",
+     "real_coord": 90
+    },
+    "Koh Phangan": {
+     "listed": 61,
+     "pages": 3,
+     "kept": 60,
+     "slug": "surat-thani/koh-phangan",
+     "real_coord": 60
+    },
+    "Koh Lanta": {
+     "listed": 49,
+     "pages": 2,
+     "kept": 48,
+     "slug": "krabi/ko-lanta",
+     "real_coord": 48
+    },
+    "Koh Yao": {
+     "listed": 29,
+     "pages": 1,
+     "kept": 29,
+     "slug": "phangnga/ko-yao",
+     "real_coord": 29
+    }
+   },
+   "status": "ok",
+   "note": "by province: [('Songkhla', 81), ('Nakhon Si Thammarat', 80), ('Phang Nga', 79), ('Koh Samui', 60), ('Phuket', 59), ('Krabi', 56), ('Chumphon', 44), ('Koh Phangan', 35), ('Koh Lanta', 28), ('Koh Yao', 27), ('Trang', 19), ('Pattani', 17), ('Ranong', 10), ('Satun', 4)] / distressed: 0"
+  },
+  {
+   "step": "dotproperty",
+   "seconds": 470,
+   "held": 2653,
+   "scraped": 5328,
+   "at": "00:15 UTC",
+   "detail": {
+    "Krabi": {
+     "listed": 526,
+     "found": 524,
+     "pages": 18,
+     "kept": 524,
+     "warn": "2 of 526 listed not found (within drift)"
+    },
+    "Phuket": {
+     "listed": 1524,
+     "found": 1519,
+     "pages": 51,
+     "kept": 1519,
+     "warn": "5 of 1524 listed not found (within drift)"
+    },
+    "Phang-Nga": {
+     "listed": 605,
+     "found": 604,
+     "pages": 21,
+     "kept": 604,
+     "warn": "1 of 605 listed not found (within drift)"
+    },
+    "Surat-Thani": {
+     "listed": 1001,
+     "found": 996,
+     "pages": 34,
+     "kept": 996,
+     "warn": "5 of 1001 listed not found (within drift)"
+    },
+    "Trang": {
+     "listed": 34,
+     "found": 34,
+     "pages": 2,
+     "kept": 34
+    },
+    "Nakhon-Si-Thammarat": {
+     "listed": 213,
+     "found": 213,
+     "pages": 8,
+     "kept": 213
+    },
+    "Chumphon": {
+     "listed": 80,
+     "found": 80,
+     "pages": 3,
+     "kept": 80
+    },
+    "Ranong": {
+     "listed": 13,
+     "found": 13,
+     "pages": 1,
+     "kept": 13
+    },
+    "Satun": {
+     "listed": 14,
+     "found": 14,
+     "pages": 1,
+     "kept": 14
+    },
+    "Prachuap-Khiri-Khan": {
+     "listed": 1334,
+     "found": 1331,
+     "pages": 45,
+     "kept": 1331,
+     "warn": "3 of 1334 listed not found (within drift)"
+    }
+   },
+   "status": "ok",
+   "note": "merged: 2656 new DotProperty rows (1145 dropped as FazWaz dupes); total 127522 / by province: [('Phuket', 782), ('Prachuap-khiri-khan', 708), ('Surat-thani', 466), ('Phangnga', 414), ('Krabi', 219), ('Nakhon-si-thammarat', 51), ('Chumphon', 10), ('Trang', 5), ('Ranong', 1)] / drift: Krabi: 2 of 526 listed not found (within drift); Phuket: 5 of 1524 listed not found (within drift); Phang-Nga: 1 of "
+  },
+  {
+   "step": "bam",
+   "seconds": 45,
+   "held": 3231,
+   "scraped": 0,
+   "at": "00:19 UTC",
+   "detail": {
+    "land": {
+     "error": "HTTP Error 403: Forbidden"
+    },
+    "commercial": {
+     "error": "HTTP Error 403: Forbidden"
+    },
+    "condominium": {
+     "error": "HTTP Error 403: Forbidden"
+    }
+   },
+   "status": "incomplete",
+   "note": "FAILING FOR 6 CONSECUTIVE DAYS. not merged, kept the old rows: land: HTTP Error 403: Forbidden; commercial: HTTP Error 403: Forbidden; condominium: HTTP Error 403: Forbidden",
+   "failing_days": 6
+  },
+  {
+   "step": "thailand-property",
+   "status": "off",
+   "note": "its scraper reads at most 500 listings a run, so it can't give a complete snapshot to replace the old rows (follow-up)"
+  },
+  {
+   "step": "clean",
+   "seconds": 95,
+   "status": "ok",
+   "note": "countries now: [('Japan', 21286), ('USA', 21273), ('Thailand', 16263), ('Philippines', 6677), ('Croatia', 6126), ('UAE', 6089), ('Paraguay', 5294), ('Canada', 5115), ('Cyprus', 4990), ('Uruguay', 4521), ('Costa Rica', 4443), ('Austria', 3234), ('Italy', 2819), ('Portugal', 2245), ('Malaysia', 2145),"
+  },
+  {
+   "step": "history",
+   "seconds": 186,
+   "status": "ok",
+   "note": "history 2026-12-21: 142583 URLs tracked, +2527 new, 8 price changes / enriched 127515 listings; distress changed on 2104"
+  },
+  {
+   "step": "companies",
+   "seconds": 0,
+   "status": "ok",
+   "note": "th_company_lookup: nothing to look up"
+  },
+  {
+   "step": "pressure",
+   "seconds": 47,
+   "status": "ok",
+   "note": "44 TH-J1Z2BC chiang rai $268,528: bank NPA (forced sale); 1708 days on the market; 2% of the area's price per m² / 44 TH-KCNKJP nakhon si thammarat $508,278: bank NPA (forced sale); 1708 days on the market; 5% of the area's price per m²"
+  }
+ ],
+ "alerts": [
+  {
+   "code": "TH-5BER3G",
+   "url": "https://www.propertyhub.in.th/en/listings/ขายที่เขาใหญ่ติดน้ำลำตะคอง-1-ไร่-ใกล้ธนะรัชต์2-5-กม-ที่ริมน้ำสวยมาก-หน้ากว้าง-น้ำไฟพร้อม-ในโครงการ-ปากช่อง-หนองน้ำแดง-ใกล้ธนะรัชต์-มอเตอร์เวย์-m6---6076252",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-5BER3G",
+   "where": "ปากช่อง นครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายที่เขาใหญ่ติดน้ำลำตะคอง 1 ไร่ ใกล้ธนะรัชต์2.5 กม. ที่ริมน้ำสวยมาก หน้ากว้าง น้ำไฟพร้อม ในโครงการ ปากช่อง หนองน้ำแดง ใ",
+   "price": "10000000",
+   "cur": "THB",
+   "usd": 277778,
+   "rai": 1.0,
+   "pressure": 24,
+   "why": [
+    "price cut 16.7%",
+    "213 days on the market"
+   ],
+   "islands": false,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 24",
+    "price cut 16.7%"
+   ]
+  },
+  {
+   "code": "TH-F1T4MA",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-mai-khao-phuket-u81964",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-F1T4MA",
+   "where": "Thalang, Phuket",
+   "name": "Land for sale in Mai Khao, Phuket",
+   "price": "45000000",
+   "cur": "THB",
+   "usd": 1250000,
+   "rai": 6.0,
+   "pressure": 16,
+   "why": [
+    "price cut 8.2%",
+    "47% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false,
+   "change": [
+    "pressure 6 -> 16",
+    "price cut 8.2%"
+   ]
+  },
+  {
+   "code": "TH-3QT9X4",
+   "url": "https://www.teedin108.com/land/view/4138941/",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-3QT9X4",
+   "where": "เมืองนครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายถูกๆที่ดินใจกลางเมืองโคราช 1 ไร่ 1 งาน 69 ต.ร.วๆละ 42,000  ติดถนนสืบศิริ/ร่วมเริงไชย",
+   "price": "23898000",
+   "cur": "THB",
+   "usd": 663833,
+   "rai": 1.25,
+   "pressure": 12,
+   "why": [
+    "urgent-sale wording"
+   ],
+   "islands": false,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-81PHDV",
+   "url": "https://www.teedin108.com/land/view/4138937/",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-81PHDV",
+   "where": "เมืองนครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายถูกๆที่ดินใจกลางเมืองโคราช 1 ไร่ 1 งาน 69 ต.ร.วๆละ 42,000  ติดถนนสืบศิริ/ร่วมเริงไชย",
+   "price": "23898000",
+   "cur": "THB",
+   "usd": 663833,
+   "rai": 1.25,
+   "pressure": 12,
+   "why": [
+    "urgent-sale wording"
+   ],
+   "islands": false,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  },
+  {
+   "code": "TH-9MMGX2",
+   "url": "https://www.teedin108.com/land/view/4138936/",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-9MMGX2",
+   "where": "เมืองนครราชสีมา, Nakhon Ratchasima",
+   "name": "ขายถูกๆที่ดินใจกลางเมืองโคราช 1 ไร่ 1 งาน 69 ต.ร.วๆละ 42,000  ติดถนนสืบศิริ/ร่วมเริงไชย",
+   "price": "23898000",
+   "cur": "THB",
+   "usd": 663833,
+   "rai": 1.25,
+   "pressure": 12,
+   "why": [
+    "urgent-sale wording"
+   ],
+   "islands": false,
+   "price_check": false,
+   "change": [
+    "pressure 0 -> 12"
+   ]
+  }
+ ],
+ "new": [
+  {
+   "code": "TH-JN36NP",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับขายในถลาง-ภูเก็ต-id-1320563---4638298",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-JN36NP",
+   "where": "ถลาง ภูเก็ต, Phuket",
+   "name": "ที่ดินสำหรับขายในถลาง ภูเก็ต (ID 1320563)",
+   "price": "1363000000",
+   "cur": "THB",
+   "usd": 37861111,
+   "rai": 247.88,
+   "pressure": 24,
+   "why": [
+    "842 days on the market",
+    "35% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-E6WAZH",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับปล่อยขาย-22-400-ตารางเมตร-แถว-ใน-หินเหล็กไฟ-id-1385254---4638395",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-E6WAZH",
+   "where": "หัวหิน ประจวบคีรีขันธ์, Prachuap Khiri Khan",
+   "name": "ที่ดินสำหรับปล่อยขาย 22,400 ตารางเมตร แถว ใน หินเหล็กไฟ (ID 1385254)",
+   "price": "22400000",
+   "cur": "THB",
+   "usd": 622222,
+   "rai": 14.0,
+   "pressure": 24,
+   "why": [
+    "842 days on the market",
+    "46% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-1XVMW1",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับปล่อยขาย-21-788-ตารางเมตร-แถว-ใน-พนอม-id-1316532---4638300",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-1XVMW1",
+   "where": "พนม สุราษฎร์ธานี, Surat Thani",
+   "name": "ที่ดินสำหรับปล่อยขาย 21,788 ตารางเมตร แถว ใน พนอม (ID 1316532)",
+   "price": "4500000",
+   "cur": "THB",
+   "usd": 125000,
+   "rai": 13.62,
+   "pressure": 24,
+   "why": [
+    "842 days on the market",
+    "5% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-EVRZCW",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับปล่อยขาย-16-000-ตารางเมตร-แถว-ใน-กุยเหนือ-id-1375775---4638400",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-EVRZCW",
+   "where": "กุยบุรี ประจวบคีรีขันธ์, Prachuap Khiri Khan",
+   "name": "ที่ดินสำหรับปล่อยขาย 16,000 ตารางเมตร แถว ใน กุยเหนือ (ID 1375775)",
+   "price": "18000000",
+   "cur": "THB",
+   "usd": 500000,
+   "rai": 10.0,
+   "pressure": 24,
+   "why": [
+    "842 days on the market",
+    "51% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-5GMCAM",
+   "url": "https://www.propertyhub.in.th/en/listings/ที่ดินสำหรับปล่อยขาย-12-452-ตารางเมตร-แถว-ใน-แม่น้ำ-id-1336912---4638358",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-5GMCAM",
+   "where": "เกาะสมุย สุราษฎร์ธานี, Surat Thani",
+   "name": "ที่ดินสำหรับขาย เมนา̀ม เกาะสมุย สุราษฎร์ธานี (ID 1336912)",
+   "price": "28000000",
+   "cur": "THB",
+   "usd": 777778,
+   "rai": 7.78,
+   "pressure": 24,
+   "why": [
+    "842 days on the market",
+    "53% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  }
+ ],
+ "candidates": [
+  {
+   "code": "TH-TWMWQ8",
+   "url": "https://www.bam.co.th/th/npa/property/48577",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-TWMWQ8",
+   "where": "ชนแดน, Phetchabun",
+   "name": "ที่ดินเปล่า โครงการเพชรบูรณ์ฮิลล์ แอนด์การ์เด้น",
+   "price": "251000",
+   "cur": "THB",
+   "usd": 6972,
+   "rai": 1.99,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-SZD8P0",
+   "url": "https://www.bam.co.th/th/npa/property/48578",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-SZD8P0",
+   "where": "ชนแดน, Phetchabun",
+   "name": "ที่ดินเปล่า โครงการเพชรบูรณ์ฮิลล์ แอนด์การ์เด้น",
+   "price": "254000",
+   "cur": "THB",
+   "usd": 7056,
+   "rai": 2.01,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-2B0D4K",
+   "url": "https://www.bam.co.th/th/npa/property/48579",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-2B0D4K",
+   "where": "ชนแดน, Phetchabun",
+   "name": "ที่ดินเปล่า โครงการเพชรบูรณ์ฮิลล์ แอนด์การ์เด้น",
+   "price": "254000",
+   "cur": "THB",
+   "usd": 7056,
+   "rai": 2.01,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-20HE6Y",
+   "url": "https://www.bam.co.th/th/npa/property/48580",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-20HE6Y",
+   "where": "ชนแดน, Phetchabun",
+   "name": "ที่ดินเปล่า โครงการเพชรบูรณ์ฮิลล์ แอนด์การ์เด้น",
+   "price": "251000",
+   "cur": "THB",
+   "usd": 6972,
+   "rai": 1.99,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-2KW94M",
+   "url": "https://www.bam.co.th/th/npa/property/48581",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-2KW94M",
+   "where": "ชนแดน, Phetchabun",
+   "name": "ที่ดินเปล่า โครงการเพชรบูรณ์ฮิลล์ แอนด์การ์เด้น",
+   "price": "253000",
+   "cur": "THB",
+   "usd": 7028,
+   "rai": 2.01,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-QKHHAD",
+   "url": "https://www.bam.co.th/th/npa/property/48582",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-QKHHAD",
+   "where": "ชนแดน, Phetchabun",
+   "name": "ที่ดินเปล่า โครงการเพชรบูรณ์ฮิลล์ แอนด์การ์เด้น เพชรบูรณ์",
+   "price": "254000",
+   "cur": "THB",
+   "usd": 7056,
+   "rai": 2.01,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-MRDVWE",
+   "url": "https://www.bam.co.th/th/npa/property/48583",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-MRDVWE",
+   "where": "ชนแดน, Phetchabun",
+   "name": "ที่ดินเปล่า โครงการเพชรบูรณ์ฮิลล์ แอนด์การ์เด้น",
+   "price": "248000",
+   "cur": "THB",
+   "usd": 6889,
+   "rai": 1.96,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-A20ZAF",
+   "url": "https://www.bam.co.th/th/npa/property/69553",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-A20ZAF",
+   "where": "คลองหลวง, Pathum Thani",
+   "name": "ที่ดินเปล่า โครงการไพน์เฮิร์ท กอล์ฟ แอนด์ คันทรีคลับ ปทุมธานี",
+   "price": "6253000",
+   "cur": "THB",
+   "usd": 173694,
+   "rai": 0.99,
+   "pressure": 46,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "listed by 2 agencies"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-2HX30A",
+   "url": "https://www.bam.co.th/th/npa/property/141403",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-2HX30A",
+   "where": "หนองหาน, Udon Thani",
+   "name": "ที่ดินเปล่า แปลงสวย อุดรธานี",
+   "price": "49000000",
+   "cur": "THB",
+   "usd": 1361111,
+   "rai": 189.34,
+   "pressure": 44,
+   "why": [
+    "bank NPA (forced sale)",
+    "1095 days on the market",
+    "33% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-J1Z2BC",
+   "url": "https://www.bam.co.th/th/npa/property/34333",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-J1Z2BC",
+   "where": "แม่จัน, Chiang Rai",
+   "name": "ที่ดินเปล่า เชียงราย",
+   "price": "9667000",
+   "cur": "THB",
+   "usd": 268528,
+   "rai": 232.12,
+   "pressure": 44,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "2% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-KCNKJP",
+   "url": "https://www.bam.co.th/th/npa/property/37276",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-KCNKJP",
+   "where": "หัวไทร, Nakhon Si Thammarat",
+   "name": "ที่ดินเปล่า นครศรีธรรมราช",
+   "price": "18298000",
+   "cur": "THB",
+   "usd": 508278,
+   "rai": 217.83,
+   "pressure": 44,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "5% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-J7PNT9",
+   "url": "https://www.bam.co.th/th/npa/property/61335",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-J7PNT9",
+   "where": "วัฒนานคร, Sa Kaeo",
+   "name": "ที่ดินเปล่า วัฒนานคร สระแก้ว",
+   "price": "11583000",
+   "cur": "THB",
+   "usd": 321750,
+   "rai": 153.2,
+   "pressure": 44,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "11% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-7792KY",
+   "url": "https://www.bam.co.th/th/npa/property/66997",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-7792KY",
+   "where": "เขาย้อย, Phetchaburi",
+   "name": "ที่ดินเปล่า 4 แปลง เขาย้อย เพชรบุรี",
+   "price": "32078000",
+   "cur": "THB",
+   "usd": 891056,
+   "rai": 152.75,
+   "pressure": 44,
+   "why": [
+    "bank NPA (forced sale)",
+    "1708 days on the market",
+    "22% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-G71PJ9",
+   "url": "https://www.bam.co.th/th/npa/property/132736",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-G71PJ9",
+   "where": "เมืองอุดรธานี, Udon Thani",
+   "name": "ที่ดินเปล่า อุดรธานี",
+   "price": "14856000",
+   "cur": "THB",
+   "usd": 412667,
+   "rai": 70.74,
+   "pressure": 44,
+   "why": [
+    "bank NPA (forced sale)",
+    "1636 days on the market",
+    "27% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  },
+  {
+   "code": "TH-YJ1BMD",
+   "url": "https://www.bam.co.th/th/npa/property/136044",
+   "app": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-YJ1BMD",
+   "where": "เมืองประจวบคีรีขันธ์, Prachuap Khiri Khan",
+   "name": "ที่ดินเปล่า ประจวบคีรีขันธ์",
+   "price": "26600000",
+   "cur": "THB",
+   "usd": 738889,
+   "rai": 92.01,
+   "pressure": 44,
+   "why": [
+    "bank NPA (forced sale)",
+    "1451 days on the market",
+    "8% of the area's price per m²"
+   ],
+   "islands": false,
+   "price_check": false
+  }
+ ],
+ "thai_listings": 10625
+}
