@@ -34,7 +34,7 @@ import requests
 
 if __package__:
     from . import shards
-    from .scrape_budget import BudgetExpired, interrupt_at, run_budget
+    from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .listings_update import edit_listings
     from .pacific_tax_haven import Blocked, CARRY, Disallowed, PATH, ROOT, sitemap
     from .tax_havens_global_scrape import TimedFetcher
@@ -42,7 +42,7 @@ if __package__:
     from .view_fields import TOWN_PIN
 else:
     import shards
-    from scrape_budget import BudgetExpired, interrupt_at, run_budget
+    from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from listings_update import edit_listings
     from pacific_tax_haven import Blocked, CARRY, Disallowed, PATH, ROOT, sitemap
     from tax_havens_global_scrape import TimedFetcher
@@ -402,8 +402,9 @@ def run(args, kinds, deadline):
         print(json.dumps({k: item.get(k) for k in ("tp", "rg", "a", "usd", "m2", "lat", "lon", "u")}, ensure_ascii=False))
     if not args.dry_run:
         save_skip(args.skip_file, {**skip, **skipped}, today)
-        if found:
-            print("added, updated:", upsert(args.out, list(found.values())))
+        with publication(shards.store_for(args.out)):
+            if found:
+                print("added, updated:", upsert(args.out, list(found.values())))
     # A short run may see only rentals, removed ads or towns awaiting a pin.
     # Keep a real block or an unsuccessful crawl with detail errors visible.
     return int(blocked or (bool(failures) and not found))

@@ -59,13 +59,13 @@ from bs4 import BeautifulSoup
 
 if __package__:
     from .pacific_tax_haven import CHALLENGE
-    from .scrape_budget import BudgetExpired, interrupt_at, run_budget
+    from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
     from . import shards
 else:
     from pacific_tax_haven import CHALLENGE
-    from scrape_budget import BudgetExpired, interrupt_at, run_budget
+    from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from listings_update import edit_listings
     from view_fields import VIEW_CARRY
     import shards
@@ -498,7 +498,7 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
             new.setdefault(u, r)
     fresh = dedupe(new.values())
     fresh_urls = {r["u"] for r in fresh}
-    with edit_listings(PATH, countries) as d:
+    with publication(store), edit_listings(PATH, countries) as d:
         held_n = sum(1 for r in d if owner(r))
         protected = []
         for r in d:

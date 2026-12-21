@@ -21,11 +21,11 @@ from urllib.parse import unquote, urljoin, urlsplit
 import requests
 
 if __package__:
-    from .scrape_budget import BudgetExpired, interrupt_at, run_budget
+    from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .country_stats import FX_USD
     from . import pacific_tax_haven as pacific, shards
 else:
-    from scrape_budget import BudgetExpired, interrupt_at, run_budget
+    from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from country_stats import FX_USD
     import pacific_tax_haven as pacific
     import shards
@@ -388,9 +388,9 @@ def dedupe(rows):
 def upsert(fresh, store=shards.STORE):
     """Merge under the store lock, preserving enrichment and all unrelated rows."""
     countries = {row["cf"] for row in fresh}
-    if not countries:
-        return 0
-    with store.locked():
+    with publication(store), store.locked():
+        if not countries:
+            return 0
         # The store also supports a pre-migration file or a directly edited
         # mirror. Read that snapshot once and carry its other countries forward.
         before = store.fingerprint()

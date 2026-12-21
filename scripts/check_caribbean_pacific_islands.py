@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup  # noqa: E402
 
 import caribbean_pacific_islands as c  # noqa: E402
 import shards  # noqa: E402
+from scrape_budget import RunDeadline  # noqa: E402
 from pacific_tax_haven import Blocked, CutShort  # noqa: E402
 
 FX = Path(__file__).resolve().parent / "fixtures" / "caribpac"
@@ -591,8 +592,8 @@ class Crawl(unittest.TestCase):
             path.write_text("[]")
             args = ["--countries", "lc", "--portals", "remax-caribbean", "--max-minutes", "0.02",
                     "--cache", str(Path(tmp) / "cache.json"), "--listings", str(path)]
-            with patch.object(c, "upsert", side_effect=lambda *a, **kw: time.sleep(5)):
-                self.assertEqual(c.main(args), 0)
+            with patch.object(c, "upsert", side_effect=RunDeadline("interrupted")), self.assertRaises(RunDeadline):
+                c.main(args)
             self.assertEqual(path.read_text(), "[]")
             with patch("subprocess.run"):
                 self.assertEqual(c.main(args), 0)

@@ -49,14 +49,14 @@ import requests
 
 if __package__:
     from . import shards
-    from .scrape_budget import BudgetExpired, RunDeadline, interrupt_at, run_budget
+    from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, area_m2, blurb, for_sale, jsonld, sitemap, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
-    from scrape_budget import BudgetExpired, RunDeadline, interrupt_at, run_budget
+    from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, area_m2, blurb, for_sale, jsonld, sitemap, text)
@@ -1431,15 +1431,10 @@ def run(a, want, portals, deadline):
         write_json(a.cache, cache, separators=(",", ":"))
         fresh = {k: fresh[k] for k in ok}
         touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
-        try:
+        with publication(shards.store_for(a.listings)):
             merged = upsert(a.listings, fresh, touched, today)
-        except RunDeadline:
-            if not kept:
-                raise
-            log("caribbean-pacific-islands: publication deadline reached, partial rows saved in cache for replay")
-            return 0
     except (OSError, ValueError, RuntimeError, shards.StaleInventory) as e:
-        log(f"caribbean-pacific-islands: {e.__class__.__name__}: {e} - {a.listings} left unchanged")
+        log(f"caribbean-pacific-islands: {e.__class__.__name__}: {e} while publishing {a.listings}")
         return 1
     log("caribbean-pacific-islands: merged " + "; ".join(f"{SOURCES[k][1]} {dict(n)}" for k, n in merged.items()))
     return 0 if ok else 1
