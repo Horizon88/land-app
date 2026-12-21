@@ -145,7 +145,7 @@ class ItalyTest(unittest.TestCase):
         self.write([held])
         towns = {TOWN_A: (chalets(TOWN_A, ids), 17), TOWN_B: (chalets(TOWN_B, [20]), 1)}
         site = Site(towns)
-        with patch.object(it.time, "time", side_effect=[0, 0, 1, 601]):
+        with patch.object(it.time, "monotonic", side_effect=[0, 0, 1, 601]):
             mine, _ = self.run_site(site, budget_minutes=10)
         self.assertEqual(set(mine), {URL + str(i) for i in range(1, 16)})
         self.assertEqual(mine[held["u"]], held)
@@ -281,7 +281,7 @@ class ItalyTest(unittest.TestCase):
                  t["zz-unvisited"]: (chalets(t["zz-unvisited"], [1]), 1)}
         pages = {(t["castellamonte"], 3): search(t["castellamonte"], chalets(t["castellamonte"], [1]), 23, 1, 2),
                  (t["turin"], 4): search(t["turin"], chalets(t["turin"], [299]), 58, 1, 5)}
-        with patch.object(it.time, "time", side_effect=[0, 0, 1, 2, 3, 601]):
+        with patch.object(it.time, "monotonic", side_effect=[0, 0, 1, 2, 3, 601]):
             mine, _ = self.run_site(Site(towns, pages=pages), budget_minutes=10)
         count = lambda n: sum(1 for u in mine if f"/{n}/" in u)
         self.assertEqual((count("castellamonte"), count("cuorgne"), count("turin")), (24, 14, 37))
@@ -353,7 +353,7 @@ class ItalyTest(unittest.TestCase):
         self.assertEqual(cursor.read_text(), "1")         # wrapped: two, then belluno
         # an exhausted budget rewinds the cursor to the unfinished province
         cursor.write_text("0")
-        with patch.object(it.time, "time", side_effect=[0] + [10_000] * 10):
+        with patch.object(it.time, "monotonic", side_effect=[0] + [10_000] * 10):
             with self.assertRaises(SystemExit):
                 self.run_site(Site(towns), searches, max_searches=1, budget_minutes=1, cursor=cursor)
         self.assertEqual(cursor.read_text(), "0")
@@ -363,7 +363,7 @@ class ItalyTest(unittest.TestCase):
         towns = {TOWN_A: (chalets(TOWN_A, [1]), 1), TOWN_B: (chalets(TOWN_B, [2]), 1)}
         self.write([held])
         site = Site(towns)
-        with patch.object(it.time, "time", side_effect=[0, 0, 1, 601]):
+        with patch.object(it.time, "monotonic", side_effect=[0, 0, 1, 601]):
             mine, _ = self.run_site(site, budget_minutes=10)
         self.assertEqual(set(mine), {URL + "1", held["u"]})
         self.assertEqual(mine[held["u"]], held)
@@ -371,7 +371,7 @@ class ItalyTest(unittest.TestCase):
 
         # A late budget stop cannot turn a failed search into success.
         towns[f"{PROV}/gamma"] = (chalets("gamma", [3]), 1)
-        with patch.object(it.time, "time", side_effect=[0, 0, 1, 2, 601]):
+        with patch.object(it.time, "monotonic", side_effect=[0, 0, 1, 2, 601]):
             mine, _ = self.run_site(Site(towns, fail={TOWN_B}), budget_minutes=10, code=2)
         self.assertEqual(mine[held["u"]], held)
 
@@ -427,7 +427,7 @@ class ItalyTest(unittest.TestCase):
         now = [0]
         def sleep(seconds):
             now[0] += seconds
-        with patch.object(it.time, "time", side_effect=lambda: now[0]), patch.object(it.time, "sleep", side_effect=sleep) as delay, \
+        with patch.object(it.time, "monotonic", side_effect=lambda: now[0]), patch.object(it.time, "sleep", side_effect=sleep) as delay, \
                 patch.object(it.SESSION, "get", side_effect=it.requests.Timeout()) as request:
             with self.assertRaises(it.BudgetExpired): it.get(URL, deadline=2)
             delay.assert_not_called()
@@ -439,6 +439,23 @@ class ItalyTest(unittest.TestCase):
             delay.side_effect = lambda seconds: now.__setitem__(0, 20)
             with self.assertRaises(it.BudgetExpired): it.get(URL, deadline=19)
             self.assertEqual(request.call_count, 2)
+
+    def test_only_italian_rows_reach_distance_enrichment(self):
+        store = it.shards.Store(self.dir)
+        other = dict(cf="Japan", u="other", coast_km=1)
+        store.save([other, dict(self.other, cf="Italy")])
+        site = Site({TOWN_A: (chalets(TOWN_A, [1]), 1)})
+
+        def enrich(cmd, check):
+            rows = json.loads(Path(cmd[-1]).read_text())
+            self.assertEqual([r["cf"] for r in rows], ["Italy", "Italy"])
+
+        with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV], get=site.get), \
+                patch.object(it.subprocess, "run", side_effect=enrich) as run:
+            it.main(budget_minutes=1)
+        run.assert_called_once()
+        self.assertEqual(store.load({"Japan"}), [other])
+        self.assertEqual({r["u"] for r in store.load({"Italy"})}, {"other", URL + "1"})
 
     def test_rotation_detail_failure_keeps_held_row_and_other_details(self):
         held = old_row(TOWN_A, 1, lp="1")
@@ -458,10 +475,10 @@ class ItalyTest(unittest.TestCase):
             if kw.get("detail"): raise it.BudgetExpired()
             return real(url, **kw)
         site.get = expire
-        with patch.object(it.time, "time", return_value=100):
+        with patch.object(it.time, "monotonic", return_value=100):
             self.run_site(site, searches=[PROV, "properties/veneto/other"], budget_minutes=1,
                           max_searches=2, cursor=cursor, code=2)
-        self.assertEqual(calls, [(f"{it.BASE}/{PROV}", 160), (f"{it.BASE}/{TOWN_A}", 160), (URL + "1", 160)])
+        self.assertEqual(calls, [(f"{it.BASE}/{PROV}", 140), (f"{it.BASE}/{TOWN_A}", 140), (URL + "1", 140)])
         self.assertEqual(cursor.read_text(), "0")
 
     def test_detail_types_and_currency(self):
@@ -632,7 +649,7 @@ class Sweep(unittest.TestCase):
                 now[0] = 60
             return page
         site.get = expire
-        with patch.object(it.time, "time", side_effect=lambda: now[0]):
+        with patch.object(it.time, "monotonic", side_effect=lambda: now[0]):
             mine, _ = self.run_site(site, sweep_minutes=5, budget_minutes=1, max_searches=1, cursor=cursor)
         self.assertIn(f"{it.BASE}/{SWEEP_TOWN}/id/900", mine)
         self.assertTrue(site.calls[-1].endswith("/id/900"))
@@ -647,10 +664,10 @@ class Sweep(unittest.TestCase):
             if url.endswith("/id/900"): raise it.BudgetExpired
             return real(url, **kw)
         site.get = expire
-        with patch.object(it.time, "time", return_value=100):
+        with patch.object(it.time, "monotonic", return_value=100):
             mine, _ = self.run_site(site, sweep_minutes=1, budget_minutes=5)
         self.assertEqual(set(mine), {URL + "1"})
-        self.assertEqual(deadlines, [160] * 5 + [400] * 3)
+        self.assertEqual(deadlines, [160] * 5 + [380] * 3)
 
     def test_sweep_off_by_default_and_within_budget(self):
         site = self.site()
@@ -658,7 +675,7 @@ class Sweep(unittest.TestCase):
         self.assertFalse(any("/lands/" in c for c in site.calls))
         self.write([])
         site = self.site()
-        with patch.object(it.time, "time", side_effect=[0] + [10 ** 6] * 50):   # budget gone at once
+        with patch.object(it.time, "monotonic", side_effect=[0] + [10 ** 6] * 50):   # budget gone at once
             mine, _ = self.run_site(site, sweep_minutes=5, budget_minutes=1, code=2)
         self.assertEqual(set(mine), set())                                 # the province was skipped as well
         self.assertEqual(site.calls, [])

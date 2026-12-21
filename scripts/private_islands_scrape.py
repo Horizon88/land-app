@@ -21,9 +21,11 @@ from urllib.parse import unquote, urljoin, urlsplit
 import requests
 
 if __package__:
+    from .scrape_budget import BudgetExpired, interrupt_at, run_budget
     from .country_stats import FX_USD
     from . import pacific_tax_haven as pacific, shards
 else:
+    from scrape_budget import BudgetExpired, interrupt_at, run_budget
     from country_stats import FX_USD
     import pacific_tax_haven as pacific
     import shards
@@ -389,12 +391,18 @@ def upsert(fresh, store=shards.STORE):
     if not countries:
         return 0
     with store.locked():
-        if store.source() != "shards":
-            raise shards.StaleInventory("expected a current shard manifest")
+        # The store also supports a pre-migration file or a directly edited
+        # mirror. Read that snapshot once and carry its other countries forward.
         before = store.fingerprint()
-        rows = store.load(countries)
-        by_url = {row.get("u"): row for row in rows}
-        known = {key(row): row["source"] for row in rows if row.get("source") in SOURCES.values()}
+        legacy = store.source() == "legacy"
+        rows = store.load(None if legacy else countries)
+        if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
+            raise ValueError("expected a listings array")
+        if legacy and not rows and (store.manifest() or {}).get("total"):
+            raise ValueError("empty mirror of a nonempty inventory")
+        by_url = {row.get("u"): row for row in rows if row.get("cf") in countries}
+        known = {key(row): row["source"] for row in rows
+                 if row.get("cf") in countries and row.get("name") and row.get("source") in SOURCES.values()}
         changed = set()
         for row in fresh:
             old = by_url.get(row["u"])
@@ -415,7 +423,7 @@ def upsert(fresh, store=shards.STORE):
                 for field in ("lat", "lon", "loc_approx", "loc_src"):
                     update.pop(field, None)
             update["perks"] = row["perks"] + [
-                p for p in old.get("perks", []) if p not in ("Freehold", "Leasehold") and p not in row["perks"]]
+                p for p in (old.get("perks") or []) if p not in ("Freehold", "Leasehold") and p not in row["perks"]]
             if old != {**old, **update}:
                 old.update(update)
                 known[key(row)] = row["source"]
@@ -423,19 +431,23 @@ def upsert(fresh, store=shards.STORE):
         if changed:
             if store.fingerprint() != before:
                 raise shards.StaleInventory("inventory changed during private island merge")
-            store.save([row for row in rows if row["cf"] in changed], changed, refresh_mirror=False)
+            if legacy:
+                store.save(rows)
+            else:
+                store.save([row for row in rows if row["cf"] in changed], changed, refresh_mirror=False)
         return len(changed)
 
 
 def crawl(origin, limit, countries, deadline=None):
-    """deadline: time.monotonic() value after which no further request is sent."""
+    """Share one monotonic deadline across discovery, redirects and details."""
     fetch = Fetcher()
     fetch.deadline = deadline
     rows = []
     urls = {}
     checked = 0
     try:
-        urls = dict.fromkeys(discover(origin, fetch))
+        with interrupt_at(deadline):
+            urls = dict.fromkeys(discover(origin, fetch))
         # Old PIO links frequently redirect to the worldwide index.
         candidates = reversed(urls) if origin == PIO else iter(urls)
         for url in candidates:
@@ -450,12 +462,15 @@ def crawl(origin, limit, countries, deadline=None):
             if checked % 50 == 0:
                 print(f"{origin}: checking detail {checked}, retained {len(rows)}", file=sys.stderr)
             try:
-                row = parse(fetch.get(url), url)
+                with interrupt_at(deadline):
+                    row = parse(fetch.get(url), url)
             except (pacific.Disallowed, requests.RequestException) as exc:
                 print(url, exc, file=sys.stderr)
                 continue
             if row:
                 rows.append(row)
+    except BudgetExpired:
+        print(f"{origin}: time budget reached", file=sys.stderr)
     except (pacific.Blocked, requests.RequestException, ValueError) as exc:
         print(f"{origin} stopped: {exc}", file=sys.stderr)
     print(f"{SOURCES[origin]}: discovered {len(urls)}, checked {checked}, retained {len(rows)}, "
@@ -474,7 +489,14 @@ def main():
         parser.error("--limit must be positive")
     if not 0 < args.max_minutes < math.inf:  # also rejects NaN
         parser.error("--max-minutes must be positive and finite")
-    deadline = time.monotonic() + 60 * args.max_minutes
+    with run_budget(args.max_minutes, reserve=2 if args.dry_run else 20) as (_, deadline):
+        try:
+            run(args, deadline)
+        except (shards.StaleInventory, OSError, ValueError) as exc:
+            raise SystemExit(f"Private islands: {exc}") from exc
+
+
+def run(args, deadline):
     rows = [row for origin in (VLADI, PIO) for row in crawl(origin, args.limit, args.country, deadline)]
     fresh = list(dedupe(rows))
     counts = Counter(row["cf"] for row in fresh)
@@ -484,7 +506,12 @@ def main():
     print(f"Total: {len(fresh)}, Available {sum(available.values())}")
     if not args.dry_run:
         # Let existing URL ownership decide which portal to refresh on a duplicate.
-        print(f"Updated {upsert(rows)} countries")
+        try:
+            updated = upsert(rows)
+        except shards.StaleInventory:
+            # An unlocked writer raced the merge. Re-read once under a new lock.
+            updated = upsert(rows)
+        print(f"Updated {updated} countries")
 
 
 if __name__ == "__main__":

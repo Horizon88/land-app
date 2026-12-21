@@ -1,6 +1,8 @@
 """Offline excerpts and isolated, real country shards."""
 import contextlib
 import io
+import json
+import os
 from pathlib import Path
 import runpy
 import shutil
@@ -208,7 +210,7 @@ class Details(unittest.TestCase):
                 patch.object(islands.time, "monotonic", return_value=100.0), \
                 patch.object(sys, "argv", ["s", "--dry-run", "--max-minutes", "1.5"]):
             islands.main()
-        self.assertEqual([call.args[3] for call in crawl.call_args_list], [190.0, 190.0])
+        self.assertEqual([call.args[3] for call in crawl.call_args_list], [188.0, 188.0])
 
     def test_deadline_stops_crawl(self):
         fetch = Mock(stats={})
@@ -219,6 +221,14 @@ class Details(unittest.TestCase):
             self.assertEqual(fetch.deadline, 0)
             fetch.get.return_value = fixture("villingilivaru")
             self.assertEqual(len(islands.crawl(islands.PIO, None, None, deadline=islands.time.monotonic() + 60)), 1)
+
+    def test_detail_deadline_retains_previous_results(self):
+        fetch = Mock(stats={})
+        fetch.get.side_effect = [fixture("villingilivaru"), islands.BudgetExpired()]
+        with patch.object(islands, "Fetcher", return_value=fetch), patch("sys.stderr"), patch("sys.stdout"), \
+                patch.object(islands, "discover", return_value=[ST_JOHNS, MALDIVES]):
+            rows = islands.crawl(islands.PIO, None, None, islands.time.monotonic() + 60)
+        self.assertEqual([row["u"] for row in rows], [MALDIVES])
 
     def test_dry_run(self):
         with patch.object(islands, "crawl", return_value=[islands.parse(fixture("vladi"), GREECE)]), \
@@ -305,6 +315,52 @@ class Publication(unittest.TestCase):
         self.store.save(list(rows.values()) + [dict(poa, u="x", rb="src:other", source="other")])
         self.clean()
         self.assertNotIn("x", {row["u"] for row in self.store.load()})
+
+    def test_legacy_and_directly_edited_mirror_preserve_unrelated_rows(self):
+        for store in (islands.shards.Store(self.root), self.store):
+            with self.subTest(docs=store.docs):
+                edited = [dict(self.other, usd=99), {"cf": "Italy", "u": "edited"}]
+                store.legacy.write_text(json.dumps(edited))
+                if store.manifest_path.exists():
+                    stamp = store.manifest_path.stat().st_mtime_ns + 1000000
+                    os.utime(store.legacy, ns=(stamp, stamp))
+                self.assertEqual(store.source(), "legacy")
+                self.assertEqual(islands.upsert([self.row], store), 1)
+                self.assertEqual(store.source(), "shards")
+                rows = store.load()
+                self.assertIn(edited[0], rows)
+                self.assertIn(edited[1], rows)
+                self.assertEqual({r["u"] for r in rows}, {"other", "edited", GREECE})
+
+    def test_empty_edited_mirror_cannot_replace_nonempty_shards(self):
+        before = self.store.manifest_path.read_bytes()
+        self.store.legacy.write_text("[]")
+        stamp = self.store.manifest_path.stat().st_mtime_ns + 1000000
+        os.utime(self.store.legacy, ns=(stamp, stamp))
+        with self.assertRaises(ValueError):
+            islands.upsert([self.row], self.store)
+        self.assertEqual(self.store.manifest_path.read_bytes(), before)
+
+    def test_retry_reloads_inventory_without_repeating_crawl(self):
+        original = self.store.fingerprint
+        newer = dict(self.other, usd=77)
+        calls = []
+
+        def changed():
+            calls.append(1)
+            if len(calls) == 2:
+                self.store.save([newer], {"Greece"})
+            return original()
+
+        upsert = islands.upsert
+        with patch.object(self.store, "fingerprint", side_effect=changed), \
+                patch.object(islands, "upsert", side_effect=lambda rows: upsert(rows, self.store)), \
+                patch.object(islands, "crawl", side_effect=[[self.row], []]) as crawl, \
+                patch.object(sys, "argv", ["script"]), patch("sys.stdout"):
+            islands.main()
+        self.assertEqual(crawl.call_count, 2)
+        self.assertEqual(len(calls), 4)
+        self.assertIn(newer, self.store.load({"Greece"}))
 
     def test_stale_inventory(self):
         with patch.object(self.store, "fingerprint", side_effect=["before", "after"]):

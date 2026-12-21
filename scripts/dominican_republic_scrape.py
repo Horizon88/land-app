@@ -34,6 +34,7 @@ import requests
 
 if __package__:
     from . import shards
+    from .scrape_budget import BudgetExpired, interrupt_at, run_budget
     from .listings_update import edit_listings
     from .pacific_tax_haven import Blocked, CARRY, Disallowed, PATH, ROOT, sitemap
     from .tax_havens_global_scrape import TimedFetcher
@@ -41,6 +42,7 @@ if __package__:
     from .view_fields import TOWN_PIN
 else:
     import shards
+    from scrape_budget import BudgetExpired, interrupt_at, run_budget
     from listings_update import edit_listings
     from pacific_tax_haven import Blocked, CARRY, Disallowed, PATH, ROOT, sitemap
     from tax_havens_global_scrape import TimedFetcher
@@ -210,21 +212,22 @@ def locate(geo, item, city):
     return False
 
 
-def crawl(queue, limit, fetch, geo, today):
+def crawl(queue, limit, fetch, geo, today, deadline=None):
     """Fetch detail pages in queue order. Returns {url: row}, {id: skip entry}, failed URLs and whether blocked."""
     found, skipped, failures, unpinned, fetched, blocked = {}, {}, [], 0, 0, False
     for kind, ad_id, url in queue:
         if limit is not None and len(found) >= limit:
             break
         try:
-            data = fetch.get_bytes(url)
+            with interrupt_at(deadline):
+                data = fetch.get_bytes(url)
             if data is None:
                 skipped[str(ad_id)] = dict(why="gone", date=today)
                 continue
             ad = parse(data.decode("utf-8", "replace"), ad_id)
             if ad:
                 ad["u"] = url   # the sitemap form: unlike the canonical, it survives a venta -> venta y alquiler edit
-        except TimeoutError:
+        except (TimeoutError, BudgetExpired):
             print("Crawl deadline reached")
             break
         except Disallowed as exc:
@@ -247,11 +250,18 @@ def crawl(queue, limit, fetch, geo, today):
         item = row(kind, ad) if ad else None
         if item is None:
             skipped[str(ad_id)] = dict(why="not for sale" if ad is None else "unusable", date=today)
-        elif locate(geo, item, ad["city"]):
-            item["last_seen"] = today
-            found[item["u"]] = item
         else:
-            unpinned += 1
+            try:
+                with interrupt_at(deadline):
+                    pinned = locate(geo, item, ad["city"])
+            except BudgetExpired:
+                print("Crawl deadline reached during geocoding")
+                break
+            if pinned:
+                item["last_seen"] = today
+                found[item["u"]] = item
+            else:
+                unpinned += 1
         if fetched % 25 == 0:
             print(f"{fetched} ads read, {len(found)} rows, {len(skipped)} skipped, {unpinned} unpinned", flush=True)
     print(f"{fetched} ads read, {len(found)} rows, {len(skipped)} skipped, {unpinned} unpinned, "
@@ -363,11 +373,20 @@ def main():
     if (not 0 < args.max_minutes < math.inf or (args.limit is not None and args.limit < 1)
             or args.geocode_lookups < 0 or args.refresh_days < 0):
         ap.error("bounds must be positive and finite")
+    with run_budget(args.max_minutes, reserve=2 if args.dry_run else 20) as (_, deadline):
+        return run(args, kinds, deadline)
+
+
+def run(args, kinds, deadline):
     today = datetime.date.today().isoformat()
-    fetch = TimedFetcher(time.monotonic() + 60 * args.max_minutes)
-    geo = Geocoder(lookups=args.geocode_lookups, deadline=time.time() + 60 * args.max_minutes, log=print)
+    fetch = TimedFetcher(deadline)
+    geo = Geocoder(lookups=args.geocode_lookups, deadline=deadline, clock=time.monotonic, log=print)
     try:
-        listed = ads(fetch.get_bytes(SITEMAP))
+        with interrupt_at(deadline):
+            listed = ads(fetch.get_bytes(SITEMAP))
+    except BudgetExpired:
+        print(f"{SITEMAP} stopped: crawl deadline reached")
+        return 1
     except (TimeoutError, Blocked, requests.RequestException, ValueError) as exc:
         print(f"{SITEMAP} stopped: {exc}")
         return 1
@@ -375,7 +394,7 @@ def main():
     queue = plan(listed, kinds, known_ads(args.out), skip, today, args.refresh_days)
     print(f"{len(listed)} ads in the sitemap, {len(queue)} to read")
     try:
-        found, skipped, failures, blocked = crawl(queue, args.limit, fetch, geo, today)
+        found, skipped, failures, blocked = crawl(queue, args.limit, fetch, geo, today, deadline)
     finally:
         geo.save()
     print("HTTP statuses:", dict(fetch.stats), f"geocode requests: {geo.requests}")
@@ -385,7 +404,9 @@ def main():
         save_skip(args.skip_file, {**skip, **skipped}, today)
         if found:
             print("added, updated:", upsert(args.out, list(found.values())))
-    return int(blocked or (bool(queue) and not found))   # nothing left to read is a clean run
+    # A short run may see only rentals, removed ads or towns awaiting a pin.
+    # Keep a real block or an unsuccessful crawl with detail errors visible.
+    return int(blocked or (bool(failures) and not found))
 
 
 if __name__ == "__main__":
