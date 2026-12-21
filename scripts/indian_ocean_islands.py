@@ -572,7 +572,7 @@ def unavailable(status, title):
     return gone((status,), (title,)) or SOLD.search(title_without_sale_terms(title))
 
 
-def seeff_page(soup, url, card=None, expected=()):
+def seeff_page(soup, url, card=None, expected=(), final_url=None):
     body = soup.find("body")
     if not body or "single-property" not in (body.get("class") or []):
         return "not a listing"
@@ -580,7 +580,7 @@ def seeff_page(soup, url, card=None, expected=()):
     ref = seeff_reference(soup, ld)
     if ld.get("identifier") and str(ref) != str(ld["identifier"]):
         return "conflicting identity"
-    if not detail_matches(soup, url, ref, expected):
+    if not detail_matches(soup, url, ref, expected, final_url):
         return "conflicting identity"
     offer, about = ld.get("offers") or {}, ld.get("about") or {}
     box = soup.select_one(".property-price-holder")
@@ -595,6 +595,9 @@ def seeff_page(soup, url, card=None, expected=()):
     visible = text(box.select_one("#originalpricevalue")) if box else ""
     if availability != "InStock" or not visible:
         return "unknown offer"
+    # JSON-LD may repeat a unit price or minimum verbatim. Require an unqualified heading.
+    if text(box.select_one(".price-title")).casefold() != "price":
+        return "no price"
     fields = {}
     for el in soup.select(".property-main-features-wrapper-inner > div"):
         k, v = el.select_one(".property-main-feature-title"), el.select_one(".property-main-feature-value")
@@ -872,13 +875,16 @@ def reconcile_aliases(key, cache):
         # then lastmod breaks ties between active details without relying on sitemap order.
         latest = max(urls, key=lambda u: (cache[u].get("at", ""), cache[u].get("verified_ns", 0),
                                           "why" in cache[u], cache[u].get("lm") or "", u))
-        evidence = cache[latest]
+        evidence = {k: v for k, v in cache[latest].items() if k in ("why", "at", "verified_ns", "source_id")}
         for u in urls:
             if "why" in evidence:
-                cache[u] = dict(evidence, lm=cache[u].get("lm"))
-            elif key == "seeff" and "why" in cache[u]:
-                # A later confirmed relisting leaves the old withdrawal local to its URL.
-                cache[u].pop("source_id", None)
+                # Share the withdrawal, keeping sitemap changes and retry order local to each URL.
+                local = {k: v for k, v in cache[u].items() if k in ("lm", "attempt")}
+                cache[u] = {**evidence, **local}
+            elif "why" in cache[u]:
+                # Keep the refresh schedule, but never revive a superseded withdrawal
+                # if the newer slug disappears. Pam Golding IDs are implicit in the URL.
+                cache[u] = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt")}
             else:
                 preferred[u] = latest
     return preferred
@@ -951,19 +957,21 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
                 c = "gone (404)"
             elif key == "seeff":
                 expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
-                c = page_fn(soup, u, card, expected=[seeff_stored_ref(u, v) for v in expected])
+                c = page_fn(soup, u, card, expected=[seeff_stored_ref(u, v) for v in expected],
+                            final_url=getattr(f, "final_url", u))
             else:
                 c = page_fn(soup, target, card)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
             rep["errors"] += 1
             log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
-        if not isinstance(c, dict) and c not in REMOVALS and "c" in cache[u]:
+        if not isinstance(c, dict) and c not in REMOVALS and ("c" in cache[u] or c == "conflicting identity"):
             rep[c] += 1
             continue  # Retry the inconclusive refresh without losing the last good detail.
+        attempt = cache[u]["attempt"]
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
         if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
-            cache[u]["verified_ns"] = verified_ns
+            cache[u].update(verified_ns=verified_ns, attempt=attempt)
         if key == "pamgolding" and soup is None:
             cache[u]["target"] = target
             dead_targets.add(target)

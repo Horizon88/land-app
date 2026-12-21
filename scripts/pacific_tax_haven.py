@@ -230,14 +230,22 @@ class ListingHistory:
         return self.retired
 
 
-def detail_matches(soup, url, ref, expected):
+def detail_matches(soup, url, ref, expected, final_url=None):
     """A known ID can confirm a changed slug. A conflicting ID always overrides a matching URL."""
     known = {str(v) for v in expected if v}
     if known and known != {str(ref)}:
         return False
     requested = urlparse(url)
-    for tag in soup.select('link[rel~="canonical"][href], meta[property="og:url"][content]'):
-        target = urlparse(urljoin(url, (tag.get("href") or tag.get("content") or "").strip()))
+    # A redirect is evidence even if the destination omits all canonical tags.
+    targets = []
+    if final_url and final_url != url:
+        if not known:
+            return False
+        targets.append(final_url)
+    for tag in soup.select('link[rel~="canonical" i][href], meta[property="og:url" i][content]'):
+        targets.append(urljoin(final_url or url, (tag.get("href") or tag.get("content") or "").strip()))
+    for link in targets:
+        target = urlparse(link)
         if target.netloc != requested.netloc:
             return False
         old, new = requested.path.rstrip("/"), target.path.rstrip("/")
@@ -300,7 +308,8 @@ def area_m2(s):
 NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|rented|leased|for lease|"
                           r"alquiler|alquila|per month|monthly)\b|/\s*month", re.I)
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
-NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|for rent|for lease|alquiler|se alquila|per month)\b|"
+NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sale|withdrawn|to let|"
+                                r"for rent|for lease|alquiler|se alquila|per month)\b|"
                                 r"/\s*month|^\W*rental\b", re.I)
 # These describe what a buyer receives. Keep independent status markers in the same title.
 SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
@@ -311,7 +320,7 @@ def title_without_sale_terms(title):
 
 
 def status_text(label):
-    """Normalize separators in status labels without changing titles or price units like /month."""
+    """Normalize status separators while keeping price units like /month intact."""
     return re.sub(r"[\s_\u2010-\u2015\u2212-]+", " ", label or "").strip()
 
 
@@ -319,7 +328,7 @@ def for_sale(status=(), titles=()):
     """False for rentals and sold / under-contract listings. Status / type fields are matched broadly, titles
     only on explicit phrases; descriptions are never checked ('sold unfurnished' is fine there)."""
     return not (any(NOT_FOR_SALE.search(s or "") for s in status) or
-                any(NOT_FOR_SALE_TITLE.search(title_without_sale_terms(s)) for s in titles))
+                any(NOT_FOR_SALE_TITLE.search(title_without_sale_terms(status_text(s))) for s in titles))
 
 
 # Additional explicit status labels used by the St. Lucia and Mauritius portals.

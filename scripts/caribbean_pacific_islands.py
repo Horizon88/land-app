@@ -1249,10 +1249,10 @@ def paradise_fields(soup):
     return fields
 
 
-def paradise_page(soup, url, expected=(), fields=None):
+def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     if fields is None: fields = paradise_fields(soup)
     if not re.fullmatch(r"[1-9]\d*", fields.get("Property ID", "")): return "not a listing"
-    if not detail_matches(soup, url, fields["Property ID"], expected): return "conflicting identity"
+    if not detail_matches(soup, url, fields["Property ID"], expected, final_url): return "conflicting identity"
     og = soup.select_one('meta[property="og:title"]')
     title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
     status, kind = fields.get("Status", ""), "; ".join(filter(None, (fields.get("Type"), fields.get("Pro. Style"))))
@@ -1705,7 +1705,7 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
             elif key == "paradise-lc":
                 expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
                 fields = paradise_fields(soup)
-                raw = page_fn(soup, u, expected=expected, fields=fields)
+                raw = page_fn(soup, u, expected=expected, fields=fields, final_url=getattr(f, "final_url", u))
             elif key == "ghg-lc":
                 raw = page_fn(soup, u, final_url=getattr(f, "final_url", u))
             else:

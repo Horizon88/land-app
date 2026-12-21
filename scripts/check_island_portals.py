@@ -608,6 +608,23 @@ class StLuciaCrawl(unittest.TestCase):
                                  [(new, "956", 88, "2025-12-01")])
                 self.assertEqual(set(cache[key]), {new})
 
+    def test_st_lucia_explicit_non_sale_titles_override_active_status(self):
+        for marker in ("NOT FOR SALE", "WITHDRAWN", "TO LET", "UNDER OFFER", "Under–Offer",
+                       "Sold fully furnished - WITHDRAWN"):
+            lot = records()[1]
+            lot["title"]["rendered"] = marker + " - " + lot["title"]["rendered"]
+            page = soup("pp_land.html")
+            title = page.select_one('meta[property="og:title"]')
+            title["content"] = marker + " - " + title["content"]
+            for key, f in (("ghg-lc", ghg_site([lot])), ("paradise-lc", paradise_site(page.encode()))):
+                with self.subTest(key=key, marker=marker):
+                    _, rows, cache = refresh(key, f, [])
+                    self.assertEqual([r["u"] for r in rows], [])
+                    if key == "ghg-lc":
+                        self.assertNotIn(GHG_LOT, f.fetched)
+                    else:
+                        self.assertEqual(cache[PP_LAND]["why"], "not for sale")
+
     def test_sale_terms_in_st_lucia_titles_keep_active_rows(self):
         lot = records()[1]
         lot["title"]["rendered"] += " - Sold as is"
@@ -1104,6 +1121,38 @@ class RealFetcher(unittest.TestCase):
                 self.assertEqual({r["u"] for r in rows}, {r["u"] for r in held})
                 self.assertEqual(set(cache), {r["u"] for r in held})
 
+    def test_successful_redirect_without_metadata_needs_an_independent_id(self):
+        new = PP_LAND + "-new"
+        land, house = paradise("pp_land.html", PP_LAND), paradise("pp_house.html", PP_HOUSE)
+        for key, url, target, name, index, held in (
+                ("paradise-lc", new, PP_HOUSE, "pp_house.html", [paradise_index(new, PP_HOUSE)], [land, house]),
+                ("seeff", SEEFF, SEEFF_RENT, "seeff_rent.html",
+                 [body for body in seeff_site(None).pages.values() if body], [])):
+            with self.subTest(key=key), patch("time.sleep"):
+                page = soup(name)
+                page.select_one('meta[property="og:url"]').decompose()
+                f = TimedFetcher(time.monotonic() + 60) if key == "seeff" else Fetcher()
+                hop = self.response(302)
+                hop.is_redirect, hop.headers = True, {"Location": target}
+                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+                                            *(self.response(200, body) for body in index),
+                                            hop, self.response(200, page.encode())])
+                _, rows, cache = refresh(key, f, held)
+                self.assertEqual(f.final_url, target)
+                self.assertEqual({r["source_id"]: r["u"] for r in rows}, {r["id"]: r["u"] for r in held})
+                self.assertNotIn("c", cache[url])
+                self.assertNotIn("source_id", cache[url])
+                self.assertNotIn(cache[url].get("why"), io_.REMOVALS)
+
+    def test_matching_id_can_confirm_a_redirected_slug(self):
+        for parse, name, url, target, ref in (
+                (c.paradise_page, "pp_land.html", PP_LAND, PP_LAND + "-new", "956"),
+                (io_.seeff_page, "seeff_land.html", SEEFF, SEEFF.rstrip("/") + "-new/", "MRL-002941")):
+            with self.subTest(url=url):
+                page = edit(name, {url: target})
+                self.assertEqual(parse(page, url, expected=[ref], final_url=target)["id"], ref)
+                self.assertEqual(parse(page, url, expected=["other"], final_url=target), "conflicting identity")
+
     def test_only_direct_missing_details_withdraw_listings(self):
         lot = ghg(GHG_LOT)
         for key, listing, target, index in (
@@ -1222,7 +1271,8 @@ class RealFetcher(unittest.TestCase):
                     def stream(*args, **kwargs):
                         body = pages[slow]
                         for i in range(8):
-                            time.sleep(0.06)
+                            if i:
+                                time.sleep(0.08)
                             chunks.append(i)
                             yield body[i * len(body) // 8:(i + 1) * len(body) // 8]
 
@@ -1237,7 +1287,11 @@ class RealFetcher(unittest.TestCase):
                             response._content = pages[request.url]
                         return response
 
-                    with patch("pacific_tax_haven.MIN_GAP", 0), \
+                    # Keep system proxy discovery and local credentials out of the 300 ms budget.
+                    session = c.requests.Session()
+                    session.trust_env = False
+                    with session, patch.object(c.requests, "Session", return_value=session), \
+                            patch("pacific_tax_haven.MIN_GAP", 0), \
                             patch.object(c.requests.adapters.HTTPAdapter, "send", side_effect=send):
                         result = quiet(io_.main, ["--portals", key, "--dry-run", "--limit", "1",
                                                   "--max-minutes", "0.005"])
@@ -1306,6 +1360,15 @@ class Seeff(unittest.TestCase):
         out = edit("seeff_land.html", {"https://schema.org/InStock": "https://schema.org/OutOfStock"})
         self.assertEqual(io_.seeff_page(out, SEEFF), "not for sale")
         self.assertEqual(io_.seeff_page(soup(b"<html><body class='home'></body></html>"), SEEFF), "not a listing")
+
+    def test_price_heading_must_describe_a_total(self):
+        for heading in ("Price per m2", "Price / m²", "Price From", "Starting Price", "Price per month"):
+            with self.subTest(heading=heading):
+                page = soup("seeff_land.html")
+                page.select_one(".price-title p").string = heading
+                _, rows, cache = refresh("seeff", seeff_site(page.encode()), [])
+                self.assertEqual([r["u"] for r in rows], [])
+                self.assertEqual(cache[SEEFF]["why"], "not for sale" if heading == "Price per month" else "no price")
 
     def test_price_and_pin_guards(self):
         for changes in ({'"priceCurrency": "MUR"': '"priceCurrency": "XYZ"'}, {'"price": "17300000"': '"price": "POA"'},
@@ -1525,6 +1588,55 @@ class StatusLabels(unittest.TestCase):
 
 
 class MauritiusCrawl(unittest.TestCase):
+    def test_failed_sold_alias_cannot_starve_a_relisting(self):
+        for key, old, new, name, badge in (
+                ("seeff", SEEFF, SEEFF.rstrip("/") + "-new/", "seeff_land.html", b"Just Listed"),
+                ("pamgolding", PG_LAND, PG_LAND.replace("for-sale-land", "new-slug"), "pg_land.html",
+                 b"Accessible to local")):
+            date = io_.datetime.date
+            with self.subTest(key=key), patch.object(io_.datetime, "date", wraps=date) as clock:
+                f = seeff_site(None) if key == "seeff" else Pages({})
+                index = "https://seeff.mu/property-sitemap1.xml" if key == "seeff" else io_.PG_MAP
+                f.pages[index] = f"<urlset><url><loc>{old}</loc></url><url><loc>{new}</loc></url></urlset>".encode()
+                active = raw(name).replace(old.encode(), new.encode())
+                f.pages.update({old: raw(name).replace(badge, b"Sold"), new: active.replace(badge, b"Sold")})
+                clock.today.return_value = date(2026, 12, 1)
+                _, rows, cache = run_refresh(io_, key, f, [], {}, 2)
+                self.assertEqual([cache[key][u]["why"] for u in (old, new)], ["not for sale"] * 2)
+                f.fetched.clear()
+                f.pages.update({old: io_.requests.ConnectionError(), new: active})
+                clock.today.return_value = date(2026, 12, 20)
+                _, rows, cache = run_refresh(io_, key, f, rows, cache, 1, runs=2)
+                self.assertEqual([u for u in f.fetched if u in (old, new)], [old, new])
+                self.assertEqual([r["u"] for r in rows], [new])
+                self.assertGreater(cache[key][old]["attempt"], 0)
+
+    def test_pg_old_withdrawal_cannot_erase_relisted_history_after_a_miss(self):
+        key = "pamgolding"
+        second, third = (PG_LAND.replace("for-sale-land", slug) for slug in ("second", "third"))
+        f = Pages({PG_LAND: raw("pg_land.html").replace(b"Accessible to local", b"Sold"),
+                   second: "pg_land.html", third: "pg_land.html"})
+        date = io_.datetime.date
+        rows, cache = [], {}
+        with patch.object(io_.datetime, "date", wraps=date) as clock:
+            for day, urls in enumerate(((PG_LAND,), (PG_LAND, second), (PG_LAND, second),
+                                        (PG_LAND, second, third)), start=1):
+                clock.today.return_value = date(2026, 12, day)
+                if day == 3:
+                    del f.pages[second]
+                lastmod = {second: "2026-12-03"} if day >= 3 else {}
+                xml = "".join(f"<url><loc>{u}</loc><lastmod>{lastmod.get(u, '2026-12-01')}</lastmod></url>" for u in urls)
+                f.pages[io_.PG_MAP] = f"<urlset>{xml}</urlset>".encode()
+                _, rows, cache = run_refresh(io_, key, f, rows, cache, 1)
+                if day == 2:
+                    self.assertEqual([r["u"] for r in rows], [second])
+                    rows[0]["r"] = 88
+                elif day < 4:
+                    self.assertEqual(rows, [])
+        self.assertEqual(f.fetched[1::2], [PG_LAND, second, second, third])
+        self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
+                         [(third, "133681", 88, "2026-12-02")])
+
     def test_mauritius_explicit_lease_titles_override_sale_labels(self):
         for key, url, name in (("seeff", SEEFF, "seeff_land.html"), ("pamgolding", PG_LAND, "pg_land.html")):
             page = soup(name)
