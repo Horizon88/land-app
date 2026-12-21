@@ -87,7 +87,8 @@ LOT_MEASURE = re.compile(
 
 def normalize_square_units(raw):
     # Joining HTML text nodes separates the exponent in e.g. ft<sup>2</sup>.
-    return re.sub(r"(?<![a-z])(ft|m|yd)\s+[2²]\b", r"\1²", raw, flags=re.I)
+    raw = re.sub(r"(?<![a-z])(ft|m|yd)\s*[2²]\b", r"\1²", raw, flags=re.I)
+    return re.sub(r"(?<![a-z])sf\b", "ft²", raw, flags=re.I)
 
 
 def described_lot(desc):
@@ -118,9 +119,14 @@ def price(code, raw):
 
 
 def size(raw, *, indoor=False):
-    raw = normalize_square_units(raw or "")
+    raw = normalize_square_units((raw or "").strip().rstrip(".,;:").rstrip())
     if (INDOOR_SIZE if indoor else SIZE).fullmatch(raw):
         return area_m2(raw)
+
+
+def available_status(value):
+    status = re.sub(r"[\s-]+", " ", DASHES.sub("-", value)).strip().casefold()
+    return status in {"available", "for sale", "available for sale", "active"}
 
 
 def sale_title(title):
@@ -130,7 +136,7 @@ def sale_title(title):
 
 
 def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
-            lot=None, living=None, construction=None, floor=None, unqualified=None):
+            lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
     tp = TYPES.get(kind)
     if not ask or not ref or not tp or not parish or not sale_title(title):
         return None
@@ -160,14 +166,15 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     else:
         # Ranking falls back to m2 for homes. Neither a gross floor area
         # nor an unspecified property size establishes usable living space.
+        floor = size(floor_raw, indoor=True)
         for key, value in (("construction_m2", construction), ("floor_m2", floor),
                            ("property_m2", unqualified)):
             if value and 1 <= value < 100_000:
                 row[key] = value
         # Screen out placeholders and unit mistakes while keeping the home.
-        # Allow for rounding when gross floor and living areas use different units.
+        # Only a missing floor can waive the check. Allow for rounding across units.
         if (living and max(15, 8 * (row["beds"] or 0)) <= living <= 5_000
-                and ("floor_m2" not in row or living <= row["floor_m2"] * 1.05)):
+                and (not floor_raw or living <= row.get("floor_m2", 0) * 1.05)):
             row.update(living_m2=living, m2=living)
     return row
 
@@ -178,7 +185,7 @@ def bermuda(soup, url, card):
     for label in soup.select(".block.detail .attribute .data-label"):
         key = text(label).rstrip(":").strip()
         value = text(label.find_parent(class_="row").select_one(".data-data"))
-        if key.lower().endswith(("status", "availability")) and not sale_title(value):
+        if key.lower().endswith(("status", "availability")) and value and not available_status(value):
             return None
         if key.lower() in ("lot size", "land area") and value:
             lot_sizes.add(size(value))
@@ -204,7 +211,7 @@ def bermuda(soup, url, card):
     return listing("bm", url, ref["value"], title, kind, parish, pin, ask, attrs.get("Bedrooms", ""),
                    image.get("content", "") if image else "", desc, lot=lot,
                    living=size(attrs.get("Living Area"), indoor=True), construction=size(attrs.get("Construction Area")),
-                   floor=size(attrs.get("Floor Area"), indoor=True), unqualified=size(attrs.get("Property Size")))
+                   floor_raw=attrs.get("Floor Area"), unqualified=size(attrs.get("Property Size")))
 
 
 def barbados(soup, url, card):
@@ -231,7 +238,7 @@ def barbados(soup, url, card):
                    parish, geo["content"].split(","), ask, field("bedrooms"),
                    image.get("content", "") if image else "", text(node.select_one(".field-name-body")),
                    lot=size(field("land-area")), living=size(field("living-area"), indoor=True),
-                   construction=size(field("construction-area")), floor=size(field("floor-area"), indoor=True),
+                   construction=size(field("construction-area")), floor_raw=field("floor-area"),
                    unqualified=size(field("property-size")))
 
 

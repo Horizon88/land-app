@@ -1,5 +1,6 @@
 """Offline checks: python scripts/check_bermuda_barbados_scrape.py"""
 import contextlib
+import gzip
 import io
 import json
 import os
@@ -16,6 +17,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import requests
+import urllib3
 from bs4 import BeautifulSoup
 
 import bermuda_barbados_scrape as b
@@ -97,7 +99,7 @@ def site(pages):
 
 
 @contextlib.contextmanager
-def slow_server(slow_path, delay, status=200, *, challenge=False):
+def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", rules="Allow: /"):
     """Serve a finite trickle so a broken deadline fails without hanging the suite."""
     stop = threading.Event()
     paths = []
@@ -108,17 +110,23 @@ def slow_server(slow_path, delay, status=200, *, challenge=False):
 
         def do_GET(self):
             paths.append(self.path)
+            if self.path == "/redirect":
+                self.send_response(302)
+                self.send_header("Location", "/for-sale/bay")
+                self.end_headers()
+                return
             self.send_response(status if self.path == slow_path else 200)
             if challenge and self.path == slow_path:
                 self.send_header("cf-mitigated", "challenge")
+            if (challenge or prefix) and self.path == slow_path:
                 self.send_header("Content-Type", "text/html")
             self.end_headers()
             if self.path != slow_path:
-                self.wfile.write(b"User-agent: *\nAllow: /\n")
+                self.wfile.write(f"User-agent: *\n{rules}\n".encode())
                 return
             try:
-                if challenge:
-                    self.wfile.write(b"<title>Just a moment...</title>")
+                if prefix:
+                    self.wfile.write(prefix)
                 for _ in range(24):
                     self.wfile.write(b"x")
                     if stop.wait(delay):
@@ -240,6 +248,7 @@ class Parse(unittest.TestCase):
                      "A 4-acre lot.</p><p>Lot size: 1/4 acre.",
                      "This plot is 4 acres. Site area: ¼ acre.",
                      "A 4-acre lot. Land area: 8,000 ft2.",
+                     "A 4-acre lot.</p><p>Lot size: 8,000 SF.",
                      "A 4-acre lot.</p><p>Lot size: 8,000 ft<sup>2</sup>.",
                      "A 4-acre lot. Site area: 800 square metres.",
                      "A 4-acre lot. Site area: 900 square yards."):
@@ -269,8 +278,10 @@ class Parse(unittest.TestCase):
 
     def test_mixed_floor_units_still_bound_living_area_on_refresh(self):
         for floor in ("279 m2", "3,000 ft2", "279 square metres", "279 square meters",
-                      "3,000 ft<sup>2</sup>", "279 m<sup>2</sup>"):
+                      "3,000 ft<sup>2</sup>", "279 m<sup>2</sup>", "3,000 SF", "3,000 sf.",
+                      "3,000 ft2.", "3,000 ft<sup>2</sup>."):
             with self.subTest(floor=floor):
+                self.assertEqual(bm(**{"Lot Size": floor})["plot_m2"], 279)
                 row = bb(**{"floor-area": floor, "living-area": "4,047 m²"})
                 self.assertEqual(row["floor_m2"], 279)
                 old = dict(bb(**{"living-area": "100 m²"}), upm=6800)
@@ -280,10 +291,23 @@ class Parse(unittest.TestCase):
                     self.assertEqual(rank_listings.area(item), 0)
                 self.assertEqual(bb(**{"living-area": floor})["living_m2"], 279)
 
+    def test_unparsed_floor_cannot_disable_living_area_check(self):
+        for floor in ("3,000 unknown units", "0 m2", "999,999 m²"):
+            for row in (bb(**{"floor-area": floor, "living-area": "4,047 m²"}),
+                        bm(kind="House", **{"Floor Area": floor, "Living Area": "4,047 m²"})):
+                with self.subTest(floor=floor, country=row["cf"]):
+                    old = dict(row, living_m2=100, m2=100, upm=6800)
+                    b.merge([old], [row], TODAY)
+                    self.assertFalse({"living_m2", "floor_m2", "m2", "upm"}.intersection(old))
+        self.assertEqual(bb(**{"floor-area": "", "living-area": "100 m²"})["m2"], 100)
+        self.assertEqual(bm(kind="House", **{"Living Area": "100 m²"})["m2"], 100)
+
     def test_regional_phone_numbers_removed_from_both_descriptions(self):
         for code in ("441", "246"):
             for number in (f"({code}) 555 0100", f"{code} 555 0100", f"1 ({code}) 555-0100",
-                           f"({code}) 555‑0100", f"{code}–555–0100"):
+                           f"({code}) 555‑0100", f"{code}–555–0100", f"({code}) 555‑0100x123",
+                           f"{code}–555–0100x123", f"{code}-555-0100x123",
+                           f"({code}) 555-0100x123", "us at 555 0100", "us at 555 0100 ext. 123"):
                 with self.subTest(number=number):
                     desc = f"Views. Call {number} for a tour. Sunny deck."
                     for row in (bm(kind="House", desc=desc), bb(desc=desc)):
@@ -368,25 +392,88 @@ class Parse(unittest.TestCase):
                     self.assertIsNone(b.detail("bm", BM, soup(bm_card()), site({BM: soup(page)})))
         self.assertIsNotNone(bm(Status="Available"))
 
+    def test_structured_status_must_confirm_availability(self):
+        for field in ("Status", "Property Status", "Availability"):
+            for status in ("Sale Completed", "Closed", "Offer Accepted", "Unknown", "Available pending sale"):
+                with self.subTest(field=field, status=status):
+                    client = site({BM: soup(bm_page(**{field: status}))})
+                    self.assertIsNone(b.detail("bm", BM, soup(bm_card()), client))
+        for fields in ({}, {"Status": "Available"}, {"Availability": "For Sale"}):
+            self.assertIsNotNone(b.detail("bm", BM, soup(bm_card()), site({BM: soup(bm_page(**fields))})))
+
 
 class Crawl(unittest.TestCase):
-    def test_explicit_challenge_closes_unread_and_stops_host(self):
-        for path in ("/page", "/robots.txt"):
-            with self.subTest(path=path), slow_server(path, 0.025, 503, challenge=True) as (origin, paths), \
+    def test_robots_specificity_and_wildcards_on_every_hop(self):
+        for rules in ("Allow: /\nDisallow: /for-sale/", "Disallow: /for-sale/*", "Disallow: /for-sale/",
+                      "Disallow: /*/bay$\nAllow: /", "Allow: /\nUser-agent: *\nDisallow: /for-sale/",
+                      "Allow: /\nUser-agent: land-app\n\nDisallow: /for-*/b*y$ # listings"):
+            with self.subTest(rules=rules), slow_server(None, 0, rules=rules) as (origin, paths), \
                     patch("pacific_tax_haven.MIN_GAP", 0):
+                client = b.robots_fetcher(time.monotonic() + 25)
+                with client.s:
+                    for path in ("/for-sale/bay", "/redirect"):
+                        with self.assertRaisesRegex(b.Blocked, "robots.txt disallows"):
+                            client.get_bytes(origin + path)
+                self.assertEqual(paths, ["/robots.txt", "/redirect"])
+        rules = "Disallow: /for-sale/*\nDisallow: /for-sale/bay$\nAllow: /for-sale/bay$"
+        with slow_server(None, 0, rules=rules) as (origin, paths), patch("pacific_tax_haven.MIN_GAP", 0):
+            client = b.robots_fetcher(time.monotonic() + 25)
+            with client.s:
+                self.assertTrue(client.get_bytes(origin + "/redirect"))
+                with self.assertRaisesRegex(b.Blocked, "robots.txt disallows"):
+                    client.get_bytes(origin + "/for-sale/bay?extra=1")
+            self.assertEqual(paths, ["/robots.txt", "/redirect", "/for-sale/bay"])
+
+    def test_body_challenge_stops_host_before_trickle_timeout(self):
+        self.check_challenge(200, header=False)
+
+    def test_challenge_marker_split_between_reads(self):
+        reply = requests.Response()
+        reply.status_code = 200
+        reply.raw = io.BytesIO()
+        reply.raw.read1 = Mock(side_effect=[b"<title>" + b" " * 100 + b"Just a mo", b"ment", AssertionError])
+        client = b.robots_fetcher(time.monotonic() + 2)
+        with client.s, patch.object(client.s, "get", return_value=reply), \
+                patch.object(client, "_robots", return_value=([], 0)):
+            with self.assertRaisesRegex(b.Blocked, "challenge"):
+                client.get_bytes(BB)
+        self.assertTrue(reply.raw.closed)
+
+    def test_explicit_challenge_closes_unread_and_stops_host(self):
+        self.check_challenge(503, header=True)
+
+    def check_challenge(self, status, header):
+        prefix = b'<title>Just a moment...</title><form id="challenge-form">'
+        for path in ("/page", "/robots.txt"):
+            with self.subTest(path=path), patch("pacific_tax_haven.MIN_GAP", 0), \
+                    slow_server(path, 0.025, status, challenge=header, prefix=prefix) as (origin, paths):
                 client = b.robots_fetcher(time.monotonic() + 25)
                 client.timeout = 0.2
                 responses = []
                 client.s.hooks["response"].append(lambda r, **kw: responses.append(r))
                 with client.s:
-                    with self.assertRaisesRegex(b.Blocked, "HTTP 503"):
+                    with self.assertRaisesRegex(b.Blocked, "HTTP 503" if header else "challenge"):
                         client.get_bytes(origin + "/page")
                     self.assertTrue(responses[-1].raw.closed)
-                    self.assertEqual(responses[-1].raw.tell(), 0)
+                    if header:
+                        self.assertEqual(responses[-1].raw.tell(), 0)
                     with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
                         client.get_bytes(origin + "/other")
                 self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", "/page"])
-                self.assertEqual(client.stats, {} if path == "/robots.txt" else {503: 1})
+                self.assertEqual(client.stats, {} if path == "/robots.txt" else {status: 1})
+
+    def test_prefix_check_preserves_entire_decoded_page(self):
+        body = b"<title>Bay</title>" + b"listing " * 3000 + b"end"
+        for encoding in ("identity", "gzip"):
+            with self.subTest(encoding=encoding):
+                reply = requests.Response()
+                reply.status_code = 200
+                data = gzip.compress(body) if encoding == "gzip" else body
+                reply.raw = urllib3.response.HTTPResponse(body=io.BytesIO(data), preload_content=False,
+                                                         headers={"Content-Encoding": encoding}, decode_content=False)
+                client = b.robots_fetcher(time.monotonic() + 2)
+                with client.s, patch.object(client.s, "get", return_value=reply):
+                    self.assertEqual(client._request(BB).content, body)
 
     def test_slow_block_headers_stop_all_traffic_to_host(self):
         for status in (403, 429):
@@ -661,12 +748,12 @@ class Publication(unittest.TestCase):
                 self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt, old_house]), (4, 0))
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
-                mixed = bb(desc="Views. Call 246–555–0100 for a tour.",
-                           **{"floor-area": "3,000 ft<sup>2</sup>", "living-area": "4,047 m²"})
+                mixed = bb(desc="Views. Call 246–555–0100x123 for a tour. Call us at 555 0100 for a tour.",
+                           **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
                 self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]
-                house = bm(kind="House", desc="A 4-acre lot.</p><p>Lot size: 8,000 ft<sup>2</sup>. "
-                           "Views. Call (441) 555‑0100 for a tour.")
+                house = bm(kind="House", desc="A 4-acre lot.</p><p>Lot size: 8,000 SF. "
+                           "Views. Call (441) 555‑0100x123 for a tour. Call us at 555 0100 for a tour.")
                 self.assertEqual(b.upsert(store.legacy, [dict(house, source_id="20", u=BM + "20")]), (0, 1))
                 self.assertEqual(store.manifest()["countries"]["Barbados"], before)
             with contextlib.redirect_stderr(io.StringIO()):

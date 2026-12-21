@@ -49,24 +49,13 @@ class Fetcher(pacific.Fetcher):
 
     def _get(self, url, host):
         p = urlsplit(url)
-        # Check every hop. robotparser treats '*' literally and a leading Allow: /
-        # masks narrower disallows. No listing or regional page needs parameters.
+        # Check scope on every hop. The shared fetcher enforces robots rules.
         path = unquote(p.path)
         if (f"{p.scheme}://{host}" not in SOURCES or p.query or "cHash" in path
                 or path.startswith(("/typo3/", "/typo3conf/"))):
             raise pacific.Disallowed(f"out of scope: {url}")
         if url.rstrip("/") == PIO:  # removed PIO listings redirect to the 1.6 MB homepage
             return None
-        rp, _ = self._robots(url)
-        for entry in rp.entries + ([rp.default_entry] if rp.default_entry else []):
-            if entry.applies_to(pacific.UA):
-                for rule in entry.rulelines:
-                    pattern = re.escape(unquote(rule.path)).replace(r"\*", ".*")
-                    if pattern.endswith(r"\$"):
-                        pattern = pattern[:-2] + "$"
-                    if not rule.allowance and re.match(pattern, path):
-                        raise pacific.Disallowed(f"robots.txt disallows {url}")
-                break
         return super()._get(url, host)
 
 

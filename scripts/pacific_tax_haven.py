@@ -13,7 +13,7 @@ Sources (plain HTML, enumerated from their sitemaps or index pages, checked Dec 
                                                    timing out, the /search/ result cards instead
 Not used: realtor.com (robots.txt disallows generic crawlers) and the landrelay worker.
 
-Politeness: one UA naming the project, robots.txt honoured (urllib.robotparser), at least 1.5 s
+Politeness: one UA naming the project, robots.txt honoured, at least 1.5 s
 between requests to a host (or the robots Crawl-delay if longer), 30 s timeouts, at most 2
 retries on timeouts / 5xx. A 403, 429 or challenge page, or robots.txt that can't be read (5xx,
 401/403/429, unreachable, a challenge), stops that source: the fetcher refuses further requests to the host.
@@ -51,14 +51,13 @@ import math
 import signal
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.parse
-import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
-from email.message import Message
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit
 
 import requests
-from bs4 import BeautifulSoup, ParserRejectedMarkup, UnicodeDammit
+from bs4 import BeautifulSoup
+from urllib3.exceptions import HTTPError as Urllib3Error
 
 if __package__:
     from .view_fields import VIEW_CARRY
@@ -353,14 +352,16 @@ def redact_title(value):
 # Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
 DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
-                     r"(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*\d{4}\b|"
-                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:me\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
-                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
+                     r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
+                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:(?:me|us)\s+)?(?:on\s+|at\s+)?\d{3,4}\s?|"
+                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
+                     r"\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
 
 def blurb(s, n=600):
     """Description text without the sentences that carry an email address or phone number (agent contacts)."""
     s = " ".join(html.unescape(s or "").split())
-    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(DASHES.sub("-", x)))[:n]
+    sentences = re.split(r"(?<=[.!?])(?<!\bext\.)\s+", s, flags=re.I)
+    return " ".join(x for x in sentences if not CONTACT.search(DASHES.sub("-", x)))[:n]
 
 # Only forward simple public resize, quality and version parameters. Media
 # providers use many different names for signatures and access tokens.
@@ -667,57 +668,115 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE_TITLE = re.compile(r"just a moment|captcha|attention required|access denied|verify you are human", re.I)
-CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
-# Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
-# Keep the leading boundary for unquoted IDs.
-CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
-                       r"attention required! \| cloudflare|"
-                       rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
-
-def _has_challenge_body(body):
-    if CHALLENGE.search(body):
-        return True
-    if "<" not in body:
-        return False
-    page = BeautifulSoup(body, "html.parser")
-    for title in page.find_all("title"):
-        if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
-            return True
-    return any(CHALLENGE_ID_PREFIX.match(tag["id"]) for tag in page.find_all(id=True))
-
-def is_challenge(response):
-    # Requests joins repeated fields with commas.
-    if any(value.strip().lower() == "challenge" for value in response.headers.get("CF-Mitigated", "").split(",")):
-        return True
-    # A 429 must be clear of challenge markers before it can be retried.
-    body = response.text
-    if response.status_code != 429:
-        return CHALLENGE.search(body[:10000]) is not None
-    if not body:
-        return False
-    try:
-        if _has_challenge_body(body):
-            return True
-        # Requests defaults HTML to Latin-1. Check the BOM or document encoding
-        # independently, then the HTTP charset or UTF-8 in case detection was misled.
-        detected = UnicodeDammit(response.content, is_html=True).unicode_markup
-        if detected is None:
-            raise Blocked("Cannot decode HTTP 429 markup for a challenge")
-        if detected != body and _has_challenge_body(detected):
-            return True
-        headers = Message()
-        headers["Content-Type"] = response.headers.get("Content-Type", "")
-        fallback = response.content.decode(headers.get_content_charset() or "utf-8", errors="replace")
-        return fallback not in (body, detected) and _has_challenge_body(fallback)
-    except (ParserRejectedMarkup, LookupError, ValueError) as exc:
-        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
+CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attention required|access denied|verify you are human)|"
+                       r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
+CHALLENGE_LIMIT = 10000
 
 def _header_block(response):
     if response.headers.get("cf-mitigated", "").strip().lower() == "challenge":
         return f"challenge page (HTTP {response.status_code})"
     if response.status_code in (403, 429):
         return f"HTTP {response.status_code}"
+
+def _prefix_chunks(response, limit):
+    # A buffered read can wait for the entire requested size after a challenge
+    # has arrived. read1 returns available data, including decoded gzip bytes.
+    raw = response.raw
+    if hasattr(raw, "read1"):
+        raw.decode_content = True
+        try:
+            while limit > 0:
+                chunk = raw.read1(limit)
+                if not chunk:
+                    break
+                yield chunk
+                limit -= len(chunk)
+        except Urllib3Error as exc:
+            raise requests.ConnectionError(exc) from exc
+    else:  # Older urllib3 has no read1.
+        for chunk in response.iter_content(1):
+            yield chunk
+            limit -= len(chunk)
+            if limit <= 0:
+                break
+
+def _read_body(response):
+    if response._content is not False:  # Requests may already have drained and cached a redirect.
+        return
+    prefix = bytearray()
+    for chunk in _prefix_chunks(response, CHALLENGE_LIMIT):
+        # Keep overlap for split markers and the entire open title, without
+        # rescanning the whole page for every byte on older urllib3.
+        start = max(0, len(prefix) - 64)
+        tag = prefix.rfind(b"<")
+        if tag >= 0 and prefix[tag:tag + 7].lower() == b"<title>":
+            start = min(start, tag)
+        prefix.extend(chunk)
+        if CHALLENGE.search(prefix[start:].decode("utf-8", "replace")):
+            # Preserve the prefix for normal block reporting. Leaving the
+            # stream unconsumed makes Response.close discard the connection.
+            response._content = bytes(prefix)
+            return
+    # Restore the consumed bytes to Requests' cache for .text and .content.
+    response._content = bytes(prefix) + (response.content if len(prefix) >= CHALLENGE_LIMIT else b"")
+
+def _robots_policy(body):
+    """Combine matching groups. Python 3.9's robotparser stops at the first rule."""
+    groups = []
+    agents, directives = [], []
+    for line in body.lstrip("\ufeff").splitlines():
+        key, sep, value = line.partition("#")[0].partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if not sep:
+            continue
+        if key == "user-agent":
+            if directives:
+                agents, directives = [], []
+            if value:
+                agents.append(value.lower())
+        elif agents and key in ("allow", "disallow", "crawl-delay"):
+            if not directives:
+                groups.append((agents, directives))
+            directives.append((key, value))
+
+    tokens = {UA.split("/")[0].lower(), "land-app"}
+    selected = [rules for names, rules in groups if tokens.intersection(names)]
+    if not selected:
+        selected = [rules for names, rules in groups if "*" in names]
+    rules, gap = [], MIN_GAP
+    for group in selected:
+        for key, value in group:
+            if key == "crawl-delay":
+                if re.fullmatch(r"\d+(?:\.\d+)?", value):
+                    gap = max(gap, float(value))
+            elif value:
+                rules.append((requests.utils.requote_uri(value), key == "allow"))
+    # Longest match wins, with Allow winning ties. Match against the same
+    # escaped path and query that requests prepares for each hop.
+    rules.sort(key=lambda rule: (len(rule[0]), rule[1]), reverse=True)
+    return rules, gap
+
+def _robots_match(pattern, target):
+    # Only '*' and a terminal '$' are special. Search literal segments in
+    # order so many wildcards cannot cause regex backtracking.
+    anchored = pattern.endswith("$")
+    first, *rest = pattern.removesuffix("$").split("*")
+    if not rest:
+        return target == first if anchored else target.startswith(first)
+    if not target.startswith(first):
+        return False
+    pos = len(first)
+    if anchored:
+        suffix = rest.pop()
+        if not target.endswith(suffix):
+            return False
+        target = target.removesuffix(suffix)
+    for part in rest:
+        index = target.find(part, pos)
+        if index < 0:
+            return False
+        pos = index + len(part)
+    return pos <= len(target)
 
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
@@ -741,7 +800,7 @@ class Fetcher:
         # turn it into a retryable timeout, sending more traffic to that host.
         with self.s.get(url, timeout=timeout, allow_redirects=False, stream=True) as response:
             if not _header_block(response):
-                response.content  # cache the body while the deadline is active
+                _read_body(response)
             return response
 
     def _request(self, url):
@@ -815,7 +874,6 @@ class Fetcher:
         host = p.netloc
         origin = (p.scheme, host)
         if origin not in self.robots:
-            rp = urllib.robotparser.RobotFileParser()
             self._wait(host, MIN_GAP)
             try:
                 r = self._request(f"{p.scheme}://{host}/robots.txt")
@@ -825,15 +883,11 @@ class Fetcher:
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
             reason = _header_block(r)
             if (reason or 300 <= r.status_code < 400 or r.status_code == 401 or r.status_code >= 500
-                    or CHALLENGE.search(r.text[:10000])):
+                    or CHALLENGE.search(r.text[:CHALLENGE_LIMIT])):
                 reason = reason or f"HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
                 self.blocked[host] = f"robots.txt {reason}"
                 raise Blocked(self.blocked[host])
-            # Blank lines would end a group early (firstnationalvanuatu.com has one right after
-            # "User-agent: *", which makes robotparser drop its Disallow and Crawl-delay lines).
-            rp.parse([l for l in r.text.splitlines() if l.strip()] if r.status_code == 200 else [])
-            delay = rp.crawl_delay(UA) if r.status_code == 200 else None
-            self.robots[origin] = (rp, max(MIN_GAP, float(delay or 0)))
+            self.robots[origin] = _robots_policy(r.content.decode("utf-8", "replace") if r.status_code == 200 else "")
         return self.robots[origin]
 
     def get(self, url):
@@ -867,8 +921,12 @@ class Fetcher:
         raise requests.TooManyRedirects("redirect limit exceeded")
 
     def _get(self, url, host):
-        rp, gap = self._robots(url)
-        if not rp.can_fetch(UA, url): raise Disallowed(f"robots.txt disallows {urlparse(url).path}")
+        rules, gap = self._robots(url)
+        p = urlsplit(url)
+        target = p.path + ("?" + p.query if p.query else "")
+        allowed = next((allow for pattern, allow in rules if _robots_match(pattern, target)), True)
+        if not allowed:
+            raise Disallowed(f"robots.txt disallows {p.path}")
         for i in range(RETRIES + 1):
             self._wait(host, gap if i == 0 else gap + 5 * i)
             try:
@@ -880,7 +938,7 @@ class Fetcher:
             self.stats[r.status_code] += 1
             reason = _header_block(r)
             if reason: raise Blocked(f"{reason} on {url}")
-            if CHALLENGE.search(r.text[:10000]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if CHALLENGE.search(r.text[:CHALLENGE_LIMIT]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
