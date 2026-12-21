@@ -1229,11 +1229,16 @@ def paradise_urls(f):
     raise CutShort(list(seen.items()), f"{last} index pages, only {PP_PAGES} read")
 
 
-def paradise_page(soup, url, expected=()):
+def paradise_fields(soup):
     fields = {}
     for k in soup.select(".detail-list-grid .fea-title"):
         v = k.find_next_sibling(class_="pro-data")
         if v: fields.setdefault(soup_text(k).rstrip(":").strip(), soup_text(v))
+    return fields
+
+
+def paradise_page(soup, url, expected=(), fields=None):
+    if fields is None: fields = paradise_fields(soup)
     if not fields.get("Property ID"): return "not a listing"
     if not detail_matches(soup, url, fields["Property ID"], expected): return "conflicting identity"
     og = soup.select_one('meta[property="og:title"]')
@@ -1497,6 +1502,33 @@ def due(entry, lastmod, today):
 def entry(lastmod, today, c): return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
 
 
+def reconcile_paradise(urls, cache, status):
+    """Choose the latest verified detail per property before URL-order deduplication."""
+    aliases = {}
+    listed = {u for u, _ in urls}
+    for u, e in cache.items():
+        if status["listed"] is not None and u not in listed:
+            continue
+        ref = e.get("source_id") or e.get("c", {}).get("id")
+        if ref:
+            aliases.setdefault(str(ref), []).append(u)
+    superseded = set()
+    for ref, group in aliases.items():
+        if listed.isdisjoint(group):
+            continue
+        # One crawl shares a timestamp. A confirmed withdrawal wins a tie.
+        latest = max(group, key=lambda u: (cache[u]["at"], cache[u].get("verified_ns", 0), "why" in cache[u], u))
+        if "why" in cache[latest]:
+            status.setdefault("withdrawn_ids", set()).add(ref)
+            for u in group:
+                cache[u] = dict(cache[latest])
+        else:
+            superseded.update(u for u in group if u != latest)
+    if status["listed"] is not None:
+        status["removed"].update(listed & superseded)
+    return [(u, lm) for u, lm in urls if u not in superseded]
+
+
 def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
     """REST IDs survive slug edits. Keep the previous detail until the new one validates."""
     known = {u: str(e["c"]["id"]) for u, e in cache.items() if e.get("c", {}).get("id")}
@@ -1506,7 +1538,8 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
             conflicts.add(u)
             status["listed"] = None
     active = {str(GHG_RECORDS[u]["id"]): u for u, _ in urls}
-    sold = set(withdrawn.values()) - {str(rec["id"]) for rec in GHG_RECORDS.values()}
+    rest_ids = {str(rec["id"]) for rec in GHG_RECORDS.values()}
+    sold = set(withdrawn.values()) - rest_ids
     for u, ref in withdrawn.items():
         # A reused slug is not evidence against its previous owner.
         if ref not in sold or u in GHG_RECORDS or u in conflicts or known.get(u, ref) != ref:
@@ -1524,7 +1557,6 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
             continue
         replacement = cache.get(new, {})
         if replacement.get("c", {}).get("id") == ref:
-            status.setdefault("renamed", {})[old] = new
             cache.pop(old, None)
         else:
             if status["listed"] is not None:
@@ -1534,6 +1566,12 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
                 replacement["why"] = "missing replacement"
     for u in status["removed"]:
         cache.pop(u, None)
+    # If the new occupant was fetched first, keep it cached until the previous
+    # occupant can move. Publishing it now would overwrite the only stored history.
+    verified = {ref for ref, u in active.items() if cache.get(u, {}).get("c", {}).get("id") == ref}
+    pending = {u for u, ref in (saved_ids or {}).items() if u in GHG_RECORDS and
+               str(ref) != str(GHG_RECORDS[u]["id"]) and str(ref) in rest_ids and str(ref) not in verified}
+    return [(u, lm) for u, lm in urls if u not in pending]
 
 
 def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
@@ -1556,12 +1594,13 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     except BudgetExpired:
         rep["blocked"] = "crawl budget exhausted"
         log(f"  {name}: stopped, crawl budget exhausted")
-        return [], rep, status
     except Blocked as e:
         rep["blocked"] = str(e); log(f"  {name}: skipped, {e}")
-        return [], rep, status
     except (requests.RequestException, ValueError, TypeError, AttributeError, KeyError) as e:
         rep["blocked"] = f"enumeration failed: {e.__class__.__name__}: {e}"; log(f"  {name}: {rep['blocked']}")
+    if rep["blocked"] is not None:
+        if withdrawn:
+            reconcile_ghg([], withdrawn, saved_ids, cache, status)
         return [], rep, status
     urls = [(u, lm) for u, lm in dict(urls).items() if url_country(key, u) in want]
     urls.sort(key=lambda p: p[1] or "", reverse=True)       # newest first (stable: index order without lastmod)
@@ -1573,9 +1612,15 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         status["listed"] = {u for u, _ in urls}
     rep["enumerated"] = len(urls)
     rank = {u: due(cache[u], lm, today) if u in cache else -1 for u, lm in urls}    # new URLs first
+    if key == "ghg-lc":
+        for u, _ in urls:
+            ref = cache.get(u, {}).get("c", {}).get("id")
+            if ref and str(ref) != str(GHG_RECORDS[u]["id"]):
+                rank[u] = -1  # A different property can reuse an unchanged URL and lastmod.
     # Rotate unsuccessful attempts behind other due pages, even with a one-page budget.
     order = sorted((u for u in rank if rank[u]), key=lambda u: (cache.get(u, {}).get("attempt", 0), rank[u]))
     todo = set(order[:max_new])
+    verified_ns = time.time_ns()
     for u, lm in urls:
         if u not in todo: continue
         try:
@@ -1602,8 +1647,9 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 redirected = key in ("ghg-lc", "paradise-lc") and getattr(f, "final_url", u) != u
                 raw = "conflicting identity" if redirected else "gone (404)"
             elif key == "paradise-lc":
-                expected = (cache.get(u, {}).get("c", {}).get("id"), (saved_ids or {}).get(u))
-                raw = page_fn(soup, u, expected=expected)
+                expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
+                fields = paradise_fields(soup)
+                raw = page_fn(soup, u, expected=expected, fields=fields)
             else:
                 raw = page_fn(soup, u)
             c = finalize(raw.get("cf") or url_country(key, u), raw) if isinstance(raw, dict) else raw
@@ -1618,10 +1664,16 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 cache[u].update(entry(lm, today, c))
             continue
         cache[u] = entry(lm, today, c)
+        if key == "paradise-lc" and soup is not None:
+            cache[u]["verified_ns"] = verified_ns
+            if isinstance(c, str):
+                cache[u]["source_id"] = fields["Property ID"]
     if rep["blocked"]:
         status["listed"] = None  # partial refresh cannot establish that old listings disappeared
     if key == "ghg-lc":
-        reconcile_ghg(urls, withdrawn, saved_ids, cache, status)
+        urls = reconcile_ghg(urls, withdrawn, saved_ids, cache, status)
+    elif key == "paradise-lc":
+        urls = reconcile_paradise(urls, cache, status)
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
         for u in set(cache) - status["listed"]:
             if url_country(key, u) in want: del cache[u]
@@ -1630,6 +1682,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         e = cache.get(u)
         if e is None: continue
         if "c" in e:
+            if key == "ghg-lc" and str(e["c"].get("id")) != str(GHG_RECORDS[u]["id"]):
+                continue
             out.append(e["c"])
             if u not in todo: rep["from_cache"] += 1
         elif "why" in e:
@@ -1655,21 +1709,31 @@ def merge(rows, fresh, today):
         rb = rb_of(key)
         held = {r["u"]: r for r in rows if rb0(r) == rb}
         listed, removed = st.get("listed"), set(st.get("removed") or ())
-        # Update in place so the regular upsert retains first_seen, scores and enrichment.
-        for old, new in st.get("renamed", {}).items():
-            if old not in held:
-                continue
-            if new in held:
-                removed.add(old)
-            else:
-                held[new] = held.pop(old)
-                held[new]["u"] = new
         if listed is not None and len(listed) < KEEP_SHARE * len(held): listed = None
-        seen = {r["u"] for r in st["rows"]}
-        drop = {u for u in held.keys() - seen if u in removed or (listed is not None and u not in listed)}
+        incoming = {r["u"]: r.get("source_id") for r in st["rows"]}
+        by_id = {str(ref): u for u, ref in incoming.items() if ref}
+        withdrawn = st.get("withdrawn_ids", set())
+        # Plan moves against the original rows so a reused slug (even a swap) cannot
+        # give one property's score, dates or enrichment to a different property.
+        moves, drop = {}, set()
+        counts = Counter(str(row["source_id"]) for row in held.values() if row.get("source_id"))
+        for u, row in held.items():
+            ref = str(row.get("source_id") or "")
+            target = by_id.get(ref)
+            if target and counts[ref] == 1:
+                if target != u:
+                    moves[u] = target
+            elif ref in withdrawn or (ref and incoming.get(u) and str(incoming[u]) != ref):
+                drop.add(u)
+            elif u not in incoming and (u in removed or (listed is not None and u not in listed)):
+                drop.add(u)
+        # A legacy row at the destination may lack an ID. Prefer the known match.
+        drop.update(target for target in moves.values() if target in held and target not in moves)
         if drop:
             rows[:] = [r for r in rows if not (rb0(r) == rb and r["u"] in drop)]
             out[key]["removed"] += len(drop)
+        for old, target in moves.items():
+            held[old]["u"] = target
 
     # Include inventory from partial or single-portal runs when deciding whether a match is unique.
     current = {(rb_of(k), r["u"]): r for k, st in fresh.items() for r in st["rows"]}

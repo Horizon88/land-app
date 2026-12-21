@@ -829,6 +829,8 @@ def reconcile_aliases(key, cache):
         if "c" not in e and e.get("why") not in REMOVALS:
             continue
         if key == "pamgolding":
+            if e.get("why") == "gone (404)":
+                continue  # A missing slug says nothing about other URLs for this property.
             ref = ref_of(key, url)
         else:
             if "c" in e:
@@ -960,8 +962,9 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
 
 
 # ---------------------------------------------------------------- upsert
-def merge(rows, fresh, removed, today=None):
+def merge(rows, fresh, removed, today=None, *, missing=()):
     """Upsert portal rows into the island rows in place. fresh = [(key, row)], removed = {(key, url or verified reference)}.
+    Missing URLs only retire that exact slug when no live replacement was found.
     Returns (added, updated, removed)."""
     today = today or datetime.date.today().isoformat()
     owner = {rb: key for key, (_, rb, *_rest) in SOURCES.items()}
@@ -987,6 +990,9 @@ def merge(rows, fresh, removed, today=None):
         # Rows saved before source_id can acquire it on their next same-URL refresh.
         ref = by_url.get((key, r["u"])) or listing_key(key, r)
         if ref not in incoming:
+            if (key, r["u"]) in missing:
+                discard.add(i)
+                continue
             if property_match(r) not in touched:
                 continue
             compare.append((key, r))
@@ -1036,10 +1042,10 @@ def merge(rows, fresh, removed, today=None):
     return added, updated, len(discard)
 
 
-def upsert(path, fresh, removed):
+def upsert(path, fresh, removed, *, missing=()):
     """Lock, load only the island shards, merge, enrich distances and save them back."""
     with edit_listings(path, list(COUNTRIES.values()), create=True) as rows:
-        return merge(rows, fresh, removed)
+        return merge(rows, fresh, removed, missing=missing)
 
 
 def load_cache(path):
@@ -1086,7 +1092,7 @@ def main(argv=None):
     deadline = time.monotonic() + 60 * args.max_minutes
     today = datetime.date.today().isoformat()
     cache = {} if args.dry_run else load_cache(args.cache)
-    cands, removed, reports = [], set(), {}
+    cands, removed, missing, reports = [], set(), set(), {}
     for key in SOURCES:
         if key not in portals or SOURCES[key][0] not in codes:
             continue
@@ -1100,7 +1106,11 @@ def main(argv=None):
         got, gone, reports[key] = scrape(key, f, cache.setdefault(key, {}), args.limit,
                                          min(args.max_new, args.limit or args.max_new), today, saved_ids)
         cands += [(key, c) for c in got if c["tp"] in types]
-        removed |= {(key, u) for u in gone}
+        for u in gone:
+            if key == "pamgolding" and cache[key][u]["why"] == "gone (404)":
+                missing.add((key, u))
+            else:
+                removed.add((key, u))
         if key == "seeff":
             removed.update((key, str(cache[key][u]["source_id"])) for u in gone if cache[key][u].get("source_id"))
     # Merge needs even the losing portal's current identity if its stored price has changed.
@@ -1118,8 +1128,8 @@ def main(argv=None):
         print(f"dry run: {len(fresh)} rows, nothing written")
     else:
         save_cache(args.cache, cache)
-        if fresh or removed:
-            print("added, updated, removed:", upsert(args.out, observed, removed))
+        if fresh or removed or missing:
+            print("added, updated, removed:", upsert(args.out, observed, removed, missing=missing))
     healthy = [k for k, rep in reports.items() if rep.get("rows")]
     print("ok:", ",".join(healthy) or "none", "| failed:",
           ",".join(f"{k} ({rep['blocked']})" for k, rep in reports.items() if rep.get("blocked")) or "none")
