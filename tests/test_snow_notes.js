@@ -57,9 +57,8 @@ test('an empty snapshot clears a note that came from the same room', () => {
 test('an empty snapshot in another room does not delete a note', () => {
   const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'from A', pins: [], ts: 10, rooms: {A: true}}};
   const out = api.snowReconcileNotes(local, {}, 'B');
-  assert.equal(out.notes['MP-01'].note, 'from A');
-  assert.equal(out.notes['MP-01'].deleted, undefined);
-  assert.equal(out.writes[0].note, 'from A');
+  assert.equal(out.notes['MP-01'], undefined);
+  assert.equal(out.writes.length, 0);
 });
 
 test('an unsynced local note is pushed when the room is empty', () => {
@@ -105,6 +104,14 @@ test('an unacknowledged note survives a rollback snapshot', () => {
   assert.equal(out.notes['MP-01'].note, 'first note');
   assert.equal(out.notes['MP-01'].deleted, undefined);
   assert.equal(out.writes.length, 0);
+});
+
+test('a repeated deletion is not a new change', () => {
+  const remote = {id: 'MP-01', u: 'u1', deleted: true, ts: 8};
+  const local = {id: 'MP-01', u: 'u1', deleted: true, ts: 9};
+  const merged = api.snowMergeUnsynced(remote, local, {noteEdited: true, note: '', pinsEdited: true, removedIds: ['a']}, true);
+  assert.equal(merged.deleted, true);
+  assert.equal(merged.unsynced, false);
 });
 
 test('an optimistic echo does not queue another write', () => {
@@ -158,8 +165,8 @@ test('the same room name in another database does not delete notes', () => {
   const roomY = api.snowRoomScope('https://y.example', 'A');
   const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'from X', pins: [], ts: 10, rooms: {[roomX]: true}}};
   const out = api.snowReconcileNotes(local, {}, roomY);
-  assert.equal(out.notes['MP-01'].note, 'from X');
-  assert.equal(out.notes['MP-01'].deleted, undefined);
+  assert.equal(out.notes['MP-01'], undefined);
+  assert.equal(out.writes.length, 0);
   const legacy = api.snowAdoptLegacyRoom({id: 'MP-01', rooms: {A: true}}, 'https://x.example', 'A');
   assert.equal(legacy.rooms[roomX], true);
   assert.match(html, /snowReconcileNotes\(snowNotes, remote, snowActiveRoom\(\)/);
