@@ -101,7 +101,8 @@ def site(pages):
 
 @contextlib.contextmanager
 def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", rules="Allow: /",
-                location="/for-sale/bay", page=None, encoding="identity", chunked=False):
+                location="/for-sale/bay", page=None, encoding="identity", chunked=False,
+                gzip_policy=None, retry_after=None):
     """Serve a finite trickle so a broken deadline fails without hanging the suite."""
     stop = threading.Event()
     paths = []
@@ -115,6 +116,13 @@ def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", ru
         def do_GET(self):
             paths.append(self.path)
             self.close_connection = True
+            if self.path == "/robots.txt" and gzip_policy is not None:
+                self.send_response(200)
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Content-Length", str(len(gzip_policy)))
+                self.end_headers()
+                self.wfile.write(gzip_policy)
+                return
             if self.path == "/page" and page is not None:
                 data = gzip.compress(page) if encoding == "gzip" else page
                 self.send_response(200)
@@ -135,6 +143,8 @@ def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", ru
                 return
             self.send_response(status if self.path == slow_path else 200)
             self.send_header("Connection", "close")
+            if self.path == slow_path and retry_after is not None:
+                self.send_header("Retry-After", retry_after)
             if self.path == slow_path and status == 302:
                 self.send_header("Location", location)
             if challenge and self.path == slow_path:
@@ -285,6 +295,9 @@ class Parse(unittest.TestCase):
 
     def test_home_shares_land_portions_and_payment_terms(self):
         for desc in ("Only 50% of this villa is for sale.", "Only half of this house is for sale.",
+                     "Only 50% is being sold.",
+                     "Only 50% of this 3-bedroom villa is for sale.",
+                     "Only half of the renovated waterfront home is being sold.",
                      "Selling 1/3 of the apartment.", "Only part of this property is offered."):
             with self.subTest(desc=desc):
                 self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
@@ -293,11 +306,21 @@ class Parse(unittest.TestCase):
         self.assertEqual(home["m2"], 200)
         self.assertFalse({"plot_m2", "ac"}.intersection(home))
         for terms in ("10% of the purchase price is due on signing.", "Half of the asking price is due now.",
+                      "10% of the lot price is due on signing.",
                       "10% is payable on signing.", "10% of the property price is due now."):
             with self.subTest(terms=terms):
                 self.assertEqual(bm(desc="A 4-acre lot. " + terms)["m2"], 16187)
                 self.assertEqual(bb(desc=terms)["plot_m2"], 1115)
         self.assertIsNotNone(bb(desc="Part of this villa has been renovated."))
+
+    def test_partial_sales_with_qualified_lots(self):
+        for desc in ("A 4-acre lot. Only 50% is being sold.",
+                     "Only 50% of this 4-acre lot is for sale.",
+                     "Only half of the 4-acre residential parcel is being sold."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bm(desc=desc, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bb(desc=desc, **{"property-type": "Land"}))
+        self.assertIsNone(bm(desc="A 4-acre lot. Only 50% is being sold."))
 
     def test_living_area_requires_indoor_units_and_consistent_floor_on_refresh(self):
         for raw in ("1 acre", "0.05 acres", "4,047 m²", "10,000 sq ft"):
@@ -354,6 +377,11 @@ class Parse(unittest.TestCase):
 
     def test_body_and_structured_lot_must_agree(self):
         for desc in ("Lot size: 800 m².", "Sea views. Land area: 800 square metres.",
+                     "This lot measures 800 m² and has sea views.", "Lot size: 4 acres (800 m²).",
+                     "This parcel measures 4 acres (800 m²) near town.",
+                     "This 800 m² lot has sea views.", "This 4-acre lot (800 m²) has sea views.",
+                     "This lot measures 4 acres (about 800 m²).",
+                     "With sea views, this lot measures 800 m² near town.",
                      "This parcel measures 800 m2.", "A 2-acre lot.", "Site area: 1/4 acre.",
                      "Lot size: 4 acres. Plot size: 800 m².", "Lot size: 4 acres or 800 m²."):
             with self.subTest(desc=desc):
@@ -366,6 +394,8 @@ class Parse(unittest.TestCase):
                     self.assertEqual(old["m2"], 120)
                     self.assertFalse({"plot_m2", "ac"}.intersection(old))
         for desc in ("Lot size: 16,187 m².", "A 4-acre lot. Adjacent to a 2-acre park.",
+                     "Lot size: 4 acres (16,187 m²).", "This lot measures 4 acres near an 800 m² park.",
+                     "Lot size: 4 acres (nearby park: 800 m²).",
                      "The adjoining lot measures 800 m².", "Next door is an 800 m² plot."):
             self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187)
         self.assertEqual(bb(desc="Land area: 12,000 ft<sup>2</sup>.")["plot_m2"], 1115)
@@ -422,6 +452,20 @@ class Parse(unittest.TestCase):
                     old = dict(row, desc=desc)
                     b.merge([old], [dict(row, desc="")], TODAY)
                     self.assertEqual(old["desc"], "Views. Built 1990–1992.")
+
+    def test_contact_names_and_roles_removed_on_detail_and_refresh(self):
+        for contact in ("Contact the owner on 555 0100 for a tour.", "Call our agent at 555 0100.",
+                        "Call Agent Example on 555 0100."):
+            with self.subTest(contact=contact):
+                desc = "Views. " + contact + " Sunny deck."
+                self.assertEqual(bb(desc=desc)["desc"], "Views. Sunny deck.")
+                old = dict(bb(), desc=desc)
+                b.merge([old], [bb(desc="")], TODAY)
+                self.assertEqual(old["desc"], "Views. Sunny deck.")
+        for suffix in ("Call Agent Example on 555 0100", "Call (246) 555 0100"):
+            page = bb_page().replace(">Bay<", f">Bay - {suffix}<")
+            row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+            self.assertEqual(row["name"], "Bay")
 
     def test_suspect_living_area_keeps_home_out_of_unit_prices(self):
         for raw in ("1 m²", "20 sqm", "99,000 sqm"):
@@ -501,12 +545,15 @@ class Parse(unittest.TestCase):
 
     def test_detail_body_overrides_live_status_only_for_unavailable_listing(self):
         for desc in ("This property is no longer for sale.", "This villa has been sold.",
+                     "This property is now off the market.", "Sale pending.", "Status: Pending.",
                      "This villa has been sold to a new owner.", "The house is now under contract.",
                      "This lot is off-market.", "SOLD!"):
             with self.subTest(desc=desc):
                 self.assertIsNone(bm(desc="A 4-acre lot. " + desc))
                 self.assertIsNone(bb(desc=desc))
         for desc in ("This villa is sold unfurnished.", "To be sold as is.", "This property is not available for rent.",
+                     "The neighbouring lot is off the market.", "The nearby house has a sale pending.",
+                     "Pending planning approval, the villa can be extended.",
                      "The neighbouring villa has been sold.", "A nearby lot is no longer for sale."):
             self.assertIsNotNone(bb(desc=desc), desc)
             self.assertIsNotNone(bm(desc="A 4-acre lot. " + desc, **{"Lot Size": "4 acres"}), desc)
@@ -532,6 +579,40 @@ class Parse(unittest.TestCase):
 
 
 class Crawl(unittest.TestCase):
+    def test_robots_gzip_must_be_complete(self):
+        policy = gzip.compress(b"User-agent: *\nDisallow: /for-sale/\nCrawl-delay: 10\n")
+        for data in (policy[:28], policy[:-1], policy):
+            with self.subTest(length=len(data)), slow_server(None, 0, gzip_policy=data) as (origin, paths):
+                client = b.robots_fetcher(time.monotonic() + 15)
+                with client.s, self.assertRaisesRegex(b.Blocked, "robots.txt"):
+                    client.get_bytes(origin + "/for-sale/bay")
+                self.assertEqual(paths, ["/robots.txt"])
+                if data == policy:
+                    self.assertEqual(next(iter(client.robots.values()))[1], 10)
+                else:
+                    self.assertFalse(client.robots)
+                    self.assertTrue(client.blocked)
+
+    def test_retry_after_beyond_budget_stops_host_before_second_get(self):
+        with slow_server("/for-sale/bay", 0, 503, retry_after="120") as (origin, paths):
+            client = b.robots_fetcher(time.monotonic() + 10)
+            with client.s:
+                with self.assertRaises(b.Blocked):
+                    client.get_bytes(origin + "/for-sale/bay")
+                with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                    client.get_bytes(origin + "/other")
+            self.assertEqual(paths, ["/robots.txt", "/for-sale/bay"])
+
+    def test_retry_after_within_budget_extends_backoff(self):
+        with slow_server("/page", 0, 503, retry_after="15") as (origin, paths), patch("time.sleep") as sleep:
+            client = b.robots_fetcher(time.monotonic() + 30)
+            with client.s, self.assertRaises(requests.HTTPError):
+                client.get_bytes(origin + "/page")
+            self.assertEqual(paths, ["/robots.txt", "/page", "/page", "/page"])
+            self.assertEqual(sleep.call_count, 3)
+            for wait in sleep.call_args_list[-2:]:
+                self.assertTrue(14 < wait.args[0] <= 15)
+
     def test_complete_robots_success_enforces_rules_and_delay_on_every_hop(self):
         policy = b"User-agent: *\nDisallow: /for-sale/\nCrawl-delay: 10\n#"
         for status in (200, 203):
@@ -961,11 +1042,12 @@ class Publication(unittest.TestCase):
                 self.assertEqual(b.upsert(store.legacy, [bm(), villa, apt, old_house]), (4, 0))
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
-                page = bb_page(desc="Views. Telephone number: 555 0100 for a tour. "
+                page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
+                                    "Telephone number: 555 0100 for a tour. "
                                     "Call 246–555–0100x123 for a tour. Call us at 555 0100 for a tour. "
                                     "Tel. 555 0100 for a tour. Cell: 555 0100 for a tour.",
                                **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
-                page = page.replace(">Bay<", ">Bay - Call (246) 555 0100<")
+                page = page.replace(">Bay<", ">Bay - Call Agent Example on 555 0100<")
                 mixed = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
                 self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]

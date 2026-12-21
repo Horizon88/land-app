@@ -53,7 +53,7 @@ TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
 EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|in contract|reserved|pending|"
                      r"sale (?:agreed|completed|cancelled|canceled)|"
-                     r"closed|subject to contract|withdrawn|off market|"
+                     r"closed|subject to contract|withdrawn|off (?:the )?market|"
                      r"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|for sale|on the market)|"
                      r"fractional|timeshare|POA|POR|price on (?:request|application))\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
@@ -79,7 +79,8 @@ UNAVAILABLE = re.compile(
     r"(?:^|[.!?]\s+)(?:status: )?)"
     r"(?:sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
     r"(?:for sale|available(?! for (?:rent|lease))|on the market)|"
-    r"under (?:offer|contract)|off market|withdrawn|unavailable|sale agreed)\b", re.I)
+    r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
+    r"pending(?=[.!?,;:]|$))\b", re.I)
 PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 # Count unit mentions independently of conversion. Fractions, words and
 # unsupported units can all contradict an otherwise valid decimal acreage.
@@ -87,17 +88,22 @@ AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
                        r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
 FRACTION = (r"(?:\b(?:half|halves|thirds?|quarters?)\b|\b\d+\s*/\s*\d+|[¼½¾⅐-⅞]|"
             r"(?<![\w.])\d{1,2}(?:\.\d+)?\s*%)")
-PORTION = rf"(?:{FRACTION}|\b(?:part|portion|section|share)) of (?:the |this |an? )?"
-HOME_PORTION = rf"{PORTION}(?:entire |whole |original )?{HOME}\b"
+# Allow short noun phrases like "this 4-acre residential lot" without
+# crossing a sentence or treating a percentage of the price as a share.
+PORTION = (rf"(?:{FRACTION}|\b(?:part|portion|section|share)) of (?:the |this |an? )?"
+           r"(?:(?!(?:price|deposit|payment|cost|value)\b)[\w-]+(?:\.\d+[\w-]*)? ){0,5}")
+HOME_PORTION = rf"{PORTION}{HOME}\b"
+SALE_TERMS = r"(?:(?:is|will be) )?(?:being )?(?:for sale|sold|offered|available)\b"
 FRACTIONAL_INTEREST = re.compile(
     rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interest|share)\b|"
+    rf"{FRACTION} (?:is|will be) (?:being )?sold\b|"
     rf"\b(?:selling|offering|sale of|price (?:is )?for) {HOME_PORTION}|"
-    rf"{HOME_PORTION}(?: (?:(?:is|will be) )?(?:being )?(?:for sale|sold|offered|available)\b|(?=[.!?]|$))", re.I)
+    rf"{HOME_PORTION}(?: {SALE_TERMS}|(?=[.!?]|$))", re.I)
 # A fraction must describe the offer, not e.g. a third floor or 24/7 security.
 PARTIAL_LOT = re.compile(
-    rf"\bpartial sale\b|{PORTION}(?:entire |whole |original )?(?:{PARCEL}|land)\b|"
+    rf"\bpartial sale\b|{PORTION}(?:{PARCEL}|land)\b(?! (?:price|cost|value)\b)|"
     rf"\b(?:selling|offering|sale of) {FRACTION}|"
-    rf"{FRACTION}[\s-]*(?:{PARCEL}|only|(?:(?:is|will be) )?(?:for sale|offered|available))\b", re.I)
+    rf"{FRACTION}[\s-]*(?:{PARCEL}|only|{SALE_TERMS})\b", re.I)
 AMBIGUOUS_LOT = re.compile(
     rf"\b(?:{PARCEL}s|{PARCEL}\s+#?\d+|sub-?div\w*|divided|split|separate\w*|adjoining|adjacent|"
     rf"(?:another|other|additional|second|remaining) {PARCEL}|"
@@ -106,13 +112,19 @@ AMBIGUOUS_LOT = re.compile(
 LOT_LABEL = re.compile(rf"\b(?:{PARCEL}|land|site)[\s-]+(?:size|area)\b", re.I)
 LABEL_VALUE = re.compile(rf"\s*(?:[:-]|is|of)?\s*{LOT_SIZE}", re.I)
 ALTERNATIVE_SIZE = re.compile(rf"\s*(?:or|to|and|/|-)\s*{LOT_SIZE}", re.I)
+EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*(?:(?:about|approx\.?|approximately) )?{LOT_SIZE}\s*\)", re.I)
+SIZED_PARCEL = rf"{LOT_SIZE}\s+(?:building |residential )?{PARCEL}\b"
 LOT_DESCRIPTION = re.compile(
-    rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{LOT_SIZE}\s+(?:building |residential )?{PARCEL}"
+    rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{SIZED_PARCEL}"
     r"(?: (?:is (?:(?:offered|available) )?for sale|has planning permission))?(?=[.!?]|$)", re.I)
+MEASURE_SUBJECT = rf"(?:{PARCEL} (?:measures|comprises|is)|(?:house|home|villa) sits on)"
 LOT_MEASURE = re.compile(
-    rf"(?:^|[.!?]\s+)(?:(?:this |the )?{PARCEL} (?:measures|comprises|is)|"
-    rf"(?:lot size|land area)\s*[:\-]|(?:this |the )?(?:house|home|villa) sits on)\s*"
+    rf"(?:^|[.!?]\s+)(?:(?:this |the )?{MEASURE_SUBJECT}|(?:lot size|land area)\s*[:\-])\s*"
     rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
+# An explicit contradiction can occur in running prose. Keep the stricter
+# sentence boundaries above for inferring an otherwise missing size.
+LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) ){MEASURE_SUBJECT}\s+{LOT_SIZE}", re.I)
+THIS_PARCEL = re.compile(rf"\bthis {SIZED_PARCEL}", re.I)
 
 
 def normalize_square_units(raw):
@@ -141,15 +153,22 @@ def described_lot(desc):
 def lot_agrees(lot, desc):
     """Check structured sizes against explicit claims, not every nearby area."""
     desc = normalize_square_units(desc)
+
+    def agrees(value):
+        if not value or size(value[1].replace("-", " ")) != lot:
+            return False
+        equivalent = EQUIVALENT_SIZE.match(desc, value.end())
+        if equivalent and size(equivalent[1].replace("-", " ")) != lot:
+            return False
+        return not ALTERNATIVE_SIZE.match(desc, (equivalent or value).end())
+
     for label in LOT_LABEL.finditer(desc):
         if re.search(r"\b(?:adjoining|adjacent|nearby|neighbou?ring) $", desc[:label.start()], re.I):
             continue
         value = LABEL_VALUE.match(desc, label.end())
-        if (not value or size(value[1].replace("-", " ")) != lot
-                or ALTERNATIVE_SIZE.match(desc, value.end())):
+        if not agrees(value):
             return False
-    return all(size(m[1].replace("-", " ")) == lot
-               for pattern in (LOT_DESCRIPTION, LOT_MEASURE) for m in pattern.finditer(desc))
+    return all(agrees(m) for pattern in (LOT_DESCRIPTION, LOT_CLAIM, THIS_PARCEL) for m in pattern.finditer(desc))
 
 
 def price(code, raw):

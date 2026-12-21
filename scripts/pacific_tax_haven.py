@@ -47,8 +47,10 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
                                             [--portals bluezone,osa,panamare] [--budget-minutes N]
                                             [--max-new N] [--dry-run] [--out PATH]
 """
+import gzip
 import math
 import signal
+import zlib
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -58,6 +60,7 @@ from urllib.parse import urljoin, urlparse, urlsplit
 import requests
 from bs4 import BeautifulSoup
 from urllib3.exceptions import HTTPError as Urllib3Error
+from urllib3.util import Retry
 
 if __package__:
     from .view_fields import VIEW_CARRY
@@ -356,7 +359,8 @@ CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
                      r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact)\b[\s:.-]*"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
-                     r"(?:(?:me|us)\b[\s:.-]*)?(?:(?:on|at)\b[\s:.-]*)?\d{3,4}\s?|"
+                     # Names, roles and prepositions between the cue and a local number.
+                     r"(?:[^\W\d_]+[\s:'’,-]+){0,8}\d{3,4}\s?|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
                      r"\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
 
@@ -724,6 +728,24 @@ def _read_body(response):
         response._content_consumed = True
     response._content = bytes(body)
 
+def _read_policy(response):
+    # urllib3 may return a decoded prefix at EOF even when a gzip member
+    # is incomplete. Check the stream and its trailer before caching rules.
+    encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
+    if encoding == "identity":
+        return _read_body(response)
+    if encoding != "gzip":
+        raise requests.exceptions.ContentDecodingError("unsupported robots.txt encoding")
+    try:
+        response.raw.decode_content = False
+        data = response.raw.read()
+        if not data:
+            raise EOFError
+        response._content = gzip.decompress(data)
+        response._content_consumed = True
+    except (EOFError, OSError, zlib.error, Urllib3Error) as exc:
+        raise requests.exceptions.ContentDecodingError("invalid gzip robots.txt") from exc
+
 def _robots_path(value):
     # requote_uri keeps brackets for IPv6 hosts, but request preparation
     # escapes them in paths and queries (e.g. filter[]=1).
@@ -802,10 +824,17 @@ class Fetcher:
         self.s = _CrawlSession()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
         self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
+        self.retry_at = {}
         self.deadline = deadline
 
     def _wait(self, host, gap):
         dt = self.last.get(host, 0) + gap - time.time()
+        if host in self.retry_at:
+            retry = self.retry_at[host] - time.monotonic()
+            budget = self.timeout if self.deadline is None else self.deadline - time.monotonic()
+            if retry >= budget:
+                raise Blocked("Retry-After exceeds wait budget")
+            dt = max(dt, retry)
         if self.deadline is not None:
             remaining = self.deadline - time.monotonic() - max(0, dt)
             if remaining <= 0: raise Blocked("crawl budget exhausted")
@@ -820,7 +849,19 @@ class Fetcher:
         # turn it into a retryable timeout, sending more traffic to that host.
         settings = self.s.merge_environment_settings(request.url, {}, True, None, None)
         with self.s.send(request, timeout=timeout, allow_redirects=False, **settings) as response:
-            if not _header_block(response):
+            if _header_block(response):
+                return response
+            # Record the delay at header receipt, even if the body times out
+            # or this was the last attempt before moving to a sibling URL.
+            if response.status_code >= 500 and "Retry-After" in response.headers:
+                try:
+                    delay = Retry().get_retry_after(response)
+                except (Urllib3Error, ValueError, OverflowError) as exc:
+                    raise Blocked("invalid Retry-After") from exc
+                self.retry_at[urlsplit(request.url).netloc] = time.monotonic() + delay
+            if request.path_url == "/robots.txt":
+                _read_policy(response)
+            else:
                 _read_body(response)
             return response
 
@@ -897,7 +938,9 @@ class Fetcher:
         if origin not in self.robots:
             self._wait(host, MIN_GAP)
             try:
-                r = self._request(self._prepare(f"{p.scheme}://{host}/robots.txt"))
+                request = self._prepare(f"{p.scheme}://{host}/robots.txt")
+                request.headers["Accept-Encoding"] = "identity, gzip"
+                r = self._request(request)
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])
