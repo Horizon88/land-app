@@ -56,7 +56,7 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    saved_listing_ids, sitemap, status_text, text)
+                                    ListingHistory, sitemap, status_text, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -64,7 +64,7 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   saved_listing_ids, sitemap, status_text, text)
+                                   ListingHistory, sitemap, status_text, text)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -333,7 +333,7 @@ GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale 
 
 def gone(status, titles=()):
     labels = [status_text(s) for s in status]
-    return not for_sale(labels, titles) or any(GONE.search(s) for s in labels)
+    return not for_sale(labels, titles) or any(GONE.search(s) or re.search(r"\bto let\b", s, re.I) for s in labels)
 
 # Portal parsers. Each portal has <key>_urls(f) -> [(url, lastmod or None)] and <key>_page(soup, url) -> a raw
 # listing dict (u, id, title, kind, status, price, beds, living_m2, plot_m2, town, region, lat, lon, imgs, desc;
@@ -1648,7 +1648,15 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         for u, lm in urls:
             e = cache.get(u, {})
             ref = str(GHG_RECORDS[u]["id"])
-            if e.get("why") in DETAIL_REMOVALS and (e.get("source_id") != ref or e.get("lm") != lm):
+            if e.get("why") in ("gone (404)", "missing replacement"):
+                # A miss belongs to one REST record, but is not a verified withdrawal.
+                # Retry active records the next day even if REST modified never changes.
+                if e.get("rest_id") != ref:
+                    del cache[u]
+                    rank[u] = -1
+                elif e.get("at") != today:
+                    rank[u] = 1
+            elif e.get("why") in DETAIL_REMOVALS and (e.get("source_id") != ref or e.get("lm") != lm):
                 # Recheck legacy negatives and withdrawals for a different REST record.
                 del cache[u]
                 rank[u] = -1
@@ -1702,9 +1710,14 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
             else:
                 cache[u].update(entry(lm, today, c))
             continue
-        cache[u] = entry(lm, today, c)
-        if key == "ghg-lc" and isinstance(c, str) and c in DETAIL_REMOVALS:
-            cache[u]["source_id"] = str(GHG_RECORDS[u]["id"])
+        result = entry(lm, today, c)
+        if key == "ghg-lc" and isinstance(c, str):
+            ref = str(GHG_RECORDS[u]["id"])
+            if c == "gone (404)":
+                result.update(rest_id=ref, attempt=cache[u]["attempt"])
+            else:
+                result["source_id"] = ref
+        cache[u] = result
         if key == "paradise-lc" and soup is not None:
             cache[u]["verified_ns"] = verified_ns
             if isinstance(c, str):
@@ -1883,12 +1896,19 @@ def run(a, want, portals, deadline):
             log(f"  {SOURCES[key][1]}: not reached, crawl budget exhausted"); continue
         f = Fetcher()
         f.deadline = deadline
-        saved_ids = None
-        if not a.dry_run and (key == "ghg-lc" or (key == "paradise-lc" and a.max_new)):
-            saved_ids = saved_listing_ids(a.listings, "St. Lucia", rb_of(key))
-        got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), want, a.limit,
-                                                a.max_new, today, saved_ids)
-        cands += [(key, c.get("id"), to_row(key, c, today)) for c in got]
+        pages = cache.setdefault(key, {})
+        prior = None
+        if not a.dry_run and key in ("ghg-lc", "paradise-lc"):
+            prior = ListingHistory(a.listings, "St. Lucia", rb_of(key), pages)
+        got, reports[key], status[key] = scrape(key, f, pages, want, a.limit, a.max_new, today,
+                                                prior.ids if prior else None)
+        history = {}
+        if prior and key == "paradise-lc":
+            history = prior.reconcile(pages, status[key].get("withdrawn_ids", set()))
+        for candidate in got:
+            row = to_row(key, candidate, today)
+            row.update(history.get(row.get("source_id"), {}))
+            cands.append((key, candidate.get("id"), row))
     kept, dropped = dedupe(cands)
     if dropped: log(f"  dropped {len(dropped)} cross-portal duplicates")
     for key, report in reports.items():

@@ -191,12 +191,43 @@ def norm(s):
 def text(node): return " ".join(node.stripped_strings) if node else ""
 
 
-def saved_listing_ids(path, country, rb):
-    """Keep identity checks working after a cache reset. Read only the portal's country shard."""
-    store = shards.store_for(path)
-    rows = store.load([country]) if store else shards.read_json(path, default=[])
-    return {r["u"]: r["source_id"] for r in rows if r.get("source_id") and r.get("u")
-            and (r.get("rb") or "").split("+")[0] == rb}
+class ListingHistory:
+    """Keep URL identity checks separate from the history of retired URLs."""
+
+    def __init__(self, path, country, rb, cache, stored_ref=None):
+        store = shards.store_for(path)
+        rows = store.load([country]) if store else shards.read_json(path, default=[])
+        self.saved, self.ids = {}, {}
+        for row in rows:
+            url = row.get("u")
+            if not url or (row.get("rb") or "").split("+")[0] != rb:
+                continue
+            ref = row.get("source_id")
+            if stored_ref:
+                ref = stored_ref(url, ref)
+            if ref:
+                self.ids[url] = str(ref)
+                self.saved[url] = {"source_id": str(ref), **{k: row[k] for k in ("r", "first_seen") if k in row}}
+        # Snapshot before scraping can prune a missing URL or replace its cache entry.
+        self.retired = {u: e["history"] for u, e in cache.items() if "history" in e}
+
+    def reconcile(self, cache, withdrawn):
+        """A direct miss retires the URL immediately. Preserve only score and first
+        sighting until a verified replacement is published or the ID is withdrawn."""
+        resolved = set(self.ids.values()) | withdrawn
+        history = {r["source_id"]: {k: r[k] for k in ("r", "first_seen") if k in r}
+                   for r in self.retired.values() if r["source_id"] not in resolved}
+        for url, entry in cache.items():
+            if entry.get("why") != "gone (404)":
+                continue
+            old = self.saved.get(entry.get("target", url)) or self.saved.get(url)
+            if old and old["source_id"] not in withdrawn:
+                entry["history"] = old
+            elif url in self.retired and self.retired[url]["source_id"] in history:
+                entry["history"] = self.retired[url]
+            else:
+                entry.pop("history", None)
+        return history
 
 
 def detail_matches(soup, url, ref, expected):

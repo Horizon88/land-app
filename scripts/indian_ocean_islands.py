@@ -59,13 +59,13 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    for_sale, norm, saved_listing_ids, sitemap, status_text, text, title_without_sale_terms)
+                                    for_sale, norm, ListingHistory, sitemap, status_text, text, title_without_sale_terms)
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   for_sale, norm, saved_listing_ids, sitemap, status_text, text, title_without_sale_terms)
+                                   for_sale, norm, ListingHistory, sitemap, status_text, text, title_without_sale_terms)
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
 
@@ -567,7 +567,8 @@ def seeff_stored_ref(url, value):
 
 def unavailable(status, title):
     label = status_text(status)
-    return not for_sale((label,)) or SOLD.search(label) or SOLD.search(title_without_sale_terms(title))
+    return (not for_sale((label,)) or SOLD.search(label) or re.search(r"\b(sale pending|reserved)\b", label, re.I)
+            or SOLD.search(title_without_sale_terms(title)))
 
 
 def seeff_page(soup, url, card=None, expected=()):
@@ -662,7 +663,24 @@ def pg_price(s):
     return float(re.sub(r"\D", "", m[3])), PG_SIGNS[m[2] or m[4]]
 
 
+def pg_detail_url(url):
+    return urlsplit(url)._replace(query="", fragment="").geturl()
+
+
+def pg_stored_ref(url, value):
+    match = PG_AD.fullmatch(url)
+    return match[2] if match and (not value or str(value) == match[2]) else None
+
+
 def pg_page(soup, url, card=None):
+    # A successful HTTP response can still be another property's page. Check
+    # every declared identity before treating even a rental badge as evidence.
+    m = PG_AD.fullmatch(url)
+    for tag in soup.select('link[rel~="canonical" i][href], meta[property="og:url" i][content]'):
+        link = tag["href"] if tag.name == "link" else tag["content"]
+        target = PG_AD.fullmatch(pg_detail_url(urljoin(url, link.strip())))
+        if not m or not target or target[2] != m[2]:
+            return "conflicting identity"
     h1 = soup.select_one("h1")
     sub = h1.find_next("p") if h1 else None
     tag = text(sub)                                          # 'Property for Sale - Apartment - Roches Noires'
@@ -687,7 +705,6 @@ def pg_page(soup, url, card=None):
     price = pg_price(text(sub.find_next("p")))
     if not price or price[0] <= 0:
         return "no price"
-    m = PG_AD.fullmatch(url)
     # The URL's town and the title agree; the subtitle's place is sometimes another district.
     town = m[1].replace("-", " ").title() if m else (parts[-1] if len(parts) > 2 else "")
     land = k[0] == "land"
@@ -918,7 +935,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
         try:
             target = u
             if key == "pamgolding":
-                target = urlsplit(getattr(f, "final_url", u))._replace(query="", fragment="").geturl()
+                target = pg_detail_url(getattr(f, "final_url", u))
                 if not PG_AD.fullmatch(target) or ref_of(key, target) != ref_of(key, u):
                     rep["conflicting identity"] += 1
                     continue
@@ -1108,7 +1125,7 @@ def main(argv=None):
     deadline = time.monotonic() + 60 * args.max_minutes
     today = datetime.date.today().isoformat()
     cache = {} if args.dry_run else load_cache(args.cache)
-    cands, removed, missing, reports = [], set(), set(), {}
+    observed, removed, missing, reports = [], set(), set(), {}
     for key in SOURCES:
         if key not in portals or SOURCES[key][0] not in codes:
             continue
@@ -1116,23 +1133,35 @@ def main(argv=None):
             log(f"  {SOURCES[key][2]}: no budget left")
             break
         f = TimedFetcher(deadline)
-        saved_ids = None
-        if key == "seeff" and not args.dry_run and args.max_new:
-            saved_ids = saved_listing_ids(args.out, "Mauritius", SOURCES[key][1])
-        got, gone, reports[key] = scrape(key, f, cache.setdefault(key, {}), args.limit,
-                                         min(args.max_new, args.limit or args.max_new), today, saved_ids)
-        cands += [(key, c) for c in got if c["tp"] in types]
+        pages = cache.setdefault(key, {})
+        prior = None
+        if key in ("seeff", "pamgolding") and not args.dry_run:
+            prior = ListingHistory(args.out, "Mauritius", SOURCES[key][1], pages,
+                                   seeff_stored_ref if key == "seeff" else pg_stored_ref)
+        got, gone, reports[key] = scrape(key, f, pages, args.limit,
+                                         min(args.max_new, args.limit or args.max_new), today,
+                                         prior.ids if prior else None)
+        withdrawn = set()
         for u in gone:
-            if key in ("seeff", "pamgolding") and cache[key][u]["why"] == "gone (404)":
+            if key in ("seeff", "pamgolding") and pages[u]["why"] == "gone (404)":
                 missing.add((key, u))
                 if key == "pamgolding":
-                    missing.add((key, cache[key][u].get("target", u)))
+                    missing.add((key, pages[u].get("target", u)))
             else:
                 removed.add((key, u))
-        if key == "seeff":
-            removed.update((key, str(cache[key][u]["source_id"])) for u in gone if cache[key][u].get("source_id"))
+                if key == "seeff" and pages[u].get("source_id"):
+                    ref = str(pages[u]["source_id"])
+                    removed.add((key, ref))
+                    withdrawn.add(ref)
+                elif key == "pamgolding":
+                    withdrawn.add(ref_of(key, u))
+        history = prior.reconcile(pages, withdrawn) if prior else {}
+        for candidate in got:
+            if candidate["tp"] in types:
+                row = to_row(key, candidate, today)
+                row.update(history.get(row.get("source_id"), {}))
+                observed.append((key, row))
     # Merge needs even the losing portal's current identity if its stored price has changed.
-    observed = [(key, to_row(key, c, today)) for key, c in cands]
     fresh = dedupe(observed)
     if len(fresh) < len(observed):
         log(f"  dropped {len(observed) - len(fresh)} duplicate listings")

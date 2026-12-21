@@ -377,6 +377,53 @@ class Paradise(unittest.TestCase):
 
 
 class StLuciaCrawl(unittest.TestCase):
+    def test_ghg_active_miss_expires_even_without_a_rest_edit(self):
+        key = "ghg-lc"
+        house, lot = records()[:2]
+        house["link"], lot["link"] = GHG_LOT, GHG_LOT.rstrip("/") + "-new/"
+        for reused in (False, True):
+            with self.subTest(reused=reused):
+                recs = [house, lot] if reused else [house]
+                held = [ghg(GHG_LOT)] if reused else []
+                f = ghg_site(recs)
+                del f.pages[GHG_LOT]
+                _, rows, cache = refresh(key, f, held, budget=2)
+                self.assertEqual([r["u"] for r in rows], [lot["link"]] if reused else [])
+                f = ghg_site(recs)
+                _, rows, cache = run_refresh(c, key, f, rows, {key: cache}, 2)
+                self.assertNotIn(GHG_LOT, f.fetched)
+                yesterday = c.datetime.date.today() - c.datetime.timedelta(days=1)
+                cache[key][GHG_LOT]["at"] = yesterday.isoformat()
+                _, rows, _ = run_refresh(c, key, f, rows, cache, 2, runs=2)
+                self.assertEqual(f.fetched.count(GHG_LOT), 1)
+                self.assertEqual({r["source_id"] for r in rows}, {"23035", "24125"} if reused else {"23035"})
+
+    def test_ghg_active_miss_cannot_hide_a_different_rest_id(self):
+        house, lot = records()[:2]
+        house["link"] = GHG_LOT
+        f = ghg_site([house])
+        del f.pages[GHG_LOT]
+        _, rows, cache = run_refresh(c, "ghg-lc", f, [], {}, 1)
+        self.assertEqual(rows, [])
+        self.assertEqual(house["modified"], lot["modified"])
+        _, rows, _ = run_refresh(c, "ghg-lc", ghg_site([lot]), rows, cache, 1)
+        self.assertEqual([r["source_id"] for r in rows], ["24125"])
+
+    def test_ghg_missing_replacements_rotate_with_one_detail_per_run(self):
+        key = "ghg-lc"
+        house, lot = records()[:2]
+        _, rows, cache = run_refresh(c, key, ghg_site([house, lot]), [], {}, 2)
+        for rec in (house, lot):
+            rec["link"] = rec["link"].rstrip("/") + "-new/"
+        f = ghg_site([house, lot])
+        for rec in (house, lot):
+            del f.pages[rec["link"]]
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 1, runs=2)
+        f.pages[lot["link"]] = ghg_detail(lot)
+        _, rows, _ = run_refresh(c, key, f, rows, cache, 1, runs=2)
+        self.assertEqual([u for u in f.fetched if u != c.GHG_API + "1"], [house["link"], lot["link"]] * 2)
+        self.assertEqual({r["u"] for r in rows}, {GHG_HOUSE, lot["link"]})
+
     def test_ghg_sold_title_at_new_slug_withdraws_rest_id(self):
         key, held = "ghg-lc", ghg(GHG_LOT)
         house, lot = records()[:2]
@@ -1122,6 +1169,23 @@ class Seeff(unittest.TestCase):
 
 
 class PamGolding(unittest.TestCase):
+    def test_page_identity_precedes_price_and_withdrawal(self):
+        land = io_.pg_page(soup("pg_land.html"), PG_LAND)
+        xml = f"<urlset><url><loc>{PG_LAND}</loc></url></urlset>".encode()
+        renamed = PG_LAND.replace("for-sale-land", "renamed")
+        for name, tags, price in (
+                ("pg_villa.html", f'<link rel="canonical" href="{PG_VILLA}">', "6900000"),
+                ("pg_rent.html", f'<meta property="og:url" content="{PG_RENT}">', "6900000"),
+                ("pg_villa.html", f'<link rel="canonical" href="{renamed}"><meta property="og:url" content="{PG_VILLA}">', "6900000"),
+                ("pg_land.html", f'<link rel="canonical" href="{renamed}"><meta property="og:url" content="new.html?x=1">', "7500000")):
+            with self.subTest(tags=tags):
+                page = raw(name).replace(b"<head>", b"<head>" + tags.encode()).replace(b"6,900,000", b"7,500,000")
+                self.assertIn(tags.encode(), page)
+                f = Pages({io_.PG_MAP: xml, PG_LAND: page})
+                _, rows, cache = refresh("pamgolding", f, [land])
+                self.assertEqual([(r["source_id"], r["tp"], r["lp"]) for r in rows], [("133681", "land", price)])
+                self.assertEqual(cache[PG_LAND]["c"]["price"], [int(price), "MUR"])
+
     def test_price(self):
         self.assertEqual(io_.pg_price("Rs 6,900,000"), (6900000.0, "MUR"))
         self.assertEqual(io_.pg_price("Rs 181,512,554 (3 590 000 €   )"), (3590000.0, "EUR"))
@@ -1170,19 +1234,83 @@ class PamGolding(unittest.TestCase):
         self.assertRaises(ValueError, io_.pg_urls, Pages({io_.PG_MAP: b"<html>oops</html>"}))
 
 
+class ListingHistory(unittest.TestCase):
+    def test_pam_golding_can_recover_the_id_from_a_legacy_row_url(self):
+        key, new = "pamgolding", PG_LAND.replace("for-sale-land", "new-slug")
+        land = io_.finish(io_.pg_page(soup("pg_land.html"), PG_LAND))
+        row = dict(io_.to_row(key, land, "2025-12-01"), r=88)
+        del row["source_id"]
+        xml = f"<urlset><url><loc>{PG_LAND}</loc></url><url><loc>{new}</loc></url></urlset>".encode()
+        f = Pages({io_.PG_MAP: xml, new: "pg_land.html"})
+        _, rows, _ = run_refresh(io_, key, f, [row], {}, 1, runs=2)
+        self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
+                         [(new, "133681", 88, "2025-12-01")])
+
+    def test_cache_reset_then_missing_slug_keeps_history_across_runs(self):
+        for key, old, new, name, parse in (
+                ("paradise-lc", PP_LAND, PP_LAND + "-new", "pp_land.html", c.paradise_page),
+                ("seeff", SEEFF, SEEFF.rstrip("/") + "-new/", "seeff_land.html", io_.seeff_page),
+                ("pamgolding", PG_LAND, PG_LAND.replace("for-sale-land", "new-slug"), "pg_land.html", io_.pg_page)):
+            module = c if key == "paradise-lc" else io_
+            detail = parse(soup(name), old)
+            land = c.finalize("St. Lucia", detail) if module is c else io_.finish(detail)
+            for a, b in ((old, new), (new, old)):
+                with self.subTest(key=key, first=a):
+                    rows = [dict(module.to_row(key, land, "2025-12-01"), r=88)]
+                    xml = f"<urlset><url><loc>{a}</loc></url><url><loc>{b}</loc></url></urlset>".encode()
+                    if key == "paradise-lc":
+                        f = Pages({c.PP_INDEX: paradise_index(a, b)})
+                    elif key == "seeff":
+                        f = seeff_site(None)
+                        f.pages["https://seeff.mu/property-sitemap1.xml"] = xml
+                    else:
+                        f = Pages({io_.PG_MAP: xml})
+                    f.pages[new] = raw(name).replace(old.encode(), new.encode())
+                    _, rows, cache = run_refresh(module, key, f, rows, {}, 1)
+                    if a == old:
+                        self.assertEqual(rows, [])  # The dead URL itself must not stay published.
+                    _, rows, cache = run_refresh(module, key, f, rows, cache, 1)
+                    self.assertEqual([u for u in f.fetched if u in (old, new)], [a, b])
+                    self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
+                                     [(new, land["id"], 88, "2025-12-01")])
+                    rows[0]["r"] = 92
+                    _, rows, cache = run_refresh(module, key, f, rows, cache, 0)
+                    self.assertEqual([r["r"] for r in rows], [92])
+                    self.assertNotIn("history", cache[key][old])
+
+    def test_retired_history_never_follows_an_unrelated_id_or_a_withdrawal(self):
+        key, new = "paradise-lc", PP_LAND + "-new"
+        land = paradise("pp_land.html", PP_LAND)
+        rows = [dict(c.to_row(key, land, "2025-12-01"), r=88)]
+        f = Pages({c.PP_INDEX: paradise_index(PP_LAND, PP_HOUSE, new), PP_HOUSE: "pp_house.html"})
+        _, rows, cache = run_refresh(c, key, f, rows, {}, 1)
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+        self.assertEqual([(r["u"], r["r"]) for r in rows], [(PP_HOUSE, 50)])
+        detail = raw("pp_land.html").replace(PP_LAND.encode(), new.encode())
+        f.pages[new] = detail.replace(b"Active", b"Sold")
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+        self.assertNotIn("history", cache[key][PP_LAND])
+        cache[key][new]["at"] = "2025-12-01"
+        f.pages[new] = detail
+        _, rows, _ = run_refresh(c, key, f, rows, cache, 1)
+        self.assertEqual({r["u"]: r["r"] for r in rows}, {PP_HOUSE: 50, new: 50})
+
+
 class StatusLabels(unittest.TestCase):
     def test_explicit_status_blocks_publication(self):
-        xml = f"<urlset><url><loc>{PG_VILLA}</loc></url></urlset>".encode()
         for key, url, name, marker, site in (
                 ("paradise-lc", PP_LAND, "pp_land.html", b"Active", paradise_site),
                 ("seeff", SEEFF, "seeff_land.html", b"Just Listed", seeff_site),
-                ("pamgolding", PG_VILLA, "pg_villa.html", b"Accessible to foreigners",
-                 lambda page: Pages({io_.PG_MAP: xml, PG_VILLA: page}))):
-            for label in ("Off-Market", "Off_Market", "Under–Contract", "For Lease", "Furnished rental"):
+                ("pamgolding", PG_VILLA, "pg_villa.html", b"Accessible to foreigners", None),
+                ("pamgolding", PG_LAND, "pg_land.html", b"Accessible to local", None)):
+            for label in ("Off-Market", "Off_Market", "Under–Contract", "For Lease", "Furnished rental",
+                          "To Let", "Sale Pending", "Reserved"):
                 with self.subTest(key=key, label=label):
                     self.assertIn(marker, raw(name))
                     page = raw(name).replace(marker, label.encode())
-                    _, rows, cache = refresh(key, site(page), [])
+                    xml = f"<urlset><url><loc>{url}</loc></url></urlset>".encode()
+                    f = site(page) if site else Pages({io_.PG_MAP: xml, url: page})
+                    _, rows, cache = refresh(key, f, [])
                     self.assertEqual([r["u"] for r in rows], [])
                     self.assertEqual(cache[url]["why"], "not for sale")
 
