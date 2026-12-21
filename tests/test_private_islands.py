@@ -222,6 +222,12 @@ class Details(unittest.TestCase):
             fetch.get.return_value = fixture("villingilivaru")
             self.assertEqual(len(islands.crawl(islands.PIO, None, None, deadline=islands.time.monotonic() + 60)), 1)
 
+    def test_hungary_excluded_before_detail(self):
+        url = islands.PIO + "/europe/hungary/example-island"
+        with patch.object(islands, "discover", return_value=[url]), patch.object(islands, "Fetcher") as fetch:
+            self.assertEqual(islands.crawl(islands.PIO, None, None), [])
+            fetch.return_value.get.assert_not_called()
+
     def test_detail_deadline_retains_previous_results(self):
         fetch = Mock(stats={})
         fetch.get.side_effect = [fixture("villingilivaru"), islands.BudgetExpired()]

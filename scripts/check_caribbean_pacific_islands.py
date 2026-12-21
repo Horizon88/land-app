@@ -7,6 +7,7 @@ links removed or replaced.
 import json
 import subprocess
 import tempfile
+import time
 import unittest
 import warnings
 from pathlib import Path
@@ -549,6 +550,63 @@ class Crawl(unittest.TestCase):
                 rep = json.loads(out.read_text())["report"]["remax-caribbean"]
             self.assertEqual((rep["enumerated"], rep["fetched"], len(f.fetched) - 1), (2, fetched, fetched),
                              msg=f"--limit 2 --max-new {max_new}")
+
+    def test_detail_deadline_publishes_partial_without_pruning(self):
+        f = Pages({c.RMC + "/sitemap.xml": "remax-caribbean_sitemap.xml"})
+        first = []
+        def detail(url):
+            if first:
+                time.sleep(5)
+                self.fail("deadline did not interrupt detail")
+            first.append(url)
+            return soup("remax-caribbean_grenada_villa.html" if url == RMC_GD
+                        else "remax-caribbean_stlucia_land.html")
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(c, "Fetcher", return_value=f), \
+                patch.object(f, "get", side_effect=detail), patch("subprocess.run"):
+            cache, path = Path(tmp) / "cache.json", Path(tmp) / "rows.json"
+            old = {"cf": "Grenada", "rb": c.rb_of("remax-caribbean"), "u": "held"}
+            path.write_text(json.dumps([old]))
+            result = c.main(["--countries", "gd,lc", "--portals", "remax-caribbean",
+                             "--max-minutes", "0.02", "--cache", str(cache), "--listings", str(path)])
+            self.assertEqual(result, 0)
+            self.assertEqual(set(json.loads(cache.read_text())["remax-caribbean"]), set(first))
+            self.assertEqual([r["u"] for r in json.loads(path.read_text())], ["held", *first])
+
+    def test_blocked_detail_preserves_absent_cache_entries(self):
+        f = Pages({c.RMC + "/sitemap.xml": "remax-caribbean_sitemap.xml"})
+        cache = {RMC_GD + "old": c.entry(None, TODAY, "no price")}
+        with patch.object(f, "get", side_effect=Blocked("HTTP 403")) as request:
+            _, rep, st = c.scrape("remax-caribbean", f, cache, {"St. Lucia", "Grenada"}, 0, 10, TODAY)
+        request.assert_called_once()
+        self.assertIn("403", rep["blocked"])
+        self.assertIsNone(st["listed"])
+        self.assertIn(RMC_GD + "old", cache)
+
+    def test_publication_timeout_replays_cached_rows(self):
+        f = Pages({c.RMC + "/sitemap.xml": "remax-caribbean_sitemap.xml",
+                   RMC_LC: "remax-caribbean_stlucia_land.html"})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(c, "Fetcher", return_value=f):
+            path = Path(tmp) / "rows.json"
+            path.write_text("[]")
+            args = ["--countries", "lc", "--portals", "remax-caribbean", "--max-minutes", "0.02",
+                    "--cache", str(Path(tmp) / "cache.json"), "--listings", str(path)]
+            with patch.object(c, "upsert", side_effect=lambda *a, **kw: time.sleep(5)):
+                self.assertEqual(c.main(args), 0)
+            self.assertEqual(path.read_text(), "[]")
+            with patch("subprocess.run"):
+                self.assertEqual(c.main(args), 0)
+            self.assertEqual(f.fetched.count(RMC_LC), 1)
+            self.assertEqual(json.loads(path.read_text())[0]["u"], RMC_LC)
+
+    def test_interrupted_cache_write_is_atomic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cache.json"
+            path.write_text("original")
+            with patch.object(json, "dump", side_effect=SystemExit), self.assertRaises(SystemExit):
+                c.write_json(path, {})
+            self.assertEqual(path.read_text(), "original")
+            self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_blocked_source_is_skipped(self):
         class Walled:

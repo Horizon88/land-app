@@ -4,6 +4,10 @@ import signal
 import time
 
 
+class RunDeadline(SystemExit):
+    """The publication reserve has also been consumed."""
+
+
 class BudgetExpired(Exception):
     """Stop the crawl even if the socket keeps receiving occasional bytes."""
 
@@ -53,5 +57,5 @@ def run_budget(minutes, *, reserve=20):
     deadline = started + seconds
     # Allow for interpreter startup/exit when the scheduler uses the same limit.
     hard = seconds - min(1, seconds / 10)
-    with interrupt_after(hard, SystemExit("Run deadline reached before completion")):
+    with interrupt_after(hard, RunDeadline("Run deadline reached before completion")):
         yield started, deadline - min(reserve, seconds / 3)

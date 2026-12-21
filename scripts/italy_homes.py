@@ -49,7 +49,7 @@ Usage: python3 scripts/italy_homes.py [--max-searches N] [--budget-minutes M] [-
                                      [--sweep-pages N] [--cursor PATH] [max_pages]
 (max_pages is a diagnostic per-town page limit; hitting it marks the town incomplete.)
 """
-import argparse, math, os, re, subprocess, sys, time
+import argparse, math, os, re, subprocess, sys, tempfile, time
 from collections import defaultdict
 from enum import Enum, auto
 from pathlib import Path
@@ -58,11 +58,13 @@ import requests
 from bs4 import BeautifulSoup
 
 if __package__:
+    from .pacific_tax_haven import CHALLENGE
     from .scrape_budget import BudgetExpired, interrupt_at, run_budget
     from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
     from . import shards
 else:
+    from pacific_tax_haven import CHALLENGE
     from scrape_budget import BudgetExpired, interrupt_at, run_budget
     from listings_update import edit_listings
     from view_fields import VIEW_CARRY
@@ -140,6 +142,8 @@ def get(url, detail=False, deadline=None):
             continue
         if detail and r.status_code == 404: return None
         if r.status_code in (403, 429): raise Blocked(f"{r.status_code} on {url}")
+        if CHALLENGE.search(r.content[:10000].decode("utf-8", "ignore")):
+            raise Blocked(f"challenge page on {url}")
         if r.status_code >= 500 and i < 2: continue
         r.raise_for_status()
         if r.status_code == 200 and r.content.rstrip().lower().endswith(b"</html>"):
@@ -398,9 +402,10 @@ def dedupe(rows):
 
 def write_cursor(cursor, i):
     cursor.parent.mkdir(parents=True, exist_ok=True)
-    tmp = cursor.with_suffix(".tmp")
-    tmp.write_text(str(i % len(SEARCHES)))
-    tmp.replace(cursor)
+    with tempfile.TemporaryDirectory(dir=cursor.parent, prefix=".cursor-") as scratch:
+        tmp = Path(scratch) / "pending"
+        tmp.write_text(str(i % len(SEARCHES)))
+        tmp.replace(cursor)
 
 def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, sweep_minutes=None,
          sweep_pages=SWEEP_PAGES):
@@ -493,7 +498,7 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
             new.setdefault(u, r)
     fresh = dedupe(new.values())
     fresh_urls = {r["u"] for r in fresh}
-    with edit_listings(PATH, countries) as d:
+    with edit_listings(PATH, countries, refresh_mirror=deadline is None) as d:
         held_n = sum(1 for r in d if owner(r))
         protected = []
         for r in d:

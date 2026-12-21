@@ -352,7 +352,7 @@ def save_skip(path, skip, today):
 
 def upsert(path, fresh):
     """Lock, load only the Dominican Republic shard, merge, enrich distances and save it back."""
-    with edit_listings(path, [CF], create=True) as rows:
+    with edit_listings(path, [CF], create=True, refresh_mirror=False) as rows:
         return merge(rows, fresh)
 
 

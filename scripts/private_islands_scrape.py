@@ -451,7 +451,7 @@ def crawl(origin, limit, countries, deadline=None):
         # Old PIO links frequently redirect to the worldwide index.
         candidates = reversed(urls) if origin == PIO else iter(urls)
         for url in candidates:
-            if countries and country(url) not in countries:
+            if country(url) == "Hungary" or (countries and country(url) not in countries):
                 continue
             if limit and checked >= limit:
                 break

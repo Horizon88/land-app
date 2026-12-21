@@ -37,7 +37,7 @@ def locked_listings(path):
 
 
 @contextmanager
-def edit_listings(path, countries=None, *, create=False):
+def edit_listings(path, countries=None, *, create=False, refresh_mirror=True):
     """Enrich and publish listings. With create=True a missing plain file starts empty."""
     path = Path(path)
     if create and not path.parent.exists():
@@ -58,7 +58,9 @@ def edit_listings(path, countries=None, *, create=False):
             if store:
                 enriched = shards.read_json(staged)
                 check_unchanged()
-                store.save(enriched, want)
+                # A full mirror rebuild reads every country and can dwarf a short crawl.
+                # Keep directly edited legacy inventories synchronized on migration.
+                store.save(enriched, want, refresh_mirror=refresh_mirror or store.source() == "legacy")
             else:
                 check_unchanged()
                 os.replace(staged, path)

@@ -339,6 +339,15 @@ class ItalyTest(unittest.TestCase):
         self.run_site(Site({TOWN_A: (chalets(TOWN_A, range(1, 6)), 5)}, details=bad), code=2)
         self.assertEqual(json.loads(self.path.read_text()), [])
 
+    def test_cursor_interruption_leaves_no_staging_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cursor = Path(tmp) / "cursor"
+            cursor.write_text("1")
+            with patch.object(Path, "replace", side_effect=SystemExit), self.assertRaises(SystemExit):
+                it.write_cursor(cursor, 2)
+            self.assertEqual(cursor.read_text(), "1")
+            self.assertEqual(list(cursor.parent.iterdir()), [cursor])
+
     def test_rotation_and_budget(self):
         self.write([])
         cursor = self.dir / "cursor"
@@ -411,6 +420,8 @@ class ItalyTest(unittest.TestCase):
             with self.assertRaises(it.requests.HTTPError): it.get(URL)
             r.status_code = 403
             with self.assertRaises(it.Blocked): it.get(URL, detail=True)
+            r.status_code, r._content = 503, b"<title>Just a moment...</title>"
+            with self.assertRaisesRegex(it.Blocked, "challenge"): it.get(URL)
             r.status_code, r._content = 200, b"<html><body>partial"
             with self.assertRaises(ValueError): it.get(URL)
         ok = it.requests.Response()
@@ -452,7 +463,8 @@ class ItalyTest(unittest.TestCase):
 
         with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV], get=site.get), \
                 patch.object(it.subprocess, "run", side_effect=enrich) as run:
-            it.main(budget_minutes=1)
+            with patch.object(it.shards.Store, "_write_mirror", side_effect=AssertionError("global read")):
+                it.main(budget_minutes=1)
         run.assert_called_once()
         self.assertEqual(store.load({"Japan"}), [other])
         self.assertEqual({r["u"] for r in store.load({"Italy"})}, {"other", URL + "1"})
