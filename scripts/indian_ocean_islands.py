@@ -558,6 +558,12 @@ def seeff_reference(soup, ld):
     return visible or ld.get("identifier")
 
 
+def seeff_stored_ref(url, value):
+    """Older caches and shards stored the URL slug when the page had no reference."""
+    ad = SEEFF_AD.fullmatch(url)
+    return None if ad and value == ad[1] else value
+
+
 def seeff_page(soup, url, card=None, expected=()):
     body = soup.find("body")
     if not body or "single-property" not in (body.get("class") or []):
@@ -613,7 +619,7 @@ def seeff_page(soup, url, card=None, expected=()):
     living = None if land else mu_area(fields.get("Building Size") or fields.get("Floor Size"))
     beds = number(fields.get("Bedrooms"))
     imgs = [i.get("url") for i in ld.get("image") or [] if isinstance(i, dict) and isinstance(i.get("url"), str)]
-    return dict(cf="Mauritius", id=ref or SEEFF_AD.match(url)[1], u=url, title=title, tp=k[0], t=k[1],
+    return dict(cf="Mauritius", id=ref, u=url, title=title, tp=k[0], t=k[1],
                 price=price, beds=beds or None, plot_m2=plot or None, living_m2=living or None,
                 town=town.strip().title(), region=district.strip(), places=(town, title, region),
                 lat=lat, lon=lon, imgs=imgs, desc=desc)
@@ -816,25 +822,38 @@ def due(entry, lastmod, today):
     return age.days > REFRESH_DAYS
 
 
-def reconcile_seeff(cache, refreshed):
-    """A verified sale applies to every cached slug for the reference, even outside today's sitemap."""
+def reconcile_aliases(key, cache):
+    """Publish one verified detail per property, independent of sitemap order and cache hits."""
     aliases = {}
     for url, e in cache.items():
-        ref = e.get("source_id") or e.get("c", {}).get("id")
+        if "c" not in e and e.get("why") not in REMOVALS:
+            continue
+        if key == "pamgolding":
+            ref = ref_of(key, url)
+        else:
+            if "c" in e:
+                e["c"]["id"] = seeff_stored_ref(url, e["c"].get("id"))
+            ref = e.get("source_id") or e.get("c", {}).get("id")
         if ref:
             aliases.setdefault(str(ref), []).append(url)
+    preferred = {}
     for urls in aliases.values():
         if len(urls) < 2:
             continue
-        # A newly checked detail beats a cache hit. Prefer withdrawal on a tie.
-        latest = max(urls, key=lambda u: (u in refreshed, cache[u].get("at", ""), "why" in cache[u]))
+        # Legacy entries have only a date. In one crawl a confirmed withdrawal wins,
+        # then lastmod breaks ties between active details without relying on sitemap order.
+        latest = max(urls, key=lambda u: (cache[u].get("at", ""), cache[u].get("verified_ns", 0),
+                                          "why" in cache[u], cache[u].get("lm") or "", u))
         evidence = cache[latest]
         for u in urls:
-            if "why" in evidence and "c" in cache[u]:
+            if "why" in evidence:
                 cache[u] = dict(evidence, lm=cache[u].get("lm"))
-            elif "c" in evidence and "why" in cache[u]:
+            elif key == "seeff" and "why" in cache[u]:
                 # A later confirmed relisting leaves the old withdrawal local to its URL.
                 cache[u].pop("source_id", None)
+            else:
+                preferred[u] = latest
+    return preferred
 
 
 def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
@@ -860,7 +879,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     # Untried URLs first, then due details in least-recently-attempted order.
     todo = set(sorted(todo, key=lambda u: (u in cache, cache.get(u, {}).get("attempt", 0)))[:max_new])
     stop = None
-    refreshed = set()
+    verified_ns = time.time_ns()
     for u, lm, card in listed:
         if isinstance(card, dict) and (u not in cache or cache[u].get("card")):
             cache.setdefault(u, {}).update(lm=lm, at=today, c=card, card=True)
@@ -901,7 +920,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
                 c = "gone (404)"
             elif key == "seeff":
                 expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
-                c = page_fn(soup, u, card, expected=expected)
+                c = page_fn(soup, u, card, expected=[seeff_stored_ref(u, v) for v in expected])
             else:
                 c = page_fn(soup, target, card)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
@@ -912,13 +931,13 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
             rep[c] += 1
             continue  # Retry the inconclusive refresh without losing the last good detail.
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
-        refreshed.add(u)
+        if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
+            cache[u]["verified_ns"] = verified_ns
         if key == "seeff" and soup is not None and isinstance(c, str) and c in REMOVALS:
             cache[u]["source_id"] = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
-    if key == "seeff":
-        reconcile_seeff(cache, refreshed)
+    preferred = reconcile_aliases(key, cache) if key in ("seeff", "pamgolding") else {}
     out = []
-    for u, _, _ in listed:
+    for u in dict.fromkeys(preferred.get(url, url) for url, _, _ in listed):
         e = cache.get(u)
         if e is None:
             continue
@@ -995,6 +1014,8 @@ def merge(rows, fresh, removed, today=None):
         moved = (old.get("lat"), old.get("lon")) != (item["lat"], item["lon"])
         # keep scores and enrichment from other jobs; location-derived fields only while the pin stays put
         excluded = {"loc_src"}
+        if ref[0] == "seeff" and not seeff_stored_ref(old["u"], old.get("source_id")):
+            excluded.add("source_id")
         if ref[0] in ("seeff", "pamgolding"):
             excluded.update(("m2", "living_m2", "plot_m2", "ac"))
             if not item.get("m2") or item["m2"] != old.get("m2") or item["usd"] != old.get("usd"):

@@ -1093,8 +1093,9 @@ def ghg_urls(f, withdrawn=None):
     partial = False
     out = {}
     for n in range(1, GHG_PAGES + 1):
+        url = GHG_API + str(n)
         try:
-            data = f.get_bytes(GHG_API + str(n))
+            data = f.get_bytes(url)
         except requests.RequestException as e:
             if n == 1:
                 raise
@@ -1111,16 +1112,21 @@ def ghg_urls(f, withdrawn=None):
                 continue
             if "saint-lucia" not in _terms(rec, "property_country"):
                 continue
+            if not re.fullmatch(r"[1-9]\d*", str(rec.get("id"))):
+                partial = True
+                continue
             status = _terms(rec, "property_status")
             if gone([s.replace("-", " ") for s in status + _terms(rec, "property_label")]):
                 if withdrawn is not None:
-                    withdrawn[u] = str(rec.get("id") or "")
+                    withdrawn[u] = str(rec["id"])
                 continue
             if "for-sale" not in status:
                 partial = True
                 continue
             GHG_RECORDS[u] = rec
             out[u] = rec.get("modified")
+        if getattr(f, "final_url", url) != url:
+            raise CutShort(list(out.items()), f"REST page {n} redirected")
         if len(recs) < 100:
             if partial: raise CutShort(list(out.items()), "incomplete REST records")
             return list(out.items())
@@ -1205,6 +1211,8 @@ def paradise_urls(f):
         if not cards or not set(cards).difference(seen):
             raise CutShort(list(seen.items()), f"{url} has no new listing cards")
         seen.update(dict.fromkeys(cards))
+        if getattr(f, "final_url", url) != url:
+            raise CutShort(list(seen.items()), f"index page {n} redirected")
         # The pager can expose more pages as we advance. Only follow this index's numbered links.
         for a in page.select('.pag, a[rel~="next"], a[href*="?page="]:not(.property-card)'):
             href = (a.get("href") or "").strip()
@@ -1236,8 +1244,17 @@ def paradise_page(soup, url, expected=()):
     if offer != "sale": return "unknown offer"
     if re.search(r"commercial", fields.get("Type", ""), re.I) or COMMERCIAL_TITLE.search(title): return "commercial"
     # The listing's own currency is the round figure; the other is the site's conversion.
-    usd = _num((soup.select_one(".detail-list-grid .currency_change[data-og-value]") or {}).get("data-og-value"))
-    xcd = _num((soup.select_one(".detail-list-grid .currency_change_xcd[data-og-value]") or {}).get("data-og-value"))
+    amounts = {}
+    for cls, prefix in (("currency_change", "US"), ("currency_change_xcd", "EC")):
+        node = soup.select_one(f".detail-list-grid .{cls}")
+        if not node: continue
+        total = re.fullmatch(prefix + r"\s*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)", soup_text(node))
+        if not total: return "no price"
+        amount = _num(node.get("data-og-value"))
+        if amount:
+            if amount != _num(total[1]): return "no price"
+            amounts[prefix] = amount
+    usd, xcd = amounts.get("US"), amounts.get("EC")
     if usd and (usd % 1000 == 0 or not xcd or xcd % 1000): price = (usd, "USD")
     elif xcd: price = (xcd, "XCD")
     else: return "no price"
@@ -1482,13 +1499,23 @@ def entry(lastmod, today, c): return {"lm": lastmod, "at": today, **({"c": c} if
 
 def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
     """REST IDs survive slug edits. Keep the previous detail until the new one validates."""
-    known = {u: e["c"]["id"] for u, e in cache.items() if e.get("c", {}).get("id")}
-    known.update(saved_ids or {})
-    active = {str(GHG_RECORDS[u]["id"]): u for u, _ in urls if GHG_RECORDS[u].get("id")}
-    sold = set(withdrawn.values()) - {""}
-    status["removed"].update(withdrawn)
+    known = {u: str(e["c"]["id"]) for u, e in cache.items() if e.get("c", {}).get("id")}
+    conflicts = set()
+    for u, ref in (saved_ids or {}).items():
+        if known.setdefault(u, str(ref)) != str(ref):
+            conflicts.add(u)
+            status["listed"] = None
+    active = {str(GHG_RECORDS[u]["id"]): u for u, _ in urls}
+    sold = set(withdrawn.values()) - {str(rec["id"]) for rec in GHG_RECORDS.values()}
+    for u, ref in withdrawn.items():
+        # A reused slug is not evidence against its previous owner.
+        if ref not in sold or u in GHG_RECORDS or u in conflicts or known.get(u, ref) != ref:
+            status["listed"] = None
+            continue
+        status["removed"].add(u)
     for old, ref in known.items():
-        ref = str(ref)
+        if old in conflicts or (old in GHG_RECORDS and str(GHG_RECORDS[old]["id"]) != ref):
+            continue
         if ref in sold:
             status["removed"].add(old)
             continue
@@ -1775,11 +1802,12 @@ def run(a, want, portals, deadline):
                                                        "lat", "lon", "loc_approx", "u")}, ensure_ascii=False))
         log("caribbean-pacific-islands: dry run, nothing merged")
         return 0 if ok else 1
-    if not ok:
+    # A host block stops further requests, but does not invalidate earlier explicit withdrawals.
+    fresh = {k: {**st, "rows": []} for k, st in status.items() if k in ok or st["removed"]}
+    if not fresh:
         return 1
     # Recheck cross-portal ambiguity with stored rows before applying any duplicate removals.
     unique, repeated = unique_listings(cands)
-    fresh = {k: {**status[k], "rows": []} for k in ok}
     for key, r in unique: fresh[key]["rows"].append(r)
     for key, r in repeated: fresh[key]["removed"].add(r["u"])
     try:

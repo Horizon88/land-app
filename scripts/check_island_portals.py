@@ -318,7 +318,8 @@ class Paradise(unittest.TestCase):
 
     def test_listing_currency(self):
         # An EC$ ask shows a converted, unround US$ figure; the round one is the listing's own.
-        xcd = {'data-og-value="450000"': 'data-og-value="481027"', 'data-og-value="1219500"': 'data-og-value="1300000"'}
+        xcd = {'data-og-value="450000"': 'data-og-value="481027"', 'data-og-value="1219500"': 'data-og-value="1300000"',
+               "US $450,000.00": "US $481,027.00", "EC $1,219,500.00": "EC $1,300,000.00"}
         r = paradise("pp_land.html", PP_LAND, xcd)
         self.assertEqual((r["price"], r["usd"]), ((1300000.0, "XCD"), 481481))
         r = paradise("pp_land.html", PP_LAND, {'data-og-value="1219500"': 'data-og-value="0"'})
@@ -343,6 +344,54 @@ class Paradise(unittest.TestCase):
 
 
 class StLuciaCrawl(unittest.TestCase):
+    def test_paradise_rejects_qualified_totals_before_currency_selection(self):
+        for label in ("From US $450,000.00", "Price Upon Request", "US $450,000.00 / m2",
+                      "US $450,000.00 per month", "US $490,000.00"):
+            with self.subTest(label=label):
+                page = raw("pp_land.html").replace(b"US $450,000.00", label.encode())
+                _, rows, cache = refresh("paradise-lc", paradise_site(page), [])
+                self.assertEqual([r["u"] for r in rows], [])
+                self.assertEqual(cache[PP_LAND]["why"], "no price")
+
+    def test_ghg_reused_sold_url_cannot_withdraw_a_different_id(self):
+        house, lot = records()[:2]
+        lot["link"] = GHG_LOT.rstrip("/") + "-new/"
+        house["link"] = GHG_LOT
+        house["class_list"].append("property_label-sold")
+        for cached in (True, False):
+            with self.subTest(cached=cached):
+                _, rows, cache = refresh("ghg-lc", ghg_site([lot, house]), [ghg(GHG_LOT)], 0, cached)
+                self.assertEqual([(r["u"], r["source_id"]) for r in rows], [(GHG_LOT, "24125")])
+                if cached:
+                    self.assertEqual(cache[GHG_LOT]["c"]["id"], "24125")
+
+    def test_ghg_missing_id_makes_index_partial(self):
+        house, lot = records()[:2]
+        del lot["id"]
+        for sold, others in ((False, []), (False, [house]), (True, [house])):
+            with self.subTest(sold=sold, other_records=len(others)):
+                lot["link"] = GHG_LOT if sold else GHG_LOT.rstrip("/") + "-new/"
+                if sold:
+                    lot["class_list"].append("property_label-sold")
+                f = Pages({c.GHG_API + "1": json.dumps(others + [lot]).encode()})
+                _, rows, cache = refresh("ghg-lc", f, [ghg(GHG_LOT)], 0)
+                self.assertEqual([r["u"] for r in rows], [GHG_LOT])
+                self.assertEqual(cache[GHG_LOT]["c"]["id"], "24125")
+
+    def test_ghg_block_keeps_explicit_sale_and_disables_absence_pruning(self):
+        house, lot = records()[:2]
+        lot["class_list"].append("property_label-sold")
+        f = ghg_site([house, lot])
+        f.pages[GHG_HOUSE] = Blocked("HTTP 429")
+        f.pages.update(paradise_site("pp_land.html").pages)
+        held = [ghg(GHG_LOT), dict(ghg(GHG_LOT), u=GHG_DEV, id="20606")]
+        rows = [c.to_row("ghg-lc", r, TODAY) for r in held]
+        cache = {"ghg-lc": {r["u"]: c.entry(None, TODAY, r) for r in held}}
+        result, rows, cache = run_refresh(c, "ghg-lc,paradise-lc", f, rows, cache, 1)
+        self.assertEqual((result, f.fetched), (0, [c.GHG_API + "1", GHG_HOUSE, c.PP_INDEX, PP_LAND]))
+        self.assertEqual(set(cache["ghg-lc"]), {GHG_DEV})
+        self.assertEqual({r["u"] for r in rows}, {GHG_DEV, PP_LAND})
+
     def test_ghg_rename_waits_for_valid_detail_then_replaces_once(self):
         key, lot = "ghg-lc", ghg(GHG_LOT)
         new = GHG_LOT.rstrip("/") + "-new/"
@@ -540,6 +589,7 @@ class StLuciaCrawl(unittest.TestCase):
     def test_paradise_refresh_rejects_old_area_and_price_per_metre(self):
         land = paradise("pp_land.html", PP_LAND)
         page = raw("pp_land.html").replace(b"27125 Sq Ft", b"20000 - 30000 Sq Ft").replace(b"450000", b"490000")
+        page = page.replace(b"450,000.00", b"490,000.00")
         got, _, status = quiet(c.scrape, "paradise-lc", paradise_site(page),
                                {PP_LAND: c.entry(None, "2026-01-01", land)}, {"St. Lucia"}, 0, 1, TODAY)
         rows = [dict(c.to_row("paradise-lc", land, TODAY), upm=179)]
@@ -640,6 +690,21 @@ class RealFetcher(unittest.TestCase):
         seq = iter(codes)
         f.s.get = Mock(side_effect=lambda url, **kw: self.response(*next(seq)))
         return f
+
+    def test_redirected_first_page_cannot_prune_skipped_listings(self):
+        for key, target, body, held in (
+                ("paradise-lc", c.PP_INDEX + "?page=2", paradise_index(PP_HOUSE),
+                 [paradise("pp_land.html", PP_LAND), paradise("pp_house.html", PP_HOUSE)]),
+                ("ghg-lc", c.GHG_API + "2", json.dumps(records()[:1]).encode(), [ghg(GHG_LOT), ghg(GHG_HOUSE)])):
+            with self.subTest(key=key), patch("time.sleep"):
+                f = Fetcher()
+                hop = self.response(302)
+                hop.is_redirect, hop.headers = True, {"Location": target}
+                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"), hop, self.response(200, body)])
+                result, rows, cache = refresh(key, f, held, 0)
+                self.assertEqual((result, f.final_url), (0, target))
+                self.assertEqual({r["u"] for r in rows}, {r["u"] for r in held})
+                self.assertEqual(set(cache), {r["u"] for r in held})
 
     def test_only_direct_missing_details_withdraw_listings(self):
         lot = ghg(GHG_LOT)
@@ -831,6 +896,60 @@ class PamGolding(unittest.TestCase):
 
 
 class MauritiusCrawl(unittest.TestCase):
+    def test_pg_withdrawal_supersedes_cached_alias_across_runs(self):
+        land = io_.pg_page(soup("pg_land.html"), PG_LAND)
+        new = PG_LAND.replace("for-sale-land", "new-slug")
+        xml = f"<urlset><url><loc>{PG_LAND}</loc></url><url><loc>{new}</loc></url></urlset>"
+        f = Pages({io_.PG_MAP: xml.encode(), new: raw("pg_land.html").replace(b"Accessible to local", b"Sold")})
+        today = io_.datetime.date.today().isoformat()
+        rows = [dict(io_.to_row("pamgolding", io_.finish(land), today), r=88)]
+        cache = {"pamgolding": {PG_LAND: c.entry(None, today, land)}}
+        for _ in range(2):
+            _, rows, cache = run_refresh(io_, "pamgolding", f, rows, cache, 1)
+            self.assertEqual(cache["pamgolding"][new]["why"], "not for sale")
+            self.assertEqual([r["u"] for r in rows], [])
+        self.assertEqual(f.fetched, [io_.PG_MAP, new, io_.PG_MAP])
+        # A later verified relisting can replace the withdrawal, even on the same day.
+        cache["pamgolding"][PG_LAND]["at"] = "2026-01-01"
+        f.pages[PG_LAND] = "pg_land.html"
+        _, rows, cache = run_refresh(io_, "pamgolding", f, rows, cache, 1, runs=2)
+        self.assertEqual([(r["u"], r["source_id"]) for r in rows], [(PG_LAND, "133681")])
+
+    def test_seeff_latest_verified_price_survives_cached_aliases(self):
+        land = io_.seeff_page(soup("seeff_land.html"), SEEFF)
+        new = "https://seeff.mu/property/new-slug/"
+        page = raw("seeff_land.html").replace(SEEFF.encode(), new.encode())
+        f = seeff_site(page.replace(b"17,300,000", b"18,300,000").replace(b"17300000", b"18300000"), new)
+        part = "https://seeff.mu/property-sitemap1.xml"
+        today = io_.datetime.date.today().isoformat()
+        rows = [dict(io_.to_row("seeff", io_.finish(land), today), r=88)]
+        cache = {"seeff": {SEEFF: c.entry(None, today, land)}}
+        for a, b in ((SEEFF, new), (SEEFF, new), (new, SEEFF)):
+            f.pages[part] = f"<urlset><url><loc>{a}</loc></url><url><loc>{b}</loc></url></urlset>".encode()
+            _, rows, cache = run_refresh(io_, "seeff", f, rows, cache, 1)
+            self.assertEqual([(r["u"], r["lp"], r["r"]) for r in rows], [(new, "18300000", 88)])
+        self.assertEqual(f.fetched.count(new), 1)
+        self.assertNotIn(SEEFF, f.fetched)
+
+    def test_seeff_slug_is_not_a_verified_reference(self):
+        page = soup("seeff_land.html")
+        page.select_one(".property-reference").decompose()
+        detail = page.encode().replace(b'"identifier": "MRL-002941", ', b"")
+        _, rows, cache = refresh("seeff", seeff_site(detail), [])
+        self.assertEqual([r["u"] for r in rows], [SEEFF])
+        cache[SEEFF]["at"] = "2026-01-01"
+        sold = raw("seeff_land.html").replace(b">Just Listed<", b">Sold<")
+        _, remaining, saved = run_refresh(io_, "seeff", seeff_site(sold), rows, {"seeff": cache}, 1)
+        self.assertEqual([r["u"] for r in remaining], [])
+        self.assertNotIn("source_id", rows[0])
+        self.assertEqual(saved["seeff"][SEEFF]["source_id"], "MRL-002941")
+        # Existing installations may still have the slug in both stores.
+        slug = SEEFF.rstrip("/").split("/")[-1]
+        rows[0]["source_id"] = cache[SEEFF]["c"]["id"] = slug
+        _, remaining, saved = run_refresh(io_, "seeff", seeff_site(sold), rows, {"seeff": cache}, 1)
+        self.assertEqual(remaining, [])
+        self.assertEqual(saved["seeff"][SEEFF]["source_id"], "MRL-002941")
+
     def test_seeff_withdrawal_supersedes_cached_alias_across_runs(self):
         land = io_.seeff_page(soup("seeff_land.html"), SEEFF)
         new = "https://seeff.mu/property/new-slug/"
