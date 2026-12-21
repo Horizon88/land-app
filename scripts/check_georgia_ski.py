@@ -89,7 +89,7 @@ class GeorgiaTest(unittest.TestCase):
         return feeds, details
 
     def run_budget(self, site, minutes, code=None):
-        # Each request takes three seconds plus the real fetcher's pacing.
+        # Each request takes four seconds plus the real fetcher's pacing.
         now = 0
         def advance(seconds):
             nonlocal now
@@ -97,9 +97,9 @@ class GeorgiaTest(unittest.TestCase):
         def curl(u, timeout):
             self.assertGreater(timeout, 0)
             self.assertLessEqual(timeout, minutes * 40 - now)  # one third reserved on short runs
-            advance(min(timeout, 3))
+            advance(min(timeout, 4))
             page = site.get(u)
-            if timeout < 3: return "000", ""
+            if timeout < 4: return "000", ""
             return ("200", page) if page else ("503", "")
 
         with patch.multiple(gs, PATH=str(self.path), curl=curl), \
@@ -117,6 +117,59 @@ class GeorgiaTest(unittest.TestCase):
         self.assertEqual(rows[0], self.je)
         self.assertEqual(len(rows), len({r["u"] for r in rows}))
         return {r["u"]: r for r in rows[1:]}
+
+    def test_timeouts_and_retries_are_bounded(self):
+        self.assertLess(gs.DEFAULT_MINUTES * 60, 180)
+        with patch.object(gs.time, "sleep"), patch.object(gs.subprocess, "run",
+                side_effect=gs.subprocess.TimeoutExpired("curl", gs.REQUEST_TIMEOUT)) as run:
+            self.assertIsNone(gs.geplace_get(url(1), gs.time.monotonic() + 180))
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            cmd = call.args[0]
+            self.assertLessEqual(call.kwargs["timeout"], 10)
+            self.assertEqual(int(cmd[cmd.index("-m") + 1]), call.kwargs["timeout"])
+            self.assertLessEqual(int(cmd[cmd.index("--connect-timeout") + 1]), 4)
+
+    def test_transient_search_failure_recovers_or_leaves_baseline_intact(self):
+        feeds, details = self.standard()
+        first = search("houses", feeds["houses"][0][:24], 31)
+        second = search("houses", feeds["houses"][0][24:], 31)
+        self.write([{"u": url(77), "rb": gs.COUNTRY}])
+        before = self.path.read_bytes()
+        with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
+                patch.object(gs, "curl", side_effect=[("200", first), ("503", ""), ("503", "")]) as curl:
+            with self.assertRaises(SystemExit) as e: gs.main()
+            self.assertEqual(e.exception.code, 2)
+            self.assertEqual([c.args[0] for c in curl.call_args_list[1:]], [gs.SITE + "/en/houses?page=2"] * 2)
+            self.assertEqual(self.path.read_bytes(), before)
+        with patch.object(gs.time, "sleep"), patch.object(gs, "curl", side_effect=[("503", ""), ("200", second)]):
+            self.assertEqual(gs.geplace_get(gs.SITE + "/en/houses?page=2", gs.time.monotonic() + 60), second)
+
+    def test_unchanged_crawl_skips_publication(self):
+        site = Site(*self.standard(1))
+        self.run_site(site)
+        before = self.path.read_bytes()
+        with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), \
+                patch.object(gs, "edit_listings") as edit:
+            gs.main()
+            edit.assert_not_called()
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_enriches_only_georgia_shard(self):
+        store = gs.shards.Store(self.path.parent)
+        other = {"cf": "Italy", "rb": "src:other", "u": "other"}
+        store.save([self.je, other])
+        site = Site(*self.standard(1))
+        def enrich(cmd, check):
+            staged = json.loads(Path(cmd[-1]).read_text())
+            self.assertEqual({r["cf"] for r in staged}, {"Georgia"})
+            self.assertIn(self.je, staged)
+        with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), \
+                patch.object(gs.subprocess, "run", side_effect=enrich) as run:
+            gs.main()
+            run.assert_called_once()
+        self.assertEqual(store.load({"Italy"}), [other])
+        self.assertEqual(len(store.load({"Georgia"})), 4)
 
     def test_budget_upserts_then_skips_cached_details(self):
         feeds, details = self.standard(5)
@@ -136,7 +189,7 @@ class GeorgiaTest(unittest.TestCase):
     def test_budget_cuts_transfer_short(self):
         site = Site(*self.standard(3))
         # 14s for crawling. After the search and one detail, the next
-        # transfer has only 2s left and times out before returning a page.
+        # transfer has only 3s left and times out before returning a page.
         self.assertEqual(set(self.run_budget(site, 0.35)), {url(0)})
         self.assertEqual(site.calls[1:], [url(0), url(1)])
 
@@ -226,7 +279,7 @@ class GeorgiaTest(unittest.TestCase):
         self.assertEqual(len(rows), 5)                                       # 3 houses + 2 plots, no duplicates
 
     def test_limit_merges_like_a_budget_stop(self):
-        feeds, details = self.standard(5)
+        feeds, details = self.standard(30)  # stop on the first page of a multi-page feed
         held = {"u": "https://geplace.com/en/batumi/77", "rb": gs.COUNTRY, "lp": "1", "cur": "USD"}
         self.write([held])
         site = Site(feeds, details)
@@ -321,9 +374,9 @@ class GeorgiaTest(unittest.TestCase):
 
     def test_block_stops_on_first_detail(self):
         feeds, details = self.standard(20)
-        for status in ("403", "429"):
+        for status, body in (("403", ""), ("429", ""), ("503", "/cdn-cgi/challenge-platform/")):
             before = self.path.read_bytes()
-            replies = [("200", search("houses", *feeds["houses"])), (status, "")]
+            replies = [("200", search("houses", *feeds["houses"])), (status, body)]
             with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
                     patch.object(gs, "curl", side_effect=replies) as curl:
                 with self.assertRaises(SystemExit) as e: gs.main()
@@ -366,8 +419,10 @@ class GeorgiaTest(unittest.TestCase):
     def test_detail_misses(self):
         feeds, details = self.standard(30)
         held = {"u": url(3), "rb": gs.COUNTRY, "lp": "1", "cur": "USD"}
-        self.write([held])
+        unseen = {"u": url(77), "rb": gs.COUNTRY}
+        self.write([held, unseen])
         rows = self.run_site(Site(feeds, details, fail={url(3)}))
+        self.assertEqual(rows[url(77)], unseen)
         self.assertEqual(rows[url(3)], held)                    # one transient miss: held row kept
         self.write([])
         self.run_site(Site(feeds, details, fail={url(i) for i in range(3, 8)}), code=2)

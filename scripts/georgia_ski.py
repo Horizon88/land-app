@@ -31,13 +31,13 @@ Guards: exit 2 and keep the old rows if any search page failed to load or parse 
 its advertised count, a detail page had no listing data, more than max(3, 2%) detail pages did
 not load (fewer: the held row is kept), a price is in an unknown currency, a complete crawl found
 fewer than 80% of the rows already held, or the scrape found no rows at all. A detail page that 404s is only
-skipped. Only a healthy budget stop can merge a partial crawl. Upsert by URL in that case,
-so unseen rows survive and the next run can skip the newly cached details. Reserve 90 seconds
-(at most a third of the budget) for distance enrichment and atomic replacement.
+skipped. Budget stops and tolerated transient detail errors upsert by URL, keeping unseen rows.
+Reserve up to 20 seconds (at most a third of the budget) for Georgia-only enrichment and
+publication. An unchanged inventory needs neither.
 
 --limit N stops after N detail-page reads and merges like a budget stop (for a bounded smoke test).
 
-Usage: python3 scripts/georgia_ski.py [--budget-minutes 15] [--limit N]
+Usage: python3 scripts/georgia_ski.py [--max-minutes 2.5] [--limit N]
 """
 import argparse, html, json, math, os, re, signal, subprocess, sys, time
 from urllib.parse import urlsplit
@@ -61,6 +61,9 @@ FX = {"USD": 1.0, "EUR": 1.08, "GEL": 0.37}
 GEPLACE_TOWNS = ("gudauri", "bakuriani", "goderdzi", "stepantsminda")
 FEEDS = ("houses", "land") + GEPLACE_TOWNS
 PAGE_SIZE = 24
+DEFAULT_MINUTES = 2.5  # leave 30 seconds of headroom in the hourly runner
+REQUEST_TIMEOUT = 10
+CONNECT_TIMEOUT = 4
 SKI = "src:georgia-ski"         # rows near a lift (the Georgia ski hunt keys on this prefix)
 COUNTRY = "src:georgia-geplace"  # every other geplace house / plot in Georgia
 # (name, lat, lon, radius km) for rg on rows away from the lifts; the first match wins.
@@ -90,9 +93,14 @@ def nearest_resort(lat, lon):
     r = min(RESORTS, key=lambda s: km(lat, lon, s["lat"], s["lon"]))
     return r, km(lat, lon, r["lat"], r["lon"])
 
-def curl(url, timeout=60):
-    p = subprocess.run(["curl", "-s", "-L", "-m", str(timeout), "-A", UA, "-H", "Accept-Language: en-US,en;q=0.9",
-                        "-w", "\n%{http_code}", url], capture_output=True, text=True, errors="replace")
+def curl(url, timeout=REQUEST_TIMEOUT):
+    cmd = ["curl", "-q", "-s", "-L", "--connect-timeout", str(min(CONNECT_TIMEOUT, timeout)),
+           "-m", str(timeout), "-A", UA, "-H", "Accept-Language: en-US,en;q=0.9",
+           "-w", "\n%{http_code}", url]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "000", ""
     body, _, status = p.stdout.rpartition("\n")
     return (status if p.returncode == 0 or status in ("403", "429") else "000"), body
 
@@ -138,8 +146,8 @@ class BudgetSpent(Exception):
     pass
 
 def geplace_get(url, deadline):
-    for attempt, delay in enumerate((2, 5, 10)):
-        # Keep the normal pacing, including retries. Never give curl a zero (unlimited) timeout.
+    for attempt, delay in enumerate((1, 5)):
+        # Pace requests and allow one retry after backoff. Never give curl a zero (unlimited) timeout.
         if time.monotonic() + delay + 1 >= deadline:
             if attempt: return None  # an earlier request failed and cannot be retried
             raise BudgetSpent
@@ -148,11 +156,15 @@ def geplace_get(url, deadline):
         if left < 1:
             if attempt: return None
             raise BudgetSpent
-        status, body = curl(url, timeout=min(60, int(left)))
-        if status in ("403", "429"): raise Blocked(status)
+        status, body = curl(url, timeout=min(REQUEST_TIMEOUT, int(left)))
+        if status in ("403", "429"): raise Blocked(f"{status} on {url}")
+        if "cf-chl-" in body or "/cdn-cgi/challenge-platform/" in body:
+            raise Blocked(f"{status} Cloudflare challenge on {url}")
         if status == "200" and "application/ld+json" in body: return body
         if status == "404": return ""
-        if status == "000" and left < 60 and time.monotonic() + 1 >= deadline:
+        reason = {"000": "transfer failed or timed out", "200": "missing JSON-LD"}.get(status, f"HTTP {status}")
+        print(f"  geplace: {url}: {reason} (attempt {attempt + 1})", file=sys.stderr)
+        if status == "000" and left < REQUEST_TIMEOUT and time.monotonic() + 1 >= deadline:
             if attempt: return None  # a retry timeout cannot erase the earlier failure
             raise BudgetSpent
     return None
@@ -187,15 +199,20 @@ def geplace(health, held, deadline, limit=None):
     """Candidates from every FEED, paginated to the advertised count. A held row (url -> row) whose card
     still shows the same price is reused as is, without reading its detail page again. After `limit`
     detail reads the crawl stops as if the budget were spent."""
-    partial, reads = False, 0
+    if limit == 0: return [], True
+    partial, reads, transient = False, 0, False
     out, done, missed = [], set(), 0       # a URL listed under two feeds is read once
     for feed in FEEDS:
-        items, failed, pages, advertised = {}, 0, 0, None
+        items, failed, pages, advertised = set(), 0, 0, None
+        pending, cached = [], []
+        skipped = kept = 0
         n = 1
         while True:
             try:
                 p = geplace_get(f"{SITE}/en/{feed}" + (f"?page={n}" if n > 1 else ""), deadline)
             except BudgetSpent:
+                # No details from this incomplete search have been verified.
+                pending, cached = [], []
                 partial = True
                 break
             if p is None or (p == "" and n == 1): failed += 1; break
@@ -216,32 +233,40 @@ def geplace(health, held, deadline, limit=None):
                     failed += 1
                     break
                 u = canon(it["url"])
-                if u not in items: items[u] = it["item"]; new += 1
+                if u in items: continue
+                items.add(u)
+                new += 1
+                # Directory cards count toward the feed total but have no detail page.
+                if not re.fullmatch(re.escape(SITE) + r"/en/[^/?#]+/[0-9]+/?", u):
+                    skipped += 1
+                    continue
+                if u in done: continue
+                done.add(u)
+                item = it["item"]
+                tp = classify(item["name"], item.get("description") or "")
+                if not tp: skipped += 1; continue
+                prev, card = held.get(u), item.get("offers") or {}
+                if prev: prev = {**prev, "u": u}
+                if prev and card.get("price") and prev.get("lp") == str(int(card["price"])) \
+                        and prev.get("cur") == (card.get("priceCurrency") or "").upper():
+                    cached.append({"reuse": prev})
+                else:
+                    pending.append((u, tp, prev))
             if failed: break
-            # a page past the end serves the last page again; stop well after the advertised count
-            if not new or len(items) >= advertised or n > advertised // PAGE_SIZE + 2: break
-            n += 1
-        if partial: break  # discard this feed's unverified cards, keep earlier feeds
-        if not failed and len(items) != advertised: failed += 1
-        kept = skipped = reused = 0
-        for url, it in items.items():
-            if failed: break
-            # The advertised total includes cards linking to /en/location (the directory).
-            if not re.fullmatch(re.escape(SITE) + r"/en/[^/?#]+/[0-9]+/?", url):
-                skipped += 1
-                continue
-            if url in done: continue
-            done.add(url)
-            tp = classify(it.get("name") or "", it.get("description") or "")
-            if not tp: skipped += 1; continue
-            prev, card = held.get(url), it.get("offers") or {}
-            if prev: prev = {**prev, "u": url}     # a row held under geplace.com moves to the current URL
-            if prev and card.get("price") and prev.get("lp") == str(int(card["price"])) \
-                    and prev.get("cur") == (card.get("priceCurrency") or "").upper():
-                out.append({"reuse": prev}); reused += 1; continue
-            if limit is not None and reads >= limit:
+            # A smoke run needs only the pages containing its N uncached details.
+            if limit is not None and reads + len(pending) >= limit and len(items) <= advertised:
+                pending = pending[:limit - reads]
                 partial = True
                 break
+            # A page past the end serves the last page again.
+            if not new or len(items) >= advertised or n > advertised // PAGE_SIZE + 2: break
+            n += 1
+        if not partial and len(items) != advertised: failed = 1
+        if failed:
+            print(f"  geplace: failed to load or validate {feed} page {n}", file=sys.stderr)
+            pending, cached = [], []
+        out.extend(cached)
+        for url, tp, prev in pending:
             try:
                 p = geplace_get(url, deadline)
             except BudgetSpent:
@@ -250,6 +275,7 @@ def geplace(health, held, deadline, limit=None):
             reads += 1
             if p == "": skipped += 1; print(f"  geplace: {url} is gone (404), skipped", file=sys.stderr); continue
             if p is None:           # transient: keep the held row; too many of these fail the run
+                transient = True
                 missed += 1
                 if prev: out.append({"reuse": prev})
                 print(f"  geplace: {url} did not load" + (", kept the held row" if prev else ""), file=sys.stderr)
@@ -304,10 +330,10 @@ def geplace(health, held, deadline, limit=None):
             kept += 1
         health[f"geplace/{feed}"] = {"pages": pages, "failed": failed, "listings": len(items), "advertised": advertised}
         print(f"  geplace {feed}: {len(items)} of {advertised} listings over {pages} pages, {kept} houses / plots read, "
-              f"{reused} unchanged, {skipped} skipped" + (" (FAILED)" if failed else ""), file=sys.stderr)
+              f"{len(cached)} unchanged, {skipped} skipped" + (" (FAILED)" if failed else ""), file=sys.stderr)
         if failed or partial: break
     health["geplace/details"] = {"failed": int(missed > max(3, len(done) // 50)), "missed": missed}
-    return out, partial
+    return out, partial or transient
 
 # ---------------------------------------------------------------- merge
 def agricultural(c):
@@ -321,13 +347,14 @@ def mine(r):
     rb = (r.get("rb") or "").split("+")[0]
     return rb.startswith(SKI) or rb == COUNTRY
 
-DEFAULT_MINUTES = 15
-
 def main(budget_minutes=DEFAULT_MINUTES, limit=None):
     seconds = budget_minutes * 60
-    deadline = time.monotonic() + seconds - min(90, seconds / 3)
+    deadline = time.monotonic() + seconds - min(20, seconds / 3)
     health = {}
-    old = {canon(r["u"]): r for r in shards.read_json(PATH) if mine(r)}
+    store = shards.store_for(PATH)
+    countries = {"Georgia"} if store else None
+    rows = store.load(countries) if store else shards.read_json(PATH)
+    old = {canon(r["u"]): r for r in rows if mine(r)}
     try:
         raw, partial = geplace(health, old, deadline, limit)
     except Blocked as e:
@@ -387,8 +414,11 @@ def main(budget_minutes=DEFAULT_MINUTES, limit=None):
     if partial:
         updated = {r["u"] for r in out}
         out.extend({**r, "u": u} for u, r in old.items() if u not in updated)
-        print(f"georgia: crawl stopped early (time budget or --limit), kept {len(out) - total} other held rows", file=sys.stderr)
-    with edit_listings(PATH) as d:
+        print(f"georgia: upsert only (budget, --limit or transient error), kept {len(out) - total} other held rows", file=sys.stderr)
+    if {r["u"]: r for r in out} == old:
+        print("georgia: inventory unchanged, skipping enrichment and write", file=sys.stderr)
+        return
+    with edit_listings(PATH, countries=countries) as d:
         if {canon(r["u"]): r for r in d if mine(r)} != old:
             print("georgia: source changed during crawl, keeping current rows", file=sys.stderr)
             sys.exit(2)
