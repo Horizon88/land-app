@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowPinsKey};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowPinsKey};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -375,6 +375,18 @@ test('a delete echo keeps a pin the commit left in the room', () => {
   const echoed = api.snowApplyEcho(local, remote, null, {sent: {deleted: true, note: '', pins: []}});
   assert.equal(echoed.deleted, undefined);
   assert.deepEqual(echoed.pins.map(p => p.id), ['b']);
+});
+
+test('clearing text after a send keeps a pin the user never removed', () => {
+  const intent = api.snowFoldIntent(
+    {noteEdited: true, note: 'mine', pinsEdited: false, addedPins: [], removedIds: [], pinTexts: []},
+    api.snowDiffFromBase({note: 'mine', pins: []}, {note: '', pins: [], deleted: true})
+  );
+  assert.equal(intent.note, '');
+  assert.equal(intent.pinsEdited, false);
+  const applied = api.snowMergeUnsynced({id: 'MP-01', note: 'mine', pins: [{id: 'b', slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}], ts: 4}, {id: 'MP-01', deleted: true, note: '', pins: []}, intent, true);
+  assert.equal(applied.note, '');
+  assert.deepEqual(applied.pins.map(p => p.id), ['b']);
 });
 
 test('note helpers copy pins and keep a pending connect queue', () => {
