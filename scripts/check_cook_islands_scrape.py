@@ -1,0 +1,167 @@
+"""Offline tests using trimmed agency HTML. Run python scripts/check_cook_islands_scrape.py."""
+import json
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+from bs4 import BeautifulSoup
+
+if __package__:
+    from . import cook_islands_scrape as ck
+    from .check_owner_picks import clean
+else:
+    import cook_islands_scrape as ck
+    from check_owner_picks import clean
+
+
+CIRE = ck.islands.CIRE
+URL = CIRE + "/tupapa-palms"
+PALMS = """<title>Tupapa Palms — Cook Islands Real Estate</title>
+<main><h2>T‍UPAPA PALMS</h2><p>3 bedroom home, plus a <strong>1-bedroom cottage</strong></p>
+<p><strong>Property Type</strong> Rental property with owner’s accommodation</p>
+<p><strong>Location:</strong> village of Tupapa</p><p><strong>Land Size</strong> 2,116 sq meters</p>
+<p>Asking price ‍ NZD $685,000 (+vat)</p><img data-src="https://example.org/home.jpg">
+<p>From start to sold</p></main>"""
+JT = """<script type="application/ld+json">{"@type":"RealEstateListing",
+"offers":{"price":785000,"priceCurrency":"NZD","availability":"https://schema.org/InStock"},
+"address":{"addressLocality":"Main Road, Arorangi, Rarotonga"}}</script>
+<h1>Tumunu — Iconic Main Road Hospitality Site, Arorangi</h1>
+<p>$785,000 + VAT</p><p>Land: 1,931 m² Floor: 413 m²</p>"""
+BAY = """<title>Business For Sale by Negotiation: Ara Tapu, Rarotonga | Bayleys</title>
+<h1>Ara Tapu, Rarotonga</h1><div><h2>Iconic beach appeal</h2><div>22 guest rooms and villas.
+Approximately 1 hectare on iconic Muri Beach, the Muri Beachcomber resort</div></div>
+<h2>Price by Negotiation</h2>"""
+BAY_URL = ck.BAY + "/listings/business/south-pacific-islands/rarotonga/-ara-tapu-rarotonga-1781579"
+
+
+def html(source):
+    return BeautifulSoup(source, "html.parser")
+
+
+class CookIslands(unittest.TestCase):
+    def setUp(self):
+        self.home = ck.cire_page(html(PALMS), URL)
+
+    def test_home(self):
+        r = self.home
+        self.assertEqual((r["beds"], r["plot_m2"], r["usd"], r["lp"]), (4, 2116, 390450, "685000"))
+        self.assertEqual((r["rg"], r["a"], r["lat"], r["lon"]), ("Rarotonga", "Tupapa", -21.205, -159.76))
+        self.assertEqual(r["foreign_friction"], -25)
+        self.assertEqual(r["foreign_note"], ck.islands.FOREIGN[ck.CF])
+        self.assertEqual(r["imgs"], ["https://example.org/home.jpg"])
+
+    def test_status(self):
+        for banner in ("N<strong>OW</strong> S‍OLD", "Offer <em>now</em> accepted", "WITHDRAWN",
+                       "removed from sale", "sale on hold till further notice", "under contract",
+                       "UNDER OFFER", "Offer Presented - Offer Accepted :July 2025"):
+            with self.subTest(banner=banner):
+                page = PALMS.replace("</main>", "<h3>" + banner + "</h3></main>")
+                self.assertEqual(ck.cire_page(html(page), URL), ck.INACTIVE)
+        self.assertEqual(ck.cire_page(html(PALMS), URL + "-deleted"), ck.INACTIVE)
+
+    def test_property_evidence_and_million(self):
+        page = PALMS.replace("Rental property with owner’s accommodation", "Going Concern, Restaurant")
+        self.assertNotIsInstance(ck.cire_page(html(page), URL), dict)
+        page = page.replace("Going Concern, Restaurant", "Vacant Building").replace("685,000", "2.45 million")
+        r = ck.cire_page(html(page), URL)
+        self.assertEqual((r["tp"], r["lp"]), ("commercial", "2450000"))
+
+    def test_sitemap(self):
+        urls = [URL, URL + "-deleted", CIRE + "/homes", URL + "?test", "https://example.org/x"]
+        data = "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>"
+        self.assertEqual(list(ck.cire_urls(data.encode())), [URL])
+        with self.assertRaises(ValueError):
+            list(ck.cire_urls(b"<urlset>"))
+
+    def test_jt_badges_and_detail(self):
+        badges = ["For Sale", "Under Contract", "Under Offer", "Sold", "Rental", "Holiday Rental", "Unknown"]
+        page = "".join(f'<a href="/listings/jt{i}-tumunu"><span>{badge}</span>Hospitality Site</a>'
+                       for i, badge in enumerate(badges))
+        urls = [u for u, live in ck.jt_cards(html(page)) if live]
+        self.assertEqual(urls, [ck.islands.JT + "/listings/jt0-tumunu"])
+        r = ck.jt_page(html(JT), urls[0])
+        self.assertEqual((r["lp"], r["a"], r["living_m2"]), ("785000", "Arorangi", 413))
+        self.assertNotIsInstance(ck.jt_page(html(JT.replace("InStock", "PreOrder")), urls[0]), dict)
+
+    def test_negotiation_and_cleanup(self):
+        resort = ck.bayleys_page(html(BAY), BAY_URL)
+        self.assertEqual((resort["name"], resort["a"], resort["plot_m2"]), ("Muri Beachcomber", "Muri", 10000))
+        self.assertTrue(resort["poa"])
+        self.assertIsNone(resort["usd"])
+        page = PALMS.replace("NZD $685,000", "Expressions of Interest").replace("Tupapa", "Arutanga")
+        house = ck.cire_page(html(page), URL)
+        self.assertEqual(house["rg"], "Aitutaki")
+        self.assertIsNone(house["lp"])
+        self.assertNotIsInstance(ck.cire_page(html(page.replace("Expressions of Interest", "")), URL), dict)
+        rows = clean([house, resort, dict(house, u="other", rb="src:other"), dict(house, u="bad", poa=False)])
+        self.assertCountEqual([r["u"] for r in rows], [URL, BAY_URL])
+
+    def test_dedup_and_ownership(self):
+        other = dict(self.home, u=URL + "/?ref=1", rb="src:caribpac-cookislands-re")
+        jt = dict(self.home, u="jt", name="Rumours Luxury Villas — Absolute Beachfront, Muri", rb="src:caribpac-jefftikitau")
+        copy = dict(self.home, u="mirror", name="Rumours Luxury Villas, Rarotonga")
+        before = [other, jt]
+        self.assertEqual(ck.merge(before, [self.home, copy], set()), (before, []))
+        old = dict(self.home, first_seen="2020-01-01")
+        updated, _ = ck.merge([jt, old], [self.home], set())
+        self.assertEqual(updated, [jt, old])
+        gone = {(ck.TAGS["cire"], ck.canonical(URL))}
+        self.assertEqual(ck.merge([jt, old], [], gone), ([jt], []))
+
+    def test_sharded_publish_preserves_other_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            store = ck.shards.Store(Path(tmp))
+            existing = dict(self.home, rb="src:caribpac-jefftikitau", u="https://example.org/other",
+                            name="Another listing", coast_km=88)
+            elsewhere = dict(existing, cf="Vanuatu")
+            store.save([existing, elsewhere])
+
+            def enrich(rows, scratch):
+                staged = Path(scratch) / "incoming.json"
+                staged.write_text(json.dumps([dict(r, coast_km=1) for r in rows]))
+                return staged
+
+            with patch.object(ck.listings_update, "enrich", side_effect=enrich):
+                ck.publish(path, [self.home], set())
+                ck.publish(path, [self.home], set())
+                self.assertCountEqual(store.load(), [existing, elsewhere, dict(self.home, coast_km=1)])
+                gone = {(r["rb"], ck.canonical(r["u"])) for r in (self.home, existing)}
+                ck.publish(path, [], gone)
+                self.assertCountEqual(store.load(), [existing, elsewhere])
+
+    def test_incomplete_or_limited_crawl_never_prunes(self):
+        class Pages:
+            def get(self, url):
+                if url.startswith(ck.islands.JT):
+                    return html('<a href="/listings/jt1-site">Sold</a>'
+                                '<a href="/listings/jt2-site"><span>For Sale</span>Commercial</a>')
+                if url.startswith(ck.BAY):
+                    return html(f'<a href="{BAY_URL[len(ck.BAY):]}">View</a>')
+                return html("<h2>Sold</h2>")
+
+            def get_bytes(self, url):
+                return f"<urlset><url><loc>{URL}</loc></url></urlset>".encode()
+
+        pages = Pages()
+        self.assertTrue(ck.crawl(pages, set(), 0)[1])
+        self.assertFalse(ck.crawl(pages, set(), 1)[1])
+        with patch.object(pages, "get_bytes", side_effect=ck.islands.Blocked("HTTP 429")):
+            self.assertFalse(ck.crawl(pages, set(), 0)[1])
+
+    def test_budget_never_publishes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "listings.json"
+            path.write_text(json.dumps([self.home]))
+            with patch.object(ck, "crawl", side_effect=lambda *args: time.sleep(3)), patch.object(ck, "publish") as save:
+                start = time.monotonic()
+                self.assertEqual(ck.main(["--max-minutes", "0.005", "--listings", str(path)]), 0)
+                self.assertLess(time.monotonic() - start, 1)
+                save.assert_not_called()
+            self.assertEqual(json.loads(path.read_text()), [self.home])
+
+
+if __name__ == "__main__":
+    unittest.main()

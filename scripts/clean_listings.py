@@ -144,7 +144,9 @@ for r in d:
     is_poi = r.get('tp') == 'abandoned_ski' or rb.startswith('closed-ski') or rb.startswith('src:snowrecon')
     # Only explicit POA listings from these sources may omit the asking price.
     is_poa = (r.get('poa') is True and r.get('usd') is None
-              and (r.get('owner_pick') is True or src(r) in ('src:pio', 'src:vladi')))
+              and (r.get('owner_pick') is True or src(r) in ('src:pio', 'src:vladi')
+                   or (r.get('cf') == 'Cook Islands' and src(r) in (
+                       'src:cookislands-cire', 'src:cookislands-bayleys'))))
     if usd < 1000 and not (is_poi or is_poa):
         dropped['no_or_junk_price'] += 1
         continue
