@@ -140,8 +140,14 @@ def request_page(url, deadline):
         raise BudgetExpired
     timeout = (min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining))
     try:
-        with interrupt_at(end):
-            return SESSION.get(url, timeout=timeout)
+        # Check headers before buffering a potentially stalled body. Keep the
+        # body read under the same deadline and close even on an early block.
+        with interrupt_at(end), SESSION.get(url, timeout=timeout, stream=True) as r:
+            if r.status_code in (403, 429):
+                raise Blocked(f"{r.status_code} on {url}")
+            if CHALLENGE.search(r.content[:10000].decode("utf-8", "ignore")):
+                raise Blocked(f"challenge page on {url}")
+            return r
     except BudgetExpired:
         if end == deadline:
             raise
@@ -160,9 +166,6 @@ def get(url, detail=False, deadline=None):
         except NETWORK_ERRORS:
             if attempt == len(DELAYS): raise
             continue
-        if r.status_code in (403, 429): raise Blocked(f"{r.status_code} on {url}")
-        if CHALLENGE.search(r.content[:10000].decode("utf-8", "ignore")):
-            raise Blocked(f"challenge page on {url}")
         if detail and r.status_code == 404: return None
         if r.status_code >= 500 and attempt < len(DELAYS): continue
         r.raise_for_status()
@@ -222,7 +225,7 @@ class Coverage(Enum):
     UNREACHABLE_DETAIL = auto()
     INCOMPLETE = auto()
 
-def town_cards(town, max_pages=None, deadline=None):
+def town_cards(town, max_pages, deadline, mark_failed):
     """Return a town's cards, coverage and number of search pages fetched."""
     url, items, seen = f"{BASE}/{town}", {}, set()
     page = get(url, deadline=deadline)
@@ -255,7 +258,9 @@ def town_cards(town, max_pages=None, deadline=None):
         if len(seen) == before: break
         if not href.endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
         # A reset can have a different layout, but cannot excuse earlier missing cards.
-        if len(page_ids) < expected: short_page = True
+        if len(page_ids) < expected:
+            short_page = True
+            mark_failed()
     else:
         # Only growth that actually requires another page explains an overrun.
         if limit != max_pages and not short_page and current > limit * PAGE_SIZE:
@@ -265,6 +270,8 @@ def town_cards(town, max_pages=None, deadline=None):
     if finished and not repeated and len(seen) >= max(advertised, current):
         return items, Coverage.COMPLETE, n
     overlap = finished and repeated
+    if not overlap:
+        mark_failed()
     print(f"  {town}: {len(seen)}/{current} unique cards "
           f"({'page overlap' if overlap else 'incomplete search'}), upsert only", file=sys.stderr)
     return items, Coverage.OVERLAP if overlap else Coverage.INCOMPLETE, n
@@ -327,9 +334,9 @@ def to_row(c, prev, today):
         row["first_seen"] = prev.get("first_seen") or today
     return row
 
-def scrape_town(town, held, max_pages, today, deadline=None):
+def scrape_town(town, held, max_pages, today, deadline, mark_failed):
     """Rows, coverage and page count for one town search. held: url -> old row."""
-    items, coverage, pages = town_cards(town, max_pages, deadline)
+    items, coverage, pages = town_cards(town, max_pages, deadline, mark_failed)
     region = town.split("/")[1].replace("-", " ").title()
     rows, bad = [], 0
     for ref, (link, city, eur) in items.items():
@@ -346,6 +353,7 @@ def scrape_town(town, held, max_pages, today, deadline=None):
                 coverage = Coverage.UNREACHABLE_DETAIL
             continue
         except (requests.RequestException, ValueError) as e:
+            mark_failed()
             print(f"    {e}", file=sys.stderr)
             bad += 1
             if bad > max(2, len(items) // 10): raise
@@ -456,6 +464,13 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
     results = {}  # town -> (rows, complete)
     swept = {}    # url -> row, upsert only
     failed = stop = skipped = False
+
+    # A deadline can discard the unfinished town's rows, but its known
+    # failures must survive even when scrape_town never returns.
+    def mark_failed():
+        nonlocal failed
+        failed = True
+
     if sweep_minutes:
         sweep_deadline = started + sweep_minutes * 60
         if deadline is not None:
@@ -492,12 +507,11 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
         for town in towns:
             try:
                 with interrupt_at(deadline):
-                    rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline)
+                    rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline, mark_failed)
                 if coverage is Coverage.UNREACHABLE_DETAIL and not rows:
                     skipped = True
                     continue
                 results[town] = (rows, coverage is Coverage.COMPLETE)
-                if coverage is Coverage.INCOMPLETE: failed = True
                 if pages > 1: paginated += 1
                 if coverage is Coverage.UNSTABLE: unsteady += 1
                 done.append(town)
