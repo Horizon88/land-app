@@ -448,8 +448,9 @@ class Fetcher:
             except Blocked as e:
                 self.blocked.setdefault(host, str(e))
                 raise
-            if r is None: return None
-            if not 300 <= r.status_code < 400: return r.content
+            if r is None or not 300 <= r.status_code < 400:
+                self.final_url = url  # Preserve the target even for a redirected 404/410.
+                return None if r is None else r.content
             if not r.is_redirect: raise requests.HTTPError("invalid redirect")
             url = urljoin(url, r.headers["Location"])
         raise requests.TooManyRedirects("redirect limit exceeded")

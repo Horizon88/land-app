@@ -35,8 +35,8 @@ town / district / island centres, and the row is marked loc_approx. Prices are c
 
 Rows get rb "src:caribpac-<portal>" and an upsert only ever touches rows with its own rb, so the Vanuatu rows
 from pacific_tax_haven.py (First National, LJ Hooker) and realtor_pacific_scrape.py stay as they are. A
-listing that duplicates a row another source already holds (same type, price within 2% and similar size, or
-the same title and price) is not added. Our own rows are dropped only on confirmed removal: the page is
+listing that unambiguously duplicates a row another source already holds (similar price and size, supported
+by town or title) is not added. Our own rows are dropped only on confirmed removal: the page is
 gone (404), sold, rented or commercial, or the URL left a sitemap that was read whole.
 
 Each run fetches at most --max-new detail pages per portal that are not in the cache
@@ -46,7 +46,7 @@ cache and writes nothing.
 """
 import argparse, datetime, html, json, math, os, re, sys, time, unicodedata
 from collections import Counter
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit
 
 import requests
 
@@ -1160,8 +1160,16 @@ PP_PAGES = 30
 
 
 def paradise_cards(soup):
-    if not soup or not soup.select_one("a.property-card"): return None
-    return [u for a in soup.select("a.property-card[href]") if PP_LISTING.fullmatch(u := urljoin(PP, a["href"]))]
+    """Keep a placeholder for every unresolved card so a partial index cannot authorize pruning."""
+    cards = []
+    for a in soup.select("a.property-card") if soup else ():
+        try:
+            target = urlsplit(urljoin(PP_INDEX, (a.get("href") or "").strip()))
+            url = target._replace(query="", fragment="").geturl().removesuffix("/")
+        except ValueError:
+            url = ""
+        cards.append(url if PP_LISTING.fullmatch(url) else None)
+    return cards
 
 
 def paradise_urls(f):
@@ -1171,12 +1179,15 @@ def paradise_urls(f):
         url = PP_INDEX if n == 1 else f"{PP_INDEX}?page={n}"
         page = f.get(url)
         cards = paradise_cards(page)
+        if None in cards:
+            seen.update(dict.fromkeys(u for u in cards if u))
+            raise CutShort(list(seen.items()), "unrecognized listing card")
         if n == 1 and not cards: raise ValueError(f"{url} has no listing cards")
         if not cards or not set(cards).difference(seen):
             raise CutShort(list(seen.items()), f"{url} has no new listing cards")
         seen.update(dict.fromkeys(cards))
         # The pager can expose more pages as we advance. Only follow this index's numbered links.
-        for a in page.select('.pag, a[rel~="next"], a[href*="?page="]'):
+        for a in page.select('.pag, a[rel~="next"], a[href*="?page="]:not(.property-card)'):
             href = (a.get("href") or "").strip()
             m = PP_PAGE.fullmatch(urljoin(url, href))
             if not m or not href or href.startswith("#"):
@@ -1369,32 +1380,69 @@ def _close(a, b, tol): return bool(a and b) and abs(a - b) <= tol * max(a, b)
 
 
 def same_listing(a, b):
-    """Two rows (or candidates) for one property: same country and land / building group, prices within 2%, and
-    sizes within 5% - or, when a size is missing, the same title or the same town at a price within 0.5%. The
-    same title at a price within 0.5% matches even when the portals disagree on land vs building."""
+    """Require corroborating town or title evidence. Different known towns rule out a match."""
     if a.get("cf") != b.get("cf") or not _close(a.get("usd"), b.get("usd"), 0.02): return False
-    ta, tb = norm(a.get("name") or a.get("title")), norm(b.get("name") or b.get("title"))
-    if _group(a.get("tp")) != _group(b.get("tp")):
-        return bool(ta) and ta == tb and _close(a.get("usd"), b.get("usd"), 0.005)
-    sa, sb = _size(a), _size(b)
-    if sa and sb: return _close(sa, sb, 0.05)
-    if ta and ta == tb: return True
     town_a, town_b = norm(a.get("a") or a.get("town")), norm(b.get("a") or b.get("town"))
-    return bool(town_a) and town_a == town_b and _close(a.get("usd"), b.get("usd"), 0.005)
+    if town_a and town_b and town_a != town_b: return False
+    ta, tb = norm(a.get("name") or a.get("title")), norm(b.get("name") or b.get("title"))
+    same_title = bool(ta) and ta == tb
+    same_town = bool(town_a) and town_a == town_b
+    if _group(a.get("tp")) != _group(b.get("tp")):
+        return same_title and _close(a.get("usd"), b.get("usd"), 0.005)
+    sa, sb = _size(a), _size(b)
+    if sa and sb: return (same_town or same_title) and _close(sa, sb, 0.05)
+    return same_title or (same_town and _close(a.get("usd"), b.get("usd"), 0.005))
+
+
+def unique_listings(rows):
+    """Collapse repeated IDs within a portal before comparing distinct properties."""
+    unique, repeated, seen = [], [], set()
+    for key, ref, r in rows:
+        ident = (key, r["cf"], str(ref or r["u"]))
+        (repeated if ident in seen else unique).append((key, r))
+        seen.add(ident)
+    return unique, repeated
+
+
+def cross_duplicates(items):
+    """Items are in priority order. Preserve a whole group if a portal has multiple possible matches."""
+    matches, buckets = {}, {}
+    for i, (key, r) in enumerate(items):
+        bucket = buckets.setdefault(r["cf"], [])
+        for j in bucket:
+            other, row = items[j]
+            if key != other and same_listing(r, row):
+                matches.setdefault(i, set()).add(j)
+                matches.setdefault(j, set()).add(i)
+        bucket.append(i)
+
+    dropped, pending = {}, set(matches)
+    while pending:
+        group, todo = set(), [pending.pop()]
+        while todo:
+            i = todo.pop()
+            group.add(i)
+            neighbours = matches[i] & pending
+            pending.difference_update(neighbours)
+            todo.extend(neighbours)
+        if len({items[i][0] for i in group}) != len(group):
+            continue
+        # Price/size tolerances aren't transitive. Only suppress direct matches to a winner.
+        for i in sorted(group):
+            if i not in dropped:
+                for j in matches[i]:
+                    if j > i: dropped.setdefault(j, i)
+    refs = [(key, r["u"]) for key, r in items]
+    return {refs[j]: refs[i] for j, i in dropped.items()}
 
 
 def dedupe(rows):
-    """[(key, listing id, row)] in priority order -> (kept, dropped) [(key, row)]: within a portal by listing id,
-    across portals by same_listing. Same-priced identical lots of one development at one agency stay separate."""
-    kept, dropped, seen_id, buckets = [], [], set(), {}
-    for key, ref, r in rows:
-        ref = (key, r["cf"], str(ref or r["u"]))
-        bucket = buckets.setdefault(r["cf"], [])
-        if ref in seen_id or any(k != key and same_listing(r, o) for k, o in bucket):
-            dropped.append((key, r)); continue
-        seen_id.add(ref)
-        bucket.append((key, r))
-        kept.append((key, r))
+    """[(key, listing id, row)] in priority order -> (kept, dropped) [(key, row)]."""
+    unique, dropped = unique_listings(rows)
+    duplicates = cross_duplicates(unique)
+    kept = []
+    for key, r in unique:
+        (dropped if (key, r["u"]) in duplicates else kept).append((key, r))
     return kept, dropped
 
 # ---------------------------------------------------------------- crawl
@@ -1404,7 +1452,7 @@ REMOVALS = {"gone (404)", "not for sale", "commercial", "other country"}
 def due(entry, lastmod, today):
     """Refetch rank of a cached URL: 0 not due, 1 changed or due a refresh, 2 only a retry of an ambiguous skip
     (no price, unknown type ...) whose page has not changed - those go last so they can't starve changed pages."""
-    if lastmod and entry.get("lm") != lastmod: return 1
+    if "at" not in entry or (lastmod and entry.get("lm") != lastmod): return 1
     if not lastmod and (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(entry["at"])).days > REFRESH_DAYS:
         return 1
     return 2 if "c" not in entry and entry.get("why") not in REMOVALS else 0
@@ -1444,9 +1492,12 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         status["listed"] = {u for u, _ in urls}
     rep["enumerated"] = len(urls)
     rank = {u: due(cache[u], lm, today) if u in cache else -1 for u, lm in urls}    # new URLs first
-    todo = set(sorted((u for u in rank if rank[u]), key=rank.get)[:max_new])
+    # Rotate unsuccessful attempts behind other due pages, even with a one-page budget.
+    order = sorted((u for u in rank if rank[u]), key=lambda u: (cache.get(u, {}).get("attempt", 0), rank[u]))
+    todo = set(order[:max_new])
     for u, lm in urls:
         if u not in todo: continue
+        cache.setdefault(u, {})["attempt"] = time.time_ns()
         try:
             soup = f.get(u)
         except Disallowed:
@@ -1471,8 +1522,11 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
             rep["errors"] += 1; log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
         if isinstance(c, dict) and c["cf"] not in want: c = "other country"
-        if not isinstance(c, dict) and c not in REMOVALS and u in cache and "c" in cache[u]:
-            rep["skipped"][c] += 1    # keep the last good detail over a transient miss (no price this time ...)
+        if not isinstance(c, dict) and c not in REMOVALS:
+            if "c" in cache[u]:
+                rep["skipped"][c] += 1  # Keep the last good detail and its original refresh date.
+            else:
+                cache[u].update(entry(lm, today, c))
             continue
         cache[u] = entry(lm, today, c)
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
@@ -1485,7 +1539,7 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         if "c" in e:
             out.append(e["c"])
             if u not in todo: rep["from_cache"] += 1
-        else:
+        elif "why" in e:
             rep["skipped"][e["why"]] += 1
             rep["examples"].setdefault(e["why"], u)
             if e["why"] in REMOVALS: status["removed"].add(u)
@@ -1502,20 +1556,41 @@ def merge(rows, fresh, today):
     fresh[key] = {"rows", "listed", "removed"}. Rows of other sources are never changed or removed; a new row
     that duplicates one of theirs (or another portal's) is not added. Returns {key: Counter(added, updated,
     removed, duplicate)}."""
-    ours = {rb_of(k) for k in SOURCES}
-    out = {}
+    # Remove confirmed withdrawals first. A sold row cannot win a duplicate comparison.
+    out = {key: Counter() for key in fresh}
     for key, st in fresh.items():
-        rb, n = rb_of(key), Counter()
-        held = {r["u"]: r for r in rows if rb0(r) == rb}
-        taken = {r["u"] for r in rows if rb0(r) != rb}
-        others = [r for r in rows if rb0(r) != rb]
+        rb = rb_of(key)
+        held = {r["u"] for r in rows if rb0(r) == rb}
         listed, removed = st.get("listed"), st.get("removed") or set()
         if listed is not None and len(listed) < KEEP_SHARE * len(held): listed = None
+        seen = {r["u"] for r in st["rows"]}
+        drop = {u for u in held - seen if u in removed or (listed is not None and u not in listed)}
+        if drop:
+            rows[:] = [r for r in rows if not (rb0(r) == rb and r["u"] in drop)]
+            out[key]["removed"] += len(drop)
+
+    # Include inventory from partial or single-portal runs when deciding whether a match is unique.
+    current = {(rb_of(k), r["u"]): r for k, st in fresh.items() for r in st["rows"]}
+    if not current: return out
+    compare = {(rb0(r), r["u"]): r for r in rows}
+    compare.update(current)
+    ordered = sorted(((rb, r) for (rb, _), r in compare.items()), key=lambda pair: SOURCES_ORDER.get(pair[0], -1))
+    duplicates = cross_duplicates(ordered)
+    for key, st in fresh.items():
+        rb, n = rb_of(key), out[key]
+        held = {r["u"]: r for r in rows if rb0(r) == rb}
+        taken = {r["u"] for r in rows if rb0(r) != rb}
+        drop = set()
         for item in st["rows"]:
             old = held.get(item["u"])
+            winner = duplicates.get((rb, item["u"]))
+            # A stored match can prevent an insert, but only a current winner can remove an existing row.
+            if winner and (old is None or winner in current):
+                if old is not None: drop.add(item["u"])
+                n["duplicate"] += 1
+                continue
             if old is None:
-                if item["u"] in taken or any(same_listing(item, o) for o in others
-                                             if rb0(o) not in ours or SOURCES_ORDER[rb0(o)] < SOURCES_ORDER[rb]):
+                if item["u"] in taken:
                     n["duplicate"] += 1; continue
                 rows.append(item); held[item["u"]] = item; n["added"] += 1
                 continue
@@ -1535,12 +1610,9 @@ def merge(rows, fresh, today):
             if {k: v for k, v in new.items() if k != "last_seen"} != {k: v for k, v in old.items() if k != "last_seen"}:
                 n["updated"] += 1
             old.clear(); old.update(new)
-        seen = {item["u"] for item in st["rows"]}
-        drop = {u for u in held if u not in seen and (u in removed or (listed is not None and u not in listed))}
         if drop:
             rows[:] = [r for r in rows if not (rb0(r) == rb and r["u"] in drop)]
             n["removed"] += len(drop)
-        out[key] = n
     return out
 
 
@@ -1599,18 +1671,16 @@ def main(argv=None):
         cands += [(key, c.get("id"), to_row(key, c, today)) for c in got]
     kept, dropped = dedupe(cands)
     if dropped: log(f"  dropped {len(dropped)} cross-portal duplicates")
-    for key, r in dropped: status[key]["removed"].add(r["u"])    # listed by an earlier portal (or twice)
-    fresh = {k: {**status[k], "rows": []} for k in reports}
-    for key, r in kept: fresh[key]["rows"].append(r)
-    for key, st in fresh.items():
-        reports[key]["rows"] = len(st["rows"])
-        reports[key]["by_country"] = dict(Counter(r["cf"] for r in st["rows"]))
+    for key, report in reports.items():
+        counts = Counter(r["cf"] for k, r in kept if k == key)
+        report["rows"] = sum(counts.values())
+        report["by_country"] = dict(counts)
     if a.out:
         with open(a.out, "w") as fh:
             json.dump({"generated": today, "report": reports,
-                       "rows": [r for st in fresh.values() for r in st["rows"]]}, fh, indent=1, ensure_ascii=False)
+                       "rows": [r for _, r in kept]}, fh, indent=1, ensure_ascii=False)
     ok = [k for k, rep in reports.items() if not rep["blocked"] or rep["fetched"]]
-    by_cf = Counter(r["cf"] for st in fresh.values() for r in st["rows"])
+    by_cf = Counter(r["cf"] for _, r in kept)
     log("caribbean-pacific-islands: " + ", ".join(f"{cf} {n}" for cf, n in sorted(by_cf.items())) +
         f" rows from {len(ok)}/{len(reports)} portals")
     if a.dry_run:
@@ -1623,6 +1693,11 @@ def main(argv=None):
     with open(a.cache + ".tmp", "w") as fh:
         json.dump(cache, fh, separators=(",", ":"), ensure_ascii=False)
     os.replace(a.cache + ".tmp", a.cache)
+    # Recheck cross-portal ambiguity with stored rows before applying any duplicate removals.
+    unique, repeated = unique_listings(cands)
+    fresh = {k: {**status[k], "rows": []} for k in reports}
+    for key, r in unique: fresh[key]["rows"].append(r)
+    for key, r in repeated: fresh[key]["removed"].add(r["u"])
     touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
     try:
         merged = upsert(a.listings, fresh, touched, today)

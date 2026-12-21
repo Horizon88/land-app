@@ -119,9 +119,14 @@ def edit(name, changes):
 
 def refresh(key, fetcher, held, budget=1, cached=True, held_key=None):
     """Run the CLI against temporary inventory and stale cache, without the distance job's downloads."""
-    module = io_ if key == "seeff" else c
+    module = io_ if key in io_.SOURCES else c
     rows = [module.to_row(held_key or key, io_.finish(r) if module is io_ else r, TODAY) for r in held]
     cache = {r["u"]: c.entry(None, "2026-01-01", r) for r in held} if cached else {}
+    result, rows, cache = run_refresh(module, key, fetcher, rows, {key: cache}, budget)
+    return result, rows, cache[key]
+
+
+def run_refresh(module, portals, fetcher, rows, cache, budget, runs=1):
     def stage(items, scratch):
         path = Path(scratch, "listings.json")
         path.write_text(json.dumps(items))
@@ -129,18 +134,23 @@ def refresh(key, fetcher, held, budget=1, cached=True, held_key=None):
     with tempfile.TemporaryDirectory() as tmp:
         listings, saved = Path(tmp, "listings.json"), Path(tmp, "cache.json")
         listings.write_text(json.dumps(rows))
-        saved.write_text(json.dumps({key: cache}))
+        saved.write_text(json.dumps(cache))
         factory, option = ("TimedFetcher", "--out") if module is io_ else ("Fetcher", "--listings")
         with patch.object(module, factory, return_value=fetcher), patch("listings_update.enrich", stage):
-            result = quiet(module.main, ["--portals", key, "--max-new", str(budget), option, str(listings),
-                                         "--cache", str(saved)])
-        return result, json.loads(listings.read_text()), json.loads(saved.read_text())[key]
+            for _ in range(runs):
+                result = quiet(module.main, ["--portals", portals, "--max-new", str(budget), option, str(listings),
+                                             "--cache", str(saved)])
+        return result, json.loads(listings.read_text()), json.loads(saved.read_text())
 
 
-def seeff_site(page):
+def seeff_site(page, url=SEEFF):
     part = "https://seeff.mu/property-sitemap1.xml"
     return Pages({io_.SEEFF_INDEX: f"<sitemapindex><sitemap><loc>{part}</loc></sitemap></sitemapindex>".encode(),
-                  part: f"<urlset><url><loc>{SEEFF}</loc></url></urlset>".encode(), SEEFF: page})
+                  part: f"<urlset><url><loc>{url}</loc></url></urlset>".encode(), url: page})
+
+
+def paradise_index(*urls):
+    return "".join(f'<a class="property-card" href="{u}"></a>' for u in urls).encode()
 
 
 def paradise_site(page):
@@ -330,6 +340,80 @@ class Paradise(unittest.TestCase):
 
 
 class StLuciaCrawl(unittest.TestCase):
+    def test_card_variants_keep_canonical_inventory(self):
+        held = [paradise("pp_land.html", PP_LAND), paradise("pp_house.html", PP_HOUSE)]
+        for suffix in ("/", "?ref=featured", "/?ref=featured#gallery"):
+            with self.subTest(suffix=suffix):
+                index = paradise_index(PP_LAND + suffix, PP_HOUSE)
+                self.assertEqual(c.paradise_urls(Pages({c.PP_INDEX: index})), [(PP_LAND, None), (PP_HOUSE, None)])
+                f = Pages({c.PP_INDEX: index})
+                result, rows, cache = refresh("paradise-lc", f, held, budget=0)
+                self.assertEqual((result, f.fetched), (0, [c.PP_INDEX]))
+                self.assertEqual({r["u"] for r in rows}, {PP_LAND, PP_HOUSE})
+                self.assertEqual(set(cache), {PP_LAND, PP_HOUSE})
+
+    def test_unresolved_card_makes_enumeration_partial(self):
+        held = [paradise("pp_land.html", PP_LAND), paradise("pp_house.html", PP_HOUSE)]
+        for attr in ("", 'href="/listing/unknown"', 'href="https://example.org/property/another"'):
+            with self.subTest(attr=attr):
+                index = f'<a class="property-card" {attr}></a>'.encode() + paradise_index(PP_HOUSE)
+                f = Pages({c.PP_INDEX: index})
+                result, rows, cache = refresh("paradise-lc", f, held, budget=0)
+                self.assertEqual((result, f.fetched), (0, [c.PP_INDEX]))
+                self.assertEqual({r["u"] for r in rows}, {PP_LAND, PP_HOUSE})
+                self.assertEqual(set(cache), {PP_LAND, PP_HOUSE})
+
+    def test_distinct_lots_survive_conflicting_towns_and_ambiguous_matches(self):
+        gh = ghg(GHG_LOT)
+        pp = dict(paradise("pp_land.html", PP_LAND), price=gh["price"], usd=gh["usd"], plot_m2=gh["plot_m2"])
+        self.assertEqual((gh["town"], pp["town"], gh["usd"], gh["plot_m2"]), ("Micoud", "Cap Estate", 123900, 1416))
+        self.assertFalse(c.same_listing(gh, pp))
+        self.assertFalse(c.same_listing(gh, dict(pp, town=None)))
+        for town in ("Cap Estate", "Micoud"):
+            with self.subTest(town=town):
+                west = dict(pp, town=town)
+                east = dict(west, id="957", u=PP_LAND + "-east", title="East lot")
+                lots = {"ghg-lc": [gh], "paradise-lc": [west, east]}
+                cache = {k: {r["u"]: c.entry(None, TODAY, r) for r in batch} for k, batch in lots.items()}
+                f = ghg_site([r for r in records() if r["id"] == 24125])
+                f.pages[c.PP_INDEX] = paradise_index(PP_LAND, east["u"])
+                held = [c.to_row(k, r, TODAY) for k, batch in lots.items() for r in batch]
+                result, rows, saved = run_refresh(c, ",".join(lots), f, held, cache, 0)
+                self.assertEqual(result, 0)
+                self.assertEqual({r["u"] for r in rows}, {GHG_LOT, PP_LAND, east["u"]})
+                self.assertEqual(set(saved["paradise-lc"]), {PP_LAND, east["u"]})
+                for order in (list(lots), list(reversed(lots))):
+                    rows = []
+                    for key in order:
+                        c.merge(rows, {key: {"rows": [c.to_row(key, r, TODAY) for r in lots[key]]}}, TODAY)
+                    self.assertEqual({r["u"] for r in rows}, {GHG_LOT, PP_LAND, east["u"]})
+
+    def test_only_current_winners_remove_duplicates(self):
+        lot = ghg(GHG_LOT)
+        winner = c.to_row("ghg-lc", lot, TODAY)
+        match = c.to_row("paradise-lc", dict(lot, id="956", u=PP_LAND), TODAY)
+        rows = [winner, match]
+        c.merge(rows, {"paradise-lc": {"rows": [match]}}, TODAY)
+        self.assertEqual({r["u"] for r in rows}, {GHG_LOT, PP_LAND})
+        c.merge(rows, {"ghg-lc": {"rows": [winner]}, "paradise-lc": {"rows": [match]}}, TODAY)
+        self.assertEqual([r["u"] for r in rows], [GHG_LOT])
+        c.merge(rows, {"ghg-lc": {"rows": [], "removed": {GHG_LOT}}, "paradise-lc": {"rows": [match]}}, TODAY)
+        self.assertEqual([r["u"] for r in rows], [PP_LAND])
+
+    def test_failed_paradise_detail_rotates_behind_sold_house(self):
+        land, house = paradise("pp_land.html", PP_LAND), paradise("pp_house.html", PP_HOUSE)
+        f = Pages({c.PP_INDEX: paradise_index(PP_LAND, PP_HOUSE), PP_LAND: b"<h1>Maintenance</h1>",
+                   PP_HOUSE: raw("pp_house.html").replace(b">Active<", b">Sold<")})
+        key = "paradise-lc"
+        rows = [c.to_row(key, r, TODAY) for r in (land, house)]
+        cache = {key: {r["u"]: c.entry(None, "2026-01-01", r) for r in (land, house)}}
+        _, rows, saved = run_refresh(c, key, f, rows, cache, 1, runs=3)
+        self.assertEqual(f.fetched[1::2], [PP_LAND, PP_HOUSE, PP_LAND])
+        self.assertEqual([r["u"] for r in rows], [PP_LAND])
+        self.assertEqual(saved[key][PP_LAND]["c"]["id"], land["id"])
+        self.assertEqual(saved[key][PP_HOUSE]["why"], "not for sale")
+
+
     def test_missing_ghg_status_preserves_cache_and_inventory(self):
         recs = records()
         next(r for r in recs if r["id"] == 24125)["class_list"].remove("property_status-for-sale")
@@ -476,6 +560,26 @@ class RealFetcher(unittest.TestCase):
         f.s.get = Mock(side_effect=lambda url, **kw: self.response(*next(seq)))
         return f
 
+    def test_pam_golding_redirect_checks_final_property_before_status_or_details(self):
+        land = io_.pg_page(soup("pg_land.html"), PG_LAND)
+        renamed = PG_LAND.replace("for-sale-land", "new-slug")
+        xml = f"<urlset><url><loc>{PG_LAND}</loc></url></urlset>".encode()
+        for target, code, body in ((PG_RENT, 200, raw("pg_rent.html")), (PG_VILLA, 200, raw("pg_villa.html")),
+                                   (PG_VILLA, 404, b""), (renamed, 200, raw("pg_land.html").replace(b"6,900,000", b"7,500,000"))):
+            with self.subTest(target=target, code=code), patch("time.sleep"):
+                f = TimedFetcher(time.monotonic() + 60)
+                redirect = self.response(302)
+                redirect.is_redirect, redirect.headers = True, {"Location": target}
+                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"), self.response(200, xml),
+                                            redirect, self.response(code, body)])
+                result, rows, cache = refresh("pamgolding", f, [land])
+                self.assertEqual([call.args[0] for call in f.s.get.call_args_list][1:], [io_.PG_MAP, PG_LAND, target])
+                self.assertEqual(result, 0)
+                price = 7500000 if target == renamed else 6900000
+                self.assertEqual([(r["source_id"], r["tp"], r["lp"]) for r in rows], [("133681", "land", str(price))])
+                self.assertEqual(cache[PG_LAND]["c"]["price"], [price, "MUR"])
+                self.assertEqual(rows[0]["u"], renamed if target == renamed else PG_LAND)
+
     def test_403_and_429_block_the_host(self):
         for code in (403, 429):
             f = self.fetcher([(200, b"User-agent: *\nAllow: /\n"), (code,)])
@@ -620,6 +724,26 @@ class PamGolding(unittest.TestCase):
 
 
 class MauritiusCrawl(unittest.TestCase):
+    def test_seeff_sale_at_new_slug_withdraws_only_matching_reference(self):
+        land = io_.seeff_page(soup("seeff_land.html"), SEEFF)
+        other = dict(land, id="MRL-002942", u="https://seeff.mu/property/neighbour/")
+        new_url = "https://seeff.mu/property/new-slug/"
+        sold = raw("seeff_land.html").replace(SEEFF.encode(), new_url.encode()).replace(b">Just Listed<", b">Sold<")
+        _, rows, cache = refresh("seeff", seeff_site(sold, new_url), [land, other])
+        self.assertEqual((cache[new_url]["why"], cache[new_url]["source_id"]), ("not for sale", land["id"]))
+        self.assertEqual([r["source_id"] for r in rows], [other["id"]])
+
+    def test_uncached_network_failure_rotates_behind_stale_villa(self):
+        xml = "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in [PG_LAND, PG_VILLA]) + "</urlset>"
+        f = Pages({io_.PG_MAP: xml.encode(), PG_LAND: io_.requests.ConnectionError(), PG_VILLA: "pg_villa.html"})
+        villa = io_.pg_page(soup("pg_villa.html"), PG_VILLA)
+        cache = {"pamgolding": {PG_VILLA: c.entry(None, "2026-01-01", villa)}}
+        _, rows, saved = run_refresh(io_, "pamgolding", f, [], cache, 1, runs=3)
+        self.assertEqual(f.fetched[1::2], [PG_LAND, PG_VILLA, PG_LAND])
+        self.assertEqual([r["source_id"] for r in rows], ["132816"])
+        self.assertEqual(saved["pamgolding"][PG_VILLA]["c"]["id"], villa["id"])
+
+
     def test_visible_total_must_agree_with_jsonld(self):
         for value in ("Price Upon Request", "From MUR 17,300,000", "MUR 17,300,000 / m²",
                       "EUR 17,300,000", "MUR 17,000,000"):

@@ -52,7 +52,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 import requests
 
@@ -553,16 +553,19 @@ def seeff_urls(f):
     return [(u, lm, None) for u, lm in out.items()]
 
 
+def seeff_reference(soup, ld):
+    visible = re.sub(r"^Ref:\s*", "", text(soup.select_one(".property-reference")))
+    return visible or ld.get("identifier")
+
+
 def seeff_page(soup, url, card=None, expected=()):
     body = soup.find("body")
     if not body or "single-property" not in (body.get("class") or []):
         return "not a listing"
     ld = jsonld(soup, "RealEstateListing")
-    ref = re.sub(r"^Ref:\s*", "", text(soup.select_one(".property-reference")))
-    identifier = ld.get("identifier")
-    if ref and identifier and ref != str(identifier):
+    ref = seeff_reference(soup, ld)
+    if ld.get("identifier") and str(ref) != str(ld["identifier"]):
         return "conflicting identity"
-    ref = ref or identifier
     if not detail_matches(soup, url, ref, expected):
         return "conflicting identity"
     offer, about = ld.get("offers") or {}, ld.get("about") or {}
@@ -805,7 +808,7 @@ def dedupe(cands):
 
 # ---------------------------------------------------------------- crawl
 def due(entry, lastmod, today):
-    if entry is None or entry.get("card"):
+    if entry is None or "at" not in entry or entry.get("card"):
         return True
     if lastmod and entry.get("lm") != lastmod:
         return True
@@ -833,19 +836,18 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
         listed = listed[:limit]
     rep["listed"] = len(listed)
     todo = [u for u, lm, _ in listed if due(cache.get(u), lm, today)]
-    # New URLs first, then stale details in least-recently-attempted order, including same-day retries.
+    # Untried URLs first, then due details in least-recently-attempted order.
     todo = set(sorted(todo, key=lambda u: (u in cache, cache.get(u, {}).get("attempt", 0)))[:max_new])
     stop = None
     for u, lm, card in listed:
         if isinstance(card, dict) and (u not in cache or cache[u].get("card")):
-            cache[u] = {"lm": lm, "at": today, "c": card, "card": True}
+            cache.setdefault(u, {}).update(lm=lm, at=today, c=card, card=True)
         elif isinstance(card, str):
             cache[u] = {"lm": lm, "at": today, "why": card}
             continue
         if u not in todo or stop:
             continue
-        if u in cache:
-            cache[u]["attempt"] = time.time_ns()
+        cache.setdefault(u, {})["attempt"] = time.time_ns()
         try:
             soup = f.get(u)
         except TimeoutError:
@@ -864,21 +866,29 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
             continue
         rep["fetched"] += 1
         try:
+            target = u
+            if key == "pamgolding":
+                target = urlsplit(getattr(f, "final_url", u))._replace(query="", fragment="").geturl()
+                if not PG_AD.fullmatch(target) or ref_of(key, target) != ref_of(key, u):
+                    rep["conflicting identity"] += 1
+                    continue
             if soup is None:
                 c = "gone (404)"
             elif key == "seeff":
                 expected = (cache.get(u, {}).get("c", {}).get("id"), (saved_ids or {}).get(u))
                 c = page_fn(soup, u, card, expected=expected)
             else:
-                c = page_fn(soup, u, card)
+                c = page_fn(soup, target, card)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
             rep["errors"] += 1
             log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
-        if not isinstance(c, dict) and c not in REMOVALS and "c" in cache.get(u, {}):
+        if not isinstance(c, dict) and c not in REMOVALS and "c" in cache[u]:
             rep[c] += 1
             continue  # Retry the inconclusive refresh without losing the last good detail.
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
+        if key == "seeff" and soup is not None and isinstance(c, str) and c in REMOVALS:
+            cache[u]["source_id"] = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
     out = []
     for u, _, _ in listed:
         e = cache.get(u)
@@ -890,7 +900,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
                 out.append(done)
             else:
                 rep[done] += 1
-        else:
+        elif "why" in e:
             rep[e["why"]] += 1
             if e["why"] in REMOVALS:
                 removed.add(u)
@@ -904,7 +914,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
 
 # ---------------------------------------------------------------- upsert
 def merge(rows, fresh, removed, today=None):
-    """Upsert portal rows into the island rows in place. fresh = [(key, row)], removed = {(key, url)}.
+    """Upsert portal rows into the island rows in place. fresh = [(key, row)], removed = {(key, url or verified reference)}.
     Returns (added, updated, removed)."""
     today = today or datetime.date.today().isoformat()
     owner = {rb: key for key, (_, rb, *_rest) in SOURCES.items()}
@@ -924,7 +934,7 @@ def merge(rows, fresh, removed, today=None):
         key = owner.get((r.get("rb") or "").split("+")[0])
         if not key or r.get("cf") not in COUNTRIES.values() or not r.get("u"):
             continue
-        if (key, ref_of(key, r["u"])) in gone:
+        if (key, ref_of(key, r["u"])) in gone or (key, r.get("source_id")) in gone:
             discard.add(i)
             continue
         # Rows saved before source_id can acquire it on their next same-URL refresh.
@@ -1042,6 +1052,8 @@ def main(argv=None):
                                          min(args.max_new, args.limit or args.max_new), today, saved_ids)
         cands += [(key, c) for c in got if c["tp"] in types]
         removed |= {(key, u) for u in gone}
+        if key == "seeff":
+            removed.update((key, str(cache[key][u]["source_id"])) for u in gone if cache[key][u].get("source_id"))
     # Merge needs even the losing portal's current identity if its stored price has changed.
     observed = [(key, to_row(key, c, today)) for key, c in cands]
     fresh = dedupe(observed)

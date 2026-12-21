@@ -368,7 +368,7 @@ class Dedupe(unittest.TestCase):
         no_size = row("altman-gd", "https://b/2", plot_m2=None, title="Other words")
         self.assertTrue(c.same_listing(row("remax-caribbean", "https://a/2", plot_m2=None), no_size))
         self.assertFalse(c.same_listing(row("remax-caribbean", "https://a/2", plot_m2=None, town="Grenville"), no_size))
-        self.assertTrue(c.same_listing(row("remax-caribbean", "https://a/3", plot_m2=None, title="Land in Content"),
+        self.assertFalse(c.same_listing(row("remax-caribbean", "https://a/3", plot_m2=None, title="Land in Content"),
                                        row("7thheaven", "https://b/3", plot_m2=None, town="Elsewhere", usd=163000)))
         # portals disagreeing on land vs building: only the same title at (almost) the same price
         house = row("altman-gd", "https://b/4", tp="house", living_m2=200, usd=160500)
@@ -383,8 +383,12 @@ class Dedupe(unittest.TestCase):
                  ("7thheaven", "S1", row("7thheaven", "https://s/1", usd=160500)),
                  ("7thheaven", "S2", row("7thheaven", "https://s/2", usd=500000))]
         kept, dropped = c.dedupe(cands)
-        self.assertEqual([r["u"] for _, r in kept], ["https://r/1", "https://r/2", "https://s/2"])
-        self.assertEqual([r["u"] for _, r in dropped], ["https://r/1b", "https://s/1"])
+        # S1 matches both R1 and R2. Only the repeated ID is safe to drop.
+        self.assertEqual([r["u"] for _, r in kept], ["https://r/1", "https://r/2", "https://s/1", "https://s/2"])
+        self.assertEqual([r["u"] for _, r in dropped], ["https://r/1b"])
+        kept, dropped = c.dedupe([cands[0], cands[3]])
+        self.assertEqual([r["u"] for _, r in kept], ["https://r/1"])
+        self.assertEqual([r["u"] for _, r in dropped], ["https://s/1"])
 
 
 class Merge(unittest.TestCase):
@@ -400,7 +404,7 @@ class Merge(unittest.TestCase):
         rows = [fn, lj, realtor]
         before = json.dumps(rows, sort_keys=True)
         dup = row("vanuatulistings", "https://vanuatulistings.com/listing/a", cf="Vanuatu", usd=160000, plot_m2=3700,
-                  lat=-17.776, lon=168.29)
+                  town="Pango", lat=-17.776, lon=168.29)
         new = row("vanuatulistings", "https://vanuatulistings.com/listing/b", cf="Vanuatu", usd=40000, plot_m2=1500,
                   lat=-17.7, lon=168.28)
         same_url = row("vanuatulistings", lj["u"], cf="Vanuatu", usd=5)
