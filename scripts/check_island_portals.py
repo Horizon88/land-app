@@ -39,6 +39,8 @@ GHG_DEV = c.GHG + "/property/prime-development-opportunity-in-monier-gros-islet-
 PP_HOUSE = c.PP + "/property/sea-star-villa"
 PP_LAND = c.PP + "/property/land-at-sea-breeze-hills"
 SEEFF = "https://seeff.mu/property/prime-residential-plot-in-gated-estate-domaine-de-belle-vue-ii/"
+SEEFF_RENT = "https://seeff.mu/property/family-sanctuary/"
+SEEFF_FLAT = "https://seeff.mu/property/exquisite-penthouse-with-private-jacuzzi/"
 PG = "https://www.pamgolding.mu/en/property-details/offer/"
 PG_LAND = PG + "balaclava/property/133681/for-sale-land-royal-park-park-view-west-balaclava.html"
 PG_VILLA = PG + "riviere-noire/property/132816/luxurious-3-bedroom-beachfront-villa-with-private-pool-in-les-salines-black-river.html"
@@ -115,6 +117,36 @@ def edit(name, changes):
     return soup(html)
 
 
+def refresh(key, fetcher, held, budget=1, cached=True, held_key=None):
+    """Run the CLI against temporary inventory and stale cache, without the distance job's downloads."""
+    module = io_ if key == "seeff" else c
+    rows = [module.to_row(held_key or key, io_.finish(r) if module is io_ else r, TODAY) for r in held]
+    cache = {r["u"]: c.entry(None, "2026-01-01", r) for r in held} if cached else {}
+    def stage(items, scratch):
+        path = Path(scratch, "listings.json")
+        path.write_text(json.dumps(items))
+        return path
+    with tempfile.TemporaryDirectory() as tmp:
+        listings, saved = Path(tmp, "listings.json"), Path(tmp, "cache.json")
+        listings.write_text(json.dumps(rows))
+        saved.write_text(json.dumps({key: cache}))
+        factory, option = ("TimedFetcher", "--out") if module is io_ else ("Fetcher", "--listings")
+        with patch.object(module, factory, return_value=fetcher), patch("listings_update.enrich", stage):
+            result = quiet(module.main, ["--portals", key, "--max-new", str(budget), option, str(listings),
+                                         "--cache", str(saved)])
+        return result, json.loads(listings.read_text()), json.loads(saved.read_text())[key]
+
+
+def seeff_site(page):
+    part = "https://seeff.mu/property-sitemap1.xml"
+    return Pages({io_.SEEFF_INDEX: f"<sitemapindex><sitemap><loc>{part}</loc></sitemap></sitemapindex>".encode(),
+                  part: f"<urlset><url><loc>{SEEFF}</loc></url></urlset>".encode(), SEEFF: page})
+
+
+def paradise_site(page):
+    return Pages({c.PP_INDEX: f'<a class="property-card" href="{PP_LAND}"></a>'.encode(), PP_LAND: page})
+
+
 def table(name):
     """A literal table from clean_listings.py, read without running the cleaner."""
     tree = ast.parse(Path(tax_tiers.ROOT, "scripts", "clean_listings.py").read_text(encoding="utf-8"))
@@ -174,8 +206,9 @@ class Ghg(unittest.TestCase):
         def status(*s):
             return lambda rec: rec.update(class_list=[x for x in rec["class_list"] if not x.startswith("property_status-")]
                                           + [f"property_status-{t}" for t in s])
-        for s in (("for-sale", "under-offer"), ("for-sale", "sold"), ("for-rent",), (), ("for-sale", "pending")):
+        for s in (("for-sale", "under-offer"), ("for-sale", "sold"), ("for-rent",), ("for-sale", "pending")):
             self.assertEqual(ghg(GHG_HOUSE, status(*s)), "not for sale", s)
+        self.assertEqual(ghg(GHG_HOUSE, status()), "unknown offer")
         sold_label = lambda rec: rec["class_list"].append("property_label-sold")
         self.assertEqual(ghg(GHG_HOUSE, sold_label), "not for sale")
         self.assertEqual(ghg(GHG_HOUSE, status("for-sale", "featured", "new-listing"))["tp"], "house")
@@ -297,6 +330,59 @@ class Paradise(unittest.TestCase):
 
 
 class StLuciaCrawl(unittest.TestCase):
+    def test_missing_ghg_status_preserves_cache_and_inventory(self):
+        recs = records()
+        next(r for r in recs if r["id"] == 24125)["class_list"].remove("property_status-for-sale")
+        f = ghg_site(recs)
+        result, rows, cache = refresh("ghg-lc", f, [ghg(GHG_HOUSE), ghg(GHG_LOT)], budget=0)
+        self.assertEqual((result, f.fetched), (0, [c.GHG_API + "1"]))
+        self.assertEqual({r["u"] for r in rows}, {GHG_HOUSE, GHG_LOT})
+        self.assertEqual(set(cache), {GHG_HOUSE, GHG_LOT})
+
+    def test_relative_and_unusable_pagers_preserve_all_five_listings(self):
+        land = paradise("pp_land.html", PP_LAND)
+        held = [dict(land, u=u, id=str(i)) for i, u in enumerate(c.paradise_cards(soup("pp_index.html")))]
+        held += [land, paradise("pp_house.html", PP_HOUSE)]
+        for href in (b"?page=", b"?unknown="):
+            with self.subTest(href=href):
+                index = raw("pp_index.html").replace(b"/real-estate/properties/index/1?page=", href)
+                f = Pages({c.PP_INDEX: index, c.PP_INDEX + "?page=2": index})
+                result, rows, cache = refresh("paradise-lc", f, held, budget=0)
+                self.assertEqual(result, 0)
+                self.assertEqual({r["u"] for r in rows}, {r["u"] for r in held})
+                self.assertEqual(set(cache), {r["u"] for r in held})
+                self.assertEqual(f.fetched, [c.PP_INDEX] + ([c.PP_INDEX + "?page=2"] if href == b"?page=" else []))
+
+    def test_paradise_wrong_detail_preserves_land(self):
+        land = paradise("pp_land.html", PP_LAND)
+        for cached in (True, False):
+            for page in (raw("pp_house.html"), raw("pp_house.html").replace(PP_HOUSE.encode(), PP_LAND.encode())):
+                with self.subTest(cached=cached, canonical=PP_HOUSE.encode() in page):
+                    result, rows, cache = refresh("paradise-lc", paradise_site(page), [land], cached=cached)
+                    self.assertEqual(result, 0)
+                    self.assertEqual([(r["u"], r["tp"], r["usd"]) for r in rows], [(PP_LAND, "land", 450000)])
+                    if cached:
+                        self.assertEqual(cache[PP_LAND]["c"]["id"], land["id"])
+
+    def test_paradise_canonical_and_cached_id(self):
+        self.assertEqual(c.paradise_page(soup("pp_house.html"), PP_LAND), "conflicting identity")
+        land = paradise("pp_land.html", PP_LAND)
+        page = raw("pp_house.html").replace(PP_HOUSE.encode(), PP_LAND.encode()).replace(b">Active<", b">Sold<")
+        got, _, status = quiet(c.scrape, "paradise-lc", paradise_site(page),
+                               {PP_LAND: c.entry(None, "2026-01-01", land)}, {"St. Lucia"}, 0, 1, TODAY)
+        self.assertEqual((got, status["removed"]), ([land], set()))
+
+    def test_paradise_refresh_rejects_old_area_and_price_per_metre(self):
+        land = paradise("pp_land.html", PP_LAND)
+        page = raw("pp_land.html").replace(b"27125 Sq Ft", b"20000 - 30000 Sq Ft").replace(b"450000", b"490000")
+        got, _, status = quiet(c.scrape, "paradise-lc", paradise_site(page),
+                               {PP_LAND: c.entry(None, "2026-01-01", land)}, {"St. Lucia"}, 0, 1, TODAY)
+        rows = [dict(c.to_row("paradise-lc", land, TODAY), upm=179)]
+        status["rows"] = [c.to_row("paradise-lc", r, TODAY) for r in got]
+        c.merge(rows, {"paradise-lc": status}, TODAY)
+        self.assertEqual(rows[0]["usd"], 490000)
+        self.assertFalse({"m2", "plot_m2", "living_m2", "ac", "upm"}.intersection(rows[0]))
+
     def test_repeated_pages_preserve_cache_and_rows(self):
         f = Pages({c.PP_INDEX: "pp_index.html", **{f"{c.PP_INDEX}?page={n}": "pp_index.html" for n in (2, 3, 4)}})
         with self.assertRaises(CutShort) as cut:
@@ -451,15 +537,15 @@ class Seeff(unittest.TestCase):
         self.assertEqual((row["rb"], row["m2"], row["ac"], row["cur"], row["lp"]), ("src:seeff-mu", 1114, 0.275, "MUR", "17300000"))
 
     def test_euro_penthouse(self):
-        r = io_.finish(io_.seeff_page(soup("seeff_penthouse.html"), SEEFF))
+        r = io_.finish(io_.seeff_page(soup("seeff_penthouse.html"), SEEFF_FLAT))
         self.assertEqual((r["tp"], r["price"], r["usd"], r["living_m2"], r["beds"], r["town"]),
                          ("apartment", (548000.0, "EUR"), 591840, 275, 3, "Black River"))
 
     def test_rentals_and_status(self):
-        self.assertEqual(io_.seeff_page(soup("seeff_rent.html"), SEEFF), "not for sale")       # 'per month' box
+        self.assertEqual(io_.seeff_page(soup("seeff_rent.html"), SEEFF_RENT), "not for sale")       # 'per month' box
         rental = edit("seeff_rent.html", {'"price": "70000"': '"price": "500000"'})
         rental.select_one(".property-price-holder").decompose()
-        self.assertEqual(io_.seeff_page(rental, SEEFF), "unknown offer")
+        self.assertEqual(io_.seeff_page(rental, SEEFF_RENT), "unknown offer")
         unknown = edit("seeff_land.html", {"https://schema.org/InStock": "unrecognized"})
         self.assertEqual(io_.seeff_page(unknown, SEEFF), "unknown offer")
         for tag in ("Under Offer", "Sold", "Under Contract"):
@@ -534,6 +620,55 @@ class PamGolding(unittest.TestCase):
 
 
 class MauritiusCrawl(unittest.TestCase):
+    def test_visible_total_must_agree_with_jsonld(self):
+        for value in ("Price Upon Request", "From MUR 17,300,000", "MUR 17,300,000 / m²",
+                      "EUR 17,300,000", "MUR 17,000,000"):
+            with self.subTest(value=value):
+                page = soup("seeff_land.html")
+                page.select_one("#originalpricevalue").string = value
+                self.assertEqual(io_.seeff_page(page, SEEFF), "no price")
+
+    def test_wrong_seeff_rental_cannot_remove_land(self):
+        land = io_.seeff_page(soup("seeff_land.html"), SEEFF)
+        self.assertEqual(io_.seeff_page(soup("seeff_rent.html"), SEEFF), "conflicting identity")
+        for cached in (True, False):
+            for page in (raw("seeff_rent.html"), raw("seeff_rent.html").replace(SEEFF_RENT.encode(), SEEFF.encode())):
+                with self.subTest(cached=cached, canonical=SEEFF_RENT.encode() in page):
+                    result, rows, cache = refresh("seeff", seeff_site(page), [land], cached=cached)
+                    self.assertEqual([(r["u"], r["source_id"]) for r in rows], [(SEEFF, "MRL-002941")])
+                    if cached:
+                        self.assertEqual((result, cache[SEEFF]["c"]["id"]), (0, land["id"]))
+
+    def test_failed_first_detail_does_not_starve_rental_refresh(self):
+        xml = "<urlset>" + "".join(f"<url><loc>{u}</loc></url>" for u in [PG_LAND, PG_VILLA]) + "</urlset>"
+        f = Pages({io_.PG_MAP: xml.encode(), PG_LAND: b"<h1>Maintenance</h1><p>Try again later</p>",
+                   PG_VILLA: "pg_rent.html"})
+        cache = {url: c.entry(None, "2026-01-01", io_.pg_page(soup(name), url))
+                 for url, name in [(PG_LAND, "pg_land.html"), (PG_VILLA, "pg_villa.html")]}
+        for _ in range(3):
+            got, removed, report = quiet(io_.scrape, "pamgolding", f, cache, None, 1, TODAY)
+            self.assertEqual(report["fetched"], 1)
+        self.assertEqual(f.fetched[1::2], [PG_LAND, PG_VILLA, PG_LAND])
+        self.assertEqual(([r["u"] for r in got], removed), ([PG_LAND], {PG_VILLA}))
+
+    def test_ambiguous_cross_portal_lots_survive_both_refresh_orders(self):
+        west = io_.pg_page(soup("pg_land.html"), PG_LAND)
+        east = dict(west, id="133682", u=PG_LAND.replace("133681", "133682").replace("west", "east"),
+                    title=west["title"].replace("West", "East"))
+        page = edit("seeff_land.html", {"Belle Vue Harel, North": "Balaclava, North",
+                    "1,114 m<sup>2</sup>": "404 m²", "17300000": "6900000", "17,300,000": "6,900,000"})
+        result, rows, _ = refresh("seeff", seeff_site(page.encode()), [west, east], cached=False, held_key="pamgolding")
+        self.assertEqual(result, 0)
+        self.assertEqual({r["source_id"] for r in rows}, {"133681", "133682", "MRL-002941"})
+        lots = [("pamgolding", io_.to_row("pamgolding", io_.finish(r), TODAY)) for r in (west, east)]
+        seeff = [("seeff", io_.to_row("seeff", io_.finish(io_.seeff_page(page, SEEFF)), TODAY))]
+        for first, second in ((lots, seeff), (seeff, lots)):
+            self.assertEqual(len(io_.dedupe(first + second)), 3)
+            rows = []
+            for batch in (first, second, first):
+                io_.merge(rows, batch, set(), TODAY)
+            self.assertEqual({r["source_id"] for r in rows}, {"133681", "133682", "MRL-002941"})
+
     def test_inconclusive_refresh_preserves_inventory(self):
         seeff = soup("seeff_land.html")
         seeff.select_one('script[type="application/ld+json"]').decompose()
@@ -564,7 +699,7 @@ class MauritiusCrawl(unittest.TestCase):
             self.assertEqual(io_.seeff_page(seeff, SEEFF)["plot_m2"], expected, value)
             self.assertEqual(io_.pg_page(pg, PG_LAND)["plot_m2"], expected, value)
         penthouse = edit("seeff_penthouse.html", {"275 m<sup>2</sup>": "150 - 275 m²"})
-        self.assertIsNone(io_.seeff_page(penthouse, SEEFF)["living_m2"])
+        self.assertIsNone(io_.seeff_page(penthouse, SEEFF_FLAT)["living_m2"])
 
     def test_ambiguous_area_does_not_retain_a_false_denominator(self):
         page = edit("pg_land.html", {"404 m²": "400 - 800 m²"})
@@ -586,7 +721,13 @@ class MauritiusCrawl(unittest.TestCase):
         row = io_.to_row("seeff", original, "2026-01-01")
         self.assertEqual(row["source_id"], "MRL-002941")
         rows = [dict(row, r=80, rb=row["rb"] + "+view")]
-        renamed = io_.finish(io_.seeff_page(soup("seeff_land.html"), "https://seeff.mu/property/new-slug/"))
+        new_url = "https://seeff.mu/property/new-slug/"
+        # A redirect at the old URL can also be verified by the previously captured reference.
+        redirect = raw("seeff_land.html").replace(SEEFF.encode(), new_url.encode()).replace(b">Just Listed<", b">Sold<")
+        cache = {SEEFF: c.entry(None, "2026-01-01", original)}
+        _, removed, _ = quiet(io_.scrape, "seeff", seeff_site(redirect), cache, None, 1, TODAY)
+        self.assertEqual(removed, {SEEFF})
+        renamed = io_.finish(io_.seeff_page(edit("seeff_land.html", {SEEFF: new_url}), new_url))
         fresh = [("seeff", io_.to_row("seeff", renamed, TODAY))]
         self.assertEqual(io_.merge(rows, fresh, set(), TODAY), (0, 1, 0))
         self.assertEqual((rows[0]["u"], rows[0]["r"], rows[0]["first_seen"]), (renamed["u"], 80, "2026-01-01"))
@@ -659,7 +800,7 @@ class MauritiusCrawl(unittest.TestCase):
 # ---------------------------------------------------------------- wiring
 class Wiring(unittest.TestCase):
     def test_cleaner_uses_only_apartment_plots_for_acreage(self):
-        penthouse = io_.finish(io_.seeff_page(soup("seeff_penthouse.html"), SEEFF))
+        penthouse = io_.finish(io_.seeff_page(soup("seeff_penthouse.html"), SEEFF_FLAT))
         row = io_.to_row("seeff", penthouse, TODAY)
         with tempfile.TemporaryDirectory() as tmp:
             scripts, docs = Path(tmp) / "scripts", Path(tmp) / "docs"
@@ -671,7 +812,7 @@ class Wiring(unittest.TestCase):
                         dict(row, u=SEEFF + "lot/", plot_m2=1000)])
             quiet(runpy.run_path, cleaner)
             rows = {r["u"]: r for r in store.load()}
-        for u in (SEEFF, PG_VILLA):
+        for u in (SEEFF_FLAT, PG_VILLA):
             self.assertEqual(rows[u]["m2"], 275)
             self.assertIsNone(rows[u].get("ac"))
         self.assertEqual(rows[SEEFF + "lot/"]["ac"], 0.247)

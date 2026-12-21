@@ -565,7 +565,8 @@ class Crawl(unittest.TestCase):
                 with self.assertRaises(SystemExit, msg=bad):
                     c.main(bad + ["--dry-run"])
         calls = []
-        def fake(key, f, cache, want, limit, max_new, today):
+        def fake(key, f, cache, want, limit, max_new, today, saved_ids=None):
+            self.assertIsNone(saved_ids)  # dry runs don't read the saved inventory
             calls.append((key, sorted(want), limit, max_new))
             return [], {"blocked": None, "fetched": 0}, {"listed": None, "removed": set()}
         with patch.object(c, "scrape", fake):

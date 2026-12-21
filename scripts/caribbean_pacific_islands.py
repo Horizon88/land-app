@@ -54,13 +54,15 @@ if __package__:
     from . import shards
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
-                                    PATH, ROOT, UNITS, area_m2, blurb, for_sale, jsonld, sitemap, text)
+                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
+                                    saved_listing_ids, sitemap, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
-                                   PATH, ROOT, UNITS, area_m2, blurb, for_sale, jsonld, sitemap, text)
+                                   PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
+                                   saved_listing_ids, sitemap, text)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1086,6 +1088,7 @@ def ghg_urls(f):
     """St. Lucia records from the REST pages, every page until a short one; a missing or non-JSON page or one
     past GHG_PAGES raises CutShort with what was read."""
     GHG_RECORDS.clear()
+    partial = False
     out = {}
     for n in range(1, GHG_PAGES + 1):
         data = f.get_bytes(GHG_API + str(n))
@@ -1096,11 +1099,21 @@ def ghg_urls(f):
             raise CutShort(list(out.items()), f"page {n} unreadable")
         for rec in recs:
             u = rec.get("link") if isinstance(rec, dict) else None
-            if isinstance(u, str) and GHG_LISTING.fullmatch(u) and "saint-lucia" in _terms(rec, "property_country") \
-                    and "for-sale" in _terms(rec, "property_status"):
-                GHG_RECORDS[u] = rec
-                out[u] = rec.get("modified")
-        if len(recs) < 100: return list(out.items())
+            if not isinstance(u, str) or not GHG_LISTING.fullmatch(u) or not _terms(rec, "property_country"):
+                partial = True
+                continue
+            if "saint-lucia" not in _terms(rec, "property_country"):
+                continue
+            status = _terms(rec, "property_status")
+            if "for-sale" not in status:
+                if not gone([s.replace("-", " ") for s in status + _terms(rec, "property_label")]):
+                    partial = True
+                continue
+            GHG_RECORDS[u] = rec
+            out[u] = rec.get("modified")
+        if len(recs) < 100:
+            if partial: raise CutShort(list(out.items()), "incomplete REST records")
+            return list(out.items())
     raise CutShort(list(out.items()), f"more than {GHG_PAGES} REST pages")
 
 
@@ -1114,7 +1127,8 @@ def ghg_page(soup, url):
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
     title = html.unescape((rec.get("title") or {}).get("rendered") or "").strip()
     status = _terms(rec, "property_status") + _terms(rec, "property_label")
-    if "for-sale" not in status or gone([s.replace("-", " ") for s in status], (title,)): return "not for sale"
+    if gone([s.replace("-", " ") for s in status], (title,)): return "not for sale"
+    if "for-sale" not in _terms(rec, "property_status"): return "unknown offer"
     if "saint-lucia" not in _terms(rec, "property_country"): return "other country"
     types = set(_terms(rec, "property_type"))
     # Commercial land only counts as land when the agency also files it as residential or agricultural.
@@ -1141,6 +1155,7 @@ def ghg_page(soup, url):
 PP = "https://paradisepropertiesstlucia.com"
 PP_INDEX = PP + "/real-estate/properties/index/1"
 PP_LISTING = re.compile(re.escape(PP) + r"/property/[a-z0-9-]+")
+PP_PAGE = re.compile(re.escape(PP_INDEX) + r"(?:\?page=([1-9]\d*))?")
 PP_PAGES = 30
 
 
@@ -1150,27 +1165,39 @@ def paradise_cards(soup):
 
 
 def paradise_urls(f):
-    first = f.get(PP_INDEX)
-    cards = paradise_cards(first)
-    if not cards: raise ValueError(f"{PP_INDEX} " + ("missing" if first is None else "has no listing cards"))
-    last = max([int(m[1]) for a in first.select("a[href]") if (m := re.search(r"/index/1\?page=(\d+)$", a["href"]))]
-               or [1])
-    seen = dict.fromkeys(cards)
-    for n in range(2, min(last, PP_PAGES) + 1):
-        cards = paradise_cards(f.get(f"{PP_INDEX}?page={n}"))
+    seen = {}
+    last = 1
+    for n in range(1, PP_PAGES + 1):
+        url = PP_INDEX if n == 1 else f"{PP_INDEX}?page={n}"
+        page = f.get(url)
+        cards = paradise_cards(page)
+        if n == 1 and not cards: raise ValueError(f"{url} has no listing cards")
         if not cards or not set(cards).difference(seen):
-            raise CutShort(list(seen.items()), f"{PP_INDEX}?page={n} has no new listing cards")
+            raise CutShort(list(seen.items()), f"{url} has no new listing cards")
         seen.update(dict.fromkeys(cards))
-    if last > PP_PAGES: raise CutShort([(u, None) for u in seen], f"{last} index pages, only {PP_PAGES} read")
-    return [(u, None) for u in seen]
+        # The pager can expose more pages as we advance. Only follow this index's numbered links.
+        for a in page.select('.pag, a[rel~="next"], a[href*="?page="]'):
+            href = (a.get("href") or "").strip()
+            m = PP_PAGE.fullmatch(urljoin(url, href))
+            if not m or not href or href.startswith("#"):
+                raise CutShort(list(seen.items()), "unrecognized pagination")
+            number = int(m[1] or 1)
+            label = text(a)
+            if (label.isdecimal() and int(label) != number) or ("next" in a.get("rel", []) and number <= n):
+                raise CutShort(list(seen.items()), "inconsistent page number")
+            last = max(last, number)
+        if n >= last:
+            return list(seen.items())
+    raise CutShort(list(seen.items()), f"{last} index pages, only {PP_PAGES} read")
 
 
-def paradise_page(soup, url):
+def paradise_page(soup, url, expected=()):
     fields = {}
     for k in soup.select(".detail-list-grid .fea-title"):
         v = k.find_next_sibling(class_="pro-data")
         if v: fields.setdefault(soup_text(k).rstrip(":").strip(), soup_text(v))
     if not fields.get("Property ID"): return "not a listing"
+    if not detail_matches(soup, url, fields["Property ID"], expected): return "conflicting identity"
     og = soup.select_one('meta[property="og:title"]')
     title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
     status, kind = fields.get("Status", ""), "; ".join(filter(None, (fields.get("Type"), fields.get("Pro. Style"))))
@@ -1321,6 +1348,7 @@ def to_row(key, c, today):
            "perks": ["🏖 beachfront"] if c["t"].startswith("beachfront") else [], "r": 50, "rb": rb_of(key),
            "source": SOURCES[key][1], "foreign_note": FOREIGN[cf], "foreign_friction": FRICTION[cf],
            "first_seen": today, "last_seen": today, "loc_approx": bool(c.get("approx"))}
+    if key == "paradise-lc" and c.get("id"): row["source_id"] = str(c["id"])
     if c.get("approx"): row["loc_src"] = TOWN_PIN
     living, plot = c.get("living_m2"), c.get("plot_m2")
     m2 = plot if c["tp"] == "land" else living or plot
@@ -1385,7 +1413,7 @@ def due(entry, lastmod, today):
 def entry(lastmod, today, c): return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
 
 
-def scrape(key, f, cache, want, limit, max_new, today):
+def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why"} is updated in place.
     status: listed - every listing URL (of the wanted countries) when the enumeration was whole and not cut by
     --limit, else None; removed - URLs confirmed gone, sold, rented, commercial or in another country."""
@@ -1431,7 +1459,13 @@ def scrape(key, f, cache, want, limit, max_new, today):
             continue
         rep["fetched"] += 1
         try:
-            raw = "gone (404)" if soup is None else page_fn(soup, u)
+            if soup is None:
+                raw = "gone (404)"
+            elif key == "paradise-lc":
+                expected = (cache.get(u, {}).get("c", {}).get("id"), (saved_ids or {}).get(u))
+                raw = page_fn(soup, u, expected=expected)
+            else:
+                raw = page_fn(soup, u)
             c = finalize(raw.get("cf") or url_country(key, u), raw) if isinstance(raw, dict) else raw
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
             rep["errors"] += 1; log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
@@ -1488,7 +1522,13 @@ def merge(rows, fresh, today):
             new = dict(item, first_seen=old.get("first_seen") or today)
             moved = (old.get("lat"), old.get("lon")) != (new["lat"], new["lon"])
             # Keep scores and enrichment from other jobs; drop location-derived fields when the pin moved.
-            new.update({k: v for k, v in old.items() if k not in new and not (moved and k in CARRY)})
+            excluded = set()
+            if key in ("paradise-lc", "ghg-lc"):
+                excluded.update(("m2", "living_m2", "plot_m2", "ac"))
+                if not new.get("m2") or new["m2"] != old.get("m2") or new["usd"] != old.get("usd"):
+                    excluded.add("upm")
+            new.update({k: v for k, v in old.items()
+                        if k not in new and k not in excluded and not (moved and k in CARRY)})
             for k in ("rb", "r"):
                 if k in old: new[k] = old[k]
             new["perks"] = list(dict.fromkeys((old.get("perks") or []) + item["perks"]))
@@ -1551,8 +1591,11 @@ def main(argv=None):
             log(f"  {SOURCES[key][1]}: not reached, crawl budget exhausted"); continue
         f = Fetcher()
         f.deadline = deadline
+        saved_ids = None
+        if key == "paradise-lc" and not a.dry_run and a.max_new:
+            saved_ids = saved_listing_ids(a.listings, "St. Lucia", rb_of(key))
         got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), want, a.limit,
-                                                a.max_new, today)
+                                                a.max_new, today, saved_ids)
         cands += [(key, c.get("id"), to_row(key, c, today)) for c in got]
     kept, dropped = dedupe(cands)
     if dropped: log(f"  dropped {len(dropped)} cross-portal duplicates")

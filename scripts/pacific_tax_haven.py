@@ -190,6 +190,30 @@ def norm(s):
 
 def text(node): return " ".join(node.stripped_strings) if node else ""
 
+
+def saved_listing_ids(path, country, rb):
+    """Keep identity checks working after a cache reset. Read only the portal's country shard."""
+    store = shards.store_for(path)
+    rows = store.load([country]) if store else shards.read_json(path, default=[])
+    return {r["u"]: r["source_id"] for r in rows if r.get("source_id") and r.get("u")
+            and (r.get("rb") or "").split("+")[0] == rb}
+
+
+def detail_matches(soup, url, ref, expected):
+    """A known ID can confirm a changed slug. A conflicting ID always overrides a matching URL."""
+    known = {str(v) for v in expected if v}
+    if known and known != {str(ref)}:
+        return False
+    requested = urlparse(url)
+    for tag in soup.select('link[rel~="canonical"][href], meta[property="og:url"][content]'):
+        target = urlparse(urljoin(url, (tag.get("href") or tag.get("content") or "").strip()))
+        if target.netloc != requested.netloc:
+            return False
+        old, new = requested.path.rstrip("/"), target.path.rstrip("/")
+        if old != new and (not known or old.rpartition("/")[0] != new.rpartition("/")[0]):
+            return False
+    return True
+
 # Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:me\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
