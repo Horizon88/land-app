@@ -8,6 +8,7 @@ pages and failed crawls are not removal evidence. Never query Squarespace JSON.
 import argparse
 from collections import Counter
 from datetime import date
+from itertools import chain
 import json
 import math
 from pathlib import Path
@@ -17,6 +18,7 @@ import tempfile
 from urllib.parse import urlparse
 
 import requests
+from bs4 import Comment
 
 if __package__:
     from . import caribbean_pacific_islands as islands, listings_update, shards
@@ -48,36 +50,51 @@ def text(node):
     return clean(islands.text(node))
 
 
-# Compact labels tolerate split words, repeated SOLD stamps and dated banners.
-# Full matching keeps terms such as "sold with all chattels" out of this rule.
+# Match the entire announcement. Words before or after it can reverse the
+# meaning ("not under offer", "previously under contract, now available").
+MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
+         r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+DAY = r"\d{1,2}(?:st|nd|rd|th)?"
+DATE = rf"(?:(?:{DAY})?{MONTH}|{MONTH}{DAY})?(?:\d{{4}})?"
 STATUS = re.compile(
-    r"(?:(?:property)?status|asking(?:price)?)?"
-    r"(?:removed|onhold|(?:property|thispropertyis)?(?:(?:now|just)?sold)+)"
-    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
-    r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)?"
+    r"(?:(?:property|listing)?status|asking(?:price)?|listedprice)?"
+    r"(?:thispropertyis|property)?"
+    r"(?:(?:now|just)?sold|(?:now)?under(?:offer|contract)|(?:offerpresented)?offer(?:now)?accepted|"
+    r"(?:withdrawn|removed)(?:from(?:sale|market))?|(?:sale)?onhold|salepending|deposittaken)+"
+    r"(?:(?:until|till)furthernotice)?"
+    + DATE
 )
+
+BLOCKS = frozenset("article aside blockquote br div footer h1 h2 h3 h4 h5 h6 header hr li main p section tr".split())
+
+
+def status_fragments(node):
+    """Keep inline context together, separating adjacent blocks and explicit line breaks."""
+    for child in node.children:
+        if isinstance(child, str):
+            if not isinstance(child, Comment):
+                yield child
+        elif child.name not in ("script", "style", "template", "noscript", "head"):
+            if child.name in BLOCKS:
+                yield None
+            yield from status_fragments(child)
+            if child.name in BLOCKS:
+                yield None
 
 
 def inactive(node):
-    # Read the whole block once. A nested <strong>sold</strong> may be
-    # part of a slogan or the terms of sale, not a separate status.
-    blocks = ("h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "div")
-    # Group inline fragments by their closest block, including bare bold
-    # labels outside a paragraph. Never inspect the nested label a second time.
-    seen = set()
-    for part in node.find_all(blocks + ("strong", "s", "del")):
-        if part.name in ("div", "li") and part.find(blocks):
-            continue
-        el = part if part.name in blocks else part.find_parent(blocks) or part.parent
-        if id(el) in seen:
-            continue
-        seen.add(id(el))
-        banner = re.sub("[^a-z]", "", text(el).lower()).replace("fromstarttosold", "")
-        if re.search("undercontract|underoffer|offer(?:now)?accepted|withdrawn|removedfromsale|"
-                     "saleonhold|salepending|deposittaken", banner):
-            return True
-        if STATUS.fullmatch(banner):
-            return True
+    # A bold label between paragraphs stands alone. Inside a sentence it
+    # belongs to that sentence, even if the label itself just says SOLD.
+    line = []
+    for fragment in chain(status_fragments(node), (None,)):
+        if fragment is not None:
+            line.append(fragment)
+        elif line:
+            # Compact split words ("N OW SOLD") without losing dates.
+            banner = re.sub("[^a-z0-9]", "", "".join(line).lower())
+            if STATUS.fullmatch(banner):
+                return True
+            line.clear()
     return False
 
 

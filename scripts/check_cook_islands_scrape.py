@@ -72,6 +72,49 @@ class CookIslands(unittest.TestCase):
                 page = PALMS.replace("From start to sold", copy)
                 self.assertEqual(ck.cire_page(html(page), URL)["u"], URL)
 
+    def test_only_current_banners_retire_owned_rows(self):
+        # Keep every index nonempty so crawl's incomplete-run guard cannot
+        # mask a mistaken removal. Other portals' details are already owned.
+        class Pages:
+            def get(self, url):
+                if url.startswith(ck.islands.JT):
+                    return html('<a href="/listings/jt2-site"><span>For Sale</span>Commercial</a>')
+                if url.startswith(ck.BAY):
+                    return html(f'<a href="{BAY_URL[len(ck.BAY):]}">View</a>')
+                return html(PALMS.replace("</main>", self.banner + "</main>"))
+
+            def get_bytes(self, url):
+                return f"<urlset><url><loc>{URL}</loc></url></urlset>".encode()
+
+        pages = Pages()
+        known = {ck.canonical(ck.islands.JT + "/listings/jt2-site"), ck.canonical(BAY_URL)}
+        active = (
+            "<p>This property is not under offer</p>",
+            "<p>Previously under contract, now available again</p>",
+            "<p>No longer <strong>under contract</strong></p>",
+            "<p>Under offer last month, back on the market</p>",
+            "<p>From start to <strong>sold</strong></p>",
+            "<p><strong>Sold</strong> as a going concern</p>",
+            "<p>Being sold by the vendor</p>",
+            "<p>Sold with all chattels</p>",
+            "<p>Status: not withdrawn</p>",
+        )
+        inactive = (
+            "<strong>SOLD</strong>",
+            "<p>Status: ON HOLD until further notice</p>",
+            "<h3>Sold December 15th, 2026</h3>",
+            "<div><p>Details</p><strong>SOLD</strong><p>Contact us</p></div>",
+            "<p>Details<br><strong>Under offer</strong><br>Contact us</p>",
+        )
+        for banner in active + inactive:
+            with self.subTest(banner=banner):
+                pages.banner = banner
+                fresh, gone, _ = ck.crawl(pages, known, 0)
+                kept, accepted = ck.merge([self.home], fresh, gone)
+                self.assertEqual(gone, {(ck.TAGS["cire"], ck.canonical(URL))} if banner in inactive else set())
+                self.assertEqual([r["u"] for r in kept], [URL] if banner in active else [])
+                self.assertEqual(accepted, kept)
+
     def test_commercial_acreage_after_cleanup(self):
         jt = ck.jt_page(html(JT), ck.islands.JT + "/listings/jt084-tumunu-restaurant-avarua")
         warehouse = ck.cire_page(html("""<title>Concrete Constructions</title><main>
