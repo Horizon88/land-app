@@ -144,7 +144,8 @@ def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", ru
             self.send_response(status if self.path == slow_path else 200)
             self.send_header("Connection", "close")
             if self.path == slow_path and retry_after is not None:
-                self.send_header("Retry-After", retry_after)
+                for value in (retry_after if isinstance(retry_after, tuple) else (retry_after,)):
+                    self.send_header("Retry-After", value)
             if self.path == slow_path and status == 302:
                 self.send_header("Location", location)
             if challenge and self.path == slow_path:
@@ -294,7 +295,7 @@ class Parse(unittest.TestCase):
         self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187)
 
     def test_ordinal_and_written_shares_override_sale_cards(self):
-        for share in ("1/8th", "1/3rd", "one-eighth", "one eighth", "two-thirds"):
+        for share in ("1/8th", "1/3rd", "1/8 th", "one-eighth", "one eighth", "two-thirds"):
             with self.subTest(share=share):
                 for desc in (f"A {share} share in this villa is for sale.",
                              f"For sale: a {share} share in this villa."):
@@ -304,6 +305,20 @@ class Parse(unittest.TestCase):
                 self.assertFalse(b.sale_title(f"Bay - {share} Share"))
         self.assertIsNone(bb(desc="Only one-eighth is for sale.", **{"living-area": "200 m²"}))
         self.assertEqual(bb(desc="Eighth floor. 24/7 security.", **{"living-area": "200 m²"})["m2"], 200)
+
+    def test_inline_ordinals_and_timeshare_offers(self):
+        for offer in ("A 1/8<sup>th</sup> share in this villa is for sale.",
+                      "Only 1/3<sup>rd</sup> of this villa is offered.",
+                      "This property is being sold as a timeshare.", "Timeshare ownership.",
+                      "Time-share for sale.", "This villa is a time share.", "For sale: a timeshare.",
+                      "This property is for sale as a timeshare.", "A timeshare is being sold."):
+            with self.subTest(offer=offer):
+                self.assertIsNone(bb(desc=offer, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=offer, **{"Living Area": "200 m²"}))
+        page = bb_page().replace(">Bay<", ">Bay - 1/8<sup>th</sup> Share<")
+        self.assertIsNone(b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)})))
+        for desc in ("This villa is not a timeshare.", "Near a timeshare resort."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200)
 
     def test_home_shares_land_portions_and_payment_terms(self):
         for desc in ("Only 50% of this villa is for sale.", "Only half of this house is for sale.",
@@ -440,6 +455,10 @@ class Parse(unittest.TestCase):
     def test_structured_lot_must_match_the_offered_area(self):
         for desc in ("A 4-acre lot. Only 1 acre is for sale.", "Only 800 m² is offered.",
                      "Only 1 acre of land is for sale.",
+                     "Only 1 acre of the lot is for sale.", "Only 1 acre of this parcel is for sale.",
+                     "For sale: only 1 acre of this lot.",
+                     "Only 800 m² of the original plot is being offered.",
+                     "Only 1 acre of this 4-acre residential site is available.",
                      "The land measures 800 m².", "The site measures 800 m².",
                      "This site comprises 800 m².", "Selling only 1 acre."):
             with self.subTest(desc=desc):
@@ -449,19 +468,25 @@ class Parse(unittest.TestCase):
                 self.assertEqual(home["m2"], 120)
                 self.assertFalse({"plot_m2", "ac"}.intersection(home))
         for desc in ("The land measures 4 acres.", "The site measures 4 acres.",
+                     "Only 4 acres of this parcel are for sale.",
                      "A 4-acre lot. Only 4 acres are for sale.", "Only about 4 acres are offered.",
                      "The adjoining site measures 800 m²."):
             self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187)
 
     def test_unit_asks_cannot_supply_whole_parcel_prices(self):
         for term in ("The asking price is $1,200,000 per acre.", "USD 1,200,000/acre.",
+                     "Priced per acre.", "Asking $1,200,000 an acre.", "Asking $1,200,000 a plot.",
+                     "This lot has been subdivided into four 1-acre lots. Price is per lot.",
+                     "Price per parcel.", "USD 1,200,000/lot.", "Priced per square metre.",
+                     "Priced on a per-lot basis.", "Price is per site.", "Priced per unit.",
                      "Asking price per acre: $1,200,000.", "Priced at $1,200,000 per m²."):
             with self.subTest(term=term):
                 desc = "A 4-acre lot. " + term
                 self.assertIsNone(bm(desc=desc, **{"Lot Size": "4 acres"}))
                 self.assertIsNone(bm(desc=desc))
                 self.assertFalse(b.sale_title("Bay - " + term))
-        for term in ("The asking price is $1,200,000.", "Zoning allows two homes per acre."):
+        for term in ("The asking price is $1,200,000.", "Zoning allows two homes per acre.",
+                     "Zoning allows 2 homes per lot.", "Build a home on an acre."):
             self.assertEqual(bm(desc="A 4-acre lot. " + term, **{"Lot Size": "4 acres"})["m2"], 16187)
 
     def test_mixed_floor_units_still_bound_living_area_on_refresh(self):
@@ -546,6 +571,22 @@ class Parse(unittest.TestCase):
                 self.assertEqual(row["desc"], "Views. Sunny deck.")
             with self.subTest(contact=contact, field="refresh"):
                 old = dict(bb(), desc=desc)
+                b.merge([old], [bb(desc="")], TODAY)
+                self.assertEqual(old["desc"], "Views. Sunny deck.")
+
+    def test_split_contacts_in_titles_descriptions_and_retained_copy(self):
+        for contact in ("Call A.B. Example on 555 0100", "Call A.B.C. Example on 555 0100",
+                        "Call A.B. Example at (246) 555-0100", "Call A.B. Example at +1 441 555 0100",
+                        "Email sales<span>@</span>example.org",
+                        'Email <a href="mailto:sales@example.org">sales@<wbr>example.org</a>',
+                        "Email sales@<span>example</span>.org", "Email sales@example.<wbr>org"):
+            with self.subTest(contact=contact):
+                desc = f"Views. {contact}. Sunny deck."
+                page = bb_page(desc=desc).replace(">Bay<", f">Bay - {contact}<")
+                row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+                self.assertEqual((row["name"], row["desc"]), ("Bay", "Views. Sunny deck."))
+                # Simulate previously stored copy with spaces between inline text nodes.
+                old = dict(bb(), desc=soup(desc).get_text(" ", strip=True))
                 b.merge([old], [bb(desc="")], TODAY)
                 self.assertEqual(old["desc"], "Views. Sunny deck.")
 
@@ -642,6 +683,10 @@ class Parse(unittest.TestCase):
 
     def test_rental_only_and_sold_announcements_override_sale_flags(self):
         for desc in ("This villa is for rent only.", "This villa is available for rent, not for sale.",
+                     "This villa is only available for rent.", "This property is available only for lease.",
+                     "Only for rent.", "Status: <strong>SOLD</strong>.", "<b>Sale completed</b>.",
+                     "<strong>Status:</strong><em>SOLD</em>!", "Status: <b>Sold </b>.",
+                     "<strong>Sale</strong><em>completed</em>.",
                      "For lease only.", "Rental only.", "SOLD - no longer on the market.",
                      "SOLD — no longer on the market.", "This villa is sold - listing closed."):
             with self.subTest(desc=desc):
@@ -714,6 +759,23 @@ class Crawl(unittest.TestCase):
             with client.s, self.assertRaisesRegex(b.Blocked, "Retry-After"):
                 client.get_bytes(origin + "/redirect")
             self.assertEqual(paths, ["/robots.txt", "/redirect"])
+
+    def test_repeated_or_combined_retry_after_cannot_hide_delay(self):
+        date = "Wed, 21 Oct 2015 07:28:00 GMT"
+        for value in ((date, "120"), ("120", date), date + ", 120", "0, 120"):
+            for path, status in (("/redirect", 302), ("/page", 503)):
+                with self.subTest(value=value, status=status), patch("pacific_tax_haven.MIN_GAP", 0), \
+                        slow_server(path, 0, status, retry_after=value) as (origin, paths):
+                    client = b.robots_fetcher(time.monotonic() + 10)
+                    with client.s, self.assertRaisesRegex(b.Blocked, "Retry-After"):
+                        client.get_bytes(origin + path)
+                    self.assertEqual(paths, ["/robots.txt", path])
+        with slow_server("/redirect", 0, 302, retry_after=date) as (origin, paths), \
+                patch("pacific_tax_haven.MIN_GAP", 0):
+            client = b.robots_fetcher(time.monotonic() + 10)
+            with client.s:
+                client.get_bytes(origin + "/redirect")
+            self.assertEqual(paths, ["/robots.txt", "/redirect", "/for-sale/bay"])
 
     def test_malformed_retry_dates_block_redirect_and_preserve_partial_crawl(self):
         for value in ("1 Jan , 12:34:56 GMT", "1 Jan 2027 12.34.56.78 GMT"):
@@ -857,6 +919,31 @@ class Crawl(unittest.TestCase):
             with self.assertRaisesRegex(b.Blocked, "challenge"):
                 client.get_bytes(BB)
         self.assertTrue(reply.raw.closed)
+
+    def test_encoded_challenges_never_become_policies_pages_or_retries(self):
+        for title in ("Verify you\u00a0are human", "Verify&nbsp;you are human", "Verify you&#160;are human"):
+            prefix = f'<meta charset="utf-8"><title lang="en">{title}</title>'.encode()
+            for path, status in (("/robots.txt", 200), ("/for-sale/bay", 200), ("/for-sale/bay", 503)):
+                with self.subTest(title=title, path=path, status=status), patch("pacific_tax_haven.MIN_GAP", 0), \
+                        slow_server(path, .005, status, prefix=prefix) as (origin, paths):
+                    client = b.robots_fetcher(time.monotonic() + 10)
+                    with client.s:
+                        with self.assertRaisesRegex(b.Blocked, "challenge"):
+                            client.get_bytes(origin + "/for-sale/bay")
+                        with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                            client.get_bytes(origin + "/other")
+                    if path == "/robots.txt":
+                        self.assertFalse(client.robots)
+                    self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", path])
+
+    def test_gzip_policy_challenge_checks_decoded_utf8(self):
+        policy = gzip.compress("<title>Verify you\u00a0are human</title>".encode())
+        with slow_server(None, 0, gzip_policy=policy) as (origin, paths):
+            client = b.robots_fetcher(time.monotonic() + 10)
+            with client.s, self.assertRaisesRegex(b.Blocked, "challenge"):
+                client.get_bytes(origin + "/page")
+            self.assertEqual(paths, ["/robots.txt"])
+            self.assertFalse(client.robots)
 
     def test_explicit_challenge_closes_unread_and_stops_host(self):
         self.check_challenge(503, header=True)
@@ -1205,13 +1292,15 @@ class Publication(unittest.TestCase):
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
+                                    "Call A.B. Example on 555 0100. Email sales<span>@</span>example.org. "
+                                    'Email <a href="mailto:sales@example.org">sales@<wbr>example.org</a>. '
                                     "Call A. Example on 555 0100. Agent: 555 0100. "
                                     "Call Mr. Example on 555 0100. Call Agent Example (555 0100). "
                                     "Telephone number: 555 0100 for a tour. "
                                     "Call 246–555–0100x123 for a tour. Call us at 555 0100 for a tour. "
                                     "Tel. 555 0100 for a tour. Cell: 555 0100 for a tour.",
                                **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
-                page = page.replace(">Bay<", ">Bay - Call A. Example on 555 0100<")
+                page = page.replace(">Bay<", ">Bay - Call A.B. Example on 555 0100<")
                 mixed = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
                 self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]

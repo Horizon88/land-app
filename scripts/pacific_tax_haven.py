@@ -357,12 +357,17 @@ def redact_title(value):
 # Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
 DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 HONORIFIC = r"(?:mr|mrs|ms|dr|prof|sr|jr)\."
-CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
-                     r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
+# Older copy may include spaces inserted around inline @ signs and domain dots.
+EMAIL = r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w-]+(?:\.[\w-]+)*"
+REGIONAL_PREFIX = r"(?:\+?1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*"
+CONTACT = re.compile(rf"{EMAIL}|"
+                     r"\+\s?\d[\d\s().-]{6,}\d|"
+                     rf"(?:(?<!\d){REGIONAL_PREFIX}\d{{3}}[\s.-]*|"
                      r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b[\s:.-]*"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
-                     rf"(?:(?:{HONORIFIC}|[^\W\d_]\.|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
+                     rf"(?:(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
+                     rf"(?:{REGIONAL_PREFIX})?"
                      r"\(?\s*\d{3,4}\)?[\s.-]?|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
                      r"\d{4}(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
@@ -700,8 +705,11 @@ CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE
                        r"attention required! \| cloudflare|"
                        rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
 
+def _challenge_marker(body):
+    return bool(CHALLENGE.search(body) or ("&" in body and CHALLENGE.search(html.unescape(body))))
+
 def _has_challenge_body(body):
-    if CHALLENGE.search(body):
+    if _challenge_marker(body):
         return True
     if "<" not in body:
         return False
@@ -722,7 +730,10 @@ def _body_challenge(response):
     # A 429 must be clear of challenge markers before it can be retried.
     body = response.text
     if response.status_code != 429:
-        return CHALLENGE.search(body[:CHALLENGE_LIMIT]) is not None
+        # Gzip policies and already-buffered responses bypass the streaming scan.
+        prefix = response.content[:CHALLENGE_LIMIT].decode("utf-8", "replace")
+        body = body[:CHALLENGE_LIMIT]
+        return _challenge_marker(prefix) or (prefix != body and _challenge_marker(body))
     if not body:
         return False
     try:
@@ -762,7 +773,7 @@ def _body_chunks(response):
     except Urllib3Error as exc:
         raise requests.ConnectionError(exc) from exc
 
-def _read_body(response):
+def _read_body(response, *, policy=False):
     if response._content is not False:
         return
     body = bytearray()
@@ -777,11 +788,13 @@ def _read_body(response):
         if tag >= 0 and body[tag:tag + 6].lower() == b"<title":
             start = min(start, tag)
         body.extend(chunk)
-        if CHALLENGE.search(body[start:CHALLENGE_LIMIT].decode("utf-8", "replace")):
-            # Response.close discards the unread stream on a challenge.
-            break
-    else:
-        response._content_consumed = True
+        if _challenge_marker(body[start:CHALLENGE_LIMIT].decode("utf-8", "replace")):
+            # Never expose a truncated response for a second decoding pass.
+            # The response context closes the unread stream as we unwind.
+            if policy:
+                raise Blocked(f"robots.txt HTTP {response.status_code} challenge")
+            raise Blocked(f"challenge page (HTTP {response.status_code})")
+    response._content_consumed = True
     response._content = bytes(body)
 
 def _read_policy(response):
@@ -789,7 +802,7 @@ def _read_policy(response):
     # is incomplete. Check the stream and its trailer before caching rules.
     encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
     if encoding == "identity":
-        return _read_body(response)
+        return _read_body(response, policy=True)
     if encoding != "gzip":
         raise requests.exceptions.ContentDecodingError("unsupported robots.txt encoding")
     try:
@@ -921,6 +934,13 @@ class Fetcher:
             # Record the delay at header receipt, even if the body times out
             # or this was the last attempt before moving to a sibling URL.
             if (response.status_code >= 500 or response.is_redirect) and "Retry-After" in response.headers:
+                # Retry-After is a single field. The date parser tolerates trailing
+                # values, so reject duplicates and proxy-combined lists up front.
+                headers = getattr(response.raw, "headers", None)
+                value = response.headers["Retry-After"].strip()
+                if ((hasattr(headers, "getlist") and len(headers.getlist("Retry-After")) > 1)
+                        or "," in re.sub(r"^[A-Za-z]+,", "", value)):
+                    raise Blocked("invalid Retry-After")
                 try:
                     delay = Retry().get_retry_after(response)
                 except (Urllib3Error, ValueError, TypeError, OverflowError, OSError,
@@ -933,6 +953,11 @@ class Fetcher:
             else:
                 try:
                     _read_body(response)
+                except Blocked:
+                    # A confirmed challenge counts as a response even though
+                    # we discarded the stream. Cancelled reads still do not.
+                    self.stats[response.status_code] += 1
+                    raise
                 except (requests.RequestException, _RequestDeadline) as exc:
                     # A failed challenge check must never trigger a transport retry.
                     if response.status_code == 429:
