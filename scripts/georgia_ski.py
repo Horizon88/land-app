@@ -28,12 +28,12 @@ Apartments, hotels and other commercial buildings are skipped.
 Villas are stored as tp "house" with t "villa" (clean_listings.py takes a house's acres from plot_m2).
 
 Guards: exit 2 and keep the old rows if any search page failed to load or parse or fell short of
-its advertised count, a detail page had no listing data, more than max(3, 2%) detail pages did
+its advertised count, a detail page had no listing data, more than max(3, 2%) attempted detail pages did
 not load (fewer: the held row is kept), a price is in an unknown currency, a complete crawl found
 fewer than 80% of the rows already held, or the scrape found no rows at all. A detail page that 404s is only
 skipped. Budget stops and tolerated transient detail errors upsert by URL, keeping unseen rows.
 Reserve up to 20 seconds (at most a third of the budget) for Georgia-only enrichment and
-publication. An unchanged inventory needs neither.
+publication. An unchanged, fully enriched inventory needs neither.
 
 --limit N stops after N detail-page reads and merges like a budget stop (for a bounded smoke test).
 
@@ -201,23 +201,25 @@ def geplace(health, held, deadline, limit=None):
     detail reads the crawl stops as if the budget were spent."""
     if limit == 0: return [], True
     partial, reads, transient = False, 0, False
-    out, done, missed = [], set(), 0       # a URL listed under two feeds is read once
+    out, seen, missed = [], set(), 0       # a URL listed under two feeds is read once
     for feed in FEEDS:
         items, failed, pages, advertised = set(), 0, 0, None
         pending, cached = [], []
         skipped = kept = 0
         n = 1
         while True:
+            page_url = f"{SITE}/en/{feed}" + (f"?page={n}" if n > 1 else "")
             try:
-                p = geplace_get(f"{SITE}/en/{feed}" + (f"?page={n}" if n > 1 else ""), deadline)
+                p = geplace_get(page_url, deadline)
             except BudgetSpent:
                 # No details from this incomplete search have been verified.
                 pending, cached = [], []
                 partial = True
                 break
-            if p is None or (p == "" and n == 1): failed += 1; break
+            if p == "":
+                print(f"  geplace: {page_url}: HTTP 404", file=sys.stderr)
+            if not p: failed += 1; break
             pages += 1
-            if not p: break
             graph = jsonld(p)
             coll = next((g for g in graph if g.get("@type") == "CollectionPage"), None)
             lst = next((g for g in graph if g.get("@type") == "ItemList"), None)
@@ -240,8 +242,8 @@ def geplace(health, held, deadline, limit=None):
                 if not re.fullmatch(re.escape(SITE) + r"/en/[^/?#]+/[0-9]+/?", u):
                     skipped += 1
                     continue
-                if u in done: continue
-                done.add(u)
+                if u in seen: continue
+                seen.add(u)
                 item = it["item"]
                 tp = classify(item["name"], item.get("description") or "")
                 if not tp: skipped += 1; continue
@@ -332,7 +334,7 @@ def geplace(health, held, deadline, limit=None):
         print(f"  geplace {feed}: {len(items)} of {advertised} listings over {pages} pages, {kept} houses / plots read, "
               f"{len(cached)} unchanged, {skipped} skipped" + (" (FAILED)" if failed else ""), file=sys.stderr)
         if failed or partial: break
-    health["geplace/details"] = {"failed": int(missed > max(3, len(done) // 50)), "missed": missed}
+    health["geplace/details"] = {"failed": int(missed > max(3, reads // 50)), "missed": missed}
     return out, partial or transient
 
 # ---------------------------------------------------------------- merge
@@ -346,6 +348,14 @@ def agricultural(c):
 def mine(r):
     rb = (r.get("rb") or "").split("+")[0]
     return rb.startswith(SKI) or rb == COUNTRY
+
+def distances_complete(row):
+    """Match global_distances.py: null distances are valid outside the reporting cutoffs."""
+    if row.get("lat") is None or row.get("lon", row.get("lng")) is None:
+        return True
+    if "coast_km" not in row or "ski_km" not in row:
+        return False
+    return row["ski_km"] is None or bool(row.get("ski_r") and row.get("ski_lifts"))
 
 def main(budget_minutes=DEFAULT_MINUTES, limit=None):
     seconds = budget_minutes * 60
@@ -415,7 +425,7 @@ def main(budget_minutes=DEFAULT_MINUTES, limit=None):
         updated = {r["u"] for r in out}
         out.extend({**r, "u": u} for u, r in old.items() if u not in updated)
         print(f"georgia: upsert only (budget, --limit or transient error), kept {len(out) - total} other held rows", file=sys.stderr)
-    if {r["u"]: r for r in out} == old:
+    if {r["u"]: r for r in out} == old and all(distances_complete(r) for r in out):
         print("georgia: inventory unchanged, skipping enrichment and write", file=sys.stderr)
         return
     with edit_listings(PATH, countries=countries) as d:

@@ -1,5 +1,5 @@
 """Offline checks with synthetic geplace.ge HTML / JSON-LD. Run python3 scripts/check_georgia_ski.py."""
-import json, tempfile, unittest
+import io, json, os, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -88,18 +88,20 @@ class GeorgiaTest(unittest.TestCase):
         feeds = {"houses": (houses, len(houses)), "land": (land, 2), "gudauri": ([land[0]], 1)}
         return feeds, details
 
-    def run_budget(self, site, minutes, code=None):
-        # Each request takes four seconds plus the real fetcher's pacing.
+    def run_budget(self, site, minutes, code=None, *, latency=4, timeouts=()):
+        seconds = minutes * 60
+        deadline = seconds - min(20, seconds / 3)
         now = 0
         def advance(seconds):
             nonlocal now
             now += seconds
         def curl(u, timeout):
             self.assertGreater(timeout, 0)
-            self.assertLessEqual(timeout, minutes * 40 - now)  # one third reserved on short runs
-            advance(min(timeout, 4))
+            self.assertLessEqual(timeout, deadline - now)
+            duration = float("inf") if u in timeouts else latency
+            advance(min(timeout, duration))
             page = site.get(u)
-            if timeout < 4: return "000", ""
+            if timeout < duration: return "000", ""
             return ("200", page) if page else ("503", "")
 
         with patch.multiple(gs, PATH=str(self.path), curl=curl), \
@@ -112,7 +114,7 @@ class GeorgiaTest(unittest.TestCase):
                 with self.assertRaises(SystemExit) as e: gs.main(minutes)
                 self.assertEqual(e.exception.code, code)
                 enrich.assert_not_called()
-        self.assertLessEqual(now, minutes * 40)
+        self.assertLessEqual(now, deadline)
         rows = json.loads(self.path.read_text())
         self.assertEqual(rows[0], self.je)
         self.assertEqual(len(rows), len({r["u"] for r in rows}))
@@ -145,15 +147,64 @@ class GeorgiaTest(unittest.TestCase):
         with patch.object(gs.time, "sleep"), patch.object(gs, "curl", side_effect=[("503", ""), ("200", second)]):
             self.assertEqual(gs.geplace_get(gs.SITE + "/en/houses?page=2", gs.time.monotonic() + 60), second)
 
-    def test_unchanged_crawl_skips_publication(self):
-        site = Site(*self.standard(1))
-        self.run_site(site)
+    def test_search_404_reports_status_and_page_url(self):
+        feeds, _ = self.standard()
+        first = search("houses", feeds["houses"][0][:24], 31)
         before = self.path.read_bytes()
-        with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), \
-                patch.object(gs, "edit_listings") as edit:
-            gs.main()
-            edit.assert_not_called()
+        with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
+                patch.object(gs, "curl", side_effect=[("200", first), ("404", "")]), \
+                patch("sys.stderr", new_callable=io.StringIO) as log:
+            with self.assertRaises(SystemExit) as e: gs.main()
+        self.assertEqual(e.exception.code, 2)
+        self.assertIn(gs.SITE + "/en/houses?page=2", log.getvalue())
+        self.assertIn("HTTP 404", log.getvalue())
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_detail_404_still_skips_only_the_gone_listing(self):
+        site = Site(*self.standard(2))
+        del site.details[url(1)]
+        rows = self.run_site(site)
+        self.assertIn(url(0), rows)
+        self.assertNotIn(url(1), rows)
+        self.assertEqual(site.calls.count(url(1)), 1)
+
+    def test_cached_crawl_repairs_missing_distances_then_skips_publication(self):
+        cards = [(url(i), "House", 100000 + i) for i in range(696)]
+        site = Site({"houses": (cards, len(cards))}, {})
+        rows = [dict(u=u, rb=gs.COUNTRY, lp=str(price), cur="USD", lat=TBILISI[0], lon=TBILISI[1],
+                     coast_km=None, ski_km=None, ski_r="") for u, _, price in cards]
+        lat, lon = GUDAURI["lat"], GUDAURI["lon"]
+        rows[0] = dict(u=url(0), rb=gs.SKI + "-geplace", tp="house", lp="100000", cur="USD", lat=lat, lon=lon)
+        self.write(rows)
+
+        # Run the real enrichment helper offline with a lift at the house and no nearby coast.
+        geometry = {"type": "LineString", "coordinates": [[lon, lat], [lon, lat + 0.01]]}
+        props = {"status": "operating", "liftType": "chair_lift", "skiAreas": [
+            {"properties": {"activities": ["downhill"], "id": "area", "name": "Gudauri"}}]}
+        lifts = [{"geometry": geometry, "properties": props}] * 3
+        (self.path.parent / "lifts.geojson").write_text(json.dumps({"features": lifts}))
+        (self.path.parent / "ne_10m_coastline.geojson").write_text('{"features":[]}')
+        with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), \
+                patch.dict(os.environ, GEO_CACHE=str(self.path.parent)):
+            gs.main()
+            before = self.path.read_bytes()
+            repaired = json.loads(before)[1]
+            self.assertIsNone(repaired["coast_km"])
+            self.assertEqual((repaired["ski_km"], repaired["ski_r"], repaired["ski_lifts"]), (0, "Gudauri", 3))
+            with patch.object(gs, "edit_listings") as edit:
+                gs.main()
+                edit.assert_not_called()
+        self.assertFalse(set(site.calls).intersection(r["u"] for r in rows))
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_distance_keys_and_lift_metadata(self):
+        row = dict(lat=0, lng=0, coast_km=None, ski_km=0, ski_r="Gudauri", ski_lifts=3)
+        self.assertTrue(gs.distances_complete(row))
+        for key in ("coast_km", "ski_km", "ski_r", "ski_lifts"):
+            with self.subTest(missing=key):
+                self.assertFalse(gs.distances_complete({k: v for k, v in row.items() if k != key}))
+        self.assertTrue(gs.distances_complete(dict(lat=1, lon=1, coast_km=None, ski_km=None)))
+        self.assertTrue(gs.distances_complete(dict(lat=None, lon=1)))
 
     def test_enriches_only_georgia_shard(self):
         store = gs.shards.Store(self.path.parent)
@@ -185,6 +236,22 @@ class GeorgiaTest(unittest.TestCase):
         more = self.run_budget(site, 0.4)
         self.assertEqual(site.calls[1:], [url(2), url(3)])
         self.assertEqual(set(more), set(rows) | {url(2), url(3)})
+
+    def test_pending_cards_do_not_raise_detail_failure_allowance(self):
+        site = Site(*self.standard(315))
+        before = self.path.read_bytes()
+        # 14 pages and one detail succeed. Four double timeouts exhaust the 130s crawl.
+        failed = [url(i) for i in range(1, 5)]
+        self.run_budget(site, gs.DEFAULT_MINUTES, code=2, latency=1, timeouts=failed)
+        self.assertEqual(site.calls[14:], [url(0)] + [u for u in failed for _ in range(2)])
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_four_misses_require_at_least_200_detail_reads(self):
+        for reads in (199, 200):
+            with self.subTest(reads=reads):
+                # Two land details follow the houses. The apartment and duplicate do not count.
+                site = Site(*self.standard(reads - 2), fail={url(i) for i in range(4)})
+                self.run_site(site, code=2 if reads == 199 else None)
 
     def test_budget_cuts_transfer_short(self):
         site = Site(*self.standard(3))
