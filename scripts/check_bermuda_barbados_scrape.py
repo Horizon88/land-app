@@ -22,6 +22,7 @@ from bs4 import BeautifulSoup
 
 import bermuda_barbados_scrape as b
 import global_distances
+import listings_update
 import rank_listings
 import shards
 import tax_tiers
@@ -99,23 +100,43 @@ def site(pages):
 
 
 @contextlib.contextmanager
-def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", rules="Allow: /"):
+def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", rules="Allow: /",
+                location="/for-sale/bay", page=None, encoding="identity", chunked=False):
     """Serve a finite trickle so a broken deadline fails without hanging the suite."""
     stop = threading.Event()
     paths = []
 
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
         def log_message(self, *args):
             pass
 
         def do_GET(self):
             paths.append(self.path)
+            self.close_connection = True
+            if self.path == "/page" and page is not None:
+                data = gzip.compress(page) if encoding == "gzip" else page
+                self.send_response(200)
+                self.send_header("Content-Encoding", encoding)
+                if chunked:
+                    self.send_header("Transfer-Encoding", "chunked")
+                    data = f"{len(data):x}\r\n".encode() + data + b"\r\n0\r\n\r\n"
+                else:
+                    self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if self.path == "/redirect":
                 self.send_response(302)
-                self.send_header("Location", "/for-sale/bay")
+                self.send_header("Location", location)
+                self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
             self.send_response(status if self.path == slow_path else 200)
+            self.send_header("Connection", "close")
+            if self.path == slow_path and status == 302:
+                self.send_header("Location", location)
             if challenge and self.path == slow_path:
                 self.send_header("cf-mitigated", "challenge")
             if (challenge or prefix) and self.path == slow_path:
@@ -385,7 +406,7 @@ class Parse(unittest.TestCase):
 
     def test_explicit_status_and_negative_sale_phrases_override_card(self):
         for status in ("SOLD", "NOT FOR SALE", "UNAVAILABLE", "Not–For–Sale", "No longer available",
-                       "Under-Contract", "Off Market", "Not available for sale"):
+                       "Under-Contract", "Off Market", "Not available for sale", "Sale Completed", "Offer Accepted"):
             for page in (bm_page(Status=status), bm_page(**{"Property Status": status}),
                          bm_page().replace("</h2>", " - " + status + "</h2>")):
                 with self.subTest(status=status):
@@ -424,6 +445,24 @@ class Crawl(unittest.TestCase):
                     client.get_bytes(origin + "/for-sale/bay?extra=1")
             self.assertEqual(paths, ["/robots.txt", "/redirect", "/for-sale/bay"])
 
+    def test_robots_checks_normalized_request_on_direct_and_redirected_gets(self):
+        for rule, path in (("/for-sale/bay", "/for-sale/%2e/bay"),
+                           ("/for-sale/bay", "/for-sale/old/%2E%2e/bay"),
+                           ("/for-sale/caf%c3%a9", "/for-sale/caf%C3%A9")):
+            with self.subTest(path=path), patch("pacific_tax_haven.MIN_GAP", 0), \
+                    slow_server(None, 0, rules="Disallow: " + rule, location=path) as (origin, paths):
+                client = b.robots_fetcher(time.monotonic() + 25)
+                with client.s:
+                    for target in (path, "/redirect"):
+                        with self.assertRaisesRegex(b.Blocked, "robots.txt disallows"):
+                            client.get_bytes(origin + target)
+                self.assertEqual(paths, ["/robots.txt", "/redirect"])
+
+    def test_slow_redirect_challenges_stop_before_retry_or_follow(self):
+        for header in (True, False):
+            with self.subTest(header=header):
+                self.check_challenge(302, header)
+
     def test_body_challenge_stops_host_before_trickle_timeout(self):
         self.check_challenge(200, header=False)
 
@@ -433,7 +472,7 @@ class Crawl(unittest.TestCase):
         reply.raw = io.BytesIO()
         reply.raw.read1 = Mock(side_effect=[b"<title>" + b" " * 100 + b"Just a mo", b"ment", AssertionError])
         client = b.robots_fetcher(time.monotonic() + 2)
-        with client.s, patch.object(client.s, "get", return_value=reply), \
+        with client.s, patch.object(client.s, "send", return_value=reply), \
                 patch.object(client, "_robots", return_value=([], 0)):
             with self.assertRaisesRegex(b.Blocked, "challenge"):
                 client.get_bytes(BB)
@@ -452,8 +491,9 @@ class Crawl(unittest.TestCase):
                 responses = []
                 client.s.hooks["response"].append(lambda r, **kw: responses.append(r))
                 with client.s:
-                    with self.assertRaisesRegex(b.Blocked, "HTTP 503" if header else "challenge"):
+                    with self.assertRaisesRegex(b.Blocked, "challenge") as caught:
                         client.get_bytes(origin + "/page")
+                    self.assertIn(f"HTTP {status}", str(caught.exception))
                     self.assertTrue(responses[-1].raw.closed)
                     if header:
                         self.assertEqual(responses[-1].raw.tell(), 0)
@@ -461,6 +501,17 @@ class Crawl(unittest.TestCase):
                         client.get_bytes(origin + "/other")
                 self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", "/page"])
                 self.assertEqual(client.stats, {} if path == "/robots.txt" else {status: 1})
+
+    def test_real_http_framing_across_challenge_prefix(self):
+        body = b"<html><title>Bay</title>" + b"listing " * 3000 + b"end</html>"
+        for encoding in ("identity", "gzip"):
+            for chunked in (True, False):
+                with self.subTest(encoding=encoding, chunked=chunked), patch("pacific_tax_haven.MIN_GAP", 0), \
+                        slow_server(None, 0, page=body, encoding=encoding, chunked=chunked) as (origin, paths):
+                    client = b.robots_fetcher(time.monotonic() + 5)
+                    with client.s:
+                        self.assertEqual(client.get_bytes(origin + "/page"), body)
+                    self.assertEqual(paths, ["/robots.txt", "/page"])
 
     def test_prefix_check_preserves_entire_decoded_page(self):
         body = b"<title>Bay</title>" + b"listing " * 3000 + b"end"
@@ -472,8 +523,8 @@ class Crawl(unittest.TestCase):
                 reply.raw = urllib3.response.HTTPResponse(body=io.BytesIO(data), preload_content=False,
                                                          headers={"Content-Encoding": encoding}, decode_content=False)
                 client = b.robots_fetcher(time.monotonic() + 2)
-                with client.s, patch.object(client.s, "get", return_value=reply):
-                    self.assertEqual(client._request(BB).content, body)
+                with client.s, patch.object(client.s, "send", return_value=reply):
+                    self.assertEqual(client._request(client._prepare(BB)).content, body)
 
     def test_slow_block_headers_stop_all_traffic_to_host(self):
         for status in (403, 429):
@@ -559,7 +610,7 @@ class Crawl(unittest.TestCase):
             client = b.robots_fetcher(time.monotonic() + 5)
             client.timeout = 0.2
             with client.s, self.assertRaisesRegex(requests.Timeout, "request deadline exceeded"):
-                client._request(origin + "/page")
+                client._request(client._prepare(origin + "/page"))
             self.assertEqual(paths, ["/page"])
             self.assertIs(signal.getsignal(signal.SIGALRM), handler)
             delay, repeat = signal.getitimer(signal.ITIMER_REAL)
@@ -638,11 +689,11 @@ class Crawl(unittest.TestCase):
             pages = [response(200, "User-agent: *\n" + rules)]
             if reply is not None:
                 pages.append(reply)
-            with patch.object(f.s, "get", side_effect=pages) as get, patch("time.sleep"), patch("fetch.fetch") as fallback:
+            with patch.object(f.s, "send", side_effect=pages) as get, patch("time.sleep"), patch("fetch.fetch") as fallback:
                 rows, errors = b.crawl(["bm"], None, f)
                 self.assertEqual((rows, errors), ([], {"bm": 1}))
                 self.assertEqual(get.call_count, len(pages))
-                self.assertEqual(get.call_args_list[0].args[0], b.BM + "/robots.txt")
+                self.assertEqual(get.call_args_list[0].args[0].url, b.BM + "/robots.txt")
                 if reply is not None and reply.status_code in (403, 429):
                     self.assertTrue(reply.raw.closed)
                 fallback.assert_not_called()
@@ -702,9 +753,13 @@ class Publication(unittest.TestCase):
             path = Path(folder) / "listings.json"
             original = json.dumps([bm()])
             path.write_text(original)
-            with patch("subprocess.run", side_effect=RuntimeError), self.assertRaises(RuntimeError):
-                b.upsert(path, [bb()])
-            self.assertEqual(path.read_text(), original)
+            for error in (RuntimeError(), subprocess.TimeoutExpired("enrich", listings_update.ENRICH_TIMEOUT)):
+                with self.subTest(error=type(error)), patch("subprocess.run", side_effect=error) as run:
+                    with self.assertRaises(type(error)):
+                        b.upsert(path, [bb()])
+                    run.assert_called_once()
+                    self.assertEqual(run.call_args.kwargs["timeout"], listings_update.ENRICH_TIMEOUT)
+                    self.assertEqual(path.read_text(), original)
 
     def test_tiers_retain_tax_caveats(self):
         for countries in (tax_tiers.load_countries(), {}):

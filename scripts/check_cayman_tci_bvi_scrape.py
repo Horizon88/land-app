@@ -226,7 +226,7 @@ class Crawl(unittest.TestCase):
                         [allow, response(200, "<title>Just a moment...</title>")],
                         [allow, response(503, '<form id="challenge-form">')]):
             f = c.TimedFetcher(time.monotonic() + 60)
-            with patch.object(f, "_wait"), patch.object(f.s, "get", side_effect=replies) as get:
+            with patch.object(f, "_wait"), patch.object(f.s, "send", side_effect=replies) as get:
                 rows, failures = c.crawl(f, c.SLUG, ["7thheaven"])
                 self.assertEqual((rows, len(failures), get.call_count), ([], 1, len(replies)))
                 self.assertTrue(all(not a.kwargs["allow_redirects"] for a in get.call_args_list))
@@ -237,7 +237,7 @@ class Crawl(unittest.TestCase):
         rows, failures = c.crawl(f, [TC], ["7thheaven"])
         self.assertEqual(([r["u"] for r in rows], failures), ([URL], []))
         f = c.TimedFetcher(time.monotonic() - 1)
-        with patch.object(f.s, "get") as get:
+        with patch.object(f.s, "send") as get:
             self.assertEqual(c.crawl(f, c.SLUG, c.SOURCES), ([], []))
             get.assert_not_called()
 

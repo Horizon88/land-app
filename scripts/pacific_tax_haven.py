@@ -678,47 +678,51 @@ def _header_block(response):
     if response.status_code in (403, 429):
         return f"HTTP {response.status_code}"
 
-def _prefix_chunks(response, limit):
-    # A buffered read can wait for the entire requested size after a challenge
-    # has arrived. read1 returns available data, including decoded gzip bytes.
+def _body_chunks(response):
+    # Stay on the same decoder through EOF. Switching from read1 to Requests'
+    # iter_content mid-chunk makes urllib3 read payload bytes as a chunk size.
     raw = response.raw
-    if hasattr(raw, "read1"):
-        raw.decode_content = True
-        try:
-            while limit > 0:
-                chunk = raw.read1(limit)
-                if not chunk:
-                    break
-                yield chunk
-                limit -= len(chunk)
-        except Urllib3Error as exc:
-            raise requests.ConnectionError(exc) from exc
-    else:  # Older urllib3 has no read1.
-        for chunk in response.iter_content(1):
+    if not hasattr(raw, "read1"):  # Older urllib3: keep one iterator for the entire stream.
+        yield from response.iter_content(1)
+        return
+    raw.decode_content = True
+    remaining = CHALLENGE_LIMIT
+    try:
+        while True:
+            # read1 returns available bytes without waiting for a slow challenge body.
+            chunk = raw.read1(remaining if remaining > 0 else 65536)
+            if not chunk:
+                return
             yield chunk
-            limit -= len(chunk)
-            if limit <= 0:
-                break
+            remaining -= len(chunk)
+    except Urllib3Error as exc:
+        raise requests.ConnectionError(exc) from exc
 
 def _read_body(response):
-    if response._content is not False:  # Requests may already have drained and cached a redirect.
+    if response._content is not False:
         return
-    prefix = bytearray()
-    for chunk in _prefix_chunks(response, CHALLENGE_LIMIT):
+    body = bytearray()
+    for chunk in _body_chunks(response):
+        if len(body) >= CHALLENGE_LIMIT:
+            body.extend(chunk)
+            continue
         # Keep overlap for split markers and the entire open title, without
         # rescanning the whole page for every byte on older urllib3.
-        start = max(0, len(prefix) - 64)
-        tag = prefix.rfind(b"<")
-        if tag >= 0 and prefix[tag:tag + 7].lower() == b"<title>":
+        start = max(0, len(body) - 64)
+        tag = body.rfind(b"<")
+        if tag >= 0 and body[tag:tag + 7].lower() == b"<title>":
             start = min(start, tag)
-        prefix.extend(chunk)
-        if CHALLENGE.search(prefix[start:].decode("utf-8", "replace")):
-            # Preserve the prefix for normal block reporting. Leaving the
-            # stream unconsumed makes Response.close discard the connection.
-            response._content = bytes(prefix)
-            return
-    # Restore the consumed bytes to Requests' cache for .text and .content.
-    response._content = bytes(prefix) + (response.content if len(prefix) >= CHALLENGE_LIMIT else b"")
+        body.extend(chunk)
+        if CHALLENGE.search(body[start:CHALLENGE_LIMIT].decode("utf-8", "replace")):
+            # Response.close discards the unread stream on a challenge.
+            break
+    else:
+        response._content_consumed = True
+    response._content = bytes(body)
+
+def _robots_path(value):
+    # Compare percent escapes by octet, without decoding reserved characters like /.
+    return re.sub(r"%[0-9a-fA-F]{2}", lambda m: m[0].upper(), requests.utils.requote_uri(value))
 
 def _robots_policy(body):
     """Combine matching groups. Python 3.9's robotparser stops at the first rule."""
@@ -750,7 +754,7 @@ def _robots_policy(body):
                 if re.fullmatch(r"\d+(?:\.\d+)?", value):
                     gap = max(gap, float(value))
             elif value:
-                rules.append((requests.utils.requote_uri(value), key == "allow"))
+                rules.append((_robots_path(value), key == "allow"))
     # Longest match wins, with Allow winning ties. Match against the same
     # escaped path and query that requests prepares for each hop.
     rules.sort(key=lambda rule: (len(rule[0]), rule[1]), reverse=True)
@@ -778,11 +782,17 @@ def _robots_match(pattern, target):
         pos = index + len(part)
     return pos <= len(target)
 
+class _CrawlSession(requests.Session):
+    def resolve_redirects(self, resp, req, **kwargs):
+        # Even with allow_redirects=False Requests drains a redirect to build
+        # Response.next. Fetcher inspects the live response and follows hops itself.
+        return iter(())
+
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
     Once a host blocks (or its robots.txt can't be read) every later request to it raises Blocked unsent."""
     def __init__(self, timeout=TIMEOUT, *, deadline=None):
-        self.s = requests.Session()
+        self.s = _CrawlSession()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
         self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
         self.deadline = deadline
@@ -795,18 +805,22 @@ class Fetcher:
         if dt > 0: time.sleep(dt)
         self.last[host] = time.time()
 
-    def _read(self, url, timeout):
+    def _prepare(self, url):
+        return self.s.prepare_request(requests.Request("GET", url))
+
+    def _read(self, request, timeout):
         # Return block headers immediately. Waiting for a denial body can
         # turn it into a retryable timeout, sending more traffic to that host.
-        with self.s.get(url, timeout=timeout, allow_redirects=False, stream=True) as response:
+        settings = self.s.merge_environment_settings(request.url, {}, True, None, None)
+        with self.s.send(request, timeout=timeout, allow_redirects=False, **settings) as response:
             if not _header_block(response):
                 _read_body(response)
             return response
 
-    def _request(self, url):
+    def _request(self, request):
         """Bound the entire eager GET, including headers and body, in the CLI's main thread."""
         if self.deadline is None:
-            return self._read(url, self.timeout)
+            return self._read(request, self.timeout)
         start = time.monotonic()
         remaining = self.deadline - start
         if remaining <= 0:
@@ -853,7 +867,7 @@ class Fetcher:
         previous = signal.signal(signal.SIGALRM, alarm)
         try:
             arm_deadline()
-            response = self._read(url, timeout)
+            response = self._read(request, timeout)
             if time.monotonic() >= deadline:
                 raise _RequestDeadline
             return response
@@ -876,15 +890,16 @@ class Fetcher:
         if origin not in self.robots:
             self._wait(host, MIN_GAP)
             try:
-                r = self._request(f"{p.scheme}://{host}/robots.txt")
+                r = self._request(self._prepare(f"{p.scheme}://{host}/robots.txt"))
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
             reason = _header_block(r)
-            if (reason or 300 <= r.status_code < 400 or r.status_code == 401 or r.status_code >= 500
-                    or CHALLENGE.search(r.text[:CHALLENGE_LIMIT])):
-                reason = reason or f"HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
+            if not reason and CHALLENGE.search(r.text[:CHALLENGE_LIMIT]):
+                reason = f"HTTP {r.status_code} challenge"
+            if reason or 300 <= r.status_code < 400 or r.status_code == 401 or r.status_code >= 500:
+                reason = reason or f"HTTP {r.status_code}"
                 self.blocked[host] = f"robots.txt {reason}"
                 raise Blocked(self.blocked[host])
             self.robots[origin] = _robots_policy(r.content.decode("utf-8", "replace") if r.status_code == 200 else "")
@@ -917,20 +932,22 @@ class Fetcher:
                 self.final_url = url  # Preserve the target even for a redirected 404/410.
                 return None if r is None else r.content
             if not r.is_redirect: raise requests.HTTPError("invalid redirect")
-            url = urljoin(url, r.headers["Location"])
+            url = urljoin(r.url or url, r.headers["Location"])
         raise requests.TooManyRedirects("redirect limit exceeded")
 
     def _get(self, url, host):
         rules, gap = self._robots(url)
-        p = urlsplit(url)
-        target = p.path + ("?" + p.query if p.query else "")
-        allowed = next((allow for pattern, allow in rules if _robots_match(pattern, target)), True)
-        if not allowed:
-            raise Disallowed(f"robots.txt disallows {p.path}")
         for i in range(RETRIES + 1):
+            # Preparing after robots.txt also picks up session cookies. Check
+            # and send this exact request, including normalized dot segments.
+            request = self._prepare(url)
+            target = _robots_path(request.path_url)
+            allowed = next((allow for pattern, allow in rules if _robots_match(pattern, target)), True)
+            if not allowed:
+                raise Disallowed(f"robots.txt disallows {urlsplit(request.url).path}")
             self._wait(host, gap if i == 0 else gap + 5 * i)
             try:
-                r = self._request(url)
+                r = self._request(request)
             except (requests.Timeout, requests.ConnectionError) as e:
                 self.stats[e.__class__.__name__] += 1
                 if i == RETRIES: raise

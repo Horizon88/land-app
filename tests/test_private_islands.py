@@ -189,23 +189,23 @@ class Details(unittest.TestCase):
         for code, body in [(403, ""), (429, ""), (200, "<title>Just a moment</title>")]:
             fetch = islands.Fetcher()
             fetch._wait = Mock()
-            fetch.s.get = Mock(side_effect=[response(200, "User-agent: *\nAllow: /"), response(code, body)])
+            fetch.s.send = Mock(side_effect=[response(200, "User-agent: *\nAllow: /"), response(code, body)])
             for url in (GREECE, GREECE + "-other"):
                 with self.assertRaises(islands.pacific.Blocked):
                     fetch.get(url)
-            self.assertEqual(fetch.s.get.call_count, 2)
+            self.assertEqual(fetch.s.send.call_count, 2)
 
     def test_redirect_rules(self):
         fetch = islands.Fetcher()
         fetch._wait = Mock()
-        fetch.s.get = Mock(side_effect=[response(200, "User-agent: *\nAllow: /\nDisallow: /*hidden"),
+        fetch.s.send = Mock(side_effect=[response(200, "User-agent: *\nAllow: /\nDisallow: /*hidden"),
                                         response(302, "", Location="/hidden")])
         with self.assertRaises(islands.pacific.Disallowed):
             fetch.get(GREECE)
         for url in (GREECE + "?id=12", GREECE + "?cHash=x", islands.VLADI + "/typo3/index"):
             with self.assertRaises(islands.pacific.Disallowed):
                 fetch.get(url)
-        self.assertEqual(fetch.s.get.call_count, 2)
+        self.assertEqual(fetch.s.send.call_count, 2)
 
     def test_max_minutes(self):
         for bad in ("0", "-1", "inf", "nan", "x"):

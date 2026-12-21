@@ -405,7 +405,7 @@ class EstateTest(HeldRows):
         f = pt.Fetcher()
         f.deadline = pt.time.monotonic() + 1
         f.last["example.test"] = pt.time.time()
-        with patch.object(f.s, "get") as get, self.assertRaisesRegex(pt.Blocked, "budget"):
+        with patch.object(f.s, "send") as get, self.assertRaisesRegex(pt.Blocked, "budget"):
             f.get("https://example.test/property/farm")
         get.assert_not_called()
 
@@ -736,12 +736,13 @@ class FetcherBlockTest(unittest.TestCase):
 
     def run_remax(self, responses):
         f, seen = pt.Fetcher(), []
-        def get(url, timeout, allow_redirects, stream):
+        def send(request, timeout, allow_redirects, stream, **kwargs):
+            url = request.url
             self.assertFalse(allow_redirects)
             self.assertTrue(stream)
             seen.append(url)
             return responses.get(url, Resp(200, "<p>ok</p>"))
-        with patch.object(f.s, "get", get), patch.object(pt.time, "sleep"):
+        with patch.object(f.s, "send", send), patch.object(pt.time, "sleep"):
             got, rep, st = pt.scrape("remax-ni", f, {}, 0, 10, TODAY)
             with self.assertRaises(pt.Blocked):       # and the fetcher refuses the host from now on
                 f.get(RX_URLS[-1])
@@ -769,7 +770,7 @@ class FetcherBlockTest(unittest.TestCase):
         f = pt.Fetcher()
         page = ('<html><head><title>Lot in Tola</title><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js">'
                 '</script></head><body><div class="g-recaptcha"></div>captcha</body></html>')
-        with patch.object(f.s, "get", lambda url, **kwargs: Resp(404) if url.endswith("robots.txt") else Resp(200, page)), \
+        with patch.object(f.s, "send", lambda req, **kwargs: Resp(404) if req.url.endswith("robots.txt") else Resp(200, page)), \
                 patch.object(pt.time, "sleep"):
             self.assertEqual(pt.text(f.get(RX_URLS[0]).title), "Lot in Tola")
 

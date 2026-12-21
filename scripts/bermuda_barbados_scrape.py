@@ -51,7 +51,8 @@ PARISHES = {
 }
 TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
-EXCLUDE = re.compile(r"\b(?:under offer|reserved|pending|sale agreed|withdrawn|off market|"
+EXCLUDE = re.compile(r"\b(?:under offer|offer accepted|reserved|pending|sale (?:agreed|completed)|"
+                     r"withdrawn|off market|"
                      r"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|for sale|on the market)|"
                      r"fractional|timeshare|POA|POR|price on (?:request|application))\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
