@@ -355,21 +355,35 @@ def redact_title(value):
 
 # Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
 DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
+HONORIFIC = r"(?:mr|mrs|ms|dr|prof|sr|jr)\."
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
                      r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact)\b[\s:.-]*"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
-                     r"(?:[^\W\d_]+[\s:'’,-]+){0,8}\d{3,4}\s?|"
+                     rf"(?:(?:{HONORIFIC}|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
+                     r"\(?\s*\d{3,4}\)?[\s.-]?|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
-                     r"\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
+                     r"\d{4}(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
+BLURB_TOKEN = re.compile(rf"(?P<contact>{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
+                         r"(?P<boundary>(?<=[.!?])\s+)", re.I)
 
 def blurb(s, n=600):
     """Description text without the sentences that carry an email address or phone number (agent contacts)."""
     s = " ".join(html.unescape(s or "").split())
-    # Keep abbreviated phone labels and extensions with their numbers.
-    sentences = re.split(r"(?<=[.!?])(?<!\btel\.)(?<!\bext\.)(?<!\bno\.)\s+", s, flags=re.I)
-    return " ".join(x for x in sentences if not CONTACT.search(DASHES.sub("-", x)))[:n]
+    # Consume whole contacts before considering sentence breaks inside
+    # titles, phone labels and extensions. Keep the original punctuation.
+    kept, start, private = [], 0, False
+    for match in BLURB_TOKEN.finditer(DASHES.sub("-", s)):
+        if match.lastgroup == "contact":
+            private = True
+        elif match.lastgroup == "boundary":
+            if not private:
+                kept.append(s[start:match.start()])
+            start, private = match.end(), False
+    if not private:
+        kept.append(s[start:])
+    return " ".join(kept)[:n]
 
 # Only forward simple public resize, quality and version parameters. Media
 # providers use many different names for signatures and access tokens.
@@ -827,14 +841,18 @@ class Fetcher:
         self.retry_at = {}
         self.deadline = deadline
 
+    def _retry_delay(self, host):
+        if host not in self.retry_at:
+            return 0
+        now = time.monotonic()
+        retry = self.retry_at[host] - now
+        budget = self.timeout if self.deadline is None else self.deadline - now
+        if retry >= budget:
+            raise Blocked("Retry-After exceeds wait budget")
+        return max(0, retry)
+
     def _wait(self, host, gap):
-        dt = self.last.get(host, 0) + gap - time.time()
-        if host in self.retry_at:
-            retry = self.retry_at[host] - time.monotonic()
-            budget = self.timeout if self.deadline is None else self.deadline - time.monotonic()
-            if retry >= budget:
-                raise Blocked("Retry-After exceeds wait budget")
-            dt = max(dt, retry)
+        dt = max(self.last.get(host, 0) + gap - time.time(), self._retry_delay(host))
         if self.deadline is not None:
             remaining = self.deadline - time.monotonic() - max(0, dt)
             if remaining <= 0: raise Blocked("crawl budget exhausted")
@@ -853,7 +871,7 @@ class Fetcher:
                 return response
             # Record the delay at header receipt, even if the body times out
             # or this was the last attempt before moving to a sibling URL.
-            if response.status_code >= 500 and "Retry-After" in response.headers:
+            if (response.status_code >= 500 or response.is_redirect) and "Retry-After" in response.headers:
                 try:
                     delay = Retry().get_retry_after(response)
                 except (Urllib3Error, ValueError, OverflowError) as exc:
@@ -1019,6 +1037,12 @@ class Fetcher:
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
+            # Same-host hops combine Retry-After with the usual crawl gap.
+            # Across hosts, wait before even requesting the new robots.txt.
+            if r.is_redirect and urlsplit(urljoin(url, r.headers["Location"])).netloc != host:
+                delay = self._retry_delay(host)
+                if delay:
+                    time.sleep(delay)
             return r
 
 def sitemap(data, index=False):

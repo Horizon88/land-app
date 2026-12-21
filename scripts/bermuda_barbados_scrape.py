@@ -16,6 +16,7 @@ from collections import Counter
 from urllib.parse import unquote, urljoin
 
 import requests
+from bs4 import NavigableString, Tag
 
 if __package__:
     from .fetch import robots_fetcher
@@ -76,11 +77,12 @@ SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
 UNAVAILABLE = re.compile(
     rf"{SUBJECT} has (?:already |now )?been sold\b|"
     rf"(?:{SUBJECT} (?:is |has been )?(?:now |already )?|"
-    r"(?:^|[.!?]\s+)(?:status: )?)"
+    r"(?:^|[.!?]\s+)(?:status\s*:\s*)?)"
     r"(?:sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
     r"(?:for sale|available(?! for (?:rent|lease))|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
-    r"pending(?=[.!?,;:]|$))\b", re.I)
+    r"(?:pending|offer (?:(?:has been|was|is) )?accepted|sale (?:completed|cancelled|canceled|closed)|"
+    r"subject to contract|in contract|reserved|closed|inactive|expired)(?=[.!?,;:]|$))\b", re.I)
 PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 # Count unit mentions independently of conversion. Fractions, words and
 # unsupported units can all contradict an otherwise valid decimal acreage.
@@ -94,6 +96,8 @@ PORTION = (rf"(?:{FRACTION}|\b(?:part|portion|section|share)) of (?:the |this |a
            r"(?:(?!(?:price|deposit|payment|cost|value)\b)[\w-]+(?:\.\d+[\w-]*)? ){0,5}")
 HOME_PORTION = rf"{PORTION}{HOME}\b"
 SALE_TERMS = r"(?:(?:is|will be) )?(?:being )?(?:for sale|sold|offered|available)\b"
+SHARE_OFFER = re.compile(rf"(?:^|[.!?,;:] |\bonly ){FRACTION}[\s-]+{SALE_TERMS}|"
+                         rf"\b(?:selling|offering|sale of) (?:only )?{FRACTION}(?=[.!?,;:]|$)", re.I)
 FRACTIONAL_INTEREST = re.compile(
     rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interest|share)\b|"
     rf"{FRACTION} (?:is|will be) (?:being )?sold\b|"
@@ -102,7 +106,7 @@ FRACTIONAL_INTEREST = re.compile(
 # A fraction must describe the offer, not e.g. a third floor or 24/7 security.
 PARTIAL_LOT = re.compile(
     rf"\bpartial sale\b|{PORTION}(?:{PARCEL}|land)\b(?! (?:price|cost|value)\b)|"
-    rf"\b(?:selling|offering|sale of) {FRACTION}|"
+    rf"\b(?:selling|offering|sale of) (?:only )?{FRACTION}|"
     rf"{FRACTION}[\s-]*(?:{PARCEL}|only|{SALE_TERMS})\b", re.I)
 AMBIGUOUS_LOT = re.compile(
     rf"\b(?:{PARCEL}s|{PARCEL}\s+#?\d+|sub-?div\w*|divided|split|separate\w*|adjoining|adjacent|"
@@ -111,9 +115,17 @@ AMBIGUOUS_LOT = re.compile(
     r"fractional|undivided)\b", re.I)
 LOT_LABEL = re.compile(rf"\b(?:{PARCEL}|land|site)[\s-]+(?:size|area)\b", re.I)
 LABEL_VALUE = re.compile(rf"\s*(?:[:-]|is|of)?\s*{LOT_SIZE}", re.I)
-ALTERNATIVE_SIZE = re.compile(rf"\s*(?:or|to|and|/|-)\s*{LOT_SIZE}", re.I)
-EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*(?:(?:about|approx\.?|approximately) )?{LOT_SIZE}\s*\)", re.I)
-SIZED_PARCEL = rf"{LOT_SIZE}\s+(?:building |residential )?{PARCEL}\b"
+APPROX = r"(?:(?:about|approx\.?|approximately|around|roughly) )?"
+# Recognize area expressions more broadly than we can convert. Require an
+# area unit after ambiguous verbs ("the lot is 5 minutes from a park").
+MEASUREMENT = (rf"{APPROX}(?:{NUMBER}(?:\s*{FRACTION})?|{FRACTION}|[a-z-]+)"
+               rf"(?: of)?(?: an?)?\s*-?\s*{AREA_UNIT.pattern}")
+ALTERNATIVE_SIZE = re.compile(rf"\s*(?:or|to|and|/|-)\s*{MEASUREMENT}", re.I)
+CLAIM_VALUE = re.compile(rf"{APPROX}{LOT_SIZE}", re.I)
+EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*{APPROX}{LOT_SIZE}\s*\)", re.I)
+EQUIVALENT_CLAIM = re.compile(rf"\s*\(\s*{MEASUREMENT}", re.I)
+SIZED_PARCEL = rf"({MEASUREMENT})\s+(?:building |residential )?{PARCEL}\b"
+LAND_TOPIC = re.compile(rf"(?:(?:a|an|this|the) )?(?:{SIZED_PARCEL}|(?:{PARCEL}|land)\b(?! of\b))", re.I)
 LOT_DESCRIPTION = re.compile(
     rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{SIZED_PARCEL}"
     r"(?: (?:is (?:(?:offered|available) )?for sale|has planning permission))?(?=[.!?]|$)", re.I)
@@ -123,7 +135,9 @@ LOT_MEASURE = re.compile(
     rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
 # An explicit contradiction can occur in running prose. Keep the stricter
 # sentence boundaries above for inferring an otherwise missing size.
-LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) ){MEASURE_SUBJECT}\s+{LOT_SIZE}", re.I)
+LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) )"
+                       rf"(?:{PARCEL} (?:measures|comprises) |"
+                       rf"(?:{PARCEL} is|(?:house|home|villa) sits on) (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\bthis {SIZED_PARCEL}", re.I)
 
 
@@ -158,6 +172,8 @@ def lot_agrees(lot, desc):
         if not value or size(value[1].replace("-", " ")) != lot:
             return False
         equivalent = EQUIVALENT_SIZE.match(desc, value.end())
+        if not equivalent and EQUIVALENT_CLAIM.match(desc, value.end()):
+            return False
         if equivalent and size(equivalent[1].replace("-", " ")) != lot:
             return False
         return not ALTERNATIVE_SIZE.match(desc, (equivalent or value).end())
@@ -168,7 +184,10 @@ def lot_agrees(lot, desc):
         value = LABEL_VALUE.match(desc, label.end())
         if not agrees(value):
             return False
-    return all(agrees(m) for pattern in (LOT_DESCRIPTION, LOT_CLAIM, THIS_PARCEL) for m in pattern.finditer(desc))
+    for claim in LOT_CLAIM.finditer(desc):
+        if not agrees(CLAIM_VALUE.match(desc, claim.end())):
+            return False
+    return all(agrees(m) for pattern in (LOT_DESCRIPTION, THIS_PARCEL) for m in pattern.finditer(desc))
 
 
 def price(code, raw):
@@ -208,6 +227,37 @@ def sale_title(title):
             and not COMMERCIAL_TITLE.search(title))
 
 
+def description(node):
+    """Keep block breaks for standalone statuses, joining inline markup as prose."""
+    blocks = {"p", "br", "div", "li", "section", "h1", "h2", "h3", "h4", "h5", "h6", "tr"}
+    parts = []
+
+    def visit(tag):
+        for child in tag.children:
+            if type(child) is NavigableString:
+                parts.extend(child.split())
+            elif isinstance(child, Tag):
+                if child.name in blocks:
+                    parts.append("\n")
+                visit(child)
+                if child.name in blocks:
+                    parts.append("\n")
+
+    if node:
+        visit(node)
+    return "\n".join(line.strip() for line in " ".join(parts).splitlines() if line.strip())
+
+
+def partial_home(offer):
+    # A standalone share is of the listed home unless the description has
+    # shifted to its land ("A 4-acre lot. Only half is offered.").
+    for share in SHARE_OFFER.finditer(offer):
+        previous = re.split(r"(?<=[.!?])\s+", offer[:share.start()].strip())[-1]
+        if not LAND_TOPIC.match(previous):
+            return True
+    return False
+
+
 def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
             lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
     tp = TYPES.get(kind)
@@ -215,9 +265,14 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
         return None
     # A share price cannot value the whole property. A partial parcel
     # invalidates either source of lot size, even a structured field.
-    offer = DASHES.sub("-", " ".join(desc.split()))
-    if FRACTIONAL_INTEREST.search(offer) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", offer)):
+    body = DASHES.sub("-", desc)
+    offer = " ".join(body.split())
+    if FRACTIONAL_INTEREST.search(offer):
         return None
+    # A block can start a new announcement or continue the previous sentence.
+    for prose in {offer, body.replace("\n", ". ")}:
+        if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", prose)):
+            return None
     if lot and (PARTIAL_LOT.search(offer) or not lot_agrees(lot, offer)):
         lot = None
     point = PARISHES.get(parish) if pin is None and code == "bm" else pin
@@ -282,7 +337,7 @@ def bermuda(soup, url, card):
             or ask != price("bm", text(card.select_one(".price")))):
         return None
     title = text(soup.select_one(".title + .location"))
-    desc = text(soup.select_one(".block.detail .description"))
+    desc = description(soup.select_one(".block.detail .description"))
     marker = soup.select_one("#map-display")
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
     # Keep None for unparsed fields. Only absent measurements allow inference.
@@ -318,7 +373,7 @@ def barbados(soup, url, card):
     image = soup.select_one('meta[property="og:image"]')
     return listing("bb", url, ref[1], text(node.select_one(".field-name-title")), field("property-type"),
                    parish, geo["content"].split(","), ask, field("bedrooms"),
-                   image.get("content", "") if image else "", text(node.select_one(".field-name-body")),
+                   image.get("content", "") if image else "", description(node.select_one(".field-name-body")),
                    lot=size(field("land-area")), living=size(field("living-area"), indoor=True),
                    construction=size(field("construction-area")), floor_raw=field("floor-area"),
                    unqualified=size(field("property-size")))
