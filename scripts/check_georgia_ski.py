@@ -1,6 +1,8 @@
 """Offline checks with synthetic geplace.ge HTML / JSON-LD. Run python3 scripts/check_georgia_ski.py."""
 import io, json, os, signal, tempfile, time, unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 import georgia_ski as gs
@@ -102,6 +104,35 @@ class PublicationTest(unittest.TestCase):
             gs.main(budget_minutes=0.005)
         self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
         self.assertEqual(self.prices()["Georgia"], 90000)
+        self.assertTrue(self.store._mirror_current())
+
+    def test_cached_run_times_out_waiting_for_mirror_lock(self):
+        self.site.feeds["houses"] = ([(url(1), "House", 90000)], 1)
+        before = self.store.fingerprint(), self.store.legacy.read_bytes()
+        locked, release = Event(), Event()
+
+        def writer():
+            with self.store.locked():
+                locked.set()
+                release.wait(timeout=2)  # bound the wait even if the deadline is disabled
+
+        def get(u, deadline):
+            if u == f"{gs.SITE}/en/{gs.FEEDS[-1]}":
+                pool.submit(writer)
+                self.assertTrue(locked.wait(timeout=1))
+            return self.site.get(u)
+
+        with ThreadPoolExecutor(max_workers=1) as pool, patch.object(gs, "geplace_get", get), \
+                patch.object(gs, "edit_listings") as edit:
+            try:
+                with self.assertRaisesRegex(SystemExit, "deadline reached"):
+                    gs.main(budget_minutes=0.01)
+                self.assertTrue(locked.is_set())
+                edit.assert_not_called()
+            finally:
+                release.set()
+        self.assertEqual((self.store.fingerprint(), self.store.legacy.read_bytes()), before)
+        self.assertEqual(self.prices(), {"Georgia": 90000, "Japan": 50000})
         self.assertTrue(self.store._mirror_current())
 
     def test_cached_retry_repairs_interrupted_mirror_before_unrelated_edit(self):
@@ -556,6 +587,27 @@ class GeorgiaTest(unittest.TestCase):
         feeds, details = self.standard(1)
         self.write([{"u": url(i), "rb": gs.COUNTRY, "lp": "1"} for i in range(100, 110)])
         self.run_site(Site(feeds, details), code=2)
+
+    def test_transient_detail_does_not_waive_completed_crawl_floor(self):
+        self.write([dict(u=url(i), rb=gs.COUNTRY, usd=90000, lp="90000", cur="USD") for i in range(100)])
+        before = self.path.read_bytes()
+        cards = [(url(i), "House", 100000) for i in range(2)]
+        site = Site({"houses": (cards, 2)}, {url(0): detail(*cards[0], *BATUMI)}, fail={url(1)})
+        self.run_budget(site, gs.DEFAULT_MINUTES, code=2)
+        self.assertEqual(site.calls.count(url(1)), 2)
+        self.assertEqual([u for u in site.calls if u not in (url(0), url(1))],
+                         [f"{gs.SITE}/en/{feed}" for feed in gs.FEEDS])
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_transient_detail_at_coverage_floor_keeps_unseen_rows(self):
+        held = [dict(u=url(i), rb=gs.COUNTRY, usd=90000, lp="90000", cur="USD") for i in range(5)]
+        self.write(held)
+        cards = [(url(i), "House", 100000) for i in range(4)]
+        details = {u: detail(u, name, price, *BATUMI) for u, name, price in cards}
+        rows = self.run_budget(Site({"houses": (cards, 4)}, details, fail={url(3)}), gs.DEFAULT_MINUTES)
+        self.assertEqual([rows[url(i)]["usd"] for i in range(3)], [100000] * 3)
+        self.assertEqual(rows[url(3)], held[3])
+        self.assertEqual(rows[url(4)], held[4])
 
     def test_reuse_and_replace(self):
         feeds, details = self.standard(3)

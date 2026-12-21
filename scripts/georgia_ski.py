@@ -201,9 +201,10 @@ def area(lat, lon):
 def geplace(health, held, deadline, limit=None):
     """Candidates from every FEED, paginated to the advertised count. A held row (url -> row) whose card
     still shows the same price is reused as is, without reading its detail page again. After `limit`
-    detail reads the crawl stops as if the budget were spent."""
-    if limit == 0: return [], True
-    partial, reads, transient = False, 0, False
+    detail reads the crawl stops as if the budget were spent. Return candidates, whether the
+    crawl stopped early, and whether a detail failed transiently."""
+    if limit == 0: return [], True, False
+    stopped_early, reads, transient = False, 0, False
     out, seen, missed = [], set(), 0       # a URL listed under two feeds is read once
     for feed in FEEDS:
         items, failed, pages, advertised = set(), 0, 0, None
@@ -217,7 +218,7 @@ def geplace(health, held, deadline, limit=None):
             except BudgetSpent:
                 # No details from this incomplete search have been verified.
                 pending, cached = [], []
-                partial = True
+                stopped_early = True
                 break
             if p == "":
                 print(f"  geplace: {page_url}: HTTP 404", file=sys.stderr)
@@ -261,12 +262,12 @@ def geplace(health, held, deadline, limit=None):
             # A smoke run needs only the pages containing its N uncached details.
             if limit is not None and reads + len(pending) >= limit and len(items) <= advertised:
                 pending = pending[:limit - reads]
-                partial = True
+                stopped_early = True
                 break
             # A page past the end serves the last page again.
             if not new or len(items) >= advertised or n > advertised // PAGE_SIZE + 2: break
             n += 1
-        if not partial and len(items) != advertised: failed = 1
+        if not stopped_early and len(items) != advertised: failed = 1
         if failed:
             print(f"  geplace: failed to load or validate {feed} page {n}", file=sys.stderr)
             pending, cached = [], []
@@ -275,7 +276,7 @@ def geplace(health, held, deadline, limit=None):
             try:
                 p = geplace_get(url, deadline)
             except BudgetSpent:
-                partial = True
+                stopped_early = True
                 break
             reads += 1
             if p == "": skipped += 1; print(f"  geplace: {url} is gone (404), skipped", file=sys.stderr); continue
@@ -336,9 +337,9 @@ def geplace(health, held, deadline, limit=None):
         health[f"geplace/{feed}"] = {"pages": pages, "failed": failed, "listings": len(items), "advertised": advertised}
         print(f"  geplace {feed}: {len(items)} of {advertised} listings over {pages} pages, {kept} houses / plots read, "
               f"{len(cached)} unchanged, {skipped} skipped" + (" (FAILED)" if failed else ""), file=sys.stderr)
-        if failed or partial: break
+        if failed or stopped_early: break
     health["geplace/details"] = {"failed": int(missed > max(3, reads // 50)), "missed": missed}
-    return out, partial or transient
+    return out, stopped_early, transient
 
 # ---------------------------------------------------------------- merge
 def agricultural(c):
@@ -371,7 +372,7 @@ def run(deadline, limit):
     rows = store.load(countries) if store else shards.read_json(PATH)
     old = {canon(r["u"]): r for r in rows if mine(r)}
     try:
-        raw, partial = geplace(health, old, deadline, limit)
+        raw, stopped_early, transient = geplace(health, old, deadline, limit)
     except Blocked as e:
         print(f"georgia: HTTP {e}, stopping without merging", file=sys.stderr)
         sys.exit(2)
@@ -391,7 +392,7 @@ def run(deadline, limit):
           file=sys.stderr)
     held = len(old)
     total = len(raw) + len(reused)
-    if any(h["failed"] for h in health.values()) or not total or (not partial and total < held * 0.8):
+    if any(h["failed"] for h in health.values()) or not total or (not stopped_early and total < held * 0.8):
         bad = [k for k, h in health.items() if h["failed"]]
         print(f"georgia: {total} scraped vs {held} held" + (f", failed: {', '.join(bad)}" if bad else "")
               + ": kept the old rows, did not merge", file=sys.stderr)
@@ -426,15 +427,18 @@ def run(deadline, limit):
         elif prev:
             row["first_seen"] = prev.get("first_seen") or today      # moved pin: keep the date, re-measure the view
         out.append(row)
-    if partial:
+    # A transient miss preserves unseen rows only after the coverage check passes.
+    if stopped_early or transient:
         updated = {r["u"] for r in out}
         out.extend({**r, "u": u} for u, r in old.items() if u not in updated)
         print(f"georgia: upsert only (budget, --limit or transient error), kept {len(out) - total} other held rows", file=sys.stderr)
     if {r["u"]: r for r in out} == old and all(distances_complete(r) for r in out):
-        # A previous save may have published its manifest but missed the mirror.
-        with publication(store):
-            print("georgia: rows unchanged, skipping enrichment and shard writes", file=sys.stderr)
-            return
+        print("georgia: rows unchanged, skipping enrichment and shard writes", file=sys.stderr)
+        if store and shards.mirror_enabled():
+            # Wait under the deadline. Only mirror repair on publication exit is protected.
+            with store.locked(), publication(store):
+                pass
+        return
     with edit_listings(PATH, countries=countries, publish=publication(store)) as d:
         if {canon(r["u"]): r for r in d if mine(r)} != old:
             print("georgia: source changed during crawl, keeping current rows", file=sys.stderr)
