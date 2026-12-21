@@ -72,7 +72,7 @@ class CookIslands(unittest.TestCase):
                 page = PALMS.replace("From start to sold", copy)
                 self.assertEqual(ck.cire_page(html(page), URL)["u"], URL)
 
-    def test_only_current_banners_retire_owned_rows(self):
+    def crawl_cire(self, page, listing_url=URL):
         # Keep every index nonempty so crawl's incomplete-run guard cannot
         # mask a mistaken removal. Other portals' details are already owned.
         class Pages:
@@ -81,13 +81,31 @@ class CookIslands(unittest.TestCase):
                     return html('<a href="/listings/jt2-site"><span>For Sale</span>Commercial</a>')
                 if url.startswith(ck.BAY):
                     return html(f'<a href="{BAY_URL[len(ck.BAY):]}">View</a>')
-                return html(PALMS.replace("</main>", self.banner + "</main>"))
+                return html(page)
 
             def get_bytes(self, url):
-                return f"<urlset><url><loc>{URL}</loc></url></urlset>".encode()
+                return f"<urlset><url><loc>{listing_url}</loc></url></urlset>".encode()
 
         pages = Pages()
         known = {ck.canonical(ck.islands.JT + "/listings/jt2-site"), ck.canonical(BAY_URL)}
+        fresh, gone, _ = ck.crawl(pages, known, 0)
+        return fresh, gone
+
+    def test_tourism_rental_accepted_offer(self):
+        url = CIRE + "/tourism-rental-a"
+        # The agency renders the announcement and date in separate paragraphs.
+        announcement = ("<p><span><strong>OFFER HAS BEEN ACCEPTED</strong></span></p>"
+                        "<p><span><strong>April 2026</strong></span></p>")
+        priced = PALMS.replace("</main>", announcement + "</main>")
+        unpriced = priced.replace("NZD $685,000", "")
+        self.assertEqual(ck.cire_page(html(unpriced.replace(announcement, "")), url), "no confirmed ask")
+        for page, existing in ((unpriced, [dict(self.home, u=url)]), (priced, [])):
+            with self.subTest(previously_owned=bool(existing)):
+                fresh, gone = self.crawl_cire(page, url)
+                self.assertEqual(gone, {(ck.TAGS["cire"], ck.canonical(url))})
+                self.assertEqual(ck.merge(existing, fresh, gone), ([], []))
+
+    def test_only_current_banners_retire_owned_rows(self):
         active = (
             "<p>This property is not under offer</p>",
             "<p>Previously under contract, now available again</p>",
@@ -98,6 +116,11 @@ class CookIslands(unittest.TestCase):
             "<p>Being sold by the vendor</p>",
             "<p>Sold with all chattels</p>",
             "<p>Status: not withdrawn</p>",
+            "<p>Offer not accepted</p>",
+            "<p>No offer accepted</p>",
+            "<p>Offer has not been accepted</p>",
+            "<p>Offer has been accepted</p><p>Available again</p>",
+            '<p style="text-decoration: line-through">Offer has been accepted</p>',
             "<p><s>UNDER OFFER</s></p><p>Available again</p>",
             "<del>UNDER OFFER</del><br>Back on market",
             "<p><del>WITHDRAWN</del></p><p>Status: For sale</p>",
@@ -119,6 +142,11 @@ class CookIslands(unittest.TestCase):
             "<strong>SOLD</strong>",
             "<p>Sold on December 15th, 2026</p>",
             "<p>SOLD: 15/12/2026</p>",
+            "<p>SOLD: 15-12-2026</p>",
+            "<p>Property has now been sold</p>",
+            "<p>Under offer subject to finance</p>",
+            "<p>OFFER HAS BEEN ACCEPTED — April 2026</p>",
+            "<p>Offer accepted</p>",
             "<p>Withdrawn from the market</p>",
             "<p>This property is now on hold</p>",
             "<p>Property has been sold</p>",
@@ -133,8 +161,7 @@ class CookIslands(unittest.TestCase):
         )
         for banner in active + inactive:
             with self.subTest(banner=banner):
-                pages.banner = banner
-                fresh, gone, _ = ck.crawl(pages, known, 0)
+                fresh, gone = self.crawl_cire(PALMS.replace("</main>", banner + "</main>"))
                 kept, accepted = ck.merge([self.home], fresh, gone)
                 self.assertEqual(gone, {(ck.TAGS["cire"], ck.canonical(URL))} if banner in inactive else set())
                 self.assertEqual([r["u"] for r in kept], [URL] if banner in active else [])

@@ -56,12 +56,13 @@ MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul
          r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
 DAY = r"\d{1,2}(?:st|nd|rd|th)?"
 DATE = rf"(?:(?:{DAY})?{MONTH}|{MONTH}{DAY})(?:\d{{4}})?|\d{{4}}"
-NUMERIC_DATE = re.compile(r"\b(?:0?[1-9]|[12]\d|3[01])/(?:0?[1-9]|1[0-2])/(\d{4})\b")
+NUMERIC_DATE = re.compile(r"\b(?:0?[1-9]|[12]\d|3[01])[/-](?:0?[1-9]|1[0-2])[/-](\d{4})\b")
 STATUS = re.compile(
     r"(?:(?:property|listing)?status|asking(?:price)?|listedprice)?"
-    r"(?:(?:this)?property(?:is|hasbeen)?)?"
-    r"(?:(?:now|just)?sold|(?:now)?under(?:offer|contract(?:subjecttofinance)?)|"
-    r"(?:offerpresented)?offer(?:now)?accepted|(?:withdrawn|removed)(?:from(?:the)?(?:sale|market))?|"
+    r"(?:(?:this)?property(?:is|has(?:now)?been)?)?"
+    r"(?:(?:now|just)?sold|(?:now)?under(?:offer|contract)(?:subjecttofinance)?|"
+    r"(?:offerpresented)?offer(?:now|has(?:now)?been)?accepted|"
+    r"(?:withdrawn|removed)(?:from(?:the)?(?:sale|market))?|"
     r"(?:sale|now)?onhold|salepending|deposittaken)+"
     r"(?:(?:until|till)furthernotice)?"
     rf"(?:(?:on)?(?:{DATE}))?"
@@ -71,7 +72,8 @@ RELISTED = re.compile(
     r"(?:availableagain|backon(?:the)?market)|(?:property|listing)?statusforsale"
 )
 HIDDEN_STYLE = re.compile(
-    r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?:;|$)", re.I
+    r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|"
+    r"text-decoration(?:-line)?\s*:\s*line-through)\s*(?:!\s*important\s*)?(?:;|$)", re.I
 )
 
 BLOCKS = frozenset("article aside blockquote br div footer h1 h2 h3 h4 h5 h6 header hr li main p section tr".split())
