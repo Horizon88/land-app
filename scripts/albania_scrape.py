@@ -347,9 +347,9 @@ def retry_delay(response):
     values = headers.getlist("Retry-After") if hasattr(headers, "getlist") else []
     if not values:
         values = [response.headers.get("Retry-After", "")]
-    # Keep the weekday comma in HTTP dates (e.g. Sun, 06 Nov ... or Sunday, 06-Nov-...).
-    return max(retry_after(part) for value in values
-               for part in re.split(r",(?!\s*\d{1,2}[ -][A-Za-z]{3}[ -])", value))
+    # parsedate_to_datetime accepts both HTTP date formats without the weekday
+    # before the comma. Split every time so a malformed date can't absorb a delay.
+    return max(retry_after(part) for value in values for part in value.split(","))
 
 
 class AlbaniaFetcher(TimedFetcher):

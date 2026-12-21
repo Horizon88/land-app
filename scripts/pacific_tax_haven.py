@@ -364,7 +364,8 @@ class CutShort(Exception):
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
 CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attention required|access denied|verify you are human)|"
-                       r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
+                       r"attention required! \| cloudflare|"
+                       r"(?:^|\s)id\s*=\s*[\"']?challenge-(?:form|running|error-text)(?=[\"'\s>]|$)", re.I)
 
 def is_challenge(response):
     # Requests joins repeated fields with commas.

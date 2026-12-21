@@ -415,21 +415,24 @@ class RateLimits(unittest.TestCase):
         self.assertEqual(self.get.call_args.kwargs["timeout"], 5)
         self.assertEqual(fetch.stats, {429: 2, 200: 1})
 
-    def assert_partial_upsert(self, *replies, minutes=30):
+    def assert_partial_upsert(self, *replies, minutes=30, with_old=True):
         self.get.reset_mock()
         self.waits.clear()
-        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)), *replies]
+        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)), *replies,
+                                response(200, search_page("land", 2, [card()]))]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "rows.json"
-            old = dict(land(), lat=DURRES[0], lon=DURRES[1], last_seen=TODAY)
-            path.write_text(json.dumps([old]))
-            argv = ["x", "--sources", "c21", "--out", str(path), "--max-minutes", str(minutes)]
+            old = [dict(land(), lat=DURRES[0], lon=DURRES[1], last_seen=TODAY)] if with_old else []
+            path.write_text(json.dumps(old))
+            argv = ["x", "--types", "land", "--sources", "c21", "--out", str(path),
+                    "--max-minutes", str(minutes)]
             with patch("sys.argv", argv), patch.object(a.Geocoder, "lookup", side_effect=lambda q, cf: PINS.get(q)), \
                     patch.object(a.Geocoder, "save"), patch("subprocess.run"):
                 self.assertEqual(quiet(a.main), 0)
             rows = json.loads(path.read_text())
-        self.assertEqual(rows[0], old)
-        self.assertEqual(len(rows), 1 + a.PER_PAGE)
+        self.assertEqual(rows[:len(old)], old)
+        self.assertCountEqual([a.ad_key(row) for row in rows[len(old):]],
+                              [("c21", str(100 + i)) for i in range(a.PER_PAGE)])
         self.assertEqual(self.get.call_count, 2 + len(replies))
 
     def test_backoff_and_partial_upsert(self):
@@ -443,8 +446,16 @@ class RateLimits(unittest.TestCase):
                 self.assert_partial_upsert(limited)
                 self.assertEqual(self.waits, [3.5, 3.5])
 
+    def test_combined_malformed_date_does_not_hide_long_cooldown(self):
+        limited = response(429, **{"Retry-After": "600, 1 Jan , 12:34:56 GMT"})
+        self.assert_partial_upsert(limited, with_old=False)
+        self.assertEqual(self.waits, [3.5, 3.5])
+
     def test_longest_retry_after_preserves_http_dates(self):
         date = formatdate(self.now + 40, usegmt=True)
+        for stamp in (date, "Friday, 15-Jan-27 08:00:40 GMT"):
+            with self.subTest(stamp=stamp):
+                self.assertEqual(a.retry_delay(response(429, **{"Retry-After": f"15, {stamp}, 30"})), 40)
         self.get.side_effect = [response(404), repeated_header(429, "Retry-After", "15", date, "invalid"),
                                 response(429, **{"Retry-After": date + ", 30"}), response(404)]
         fetch = a.AlbaniaFetcher(self.now + 90)
@@ -552,6 +563,12 @@ class RateLimits(unittest.TestCase):
     def test_late_challenge_marker_stops_before_retry(self):
         body = "<style>" + " " * 10500 + '</style><form id="challenge-form">'
         self.assert_challenge_stops(response(429, body))
+
+    def test_challenge_form_id_variants_stop_before_retry(self):
+        for attr in ('id = "challenge-form"', "id= 'challenge-form'", "id=challenge-form",
+                     "ID\t=\nchallenge-form", "id ='challenge-form'"):
+            with self.subTest(attr=attr):
+                self.assert_challenge_stops(response(429, f'<form {attr} action="/verify"></form>'))
 
     def test_header_only_challenge_stops_before_retry_or_robots_parse(self):
         for status in (429, 503, 200):
