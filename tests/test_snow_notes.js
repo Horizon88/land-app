@@ -90,6 +90,42 @@ test('a malformed pin does not throw and a long label is kept', () => {
   assert.equal(rec.note, note);
 });
 
+test('a room name of constructor does not count as a previous room', () => {
+  const rooms = api.snowCleanRecord({id: 'MP-01', u: 'u1', note: 'draft', pins: [], ts: 4, rooms: {}}).rooms;
+  assert.equal(Object.prototype.hasOwnProperty.call(rooms, 'constructor'), false);
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'draft', pins: [], ts: 4, rooms: {}}};
+  const out = api.snowReconcileNotes(local, {}, 'constructor');
+  assert.equal(out.notes['MP-01'].note, 'draft');
+  assert.equal(out.notes['MP-01'].deleted, undefined);
+});
+
+test('an unacknowledged note survives a rollback snapshot', () => {
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'first note', pins: [], ts: 8, rooms: {}}};
+  const out = api.snowReconcileNotes(local, {}, 'A', {'MP-01': {ts: 8}});
+  assert.equal(out.notes['MP-01'].note, 'first note');
+  assert.equal(out.notes['MP-01'].deleted, undefined);
+  assert.equal(out.writes[0].note, 'first note');
+});
+
+test('missing pin ids are derived from the pin itself, not its position', () => {
+  const loaded = api.snowLoadNotes({'MP-01': {id: 'MP-01', u: 'u1', note: '', pins: [
+    {slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
+    {slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
+  ], ts: 1}});
+  const ids = loaded['MP-01'].pins.map(p => p.id);
+  assert.notEqual(ids[0], ids[1]);
+  assert.match(ids[0], /0\.2/);
+  assert.match(ids[1], /0\.8/);
+});
+
+test('reconnect flushes note writes after the applying flag is cleared', () => {
+  const fn = html.slice(html.indexOf('function reconcileSnowNotes'), html.indexOf('function snowRefreshNoteFields'));
+  assert.match(fn, /finally\{ syncApplying=false; \}/);
+  assert.ok(fn.indexOf('finally{ syncApplying=false; }') < fn.indexOf('snowNoteSyncPush'));
+  assert.match(html, /next\.pins\.findIndex\(p=>p\.id===pinId\)/);
+  assert.match(html, /if\(snowPhotoFull\)\{ snowPhotoFull=false; applySnowZoom\(\); const fullBtn=document\.getElementById\('snowFull'\)/);
+});
+
 test('a pin edit is rejected when that pin id is gone', () => {
   const pins = [
     {id: 'a', slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
