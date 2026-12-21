@@ -19,8 +19,9 @@ Fixes the error classes found in the Aug-2026 audit:
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
-     for price on purpose and must survive a clean. Owner picks and private
-     islands from PIO or Vladi may have an explicit POA flag and no USD price.
+     for price on purpose and must survive a clean. Explicit POA rows may omit
+     USD for owner picks, PIO, Vladi and Cook Islands listings from the
+     dedicated scraper's Cook Islands Real Estate and Bayleys feeds.
   8. Owner picks (data/owner_picks.json): each row whose URL is missing from
      the inventory is restored until its restore_until date.
 
@@ -147,7 +148,9 @@ for r in d:
     is_poi = r.get('tp') == 'abandoned_ski' or rb.startswith('closed-ski') or rb.startswith('src:snowrecon')
     # Only explicit POA listings from these sources may omit the asking price.
     is_poa = (r.get('poa') is True and r.get('usd') is None
-              and (r.get('owner_pick') is True or src(r) in ('src:pio', 'src:vladi')))
+              and (r.get('owner_pick') is True or src(r) in ('src:pio', 'src:vladi')
+                   or (r.get('cf') == 'Cook Islands' and src(r) in (
+                       'src:cookislands-cire', 'src:cookislands-bayleys'))))
     if usd < 1000 and not (is_poi or is_poa):
         dropped['no_or_junk_price'] += 1
         continue
