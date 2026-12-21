@@ -2,6 +2,7 @@
 
 Run: cd scripts && python3 check_shards.py
 """
+import hashlib
 import json
 import os
 import re
@@ -17,6 +18,7 @@ import migrate_to_shards
 import rank_listings as rk
 import shards
 from listings_update import edit_listings
+from scrape_budget import RunDeadline
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ("src:fazwaz-southth", "src:propertyhub-th", "src:suumo+ski", "src:snowrecon", "")
@@ -298,6 +300,62 @@ class BackwardCompat(Tmp):
         with self.assertRaises(shards.StaleInventory):
             self.store.sync()
         self.assertEqual(self.store.read_parts(self.store.manifest()), [italy, added, japan])
+
+    def test_first_country_publish_interrupted_before_mirror_replace(self):
+        italy, japan, added = row(1, "Italy"), row(2, "Japan"), row(3, "Italy")
+        self.store.legacy.write_text(json.dumps([italy, japan]))
+        self.store.dir.mkdir()  # country-scoped store, no manifest or mirror state yet
+        replace = os.replace
+
+        def interrupt(src, dst):
+            if dst == self.store.legacy:
+                raise RunDeadline("deadline")
+            replace(src, dst)
+
+        with patch("subprocess.run"), patch.object(os, "replace", side_effect=interrupt), \
+                self.assertRaises(RunDeadline):
+            with edit_listings(self.store.legacy, {"Italy"}) as rows:
+                rows.append(added)
+        self.assertEqual(self.store.read_parts(self.store.manifest()), [italy, added, japan])
+        self.assertEqual(json.loads(self.store.legacy.read_bytes()), [italy, japan])
+        self.store.legacy.write_text(json.dumps([italy, dict(japan, usd=123)]))
+        self.bump(self.store.legacy)
+        with self.assertRaises(shards.StaleInventory):
+            self.store.sync()
+        self.assertEqual(self.store.read_parts(self.store.manifest()), [italy, added, japan])
+
+    def test_matching_mirror_recovers_after_state_write_failure(self):
+        for countries in (None, {"Italy"}):
+            with self.subTest(countries=countries):
+                self.store.save([row(1, "Italy")])
+                updated = [row(2, "Italy")]
+                with patch.object(self.store, "_record_mirror", side_effect=OSError("disk full")), \
+                        self.assertRaises(OSError):
+                    self.store.save(updated, countries)
+                self.assertEqual(json.loads(self.store.legacy.read_bytes()), updated)
+                self.bump(self.store.legacy)
+                with patch.object(self.store, "_write_state", side_effect=OSError("still full")):
+                    self.assertEqual(self.store.load({"Italy"}), updated)
+                    self.assertFalse(self.store._mirror_current())
+                self.assertFalse(self.store.sync())
+                self.assertTrue(self.store._mirror_current())
+                before = self.store.fingerprint()
+                self.assertEqual(self.store.load(), updated)
+                self.assertEqual(self.store.materialize(), 1)
+                self.assertEqual(self.store.fingerprint(), before)
+
+    def test_empty_part_cannot_publish_a_trailing_comma(self):
+        manifest = self.store.save([row(1, "Italy"), row(2, "Japan")])
+        data = b"[]"
+        path = "shards/japan." + hashlib.sha256(data).hexdigest() + ".json"
+        (self.docs / path).write_bytes(data)
+        manifest["shards"][1].update(path=path, bytes=len(data))
+        manifest.update(shards._summary(manifest["shards"]))
+        self.store.manifest_path.write_text(json.dumps(manifest))
+        before = self.store.legacy.read_bytes()
+        with self.assertRaisesRegex(ValueError, "invalid shard array"):
+            self.store.save([row(3, "Italy")], {"Italy"})
+        self.assertEqual(self.store.legacy.read_bytes(), before)
 
     def test_partial_mirror_staging_failure_keeps_previous_publication(self):
         original = [row(1, "Italy"), row(2, "Japan")]
