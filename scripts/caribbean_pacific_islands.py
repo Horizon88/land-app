@@ -56,7 +56,7 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    saved_listing_ids, sitemap, text)
+                                    saved_listing_ids, sitemap, status_text, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -64,7 +64,7 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   saved_listing_ids, sitemap, text)
+                                   saved_listing_ids, sitemap, status_text, text)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -332,7 +332,8 @@ GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale 
 
 
 def gone(status, titles=()):
-    return not for_sale(status, titles) or any(GONE.search(s or "") for s in status)
+    labels = [status_text(s) for s in status]
+    return not for_sale(labels, titles) or any(GONE.search(s) for s in labels)
 
 # Portal parsers. Each portal has <key>_urls(f) -> [(url, lastmod or None)] and <key>_page(soup, url) -> a raw
 # listing dict (u, id, title, kind, status, price, beds, living_m2, plot_m2, town, region, lat, lon, imgs, desc;
@@ -1117,7 +1118,7 @@ def ghg_urls(f, withdrawn=None):
                 partial = True
                 continue
             status = _terms(rec, "property_status")
-            if gone([s.replace("-", " ") for s in status + _terms(rec, "property_label")]):
+            if gone(status + _terms(rec, "property_label")):
                 if withdrawn is not None:
                     withdrawn[u] = str(rec["id"])
                 continue
@@ -1134,20 +1135,23 @@ def ghg_urls(f, withdrawn=None):
     raise CutShort(list(out.items()), f"more than {GHG_PAGES} REST pages")
 
 
-def ghg_page(soup, url):
+def ghg_page(soup, url, final_url=None):
     rec = GHG_RECORDS.get(url)
     body = soup.find("body")
     if not rec or not body or "single-property" not in (body.get("class") or []): return "not a listing"
     post = re.search(r"\bpostid-(\d+)\b", " ".join(body["class"]))
     if post and rec.get("id") is not None and post[1] != str(rec["id"]):
         return "not a listing"
+    # Only a matching WordPress post ID can establish identity across slugs.
+    if not post and ((final_url and final_url != url) or not detail_matches(soup, url, None, ())):
+        return "conflicting identity"
     countries = set(_terms(rec, "property_country"))
     if len(countries) > 1: return "conflicting country"
     if "saint-lucia" not in countries: return "other country"
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
     title = html.unescape((rec.get("title") or {}).get("rendered") or "").strip()
     status = _terms(rec, "property_status") + _terms(rec, "property_label")
-    if gone([s.replace("-", " ") for s in status], (title,)): return "not for sale"
+    if gone(status, (title,)): return "not for sale"
     if "for-sale" not in _terms(rec, "property_status"): return "unknown offer"
     types = set(_terms(rec, "property_type"))
     # Commercial land only counts as land when the agency also files it as residential or agricultural.
@@ -1491,7 +1495,8 @@ def dedupe(rows):
     return kept, dropped
 
 # ---------------------------------------------------------------- crawl
-REMOVALS = {"gone (404)", "not for sale", "commercial", "other country"}
+DETAIL_REMOVALS = {"not for sale", "commercial", "other country"}
+REMOVALS = DETAIL_REMOVALS | {"gone (404)"}
 
 
 def due(entry, lastmod, today):
@@ -1514,7 +1519,7 @@ def reconcile_paradise(urls, cache, status):
     # only explicit withdrawals can retire old inventory until we resolve it.
     for u in listed:
         e = cache.get(u, {})
-        if not e.get("c", {}).get("id") and e.get("why") not in REMOVALS:
+        if not (e.get("c", {}).get("id") or e.get("source_id")):
             status["listed"] = None
             break
     for u, e in cache.items():
@@ -1546,9 +1551,11 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
     known = {u: str(e["c"]["id"]) for u, e in cache.items() if e.get("c", {}).get("id")}
     conflicts = set()
     for u, ref in (saved_ids or {}).items():
-        if known.setdefault(u, str(ref)) != str(ref):
+        if u in known and known[u] != str(ref):
             conflicts.add(u)
             status["listed"] = None
+        # The shard still owns the history even if the cache has the next occupant.
+        known[u] = str(ref)
     active = {str(GHG_RECORDS[u]["id"]): u for u, _ in urls}
     rest_ids = {str(rec["id"]) for rec in GHG_RECORDS.values()}
     sold = set(withdrawn.values()) - rest_ids
@@ -1558,24 +1565,28 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
             status["listed"] = None
             continue
         status["removed"].add(u)
+    # Only verified detail withdrawals can follow an ID across slugs.
+    sold.update(ref for ref, u in active.items() if cache.get(u, {}).get("source_id") == ref)
+    status["withdrawn_ids"] = sold
     for old, ref in known.items():
+        new = active.get(ref)
+        if new == old:
+            continue
+        replacement = cache.get(new, {})
+        # REST may lead the detail page. Retry even if the old URL was reused.
+        if replacement.get("why") == "gone (404)":
+            replacement["why"] = "missing replacement"
         if old in conflicts or (old in GHG_RECORDS and str(GHG_RECORDS[old]["id"]) != ref):
             continue
         if ref in sold:
             status["removed"].add(old)
             continue
-        new = active.get(ref)
-        if not new or new == old:
+        if not new:
             continue
-        replacement = cache.get(new, {})
         if replacement.get("c", {}).get("id") == ref:
             cache.pop(old, None)
-        else:
-            if status["listed"] is not None:
-                status["listed"].add(old)
-            if replacement.get("why") == "gone (404)":
-                # The REST link can change before the new detail goes live. Allow a retry.
-                replacement["why"] = "missing replacement"
+        elif status["listed"] is not None:
+            status["listed"].add(old)
     for u in status["removed"]:
         cache.pop(u, None)
     # If the new occupant was fetched first, keep it cached until the previous
@@ -1634,9 +1645,14 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     rep["enumerated"] = len(urls)
     rank = {u: due(cache[u], lm, today) if u in cache else -1 for u, lm in urls}    # new URLs first
     if key == "ghg-lc":
-        for u, _ in urls:
-            ref = cache.get(u, {}).get("c", {}).get("id")
-            if ref and str(ref) != str(GHG_RECORDS[u]["id"]):
+        for u, lm in urls:
+            e = cache.get(u, {})
+            ref = str(GHG_RECORDS[u]["id"])
+            if e.get("why") in DETAIL_REMOVALS and (e.get("source_id") != ref or e.get("lm") != lm):
+                # Recheck legacy negatives and withdrawals for a different REST record.
+                del cache[u]
+                rank[u] = -1
+            elif "c" in e and str(e["c"].get("id")) != ref:
                 rank[u] = -1  # A different property can reuse an unchanged URL and lastmod.
     # Rotate unsuccessful attempts behind other due pages, even with a one-page budget.
     order = sorted((u for u in rank if rank[u]), key=lambda u: (cache.get(u, {}).get("attempt", 0), rank[u]))
@@ -1671,6 +1687,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
                 fields = paradise_fields(soup)
                 raw = page_fn(soup, u, expected=expected, fields=fields)
+            elif key == "ghg-lc":
+                raw = page_fn(soup, u, final_url=getattr(f, "final_url", u))
             else:
                 raw = page_fn(soup, u)
             c = finalize(raw.get("cf") or url_country(key, u), raw) if isinstance(raw, dict) else raw
@@ -1685,6 +1703,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 cache[u].update(entry(lm, today, c))
             continue
         cache[u] = entry(lm, today, c)
+        if key == "ghg-lc" and isinstance(c, str) and c in DETAIL_REMOVALS:
+            cache[u]["source_id"] = str(GHG_RECORDS[u]["id"])
         if key == "paradise-lc" and soup is not None:
             cache[u]["verified_ns"] = verified_ns
             if isinstance(c, str):

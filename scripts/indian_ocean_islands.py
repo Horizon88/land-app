@@ -59,13 +59,13 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    norm, saved_listing_ids, sitemap, text, title_without_sale_terms)
+                                    for_sale, norm, saved_listing_ids, sitemap, status_text, text, title_without_sale_terms)
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   norm, saved_listing_ids, sitemap, text, title_without_sale_terms)
+                                   for_sale, norm, saved_listing_ids, sitemap, status_text, text, title_without_sale_terms)
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
 
@@ -565,6 +565,11 @@ def seeff_stored_ref(url, value):
     return None if ad and value == ad[1] else value
 
 
+def unavailable(status, title):
+    label = status_text(status)
+    return not for_sale((label,)) or SOLD.search(label) or SOLD.search(title_without_sale_terms(title))
+
+
 def seeff_page(soup, url, card=None, expected=()):
     body = soup.find("body")
     if not body or "single-property" not in (body.get("class") or []):
@@ -582,7 +587,7 @@ def seeff_page(soup, url, card=None, expected=()):
     availability = str(offer.get("availability") or "").rsplit("/", 1)[-1] if isinstance(offer, dict) else ""
     if (availability in {"OutOfStock", "SoldOut", "Discontinued"}
             or (box and (box.select_one(".per-month") or re.search(r"(?:per\s+|/\s*)(?:month|week|night)", text(box), re.I)))
-            or SOLD.search(tags) or SOLD.search(title_without_sale_terms(title))):
+            or unavailable(tags, title)):
         return "not for sale"
     # InStock applies to rentals too. Only the visible price distinguishes a monthly rate.
     visible = text(box.select_one("#originalpricevalue")) if box else ""
@@ -665,8 +670,7 @@ def pg_page(soup, url, card=None):
         return "not a listing"
     title = text(h1)
     badges = " ".join(text(li) for li in soup.select("li.badge"))
-    if (SOLD.search(badges) or SOLD.search(title_without_sale_terms(title))
-            or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I)):
+    if unavailable(badges, title) or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I):
         return "not for sale"
     if tag.split(" - ", 1)[0] != "Property for Sale":
         return "unknown offer"

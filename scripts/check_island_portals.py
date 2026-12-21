@@ -377,6 +377,53 @@ class Paradise(unittest.TestCase):
 
 
 class StLuciaCrawl(unittest.TestCase):
+    def test_ghg_sold_title_at_new_slug_withdraws_rest_id(self):
+        key, held = "ghg-lc", ghg(GHG_LOT)
+        house, lot = records()[:2]
+        lot["link"] = GHG_LOT.rstrip("/") + "-new/"
+        lot["title"]["rendered"] = "SOLD - " + lot["title"]["rendered"]
+        house["link"] = GHG_LOT
+        for reused in (False, True):
+            with self.subTest(reused=reused):
+                f = ghg_site([house, lot] if reused else [lot])
+                _, rows, cache = refresh(key, f, [held], budget=2)
+                self.assertEqual(cache[lot["link"]]["why"], "not for sale")
+                self.assertEqual(cache[lot["link"]]["source_id"], "24125")
+                self.assertEqual([r["source_id"] for r in rows], ["23035"] if reused else [])
+                self.assertEqual(GHG_LOT in cache, reused)
+                _, rows, _ = run_refresh(c, key, f, rows, {key: cache}, 2, runs=2)
+                self.assertEqual([r["source_id"] for r in rows], ["23035"] if reused else [])
+
+    def test_ghg_rechecks_unattributed_or_reused_withdrawal(self):
+        key, lot = "ghg-lc", records()[1]
+        for ref in (None, "23035"):
+            with self.subTest(ref=ref):
+                negative = c.entry(lot["modified"], TODAY, "not for sale")
+                if ref:
+                    negative["source_id"] = ref
+                f = ghg_site([lot])
+                _, rows, _ = run_refresh(c, key, f, [], {key: {GHG_LOT: negative}}, 1)
+                self.assertEqual(f.fetched, [c.GHG_API + "1", GHG_LOT])
+                self.assertEqual([r["source_id"] for r in rows], ["24125"])
+
+    def test_ghg_reused_url_retries_missing_replacement_without_rest_change(self):
+        key, lot = "ghg-lc", ghg(GHG_LOT)
+        house, moved = records()[:2]
+        house["link"], moved["link"] = GHG_LOT, GHG_LOT.rstrip("/") + "-new/"
+        rows = [dict(c.to_row(key, lot, "2025-12-01"), r=88)]
+        cache = {key: {GHG_LOT: c.entry(house["modified"], TODAY, lot)}}
+        f = ghg_site([house, moved])
+        del f.pages[moved["link"]]
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 2)
+        self.assertEqual([(r["source_id"], r["r"]) for r in rows], [("24125", 88)])
+        self.assertEqual(cache[key][GHG_LOT]["c"]["id"], "23035")
+        f = ghg_site([house, moved])
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 2, runs=3)
+        self.assertEqual(f.fetched, [c.GHG_API + "1", moved["link"], c.GHG_API + "1", c.GHG_API + "1"])
+        self.assertEqual({r["source_id"]: (r["u"], r["r"], r["first_seen"]) for r in rows},
+                         {"24125": (moved["link"], 88, "2025-12-01"),
+                          "23035": (GHG_LOT, 50, c.datetime.date.today().isoformat())})
+
     def test_ghg_partial_index_keeps_displaced_id_until_resolved(self):
         key, lot = "ghg-lc", ghg(GHG_LOT)
         house, moved = records()[:2]
@@ -415,7 +462,7 @@ class StLuciaCrawl(unittest.TestCase):
         key, new = "paradise-lc", PP_LAND + "-new"
         land = paradise("pp_land.html", PP_LAND)
         today = c.datetime.date.today().isoformat()
-        for budget, detail in ((1, c.requests.ConnectionError()), (0, None), (1, b"<h1>Maintenance</h1>")):
+        for budget, detail in ((1, c.requests.ConnectionError()), (0, None), (1, b"<h1>Maintenance</h1>"), (1, None)):
             with self.subTest(budget=budget, detail=detail):
                 rows = [dict(c.to_row(key, land, "2025-12-01"), r=88)]
                 cache = {key: {PP_LAND: c.entry(None, today, land)}}
@@ -423,6 +470,9 @@ class StLuciaCrawl(unittest.TestCase):
                 _, rows, cache = run_refresh(c, key, f, rows, cache, budget)
                 self.assertEqual([r["u"] for r in rows], [PP_LAND])
                 self.assertEqual(cache[key][PP_LAND]["c"]["id"], "956")
+                if budget and detail is None:
+                    self.assertEqual(cache[key][new]["why"], "gone (404)")
+                    cache[key][new]["at"] = "2025-12-01"
                 f.pages[new] = raw("pp_land.html").replace(PP_LAND.encode(), new.encode())
                 _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
                 self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
@@ -850,6 +900,27 @@ class RealFetcher(unittest.TestCase):
         f.s.get = Mock(side_effect=lambda url, **kw: self.response(*next(seq)))
         return f
 
+    def test_ghg_missing_post_id_cannot_mix_details_across_urls(self):
+        house = raw("ghg_house.html").replace(b"postid-23035", b"")
+        for redirect, og_url in ((True, GHG_HOUSE), (True, GHG_LOT), (False, GHG_HOUSE), (False, GHG_LOT)):
+            with self.subTest(redirect=redirect, og_url=og_url), patch("time.sleep"):
+                f = Fetcher()
+                responses = [self.response(200, b"User-agent: *\nAllow: /\n"),
+                             self.response(200, json.dumps([records()[1]]).encode())]
+                if redirect:
+                    hop = self.response(302)
+                    hop.is_redirect, hop.headers = True, {"Location": GHG_HOUSE}
+                    responses.append(hop)
+                responses.append(self.response(200, house.replace(GHG_HOUSE.encode(), og_url.encode())))
+                f.s.get = Mock(side_effect=responses)
+                _, rows, cache = refresh("ghg-lc", f, [])
+                self.assertEqual(f.final_url, GHG_HOUSE if redirect else GHG_LOT)
+                if redirect or og_url != GHG_LOT:
+                    self.assertEqual([r["source_id"] for r in rows], [])
+                    self.assertNotIn("c", cache[GHG_LOT])
+                else:
+                    self.assertEqual([r["source_id"] for r in rows], ["24125"])
+
     def test_redirected_first_page_cannot_prune_skipped_listings(self):
         for key, target, body, held in (
                 ("paradise-lc", c.PP_INDEX + "?page=2", paradise_index(PP_HOUSE),
@@ -1097,6 +1168,23 @@ class PamGolding(unittest.TestCase):
         self.assertEqual(io_.pg_urls(Pages({io_.PG_MAP: xml.encode()})), [(PG_LAND, "2026-12-11", None)])
         self.assertRaises(ValueError, io_.pg_urls, Pages({}))
         self.assertRaises(ValueError, io_.pg_urls, Pages({io_.PG_MAP: b"<html>oops</html>"}))
+
+
+class StatusLabels(unittest.TestCase):
+    def test_explicit_status_blocks_publication(self):
+        xml = f"<urlset><url><loc>{PG_VILLA}</loc></url></urlset>".encode()
+        for key, url, name, marker, site in (
+                ("paradise-lc", PP_LAND, "pp_land.html", b"Active", paradise_site),
+                ("seeff", SEEFF, "seeff_land.html", b"Just Listed", seeff_site),
+                ("pamgolding", PG_VILLA, "pg_villa.html", b"Accessible to foreigners",
+                 lambda page: Pages({io_.PG_MAP: xml, PG_VILLA: page}))):
+            for label in ("Off-Market", "Off_Market", "Under–Contract", "For Lease", "Furnished rental"):
+                with self.subTest(key=key, label=label):
+                    self.assertIn(marker, raw(name))
+                    page = raw(name).replace(marker, label.encode())
+                    _, rows, cache = refresh(key, site(page), [])
+                    self.assertEqual([r["u"] for r in rows], [])
+                    self.assertEqual(cache[url]["why"], "not for sale")
 
 
 class MauritiusCrawl(unittest.TestCase):

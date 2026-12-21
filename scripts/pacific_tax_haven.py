@@ -279,6 +279,11 @@ def title_without_sale_terms(title):
     return SALE_TERMS.sub(" ", title or "")
 
 
+def status_text(label):
+    """Normalize separators in status labels without changing titles or price units like /month."""
+    return re.sub(r"[\s_\u2010-\u2015\u2212-]+", " ", label or "").strip()
+
+
 def for_sale(status=(), titles=()):
     """False for rentals and sold / under-contract listings. Status / type fields are matched broadly, titles
     only on explicit phrases; descriptions are never checked ('sold unfurnished' is fine there)."""
