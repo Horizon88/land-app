@@ -78,7 +78,8 @@ UNAVAILABLE = re.compile(
     rf"{SUBJECT} has (?:already |now )?been sold\b|"
     rf"(?:{SUBJECT} (?:is |has been )?(?:now |already )?|"
     r"(?:^|[.!?]\s+)(?:status\s*:\s*)?)"
-    r"(?:sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
+    r"(?:(?:available )?(?:for (?:rent|lease)|rental)(?: only|[,;: ]+not for sale)|"
+    r"sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
     r"(?:for sale|available(?! for (?:rent|lease))|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
     r"(?:pending|offer (?:(?:has been|was|is) )?accepted|sale (?:completed|cancelled|canceled|closed)|"
@@ -88,14 +89,20 @@ PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 # unsupported units can all contradict an otherwise valid decimal acreage.
 AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
                        r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
-FRACTION = (r"(?:\b(?:half|halves|thirds?|quarters?)\b|\b\d+\s*/\s*\d+|[¼½¾⅐-⅞]|"
+# Require a price cue so zoning density ("two homes per acre") is harmless.
+UNIT_ASK = re.compile(rf"(?:\bprice(?: is)?|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
+                      rf"\s*(?:per\s+|/)\s*{AREA_UNIT.pattern}", re.I)
+FRACTION = (r"(?:\b(?:(?:one|two|three|four|five|six|seven|eight|nine)[- ])?"
+            r"(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|"
+            r"ninths?|tenths?|elevenths?|twelfths?|sixteenths?|thirty[- ]seconds?)\b|"
+            r"\b\d+\s*/\s*\d+(?:st|nd|rd|th)?|[¼½¾⅐-⅞]|"
             r"(?<![\w.])\d{1,2}(?:\.\d+)?\s*%)")
 # Allow short noun phrases like "this 4-acre residential lot" without
 # crossing a sentence or treating a percentage of the price as a share.
 PORTION = (rf"(?:{FRACTION}|\b(?:part|portion|section|share)) of (?:the |this |an? )?"
            r"(?:(?!(?:price|deposit|payment|cost|value)\b)[\w-]+(?:\.\d+[\w-]*)? ){0,5}")
 HOME_PORTION = rf"{PORTION}{HOME}\b"
-SALE_TERMS = r"(?:(?:is|will be) )?(?:being )?(?:for sale|sold|offered|available)\b"
+SALE_TERMS = r"(?:(?:is|are|will be) )?(?:being )?(?:for sale|sold|offered|available)\b"
 SHARE_OFFER = re.compile(rf"(?:^|[.!?,;:] |\bonly ){FRACTION}[\s-]+{SALE_TERMS}|"
                          rf"\b(?:selling|offering|sale of) (?:only )?{FRACTION}(?=[.!?,;:]|$)", re.I)
 FRACTIONAL_INTEREST = re.compile(
@@ -135,9 +142,12 @@ LOT_MEASURE = re.compile(
     rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
 # An explicit contradiction can occur in running prose. Keep the stricter
 # sentence boundaries above for inferring an otherwise missing size.
+LOT_SUBJECT = rf"(?:{PARCEL}|land|site)"
+OFFERED_AREA = re.compile(rf"(?:\b(?:selling|offering|sale of) (?:only )?({MEASUREMENT})|"
+                          rf"\b({MEASUREMENT})(?: of (?:the )?land)? (?={SALE_TERMS}))", re.I)
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) )"
-                       rf"(?:{PARCEL} (?:measures|comprises) |"
-                       rf"(?:{PARCEL} is|(?:house|home|villa) sits on) (?={MEASUREMENT}))", re.I)
+                       rf"(?:{LOT_SUBJECT} (?:measures|comprises) |"
+                       rf"(?:{LOT_SUBJECT} is|(?:house|home|villa) sits on) (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\bthis {SIZED_PARCEL}", re.I)
 
 
@@ -178,6 +188,9 @@ def lot_agrees(lot, desc):
             return False
         return not ALTERNATIVE_SIZE.match(desc, (equivalent or value).end())
 
+    for offer in OFFERED_AREA.finditer(desc):
+        if not agrees(CLAIM_VALUE.match(desc, offer.start(1) if offer[1] else offer.start(2))):
+            return False
     for label in LOT_LABEL.finditer(desc):
         if re.search(r"\b(?:adjoining|adjacent|nearby|neighbou?ring) $", desc[:label.start()], re.I):
             continue
@@ -224,7 +237,7 @@ def sale_title(title):
     title = re.sub(r"[\s-]+", " ", DASHES.sub("-", title or "")).strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not FRACTIONAL_INTEREST.search(title) and not PARTIAL_LOT.search(title)
-            and not COMMERCIAL_TITLE.search(title))
+            and not UNIT_ASK.search(normalize_square_units(title)) and not COMMERCIAL_TITLE.search(title))
 
 
 def description(node):
@@ -267,11 +280,13 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     # invalidates either source of lot size, even a structured field.
     body = DASHES.sub("-", desc)
     offer = " ".join(body.split())
-    if FRACTIONAL_INTEREST.search(offer):
+    if FRACTIONAL_INTEREST.search(offer) or UNIT_ASK.search(normalize_square_units(offer)):
         return None
     # A block can start a new announcement or continue the previous sentence.
     for prose in {offer, body.replace("\n", ". ")}:
-        if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", prose)):
+        # Preserve a status separator after SOLD before folding hyphenated words.
+        status = re.sub(r"\bsold\s*-", "sold:", prose, flags=re.I)
+        if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status)):
             return None
     if lot and (PARTIAL_LOT.search(offer) or not lot_agrees(lot, offer)):
         lot = None

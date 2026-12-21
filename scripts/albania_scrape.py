@@ -353,6 +353,7 @@ def retry_delay(response):
 
 
 class AlbaniaFetcher(TimedFetcher):
+    rate_limit_prefix = C21 + "/properties?"
     c21_paused = False
 
     def _wait(self, host, gap):
@@ -361,7 +362,7 @@ class AlbaniaFetcher(TimedFetcher):
         super()._wait(host, gap)
 
     def _get(self, url, host):
-        if not url.startswith(C21 + "/properties?"):
+        if not url.startswith(self.rate_limit_prefix):
             return super()._get(url, host)
         for attempt in range(C21_RETRIES + 1):
             try:

@@ -15,7 +15,7 @@ Fixes the error classes found in the Aug-2026 audit:
      land size) — produces garbage $/m² (e.g. villa price ÷ 607 m² default).
      Marked area_est=true and upm nulled so they can't pollute comps/sorts.
   5. upm recomputed from usd/m2 everywhere else (293 rows were inconsistent)
-  6. ac uses plot_m2 for houses, villas and Bermuda/Barbados units, m2 otherwise
+  6. ac uses plot_m2 for houses, villas and supported island apartments, m2 otherwise
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored

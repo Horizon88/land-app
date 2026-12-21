@@ -55,10 +55,11 @@ import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedat
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections import Counter
+from email.message import Message
 from urllib.parse import urljoin, urlparse, urlsplit
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, ParserRejectedMarkup, UnicodeDammit
 from urllib3.exceptions import HTTPError as Urllib3Error
 from urllib3.util import Retry
 
@@ -358,10 +359,10 @@ DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 HONORIFIC = r"(?:mr|mrs|ms|dr|prof|sr|jr)\."
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"(?:(?<!\d)(?:1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*\d{3}[\s.-]*|"
-                     r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact)\b[\s:.-]*"
+                     r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b[\s:.-]*"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
-                     rf"(?:(?:{HONORIFIC}|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
+                     rf"(?:(?:{HONORIFIC}|[^\W\d_]\.|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
                      r"\(?\s*\d{3,4}\)?[\s.-]?|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
                      r"\d{4}(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
@@ -671,17 +672,17 @@ def candidate(cf, **c):
 class Blocked(Exception): pass
 class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumeration it skips the source
 
-class RateLimited(Blocked):
-    """A non-challenge 429. Hosts remain blocked unless a source handles it inside _get."""
-    def __init__(self, url, response):
-        super().__init__(f"HTTP 429 on {url}")
-        self.response = response
-
 class _RequestDeadline(Exception):
     """Interrupt urllib3 without its OSError handling wrapping requests.Timeout as a protocol error."""
 
 class _CallerAlarm(BaseException):
     """Carry cancellation through HTTP error translation and retry handling."""
+
+class RateLimited(Blocked):
+    """A non-challenge 429. Hosts remain blocked unless a source handles it inside _get."""
+    def __init__(self, url, response):
+        super().__init__(f"HTTP 429 on {url}")
+        self.response = response
 
 class CutShort(Exception):
     """Enumeration stopped before a genuine end of results: the URLs found so far are usable, but the list
@@ -690,15 +691,56 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attention required|access denied|verify you are human)|"
-                       r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
 CHALLENGE_LIMIT = 10000
+CHALLENGE_TITLE = re.compile(r"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|verify\s+you\s+are\s+human", re.I)
+CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
+# Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
+# Keep the leading boundary for unquoted IDs.
+CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
+                       r"attention required! \| cloudflare|"
+                       rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
 
-def _header_block(response):
-    if response.headers.get("cf-mitigated", "").strip().lower() == "challenge":
+def _has_challenge_body(body):
+    if CHALLENGE.search(body):
+        return True
+    if "<" not in body:
+        return False
+    page = BeautifulSoup(body, "html.parser")
+    for title in page.find_all("title"):
+        if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
+            return True
+    return any(CHALLENGE_ID_PREFIX.match(tag["id"]) for tag in page.find_all(id=True))
+
+def _header_block(response, *, inspect_429=False):
+    # Requests joins repeated fields with commas.
+    if any(value.strip().lower() == "challenge" for value in response.headers.get("CF-Mitigated", "").split(",")):
         return f"challenge page (HTTP {response.status_code})"
-    if response.status_code in (403, 429):
+    if response.status_code == 403 or (response.status_code == 429 and not inspect_429):
         return f"HTTP {response.status_code}"
+
+def _body_challenge(response):
+    # A 429 must be clear of challenge markers before it can be retried.
+    body = response.text
+    if response.status_code != 429:
+        return CHALLENGE.search(body[:CHALLENGE_LIMIT]) is not None
+    if not body:
+        return False
+    try:
+        if _has_challenge_body(body):
+            return True
+        # Requests defaults HTML to Latin-1. Check the BOM or document encoding
+        # independently, then the HTTP charset or UTF-8 in case detection was misled.
+        detected = UnicodeDammit(response.content, is_html=True).unicode_markup
+        if detected is None:
+            raise Blocked("Cannot decode HTTP 429 markup for a challenge")
+        if detected != body and _has_challenge_body(detected):
+            return True
+        headers = Message()
+        headers["Content-Type"] = response.headers.get("Content-Type", "")
+        fallback = response.content.decode(headers.get_content_charset() or "utf-8", errors="replace")
+        return fallback not in (body, detected) and _has_challenge_body(fallback)
+    except (ParserRejectedMarkup, LookupError, ValueError) as exc:
+        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
 
 def _body_chunks(response):
     # Stay on the same decoder through EOF. Switching from read1 to Requests'
@@ -732,7 +774,7 @@ def _read_body(response):
         # rescanning the whole page for every byte on older urllib3.
         start = max(0, len(body) - 64)
         tag = body.rfind(b"<")
-        if tag >= 0 and body[tag:tag + 7].lower() == b"<title>":
+        if tag >= 0 and body[tag:tag + 6].lower() == b"<title":
             start = min(start, tag)
         body.extend(chunk)
         if CHALLENGE.search(body[start:CHALLENGE_LIMIT].decode("utf-8", "replace")):
@@ -834,6 +876,9 @@ class _CrawlSession(requests.Session):
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
     Once a host blocks (or its robots.txt can't be read) every later request to it raises Blocked unsent."""
+    # Only sources with explicit backoff may inspect a 429 for a possible retry.
+    rate_limit_prefix = None
+
     def __init__(self, timeout=TIMEOUT, *, deadline=None):
         self.s = _CrawlSession()
         self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
@@ -862,25 +907,37 @@ class Fetcher:
     def _prepare(self, url):
         return self.s.prepare_request(requests.Request("GET", url))
 
+    def _listing_block(self, response, url):
+        inspect = self.rate_limit_prefix is not None and url.startswith(self.rate_limit_prefix)
+        return _header_block(response, inspect_429=inspect)
+
     def _read(self, request, timeout):
         # Return block headers immediately. Waiting for a denial body can
         # turn it into a retryable timeout, sending more traffic to that host.
         settings = self.s.merge_environment_settings(request.url, {}, True, None, None)
         with self.s.send(request, timeout=timeout, allow_redirects=False, **settings) as response:
-            if _header_block(response):
+            if self._listing_block(response, request.url):
                 return response
             # Record the delay at header receipt, even if the body times out
             # or this was the last attempt before moving to a sibling URL.
             if (response.status_code >= 500 or response.is_redirect) and "Retry-After" in response.headers:
                 try:
                     delay = Retry().get_retry_after(response)
-                except (Urllib3Error, ValueError, OverflowError) as exc:
+                except (Urllib3Error, ValueError, TypeError, OverflowError, OSError,
+                        IndexError, UnboundLocalError) as exc:
+                    # Python 3.9's email date parser can raise the last two on malformed dates.
                     raise Blocked("invalid Retry-After") from exc
                 self.retry_at[urlsplit(request.url).netloc] = time.monotonic() + delay
             if request.path_url == "/robots.txt":
                 _read_policy(response)
             else:
-                _read_body(response)
+                try:
+                    _read_body(response)
+                except (requests.RequestException, _RequestDeadline) as exc:
+                    # A failed challenge check must never trigger a transport retry.
+                    if response.status_code == 429:
+                        raise Blocked("Cannot check HTTP 429 body for a challenge") from exc
+                    raise
             return response
 
     def _request(self, request):
@@ -964,7 +1021,7 @@ class Fetcher:
                 raise Blocked(self.blocked[host])
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
             reason = _header_block(r)
-            if not reason and CHALLENGE.search(r.text[:CHALLENGE_LIMIT]):
+            if not reason and _body_challenge(r):
                 reason = f"HTTP {r.status_code} challenge"
             # A successful representation (including 203) carries rules. Never
             # treat a partial response or an unfinished request as an empty policy.
@@ -1031,9 +1088,10 @@ class Fetcher:
                 if i == RETRIES: raise
                 continue
             self.stats[r.status_code] += 1
-            reason = _header_block(r)
+            reason = self._listing_block(r, request.url)
             if reason: raise Blocked(f"{reason} on {url}")
-            if CHALLENGE.search(r.text[:CHALLENGE_LIMIT]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if _body_challenge(r): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if r.status_code == 429: raise RateLimited(url, r)
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
