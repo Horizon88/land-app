@@ -238,30 +238,7 @@ class Store:
         mirror, manifest = _stat_key(self.legacy), _stat_key(self.manifest_path)
         if mirror is None or manifest is None or mirror[2] <= manifest[2]:
             return False   # no copy, or the shards are newer (a later save, or a git pull)
-        state = self._state()
-        if state.get("mirror") == mirror:
-            return False
-        # A crash between the two renames (or a pull) may leave an older
-        # generation on disk. Never sync edits based on that stale copy.
-        if "manifest" in state and state["manifest"] != manifest:
-            # The mirror rename may have succeeded and only its receipt failed.
-            # Recover only the exact snapshot we checked, never a concurrent edit.
-            with self.locked():
-                try:
-                    rows = json.loads(self.legacy.read_bytes())
-                except ValueError as exc:
-                    raise StaleInventory("unreadable mirror from an older manifest") from exc
-                if rows != self.read_parts(self.manifest()):
-                    raise StaleInventory("edited listings mirror belongs to an older manifest")
-                if (mirror, manifest) != (_stat_key(self.legacy), _stat_key(self.manifest_path)):
-                    raise StaleInventory("inventory changed during mirror recovery")
-                try:
-                    self._write_state(mirror, manifest)
-                except OSError as exc:
-                    # The verified inventory remains readable on a full disk.
-                    print(f"shards: could not repair {self.state_path}: {exc}", file=sys.stderr)
-                return False
-        return True
+        return self._state().get("mirror") != mirror
 
     def _mirror_current(self):
         state = self._state()
@@ -402,49 +379,16 @@ class Store:
                 _atomic_write(path, data)
             elif path.read_bytes() != data:
                 raise ValueError(f"unexpected content at immutable path: {path}")
-        encoded = (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode()
-        mirror = refresh_mirror and mirror_enabled()
-        # On first migration there is no previous receipt to identify the
-        # surviving legacy file if publication stops between the two renames.
-        # An explicit null manifest denotes that pre-migration generation.
-        if mirror and self.legacy.exists() and "manifest" not in self._state():
-            self._write_state(_stat_key(self.legacy), _stat_key(self.manifest_path))
-        if mirror and countries is not None:
-            self._publish_partial(entries, encoded)
-        else:
-            _atomic_write(self.manifest_path, encoded)
+        _atomic_write(self.manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode())
         live = {e["path"].split("/", 1)[1] for e in entries} | {"manifest.json"}
         for path in self.dir.glob("*.json"):
             if path.name not in live:
                 path.unlink()
-        if mirror and countries is None:
+        if refresh_mirror and mirror_enabled():
+            # same order as load(): country by country in manifest order
             order = dict.fromkeys(e["cf"] for e in entries)
-            self._write_mirror([r for cf in order for r in groups[cf]])
+            self._write_mirror([r for cf in order for r in groups[cf]] if not keep else None)
         return manifest
-
-    def _publish_partial(self, entries, encoded):
-        """Stage the full mirror before committing a country update under the store lock."""
-        before = _stat_key(self.manifest_path), _stat_key(self.legacy)
-        with tempfile.TemporaryDirectory(dir=self.docs, prefix=".mirror-") as scratch:
-            staged = Path(scratch) / "listings.json"
-            with staged.open("wb") as out:
-                out.write(b"[")
-                for i, entry in enumerate(entries):
-                    # Immutable parts are already JSON arrays in manifest order.
-                    # Verify each digest and reuse the encoded rows without a global parse.
-                    part = self._part_bytes(entry).strip()
-                    body = part[1:-1].strip()
-                    if not part.startswith(b"[") or not part.endswith(b"]") or not body:
-                        raise ValueError(f"invalid shard array: {entry['path']}")
-                    if i:
-                        out.write(b",")
-                    out.write(body.replace(b"\n", b""))
-                out.write(b"]")
-            if before != (_stat_key(self.manifest_path), _stat_key(self.legacy)):
-                raise StaleInventory("inventory changed while staging the mirror")
-            _atomic_write(self.manifest_path, encoded)
-            os.replace(staged, self.legacy)
-            self._record_mirror()
 
     def materialize(self):
         """Write the legacy listings.json copy from the shards and remember its stamp."""
@@ -459,14 +403,9 @@ class Store:
             if rows is None:
                 rows = self.read_parts(self.manifest())
             _atomic_write(self.legacy, json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode())
-            self._record_mirror()
+            _atomic_write(self.state_path, json.dumps(
+                {"mirror": _stat_key(self.legacy), "manifest": _stat_key(self.manifest_path)}).encode())
             return len(rows)
-
-    def _record_mirror(self):
-        self._write_state(_stat_key(self.legacy), _stat_key(self.manifest_path))
-
-    def _write_state(self, mirror, manifest):
-        _atomic_write(self.state_path, json.dumps({"mirror": mirror, "manifest": manifest}).encode())
 
     def sync(self):
         """Fold a directly edited legacy copy back into the shards. Returns True if it did."""
