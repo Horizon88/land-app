@@ -266,6 +266,62 @@ class BackwardCompat(Tmp):
         self.assertEqual(Counter(r["cf"] for r in json.loads((self.docs / "listings.json").read_text())),
                          {"Thailand": 8, "Canada": 1})
 
+    def test_country_publish_survives_unrelated_direct_mirror_edit(self):
+        italy, japan, added = row(1, "Italy"), row(2, "Japan"), row(3, "Italy")
+        self.store.save([italy, japan])
+        with patch("subprocess.run"):
+            with edit_listings(self.store.legacy, {"Italy"}) as rows:
+                rows.append(added)
+        # Read the file directly. A full Store.load() would repair a stale copy.
+        mirror = json.loads(self.store.legacy.read_bytes())
+        next(r for r in mirror if r["cf"] == "Japan")["usd"] = 123
+        self.store.legacy.write_text(json.dumps(mirror))
+        self.bump(self.store.legacy)
+        self.assertTrue(self.store.sync())
+        self.assertEqual(self.store.read_parts(self.store.manifest()), [italy, added, dict(japan, usd=123)])
+
+    def test_interrupted_mirror_replace_rejects_edit_of_old_generation(self):
+        italy, japan, added = row(1, "Italy"), row(2, "Japan"), row(3, "Italy")
+        self.store.save([italy, japan])
+        replace = os.replace
+
+        def interrupt(src, dst):
+            if dst == self.store.legacy:
+                raise SystemExit("deadline")
+            replace(src, dst)
+
+        with patch.object(os, "replace", side_effect=interrupt), self.assertRaises(SystemExit):
+            self.store.save([italy, added], {"Italy"})
+        self.assertFalse(list(self.docs.glob(".mirror-*")))
+        self.store.legacy.write_text(json.dumps([italy, dict(japan, usd=123)]))
+        self.bump(self.store.legacy)
+        with self.assertRaises(shards.StaleInventory):
+            self.store.sync()
+        self.assertEqual(self.store.read_parts(self.store.manifest()), [italy, added, japan])
+
+    def test_partial_mirror_staging_failure_keeps_previous_publication(self):
+        original = [row(1, "Italy"), row(2, "Japan")]
+        before = self.store.save(original)
+        read = self.store._part_bytes
+
+        def disk_full(entry):
+            if list(self.docs.glob(".mirror-*")):
+                raise OSError("disk full")
+            return read(entry)
+
+        with patch.object(self.store, "_part_bytes", side_effect=disk_full), self.assertRaises(OSError):
+            self.store.save([row(3, "Italy")], {"Italy"})
+        self.assertEqual(self.store.manifest(), before)
+        self.assertEqual(json.loads(self.store.legacy.read_bytes()), original)
+        self.assertFalse(list(self.docs.glob(".mirror-*")))
+
+    def test_partial_mirror_multiple_parts_and_escaped_text(self):
+        store = shards.Store(self.docs, max_rows=1)
+        store.save([row(1, "Japan"), row(2, "Japan")])
+        store.save([row(3, "Italy", desc="Città\n[brackets]"), row(4, "Italy")], {"Italy"})
+        self.assertEqual(json.loads(store.legacy.read_bytes()), store.read_parts(store.manifest()))
+        self.assertTrue(store._mirror_current())
+
     def test_direct_edit_of_legacy_copy_wins_and_folds_back(self):
         self.store.save([row(i) for i in range(8)])
         legacy = self.docs / "listings.json"

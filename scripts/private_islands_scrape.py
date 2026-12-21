@@ -434,7 +434,7 @@ def upsert(fresh, store=shards.STORE):
             if legacy:
                 store.save(rows)
             else:
-                store.save([row for row in rows if row["cf"] in changed], changed, refresh_mirror=False)
+                store.save([row for row in rows if row["cf"] in changed], changed)
         return len(changed)
 
 

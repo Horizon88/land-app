@@ -1344,9 +1344,9 @@ def merge(rows, fresh, today):
 SOURCES_ORDER = {rb_of(k): i for i, k in enumerate(SOURCES)}
 
 
-def upsert(path, fresh, countries, today, *, refresh_mirror=True):
+def upsert(path, fresh, countries, today):
     """Lock, load only these countries' shards, merge, enrich distances and save them back."""
-    with edit_listings(path, sorted(countries), create=True, refresh_mirror=refresh_mirror) as rows:
+    with edit_listings(path, sorted(countries), create=True) as rows:
         return merge(rows, fresh, today)
 
 # ---------------------------------------------------------------- CLI
@@ -1432,7 +1432,7 @@ def run(a, want, portals, deadline):
         fresh = {k: fresh[k] for k in ok}
         touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
         try:
-            merged = upsert(a.listings, fresh, touched, today, refresh_mirror=deadline is None)
+            merged = upsert(a.listings, fresh, touched, today)
         except RunDeadline:
             if not kept:
                 raise

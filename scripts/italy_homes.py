@@ -498,7 +498,7 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
             new.setdefault(u, r)
     fresh = dedupe(new.values())
     fresh_urls = {r["u"] for r in fresh}
-    with edit_listings(PATH, countries, refresh_mirror=deadline is None) as d:
+    with edit_listings(PATH, countries) as d:
         held_n = sum(1 for r in d if owner(r))
         protected = []
         for r in d:

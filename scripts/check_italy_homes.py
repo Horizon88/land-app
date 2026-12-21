@@ -463,8 +463,8 @@ class ItalyTest(unittest.TestCase):
 
         with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV], get=site.get), \
                 patch.object(it.subprocess, "run", side_effect=enrich) as run:
-            with patch.object(it.shards.Store, "_write_mirror", side_effect=AssertionError("global read")):
-                it.main(budget_minutes=1)
+            it.main(budget_minutes=1)
+        self.assertEqual(json.loads(store.legacy.read_bytes()), store.read_parts(store.manifest()))
         run.assert_called_once()
         self.assertEqual(store.load({"Japan"}), [other])
         self.assertEqual({r["u"] for r in store.load({"Italy"})}, {"other", URL + "1"})
