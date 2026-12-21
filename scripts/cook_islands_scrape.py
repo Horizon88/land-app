@@ -55,14 +55,23 @@ def text(node):
 MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
          r"aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
 DAY = r"\d{1,2}(?:st|nd|rd|th)?"
-DATE = rf"(?:(?:{DAY})?{MONTH}|{MONTH}{DAY})?(?:\d{{4}})?"
+DATE = rf"(?:(?:{DAY})?{MONTH}|{MONTH}{DAY})(?:\d{{4}})?|\d{{4}}"
+NUMERIC_DATE = re.compile(r"\b(?:0?[1-9]|[12]\d|3[01])/(?:0?[1-9]|1[0-2])/(\d{4})\b")
 STATUS = re.compile(
     r"(?:(?:property|listing)?status|asking(?:price)?|listedprice)?"
-    r"(?:thispropertyis|property)?"
-    r"(?:(?:now|just)?sold|(?:now)?under(?:offer|contract)|(?:offerpresented)?offer(?:now)?accepted|"
-    r"(?:withdrawn|removed)(?:from(?:sale|market))?|(?:sale)?onhold|salepending|deposittaken)+"
+    r"(?:(?:this)?property(?:is|hasbeen)?)?"
+    r"(?:(?:now|just)?sold|(?:now)?under(?:offer|contract(?:subjecttofinance)?)|"
+    r"(?:offerpresented)?offer(?:now)?accepted|(?:withdrawn|removed)(?:from(?:the)?(?:sale|market))?|"
+    r"(?:sale|now)?onhold|salepending|deposittaken)+"
     r"(?:(?:until|till)furthernotice)?"
-    + DATE
+    rf"(?:(?:on)?(?:{DATE}))?"
+)
+RELISTED = re.compile(
+    r"(?:(?:property|listing)?status|(?:this|the)?propertyis)?(?:now)?"
+    r"(?:availableagain|backon(?:the)?market)|(?:property|listing)?statusforsale"
+)
+HIDDEN_STYLE = re.compile(
+    r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?:;|$)", re.I
 )
 
 BLOCKS = frozenset("article aside blockquote br div footer h1 h2 h3 h4 h5 h6 header hr li main p section tr".split())
@@ -70,32 +79,42 @@ BLOCKS = frozenset("article aside blockquote br div footer h1 h2 h3 h4 h5 h6 hea
 
 def status_fragments(node):
     """Keep inline context together, separating adjacent blocks and explicit line breaks."""
+    # Discard obsolete or hidden subtrees before splitting visible lines.
+    if (node.name in ("script", "style", "template", "noscript", "head", "s", "del", "strike")
+            or node.has_attr("hidden") or node.get("aria-hidden", "").strip().lower() == "true"
+            or HIDDEN_STYLE.search(node.get("style", ""))):
+        return
+    if node.name in BLOCKS:
+        yield None
     for child in node.children:
         if isinstance(child, str):
             if not isinstance(child, Comment):
                 yield child
-        elif child.name not in ("script", "style", "template", "noscript", "head"):
-            if child.name in BLOCKS:
-                yield None
+        else:
             yield from status_fragments(child)
-            if child.name in BLOCKS:
-                yield None
+    if node.name in BLOCKS:
+        yield None
 
 
 def inactive(node):
     # A bold label between paragraphs stands alone. Inside a sentence it
     # belongs to that sentence, even if the label itself just says SOLD.
+    off_market = False
     line = []
     for fragment in chain(status_fragments(node), (None,)):
         if fragment is not None:
             line.append(fragment)
         elif line:
-            # Compact split words ("N OW SOLD") without losing dates.
-            banner = re.sub("[^a-z0-9]", "", "".join(line).lower())
+            # Keep the year of a numeric date before compacting split words.
+            label = NUMERIC_DATE.sub(r"\1", "".join(line).lower())
+            banner = re.sub("[^a-z0-9]", "", label)
+            # A visible relisting can supersede a stale banner anywhere on the page.
+            if RELISTED.fullmatch(banner):
+                return False
             if STATUS.fullmatch(banner):
-                return True
+                off_market = True
             line.clear()
-    return False
+    return off_market
 
 
 def row(key, url, name, location, tp, desc, images, price, *, beds=None, plot=None, floor=None):
