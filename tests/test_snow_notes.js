@@ -318,6 +318,20 @@ test('a record confirmed in another room is not treated as this room', () => {
   assert.equal(api.snowSeenElsewhere(rec, 'https://x.example\nA'), false);
 });
 
+test('an unconfirmed draft keeps the room it was typed in', () => {
+  const rec = api.snowCleanRecord({id: 'MP-01', u: 'u1', note: 'private A', pins: [], ts: 4, draftScope: 'https://x.example\nA'});
+  assert.equal(rec.draftScope, 'https://x.example\nA');
+  const merged = api.snowMergeUnsynced({id: 'MP-01', note: 'other', pins: [], ts: 3}, rec, {noteEdited: true, note: 'private A', pinsEdited: false}, false);
+  assert.equal(merged.draftScope, 'https://x.example\nA');
+});
+
+test('a kept local note survives a newer remote echo', () => {
+  const local = {'MP-01': {id: 'MP-01', u: 'u1', note: 'newer', pins: [], ts: 10, rooms: {'https://x.example\nA': true}}};
+  const remote = {k: {id: 'MP-01', u: 'u1', note: 'mine', pins: [], ts: 20}};
+  const out = api.snowReconcileNotes(local, remote, 'https://x.example\nA', {}, {'MP-01': true});
+  assert.equal(out.notes['MP-01'].note, 'newer');
+});
+
 test('note helpers copy pins and keep a pending connect queue', () => {
   assert.match(html, /pins:\(rec\.pins\|\|\[\]\)\.map\(p=>Object\.assign\(\{\}, p\)\)/);
   assert.match(html, /snowrecon_note_queue_v1/);
@@ -325,4 +339,7 @@ test('note helpers copy pins and keep a pending connect queue', () => {
   assert.match(html, /area\.dataset\.saved=snowNoteOf\(r\)\.note/);
   assert.match(html, /if\(list\.dataset\.sig===sig\) return;/);
   assert.match(html, /focusId && p\.id===focusId/);
+  assert.match(html, /all\[scope\+'\\n'\+k\]/);
+  assert.match(html, /if\(pending && \(pending\.tries\|\|0\)>0\) return;/);
+  assert.match(html, /snowPinDraft=null; snowPinFocus=null; snowPinEdit=null;/);
 });
