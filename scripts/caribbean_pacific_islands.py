@@ -56,8 +56,8 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_descriptions,
-                                    sitemap, text, withdrawal_evidence)
+                                    GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_contacts,
+                                    redact_title, sitemap, text, withdrawal_evidence)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -65,8 +65,8 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_descriptions,
-                                   sitemap, text, withdrawal_evidence)
+                                   GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_contacts,
+                                   redact_title, sitemap, text, withdrawal_evidence)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1421,7 +1421,7 @@ def to_row(key, c, today):
     cf, price = c["cf"], c["price"]
     row = {"cf": cf, "rg": (c.get("region") or "")[:40], "a": (c.get("town") or "")[:40], "tp": c["tp"], "t": c["t"],
            "beds": c.get("beds"), "usd": c["usd"], "cur": price[1], "lp": str(int(round(price[0]))),
-           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": c["title"][:140],
+           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": redact_title(c["title"])[:140],
            "desc": blurb(c.get("desc")), "imgs": list(c.get("imgs") or [])[:10],
            "perks": ["🏖 beachfront"] if c["t"].startswith("beachfront") else [], "r": 50, "rb": rb_of(key),
            "source": SOURCES[key][1], "foreign_note": FOREIGN[cf], "foreign_friction": FRICTION[cf],
@@ -1965,7 +1965,11 @@ def run(a, want, portals, deadline):
                                                 prior.ids if prior else None, pruned_withdrawals=pruned)
         history = {}
         if prior:
-            history = prior.reconcile(status[key].get("missing", ()), status[key].get("withdrawn_ids", {}))
+            # A complete Paradise index can prune a live URL without fetching
+            # its detail. Preserve its ID history just as for a direct miss.
+            st = status[key]
+            history = prior.reconcile(st.get("missing", ()), st.get("withdrawn_ids", {}),
+                                      listed=st["listed"] if key == "paradise-lc" else None)
         if pruned and status[key]["listed"] is not None:
             # A replacement can be missing from both the index and page cache.
             # Keep the original withdrawal date until its history is resolved.
@@ -2005,7 +2009,7 @@ def run(a, want, portals, deadline):
     for key, r in unique: fresh[key]["rows"].append(r)
     for key, r in repeated: fresh[key]["removed"].add(r["u"])
     try:
-        redact_cached_descriptions(cache)
+        redact_cached_contacts(cache)
         write_json(a.cache, cache, separators=(",", ":"))
         touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
         with publication(shards.store_for(a.listings)):

@@ -104,6 +104,18 @@ class ParseTest(unittest.TestCase):
                 self.assertFalse(pt.for_sale(["Active"], [f"SOLD - Villa - {terms}"]))
                 self.assertFalse(pt.for_sale(["Active"], [f"Villa - {terms} - Under Contract"]))
 
+    def test_buyer_eligibility_does_not_mask_a_withdrawal(self):
+        for clause in ("Not for sale to international investors", "Reserved only for non-residents",
+                       "Not-for-sale-to-overseas-buyers", "Reserved solely for Mauritian citizens",
+                       "Reserved-for-Mauritian-citizens", "Reserved-exclusively-for-local-buyers"):
+            with self.subTest(clause=clause):
+                self.assertFalse(pt.gone([clause], ["Plot - " + clause]))
+                for marker in ("Sold", "Reserved", "Reserved for a specific buyer", "Not for sale",
+                               "Reserved for buyer #123", "Reserved solely for client 1234"):
+                    self.assertTrue(pt.gone([clause + " - " + marker]))
+                    self.assertTrue(pt.gone([], [f"Plot - {clause} - {marker}"]))
+                    self.assertTrue(pt.gone([], [f"{marker} - Plot - {clause}"]))
+
     def test_rent_and_sold_filtered(self):
         self.assertEqual(pt.casa_page(casa(["Rentals"], "Casita for Rent in Alto Boquete", "550"), "https://c/l/r/"),
                          "not for sale")
@@ -155,6 +167,15 @@ class ParseTest(unittest.TestCase):
         for contact in ("Call 0000-0000.", "Call 0000 0000.", "WhatsApp 00000000.", "Tel: 000 0000.",
                         "758 555 0100.", "5 123 4567."):
             self.assertEqual(pt.blurb(f"{kept} {contact}"), kept)
+
+    def test_labeled_numbers_preserve_property_details(self):
+        kept = "Built 2019-2020. Listing ID 7585550100. Price Rs 51 23 45 67. VUV 27000000."
+        for contact in ("Tel. 7585550100", "Contact us on 758 5550100", "Phone: 51.23.45.67",
+                        "Call me at (758) 5550100", "WhatsApp: 51&nbsp;23 45 67", "Telephone +1-758-555-0100",
+                        "Phone number: 7585550100", "Mobile no. 51 23 45 67"):
+            with self.subTest(contact=contact):
+                self.assertEqual(pt.blurb(f"{kept} {contact}. 2 acres."), kept + " 2 acres.")
+                self.assertEqual(pt.redact_title(f"{kept} - {contact}"), kept)
 
     def test_ljh_description_only_fills_unknown_types(self):
         page = ljh()

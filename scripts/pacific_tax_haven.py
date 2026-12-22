@@ -199,8 +199,8 @@ class ListingHistory:
         store = shards.store_for(path)
         rows = store.load([country]) if store else shards.read_json(path, default=[])
         self.saved, self.ids, self.urls = {}, {}, []
-        # The detail cache is overwritten on a direct miss. Snapshot the last
-        # verified sale by ID first, including aliases pointing to a final URL.
+        # Snapshot the last verified sale by ID before a direct miss or index
+        # omission can replace or prune the detail, including redirect aliases.
         active = {}
         for entry in cache[key].values():
             ref = entry.get("c", {}).get("id")
@@ -233,11 +233,11 @@ class ListingHistory:
         for ref in self.ids.values():
             self.retired.pop(ref, None)
 
-    def reconcile(self, missing, withdrawn):
-        """A direct miss retires a URL. Only a verified withdrawal retires the ID."""
-        for url in missing:
-            if url in self.ids:
-                self.retired[self.ids[url]] = self.saved[url]
+    def reconcile(self, missing, withdrawn, *, listed=None):
+        """A missing URL retires the page. Only a verified withdrawal retires the ID."""
+        for url, ref in self.ids.items():
+            if url in missing or (listed is not None and url not in listed):
+                self.retired[ref] = self.saved[url]
         for ref, since in withdrawn.items():
             # A repeated Sold page can be the only surviving alias. Compare its
             # original date with the sale even after the active URL disappeared.
@@ -287,32 +287,56 @@ def detail_matches(soup, url, ref, expected, final_url=None):
             return False
     return True
 
-# Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
-CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
-                     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
-                     r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
-                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:(?:me|us)\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
-                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
+# An explicit phone label allows arbitrary groupings (7–15 digits). Keep
+# unlabeled patterns narrow so bare property IDs, prices and years survive.
+PHONE_LABEL = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
+               r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*"
+               r"(?:(?:me|us)\s+)?(?:(?:on|at)\s+)?")
+# A dot between digits is a separator. A full stop before a space ends the sentence.
+PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
+CONTACT = re.compile(
+    rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_NUMBER}|"
+    r"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+|"
+    r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
+    r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
+    r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
+
+
+def redact_title(value):
+    """Remove just the contact from a heading or place, preserving the listing name."""
+    if not value:
+        return value
+    cleaned, count = CONTACT.subn(" ", " ".join(html.unescape(value).split()))
+    if not count:
+        return value
+    return " ".join(cleaned.removesuffix(" .").split()).strip(" |,:;–—-")
+
 
 def blurb(s, n=600):
-    """Description text without the sentences that carry an email address or phone number (agent contacts)."""
+    """Drop contact sentences, matching before splitting so 'Tel. 12345678' stays together."""
     s = " ".join(html.unescape(s or "").split())
-    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(x))[:n]
+    masked = CONTACT.sub("\0", s)
+    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", masked) if "\0" not in x)[:n]
 
 
-def redact_cached_descriptions(cache, *, before_redact=None):
+def redact_cached_contacts(cache, *, before_redact=None):
     """Scrub all persisted candidates, including older entries outside this crawl's budget."""
     for key, pages in cache.items():
         if key.startswith("_"):
             continue
         for entry in pages.values():
             candidate = entry.get("c")
-            if candidate and candidate.get("desc"):
-                desc = candidate["desc"]
-                if CONTACT.search(" ".join(html.unescape(desc).split())):
-                    if before_redact:
-                        before_redact(candidate)
-                    candidate["desc"] = blurb(desc, n=None)
+            if not candidate:
+                continue
+            desc = candidate.get("desc")
+            if desc and CONTACT.search(" ".join(html.unescape(desc).split())):
+                if before_redact:
+                    before_redact(candidate)
+                candidate["desc"] = blurb(desc, n=None)
+            if candidate.get("title"):
+                candidate["title"] = redact_title(candidate["title"])
+            if candidate.get("places"):
+                candidate["places"] = [redact_title(place) for place in candidate["places"]]
 
 
 # ---------------------------------------------------------------- parsing helpers
@@ -362,6 +386,8 @@ NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
 NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sale|withdrawn|to let|"
                                 r"sale pending|sale agreed|deposit taken|let agreed|"
+                                r"reserved (?:(?:solely|exclusively|only) )?for "
+                                r"(?:(?:a|an|the|one|our) )?(?:\w+ )?(?:buyer|investor|client|purchaser)|"
                                 r"for rent|for lease|alquiler|se alquila|per month)\b|"
                                 r"/\s*month|^\W*rental\b", re.I)
 # These describe what a buyer receives. Keep independent status markers in the same title.
@@ -372,21 +398,30 @@ TITLE_LABEL = re.compile(r"(?:^|[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pendi
                          r"off[\s_\u2010-\u2015\u2212-]+market)\s*(?:$|[:|\u2010-\u2015\u2212-])", re.I)
 
 
-def title_without_sale_terms(title):
-    return SALE_TERMS.sub(" ", title or "")
+# Strip buyer eligibility before checking standalone title labels. Match the
+# same separators as status_text without losing the delimiters around "Sold".
+STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
+BUYER_RESTRICTION = re.compile(
+    (r"\b(?:not for sale to|reserved (?:(?:exclusively|solely|only) )?for) (?:non )?"
+     r"(?:foreigners|locals|mauritians|(?:(?:foreign|overseas|international|local|mauritian|permanent) )?"
+     r"(?:buyers|investors|purchasers|citizens|nationals|residents))\b").replace(" ", STATUS_SEPARATOR), re.I)
 
 
 def status_text(label):
     """Normalize status separators while keeping price units like /month intact."""
-    return re.sub(r"[\s_\u2010-\u2015\u2212-]+", " ", label or "").strip()
+    return re.sub(STATUS_SEPARATOR, " ", label or "").strip()
+
+
+def without_buyer_restrictions(label):
+    return BUYER_RESTRICTION.sub(" ", (label or "").replace("_", " "))
 
 
 def for_sale(status=(), titles=()):
     """False for rentals and sold / under-contract listings. Status / type fields are matched broadly, titles
     only on explicit phrases; descriptions are never checked ('sold unfurnished' is fine there)."""
     return not (any(NOT_FOR_SALE.search(s or "") for s in status) or
-                any(TITLE_LABEL.search(s or "") or NOT_FOR_SALE_TITLE.search(title_without_sale_terms(status_text(s)))
-                    for s in titles))
+                any(TITLE_LABEL.search(s) or NOT_FOR_SALE_TITLE.search(SALE_TERMS.sub(" ", status_text(s)))
+                    for s in map(without_buyer_restrictions, titles)))
 
 
 # Additional explicit status labels used by the St. Lucia and Mauritius portals.
@@ -396,17 +431,11 @@ GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale 
 STATUS_ONLY = re.compile(r"\b(?:to let|inactive|expired)\b|"
                          r"\b(?:unavailable|not available|no longer available)(?: for sale| for purchase| to buy| to purchase)?[.!]?$", re.I)
 
-
-# Only exempt restrictions on a class of buyers. A reservation for a specific
-# buyer, or a separate withdrawal in the same badge, still ends the sale.
-BUYER_RESTRICTION = re.compile(
-    r"\b(?:not for sale to|reserved (?:exclusively )?for) (?:non )?(?:foreigners|locals|mauritians|"
-    r"(?:(?:foreign|overseas|local|mauritian|permanent) )?(?:buyers|investors|citizens|nationals|residents))\b", re.I)
 MIXED_USE = re.compile(r"\bmixed[\s_\u2010-\u2015\u2212-]*use\b", re.I)
 
 
 def gone(status, titles=()):
-    labels = [BUYER_RESTRICTION.sub(" ", status_text(s)).strip() for s in status]
+    labels = [status_text(without_buyer_restrictions(s)) for s in status]
     return not for_sale(labels, titles) or any(GONE.search(s) or STATUS_ONLY.search(s) for s in labels)
 
 

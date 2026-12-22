@@ -59,16 +59,16 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_descriptions,
-                                    sitemap, text, withdrawal_evidence)
+                                    ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_contacts,
+                                    redact_title, sitemap, text, withdrawal_evidence)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_descriptions,
-                                   sitemap, text, withdrawal_evidence)
+                                   ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_contacts,
+                                   redact_title, sitemap, text, withdrawal_evidence)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
@@ -784,7 +784,8 @@ def to_row(key, c, today):
     amount, cur = c["price"]
     row = {"cf": cf, "rg": (c.get("region") or "")[:40], "a": (c.get("town") or "")[:40], "tp": c["tp"], "t": c["t"],
            "beds": c.get("beds"), "usd": c["usd"], "cur": cur, "lp": str(int(round(amount))),
-           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": " ".join((c.get("title") or "").split())[:140],
+           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"],
+           "name": " ".join(redact_title(c.get("title") or "").split())[:140],
            "desc": blurb(c.get("desc")), "imgs": [i for i in (c.get("imgs") or []) if i.startswith("http")][:6],
            "perks": [], "r": 50, "rb": rb, "source": name, "foreign_note": FOREIGN[cf],
            "foreign_friction": FRICTION[cf], "first_seen": today, "loc_approx": bool(c["approx"])}
@@ -1129,7 +1130,7 @@ def load_cache(path):
 
 
 def save_cache(path, cache):
-    redact_cached_descriptions(cache, before_redact=mark_beachfront)
+    redact_cached_contacts(cache, before_redact=mark_beachfront)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path + ".tmp", "w") as fh:
         json.dump(cache, fh, separators=(",", ":"), ensure_ascii=False)

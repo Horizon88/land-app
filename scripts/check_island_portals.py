@@ -1629,6 +1629,11 @@ class ListingHistory(unittest.TestCase):
                         self.assertNotIn(rows[0]["source_id"], saved["_history"][key])
 
     def test_paradise_index_omission_during_relisting_miss(self):
+        for direct_miss in (False, True):
+            with self.subTest(direct_miss=direct_miss):
+                self.check_paradise_omission(direct_miss)
+
+    def check_paradise_omission(self, direct_miss):
         key, new = "paradise-lc", PP_LAND + "-second"
         land = raw("pp_land.html")
         f = paradise_site(land.replace(b">Active<", b">Sold<"))
@@ -1641,9 +1646,11 @@ class ListingHistory(unittest.TestCase):
             for day, urls, detail in (("2026-12-01", [PP_LAND], None),
                                       ("2026-12-02", both, active),
                                       ("2026-12-17", both, None),
-                                      ("2026-12-18", [PP_HOUSE], None),
+                                      ("2026-12-18", [PP_HOUSE], active if not direct_miss else None),
                                       ("2027-01-01", both, active),
                                       ("2027-01-16", both, active)):
+                if day == "2026-12-17" and not direct_miss:
+                    continue
                 clock.today.return_value = date.fromisoformat(day)
                 f.pages[c.PP_INDEX] = paradise_index(*urls)
                 f.pages[new] = detail
@@ -1654,6 +1661,11 @@ class ListingHistory(unittest.TestCase):
                 if day == "2026-12-18":
                     self.assertEqual([r["u"] for r in rows], [PP_HOUSE])
                     self.assertTrue(set(both).isdisjoint(cache[key]))
+                    self.assertTrue(set(both).isdisjoint(f.fetched))
+                    with self.subTest(day=day):
+                        self.assertEqual(cache["_history"][key].get("956", {}).get("r"), 88)
+                        self.assertEqual(cache["_paradise_withdrawals"][PP_LAND]["withdrawn_since"][0], "2026-12-01")
+                    continue
                 if day >= "2027-01-01":
                     self.assertCountEqual([u for u in f.fetched if u in both], both)
                 with self.subTest(day=day):
@@ -1864,49 +1876,85 @@ class ContactPrivacy(unittest.TestCase):
     mauritius = ((io_, "seeff", SEEFF, "seeff_land.html", ".property-description p"),
                  (io_, "pamgolding", PG_LAND, "pg_land.html", 'meta[name="description"]'))
 
-    def site_with_prefix(self, key, url, name, selector, prefix):
+    def contact_site(self, key, url, name, selector, prefix="", suffix=""):
         page = soup(name)
         node = page.select_one(selector)
         if node.name == "meta":
             node["content"] = prefix + node["content"]
         else:
             node.insert(0, prefix)
-        if key in ("ghg-lc", "paradise-lc"):
-            f = ghg_site([records()[0]]) if key == "ghg-lc" else paradise_site(name)
+        if key == "ghg-lc":
+            house = records()[0]
+            house["title"]["rendered"] += suffix
+            f = ghg_site([house])
+        elif key == "paradise-lc":
+            page.select_one('meta[property="og:title"]')["content"] += suffix
+            f = paradise_site(name)
         else:
+            page.h1.append(suffix)
             f = seeff_site(name) if key == "seeff" else Pages({})
             set_mauritius_sitemap(f, key, url)
         f.pages[url] = page.encode()
         return f
 
     def test_contacts_stay_out_of_shards_and_serialized_caches(self):
-        prefix = ("Contact agent@example.test or call +1 758 555 0100. Call us at (758) 555 0100. "
-                  "Call 758 555 0100. WhatsApp: 5 123 4567. ")
         for module, key, url, name, selector in self.st_lucia + self.mauritius:
-            with self.subTest(key=key):
-                f = self.site_with_prefix(key, url, name, selector, prefix)
-                _, rows, cache = run_refresh(module, key, f, [], {}, 1)
-                for legacy in (False, True):
-                    if legacy:
-                        # A cache hit must also clean candidates written by older versions.
-                        cache[key][url]["c"]["desc"] = prefix + rows[0]["desc"]
-                        clean = "Unrelated  listing.\nGarden &amp; pool."
-                        cache["other"] = {"held": {"c": {"desc": clean}}, "stale": {"c": {"desc": prefix}}}
-                        _, rows, cache = run_refresh(module, key, f, rows, cache, 0)
-                        self.assertEqual(cache["other"]["held"]["c"]["desc"], clean)
-                    self.assertTrue(rows[0]["desc"])
-                    self.assertTrue(cache[key][url]["c"]["desc"])
-                    for target, data in (("shard", rows), ("cache", cache)):
-                        with self.subTest(legacy=legacy, target=target):
-                            self.assertNotRegex(json.dumps(data), r"agent@example|555 0100|123 4567")
+            baseline = self.contact_site(key, url, name, selector)
+            _, original, _ = run_refresh(module, key, baseline, [], {}, 1)
+            for contact in ("Contact agent@example.test", "Call +1 758 555 0100", "Call us at (758) 555 0100",
+                            "Call 758 555 0100", "WhatsApp: 5 123 4567", "Call 7585550100",
+                            "Tel: 758 5550100", "WhatsApp: 51 23 45 67", "Mobile: 758-55-50100"):
+                with self.subTest(key=key, contact=contact):
+                    prefix = contact + ". "
+                    f = self.contact_site(key, url, name, selector, prefix)
+                    rows, cache = [], {}
+                    for budget in (1, 0):
+                        if not budget:
+                            cache[key][url]["c"]["desc"] = prefix + rows[0]["desc"]
+                            clean = "Unrelated  listing.\nGarden &amp; pool."
+                            cache["other"] = {"held": {"c": {"desc": clean}}, "stale": {"c": {"desc": prefix}}}
+                        f.fetched.clear()
+                        _, rows, cache = run_refresh(module, key, f, rows, cache, budget)
+                        self.assertEqual(f.fetched.count(url), budget)
+                        if not budget:
+                            self.assertEqual(cache["other"]["held"]["c"]["desc"], clean)
+                        with self.subTest(budget=budget, target="shard"):
+                            self.assertEqual(rows[0]["desc"], original[0]["desc"])
+                        with self.subTest(budget=budget, target="cache"):
+                            self.assertTrue(cache[key][url]["c"]["desc"])
+                            self.assertNotIn(contact.partition(" ")[2], json.dumps(cache))
+
+    def test_title_contacts_and_cached_place_copies(self):
+        for module, key, url, name, selector in self.st_lucia + self.mauritius:
+            baseline = self.contact_site(key, url, name, selector)
+            _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
+            title = original[key][url]["c"]["title"]
+            for suffix in (" - Call 758 555 0100", " | Tel: 7585550100.", " - Email: agent@example.test"):
+                f = self.contact_site(key, url, name, selector, suffix=suffix)
+                rows, cache = [], {}
+                for budget in (1, 0):
+                    if not budget:
+                        candidate = cache[key][url]["c"]
+                        candidate["title"] = title + suffix
+                        if "places" in candidate:
+                            candidate["places"] = [title + suffix if p == title else p
+                                                   for p in original[key][url]["c"]["places"]]
+                    f.fetched.clear()
+                    _, rows, cache = run_refresh(module, key, f, rows, cache, budget)
+                    with self.subTest(key=key, suffix=suffix, budget=budget):
+                        self.assertEqual(f.fetched.count(url), budget)
+                        self.assertEqual([r["name"] for r in rows], [clean[0]["name"]])
+                        self.assertEqual(cache[key][url]["c"]["title"], title)
+                        self.assertEqual(cache[key][url]["c"].get("places"), original[key][url]["c"].get("places"))
+                        self.assertNotRegex(json.dumps([rows, cache]), r"555 0100|7585550100|agent@example")
 
     def test_beachfront_type_survives_contact_redaction_and_cache_hit(self):
         prefix = "For this beachfront plot contact agent@example.test. "
         for module, key, url, name, selector in self.mauritius:
             with self.subTest(key=key):
-                f = self.site_with_prefix(key, url, name, selector, prefix)
+                f = self.contact_site(key, url, name, selector, prefix)
                 rows, cache = [], {}
-                for budget in (1, 0, 1):
+                for budget in (1, 0, 1, 0):
                     if cache and budget:
                         cache[key][url]["at"] = "2025-12-01"
                     f.fetched.clear()
@@ -1932,26 +1980,31 @@ class StatusLabels(unittest.TestCase):
                                     b"Not for sale to foreigners", b"Reserved for Mauritian citizens",
                                     b"Not for sale to non-residents", b"Not for sale to non-Mauritians",
                                     b"Reserved for citizens of Mauritius", b"Reserved exclusively for Mauritian citizens",
-                                    b"Not for sale to overseas buyers", b"Not for sale to foreign investors"):
-                    with self.subTest(restriction=restriction):
-                        cache[key][url]["at"] = "2025-12-01"
-                        f.pages[url] = raw(name).replace(badge, restriction)
-                        f.fetched.clear()
-                        _, active, saved = run_refresh(io_, key, f, rows, cache, 1)
-                        self.assertEqual(f.fetched.count(url), 1)
-                        self.assertEqual([(r["u"], r["usd"], r["r"]) for r in active], [(url, usd, 88)])
-                        self.assertIn("c", saved[key][url])
+                                    b"Not for sale to overseas buyers", b"Not for sale to foreign investors",
+                                    b"Not for sale to international buyers", b"Reserved solely for Mauritian citizens"):
+                    title = soup(name)
+                    title.h1.append(" - " + restriction.decode())
+                    tagged = raw(name).replace(badge, restriction)
+                    for field, detail in (("title", title.encode()), ("badge", tagged)):
+                        with self.subTest(field=field, restriction=restriction):
+                            cache[key][url]["at"] = "2025-12-01"
+                            f.pages[url] = detail
+                            f.fetched.clear()
+                            _, active, saved = run_refresh(io_, key, f, rows, cache, 1)
+                            self.assertEqual(f.fetched.count(url), 1)
+                            self.assertEqual([(r["u"], r["usd"], r["r"]) for r in active], [(url, usd, 88)])
+                            self.assertIn("c", saved[key][url])
 
+                    with self.subTest(restriction=restriction):
                         # A separate withdrawal still overrides eligibility and sale labels.
                         for label in ("Not available", "Sold", "Reserved"):
-                            page = soup(raw(name).replace(badge, restriction))
+                            page = soup(tagged)
                             status = page.select_one(".pipeline-status-tag, li.badge")
                             withdrawn = copy.copy(status)
                             withdrawn.string = label
                             status.insert_before(withdrawn)
                             f.pages[url] = page.encode()
-                            saved[key][url]["at"] = "2025-12-01"
-                            _, retired, result = run_refresh(io_, key, f, active, saved, 1)
+                            _, retired, result = run_refresh(io_, key, f, rows, cache, 1)
                             self.assertEqual(retired, [], label)
                             self.assertEqual(result[key][url]["why"], "not for sale")
 
