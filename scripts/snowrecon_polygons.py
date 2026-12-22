@@ -12,7 +12,16 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
+
+from shapely.geometry import Point, mapping, shape
+from shapely.ops import unary_union
+
+if __package__:
+    from .shards import Store
+else:
+    from shards import Store
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
@@ -40,7 +49,7 @@ def load(path):
 def round_coords(obj, nd=6):
     if isinstance(obj, (int, float)):
         return round(float(obj), nd)
-    if isinstance(obj, list):
+    if isinstance(obj, (list, tuple)):
         return [round_coords(x, nd) for x in obj]
     return obj
 
@@ -202,24 +211,44 @@ def write_fc(path, features):
     print(f"wrote {path}  features={len(features)}  bytes={os.path.getsize(path)}")
 
 
-def listing_ids():
-    ids = set()
-    shards = os.path.join(DOCS, "shards")
-    if not os.path.isdir(shards):
-        return ids
-    for name in os.listdir(shards):
-        if not name.endswith(".json") or name == "manifest.json":
-            continue
-        try:
-            rows = load(os.path.join(shards, name))
-        except Exception:
-            continue
-        if not isinstance(rows, list):
-            continue
-        for r in rows:
-            if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id"):
-                ids.add(r["snowrecon_id"])
-    return ids
+def listings():
+    # Use the published snapshot, never a local mirror or orphaned shard.
+    store = Store(DOCS)
+    with store.locked():
+        manifest = store.manifest()
+        if not manifest or not {"Japan", "USA"} <= manifest["countries"].keys():
+            raise ValueError("incomplete SnowRecon shard manifest")
+        rows = store.read_parts(manifest)
+    result = {r["snowrecon_id"]: r for r in rows
+              if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id")}
+    if not result:
+        raise ValueError("no published SnowRecon listings")
+    return result
+
+
+def public_parcel(ft, ids):
+    props = ft["properties"]
+    if props["kind"] == "parcel" and props["id"] not in ids:
+        return False
+    # The general Japanese cadastral layer has no candidate IDs.
+    place = props["label"].lower()
+    chiban = str(props.get("chiban") or "").strip()
+    if ("岩内町" in place or "iwanai" in place) and re.match(r"^331(?:$|[-－番])", chiban):
+        return False
+    return True
+
+
+def assemble_mt_u10(plots, parcels, row):
+    # The source outline is only MT-O49, the western half of this unit.
+    required = {"56395609101010000", "56395610101010000"}
+    lots = {f["properties"]["parcel"]: shape(f["geometry"]) for f in parcels
+            if f["properties"].get("parcel") in required}
+    if lots.keys() != required:
+        raise ValueError("missing MT-U10 lot")
+    unit = unary_union(list(lots.values()))
+    if not unit.is_valid or not unit.covers(Point(row["lon"], row["lat"])):
+        raise ValueError("invalid MT-U10 assembly")
+    plots["MT-U10"]["geometry"] = clean_geom(mapping(unit))
 
 
 def resolve_scans(argv):
@@ -247,6 +276,12 @@ def main(argv):
         print("existing docs/snowrecon_*.geojson left unchanged", file=sys.stderr)
         return 1
 
+    try:
+        listed = listings()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"cannot verify published inventory: {exc}", file=sys.stderr)
+        return 1
+
     scan_rankoshi(scans["rankoshi"], plots, parcels)
     scan_furano(scans["furano"], plots, parcels)
     scan_multiparcel(scans["multiparcel"], plots, parcels)
@@ -255,15 +290,14 @@ def main(argv):
     scan_jp_parcels(os.path.join(DOCS, "jp_parcels.geojson"), parcels)
     scan_mt_parcels(os.path.join(DOCS, "mt_parcels.geojson"), parcels)
 
-    ids = listing_ids()
-    if ids:
-        plots = {pid: ft for pid, ft in plots.items() if pid in ids}
-        missing_ids = sorted(ids - set(plots))
-        print(f"listing ids {len(ids)}  with polygon {len(ids) - len(missing_ids)}")
-        if missing_ids:
-            print("missing polygons:", ", ".join(missing_ids[:40]), ("…" if len(missing_ids) > 40 else ""))
-            print("existing docs/snowrecon_*.geojson left unchanged", file=sys.stderr)
-            return 1
+    plots = {pid: ft for pid, ft in plots.items() if pid in listed}
+    missing_ids = sorted(listed.keys() - plots.keys())
+    if missing_ids:
+        print("missing polygons:", ", ".join(missing_ids[:40]), file=sys.stderr)
+        return 1
+    parcels = [ft for ft in parcels if public_parcel(ft, listed)]
+    if "MT-U10" in plots:
+        assemble_mt_u10(plots, parcels, listed["MT-U10"])
 
     write_fc(os.path.join(DOCS, "snowrecon_plots.geojson"), list(plots.values()))
     write_fc(os.path.join(DOCS, "snowrecon_parcels.geojson"), parcels)

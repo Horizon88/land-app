@@ -36,7 +36,7 @@ def main():
     before_plots = open(PLOTS, "rb").read()
     before_parcels = open(PARCELS, "rb").read()
     proc = subprocess.run([sys.executable, SCRIPT], cwd=ROOT, capture_output=True, text=True)
-    if proc.returncode == 0:
+    if proc.returncode == 0 or "candidate scans not provided" not in proc.stderr:
         return fail("generator succeeded without candidate scans")
     if open(PLOTS, "rb").read() != before_plots or open(PARCELS, "rb").read() != before_parcels:
         return fail("failed generation overwrote working geojson")
@@ -47,6 +47,7 @@ def main():
         os.makedirs(os.path.join(tmp, "scripts"))
         os.makedirs(os.path.join(tmp, "data"))
         shutil.copytree(os.path.join(ROOT, "docs"), docs)
+        shutil.copy(os.path.join(ROOT, "scripts", "shards.py"), os.path.join(tmp, "scripts"))
         shutil.copy(SCRIPT, os.path.join(tmp, "scripts", "snowrecon_polygons.py"))
         shutil.copy(os.path.join(ROOT, "data", "snowrecon_outlines.geojson"), os.path.join(tmp, "data", "snowrecon_outlines.geojson"))
         copy_plots = os.path.join(docs, "snowrecon_plots.geojson")
@@ -55,7 +56,7 @@ def main():
             [sys.executable, os.path.join(tmp, "scripts", "snowrecon_polygons.py")],
             cwd=tmp, capture_output=True, text=True,
         )
-        if proc.returncode == 0:
+        if proc.returncode == 0 or "candidate scans not provided" not in proc.stderr:
             return fail("copied generator succeeded without scans")
         if open(copy_plots, "rb").read() != before:
             return fail("copied generator overwrote plots")
