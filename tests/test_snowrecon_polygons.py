@@ -1,7 +1,9 @@
 """Offline publication checks. Never run the generator against the live outputs."""
 import json
+import math
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -9,7 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from shapely.geometry import Point, shape
+from shapely.geometry import Point, box, mapping, shape
 from shapely.ops import polygonize, unary_union
 
 from scripts import snowrecon_polygons as generator
@@ -17,16 +19,65 @@ from scripts import snowrecon_polygons as generator
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 OUTPUTS = ["snowrecon_plots.geojson", "snowrecon_parcels.geojson"]
+ASSETS = Path(os.environ.get("SNOWRECON_ASSET_DIR", DOCS)).resolve()
 
 
 def features(name):
-    return json.loads((DOCS / name).read_text())["features"]
+    return json.loads((ASSETS / name).read_text())["features"]
+
+
+def synthetic_assets(folder, listings):
+    """Exercise generation without a deployed bundle. Use real source lots
+    and stand-in scan rectangles with the listed coordinates and areas."""
+    def write(name, records):
+        (folder / name).write_text(json.dumps({"type": "FeatureCollection", "features": records}))
+
+    plots, parcels = {}, []
+    generator.scan_outlines(ROOT / "data/snowrecon_outlines.geojson", plots)
+    generator.scan_mt_parcels(DOCS / "mt_parcels.geojson", parcels)
+    generator.scan_jp_parcels(DOCS / "jp_parcels.geojson", parcels)
+    parcels = [ft for ft in parcels if generator.public_parcel(ft, listings)]
+    unit = {"MT-U10": plots["MT-U10"]}
+    generator.assemble_mt_units(unit, parcels, listings)
+    plots.update(unit)
+    (folder / "snowrecon_neighbors").mkdir()
+    decks = {"RN": "rankoshi", "MP": "multiparcel", "FN": "furano", "N44": "north44"}
+    for pid, row in listings.items():
+        deck = decks.get(pid.split("-")[0])
+        if not deck and pid not in ("PF-021", "PF-002", "E18-10", "PF-003"):
+            continue
+        x, y = row["lon"], row["lat"]
+        half = math.sqrt(row["m2"] / (111320 ** 2 * math.cos(math.radians(y)))) / 2
+        geom = box(x-half, y-half, x+half, y+half)
+        if not deck:
+            lines = {"type": "MultiLineString", "coordinates": [list(geom.exterior.coords)]}
+            write(f"snowrecon_neighbors/{pid}.geojson", [generator.feature(lines, {"forest": False})])
+            continue
+        if pid == "FN-14":  # centroid in a hole
+            geom = geom.difference(box(x-half/20, y-half/20, x+half/20, y+half/20))
+        generator.add_plot(plots, pid, mapping(geom), pid, deck)
+        if deck in ("rankoshi", "multiparcel"):
+            lots = re.search(r"parcels?: ([^·]+)", row["desc"])[1].strip().split(", ")
+            for i, lot in enumerate(lots):
+                left = x-half + 2*half*i/len(lots)
+                part = box(left, y-half, left+2*half/len(lots), y+half)
+                generator.add_parcel(parcels, mapping(part), {
+                    "id": pid, "kind": "parcel", "chiban": lot.split()[-1], "label": lot})
+    write(OUTPUTS[0], list(plots.values()))
+    write(OUTPUTS[1], parcels)
 
 
 class PublicationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        global ASSETS
         cls.listings = generator.listings()
+        if "SNOWRECON_ASSET_DIR" not in os.environ and not any(
+                (DOCS / name).exists() for name in [*OUTPUTS, "snowrecon_neighbors"]):
+            tmp = tempfile.TemporaryDirectory()
+            cls.addClassCleanup(tmp.cleanup)
+            ASSETS = Path(tmp.name)
+            synthetic_assets(ASSETS, cls.listings)
 
     def test_only_listed_candidates(self):
         ids = {ft["properties"]["id"] for ft in features(OUTPUTS[0])}
@@ -36,7 +87,8 @@ class PublicationTests(unittest.TestCase):
         japan = {pid: ft for pid, ft in legacy.items()
                  if pid in self.listings and ft["properties"]["deck"] == "japan"}
         marker_candidates = set(japan)
-        generator.resolve_japan_lots(japan, features(OUTPUTS[1]), self.listings)
+        with patch.object(generator, "DOCS", str(ASSETS)):
+            generator.resolve_japan_lots(japan, features(OUTPUTS[1]), self.listings)
         marker_candidates.difference_update(japan)
         self.assertTrue(all(pid.startswith("MT-U") or pid in marker_candidates
                             for pid in self.listings.keys() - ids))
@@ -80,13 +132,14 @@ class PublicationTests(unittest.TestCase):
         for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "shards.py"]:
             shutil.copy(ROOT / "scripts" / name, root / "scripts")
         (root / "data").symlink_to(ROOT / "data")
-        for name in ["mt_parcels.geojson", "jp_parcels.geojson", "snowrecon_neighbors"]:
+        for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:
             (docs / name).symlink_to(DOCS / name)
+        (docs / "snowrecon_neighbors").symlink_to(ASSETS / "snowrecon_neighbors")
         for file in (DOCS / "shards").glob("*.json"):
             if not omit_japan or not file.name.startswith("japan."):
                 (docs / "shards" / file.name).symlink_to(file)
         for name in OUTPUTS:
-            shutil.copy(DOCS / name, docs)
+            shutil.copy(ASSETS / name, docs)
         return root
 
     def scans(self, root, *, point=False, omit_parcels=False, omit_lot=False):
@@ -116,11 +169,12 @@ class PublicationTests(unittest.TestCase):
             path = root / (key + ".geojson")
             path.write_text(json.dumps({"type": "FeatureCollection", "features": records}))
             env[f"SNOWRECON_{key}_GEOJSON"] = str(path)
+        env.pop("SNOWRECON_ASSET_DIR", None)
         return env
 
     def assert_unchanged(self, root):
         for name in OUTPUTS:
-            self.assertTrue((root / "docs" / name).read_bytes() == (DOCS / name).read_bytes(), name)
+            self.assertTrue((root / "docs" / name).read_bytes() == (ASSETS / name).read_bytes(), name)
 
     def test_incomplete_inventory_preserves_both_files(self):
         root = self.make_checkout(omit_japan=True)
@@ -132,17 +186,24 @@ class PublicationTests(unittest.TestCase):
         self.assertIn("missing shard", result.stderr)
         self.assert_unchanged(root)
 
-    def test_empty_montana_inventory_preserves_both_outputs(self):
+    def test_incomplete_montana_inventory_preserves_both_outputs(self):
         root = self.make_checkout()
         env = self.scans(root)
         source = root / "docs/mt_parcels.geojson"
+        inventory = json.loads(source.read_text())
         source.unlink()  # remove the fixture link, never modify the original
-        source.write_text('{"type":"FeatureCollection","features":[]}')
-        result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
-                                env=env, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0, result.stdout)
-        self.assertIn("Montana", result.stderr)
-        self.assert_unchanged(root)
+        records = inventory["features"]
+        partial = [f for f in records if f["properties"]["parcel"] != "13187111101020000"]
+        self.assertEqual(len(partial), 149)
+        for case, subset in [("empty", []), ("one", records[:1]), ("missing U11", partial),
+                             ("duplicate", partial + partial[:1])]:
+            with self.subTest(case=case):
+                source.write_text(json.dumps({**inventory, "features": subset}))
+                result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                        env=env, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn("Montana", result.stderr)
+                self.assert_unchanged(root)
 
     def test_partial_scans_preserve_both_outputs(self):
         root = self.make_checkout()

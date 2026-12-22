@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -11,8 +12,9 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "snowrecon_polygons.py")
-PLOTS = os.path.join(ROOT, "docs", "snowrecon_plots.geojson")
-PARCELS = os.path.join(ROOT, "docs", "snowrecon_parcels.geojson")
+ASSETS = Path(os.environ.get("SNOWRECON_ASSET_DIR", Path(ROOT) / "docs"))
+PLOTS = ASSETS / "snowrecon_plots.geojson"
+PARCELS = ASSETS / "snowrecon_parcels.geojson"
 
 
 def fail(msg):
@@ -20,9 +22,9 @@ def fail(msg):
     return 1
 
 
-def main():
-    plots = json.load(open(PLOTS, encoding="utf-8"))
-    parcels = json.load(open(PARCELS, encoding="utf-8"))
+def check_bundle():
+    plots = json.loads(PLOTS.read_text(encoding="utf-8"))
+    parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
     ids = {ft["properties"]["id"] for ft in plots["features"]}
     for needed in ("RN-17", "FN-02", "MT-O08", "E01-04", "MP-01", "N44-02"):
         if needed not in ids:
@@ -33,14 +35,33 @@ def main():
         if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
             return fail(f"address-like parcel label: {label}")
 
+    print("ok", len(ids), "plots", len(parcels["features"]), "parcels")
+    return 0
+
+
+def main():
+    bundle = PLOTS.exists() or PARCELS.exists() or (ASSETS / "snowrecon_neighbors").exists()
+    if bundle or "SNOWRECON_ASSET_DIR" in os.environ:
+        if not (PLOTS.is_file() and PARCELS.is_file()):
+            return fail("incomplete SnowRecon bundle")
+        if check_bundle():
+            return 1
+    else:
+        from snowrecon_polygons import scan_mt_parcels
+        scan_mt_parcels(os.path.join(ROOT, "docs", "mt_parcels.geojson"), [])
+        print("ok Montana source, no map bundle deployed")
+
     # Exercise the missing-input path only in a disposable tree. In particular,
     # developer scan paths must never turn this negative check into a real build.
     with tempfile.TemporaryDirectory() as tmp:
         for folder in ("scripts", "data", "docs"):
             os.mkdir(os.path.join(tmp, folder))
         for path in (SCRIPT, os.path.join(ROOT, "scripts", "shards.py"),
-                     os.path.join(ROOT, "data", "snowrecon_outlines.geojson"), PLOTS, PARCELS):
+                     os.path.join(ROOT, "data", "snowrecon_outlines.geojson")):
             shutil.copy(path, os.path.join(tmp, os.path.relpath(path, ROOT)))
+        for path in (PLOTS, PARCELS):
+            if path.exists():
+                shutil.copy(path, Path(tmp) / "docs")
         env = {k: v for k, v in os.environ.items()
                if not (k.startswith("SNOWRECON_") and k.endswith("_GEOJSON"))}
         proc = subprocess.run(
@@ -50,12 +71,9 @@ def main():
         if proc.returncode == 0 or "candidate scans not provided" not in proc.stderr:
             return fail("expected missing candidate scans")
         for path in (PLOTS, PARCELS):
-            copy = os.path.join(tmp, "docs", os.path.basename(path))
-            with open(path, "rb") as original, open(copy, "rb") as generated:
-                if original.read() != generated.read():
-                    return fail("failed generation overwrote " + os.path.basename(path))
-
-    print("ok", len(ids), "plots", len(parcels["features"]), "parcels")
+            copy = Path(tmp) / "docs" / path.name
+            if path.exists() != copy.exists() or (copy.exists() and path.read_bytes() != copy.read_bytes()):
+                return fail("failed generation changed " + path.name)
     return 0
 
 

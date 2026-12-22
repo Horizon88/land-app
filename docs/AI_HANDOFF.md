@@ -47,6 +47,13 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
   Rankoshi is `#snowrecon-rankoshi`, Furano is `#snowrecon-furano`. Cards open on a live
   Leaflet map (`docs/snowrecon_map.js`, polygons in `docs/snowrecon_plots.geojson`);
+  Deploy the map assets separately after data review. Until then cards show
+  listing markers and the existing slides. Stage both generated GeoJSON files,
+  the complete `snowrecon_neighbors/` folder and the reviewed Rankoshi slides
+  together. For offline validation, set `SNOWRECON_ASSET_DIR` to the staged
+  directory containing the GeoJSON files and run the polygon checker, Python
+  tests and Node tests before deploying. Without a bundle the tests use source
+  outlines and temporary synthetic candidate scans.
   Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
   Each card fetches one simplified MultiLineString collection from
   `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ

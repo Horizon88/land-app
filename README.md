@@ -12,7 +12,8 @@ default tab; Montana, Elsewhere, and Clearable are tabs on that screen, and
 the last tab is remembered. `#snowrecon-us` opens Montana. `#snowrecon-clear`
 opens the 11-card Clearable deck. `#snowrecon-north44` and
 `#snowrecon-multiparcel` open the newer Hokkaido decks. SnowRecon cards open
-on a live Leaflet map (zoom, satellite/topo/slope, parcel outlines). Slides
+on a live Leaflet map with zoom, satellite, topo and slope. Cards use listing
+markers until the separately reviewed parcel outlines are deployed. Slides
 keeps the photo carousel. Click **Add comment pin** to drop a numbered note
 on the map; per-plot notes save in this browser. A commit-pinned
 `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`

@@ -1258,7 +1258,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let archRef = null, pickRef = null;
   // A private import can mask a different archive in the room. Keep the
   // effective room snapshot (including pending edits) separate for undo.
-  let roomArchives = {};
+  let roomArchives = {}, roomPicks = {}, swipes = {};
   let syncGeneration = 0;
   const bookReads = new Map();
   function showBookStatus(){
@@ -1284,7 +1284,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
 
   // Firebase drops null fields and can return keys in a different order.
-  function sameArchive(a,b){
+  function sameRecord(a,b){
     if(a == null || b == null) return a == b;
     return Object.keys({...a,...b}).every(k => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
   }
@@ -1312,7 +1312,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         // Check again on the server, including on reconnect. A newer peer
         // edit may still be in flight to our snapshot listener.
         const result = await child.transaction(current =>
-          sameArchive(current, edit.expected) ? edit.value : undefined);
+          sameRecord(current, edit.expected) ? edit.value : undefined);
         if(!result.committed) conflict = result.snapshot.val() ?? null;
       } else if(edit.value === null) await child.remove();
       else await child.set(edit.value);
@@ -1338,6 +1338,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const edit = {token:Date.now().toString(36) + Math.random().toString(36), value};
     if(expected !== undefined) edit.expected = expected;
     if(kind === 'archives') roomArchives[k] = value;
+    if(kind === 'picks') roomPicks[k] = value;
     edits[k] = edit;
     savePendingBook(key, edits);
     sendBookEdit(ref, key, k, edit);
@@ -1363,43 +1364,50 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(a) editBook('picks', pickRef, u, {u, tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()});
   }
   function pickSyncRemove(u){ editBook('picks', pickRef, u, null); }
-  function applyRemotePicks(remote){
-    for(const u of Object.keys(shortlist)){
-      if(remote[dealKey(u)] || shortlist[u].repo || (DECISIONS.keep||{})[u]) continue;
+  function reconcilePick(u, v){
+    if(!v){
+      if(shortlist[u]?.repo || DECISIONS.keep?.[u]) return;
       delete shortlist[u];
       if(triaged[u]?.k === 'keep') delete triaged[u];
+    } else if(!unstarred.has(u)){
+      shortlist[u] = {...shortlist[u], tags:v.tags?.length ? v.tags : ['swipe-keep'],
+                      reason:v.reason || '', ts:v.ts || 0};
+      triaged[u] = {k:'keep', ts:v.ts || 0};
+      if(isSwipeSkip(archives[u])) delete archives[u];
     }
-    Object.values(remote||{}).forEach(v=>{
-      if(!v || !v.u || unstarred.has(v.u)) return;
-      if(!shortlist[v.u]) shortlist[v.u] = {tags:v.tags&&v.tags.length?v.tags:['swipe-keep'], reason:v.reason||'', ts:v.ts||0};
-      triaged[v.u] = {k:'keep', ts:(shortlist[v.u].ts)||v.ts||0};
-      if(isSwipeSkip(archives[v.u])){ delete archives[v.u]; saveArchives(archives); }
-    });
-    saveShortlist(shortlist); saveTriaged();
+  }
+  function applyRemotePicks(remote){
+    roomPicks = remote;
+    for(const u of Object.keys(shortlist)){
+      const k = dealKey(u);
+      if(!swipes[k] && !remote[k]) reconcilePick(u, null);
+    }
+    for(const v of Object.values(remote)){
+      if(v?.u && !swipes[dealKey(v.u)]) reconcilePick(v.u, v);
+    }
+    saveShortlist(shortlist); saveTriaged(); saveArchives(archives);
     try { refreshShortlistChip(); render(); } catch(e){}
+  }
+  function reconcileArchive(u, v){
+    if(!archives[u]?.repo && !archives[u]?.localImport){
+      if(!v || unarchOverrides.has(u) || (shortlist[u] && isSwipeSkip(v))) delete archives[u];
+      else {
+        const {localImport, ...record} = v;
+        archives[u] = record;
+      }
+    }
+    if(triaged[u]?.k === 'skip' && !isSwipeSkip(archives[u])) delete triaged[u];
   }
   function applyRemoteArch(remote){
     roomArchives = remote;
-    for(const [u, a] of Object.entries(archives)){
-      if(!remote[dealKey(u)] && !a.repo && !a.localImport) delete archives[u];
+    for(const u of new Set([...Object.keys(archives), ...Object.keys(triaged)])){
+      const k = dealKey(u);
+      if(!swipes[k] && !remote[k]) reconcileArchive(u, null);
     }
-    Object.values(remote).forEach(v=>{
-      if(!(v && v.u) || unarchOverrides.has(v.u) || archives[v.u]?.localImport || archives[v.u]?.repo) return;
-      // an explicit save is not overwritten by a swipe skip from another device
-      if(shortlist[v.u] && isSwipeSkip(v)) return;
-      const {localImport, ...record} = v;
-      archives[v.u] = record;
-    });
-    saveArchives(archives);
-    // Pass writes both a skip and an archive. Also repair orphaned skips
-    // left by earlier snapshots, after pending edits have been overlaid.
-    let changed = false;
-    for(const [u, decision] of Object.entries(triaged)){
-      if(decision?.k !== 'skip' || archives[u]) continue;
-      delete triaged[u];
-      changed = true;
+    for(const v of Object.values(remote)){
+      if(v?.u && !swipes[dealKey(v.u)]) reconcileArchive(v.u, v);
     }
-    if(changed) saveTriaged();
+    saveArchives(archives); saveTriaged();
     try { render(); } catch(e){}
   }
   function setDealNotes(u,v){ const m=ensureDeal(u); if(!m||m.notes===v)return; m.notes=v; saveWatch(watchlist); syncPush(u); }
@@ -2829,7 +2837,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function switchBooks(scope){
     if (scope === bookScope) return;
     bookScope = scope;
-    roomArchives = {};
+    roomArchives = {}; roomPicks = {};
+    swipes = scope ? pendingBook(bookKey('sync_swipes_v1')) : {};
     document.getElementById('watchSaveWarning').hidden = true;
     watchlist = loadWatch();
     archives = loadArchives();
@@ -3900,6 +3909,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         receive(snap, true);
         if (!active()) return;
         bookReads.set(kind, 'ready');
+        retrySwipes();
         target.on('value', s => receive(s), () => readFailed(kind));
         showBookStatus();
       }
@@ -4796,8 +4806,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function snowWantedPlot(){ try{ return new URLSearchParams(location.search).get('plot')||''; }catch(e){ return ''; } }
   function snowJumpToPlot(id){
     if(!id) return false;
-    const d=snowDeck(snowTab);
-    const at=d.findIndex(r=>r.snowrecon_id===id || r.code===id || (r.a||'')===id);
+    const deck=snowDeck(snowTab);
+    const at=deck.findIndex(r=>r.snowrecon_id===id || r.code===id || (r.a||'')===id);
     if(at<0) return false;
     snowIdx=at; return true;
   }
@@ -4878,64 +4888,168 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     for(let i=from;i<d.length;i++) if(!snowMark(d[i])) return i;
     return d.length;
   }
-  function snapDecision(u){
-    return {
-      scope: bookScope,
-      short: shortlist[u] ? JSON.parse(JSON.stringify(shortlist[u])) : null,
-      tri: triaged[u] ? JSON.parse(JSON.stringify(triaged[u])) : null,
-      arch: archives[u] ? JSON.parse(JSON.stringify(archives[u])) : null
-    };
+  // Keep the private view (imports and committed overrides) out of Firebase.
+  // The ordered changes describe just the room fields this swipe will touch.
+  function saveDecision(){
+    saveShortlist(shortlist); saveArchives(archives); saveTriaged();
+    saveUnstar(); saveUnarch();
+    try { refreshShortlistChip(); } catch(e){}
   }
-  function restoreDecision(u, snap){
-    if(snap.scope !== bookScope) return;
-    if(snap.short) shortlist[u]=snap.short; else delete shortlist[u];
-    saveShortlist(shortlist);
-    if(snap.tri) triaged[u]=snap.tri; else delete triaged[u];
-    saveTriaged();
-    if('roomArch' in snap){
-      const current = roomArchives[dealKey(u)] ?? null;
-      const unchanged = sameArchive(current, snap.pass);
-      // A private import stays local even when a peer has replaced the Pass.
-      const prior = unchanged || snap.arch?.localImport || snap.arch?.repo ? snap.arch : current;
-      if(prior) archives[u] = prior; else delete archives[u];
-      saveArchives(archives);
-      if(unchanged) editBook('archives', archRef, u, snap.roomArch, snap.pass);
-    } else if(snap.arch){
-      unarchOverrides.delete(u); saveUnarch();
-      archives[u]=snap.arch; saveArchives(archives);
-      archSyncPush(u);
-    } else if(archives[u]) unarchiveUrl(u);
-    if(snap.short) pickSyncPush(u); else if(!snap.pass) pickSyncRemove(u);
-    try{ refreshShortlistChip(); }catch(e){}
+  function restoreDecision(d){
+    const {u, prior} = d;
+    if(d.scope !== bookScope) return;
+    if(d.pick){
+      if(prior.short) shortlist[u] = prior.short; else delete shortlist[u];
+      if(prior.unstar) unstarred.add(u); else unstarred.delete(u);
+    }
+    if(d.archive){
+      if(prior.arch) archives[u] = prior.arch; else delete archives[u];
+      if(prior.unarch) unarchOverrides.add(u); else unarchOverrides.delete(u);
+    }
+    if(prior.tri) triaged[u] = prior.tri; else delete triaged[u];
+    saveDecision();
   }
-  function snowApplyKeep(r){
+  function saveSwipes(){
+    savePendingBook(bookKey('sync_swipes_v1'), swipes);
+  }
+  function finishSwipe(k, d){
+    delete swipes[k];
+    saveSwipes();
+    // Snapshot callbacks defer this URL while its conditional writes run.
+    // Reconcile both books, including a peer edit to an untouched field.
+    reconcilePick(d.u, roomPicks[k]);
+    reconcileArchive(d.u, roomArchives[k]);
+    saveDecision();
+    try { render(); } catch(e){}
+    if(d.conflict){
+      setSyncStatus('Decision changed on another device. Kept the room version.','#ffb86c');
+      const warning = document.getElementById('snowSyncWarning');
+      if(warning) warning.textContent = 'Decision changed on another device. Kept the room version.';
+    }
+  }
+  async function sendSwipe(k, d){
+    if(bookWrites.has(d.token)) return;
+    const gen = syncGeneration;
+    bookWrites.add(d.token);
+    try {
+      // Write the new decision before clearing its opposite. On rejection
+      // unwind only successful steps, using the same guards as Back.
+      while(d.undo ? d.done > 0 : d.done < d.changes.length){
+        const undo = d.undo;
+        const {kind, before, after} = d.changes[undo ? d.done-1 : d.done];
+        const expected = undo ? after : before, value = undo ? before : after;
+        const ref = kind === 'picks' ? pickRef : archRef;
+        const room = kind === 'picks' ? roomPicks : roomArchives;
+        let result;
+        try {
+          result = await ref.child(k).transaction(current =>
+            sameRecord(current, expected) ? value : undefined, undefined, false);
+        } catch(e){
+          // Permission failures are final. Connectivity failures can retry.
+          if(!/permission.denied/i.test(e.code || e.message)) throw e;
+        }
+        if(gen !== syncGeneration) return;
+        const actual = result ? result.snapshot.val() ?? null : room[k] ?? null;
+        // A listener may already have delivered a still newer value.
+        const current = kind === 'picks' ? roomPicks : roomArchives;
+        if(current === room || sameRecord(current[k], expected)) current[k] = actual;
+        // A missing record on a conditional delete may be a peer's own
+        // removal. Never claim it as our edit and recreate it on Back.
+        if(result?.committed || (value != null && sameRecord(actual, value))){
+          d.done += undo ? -1 : 1;
+        } else {
+          d.conflict = true;
+          if(undo) d.done--;
+          else {
+            d.undo = true;
+            restoreDecision(d);
+          }
+        }
+        saveSwipes();
+      }
+      finishSwipe(k, d);
+    } catch(e){
+      if(gen === syncGeneration) setSyncStatus('Decision pending. Reconnect to retry.','#ff8080');
+    } finally {
+      bookWrites.delete(d.token);
+      if(gen !== syncGeneration && swipes[k]?.token === d.token) retrySwipes();
+    }
+  }
+  function retrySwipes(){
+    if(bookReads.get('archives') !== 'ready' || bookReads.get('picks') !== 'ready') return;
+    for(const [k, d] of Object.entries(swipes)){
+      // Reconnect rehydrates the queue. Back must see its progress too.
+      const entry = snowHist.find(h=>h.decision.token === d.token);
+      if(entry) entry.decision = d;
+      sendSwipe(k, d);
+    }
+  }
+  function queueSwipe(d){
+    if(!bookScope || !d.changes.length) return;
+    const k = dealKey(d.u);
+    swipes[k] = d;
+    saveSwipes();
+    sendSwipe(k, d);
+  }
+  function snowDecide(r, keep){
     if(!canEditBook('archives') || !canEditBook('picks')) return false;
-    const prev=snapDecision(r.u);
-    markPick(r.u, {tags:(shortlist[r.u]&&shortlist[r.u].tags&&shortlist[r.u].tags.length)?shortlist[r.u].tags:['triage-keep'], reason:(shortlist[r.u]&&shortlist[r.u].reason)||'', ts:Date.now()});
-    try{ refreshShortlistChip(); }catch(e){}
-    snowHist.push({u:r.u, tab:snowTab, idx:snowIdx, prev});
+    const u = r.u, k = dealKey(u), ts = Date.now();
+    if(swipes[k]){
+      setSyncStatus('Decision pending. Wait for Sync or reconnect to retry.','#ffb86c');
+      return false;
+    }
+    const short = shortlist[u], arch = archives[u];
+    const d = {scope:bookScope, u, token:ts.toString(36)+Math.random().toString(36),
+      prior:{short, arch, tri:triaged[u], unstar:unstarred.has(u), unarch:unarchOverrides.has(u)},
+      pick:keep || !!short || triaged[u]?.k === 'keep',
+      archive:!keep || isSwipeSkip(arch), changes:[], done:0, undo:false};
+    function change(kind, before, after){
+      if(bookScope && !sameRecord(before, after)) d.changes.push({kind, before:before ?? null, after});
+    }
+    if(keep){
+      const tags = short?.tags?.length ? short.tags : ['triage-keep'], reason = short?.reason || '';
+      shortlist[u] = {...short, cf:short?.cf || r.cf, tags, reason, ts};
+      unstarred.delete(u);
+      change('picks', roomPicks[k], {u, tags, reason, ts});
+      if(d.archive){
+        if(arch.repo) unarchOverrides.add(u);
+        delete archives[u];
+        if(isSwipeSkip(roomArchives[k])) change('archives', roomArchives[k], null);
+      }
+    } else {
+      archives[u] = {code:r.code || '', tags:['triage-skip'], reason:'', ts};
+      unarchOverrides.delete(u);
+      change('archives', roomArchives[k], {...archives[u], u});
+      if(d.pick){
+        if(short?.repo || DECISIONS.keep?.[u]) unstarred.add(u);
+        delete shortlist[u];
+        change('picks', roomPicks[k], null);
+      }
+    }
+    triaged[u] = {k:keep ? 'keep' : 'skip', ts};
+    saveDecision();
+    snowHist.push({u, tab:snowTab, idx:snowIdx, decision:d});
+    queueSwipe(d);
     return true;
   }
-  function snowApplyPass(r){
-    if(!canEditBook('archives') || !canEditBook('picks')) return false;
-    const prev=snapDecision(r.u);
-    if(archRef) prev.roomArch = roomArchives[dealKey(r.u)] ?? null;
-    if(shortlist[r.u] || (triaged[r.u]&&triaged[r.u].k==='keep')) unstar(r.u);
-    triaged[r.u]={k:'skip', ts:Date.now()}; saveTriaged();
-    prev.pass = archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()}, prev.roomArch);
-    snowHist.push({u:r.u, tab:snowTab, idx:snowIdx, prev});
-    return true;
-  }
+  function snowApplyKeep(r){ return snowDecide(r, true); }
+  function snowApplyPass(r){ return snowDecide(r, false); }
   function snowBack(){
     if(!canEditBook('archives') || !canEditBook('picks')) return;
     const h=snowHist.pop(); if(!h) return;
-    restoreDecision(h.u, h.prev);
+    const d = h.decision;
+    const pending = swipes[dealKey(h.u)];
+    if(d.scope === bookScope && !d.undo && (!pending || pending.token === d.token)){
+      d.undo = true;
+      restoreDecision(d);
+      queueSwipe(d);
+    }
     if(h.tab!==snowTab){
       saveSnowTab(h.tab);
       enterHunt(h.tab==='montana'?'snowrecon_us':'snowrecon');
     }
-    const d=snowDeck(snowTab);
-    const at=d.findIndex(r=>r.u===h.u);
+    const deck=snowDeck(snowTab);
+    const at=deck.findIndex(r=>r.u===h.u);
     snowIdx=at>=0?at:h.idx; snowList=null; tphoto=0; tbad=new Set();
     drawTriage();
   }

@@ -421,14 +421,36 @@ test('Terrarium slope colours include tile edges and correct for latitude', () =
   assert.deepEqual([...ramp(3, 11787).slice(0, 3)], [255, 36, 187]);
 });
 
-test('each plot has only public boundary coordinates and forest status', () => {
-  const dir = path.join(__dirname, '../docs/snowrecon_neighbors');
+const docs = path.join(__dirname, '../docs');
+const assets = process.env.SNOWRECON_ASSET_DIR || docs;
+const readJSON = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+const hasBundle = !!process.env.SNOWRECON_ASSET_DIR ||
+  ['snowrecon_plots.geojson','snowrecon_parcels.geojson','snowrecon_neighbors']
+    .some(name => fs.existsSync(path.join(assets, name)));
+function plotFeatures() {
+  if (hasBundle) return readJSON(path.join(assets, 'snowrecon_plots.geojson')).features;
+  const plots = readJSON(path.join(__dirname, '../data/snowrecon_outlines.geojson')).features;
+  for (const {properties:p} of plots) p.deck = p.id.startsWith('MT-') ? 'montana' : 'japan';
+  return plots;
+}
+function parcelFeatures(country) {
+  if (hasBundle) return readJSON(path.join(assets, 'snowrecon_parcels.geojson')).features;
+  const source = readJSON(path.join(docs, country+'_parcels.geojson')).features;
+  for (const {properties:p} of source) {
+    p.kind = country+'-parcel';
+    if (country === 'jp') p.label = (p.place || p.area)+' '+p.chiban;
+  }
+  return source;
+}
+
+if (hasBundle) test('each plot has only public boundary coordinates and forest status', () => {
+  const dir = path.join(assets, 'snowrecon_neighbors');
   const plots = JSON.parse(fs.readFileSync(path.join(dir, '../snowrecon_plots.geojson')));
   const expected = fs.readdirSync(dir);
   const ids = new Set(plots.features.map(f => f.properties.id + '.geojson'));
   for (const file of ids) assert.ok(expected.includes(file), file);
   // Marker-only units and Japanese lots retain their nearby linework.
-  const source = JSON.parse(fs.readFileSync(path.join(dir, '../../data/snowrecon_outlines.geojson')));
+  const source = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/snowrecon_outlines.geojson')));
   const outlines = new Set(source.features.map(f => f.properties.id + '.geojson'));
   for (const file of expected) assert.ok(ids.has(file) || outlines.has(file), file);
   for (const file of expected) {
@@ -565,8 +587,7 @@ test('reload before debounce preserves both local and offline room input', async
 
 test('legacy Montana unit lookups assemble both U11 lots or fall back to the marker', () => {
   const {unitBoundary} = client().api;
-  const features = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_'+name+'.geojson'))).features;
-  const plots = features('plots'), parcels = features('parcels');
+  const plots = plotFeatures(), parcels = parcelFeatures('mt');
   const boundary = (id, name, lat, m2, lots = parcels) => {
     const ft = plots.find(f => f.properties.id === 'MT-' + id);
     return ft && unitBoundary({name:'Montana '+name, lat, m2}, ft, lots);
@@ -757,8 +778,7 @@ test('local quota failure keeps a visible, scoped warning and an exportable draf
 
 test('Rankoshi highlights use the named cadastral parcel or fall back to a marker', () => {
   const {plotBoundary} = client().api;
-  const features = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_'+name+'.geojson'))).features;
-  const plots = features('plots'), parcels = features('parcels');
+  const plots = plotFeatures(), parcels = parcelFeatures('jp');
   for (const [id, label, lat, lon, m2] of [
     ['B03', '磯谷郡蘭越町 字立川 7', 42.77308, 140.57808, 1032000],
     ['PF-022', '磯谷郡蘭越町 字清水 136-1', 42.79457, 140.40406, 920000],
@@ -800,10 +820,24 @@ test('pending removals survive reload and do not repeat after acknowledgement', 
   assert.deepEqual(fresh.writes, c.writes);
 });
 
+test('without a deployed map bundle the listing still has a marker', async () => {
+  const c = client();
+  leaflet(c);
+  const markers = [], {L} = c.sandbox;
+  c.sandbox.fetch = async () => ({ok:false, status:404});
+  const map = L.map();
+  map.setView = () => {};
+  L.map = () => map;
+  L.layerGroup = L.featureGroup;
+  L.marker = coords => { markers.push(Array.from(coords)); return L.featureGroup(); };
+  const row = {snowrecon_id:'RN-17', lat:42, lon:141};
+  await c.api.mount(row, [row]);
+  assert.deepEqual(markers, [[row.lat, row.lon]]);
+});
+
 test('PF-233 falls back to a marker without verified cadastral lines', async () => {
   const c = client(), {plotBoundary} = c.api;
-  const plots = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_plots.geojson')));
-  const ft = plots.features.find(f => f.properties.id === 'PF-233');
+  const ft = plotFeatures().find(f => f.properties.id === 'PF-233');
   const row = {snowrecon_id:'PF-233', lat:43.93228, lon:142.13493, m2:1817000};
   assert.ok(!plotBoundary(row, ft, []));
   assert.equal(plotBoundary({...row, m2:12584600}, ft, []), null);
@@ -998,9 +1032,9 @@ test('Slides follows peer note deletion and new pins without mounting a map', as
 
 test('legacy Japan highlights require the cadastral face at the listing point', () => {
   const {plotBoundary} = client().api;
-  const read = file => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs', file+'.geojson')));
+  const read = file => readJSON(path.join(assets, file+'.geojson'));
   // Exercise the old geometry even after a local regeneration.
-  const plots = read('../data/snowrecon_outlines').features;
+  const plots = readJSON(path.join(__dirname, '../data/snowrecon_outlines.geojson')).features;
   for (const ft of plots) ft.properties.deck = 'japan';
   for (const [id, lat, lon, m2] of [
     ['PF-021', 42.72884, 140.48694, 1038000],
@@ -1011,12 +1045,13 @@ test('legacy Japan highlights require the cadastral face at the listing point', 
     const row = {snowrecon_id:id, lat, lon, m2};
     const ft = plots.find(f => f.properties.id === id);
     assert.equal(plotBoundary(row, ft, []), null, id);
+    if (!hasBundle) continue;
     const lines = read('snowrecon_neighbors/'+id);
     assert.equal(plotBoundary(row, ft, [], lines), null, id);
   }
   const valid = plots.find(f => f.properties.id === 'HR1-08');
   const listing = {lat:43.77846, lon:141.49361, m2:1989000};
-  assert.equal(plotBoundary(listing, valid, [], read('snowrecon_neighbors/HR1-08')), valid);
+  if (hasBundle) assert.equal(plotBoundary(listing, valid, [], read('snowrecon_neighbors/HR1-08')), valid);
 
   const row = {lat:0, lon:0, m2:4*111320**2};
   const ring = [[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]];
@@ -1121,4 +1156,124 @@ test('pending and denied archive reads cannot authorize Pass or a destructive Ba
   assert.equal(c.sandbox.snowApplyPass(row), true);
   await tick();
   assert.deepEqual(c.server.get(path+'/'+key).tags, ['triage-skip']);
+});
+
+test('Back after Keep leaves a new peer archive untouched', async () => {
+  const {c, row, key, path} = archiveRoom();
+  c.connect(db, 'A');
+  await tick();
+  c.sandbox.snowApplyKeep(row);
+  await tick();
+  const peer = {u:row.u, tags:['bad-access'], reason:'new from peer', ts:7};
+  c.snapshot(path, {[key]:peer});
+  c.sandbox.snowBack();
+  await tick();
+  assert.deepEqual(c.server.get(path+'/'+key), peer);
+  assert.equal(c.books()[1][row.u].reason, peer.reason);
+  assert.equal(c.sandbox.snowMark(row), '');
+  assert.deepEqual(c.writes.map(w=>w.slice(1)), [
+    ['rooms/A/picks/'+key], ['rooms/A/picks/'+key,'remove']
+  ]);
+});
+
+for (const timing of ['before Pass', 'after Pass', 'undelivered', 'offline Back']) {
+  test('Back preserves a pick corrected '+timing, async () => {
+    const {c, row, key, path} = archiveRoom();
+    const picks = 'rooms/A/picks', old = {u:row.u,tags:['triage-keep'],reason:'old',ts:3};
+    const corrected = {...old,reason:'corrected',ts:4};
+    c.connect(db, 'A');
+    await tick();
+    c.snapshot(picks, {[key]:old});
+    if (timing === 'before Pass') {
+      c.snapshot(picks, {[key]:corrected});
+      assert.equal(c.books()[2][row.u].reason, 'corrected');
+    }
+    c.sandbox.snowApplyPass(row);
+    await tick();
+    assert.equal(c.server.has(picks+'/'+key), false);
+    if (timing === 'after Pass') c.snapshot(picks, {[key]:corrected});
+    if (timing === 'undelivered') c.server.set(picks+'/'+key, corrected);
+    c.sandbox.rejectWrites = timing === 'offline Back';
+    c.sandbox.snowBack();
+    await tick();
+    if (c.sandbox.rejectWrites) {
+      c.disconnect();
+      c.server.set(picks+'/'+key, corrected);
+      c.sandbox.rejectWrites = false;
+      c.connect(db, 'A');
+      await tick();
+    }
+    assert.deepEqual(c.server.get(picks+'/'+key), corrected);
+    assert.equal(c.server.has(path+'/'+key), false);
+    assert.equal(c.books()[2][row.u].reason, corrected.reason);
+    assert.equal(c.books()[3][row.u].ts, corrected.ts);
+  });
+}
+
+for (const conflict of ['archives','picks']) {
+  test('a rejected Pass preserves the pick and unwinds prior steps on '+conflict+' conflict', async () => {
+    const {c, row, key, path} = archiveRoom();
+    const picks = 'rooms/A/picks', kept = {u:row.u,tags:['triage-keep'],reason:'old',ts:3};
+    const peer = {u:row.u,tags:['bad-access'],reason:'corrected',ts:4};
+    c.connect(db, 'A');
+    await tick();
+    c.snapshot(picks, {[key]:kept});
+    c.server.set('rooms/A/'+conflict+'/'+key, peer);
+    c.sandbox.snowApplyPass(row);
+    await tick();
+    assert.equal(c.sandbox.snowMark(row), 'keep');
+    assert.equal(c.books()[3][row.u].k, 'keep');
+    assert.deepEqual(c.server.get(picks+'/'+key), conflict === 'picks' ? peer : kept);
+    assert.deepEqual(c.server.get(path+'/'+key), conflict === 'archives' ? peer : undefined);
+    assert.equal(c.books()[2][row.u].reason, conflict === 'picks' ? peer.reason : kept.reason);
+    if (conflict === 'archives') assert.deepEqual(c.writes, []);
+    c.sandbox.snowBack();
+    await tick();
+    assert.equal(c.sandbox.snowMark(row), 'keep');
+  });
+}
+
+test('a newer pick survives Back after Keep even before the listener fires', async () => {
+  const {c, row, key} = archiveRoom();
+  c.connect(db, 'A');
+  await tick();
+  c.sandbox.snowApplyKeep(row);
+  await tick();
+  const corrected = {u:row.u, tags:['other'], reason:'peer', ts:8};
+  c.server.set('rooms/A/picks/'+key, corrected);
+  c.sandbox.snowBack();
+  await tick();
+  assert.deepEqual(c.server.get('rooms/A/picks/'+key), corrected);
+  assert.equal(c.books()[2][row.u].reason, 'peer');
+  assert.equal(c.writes.length, 1);
+});
+
+test('immediate Back during Pass never removes the prior pick', async () => {
+  const {c, row, key, path} = archiveRoom();
+  const pick = {u:row.u, tags:['triage-keep'], reason:'old', ts:3};
+  c.connect(db, 'A');
+  await tick();
+  c.snapshot('rooms/A/picks', {[key]:pick});
+  c.sandbox.snowApplyPass(row);
+  c.sandbox.snowBack();
+  await tick();
+  assert.equal(c.server.has(path+'/'+key), false);
+  assert.deepEqual(c.server.get('rooms/A/picks/'+key), pick);
+  assert.equal(c.sandbox.snowMark(row), 'keep');
+  assert.ok(c.writes.every(w=>w[1].startsWith(path)));
+});
+
+test('a pick deleted by a peer during Pass cannot be resurrected by Back', async () => {
+  const {c, row, key, path} = archiveRoom();
+  c.connect(db, 'A');
+  await tick();
+  c.snapshot('rooms/A/picks', {[key]:{u:row.u, tags:['triage-keep'], ts:1}});
+  c.server.delete('rooms/A/picks/'+key);
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  c.sandbox.snowBack();
+  await tick();
+  assert.equal(c.server.has('rooms/A/picks/'+key), false);
+  assert.equal(c.server.has(path+'/'+key), false);
+  assert.equal(c.sandbox.snowMark(row), '');
 });

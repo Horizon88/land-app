@@ -171,19 +171,31 @@ def scan_outlines(path, plots):
 
 
 def scan_mt_parcels(path, parcels):
-    data = load(path)
-    for ft in data.get("features") or []:
+    # mt_parcels.apply publishes the top 150 listings. Different listings
+    # can refer to the same parcel, so count listing codes, not parcel IDs.
+    features = load(path).get("features") or []
+    if len(features) != 150:
+        raise ValueError(f"incomplete Montana inventory: expected 150 listings, got {len(features)}")
+    cache = load(os.path.join(DATA, "mt_parcels.json"))
+    codes = set()
+    urls = set()
+    for ft in features:
         props = ft.get("properties") or {}
         if pii_hits(props):
             raise SystemExit(f"PII keys in {path}: {pii_hits(props)}")
-        # Listing names can contain street addresses. Publish the cadastral
-        # parcel id, or the listing code when no parcel id is present.
+        # Never publish the listing name or URL.
         parcel = str(props.get("parcel") or "").strip()
         code = str(props.get("code") or "").strip()
-        label = parcel or code or "parcel"
+        url = props.get("url")
+        expected = cache.get(url, {}).get("parcel", {}).get("id")
+        if (not code or code in codes or url in urls or not parcel or parcel != expected
+                or not (ft.get("geometry") or {}).get("coordinates")):
+            raise ValueError("duplicate or incomplete Montana listing or parcel")
+        codes.add(code)
+        urls.add(url)
         add_parcel(parcels, ft.get("geometry"), {
             "id": code,
-            "label": label,
+            "label": parcel,
             "kind": "mt-parcel",
             "code": code,
             "parcel": parcel,
