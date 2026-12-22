@@ -372,15 +372,19 @@ SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
 OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*agent)?"
+OWNER_FIELD = rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
+# Older blurbs flattened adjacent label/value nodes to a single space.
+FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:financing|finance|occupied|occupancy|is|are|will|can|has|offers?)\b)"
+              rf"(?={NAME_WORD}\s+{NAME_WORD})")
 OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
-               rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
+               rf"{FLAT_OWNER}|{OWNER_FIELD}"
                r"(?:\s*[:,=(\[|]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
                rf"(?!\s+{PUBLIC_OWNER})")
 # In "Name - Owner: phone" the role identifies the preceding name. In
 # "Bay - Owner: Name" the name follows the label and Bay can be retained.
 TRAILING_OWNER = re.compile(
-    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:[.!?|]|$|(?:[:,–—-]\s*)?"
+    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:[.!?|]|:?$|(?:[:,/–—-]\s*)*"
     rf"(?:[(\[]\s*{PHONE_CUE}|(?:{PHONE_CUE})?(?:[+\d]|\(\s*\d|{EMAIL}|\[contact\]))))", re.I)
 # Scan through initials in either label order, before splitting sentences.
 OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
@@ -390,16 +394,19 @@ CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
                      # Previously flattened phone links can lack both a cue and an area code.
-                     r"(?<![\w$])(?:\d{3}(?:\s?\d{4}|\s\d{2}\s\d{2})|\d{2}\s\d{2}\s\d{3})|"
+                     r"(?<![\w$])(?:(?:\(\d{3}\)|\d{3})(?:[\s/.-]*\d{4}|\s\d{2}\s\d{2})|\d{2}\s\d{2}\s\d{3})|"
                      rf"{PHONE_CUE}"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
                      rf"(?:{NAME_WORD}[\s:'’,-]+){{0,8}}"
                      rf"(?:[#@]\s*)?(?!\s*{CONTACT_DATE})(?:{REGIONAL_PREFIX})?"
                      rf"(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
-                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4})"
+                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{4}[.-]\d{4})"
                      r"(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
-BLURB_TOKEN = re.compile(rf"(?P<contact>{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
+# Visible URLs can carry private query values just like image links. Drop
+# the sentence before truncation, without relying on a list of token names.
+PRIVATE_URL = r"(?:(?:https?:)?//|www\.)\S*[?#@]\S+|(?<!\S)\S+\?\S*=\S+"
+BLURB_TOKEN = re.compile(rf"(?P<contact>{PRIVATE_URL}|{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
                          r"(?P<boundary>(?<=[.!?])\s+)", re.I)
 
 def blurb(s, n=600):
@@ -705,7 +712,19 @@ def candidate(cf, **c):
     return c
 
 # ---------------------------------------------------------------- HTTP
-class Blocked(Exception): pass
+def request_target(url):
+    """Only log the origin and path, including after a redirect."""
+    parts = urlsplit(url)
+    return parts._replace(netloc=parts.netloc.rsplit("@", 1)[-1], query="", fragment="").geturl()
+
+
+class Blocked(Exception):
+    def __init__(self, reason="", *, url=None, status=None):
+        self.target = request_target(url) if url else None
+        self.status = status
+        super().__init__(f"{reason} on {self.target}" if self.target else reason)
+
+
 class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumeration it skips the source
 
 class _RequestDeadline(Exception):
@@ -727,7 +746,7 @@ def _defer_alarm():
 class RateLimited(Blocked):
     """A non-challenge 429. Hosts remain blocked unless a source handles it inside _get."""
     def __init__(self, url, response):
-        super().__init__(f"HTTP 429 on {url}")
+        super().__init__("HTTP 429", url=url, status=429)
         self.response = response
 
 class CutShort(Exception):
@@ -739,7 +758,8 @@ class CutShort(Exception):
 # reCAPTCHA form, so neither counts on its own.
 VERIFY_PROMPT = re.compile(
     r"\b(?:(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
-    r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check)\b", re.I)
+    r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check|"
+    r"(?:checking|verifying)\s+your\s+browser)\b", re.I)
 VERIFICATION = rf"(?:\bhuman\s+verification\b|{VERIFY_PROMPT.pattern})"
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
                              rf"\bsecurity\s+check\b|{VERIFICATION}", re.I)
@@ -803,7 +823,7 @@ def _challenge_marker(body, *, from_start=True):
             return True
     # A prompt can be ordinary paragraph text. A sliding window might have
     # lost the opening contact form, so check those only on the full pass.
-    if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification)\b", body, re.I):
+    if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser)\b", body, re.I):
         return bool(_visible_prompt(body, VERIFY_PROMPT))
     return False
 
@@ -1146,11 +1166,16 @@ class Fetcher:
                 reason = f"HTTP {r.status_code} challenge"
             success = 200 <= r.status_code < 300
             missing = 400 <= r.status_code < 500 and r.status_code != 401
+            # An interstitial with unfamiliar wording must not become an
+            # empty allow-all policy. Some servers omit or mislabel the MIME type.
+            policy = r.content.decode("utf-8-sig", "replace") if success else ""
+            if not reason and policy.lstrip().startswith("<"):
+                reason = "unexpected HTML policy"
             if reason or not (success or missing):
                 reason = reason or f"HTTP {r.status_code}"
                 self.blocked[host] = f"robots.txt {reason}"
                 raise Blocked(self.blocked[host])
-            self.robots[origin] = _robots_policy(r.content.decode("utf-8", "replace") if success else "")
+            self.robots[origin] = _robots_policy(policy)
         return self.robots[origin]
 
     def get(self, url):
@@ -1208,8 +1233,10 @@ class Fetcher:
                 continue
             self.stats[r.status_code] += 1
             reason = self._listing_block(r, request.url)
-            if reason: raise Blocked(f"{reason} on {url}")
-            if _body_challenge(r): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if not reason and _body_challenge(r):
+                reason = f"challenge page (HTTP {r.status_code})"
+            if reason:
+                raise Blocked(reason, url=request.url, status=r.status_code)
             if r.status_code == 429: raise RateLimited(url, r)
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue

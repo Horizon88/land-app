@@ -21,16 +21,16 @@ if __package__:
     from . import shards
     from .fetch import robots_fetcher
     from .listings_update import edit_listings
-    from .pacific_tax_haven import (Blocked, COMMERCIAL_TITLE, CONTACT, DASHES, PATH, TRAILING_OWNER,
-                                    area_m2, blurb, for_sale, text)
+    from .pacific_tax_haven import (Blocked, COMMERCIAL_TITLE, CONTACT, DASHES, OWNER_FIELD, PATH, TRAILING_OWNER,
+                                    area_m2, blurb, for_sale, request_target, text)
     from .scrape_budget import publication, run_budget
     from .view_fields import TOWN_PIN, VIEW_CARRY
 else:
     import shards
     from fetch import robots_fetcher
     from listings_update import edit_listings
-    from pacific_tax_haven import (Blocked, COMMERCIAL_TITLE, CONTACT, DASHES, PATH, TRAILING_OWNER,
-                                   area_m2, blurb, for_sale, text)
+    from pacific_tax_haven import (Blocked, COMMERCIAL_TITLE, CONTACT, DASHES, OWNER_FIELD, PATH, TRAILING_OWNER,
+                                   area_m2, blurb, for_sale, request_target, text)
     from scrape_budget import publication, run_budget
     from view_fields import TOWN_PIN, VIEW_CARRY
 
@@ -111,11 +111,11 @@ UNAVAILABLE = re.compile(
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not (?:for )?sale)|"
     r"""(?:listed|marked|shown|advertised|recorded)(?: as)? ["'“‘]?sold|"""
     rf"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of|to|pending completion|"
-    rf"and (?:is )?(?:now )?(?:off (?:the )?market|(?:no longer|not) (?:available|for sale|on the market)))\b|"
+    rf"and (?:is )?(?:now )?(?:unavailable|off (?:the )?market|(?:no longer|not) (?:available|for sale|on the market)))\b|"
     rf" on \d| \(?\s*(?:(?:on|in) )?{SALE_DATE})|"
     r"(?:no longer|not) (?:currently )?"
     rf"(?:{SALE_LISTING}|available(?! {RENTAL})|on the market)|"
-    r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
+    r"under (?:offer|contract)|(?:taken )?off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
     r"(?:pending|offer (?:(?:has been|was|is) )?accepted|sale (?:completed|cancelled|canceled|closed)|"
     r"subject to contract|in contract|reserved|closed|inactive|expired)(?=[.!?,;:]|$))\b", re.I)
 PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
@@ -127,6 +127,8 @@ AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
 ASK_CURRENCY = r"(?:USD?|BMD?|BBD|BDS)"
 ASK_AMOUNT = (rf"(?:{ASK_CURRENCY}\s*)?\$?\s*{NUMBER}"
               rf"(?:\s*(?:million|k|m)\b)?(?:\s*{ASK_CURRENCY}\b)?")
+MONEY = rf"(?=\$|\b{ASK_CURRENCY}){ASK_AMOUNT}"
+LARGE_AMOUNT = r"\b(?:\d{1,3}(?:,\d{3})+|\d{4,})\b"
 PRICE_CUE = (r"\b(?:price(?:(?: is)? (?:shown|listed|quoted|advertised|given))?(?: is)?|"
              r"asking|priced|listed|offered)(?:\s*:)?"
              rf"(?: (?:of |at )?{ASK_AMOUNT}(?: is)?)?")
@@ -163,8 +165,14 @@ TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|avail
 # Limit share modifiers so "each of the villas shares a pool" remains a whole-home offer.
 SHARE_COUNT = rf"(?:\d+|{WRITTEN_NUMBER})"
 SHARE_GROUP = rf"(?:the )?(?:(?:{SHARE_COUNT}|several|multiple) )?(?:equal )?(?:ownership )?shares\b"
+# Require a sale predicate after the subject. A villa that shares a pool
+# or a lot with a shared driveway is not itself a partial interest.
+PRICED_SUBJECT = (rf"(?:(?:is|are) )?(?:priced\b|(?:offered|listed|available) at\b|"
+                  rf"(?:for )?(?:{MONEY}|{LARGE_AMOUNT}))")
+SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
+    rf"{SHARE_SUBJECT} (?:{SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
     rf"\bin shares? of {FRACTION}|"
     r"\bfractional[\s-]+(?:sale|basis)\b|"
@@ -199,18 +207,18 @@ EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*{APPROX}{LOT_SIZE}\s*\)", re.I)
 EQUIVALENT_CLAIM = re.compile(rf"\s*\(\s*{MEASUREMENT}", re.I)
 PARCEL_NOUN = rf"(?:building |residential )?{PARCEL}\b"
 SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
-MONEY = rf"(?=\$|\b{ASK_CURRENCY}){ASK_AMOUNT}"
 # A unit price remains unsafe even if the advertised lot happens to
 # match the structured acreage. Before a measured lot, require a price cue
 # or a large amount so "1/2-acre lot" isn't read as a price per two acres.
-LOT_PRICE = rf"(?:{PRICE_CUE}|{MONEY}|\b(?:\d{{1,3}}(?:,\d{{3}})+|\d{{4,}})\b)"
+LOT_PRICE = rf"(?:{PRICE_CUE}|{MONEY}|{LARGE_AMOUNT})"
 UNIT_ASK = re.compile(
+    rf"{LOT_PRICE}{PER_UNIT}{MEASUREMENT}|"
     rf"{PRICE_CUE}{PER_UNIT}{AREA_UNIT.pattern}|"
     rf"(?:\b(?:price(?: is)?|priced|asking)|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
     rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit|share)\b)|"
     rf"{LOT_PRICE}(?: for each (?:{PARCEL_NOUN}|(?:site|unit)\b)|"
     rf"(?:{PER_UNIT}| for (?:each|one|1|a) )(?:equal )?share\b|"
-    rf"(?:{PER_UNIT}| for each ){SIZED_PARCEL}|"
+    rf" for each {SIZED_PARCEL}|"
     rf" for (?:one|1|each) of (?:the )?(?:\w+ )?(?:{MEASUREMENT} )?{PARCEL}s\b)", re.I)
 LAND_TOPIC = re.compile(rf"(?:(?:a|an|this|the) )?(?:{SIZED_PARCEL}|(?:{PARCEL}|land)\b(?! of\b))", re.I)
 LOT_DESCRIPTION = re.compile(
@@ -229,7 +237,7 @@ OFFERED_AREA = re.compile(rf"(?:(?:\b(?:selling|offering|sale of|for sale:?) |"
                           rf" (?:out )?of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
 # An advertised group of lots or a price for each cannot value the parent parcel.
 MULTIPLE_LOTS = re.compile(
-    rf"\beach {PARCEL} (?:is )?(?:priced|offered at|listed at)\b|"
+    rf"\beach (?:{MEASUREMENT} )?{PARCEL_NOUN} {PRICED_SUBJECT}|"
     rf"{PRICE_CUE}{PER_UNIT}(?:{PARCEL}|site|unit)\b|"
     rf"\b{PARCEL}s {SALE_TERMS}|"
     rf"\b{PARCEL}s (?:of |measuring )?{MEASUREMENT} (?:each|apiece)\b|"
@@ -251,7 +259,8 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
                        rf"(?:is (?:an? )?|spans |covers |totals |extends to )(?={MEASUREMENT}))|"
                        rf",? (?:measuring|comprising|spanning|covering) |"
                        rf"\s*[(,:-]\s*(?={MEASUREMENT}))|"
-                       rf"property (?:measures|comprises|spans|covers|totals|is|sits on) (?={MEASUREMENT})|"
+                       rf"property (?:measures|comprises|consists of|spans|covers|totals|is|sits on|"
+                       rf"(?:has|covers|spans) (?:an? )?{AREA_LABEL} of) (?={MEASUREMENT})|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\b(?:this (?:is )?|(?:this|the) {HOME} (?:is|sits on) )(?:an? )?{SIZED_PARCEL}", re.I)
 TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
@@ -371,12 +380,18 @@ CONTACT_LINK = re.compile(
     r"(?:https?:)?//(?:[\w-]+\.)*(?:wa\.me|whatsapp\.com|t\.me|m\.me|signal\.me)(?:[/?#:]|$))", re.I)
 
 
-def without_contact_links(node):
+def mark_contacts(node):
     # Keep a contact marker so blurb can remove the surrounding solicitation
     # even when the visible label is just a name or an unformatted number.
     if node:
         for link in node.find_all("a", href=CONTACT_LINK):
             link.replace_with(" [contact] ")
+        # Preserve label/value boundaries before joining inline tags or
+        # flattening line breaks, including single-word owner names.
+        for label in node.find_all(string=re.compile(rf"\b{OWNER_FIELD}\s*$", re.I)):
+            if (re.fullmatch(OWNER_FIELD, label.strip(), re.I)
+                    or getattr(label.next_sibling, "name", None) == "br"):
+                label.replace_with(label.rstrip() + ": ")
     return node
 
 
@@ -431,7 +446,7 @@ def description(node):
                     parts.append("\n")
 
     if node:
-        visit(without_contact_links(node))
+        visit(mark_contacts(node))
     return "\n".join(" ".join(line.split()) for line in "".join(parts).splitlines() if line.strip())
 
 
@@ -445,10 +460,20 @@ def partial_home(offer):
     return False
 
 
+def unavailable(prose):
+    # Preserve label and announcement separators before folding hyphenated words.
+    status = re.sub(r"\s*[•·●▪]\s*", ". ", DASHES.sub("-", prose))
+    status = re.sub(r"[\[(*_]+\s*(sold)\s*[\])*_]+", r"\1", status, flags=re.I)
+    status = re.sub(r"\b(status|sold)\s*[-|]", r"\1:", status, flags=re.I)
+    status = re.sub(r"\s+([.!?,;:])", r"\1", status)
+    return UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status))
+
+
 def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
             headlines=(), lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
     tp = TYPES.get(kind)
-    if not ask or not ref or not tp or not parish or not sale_title(title) or not public_listing(code, url):
+    if (not ask or not ref or not tp or not parish or blurb(parish) != parish
+            or not sale_title(title) or not public_listing(code, url)):
         return None
     # A share price cannot value the whole property. A partial parcel
     # invalidates either source of lot size, even a structured field.
@@ -458,11 +483,7 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
         return None
     # A block can start a new announcement or continue the previous sentence.
     for prose in {offer, body.replace("\n", ". ")}:
-        # Preserve label and announcement separators before folding hyphenated words.
-        status = re.sub(r"\s*[•·●▪]\s*", ". ", prose)
-        status = re.sub(r"\b(status|sold)\s*[-|]", r"\1:", status, flags=re.I)
-        status = re.sub(r"\s+([.!?,;:])", r"\1", status)
-        if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status)):
+        if (tp != "land" and partial_home(prose)) or unavailable(prose):
             return None
         if lot and not lot_agrees(lot, prose):
             lot = None
@@ -533,7 +554,7 @@ def bermuda(soup, url, card):
             or country != "Bermuda" or "For Sale in " not in heading or not sale_title(heading)
             or ask != price("bm", text(card.select_one(".price")))):
         return None
-    title = text(without_contact_links(soup.select_one(".title + .location")))
+    title = text(mark_contacts(soup.select_one(".title + .location")))
     desc = description(soup.select_one(".block.detail .description"))
     marker = soup.select_one("#map-display")
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
@@ -568,7 +589,7 @@ def barbados(soup, url, card):
     if country != "Barbados" or not geo or ask != price("bb", text(card.select_one(".field-name-sale-price"))):
         return None
     image = soup.select_one('meta[property="og:image"]')
-    title = text(without_contact_links(node.select_one(".field-name-title")))
+    title = text(mark_contacts(node.select_one(".field-name-title")))
     return listing("bb", url, ref[1], title, field("property-type"),
                    parish, geo["content"].split(","), ask, field("bedrooms"),
                    image.get("content", "") if image else "", description(node.select_one(".field-name-body")),
@@ -623,6 +644,16 @@ def detail(code, url, card, fetch):
         return barbados(soup, url, card) if code == "bb" else bermuda(soup, url, card)
 
 
+def request_error(url, exc):
+    # Exceptions can include the entire redirect chain or private page text.
+    category = type(exc).__name__
+    if isinstance(exc, Blocked) and exc.target:
+        return f"{category} HTTP {exc.status} on {exc.target}"
+    if isinstance(exc, requests.RequestException) and exc.response is not None:
+        category += f" HTTP {exc.response.status_code}"
+    return f"{category} on {request_target(url)}"
+
+
 def crawl(codes, limit, fetch):
     feeds = {(code, feed): cards(code, feed, fetch) for code in codes for feed in FEEDS[code]}
     seen = {code: set() for code in codes}
@@ -643,7 +674,7 @@ def crawl(codes, limit, fetch):
                     row = detail(code, url, card, fetch)
                 except (requests.RequestException, ValueError, AttributeError, OverflowError) as exc:
                     errors[code] += 1
-                    print(url, exc, flush=True)
+                    print(request_error(url, exc), flush=True)
                     continue
                 if row:
                     found.setdefault((code, row["source_id"]), row)
@@ -653,7 +684,7 @@ def crawl(codes, limit, fetch):
                 if isinstance(exc, Blocked) and str(exc) == "crawl budget exhausted":
                     print("Crawl deadline reached")
                     return list(found.values()), errors
-                print(feed, "stopped:", exc, flush=True)
+                print(feed, "stopped:", request_error(INDEX[feed], exc), flush=True)
                 errors[code] += 1
                 del feeds[code, feed]
                 if isinstance(exc, Blocked):
@@ -712,7 +743,7 @@ def merge(rows, fresh, today=None):
                     plot = item.get("plot_m2")
                     changed_plot = old.get("plot_m2") != plot
                     if (old.get("tp") != item.get("tp") or unit_ask(v) or FRACTIONAL_INTEREST.search(v)
-                            or not lot_agrees(plot, v)
+                            or unavailable(v) or not lot_agrees(plot, v)
                             or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""
                 elif k == "imgs":
