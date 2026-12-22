@@ -365,15 +365,21 @@ CONTACT_DATE = r"(?:(?:\d{1,2}[/.-]){2}(?:19|20)\d\d|(?:19|20)\d\d(?:[/.-]\d{1,2
 LOCAL_NUMBER = r"\(?\s*\d(?:\)?[\s./-]*\d){6}"
 PHONE_CUE = (r"(?:\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b|"
              r"[📞☎📱]\ufe0f?)[\s:.-]*(?:\(\s*(?:mobile|cell|home|office|work|whatsapp)\s*\)[\s:.-]*)?")
-CONTACT = re.compile(rf"{EMAIL}|\[phone\]|"
+# Explicit prices take precedence over the bare seven-digit phone pattern.
+CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)"
+SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
+# Keep initials and honorifics with a labelled owner or contact.
+NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
+OWNER = rf"\bowner(?:['’]s)?(?: name)?(?:\s*[:=]|\s+-)\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}"
+CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
                      # Previously flattened phone links can lack both a cue and an area code.
-                     r"(?<![\w$])\d{3}\s?\d{4}|"
+                     r"(?<![\w$])\d{3}(?:\s?\d{4}|\s\d{2}\s\d{2})|"
                      rf"{PHONE_CUE}"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
-                     rf"(?:(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
+                     rf"(?:{NAME_WORD}[\s:'’,-]+){{0,8}}"
                      rf"(?:[#@]\s*)?(?!\s*{CONTACT_DATE})(?:{REGIONAL_PREFIX})?"
                      rf"(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4})"
@@ -382,12 +388,15 @@ BLURB_TOKEN = re.compile(rf"(?P<contact>{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:t
                          r"(?P<boundary>(?<=[.!?])\s+)", re.I)
 
 def blurb(s, n=600):
-    """Description text without the sentences that carry an email address or phone number (agent contacts)."""
+    """Omit sentences carrying contact details or explicitly labelled owner names."""
     s = " ".join(html.unescape(s or "").split())
     # Consume whole contacts before considering sentence breaks inside
     # titles, phone labels and extensions. Keep the original punctuation.
     kept, start, private = [], 0, False
-    for match in BLURB_TOKEN.finditer(DASHES.sub("-", s)):
+    # Mask prices only for the scan. Keep offsets and word characters so
+    # nearby contacts (including numeric email addresses) are still found.
+    scan = SEVEN_DIGIT_PRICE.sub(lambda m: "x" * len(m[0]), DASHES.sub("-", s))
+    for match in BLURB_TOKEN.finditer(scan):
         if match.lastgroup == "contact":
             private = True
         elif match.lastgroup == "boundary":
@@ -704,8 +713,8 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-VERIFICATION = (r"\b(?:human\s+verification|verify\s+(?:that\s+)?you(?:\s+are|['’]re)\s+(?:a\s+)?human|"
-                r"complete\s+the\s+security\s+check)\b")
+VERIFICATION = (r"\b(?:human\s+verification|verify\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
+                r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check)\b")
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
@@ -714,7 +723,8 @@ CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE
                        rf"<h[12](?:\s[^<>]*)?>[^<]*{VERIFICATION}|"
                        r"attention required! \| cloudflare|"
                        rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
-INLINE_FORMATTING = re.compile(r"</?(?:span|strong|b|em|i)\b[^<>]*>", re.I)
+INLINE_FORMATTING = re.compile(r"<!--.*?-->|<(script|style|template)\b[^<>]*>.*?</\1\s*>|"
+                               r"</?(?:span|strong|b|em|i|u|small|mark|wbr)\b[^<>]*>", re.I | re.S)
 LINE_BREAK = re.compile(r"<br\b[^<>]*>", re.I)
 
 def _challenge_marker(body):
@@ -724,8 +734,8 @@ def _challenge_marker(body):
         body = html.unescape(body)
         if CHALLENGE.search(body):
             return True
-    # Breaks separate words, emphasis may split a word. Keep form and block
-    # boundaries so a CAPTCHA label cannot become part of a page heading.
+    # Breaks separate words. Comments and emphasis may split a word. Keep
+    # form boundaries so a CAPTCHA label cannot become part of a heading.
     if not re.search(r"<(?:title|h[12])\b", body, re.I):
         return False
     visible = INLINE_FORMATTING.sub("", LINE_BREAK.sub(" ", body))

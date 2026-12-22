@@ -203,6 +203,8 @@ def caller_alarm(delay, interval=0, action=None):
 class Parse(unittest.TestCase):
     def test_explicit_sale_restrictions_override_live_cards(self):
         for desc in ("This villa has just been sold.", "The property is listed for rent only.",
+                     "SOLD on 1 May 2026.", "This villa is now sold to a new owner.",
+                     "This property is sold pending completion.", "Sold on May 1, 2026.",
                      "SOLD STC.", "SOLD OUT.", "This villa is sold as of June 2026.", "Status: For Rent.",
                      "Listing status: For long-term lease.", "SOLD <b>STC</b>.",
                      "Status: Sold on 1 May 2026.", "Status: SOLD STC.", "This property has sold.",
@@ -222,12 +224,16 @@ class Parse(unittest.TestCase):
                      "The neighbouring property has sold.", "The neighbouring house is a rental only.",
                      "The neighbouring villa was sold.", "This villa is available for long-term rent or sale.",
                      "The neighbouring house has just been sold.", "This property is not for rent only.",
+                     "The neighbouring villa is sold pending completion.", "This villa is sold on an as-is basis.",
                      "This villa is sold as is.", "Status: For rent or sale.", "The neighbouring villa is sold out.",
                      "The sale is for a villa with a 50% deposit."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
     def test_offered_parcel_overrides_structured_area_across_blocks(self):
         for desc in ("A 1-acre lot for sale.", "Only 1 acre of the 4 acres is for sale.",
+                     "Four 1-acre lots. Price shown is per lot.",
+                     "The property consists of four 1-acre lots. Each lot is priced at $1,200,000.",
+                     "Lot 3 is a 1-acre lot.", "Plot #3 is an 800 m² residential plot.",
                      "Four 1-acre lots. Price shown is for one lot.", "Lot 3: 1 acre.", "Lot 3 - 1 acre.",
                      "Four plots.</p><p>The asking price is for a single plot.", "Parcel #3A — 800 m².",
                      "Four lots of 1 acre each at $1,200,000 each.", "Lot 3 (1 acre) for sale.",
@@ -251,6 +257,7 @@ class Parse(unittest.TestCase):
                 self.assertFalse({"plot_m2", "ac"}.intersection(home))
         for desc in ("A 4-acre lot for sale.", "Sea views<br>Lot measures 4 acres.",
                      "This is a 4-acre lot.", "Lot 3 (4 acres) for sale.", "Lot 3: 4 acres.",
+                     "Lot 3 is a 4-acre lot.", "The adjoining lot 3 is a 1-acre lot.",
                      "Lot 3 - 4 acres.", "The adjoining lot 3: 1 acre.", "Lot 3 - 5 minutes to town.",
                      "The neighbouring lot 3 (1 acre) has sold.", "Adjacent lots have trees on each side.",
                      "For sale: a 4-acre lot.", "Lot 3 measures 4 acres.", "The adjoining lot 2 measures 1 acre.",
@@ -316,6 +323,21 @@ class Parse(unittest.TestCase):
         copy = ("Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026. "
                 "Call me @ 12/3/2026. Call for price @ $1200000.")
         self.assertEqual(b.blurb(copy), copy)
+
+    def test_portal_price_labels_do_not_hide_extra_terms(self):
+        for code, url, card, page, label, amount, usd in (
+                ("bm", BM, bm_card(), bm_page(), "Price:", "<span>$1,200,000</span>", 1200000),
+                ("bb", BB, bb_card(), bb_page(), '<div class="field-label">Sale Price:&nbsp;</div>',
+                 '<span class="field-item">$680,000 US</span>', 680000)):
+            for extra in ("", " per lot", " per month", "<span>$950,000</span>"):
+                with self.subTest(code=code, extra=extra):
+                    changed = page.replace(amount, label + " " + amount + extra)
+                    row = b.detail(code, url, soup(card).div, site({url: soup(changed)}))
+                    if extra:
+                        self.assertIsNone(row)
+                    else:
+                        self.assertIsNotNone(row)
+                        self.assertEqual(row["usd"], usd)
 
     def test_whole_price_field_must_match_card(self):
         for code, url, card, page, nested in (
@@ -386,6 +408,43 @@ class Parse(unittest.TestCase):
             b.merge([old], [bb(desc="")], TODAY)
             self.assertEqual(old["desc"], "Views. Sunny deck.")
         self.assertEqual(b.blurb("Asking $1200000. Built 1990–1992."), "Asking $1200000. Built 1990–1992.")
+
+    def test_owner_and_linked_contacts_removed_before_publication(self):
+        for contact in ('Contact owner: <a href="mailto:sales@example.org">Example Person</a>',
+                        'Owner: Example Person', 'Owner: A. Example', 'Owner name: Example Person',
+                        'Owner: Example A. Person', 'Owner: Mr. A. Example',
+                        '<a href=" MAILTO:sales@example.org"><b>Example Person</b></a>',
+                        '<a href="sms:5550100">555 01 00</a>'):
+            with self.subTest(contact=contact):
+                page = bb_page(desc=f"Views. {contact}.").replace(">Bay<", f">Bay - {contact}<")
+                row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+                self.assertEqual((row["name"], row["desc"]), ("Bay", "Views."))
+                b.merge([row], [bb(desc="")], TODAY)
+                self.assertEqual(row["desc"], "Views.")
+        for contact in ("Contact owner: Example Person", "Owner: Example Person", "555 01 00"):
+            with self.subTest(retained=contact):
+                old = dict(bb(), desc=f"Views. {contact}. Sunny deck.")
+                b.merge([old], [bb(desc="")], TODAY)
+                self.assertEqual(old["desc"], "Views. Sunny deck.")
+        copy = "Owner financing available. One owner. Owner-occupied."
+        self.assertEqual(b.blurb(copy), copy)
+
+    def test_public_images_exclude_credentials_on_detail_and_refresh(self):
+        base = "https://example.org/bay.jpg"
+        public = base + "?w=600&h=400"
+        for url in (base + "?token=EXAMPLE_ONLY", base + "?w=600&ACCESS%5Ftoken=EXAMPLE_ONLY",
+                    base + "?X-Amz-Signature=EXAMPLE_ONLY", base + "?api_key=EXAMPLE_ONLY",
+                    "https://user:example@example.org/bay.jpg", "https://user@example.org/bay.jpg",
+                    "https://[invalid/bay.jpg"):
+            with self.subTest(fresh=url):
+                page = bb_page().replace(base, url)
+                row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+                self.assertEqual(row["imgs"], [])
+            with self.subTest(retained=url):
+                old = dict(bb(), imgs=[url, public])
+                b.merge([old], [dict(bb(), imgs=[])], TODAY)
+                self.assertEqual(old["imgs"], [public])
+        self.assertEqual(b.barbados(soup(bb_page().replace(base, public)), BB, soup(bb_card()))["imgs"], [public])
 
     def test_pegs_and_currency_context(self):
         for code, raw, currency, local, usd in (
@@ -953,6 +1012,13 @@ class Crawl(unittest.TestCase):
                        b"<title>Security check</title><h1>Verify you are<br>human</h1>",
                        b"<title>Verify that you are a human</title>",
                        b"<h2>Verify <span>that you are</span><br />human</h2>"):
+            with self.subTest(prefix=prefix):
+                self.assert_challenge_stops_host(prefix)
+
+    def test_robot_checks_and_non_visible_markup_stop_host(self):
+        for prefix in (b"<title>Verify you are not a robot</title><h1>Verify you are not a robot</h1>",
+                       b"<title>Security check</title><h1>Verify that you are <!-- -->human</h1>",
+                       b"<h2>Ver<!-- note -->ify you're not a <strong>robot</strong></h2>"):
             with self.subTest(prefix=prefix):
                 self.assert_challenge_stops_host(prefix)
 
@@ -1630,6 +1696,8 @@ time.sleep(1.2)
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
+                                    'Contact owner: <a href="mailto:sales@example.org">Example Person</a>. '
+                                    '<a href="sms:5550100">555 01 00</a>. '
                                     '<a href="tel:5550100">555 0100</a>. '
                                     "Call A.B. Example on 555 0100. Email sales<span>@</span>example.org. "
                                     'Email <a href="mailto:sales@example.org">sales@<wbr>example.org</a>. '
@@ -1641,6 +1709,7 @@ time.sleep(1.2)
                                     "Tel. 555 0100 for a tour. Cell: 555 0100 for a tour.",
                                **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
                 page = page.replace(">Bay<", ">Bay - Call A.B. Example on 555 0100<")
+                page = page.replace("bay.jpg", "bay.jpg?token=EXAMPLE_ONLY")
                 mixed = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
                 self.assertEqual(b.upsert(store.legacy, [mixed]), (0, 1))
                 before = store.manifest()["countries"]["Barbados"]
@@ -1668,6 +1737,7 @@ time.sleep(1.2)
             self.assertGreater(rows["Bermuda"]["upm"], 0)
             self.assertEqual(rows["Barbados"]["desc"], "Views.")
             self.assertEqual(rows["Barbados"]["name"], "Bay")
+            self.assertEqual(rows["Barbados"]["imgs"], ["https://example.org/bay.jpg"])
             self.assertEqual(rows["Barbados"]["floor_m2"], 279)
             self.assertFalse({"living_m2", "m2", "upm"}.intersection(rows["Barbados"]))
 

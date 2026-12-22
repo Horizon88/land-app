@@ -12,7 +12,7 @@ import datetime
 import math
 import re
 from collections import Counter
-from urllib.parse import unquote, urljoin
+from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 
 import requests
 from bs4 import NavigableString, Tag
@@ -79,6 +79,8 @@ SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
 RENTAL = r"(?:for|to) (?:(?:long|short) term )?(?:rent(?:al)?|lease)"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
 STATUS_LABEL = r"(?:(?:property|listing|sale) )?status\s*:\s*"
+SALE_DATE = (r"(?:\d|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
+             r"aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b)")
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
@@ -88,7 +90,8 @@ UNAVAILABLE = re.compile(
     rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?){STATUS_MODIFIER}"
     rf"(?:(?:only (?:available )?|available only ){RENTAL}|"
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not for sale)|"
-    r"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of)\b)|(?:no longer|not) (?:currently )?"
+    rf"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of|to|pending completion)\b| on {SALE_DATE})|"
+    r"(?:no longer|not) (?:currently )?"
     rf"(?:for sale|available(?! {RENTAL})|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
     r"(?:pending|offer (?:(?:has been|was|is) )?accepted|sale (?:completed|cancelled|canceled|closed)|"
@@ -166,6 +169,8 @@ OFFERED_AREA = re.compile(rf"(?:\b(?:selling|offering|sale of|for sale:?) (?:onl
                           rf" (?:out )?of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
 # An advertised group of lots or a price for each cannot value the parent parcel.
 MULTIPLE_LOTS = re.compile(
+    rf"\beach {PARCEL} (?:is )?(?:priced|offered at|listed at)\b|"
+    rf"\bprice (?:shown|listed|quoted) (?:is )?per[ -]{PARCEL}\b|"
     rf"\b{PARCEL}s {SALE_TERMS}|"
     rf"\b{PARCEL}s (?:of |measuring )?{MEASUREMENT} (?:each|apiece)\b|"
     rf"\b{PARCEL}s[,:]? (?:priced )?(?:at )?(?:USD? |BMD |BBD )?\$?\s*{NUMBER} each\b|"
@@ -181,7 +186,7 @@ DIVISION = r"(?:split|(?:sub[ -]?)?divided)"
 DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}\b|"
                             rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offering) )"
-                       rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)? (?:measures |comprises |is (?={MEASUREMENT}))|"
+                       rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)? (?:measures |comprises |is (?:an? )?(?={MEASUREMENT}))|"
                        rf"{LOT_SUBJECT} #?\d+[a-z]?\s*[(,:-]\s*(?={MEASUREMENT})|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\bthis (?:(?:{HOME} )?is (?:an? )?)?{SIZED_PARCEL}", re.I)
@@ -261,10 +266,11 @@ def price(code, raw):
 
 
 def detail_price(code, field, selector):
-    """The nested amount must be the entire price, without rates or competing asks."""
+    """Only the portal’s own field label may accompany the nested amount."""
     if field:
         amount = text(field.select_one(selector))
-        if amount == text(field):
+        label = "Price:" if code == "bm" else "Sale Price:"
+        if text(field) in (amount, f"{label} {amount}"):
             return price(code, amount)
 
 
@@ -289,13 +295,31 @@ def sale_title(title):
             and not UNIT_ASK.search(normalize_square_units(title)) and not COMMERCIAL_TITLE.search(title))
 
 
-def without_phone_links(node):
+def without_contact_links(node):
     # Keep a contact marker so blurb can remove the surrounding solicitation
     # even when the visible label is just a name or an unformatted number.
     if node:
-        for link in node.find_all("a", href=re.compile(r"^\s*tel:", re.I)):
-            link.replace_with(" [phone] ")
+        for link in node.find_all("a", href=re.compile(r"^\s*(?:tel|sms|mailto):", re.I)):
+            link.replace_with(" [contact] ")
     return node
+
+
+# Only publish public image transformations and cache hints. Unknown query
+# parameters may carry signed access credentials, even on an HTTPS URL.
+IMAGE_PARAMS = {"w", "h", "width", "height", "q", "quality", "fit", "crop", "format", "fm", "auto", "v"}
+
+
+def public_image(url):
+    if not isinstance(url, str) or not url.startswith("https://"):
+        return False
+    try:
+        parts = urlsplit(url)
+        if not parts.hostname or parts.username is not None or parts.fragment:
+            return False
+        return all(key.lower() in IMAGE_PARAMS and re.fullmatch(r"[\w.,-]+", value)
+                   for key, value in parse_qsl(parts.query, keep_blank_values=True))
+    except ValueError:
+        return False
 
 
 def description(node):
@@ -320,7 +344,7 @@ def description(node):
                     parts.append("\n")
 
     if node:
-        visit(without_phone_links(node))
+        visit(without_contact_links(node))
     return "\n".join(" ".join(line.split()) for line in "".join(parts).splitlines() if line.strip())
 
 
@@ -371,7 +395,7 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     row = dict(cf=COUNTRIES[code], rg=parish[:40], a=parish[:40], tp=tp, t=tp, u=url,
                name=name, desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
                r=50, rb=RB[code], source=SOURCES[code], source_id=ref, perks=[], **ask,
-               imgs=[image] if image.startswith("https://") else [],
+               imgs=[image] if public_image(image) else [],
                beds=int(beds) if tp != "land" and re.fullmatch(r"[1-9]\d?", beds) else None)
     if pin is None:
         row["loc_src"] = TOWN_PIN
@@ -417,7 +441,7 @@ def bermuda(soup, url, card):
             or country != "Bermuda" or "For Sale in " not in heading or not sale_title(heading)
             or ask != price("bm", text(card.select_one(".price")))):
         return None
-    title = text(without_phone_links(soup.select_one(".title + .location")))
+    title = text(without_contact_links(soup.select_one(".title + .location")))
     desc = description(soup.select_one(".block.detail .description"))
     marker = soup.select_one("#map-display")
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
@@ -452,7 +476,7 @@ def barbados(soup, url, card):
     if country != "Barbados" or not geo or ask != price("bb", text(card.select_one(".field-name-sale-price"))):
         return None
     image = soup.select_one('meta[property="og:image"]')
-    title = text(without_phone_links(node.select_one(".field-name-title")))
+    title = text(without_contact_links(node.select_one(".field-name-title")))
     return listing("bb", url, ref[1], title, field("property-type"),
                    parish, geo["content"].split(","), ask, field("bedrooms"),
                    image.get("content", "") if image else "", description(node.select_one(".field-name-body")),
@@ -598,6 +622,8 @@ def merge(rows, fresh, today=None):
                     if (old.get("tp") != item.get("tp") or not lot_agrees(plot, v)
                             or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""
+                elif k == "imgs":
+                    v = [url for url in (v or []) if public_image(url)]
                 item[k] = v
         if old != item:
             urls.pop(old.get("u"), None)

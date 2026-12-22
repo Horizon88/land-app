@@ -162,6 +162,18 @@ class ParseTest(unittest.TestCase):
         self.assertEqual((c["id"], c["usd"], c["plot_m2"], c["lon"], c["approx"], c["region"]),
                          ("1439182", 161250, 12000, 179.400779, False, "Northern"))
 
+    def test_seven_digit_prices_are_not_local_contacts(self):
+        for price in ("USD 1200000", "$ 1200000", "BBD 1360000", "1200000 BMD", "FJD 1200000"):
+            with self.subTest(price=price):
+                copy = f"Views. Asking {price}."
+                self.assertEqual(pt.blurb(copy + " 5550100. 555 0100."), copy)
+                self.assertEqual(pt.blurb(copy + " Call 555 01 00."), copy)
+                self.assertEqual(pt.blurb(f"Views. Asking {price}, call 5550100."), "Views.")
+
+        self.assertEqual(pt.blurb("Call for price USD 1200000."), "Call for price USD 1200000.")
+        for contact in ("USD 1200000@example.org", "Phone 5550100 USD 1200000", "USD 1200000, 5550100"):
+            self.assertEqual(pt.blurb(f"Views. {contact}."), "Views.")
+
     def test_contacts_scrubbed(self):
         d = pt.blurb("Flat land near town. PRICE: $375,000 FJD. To book a tour, contact the agent at +000 000 0000 "
                      "or Horizon88@users.noreply.github.com! Power is on site.")
