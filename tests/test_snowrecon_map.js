@@ -263,6 +263,7 @@ function syncUI(storage) {
               if (value === undefined) return {committed:false, snapshot:{val:()=>current}};
               if (value === null) await ref.remove();
               else await ref.set(value);
+              if (sandbox.afterCommit) await sandbox.afterCommit(key);
               return {committed:true, snapshot:{val:()=>value}};
             }
           };
@@ -275,7 +276,7 @@ function syncUI(storage) {
     database: (app=apps[0]) => app.database()
   };
   Object.assign(sandbox, {
-    firebase, btoa, DECISIONS:{}, updateWatchChip(){}, refreshShortlistChip(){}, render(){},
+    firebase, btoa, structuredClone, DECISIONS:{}, updateWatchChip(){}, refreshShortlistChip(){}, render(){},
     updateSyncChip(on, state){ sandbox.chip = on ? state : 'off'; }, setSyncStatus(msg){ sandbox.status = msg; }
   });
   const elements = {watchSaveWarning:{hidden:true}, importFile:{}, importBtn:{}, exportBtn:{}, detailBg:{classList:{contains:()=>false, remove(){}}}};
@@ -293,7 +294,8 @@ function syncUI(storage) {
     'let snowTab="japan", snowIdx=0, snowHist=[], snowList, tphoto, tbad;',
     section('  function snowMark(', '  function closeTriage()'),
     section('  function loadWatch()', '  let watchlist = loadWatch();') + '  let watchlist = loadWatch();',
-    section('  let syncRef =', '  function setDealNotes('),
+    section('  function ensureDeal(', '  // approver B name'),
+    section('  let syncRef =', '  let watchRows='),
     section('  const SL_KEY =', '  // promote modal'),
     section('  function applyRemote(remote)', "  document.getElementById('syncChip').onclick"),
     'function books(){return [watchlist, archives, shortlist, triaged];}'
@@ -1063,8 +1065,8 @@ test('legacy Japan highlights require the cadastral face at the listing point', 
   assert.equal(plotBoundary(row, ft, [], lines), null);
 });
 
-function archiveRoom() {
-  const c = syncUI(), row = {u:'https://test.invalid/RN-17', snowrecon_id:plot};
+function archiveRoom(storage) {
+  const c = syncUI(storage), row = {u:'https://test.invalid/RN-17', snowrecon_id:plot};
   const key = c.sandbox.dealKey(row.u), path = 'rooms/A/archives';
   c.sandbox.snowDeck = () => [row];
   c.sandbox.drawTriage = () => {};
@@ -1276,4 +1278,207 @@ test('a pick deleted by a peer during Pass cannot be resurrected by Back', async
   assert.equal(c.server.has('rooms/A/picks/'+key), false);
   assert.equal(c.server.has(path+'/'+key), false);
   assert.equal(c.sandbox.snowMark(row), '');
+});
+
+function readServer(c) {
+  for (const kind of ['picks', 'archives', 'deals']) {
+    const path = 'rooms/A/'+kind;
+    c.reads.set(path, Promise.resolve({val: () => Object.fromEntries(
+      [...c.server].filter(([k]) => k.startsWith(path+'/'))
+        .map(([k,v]) => [k.slice(path.length+1), structuredClone(v)]))}));
+  }
+}
+
+for (const back of [false, true]) {
+  for (const lost of [false, true]) {
+    test((lost ? 'lost' : 'late')+' receipt across disconnect during '+(back ? 'Pass and Back' : 'Keep to Pass'), async () => {
+      const storage = memoryStorage(), {c,row,key,path} = archiveRoom(storage);
+      const picks = 'rooms/A/picks';
+      readServer(c);
+      c.connect(db,'A');
+      await tick();
+      if (!back) c.snapshot(picks, {[key]:{u:row.u, tags:['triage-keep'], ts:1}});
+      let release;
+      const held = new Promise(resolve => {release = resolve;});
+      c.sandbox.afterCommit = k => k === (back ? path : picks)+'/'+key ? held : undefined;
+      c.sandbox.snowApplyPass(row);
+      await tick();
+      assert.ok(c.server.has(path+'/'+key));
+      assert.equal(c.server.has(picks+'/'+key), false);
+      if (back) c.sandbox.snowBack();
+      c.disconnect();
+      if (!lost) {
+        release();
+        await tick();
+      }
+      // A reload can lose the response entirely, even after the server commit.
+      const next = lost ? archiveRoom(storage).c : c;
+      if (lost) for (const [k,v] of c.server) next.server.set(k,v);
+      readServer(next);
+      next.connect(db,'A');
+      await tick();
+      assert.equal(next.server.has(path+'/'+key), !back);
+      assert.equal(next.server.has(picks+'/'+key), false);
+      assert.equal(next.sandbox.snowMark(row), back ? '' : 'pass');
+      if (!lost && !back) {
+        next.sandbox.snowBack();
+        await tick();
+        assert.equal(next.server.get(picks+'/'+key)?.ts, 1);
+        assert.equal(next.server.has(path+'/'+key), false);
+      }
+    });
+  }
+}
+
+for (const delivered of [true,false]) {
+  test('Back cannot mask a newer peer Pass with the prior pick, delivered = '+delivered, async () => {
+    const {c,row,key,path} = archiveRoom();
+    c.connect(db,'A');
+    await tick();
+    c.snapshot('rooms/A/picks', {[key]:{u:row.u, tags:['triage-keep'], ts:1}});
+    c.sandbox.snowApplyPass(row);
+    await tick();
+    const peer = {...c.server.get(path+'/'+key), reason:'newer', ts:Date.now()+1};
+    if (delivered) c.snapshot(path, {[key]:peer});
+    else c.server.set(path+'/'+key, peer);
+    c.sandbox.snowBack();
+    await tick();
+    assert.equal(c.server.has('rooms/A/picks/'+key), false);
+    assert.deepEqual(c.server.get(path+'/'+key), peer);
+    assert.equal(c.sandbox.snowMark(row), 'pass');
+  });
+}
+
+test('the last pick removal reveals an already received Pass', async () => {
+  const {c,row,key,path} = archiveRoom();
+  c.connect(db,'A');
+  await tick();
+  c.snapshot('rooms/A/picks', {[key]:{u:row.u, tags:['triage-keep'], ts:1}});
+  c.snapshot(path, {[key]:{u:row.u, tags:['triage-skip'], ts:2}});
+  assert.equal(c.sandbox.snowMark(row), 'keep');
+  c.snapshot('rooms/A/picks', {});
+  assert.equal(c.sandbox.snowMark(row), 'pass');
+  assert.equal(c.sandbox.snowFirstOpen(0), 1);
+  assert.deepEqual(c.writes, []);
+});
+
+test('two offline tabs retain and retire independent swipes in the same room', async () => {
+  const storage = memoryStorage(), {c,row,key,path} = archiveRoom(storage);
+  const second = syncUI(storage), other = {u:'https://test.invalid/RN-18'};
+  for (const tab of [c,second]) {
+    tab.connect(db,'A');
+    tab.sandbox.rejectWrites = true;
+  }
+  await tick();
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  second.sandbox.snowApplyKeep(other);
+  await tick();
+  const fresh = syncUI(storage);
+  fresh.connect(db,'A');
+  await tick();
+  assert.ok(fresh.server.has(path+'/'+key));
+  assert.ok(fresh.server.has('rooms/A/picks/'+c.sandbox.dealKey(other.u)));
+  fresh.connect(db,'A');
+  await tick();
+  assert.equal(fresh.writes.length, 2);
+});
+
+for (const overlap of [false,true]) {
+  test('retrying a deal note preserves peer offers, overlapping note = '+overlap, async () => {
+    const {c,row,key} = archiveRoom(), path = 'rooms/A/deals';
+    const deal = {u:row.u, notes:'initial', status:'watching', offers:[]};
+    readServer(c);
+    c.connect(db,'A');
+    await tick();
+    c.snapshot(path, {[key]:deal});
+    c.sandbox.rejectWrites = true;
+    c.sandbox.setDealNotes(row.u,'edited');
+    await tick();
+    c.disconnect();
+    const peer = {u:row.u, notes:overlap ? 'peer' : 'initial', status:'bid', offers:[{amount:42}]};
+    c.server.set(path+'/'+key,peer);
+    c.sandbox.rejectWrites = false;
+    c.connect(db,'A');
+    await tick();
+    const expected = {...peer, notes:overlap ? 'peer' : 'edited'};
+    assert.deepEqual(c.server.get(path+'/'+key),expected);
+    assert.deepEqual(structuredClone(c.books()[0][row.u]),expected);
+    if (overlap) assert.match(c.sandbox.status, /changed/i);
+  });
+}
+
+test('a legacy full-deal retry cannot replace an existing offer', async () => {
+  const storage = memoryStorage(), {c,row,key} = archiveRoom(storage);
+  const pending = 'sync_pending_v1:deals:'+JSON.stringify([db,'A']);
+  storage.setItem(pending, JSON.stringify({[key]:{token:'old', value:{u:row.u,notes:'draft',offers:[]}}}));
+  const peer = {u:row.u,notes:'peer',offers:[{amount:42}]};
+  c.server.set('rooms/A/deals/'+key,peer);
+  readServer(c);
+  c.connect(db,'A');
+  await tick();
+  assert.deepEqual(c.writes, []);
+  assert.deepEqual(structuredClone(c.books()[0][row.u]),peer);
+  assert.match(c.sandbox.status, /changed/i);
+  assert.equal(storage.getItem(pending), null);
+});
+
+test('queued deal fields merge independently and cannot recreate a deleted deal', async () => {
+  const {c,row,key} = archiveRoom(), path = 'rooms/A/deals';
+  readServer(c);
+  c.connect(db,'A');
+  await tick();
+  const initial = {u:row.u, notes:'initial', status:'watching'};
+  c.snapshot(path, {[key]:initial});
+  c.sandbox.rejectWrites = true;
+  c.sandbox.setDealNotes(row.u,'draft');
+  c.sandbox.setDealNotes(row.u,'final');
+  c.sandbox.addDealOffer(row.u,{amount:17});
+  await tick();
+  c.disconnect();
+  const peer = {...initial, offers:[{amount:42}], status:'countered'};
+  c.server.set(path+'/'+key,peer);
+  c.sandbox.rejectWrites = false;
+  c.connect(db,'A');
+  await tick();
+  assert.deepEqual(c.server.get(path+'/'+key),{...peer,notes:'final'});
+  assert.match(c.sandbox.status, /changed/i);
+  c.sandbox.rejectWrites = true;
+  c.sandbox.setDealNotes(row.u,'another change');
+  await tick();
+  c.disconnect();
+  c.server.delete(path+'/'+key);
+  c.sandbox.rejectWrites = false;
+  c.connect(db,'A');
+  await tick();
+  assert.equal(c.server.has(path+'/'+key),false);
+  assert.equal(c.books()[0][row.u],undefined);
+});
+
+test('a receipt for room A cannot retire a pending swipe on the same plot in B', async () => {
+  const storage = memoryStorage(), {c,row,key,path} = archiveRoom(storage);
+  readServer(c);
+  c.connect(db,'A');
+  await tick();
+  let release;
+  c.sandbox.afterCommit = () => new Promise(resolve => {release = resolve;});
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  c.connect(db,'B');
+  await tick();
+  c.sandbox.rejectWrites = true;
+  c.sandbox.snowApplyKeep(row);
+  await tick();
+  release();
+  await tick();
+  assert.equal(c.sandbox.snowMark(row),'keep');
+  c.sandbox.rejectWrites = false;
+  delete c.sandbox.afterCommit;
+  c.connect(db,'A');
+  await tick();
+  assert.equal(c.sandbox.snowMark(row),'pass');
+  assert.ok(c.server.has(path+'/'+key));
+  c.connect(db,'B');
+  await tick();
+  assert.ok(c.server.has('rooms/B/picks/'+key));
 });

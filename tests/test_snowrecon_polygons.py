@@ -205,6 +205,34 @@ class PublicationTests(unittest.TestCase):
                 self.assertIn("Montana", result.stderr)
                 self.assert_unchanged(root)
 
+    def test_substituted_montana_boundary_or_listing_preserves_both_outputs(self):
+        root = self.make_checkout()
+        env = self.scans(root)
+        source = root / "docs/mt_parcels.geojson"
+        inventory = json.loads(source.read_text())
+        source.unlink()
+        features = inventory["features"]
+        index = next(i for i, ft in enumerate(features)
+                     if ft["properties"]["parcel"] == "13187111101020000")
+        original = features[index]
+        urls = {ft["properties"]["url"] for ft in features}
+        cache = json.loads((root / "data/mt_parcels.json").read_text())
+        url, lower = next((u, row) for u, row in cache.items()
+                          if u not in urls and row.get("geom") and row["score"] < 60)
+        for case, replacement in [
+            ("copied boundary", {**original, "geometry": features[0]["geometry"]}),
+            ("lower-ranked listing", {**original, "geometry": lower["geom"], "properties": {
+                **original["properties"], "url": url, "parcel": lower["parcel"]["id"]}}),
+        ]:
+            with self.subTest(case=case):
+                features[index] = replacement
+                source.write_text(json.dumps(inventory))
+                result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                        env=env, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn("Montana", result.stderr)
+                self.assert_unchanged(root)
+
     def test_partial_scans_preserve_both_outputs(self):
         root = self.make_checkout()
         for case in [dict(point=True, omit_parcels=True), dict(point=True),

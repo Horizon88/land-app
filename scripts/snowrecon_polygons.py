@@ -177,8 +177,12 @@ def scan_mt_parcels(path, parcels):
     if len(features) != 150:
         raise ValueError(f"incomplete Montana inventory: expected 150 listings, got {len(features)}")
     cache = load(os.path.join(DATA, "mt_parcels.json"))
+    # The overlay is a snapshot of the ranked cache. Live listing shards
+    # change between scans and cannot establish membership of this snapshot.
+    ranked = sorted((url for url, row in cache.items() if "terrain" in row),
+                    key=lambda url: -cache[url]["score"])
+    expected = {url: cache[url] for url in ranked[:150]}
     codes = set()
-    urls = set()
     for ft in features:
         props = ft.get("properties") or {}
         if pii_hits(props):
@@ -187,12 +191,14 @@ def scan_mt_parcels(path, parcels):
         parcel = str(props.get("parcel") or "").strip()
         code = str(props.get("code") or "").strip()
         url = props.get("url")
-        expected = cache.get(url, {}).get("parcel", {}).get("id")
-        if (not code or code in codes or url in urls or not parcel or parcel != expected
-                or not (ft.get("geometry") or {}).get("coordinates")):
-            raise ValueError("duplicate or incomplete Montana listing or parcel")
+        source = expected.pop(url, None)
+        if not source or not code or code in codes or not parcel or parcel != source["parcel"]["id"]:
+            raise ValueError("unexpected, duplicate or incomplete Montana listing or parcel")
+        # mt_parcels.apply copies the cached geometry verbatim. Check it
+        # before rounding coordinates or assembling multi-parcel units.
+        if not (ft.get("geometry") or {}).get("coordinates") or ft["geometry"] != source.get("geom"):
+            raise ValueError("Montana boundary does not match its cached listing")
         codes.add(code)
-        urls.add(url)
         add_parcel(parcels, ft.get("geometry"), {
             "id": code,
             "label": parcel,

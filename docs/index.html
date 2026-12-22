@@ -1246,9 +1246,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const DEAL_STATUSES = ['watching','bid','countered','negotiating','won','passed'];
   const DEAL_COLORS = {watching:'#9aa3b2',bid:'#4fa3ff',countered:'#ffb86c',negotiating:'#ffb86c',won:'#7ce38b',passed:'#6b6659'};
   function ensureDeal(u){ const m=watchlist[u]; if(!m) return null; if(!m.offers) m.offers=[]; if(!m.status) m.status='watching'; if(m.notes==null) m.notes=''; return m; }
-  function setDealStatus(u,s){ const m=ensureDeal(u); if(!m)return; m.status=s; saveWatch(watchlist); syncPush(u); updateWatchChip(); }
-  function addDealOffer(u,o){ const m=ensureDeal(u); if(!m)return; m.offers.push(o); if(m.status==='watching') m.status='bid'; saveWatch(watchlist); syncPush(u); updateWatchChip(); }
-  function toggleOfferField(u,idx,field){ const m=ensureDeal(u); if(!m||!m.offers[idx])return; m.offers[idx][field]=!m.offers[idx][field]; if(field==='sent'&&m.offers[idx].sent&&m.status==='bid') m.status='countered'; saveWatch(watchlist); syncPush(u); updateWatchChip(); }
+  function setDealStatus(u,s){ const m=ensureDeal(u); if(!m)return; m.status=s; saveWatch(watchlist); syncPush(u,['status']); updateWatchChip(); }
+  function addDealOffer(u,o){ const m=ensureDeal(u); if(!m)return; m.offers.push(o); if(m.status==='watching') m.status='bid'; saveWatch(watchlist); syncPush(u,['offers','status']); updateWatchChip(); }
+  function toggleOfferField(u,idx,field){ const m=ensureDeal(u); if(!m||!m.offers[idx])return; m.offers[idx][field]=!m.offers[idx][field]; if(field==='sent'&&m.offers[idx].sent&&m.status==='bid') m.status='countered'; saveWatch(watchlist); syncPush(u,['offers','status']); updateWatchChip(); }
   // approver B name (approver A is always "You"); default "Siri"
   function approverB(){ try { return localStorage.getItem('approver_b') || 'Siri'; } catch(e){ return 'Siri'; } }
 
@@ -1258,7 +1258,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let archRef = null, pickRef = null;
   // A private import can mask a different archive in the room. Keep the
   // effective room snapshot (including pending edits) separate for undo.
-  let roomArchives = {}, roomPicks = {}, swipes = {};
+  let roomDeals = {}, roomArchives = {}, roomPicks = {}, swipes = {};
+  let dealConflict = false;
   let syncGeneration = 0;
   const bookReads = new Map();
   function showBookStatus(){
@@ -1271,6 +1272,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(failed.length) setSyncStatus('Could not read '+failed.join(', ')+'. Edits paused. Reconnect to retry.','#ff8080');
     else if(waiting.length) setSyncStatus('Reading '+waiting.join(', ')+'…');
     else if(window.SnowReconMap?.getSyncError()) setSyncStatus(SnowReconMap.getSyncError(),'#ff8080');
+    else if(dealConflict) setSyncStatus('Deal changed on another device. Kept the room version of conflicting fields.','#ffb86c');
     else setSyncStatus('Connected ✓ — deals, archives and picks sync.','#7ce38b');
   }
   function canEditBook(kind){
@@ -1302,13 +1304,47 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       else localStorage.removeItem(key);
     } catch(e){ setSyncStatus('Could not save pending Sync edits on this device.','#ff8080'); }
   }
+  function dealChanges(u, value, fields, current, previous){
+    if(!current) return {u, value, create:true};
+    const patch = previous?.bases ? previous.value : {};
+    const bases = previous?.bases || {};
+    for(const field of fields || Object.keys(value)){
+      const before = current[field] ?? null, after = value[field] ?? null;
+      if(JSON.stringify(before) === JSON.stringify(after) && !bases[field]) continue;
+      // Successive keystrokes may race the preceding acknowledgement.
+      if(!bases[field]) bases[field] = [before];
+      else if(bookWrites.has(previous.token)) bases[field].push(patch[field]);
+      patch[field] = structuredClone(after);
+    }
+    return {u, value:patch, bases};
+  }
+  // Merge only fields edited here. A retry must neither recreate a
+  // deleted deal nor replace a peer's changes to the same field.
+  function mergeDeal(current, edit){
+    if(edit.create) return current ? undefined : edit.value;
+    if(!current) return;
+    const next = {...current};
+    let changed = false;
+    for(const [field, value] of Object.entries(edit.value)){
+      const actual = current[field] ?? null;
+      if(JSON.stringify(actual) === JSON.stringify(value)) continue;
+      if(!edit.bases[field].some(base => JSON.stringify(base) === JSON.stringify(actual))) continue;
+      next[field] = value;
+      changed = true;
+    }
+    if(changed) return next;
+  }
   async function sendBookEdit(ref, key, k, edit){
     if(bookWrites.has(edit.token)) return;
     bookWrites.add(edit.token);
     try {
       const child = ref.child(k);
-      let conflict;
-      if('expected' in edit){
+      let conflict, deal;
+      const original = roomDeals[k];
+      if(edit.u){
+        const result = await child.transaction(current => mergeDeal(current, edit), undefined, false);
+        deal = result.snapshot.val() ?? null;
+      } else if('expected' in edit){
         // Check again on the server, including on reconnect. A newer peer
         // edit may still be in flight to our snapshot listener.
         const result = await child.transaction(current =>
@@ -1320,6 +1356,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(edits[k]?.token === edit.token){
         delete edits[k];
         savePendingBook(key, edits);
+        if(deal !== undefined && ref === syncRef){
+          // A newer listener snapshot takes precedence over a late receipt.
+          if(roomDeals[k] === original) roomDeals[k] = deal;
+          const current = roomDeals[k];
+          if(current) watchlist[current.u] = structuredClone(current);
+          else delete watchlist[edit.u];
+          saveWatch(watchlist);
+          updateWatchChip();
+          dealConflict = !deal || Object.keys(edit.value).some(field =>
+            JSON.stringify(deal[field] ?? null) !== JSON.stringify(edit.value[field]));
+          showBookStatus();
+        }
         if(conflict !== undefined && ref === archRef){
           applyRemoteArch({...roomArchives, [k]:conflict});
           setSyncStatus('Archive changed on another device. Kept the room version.','#ffb86c');
@@ -1329,13 +1377,17 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if([syncRef, archRef, pickRef].includes(ref)) setSyncStatus('Sync edit pending. Reconnect to retry.','#ff8080');
     } finally { bookWrites.delete(edit.token); }
   }
-  function editBook(kind, ref, u, value, expected){
+  function editBook(kind, ref, u, value, expected, fields){
     if(!ref || !bookScope || syncApplying || !canEditBook(kind)) return;
     const k = dealKey(u);
     if(!k) return;
     const key = bookKey('sync_pending_v1:' + kind);
     const edits = pendingBook(key);
     const edit = {token:Date.now().toString(36) + Math.random().toString(36), value};
+    if(kind === 'deals' && value){
+      Object.assign(edit, dealChanges(u, value, fields, roomDeals[k], edits[k]));
+      if(!Object.keys(edit.value).length) return;
+    }
     if(expected !== undefined) edit.expected = expected;
     if(kind === 'archives') roomArchives[k] = value;
     if(kind === 'picks') roomPicks[k] = value;
@@ -1343,7 +1395,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     savePendingBook(key, edits);
     sendBookEdit(ref, key, k, edit);
   }
-  function syncPush(u){ if(watchlist[u]) editBook('deals', syncRef, u, {...watchlist[u], u}); }
+  function syncPush(u, fields){ if(watchlist[u]) editBook('deals', syncRef, u, {...watchlist[u], u}, undefined, fields); }
   function syncRemove(u){ editBook('deals', syncRef, u, null); }
   function archSyncPush(u, expected){
     const a = archives[u];
@@ -1380,7 +1432,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     roomPicks = remote;
     for(const u of Object.keys(shortlist)){
       const k = dealKey(u);
-      if(!swipes[k] && !remote[k]) reconcilePick(u, null);
+      if(!swipes[k] && !remote[k]){
+        reconcilePick(u, null);
+        // A Pass arrives before its pick removal and may have been masked.
+        if(roomArchives[k]) reconcileArchive(u, roomArchives[k]);
+      }
     }
     for(const v of Object.values(remote)){
       if(v?.u && !swipes[dealKey(v.u)]) reconcilePick(v.u, v);
@@ -1410,7 +1466,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     saveArchives(archives); saveTriaged();
     try { render(); } catch(e){}
   }
-  function setDealNotes(u,v){ const m=ensureDeal(u); if(!m||m.notes===v)return; m.notes=v; saveWatch(watchlist); syncPush(u); }
+  function setDealNotes(u,v){ const m=ensureDeal(u); if(!m||m.notes===v)return; m.notes=v; saveWatch(watchlist); syncPush(u,['notes']); }
   let watchRows=new Map();
   function watchedRow(u){
     return watchRows.get(u) || DATA.find(r=>r.u===u);
@@ -2837,8 +2893,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function switchBooks(scope){
     if (scope === bookScope) return;
     bookScope = scope;
-    roomArchives = {}; roomPicks = {};
-    swipes = scope ? pendingBook(bookKey('sync_swipes_v1')) : {};
+    roomDeals = {}; roomArchives = {}; roomPicks = {};
+    dealConflict = false;
+    swipes = scope ? loadSwipes(scope) : {};
     document.getElementById('watchSaveWarning').hidden = true;
     watchlist = loadWatch();
     archives = loadArchives();
@@ -3854,7 +3911,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     for(const u of Object.keys(watchlist)){
       if(!remote[dealKey(u)]) delete watchlist[u];
     }
-    Object.values(remote).forEach(v=>{ if(v&&v.u){ watchlist[v.u]=v; } });
+    Object.values(remote).forEach(v=>{ if(v&&v.u){ watchlist[v.u]=structuredClone(v); } });
     saveWatch(watchlist); updateWatchChip();
     try { render(); } catch(e){}
     if(document.getElementById('detailBg').classList.contains('show') && openDetailUrl){ const row=DATA.find(x=>x.u===openDetailUrl); if(row) openDetail(row); }
@@ -3896,8 +3953,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         function receive(snapshot, retry = false) {
           if (!active()) return;
           const remote = {...snapshot.val()};
+          if(kind === 'deals') roomDeals = {...remote};
           for (const [k, edit] of Object.entries(pendingBook(key))) {
+            // Legacy full deals lack field baselines. Treat them as creates
+            // so a retry cannot overwrite an existing peer record.
+            if(kind === 'deals' && edit.value && !edit.u){
+              edit.u = edit.value.u;
+              edit.create = true;
+            }
             if (edit.value === null) delete remote[k];
+            else if(edit.u) remote[k] = mergeDeal(remote[k], edit) || remote[k];
             else remote[k] = edit.value;
             if (retry) sendBookEdit(target, key, k, edit);
           }
@@ -4909,12 +4974,34 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(prior.tri) triaged[u] = prior.tri; else delete triaged[u];
     saveDecision();
   }
-  function saveSwipes(){
-    savePendingBook(bookKey('sync_swipes_v1'), swipes);
+  // Each operation owns one storage key. A stale tab can neither replace
+  // another plot's queued work nor retire a newer operation on this plot.
+  function swipeKey(d){ return 'sync_swipe_v2:'+d.scope+':'+d.token; }
+  function saveSwipe(d){
+    try { localStorage.setItem(swipeKey(d), JSON.stringify(d)); }
+    catch(e){ setSyncStatus('Could not save pending decision on this device.','#ff8080'); }
+  }
+  function loadSwipes(scope){
+    const legacy = bookKey('sync_swipes_v1');
+    const queue = pendingBook(legacy);
+    const prefix = 'sync_swipe_v2:'+scope+':';
+    try {
+      for(let i=0; i<localStorage.length; i++){
+        const key = localStorage.key(i);
+        if(!key?.startsWith(prefix)) continue;
+        const d = pendingBook(key);
+        if(d.scope === scope && swipeKey(d) === key) queue[dealKey(d.u)] = d;
+      }
+      if(localStorage.getItem(legacy)){
+        for(const d of Object.values(queue)) localStorage.setItem(swipeKey(d), JSON.stringify(d));
+        localStorage.removeItem(legacy);
+      }
+    } catch(e){ setSyncStatus('Could not load pending decisions on this device.','#ff8080'); }
+    return queue;
   }
   function finishSwipe(k, d){
     delete swipes[k];
-    saveSwipes();
+    try { localStorage.removeItem(swipeKey(d)); } catch(e){}
     // Snapshot callbacks defer this URL while its conditional writes run.
     // Reconcile both books, including a peer edit to an untouched field.
     reconcilePick(d.u, roomPicks[k]);
@@ -4932,11 +5019,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const gen = syncGeneration;
     bookWrites.add(d.token);
     try {
-      // Write the new decision before clearing its opposite. On rejection
-      // unwind only successful steps, using the same guards as Back.
-      while(d.undo ? d.done > 0 : d.done < d.changes.length){
+      // Back must first conditionally revert the decision we wrote.
+      // Only then may it restore the opposite record that we removed.
+      // If Back interrupted the first write, its receipt may never arrive.
+      // A guarded inverse is safe even when that write did not commit.
+      d.reverted ??= 0;
+      if(d.undo && !d.done && !d.conflict){
+        d.done = 1;
+        saveSwipe(d);
+      }
+      while(d.undo ? d.reverted < d.done : d.done < d.changes.length){
         const undo = d.undo;
-        const {kind, before, after} = d.changes[undo ? d.done-1 : d.done];
+        const {kind, before, after} = d.changes[undo ? d.reverted : d.done];
         const expected = undo ? after : before, value = undo ? before : after;
         const ref = kind === 'picks' ? pickRef : archRef;
         const room = kind === 'picks' ? roomPicks : roomArchives;
@@ -4945,27 +5039,42 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           result = await ref.child(k).transaction(current =>
             sameRecord(current, expected) ? value : undefined, undefined, false);
         } catch(e){
-          // Permission failures are final. Connectivity failures can retry.
           if(!/permission.denied/i.test(e.code || e.message)) throw e;
         }
-        if(gen !== syncGeneration) return;
         const actual = result ? result.snapshot.val() ?? null : room[k] ?? null;
-        // A listener may already have delivered a still newer value.
-        const current = kind === 'picks' ? roomPicks : roomArchives;
-        if(current === room || sameRecord(current[k], expected)) current[k] = actual;
-        // A missing record on a conditional delete may be a peer's own
-        // removal. Never claim it as our edit and recreate it on Back.
-        if(result?.committed || (value != null && sameRecord(actual, value))){
-          d.done += undo ? -1 : 1;
+        const active = gen === syncGeneration;
+        if(active){
+          // A listener may already have delivered a still newer value.
+          const current = kind === 'picks' ? roomPicks : roomArchives;
+          if(current === room || sameRecord(current[k], expected)) current[k] = actual;
+        } else {
+          // Record the receipt in its originating room, even if disconnected.
+          // A rejoined client may already have asked to undo this operation.
+          const pending = pendingBook(swipeKey(d));
+          if(pending.token !== d.token || pending.done !== d.done ||
+             (pending.reverted || 0) !== d.reverted) return;
+          d.undo ||= pending.undo;
+        }
+        if(result?.committed || (result && value != null && sameRecord(actual, value))){
+          if(undo) d.reverted++;
+          else d.done++;
+        } else if(!undo && result && value === null && actual === null){
+          // An unacknowledged delete and a peer removal look identical.
+          // Keep the new decision, but never claim this removal on Back.
+          d.changes.length = d.done;
         } else {
           d.conflict = true;
-          if(undo) d.done--;
+          if(undo) d.reverted = d.done;
           else {
             d.undo = true;
-            restoreDecision(d);
+            if(active) restoreDecision(d);
           }
         }
-        saveSwipes();
+        saveSwipe(d);
+        if(!active){
+          if(swipes[k]?.token === d.token) swipes[k] = d;
+          return;
+        }
       }
       finishSwipe(k, d);
     } catch(e){
@@ -4988,7 +5097,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!bookScope || !d.changes.length) return;
     const k = dealKey(d.u);
     swipes[k] = d;
-    saveSwipes();
+    saveSwipe(d);
     sendSwipe(k, d);
   }
   function snowDecide(r, keep){
