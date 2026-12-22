@@ -21,14 +21,16 @@ if __package__:
     from . import shards
     from .fetch import robots_fetcher
     from .listings_update import edit_listings
-    from .pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, TRAILING_OWNER, area_m2, blurb, for_sale, text
+    from .pacific_tax_haven import (Blocked, COMMERCIAL_TITLE, CONTACT, DASHES, PATH, TRAILING_OWNER,
+                                    area_m2, blurb, for_sale, text)
     from .scrape_budget import publication, run_budget
     from .view_fields import TOWN_PIN, VIEW_CARRY
 else:
     import shards
     from fetch import robots_fetcher
     from listings_update import edit_listings
-    from pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, TRAILING_OWNER, area_m2, blurb, for_sale, text
+    from pacific_tax_haven import (Blocked, COMMERCIAL_TITLE, CONTACT, DASHES, PATH, TRAILING_OWNER,
+                                   area_m2, blurb, for_sale, text)
     from scrape_budget import publication, run_budget
     from view_fields import TOWN_PIN, VIEW_CARRY
 
@@ -91,7 +93,7 @@ LOCATION = rf"(?:,?(?: (?:located|situated))? (?:in|at|on|near) {PLACE_WORD}(?: 
 SUBJECT = rf"\b{DETERMINER}(?:{QUALIFIER}){{0,8}}{PROPERTY}{LOCATION}"
 RENTAL = r"(?:for|to) (?:(?:long|short) term )?(?:rent(?:al)?|lease)"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
-STATUS_LABEL = r"(?:(?:property|listing|sale) )?status\s*:\s*"
+STATUS_LABEL = r"(?:(?:property|listing|sale) )?status(?:\s*:\s*|\s+)"
 MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
          r"aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b")
 # A bare digit is not a date ("sold 100% furnished").
@@ -132,8 +134,9 @@ PER_UNIT = r"(?:\s*[(\[,:\-]?\s*(?:(?:on a )?per[\s-]+|/)\s*|\s+an?\s+)"
 CARDINALS = "one two three four five six seven eight nine".split()
 ONES = "(?:" + "|".join(CARDINALS) + ")"
 WRITTEN_AREA = re.compile(rf"\b{ONES}(?=[ -]+{AREA_UNIT.pattern})", re.I)
-WRITTEN_PERCENT = (rf"\b(?:{ONES}|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
-                   rf"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ]{ONES})?) per\s*cent\b")
+WRITTEN_NUMBER = (rf"(?:{ONES}|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
+                  rf"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ]{ONES})?)")
+WRITTEN_PERCENT = rf"\b{WRITTEN_NUMBER} per\s*cent\b"
 FRACTION = (rf"(?:{WRITTEN_PERCENT}|\b(?:{ONES}[- ])?"
             r"(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|"
             r"ninths?|tenths?|elevenths?|twelfths?|sixteenths?|thirty[- ]seconds?)\b|"
@@ -157,8 +160,12 @@ SHARE_OFFER = re.compile(rf"(?:^|[.!?,;:] |\bonly ){FRACTION}[\s-]+{SALE_TERMS}|
 TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|available|for sale) as |"
                    r"\b(?:selling|offering|sale of|for sale:?) )(?:a )?time[ -]?share\b|"
                    rf"\btime[ -]?share (?:ownership\b|{SALE_TERMS})|(?:^|[.!?] )(?:a )?time[ -]?share(?=[.!?]|$)")
+# Limit share modifiers so "each of the villas shares a pool" remains a whole-home offer.
+SHARE_COUNT = rf"(?:\d+|{WRITTEN_NUMBER})"
+SHARE_GROUP = rf"(?:the )?(?:(?:{SHARE_COUNT}|several|multiple) )?(?:equal )?(?:ownership )?shares\b"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
+    rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
     rf"\bin shares? of {FRACTION}|"
     r"\bfractional[\s-]+(?:sale|basis)\b|"
     rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)"
@@ -200,8 +207,10 @@ LOT_PRICE = rf"(?:{PRICE_CUE}|{MONEY}|\b(?:\d{{1,3}}(?:,\d{{3}})+|\d{{4,}})\b)"
 UNIT_ASK = re.compile(
     rf"{PRICE_CUE}{PER_UNIT}{AREA_UNIT.pattern}|"
     rf"(?:\b(?:price(?: is)?|priced|asking)|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
-    rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit)\b)|"
-    rf"{LOT_PRICE}(?:(?:{PER_UNIT}| for each ){SIZED_PARCEL}|"
+    rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit|share)\b)|"
+    rf"{LOT_PRICE}(?: for each (?:{PARCEL_NOUN}|(?:site|unit)\b)|"
+    rf"(?:{PER_UNIT}| for (?:each|one|1|a) )(?:equal )?share\b|"
+    rf"(?:{PER_UNIT}| for each ){SIZED_PARCEL}|"
     rf" for (?:one|1|each) of (?:the )?(?:\w+ )?(?:{MEASUREMENT} )?{PARCEL}s\b)", re.I)
 LAND_TOPIC = re.compile(rf"(?:(?:a|an|this|the) )?(?:{SIZED_PARCEL}|(?:{PARCEL}|land)\b(?! of\b))", re.I)
 LOT_DESCRIPTION = re.compile(
@@ -242,6 +251,7 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
                        rf"(?:is (?:an? )?|spans |covers |totals |extends to )(?={MEASUREMENT}))|"
                        rf",? (?:measuring|comprising|spanning|covering) |"
                        rf"\s*[(,:-]\s*(?={MEASUREMENT}))|"
+                       rf"property (?:measures|comprises|spans|covers|totals|is|sits on) (?={MEASUREMENT})|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\b(?:this (?:is )?|(?:this|the) {HOME} (?:is|sits on) )(?:an? )?{SIZED_PARCEL}", re.I)
 TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
@@ -370,6 +380,17 @@ def without_contact_links(node):
     return node
 
 
+def contact_path(path):
+    # A title-derived slug loses label punctuation. Screen the decoded words
+    # and never rewrite the slug, which could point to a different property.
+    words = re.sub(r"[-_]+", " ", DASHES.sub("-", unquote(path)))
+    return re.search(r"\b(?:owners?|owned by)\b", words, re.I) or CONTACT.search(words)
+
+
+def public_listing(code, url):
+    return LINK[code].fullmatch(url) and not contact_path(urlsplit(url).path)
+
+
 # Only publish public image transformations and cache hints. Unknown query
 # parameters may carry signed access credentials, even on an HTTPS URL.
 IMAGE_PARAMS = {"w", "h", "width", "height", "q", "quality", "fit", "crop", "format", "fm", "auto", "v"}
@@ -380,7 +401,7 @@ def public_image(url):
         return False
     try:
         parts = urlsplit(url)
-        if not parts.hostname or parts.username is not None or parts.fragment:
+        if not parts.hostname or parts.username is not None or parts.fragment or contact_path(parts.path):
             return False
         return all(key.lower() in IMAGE_PARAMS and re.fullmatch(r"[\w.,-]+", value)
                    for key, value in parse_qsl(parts.query, keep_blank_values=True))
@@ -427,7 +448,7 @@ def partial_home(offer):
 def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
             headlines=(), lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
     tp = TYPES.get(kind)
-    if not ask or not ref or not tp or not parish or not sale_title(title):
+    if not ask or not ref or not tp or not parish or not sale_title(title) or not public_listing(code, url):
         return None
     # A share price cannot value the whole property. A partial parcel
     # invalidates either source of lot size, even a structured field.
@@ -438,7 +459,8 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     # A block can start a new announcement or continue the previous sentence.
     for prose in {offer, body.replace("\n", ". ")}:
         # Preserve label and announcement separators before folding hyphenated words.
-        status = re.sub(r"\b(status|sold)\s*[-|]", r"\1:", prose, flags=re.I)
+        status = re.sub(r"\s*[•·●▪]\s*", ". ", prose)
+        status = re.sub(r"\b(status|sold)\s*[-|]", r"\1:", status, flags=re.I)
         status = re.sub(r"\s+([.!?,;:])", r"\1", status)
         if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status)):
             return None
@@ -594,7 +616,7 @@ def detail(code, url, card, fetch):
         title, amount = text(card.h5), text(card.select_one(".field-name-sale-price"))
     else:
         title, amount = text(card.h4), text(card.select_one(".price"))
-    if not price(code, amount) or not sale_title(title):
+    if not price(code, amount) or not sale_title(title) or contact_path(urlsplit(url).path):
         return None
     soup = fetch.get(url)
     if soup:
@@ -651,7 +673,7 @@ def merge(rows, fresh, today=None):
     added = updated = 0
     for row in fresh:
         code = next((c for c in COUNTRIES if COUNTRIES[c] == row.get("cf")), None)
-        if (not code or row.get("rb") != RB[code] or not LINK[code].fullmatch(row.get("u") or "")
+        if (not code or row.get("rb") != RB[code] or not public_listing(code, row.get("u") or "")
                 or not row.get("source_id")):
             continue
         key = row["cf"], row["source_id"]
@@ -689,7 +711,8 @@ def merge(rows, fresh, today=None):
                     # measurement may no longer be recognizable as a lot claim.
                     plot = item.get("plot_m2")
                     changed_plot = old.get("plot_m2") != plot
-                    if (old.get("tp") != item.get("tp") or unit_ask(v) or not lot_agrees(plot, v)
+                    if (old.get("tp") != item.get("tp") or unit_ask(v) or FRACTIONAL_INTEREST.search(v)
+                            or not lot_agrees(plot, v)
                             or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""
                 elif k == "imgs":

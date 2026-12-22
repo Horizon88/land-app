@@ -374,14 +374,14 @@ NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
 OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*agent)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
 OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
-               rf"{OWNER_ROLE}(?: contact)?(?: names?| details)?"
-               r"(?:\s*[:,=(\[]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
+               rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
+               r"(?:\s*[:,=(\[|]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
                rf"(?!\s+{PUBLIC_OWNER})")
 # In "Name - Owner: phone" the role identifies the preceding name. In
 # "Bay - Owner: Name" the name follows the label and Bay can be retained.
 TRAILING_OWNER = re.compile(
-    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:[.!?|]|$|[:,–—-]?\s*(?:{PHONE_CUE})?"
-    rf"(?:[+\d]|\(\s*\d|{EMAIL}|\[contact\])))", re.I)
+    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:[.!?|]|$|(?:[:,–—-]\s*)?"
+    rf"(?:[(\[]\s*{PHONE_CUE}|(?:{PHONE_CUE})?(?:[+\d]|\(\s*\d|{EMAIL}|\[contact\]))))", re.I)
 # Scan through initials in either label order, before splitting sentences.
 OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
          rf"\b{NAME_WORD}(?:[\s'’-]+{NAME_WORD}){{0,7}}\s*"
