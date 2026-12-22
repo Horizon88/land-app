@@ -398,17 +398,58 @@
     return polygons(geometry).some(([outer, ...holes]) => inside(outer) && !holes.some(inside));
   }
 
-  function plotBoundary(row, ft, parcels) {
+  // A pin can be inside a displaced lot of the right area. Require its
+  // entire perimeter to follow cadastral lines, with no subdivisions inside.
+  // The legacy outlines simplify lines by up to about two metres.
+  function cadastralFace(geometry, lines) {
+    if (!lines?.features || polygons(geometry).length !== 1) return false;
+    const eps = 0.000018;
+    const {minX:west, minY:south, maxX:east, maxY:north} = geomBBox(geometry);
+    const edges = [], boundary = [];
+    function segments(line, target) {
+      for (let i = 1; i < line.length; ++i) {
+        const [x,y] = line[i-1], [u,v] = line[i];
+        if (Math.max(x,u) < west-eps || Math.min(x,u) > east+eps ||
+            Math.max(y,v) < south-eps || Math.min(y,v) > north+eps) continue;
+        target.push([x,y,u,v]);
+      }
+    }
+    for (const ft of lines.features) {
+      if (ft.geometry?.type !== 'MultiLineString') return false;
+      for (const line of ft.geometry.coordinates) segments(line, edges);
+    }
+    for (const ring of polygons(geometry)[0]) segments(ring, boundary);
+    function onSegment(x, y, [a,b,c,d]) {
+      const dx = c-a, dy = d-b;
+      const t = Math.max(0, Math.min(1, ((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
+      return (x-a-t*dx)**2 + (y-b-t*dy)**2 <= eps**2;
+    }
+    for (const [x,y,u,v] of boundary) {
+      if (edges.some(edge => onSegment(x,y,edge) && onSegment(u,v,edge))) continue;
+      // A simplified edge may span several shorter cadastral segments.
+      const steps = Math.ceil(Math.hypot(u-x,v-y) / eps);
+      for (let i = 0; i <= steps; ++i) {
+        if (!edges.some(edge => onSegment(x+(u-x)*i/steps, y+(v-y)*i/steps, edge))) return false;
+      }
+    }
+    for (const [x,y,u,v] of edges) {
+      const lon = (x+u)/2, lat = (y+v)/2;
+      if (containsListing({lon,lat}, geometry) && !boundary.some(edge => onSegment(lon,lat,edge))) return false;
+    }
+    return true;
+  }
+
+  function plotBoundary(row, ft, parcels, lines) {
     if (!ft) return null;
     const id = ft.properties.id;
     if (id.startsWith('MT-U')) return row ? unitBoundary(row, ft, parcels) : null;
-    // Cached Japanese outlines can be displaced onto unrelated land.
     const label = rankoshiLots.get(id);
     if (!label) {
-      // Legacy Japanese outlines are approximate. Suppress large area
-      // discrepancies even when the listing point lies inside the outline.
-      if (ft.properties.deck === 'japan' && (!row || !matchesArea(row, ft.geometry, 0.10))) return null;
-      return ft;
+      if (ft.properties.deck !== 'japan') return ft;
+      if (!row || !matchesArea(row, ft.geometry) || !containsListing(row, ft.geometry)) return null;
+      // Ski areas and multi-lot units span multiple cadastral faces.
+      if (/^(SR-|HR-N)/.test(id) || row.name?.includes('+')) return ft;
+      return cadastralFace(ft.geometry, lines) ? ft : null;
     }
     const lots = parcels.filter(p => p.properties?.kind === 'jp-parcel' && p.properties.label === label);
     if (!row || lots.length !== 1) return null;
@@ -419,7 +460,7 @@
   function findPlot(id) {
     if (!plotsFc || !id) return null;
     const ft = plotsFc.features.find(ft => ft.properties?.id === id);
-    return plotBoundary(map._snowRow, ft, parcelsFc.features);
+    return map._snowBoundary || plotBoundary(map._snowRow, ft, parcelsFc.features);
   }
 
   function satelliteLayer(isJapan) {
@@ -741,7 +782,8 @@
     });
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
-    if (plotsFc.features.some(ft => ft.properties?.id === current) || current?.startsWith('MT-U')) {
+    const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
+    if (currentPlot || current?.startsWith('MT-U') || japan) {
       fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
@@ -755,6 +797,13 @@
               ? { color: '#ff6e6e', opacity: 0.85, dashArray: '6 4', weight: 1.6 }
               : { color: '#ffffff', opacity: 0.88, weight: 1.35 }
           }));
+          if (currentPlot?.properties.deck === 'japan' && !findPlot(current)) {
+            map._snowBoundary = plotBoundary(row, currentPlot, parcelsFc.features, data);
+            if (map._snowBoundary) {
+              addCurrentPlot(row);
+              fitPlot();
+            }
+          }
           bringFront(plotLayer);
         })
         .catch(err => console.warn('SnowRecon', err));

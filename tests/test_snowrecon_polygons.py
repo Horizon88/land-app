@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from shapely.geometry import Point, shape
+from shapely.ops import polygonize, unary_union
 
 from scripts import snowrecon_polygons as generator
 
@@ -30,7 +31,15 @@ class PublicationTests(unittest.TestCase):
     def test_only_listed_candidates(self):
         ids = {ft["properties"]["id"] for ft in features(OUTPUTS[0])}
         self.assertFalse(ids - self.listings.keys())
-        self.assertTrue(all(pid.startswith("MT-U") for pid in self.listings.keys() - ids))
+        legacy = {}
+        generator.scan_outlines(ROOT / "data/snowrecon_outlines.geojson", legacy)
+        japan = {pid: ft for pid, ft in legacy.items()
+                 if pid in self.listings and ft["properties"]["deck"] == "japan"}
+        marker_candidates = set(japan)
+        generator.resolve_japan_lots(japan, features(OUTPUTS[1]), self.listings)
+        marker_candidates.difference_update(japan)
+        self.assertTrue(all(pid.startswith("MT-U") or pid in marker_candidates
+                            for pid in self.listings.keys() - ids))
         excluded = [p["id"] for ft in features(OUTPUTS[1])
                     if (p := ft["properties"])["kind"] == "parcel" and p["id"] not in ids]
         self.assertEqual((len(excluded), len(set(excluded))), (0, 0))
@@ -71,7 +80,7 @@ class PublicationTests(unittest.TestCase):
         for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "shards.py"]:
             shutil.copy(ROOT / "scripts" / name, root / "scripts")
         (root / "data").symlink_to(ROOT / "data")
-        for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:
+        for name in ["mt_parcels.geojson", "jp_parcels.geojson", "snowrecon_neighbors"]:
             (docs / name).symlink_to(DOCS / name)
         for file in (DOCS / "shards").glob("*.json"):
             if not omit_japan or not file.name.startswith("japan."):
@@ -121,6 +130,18 @@ class PublicationTests(unittest.TestCase):
                                  *([empty] * 4)], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("missing shard", result.stderr)
+        self.assert_unchanged(root)
+
+    def test_empty_montana_inventory_preserves_both_outputs(self):
+        root = self.make_checkout()
+        env = self.scans(root)
+        source = root / "docs/mt_parcels.geojson"
+        source.unlink()  # remove the fixture link, never modify the original
+        source.write_text('{"type":"FeatureCollection","features":[]}')
+        result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                env=env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Montana", result.stderr)
         self.assert_unchanged(root)
 
     def test_partial_scans_preserve_both_outputs(self):
@@ -196,6 +217,19 @@ class PublicationTests(unittest.TestCase):
             self.assertTrue(by_id[pid].equals(parcel))
             self.assertTrue(by_id[pid].covers(Point(row["lon"], row["lat"])))
 
+        # PF-003 even contains the point and has the right area, but
+        # intersects only 61% of the enclosing cadastral face.
+        for pid in ("PF-021", "PF-002", "E18-10", "PF-003"):
+            with self.subTest(pid=pid):
+                row = self.listings[pid]
+                pin = Point(row["lon"], row["lat"])
+                lines = [shape(f["geometry"]) for f in features(f"snowrecon_neighbors/{pid}.geojson")]
+                lot, = [g for g in polygonize(unary_union(lines)) if g.contains(pin)]
+                self.assertTrue(by_id[pid].contains(pin))
+                # Publication rounds new intersections to six decimals.
+                self.assertLess(by_id[pid].symmetric_difference(lot).area, lot.area * 1e-4)
+        self.assertNotIn("PF-241", by_id)  # enclosing face is too small
+
     def test_second_staging_failure_preserves_both_outputs(self):
         root = self.make_checkout()
         blocked = root / "docs" / (OUTPUTS[1] + ".tmp")
@@ -225,4 +259,5 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(generator.main(["generator", *paths]), 1)
         self.assertEqual(attempted[:2], OUTPUTS)
         self.assert_unchanged(root)
-        self.assertEqual(sorted(p.name for p in docs.glob("snowrecon_*")), sorted(OUTPUTS))
+        self.assertEqual(sorted(p.name for p in docs.glob("snowrecon_*")),
+                         sorted([*OUTPUTS, "snowrecon_neighbors"]))

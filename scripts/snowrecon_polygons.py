@@ -19,6 +19,7 @@ import os
 import re
 import sys
 
+import shapely
 from shapely.geometry import Point, mapping, shape
 from shapely.ops import unary_union
 
@@ -347,14 +348,15 @@ def matches_unit(geom, row):
             and geom.covers(Point(row["lon"], row["lat"])))
 
 
-def resolve_rankoshi_lots(plots, parcels, listed):
+def resolve_japan_lots(plots, parcels, listed):
     # The legacy outlines for these single lots are displaced. Require
     # an unambiguous cadastral match, including the district and lot number.
-    for pid, label in (
-        ("B03", "磯谷郡蘭越町 字立川 7"),
-        ("PF-022", "磯谷郡蘭越町 字清水 136-1"),
-        ("E01-02", "磯谷郡蘭越町 字水上 250-1"),
-    ):
+    named = {
+        "B03": "磯谷郡蘭越町 字立川 7",
+        "PF-022": "磯谷郡蘭越町 字清水 136-1",
+        "E01-02": "磯谷郡蘭越町 字水上 250-1",
+    }
+    for pid, label in named.items():
         if pid not in plots:
             continue
         matches = [ft for ft in parcels if ft["properties"]["kind"] == "jp-parcel"
@@ -363,12 +365,39 @@ def resolve_rankoshi_lots(plots, parcels, listed):
             raise ValueError(f"cannot verify named parcel for {pid}")
         plots[pid]["geometry"] = matches[0]["geometry"]
 
+    for pid, ft in list(plots.items()):
+        if ft["properties"]["deck"] != "japan" or pid in named:
+            continue
+        row = listed[pid]
+        # Ski areas and multi-lot units are not individual cadastral faces.
+        if pid.startswith(("SR-", "HR-N")) or "+" in row["name"]:
+            if not matches_unit(shape(ft["geometry"]), row):
+                del plots[pid]
+            continue
+        # A plausible area and even an interior pin cannot rule out a
+        # displaced legacy outline. Rebuild from the local cadastral lines.
+        path = Path(DOCS) / "snowrecon_neighbors" / f"{pid}.geojson"
+        if path.is_file():
+            lines = shapely.from_geojson(path.read_bytes())
+            edges = shapely.get_parts(unary_union(lines))
+            faces = shapely.get_parts(shapely.polygonize(edges))
+            point = Point(row["lon"], row["lat"])
+            lots = faces[shapely.contains(faces, point)]
+            if len(lots) == 1:
+                geometry = clean_geom(mapping(lots[0]))
+                if matches_unit(shape(geometry), row):
+                    ft["geometry"] = geometry
+                    continue
+        del plots[pid]  # no unambiguous match, display a marker
+
 
 def assemble_mt_units(plots, parcels, listed):
     by_number = defaultdict(list)
     for ft in parcels:
         if ft["properties"]["kind"] == "mt-parcel":
             by_number[ft["properties"]["parcel"]].append(shape(ft["geometry"]))
+    if not by_number:
+        raise ValueError("missing Montana parcel inventory")
     for pid in list(plots):
         if not pid.startswith("MT-U"):
             continue
@@ -430,7 +459,6 @@ def main(argv):
     scan_north44(scans["north44"], plots, parcels)
 
     scan_jp_parcels(os.path.join(DOCS, "jp_parcels.geojson"), parcels)
-    scan_mt_parcels(os.path.join(DOCS, "mt_parcels.geojson"), parcels)
 
     plots = {pid: ft for pid, ft in plots.items() if pid in listed}
     missing_ids = sorted(listed.keys() - plots.keys())
@@ -439,10 +467,11 @@ def main(argv):
         return 1
     parcels = [ft for ft in parcels if public_parcel(ft, listed)]
     try:
+        scan_mt_parcels(os.path.join(DOCS, "mt_parcels.geojson"), parcels)
         validate_coverage(plots, parcels, listed)
-        resolve_rankoshi_lots(plots, parcels, listed)
         assemble_mt_units(plots, parcels, listed)
-    except (ValueError, KeyError, TypeError, IndexError) as exc:
+        resolve_japan_lots(plots, parcels, listed)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, shapely.errors.GEOSException) as exc:
         print(f"cannot verify SnowRecon geometry: {exc}", file=sys.stderr)
         return 1
 

@@ -235,6 +235,7 @@ test('a write failure reaches the attached error callback', async () => {
 function syncUI(storage) {
   const {sandbox, edit, api} = client(storage);
   const apps = [], writes = [], values = [], reads = new Map(), listeners = new Map();
+  const server = new Map();
   const firebase = {
     apps,
     initializeApp(options, name) {
@@ -246,17 +247,22 @@ function syncUI(storage) {
             off() { listeners.delete(key); },
             child: id => app.database().ref(key+'/'+id),
             set: async value => {
+              if (!sandbox.rejectWrites) server.set(key, structuredClone(value));
               values.push(structuredClone(value));
               writes.push([options.databaseURL, key]);
               if (sandbox.rejectWrites) throw Error('offline');
             },
             remove: async () => {
+              if (!sandbox.rejectWrites) server.delete(key);
               writes.push([options.databaseURL, key, 'remove']);
               if (sandbox.rejectWrites) throw Error('offline');
             },
             transaction: async update => {
-              const value = update(null);
-              await ref.set(value);
+              const current = server.get(key) ?? null;
+              const value = update(current);
+              if (value === undefined) return {committed:false, snapshot:{val:()=>current}};
+              if (value === null) await ref.remove();
+              else await ref.set(value);
               return {committed:true, snapshot:{val:()=>value}};
             }
           };
@@ -270,7 +276,7 @@ function syncUI(storage) {
   };
   Object.assign(sandbox, {
     firebase, btoa, DECISIONS:{}, updateWatchChip(){}, refreshShortlistChip(){}, render(){},
-    updateSyncChip(){}, setSyncStatus(){}
+    updateSyncChip(on, state){ sandbox.chip = on ? state : 'off'; }, setSyncStatus(msg){ sandbox.status = msg; }
   });
   const elements = {watchSaveWarning:{hidden:true}, importFile:{}, importBtn:{}, exportBtn:{}, detailBg:{classList:{contains:()=>false, remove(){}}}};
   sandbox.document.getElementById = id => elements[id] || null;
@@ -295,7 +301,12 @@ function syncUI(storage) {
   return {connect: (databaseURL, name) => sandbox.connectSync({databaseURL}, name),
     importFile: data => elements.importFile.onchange({target:{files:[JSON.stringify(data)]}}),
     exportFile: async () => { elements.exportBtn.onclick(); return JSON.parse(await sandbox.download.text()); },
-    snapshot: (key, value) => listeners.get(key)({val:()=>value}),
+    server,
+    snapshot(key, value) {
+      for (const k of server.keys()) if (k.startsWith(key+'/')) server.delete(k);
+      for (const [id, v] of Object.entries(value)) server.set(key+'/'+id, structuredClone(v));
+      listeners.get(key)({val:()=>value});
+    },
     elements, values, sandbox, disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
 }
 
@@ -416,8 +427,10 @@ test('each plot has only public boundary coordinates and forest status', () => {
   const expected = fs.readdirSync(dir);
   const ids = new Set(plots.features.map(f => f.properties.id + '.geojson'));
   for (const file of ids) assert.ok(expected.includes(file), file);
-  // Units without a verified highlight retain their nearby linework.
-  for (const file of expected) assert.ok(ids.has(file) || /^MT-U\d+\.geojson$/.test(file), file);
+  // Marker-only units and Japanese lots retain their nearby linework.
+  const source = JSON.parse(fs.readFileSync(path.join(dir, '../../data/snowrecon_outlines.geojson')));
+  const outlines = new Set(source.features.map(f => f.properties.id + '.geojson'));
+  for (const file of expected) assert.ok(ids.has(file) || outlines.has(file), file);
   for (const file of expected) {
     const data = JSON.parse(fs.readFileSync(path.join(dir, file)));
     assert.deepEqual(Object.keys(data).sort(), ['features', 'type']);
@@ -787,13 +800,13 @@ test('pending removals survive reload and do not repeat after acknowledgement', 
   assert.deepEqual(fresh.writes, c.writes);
 });
 
-test('PF-233 falls back to a marker without suppressing a matching Japanese outline', async () => {
+test('PF-233 falls back to a marker without verified cadastral lines', async () => {
   const c = client(), {plotBoundary} = c.api;
   const plots = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_plots.geojson')));
   const ft = plots.features.find(f => f.properties.id === 'PF-233');
   const row = {snowrecon_id:'PF-233', lat:43.93228, lon:142.13493, m2:1817000};
   assert.ok(!plotBoundary(row, ft, []));
-  assert.equal(plotBoundary({...row, m2:12584600}, ft, []), ft);
+  assert.equal(plotBoundary({...row, m2:12584600}, ft, []), null);
   leaflet(c);
   const markers = [], {L} = c.sandbox;
   c.sandbox.fetch = async url => ({
@@ -977,7 +990,135 @@ test('Slides follows peer note deletion and new pins without mounting a map', as
   api.applyRemote({});
   assert.equal(api.exportObject().plots[plot], undefined);
   assert.equal(badge.hidden, true);
+  assert.match(html, /\.snow-badge:not\(\[hidden\]\)\{display:inline-block/);
   api.applyRemote({[plot]:{pins:[pin]}});
   assert.equal(badge.hidden, false);
   assert.equal(badge.textContent, '1 pin');
+});
+
+test('legacy Japan highlights require the cadastral face at the listing point', () => {
+  const {plotBoundary} = client().api;
+  const read = file => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs', file+'.geojson')));
+  // Exercise the old geometry even after a local regeneration.
+  const plots = read('../data/snowrecon_outlines').features;
+  for (const ft of plots) ft.properties.deck = 'japan';
+  for (const [id, lat, lon, m2] of [
+    ['PF-021', 42.72884, 140.48694, 1038000],
+    ['PF-002', 42.78167, 140.90207, 1659000],
+    ['E18-10', 43.18205, 142.552, 815000],
+    ['PF-003', 42.77274, 140.91985, 938000]
+  ]) {
+    const row = {snowrecon_id:id, lat, lon, m2};
+    const ft = plots.find(f => f.properties.id === id);
+    assert.equal(plotBoundary(row, ft, []), null, id);
+    const lines = read('snowrecon_neighbors/'+id);
+    assert.equal(plotBoundary(row, ft, [], lines), null, id);
+  }
+  const valid = plots.find(f => f.properties.id === 'HR1-08');
+  const listing = {lat:43.77846, lon:141.49361, m2:1989000};
+  assert.equal(plotBoundary(listing, valid, [], read('snowrecon_neighbors/HR1-08')), valid);
+
+  const row = {lat:0, lon:0, m2:4*111320**2};
+  const ring = [[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]];
+  const ft = {properties:{id:'single', deck:'japan'}, geometry:{type:'Polygon', coordinates:[ring]}};
+  const lines = {features:[{geometry:{type:'MultiLineString', coordinates:[ring]}}]};
+  assert.equal(plotBoundary(row, ft, [], lines), ft);
+  assert.equal(plotBoundary({...row, lon:2}, ft, [], lines), null);
+  lines.features[0].geometry.coordinates.push([[0,-1],[0,1]]);
+  assert.equal(plotBoundary(row, ft, [], lines), null);
+});
+
+function archiveRoom() {
+  const c = syncUI(), row = {u:'https://test.invalid/RN-17', snowrecon_id:plot};
+  const key = c.sandbox.dealKey(row.u), path = 'rooms/A/archives';
+  c.sandbox.snowDeck = () => [row];
+  c.sandbox.drawTriage = () => {};
+  return {c, row, key, path};
+}
+
+test('Pass and Back restore the corrected room archive without a private import', async () => {
+  const {c, row, key, path} = archiveRoom();
+  c.connect(db, 'A');
+  await tick();
+  const corrected = {u:row.u, reason:'corrected', ts:4};
+  c.snapshot(path, {[key]:{u:row.u, reason:'old', ts:3}});
+  c.snapshot(path, {[key]:corrected});
+  assert.equal(c.books()[1][row.u].reason, 'corrected');
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  c.sandbox.snowBack();
+  await tick();
+  assert.deepEqual(c.server.get(path+'/'+key), corrected);
+  assert.equal(c.books()[1][row.u].reason, 'corrected');
+});
+
+for (const delivered of [true, false]) {
+  test('Back respects a peer edit after Pass, snapshot delivered = '+delivered, async () => {
+    const {c, row, key, path} = archiveRoom();
+    c.connect(db, 'A');
+    await tick();
+    c.sandbox.snowApplyPass(row);
+    await tick();
+    const peer = {...c.values[0], reason:'changed by peer'};
+    if (delivered) c.snapshot(path, {[key]:peer});
+    else c.server.set(path+'/'+key, peer);
+    c.sandbox.snowBack();
+    await tick();
+    assert.deepEqual(c.server.get(path+'/'+key), peer);
+    assert.equal(c.books()[1][row.u].reason, peer.reason);
+  });
+}
+
+test('an offline Back cannot resurrect a peer-deleted archive on retry', async () => {
+  const {c, row, key, path} = archiveRoom();
+  c.connect(db, 'A');
+  await tick();
+  c.snapshot(path, {[key]:{u:row.u, reason:'prior', ts:2}});
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  c.sandbox.rejectWrites = true;
+  c.sandbox.snowBack();
+  await tick();
+  c.disconnect();
+  c.server.delete(path+'/'+key);
+  c.sandbox.rejectWrites = false;
+  c.connect(db, 'A');
+  await tick();
+  assert.equal(c.server.has(path+'/'+key), false);
+  assert.equal(c.books()[1][row.u], undefined);
+  assert.equal(c.books()[3][row.u], undefined);
+});
+
+test('pending and denied archive reads cannot authorize Pass or a destructive Back', async () => {
+  const {c, row, key, path} = archiveRoom();
+  let reject;
+  c.reads.set(path, new Promise((_, fail) => { reject = fail; }));
+  const shared = {u:row.u, reason:'shared', ts:2};
+  c.server.set(path+'/'+key, shared);
+  c.connect(db, 'A');
+  await tick();
+  c.importFile({archives:{[row.u]:{reason:'private', ts:1}}});
+  for (const failed of [false, true]) {
+    if (failed) {
+      reject(Error('denied'));
+      await tick();
+      assert.match(c.sandbox.status, /archives.*paused/i);
+      assert.equal(c.sandbox.chip, 'partial');
+    }
+    c.sandbox.snowApplyPass(row);
+    c.sandbox.snowBack();
+    await tick();
+    assert.deepEqual(c.writes, []);
+    assert.equal(c.books()[1][row.u].reason, 'private');
+    assert.deepEqual(c.server.get(path+'/'+key), shared);
+  }
+  c.reads.set(path, Promise.resolve({val:()=>({[key]:shared})}));
+  c.connect(db, 'A');
+  await tick();
+  assert.equal(c.sandbox.chip, 'on');
+  assert.deepEqual(c.writes, []);
+  assert.equal(c.books()[1][row.u].reason, 'private');
+  assert.equal(c.sandbox.snowApplyPass(row), true);
+  await tick();
+  assert.deepEqual(c.server.get(path+'/'+key).tags, ['triage-skip']);
 });
