@@ -2019,12 +2019,52 @@ class ContactPrivacy(unittest.TestCase):
                         self.assertNotRegex(json.dumps([rows, cache]),
                                             r"Alex Example|Placeholder|555 0100|758555010[01]|agent@example")
 
+    def test_owner_fields_with_and_without_contact_values(self):
+        for module, key, url, name, selector in self.st_lucia + self.mauritius:
+            baseline = self.contact_site(key, url, name, selector)
+            _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
+            expected = original[key][url]["c"]
+            for label in ("Owner: Alex J. Example, 7585550100", "Owner: Alex Example",
+                          "Owner: Alex J. Example", "Owner name: A. J. Example, agent@example.test"):
+                prefix, suffix = label + ". ", " - " + label
+                site = self.contact_site(key, url, name, selector, prefix, suffix)
+                rows, cache = [], {}
+                for budget in (1, 0):
+                    if not budget:
+                        # A cache written by the old parser still contains the original field.
+                        candidate = cache[key][url]["c"]
+                        candidate["title"] = expected["title"] + suffix
+                        candidate["desc"] = prefix + expected["desc"]
+                        if "places" in expected:
+                            candidate["places"] = [p + suffix if p == expected["title"] else p
+                                                   for p in expected["places"]]
+                    site.fetched.clear()
+                    result, rows, cache = run_refresh(module, key, site, rows, cache, budget)
+                    with self.subTest(key=key, label=label, budget=budget):
+                        self.assertEqual(result, 0)
+                        self.assertEqual(site.fetched.count(url), budget)
+                        self.assertEqual(rows[0]["name"], clean[0]["name"])
+                        self.assertEqual(rows[0]["desc"], clean[0]["desc"])
+                        for field in ("title", "desc", "places"):
+                            self.assertEqual(cache[key][url]["c"].get(field), expected.get(field))
+                        self.assertNotRegex(json.dumps([rows, cache]), r"Alex|Example|7585550100|agent@example")
+
     def test_owner_label_preserves_property_numbers(self):
         for detail in ("Owner listing ID 7585550100", "Owner: price Rs 27000000",
+                       "Owner: listing ID 7585550100", "Owner: asking price USD 12345678",
+                       "Owner: for reference 7585550100", "Owner: about listing ID 7585550100",
+                       "Owner-occupied villa", "Owner financing available",
                        "Contact owner for reference 7585550100", "Owner asking USD 12345678"):
             with self.subTest(detail=detail):
                 self.assertEqual(c.redact_title(detail), detail)
                 self.assertEqual(c.blurb(detail), detail)
+
+        kept = "Listing ID 7585550100. Price Rs 27000000."
+        for label in ("Owner: A.J. Example, 7585550100", "Owner — Example, Alex J.",
+                      "Owner: Alex A. J. de Example, 7585550100"):
+            with self.subTest(label=label):
+                self.assertEqual(c.redact_title(f"{kept} - {label}"), kept)
+                self.assertEqual(c.blurb(f"{label.rstrip('.')}. {kept}"), kept)
 
     def test_office_contact_is_not_a_commercial_property(self):
         for module, key, url, name, selector in self.st_lucia:

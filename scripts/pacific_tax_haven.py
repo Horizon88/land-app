@@ -296,18 +296,23 @@ PHONE_PREFIX = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b
                 r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*")
 PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
                r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
-# Match the whole owner label and short name before the generic phone/email
-# alternatives. A contact value is required so owner and price prose survives.
-OWNER_LABEL = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner\b{CONTACT_SEP}"
-               rf"(?:(?!listing\b){CONTACT_WORD}{CONTACT_SEP}){{0,4}}")
+# Only an initial can carry a period inside a name. Keep sentence boundaries
+# intact for blurb(), and require a field delimiter for names without contacts.
+OWNER_PREFIX = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner\b(?:\s+name\b)?"
+OWNER_WORD = rf"(?!listing\b)(?:(?:[^\W\d_]\.)+|{CONTACT_WORD})"
+OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
+OWNER_FIELD = (rf"{OWNER_PREFIX}(?:\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+)"
+               rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:,?\s+{OWNER_WORD})*")
 EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
 PHONE_LIST = rf"{PHONE_NUMBER}(?:{CONTACT_JOIN}(?:\+\s*)?{PHONE_NUMBER})*"
 OWNER_VALUE = rf"(?:\(?{EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
+OWNER_VALUES = rf"{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*"
 CONTACT = re.compile(
-    rf"{OWNER_LABEL}{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*|"
+    rf"{OWNER_LABEL}{OWNER_VALUES}|"
+    rf"{OWNER_FIELD}(?:{CONTACT_SEP}{OWNER_VALUES})?|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
     rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
@@ -328,7 +333,8 @@ def redact_title(value):
 def blurb(s, n=600):
     """Drop contact sentences, matching before splitting so 'Tel. 12345678' stays together."""
     s = " ".join(html.unescape(s or "").split())
-    masked = CONTACT.sub("\0", s)
+    # A final initial can also end the contact sentence.
+    masked = CONTACT.sub(lambda m: "\0." if m[0].endswith(".") else "\0", s)
     return " ".join(x for x in re.split(r"(?<=[.!?])\s+", masked) if "\0" not in x)[:n]
 
 
