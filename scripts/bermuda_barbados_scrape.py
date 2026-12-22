@@ -73,14 +73,14 @@ PARCEL = r"(?:lot|plot|parcel)"
 LOT_SUBJECT = rf"(?:{PARCEL}|land|site)"
 HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
 SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
-RENTAL = r"(?:for|to) (?:rent|lease)"
+RENTAL = r"(?:for|to) (?:(?:long|short) term )?(?:rent(?:al)?|lease)"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
-    rf"{SUBJECT} has {STATUS_MODIFIER}been {STATUS_MODIFIER}sold\b|"
+    rf"{SUBJECT} (?:was|has {STATUS_MODIFIER}been) {STATUS_MODIFIER}sold\b|"
     rf"(?:{SUBJECT} (?:is |has been )?|"
-    rf"(?:^|[.!?]\s+)(?:status\s*:\s*)?){STATUS_MODIFIER}"
+    rf"(?:^|[.!?]\s+)(?:(?:(?:property|listing|sale) )?status\s*:\s*)?){STATUS_MODIFIER}"
     rf"(?:(?:only (?:available )?|available only ){RENTAL}|"
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|rental)(?: only|[,;: ]+not for sale)|"
     r"sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
@@ -117,7 +117,7 @@ TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|avail
                    rf"\btime[ -]?share (?:ownership\b|{SALE_TERMS})|(?:^|[.!?] )(?:a )?time[ -]?share(?=[.!?]|$)")
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
-    r"\bfractional[\s-]+sale\b|"
+    r"\bfractional[\s-]+(?:sale|basis)\b|"
     rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interests?|shares?|stakes?)\b|"
     rf"\b(?:sale|price) (?:is )?for (?:an? )?{FRACTION}(?: [\w-]+){{0,3}} in (?:the |this |an? )?{HOME}\b|"
     rf"{FRACTION} (?:is|will be) (?:being )?sold\b|"
@@ -156,16 +156,21 @@ LOT_MEASURE = re.compile(
     rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
 # An explicit contradiction can occur in running prose. Keep the stricter
 # sentence boundaries above for inferring an otherwise missing size.
-OFFERED_AREA = re.compile(rf"(?:\b(?:selling|offering|sale of|for sale:?) (?:only )?({MEASUREMENT})|"
-                          rf"\b({MEASUREMENT})(?: {PARCEL_NOUN}| {OF_SUBJECT}{LOT_SUBJECT}|"
-                          rf" of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
+OFFERED_AREA = re.compile(rf"(?:\b(?:selling|offering|sale of|for sale:?) (?:only )?(?:an? )?({MEASUREMENT})|"
+                          rf"\b({MEASUREMENT})(?: {PARCEL_NOUN}| (?:out )?{OF_SUBJECT}{LOT_SUBJECT}|"
+                          rf" (?:out )?of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
+# An advertised group of lots or a price for each cannot value the parent parcel.
+MULTIPLE_LOTS = re.compile(
+    rf"\b{PARCEL}s {SALE_TERMS}|"
+    rf"\b{PARCEL}s[,:]? (?:priced )?(?:at )?(?:USD? |BMD |BBD )?\$?\s*{NUMBER} each\b|"
+    rf"\b(?:selling|offering|for sale:?) (?:\w+ )?(?:{MEASUREMENT} )?{PARCEL}s\b", re.I)
 # A subdivided parent's area cannot establish the size of an individual lot.
 DIVISION = r"(?:split|(?:sub[ -]?)?divided)"
 DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}\b|"
                             rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) )"
-                       rf"(?:{LOT_SUBJECT} (?:measures|comprises) |"
-                       rf"(?:{LOT_SUBJECT} is|(?:house|home|villa) sits on) (?={MEASUREMENT}))", re.I)
+                       rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)? (?:measures |comprises |is (?={MEASUREMENT}))|"
+                       rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\bthis {SIZED_PARCEL}", re.I)
 TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
 
@@ -196,7 +201,7 @@ def described_lot(desc):
 def lot_agrees(lot, desc, *, headline=False):
     """Check structured sizes against explicit claims, not every nearby area."""
     desc = normalize_square_units(DASHES.sub("-", desc))
-    if PARTIAL_LOT.search(desc) or DIVIDED_PARCEL.search(desc):
+    if PARTIAL_LOT.search(desc) or DIVIDED_PARCEL.search(desc) or MULTIPLE_LOTS.search(desc):
         return False
 
     def agrees(value):
@@ -572,7 +577,12 @@ def merge(rows, fresh, today=None):
                                   (k in ("desc", "imgs") and not item[k])):
                 if k == "desc":
                     v = blurb(v)
-                    if old.get("tp") != item.get("tp") or not lot_agrees(item.get("plot_m2"), v):
+                    # Older blurbs lost paragraph breaks, so a once-standalone
+                    # measurement may no longer be recognizable as a lot claim.
+                    plot = item.get("plot_m2")
+                    changed_plot = old.get("plot_m2") is not None and old["plot_m2"] != plot
+                    if (old.get("tp") != item.get("tp") or not lot_agrees(plot, v)
+                            or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""
                 item[k] = v
         if old != item:

@@ -202,18 +202,27 @@ def caller_alarm(delay, interval=0, action=None):
 class Parse(unittest.TestCase):
     def test_explicit_sale_restrictions_override_live_cards(self):
         for desc in ("This villa has just been sold.", "The property is listed for rent only.",
+                     "Property status: SOLD.", "This villa was sold.", "For long-term rent only.",
+                     "This villa is available for rental only.", "This property is offered on a fractional basis.",
+                     "Listing status: Sold.", "This villa was recently sold to a new owner.",
+                     "For short term lease only.", "This property is offered on a fractional-ownership basis.",
                      "This property is being offered for rent only.", "This is a fractional sale.",
                      "The sale is for a 50% stake in the villa.", "The price is for 25% equity in this villa."):
             with self.subTest(desc=desc):
                 self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
                 self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
         for desc in ("This villa is being sold furnished.", "This villa is listed for sale with rental income.",
+                     "The neighbouring villa was sold.", "This villa is available for long-term rent or sale.",
                      "The neighbouring house has just been sold.", "This property is not for rent only.",
                      "The sale is for a villa with a 50% deposit."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
     def test_offered_parcel_overrides_structured_area_across_blocks(self):
         for desc in ("A 1-acre lot for sale.", "Only 1 acre of the 4 acres is for sale.",
+                     "For sale: a 1-acre lot.", "Lot 3 measures 1 acre.", "Only 1 acre out of 4 acres is for sale.",
+                     "Four 1-acre lots available at $1,200,000 each.", "Plot #3 comprises 800 m².",
+                     "Lots available at $1,200,000 each.", "Four 1-acre lots for sale.",
+                     "Four 1-acre lots, $1,200,000 each.", "For sale: four 1-acre plots.",
                      "The 4-acre parcel has been subdivided into 10 lots. Lot 3 is for sale.",
                      "The site was split into lots. Lot 3 is for sale.",
                      "<p>Sea views</p><p>Lot measures 800 m².</p>"):
@@ -224,6 +233,8 @@ class Parse(unittest.TestCase):
                 self.assertEqual(home["m2"], 120)
                 self.assertFalse({"plot_m2", "ac"}.intersection(home))
         for desc in ("A 4-acre lot for sale.", "Sea views<br>Lot measures 4 acres.",
+                     "For sale: a 4-acre lot.", "Lot 3 measures 4 acres.", "The adjoining lot 2 measures 1 acre.",
+                     "A park with four 1-acre lots is nearby.", "Four bedrooms, each with a view.",
                      "A 4-acre lot in a residential subdivision.", "The adjoining lot measures 800 m²."):
             self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187, desc)
 
@@ -241,8 +252,26 @@ class Parse(unittest.TestCase):
             b.merge([old], [fresh], TODAY)
             self.assertEqual(old["desc"], "")
 
+    def test_refresh_rechecks_flattened_paragraphs_after_plot_change(self):
+        for kind in ("Land", "House"):
+            old = bm(kind=kind, desc="Sea views</p><p>Lot measures 800 m².", **{"Lot Size": "800 m²"})
+            rows = []
+            b.merge(rows, [old], TODAY)
+            stored = json.loads(json.dumps(rows))
+            self.assertIn("800 m²", stored[0]["desc"])
+            b.merge(stored, [bm(kind=kind, desc="", **{"Lot Size": "800 m²"})], TODAY)
+            self.assertIn("800 m²", stored[0]["desc"])
+            fresh = bm(kind=kind, desc="", **{"Lot Size": "4 acres"})
+            b.merge(stored, [fresh], TODAY)
+            self.assertEqual((stored[0]["plot_m2"], stored[0]["desc"]), (16187, ""))
+            self.assertEqual(b.merge(stored, [fresh], TODAY), (0, 0))
+            old["desc"] = "Sea views."
+            b.merge([old], [fresh], TODAY)
+            self.assertEqual(old["desc"], "Sea views.")
+
     def test_grouped_local_contacts_in_titles_descriptions_and_refresh(self):
         for contact in ("Call (246) 555 01 00", "Call (441) 555-01-00", "246 555 01 00",
+                        "Call 55 50 100", "Call 246/555/0100", "441/55/50/100", "Tel. 5-55-0100",
                         "Call 555-01-00", "Tel. 555 01 00", "Call 555.01.00 ext. 123"):
             with self.subTest(contact=contact):
                 desc = f"Views. {contact}. Sunny deck."
@@ -252,7 +281,7 @@ class Parse(unittest.TestCase):
                 old = dict(bb(), desc=desc)
                 b.merge([old], [bb(desc="")], TODAY)
                 self.assertEqual(old["desc"], "Views. Sunny deck.")
-        copy = "Built 1990–1992. Asking $1200000. Renovated 2020-01-02."
+        copy = "Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026."
         self.assertEqual(b.blurb(copy), copy)
 
     def test_whole_price_field_must_match_card(self):
@@ -875,6 +904,12 @@ class Crawl(unittest.TestCase):
         self.assert_challenge_stops_host(b"<title>Verify you are a human</title>")
         self.assert_challenge_stops_host('<title>Just a moment...</title><form id="challenge-form">'.encode("utf-16"))
 
+    def test_contracted_verification_titles_stop_host_before_retry(self):
+        for title in ("Verify you're human", "Verify you’re human", "Verify you&#39;re a human"):
+            with self.subTest(title=title):
+                self.assert_challenge_stops_host(
+                    f"<title>{title}</title><h1>Complete the security check to continue</h1>".encode())
+
     def test_late_challenge_stops_all_host_traffic(self):
         prefix = b"<style>" + b" " * 10000 + b'</style><title>Just a moment...</title><form id="challenge-form">'
         self.assert_challenge_stops_host(prefix)
@@ -1494,6 +1529,7 @@ class Publication(unittest.TestCase):
                                     "Call Mr. Example on 555 0100. Call Agent Example (555 0100). "
                                     "Telephone number: 555 0100 for a tour. "
                                     "Call 246–555–0100x123 for a tour. Call us at 555 0100 for a tour. "
+                                    "Call 55 50 100. Call 246/555/0100. "
                                     "Tel. 555 0100 for a tour. Cell: 555 0100 for a tour.",
                                **{"floor-area": "3,000 ft<sup>2</sup>.", "living-area": "4,047 m²"})
                 page = page.replace(">Bay<", ">Bay - Call A.B. Example on 555 0100<")

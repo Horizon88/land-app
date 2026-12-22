@@ -358,9 +358,11 @@ DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 HONORIFIC = r"(?:mr|mrs|ms|dr|prof|sr|jr)\."
 # Older copy may include spaces inserted around inline @ signs and domain dots.
 EMAIL = r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w-]+(?:\.[\w-]+)*"
-REGIONAL_PREFIX = r"(?:\+?1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*"
-# Require a region or contact cue for flexible grouping such as 555-01-00.
-LOCAL_NUMBER = r"\(?\s*\d{3}\)?(?:[\s.-]*\d){4}"
+REGIONAL_PREFIX = r"(?:\+?1[\s./-]*)?(?:\((?:441|246)\)|441|246)[\s./-]*"
+# Count seven digits regardless of grouping only after a region or contact
+# cue. A date following a cue ("call by 12/3/2026") isn't a phone number.
+CONTACT_DATE = r"(?:(?:\d{1,2}[/.-]){2}(?:19|20)\d\d|(?:19|20)\d\d(?:[/.-]\d{1,2}){2})\b"
+LOCAL_NUMBER = r"\(?\s*\d(?:\)?[\s./-]*\d){6}"
 CONTACT = re.compile(rf"{EMAIL}|\[phone\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
@@ -370,7 +372,7 @@ CONTACT = re.compile(rf"{EMAIL}|\[phone\]|"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
                      rf"(?:(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
-                     rf"(?:{REGIONAL_PREFIX})?(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
+                     rf"(?!{CONTACT_DATE})(?:{REGIONAL_PREFIX})?(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4})"
                      r"(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
 BLURB_TOKEN = re.compile(rf"(?P<contact>{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
@@ -700,7 +702,7 @@ class CutShort(Exception):
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
 CHALLENGE_TITLE = re.compile(r"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
-                             r"verify\s+you\s+are\s+(?:a\s+)?human", re.I)
+                             r"verify\s+you(?:\s+are|['’]re)\s+(?:a\s+)?human", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
 # Keep the leading boundary for unquoted IDs.
