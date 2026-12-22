@@ -152,6 +152,12 @@ def seeff_site(page, url=SEEFF):
                   part: f"<urlset><url><loc>{url}</loc></url></urlset>".encode(), url: page})
 
 
+def set_mauritius_sitemap(f, key, *urls):
+    index = "https://seeff.mu/property-sitemap1.xml" if key == "seeff" else io_.PG_MAP
+    entries = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    f.pages[index] = f"<urlset>{entries}</urlset>".encode()
+
+
 def paradise_index(*urls):
     return "".join(f'<a class="property-card" href="{u}"></a>' for u in urls).encode()
 
@@ -828,6 +834,30 @@ class StLuciaCrawl(unittest.TestCase):
                 self.assertEqual([(r["u"], r["source_id"]) for r in rows], [(GHG_LOT, "24125")])
                 if cached:
                     self.assertEqual(cache[GHG_LOT]["c"]["id"], "24125")
+
+    def test_ghg_conflicting_links_cannot_prune_either_id(self):
+        key = "ghg-lc"
+        house, lot = records()[:2]
+        _, rows, cache = run_refresh(c, key, ghg_site([house, lot]), [], {}, 2)
+        self.assertEqual({r["source_id"] for r in rows}, {"23035", "24125"})
+        moved = dict(lot, link=GHG_HOUSE)
+        for order in ([moved, house], [house, moved], [house, moved, house]):
+            for budget in (0, 1, 2):
+                with self.subTest(first=order[0]["id"], budget=budget):
+                    f = ghg_site(order)
+                    _, kept, saved = run_refresh(c, key, f, rows, cache, budget)
+                    self.assertEqual(f.fetched, [c.GHG_API + "1"])
+                    self.assertEqual(kept, rows)
+                    self.assertEqual(saved[key], cache[key])
+        # Even with enough other usable URLs to meet the coverage threshold,
+        # the conflicting enumeration cannot authorize absence pruning.
+        f = ghg_site([house, moved, records()[2]])
+        result, kept, saved = run_refresh(c, key, f, rows, cache, 0)
+        self.assertEqual((result, kept, saved[key]), (0, rows, cache[key]))
+        # A subsequent unambiguous index can again establish absence.
+        _, kept, saved = run_refresh(c, key, ghg_site([house]), rows, cache, 0)
+        self.assertEqual([r["u"] for r in kept], [GHG_HOUSE])
+        self.assertEqual(set(saved[key]), {GHG_HOUSE})
 
     def test_ghg_missing_id_makes_index_partial(self):
         house, lot = records()[:2]
@@ -1658,9 +1688,19 @@ class ListingHistory(unittest.TestCase):
 
 
 class StatusLabels(unittest.TestCase):
+    def test_ghg_unavailable_labels_override_for_sale(self):
+        for slug in ("inactive", "expired", "no-longer-available"):
+            with self.subTest(slug=slug):
+                lot = records()[1]
+                lot["class_list"].append("property_label-" + slug)
+                f = ghg_site([lot])
+                _, rows, _ = refresh("ghg-lc", f, [])
+                self.assertEqual(rows, [])
+                self.assertEqual(f.fetched, [c.GHG_API + "1"])
+
     def test_descriptive_titles_and_sale_terms_are_not_statuses(self):
         for phrase in ("SOLD AS IS", "Reserved parking", "Pending planning approval", "Leased solar panels",
-                       "Villa with a rented annex"):
+                       "Villa with a rented annex", "Expired planning permission", "Near an inactive volcano"):
             with self.subTest(phrase=phrase):
                 lot = records()[1]
                 lot["title"]["rendered"] = phrase + " - " + lot["title"]["rendered"]
@@ -1682,7 +1722,8 @@ class StatusLabels(unittest.TestCase):
                 ("pamgolding", PG_VILLA, "pg_villa.html", b"Accessible to foreigners", None),
                 ("pamgolding", PG_LAND, "pg_land.html", b"Accessible to local", None)):
             for label in ("Off-Market", "Off_Market", "Under–Contract", "For Lease", "Furnished rental",
-                          "To Let", "Sale Pending", "Reserved", "Sale Agreed", "Deposit Taken", "Pending"):
+                          "To Let", "Sale Pending", "Reserved", "Sale Agreed", "Deposit Taken", "Pending",
+                          "Inactive", "Expired", "No longer available"):
                 with self.subTest(key=key, label=label):
                     self.assertIn(marker, raw(name))
                     page = raw(name).replace(marker, label.encode())
@@ -1694,6 +1735,62 @@ class StatusLabels(unittest.TestCase):
 
 
 class MauritiusCrawl(unittest.TestCase):
+    def test_maintenance_cannot_renew_a_superseded_withdrawal(self):
+        for key, old, new, name, badge in (
+                ("seeff", SEEFF, SEEFF.rstrip("/") + "-new/", "seeff_land.html", b"Just Listed"),
+                ("pamgolding", PG_LAND, PG_LAND.replace("for-sale-land", "new-slug"), "pg_land.html",
+                 b"Accessible to local")):
+            date = io_.datetime.date
+            with self.subTest(key=key), patch.object(io_.datetime, "date", wraps=date) as clock:
+                sold = raw(name).replace(badge, b"Sold")
+                f = seeff_site(sold) if key == "seeff" else Pages({old: sold})
+                set_mauritius_sitemap(f, key, old)
+                clock.today.return_value = date(2026, 12, 1)
+                _, rows, cache = run_refresh(io_, key, f, [], {}, 2)
+                set_mauritius_sitemap(f, key, old, new)
+                f.pages[new] = raw(name).replace(old.encode(), new.encode())
+                clock.today.return_value = date(2026, 12, 2)
+                _, rows, cache = run_refresh(io_, key, f, rows, cache, 2)
+                rows[0]["r"] = 88
+                previous = cache[key][old]
+                f.fetched.clear()
+                f.pages[old] = b"<h1>Maintenance</h1>"
+                clock.today.return_value = date(2026, 12, 16)
+                _, rows, cache = run_refresh(io_, key, f, rows, cache, 2)
+                self.assertEqual([u for u in f.fetched if u in (old, new)], [old])
+                attempt = cache[key][old].get("attempt", 0)
+                self.assertGreater(attempt, previous["attempt"])
+                self.assertEqual(cache[key][old], dict(previous, attempt=attempt))
+                f.pages[old] = sold
+                for day in (date(2026, 12, 31), date(2027, 1, 15)):
+                    clock.today.return_value = day
+                    _, rows, cache = run_refresh(io_, key, f, rows, cache, 2)
+                    self.assertEqual([(r["u"], r["r"], r["first_seen"]) for r in rows],
+                                     [(new, 88, "2026-12-02")])
+
+    def test_indexed_price_beats_same_crawl_missing_slug_recheck(self):
+        for key, old, new, name, usd in (
+                ("seeff", SEEFF, "https://seeff.mu/property/a-new-plot/", "seeff_land.html", 393450),
+                ("pamgolding", PG_LAND, PG_LAND.replace("for-sale-land", "a-new-plot"), "pg_land.html", 169850)):
+            date = io_.datetime.date
+            with self.subTest(key=key), patch.object(io_.datetime, "date", wraps=date) as clock:
+                f = seeff_site(name) if key == "seeff" else Pages({old: name})
+                set_mauritius_sitemap(f, key, old)
+                clock.today.return_value = date(2026, 12, 1)
+                _, rows, cache = run_refresh(io_, key, f, [], {}, 2)
+                rows[0]["r"] = 88
+                set_mauritius_sitemap(f, key, new)
+                page = raw(name).replace(old.encode(), new.encode())
+                f.pages[new] = (page.replace(b"17,300,000", b"18,300,000").replace(b"17300000", b"18300000")
+                                .replace(b"6,900,000", b"7,900,000"))
+                f.fetched.clear()
+                for day in (date(2026, 12, 16), date(2026, 12, 17), date(2026, 12, 31), date(2027, 1, 15)):
+                    clock.today.return_value = day
+                    _, rows, cache = run_refresh(io_, key, f, rows, cache, 2)
+                    self.assertEqual([(r["u"], r["usd"], r["r"], r["first_seen"]) for r in rows],
+                                     [(new, usd, 88, "2026-12-01")])
+                self.assertEqual([u for u in f.fetched if u in (old, new)], [new, old, new, new])
+
     def test_failed_sold_alias_cannot_starve_a_relisting(self):
         self.check_due_relisting(failed=True)
 
@@ -1708,8 +1805,7 @@ class MauritiusCrawl(unittest.TestCase):
             date = io_.datetime.date
             with self.subTest(key=key), patch.object(io_.datetime, "date", wraps=date) as clock:
                 f = seeff_site(None) if key == "seeff" else Pages({})
-                index = "https://seeff.mu/property-sitemap1.xml" if key == "seeff" else io_.PG_MAP
-                f.pages[index] = f"<urlset><url><loc>{old}</loc></url><url><loc>{new}</loc></url></urlset>".encode()
+                set_mauritius_sitemap(f, key, old, new)
                 active = raw(name).replace(old.encode(), new.encode())
                 f.pages.update({old: raw(name).replace(badge, b"Sold"), new: active.replace(badge, b"Sold")})
                 clock.today.return_value = date(2026, 12, 1)

@@ -346,11 +346,12 @@ def for_sale(status=(), titles=()):
 # Additional explicit status labels used by the St. Lucia and Mauritius portals.
 GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
                   r"deposit taken|off market|withdrawn|not for sale|leased|rented)\b", re.I)
+STATUS_ONLY = re.compile(r"\b(?:to let|inactive|expired|unavailable|not available|no longer available)\b", re.I)
 
 
 def gone(status, titles=()):
     labels = [status_text(s) for s in status]
-    return not for_sale(labels, titles) or any(GONE.search(s) or re.search(r"\bto let\b", s, re.I) for s in labels)
+    return not for_sale(labels, titles) or any(GONE.search(s) or STATUS_ONLY.search(s) for s in labels)
 
 
 COMMERCIAL = re.compile(r"commercial|office|retail|showroom|business|industrial|warehouse|medical|hotel|hostel|"

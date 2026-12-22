@@ -1098,6 +1098,7 @@ def ghg_urls(f, withdrawn=None):
     Keep both on a partial enumeration, including when a later page cannot be read."""
     GHG_RECORDS.clear()
     partial = False
+    claims = {}
     out = {}
     for n in range(1, GHG_PAGES + 1):
         url = GHG_API + str(n)
@@ -1120,13 +1121,24 @@ def ghg_urls(f, withdrawn=None):
                 continue
             if "saint-lucia" not in countries:
                 continue
-            if not re.fullmatch(r"[1-9]\d*", str(rec.get("id"))):
+            ref = str(rec.get("id"))
+            if not re.fullmatch(r"[1-9]\d*", ref):
                 partial = True
+                continue
+            if claims.setdefault(u, ref) != ref:
+                # Neither ID can be trusted at this URL. Keep it excluded even
+                # if a later REST page repeats the first claim.
+                claims[u] = None
+                partial = True
+                GHG_RECORDS.pop(u, None)
+                out.pop(u, None)
+                if withdrawn is not None:
+                    withdrawn.pop(u, None)
                 continue
             _, _, reason = ghg_offer(rec)
             if reason == "not for sale":
                 if withdrawn is not None:
-                    withdrawn[u] = str(rec["id"])
+                    withdrawn[u] = ref
                 continue
             if reason:
                 partial = True

@@ -846,7 +846,7 @@ def due(entry, lastmod, today):
     return age.days > REFRESH_DAYS
 
 
-def reconcile_aliases(key, cache):
+def reconcile_aliases(key, cache, indexed):
     """Publish one verified detail per property, independent of sitemap order and cache hits."""
     aliases = {}
     for url, e in cache.items():
@@ -866,9 +866,10 @@ def reconcile_aliases(key, cache):
     for ref, urls in aliases.items():
         if len(urls) < 2:
             continue
-        # Legacy entries have only a date. In one crawl a confirmed withdrawal wins,
-        # then lastmod breaks ties between active details without relying on sitemap order.
-        latest = max(urls, key=lambda u: (alias_time(cache[u]), "why" in cache[u], cache[u].get("lm") or "", u))
+        # A same-crawl withdrawal wins. For equally recent sales, prefer a sitemap
+        # detail over a missing URL rechecked for retirement, even on cache hits.
+        latest = max(urls, key=lambda u: (alias_time(cache[u]), "why" in cache[u], u in indexed,
+                                          cache[u].get("lm") or "", u))
         winner = cache[latest]
         for u in urls:
             local = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt", "verified_ns")}
@@ -970,10 +971,11 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None, held_urls=()):
             rep["errors"] += 1
             log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
-        if not isinstance(c, dict) and c not in REMOVALS and ("c" in cache[u] or c == "conflicting identity"):
-            rep[c] += 1
-            continue  # Retry the inconclusive refresh without losing the last good detail.
         previous = cache[u]
+        if (not isinstance(c, dict) and c not in REMOVALS
+                and ("c" in previous or "withdrawn_since" in previous or c == "conflicting identity")):
+            rep[c] += 1
+            continue  # Only the attempt advances. Keep the sale or superseded withdrawal.
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
         if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
             cache[u].update(verified_ns=verified_ns, attempt=previous["attempt"])
@@ -994,7 +996,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None, held_urls=()):
         for url, e in list(cache.items()):
             if e.get("c", {}).get("u") in dead_targets and e.get("verified_ns") != verified_ns:
                 del cache[url]
-    preferred = reconcile_aliases(key, cache) if key in ("seeff", "pamgolding") else {}
+    preferred = reconcile_aliases(key, cache, indexed) if key in ("seeff", "pamgolding") else {}
     out = []
     for u in dict.fromkeys(preferred.get(url, url) for url, _, _ in listed):
         e = cache.get(u)
