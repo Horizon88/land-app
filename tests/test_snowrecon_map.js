@@ -167,3 +167,51 @@ test('flush writes the captured plot id rather than the next card', () => {
   assert.equal(mapApi.loadNotes()['RN-17'].note, 'typed on RN-17');
   assert.equal((mapApi.loadNotes()['RN-18'] && mapApi.loadNotes()['RN-18'].note) || '', '');
 });
+
+test('Terrarium slope colours include tile edges and correct for latitude', () => {
+  const {shadeSlope} = loadApi(memoryStorage());
+  function ramp(rise, y) {
+    const pixels = new Uint8ClampedArray(256 * 256 * 4);
+    for (let i = 0; i < 65536; i++) {
+      const value = Math.round((32768 + (i % 256) * rise) * 256);
+      pixels.set([value >> 16, (value >> 8) & 255, value & 255, 255], i * 4);
+    }
+    shadeSlope(pixels, {z: 15, y});
+    return pixels;
+  }
+  // At the equator each pixel spans 4.78 m, near 45° it spans 3.38 m.
+  assert.equal(ramp(2, 16384)[3], 0);
+  const violet = ramp(2, 11787);
+  for (const i of [0, 128, 65535]) {
+    assert.deepEqual([...violet.slice(i * 4, i * 4 + 3)], [158, 51, 255]);
+    assert.ok(violet[i * 4 + 3] > 0 && violet[i * 4 + 3] < 255);
+  }
+  assert.deepEqual([...ramp(3, 11787).slice(0, 3)], [255, 36, 187]);
+});
+
+test('each plot has only public boundary coordinates and forest status', () => {
+  const dir = path.join(__dirname, '../docs/snowrecon_neighbors');
+  const plots = JSON.parse(fs.readFileSync(path.join(dir, '../snowrecon_plots.geojson')));
+  const expected = plots.features.map(f => f.properties.id + '.geojson').sort();
+  assert.deepEqual(fs.readdirSync(dir).sort(), expected);
+  for (const file of expected) {
+    const data = JSON.parse(fs.readFileSync(path.join(dir, file)));
+    assert.deepEqual(Object.keys(data).sort(), ['features', 'type']);
+    assert.equal(data.type, 'FeatureCollection');
+    assert.ok(data.features.length > 0);
+    for (const f of data.features) {
+      assert.deepEqual(Object.keys(f).sort(), ['geometry', 'properties', 'type']);
+      assert.equal(f.type, 'Feature');
+      assert.deepEqual(Object.keys(f.properties), ['forest']);
+      assert.equal(typeof f.properties.forest, 'boolean');
+      assert.deepEqual(Object.keys(f.geometry).sort(), ['coordinates', 'type']);
+      assert.equal(f.geometry.type, 'MultiLineString');
+      assert.ok(f.geometry.coordinates.length > 0);
+      for (const line of f.geometry.coordinates) {
+        assert.ok(Array.isArray(line) && line.length >= 2);
+        assert.ok(line.every(pt => Array.isArray(pt) && pt.length === 2 &&
+          pt.every(Number.isFinite) && Math.abs(pt[0]) <= 180 && Math.abs(pt[1]) <= 90), file);
+      }
+    }
+  }
+});

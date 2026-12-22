@@ -9,11 +9,8 @@
   const ESRI_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const GSI_PHOTO = 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg';
   const GSI_STD = 'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png';
-  const GSI_SLOPE = 'https://cyberjapandata.gsi.go.jp/xyz/slopemap/{z}/{x}/{y}.png';
   const OPENTOPO = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
   const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
-  const USGS_HILL = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer/tile/{z}/{y}/{x}';
-  const ESRI_HILL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}';
 
   let plotsFc = null, parcelsFc = null, loadPromise = null;
   let map = null, currentId = null, pinMode = false, pinSeq = 1;
@@ -301,27 +298,75 @@
     if (isJapan) {
       return L.layerGroup([
         L.tileLayer(ESRI_SAT, { attribution: 'Esri World Imagery', maxZoom: 19 }),
-        L.tileLayer(GSI_PHOTO, { attribution: 'GSI seamlessphoto', maxZoom: 18 })
+        L.tileLayer(GSI_PHOTO, { attribution: 'GSI seamlessphoto', maxNativeZoom: 18, maxZoom: 19 })
       ]);
     }
     return L.tileLayer(ESRI_SAT, { attribution: 'Esri World Imagery', maxZoom: 19 });
   }
   function topoLayer(isJapan) {
-    if (isJapan) return L.tileLayer(GSI_STD, { attribution: 'GSI std', maxZoom: 18 });
+    if (isJapan) return L.tileLayer(GSI_STD, { attribution: 'GSI std', maxNativeZoom: 18, maxZoom: 19 });
     return L.layerGroup([
-      L.tileLayer(OPENTOPO, { attribution: '© OpenTopoMap', maxZoom: 17, subdomains: 'abc' }),
-      L.tileLayer(USGS_TOPO, { attribution: 'USGS Topo', maxZoom: 16, opacity: 0.85 })
+      L.tileLayer(OPENTOPO, { attribution: '© OpenTopoMap', maxNativeZoom: 17, maxZoom: 19, subdomains: 'abc' }),
+      L.tileLayer(USGS_TOPO, { attribution: 'USGS Topo', maxNativeZoom: 16, maxZoom: 19, opacity: 0.85 })
     ]);
   }
-  function makeSlope(isJapan) {
-    if (isJapan) {
-      return L.tileLayer(GSI_SLOPE, { attribution: 'GSI slope', maxZoom: 15, opacity: 0.55 });
+  // Terrarium stores metres as unsigned 16.8 fixed point with a 32768 m bias.
+  function shadeSlope(pixels, tile) {
+    const heights = new Float32Array(256 * 256);
+    for (let i = 0; i < heights.length; i++) {
+      const k = i * 4;
+      heights[i] = pixels[k] * 256 + pixels[k + 1] + pixels[k + 2] / 256 - 32768;
     }
-    return L.layerGroup([
-      L.tileLayer(ESRI_HILL, { attribution: 'Esri hillshade', maxZoom: 16, opacity: 0.45 }),
-      L.tileLayer(USGS_HILL, { attribution: 'USGS hillshade', maxZoom: 16, opacity: 0.35 })
-    ]);
+    const world = 256 * 2 ** tile.z;
+    for (let y = 0; y < 256; y++) {
+      const mercator = Math.PI * (1 - 2 * (tile.y * 256 + y + 0.5) / world);
+      const metres = 40075016.686 / world / Math.cosh(mercator);
+      for (let x = 0; x < 256; x++) {
+        const i = y * 256 + x;
+        // Central differences inside the tile, one-sided at its edges.
+        const dx = (heights[x === 255 ? i : i + 1] - heights[x ? i - 1 : i]) / (x && x < 255 ? 2 : 1);
+        const dy = (heights[y === 255 ? i : i + 256] - heights[y ? i - 256 : i]) / (y && y < 255 ? 2 : 1);
+        const degrees = Math.atan(Math.sqrt(dx * dx + dy * dy) / metres) * 180 / Math.PI;
+        const k = i * 4;
+        pixels[k] = degrees >= 35 ? 255 : 158;
+        pixels[k + 1] = degrees >= 35 ? 36 : 51;
+        pixels[k + 2] = degrees >= 35 ? 187 : 255;
+        pixels[k + 3] = degrees < 23 ? 0 : Math.min(195, 95 + 5 * (degrees - 23));
+      }
+    }
   }
+
+  function makeSlope() {
+    const layer = L.gridLayer({
+      maxNativeZoom: 15, maxZoom: 19, zIndex: 250,
+      className: 'snow-steepness', attribution: 'Elevation © Mapzen / AWS Terrain Tiles'
+    });
+    layer.createTile = function (coords, done) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.onerror = () => done(new Error('Elevation tile unavailable'), canvas);
+      image.onload = () => {
+        try {
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0);
+          const rgb = ctx.getImageData(0, 0, 256, 256);
+          shadeSlope(rgb.data, coords);
+          ctx.putImageData(rgb, 0, 0);
+        } catch (err) {
+          canvas.width = 256;
+          done(err, canvas);
+          return;
+        }
+        done(null, canvas);
+      };
+      image.src = L.Util.template('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png', coords);
+      return canvas;
+    };
+    return layer;
+  }
+
   function bringFront(layer) {
     if (!layer) return;
     if (typeof layer.bringToFront === 'function') { layer.bringToFront(); return; }
@@ -554,6 +599,26 @@
       });
       neighborLayer.addLayer(layer);
     });
+    // Fetch only this plot's clipped linework. Discard late results after a swipe.
+    const group = neighborLayer;
+    if (findPlot(current)) {
+      fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
+        .then(response => {
+          if (!response.ok) throw new Error('Parcel outlines unavailable');
+          return response.json();
+        })
+        .then(data => {
+          if (group !== neighborLayer) return;
+          group.addLayer(L.geoJSON(data, {
+            interactive: false,
+            style: feature => feature.properties.forest
+              ? { color: '#ff6e6e', opacity: 0.85, dashArray: '6 4', weight: 1.6 }
+              : { color: '#ffffff', opacity: 0.88, weight: 1.35 }
+          }));
+          bringFront(plotLayer);
+        })
+        .catch(err => console.warn('SnowRecon', err));
+    }
     (parcelsFc.features || []).forEach(ft => {
       const box = geomBBox(ft.geometry);
       if (!nearBox(box, lon, lat, pad)) return;
@@ -615,9 +680,11 @@
     if (topo) topo.onclick = () => setBase('topo');
     if (slope) slope.onclick = () => {
       if (!map) return;
-      if (!slopeLayer) slopeLayer = makeSlope(japan);
-      if (map.hasLayer(slopeLayer)) { map.removeLayer(slopeLayer); slope.classList.remove('on'); }
-      else { slopeLayer.addTo(map); slope.classList.add('on'); bringFront(slopeLayer); }
+      const enabled = !map.hasLayer(slopeLayer);
+      if (enabled) slopeLayer.addTo(map);
+      else map.removeLayer(slopeLayer);
+      slope.classList.toggle('on', enabled);
+      slope.setAttribute('aria-pressed', String(enabled));
     };
     if (fit) fit.onclick = fitPlot;
     if (region) region.onclick = fitRegion;
@@ -681,7 +748,7 @@
     japan = row.cf === 'Japan' || (row.lat != null && row.lat > 20 && row.lon > 120 && row.lon < 150);
     bindPopupDelegate();
     await load();
-    if (!document.getElementById('snowMap')) return;
+    if (document.getElementById('snowMap') !== el || map) return;
     map = L.map(el, {
       zoomControl: true,
       scrollWheelZoom: true,
@@ -692,6 +759,7 @@
     });
     map._snowRow = row;
     setBase('sat');
+    slopeLayer = makeSlope().addTo(map);
     addNeighbors(row);
     addCurrentPlot(row);
     drawPins(true);
@@ -798,7 +866,7 @@
   }
 
   global.SnowReconMap = {
-    load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote, setSync,
+    shadeSlope, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote, setSync,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
     getScope: () => activeScope, getSyncError: () => syncError, isMapPin

@@ -4839,13 +4839,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <div class="snow-toolbar">
           <button type="button" class="btn on" id="snowSat">Satellite</button>
           <button type="button" class="btn" id="snowTopo">Topo</button>
-          <button type="button" class="btn" id="snowSlope">Slope</button>
+          <button type="button" class="btn on" id="snowSlope" aria-pressed="true" title="Violet from 23°, pink from 35°">Steepness</button>
           <button type="button" class="btn" id="snowFit">Fit Plot</button>
           <button type="button" class="btn" id="snowRegion">Region</button>
           <button type="button" class="btn" id="snowFullMap">Full screen</button>
           <button type="button" class="btn pinbtn" id="snowPinBtn" aria-pressed="false">Add comment pin</button>
         </div>
         <div class="snow-mapwrap" id="snowMapWrap"><div id="snowMap" role="application" aria-label="Interactive plot map"></div></div>
+        <small>White · parcel boundaries${r.cf==='Japan'?' &nbsp; <span style="color:#ff9292">Dashed coral · possible national or protection forest (2015)</span>':''} &nbsp; Violet · 23°+ &nbsp; Pink · 35°+<br>Boundaries do not confirm ownership or clearing rights.</small>
         </div>
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>
