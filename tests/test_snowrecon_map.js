@@ -234,7 +234,7 @@ test('a write failure reaches the attached error callback', async () => {
 
 function syncUI(storage) {
   const {sandbox, edit, api} = client(storage);
-  const apps = [], writes = [], reads = new Map();
+  const apps = [], writes = [], reads = new Map(), listeners = new Map();
   const firebase = {
     apps,
     initializeApp(options, name) {
@@ -242,7 +242,8 @@ function syncUI(storage) {
         ref(key) {
           const ref = {
             once: () => reads.get(key) || Promise.resolve({val: () => null}),
-            on() {}, off() {},
+            on(event, cb) { listeners.set(key, cb); },
+            off() { listeners.delete(key); },
             child: id => app.database().ref(key+'/'+id),
             set: async () => {
               writes.push([options.databaseURL, key]);
@@ -270,11 +271,20 @@ function syncUI(storage) {
     firebase, btoa, DECISIONS:{}, updateWatchChip(){}, refreshShortlistChip(){}, render(){},
     updateSyncChip(){}, setSyncStatus(){}
   });
-  sandbox.document.getElementById = id => id === 'detailBg' ? {classList:{contains:()=>false, remove(){}}} : null;
+  const elements = {importFile:{}, importBtn:{}, exportBtn:{}, detailBg:{classList:{contains:()=>false, remove(){}}}};
+  sandbox.document.getElementById = id => elements[id] || null;
+  sandbox.document.createElement = () => ({click(){}});
+  sandbox.Blob = Blob;
+  sandbox.URL = {createObjectURL(blob) { sandbox.download = blob; }};
+  sandbox.FileReader = class { readAsText(text) { this.result = text; this.onload(); } };
   const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8');
   const section = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
   vm.runInContext([
     section('  let bookScope =', '  // permanent, repo-committed archives'),
+    section('  function archiveUrl(', '  // ---- watchlist'),
+    section("  document.getElementById('exportBtn').onclick", '  // ---- photo lightbox'),
+    'let snowTab="japan", snowIdx=0, snowHist=[];',
+    section('  function snowMark(', '  function snowBack()'),
     section('  function loadWatch()', '  let watchlist = loadWatch();') + '  let watchlist = loadWatch();',
     section('  let syncRef =', '  function setDealNotes('),
     section('  const SL_KEY =', '  // promote modal'),
@@ -282,6 +292,9 @@ function syncUI(storage) {
     'function books(){return [watchlist, archives, shortlist, triaged];}'
   ].join('\n'), sandbox);
   return {connect: (databaseURL, name) => sandbox.connectSync({databaseURL}, name),
+    importFile: data => elements.importFile.onchange({target:{files:[JSON.stringify(data)]}}),
+    exportFile: async () => { elements.exportBtn.onclick(); return JSON.parse(await sandbox.download.text()); },
+    snapshot: (key, value) => listeners.get(key)({val:()=>value}),
     sandbox, disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
 }
 
@@ -770,4 +783,113 @@ test('pending removals survive reload and do not repeat after acknowledgement', 
   fresh.connect(db, 'A');
   await tick();
   assert.deepEqual(fresh.writes, c.writes);
+});
+
+test('PF-233 falls back to a marker without suppressing a matching Japanese outline', async () => {
+  const c = client(), {plotBoundary} = c.api;
+  const plots = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_plots.geojson')));
+  const ft = plots.features.find(f => f.properties.id === 'PF-233');
+  const row = {snowrecon_id:'PF-233', lat:43.93228, lon:142.13493, m2:1817000};
+  assert.ok(!plotBoundary(row, ft, []));
+  assert.equal(plotBoundary({...row, m2:12584600}, ft, []), ft);
+  leaflet(c);
+  const markers = [], {L} = c.sandbox;
+  c.sandbox.fetch = async url => ({
+    ok:true, json:async () => ({features:url === 'snowrecon_plots.geojson' ? [ft] : []})
+  });
+  const map = L.map();
+  map.setView = () => {};
+  L.map = () => map;
+  L.layerGroup = L.featureGroup;
+  L.geoJSON = () => L.featureGroup();
+  L.marker = coords => { markers.push(Array.from(coords)); return L.featureGroup(); };
+  await c.api.mount(row, [row]);
+  assert.deepEqual(markers, [[row.lat, row.lon]]);
+});
+
+test('explicit archive imports survive unrelated snapshots and reload only in the importing room', async () => {
+  const storage = memoryStorage(), c = syncUI(storage);
+  const u = 'https://test.invalid/imported', other = 'https://test.invalid/peer';
+  c.connect(db, 'A');
+  await tick();
+  c.importFile({archives:{[u]:{tags:['bad-access'], reason:'no road', ts:1}}});
+  assert.equal(c.books()[1][u].reason, 'no road');
+  c.snapshot('rooms/A/archives', {[c.sandbox.dealKey(other)]:{u:other, ts:2}});
+  assert.equal(c.books()[1][u]?.reason, 'no road');
+  assert.ok(c.books()[1][other]);
+  assert.deepEqual(c.writes, []);
+  c.disconnect();
+  assert.equal(c.books()[1][u], undefined);
+  const fresh = syncUI(storage);
+  fresh.connect(db, 'A');
+  await tick();
+  assert.equal(fresh.books()[1][u]?.reason, 'no road');
+  assert.equal(fresh.books()[1][other], undefined);
+  assert.deepEqual((await fresh.exportFile()).archives[u], {tags:['bad-access'], reason:'no road', ts:1});
+  fresh.sandbox.unarchiveUrl(u);
+  fresh.snapshot('rooms/A/archives', {});
+  assert.equal(fresh.books()[1][u], undefined);
+  assert.deepEqual(fresh.writes, []);
+});
+
+test('a peer-deleted Pass clears the scoped skip and reopens the card without a write', async () => {
+  const storage = memoryStorage(), c = syncUI(storage);
+  const row = {u:'https://test.invalid/RN-17', snowrecon_id:plot};
+  c.connect(db, 'A');
+  await tick();
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  assert.equal(c.sandbox.snowMark(row), 'pass');
+  assert.equal(c.writes.length, 1);
+  c.disconnect();
+  const fresh = syncUI(storage);
+  fresh.sandbox.snowDeck = () => [row];
+  fresh.connect(db, 'A');
+  await tick();
+  assert.deepEqual(fresh.writes, []);
+  assert.equal(fresh.books()[1][row.u], undefined);
+  assert.equal(fresh.sandbox.snowMark(row), '');
+  assert.equal(fresh.sandbox.snowFirstOpen(0), 0);
+  assert.equal(JSON.parse(storage.getItem('triaged_v1:'+JSON.stringify([db,'A'])))[row.u], undefined);
+});
+
+test('a focused clean note follows the peer while actual input survives incoming snapshots', async () => {
+  const {api, sandbox, field, button, copied} = client(), a = room('A');
+  await api.attachSync(a);
+  sandbox.document.activeElement = field;
+  a.data[plot] = {note:'from peer'};
+  api.applyRemote(a.data);
+  sandbox.document.activeElement = null;
+  field.onblur();
+  button.onclick();
+  assert.equal(JSON.parse(copied[0]).plots[plot].note, 'from peer');
+  assert.equal(field.value, 'from peer');
+  sandbox.document.activeElement = field;
+  field.value += ' local addition';
+  field.oninput();
+  api.applyRemote(a.data);
+  assert.equal(field.value, 'from peer local addition');
+  field.onblur();
+  await tick();
+  assert.equal(a.data[plot].note, 'from peer local addition');
+});
+
+test('failed clipboard and legacy copy offer the unsaved JSON without reporting success', async () => {
+  const storage = memoryStorage(), c = client(storage);
+  storage.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
+  c.edit('only draft');
+  assert.equal(c.warning.hidden, false);
+  c.sandbox.navigator.clipboard.writeText = async () => { throw Error('denied'); };
+  let offered;
+  c.sandbox.prompt = (_, text) => { offered = text; };
+  Object.assign(c.sandbox.document, {
+    createElement: () => ({select(){}, remove(){}}),
+    body:{appendChild(){}}, execCommand: () => false
+  });
+  c.button.textContent = 'Copy / Export';
+  c.button.onclick();
+  await tick();
+  assert.equal(c.button.textContent, 'Copy / Export');
+  assert.equal(JSON.parse(offered).plots[plot].note, 'only draft');
+  assert.equal(c.warning.hidden, false);
 });

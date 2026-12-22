@@ -1203,8 +1203,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     archives[u] = rec; saveArchives(archives); archSyncPush(u);
   }
   function unarchiveUrl(u){
-    if(archives[u] && archives[u].repo){ unarchOverrides.add(u); saveUnarch(); }
-    delete archives[u]; saveArchives(archives); archSyncRemove(u);
+    const a = archives[u];
+    if(a?.repo){ unarchOverrides.add(u); saveUnarch(); }
+    delete archives[u]; saveArchives(archives);
+    if(!a?.localImport) archSyncRemove(u);
   }
 
   // ---- watchlist (localStorage) — "cool but too expensive, revisit later" ----
@@ -1288,7 +1290,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function syncPush(u){ if(watchlist[u]) editBook('deals', syncRef, u, {...watchlist[u], u}); }
   function syncRemove(u){ editBook('deals', syncRef, u, null); }
-  function archSyncPush(u){ if(archives[u]) editBook('archives', archRef, u, {...archives[u], u, repo:null}); }
+  function archSyncPush(u){
+    const a = archives[u];
+    if(a && !a.localImport) editBook('archives', archRef, u, {...a, u, repo:null});
+  }
   function archSyncRemove(u){ editBook('archives', archRef, u, null); }
   function isSwipeSkip(a){
     if(!a) return false;
@@ -1319,16 +1324,26 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function applyRemoteArch(remote){
     syncApplying = true;
-    for(const u of Object.keys(archives)){
-      if(!remote[dealKey(u)] && !archives[u].repo) delete archives[u];
+    for(const [u, a] of Object.entries(archives)){
+      if(!remote[dealKey(u)] && !a.repo && !a.localImport) delete archives[u];
     }
     Object.values(remote).forEach(v=>{
       if(!(v && v.u) || unarchOverrides.has(v.u) || archives[v.u]) return;
       // an explicit save is not overwritten by a swipe skip from another device
       if(shortlist[v.u] && isSwipeSkip(v)) return;
-      archives[v.u] = v;
+      const {localImport, ...record} = v;
+      archives[v.u] = record;
     });
     saveArchives(archives);
+    // Pass writes both a skip and an archive. Also repair orphaned skips
+    // left by earlier snapshots, after pending edits have been overlaid.
+    let changed = false;
+    for(const [u, decision] of Object.entries(triaged)){
+      if(decision?.k !== 'skip' || archives[u]) continue;
+      delete triaged[u];
+      changed = true;
+    }
+    if(changed) saveTriaged();
     try { render(); } catch(e){}
     syncApplying = false;
   }
@@ -4626,18 +4641,22 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   };
   document.getElementById('exportBtn').onclick=()=>{
     const out={schema:'archives_v1',exported:new Date().toISOString(),archives};
-    const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+    const blob=new Blob([JSON.stringify(out,(k,v)=>k==='localImport'?undefined:v,2)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='archives.json';a.click();
   };
   document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
   document.getElementById('importFile').onchange=e=>{
     const f=e.target.files[0];if(!f)return;
+    const scope=bookScope;
     const r=new FileReader();
     r.onload=()=>{
+      if(scope!==bookScope){ alert('Sync room changed. Please import again.'); return; }
       try{
         const d=JSON.parse(r.result);
         const incoming=d.archives||d;
-        archives=Object.assign({},archives,incoming);
+        // Import is local to this book, not a request to publish to peers.
+        const imported=Object.fromEntries(Object.entries(incoming).map(([u,a])=>[u,{...a, localImport:true}]));
+        archives={...archives,...imported};
         saveArchives(archives);render();
       }catch(err){alert('invalid JSON: '+err);}
     };

@@ -350,13 +350,13 @@
     }
     return Math.abs(sum) / 2;
   }
-  function matchesArea(row, geometry) {
+  function matchesArea(row, geometry, tolerance = 0.01) {
     let area = 0;
     for (const [outer, ...holes] of polygons(geometry)) {
       area += ringArea(outer);
       for (const hole of holes) area -= ringArea(hole);
     }
-    return Math.abs(area * 111320 ** 2 * Math.cos(row.lat * Math.PI / 180) / row.m2 - 1) < 0.01;
+    return Math.abs(area * 111320 ** 2 * Math.cos(row.lat * Math.PI / 180) / row.m2 - 1) < tolerance;
   }
 
   // Older published lookups contain partial MT-U outlines. Check the
@@ -403,7 +403,12 @@
     if (id.startsWith('MT-U')) return row ? unitBoundary(row, ft, parcels) : null;
     // Cached Japanese outlines can be displaced onto unrelated land.
     const label = rankoshiLots.get(id);
-    if (!label) return ft;
+    if (!label) {
+      // Legacy Japanese outlines are approximate. Suppress large area
+      // discrepancies even when the listing point lies inside the outline.
+      if (ft.properties.deck === 'japan' && (!row || !matchesArea(row, ft.geometry, 0.10))) return null;
+      return ft;
+    }
     const lots = parcels.filter(p => p.properties?.kind === 'jp-parcel' && p.properties.label === label);
     if (!row || lots.length !== 1) return null;
     const geometry = lots[0].geometry;
@@ -718,7 +723,7 @@
       const id = ft.properties && ft.properties.id;
       if (!id || id === current) return;
       if (!rankoshiLots.has(id) && !nearBox(geomBBox(ft.geometry), lon, lat, pad)) return;
-      if (id.startsWith('MT-U') || rankoshiLots.has(id)) {
+      if (id.startsWith('MT-U') || ft.properties.deck === 'japan' || rankoshiLots.has(id)) {
         ft = plotBoundary(inventory.find(r => r.snowrecon_id === id), ft, parcelsFc.features);
         if (!ft) return;
       }
@@ -735,7 +740,7 @@
     });
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
-    if (findPlot(current) || current?.startsWith('MT-U')) {
+    if (plotsFc.features.some(ft => ft.properties?.id === current) || current?.startsWith('MT-U')) {
       fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
@@ -782,6 +787,13 @@
     }
   }
 
+  function refreshNoteField(notes, id) {
+    if (!notes || noteDraft?.field === notes) return;
+    const value = plotRecord(id).note || '';
+    // Focus alone isn't a draft. Avoid resetting the caret on unchanged echoes.
+    if (notes.value !== value) notes.value = value;
+  }
+
   function bindNotes(row) {
     const id = typeof row === 'string' ? row : plotId(row);
     if (!id) return;
@@ -790,14 +802,14 @@
     const notes = document.getElementById('snowNotes');
     const exp = document.getElementById('snowExport');
     if (notes) {
-      if (document.activeElement !== notes) notes.value = plotRecord(id).note || '';
+      refreshNoteField(notes, id);
       notes.oninput = () => {
         const rec = plotRecord(id, true);
         if (rec.note === notes.value) return;
         rec.note = notes.value;
         touch(id, {note:true});
         refreshBadge();
-        noteDraft = {id, scope:activeScope};
+        noteDraft = {id, scope:activeScope, field:notes};
         clearTimeout(noteTimer);
         noteTimer = setTimeout(flushNotes, 200);
       };
@@ -851,8 +863,11 @@
   function fallbackCopy(text, done) {
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) { prompt('Copy notes & pins JSON', text); }
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (e) {}
     ta.remove();
+    if (copied) done();
+    else prompt('Copy notes & pins JSON', text);
   }
 
   function unmountMap() {
@@ -915,10 +930,7 @@
 
   function refreshCurrent() {
     if (currentId) {
-      const notes = document.getElementById('snowNotes');
-      if (notes && document.activeElement !== notes && !(noteDraft && noteDraft.id === currentId)) {
-        notes.value = plotRecord(currentId).note || '';
-      }
+      refreshNoteField(document.getElementById('snowNotes'), currentId);
       drawPins(false);
       refreshBadge();
     }

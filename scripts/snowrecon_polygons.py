@@ -257,11 +257,29 @@ def validate_geometry(ft, *, scan):
         ft["geometry"] = mapping(repaired)
 
 
+def area_m2(geom, lat):
+    return geom.area * 111320 ** 2 * math.cos(math.radians(lat))
+
+
+def validate_scan(pid, geom, row):
+    # North44's published areas differ from the local projection by up to 1.9%.
+    if not math.isclose(area_m2(geom, row["lat"]), row["m2"], rel_tol=0.02):
+        raise ValueError(f"scan area disagrees with listing for {pid}")
+    # Listings use either an interior point or a centroid rounded to five
+    # decimals. For concave or multipart plots that centroid can be outside.
+    point = Point(row["lon"], row["lat"])
+    if not geom.covers(point) and geom.centroid.distance(point) > 0.00001:
+        raise ValueError(f"scan location disagrees with listing for {pid}")
+
+
 def validate_coverage(plots, parcels, listed):
     actual = defaultdict(Counter)
     lots = defaultdict(list)
     for pid, ft in plots.items():
-        validate_geometry(ft, scan=ft["properties"]["deck"] not in ("montana", "japan"))
+        scan = ft["properties"]["deck"] not in ("montana", "japan")
+        validate_geometry(ft, scan=scan)
+        if scan:
+            validate_scan(pid, shape(ft["geometry"]), listed[pid])
     for ft in parcels:
         props = ft["properties"]
         candidate = props["kind"] == "parcel"
@@ -292,7 +310,7 @@ def validate_coverage(plots, parcels, listed):
 def matches_unit(geom, row):
     # Local equirectangular area is sufficient to reject a partial outline
     # or a much larger property returned under the same cadastral number.
-    area = geom.area * 111320 ** 2 * math.cos(math.radians(row["lat"]))
+    area = area_m2(geom, row["lat"])
     return (geom.is_valid and math.isclose(area, row["m2"], rel_tol=0.01)
             and geom.covers(Point(row["lon"], row["lat"])))
 

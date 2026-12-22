@@ -133,19 +133,34 @@ class PublicationTests(unittest.TestCase):
                 self.assert_unchanged(root)
 
     def test_swapped_candidate_preserves_both_outputs(self):
-        root = self.make_checkout()
-        env = self.scans(root)
-        path = root / "RN.geojson"
-        scan = json.loads(path.read_text())
-        candidates = {ft["properties"]["id"]: ft for ft in scan["features"]
-                      if ft["properties"]["kind"] == "candidate"}
-        candidates["RN-17"]["geometry"] = candidates["RN-18"]["geometry"]
-        path.write_text(json.dumps(scan))
-        result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
-                                env=env, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0, result.stdout)
-        self.assertIn("RN-17", result.stderr)
-        self.assert_unchanged(root)
+        for deck, target, other in [("RN", "RN-17", "RN-18"), ("FN", "FN-02", "FN-03"),
+                                    ("N44", "N44-02", "N44-03")]:
+            with self.subTest(deck=deck):
+                root = self.make_checkout()
+                env = self.scans(root)
+                path = root / (deck + ".geojson")
+                scan = json.loads(path.read_text())
+                candidates = {ft["properties"]["id"]: ft for ft in scan["features"]
+                              if ft["properties"]["kind"] == "candidate"}
+                candidates[target]["geometry"] = candidates[other]["geometry"]
+                path.write_text(json.dumps(scan))
+                result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                        env=env, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn(target, result.stderr)
+                self.assert_unchanged(root)
+
+    def test_scan_location_and_area_are_independently_required(self):
+        plots = {ft["properties"]["id"]: ft for ft in features(OUTPUTS[0])}
+        for pid in ("FN-14", "N44-18"):
+            row = self.listings[pid]
+            if pid == "FN-14":
+                # The rounded centroid of this irregular plot falls outside it.
+                self.assertFalse(shape(plots[pid]["geometry"]).covers(Point(row["lon"], row["lat"])))
+            generator.validate_coverage({pid: plots[pid]}, [], {pid: row})
+            for change in [{"lon": row["lon"] + 1}, {"m2": row["m2"] * 2}]:
+                with self.subTest(pid=pid, change=change), self.assertRaisesRegex(ValueError, pid):
+                    generator.validate_coverage({pid: plots[pid]}, [], {pid: {**row, **change}})
 
     def test_checker_ignores_configured_scans_and_preserves_checkout(self):
         root = self.make_checkout()
