@@ -56,7 +56,8 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    GONE, ListingHistory, MIXED_USE, alias_time, gone, sitemap, text, withdrawal_evidence)
+                                    GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_descriptions,
+                                    sitemap, text, withdrawal_evidence)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -64,7 +65,8 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   GONE, ListingHistory, MIXED_USE, alias_time, gone, sitemap, text, withdrawal_evidence)
+                                   GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_descriptions,
+                                   sitemap, text, withdrawal_evidence)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1561,7 +1563,7 @@ def reconcile_paradise(urls, cache, status):
         latest = max(group, key=lambda u: (alias_time(cache[u]), cache[u].get("why") in DETAIL_REMOVALS, u))
         withdrawn = cache[latest].get("why") in DETAIL_REMOVALS
         if withdrawn:
-            status.setdefault("withdrawn_ids", set()).add(ref)
+            status.setdefault("withdrawn_ids", {})[ref] = alias_time(cache[latest])
         else:
             superseded.update(u for u in group if u != latest)
         # Invalidate contradictory evidence permanently, even if the winning
@@ -1602,7 +1604,7 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
         status["removed"].add(u)
     # Only verified detail withdrawals can follow an ID across slugs.
     sold.update(ref for ref, u in active.items() if cache.get(u, {}).get("source_id") == ref)
-    status["withdrawn_ids"] = sold
+    status["withdrawn_ids"] = dict.fromkeys(sold)
     for old, ref in known.items():
         new = active.get(ref)
         if new == old:
@@ -1970,7 +1972,7 @@ def run(a, want, portals, deadline):
                                                 prior.ids if prior else None, pruned_withdrawals=pruned)
         history = {}
         if prior:
-            history = prior.reconcile(status[key].get("missing", ()), status[key].get("withdrawn_ids", ()))
+            history = prior.reconcile(status[key].get("missing", ()), status[key].get("withdrawn_ids", {}))
         for candidate in got:
             row = to_row(key, candidate, today)
             row.update(history.get(row.get("source_id"), {}))
@@ -2002,6 +2004,7 @@ def run(a, want, portals, deadline):
     for key, r in unique: fresh[key]["rows"].append(r)
     for key, r in repeated: fresh[key]["removed"].add(r["u"])
     try:
+        redact_cached_descriptions(cache)
         write_json(a.cache, cache, separators=(",", ":"))
         touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
         with publication(shards.store_for(a.listings)):

@@ -1583,6 +1583,51 @@ class PamGolding(unittest.TestCase):
 
 
 class ListingHistory(unittest.TestCase):
+    aliases = (
+        (c, "paradise-lc", PP_LAND, PP_LAND + "-second", "pp_land.html", b"Active"),
+        (io_, "seeff", SEEFF, SEEFF.rstrip("/") + "-new/", "seeff_land.html", b"Just Listed"),
+        (io_, "pamgolding", PG_LAND, PG_LAND.replace("for-sale-land", "new-slug"), "pg_land.html",
+         b"Accessible to local"))
+
+    def test_relisted_url_miss_keeps_history_despite_old_sold_page(self):
+        for module, key, old, new, name, badge in self.aliases:
+            date = module.datetime.date
+            with self.subTest(key=key), patch.object(module.datetime, "date", wraps=date) as clock:
+                sold = raw(name).replace(badge, b"Sold")
+                active = raw(name).replace(old.encode(), new.encode())
+                f = seeff_site(sold) if key == "seeff" else Pages({old: sold})
+                rows, cache = [], {}
+                for day, urls, detail in ((date(2026, 12, 1), [old], None),
+                                          (date(2026, 12, 2), [old, new], active),
+                                          (date(2026, 12, 17), [old, new], None),
+                                          (date(2027, 1, 1), [old, new], active)):
+                    clock.today.return_value = day
+                    if module is c:
+                        f.pages[c.PP_INDEX] = paradise_index(*urls)
+                    else:
+                        set_mauritius_sitemap(f, key, *urls)
+                    f.pages[new] = detail
+                    f.fetched.clear()
+                    _, rows, cache = run_refresh(module, key, f, rows, cache, 2)
+                    if day == date(2026, 12, 2):
+                        rows[0]["r"] = 88
+                    if day >= date(2026, 12, 17):
+                        self.assertCountEqual([u for u in f.fetched if u in urls], urls)
+                    self.assertEqual([(r["u"], r["r"], r["first_seen"]) for r in rows],
+                                     [(new, 88, "2026-12-02")] if detail else [], day)
+                    if day == date(2026, 12, 17):
+                        # An intervening cache hit must respect the same chronology.
+                        _, rows, cache = run_refresh(module, key, f, rows, cache, 0)
+                        self.assertEqual(rows, [])
+                        missing_cache = cache
+                    if day == date(2027, 1, 1):
+                        self.assertNotIn("active_at", rows[0])
+                        # A new withdrawal at the replacement URL still retires the ID.
+                        f.pages[new] = active.replace(badge, b"Sold")
+                        _, retired, saved = run_refresh(module, key, f, [], missing_cache, 2)
+                        self.assertEqual(retired, [])
+                        self.assertNotIn(rows[0]["source_id"], saved["_history"][key])
+
     def test_old_slug_404_cannot_renew_a_superseded_withdrawal(self):
         self.check_old_slug_miss(relisted=2)
 
@@ -1596,11 +1641,7 @@ class ListingHistory(unittest.TestCase):
         self.check_old_slug_miss(relisted=2, omit_old=True)
 
     def check_old_slug_miss(self, relisted, omit_old=False, miss=None):
-        for module, key, old, new, name, badge in (
-                (c, "paradise-lc", PP_LAND, PP_LAND + "-second", "pp_land.html", b"Active"),
-                (io_, "seeff", SEEFF, SEEFF.rstrip("/") + "-new/", "seeff_land.html", b"Just Listed"),
-                (io_, "pamgolding", PG_LAND, PG_LAND.replace("for-sale-land", "new-slug"), "pg_land.html",
-                 b"Accessible to local")):
+        for module, key, old, new, name, badge in self.aliases:
             if omit_old and module is not c:
                 continue
             date = module.datetime.date
@@ -1785,6 +1826,43 @@ class ListingHistory(unittest.TestCase):
         self.assertEqual({r["u"]: r["r"] for r in rows}, {PP_HOUSE: 50, new: 50})
 
 
+class ContactPrivacy(unittest.TestCase):
+    def test_contacts_stay_out_of_shards_and_serialized_caches(self):
+        prefix = "Contact agent@example.test or call +1 758 555 0100. Call us at (758) 555 0100. "
+        for module, key, url, name, selector in (
+                (c, "ghg-lc", GHG_HOUSE, "ghg_house.html", ".description-content p"),
+                (c, "paradise-lc", PP_LAND, "pp_land.html", ".w-richtext p"),
+                (io_, "seeff", SEEFF, "seeff_land.html", ".property-description p"),
+                (io_, "pamgolding", PG_LAND, "pg_land.html", 'meta[name="description"]')):
+            with self.subTest(key=key):
+                page = soup(name)
+                node = page.select_one(selector)
+                if node.name == "meta":
+                    node["content"] = prefix + node["content"]
+                else:
+                    node.insert(0, prefix)
+                if module is c:
+                    f = ghg_site([records()[0]]) if key == "ghg-lc" else paradise_site(name)
+                else:
+                    f = seeff_site(name) if key == "seeff" else Pages({})
+                    set_mauritius_sitemap(f, key, url)
+                f.pages[url] = page.encode()
+                _, rows, cache = run_refresh(module, key, f, [], {}, 1)
+                for legacy in (False, True):
+                    if legacy:
+                        # A cache hit must also clean candidates written by older versions.
+                        cache[key][url]["c"]["desc"] = prefix + rows[0]["desc"]
+                        clean = "Unrelated  listing.\nGarden &amp; pool."
+                        cache["other"] = {"held": {"c": {"desc": clean}}, "stale": {"c": {"desc": prefix}}}
+                        _, rows, cache = run_refresh(module, key, f, rows, cache, 0)
+                        self.assertEqual(cache["other"]["held"]["c"]["desc"], clean)
+                    self.assertTrue(rows[0]["desc"])
+                    self.assertTrue(cache[key][url]["c"]["desc"])
+                    for target, data in (("shard", rows), ("cache", cache)):
+                        with self.subTest(legacy=legacy, target=target):
+                            self.assertNotRegex(json.dumps(data), r"agent@example|555 0100")
+
+
 class StatusLabels(unittest.TestCase):
     def test_buyer_restrictions_keep_active_mauritius_sales(self):
         for key, url, name, badge, usd in (
@@ -1797,7 +1875,9 @@ class StatusLabels(unittest.TestCase):
                 self.assertEqual([r["usd"] for r in rows], [usd])
                 rows[0]["r"] = 88
                 for restriction in (b"Not available to foreigners", b"Not available for foreign buyers",
-                                    b"Not for sale to foreigners", b"Reserved for Mauritian citizens"):
+                                    b"Not for sale to foreigners", b"Reserved for Mauritian citizens",
+                                    b"Not for sale to non-residents", b"Not for sale to non-Mauritians",
+                                    b"Reserved for citizens of Mauritius"):
                     with self.subTest(restriction=restriction):
                         cache[key][url]["at"] = "2025-12-01"
                         f.pages[url] = raw(name).replace(badge, restriction)

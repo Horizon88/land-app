@@ -199,6 +199,14 @@ class ListingHistory:
         store = shards.store_for(path)
         rows = store.load([country]) if store else shards.read_json(path, default=[])
         self.saved, self.ids, self.urls = {}, {}, []
+        # The detail cache is overwritten on a direct miss. Snapshot the last
+        # verified sale by ID first, including aliases pointing to a final URL.
+        active = {}
+        for entry in cache[key].values():
+            ref = entry.get("c", {}).get("id")
+            if ref and "at" in entry:
+                ref = str(ref)
+                active[ref] = max(active.get(ref, ("", 0)), alias_time(entry))
         for row in rows:
             url = row.get("u")
             if not url or (row.get("rb") or "").split("+")[0] != rb:
@@ -208,8 +216,11 @@ class ListingHistory:
             if stored_ref:
                 ref = stored_ref(url, ref)
             if ref:
-                self.ids[url] = str(ref)
+                ref = str(ref)
+                self.ids[url] = ref
                 self.saved[url] = {k: row[k] for k in ("r", "first_seen") if k in row}
+                if ref in active:
+                    self.saved[url]["active_at"] = active[ref]
         # Keep unresolved IDs outside the page cache, which can be pruned or
         # overwritten by a different occupant. Migrate old URL-bound backups first.
         self.retired = cache.setdefault("_history", {}).setdefault(key, {})
@@ -227,9 +238,15 @@ class ListingHistory:
         for url in missing:
             if url in self.ids:
                 self.retired[self.ids[url]] = self.saved[url]
-        for ref in withdrawn:
-            self.retired.pop(ref, None)
-        return self.retired
+        for ref, since in withdrawn.items():
+            # A repeated Sold page can be the only surviving alias. Compare its
+            # original date with the sale even after the active URL disappeared.
+            # GHG reports current withdrawals without alias timestamps.
+            active = self.retired.get(ref, {}).get("active_at")
+            if since is None or not active or since >= tuple(active):
+                self.retired.pop(ref, None)
+        return {ref: {k: v for k, v in saved.items() if k in ("r", "first_seen")}
+                for ref, saved in self.retired.items()}
 
 
 def alias_time(entry):
@@ -272,13 +289,28 @@ def detail_matches(soup, url, ref, expected, final_url=None):
 
 # Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
-                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:me\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
+                     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
+                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:(?:me|us)\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
 
 def blurb(s, n=600):
     """Description text without the sentences that carry an email address or phone number (agent contacts)."""
     s = " ".join(html.unescape(s or "").split())
     return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(x))[:n]
+
+
+def redact_cached_descriptions(cache):
+    """Scrub all persisted candidates, including older entries outside this crawl's budget."""
+    for key, pages in cache.items():
+        if key.startswith("_"):
+            continue
+        for entry in pages.values():
+            candidate = entry.get("c")
+            if candidate and candidate.get("desc"):
+                desc = candidate["desc"]
+                if CONTACT.search(" ".join(html.unescape(desc).split())):
+                    candidate["desc"] = blurb(desc, n=None)
+
 
 # ---------------------------------------------------------------- parsing helpers
 NOT_IN_WORD = r"(?<![a-z])"     # codes can follow the number without a space: '$333,000FJD'
@@ -365,8 +397,8 @@ STATUS_ONLY = re.compile(r"\b(?:to let|inactive|expired)\b|"
 # Only exempt restrictions on a class of buyers. A reservation for a specific
 # buyer, or a separate withdrawal in the same badge, still ends the sale.
 BUYER_RESTRICTION = re.compile(
-    r"\b(?:not for sale to|reserved for) (?:foreigners|locals|mauritians|non citizens|"
-    r"(?:foreign|local|mauritian|non mauritian) (?:buyers|citizens|nationals|residents))\b", re.I)
+    r"\b(?:not for sale to|reserved for) (?:non )?(?:foreigners|locals|mauritians|"
+    r"(?:(?:foreign|local|mauritian|permanent) )?(?:buyers|citizens|nationals|residents))\b", re.I)
 MIXED_USE = re.compile(r"\bmixed[\s_\u2010-\u2015\u2212-]*use\b", re.I)
 
 

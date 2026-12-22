@@ -59,14 +59,16 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    ListingHistory, MIXED_USE, alias_time, gone, norm, sitemap, text, withdrawal_evidence)
+                                    ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_descriptions,
+                                    sitemap, text, withdrawal_evidence)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   ListingHistory, MIXED_USE, alias_time, gone, norm, sitemap, text, withdrawal_evidence)
+                                   ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_descriptions,
+                                   sitemap, text, withdrawal_evidence)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
@@ -1121,6 +1123,7 @@ def load_cache(path):
 
 
 def save_cache(path, cache):
+    redact_cached_descriptions(cache)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path + ".tmp", "w") as fh:
         json.dump(cache, fh, separators=(",", ":"), ensure_ascii=False)
@@ -1171,7 +1174,7 @@ def main(argv=None):
         got, gone, reports[key] = scrape(key, f, pages, args.limit,
                                          min(args.max_new, args.limit or args.max_new), today,
                                          prior.ids if prior else None, prior.urls if prior else ())
-        dead_urls, withdrawn = set(), set()
+        dead_urls, withdrawn = set(), {}
         for u in gone:
             if key in ("seeff", "pamgolding") and pages[u]["why"] == "gone (404)":
                 dead_urls.add(u)
@@ -1182,9 +1185,9 @@ def main(argv=None):
                 if key == "seeff" and pages[u].get("source_id"):
                     ref = str(pages[u]["source_id"])
                     removed.add((key, ref))
-                    withdrawn.add(ref)
+                    withdrawn[ref] = alias_time(pages[u])
                 elif key == "pamgolding":
-                    withdrawn.add(ref_of(key, u))
+                    withdrawn[ref_of(key, u)] = alias_time(pages[u])
         missing.update((key, u) for u in dead_urls)
         history = prior.reconcile(dead_urls, withdrawn) if prior else {}
         for candidate in got:
