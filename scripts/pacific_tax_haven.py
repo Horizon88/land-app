@@ -289,13 +289,16 @@ def detail_matches(soup, url, ref, expected, final_url=None):
 
 # An explicit phone label allows arbitrary groupings (7–15 digits). Keep
 # unlabeled patterns narrow so bare property IDs, prices and years survive.
+# Allow short contact instructions, but don't scan past an ID or price label.
 PHONE_LABEL = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
                r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*"
-               r"(?:(?:me|us)\s+)?(?:(?:on|at)\s+)?")
+               r"(?:(?:(?!(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b)[a-z]+\s+){0,4}(?:on|at)\b[\s:,-]+|"
+               r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
+PHONE_LIST = rf"{PHONE_NUMBER}(?:\s*(?:or|and|[/,&;|])\s*(?:\+\s*)?{PHONE_NUMBER})*"
 CONTACT = re.compile(
-    rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_NUMBER}|"
+    rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
     r"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
     r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
@@ -401,10 +404,15 @@ TITLE_LABEL = re.compile(r"(?:^|[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pendi
 # Strip buyer eligibility before checking standalone title labels. Match the
 # same separators as status_text without losing the delimiters around "Sold".
 STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
+# Remove only the status phrase, leaving any other withdrawal in the same
+# field visible. "Not for sale to ..." qualifies the audience. For "Reserved
+# for", require a group so a named or individually identified buyer still counts.
+BUYER_GROUP = (r"(?:non )?(?:(?:foreign|overseas|international|local|mauritian|permanent) [a-z]+s|"
+               r"holders of|people with|foreigners|expatriates|locals|mauritians|buyers|investors|"
+               r"purchasers|citizens|nationals|residents)\b")
 BUYER_RESTRICTION = re.compile(
-    (r"\b(?:not for sale to|reserved (?:(?:exclusively|solely|only) )?for) (?:non )?"
-     r"(?:foreigners|locals|mauritians|(?:(?:foreign|overseas|international|local|mauritian|permanent) )?"
-     r"(?:buyers|investors|purchasers|citizens|nationals|residents))\b").replace(" ", STATUS_SEPARATOR), re.I)
+    (r"\b(?:not for sale(?= to [a-z])|"
+     rf"reserved (?:(?:exclusively|solely|only) )?for(?= {BUYER_GROUP}))").replace(" ", STATUS_SEPARATOR), re.I)
 
 
 def status_text(label):
@@ -442,8 +450,8 @@ def gone(status, titles=()):
 COMMERCIAL = re.compile(r"commercial|office|retail|showroom|business|industrial|warehouse|medical|hotel|hostel|"
                         r"restaurant|\bshops?\b|bodega|\blocal\b|resort|motel", re.I)
 # Titles mention shops and resorts nearby, so only these words mark a commercial listing there.
-COMMERCIAL_TITLE = re.compile(r"\b(commercial|office|retail|showroom|industrial|warehouse|hotel|hostel|motel|"
-                              r"restaurant|business for sale)\b", re.I)
+COMMERCIAL_TITLE = re.compile(r"\b(commercial|(?<!\bhome[\s_\u2010-\u2015-])office|retail|showroom|industrial|"
+                              r"warehouse|hotel|hostel|motel|restaurant|business for sale)\b", re.I)
 KINDS = (("apartment", r"apartment|condo|penthouse|\bunits?\b|\bflat\b|studio|apartamento"),
          ("house", r"house|home|casa|cottage|chalet|bungalow|cabin|townhouse|duplex|residence"),
          ("villa", r"\bvillas?\b"),

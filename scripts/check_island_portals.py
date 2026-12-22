@@ -1628,6 +1628,32 @@ class ListingHistory(unittest.TestCase):
                         self.assertEqual(retired, [])
                         self.assertNotIn(rows[0]["source_id"], saved["_history"][key])
 
+    def test_ghg_index_omission_preserves_history_until_verified_withdrawal(self):
+        key, date = "ghg-lc", c.datetime.date
+        with patch.object(c.datetime, "date", wraps=date) as clock:
+            clock.today.return_value = date(2026, 12, 1)
+            _, rows, cache = run_refresh(c, key, ghg_site(records()[:2]), [], {}, 2)
+            next(r for r in rows if r["source_id"] == "24125")["r"] = 88
+            clock.today.return_value = date(2026, 12, 2)
+            f = ghg_site(records()[:1])
+            _, rows, cache = run_refresh(c, key, f, rows, cache, 0)
+            self.assertEqual(f.fetched, [c.GHG_API + "1"])
+            self.assertEqual([r["u"] for r in rows], [GHG_HOUSE])
+            self.assertNotIn(GHG_LOT, cache[key])
+            for sold in (False, True):
+                with self.subTest(sold=sold):
+                    clock.today.return_value = date(2026, 12, 2)
+                    saved = cache
+                    if sold:
+                        recs = records()[:2]
+                        recs[1]["class_list"].append("property_status-sold")
+                        _, _, saved = run_refresh(c, key, ghg_site(recs), rows, cache, 0)
+                        self.assertNotIn("24125", saved["_history"][key])
+                    clock.today.return_value = date(2026, 12, 3)
+                    _, restored, _ = run_refresh(c, key, ghg_site(records()[:2]), rows, saved, 1)
+                    self.assertEqual([(r["r"], r["first_seen"]) for r in restored if r["source_id"] == "24125"],
+                                     [(50, "2026-12-03")] if sold else [(88, "2026-12-01")])
+
     def test_paradise_index_omission_during_relisting_miss(self):
         for direct_miss in (False, True):
             with self.subTest(direct_miss=direct_miss):
@@ -1903,7 +1929,8 @@ class ContactPrivacy(unittest.TestCase):
             _, original, _ = run_refresh(module, key, baseline, [], {}, 1)
             for contact in ("Contact agent@example.test", "Call +1 758 555 0100", "Call us at (758) 555 0100",
                             "Call 758 555 0100", "WhatsApp: 5 123 4567", "Call 7585550100",
-                            "Tel: 758 5550100", "WhatsApp: 51 23 45 67", "Mobile: 758-55-50100"):
+                            "Tel: 758 5550100", "WhatsApp: 51 23 45 67", "Mobile: 758-55-50100",
+                            "Call us today on 7585550100", "Call 7585550100 or 7585550101"):
                 with self.subTest(key=key, contact=contact):
                     prefix = contact + ". "
                     f = self.contact_site(key, url, name, selector, prefix)
@@ -1929,7 +1956,8 @@ class ContactPrivacy(unittest.TestCase):
             baseline = self.contact_site(key, url, name, selector)
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             title = original[key][url]["c"]["title"]
-            for suffix in (" - Call 758 555 0100", " | Tel: 7585550100.", " - Email: agent@example.test"):
+            for suffix in (" - Call 758 555 0100", " | Tel: 7585550100.", " - Email: agent@example.test",
+                           " - Call us today on 7585550100", " - Call 7585550100 or 7585550101"):
                 f = self.contact_site(key, url, name, selector, suffix=suffix)
                 rows, cache = [], {}
                 for budget in (1, 0):
@@ -1946,7 +1974,7 @@ class ContactPrivacy(unittest.TestCase):
                         self.assertEqual([r["name"] for r in rows], [clean[0]["name"]])
                         self.assertEqual(cache[key][url]["c"]["title"], title)
                         self.assertEqual(cache[key][url]["c"].get("places"), original[key][url]["c"].get("places"))
-                        self.assertNotRegex(json.dumps([rows, cache]), r"555 0100|7585550100|agent@example")
+                        self.assertNotRegex(json.dumps([rows, cache]), r"555 0100|758555010[01]|agent@example")
 
     def test_beachfront_type_survives_contact_redaction_and_cache_hit(self):
         prefix = "For this beachfront plot contact agent@example.test. "
@@ -1981,7 +2009,9 @@ class StatusLabels(unittest.TestCase):
                                     b"Not for sale to non-residents", b"Not for sale to non-Mauritians",
                                     b"Reserved for citizens of Mauritius", b"Reserved exclusively for Mauritian citizens",
                                     b"Not for sale to overseas buyers", b"Not for sale to foreign investors",
-                                    b"Not for sale to international buyers", b"Reserved solely for Mauritian citizens"):
+                                    b"Not for sale to international buyers", b"Reserved solely for Mauritian citizens",
+                                    b"Not for sale to foreign individuals", b"Not for sale to expatriates",
+                                    b"Reserved for holders of a Mauritian passport"):
                     title = soup(name)
                     title.h1.append(" - " + restriction.decode())
                     tagged = raw(name).replace(badge, restriction)
@@ -2007,6 +2037,34 @@ class StatusLabels(unittest.TestCase):
                             _, retired, result = run_refresh(io_, key, f, rows, cache, 1)
                             self.assertEqual(retired, [], label)
                             self.assertEqual(result[key][url]["why"], "not for sale")
+
+    def test_home_office_is_a_residential_amenity(self):
+        def site(key, suffix=""):
+            if key == "ghg-lc":
+                house = records()[0]
+                if suffix:
+                    house["modified"] = "2026-12-17T00:00:00"
+                    house["title"]["rendered"] += suffix
+                return ghg_site([house])
+            page = soup("pp_house.html")
+            page.select_one('meta[property="og:title"]')["content"] += suffix
+            return Pages({c.PP_INDEX: paradise_index(PP_HOUSE), PP_HOUSE: page.encode()})
+
+        for key, url, usd in (("ghg-lc", GHG_HOUSE, 634328), ("paradise-lc", PP_HOUSE, 795000)):
+            _, rows, cache = run_refresh(c, key, site(key), [], {}, 1)
+            rows[0]["r"] = 88
+            cache[key][url]["at"] = "2025-12-01"
+            for suffix in (" with Home Office", " with home-office", " with Home Office and Office Building"):
+                with self.subTest(key=key, suffix=suffix):
+                    f = site(key, suffix)
+                    _, updated, saved = run_refresh(c, key, f, rows, cache, 1)
+                    self.assertEqual(f.fetched.count(url), 1)
+                    if "Building" in suffix:
+                        self.assertEqual(updated, [])
+                        self.assertEqual(saved[key][url]["why"], "commercial")
+                    else:
+                        self.assertEqual([(r["u"], r["usd"], r["r"]) for r in updated], [(url, usd, 88)])
+                        self.assertIn("c", saved[key][url])
 
     def test_explicit_mixed_use_land_is_excluded(self):
         for key, url, name in (("ghg-lc", GHG_LOT, None), ("paradise-lc", PP_LAND, "pp_land.html"),

@@ -107,7 +107,9 @@ class ParseTest(unittest.TestCase):
     def test_buyer_eligibility_does_not_mask_a_withdrawal(self):
         for clause in ("Not for sale to international investors", "Reserved only for non-residents",
                        "Not-for-sale-to-overseas-buyers", "Reserved solely for Mauritian citizens",
-                       "Reserved-for-Mauritian-citizens", "Reserved-exclusively-for-local-buyers"):
+                       "Reserved-for-Mauritian-citizens", "Reserved-exclusively-for-local-buyers",
+                       "Not for sale to expatriates", "Not for sale to foreign individuals",
+                       "Reserved for holders of a Mauritian passport"):
             with self.subTest(clause=clause):
                 self.assertFalse(pt.gone([clause], ["Plot - " + clause]))
                 for marker in ("Sold", "Reserved", "Reserved for a specific buyer", "Not for sale",
@@ -172,10 +174,18 @@ class ParseTest(unittest.TestCase):
         kept = "Built 2019-2020. Listing ID 7585550100. Price Rs 51 23 45 67. VUV 27000000."
         for contact in ("Tel. 7585550100", "Contact us on 758 5550100", "Phone: 51.23.45.67",
                         "Call me at (758) 5550100", "WhatsApp: 51&nbsp;23 45 67", "Telephone +1-758-555-0100",
-                        "Phone number: 7585550100", "Mobile no. 51 23 45 67"):
+                        "Phone number: 7585550100", "Mobile no. 51 23 45 67",
+                        "Call us today on 7585550100", "Contact the agent directly at 7585550100",
+                        "Call our property adviser on 7585550100 or +1 758 555 0101",
+                        "Call 7585550100 or 7585550101", "Tel: 7585550100 / 7585550101, 7585550102"):
             with self.subTest(contact=contact):
                 self.assertEqual(pt.blurb(f"{kept} {contact}. 2 acres."), kept + " 2 acres.")
                 self.assertEqual(pt.redact_title(f"{kept} - {contact}"), kept)
+
+        for detail in ("Call about listing ID 7585550100", "Contact us for price Rs 27000000",
+                       "Call about the listing priced at 27000000"):
+            self.assertEqual(pt.redact_title(detail), detail)
+            self.assertEqual(pt.blurb(detail), detail)
 
     def test_ljh_description_only_fills_unknown_types(self):
         page = ljh()

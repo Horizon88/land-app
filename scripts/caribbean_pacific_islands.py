@@ -1965,11 +1965,11 @@ def run(a, want, portals, deadline):
                                                 prior.ids if prior else None, pruned_withdrawals=pruned)
         history = {}
         if prior:
-            # A complete Paradise index can prune a live URL without fetching
-            # its detail. Preserve its ID history just as for a direct miss.
+            # A complete index can prune a live URL without fetching its
+            # detail. Preserve its ID history just as for a direct miss.
             st = status[key]
             history = prior.reconcile(st.get("missing", ()), st.get("withdrawn_ids", {}),
-                                      listed=st["listed"] if key == "paradise-lc" else None)
+                                      listed=st["listed"])
         if pruned and status[key]["listed"] is not None:
             # A replacement can be missing from both the index and page cache.
             # Keep the original withdrawal date until its history is resolved.
