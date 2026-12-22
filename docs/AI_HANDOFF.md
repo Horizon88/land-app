@@ -45,6 +45,10 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
   Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`. North of 44°N is
   `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
+  Rankoshi is `#snowrecon-rankoshi`, Furano is `#snowrecon-furano`. Cards open on a live
+  Leaflet map (`docs/snowrecon_map.js`, polygons in `docs/snowrecon_plots.geojson`);
+  Slides keeps the photo carousel. Comment pins and per-plot notes live in localStorage
+  (`snowrecon_notes_v1`) and ride the Sync room under `/snowNotes`.
   Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.

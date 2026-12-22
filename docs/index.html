@@ -179,6 +179,33 @@
   #triageBg.snow .snow-photo{position:relative}
   #triageBg.snow .snow-photo img{width:100%;height:min(42vh,380px);object-fit:contain;background:#0c1218;border-radius:8px;display:block}
   #triageBg.snow .snow-full{position:absolute;right:8px;bottom:8px;min-height:44px;padding:8px 14px;background:rgba(0,0,0,.72);color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:700}
+  #triageBg.snow .snow-view{display:flex;gap:6px;margin:0 0 8px}
+  #triageBg.snow .snow-view .btn{flex:1;min-height:44px;font-weight:700}
+  #triageBg.snow .snow-view .btn.on{background:#1e3a2f;border-color:#7ce38b;color:#d8ffe4}
+  #triageBg.snow .snow-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  #triageBg.snow .snow-toolbar .btn{min-height:40px;font-size:13px;font-weight:700;padding:6px 10px}
+  #triageBg.snow .snow-toolbar .btn.on{background:#164e63;border-color:#22d3ee;color:#cffafe}
+  #triageBg.snow .snow-toolbar .pinbtn{background:#3b2a08;border-color:#facc15;color:#fef3c7}
+  #triageBg.snow .snow-toolbar .pinbtn.on{background:#854d0e;border-color:#fde047;color:#fff}
+  #triageBg.snow .snow-stage{display:flex;flex-direction:column;gap:8px}
+  #triageBg.snow .snow-stage.full{position:fixed;inset:0;z-index:4000;background:#0c1218;padding:10px;gap:8px}
+  #triageBg.snow .snow-mapwrap{position:relative;height:min(36vh,320px);border-radius:8px;overflow:hidden;background:#0c1218;touch-action:none}
+  #triageBg.snow .snow-stage.full .snow-mapwrap{flex:1;height:auto;border-radius:8px}
+  #triageBg.snow #snowMap{width:100%;height:100%;background:#0c1218;touch-action:none}
+  #triageBg.snow .snow-notes{margin-top:10px}
+  #triageBg.snow .snow-notes label{display:block;font-size:12px;color:var(--txt-dim);margin-bottom:4px}
+  #triageBg.snow .snow-notes textarea{width:100%;min-height:64px;background:var(--panel2);border:1px solid var(--border);color:var(--txt);padding:8px;border-radius:6px;resize:vertical;font:inherit}
+  #triageBg.snow .snow-notes .row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  #triageBg.snow .snow-badge{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:#fde047;background:#3b2a08;border-radius:999px;padding:2px 8px}
+  .snow-pin{background:transparent;border:0}
+  .snow-pin span{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#facc15;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .snow-pin b{transform:rotate(45deg);color:#1a1a1a;font:800 12px/1 system-ui}
+  .snow-pin-pop{min-width:200px}
+  .snow-pin-n{font-weight:700;margin-bottom:4px}
+  .snow-pin-input{width:100%;min-height:64px;font:13px/1.35 system-ui;padding:6px;box-sizing:border-box}
+  .snow-pin-text{white-space:pre-wrap;margin:4px 0 8px}
+  .snow-pin-btns{display:flex;gap:6px}
+  .snow-pin-btns .btn{min-height:32px}
   #triageBg.snow .snow-hint{background:#10202a;color:#9fd4ff;border-radius:8px;padding:10px 12px;font-size:14px;margin:8px 0}
   #triageBg.snow .snow-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
   #triageBg.snow .snow-row .btn{min-height:44px;min-width:88px}
@@ -838,6 +865,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/leaflet.markercluster.js"></script>
 <script src="tax_tiers.js"></script>
+<script src="snowrecon_map.js"></script>
 <!-- Firebase (optional cross-device sync for the deal book). Loads from gstatic;
      if blocked, the app runs fine local-only (sync silently stays off). -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1209,6 +1237,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let archRef = null, lastRemoteArch = new Set();
   // picks (Keep / ★ shortlist) ride the same room. Only the picked URLs, never the catalogue.
   let pickRef = null, lastRemotePicks = new Set();
+  let snowNotesRef = null;
   function archSyncPush(u){ if(archRef && !syncApplying && archives[u]){ const k=dealKey(u); if(k) archRef.child(k).set(Object.assign({}, archives[u], {u:u, repo:null})).catch(()=>{}); } }
   function archSyncRemove(u){ if(archRef && !syncApplying){ const k=dealKey(u); if(k) archRef.child(k).remove().catch(()=>{}); } }
   function isSwipeSkip(a){
@@ -3714,7 +3743,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           applyRemotePicks(rp);
           pickRef.on('value', s=>applyRemotePicks(s.val()||{}));
         }).catch(()=>{});
-        updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — deals, archives and picks sync with '+(partner||'Siri')+'.','#7ce38b');
+        snowNotesRef = db.ref('rooms/'+room+'/snowNotes');
+        if(window.SnowReconMap){
+          SnowReconMap.setSync((id, rec)=>{
+            if(snowNotesRef && id) snowNotesRef.child(id).set({note:rec.note||'', pins:rec.pins||[], ts:rec.ts||Date.now()}).catch(()=>{});
+          });
+          snowNotesRef.once('value').then(ns=>{
+            const remote=ns.val()||{};
+            const local=SnowReconMap.loadNotes();
+            Object.keys(local).forEach(id=>{ if(!(id in remote) && local[id]) snowNotesRef.child(id).set({note:local[id].note||'', pins:local[id].pins||[], ts:local[id].ts||Date.now()}).catch(()=>{}); });
+            SnowReconMap.applyRemote(remote);
+            snowNotesRef.on('value', s=>SnowReconMap.applyRemote(s.val()||{}));
+          }).catch(()=>{});
+        }
+        updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — deals, archives, picks and plot notes sync with '+(partner||'Siri')+'.','#7ce38b');
       }).catch(e=>{ setSyncStatus('Connect failed: '+(e&&e.message||e)+' (check the databaseURL / rules)','#ff8080'); });
       localStorage.setItem('fb_config', JSON.stringify(cfgObj));
       localStorage.setItem('fb_room', room);
@@ -3722,7 +3764,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return true;
     }catch(e){ setSyncStatus('Bad config: '+(e&&e.message||e),'#ff8080'); return false; }
   }
-  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); }catch(e){} syncRef=null; archRef=null; pickRef=null; localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
+  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); if(snowNotesRef) snowNotesRef.off(); }catch(e){} syncRef=null; archRef=null; pickRef=null; snowNotesRef=null; if(window.SnowReconMap) SnowReconMap.setSync(null); localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
   document.getElementById('syncChip').onclick=()=>{
     document.getElementById('syncConfig').value = localStorage.getItem('fb_config')||'';
     document.getElementById('syncRoom').value = localStorage.getItem('fb_room')||'';
@@ -4560,7 +4602,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const triageBg=document.getElementById('triageBg'), triageCard=document.getElementById('triageCard');
   let tq=[], ti=0, tphoto=0, tstats={keep:0,skip:0,maybe:0}, tbad=new Set();
   let snowMode=false, snowTab='japan', snowIdx=0, snowHist=[], snowList=null;
-  const SNOW_TAB_KEY='snowrecon_tab_v1', SNOW_HINT_KEY='snowrecon_hint_v1';
+  let snowView='map';
+  const SNOW_TAB_KEY='snowrecon_tab_v1', SNOW_HINT_KEY='snowrecon_hint_v1', SNOW_VIEW_KEY='snowrecon_view_v1';
+  try{ const v=localStorage.getItem(SNOW_VIEW_KEY); if(v==='slides'||v==='map') snowView=v; }catch(e){}
+  function saveSnowView(v){ snowView=v; try{ localStorage.setItem(SNOW_VIEW_KEY, v); }catch(e){} }
+  function snowWantedPlot(){ try{ return new URLSearchParams(location.search).get('plot')||''; }catch(e){ return ''; } }
+  function snowJumpToPlot(id){
+    if(!id) return false;
+    const d=snowDeck(snowTab);
+    const at=d.findIndex(r=>r.snowrecon_id===id || r.code===id || (r.a||'')===id);
+    if(at<0) return false;
+    snowIdx=at; return true;
+  }
   function loadSnowTab(){
     try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano') return t; }catch(e){}
     return 'japan';
@@ -4682,13 +4735,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowIdx=at>=0?at:h.idx; snowList=null; tphoto=0; tbad=new Set();
     drawTriage();
   }
-  function closeTriage(){ snowMode=false; triageBg.classList.remove('show','snow'); render(); }
+  function closeTriage(){ snowMode=false; try{ SnowReconMap.unmount(); }catch(e){} triageBg.classList.remove('show','snow'); render(); }
   function openSnowDeck(tab){
     saveSnowTab(tab || loadSnowTab());
     snowMode=true; snowList=null; snowHist=[]; tphoto=0; tbad=new Set();
     const hunt=snowTab==='montana'?'snowrecon_us':'snowrecon';
     if(state.hunt!==hunt) enterHunt(hunt);
     snowIdx=snowFirstOpen(0);
+    snowJumpToPlot(snowWantedPlot());
     triageBg.classList.add('show','snow');
     render();
     drawTriage();
@@ -4711,6 +4765,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     triageBg.classList.add('show'); drawTriage();
   }
   function drawSnow(){
+    try{ SnowReconMap.unmount(); }catch(e){}
     const deck=snowDeck(snowTab);
     const counts={japan:snowDeck('japan').length, montana:snowDeck('montana').length, elsewhere:snowDeck('elsewhere').length, clearable:snowDeck('clearable').length, north44:snowDeck('north44').length, multiparcel:snowDeck('multiparcel').length, rankoshi:snowDeck('rankoshi').length, 'snowrecon-furano':snowDeck('snowrecon-furano').length};
     const tabBtn=(id,label)=>`<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${counts[id]}</button>`;
@@ -4774,12 +4829,35 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const keptN=deck.filter(x=>snowMark(x)==='keep').length, passedN=deck.filter(x=>snowMark(x)==='pass').length;
     const mark=snowMark(r);
     let hinted=false; try{ hinted=localStorage.getItem(SNOW_HINT_KEY)==='1'; }catch(e){}
-    const hint=hinted?'':`<div class="snow-hint">Keep saves the plot on this phone. Pass sets it aside. Back undoes the last one from this visit. Tap the photo, or Full screen, then swipe between photos.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
-    triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''}</div></div>
-      <div class="snow-body">
+    const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, tap Region for towns and ski hills, and use Add comment pin to drop a numbered note. Slides still holds the photos. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
+    const pid=SnowReconMap.plotId(r);
+    const badge=SnowReconMap.badge(pid);
+    const badgeHtml=badge.total?`<span class="snow-badge" id="snowNoteBadge">${badge.note?'Note':''}${badge.note&&badge.pins?' · ':''}${badge.pins?badge.pins+' pin'+(badge.pins===1?'':'s'):''}</span>`:`<span class="snow-badge" id="snowNoteBadge" hidden></span>`;
+    const mapPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
+        <div class="snow-stage" id="snowMapStage">
+        <div class="snow-toolbar">
+          <button type="button" class="btn on" id="snowSat">Satellite</button>
+          <button type="button" class="btn" id="snowTopo">Topo</button>
+          <button type="button" class="btn" id="snowSlope">Slope</button>
+          <button type="button" class="btn" id="snowFit">Fit Plot</button>
+          <button type="button" class="btn" id="snowRegion">Region</button>
+          <button type="button" class="btn" id="snowFullMap">Full screen</button>
+          <button type="button" class="btn pinbtn" id="snowPinBtn" aria-pressed="false">Add comment pin</button>
+        </div>
+        <div class="snow-mapwrap" id="snowMapWrap"><div id="snowMap" role="application" aria-label="Interactive plot map"></div></div>
+        </div>
+        <div class="snow-notes">
+          <label for="snowNotes">Notes for this plot</label>
+          <textarea id="snowNotes" placeholder="e.g. FN-02: skip the narrow bottom plot, just want the two up top"></textarea>
+          <div class="row"><button type="button" class="btn" id="snowExport">Copy / Export Notes &amp; Pins JSON</button></div>
+        </div>`;
+    const slidesPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
         <div class="snow-photo">${img?`<img id="triPhoto" src="${img}" alt="Plot photo ${tphoto+1} of ${imgs.length}">`:''}
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
-        ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}
+        ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
+    triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''}${badgeHtml}</div></div>
+      <div class="snow-body">
+        ${snowView==='slides'?slidesPane:mapPane}
         <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
         ${snowTab==='clearable'?clearableNote(r):''}
         ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
@@ -4798,6 +4876,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         </div>
       </div>`;
     bindTabs();
+    const viewMap=document.getElementById('snowViewMap');
+    const viewSlides=document.getElementById('snowViewSlides');
+    if(viewMap) viewMap.onclick=()=>{ saveSnowView('map'); drawTriage(); };
+    if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
+    if(snowView!=='slides'){
+      SnowReconMap.mount(r).catch(()=>{});
+    }
     const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
     const tp=document.getElementById('triPhoto');
     if(tp){
@@ -4890,10 +4975,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!triageBg.classList.contains('show')) return;
     const k=e.key.toLowerCase();
     if(snowMode){
+      const tag=(e.target && e.target.tagName || '').toLowerCase();
+      if(tag==='input' || tag==='textarea' || (e.target && e.target.isContentEditable)) return;
       if(k==='k') document.getElementById('triKeep')?.click();
       else if(k==='s'||k==='x'||k==='p') document.getElementById('triSkip')?.click();
       else if(k==='b') snowBack();
-      else if(k==='arrowright'){ tphoto++; drawTriage(); } else if(k==='arrowleft'){ tphoto=Math.max(0,tphoto-1); drawTriage(); }
+      else if(k==='arrowright' && snowView==='slides'){ tphoto++; drawTriage(); } else if(k==='arrowleft' && snowView==='slides'){ tphoto=Math.max(0,tphoto-1); drawTriage(); }
       else if(k==='escape') closeTriage();
       return;
     }
