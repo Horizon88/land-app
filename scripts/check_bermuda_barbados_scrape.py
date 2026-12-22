@@ -203,6 +203,8 @@ def caller_alarm(delay, interval=0, action=None):
 class Parse(unittest.TestCase):
     def test_dated_sales_and_exclusive_rentals(self):
         for desc in ("SOLD in May 2026.", "SOLD 1 May 2026.", "Sold May 1, 2026.",
+                     "This beautiful villa has been sold.", "This villa is no longer listed for sale.",
+                     "This property is no longer being offered for sale.", "This villa is SOLD (May 2026).",
                      "Sold 1st May 2026.", "SOLD 01/05/2026.", "SOLD in 2026.",
                      "This villa is sold and no longer available.",
                      "This villa is available exclusively for rent.",
@@ -210,26 +212,35 @@ class Parse(unittest.TestCase):
             with self.subTest(desc=desc):
                 self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
         for desc in ("This villa is sold in furnished condition.", "This villa is sold 100% furnished.",
+                     "This beautiful villa is sold furnished.", "This villa is sold (fully furnished).",
+                     "The beautiful neighbouring villa has been sold.", "This nearby villa has been sold.",
                      "This villa is sold as is.",
                      "The neighbouring villa sold in May 2026.", "The adjacent house is exclusively for rent."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
     def test_written_and_modified_percentage_offers(self):
         for desc in ("Only 50 percent of this villa is for sale.", "50% of this villa is currently for sale.",
+                     "A 50% equity share in this villa is for sale.", "Only fifty percent of this villa is for sale.",
+                     "For sale: 50% of this villa with sea views.", "For sale: twenty-five per cent of the villa.",
                      "50 per cent of the villa is now being offered.", "Only 50 percent is currently for sale."):
             with self.subTest(desc=desc):
                 self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
         for terms in ("50 percent financing is available.", "50 percent of the price is due as a deposit.",
+                      "Fifty percent financing is available.", "One hundred percent ownership.",
+                      "For sale: 50% of the purchase price due as a deposit.",
                       "Financing of up to 50 percent is currently available.", "100 percent ownership."):
             self.assertEqual(bb(desc=terms, **{"living-area": "200 m²"})["m2"], 200, terms)
 
     def test_explicit_asking_unit_and_offered_quantity(self):
-        for term in ("The price shown is per acre.", "The price quoted is per square metre."):
+        for term in ("The price shown is per acre.", "The price quoted is per square metre.",
+                     "The asking price of $1,200,000 is per acre.", "Price: per acre."):
             with self.subTest(term=term):
                 self.assertIsNone(bm(desc=term, **{"Lot Size": "4 acres"}))
                 self.assertIsNone(bm(desc="A 4-acre lot. " + term))
                 self.assertFalse(b.sale_title("Bay - " + term))
         for term in ("Sale price is for 1 acre only.", "The lot for sale measures 1 acre.",
+                     "The price is US$1,200,000 for one acre.", "The lot has an area of 800 m².",
+                     "Only 50% of the site is for sale.",
                      "Lot 3, measuring 1 acre, is for sale.", "Lot: 800 m².", "The price shown is per site.",
                      "Only 50 percent of the lot is for sale."):
             with self.subTest(term=term):
@@ -241,6 +252,8 @@ class Parse(unittest.TestCase):
                 self.assertEqual(old["m2"], 120)
                 self.assertFalse({"plot_m2", "ac"}.intersection(old))
         for term in ("Sale price is for 4 acres only.", "The plot for sale measures 4 acres.",
+                     "The lot has an area of 4 acres.", "The nearby lot has an area of 800 m².",
+                     "The price is US$1,200,000 for 4 acres.",
                      "Lot 3, measuring 4 acres, is for sale.", "Lot: 16,187 m².",
                      "Land: Paget.", "The adjacent lot for sale measures 1 acre.", "The neighbouring lot: 800 m²."):
             self.assertEqual(bm(desc=term, **{"Lot Size": "4 acres"})["m2"], 16187, term)
@@ -349,8 +362,10 @@ class Parse(unittest.TestCase):
             self.assertEqual((old["plot_m2"], old["desc"]), (16187, expected))
             self.assertEqual(b.merge([old], [fresh], TODAY), (0, 0))
 
-    def test_grouped_local_contacts_in_titles_descriptions_and_refresh(self):
-        for contact in ("Call (246) 555 01 00", "Call (441) 555-01-00", "246 555 01 00",
+    def test_contacts_in_titles_descriptions_and_refresh(self):
+        for contact in ("Owned by Example Person", "For sale by owner, Example Person",
+                        "Owner/Agent: Example Person", "SMS: (555) 0100",
+                        "Call (246) 555 01 00", "Call (441) 555-01-00", "246 555 01 00",
                         "Phone (mobile): 555 01 00", "📞 555 01 00", "☎️ 555 01 00", "Tel (cell): 555 01 00",
                         "Phone # 55 50 100", "Call me @ 555 01 00", "Tel. no. #55/50/100",
                         "Call 55 50 100", "Call 246/555/0100", "441/55/50/100", "Tel. 5-55-0100",
@@ -360,11 +375,12 @@ class Parse(unittest.TestCase):
                 page = bb_page(desc=desc).replace(">Bay<", f">Bay - {contact}<")
                 row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
                 self.assertEqual((row["name"], row["desc"]), ("Bay", "Views. Sunny deck."))
-                old = dict(bb(), desc=desc)
+                old = dict(bb(), name=f"Bay - {contact}", desc=desc)
                 b.merge([old], [bb(desc="")], TODAY)
-                self.assertEqual(old["desc"], "Views. Sunny deck.")
+                self.assertEqual((old["name"], old["desc"]), ("Bay", "Views. Sunny deck."))
         self.assertEqual(b.blurb("Views. Tel (office): 555 01 00."), "Views.")
-        copy = ("Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026. "
+        copy = ("Sea views. Owner is willing to finance up to 50%. "
+                "Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026. "
                 "Call me @ 12/3/2026. Call for price @ $1200000.")
         self.assertEqual(b.blurb(copy), copy)
 
@@ -956,6 +972,7 @@ class Parse(unittest.TestCase):
 
     def test_explicit_status_and_negative_sale_phrases_override_card(self):
         for status in ("SOLD", "NOT FOR SALE", "UNAVAILABLE", "Not–For–Sale", "No longer available",
+                       "No longer listed for sale", "No longer being offered for sale",
                        "Under-Contract", "Off Market", "Not available for sale", "Sale Completed", "Offer Accepted",
                        "Sale Closed", "Sale Subject to Contract", "Subject-to-Contract", "Closed",
                        "Sale Cancelled", "Sale Canceled", "In Contract", "Offer has been accepted"):
@@ -1076,6 +1093,14 @@ class Crawl(unittest.TestCase):
         for prefix in (b"<title>Confirm you are human</title><h1>Confirm you are human</h1>",
                        b"<title>Security check</title><h1>Verify you are <span hidden>help</span>human</h1>",
                        b'<h2>Confirm that you are <span style="display: none"><b>help</b></span>human</h2>'):
+            with self.subTest(prefix=prefix):
+                self.assert_challenge_stops_host(prefix)
+
+    def test_progressive_and_body_verification_stop_host(self):
+        for prefix in (b"<title>Verifying you are human</title>"
+                       b"<h1>Verifying you are human. This may take a few seconds.</h1>",
+                       b"<title>Security check</title><main><p>Verify you are human to continue.</p></main>",
+                       b"<main>Verify <strong>that you are human</strong> to continue.</main>"):
             with self.subTest(prefix=prefix):
                 self.assert_challenge_stops_host(prefix)
 
@@ -1479,11 +1504,49 @@ class Crawl(unittest.TestCase):
                             if interval:
                                 self.assertGreaterEqual(len(calls), 2)
                                 self.assertAlmostEqual(repeat, interval, places=4)
-                                self.assertTrue(0 < delay <= interval + 0.005)
+                                # A due repeat can report zero remaining delay.
+                                # Verify the restored caller actually keeps firing.
+                                self.assertLessEqual(delay, interval + 0.005)
+                                before = len(calls)
+                                time.sleep(2 * interval)
+                                self.assertGreater(len(calls), before)
                             else:
                                 self.assertEqual(len(calls), 1)
                                 self.assertEqual((delay, repeat), (0, 0))
                             self.assertLess(calls[0] - start, 0.2)
+
+    def test_repeating_alarm_during_handler_changes(self):
+        real_signal = signal.signal
+
+        def install(sig, fn):
+            nonlocal injected
+            old = real_signal(sig, fn)
+            if not injected and sig == signal.SIGALRM and (fn is handler) == restoring:
+                injected = True
+                signal.raise_signal(sig)
+            return old
+
+        for restoring, timeout in ((False, 2), (False, .1), (True, .1)):
+            injected = False
+            client = b.robots_fetcher(time.monotonic() + 2)
+            client.timeout = timeout
+            request = client._prepare("https://example.org/page")
+            with self.subTest(restoring=restoring, timeout=timeout), client.s, caller_alarm(1, 1) as (handler, calls):
+                with patch.object(signal, "signal", install), patch.object(client, "_read", return_value=True) as read:
+                    if timeout == 2:
+                        self.assertTrue(client._request(request))
+                    else:
+                        read.side_effect = lambda *_: time.sleep(.5)
+                        start = time.monotonic()
+                        with self.assertRaisesRegex(requests.Timeout, "request deadline exceeded"):
+                            client._request(request)
+                        self.assertLess(time.monotonic() - start, .4)
+                self.assertTrue(injected)
+                self.assertEqual(len(calls), 1)
+                self.assertIs(signal.getsignal(signal.SIGALRM), handler)
+                delay, interval = signal.getitimer(signal.ITIMER_REAL)
+                self.assertGreater(delay, 0)
+                self.assertEqual(interval, 1)
 
     def test_due_repeating_alarm_survives_request(self):
         client = b.robots_fetcher(time.monotonic() + 2)

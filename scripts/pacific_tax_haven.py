@@ -54,6 +54,7 @@ import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedat
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections import Counter
+from contextlib import contextmanager
 from email.message import Message
 from urllib.parse import urljoin, urlparse, urlsplit
 
@@ -363,14 +364,16 @@ REGIONAL_PREFIX = r"(?:\+?1[\s./-]*)?(?:\((?:441|246)\)|441|246)[\s./-]*"
 # cue. A date following a cue ("call by 12/3/2026") isn't a phone number.
 CONTACT_DATE = r"(?:(?:\d{1,2}[/.-]){2}(?:19|20)\d\d|(?:19|20)\d\d(?:[/.-]\d{1,2}){2})\b"
 LOCAL_NUMBER = r"\(?\s*\d(?:\)?[\s./-]*\d){6}"
-PHONE_CUE = (r"(?:\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b|"
+PHONE_CUE = (r"(?:\b(?:call|text|sms|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b|"
              r"[📞☎📱]\ufe0f?)[\s:.-]*(?:\(\s*(?:mobile|cell|home|office|work|whatsapp)\s*\)[\s:.-]*)?")
 # Explicit prices take precedence over the bare seven-digit phone pattern.
 CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)"
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-OWNER = (r"\bowner(?:s|\(s\))?(?:['’]s?)?(?: names?)?(?:\s*[:=]|\s+-|\s+(?:is|are)\b)"
+OWNER = (r"\b(?:owned by\b|for sale by owners?\s*,|"
+         r"owner(?:s|\(s\))?(?:['’]s?)?(?:\s*/\s*agent)?(?: names?)?"
+         r"(?:\s*[:=]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
          rf"\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}")
 CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
@@ -701,6 +704,15 @@ class _RequestDeadline(Exception):
 class _CallerAlarm(BaseException):
     """Carry cancellation through HTTP error translation and retry handling."""
 
+@contextmanager
+def _defer_alarm():
+    """Keep SIGALRM pending while exchanging the request and caller handlers."""
+    mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGALRM})
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+
 class RateLimited(Blocked):
     """A non-challenge 429. Hosts remain blocked unless a source handles it inside _get."""
     def __init__(self, url, response):
@@ -714,8 +726,10 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-VERIFICATION = (r"\b(?:human\s+verification|(?:verify|confirm|prove)\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
-                r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check)\b")
+VERIFY_PROMPT = re.compile(
+    r"\b(?:(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
+    r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check)\b", re.I)
+VERIFICATION = rf"(?:\bhuman\s+verification\b|{VERIFY_PROMPT.pattern})"
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
@@ -728,7 +742,20 @@ HEADING = re.compile(r"<(title|h[12])\b[^<>]*>(.*?)(?:</\1\s*>|$)", re.I | re.S)
 HIDDEN_STYLE = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.I)
 VERIFICATION_TEXT = re.compile(VERIFICATION, re.I)
 
-def _challenge_marker(body):
+def _visible_prompt(markup, pattern):
+    try:
+        fragment = BeautifulSoup(markup, "html.parser")
+    except ParserRejectedMarkup as exc:
+        raise Blocked("Cannot check markup for a challenge") from exc
+    for tag in fragment.find_all(True):
+        if (tag.name in ("script", "style", "template", "form") or tag.has_attr("hidden")
+                or HIDDEN_STYLE.search(tag.get("style", ""))):
+            tag.extract()
+        elif tag.name == "br":
+            tag.replace_with(" ")
+    return pattern.search(fragment.get_text()) or pattern.search(fragment.get_text(" "))
+
+def _challenge_marker(body, *, from_start=True):
     if CHALLENGE.search(body):
         return True
     if "&" in body:
@@ -741,19 +768,13 @@ def _challenge_marker(body):
     for heading in HEADING.finditer(body):
         if "<" not in heading[2]:
             continue
-        try:
-            fragment = BeautifulSoup(heading[2], "html.parser")
-        except ParserRejectedMarkup as exc:
-            raise Blocked("Cannot check heading for a challenge") from exc
-        for tag in fragment.find_all(True):
-            if (tag.name in ("script", "style", "template", "form") or tag.has_attr("hidden")
-                    or HIDDEN_STYLE.search(tag.get("style", ""))):
-                tag.extract()
-            elif tag.name == "br":
-                tag.replace_with(" ")
         pattern = CHALLENGE_TITLE if heading[1].lower() == "title" else VERIFICATION_TEXT
-        if pattern.search(fragment.get_text()) or pattern.search(fragment.get_text(" ")):
+        if _visible_prompt(heading[2], pattern):
             return True
+    # A prompt can be ordinary paragraph text. A sliding window might have
+    # lost the opening contact form, so check those only on the full pass.
+    if from_start and re.search(r"\b(?:human|robot|bot|security)\b", body, re.I):
+        return bool(_visible_prompt(body, VERIFY_PROMPT))
     return False
 
 def _has_challenge_body(body):
@@ -841,7 +862,7 @@ def _read_body(response, *, policy=False):
         # handles arbitrarily long tags without quadratic rescanning on trickles.
         start = max(0, len(body) - 512)
         body.extend(chunk)
-        if _challenge_marker(body[start:].decode("utf-8", "replace")):
+        if _challenge_marker(body[start:].decode("utf-8", "replace"), from_start=start == 0):
             # Never expose a truncated response for a second decoding pass.
             # The response context closes the unread stream as we unwind.
             if policy:
@@ -1014,12 +1035,17 @@ class Fetcher:
         timeout = min(remaining, self.timeout)
         deadline = start + timeout
         saved = None
+        previous = signal.getsignal(signal.SIGALRM)
 
         def arm_deadline():
             nonlocal saved
             now = time.monotonic()
             if now >= deadline:
                 raise _RequestDeadline
+            # A pending caller tick may already have armed the deadline
+            # as soon as the handler was installed. Keep its saved timer.
+            if saved is not None:
+                return
             # Leave an earlier caller timer running, including its repeat cycle.
             delay, interval = signal.getitimer(signal.ITIMER_REAL)
             # A zero delay with a positive interval is a due repeat, not
@@ -1049,9 +1075,10 @@ class Fetcher:
             # The caller may have rearmed or cancelled its own timer.
             arm_deadline()
 
-        previous = signal.signal(signal.SIGALRM, alarm)
         response = None
         try:
+            with _defer_alarm():
+                signal.signal(signal.SIGALRM, alarm)
             arm_deadline()
             response = self._read(request, timeout)
             if time.monotonic() >= deadline:
@@ -1063,12 +1090,13 @@ class Fetcher:
             received = response if response is not None else exc.response
             raise requests.Timeout("request deadline exceeded", response=received) from None
         finally:
-            if saved is not None:
-                signal.setitimer(signal.ITIMER_REAL, 0)
-            signal.signal(signal.SIGALRM, previous)
-            if saved is not None and saved[0] is not None:
-                due, interval = saved
-                signal.setitimer(signal.ITIMER_REAL, max(1e-6, due - time.monotonic()), interval)
+            with _defer_alarm():
+                if saved is not None:
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.signal(signal.SIGALRM, previous)
+                if saved is not None and saved[0] is not None:
+                    due, interval = saved
+                    signal.setitimer(signal.ITIMER_REAL, max(1e-6, due - time.monotonic()), interval)
 
     def _robots(self, url):
         p = urlparse(url)

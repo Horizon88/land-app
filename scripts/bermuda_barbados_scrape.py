@@ -55,10 +55,11 @@ PARISHES = {
 }
 TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
+SALE_LISTING = r"(?:(?:being )?(?:listed|offered|advertised) )?for sale"
 EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|in contract|reserved|pending|"
                      r"sale (?:agreed|completed|cancelled|canceled)|"
                      r"closed|subject to contract|withdrawn|off (?:the )?market|"
-                     r"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|for sale|on the market)|"
+                     rf"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|{SALE_LISTING}|on the market)|"
                      r"fractional|time ?share|POA|POR|price on (?:request|application))\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 PRICE = re.compile(rf"(?:(USD?|BMD?|BBD|BDS)\s*)?\$?\s*({NUMBER})\s*(USD?|BMD|BBD|BDS)?", re.I)
@@ -75,7 +76,11 @@ LOT_SIZE = rf"({NUMBER}\s*-?\s*(?:acres?|{SQUARE_UNITS}))(?!\w)"
 PARCEL = r"(?:lot|plot|parcel)"
 LOT_SUBJECT = rf"(?:{PARCEL}|land|site)"
 HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
-SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
+# Allow descriptions such as "this beautifully renovated villa" without
+# assigning a neighbouring property's sale to the listing.
+QUALIFIER = (r"(?!(?:neighbou?ring|adjacent|adjoining|nearby|next|other|another|"
+             r"across|beside|overlooks|near|of|and|with|in|on|the|an?)\b)\w+ ")
+SUBJECT = rf"\b(?:this|the) (?:{QUALIFIER}){{0,4}}(?:{HOME}|{LOT_SUBJECT}|listing)"
 RENTAL = r"(?:for|to) (?:(?:long|short) term )?(?:rent(?:al)?|lease)"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
 STATUS_LABEL = r"(?:(?:property|listing|sale) )?status\s*:\s*"
@@ -94,9 +99,9 @@ UNAVAILABLE = re.compile(
     rf"(?:(?:(?:available|offered|listed) )?(?:only|exclusively) (?:available )?{RENTAL}|"
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not for sale)|"
     rf"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of|to|pending completion|"
-    rf"and (?:no longer|not) (?:available|for sale|on the market))\b| on \d| (?:(?:on|in) )?{SALE_DATE})|"
+    rf"and (?:no longer|not) (?:available|for sale|on the market))\b| on \d| \(?\s*(?:(?:on|in) )?{SALE_DATE})|"
     r"(?:no longer|not) (?:currently )?"
-    rf"(?:for sale|available(?! {RENTAL})|on the market)|"
+    rf"(?:{SALE_LISTING}|available(?! {RENTAL})|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
     r"(?:pending|offer (?:(?:has been|was|is) )?accepted|sale (?:completed|cancelled|canceled|closed)|"
     r"subject to contract|in contract|reserved|closed|inactive|expired)(?=[.!?,;:]|$))\b", re.I)
@@ -106,13 +111,19 @@ PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
                        r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
 # Require a price cue so zoning density ("two homes per acre") is harmless.
-PRICE_CUE = r"\bprice(?: (?:shown|listed|quoted|advertised))?(?: is)?"
+ASK_AMOUNT = (rf"(?:(?:USD?|BMD?|BBD|BDS)\s*)?\$?\s*{NUMBER}"
+              r"(?:\s*(?:million|k|m)\b)?(?:\s*(?:USD?|BMD|BBD|BDS)\b)?")
+PRICE_CUE = (rf"\bprice(?: (?:shown|listed|quoted|advertised))?(?: is)?(?:\s*:)?"
+             rf"(?: (?:of )?{ASK_AMOUNT}(?: is)?)?")
 PER_UNIT = r"(?:\s*(?:(?:on a )?per[\s-]+|/)\s*|\s+an?\s+)"
 UNIT_ASK = re.compile(
     rf"{PRICE_CUE}{PER_UNIT}{AREA_UNIT.pattern}|"
     rf"(?:\b(?:price(?: is)?|priced|asking)|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
     rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit)\b)", re.I)
-FRACTION = (r"(?:\b(?:(?:one|two|three|four|five|six|seven|eight|nine)[- ])?"
+ONES = r"(?:one|two|three|four|five|six|seven|eight|nine)"
+WRITTEN_PERCENT = (rf"\b(?:{ONES}|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
+                   rf"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ]{ONES})?) per\s*cent\b")
+FRACTION = (rf"(?:{WRITTEN_PERCENT}|\b(?:{ONES}[- ])?"
             r"(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|"
             r"ninths?|tenths?|elevenths?|twelfths?|sixteenths?|thirty[- ]seconds?)\b|"
             r"\b\d+\s*/\s*\d+(?:\s*(?:st|nd|rd|th)\b)?|[¼½¾⅐-⅞]|"
@@ -133,14 +144,15 @@ TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|avail
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
     r"\bfractional[\s-]+(?:sale|basis)\b|"
-    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interests?|shares?|stakes?)\b|"
+    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)"
+    r"(?:(?:equity|ownership|undivided)[\s-]+)?(?:ownership|interests?|shares?|stakes?)\b|"
     rf"\b(?:sale|price) (?:is )?for (?:an? )?{FRACTION}(?: [\w-]+){{0,3}} in (?:the |this |an? )?{HOME}\b|"
     rf"{FRACTION} (?:is|will be) (?:being )?sold\b|"
-    rf"\b(?:selling|offering|sale of|price (?:is )?for) {HOME_PORTION}|"
+    rf"\b(?:selling|offering|sale of|for sale:?|price (?:is )?for) (?:only )?{HOME_PORTION}(?! (?:price|cost|value)\b)|"
     rf"{HOME_PORTION}(?: {SALE_TERMS}|(?=[.!?]|$))", re.I)
 # A fraction must describe the offer, not e.g. a third floor or 24/7 security.
 PARTIAL_LOT = re.compile(
-    rf"\bpartial sale\b|{PORTION}(?:{PARCEL}|land)\b(?! (?:price|cost|value)\b)|"
+    rf"\bpartial sale\b|{PORTION}{LOT_SUBJECT}\b(?! (?:price|cost|value)\b)|"
     rf"\b(?:selling|offering|sale of) (?:only )?{FRACTION}|"
     rf"{FRACTION}[\s-]*(?:{PARCEL}|only|{SALE_TERMS})\b", re.I)
 AMBIGUOUS_LOT = re.compile(
@@ -195,7 +207,7 @@ DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}
                             rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offering) )"
                        rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)?(?: for sale)?(?:"
-                       rf" (?:measures |comprises |is (?:an? )?(?={MEASUREMENT}))|"
+                       rf" (?:measures |comprises |has (?:an? )?(?:area|size) of |is (?:an? )?(?={MEASUREMENT}))|"
                        rf",? (?:measuring|comprising) |"
                        rf"\s*[(,:-]\s*(?={MEASUREMENT}))|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
