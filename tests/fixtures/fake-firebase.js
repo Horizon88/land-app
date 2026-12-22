@@ -1,0 +1,76 @@
+(() => {
+  const state = window.__fake = window.__fake || {holds:{}, waiters:{}, data:{}, writes:[], listeners:{}, apps:[]};
+  try{ const seed=sessionStorage.getItem('seedRoom'); if(seed) state.data=JSON.parse(seed); }catch(e){}
+  function clone(v){ return v==null ? v : JSON.parse(JSON.stringify(v)); }
+  function get(path){
+    return path.split('/').filter(Boolean).reduce((o,k)=>o && o[k], state.data);
+  }
+  function setPath(path, val){
+    const parts = path.split('/').filter(Boolean);
+    let o = state.data;
+    parts.forEach((k,i)=>{
+      if(i===parts.length-1){
+        if(val===undefined) delete o[k];
+        else o[k]=clone(val);
+      } else o = o[k] || (o[k]={});
+    });
+  }
+  function notify(path){
+    if(state.notifying) return;
+    state.notifying=true;
+    try{
+      Object.keys(state.listeners).forEach(p=>{
+        if(p===path || path.startsWith(p+'/') || p.startsWith(path+'/')){
+          (state.listeners[p]||[]).forEach(fn=>fn({val:()=>clone(get(p))}));
+        }
+      });
+    }finally{ state.notifying=false; }
+  }
+  function finishWrite(path, body){
+    state.writes.push({path, body: clone(body)});
+    setPath(path, body);
+    notify(path);
+    if(state.holdWrites) return new Promise(resolve=>{(state.writeWaiters||(state.writeWaiters=[])).push(()=>resolve({committed:true, snapshot:{val:()=>clone(get(path))}}));});
+    return Promise.resolve({committed:true, snapshot:{val:()=>clone(get(path))}});
+  }
+  window.__ackWrites = () => {
+    state.holdWrites=false;
+    (state.writeWaiters||[]).splice(0).forEach(fn=>fn());
+  };
+  function ref(path){
+    return {
+      once(){
+        if(state.rejectNotes && path.endsWith('/snowNotes')) return Promise.reject(new Error('notes denied'));
+        return new Promise(resolve=>{
+          const fire=()=>resolve({val:()=>clone(get(path)) || null});
+          if(state.holds[path]) (state.waiters[path]||(state.waiters[path]=[])).push(fire);
+          else setTimeout(fire, 0);
+        });
+      },
+      on(ev, fn){ (state.listeners[path]||(state.listeners[path]=[])).push(fn); setTimeout(()=>fn({val:()=>clone(get(path))||null}), 0); },
+      off(){ state.listeners[path]=[]; },
+      child(k){ return ref(path+'/'+k); },
+      set(body){ return finishWrite(path, body); },
+      transaction(fn){
+        state.lastTx={path, fn};
+        state.txCount=(state.txCount||0)+1;
+        if(state.rejectWrites) return Promise.reject(new Error('permission denied'));
+        const next=fn(clone(get(path)) || null);
+        if(next===undefined) return Promise.resolve({committed:false, snapshot:{val:()=>clone(get(path))}});
+        return finishWrite(path, next).then(()=>({committed:true, snapshot:{val:()=>clone(get(path))}}));
+      },
+      remove(){ setPath(path, undefined); notify(path); return Promise.resolve(); }
+    };
+  }
+  const apps = state.apps;
+  window.firebase = {
+    apps,
+    initializeApp(cfg){ const app={options:cfg, delete(){ apps.length=0; return Promise.resolve(); }}; apps.push(app); return app; },
+    app(){ return apps[0]; },
+    database(){ return { ref }; }
+  };
+  window.__release = (path) => {
+    state.holds[path]=false;
+    (state.waiters[path]||[]).splice(0).forEach(fn=>fn());
+  };
+})();
