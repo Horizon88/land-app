@@ -201,6 +201,50 @@ def caller_alarm(delay, interval=0, action=None):
 
 
 class Parse(unittest.TestCase):
+    def test_dated_sales_and_exclusive_rentals(self):
+        for desc in ("SOLD in May 2026.", "SOLD 1 May 2026.", "Sold May 1, 2026.",
+                     "Sold 1st May 2026.", "SOLD 01/05/2026.", "SOLD in 2026.",
+                     "This villa is sold and no longer available.",
+                     "This villa is available exclusively for rent.",
+                     "This villa is offered exclusively for long-term lease."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+        for desc in ("This villa is sold in furnished condition.", "This villa is sold 100% furnished.",
+                     "This villa is sold as is.",
+                     "The neighbouring villa sold in May 2026.", "The adjacent house is exclusively for rent."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
+
+    def test_written_and_modified_percentage_offers(self):
+        for desc in ("Only 50 percent of this villa is for sale.", "50% of this villa is currently for sale.",
+                     "50 per cent of the villa is now being offered.", "Only 50 percent is currently for sale."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+        for terms in ("50 percent financing is available.", "50 percent of the price is due as a deposit.",
+                      "Financing of up to 50 percent is currently available.", "100 percent ownership."):
+            self.assertEqual(bb(desc=terms, **{"living-area": "200 m²"})["m2"], 200, terms)
+
+    def test_explicit_asking_unit_and_offered_quantity(self):
+        for term in ("The price shown is per acre.", "The price quoted is per square metre."):
+            with self.subTest(term=term):
+                self.assertIsNone(bm(desc=term, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bm(desc="A 4-acre lot. " + term))
+                self.assertFalse(b.sale_title("Bay - " + term))
+        for term in ("Sale price is for 1 acre only.", "The lot for sale measures 1 acre.",
+                     "Lot 3, measuring 1 acre, is for sale.", "Lot: 800 m².", "The price shown is per site.",
+                     "Only 50 percent of the lot is for sale."):
+            with self.subTest(term=term):
+                self.assertIsNone(bm(desc=term, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bm(desc="A 4-acre lot. " + term))
+                old = bm(kind="House")
+                home = bm(kind="House", desc=term, **{"Lot Size": "4 acres", "Living Area": "120 m²"})
+                b.merge([old], [home], TODAY)
+                self.assertEqual(old["m2"], 120)
+                self.assertFalse({"plot_m2", "ac"}.intersection(old))
+        for term in ("Sale price is for 4 acres only.", "The plot for sale measures 4 acres.",
+                     "Lot 3, measuring 4 acres, is for sale.", "Lot: 16,187 m².",
+                     "Land: Paget.", "The adjacent lot for sale measures 1 acre.", "The neighbouring lot: 800 m²."):
+            self.assertEqual(bm(desc=term, **{"Lot Size": "4 acres"})["m2"], 16187, term)
+
     def test_explicit_sale_restrictions_override_live_cards(self):
         for desc in ("This villa has just been sold.", "The property is listed for rent only.",
                      "SOLD on 1 May 2026.", "This villa is now sold to a new owner.",
@@ -411,6 +455,11 @@ class Parse(unittest.TestCase):
 
     def test_owner_and_linked_contacts_removed_before_publication(self):
         for contact in ('Contact owner: <a href="mailto:sales@example.org">Example Person</a>',
+                        'Owners: Example Person', 'Owner(s): Example Person', 'The owner is Example Person',
+                        'The owners are Example Person', 'Owners’ names: Example Person',
+                        '<a href="https://wa.me/12465550100">55 50 100</a>',
+                        '<a href="https://api.whatsapp.com/send?phone=12465550100">Example Person</a>',
+                        '<a href="whatsapp://send?phone=12465550100">Example Person</a>',
                         'Owner: Example Person', 'Owner: A. Example', 'Owner name: Example Person',
                         'Owner: Example A. Person', 'Owner: Mr. A. Example',
                         '<a href=" MAILTO:sales@example.org"><b>Example Person</b></a>',
@@ -421,7 +470,8 @@ class Parse(unittest.TestCase):
                 self.assertEqual((row["name"], row["desc"]), ("Bay", "Views."))
                 b.merge([row], [bb(desc="")], TODAY)
                 self.assertEqual(row["desc"], "Views.")
-        for contact in ("Contact owner: Example Person", "Owner: Example Person", "555 01 00"):
+        for contact in ("Contact owner: Example Person", "Owner: Example Person", "555 01 00", "55 50 100",
+                        "Owners: Example Person", "Owner(s): Example Person", "The owner is Example Person"):
             with self.subTest(retained=contact):
                 old = dict(bb(), desc=f"Views. {contact}. Sunny deck.")
                 b.merge([old], [bb(desc="")], TODAY)
@@ -1022,6 +1072,13 @@ class Crawl(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 self.assert_challenge_stops_host(prefix)
 
+    def test_confirmation_and_hidden_heading_text_stop_host(self):
+        for prefix in (b"<title>Confirm you are human</title><h1>Confirm you are human</h1>",
+                       b"<title>Security check</title><h1>Verify you are <span hidden>help</span>human</h1>",
+                       b'<h2>Confirm that you are <span style="display: none"><b>help</b></span>human</h2>'):
+            with self.subTest(prefix=prefix):
+                self.assert_challenge_stops_host(prefix)
+
     def test_contact_form_captcha_is_not_a_challenge_page(self):
         page = (b'<title>Bay</title><h1>Bay for sale</h1><form><div class="g-recaptcha"></div>'
                 b"<label>Verify you're human</label></form>")
@@ -1428,6 +1485,17 @@ class Crawl(unittest.TestCase):
                                 self.assertEqual((delay, repeat), (0, 0))
                             self.assertLess(calls[0] - start, 0.2)
 
+    def test_due_repeating_alarm_survives_request(self):
+        client = b.robots_fetcher(time.monotonic() + 2)
+        fired = threading.Event()
+        with client.s, caller_alarm(.05, .05, lambda *_: fired.set()) as (handler, calls):
+            # Model the kernel snapshot between expiry and the next tick.
+            with patch.object(signal, "getitimer", return_value=(0.0, .05)), patch.object(client, "_read"):
+                client._request(client._prepare("https://example.org/page"))
+            self.assertIs(signal.getsignal(signal.SIGALRM), handler)
+            self.assertAlmostEqual(signal.getitimer(signal.ITIMER_REAL)[1], .05, places=4)
+            self.assertTrue(fired.wait(.3))
+
     def test_request_timeout_preserves_later_caller_alarm(self):
         with slow_server("/page", 0.025) as (origin, paths), caller_alarm(2, 1) as (handler, calls):
             client = b.robots_fetcher(time.monotonic() + 5)
@@ -1697,6 +1765,8 @@ time.sleep(1.2)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
                                     'Contact owner: <a href="mailto:sales@example.org">Example Person</a>. '
+                                    'Owner(s): Example Person. The owner is Example Person. '
+                                    '<a href="https://wa.me/12465550100">55 50 100</a>. '
                                     '<a href="sms:5550100">555 01 00</a>. '
                                     '<a href="tel:5550100">555 0100</a>. '
                                     "Call A.B. Example on 555 0100. Email sales<span>@</span>example.org. "

@@ -370,12 +370,13 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-OWNER = rf"\bowner(?:['’]s)?(?: name)?(?:\s*[:=]|\s+-)\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}"
+OWNER = (r"\bowner(?:s|\(s\))?(?:['’]s?)?(?: names?)?(?:\s*[:=]|\s+-|\s+(?:is|are)\b)"
+         rf"\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}")
 CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
                      # Previously flattened phone links can lack both a cue and an area code.
-                     r"(?<![\w$])\d{3}(?:\s?\d{4}|\s\d{2}\s\d{2})|"
+                     r"(?<![\w$])(?:\d{3}(?:\s?\d{4}|\s\d{2}\s\d{2})|\d{2}\s\d{2}\s\d{3})|"
                      rf"{PHONE_CUE}"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
@@ -713,7 +714,7 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-VERIFICATION = (r"\b(?:human\s+verification|verify\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
+VERIFICATION = (r"\b(?:human\s+verification|(?:verify|confirm|prove)\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
                 r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check)\b")
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
@@ -723,9 +724,9 @@ CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE
                        rf"<h[12](?:\s[^<>]*)?>[^<]*{VERIFICATION}|"
                        r"attention required! \| cloudflare|"
                        rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
-INLINE_FORMATTING = re.compile(r"<!--.*?-->|<(script|style|template)\b[^<>]*>.*?</\1\s*>|"
-                               r"</?(?:span|strong|b|em|i|u|small|mark|wbr)\b[^<>]*>", re.I | re.S)
-LINE_BREAK = re.compile(r"<br\b[^<>]*>", re.I)
+HEADING = re.compile(r"<(title|h[12])\b[^<>]*>(.*?)(?:</\1\s*>|$)", re.I | re.S)
+HIDDEN_STYLE = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.I)
+VERIFICATION_TEXT = re.compile(VERIFICATION, re.I)
 
 def _challenge_marker(body):
     if CHALLENGE.search(body):
@@ -734,12 +735,26 @@ def _challenge_marker(body):
         body = html.unescape(body)
         if CHALLENGE.search(body):
             return True
-    # Breaks separate words. Comments and emphasis may split a word. Keep
-    # form boundaries so a CAPTCHA label cannot become part of a heading.
-    if not re.search(r"<(?:title|h[12])\b", body, re.I):
-        return False
-    visible = INLINE_FORMATTING.sub("", LINE_BREAK.sub(" ", body))
-    return visible != body and bool(CHALLENGE.search(visible))
+    # Parse only marked-up headings, including incomplete streaming fragments.
+    # Inline tags can split a word, but a line break separates words. Never
+    # combine a heading with a verification label in a following contact form.
+    for heading in HEADING.finditer(body):
+        if "<" not in heading[2]:
+            continue
+        try:
+            fragment = BeautifulSoup(heading[2], "html.parser")
+        except ParserRejectedMarkup as exc:
+            raise Blocked("Cannot check heading for a challenge") from exc
+        for tag in fragment.find_all(True):
+            if (tag.name in ("script", "style", "template", "form") or tag.has_attr("hidden")
+                    or HIDDEN_STYLE.search(tag.get("style", ""))):
+                tag.extract()
+            elif tag.name == "br":
+                tag.replace_with(" ")
+        pattern = CHALLENGE_TITLE if heading[1].lower() == "title" else VERIFICATION_TEXT
+        if pattern.search(fragment.get_text()) or pattern.search(fragment.get_text(" ")):
+            return True
+    return False
 
 def _has_challenge_body(body):
     if _challenge_marker(body):
@@ -1007,7 +1022,9 @@ class Fetcher:
                 raise _RequestDeadline
             # Leave an earlier caller timer running, including its repeat cycle.
             delay, interval = signal.getitimer(signal.ITIMER_REAL)
-            if not delay or now + delay >= deadline:
+            # A zero delay with a positive interval is a due repeat, not
+            # a disabled timer. Let its handler run and recheck the deadline.
+            if not (delay or interval) or now + delay >= deadline:
                 saved = (now + delay if delay else None, interval)
                 signal.setitimer(signal.ITIMER_REAL, max(1e-6, deadline - now))
 
