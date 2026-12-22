@@ -74,14 +74,15 @@ LOT_SUBJECT = rf"(?:{PARCEL}|land|site)"
 HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
 SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
 RENTAL = r"(?:for|to) (?:rent|lease)"
+STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
-    rf"{SUBJECT} has (?:already |now )?been sold\b|"
+    rf"{SUBJECT} has {STATUS_MODIFIER}been {STATUS_MODIFIER}sold\b|"
     rf"(?:{SUBJECT} (?:is |has been )?|"
-    r"(?:^|[.!?]\s+)(?:status\s*:\s*)?)(?:now |already |currently )?"
+    rf"(?:^|[.!?]\s+)(?:status\s*:\s*)?){STATUS_MODIFIER}"
     rf"(?:(?:only (?:available )?|available only ){RENTAL}|"
-    rf"(?:available )?(?:{RENTAL}|rental)(?: only|[,;: ]+not for sale)|"
+    rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|rental)(?: only|[,;: ]+not for sale)|"
     r"sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
     rf"(?:for sale|available(?! {RENTAL})|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
@@ -116,7 +117,9 @@ TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|avail
                    rf"\btime[ -]?share (?:ownership\b|{SALE_TERMS})|(?:^|[.!?] )(?:a )?time[ -]?share(?=[.!?]|$)")
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
-    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interests?|shares?)\b|"
+    r"\bfractional[\s-]+sale\b|"
+    rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)(?:ownership|interests?|shares?|stakes?)\b|"
+    rf"\b(?:sale|price) (?:is )?for (?:an? )?{FRACTION}(?: [\w-]+){{0,3}} in (?:the |this |an? )?{HOME}\b|"
     rf"{FRACTION} (?:is|will be) (?:being )?sold\b|"
     rf"\b(?:selling|offering|sale of|price (?:is )?for) {HOME_PORTION}|"
     rf"{HOME_PORTION}(?: {SALE_TERMS}|(?=[.!?]|$))", re.I)
@@ -141,7 +144,8 @@ ALTERNATIVE_SIZE = re.compile(rf"\s*(?:or|to|and|/|-)\s*{MEASUREMENT}", re.I)
 CLAIM_VALUE = re.compile(rf"{APPROX}{LOT_SIZE}", re.I)
 EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*{APPROX}{LOT_SIZE}\s*\)", re.I)
 EQUIVALENT_CLAIM = re.compile(rf"\s*\(\s*{MEASUREMENT}", re.I)
-SIZED_PARCEL = rf"({MEASUREMENT})\s+(?:building |residential )?{PARCEL}\b"
+PARCEL_NOUN = rf"(?:building |residential )?{PARCEL}\b"
+SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
 LAND_TOPIC = re.compile(rf"(?:(?:a|an|this|the) )?(?:{SIZED_PARCEL}|(?:{PARCEL}|land)\b(?! of\b))", re.I)
 LOT_DESCRIPTION = re.compile(
     rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{SIZED_PARCEL}"
@@ -153,7 +157,12 @@ LOT_MEASURE = re.compile(
 # An explicit contradiction can occur in running prose. Keep the stricter
 # sentence boundaries above for inferring an otherwise missing size.
 OFFERED_AREA = re.compile(rf"(?:\b(?:selling|offering|sale of|for sale:?) (?:only )?({MEASUREMENT})|"
-                          rf"\b({MEASUREMENT})(?: {OF_SUBJECT}{LOT_SUBJECT})? (?={SALE_TERMS}))", re.I)
+                          rf"\b({MEASUREMENT})(?: {PARCEL_NOUN}| {OF_SUBJECT}{LOT_SUBJECT}|"
+                          rf" of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
+# A subdivided parent's area cannot establish the size of an individual lot.
+DIVISION = r"(?:split|(?:sub[ -]?)?divided)"
+DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}\b|"
+                            rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) )"
                        rf"(?:{LOT_SUBJECT} (?:measures|comprises) |"
                        rf"(?:{LOT_SUBJECT} is|(?:house|home|villa) sits on) (?={MEASUREMENT}))", re.I)
@@ -186,7 +195,9 @@ def described_lot(desc):
 
 def lot_agrees(lot, desc, *, headline=False):
     """Check structured sizes against explicit claims, not every nearby area."""
-    desc = normalize_square_units(desc)
+    desc = normalize_square_units(DASHES.sub("-", desc))
+    if PARTIAL_LOT.search(desc) or DIVIDED_PARCEL.search(desc):
+        return False
 
     def agrees(value):
         if not value or size(value[1].replace("-", " ")) != lot:
@@ -322,8 +333,9 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
         status = re.sub(r"\s+([.!?,;:])", r"\1", status)
         if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status)):
             return None
-    if lot and (PARTIAL_LOT.search(offer) or not lot_agrees(lot, offer)
-                or any(not lot_agrees(lot, field, headline=True) for field in (title, *headlines))):
+        if lot and not lot_agrees(lot, prose):
+            lot = None
+    if lot and any(not lot_agrees(lot, field, headline=True) for field in (title, *headlines)):
         lot = None
     point = PARISHES.get(parish) if pin is None and code == "bm" else pin
     if not point or len(point) != 2:
@@ -558,7 +570,11 @@ def merge(rows, fresh, today=None):
         for k, v in old.items():
             if k not in skip and (k not in item or k in ("r", "rb", "perks") or
                                   (k in ("desc", "imgs") and not item[k])):
-                item[k] = blurb(v) if k == "desc" else v
+                if k == "desc":
+                    v = blurb(v)
+                    if old.get("tp") != item.get("tp") or not lot_agrees(item.get("plot_m2"), v):
+                        v = ""
+                item[k] = v
         if old != item:
             urls.pop(old.get("u"), None)
             old.clear()

@@ -359,19 +359,20 @@ HONORIFIC = r"(?:mr|mrs|ms|dr|prof|sr|jr)\."
 # Older copy may include spaces inserted around inline @ signs and domain dots.
 EMAIL = r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w-]+(?:\.[\w-]+)*"
 REGIONAL_PREFIX = r"(?:\+?1[\s.-]*)?(?:\((?:441|246)\)|441|246)[\s.-]*"
+# Require a region or contact cue for flexible grouping such as 555-01-00.
+LOCAL_NUMBER = r"\(?\s*\d{3}\)?(?:[\s.-]*\d){4}"
 CONTACT = re.compile(rf"{EMAIL}|\[phone\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
-                     rf"(?:(?<!\d){REGIONAL_PREFIX}\d{{3}}[\s.-]*|"
+                     rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
                      # Previously flattened phone links can lack both a cue and an area code.
-                     r"(?<![\w$])\d{3}\s?|"
+                     r"(?<![\w$])\d{3}\s?\d{4}|"
                      r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b[\s:.-]*"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
                      rf"(?:(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
-                     rf"(?:{REGIONAL_PREFIX})?"
-                     r"\(?\s*\d{3,4}\)?[\s.-]?|"
-                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-])"
-                     r"\d{4}(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
+                     rf"(?:{REGIONAL_PREFIX})?(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
+                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4})"
+                     r"(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
 BLURB_TOKEN = re.compile(rf"(?P<contact>{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
                          r"(?P<boundary>(?<=[.!?])\s+)", re.I)
 
@@ -698,7 +699,8 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE_TITLE = re.compile(r"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|verify\s+you\s+are\s+human", re.I)
+CHALLENGE_TITLE = re.compile(r"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
+                             r"verify\s+you\s+are\s+(?:a\s+)?human", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
 # Keep the leading boundary for unquoted IDs.
@@ -728,30 +730,30 @@ def _header_block(response, *, inspect_429=False):
         return f"HTTP {response.status_code}"
 
 def _body_challenge(response):
-    # A 429 must be clear of challenge markers before it can be retried.
-    body = response.text
-    if response.status_code != 429:
-        # Also cover buffered responses and markers spanning arbitrary reads.
-        utf8 = response.content.decode("utf-8", "replace")
-        return _challenge_marker(utf8) or (utf8 != body and _challenge_marker(body))
-    if not body:
+    if not response.content:
         return False
+    # Keep the extra DOM check for retryable 429s without parsing every sitemap
+    # and listing twice. Check all encodings before accepting or retrying a page.
+    check = _has_challenge_body if response.status_code == 429 else _challenge_marker
     try:
-        if _has_challenge_body(body):
+        body = response.text
+        if check(body):
             return True
-        # Requests defaults HTML to Latin-1. Check the BOM or document encoding
-        # independently, then the HTTP charset or UTF-8 in case detection was misled.
+        # Requests defaults HTML to Latin-1 even when the document has a BOM.
         detected = UnicodeDammit(response.content, is_html=True).unicode_markup
         if detected is None:
-            raise Blocked("Cannot decode HTTP 429 markup for a challenge")
-        if detected != body and _has_challenge_body(detected):
+            raise Blocked(f"Cannot decode HTTP {response.status_code} markup for a challenge")
+        if detected != body and check(detected):
             return True
         headers = Message()
         headers["Content-Type"] = response.headers.get("Content-Type", "")
-        fallback = response.content.decode(headers.get_content_charset() or "utf-8", errors="replace")
-        return fallback not in (body, detected) and _has_challenge_body(fallback)
+        for encoding in dict.fromkeys(("utf-8", headers.get_content_charset() or "utf-8")):
+            fallback = response.content.decode(encoding, errors="replace")
+            if fallback not in (body, detected) and check(fallback):
+                return True
+        return False
     except (ParserRejectedMarkup, LookupError, ValueError) as exc:
-        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
+        raise Blocked(f"Cannot check HTTP {response.status_code} markup for a challenge") from exc
 
 def _body_chunks(response):
     """Decode the wire stream ourselves. urllib3 can accept an unfinished gzip member."""

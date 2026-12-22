@@ -200,6 +200,61 @@ def caller_alarm(delay, interval=0, action=None):
 
 
 class Parse(unittest.TestCase):
+    def test_explicit_sale_restrictions_override_live_cards(self):
+        for desc in ("This villa has just been sold.", "The property is listed for rent only.",
+                     "This property is being offered for rent only.", "This is a fractional sale.",
+                     "The sale is for a 50% stake in the villa.", "The price is for 25% equity in this villa."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
+        for desc in ("This villa is being sold furnished.", "This villa is listed for sale with rental income.",
+                     "The neighbouring house has just been sold.", "This property is not for rent only.",
+                     "The sale is for a villa with a 50% deposit."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
+
+    def test_offered_parcel_overrides_structured_area_across_blocks(self):
+        for desc in ("A 1-acre lot for sale.", "Only 1 acre of the 4 acres is for sale.",
+                     "The 4-acre parcel has been subdivided into 10 lots. Lot 3 is for sale.",
+                     "The site was split into lots. Lot 3 is for sale.",
+                     "<p>Sea views</p><p>Lot measures 800 m².</p>"):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bm(desc=desc, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bb(desc=desc, **{"property-type": "Land", "land-area": "4 acres"}))
+                home = bm(kind="House", desc=desc, **{"Lot Size": "4 acres", "Living Area": "120 m²"})
+                self.assertEqual(home["m2"], 120)
+                self.assertFalse({"plot_m2", "ac"}.intersection(home))
+        for desc in ("A 4-acre lot for sale.", "Sea views<br>Lot measures 4 acres.",
+                     "A 4-acre lot in a residential subdivision.", "The adjoining lot measures 800 m²."):
+            self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187, desc)
+
+    def test_retained_description_must_match_refreshed_parcel(self):
+        for kind in ("Land", "House"):
+            old = bm(kind=kind)
+            fresh = bm(kind=kind, desc="", **{"Lot Size": "4 acres"})
+            b.merge([old], [fresh], TODAY)
+            self.assertEqual((old["plot_m2"], old["desc"]), (16187, ""))
+            self.assertEqual(b.merge([old], [fresh], TODAY), (0, 0))
+            old = bm(kind=kind, desc="Sea views. A 4-acre lot.")
+            b.merge([old], [fresh], TODAY)
+            self.assertEqual(old["desc"], "Sea views. A 4-acre lot.")
+            old["desc"] = "A 1.25‑acre lot."
+            b.merge([old], [fresh], TODAY)
+            self.assertEqual(old["desc"], "")
+
+    def test_grouped_local_contacts_in_titles_descriptions_and_refresh(self):
+        for contact in ("Call (246) 555 01 00", "Call (441) 555-01-00", "246 555 01 00",
+                        "Call 555-01-00", "Tel. 555 01 00", "Call 555.01.00 ext. 123"):
+            with self.subTest(contact=contact):
+                desc = f"Views. {contact}. Sunny deck."
+                page = bb_page(desc=desc).replace(">Bay<", f">Bay - {contact}<")
+                row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+                self.assertEqual((row["name"], row["desc"]), ("Bay", "Views. Sunny deck."))
+                old = dict(bb(), desc=desc)
+                b.merge([old], [bb(desc="")], TODAY)
+                self.assertEqual(old["desc"], "Views. Sunny deck.")
+        copy = "Built 1990–1992. Asking $1200000. Renovated 2020-01-02."
+        self.assertEqual(b.blurb(copy), copy)
+
     def test_whole_price_field_must_match_card(self):
         for code, url, card, page, nested in (
                 ("bm", BM, bm_card(), bm_page(), "<span>$1,200,000</span>"),
@@ -802,8 +857,7 @@ class Parse(unittest.TestCase):
 
 
 class Crawl(unittest.TestCase):
-    def test_late_challenge_stops_all_host_traffic(self):
-        prefix = b"<style>" + b" " * 10000 + b'</style><title>Just a moment...</title><form id="challenge-form">'
+    def assert_challenge_stops_host(self, prefix):
         for path, status in (("/robots.txt", 200), ("/for-sale/bay", 200), ("/for-sale/bay", 503)):
             with self.subTest(path=path, status=status), patch("pacific_tax_haven.MIN_GAP", 0), \
                     slow_server(path, .005, status, prefix=prefix) as (origin, paths):
@@ -813,7 +867,17 @@ class Crawl(unittest.TestCase):
                         client.get_bytes(origin + "/for-sale/bay")
                     with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
                         client.get_bytes(origin + "/other")
+                if path == "/robots.txt":
+                    self.assertFalse(client.robots)
                 self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", path])
+
+    def test_challenge_titles_and_bom_stop_host_before_retry(self):
+        self.assert_challenge_stops_host(b"<title>Verify you are a human</title>")
+        self.assert_challenge_stops_host('<title>Just a moment...</title><form id="challenge-form">'.encode("utf-16"))
+
+    def test_late_challenge_stops_all_host_traffic(self):
+        prefix = b"<style>" + b" " * 10000 + b'</style><title>Just a moment...</title><form id="challenge-form">'
+        self.assert_challenge_stops_host(prefix)
 
     def test_buffered_late_challenge_blocks_before_retry(self):
         reply = requests.Response()
@@ -1062,19 +1126,8 @@ class Crawl(unittest.TestCase):
 
     def test_encoded_challenges_never_become_policies_pages_or_retries(self):
         for title in ("Verify you\u00a0are human", "Verify&nbsp;you are human", "Verify you&#160;are human"):
-            prefix = f'<meta charset="utf-8"><title lang="en">{title}</title>'.encode()
-            for path, status in (("/robots.txt", 200), ("/for-sale/bay", 200), ("/for-sale/bay", 503)):
-                with self.subTest(title=title, path=path, status=status), patch("pacific_tax_haven.MIN_GAP", 0), \
-                        slow_server(path, .005, status, prefix=prefix) as (origin, paths):
-                    client = b.robots_fetcher(time.monotonic() + 10)
-                    with client.s:
-                        with self.assertRaisesRegex(b.Blocked, "challenge"):
-                            client.get_bytes(origin + "/for-sale/bay")
-                        with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
-                            client.get_bytes(origin + "/other")
-                    if path == "/robots.txt":
-                        self.assertFalse(client.robots)
-                    self.assertEqual(paths, ["/robots.txt"] if path == "/robots.txt" else ["/robots.txt", path])
+            with self.subTest(title=title):
+                self.assert_challenge_stops_host(f'<meta charset="utf-8"><title lang="en">{title}</title>'.encode())
 
     def test_gzip_policy_challenge_checks_decoded_utf8(self):
         policy = gzip.compress("<title>Verify you\u00a0are human</title>".encode())
