@@ -3,7 +3,7 @@
 python scripts/bermuda_barbados_scrape.py --limit 10 --max-minutes 2 --out /tmp/sample.json
 python scripts/bermuda_barbados_scrape.py --countries bm,bb --max-minutes 30
 
-Alternate public sale indexes under one robots-aware crawl deadline. --limit
+Alternate public sale indexes under one run budget, reserving time to publish. --limit
 counts unique ads examined per country including rejections. Skip POA, rentals,
 unavailable and commercial ads. Only upsert fetched rows, never prune absences.
 """
@@ -11,7 +11,6 @@ import argparse
 import datetime
 import math
 import re
-import time
 from collections import Counter
 from urllib.parse import unquote, urljoin
 
@@ -19,14 +18,18 @@ import requests
 from bs4 import NavigableString, Tag
 
 if __package__:
+    from . import shards
     from .fetch import robots_fetcher
     from .listings_update import edit_listings
     from .pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
+    from .scrape_budget import publication, run_budget
     from .view_fields import TOWN_PIN, VIEW_CARRY
 else:
+    import shards
     from fetch import robots_fetcher
     from listings_update import edit_listings
     from pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
+    from scrape_budget import publication, run_budget
     from view_fields import TOWN_PIN, VIEW_CARRY
 
 COUNTRIES = {"bm": "Bermuda", "bb": "Barbados"}
@@ -79,13 +82,13 @@ STATUS_LABEL = r"(?:(?:property|listing|sale) )?status\s*:\s*"
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
-    rf"(?:^|[.!?]\s+){STATUS_LABEL}{STATUS_MODIFIER}sold\b|"
+    rf"(?:^|[.!?]\s+){STATUS_LABEL}{STATUS_MODIFIER}(?:sold\b|{RENTAL}(?=[.!?,;:]|$))|"
     rf"{SUBJECT} (?:was|has(?: {STATUS_MODIFIER}been)?) {STATUS_MODIFIER}sold\b|"
     rf"(?:{SUBJECT} (?:is |has been )?|\bthis is |"
     rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?){STATUS_MODIFIER}"
     rf"(?:(?:only (?:available )?|available only ){RENTAL}|"
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not for sale)|"
-    r"sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
+    r"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of)\b)|(?:no longer|not) (?:currently )?"
     rf"(?:for sale|available(?! {RENTAL})|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
     r"(?:pending|offer (?:(?:has been|was|is) )?accepted|sale (?:completed|cancelled|canceled|closed)|"
@@ -169,15 +172,17 @@ MULTIPLE_LOTS = re.compile(
     rf"\b(?:selling|offering|for sale:?) (?:\w+ )?(?:{MEASUREMENT} )?{PARCEL}s\b", re.I)
 # The quantity and the per-parcel price can occur in separate sentences.
 PLURAL_PARCEL = re.compile(rf"\b{PARCEL}s\b", re.I)
-PRICE_EACH = re.compile(rf"(?:\$|\b(?:USD?|BMD|BBD|BDS|asking|priced at)\b)\s*{NUMBER}"
-                        r"(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))? (?:each|apiece)\b", re.I)
+PRICE_EACH = re.compile(
+    rf"(?:\$|\b(?:USD?|BMD|BBD|BDS|asking|priced at)\b)\s*{NUMBER}"
+    r"(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))? (?:each|apiece)\b|"
+    rf"\bprice (?:shown |listed |quoted )?(?:is )?for (?:one|1|each|a(?: single)?) {PARCEL}\b", re.I)
 # A subdivided parent's area cannot establish the size of an individual lot.
 DIVISION = r"(?:split|(?:sub[ -]?)?divided)"
 DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}\b|"
                             rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offering) )"
                        rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)? (?:measures |comprises |is (?={MEASUREMENT}))|"
-                       rf"{LOT_SUBJECT} #?\d+[a-z]?\s*\(\s*(?={MEASUREMENT})|"
+                       rf"{LOT_SUBJECT} #?\d+[a-z]?\s*[(,:-]\s*(?={MEASUREMENT})|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\bthis (?:(?:{HOME} )?is (?:an? )?)?{SIZED_PARCEL}", re.I)
 TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
@@ -604,7 +609,8 @@ def merge(rows, fresh, today=None):
 
 
 def upsert(path, fresh):
-    with edit_listings(path, sorted({row["cf"] for row in fresh}), create=True) as rows:
+    countries = sorted({row["cf"] for row in fresh})
+    with edit_listings(path, countries, create=True, publish=publication(shards.store_for(path))) as rows:
         return merge(rows, fresh)
 
 
@@ -622,15 +628,16 @@ def main(argv=None):
         ap.error("choose bm (Bermuda) and/or bb (Barbados)")
     if not 0 < args.max_minutes * 60 < math.inf or (args.limit is not None and args.limit < 1):
         ap.error("budgets must be positive and finite")
-    fetch = robots_fetcher(time.monotonic() + args.max_minutes * 60)
-    fresh, errors = crawl(codes, args.limit, fetch)
-    print("HTTP statuses:", dict(fetch.stats), "errors:", dict(errors))
-    for code in codes:
-        group = [r for r in fresh if r["cf"] == COUNTRIES[code]]
-        print(COUNTRIES[code], len(group), dict(Counter(r["tp"] for r in group)))
-    if fresh and not args.dry_run:
-        print("added, updated:", upsert(args.out, fresh))
-    return int(bool(errors) or not fresh)
+    with run_budget(args.max_minutes, reserve=2 if args.dry_run else 20) as (_, deadline):
+        fetch = robots_fetcher(deadline)
+        fresh, errors = crawl(codes, args.limit, fetch)
+        print("HTTP statuses:", dict(fetch.stats), "errors:", dict(errors))
+        for code in codes:
+            group = [r for r in fresh if r["cf"] == COUNTRIES[code]]
+            print(COUNTRIES[code], len(group), dict(Counter(r["tp"] for r in group)))
+        if fresh and not args.dry_run:
+            print("added, updated:", upsert(args.out, fresh))
+        return int(bool(errors) or not fresh)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ import runpy
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -202,6 +203,8 @@ def caller_alarm(delay, interval=0, action=None):
 class Parse(unittest.TestCase):
     def test_explicit_sale_restrictions_override_live_cards(self):
         for desc in ("This villa has just been sold.", "The property is listed for rent only.",
+                     "SOLD STC.", "SOLD OUT.", "This villa is sold as of June 2026.", "Status: For Rent.",
+                     "Listing status: For long-term lease.", "SOLD <b>STC</b>.",
                      "Status: Sold on 1 May 2026.", "Status: SOLD STC.", "This property has sold.",
                      "This is a rental only.", "This villa has already sold.", "This house is a rental only.",
                      "This is for rent only.", "This is rental only.",
@@ -219,11 +222,14 @@ class Parse(unittest.TestCase):
                      "The neighbouring property has sold.", "The neighbouring house is a rental only.",
                      "The neighbouring villa was sold.", "This villa is available for long-term rent or sale.",
                      "The neighbouring house has just been sold.", "This property is not for rent only.",
+                     "This villa is sold as is.", "Status: For rent or sale.", "The neighbouring villa is sold out.",
                      "The sale is for a villa with a 50% deposit."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
     def test_offered_parcel_overrides_structured_area_across_blocks(self):
         for desc in ("A 1-acre lot for sale.", "Only 1 acre of the 4 acres is for sale.",
+                     "Four 1-acre lots. Price shown is for one lot.", "Lot 3: 1 acre.", "Lot 3 - 1 acre.",
+                     "Four plots.</p><p>The asking price is for a single plot.", "Parcel #3A — 800 m².",
                      "Four lots of 1 acre each at $1,200,000 each.", "Lot 3 (1 acre) for sale.",
                      "This is a 1-acre lot.", "This property is an 800 m² residential plot.",
                      "Plot #3 (about 800 m²) is available.", "Four plots of 1 acre each.",
@@ -244,7 +250,8 @@ class Parse(unittest.TestCase):
                 self.assertEqual(home["m2"], 120)
                 self.assertFalse({"plot_m2", "ac"}.intersection(home))
         for desc in ("A 4-acre lot for sale.", "Sea views<br>Lot measures 4 acres.",
-                     "This is a 4-acre lot.", "Lot 3 (4 acres) for sale.",
+                     "This is a 4-acre lot.", "Lot 3 (4 acres) for sale.", "Lot 3: 4 acres.",
+                     "Lot 3 - 4 acres.", "The adjoining lot 3: 1 acre.", "Lot 3 - 5 minutes to town.",
                      "The neighbouring lot 3 (1 acre) has sold.", "Adjacent lots have trees on each side.",
                      "For sale: a 4-acre lot.", "Lot 3 measures 4 acres.", "The adjoining lot 2 measures 1 acre.",
                      "A park with four 1-acre lots is nearby.", "Four bedrooms, each with a view.",
@@ -293,6 +300,7 @@ class Parse(unittest.TestCase):
 
     def test_grouped_local_contacts_in_titles_descriptions_and_refresh(self):
         for contact in ("Call (246) 555 01 00", "Call (441) 555-01-00", "246 555 01 00",
+                        "Phone (mobile): 555 01 00", "📞 555 01 00", "☎️ 555 01 00", "Tel (cell): 555 01 00",
                         "Phone # 55 50 100", "Call me @ 555 01 00", "Tel. no. #55/50/100",
                         "Call 55 50 100", "Call 246/555/0100", "441/55/50/100", "Tel. 5-55-0100",
                         "Call 555-01-00", "Tel. 555 01 00", "Call 555.01.00 ext. 123"):
@@ -304,6 +312,7 @@ class Parse(unittest.TestCase):
                 old = dict(bb(), desc=desc)
                 b.merge([old], [bb(desc="")], TODAY)
                 self.assertEqual(old["desc"], "Views. Sunny deck.")
+        self.assertEqual(b.blurb("Views. Tel (office): 555 01 00."), "Views.")
         copy = ("Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026. "
                 "Call me @ 12/3/2026. Call for price @ $1200000.")
         self.assertEqual(b.blurb(copy), copy)
@@ -939,6 +948,14 @@ class Crawl(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 self.assert_challenge_stops_host(prefix)
 
+    def test_verification_wording_and_line_breaks_stop_host(self):
+        for prefix in (b"<title>Verify that you are human</title><h1>Verify that you are human</h1>",
+                       b"<title>Security check</title><h1>Verify you are<br>human</h1>",
+                       b"<title>Verify that you are a human</title>",
+                       b"<h2>Verify <span>that you are</span><br />human</h2>"):
+            with self.subTest(prefix=prefix):
+                self.assert_challenge_stops_host(prefix)
+
     def test_contact_form_captcha_is_not_a_challenge_page(self):
         page = (b'<title>Bay</title><h1>Bay for sale</h1><form><div class="g-recaptcha"></div>'
                 b"<label>Verify you're human</label></form>")
@@ -1446,15 +1463,63 @@ class Crawl(unittest.TestCase):
                     b.main(args)
             factory.assert_not_called()
             factory.return_value = site({b.INDEX["bb"]: index("bb", bb_card()), BB: soup(bb_page())})
-            with patch.object(b.time, "monotonic", return_value=100), patch.object(b, "upsert") as write:
+            with patch.object(time, "monotonic", return_value=100), patch.object(b, "upsert") as write:
                 self.assertEqual(b.main(["--dry-run", "--countries", "Barbados", "--max-minutes", "2"]), 0)
-                factory.assert_called_with(220)
+                factory.assert_called_with(218)  # dry runs reserve two seconds for shutdown
                 factory.return_value = site({b.INDEX["bb"]: b.Blocked("403")})
                 self.assertEqual(b.main(["--countries", "bb"]), 1)
                 write.assert_not_called()
 
 
 class Publication(unittest.TestCase):
+    def publish_fixture(self, path):
+        fetch = site({b.INDEX["bb"]: index("bb", bb_card()), BB: soup(bb_page())})
+        with patch.object(b, "robots_fetcher", return_value=fetch):
+            return b.main(["--countries", "bb", "--limit", "1", "--max-minutes", "0.005", "--out", str(path)])
+
+    def test_cli_deadline_interrupts_inventory_lock(self):
+        # Bound the competing writer even if the scraper stops enforcing its timer.
+        writer = """import fcntl, os, sys, time
+fd = os.open(sys.argv[1], os.O_RDONLY)
+fcntl.flock(fd, fcntl.LOCK_EX)
+print("locked", flush=True)
+time.sleep(1.2)
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "test.json"
+            path.write_text("[]")
+            with subprocess.Popen([sys.executable, "-c", writer, folder], stdout=subprocess.PIPE) as holder:
+                try:
+                    self.assertEqual(holder.stdout.readline().strip(), b"locked")
+                    with patch("subprocess.run") as enrich, self.assertRaisesRegex(SystemExit, "deadline reached"):
+                        self.publish_fixture(path)
+                    self.assertIsNone(holder.poll())
+                    enrich.assert_not_called()
+                finally:
+                    holder.terminate()
+            self.assertEqual(path.read_text(), "[]")
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_cli_deadline_covers_staging_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "test.json"
+            path.write_text("[]")
+            with patch("subprocess.run", side_effect=lambda *a, **kw: time.sleep(0.5)), \
+                    self.assertRaisesRegex(SystemExit, "deadline reached"):
+                self.publish_fixture(path)
+            self.assertEqual(path.read_text(), "[]")
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+            replace = os.replace
+
+            def publish(src, dst):
+                self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
+                replace(src, dst)
+
+            with patch("subprocess.run"), patch("os.replace", publish):
+                self.assertEqual(self.publish_fixture(path), 0)
+            self.assertEqual(json.loads(path.read_text())[0]["u"], BB)
+
     def test_stalled_cold_cache_download_leaves_no_partial_file(self):
         with tempfile.TemporaryDirectory() as cache, slow_server("/stall", 1) as (origin, paths), \
                 patch.object(global_distances, "CACHE", cache), patch.object(global_distances, "DOWNLOAD_TIMEOUT", 0.25):

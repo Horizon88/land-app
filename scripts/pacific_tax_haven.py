@@ -363,12 +363,14 @@ REGIONAL_PREFIX = r"(?:\+?1[\s./-]*)?(?:\((?:441|246)\)|441|246)[\s./-]*"
 # cue. A date following a cue ("call by 12/3/2026") isn't a phone number.
 CONTACT_DATE = r"(?:(?:\d{1,2}[/.-]){2}(?:19|20)\d\d|(?:19|20)\d\d(?:[/.-]\d{1,2}){2})\b"
 LOCAL_NUMBER = r"\(?\s*\d(?:\)?[\s./-]*\d){6}"
+PHONE_CUE = (r"(?:\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b|"
+             r"[📞☎📱]\ufe0f?)[\s:.-]*(?:\(\s*(?:mobile|cell|home|office|work|whatsapp)\s*\)[\s:.-]*)?")
 CONTACT = re.compile(rf"{EMAIL}|\[phone\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
                      # Previously flattened phone links can lack both a cue and an area code.
                      r"(?<![\w$])\d{3}\s?\d{4}|"
-                     r"\b(?:call|text|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b[\s:.-]*"
+                     rf"{PHONE_CUE}"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
                      rf"(?:(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
@@ -702,7 +704,7 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-VERIFICATION = (r"\b(?:human\s+verification|verify\s+you(?:\s+are|['’]re)\s+(?:a\s+)?human|"
+VERIFICATION = (r"\b(?:human\s+verification|verify\s+(?:that\s+)?you(?:\s+are|['’]re)\s+(?:a\s+)?human|"
                 r"complete\s+the\s+security\s+check)\b")
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
@@ -713,6 +715,7 @@ CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE
                        r"attention required! \| cloudflare|"
                        rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
 INLINE_FORMATTING = re.compile(r"</?(?:span|strong|b|em|i)\b[^<>]*>", re.I)
+LINE_BREAK = re.compile(r"<br\b[^<>]*>", re.I)
 
 def _challenge_marker(body):
     if CHALLENGE.search(body):
@@ -721,9 +724,12 @@ def _challenge_marker(body):
         body = html.unescape(body)
         if CHALLENGE.search(body):
             return True
-    # Inline emphasis can split a heading. Keep block and form boundaries.
-    lower = body.lower()
-    return ("verif" in lower or "security" in lower) and bool(CHALLENGE.search(INLINE_FORMATTING.sub("", body)))
+    # Breaks separate words, emphasis may split a word. Keep form and block
+    # boundaries so a CAPTCHA label cannot become part of a page heading.
+    if not re.search(r"<(?:title|h[12])\b", body, re.I):
+        return False
+    visible = INLINE_FORMATTING.sub("", LINE_BREAK.sub(" ", body))
+    return visible != body and bool(CHALLENGE.search(visible))
 
 def _has_challenge_body(body):
     if _challenge_marker(body):
