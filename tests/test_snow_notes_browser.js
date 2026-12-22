@@ -90,11 +90,17 @@ async function attach(wsUrl){
 }
 
 async function ready(tab){
-  for(let i=0;i<100;i++){
-    await new Promise(r => setTimeout(r, 200));
-    try{ if(await tab.evaled(`!!(document.getElementById('snowNote') && window.__fake)`)) return; }catch(e){}
+  // The card is drawn before the photo loads. Pin gestures need its fitted bounds.
+  const deadline=Date.now()+45000;
+  while(Date.now()<deadline){
+    await new Promise(r => setTimeout(r, 100));
+    try{
+      if(await tab.evaled(`!!(window.__fake && document.getElementById('snowNote') &&
+        document.getElementById('triPhoto')?.naturalWidth && parseFloat(document.getElementById('snowPins')?.style.width)>0)`)) return;
+    }catch(e){ /* A reload may still be replacing the execution context. */ }
   }
-  throw new Error('Plot Swipe card not ready');
+  const detail=await tab.evaled(`document.getElementById('_loadmsg')?.textContent || document.getElementById('triPhoto')?.src`);
+  throw new Error('Plot Swipe card or photo not ready: '+detail);
 }
 
 function sharedRoom(){
@@ -158,9 +164,21 @@ async function withBrowser(t, run){
     await tab.evaled(`{ const area=document.getElementById('snowNote'); area.value=''; for(const ch of ${JSON.stringify(text)}){ area.value += ch; area.dispatchEvent(new Event('input')); } }`);
   }
   async function addPin(tab, label){
-    await tab.evaled(`(()=>{ const stage=document.getElementById('snowStage'); if(!document.getElementById('snowPinMode').classList.contains('on')) document.getElementById('snowPinMode').click(); const r=stage.getBoundingClientRect(); const x=r.left+r.width*0.42, y=r.top+r.height*0.42; stage.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, clientX:x, clientY:y, pointerId:1})); stage.dispatchEvent(new PointerEvent('pointerup', {bubbles:true, clientX:x, clientY:y, pointerId:1})); stage.dispatchEvent(new MouseEvent('click', {bubbles:true, clientX:x, clientY:y})); })()`);
-    await new Promise(r => setTimeout(r, 200));
-    await tab.evaled(`if(document.getElementById('snowPinText')){ document.getElementById('snowPinText').value=${JSON.stringify(label)}; document.getElementById('snowPinSave').click(); }`);
+    await ready(tab);
+    await tab.evaled(`(()=>{
+      const stage=document.getElementById('snowStage');
+      const toggle=document.getElementById('snowPinMode');
+      if(!toggle.classList.contains('on')) toggle.click();
+      const rect=document.getElementById('triPhoto').getBoundingClientRect();
+      const point={bubbles:true, clientX:rect.left+rect.width*0.42, clientY:rect.top+rect.height*0.42, pointerId:1};
+      stage.dispatchEvent(new PointerEvent('pointerdown', point));
+      stage.dispatchEvent(new PointerEvent('pointerup', point));
+      stage.dispatchEvent(new MouseEvent('click', point));
+      const editor=document.getElementById('snowPinText');
+      if(!editor) throw new Error('Pin editor did not open');
+      editor.value=${JSON.stringify(label)};
+      document.getElementById('snowPinSave').click();
+    })()`);
     await new Promise(r => setTimeout(r, 200));
   }
   async function noteState(tab){
