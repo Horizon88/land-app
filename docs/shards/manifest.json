@@ -2,19 +2,19 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 137940,
- "bytes": 144875182,
+ "total": 138251,
+ "bytes": 145117051,
  "tiers": {
-  "1": 122992,
+  "1": 123303,
   "2": 14948
  },
  "countries": {
   "USA": {
    "rows": 21317,
-   "bytes": 18099700,
+   "bytes": 18099697,
    "tier": 1,
    "shards": [
-    "shards/usa.97c910cc8441e37cb497b59d7035279f3f6d4f680c6e29d2914d0682b0f94a64.json"
+    "shards/usa.bc423371402f3efbe14bc4155a733bd9d52054fcf9a2f45b0ec3b5d739be15ff.json"
    ]
   },
   "Japan": {
@@ -34,11 +34,11 @@
    ]
   },
   "Croatia": {
-   "rows": 9280,
-   "bytes": 8222514,
+   "rows": 9591,
+   "bytes": 8464386,
    "tier": 1,
    "shards": [
-    "shards/croatia.4d3d6bdc8555cd69501b7c1bc25e636eddf98f3530fac2624d8cf4c883de5a76.json"
+    "shards/croatia.872c7292c853c4e2fbf7705190635ba8fecd09fc7d22af0c2f11522c17b6f01d.json"
    ]
   },
   "Philippines": {
@@ -516,11 +516,11 @@
  },
  "shards": [
   {
-   "path": "shards/usa.97c910cc8441e37cb497b59d7035279f3f6d4f680c6e29d2914d0682b0f94a64.json",
+   "path": "shards/usa.bc423371402f3efbe14bc4155a733bd9d52054fcf9a2f45b0ec3b5d739be15ff.json",
    "cf": "USA",
    "slug": "usa",
    "rows": 21317,
-   "bytes": 18099700,
+   "bytes": 18099697,
    "tier": 1
   },
   {
@@ -540,11 +540,11 @@
    "tier": 1
   },
   {
-   "path": "shards/croatia.4d3d6bdc8555cd69501b7c1bc25e636eddf98f3530fac2624d8cf4c883de5a76.json",
+   "path": "shards/croatia.872c7292c853c4e2fbf7705190635ba8fecd09fc7d22af0c2f11522c17b6f01d.json",
    "cf": "Croatia",
    "slug": "croatia",
-   "rows": 9280,
-   "bytes": 8222514,
+   "rows": 9591,
+   "bytes": 8464386,
    "tier": 1
   },
   {
