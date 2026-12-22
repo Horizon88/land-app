@@ -3720,6 +3720,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function connectSync(cfgObj, room, partner){
     if(typeof firebase==='undefined'){ setSyncStatus('Firebase failed to load (network blocked). Sync unavailable here.','#ff8080'); return false; }
     try{
+      if(snowNotesRef) try{ snowNotesRef.off(); }catch(e){}
+      if(window.SnowReconMap) SnowReconMap.disconnectSync();
       if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(cfgObj);
       const db=firebase.database();
       syncRef=db.ref('rooms/'+room+'/deals');
@@ -3743,17 +3745,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           applyRemotePicks(rp);
           pickRef.on('value', s=>applyRemotePicks(s.val()||{}));
         }).catch(()=>{});
-        snowNotesRef = db.ref('rooms/'+room+'/snowNotes');
+        if(snowNotesRef) try{ snowNotesRef.off(); }catch(e){}
+        snowNotesRef = db.ref('rooms/'+room+'/snowMapNotes');
         if(window.SnowReconMap){
-          SnowReconMap.setSync((id, rec)=>{
-            if(snowNotesRef && id) snowNotesRef.child(id).set({note:rec.note||'', pins:rec.pins||[], ts:rec.ts||Date.now()}).catch(()=>{});
-          });
-          snowNotesRef.once('value').then(ns=>{
-            const remote=ns.val()||{};
-            const local=SnowReconMap.loadNotes();
-            Object.keys(local).forEach(id=>{ if(!(id in remote) && local[id]) snowNotesRef.child(id).set({note:local[id].note||'', pins:local[id].pins||[], ts:local[id].ts||Date.now()}).catch(()=>{}); });
-            SnowReconMap.applyRemote(remote);
-            snowNotesRef.on('value', s=>SnowReconMap.applyRemote(s.val()||{}));
+          SnowReconMap.attachSync({
+            db: cfgObj.databaseURL || '',
+            room: room,
+            read: ()=>snowNotesRef.once('value').then(s=>s.val()||{}),
+            write: (id, rec)=>snowNotesRef.child(id).set(rec),
+            listen: cb=>{ snowNotesRef.on('value', s=>cb(s.val()||{})); return ()=>{ try{ snowNotesRef.off(); }catch(e){} }; },
+            onError: msg=>setSyncStatus(msg,'#ff8080')
           }).catch(()=>{});
         }
         updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — deals, archives, picks and plot notes sync with '+(partner||'Siri')+'.','#7ce38b');
@@ -3764,7 +3765,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return true;
     }catch(e){ setSyncStatus('Bad config: '+(e&&e.message||e),'#ff8080'); return false; }
   }
-  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); if(snowNotesRef) snowNotesRef.off(); }catch(e){} syncRef=null; archRef=null; pickRef=null; snowNotesRef=null; if(window.SnowReconMap) SnowReconMap.setSync(null); localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
+  function disconnectSync(){ try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); if(snowNotesRef) snowNotesRef.off(); }catch(e){} syncRef=null; archRef=null; pickRef=null; snowNotesRef=null; if(window.SnowReconMap) SnowReconMap.disconnectSync(); localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
   document.getElementById('syncChip').onclick=()=>{
     document.getElementById('syncConfig').value = localStorage.getItem('fb_config')||'';
     document.getElementById('syncRoom').value = localStorage.getItem('fb_room')||'';
@@ -4881,6 +4882,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(viewMap) viewMap.onclick=()=>{ saveSnowView('map'); drawTriage(); };
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
     if(snowView!=='slides'){
+      SnowReconMap.bindNotes(r);
       SnowReconMap.mount(r).catch(()=>{});
     }
     const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };

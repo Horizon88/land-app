@@ -1,7 +1,11 @@
 /* Interactive Leaflet map for SnowRecon Plot Swipe cards.
    Relative fetches only, so GitHub Pages and rawcdn.githack both work. */
 (function (global) {
-  const NOTES_KEY = 'snowrecon_notes_v1';
+  const NOTES_KEY = 'snowrecon_map_notes_v1';
+  const ROOMS_KEY = 'snowrecon_map_notes_by_room_v1';
+  const PENDING_KEY = 'snowrecon_map_notes_pending_v1';
+  const LEGACY_KEY = 'snowrecon_notes_v1';
+  const LOCAL_SCOPE = 'local';
   const ESRI_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const GSI_PHOTO = 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg';
   const GSI_STD = 'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png';
@@ -16,21 +20,129 @@
   let plotLayer = null, neighborLayer = null, pinLayer = null, slopeLayer = null;
   let baseLayer = null, fittedZoom = 14, japan = false;
   let notesCache = null;
-  let syncPush = null;
+  let activeScope = LOCAL_SCOPE;
+  let lastRoomScope = '';
+  let pendingCache = null;
+  let noteTimer = null, noteDraft = null;
+  let syncGen = 0, syncWrite = null, syncListenOff = null, syncError = '';
+  let openPinDraft = null; // {plotId, pinId, text}
+  let popupDelegateBound = false;
 
+  function roomScope(db, room) {
+    if (!db || !room) return LOCAL_SCOPE;
+    return String(db) + '\n' + String(room);
+  }
+  function readJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+  function roomsStore() { return readJSON(ROOMS_KEY, {}); }
+  function pendingStore() {
+    if (!pendingCache) pendingCache = readJSON(PENDING_KEY, {});
+    return pendingCache;
+  }
+  function savePending() { writeJSON(PENDING_KEY, pendingStore()); }
+  function pendingFor(scope) {
+    const all = pendingStore();
+    if (!all[scope]) all[scope] = {};
+    return all[scope];
+  }
+  function markPending(id, patch) {
+    if (!id) return;
+    const bucket = pendingFor(activeScope);
+    const cur = bucket[id] || { note: false, pins: false, deleted: {} };
+    if (patch.note) cur.note = true;
+    if (patch.pins) cur.pins = true;
+    if (patch.deleted) {
+      cur.deleted = cur.deleted || {};
+      Object.keys(patch.deleted).forEach(pid => { cur.deleted[pid] = patch.deleted[pid]; });
+    }
+    bucket[id] = cur;
+    savePending();
+  }
+  function clearPending(id, scope) {
+    const bucket = pendingFor(scope || activeScope);
+    delete bucket[id];
+    savePending();
+  }
+
+  function isMapPin(p) {
+    return !!(p && Number.isFinite(+p.lat) && Number.isFinite(+p.lon));
+  }
+  function cleanPin(p, n) {
+    if (!isMapPin(p)) return null;
+    return {
+      id: (typeof p.id === 'string' && p.id) ? p.id : ('p' + n),
+      n: p.n || n,
+      lat: +(+p.lat).toFixed(6),
+      lon: +(+p.lon).toFixed(6),
+      text: typeof p.text === 'string' ? p.text : '',
+      ts: p.ts || 0
+    };
+  }
+  function cleanRecord(v) {
+    const pins = [];
+    (v && Array.isArray(v.pins) ? v.pins : []).forEach((p, i) => {
+      const c = cleanPin(p, i + 1);
+      if (c) pins.push(c);
+    });
+    return { note: (v && typeof v.note === 'string') ? v.note : '', pins, ts: (v && v.ts) || 0 };
+  }
+  function migrateLegacy() {
+    const legacy = readJSON(LEGACY_KEY, null);
+    if (!legacy || typeof legacy !== 'object') return;
+    const local = readJSON(NOTES_KEY, {});
+    let changed = false;
+    Object.keys(legacy).forEach(id => {
+      const rec = legacy[id];
+      if (!rec || typeof rec !== 'object') return;
+      const mapPins = (Array.isArray(rec.pins) ? rec.pins : []).filter(isMapPin);
+      const slidePins = (Array.isArray(rec.pins) ? rec.pins : []).some(p => p && typeof p.slideIndex === 'number');
+      if (!mapPins.length && !(rec.note && !slidePins)) return;
+      if (local[id]) return;
+      local[id] = cleanRecord({ note: rec.note || '', pins: mapPins, ts: rec.ts || 0 });
+      changed = true;
+    });
+    if (changed) writeJSON(NOTES_KEY, local);
+  }
+  migrateLegacy();
+
+  function loadBucket(scope) {
+    if (scope === LOCAL_SCOPE) return readJSON(NOTES_KEY, {});
+    const rooms = roomsStore();
+    return rooms[scope] ? JSON.parse(JSON.stringify(rooms[scope])) : {};
+  }
+  function saveBucket(scope, bucket) {
+    if (scope === LOCAL_SCOPE) writeJSON(NOTES_KEY, bucket);
+    const rooms = roomsStore();
+    if (scope !== LOCAL_SCOPE) {
+      rooms[scope] = bucket;
+      writeJSON(ROOMS_KEY, rooms);
+    } else {
+      writeJSON(NOTES_KEY, bucket);
+    }
+  }
   function loadNotes() {
     if (notesCache) return notesCache;
-    try { notesCache = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}') || {}; }
-    catch (e) { notesCache = {}; }
+    notesCache = loadBucket(activeScope);
+    Object.keys(notesCache).forEach(id => { notesCache[id] = cleanRecord(notesCache[id]); });
     return notesCache;
   }
   function saveNotes() {
-    try { localStorage.setItem(NOTES_KEY, JSON.stringify(loadNotes())); } catch (e) {}
+    saveBucket(activeScope, loadNotes());
   }
-  function plotRecord(id) {
+  function plotRecord(id, create) {
     const all = loadNotes();
-    if (!all[id]) all[id] = { note: '', pins: [], ts: 0 };
+    if (!all[id]) {
+      if (!create) return { note: '', pins: [], ts: 0 };
+      all[id] = { note: '', pins: [], ts: 0 };
+    }
     if (!Array.isArray(all[id].pins)) all[id].pins = [];
+    all[id].pins = all[id].pins.map((p, i) => cleanPin(p, i + 1)).filter(Boolean);
     return all[id];
   }
   function plotId(row) {
@@ -39,16 +151,112 @@
   function badge(id) {
     const rec = loadNotes()[id];
     if (!rec) return { pins: 0, note: false, total: 0 };
-    const pins = (rec.pins || []).length;
+    const pins = (rec.pins || []).filter(isMapPin).length;
     const note = !!(rec.note && String(rec.note).trim());
     return { pins, note, total: pins + (note ? 1 : 0) };
   }
-  function touch(id) {
-    const rec = plotRecord(id);
+  function payloadOf(rec) {
+    return { note: rec.note || '', pins: (rec.pins || []).filter(isMapPin), ts: rec.ts || Date.now() };
+  }
+  function touch(id, patch) {
+    const rec = plotRecord(id, true);
     rec.ts = Date.now();
     saveNotes();
-    if (syncPush) try { syncPush(id, rec); } catch (e) {}
+    markPending(id, patch || { note: true, pins: true });
+    pushRecord(id, rec);
     return rec;
+  }
+  function pushRecord(id, rec) {
+    if (!syncWrite || !id) return;
+    const gen = syncGen;
+    Promise.resolve()
+      .then(() => syncWrite(id, payloadOf(rec)))
+      .then(() => { if (gen === syncGen) clearPending(id, activeScope); })
+      .catch(err => {
+        if (gen !== syncGen) return;
+        syncError = 'Plot notes could not be saved to the Sync room. They are still on this phone.';
+        if (typeof global.__snowSyncError === 'function') global.__snowSyncError(syncError, err);
+      });
+  }
+
+  function flushNotes() {
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+    if (!noteDraft) return;
+    const draft = noteDraft;
+    noteDraft = null;
+    const prevScope = activeScope;
+    const prevCache = notesCache;
+    if (draft.scope !== activeScope) {
+      activeScope = draft.scope;
+      notesCache = loadBucket(activeScope);
+    }
+    const rec = plotRecord(draft.id, true);
+    if (rec.note !== draft.value) {
+      rec.note = draft.value;
+      rec.ts = Date.now();
+      saveNotes();
+      markPending(draft.id, { note: true });
+      if (draft.scope === prevScope) pushRecord(draft.id, rec);
+    }
+    if (draft.scope !== prevScope) {
+      activeScope = prevScope;
+      notesCache = prevCache;
+    } else {
+      refreshBadge();
+    }
+  }
+
+  function switchScope(next) {
+    flushNotes();
+    saveNotes();
+    activeScope = next || LOCAL_SCOPE;
+    notesCache = loadBucket(activeScope);
+    Object.keys(notesCache).forEach(id => { notesCache[id] = cleanRecord(notesCache[id]); });
+    saveNotes();
+    refreshBadge();
+    const notes = global.document && document.getElementById('snowNotes');
+    if (notes && currentId) notes.value = plotRecord(currentId).note || '';
+  }
+
+  function mergeRecords(local, remote, pend) {
+    const loc = cleanRecord(local || {});
+    const rem = cleanRecord(remote || {});
+    const deleted = (pend && pend.deleted) || {};
+    const byId = {};
+    rem.pins.forEach(p => { if (!deleted[p.id]) byId[p.id] = p; });
+    loc.pins.forEach(p => {
+      if (deleted[p.id]) return;
+      if (!byId[p.id] || (pend && pend.pins) || (p.ts || 0) >= (byId[p.id].ts || 0)) byId[p.id] = p;
+    });
+    const pins = Object.keys(byId).map(k => byId[k]).sort((a, b) => (a.n || 0) - (b.n || 0));
+    pins.forEach((p, i) => { p.n = i + 1; });
+    let note = rem.note;
+    if (pend && pend.note) note = loc.note;
+    else if ((loc.ts || 0) > (rem.ts || 0)) note = loc.note;
+    return { note: note || '', pins, ts: Math.max(loc.ts || 0, rem.ts || 0) };
+  }
+
+  function reconcileRemote(remote, scope) {
+    if (scope && scope !== activeScope) return [];
+    const all = loadNotes();
+    const pendBucket = pendingFor(activeScope);
+    const writes = [];
+    const ids = new Set([].concat(Object.keys(all), Object.keys(remote || {}), Object.keys(pendBucket)));
+    ids.forEach(id => {
+      if (!id || id === 'null') return;
+      const pend = pendBucket[id];
+      const merged = mergeRecords(all[id], remote && remote[id], pend);
+      all[id] = merged;
+      const remoteRec = remote && remote[id] ? cleanRecord(remote[id]) : null;
+      const differs = !remoteRec
+        || remoteRec.note !== merged.note
+        || JSON.stringify(remoteRec.pins) !== JSON.stringify(merged.pins);
+      if (pend || ((all[id] && differs && (merged.note || merged.pins.length)))) {
+        if (differs) writes.push({ id, rec: merged });
+      }
+    });
+    saveNotes();
+    return writes;
   }
 
   function walkCoords(coords, fn) {
@@ -114,15 +322,20 @@
       L.tileLayer(USGS_HILL, { attribution: 'USGS hillshade', maxZoom: 16, opacity: 0.35 })
     ]);
   }
+  function bringFront(layer) {
+    if (!layer) return;
+    if (typeof layer.bringToFront === 'function') { layer.bringToFront(); return; }
+    if (typeof layer.eachLayer === 'function') layer.eachLayer(bringFront);
+  }
 
   function setBase(kind) {
     if (!map) return;
     if (baseLayer) map.removeLayer(baseLayer);
     baseLayer = kind === 'topo' ? topoLayer(japan) : satelliteLayer(japan);
     baseLayer.addTo(map);
-    if (slopeLayer && map.hasLayer(slopeLayer)) slopeLayer.bringToFront();
-    if (neighborLayer) neighborLayer.bringToFront();
-    if (plotLayer) plotLayer.bringToFront();
+    if (slopeLayer && map.hasLayer(slopeLayer)) bringFront(slopeLayer);
+    if (neighborLayer) bringFront(neighborLayer);
+    if (plotLayer) bringFront(plotLayer);
     const satBtn = document.getElementById('snowSat');
     const topoBtn = document.getElementById('snowTopo');
     if (satBtn) satBtn.classList.toggle('on', kind !== 'topo');
@@ -141,73 +354,123 @@
 
   function pinPopupHtml(pin, editing) {
     const text = (pin.text || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const draft = (openPinDraft && openPinDraft.pinId === pin.id) ? openPinDraft.text : text;
     if (editing || !pin.text) {
-      return '<div class="snow-pin-pop"><div class="snow-pin-n">Pin ' + pin.n + '</div>' +
-        '<textarea class="snow-pin-input" rows="3" placeholder="Comment on this spot">' + text + '</textarea>' +
+      return '<div class="snow-pin-pop" data-pin-id="' + pin.id + '"><div class="snow-pin-n">Pin ' + pin.n + '</div>' +
+        '<textarea class="snow-pin-input" rows="3" placeholder="Comment on this spot">' + draft + '</textarea>' +
         '<div class="snow-pin-btns"><button type="button" class="btn snow-pin-save">Save</button>' +
         '<button type="button" class="btn snow-pin-del">Delete</button></div></div>';
     }
-    return '<div class="snow-pin-pop"><div class="snow-pin-n">Pin ' + pin.n + '</div>' +
+    return '<div class="snow-pin-pop" data-pin-id="' + pin.id + '"><div class="snow-pin-n">Pin ' + pin.n + '</div>' +
       '<div class="snow-pin-text">' + text + '</div>' +
       '<div class="snow-pin-btns"><button type="button" class="btn snow-pin-edit">Edit</button>' +
       '<button type="button" class="btn snow-pin-del">Delete</button></div></div>';
   }
 
+  function findPinMarker(pinId) {
+    let found = null;
+    if (!pinLayer) return null;
+    pinLayer.eachLayer(m => {
+      if (m._snowPinId === pinId) found = m;
+    });
+    return found;
+  }
+  function currentPin(pinId) {
+    return (plotRecord(currentId).pins || []).find(p => p.id === pinId) || null;
+  }
+
+  function bindPopupDelegate() {
+    if (popupDelegateBound || !global.document) return;
+    popupDelegateBound = true;
+    document.addEventListener('click', ev => {
+      const btn = ev.target && ev.target.closest && ev.target.closest('.snow-pin-save, .snow-pin-edit, .snow-pin-del');
+      if (!btn) return;
+      const pop = btn.closest('.snow-pin-pop');
+      if (!pop) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const pinId = pop.getAttribute('data-pin-id');
+      const marker = findPinMarker(pinId);
+      const pin = currentPin(pinId);
+      if (!pin || !currentId) return;
+      if (btn.classList.contains('snow-pin-save')) {
+        const input = pop.querySelector('.snow-pin-input');
+        pin.text = (input && input.value || '').trim();
+        pin.ts = Date.now();
+        openPinDraft = null;
+        touch(currentId, { pins: true });
+        if (marker) {
+          marker.setPopupContent(pinPopupHtml(pin, false));
+          marker.openPopup();
+        }
+        refreshBadge();
+      } else if (btn.classList.contains('snow-pin-edit')) {
+        openPinDraft = { plotId: currentId, pinId: pin.id, text: pin.text || '' };
+        if (marker) {
+          marker.setPopupContent(pinPopupHtml(pin, true));
+          marker.openPopup();
+        }
+      } else if (btn.classList.contains('snow-pin-del')) {
+        const rec = plotRecord(currentId, true);
+        rec.pins = rec.pins.filter(x => x.id !== pin.id);
+        rec.pins.forEach((p, i) => { p.n = i + 1; });
+        openPinDraft = null;
+        touch(currentId, { pins: true, deleted: { [pin.id]: Date.now() } });
+        drawPins(true);
+        refreshBadge();
+      }
+    }, true);
+    document.addEventListener('input', ev => {
+      const input = ev.target;
+      if (!input || !input.classList || !input.classList.contains('snow-pin-input')) return;
+      const pop = input.closest('.snow-pin-pop');
+      if (!pop || !currentId) return;
+      openPinDraft = { plotId: currentId, pinId: pop.getAttribute('data-pin-id'), text: input.value };
+    }, true);
+  }
+
   function bindPinPopup(marker, pin) {
-    marker.bindPopup(pinPopupHtml(pin, !pin.text), { closeOnClick: false, autoPan: true, maxWidth: 260 });
+    const editing = !!(openPinDraft && openPinDraft.plotId === currentId && openPinDraft.pinId === pin.id);
+    marker.bindPopup(pinPopupHtml(pin, editing || !pin.text), { closeOnClick: false, autoPan: true, maxWidth: 260 });
     marker.on('popupopen', () => {
       const pop = marker.getPopup();
       const root = pop && pop.getElement();
-      if (!root) return;
-      const saveBtn = root.querySelector('.snow-pin-save');
-      const editBtn = root.querySelector('.snow-pin-edit');
-      const delBtn = root.querySelector('.snow-pin-del');
-      const input = root.querySelector('.snow-pin-input');
+      const input = root && root.querySelector('.snow-pin-input');
       if (input) setTimeout(() => input.focus(), 30);
-      if (saveBtn) saveBtn.onclick = ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        const rec = plotRecord(currentId);
-        const p = rec.pins.find(x => x.id === pin.id);
-        if (p) p.text = (input && input.value || '').trim();
-        touch(currentId);
-        marker.setPopupContent(pinPopupHtml(p || pin, false));
-        marker.openPopup();
-        refreshBadge();
-      };
-      if (editBtn) editBtn.onclick = ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        marker.setPopupContent(pinPopupHtml(pin, true));
-        marker.openPopup();
-      };
-      if (delBtn) delBtn.onclick = ev => {
-        ev.preventDefault(); ev.stopPropagation();
-        const rec = plotRecord(currentId);
-        rec.pins = rec.pins.filter(x => x.id !== pin.id);
-        rec.pins.forEach((p, i) => { p.n = i + 1; });
-        touch(currentId);
-        drawPins();
-        refreshBadge();
-      };
     });
   }
 
-  function drawPins() {
+  function pinSignature(pins) {
+    return (pins || []).filter(isMapPin).map(p => [p.id, p.n, p.lat, p.lon, p.text || ''].join(':')).join('|');
+  }
+
+  function drawPins(force) {
     if (!map) return;
+    const rec = plotRecord(currentId);
+    const sig = pinSignature(rec.pins);
+    if (!force && pinLayer && pinLayer._snowSig === sig) return;
+    const keepDraft = openPinDraft && openPinDraft.plotId === currentId ? Object.assign({}, openPinDraft) : null;
     if (pinLayer) { map.removeLayer(pinLayer); pinLayer = null; }
     pinLayer = L.featureGroup().addTo(map);
-    const rec = plotRecord(currentId);
+    pinLayer._snowSig = sig;
     pinSeq = 1;
-    rec.pins.forEach(pin => {
+    rec.pins.filter(isMapPin).forEach(pin => {
       pin.n = pin.n || pinSeq;
       pinSeq = Math.max(pinSeq, pin.n + 1);
       const m = L.marker([pin.lat, pin.lon], { icon: numberedIcon(pin.n), keyboard: true, riseOnHover: true });
+      m._snowPinId = pin.id;
       bindPinPopup(m, pin);
       pinLayer.addLayer(m);
     });
+    if (keepDraft) {
+      openPinDraft = keepDraft;
+      const marker = findPinMarker(keepDraft.pinId);
+      if (marker) marker.openPopup();
+    }
   }
 
   function refreshBadge() {
-    const el = document.getElementById('snowNoteBadge');
+    const el = global.document && document.getElementById('snowNoteBadge');
     if (!el || !currentId) return;
     const b = badge(currentId);
     el.hidden = !b.total;
@@ -238,7 +501,7 @@
 
   function setPinMode(on) {
     pinMode = !!on;
-    const btn = document.getElementById('snowPinBtn');
+    const btn = global.document && document.getElementById('snowPinBtn');
     if (btn) {
       btn.classList.toggle('on', pinMode);
       btn.setAttribute('aria-pressed', pinMode ? 'true' : 'false');
@@ -248,7 +511,8 @@
   }
 
   function dropPin(latlng) {
-    const rec = plotRecord(currentId);
+    if (!currentId) return;
+    const rec = plotRecord(currentId, true);
     const pin = {
       id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       n: rec.pins.length + 1,
@@ -258,12 +522,12 @@
       ts: Date.now()
     };
     rec.pins.push(pin);
-    touch(currentId);
-    drawPins();
+    openPinDraft = { plotId: currentId, pinId: pin.id, text: '' };
+    touch(currentId, { pins: true });
+    drawPins(true);
     refreshBadge();
     pinLayer.eachLayer(m => {
-      const ll = m.getLatLng();
-      if (Math.abs(ll.lat - pin.lat) < 1e-9 && Math.abs(ll.lng - pin.lon) < 1e-9) m.openPopup();
+      if (m._snowPinId === pin.id) m.openPopup();
     });
     setPinMode(false);
   }
@@ -319,6 +583,26 @@
     }
   }
 
+  function bindNotes(row) {
+    const id = typeof row === 'string' ? row : plotId(row);
+    if (!id) return;
+    if (currentId && currentId !== id) flushNotes();
+    currentId = id;
+    const notes = document.getElementById('snowNotes');
+    const exp = document.getElementById('snowExport');
+    if (notes) {
+      if (document.activeElement !== notes) notes.value = plotRecord(id).note || '';
+      notes.oninput = () => {
+        noteDraft = { id: id, scope: activeScope, value: notes.value };
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(flushNotes, 200);
+      };
+      notes.onblur = () => flushNotes();
+    }
+    if (exp) exp.onclick = () => exportNotes(exp);
+    refreshBadge();
+  }
+
   function bindToolbar() {
     const sat = document.getElementById('snowSat');
     const topo = document.getElementById('snowTopo');
@@ -327,15 +611,13 @@
     const region = document.getElementById('snowRegion');
     const full = document.getElementById('snowFullMap');
     const pinBtn = document.getElementById('snowPinBtn');
-    const notes = document.getElementById('snowNotes');
-    const exp = document.getElementById('snowExport');
     if (sat) sat.onclick = () => setBase('sat');
     if (topo) topo.onclick = () => setBase('topo');
     if (slope) slope.onclick = () => {
       if (!map) return;
       if (!slopeLayer) slopeLayer = makeSlope(japan);
       if (map.hasLayer(slopeLayer)) { map.removeLayer(slopeLayer); slope.classList.remove('on'); }
-      else { slopeLayer.addTo(map); slope.classList.add('on'); }
+      else { slopeLayer.addTo(map); slope.classList.add('on'); bringFront(slopeLayer); }
     };
     if (fit) fit.onclick = fitPlot;
     if (region) region.onclick = fitRegion;
@@ -347,26 +629,16 @@
       setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 60);
     };
     if (pinBtn) pinBtn.onclick = () => setPinMode(!pinMode);
-    if (notes) {
-      notes.value = plotRecord(currentId).note || '';
-      let t = null;
-      notes.oninput = () => {
-        clearTimeout(t);
-        t = setTimeout(() => {
-          plotRecord(currentId).note = notes.value;
-          touch(currentId);
-          refreshBadge();
-        }, 200);
-      };
-    }
-    if (exp) exp.onclick = () => exportNotes(exp);
+    bindNotes(currentId);
     setPinMode(false);
     refreshBadge();
   }
 
   function exportNotes(btn) {
+    flushNotes();
     const payload = {
       exported_at: new Date().toISOString(),
+      scope: activeScope,
       plots: loadNotes()
     };
     const text = JSON.stringify(payload, null, 2);
@@ -382,24 +654,34 @@
     ta.remove();
   }
 
-  function unmount() {
+  function unmountMap() {
     setPinMode(false);
     if (map) {
       try { map.remove(); } catch (e) {}
     }
     map = null; plotLayer = null; neighborLayer = null; pinLayer = null;
-    slopeLayer = null; baseLayer = null; currentId = null;
-    const wrap = document.getElementById('snowMapStage') || document.getElementById('snowMapWrap');
+    slopeLayer = null; baseLayer = null;
+    const wrap = global.document && (document.getElementById('snowMapStage') || document.getElementById('snowMapWrap'));
     if (wrap) wrap.classList.remove('full');
   }
 
+  function unmount() {
+    flushNotes();
+    unmountMap();
+    currentId = null;
+    openPinDraft = null;
+  }
+
   async function mount(row) {
-    unmount();
+    flushNotes();
+    unmountMap();
     const el = document.getElementById('snowMap');
     if (!el || !row) return;
-    currentId = plotId(row);
+    bindNotes(row);
     japan = row.cf === 'Japan' || (row.lat != null && row.lat > 20 && row.lon > 120 && row.lon < 150);
+    bindPopupDelegate();
     await load();
+    if (!document.getElementById('snowMap')) return;
     map = L.map(el, {
       zoomControl: true,
       scrollWheelZoom: true,
@@ -412,7 +694,7 @@
     setBase('sat');
     addNeighbors(row);
     addCurrentPlot(row);
-    drawPins();
+    drawPins(true);
     fitPlot();
     map.on('click', e => {
       if (!pinMode) return;
@@ -422,33 +704,103 @@
     setTimeout(() => { try { map.invalidateSize(); fitPlot(); } catch (e) {} }, 80);
   }
 
-  function applyRemote(remote) {
-    if (!remote || typeof remote !== 'object') return;
-    const all = loadNotes();
-    Object.keys(remote).forEach(id => {
-      const v = remote[id];
-      if (!v) return;
-      const local = all[id];
-      if (!local || (v.ts || 0) >= (local.ts || 0)) {
-        all[id] = { note: v.note || '', pins: Array.isArray(v.pins) ? v.pins : [], ts: v.ts || 0 };
-      }
-    });
-    saveNotes();
+  function applyRemote(remote, gen) {
+    if (gen != null && gen !== syncGen) return;
+    if (!remote || typeof remote !== 'object') remote = {};
+    const writes = reconcileRemote(remote, activeScope);
+    writes.forEach(w => pushRecord(w.id, w.rec));
     if (map && currentId) {
       const notes = document.getElementById('snowNotes');
-      if (notes && document.activeElement !== notes) notes.value = plotRecord(currentId).note || '';
-      drawPins();
+      if (notes && document.activeElement !== notes && !(noteDraft && noteDraft.id === currentId)) {
+        notes.value = plotRecord(currentId).note || '';
+      }
+      drawPins(false);
       refreshBadge();
     }
   }
 
-  function setSync(pushFn) { syncPush = pushFn; }
+  function detachSync() {
+    syncGen += 1;
+    if (syncListenOff) { try { syncListenOff(); } catch (e) {} }
+    syncListenOff = null;
+    syncWrite = null;
+  }
+
+  function attachSync(opts) {
+    detachSync();
+    const gen = syncGen;
+    const db = opts && opts.db;
+    const room = opts && opts.room;
+    const next = roomScope(db, room);
+    if (activeScope === LOCAL_SCOPE) {
+      // First room adopts unsynced local notes; later rooms start from their own bucket.
+      const local = loadBucket(LOCAL_SCOPE);
+      switchScope(next);
+      if (!Object.keys(loadNotes()).length && Object.keys(local).length) {
+        notesCache = JSON.parse(JSON.stringify(local));
+        saveNotes();
+        Object.keys(notesCache).forEach(id => markPending(id, { note: true, pins: true }));
+      }
+    } else {
+      switchScope(next);
+    }
+    lastRoomScope = next;
+    syncWrite = opts.write;
+    syncError = '';
+    return Promise.resolve()
+      .then(() => opts.read())
+      .then(remote => {
+        if (gen !== syncGen) return;
+        applyRemote(remote || {}, gen);
+        if (opts.listen) {
+          syncListenOff = opts.listen(val => { if (gen === syncGen) applyRemote(val || {}, gen); });
+        }
+      })
+      .catch(err => {
+        if (gen !== syncGen) return;
+        syncError = 'Plot notes could not be read from the Sync room. Note writes are paused.';
+        syncWrite = null;
+        if (opts.onError) opts.onError(syncError, err);
+        throw err;
+      });
+  }
+
+  function disconnectSync() {
+    flushNotes();
+    detachSync();
+    // Keep showing the last room bucket so a reconnect can flush pending edits,
+    // but stop writing until a room is attached again.
+    if (lastRoomScope) {
+      saveNotes();
+    }
+  }
+
+  function setSync(pushFn) {
+    syncWrite = pushFn;
+  }
 
   function exportObject() {
-    return { exported_at: new Date().toISOString(), plots: loadNotes() };
+    flushNotes();
+    return { exported_at: new Date().toISOString(), scope: activeScope, plots: loadNotes() };
+  }
+
+  function resetForTests() {
+    flushNotes();
+    notesCache = null;
+    pendingCache = null;
+    activeScope = LOCAL_SCOPE;
+    lastRoomScope = '';
+    currentId = null;
+    noteDraft = null;
+    openPinDraft = null;
+    syncWrite = null;
+    syncGen = 0;
   }
 
   global.SnowReconMap = {
-    load, mount, unmount, plotId, badge, loadNotes, applyRemote, setSync, exportObject, NOTES_KEY
+    load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote, setSync,
+    exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
+    switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
+    getScope: () => activeScope, getSyncError: () => syncError, isMapPin
   };
-})(window);
+})(typeof window !== 'undefined' ? window : global);

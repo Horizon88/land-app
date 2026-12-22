@@ -47,8 +47,10 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
   Rankoshi is `#snowrecon-rankoshi`, Furano is `#snowrecon-furano`. Cards open on a live
   Leaflet map (`docs/snowrecon_map.js`, polygons in `docs/snowrecon_plots.geojson`);
-  Slides keeps the photo carousel. Comment pins and per-plot notes live in localStorage
-  (`snowrecon_notes_v1`) and ride the Sync room under `/snowNotes`.
+  Slides keeps the photo carousel. Map comment pins and per-plot notes live in
+  localStorage (`snowrecon_map_notes_v1`, scoped by Sync database and room) and ride
+  the Sync room under `/snowMapNotes`. Slide-pin notes from the other Plot Swipe notes
+  format stay on their own key and path.
   Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.

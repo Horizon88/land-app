@@ -162,13 +162,17 @@ def scan_mt_parcels(path, parcels):
         props = ft.get("properties") or {}
         if pii_hits(props):
             raise SystemExit(f"PII keys in {path}: {pii_hits(props)}")
-        name = props.get("name") or props.get("code") or "parcel"
-        # name is a public parcel number, never an owner.
+        # Listing names can contain street addresses. Publish the cadastral
+        # parcel id, or the listing code when no parcel id is present.
+        parcel = str(props.get("parcel") or "").strip()
+        code = str(props.get("code") or "").strip()
+        label = parcel or code or "parcel"
         add_parcel(parcels, ft.get("geometry"), {
-            "id": props.get("code") or "",
-            "label": name,
+            "id": code,
+            "label": label,
             "kind": "mt-parcel",
-            "code": props.get("code") or "",
+            "code": code,
+            "parcel": parcel,
         })
 
 
@@ -191,9 +195,31 @@ def scan_jp_parcels(path, parcels):
 
 def write_fc(path, features):
     fc = {"type": "FeatureCollection", "features": features}
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(fc, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
     print(f"wrote {path}  features={len(features)}  bytes={os.path.getsize(path)}")
+
+
+def listing_ids():
+    ids = set()
+    shards = os.path.join(DOCS, "shards")
+    if not os.path.isdir(shards):
+        return ids
+    for name in os.listdir(shards):
+        if not name.endswith(".json") or name == "manifest.json":
+            continue
+        try:
+            rows = load(os.path.join(shards, name))
+        except Exception:
+            continue
+        if not isinstance(rows, list):
+            continue
+        for r in rows:
+            if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id"):
+                ids.add(r["snowrecon_id"])
+    return ids
 
 
 def resolve_scans(argv):
@@ -218,41 +244,29 @@ def main(argv):
     if missing:
         print("candidate scans not provided:", ", ".join(missing), file=sys.stderr)
         print("pass paths: snowrecon_polygons.py RN.geojson FN.geojson MP.geojson N44.geojson", file=sys.stderr)
-        # Still emit whatever outlines we have so original Japan + Montana work.
-    else:
-        scan_rankoshi(scans["rankoshi"], plots, parcels)
-        scan_furano(scans["furano"], plots, parcels)
-        scan_multiparcel(scans["multiparcel"], plots, parcels)
-        scan_north44(scans["north44"], plots, parcels)
+        print("existing docs/snowrecon_*.geojson left unchanged", file=sys.stderr)
+        return 1
+
+    scan_rankoshi(scans["rankoshi"], plots, parcels)
+    scan_furano(scans["furano"], plots, parcels)
+    scan_multiparcel(scans["multiparcel"], plots, parcels)
+    scan_north44(scans["north44"], plots, parcels)
 
     scan_jp_parcels(os.path.join(DOCS, "jp_parcels.geojson"), parcels)
     scan_mt_parcels(os.path.join(DOCS, "mt_parcels.geojson"), parcels)
 
-    write_fc(os.path.join(DOCS, "snowrecon_plots.geojson"), list(plots.values()))
-    write_fc(os.path.join(DOCS, "snowrecon_parcels.geojson"), parcels)
-
-    # Coverage check against committed listing ids when shards are present.
-    ids = set()
-    shards = os.path.join(DOCS, "shards")
-    if os.path.isdir(shards):
-        for name in os.listdir(shards):
-            if not name.endswith(".json") or name == "manifest.json":
-                continue
-            try:
-                rows = load(os.path.join(shards, name))
-            except Exception:
-                continue
-            if not isinstance(rows, list):
-                continue
-            for r in rows:
-                if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id"):
-                    ids.add(r["snowrecon_id"])
+    ids = listing_ids()
     if ids:
+        plots = {pid: ft for pid, ft in plots.items() if pid in ids}
         missing_ids = sorted(ids - set(plots))
         print(f"listing ids {len(ids)}  with polygon {len(ids) - len(missing_ids)}")
         if missing_ids:
             print("missing polygons:", ", ".join(missing_ids[:40]), ("…" if len(missing_ids) > 40 else ""))
+            print("existing docs/snowrecon_*.geojson left unchanged", file=sys.stderr)
             return 1
+
+    write_fc(os.path.join(DOCS, "snowrecon_plots.geojson"), list(plots.values()))
+    write_fc(os.path.join(DOCS, "snowrecon_parcels.geojson"), parcels)
     return 0
 
 
