@@ -55,7 +55,7 @@ PARISHES = {
 }
 TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
-SALE_LISTING = r"(?:(?:being )?(?:listed|offered|advertised) )?for sale"
+SALE_LISTING = r"(?:(?:being )?(?:listed|offered|advertised|put up) |up )?for sale"
 EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|in contract|reserved|pending|"
                      r"sale (?:agreed|completed|cancelled|canceled)|"
                      r"closed|subject to contract|withdrawn|off (?:the )?market|"
@@ -76,11 +76,19 @@ LOT_SIZE = rf"({NUMBER}\s*-?\s*(?:acres?|{SQUARE_UNITS}))(?!\w)"
 PARCEL = r"(?:lot|plot|parcel)"
 LOT_SUBJECT = rf"(?:{PARCEL}|land|site)"
 HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
-# Allow descriptions such as "this beautifully renovated villa" without
-# assigning a neighbouring property's sale to the listing.
-QUALIFIER = (r"(?!(?:neighbou?ring|adjacent|adjoining|nearby|next|other|another|"
-             r"across|beside|overlooks|near|of|and|with|in|on|the|an?)\b)\w+ ")
-SUBJECT = rf"\b(?:this|the) (?:{QUALIFIER}){{0,4}}(?:{HOME}|{LOT_SUBJECT}|listing)"
+# Status text has hyphens folded to spaces. Allow bedroom/bathroom lists,
+# but stop at a new subject, predicate or reference to another property.
+PROPERTY = rf"(?:{HOME}|{LOT_SUBJECT}|listing)"
+QUALIFIER = (rf"(?!(?:{PROPERTY}|neighbou?ring|adjacent|adjoining|nearby|next|other|another|"
+             r"across|beside|overlooks|near|of|and|with|in|on|the|an?|is|was|has)\b)\w+,? ")
+# "This second villa" identifies the listing. "The first villa" and
+# "the show home" commonly identify a different unit in the development.
+ORDINAL = r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th))"
+OTHER_UNIT = rf"(?:show|model|display|{ORDINAL}(?! (?:floor|storey|story|level)\b))"
+DETERMINER = rf"(?:this |the (?!(?:{QUALIFIER}){{0,7}}{OTHER_UNIT} ))"
+PLACE_WORD = rf"(?!(?:{PROPERTY}|is|was|has|and|but|which|that|sold|available)\b)(?:St\.|[\w'’]+)"
+LOCATION = rf"(?:,?(?: (?:located|situated))? (?:in|at|on|near) {PLACE_WORD}(?: {PLACE_WORD}){{0,5}},?)?"
+SUBJECT = rf"\b{DETERMINER}(?:{QUALIFIER}){{0,8}}{PROPERTY}{LOCATION}"
 RENTAL = r"(?:for|to) (?:(?:long|short) term )?(?:rent(?:al)?|lease)"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
 STATUS_LABEL = r"(?:(?:property|listing|sale) )?status\s*:\s*"
@@ -98,8 +106,10 @@ UNAVAILABLE = re.compile(
     rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?){STATUS_MODIFIER}"
     rf"(?:(?:(?:available|offered|listed) )?(?:only|exclusively) (?:available )?{RENTAL}|"
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not for sale)|"
+    r"""(?:listed|marked|shown|advertised|recorded)(?: as)? ["'“‘]?sold|"""
     rf"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of|to|pending completion|"
-    rf"and (?:no longer|not) (?:available|for sale|on the market))\b| on \d| \(?\s*(?:(?:on|in) )?{SALE_DATE})|"
+    rf"and (?:is )?(?:now )?(?:off (?:the )?market|(?:no longer|not) (?:available|for sale|on the market)))\b|"
+    rf" on \d| \(?\s*(?:(?:on|in) )?{SALE_DATE})|"
     r"(?:no longer|not) (?:currently )?"
     rf"(?:{SALE_LISTING}|available(?! {RENTAL})|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
@@ -111,16 +121,20 @@ PLANS = re.compile(rf"\bplans for {INDOOR_SIZE.pattern}", re.I)
 AREA_UNIT = re.compile(rf"(?<![a-z])(?:{SQUARE_UNITS}|acres?|ac|hectares?|ha|"
                        r"sq\.?\s*(?:yards?|yds?)|square yards?|yd[²2])(?![a-z0-9])", re.I)
 # Require a price cue so zoning density ("two homes per acre") is harmless.
-ASK_AMOUNT = (rf"(?:(?:USD?|BMD?|BBD|BDS)\s*)?\$?\s*{NUMBER}"
-              r"(?:\s*(?:million|k|m)\b)?(?:\s*(?:USD?|BMD|BBD|BDS)\b)?")
-PRICE_CUE = (rf"\bprice(?: (?:shown|listed|quoted|advertised))?(?: is)?(?:\s*:)?"
-             rf"(?: (?:of )?{ASK_AMOUNT}(?: is)?)?")
-PER_UNIT = r"(?:\s*(?:(?:on a )?per[\s-]+|/)\s*|\s+an?\s+)"
+ASK_CURRENCY = r"(?:USD?|BMD?|BBD|BDS)"
+ASK_AMOUNT = (rf"(?:{ASK_CURRENCY}\s*)?\$?\s*{NUMBER}"
+              rf"(?:\s*(?:million|k|m)\b)?(?:\s*{ASK_CURRENCY}\b)?")
+PRICE_CUE = (r"\b(?:price(?:(?: is)? (?:shown|listed|quoted|advertised|given))?(?: is)?|"
+             r"asking|priced|listed|offered)(?:\s*:)?"
+             rf"(?: (?:of |at )?{ASK_AMOUNT}(?: is)?)?")
+PER_UNIT = r"(?:\s*[(\[,:\-]?\s*(?:(?:on a )?per[\s-]+|/)\s*|\s+an?\s+)"
 UNIT_ASK = re.compile(
     rf"{PRICE_CUE}{PER_UNIT}{AREA_UNIT.pattern}|"
     rf"(?:\b(?:price(?: is)?|priced|asking)|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
     rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit)\b)", re.I)
-ONES = r"(?:one|two|three|four|five|six|seven|eight|nine)"
+CARDINALS = "one two three four five six seven eight nine".split()
+ONES = "(?:" + "|".join(CARDINALS) + ")"
+WRITTEN_AREA = re.compile(rf"\b{ONES}(?=[ -]+{AREA_UNIT.pattern})", re.I)
 WRITTEN_PERCENT = (rf"\b(?:{ONES}|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
                    rf"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ]{ONES})?) per\s*cent\b")
 FRACTION = (rf"(?:{WRITTEN_PERCENT}|\b(?:{ONES}[- ])?"
@@ -130,11 +144,14 @@ FRACTION = (rf"(?:{WRITTEN_PERCENT}|\b(?:{ONES}[- ])?"
             r"(?<![\w.])\d{1,2}(?:\.\d+)?\s*(?:%|per\s*cent\b))")
 # Allow short noun phrases like "this 4-acre residential lot" without
 # crossing a sentence or treating a percentage of the price as a share.
-OF_SUBJECT = (r"of (?:the |this |an? )?"
-              r"(?:(?!(?:price|deposit|payment|cost|value)\b)[\w-]+(?:\.\d+[\w-]*)? ){0,5}")
+SUBJECT_NOUN = (r"(?:the |this |an? )?"
+                r"(?:(?!(?:price|deposit|payment|cost|value)\b)[\w-]+(?:\.\d+[\w-]*)?,? ){0,5}")
+OF_SUBJECT = rf"of {SUBJECT_NOUN}"
 PORTION = rf"(?:{FRACTION}|\b(?:part|portion|section|share)) {OF_SUBJECT}"
-HOME_PORTION = rf"{PORTION}{HOME}\b"
-SALE_TERMS = rf"(?:(?:is|are|will be) )?{STATUS_MODIFIER}(?:being )?(?:for sale|sold|offered|available)\b"
+EQUITY = rf"{FRACTION}[\s-]+equity(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?\b"
+HOME_PORTION = rf"(?:{PORTION}{HOME}\b|{EQUITY})"
+SALE_TERMS = (rf"(?:(?:is|are|will be) )?{STATUS_MODIFIER}"
+              rf"(?:{SALE_LISTING}|(?:being )?(?:sold|offered|available|included in (?:this|the) sale))\b")
 SHARE_OFFER = re.compile(rf"(?:^|[.!?,;:] |\bonly ){FRACTION}[\s-]+{SALE_TERMS}|"
                          rf"\b(?:selling|offering|sale of) (?:only )?{FRACTION}(?=[.!?,;:]|$)", re.I)
 # Look for an offer or identification of the property, not a nearby resort.
@@ -148,7 +165,8 @@ FRACTIONAL_INTEREST = re.compile(
     r"(?:(?:equity|ownership|undivided)[\s-]+)?(?:ownership|interests?|shares?|stakes?)\b|"
     rf"\b(?:sale|price) (?:is )?for (?:an? )?{FRACTION}(?: [\w-]+){{0,3}} in (?:the |this |an? )?{HOME}\b|"
     rf"{FRACTION} (?:is|will be) (?:being )?sold\b|"
-    rf"\b(?:selling|offering|sale of|for sale:?|price (?:is )?for) (?:only )?{HOME_PORTION}(?! (?:price|cost|value)\b)|"
+    rf"\b(?:selling|offering|sale of|for sale:?|price (?:is )?for) (?:only )?{HOME_PORTION}"
+    r"(?! (?:price|cost|value|financing|deposit|loan)\b)|"
     rf"{HOME_PORTION}(?: {SALE_TERMS}|(?=[.!?]|$))", re.I)
 # A fraction must describe the offer, not e.g. a third floor or 24/7 security.
 PARTIAL_LOT = re.compile(
@@ -166,7 +184,8 @@ APPROX = r"(?:(?:about|approx\.?|approximately|around|roughly) )?"
 # area unit after ambiguous verbs ("the lot is 5 minutes from a park").
 MEASUREMENT = (rf"{APPROX}(?:{NUMBER}(?:\s*{FRACTION})?|{FRACTION}|[a-z-]+)"
                rf"(?: of)?(?: an?)?\s*-?\s*{AREA_UNIT.pattern}")
-LOT_LABEL = re.compile(rf"\b{LOT_SUBJECT}(?:[\s-]+(?:size|area)\b|(?=\s*:\s*{MEASUREMENT}))", re.I)
+AREA_LABEL = r"(?:(?:total|overall|combined) )?(?:size|area)"
+LOT_LABEL = re.compile(rf"\b{LOT_SUBJECT}(?:[\s-]+{AREA_LABEL}\b|(?=\s*:\s*{MEASUREMENT}))", re.I)
 ALTERNATIVE_SIZE = re.compile(rf"\s*(?:or|to|and|/|-)\s*{MEASUREMENT}", re.I)
 CLAIM_VALUE = re.compile(rf"{APPROX}{LOT_SIZE}", re.I)
 EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*{APPROX}{LOT_SIZE}\s*\)", re.I)
@@ -183,7 +202,9 @@ LOT_MEASURE = re.compile(
     rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
 # An explicit contradiction can occur in running prose. Keep the stricter
 # sentence boundaries above for inferring an otherwise missing size.
-OFFERED_AREA = re.compile(rf"(?:(?:\b(?:selling|offering|sale of|for sale:?) |{PRICE_CUE} for )"
+MONEY = rf"(?=\$|\b{ASK_CURRENCY}){ASK_AMOUNT}"
+OFFERED_AREA = re.compile(rf"(?:(?:\b(?:selling|offering|sale of|for sale:?) |"
+                          rf"(?:{PRICE_CUE}|{MONEY}) for )"
                           rf"(?:only )?(?:an? )?({MEASUREMENT})|"
                           rf"\b({MEASUREMENT})(?: {PARCEL_NOUN}| (?:out )?{OF_SUBJECT}{LOT_SUBJECT}|"
                           rf" (?:out )?of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
@@ -207,8 +228,9 @@ DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}
                             rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offering) )"
                        rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)?(?: for sale)?(?:"
-                       rf" (?:measures |comprises |has (?:an? )?(?:area|size) of |is (?:an? )?(?={MEASUREMENT}))|"
-                       rf",? (?:measuring|comprising) |"
+                       rf" (?:measures |comprises |(?:has|covers|spans) (?:an? )?{AREA_LABEL} of |"
+                       rf"(?:is (?:an? )?|spans |covers |totals |extends to )(?={MEASUREMENT}))|"
+                       rf",? (?:measuring|comprising|spanning|covering) |"
                        rf"\s*[(,:-]\s*(?={MEASUREMENT}))|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
 THIS_PARCEL = re.compile(rf"\bthis (?:(?:{HOME} )?is (?:an? )?)?{SIZED_PARCEL}", re.I)
@@ -241,6 +263,9 @@ def described_lot(desc):
 def lot_agrees(lot, desc, *, headline=False):
     """Check structured sizes against explicit claims, not every nearby area."""
     desc = normalize_square_units(DASHES.sub("-", desc))
+    # Compare simple written quantities too, without inferring new acreage
+    # from free text or interpreting fractional terms like "one half".
+    desc = WRITTEN_AREA.sub(lambda m: str(CARDINALS.index(m[0].lower()) + 1), desc)
     if (PARTIAL_LOT.search(desc) or DIVIDED_PARCEL.search(desc) or MULTIPLE_LOTS.search(desc)
             or (PLURAL_PARCEL.search(desc) and PRICE_EACH.search(desc))):
         return False
@@ -417,10 +442,15 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     south, north, west, east = BOX[code]
     if not (south <= lat <= north and west <= lon <= east):
         return None
-    # Keep the property name before a contact suffix when blurb drops the full title.
-    name = blurb(title, 140) or blurb(re.split(r"\s+[-–—|]\s+", title, maxsplit=1)[0], 140) or kind
+    # Only restore the prefix if the suffix independently contains a contact.
+    # In "Name - Owner" the prefix itself is the identity.
+    name = blurb(title, 140)
+    if not name:
+        parts = re.split(r"\s+[-–—|]\s+", title, maxsplit=1)
+        if len(parts) == 2 and not blurb(parts[1]):
+            name = blurb(parts[0], 140)
     row = dict(cf=COUNTRIES[code], rg=parish[:40], a=parish[:40], tp=tp, t=tp, u=url,
-               name=name, desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
+               name=name or kind, desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
                r=50, rb=RB[code], source=SOURCES[code], source_id=ref, perks=[], **ask,
                imgs=[image] if public_image(image) else [],
                beds=int(beds) if tp != "land" and re.fullmatch(r"[1-9]\d?", beds) else None)

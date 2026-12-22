@@ -371,10 +371,15 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-OWNER = (r"\b(?:owned by\b|for sale by owners?\s*,|"
-         r"owner(?:s|\(s\))?(?:['’]s?)?(?:\s*/\s*agent)?(?: names?)?"
-         r"(?:\s*[:=]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
-         rf"\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}")
+OWNER_ROLE = r"owner(?:s|\(s\))?(?:['’]s?)?(?:\s*/\s*agent)?"
+PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
+OWNER_LABEL = (rf"\b(?:owned by\b|{OWNER_ROLE}(?: contact)?(?: names?| details)?"
+               r"(?:\s*[:,=(\[]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
+               rf"(?!\s+{PUBLIC_OWNER})")
+# Scan through initials in either label order, before splitting sentences.
+OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
+         rf"\b{NAME_WORD}(?:[\s'’-]+{NAME_WORD}){{0,7}}\s*"
+         rf"(?:[(\[]\s*(?:the )?{OWNER_ROLE}\s*[)\]]|[,|-]\s*(?:the )?{OWNER_ROLE}(?=[.!?|]|$))")
 CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
@@ -741,6 +746,18 @@ CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE
 HEADING = re.compile(r"<(title|h[12])\b[^<>]*>(.*?)(?:</\1\s*>|$)", re.I | re.S)
 HIDDEN_STYLE = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.I)
 VERIFICATION_TEXT = re.compile(VERIFICATION, re.I)
+CONTACT_FORM = re.compile(r"contact|enquir|inquir|send[-_ ]?message", re.I)
+
+def _contact_form(form):
+    """Exempt embedded enquiry widgets, not a verification form on its own."""
+    # CAPTCHA providers may themselves insert a response textarea.
+    if (any(CONTACT_FORM.search(str(form.get(key, ""))) for key in ("id", "class", "action", "name"))
+            or form.select_one('textarea[name*="message" i], input[type="email"], input[type="tel"]')):
+        return True
+    # Some portals render just a CAPTCHA label and a client-side placeholder.
+    heading = form.find_previous(["h1", "h2"])
+    return bool(heading and re.search(r"\b(?:for sale|contact|enquir\w*|inquir\w*)\b", text(heading), re.I)
+                and form.select_one(".g-recaptcha, .h-captcha, .cf-turnstile"))
 
 def _visible_prompt(markup, pattern):
     try:
@@ -748,11 +765,16 @@ def _visible_prompt(markup, pattern):
     except ParserRejectedMarkup as exc:
         raise Blocked("Cannot check markup for a challenge") from exc
     for tag in fragment.find_all(True):
-        if (tag.name in ("script", "style", "template", "form") or tag.has_attr("hidden")
+        if (tag.name in ("script", "style", "template") or tag.has_attr("hidden")
                 or HIDDEN_STYLE.search(tag.get("style", ""))):
             tag.extract()
         elif tag.name == "br":
             tag.replace_with(" ")
+    for form in fragment.find_all("form"):
+        if _contact_form(form):
+            form.extract()
+        elif VERIFICATION_TEXT.search(form.get_text(" ")) or VERIFICATION_TEXT.search(form.get_text()):
+            return True
     return pattern.search(fragment.get_text()) or pattern.search(fragment.get_text(" "))
 
 def _challenge_marker(body, *, from_start=True):
@@ -773,7 +795,7 @@ def _challenge_marker(body, *, from_start=True):
             return True
     # A prompt can be ordinary paragraph text. A sliding window might have
     # lost the opening contact form, so check those only on the full pass.
-    if from_start and re.search(r"\b(?:human|robot|bot|security)\b", body, re.I):
+    if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification)\b", body, re.I):
         return bool(_visible_prompt(body, VERIFY_PROMPT))
     return False
 

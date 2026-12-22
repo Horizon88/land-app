@@ -174,6 +174,18 @@ class ParseTest(unittest.TestCase):
         for contact in ("USD 1200000@example.org", "Phone 5550100 USD 1200000", "USD 1200000, 5550100"):
             self.assertEqual(pt.blurb(f"Views. {contact}."), "Views.")
 
+    def test_public_tenure_is_not_an_owner_identity(self):
+        for disclosure in ("The land is owned by the Crown and offered on a 99-year lease.",
+                           "This parcel is owned by the government of Barbados.",
+                           "The land is owned by the local council.",
+                           "The property has been owned by the same family for generations.",
+                           "The site is owned by the state. Leasehold only.",
+                           "Owner financing available. The owner is willing to finance 50%."):
+            with self.subTest(disclosure=disclosure):
+                self.assertEqual(pt.blurb(disclosure), disclosure)
+                self.assertEqual(pt.blurb(disclosure + " Owned by Example Person."), disclosure)
+        self.assertEqual(pt.blurb("Owned by the Crown. Owner contact: Example Person."), "Owned by the Crown.")
+
     def test_contacts_scrubbed(self):
         d = pt.blurb("Flat land near town. PRICE: $375,000 FJD. To book a tour, contact the agent at +000 000 0000 "
                      "or Horizon88@users.noreply.github.com! Power is on site.")

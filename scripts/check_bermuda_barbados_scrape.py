@@ -201,6 +201,30 @@ def caller_alarm(delay, interval=0, action=None):
 
 
 class Parse(unittest.TestCase):
+    def test_sold_status_follows_the_advertised_home(self):
+        for desc in ("This villa in Saint James has been sold.", "This villa is now listed as SOLD.",
+                     "This villa is SOLD and off the market.",
+                     "This 3-bedroom, 2-bathroom villa has been sold.",
+                     "This villa, located in Saint James, has been sold.",
+                     "This villa is listed as “SOLD”.", "This villa is now marked SOLD.",
+                     "This villa is SOLD and is off the market.", "The first-floor apartment has been sold.",
+                     "This renovated 3-bed, 2-bath home in St. James is marked as sold.",
+                     "The villa located in Saint James was sold last month.",
+                     "The show home is available. This villa has been sold.",
+                     "The first villa is available. This second villa has been sold.",
+                     "This villa was sold. The second villa is still available."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
+        for desc in ("The show home has been sold. This villa is still available.",
+                     "The first villa has been sold. This second villa is available for sale.",
+                     "This villa is for sale. The model house in Saint James has been sold.",
+                     "The neighbouring 3-bedroom, 2-bathroom villa has been sold.",
+                     "This villa in Saint James is sold fully furnished.",
+                     "This villa is near the neighbouring home that has been sold."):
+            with self.subTest(desc=desc):
+                self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200)
+
     def test_dated_sales_and_exclusive_rentals(self):
         for desc in ("SOLD in May 2026.", "SOLD 1 May 2026.", "Sold May 1, 2026.",
                      "This beautiful villa has been sold.", "This villa is no longer listed for sale.",
@@ -231,14 +255,39 @@ class Parse(unittest.TestCase):
                       "Financing of up to 50 percent is currently available.", "100 percent ownership."):
             self.assertEqual(bb(desc=terms, **{"living-area": "200 m²"})["m2"], 200, terms)
 
+    def test_equity_and_partial_sale_terms(self):
+        for desc in ("Only 50% of this villa is listed for sale.", "50% equity in this villa is for sale.",
+                     "Only 50% of the villa is included in this sale.", "Half of the villa is up for sale.",
+                     "One third of the apartment is being advertised for sale.",
+                     "Only half of this 3-bedroom, 2-bathroom villa is listed for sale.",
+                     "25 per cent equity in this renovated home is now listed for sale.",
+                     "For sale: 50% equity in this villa.", "Half is included in the sale.",
+                     "50% equity is being offered.", "Only 25% is listed for sale."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
+        for desc in ("50% equity financing is available.", "A 50% equity deposit is required.",
+                     "50% equity in this villa is required for refinancing.",
+                     "Half of the villa price is due as a deposit.", "100% equity in this villa is for sale.",
+                     "Half of the furniture is included in this sale."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
+
     def test_explicit_asking_unit_and_offered_quantity(self):
         for term in ("The price shown is per acre.", "The price quoted is per square metre.",
-                     "The asking price of $1,200,000 is per acre.", "Price: per acre."):
+                     "The asking price of $1,200,000 is per acre.", "Price: per acre.",
+                     "Price: $1,200,000 (per acre).", "Price is quoted per acre.",
+                     "Price is advertised on a per-acre basis.", "Asking USD 1.2m (per square foot).",
+                     "Price is shown per m².", "US$1,200,000 / acre."):
             with self.subTest(term=term):
                 self.assertIsNone(bm(desc=term, **{"Lot Size": "4 acres"}))
                 self.assertIsNone(bm(desc="A 4-acre lot. " + term))
                 self.assertFalse(b.sale_title("Bay - " + term))
         for term in ("Sale price is for 1 acre only.", "The lot for sale measures 1 acre.",
+                     "Asking US$1,200,000 for one acre.", "Priced at $1.2m for 1 acre.",
+                     "USD 1,200,000 for one acre.", "The lot covers a total area of 800 m².",
+                     "The lot has a total area of 800 m².", "The lot spans 800 m².",
+                     "The parcel covers approximately 800 square metres.", "The plot totals 800 m².",
+                     "The site has an overall size of 800 m².", "Asking: $1,200,000 for only 800 m².",
                      "The price is US$1,200,000 for one acre.", "The lot has an area of 800 m².",
                      "Only 50% of the site is for sale.",
                      "Lot 3, measuring 1 acre, is for sale.", "Lot: 800 m².", "The price shown is per site.",
@@ -252,6 +301,10 @@ class Parse(unittest.TestCase):
                 self.assertEqual(old["m2"], 120)
                 self.assertFalse({"plot_m2", "ac"}.intersection(old))
         for term in ("Sale price is for 4 acres only.", "The plot for sale measures 4 acres.",
+                     "Asking US$1,200,000 for 4 acres.", "The lot spans 16,187 m².",
+                     "The lot spans four acres.", "Price is for four acres.",
+                     "The site has a total area of 4 acres.", "The adjoining parcel spans 800 m².",
+                     "The lot spans two streets.", "The nearby park covers 800 m².",
                      "The lot has an area of 4 acres.", "The nearby lot has an area of 800 m².",
                      "The price is US$1,200,000 for 4 acres.",
                      "Lot 3, measuring 4 acres, is for sale.", "Lot: 16,187 m².",
@@ -364,6 +417,12 @@ class Parse(unittest.TestCase):
 
     def test_contacts_in_titles_descriptions_and_refresh(self):
         for contact in ("Owned by Example Person", "For sale by owner, Example Person",
+                        "For sale by owner (Example Person)", "Contact the owner, Example Person",
+                        "Owner contact: Example Person", "Example Person (Owner)",
+                        "Owner's contact name: Example Person", "Owner (Mr. A. Example)",
+                        "Example A. Person (Owner/Agent)", "Example Person, Owner", "Example Person — Owner",
+                        "Example Person, the owner", "Example Person (the owner)",
+                        "Contact owner – Example Person", "For sale by owner: Example Person",
                         "Owner/Agent: Example Person", "SMS: (555) 0100",
                         "Call (246) 555 01 00", "Call (441) 555-01-00", "246 555 01 00",
                         "Phone (mobile): 555 01 00", "📞 555 01 00", "☎️ 555 01 00", "Tel (cell): 555 01 00",
@@ -383,6 +442,14 @@ class Parse(unittest.TestCase):
                 "Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026. "
                 "Call me @ 12/3/2026. Call for price @ $1200000.")
         self.assertEqual(b.blurb(copy), copy)
+
+    def test_owner_role_does_not_restore_name_as_title_prefix(self):
+        for title in ("Example Person — Owner", "Example A. Person | Owner/Agent",
+                      "Example Person (Owner)", "Owner: Example A. Person"):
+            with self.subTest(title=title):
+                page = bb_page().replace(">Bay<", f">{title}<")
+                row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+                self.assertEqual(row["name"], "Villa")
 
     def test_portal_price_labels_do_not_hide_extra_terms(self):
         for code, url, card, page, label, amount, usd in (
@@ -1113,6 +1180,27 @@ class Crawl(unittest.TestCase):
                 self.assertEqual(client.get_bytes(origin + "/page"), page)
             self.assertEqual(paths, ["/robots.txt", "/page"])
 
+    def test_page_verification_forms_stop_host_before_cache_or_retry(self):
+        for prefix in (b"<title>Security check</title><main><form>"
+                       b"<p>Verify you are human to continue.</p><button>Verify</button></form></main>",
+                       b"<form><label>Confirm that you're not a robot</label></form>",
+                       b"<main><form><label>Human verification</label></form></main>",
+                       b"<form><textarea name='g-recaptcha-response'></textarea>"
+                       b"Verify you are hu<span>man</span> to continue</form>",
+                       b"<main><form><div class='g-recaptcha'></div>"
+                       b"<p>Verify <strong>you are</strong> human to continue.</p></form></main>",
+                       b"<form><input type=hidden><button>Complete the security check</button></form>"):
+            with self.subTest(prefix=prefix):
+                self.assert_challenge_stops_host(prefix)
+
+    def test_contact_form_prompts_do_not_mask_other_verification_forms(self):
+        from pacific_tax_haven import _challenge_marker
+        for form in ("<form id='contact-agent'>", "<form><textarea name='message'></textarea>",
+                     "<form><input type=email>"):
+            page = "<h1>Bay for sale</h1>" + form + "<p>Verify you are human</p></form>"
+            self.assertFalse(_challenge_marker(page))
+            self.assertTrue(_challenge_marker(page + "<main><form>Verify you are human</form></main>"))
+
     def test_contracted_verification_titles_stop_host_before_retry(self):
         for title in ("Verify you're human", "Verify you’re human", "Verify you&#39;re a human"):
             with self.subTest(title=title):
@@ -1829,6 +1917,8 @@ time.sleep(1.2)
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
                                     'Contact owner: <a href="mailto:sales@example.org">Example Person</a>. '
                                     'Owner(s): Example Person. The owner is Example Person. '
+                                    'Example Person (Owner). Contact the owner, Example Person. '
+                                    'Owner contact: Example Person. For sale by owner (Example Person). '
                                     '<a href="https://wa.me/12465550100">55 50 100</a>. '
                                     '<a href="sms:5550100">555 01 00</a>. '
                                     '<a href="tel:5550100">555 0100</a>. '
