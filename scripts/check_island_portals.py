@@ -1628,6 +1628,35 @@ class ListingHistory(unittest.TestCase):
                         self.assertEqual(retired, [])
                         self.assertNotIn(rows[0]["source_id"], saved["_history"][key])
 
+    def test_ghg_omitted_id_survives_url_reuse(self):
+        key, date = "ghg-lc", c.datetime.date
+        house, lot = records()[:2]
+        house["link"] = GHG_LOT
+        moved = dict(lot, link=GHG_LOT.rstrip("/") + "-new/")
+        with patch.object(c.datetime, "date", wraps=date) as clock:
+            clock.today.return_value = date(2026, 12, 1)
+            _, rows, cache = run_refresh(c, key, ghg_site([lot]), [], {}, 1)
+            rows[0]["r"] = 88
+            clock.today.return_value = date(2026, 12, 2)
+            _, rows, cache = run_refresh(c, key, ghg_site([house]), rows, cache, 1)
+            self.assertEqual([(r["source_id"], r["r"], r["first_seen"]) for r in rows],
+                             [("23035", 50, "2026-12-02")])
+            for sold in (False, True):
+                with self.subTest(sold=sold):
+                    clock.today.return_value = date(2026, 12, 2)
+                    saved = cache
+                    if sold:
+                        withdrawn = dict(moved, class_list=moved["class_list"] + ["property_status-sold"])
+                        _, _, saved = run_refresh(c, key, ghg_site([house, withdrawn]), rows, cache, 0)
+                        self.assertNotIn("24125", saved["_history"][key])
+                    clock.today.return_value = date(2026, 12, 3)
+                    _, restored, recovered = run_refresh(c, key, ghg_site([house, moved]), rows, saved, 1)
+                    self.assertEqual({r["source_id"]: (r["r"], r["first_seen"]) for r in restored},
+                                     {"23035": (50, "2026-12-02"),
+                                      "24125": (50, "2026-12-03") if sold else (88, "2026-12-01")})
+                    _, _, confirmed = run_refresh(c, key, ghg_site([house, moved]), restored, recovered, 0)
+                    self.assertNotIn("24125", confirmed["_history"][key])
+
     def test_ghg_index_omission_preserves_history_until_verified_withdrawal(self):
         key, date = "ghg-lc", c.datetime.date
         with patch.object(c.datetime, "date", wraps=date) as clock:
@@ -1911,6 +1940,8 @@ class ContactPrivacy(unittest.TestCase):
             node.insert(0, prefix)
         if key == "ghg-lc":
             house = records()[0]
+            if suffix:
+                house["modified"] = "2026-12-17T00:00:00"
             house["title"]["rendered"] += suffix
             f = ghg_site([house])
         elif key == "paradise-lc":
@@ -1930,6 +1961,7 @@ class ContactPrivacy(unittest.TestCase):
             for contact in ("Contact agent@example.test", "Call +1 758 555 0100", "Call us at (758) 555 0100",
                             "Call 758 555 0100", "WhatsApp: 5 123 4567", "Call 7585550100",
                             "Tel: 758 5550100", "WhatsApp: 51 23 45 67", "Mobile: 758-55-50100",
+                            "Contact owner Alex Example: 7585550100", "Contact owner: 7585550100",
                             "Call us today on 7585550100", "Call 7585550100 or 7585550101"):
                 with self.subTest(key=key, contact=contact):
                     prefix = contact + ". "
@@ -1950,6 +1982,7 @@ class ContactPrivacy(unittest.TestCase):
                         with self.subTest(budget=budget, target="cache"):
                             self.assertTrue(cache[key][url]["c"]["desc"])
                             self.assertNotIn(contact.partition(" ")[2], json.dumps(cache))
+                            self.assertNotRegex(json.dumps([rows, cache]), r"Alex Example|758555010[01]")
 
     def test_title_contacts_and_cached_place_copies(self):
         for module, key, url, name, selector in self.st_lucia + self.mauritius:
@@ -1957,6 +1990,7 @@ class ContactPrivacy(unittest.TestCase):
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             title = original[key][url]["c"]["title"]
             for suffix in (" - Call 758 555 0100", " | Tel: 7585550100.", " - Email: agent@example.test",
+                           " - Contact owner Alex Example: 7585550100", " - Contact owner: 7585550100",
                            " - Call us today on 7585550100", " - Call 7585550100 or 7585550101"):
                 f = self.contact_site(key, url, name, selector, suffix=suffix)
                 rows, cache = [], {}
@@ -1974,7 +2008,29 @@ class ContactPrivacy(unittest.TestCase):
                         self.assertEqual([r["name"] for r in rows], [clean[0]["name"]])
                         self.assertEqual(cache[key][url]["c"]["title"], title)
                         self.assertEqual(cache[key][url]["c"].get("places"), original[key][url]["c"].get("places"))
-                        self.assertNotRegex(json.dumps([rows, cache]), r"555 0100|758555010[01]|agent@example")
+                        self.assertNotRegex(json.dumps([rows, cache]), r"Alex Example|555 0100|758555010[01]|agent@example")
+
+    def test_office_contact_is_not_a_commercial_property(self):
+        for module, key, url, name, selector in self.st_lucia:
+            baseline = self.contact_site(key, url, name, selector)
+            _, rows, cache = run_refresh(module, key, baseline, [], {}, 1)
+            rows[0]["r"] = 88
+            cache[key][url]["at"] = "2025-12-01"
+            for marker in ("", " - Office Building"):
+                with self.subTest(key=key, marker=marker):
+                    suffix = marker + " - Call our office on 7585550100"
+                    f = self.contact_site(key, url, name, selector, suffix=suffix)
+                    result, updated, saved = run_refresh(module, key, f, rows, cache, 1)
+                    self.assertEqual(result, 0)
+                    self.assertEqual(f.fetched.count(url), 1)
+                    if marker:
+                        self.assertEqual(updated, [])
+                        self.assertEqual(saved[key][url]["why"], "commercial")
+                    else:
+                        self.assertEqual([(r["name"], r["usd"], r["r"]) for r in updated],
+                                         [(rows[0]["name"], rows[0]["usd"], 88)])
+                        self.assertEqual(saved[key][url]["c"]["title"], cache[key][url]["c"]["title"])
+                        self.assertNotIn("7585550100", json.dumps([updated, saved]))
 
     def test_beachfront_type_survives_contact_redaction_and_cache_hit(self):
         prefix = "For this beachfront plot contact agent@example.test. "
@@ -2011,6 +2067,7 @@ class StatusLabels(unittest.TestCase):
                                     b"Not for sale to overseas buyers", b"Not for sale to foreign investors",
                                     b"Not for sale to international buyers", b"Reserved solely for Mauritian citizens",
                                     b"Not for sale to foreign individuals", b"Not for sale to expatriates",
+                                    b"Reserved for Mauritian passport holders", b"Reserved for Mauritian ID card holders",
                                     b"Reserved for holders of a Mauritian passport"):
                     title = soup(name)
                     title.h1.append(" - " + restriction.decode())

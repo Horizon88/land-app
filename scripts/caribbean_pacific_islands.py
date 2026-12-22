@@ -1087,7 +1087,7 @@ def ghg_offer(rec):
     """REST can establish a withdrawal even when no detail is due or accessible."""
     rendered = rec.get("title")
     rendered = rendered.get("rendered") if isinstance(rendered, dict) else None
-    title = " ".join(html.unescape(rendered).split()) if isinstance(rendered, str) else ""
+    title = redact_title(" ".join(html.unescape(rendered).split())) if isinstance(rendered, str) else ""
     offers = _terms(rec, "property_status")
     status = offers + _terms(rec, "property_label")
     if gone(status, (title,)):
@@ -1268,7 +1268,7 @@ def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     if not re.fullmatch(r"[1-9]\d*", fields.get("Property ID", "")): return "not a listing"
     if not detail_matches(soup, url, fields["Property ID"], expected, final_url): return "conflicting identity"
     og = soup.select_one('meta[property="og:title"]')
-    title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
+    title = redact_title((og.get("content") if og else "") or soup_text(soup.select_one("h1")))
     status, kind = fields.get("Status", ""), "; ".join(filter(None, (fields.get("Type"), fields.get("Pro. Style"))))
     offer = fields.get("Offer Type", "").lower()
     if gone((status, offer), (title,)): return "not for sale"
@@ -1640,6 +1640,9 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
         while u and u not in pending:
             pending.add(u)
             u = displaced.get(str(GHG_RECORDS[u]["id"]))
+    # The old ID can lose its page even while the URL remains listed. Back it
+    # up before publication, leaving pending moves with their original rows.
+    status["displaced"] = set(displaced.values()) - pending
     return [(u, lm) for u, lm in urls if u not in pending]
 
 
@@ -1965,11 +1968,9 @@ def run(a, want, portals, deadline):
                                                 prior.ids if prior else None, pruned_withdrawals=pruned)
         history = {}
         if prior:
-            # A complete index can prune a live URL without fetching its
-            # detail. Preserve its ID history just as for a direct miss.
             st = status[key]
-            history = prior.reconcile(st.get("missing", ()), st.get("withdrawn_ids", {}),
-                                      listed=st["listed"])
+            retired = st.get("missing", set()) | st.get("displaced", set())
+            history = prior.reconcile(retired, st.get("withdrawn_ids", {}), listed=st["listed"])
         if pruned and status[key]["listed"] is not None:
             # A replacement can be missing from both the index and page cache.
             # Keep the original withdrawal date until its history is resolved.

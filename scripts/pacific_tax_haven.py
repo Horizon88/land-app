@@ -290,9 +290,12 @@ def detail_matches(soup, url, ref, expected, final_url=None):
 # An explicit phone label allows arbitrary groupings (7–15 digits). Keep
 # unlabeled patterns narrow so bare property IDs, prices and years survive.
 # Allow short contact instructions, but don't scan past an ID or price label.
+CONTACT_WORD = r"(?!(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b)[^\W\d_]+(?:['’\-][^\W\d_]+)*"
+# An explicit owner label can include a short name without an intervening "on" or "at".
+OWNER_LABEL = rf"(?:the\s+)?owner\b[\s:,-]+(?:(?!listing\b){CONTACT_WORD}[\s:,-]+){{0,4}}"
 PHONE_LABEL = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
                r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*"
-               r"(?:(?:(?!(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b)[a-z]+\s+){0,4}(?:on|at)\b[\s:,-]+|"
+               rf"(?:{OWNER_LABEL}|(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
                r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
@@ -408,6 +411,7 @@ STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
 # field visible. "Not for sale to ..." qualifies the audience. For "Reserved
 # for", require a group so a named or individually identified buyer still counts.
 BUYER_GROUP = (r"(?:non )?(?:(?:foreign|overseas|international|local|mauritian|permanent) [a-z]+s|"
+               r"(?:mauritian )?(?:passport|(?:id|identity) card) holders|"
                r"holders of|people with|foreigners|expatriates|locals|mauritians|buyers|investors|"
                r"purchasers|citizens|nationals|residents)\b")
 BUYER_RESTRICTION = re.compile(

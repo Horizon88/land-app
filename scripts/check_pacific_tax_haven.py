@@ -109,6 +109,7 @@ class ParseTest(unittest.TestCase):
                        "Not-for-sale-to-overseas-buyers", "Reserved solely for Mauritian citizens",
                        "Reserved-for-Mauritian-citizens", "Reserved-exclusively-for-local-buyers",
                        "Not for sale to expatriates", "Not for sale to foreign individuals",
+                       "Reserved for Mauritian passport holders", "Reserved for Mauritian ID card holders",
                        "Reserved for holders of a Mauritian passport"):
             with self.subTest(clause=clause):
                 self.assertFalse(pt.gone([clause], ["Plot - " + clause]))
@@ -175,6 +176,8 @@ class ParseTest(unittest.TestCase):
         for contact in ("Tel. 7585550100", "Contact us on 758 5550100", "Phone: 51.23.45.67",
                         "Call me at (758) 5550100", "WhatsApp: 51&nbsp;23 45 67", "Telephone +1-758-555-0100",
                         "Phone number: 7585550100", "Mobile no. 51 23 45 67",
+                        "Call the listing agent on 7585550100", "Contact the owner Alex Example-Smith: 7585550100",
+                        "Contact owner Alex Example: 7585550100", "Contact owner: 7585550100",
                         "Call us today on 7585550100", "Contact the agent directly at 7585550100",
                         "Call our property adviser on 7585550100 or +1 758 555 0101",
                         "Call 7585550100 or 7585550101", "Tel: 7585550100 / 7585550101, 7585550102"):
@@ -183,6 +186,7 @@ class ParseTest(unittest.TestCase):
                 self.assertEqual(pt.redact_title(f"{kept} - {contact}"), kept)
 
         for detail in ("Call about listing ID 7585550100", "Contact us for price Rs 27000000",
+                       "Contact owner about listing ID 7585550100", "Contact owner for price: 27000000",
                        "Call about the listing priced at 27000000"):
             self.assertEqual(pt.redact_title(detail), detail)
             self.assertEqual(pt.blurb(detail), detail)
