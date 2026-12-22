@@ -398,6 +398,16 @@ test('an unsent edit that returns to the baseline is not kept as a deletion', ()
   assert.equal(undone.pinsEdited, false);
 });
 
+test('two pins at the same spot keep different identities', () => {
+  const pins = [
+    {slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
+    {slideIndex: 0, x: 0.2, y: 0.2, text: 'B'}
+  ];
+  const ids = api.snowAssignPinIds('MP-01', pins).map(p => p.id);
+  assert.equal(new Set(ids).size, 2);
+  assert.notEqual(ids[0], ids[1]);
+});
+
 test('a pin that already has an id still has to be a real pin', () => {
   assert.equal(api.snowAssignPinIds('MP-01', [{id: 'bad', slideIndex: {toString(){ return 0; }}, x: 0.2, y: 0.5, text: 'bad'}]).length, 0);
   assert.equal(api.snowCleanRecord({id: 'MP-01', note: 'keep', pins: [{id: 'wide', slideIndex: 0, x: 2, y: 0.5}], ts: 1}).pins.length, 0);

@@ -3736,8 +3736,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     try{
       if(firebase.apps && firebase.apps.length){
         const cur=firebase.app().options||{};
-        const changed=['apiKey','databaseURL','projectId'].some(key=>cfgObj[key] && cur[key] && cfgObj[key]!==cur[key]);
-        if(changed){
+        const sameUrl=!!(cfgObj.databaseURL && cur.databaseURL && cfgObj.databaseURL===cur.databaseURL);
+        const sameProject=!!(cfgObj.projectId && cur.projectId && cfgObj.projectId===cur.projectId);
+        const urlClash=!!(cfgObj.databaseURL && cur.databaseURL && cfgObj.databaseURL!==cur.databaseURL);
+        const projectClash=!!(cfgObj.projectId && cur.projectId && cfgObj.projectId!==cur.projectId);
+        if(urlClash || projectClash || (!sameUrl && !sameProject)){
           setSyncStatus('Disconnect before switching Firebase projects.','#ff8080');
           return false;
         }
@@ -5076,8 +5079,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(!c) return;
       let id=c.id;
       if(!id){
-        id='pin-'+recId+'-'+c.slideIndex+'-'+c.x+'-'+c.y+'-'+(c.src||'');
-        let n=2; while(used.has(id)){ id='pin-'+recId+'-'+c.slideIndex+'-'+c.x+'-'+c.y+'-'+n++; }
+        id='pin-'+recId+'-'+c.slideIndex+'-'+c.x+'-'+c.y+'-'+c.text+'-'+(c.src||'');
+        let n=2; while(used.has(id)){ id='pin-'+recId+'-'+c.slideIndex+'-'+c.x+'-'+c.y+'-'+c.text+'-'+n++; }
       }
       while(used.has(id)) id=id+'-'+(used.size+1);
       used.add(id);
@@ -5179,11 +5182,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const incoming=snowLoadNotes(Object.assign({}, drafts, loaded));
     const confirmed=(snowBaseStore()[next])||{};
     Object.keys(confirmed).forEach(id=>{
-      if(snowNoteQueued[id]) return;
+      if(snowNoteQueueScope===next && snowNoteQueued[id]) return;
       if(snowNotePending[id] && snowNotePending[id].room===next) return;
       const cached=incoming[id];
       if(!cached || (confirmed[id].ts||0)>(cached.ts||0)){
-        const fresh=snowCleanRecord(Object.assign({id}, confirmed[id]));
+        const fresh=snowCleanRecord(Object.assign({id}, confirmed[id], {rooms:Object.assign({}, (confirmed[id]&&confirmed[id].rooms)||{}, {[next]:true}), draftScope:''}));
         if(fresh) incoming[id]=fresh;
       }
     });
@@ -5333,7 +5336,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const ref=snowNoteRef, gen=snowNoteGen;
     const tries=(snowNotePending[k] && snowNotePending[k].tries)||0;
     const rev=snowNoteRev[k]||0;
-    const op=(snowNotePending[k] && snowNotePending[k].op && snowNotePending[k].rev===rev) ? snowNotePending[k].op : ('op-'+Date.now()+'-'+k+'-'+rev);
+    const op='op-'+Date.now()+'-'+k+'-'+rev+'-'+gen;
     snowNotePending[k]={ts:body.ts, room, gen, payload:body, sent:body, diff, op, tries, rev};
     snowPersistPending();
     snowNoteInflight[k]=op;
@@ -5351,8 +5354,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return out;
     }) : child.set(body);
     Promise.resolve(sent).then(result=>{
-      if(snowNoteInflight[k]===op) delete snowNoteInflight[k];
       if(gen!==snowNoteGen || room!==snowActiveRoom()) return;
+      if(snowNoteInflight[k]===op) delete snowNoteInflight[k];
       const committed=result && result.snapshot ? snowCleanRecord(result.snapshot.val()) : null;
       const acked=committed || body;
       if(snowNotePending[k] && snowNotePending[k].op===op) delete snowNotePending[k];
@@ -5382,8 +5385,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       snowSaveRoomNotes(room);
       snowRefreshNoteFields();
     }).catch(()=>{
-      if(snowNoteInflight[k]===op) delete snowNoteInflight[k];
       if(gen!==snowNoteGen || room!==snowActiveRoom()) return;
+      if(snowNoteInflight[k]===op) delete snowNoteInflight[k];
       const tries=((snowNotePending[k] && snowNotePending[k].tries)||0)+1;
       if(snowNotePending[k]){ snowNotePending[k].tries=tries; snowNotePending[k].retryAt=Date.now()+400*tries; }
       snowPersistPending();
@@ -5438,7 +5441,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         if(shared && remoteRec && (remoteRec.ts||0)<(shared.ts||0)){ keep[id]=true; stale[id]=true; return; }
         if(local && local.deleted && shared && remoteRec && !remoteRec.deleted && remoteRec.ts<local.ts){ keep[id]=true; return; }
         if(local && snowSeenElsewhere(local, scope) && !snowSeenInRoom(local, scope) && !snowNoteQueued[id] && !pending) return;
-        const diff=snowNoteQueued[id] || (pending && pending.diff) || snowDiffForSync(shared, snowConnectSnap && snowConnectSnap[id], local);
+        const diff=snowNoteQueued[id] || (pending && pending.diff) || null;
         const seen=!!(shared || snowSeenInRoom(local, scope));
         if(!local && !snowNoteQueued[id] && !pending) return;
         if(!(diff && (diff.noteEdited || diff.pinsEdited))){
@@ -5532,7 +5535,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const area=document.getElementById('snowNote');
     if(area && !area.dataset.dirty){
       const deck=snowDeck(snowTab), r=deck[snowIdx];
-      if(r && (document.activeElement!==area || area.value===area.dataset.saved)){ area.value=snowNoteOf(r).note; area.dataset.saved=area.value; area.dataset.conflict=''; }
+      if(r && ((area.value||'').trim()===(area.dataset.saved||'').trim())){ area.value=snowNoteOf(r).note; area.dataset.saved=area.value; area.dataset.conflict=''; }
     }
     const deck=snowDeck(snowTab), r=deck[snowIdx];
     if(r){
@@ -5945,7 +5948,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       };
       area.oninput=()=>{
         const saved=document.getElementById('snowSaved');
-        if(area.dataset.conflict){
+        if(area.dataset.conflict || !snowNoteWriteAllowed((snowNoteOf(r).note||'').trim(), (area.dataset.saved||'').trim())){
+          area.dataset.conflict='1';
           if(saved) saved.textContent='This note changed on another device. Your text was not saved.';
           return;
         }
