@@ -3798,9 +3798,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         snowNoteRef = notesRef;
         notesRef.once('value').then(ns=>{
           if(gen!==snowNoteGen) return;
+          snowNoteQueued=snowLoadQueue(snowNoteDb, snowNoteRoom);
           reconcileSnowNotes(ns.val()||{});
           if(gen!==snowNoteGen || snowNoteRef!==notesRef) return;
-          notesRef.on('value', s=>{ if(gen!==snowNoteGen) return; reconcileSnowNotes(s.val()||{}); });
+          notesRef.on('value', s=>{ if(gen!==snowNoteGen) return; snowNoteQueued=snowLoadQueue(snowNoteDb, snowNoteRoom); reconcileSnowNotes(s.val()||{}); });
           updateSyncChip(true); setSyncStatus('Connected to room “'+room+'” ✓ — deals, archives, picks and plot notes sync with '+(partner||'Siri')+'.','#7ce38b');
         }).catch(()=>{
           if(gen!==snowNoteGen) return;
@@ -5393,8 +5394,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const scope=snowScopeNow();
       Object.keys(prev).forEach(k=>{
         const prevScope=(prev[k] && (prev[k].draftScope || Object.keys(prev[k].rooms||{})[0]))||'';
-        const sameRoom=!scope || !prevScope || prevScope===scope;
-        if(sameRoom && prev[k] && stored[k] && (prev[k].ts||0)>(stored[k].ts||0)) stored[k]=prev[k];
+        const sameRoom=prevScope===scope;
+        const queued=!!(((snowQueueStore()[scope]||{})[k]));
+        if(sameRoom && prev[k] && stored[k] && prev[k].unsynced && (prev[k].ts||0)>(stored[k].ts||0) && queued) stored[k]=prev[k];
         else if(prev[k] && !stored[k] && sameRoom) stored[k]=prev[k];
       });
       localStorage.setItem(SNOW_NOTES_KEY, JSON.stringify(stored));
@@ -5633,10 +5635,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         if(local && local.deleted && shared && remoteRec && !remoteRec.deleted && remoteRec.ts<local.ts){ keep[id]=true; return; }
         if(local && snowSeenElsewhere(local, scope) && !snowSeenInRoom(local, scope) && !snowNoteQueued[id] && !pending) return;
         const baseRev=(shared && shared.rev)||0;
-        const queued=snowNoteQueueScope===scope && snowNoteQueued[id] && !snowNoteQueued[id].acked && !(snowNoteQueued[id].rev && baseRev && snowNoteQueued[id].rev<=baseRev) ? snowNoteQueued[id] : null;
+        let clearedRev=0;
+        try{ const marks=JSON.parse(localStorage.getItem('snowrecon_note_cleared_v1')||'{}')||{}; clearedRev=(marks[scope] && marks[scope][id])||0; }catch(e){}
+        const queued=snowNoteQueueScope===scope && snowNoteQueued[id] && !snowNoteQueued[id].acked && !(snowNoteQueued[id].rev && baseRev && snowNoteQueued[id].rev<=baseRev) && !(clearedRev && (snowNoteQueued[id].rev||0)<=clearedRev) ? snowNoteQueued[id] : null;
         const pendingDiff=pending && pending.diff && !(pending.rev && baseRev && pending.rev<=baseRev) ? pending.diff : null;
         let diff=queued || pendingDiff || null;
-        if(!diff && local && !shared && !snowSeenInRoom(local, scope)) diff=snowDiffForSync(null, snowConnectSnap && snowConnectSnap[id], local);
+        if(!diff && local && !shared && !snowSeenInRoom(local, scope) && !(clearedRev && (snowNoteRev[id]||0)<=clearedRev)) diff=snowDiffForSync(null, snowConnectSnap && snowConnectSnap[id], local);
         const seen=!!(shared || snowSeenInRoom(local, scope));
         if(!local && !snowNoteQueued[id] && !pending) return;
         if(!(diff && (diff.noteEdited || diff.pinsEdited))){
@@ -5768,10 +5772,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function saveSnowNote(r, rec){
     const k=snowPlotKey(r);
     try{
-      const disk=(JSON.parse(localStorage.getItem(SNOW_NOTES_KEY)||'{}')||{})[k];
       const scopeNow=snowScopeNow();
+      const roomDisk=scopeNow && ((snowRoomNotesStore()[scopeNow]||{})[k]);
+      const globalDisk=(JSON.parse(localStorage.getItem(SNOW_NOTES_KEY)||'{}')||{})[k];
+      const disk=roomDisk || globalDisk;
       const diskScope=disk && (disk.draftScope || Object.keys(disk.rooms||{})[0]) || '';
-      if(disk && (!scopeNow || !diskScope || diskScope===scopeNow) && (!snowNotes[k] || (disk.ts||0)>(snowNotes[k].ts||0))){
+      const diskQueued=!!(scopeNow && ((snowQueueStore()[scopeNow]||{})[k]));
+      const sameOwner=scopeNow ? diskScope===scopeNow : !diskScope;
+      if(disk && sameOwner && (scopeNow ? diskQueued : true) && (!snowNotes[k] || (disk.ts||0)>(snowNotes[k].ts||0) || !!roomDisk)){
         const prevRec=snowNotes[k]||{note:'', pins:[]};
         const noteChanged=(rec.note||'')!==(prevRec.note||'');
         const prevPins=prevRec.pins||[];
