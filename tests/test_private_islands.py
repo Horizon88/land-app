@@ -181,8 +181,8 @@ class Details(unittest.TestCase):
         for code, body in [(403, ""), (429, ""), (200, "<title>Just a moment</title>")]:
             fetch = islands.Fetcher()
             fetch._wait = Mock()
-            fetch.s.get = Mock(side_effect=[Mock(status_code=200, text="User-agent: *\nAllow: /"),
-                                            Mock(status_code=code, text=body)])
+            fetch.s.get = Mock(side_effect=[Mock(status_code=200, text="User-agent: *\nAllow: /", headers={}),
+                                            Mock(status_code=code, text=body, headers={})])
             for url in (GREECE, GREECE + "-other"):
                 with self.assertRaises(islands.pacific.Blocked):
                     fetch.get(url)
@@ -191,7 +191,7 @@ class Details(unittest.TestCase):
     def test_redirect_rules(self):
         fetch = islands.Fetcher()
         fetch._wait = Mock()
-        fetch.s.get = Mock(side_effect=[Mock(status_code=200, text="User-agent: *\nAllow: /\nDisallow: /*hidden"),
+        fetch.s.get = Mock(side_effect=[Mock(status_code=200, text="User-agent: *\nAllow: /\nDisallow: /*hidden", headers={}),
                                         Mock(status_code=302, text="", is_redirect=True, headers={"Location": "/hidden"})])
         with self.assertRaises(islands.pacific.Disallowed):
             fetch.get(GREECE)

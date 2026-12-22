@@ -552,7 +552,9 @@ class LJHPaginationTest(unittest.TestCase):
         self.assertEqual(len(e.exception.urls), pt.LJH_PAGES)
 
 class Resp:
-    def __init__(self, code, body=""): self.status_code, self.text, self.content = code, body, body.encode()
+    def __init__(self, code, body=""):
+        self.status_code, self.text, self.content = code, body, body.encode()
+        self.headers = {}
     def raise_for_status(self):
         if self.status_code >= 400: raise pt.requests.HTTPError(str(self.status_code))
 
@@ -679,6 +681,17 @@ class FetcherBlockTest(unittest.TestCase):
             self.assertEqual([c.args[1] for c in wait.call_args_list], [pt.MIN_GAP] * 3 + [10, 10])
             with self.assertRaises(pt.Blocked): f.get(RX + "/start")
             self.assertEqual(seen, list(routes) + [RX + "/start"])
+
+    def test_rejected_429_markup_blocks_host(self):
+        routes = {RX + "/robots.txt": (404, ""), RX + "/start": (429, "<![error]>")}
+        f, seen = self.redirect_fetcher(routes)
+        with patch.object(f, "_wait"):
+            with self.assertRaises(pt.Blocked) as stopped:
+                f.get(RX + "/start")
+            self.assertNotIsInstance(stopped.exception, pt.RateLimited)
+            with self.assertRaises(pt.Blocked):
+                f.get(RX + "/later")
+        self.assertEqual(seen, list(routes))
 
     def test_redirect_loop_is_bounded(self):
         f, seen = self.redirect_fetcher({RX + "/robots.txt": (404, ""), RX + "/start": (302, "/start")})

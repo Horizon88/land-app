@@ -1363,6 +1363,18 @@ class RealFetcher(unittest.TestCase):
                 self.assertEqual(cache[PG_LAND]["c"]["price"], [price, "MUR"])
                 self.assertEqual(rows[0]["u"], renamed if target == renamed else PG_LAND)
 
+    def test_paradise_challenge_header_on_404_stops_before_next_detail(self):
+        held = [paradise("pp_land.html", PP_LAND), paradise("pp_house.html", PP_HOUSE)]
+        f = Fetcher()
+        challenge = self.response(404)
+        challenge.headers = {"CF-Mitigated": "challenge"}
+        f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+                                    self.response(200, paradise_index(PP_LAND, PP_HOUSE)),
+                                    challenge, self.response(200, raw("pp_house.html"))])
+        with patch("time.sleep"):
+            _, rows, _ = refresh("paradise-lc", f, held, 2)
+        self.assertEqual(({r["u"] for r in rows}, f.s.get.call_count), ({PP_LAND, PP_HOUSE}, 3))
+
     def test_403_and_429_block_the_host(self):
         for code in (403, 429):
             f = self.fetcher([(200, b"User-agent: *\nAllow: /\n"), (code,)])
@@ -1572,24 +1584,44 @@ class PamGolding(unittest.TestCase):
 
 class ListingHistory(unittest.TestCase):
     def test_old_slug_404_cannot_renew_a_superseded_withdrawal(self):
+        self.check_old_slug_miss(relisted=2)
+
+    def test_old_slug_404_on_first_day_of_relisting(self):
+        self.check_old_slug_miss(relisted=16)
+
+    def test_inconclusive_old_slug_on_first_day_of_relisting(self):
+        self.check_old_slug_miss(relisted=16, miss=b"<h1>Maintenance</h1>")
+
+    def test_paradise_prunes_page_without_forgetting_old_withdrawal(self):
+        self.check_old_slug_miss(relisted=2, omit_old=True)
+
+    def check_old_slug_miss(self, relisted, omit_old=False, miss=None):
         for module, key, old, new, name, badge in (
                 (c, "paradise-lc", PP_LAND, PP_LAND + "-second", "pp_land.html", b"Active"),
                 (io_, "seeff", SEEFF, SEEFF.rstrip("/") + "-new/", "seeff_land.html", b"Just Listed"),
                 (io_, "pamgolding", PG_LAND, PG_LAND.replace("for-sale-land", "new-slug"), "pg_land.html",
                  b"Accessible to local")):
+            if omit_old and module is not c:
+                continue
             date = module.datetime.date
             with self.subTest(key=key), patch.object(module.datetime, "date", wraps=date) as clock:
                 sold = raw(name).replace(badge, b"Sold")
                 f = seeff_site(sold) if key == "seeff" else Pages({old: sold})
                 f.pages[new] = raw(name).replace(old.encode(), new.encode())
                 rows, cache = [], {}
-                for day, page, expected in ((date(2026, 12, 1), sold, [old]),
-                                            (date(2026, 12, 2), sold, [new]),
-                                            (date(2026, 12, 16), None, [old]),
-                                            (date(2026, 12, 31), sold, [old, new]),
-                                            (date(2027, 1, 15), sold, [old, new])):
+                first_seen = date(2026, 12, relisted)
+                # Date, indexed URLs, old detail, expected detail requests.
+                both = [old, new]
+                steps = [(date(2026, 12, 1), [old], sold, [old])]
+                if relisted == 2:
+                    steps.append((first_seen, both, sold, [new]))
+                steps.append((date(2026, 12, 16), both, miss, [old] if relisted == 2 else both))
+                if omit_old:
+                    steps.append((date(2026, 12, 17), [new], None, [new]))
+                steps.extend([(date(2026, 12, 31), both, sold, [old] if omit_old else both),
+                              (date(2027, 1, 15), both, sold, both)])
+                for day, urls, page, expected in steps:
                     clock.today.return_value = day
-                    urls = [old] if day == date(2026, 12, 1) else [old, new]
                     if module is c:
                         f.pages[c.PP_INDEX] = paradise_index(*urls)
                     else:
@@ -1597,16 +1629,45 @@ class ListingHistory(unittest.TestCase):
                     f.pages[old] = page
                     f.fetched.clear()
                     _, rows, cache = run_refresh(module, key, f, rows, cache, 2)
-                    self.assertCountEqual([u for u in f.fetched if u in (old, new)], expected)
-                    if day == date(2026, 12, 1):
+                    self.assertCountEqual([u for u in f.fetched if u in both], expected)
+                    if day < first_seen:
                         self.assertEqual(rows, [])
+                        withdrawn = [cache[key][old]["at"], cache[key][old]["verified_ns"]]
                         continue
-                    if day == date(2026, 12, 2):
+                    if day == first_seen:
                         rows[0]["r"] = 88
-                    if page is None:
+                    if old not in urls:
+                        self.assertNotIn(old, cache[key])
+                    elif page is None:
                         self.assertEqual(cache[key][old]["why"], "gone (404)")
-                    self.assertEqual([(r["u"], r["r"], r["first_seen"]) for r in rows],
-                                     [(new, 88, "2026-12-02")], day)
+                        self.assertNotIn("source_id", cache[key][old])
+                        self.assertEqual(cache[key][old]["superseded_ref"], rows[0]["source_id"])
+                        self.assertEqual(cache[key][old]["withdrawn_since"], withdrawn)
+                    with self.subTest(day=day):
+                        self.assertEqual([(r["u"], r["r"], r["first_seen"]) for r in rows],
+                                         [(new, 88, first_seen.isoformat())])
+
+    def test_paradise_pruned_withdrawal_only_applies_to_the_original_id(self):
+        key, new = "paradise-lc", PP_LAND + "-new"
+        land = raw("pp_land.html")
+        sold = land.replace(b">Active<", b">Sold<")
+        f = paradise_site(sold)
+        _, rows, cache = run_refresh(c, key, f, [], {}, 1)
+        f.pages.update({c.PP_INDEX: paradise_index(new), new: land.replace(PP_LAND.encode(), new.encode())})
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+        self.assertNotIn(PP_LAND, cache[key])
+        self.assertEqual([r["source_id"] for r in rows], ["956"])
+        # A different ID at the pruned URL must still retire its own active alias.
+        other = PP_LAND + "-other"
+        f.pages.update({c.PP_INDEX: paradise_index(new, other),
+                        other: land.replace(PP_LAND.encode(), other.encode()).replace(b">956<", b">957<")})
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+        self.assertEqual({r["source_id"] for r in rows}, {"956", "957"})
+        f.pages.update({c.PP_INDEX: paradise_index(new, other, PP_LAND),
+                        PP_LAND: sold.replace(b">956<", b">957<")})
+        _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+        self.assertEqual([r["source_id"] for r in rows], ["956"])
+        self.assertNotIn("withdrawn_since", cache[key][PP_LAND])
 
     def test_legacy_url_history_migrates_before_cache_overwrite(self):
         key, ref = "seeff", "MRL-002941"
@@ -1735,26 +1796,52 @@ class StatusLabels(unittest.TestCase):
                 _, rows, cache = run_refresh(io_, key, f, [], {}, 1)
                 self.assertEqual([r["usd"] for r in rows], [usd])
                 rows[0]["r"] = 88
-                for restriction in (b"Not available to foreigners", b"Not available for foreign buyers"):
-                    cache[key][url]["at"] = "2025-12-01"
-                    f.pages[url] = raw(name).replace(badge, restriction)
-                    f.fetched.clear()
-                    _, rows, cache = run_refresh(io_, key, f, rows, cache, 1)
-                    self.assertEqual(f.fetched.count(url), 1)
-                    self.assertEqual([(r["u"], r["usd"], r["r"]) for r in rows], [(url, usd, 88)])
-                    self.assertIn("c", cache[key][url])
+                for restriction in (b"Not available to foreigners", b"Not available for foreign buyers",
+                                    b"Not for sale to foreigners", b"Reserved for Mauritian citizens"):
+                    with self.subTest(restriction=restriction):
+                        cache[key][url]["at"] = "2025-12-01"
+                        f.pages[url] = raw(name).replace(badge, restriction)
+                        f.fetched.clear()
+                        _, active, saved = run_refresh(io_, key, f, rows, cache, 1)
+                        self.assertEqual(f.fetched.count(url), 1)
+                        self.assertEqual([(r["u"], r["usd"], r["r"]) for r in active], [(url, usd, 88)])
+                        self.assertIn("c", saved[key][url])
 
-                # A separate withdrawal badge still overrides eligibility and sale labels.
-                page = soup(f.pages[url])
-                status = page.select_one(".pipeline-status-tag, li.badge")
-                withdrawn = copy.copy(status)
-                withdrawn.string = "Not available"
-                status.insert_before(withdrawn)
-                f.pages[url] = page.encode()
-                cache[key][url]["at"] = "2025-12-01"
-                _, rows, cache = run_refresh(io_, key, f, rows, cache, 1)
-                self.assertEqual(rows, [])
-                self.assertEqual(cache[key][url]["why"], "not for sale")
+                        # A separate withdrawal still overrides eligibility and sale labels.
+                        for label in ("Not available", "Sold", "Reserved"):
+                            page = soup(raw(name).replace(badge, restriction))
+                            status = page.select_one(".pipeline-status-tag, li.badge")
+                            withdrawn = copy.copy(status)
+                            withdrawn.string = label
+                            status.insert_before(withdrawn)
+                            f.pages[url] = page.encode()
+                            saved[key][url]["at"] = "2025-12-01"
+                            _, retired, result = run_refresh(io_, key, f, active, saved, 1)
+                            self.assertEqual(retired, [], label)
+                            self.assertEqual(result[key][url]["why"], "not for sale")
+
+    def test_explicit_mixed_use_land_is_excluded(self):
+        for key, url, name in (("ghg-lc", GHG_LOT, None), ("paradise-lc", PP_LAND, "pp_land.html"),
+                               ("seeff", SEEFF, "seeff_land.html"), ("pamgolding", PG_LAND, "pg_land.html")):
+            for label in ("Commercial land", "Mixed-use land", "Mixed Use Residential Land"):
+                with self.subTest(key=key, label=label):
+                    if key == "ghg-lc":
+                        lot = next(r for r in records() if r["link"] == url)
+                        types = [t for t in lot["class_list"] if not t.startswith("property_type-")]
+                        lot["class_list"] = types + ["property_type-" + label.lower().replace(" ", "-")]
+                        f = ghg_site([lot])
+                    else:
+                        original = b"Residential Land" if key == "paradise-lc" else b"Residential land"
+                        self.assertIn(original, raw(name))
+                        page = raw(name).replace(original, label.encode())
+                        if key == "paradise-lc":
+                            f = paradise_site(page)
+                        else:
+                            f = seeff_site(page) if key == "seeff" else Pages({url: page})
+                            set_mauritius_sitemap(f, key, url)
+                    _, rows, cache = refresh(key, f, [])
+                    self.assertEqual([r["usd"] for r in rows], [])
+                    self.assertEqual(cache[url]["why"], "commercial")
 
     def test_delimited_sold_before_furnishing_terms(self):
         for prefix, active in (("SOLD - Fully Furnished ", False), ("Sold fully furnished ", True)):

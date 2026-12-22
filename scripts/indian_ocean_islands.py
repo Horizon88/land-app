@@ -59,14 +59,14 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    alias_time, gone, norm, ListingHistory, remember_withdrawal_on_miss, sitemap, text)
+                                    ListingHistory, MIXED_USE, alias_time, gone, norm, sitemap, text, withdrawal_evidence)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   alias_time, gone, norm, ListingHistory, remember_withdrawal_on_miss, sitemap, text)
+                                   ListingHistory, MIXED_USE, alias_time, gone, norm, sitemap, text, withdrawal_evidence)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
@@ -213,7 +213,7 @@ def number(s):
 def kind(label, title="", desc=""):
     """Portal type label + title -> (tp, t), or a skip reason."""
     label = norm(unquote(label or "")).strip()
-    if COMMERCIAL.search(label) or label in ("building", "development land commercial"):
+    if MIXED_USE.search(label) or COMMERCIAL.search(label) or label in ("building", "development land commercial"):
         return "commercial"
     if re.search(r"apartment|penthouse|loft|flat|duplex|studio|condo", label):
         return "apartment", "apartment"
@@ -972,26 +972,28 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None, held_urls=()):
             log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
         previous = cache[u]
+        # Only Pam Golding encodes the verified property ID in the URL.
+        url_ref = ref_of(key, u) if key == "pamgolding" else None
+        evidence = withdrawal_evidence(previous, url_ref) if key in ("seeff", "pamgolding") else {}
         if (not isinstance(c, dict) and c not in REMOVALS
-                and ("c" in previous or "withdrawn_since" in previous or c == "conflicting identity")):
+                and ("c" in previous or evidence or c == "conflicting identity")):
             rep[c] += 1
-            continue  # Only the attempt advances. Keep the sale or superseded withdrawal.
+            continue  # Only the attempt advances. Keep the last verified sale or withdrawal.
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
         if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
             cache[u].update(verified_ns=verified_ns, attempt=previous["attempt"])
             if soup is None:
-                remember_withdrawal_on_miss(previous, cache[u])
-        if key == "pamgolding" and soup is None:
-            cache[u]["target"] = target
-            dead_targets.add(target)
-        if key in ("seeff", "pamgolding") and soup is not None and isinstance(c, str) and c in REMOVALS:
-            ref = ref_of(key, u)
-            if key == "seeff":
-                ref = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
-                cache[u]["source_id"] = ref
-            if "withdrawn_since" in previous and (key == "pamgolding" or
-                    str(ref) == str(previous.get("source_id") or previous.get("superseded_ref"))):
-                cache[u]["withdrawn_since"] = previous["withdrawn_since"]
+                cache[u].update(evidence)
+                if key == "pamgolding":
+                    cache[u]["target"] = target
+                    dead_targets.add(target)
+            elif isinstance(c, str):
+                ref = url_ref
+                if key == "seeff":
+                    ref = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
+                    cache[u]["source_id"] = ref
+                if ref and evidence.get("superseded_ref") == str(ref):
+                    cache[u]["withdrawn_since"] = evidence["withdrawn_since"]
     if dead_targets:
         # Multiple sitemap URLs can cache the same redirect destination. Don't
         # let a stale copy win alias selection or suppress a different live slug.

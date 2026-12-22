@@ -56,7 +56,7 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    GONE, ListingHistory, alias_time, gone, remember_withdrawal_on_miss, sitemap, text)
+                                    GONE, ListingHistory, MIXED_USE, alias_time, gone, sitemap, text, withdrawal_evidence)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -64,7 +64,7 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   GONE, ListingHistory, alias_time, gone, remember_withdrawal_on_miss, sitemap, text)
+                                   GONE, ListingHistory, MIXED_USE, alias_time, gone, sitemap, text, withdrawal_evidence)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1355,7 +1355,7 @@ ESTATE_M2 = 20_234          # 5 acres
 def classify(kind, title, desc=""):
     """-> (tp, label) or a skip reason. The raw kind field decides, then the title, then the description."""
     kind, title = kind or "", title or ""
-    if COMMERCIAL_TITLE.search(title): return "commercial"
+    if MIXED_USE.search(kind) or COMMERCIAL_TITLE.search(title): return "commercial"
     if COMMERCIAL.search(kind) and not re.search(r"land|\blots?\b|residential|house|home|villa|farm|condo|apartment",
                                                  kind, re.I):
         return "commercial"
@@ -1641,10 +1641,12 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
     return [(u, lm) for u, lm in urls if u not in pending]
 
 
-def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
+def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_withdrawals=None):
     """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why"} is updated in place.
     status: listed - every listing URL (of the wanted countries) when the enumeration was whole and not cut by
     --limit, else None; removed - URLs confirmed gone, sold, rented, commercial or in another country."""
+    if pruned_withdrawals is None:
+        pruned_withdrawals = {}
     countries, name, urls_fn, page_fn = SOURCES[key]
     rep = {"source": name, "countries": [c for c in countries if c in want], "enumerated": 0, "fetched": 0,
            "parsed": 0, "from_cache": 0, "skipped": Counter(), "examples": {}, "errors": 0, "blocked": None}
@@ -1754,23 +1756,21 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         result = entry(lm, today, c)
         if key == "paradise-lc":
             result["attempt"] = cache[u]["attempt"]
+            evidence = pruned_withdrawals.pop(u, None) or withdrawal_evidence(cache[u])
             if soup is None:
-                remember_withdrawal_on_miss(cache[u], result)
+                result.update(evidence)
+            else:
+                result["verified_ns"] = verified_ns
+                if isinstance(c, str):
+                    result["source_id"] = fields["Property ID"]
+                    if evidence.get("superseded_ref") == result["source_id"]:
+                        result["withdrawn_since"] = evidence["withdrawn_since"]
         if key == "ghg-lc" and isinstance(c, str):
             ref = str(GHG_RECORDS[u]["id"])
             if c == "gone (404)":
                 result.update(rest_id=ref, attempt=cache[u]["attempt"])
             else:
                 result["source_id"] = ref
-        if key == "paradise-lc" and soup is not None:
-            result["verified_ns"] = verified_ns
-            if isinstance(c, str):
-                result["source_id"] = fields["Property ID"]
-                previous = cache[u]
-                prior_ref = previous.get("source_id") or previous.get("superseded_ref")
-                if (prior_ref == result["source_id"]
-                        and (previous.get("why") in DETAIL_REMOVALS or "withdrawn_since" in previous)):
-                    result["withdrawn_since"] = alias_time(previous)
         cache[u] = result
     if rep["blocked"]:
         status["listed"] = None  # partial refresh cannot establish that old listings disappeared
@@ -1785,7 +1785,17 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
     status["removed"].update(status.get("missing", ()))
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
         for u in set(cache) - status["listed"]:
-            if url_country(key, u) in want: del cache[u]
+            if url_country(key, u) not in want: continue
+            old = cache.pop(u)
+            if key == "paradise-lc" and (evidence := withdrawal_evidence(old)):
+                pruned_withdrawals[u] = evidence
+        if key == "paradise-lc" and pruned_withdrawals:
+            # Keep only the original negative evidence for live replacements.
+            # An omitted URL must still be fetched as new if it returns.
+            live = {e["c"].get("id") for e in cache.values() if "c" in e}
+            for u in list(pruned_withdrawals):
+                if pruned_withdrawals[u]["superseded_ref"] not in live:
+                    del pruned_withdrawals[u]
     out = []
     for u, _ in urls:
         e = cache.get(u)
@@ -1955,8 +1965,9 @@ def run(a, want, portals, deadline):
         prior = None
         if not a.dry_run and key in ("ghg-lc", "paradise-lc"):
             prior = ListingHistory(a.listings, "St. Lucia", rb_of(key), cache, key)
+        pruned = cache.setdefault("_paradise_withdrawals", {}) if prior and key == "paradise-lc" else None
         got, reports[key], status[key] = scrape(key, f, pages, want, a.limit, a.max_new, today,
-                                                prior.ids if prior else None)
+                                                prior.ids if prior else None, pruned_withdrawals=pruned)
         history = {}
         if prior:
             history = prior.reconcile(status[key].get("missing", ()), status[key].get("withdrawn_ids", ()))
