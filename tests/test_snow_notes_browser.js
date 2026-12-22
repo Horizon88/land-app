@@ -90,7 +90,7 @@ async function attach(wsUrl){
 }
 
 async function ready(tab){
-  for(let i=0;i<40;i++){
+  for(let i=0;i<100;i++){
     await new Promise(r => setTimeout(r, 200));
     try{ if(await tab.evaled(`!!(document.getElementById('snowNote') && window.__fake)`)) return; }catch(e){}
   }
@@ -101,7 +101,7 @@ function sharedRoom(){
   return {rooms:{A:{snowNotes:{[KEY]:{id:'MP-01', u:MP_U, note:'shared', pins:[PIN_A], ts:10}}}}};
 }
 
-test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 480000}, async t => {
+async function withBrowser(t, run){
   const chrome = chromePath();
   if(!chrome){ t.skip('Chrome is not installed'); return; }
   const server = await startServer();
@@ -109,7 +109,8 @@ test('Plot Swipe notes survive local typing, reload, Connect, listener and ackno
   const origin = 'http://127.0.0.1:' + port;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'snow-notes-'));
   const debugPort = 9300 + Math.floor(Math.random()*200);
-  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--remote-debugging-port='+debugPort, '--user-data-dir='+profile, 'about:blank'], {stdio:'ignore'});
+  const proc = spawn(chrome, ['--headless=new', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+    '--disable-backgrounding-occluded-windows', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--remote-debugging-port='+debugPort, '--user-data-dir='+profile, 'about:blank'], {stdio:'ignore'});
   t.after(() => {
     try{ proc.kill('SIGKILL'); }catch(e){}
     try{ server.close(); }catch(e){}
@@ -146,8 +147,8 @@ test('Plot Swipe notes survive local typing, reload, Connect, listener and ackno
     }
     return tab;
   }
-  async function connect(tab){
-    await tab.evaled(`{ document.getElementById('syncChip').click(); document.getElementById('syncConfig').value=JSON.stringify({apiKey:'k', databaseURL:'https://x.example', projectId:'https://x.example'}); document.getElementById('syncRoom').value='A'; document.getElementById('syncConnect').click(); document.getElementById('syncClose').click(); }`);
+  async function connect(tab, room='A'){
+    await tab.evaled(`{ document.getElementById('syncChip').click(); document.getElementById('syncConfig').value=JSON.stringify({databaseURL:'https://x.example', projectId:'https://x.example'}); document.getElementById('syncRoom').value=${JSON.stringify(room)}; document.getElementById('syncConnect').click(); document.getElementById('syncClose').click(); }`);
     await new Promise(r => setTimeout(r, 900));
   }
   async function paste(tab, text){
@@ -166,6 +167,175 @@ test('Plot Swipe notes survive local typing, reload, Connect, listener and ackno
     return tab.evaled(`({note:(document.getElementById('snowNote')||{}).value||'', pins:[...document.querySelectorAll('.snow-pin')].map(p=>p.textContent||''), stored:JSON.parse(localStorage.getItem('snowrecon_notes_v1')||'{}')['MP-01']||null, local:JSON.parse(localStorage.getItem('snowrecon_notes_local_v1')||'{}')['MP-01']||null, room:(window.__fake.data.rooms&&window.__fake.data.rooms.A&&window.__fake.data.rooms.A.snowNotes||{})[${JSON.stringify(KEY)}]||null, writes:(window.__fake.writes||[]).filter(w=>String(w.path).includes(${JSON.stringify(KEY)})).map(w=>w.body&&w.body.note)})`);
   }
 
+  async function closeTab(tab){
+    tab.close();
+    await browserSend('Target.closeTarget', {targetId:tab.targetId});
+  }
+  try{ await run({openTab, closeTab, connect, paste, typeChars, addPin, noteState}); }
+  finally{ browserWs.close(); }
+}
+
+test('Plot Swipe draft boundaries', {timeout:180000}, async t => withBrowser(t, async ({openTab, closeTab, connect, paste, addPin, noteState}) => {
+  const disconnect = tab => tab.evaled(`document.getElementById('syncDisconnect').click()`);
+  const removePin = tab => tab.evaled(`document.querySelector('#snowPinList .snow-pinrow button:last-child').click()`);
+  async function reload(tab){
+    await tab.send('Page.reload', {ignoreCache:true});
+    await ready(tab);
+  }
+  async function copy(tab){
+    return tab.evaled(`(async ()=>{
+      let text;
+      Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{writeText:async value=>{ text=value; }}});
+      await document.getElementById('snowCopyNotes').onclick();
+      return JSON.parse(text).plots['MP-01'] || null;
+    })()`);
+  }
+  function fields(record){
+    return record && [record.note, (record.pins||[]).map(p=>p.text)];
+  }
+  async function checkUpload(tab, room, expected){
+    const {writes, saved}=await tab.evaled(`(()=>{
+      const room=${JSON.stringify(room)}, key=${JSON.stringify(KEY)};
+      return {writes:__fake.writes.filter(w=>w.path==='rooms/'+room+'/snowNotes/'+key).map(w=>w.body),
+        saved:__fake.data.rooms?.[room]?.snowNotes?.[key] || null};
+    })()`);
+    assert.deepEqual({first:fields(writes[0]), final:fields(saved)}, {first:expected, final:expected});
+  }
+  await t.test('switching rooms and reloading offline keeps a pin-only save isolated', async t=>{
+    const tab=await openTab(true);
+    t.after(()=>closeTab(tab));
+    await paste(tab, 'A only');
+    await addPin(tab, 'A pin');
+    await connect(tab);
+    await checkUpload(tab, 'A', ['A only', ['A pin']]);
+    await connect(tab, 'B');
+    assert.equal(await copy(tab), null);
+    await disconnect(tab);
+    await reload(tab);
+    await addPin(tab, 'C');
+    await connect(tab, 'B');
+    await checkUpload(tab, 'B', ['', ['C']]);
+    await connect(tab);
+    assert.deepEqual(fields(await copy(tab)), ['A only', ['A pin']]);
+  });
+  await t.test('first Sync excludes another tab’s discarded local text and pin', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(one, 'private');
+    await addPin(one, 'private pin');
+    await addPin(two, 'C');
+    await paste(one, '');
+    await removePin(one);
+    assert.deepEqual(fields(await copy(one)), ['', ['C']]);
+    await connect(two);
+    await checkUpload(two, 'A', ['', ['C']]);
+  });
+  await t.test('closing and reopening recovers saved offline edits', async t=>{
+    const tab=await openTab(true);
+    await connect(tab);
+    await disconnect(tab);
+    await paste(tab, 'offline');
+    await addPin(tab, 'my pin');
+    const expected=['offline', ['my pin']];
+    assert.deepEqual(fields(await copy(tab)), expected);
+    await closeTab(tab);
+    const reopened=await openTab(false);
+    t.after(()=>closeTab(reopened));
+    assert.deepEqual(fields(await copy(reopened)), expected);
+    await connect(reopened);
+    await checkUpload(reopened, 'A', expected);
+  });
+  await t.test('a live tab keeps its local fields when its peer syncs and reloads', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(one, 'private');
+    await addPin(one, 'private pin');
+    await addPin(two, 'C');
+    await reload(two);
+    await connect(two);
+    await checkUpload(two, 'A', ['', ['C']]);
+    await reload(one);
+    assert.deepEqual(fields(await copy(one)), ['private', ['private pin']]);
+    await connect(one, 'B');
+    await checkUpload(one, 'B', ['private', ['private pin']]);
+  });
+  await t.test('a tab cannot recover a live draft, even if it inherits the session ID', async t=>{
+    const owner=await openTab(true);
+    t.after(()=>closeTab(owner));
+    await connect(owner);
+    await disconnect(owner);
+    await paste(owner, 'still editing');
+    const other=await openTab(false);
+    t.after(()=>closeTab(other));
+    assert.equal(await copy(other), null);
+    const token=await owner.evaled(`sessionStorage.getItem('snow_tab_id')`);
+    await other.evaled(`sessionStorage.setItem('snow_tab_id', ${JSON.stringify(token)})`);
+    await reload(other);
+    assert.equal(await copy(other), null);
+    await connect(other);
+    assert.equal((await noteState(other)).room, null);
+    assert.deepEqual(fields(await copy(owner)), ['still editing', []]);
+  });
+  await t.test('pagehide retries a failed queue flush without losing the last edit', async t=>{
+    const tab=await openTab(true);
+    await connect(tab);
+    await disconnect(tab);
+    await tab.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key, value){
+        if(key==='snowrecon_note_queue_v1'){
+          Storage.prototype.setItem=set;
+          throw new DOMException('full', 'QuotaExceededError');
+        }
+        return set.call(this, key, value);
+      };
+    }`);
+    await paste(tab, 'last edit');
+    assert.match(await tab.evaled(`document.getElementById('snowSaved').textContent`), /Not saved/);
+    await tab.evaled(`window.dispatchEvent(new PageTransitionEvent('pagehide'))`);
+    assert.match(await tab.evaled(`localStorage.getItem('snowrecon_note_queue_v1')`), /last edit/);
+    await closeTab(tab);
+    const reopened=await openTab(false);
+    t.after(()=>closeTab(reopened));
+    assert.deepEqual(fields(await copy(reopened)), ['last edit', []]);
+  });
+  await t.test('reload during first Connect replays only staged edits over the room', async t=>{
+    const tab=await openTab(true);
+    t.after(()=>closeTab(tab));
+    await paste(tab, 'mine');
+    await tab.evaled(`__fake.data=${JSON.stringify(sharedRoom())}; __fake.holds['rooms/A/snowNotes']=true;`);
+    await connect(tab);
+    await reload(tab);
+    await checkUpload(tab, 'A', ['mine', ['A']]);
+    assert.deepEqual(fields(await copy(tab)), ['mine', ['A']]);
+  });
+  await t.test('offline reload shows the confirmed text and keeps deleted pins out of Copy notes', async t=>{
+    const tab=await openTab(true);
+    t.after(()=>closeTab(tab));
+    await paste(tab, 'original');
+    await addPin(tab, 'original pin');
+    const legacy=await tab.evaled(`(()=>{
+      const local=JSON.parse(localStorage.getItem('snowrecon_notes_local_v1'));
+      delete local['MP-01'].owners;
+      return JSON.stringify(local);
+    })()`);
+    await connect(tab);
+    await paste(tab, 'changed');
+    await removePin(tab);
+    assert.deepEqual(fields((await noteState(tab)).room), ['changed', []]);
+    assert.equal((await noteState(tab)).local, null);
+    // Upgrade from a build that kept a stale local snapshot after Sync.
+    await tab.evaled(`localStorage.setItem('snowrecon_notes_local_v1', ${JSON.stringify(legacy)})`);
+    await disconnect(tab);
+    await reload(tab);
+    assert.deepEqual({editor:(await noteState(tab)).note, copy:fields(await copy(tab))},
+      {editor:'changed', copy:['changed', []]});
+  });
+}));
+
+test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 480000}, async t => withBrowser(t, async ({openTab, connect, paste, typeChars, addPin, noteState}) => {
   const tab1 = await openTab(true);
   await typeChars(tab1, 'private');
   await addPin(tab1, 'local pin');
@@ -657,5 +827,5 @@ test('Plot Swipe notes survive local typing, reload, Connect, listener and ackno
   assert.equal(keptNote && keptNote.note, 'valuable');
   assert.ok(keptNote && (keptNote.pins||[]).some(p => p.text==='C'), JSON.stringify(keptNote));
 
-  tab1.close(); tab2.close(); tab3.close(); browserWs.close();
-});
+  tab1.close(); tab2.close(); tab3.close();
+}));
