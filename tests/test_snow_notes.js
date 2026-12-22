@@ -138,6 +138,7 @@ test('missing pin ids are derived from the pin itself, not its position', () => 
     {id: 'pin-MP-01-0-0.2-0.5-private info-img/snowrecon/MP-01-near.jpg', slideIndex: 0, x: 0.2, y: 0.5, text: 'redacted', src: 'img/snowrecon/MP-01-near.jpg'}
   ], ts: 1});
   assert.equal(migrated.pins[0].id.includes('private'), false);
+  assert.match(html, /beforePins\[id\]/);
 });
 
 test('reconnect flushes note writes after the applying flag is cleared', () => {

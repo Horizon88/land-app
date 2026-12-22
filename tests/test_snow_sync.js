@@ -151,6 +151,18 @@ test('snowNoteSyncPush keeps a peer pin after the local text is cleared', async 
   assert.equal(pins(ctx.server), 'b');
 });
 
+test('reconcileSnowNotes does not replay a queue whose revision was already acknowledged', async () => {
+  const ctx = harness({id: 'MP-01', u: 'u1', note: 'peer', pins: [], ts: 200});
+  ctx.snowNotes['MP-01'] = {id: 'MP-01', u: 'u1', note: 'mine', pins: [], ts: 150, rooms: {[SCOPE]: true}};
+  ctx.snowNoteRev['MP-01'] = 1;
+  ctx.snowNoteQueued['MP-01'] = {noteEdited: true, note: 'mine', pinsEdited: false, addedPins: [], removedIds: [], pinTexts: [], rev: 1};
+  ctx.snowBaseCache = {[SCOPE]: {'MP-01': {id: 'MP-01', note: 'mine', pins: [], ts: 100, rev: 1}}};
+  vm.runInContext('reconcileSnowNotes(' + JSON.stringify({k: {id: 'MP-01', u: 'u1', note: 'peer', pins: [], ts: 200}}) + ')', ctx);
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(ctx.commits.length, 0);
+  assert.equal(ctx.snowNotes['MP-01'].note, 'peer');
+});
+
 test('reconcileSnowNotes retries a rejected edit after a fresh room read', async () => {
   const ctx = harness({id: 'MP-01', u: 'u1', note: 'old', pins: [], ts: 10});
   ctx.snowNotes['MP-01'] = {id: 'MP-01', u: 'u1', note: 'newer', pins: [], ts: 20, rooms: {[SCOPE]: true}};
