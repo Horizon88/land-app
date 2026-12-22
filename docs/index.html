@@ -3756,8 +3756,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       snowNotesReady=false; snowNotesConnecting=true; snowNoteDb=nextDb; snowNoteRoom=room;
       snowPendingDb=snowNoteDb; snowPendingRoom=snowNoteRoom;
       try{ localStorage.setItem('snow_notes_pending', JSON.stringify({db:snowPendingDb, room:snowPendingRoom})); }catch(e){}
-      if(snowNotesLoaded) snowSwitchRoomNotes(snowNoteDb, snowNoteRoom, prevScope);
       snowNoteQueued=snowLoadQueue(snowNoteDb, snowNoteRoom);
+      if(snowNotesLoaded) snowSwitchRoomNotes(snowNoteDb, snowNoteRoom, prevScope);
       if(snowNotesLoaded){ snowConnectSnap=JSON.parse(JSON.stringify(snowNotes)); snowConnectSnapScope=snowActiveRoom(); }
       const gen=++snowNoteGen;
       try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); if(snowNoteRef) snowNoteRef.off(); }catch(e){}
@@ -5226,6 +5226,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(!q || q.acked) return;
       const base=((snowBaseStore()[snowNoteQueueScope]||{})[id])||null;
       if(base && q.rev && base.rev && q.rev<=base.rev) return;
+      let cleared=0;
+      try{ const marks=JSON.parse(localStorage.getItem('snowrecon_note_cleared_v1')||'{}')||{}; cleared=(marks[snowNoteQueueScope] && marks[snowNoteQueueScope][id])||0; }catch(e){}
+      if(cleared && (q.rev||0)<=cleared) return;
       snowRewritePinRefs(q, snowPinIdMaps[id]||{});
       out[id]=q;
     });
@@ -5768,11 +5771,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const disk=(JSON.parse(localStorage.getItem(SNOW_NOTES_KEY)||'{}')||{})[k];
       const scopeNow=snowScopeNow();
       const diskScope=disk && (disk.draftScope || Object.keys(disk.rooms||{})[0]) || '';
-      if(disk && snowNotes[k] && (disk.ts||0)>(snowNotes[k].ts||0) && (!scopeNow || !diskScope || diskScope===scopeNow)){
-        if((rec.note||'')===(snowNotes[k].note||'') && (disk.note||'')!==(rec.note||'')) rec=Object.assign({}, rec, {note:disk.note||''});
-        const localPins=JSON.stringify((snowNotes[k].pins||[]).map(p=>p && p.id));
-        const recPins=JSON.stringify((rec.pins||[]).map(p=>p && p.id));
-        if(localPins===recPins) rec=Object.assign({}, rec, {pins:(disk.pins||[]).map(p=>Object.assign({}, p))});
+      if(disk && (!scopeNow || !diskScope || diskScope===scopeNow) && (!snowNotes[k] || (disk.ts||0)>(snowNotes[k].ts||0))){
+        const prevRec=snowNotes[k]||{note:'', pins:[]};
+        const noteChanged=(rec.note||'')!==(prevRec.note||'');
+        const prevPins=prevRec.pins||[];
+        const recPins=rec.pins||[];
+        const recIds=new Set(recPins.map(p=>p && p.id));
+        const prevIds=new Set(prevPins.map(p=>p && p.id));
+        let pins=((disk.pins||prevPins)||[]).map(p=>Object.assign({}, p));
+        prevPins.forEach(p=>{ if(p && p.id && !recIds.has(p.id)) pins=pins.filter(x=>!x || x.id!==p.id); });
+        recPins.forEach(p=>{
+          if(!p || !p.id) return;
+          const at=pins.findIndex(x=>x && x.id===p.id);
+          const before=prevPins.find(x=>x && x.id===p.id);
+          if(at<0 && !prevIds.has(p.id)) pins.push(Object.assign({}, p));
+          else if(at>=0 && before && String(before.text||'')!==String(p.text||'')) pins[at]=Object.assign({}, pins[at], {text:p.text||''});
+        });
+        rec=Object.assign({}, rec, {note:noteChanged?(rec.note||''):(disk.note||''), pins});
       }
     }catch(e){}
     const prev=snowNotes[k];
