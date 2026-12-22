@@ -11,6 +11,8 @@ are never copied.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from contextlib import ExitStack
+from pathlib import Path
 import json
 import math
 import os
@@ -204,13 +206,43 @@ def scan_jp_parcels(path, parcels):
         })
 
 
-def write_fc(path, features):
-    fc = {"type": "FeatureCollection", "features": features}
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(fc, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, path)
-    print(f"wrote {path}  features={len(features)}  bytes={os.path.getsize(path)}")
+def publish_pair(plots, parcels):
+    outputs = [(Path(DOCS) / "snowrecon_plots.geojson", plots),
+               (Path(DOCS) / "snowrecon_parcels.geojson", parcels)]
+    with ExitStack() as cleanup:
+        staged = []
+        for path, features in outputs:
+            tmp = path.with_suffix(".geojson.tmp")
+            with tmp.open("x", encoding="utf-8") as f:
+                cleanup.callback(tmp.unlink, missing_ok=True)
+                json.dump({"type": "FeatureCollection", "features": features}, f,
+                          ensure_ascii=False, separators=(",", ":"))
+            staged.append(tmp)
+
+        # Each replace is atomic on its own. Only the first destination
+        # needs a rollback link while the second replacement is outstanding.
+        first, second = (path for path, _ in outputs)
+        backup = first.with_suffix(".geojson.bak") if first.exists() else None
+        if backup:
+            os.link(first, backup)
+        try:
+            os.replace(staged[0], first)
+        except OSError:
+            if backup:
+                backup.unlink()
+            raise
+        try:
+            os.replace(staged[1], second)
+        except OSError:
+            if backup:
+                os.replace(backup, first)
+            else:
+                first.unlink()
+            raise
+        if backup:
+            backup.unlink()
+    for path, features in outputs:
+        print(f"wrote {path}  features={len(features)}  bytes={path.stat().st_size}")
 
 
 def listings():
@@ -318,7 +350,11 @@ def matches_unit(geom, row):
 def resolve_rankoshi_lots(plots, parcels, listed):
     # The legacy outlines for these single lots are displaced. Require
     # an unambiguous cadastral match, including the district and lot number.
-    for pid, label in (("PF-022", "磯谷郡蘭越町 字清水 136-1"), ("E01-02", "磯谷郡蘭越町 字水上 250-1")):
+    for pid, label in (
+        ("B03", "磯谷郡蘭越町 字立川 7"),
+        ("PF-022", "磯谷郡蘭越町 字清水 136-1"),
+        ("E01-02", "磯谷郡蘭越町 字水上 250-1"),
+    ):
         if pid not in plots:
             continue
         matches = [ft for ft in parcels if ft["properties"]["kind"] == "jp-parcel"
@@ -410,8 +446,11 @@ def main(argv):
         print(f"cannot verify SnowRecon geometry: {exc}", file=sys.stderr)
         return 1
 
-    write_fc(os.path.join(DOCS, "snowrecon_plots.geojson"), list(plots.values()))
-    write_fc(os.path.join(DOCS, "snowrecon_parcels.geojson"), parcels)
+    try:
+        publish_pair(list(plots.values()), parcels)
+    except OSError as exc:
+        print(f"cannot publish SnowRecon geometry: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

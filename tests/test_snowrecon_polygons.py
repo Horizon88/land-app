@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from shapely.geometry import Point, shape
 
@@ -188,8 +189,40 @@ class PublicationTests(unittest.TestCase):
                     self.assertFalse(boundary.equals(by_id["MT-" + single]))
         self.assertTrue(by_id["MT-U11"].covers(east.representative_point()))
 
-        for pid, label in [("PF-022", "磯谷郡蘭越町 字清水 136-1"), ("E01-02", "磯谷郡蘭越町 字水上 250-1")]:
+        for pid, label in [("B03", "磯谷郡蘭越町 字立川 7"),
+                           ("PF-022", "磯谷郡蘭越町 字清水 136-1"), ("E01-02", "磯谷郡蘭越町 字水上 250-1")]:
             parcel = next(shape(ft["geometry"]) for ft in parcels if ft["properties"]["label"] == label)
             row = self.listings[pid]
             self.assertTrue(by_id[pid].equals(parcel))
             self.assertTrue(by_id[pid].covers(Point(row["lon"], row["lat"])))
+
+    def test_second_staging_failure_preserves_both_outputs(self):
+        root = self.make_checkout()
+        blocked = root / "docs" / (OUTPUTS[1] + ".tmp")
+        blocked.mkdir()
+        result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                env=self.scans(root), capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assert_unchanged(root)
+        self.assertTrue(blocked.is_dir())
+        self.assertFalse((root / "docs" / (OUTPUTS[0] + ".tmp")).exists())
+
+    def test_second_replace_failure_rolls_back_first_output(self):
+        root = self.make_checkout()
+        docs = root / "docs"
+        env = self.scans(root)
+        paths = [env[f"SNOWRECON_{key}_GEOJSON"] for key in ("RN", "FN", "MP", "N44")]
+        replace = os.replace
+        attempted = []
+
+        def fail_second(src, dst):
+            attempted.append(Path(dst).name)
+            if Path(dst) == docs / OUTPUTS[1]:
+                raise OSError("replacement failed")
+            replace(src, dst)
+
+        with patch.object(generator, "DOCS", str(docs)), patch.object(os, "replace", fail_second):
+            self.assertEqual(generator.main(["generator", *paths]), 1)
+        self.assertEqual(attempted[:2], OUTPUTS)
+        self.assert_unchanged(root)
+        self.assertEqual(sorted(p.name for p in docs.glob("snowrecon_*")), sorted(OUTPUTS))

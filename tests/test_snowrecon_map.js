@@ -234,7 +234,7 @@ test('a write failure reaches the attached error callback', async () => {
 
 function syncUI(storage) {
   const {sandbox, edit, api} = client(storage);
-  const apps = [], writes = [], reads = new Map(), listeners = new Map();
+  const apps = [], writes = [], values = [], reads = new Map(), listeners = new Map();
   const firebase = {
     apps,
     initializeApp(options, name) {
@@ -245,7 +245,8 @@ function syncUI(storage) {
             on(event, cb) { listeners.set(key, cb); },
             off() { listeners.delete(key); },
             child: id => app.database().ref(key+'/'+id),
-            set: async () => {
+            set: async value => {
+              values.push(structuredClone(value));
               writes.push([options.databaseURL, key]);
               if (sandbox.rejectWrites) throw Error('offline');
             },
@@ -271,7 +272,7 @@ function syncUI(storage) {
     firebase, btoa, DECISIONS:{}, updateWatchChip(){}, refreshShortlistChip(){}, render(){},
     updateSyncChip(){}, setSyncStatus(){}
   });
-  const elements = {importFile:{}, importBtn:{}, exportBtn:{}, detailBg:{classList:{contains:()=>false, remove(){}}}};
+  const elements = {watchSaveWarning:{hidden:true}, importFile:{}, importBtn:{}, exportBtn:{}, detailBg:{classList:{contains:()=>false, remove(){}}}};
   sandbox.document.getElementById = id => elements[id] || null;
   sandbox.document.createElement = () => ({click(){}});
   sandbox.Blob = Blob;
@@ -283,8 +284,8 @@ function syncUI(storage) {
     section('  let bookScope =', '  // permanent, repo-committed archives'),
     section('  function archiveUrl(', '  // ---- watchlist'),
     section("  document.getElementById('exportBtn').onclick", '  // ---- photo lightbox'),
-    'let snowTab="japan", snowIdx=0, snowHist=[];',
-    section('  function snowMark(', '  function snowBack()'),
+    'let snowTab="japan", snowIdx=0, snowHist=[], snowList, tphoto, tbad;',
+    section('  function snowMark(', '  function closeTriage()'),
     section('  function loadWatch()', '  let watchlist = loadWatch();') + '  let watchlist = loadWatch();',
     section('  let syncRef =', '  function setDealNotes('),
     section('  const SL_KEY =', '  // promote modal'),
@@ -295,7 +296,7 @@ function syncUI(storage) {
     importFile: data => elements.importFile.onchange({target:{files:[JSON.stringify(data)]}}),
     exportFile: async () => { elements.exportBtn.onclick(); return JSON.parse(await sandbox.download.text()); },
     snapshot: (key, value) => listeners.get(key)({val:()=>value}),
-    sandbox, disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
+    elements, values, sandbox, disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
 }
 
 test('a different database gets its own Firebase refs', async () => {
@@ -746,6 +747,7 @@ test('Rankoshi highlights use the named cadastral parcel or fall back to a marke
   const features = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_'+name+'.geojson'))).features;
   const plots = features('plots'), parcels = features('parcels');
   for (const [id, label, lat, lon, m2] of [
+    ['B03', '磯谷郡蘭越町 字立川 7', 42.77308, 140.57808, 1032000],
     ['PF-022', '磯谷郡蘭越町 字清水 136-1', 42.79457, 140.40406, 920000],
     ['E01-02', '磯谷郡蘭越町 字水上 250-1', 42.77728, 140.53683, 1035000]
   ]) {
@@ -892,4 +894,90 @@ test('failed clipboard and legacy copy offer the unsaved JSON without reporting 
   assert.equal(c.button.textContent, 'Copy / Export');
   assert.equal(JSON.parse(offered).plots[plot].note, 'only draft');
   assert.equal(c.warning.hidden, false);
+});
+
+for (const prior of [false, true]) {
+  test('Back after Pass restores a private import and '+(prior?'the prior room archive':'an empty room'), async () => {
+    const c = syncUI();
+    const row = {u:'https://test.invalid/RN-17', snowrecon_id:plot};
+    const key = c.sandbox.dealKey(row.u), path = 'rooms/A/archives';
+    const shared = {u:row.u, tags:['other'], reason:'peer archive', ts:2};
+    c.sandbox.snowDeck = () => [row];
+    c.sandbox.drawTriage = () => {};
+    c.connect(db, 'A');
+    await tick();
+    if (prior) c.snapshot(path, {[key]:shared});
+    c.importFile({archives:{[row.u]:{tags:['bad-access'], reason:'no road', ts:1}}});
+    c.sandbox.snowApplyPass(row);
+    await tick();
+    assert.deepEqual(c.values[0].tags, ['triage-skip']);
+    c.snapshot(path, {[key]:c.values[0]});
+    c.sandbox.snowBack();
+    await tick();
+    c.snapshot(path, prior ? {[key]:shared} : {});
+    assert.equal(c.books()[1][row.u].reason, 'no road');
+    assert.equal(c.books()[3][row.u], undefined);
+    const write = [db, path+'/'+key];
+    assert.deepEqual(c.writes.filter(w=>w[1].startsWith(path)), [write, prior ? write : [...write,'remove']]);
+    assert.deepEqual(c.values.slice(1), prior ? [shared] : []);
+  });
+}
+
+test('a failed peer watchlist cache write warns without losing the next Pass', async () => {
+  const storage = memoryStorage(), c = syncUI(storage);
+  const row = {u:'https://test.invalid/RN-17', snowrecon_id:plot};
+  c.connect(db, 'A');
+  await tick();
+  const save = storage.setItem;
+  storage.setItem = (k, v) => {
+    if (k === 'watchlist_v1:'+JSON.stringify([db,'A'])) throw Error('QuotaExceededError');
+    save(k, v);
+  };
+  c.snapshot('rooms/A/deals', {peer:{u:'peer'}});
+  storage.setItem = save;
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  const key = c.sandbox.dealKey(row.u);
+  assert.deepEqual(c.writes, [[db,'rooms/A/archives/'+key]]);
+  assert.equal(c.elements.watchSaveWarning.hidden, false);
+  c.snapshot('rooms/A/deals', {});
+  assert.equal(c.elements.watchSaveWarning.hidden, true);
+  c.disconnect();
+  c.reads.set('rooms/A/archives', Promise.resolve({val:()=>({[key]:c.values[0]})}));
+  c.connect(db, 'A');
+  await tick();
+  assert.equal(c.sandbox.snowMark(row), 'pass');
+  assert.equal(c.books()[3][row.u].k, 'skip');
+});
+
+test('an exception during snapshot rendering cannot suppress later room edits', async () => {
+  const c = syncUI();
+  c.connect(db, 'A');
+  await tick();
+  c.sandbox.updateWatchChip = () => { throw Error('render failed'); };
+  assert.throws(()=>c.snapshot('rooms/A/deals', {}), /render failed/);
+  c.sandbox.snowApplyPass({u:plot});
+  await tick();
+  assert.deepEqual(c.writes, [[db,'rooms/A/archives/'+c.sandbox.dealKey(plot)]]);
+});
+
+test('Slides follows peer note deletion and new pins without mounting a map', async () => {
+  const {api, sandbox, edit} = client(), a = room('A');
+  await api.attachSync(a);
+  edit('saved');
+  await tick();
+  api.unmount();
+  const badge = {textContent:'Note', hidden:false};
+  sandbox.document.getElementById = id => id === 'snowNoteBadge' ? badge : null;
+  const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8');
+  const start = html.indexOf('    const viewMap=document.getElementById(');
+  const end = html.indexOf('    const openFull=', start);
+  assert.ok(start >= 0 && end > start);
+  vm.runInContext("const r={snowrecon_id:'RN-17'}, snowView='slides';"+html.slice(start,end), sandbox);
+  api.applyRemote({});
+  assert.equal(api.exportObject().plots[plot], undefined);
+  assert.equal(badge.hidden, true);
+  api.applyRemote({[plot]:{pins:[pin]}});
+  assert.equal(badge.hidden, false);
+  assert.equal(badge.textContent, '1 pin');
 });

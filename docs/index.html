@@ -433,6 +433,7 @@
   <span class="chip" id="importChip" style="background:#1a2a3a;color:#4fa3ff;border-color:#4fa3ff;cursor:pointer" title="Paste text from DOL / Facebook / any listing — auto-parse into a deed row">📥 Import parcel</span>
   <span class="chip" id="addLinkChip" style="background:#2a1a3a;color:#c98bff;border-color:#c98bff;cursor:pointer" title="Paste a Facebook / listing link — adds it to your list to track">🔗 Add by link</span>
   <span class="chip" id="syncChip" style="background:#1a2a2a;color:#6bd0c0;border-color:#6bd0c0;cursor:pointer" title="Sync deals & offers between you and Siri across devices">☁ Sync <span id="syncState">off</span></span>
+  <span id="watchSaveWarning" hidden role="alert" style="color:#ff9292">Watchlist could not be saved on this device. Check browser storage.</span>
   <span class="chip" id="regChip" style="display:none;cursor:pointer" title="Open regulatory watch">📜 Regulatory <span id="regCount">0</span></span>
 </header>
 
@@ -1214,7 +1215,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     try { return JSON.parse(localStorage.getItem(bookKey(WL_KEY)) || '{}'); }
     catch(e){ return {}; }
   }
-  function saveWatch(w){ localStorage.setItem(bookKey(WL_KEY), JSON.stringify(w)); }
+  function saveWatch(w){
+    const warning = document.getElementById('watchSaveWarning');
+    try {
+      localStorage.setItem(bookKey(WL_KEY), JSON.stringify(w));
+      warning.hidden = true;
+    } catch(e){
+      // A cache failure must not prevent the room write or the next edit.
+      warning.hidden = false;
+    }
+  }
   let watchlist = loadWatch();
   function isWatched(u){ return !!watchlist[u]; }
   function toggleWatch(r){
@@ -1246,6 +1256,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let syncRef = null, syncApplying = false;
   function dealKey(u){ try { return btoa(unescape(encodeURIComponent(u))).replace(/[/+=]/g,c=>({'/':'_','+':'-','=':''}[c])); } catch(e){ return null; } }
   let archRef = null, pickRef = null;
+  // A private import can mask a different archive in the room. Keep the
+  // effective room snapshot (including pending edits) separate for undo.
+  let roomArchives = {};
   let syncGeneration = 0;
 
   // Room caches are snapshots. Only explicit edits belong in the retry
@@ -1284,6 +1297,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const key = bookKey('sync_pending_v1:' + kind);
     const edits = pendingBook(key);
     const edit = {token:Date.now().toString(36) + Math.random().toString(36), value};
+    if(kind === 'archives') roomArchives[k] = value;
     edits[k] = edit;
     savePendingBook(key, edits);
     sendBookEdit(ref, key, k, edit);
@@ -1306,7 +1320,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function pickSyncRemove(u){ editBook('picks', pickRef, u, null); }
   function applyRemotePicks(remote){
-    syncApplying = true;
     for(const u of Object.keys(shortlist)){
       if(remote[dealKey(u)] || shortlist[u].repo || (DECISIONS.keep||{})[u]) continue;
       delete shortlist[u];
@@ -1320,10 +1333,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     });
     saveShortlist(shortlist); saveTriaged();
     try { refreshShortlistChip(); render(); } catch(e){}
-    syncApplying = false;
   }
   function applyRemoteArch(remote){
-    syncApplying = true;
+    roomArchives = remote;
     for(const [u, a] of Object.entries(archives)){
       if(!remote[dealKey(u)] && !a.repo && !a.localImport) delete archives[u];
     }
@@ -1345,7 +1357,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     if(changed) saveTriaged();
     try { render(); } catch(e){}
-    syncApplying = false;
   }
   function setDealNotes(u,v){ const m=ensureDeal(u); if(!m||m.notes===v)return; m.notes=v; saveWatch(watchlist); syncPush(u); }
   let watchRows=new Map();
@@ -2774,6 +2785,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function switchBooks(scope){
     if (scope === bookScope) return;
     bookScope = scope;
+    roomArchives = {};
+    document.getElementById('watchSaveWarning').hidden = true;
     watchlist = loadWatch();
     archives = loadArchives();
     shortlist = loadShortlist();
@@ -3785,7 +3798,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function setSyncStatus(msg,color){ const el=document.getElementById('syncStatusLine'); if(el){el.textContent=msg;el.style.color=color||'var(--txt-dim)';} }
   function updateSyncChip(on){ const s=document.getElementById('syncState'); if(s){ s.textContent=on?'on':'off'; s.parentElement.style.opacity=on?'1':'0.75'; } document.getElementById('syncDisconnect').style.display=on?'':'none'; }
   function applyRemote(remote){
-    syncApplying=true;
     for(const u of Object.keys(watchlist)){
       if(!remote[dealKey(u)]) delete watchlist[u];
     }
@@ -3793,7 +3805,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     saveWatch(watchlist); updateWatchChip();
     try { render(); } catch(e){}
     if(document.getElementById('detailBg').classList.contains('show') && openDetailUrl){ const row=DATA.find(x=>x.u===openDetailUrl); if(row) openDetail(row); }
-    syncApplying=false;
   }
   function stopSync() {
     ++syncGeneration;
@@ -3830,7 +3841,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
             else remote[k] = edit.value;
             if (retry) sendBookEdit(target, key, k, edit);
           }
-          apply(remote);
+          const previous = syncApplying;
+          syncApplying = true;
+          try { apply(remote); }
+          finally { syncApplying = previous; }
         }
         receive(snap, true);
         if (active()) target.on('value', s => receive(s));
@@ -4826,7 +4840,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     saveTriaged();
     if(snap.arch){
       unarchOverrides.delete(u); saveUnarch();
-      archives[u]=snap.arch; saveArchives(archives); archSyncPush(u);
+      archives[u]=snap.arch; saveArchives(archives);
+      if('roomArch' in snap) editBook('archives', archRef, u, snap.roomArch);
+      else archSyncPush(u);
     } else if(archives[u]) unarchiveUrl(u);
     if(snap.short) pickSyncPush(u); else pickSyncRemove(u);
     try{ refreshShortlistChip(); }catch(e){}
@@ -4839,6 +4855,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function snowApplyPass(r){
     const prev=snapDecision(r.u);
+    if(archRef && prev.arch?.localImport) prev.roomArch = roomArchives[dealKey(r.u)] || null;
     if(shortlist[r.u] || (triaged[r.u]&&triaged[r.u].k==='keep')) unstar(r.u);
     triaged[r.u]={k:'skip', ts:Date.now()}; saveTriaged();
     archiveUrl(r.u, {code:r.code||'', tags:['triage-skip'], reason:'', ts:Date.now()});
@@ -5003,10 +5020,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const viewSlides=document.getElementById('snowViewSlides');
     if(viewMap) viewMap.onclick=()=>{ saveSnowView('map'); drawTriage(); };
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
-    if(snowView!=='slides'){
-      SnowReconMap.bindNotes(r);
-      SnowReconMap.mount(r, DATA).catch(()=>{});
-    }
+    // Both views show the live note and pin badge.
+    SnowReconMap.bindNotes(r);
+    if(snowView!=='slides') SnowReconMap.mount(r, DATA).catch(()=>{});
     const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
     const tp=document.getElementById('triPhoto');
     if(tp){
