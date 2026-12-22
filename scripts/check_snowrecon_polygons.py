@@ -33,33 +33,27 @@ def main():
         if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
             return fail(f"address-like parcel label: {label}")
 
-    before_plots = open(PLOTS, "rb").read()
-    before_parcels = open(PARCELS, "rb").read()
-    proc = subprocess.run([sys.executable, SCRIPT], cwd=ROOT, capture_output=True, text=True)
-    if proc.returncode == 0 or "candidate scans not provided" not in proc.stderr:
-        return fail("generator succeeded without candidate scans")
-    if open(PLOTS, "rb").read() != before_plots or open(PARCELS, "rb").read() != before_parcels:
-        return fail("failed generation overwrote working geojson")
-
-    # Disposable copy: missing scans must not rewrite that copy either.
+    # Exercise the missing-input path only in a disposable tree. In particular,
+    # developer scan paths must never turn this negative check into a real build.
     with tempfile.TemporaryDirectory() as tmp:
-        docs = os.path.join(tmp, "docs")
-        os.makedirs(os.path.join(tmp, "scripts"))
-        os.makedirs(os.path.join(tmp, "data"))
-        shutil.copytree(os.path.join(ROOT, "docs"), docs)
-        shutil.copy(os.path.join(ROOT, "scripts", "shards.py"), os.path.join(tmp, "scripts"))
-        shutil.copy(SCRIPT, os.path.join(tmp, "scripts", "snowrecon_polygons.py"))
-        shutil.copy(os.path.join(ROOT, "data", "snowrecon_outlines.geojson"), os.path.join(tmp, "data", "snowrecon_outlines.geojson"))
-        copy_plots = os.path.join(docs, "snowrecon_plots.geojson")
-        before = open(copy_plots, "rb").read()
+        for folder in ("scripts", "data", "docs"):
+            os.mkdir(os.path.join(tmp, folder))
+        for path in (SCRIPT, os.path.join(ROOT, "scripts", "shards.py"),
+                     os.path.join(ROOT, "data", "snowrecon_outlines.geojson"), PLOTS, PARCELS):
+            shutil.copy(path, os.path.join(tmp, os.path.relpath(path, ROOT)))
+        env = {k: v for k, v in os.environ.items()
+               if not (k.startswith("SNOWRECON_") and k.endswith("_GEOJSON"))}
         proc = subprocess.run(
             [sys.executable, os.path.join(tmp, "scripts", "snowrecon_polygons.py")],
-            cwd=tmp, capture_output=True, text=True,
+            cwd=tmp, env=env, capture_output=True, text=True,
         )
         if proc.returncode == 0 or "candidate scans not provided" not in proc.stderr:
-            return fail("copied generator succeeded without scans")
-        if open(copy_plots, "rb").read() != before:
-            return fail("copied generator overwrote plots")
+            return fail("expected missing candidate scans")
+        for path in (PLOTS, PARCELS):
+            copy = os.path.join(tmp, "docs", os.path.basename(path))
+            with open(path, "rb") as original, open(copy, "rb") as generated:
+                if original.read() != generated.read():
+                    return fail("failed generation overwrote " + os.path.basename(path))
 
     print("ok", len(ids), "plots", len(parcels["features"]), "parcels")
     return 0

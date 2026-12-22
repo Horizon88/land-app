@@ -1,5 +1,6 @@
 """Offline publication checks. Never run the generator against the live outputs."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,7 +28,8 @@ class PublicationTests(unittest.TestCase):
 
     def test_only_listed_candidates(self):
         ids = {ft["properties"]["id"] for ft in features(OUTPUTS[0])}
-        self.assertEqual(ids, set(self.listings))
+        self.assertFalse(ids - self.listings.keys())
+        self.assertTrue(all(pid.startswith("MT-U") for pid in self.listings.keys() - ids))
         excluded = [p["id"] for ft in features(OUTPUTS[1])
                     if (p := ft["properties"])["kind"] == "parcel" and p["id"] not in ids]
         self.assertEqual((len(excluded), len(set(excluded))), (0, 0))
@@ -50,36 +52,108 @@ class PublicationTests(unittest.TestCase):
     def test_mt_u10_includes_both_parcels(self):
         plots = {ft["properties"]["id"]: shape(ft["geometry"]) for ft in features(OUTPUTS[0])}
         row = self.listings["MT-U10"]
-        generated = {"MT-U10": {}}
-        generator.assemble_mt_u10(generated, features(OUTPUTS[1]), row)
+        generated = {"MT-U10": {"geometry": plots["MT-O49"].__geo_interface__}}
+        generator.assemble_mt_units(generated, features(OUTPUTS[1]), self.listings)
         self.assertTrue(plots["MT-U10"].equals(shape(generated["MT-U10"]["geometry"])))
         unit = plots["MT-U10"]
         self.assertTrue(unit.covers(Point(row["lon"], row["lat"])))
         self.assertTrue(unit.covers(plots["MT-O49"].representative_point()))
         self.assertGreater(unit.area, 1.9 * plots["MT-O49"].area)
 
+    def make_checkout(self, *, omit_japan=False):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        docs = root / "docs"
+        (docs / "shards").mkdir(parents=True)
+        (root / "scripts").mkdir()
+        for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "shards.py"]:
+            shutil.copy(ROOT / "scripts" / name, root / "scripts")
+        (root / "data").symlink_to(ROOT / "data")
+        for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:
+            (docs / name).symlink_to(DOCS / name)
+        for file in (DOCS / "shards").glob("*.json"):
+            if not omit_japan or not file.name.startswith("japan."):
+                (docs / "shards" / file.name).symlink_to(file)
+        for name in OUTPUTS:
+            shutil.copy(DOCS / name, docs)
+        return root
+
+    def scans(self, root, *, point=False, omit_parcels=False, omit_lot=False):
+        decks = {"rankoshi": "RN", "furano": "FN", "multiparcel": "MP", "north44": "N44"}
+        groups = {key: [] for key in decks.values()}
+        for ft in features(OUTPUTS[0]):
+            props = ft["properties"]
+            key = decks.get(props["deck"])
+            if key:
+                props["kind"] = "assembly" if key == "MP" else "candidate"
+                if point and props["id"] == "RN-17":
+                    row = self.listings["RN-17"]
+                    ft["geometry"] = {"type": "Point", "coordinates": [row["lon"], row["lat"]]}
+                groups[key].append(ft)
+        if not omit_parcels:
+            for ft in features(OUTPUTS[1]):
+                props = ft["properties"]
+                if props["kind"] != "parcel":
+                    continue
+                if omit_lot and props["id"] == "RN-17" and props["chiban"] == "33-5":
+                    continue
+                key = props["id"].split("-")[0]
+                props["assembly" if key == "MP" else "candidate"] = props["id"]
+                groups[key].append(ft)
+        env = os.environ.copy()
+        for key, records in groups.items():
+            path = root / (key + ".geojson")
+            path.write_text(json.dumps({"type": "FeatureCollection", "features": records}))
+            env[f"SNOWRECON_{key}_GEOJSON"] = str(path)
+        return env
+
+    def assert_unchanged(self, root):
+        for name in OUTPUTS:
+            self.assertTrue((root / "docs" / name).read_bytes() == (DOCS / name).read_bytes(), name)
+
     def test_incomplete_inventory_preserves_both_files(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            docs = root / "docs"
-            (docs / "shards").mkdir(parents=True)
-            (root / "scripts").mkdir()
-            for name in ["snowrecon_polygons.py", "shards.py"]:
-                shutil.copy(ROOT / "scripts" / name, root / "scripts")
-            (root / "data").symlink_to(ROOT / "data")
-            for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:
-                (docs / name).symlink_to(DOCS / name)
-            for file in (DOCS / "shards").glob("*.json"):
-                if not file.name.startswith("japan."):
-                    (docs / "shards" / file.name).symlink_to(file)
-            for name in OUTPUTS:
-                shutil.copy(DOCS / name, docs)
-            empty = root / "empty.geojson"
-            empty.write_text('{"type":"FeatureCollection","features":[]}')
-            result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py",
-                                     *([empty] * 4)], capture_output=True, text=True)
-            counts = [len(json.loads((docs / name).read_text())["features"]) for name in OUTPUTS]
-            self.assertNotEqual(result.returncode, 0, f"replaced outputs with {counts}")
-            self.assertIn("missing shard", result.stderr)
-            for name in OUTPUTS:
-                self.assertTrue((docs / name).read_bytes() == (DOCS / name).read_bytes(), name)
+        root = self.make_checkout(omit_japan=True)
+        empty = root / "empty.geojson"
+        empty.write_text('{"type":"FeatureCollection","features":[]}')
+        result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py",
+                                 *([empty] * 4)], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("missing shard", result.stderr)
+        self.assert_unchanged(root)
+
+    def test_partial_scans_preserve_both_outputs(self):
+        root = self.make_checkout()
+        for case in [dict(point=True, omit_parcels=True), dict(point=True),
+                     dict(omit_parcels=True), dict(omit_lot=True)]:
+            with self.subTest(case=case):
+                result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                        env=self.scans(root, **case), capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assert_unchanged(root)
+
+    def test_checker_ignores_configured_scans_and_preserves_checkout(self):
+        root = self.make_checkout()
+        result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],
+                                env=self.scans(root, point=True, omit_parcels=True),
+                                capture_output=True, text=True)
+        self.assert_unchanged(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_complete_scans_assemble_verified_units_and_omit_partial_boundaries(self):
+        root = self.make_checkout()
+        result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                env=self.scans(root), capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plots, parcels = [json.loads((root / "docs" / name).read_text())["features"] for name in OUTPUTS]
+        self.assertEqual(len(parcels), len(features(OUTPUTS[1])))
+        by_id = {ft["properties"]["id"]: shape(ft["geometry"]) for ft in plots}
+        east = next(shape(ft["geometry"]) for ft in parcels
+                    if ft["properties"].get("parcel") == "13187111101020000")
+        for unit, single in [("U11", "O69"), ("U05", "O09"), ("U18", "O178"),
+                             ("U17", "O137"), ("U29", "O137")]:
+            with self.subTest(unit=unit):
+                boundary = by_id.get("MT-" + unit)
+                if boundary is not None:
+                    self.assertFalse(boundary.equals(by_id["MT-" + single]))
+        self.assertTrue(by_id["MT-U11"].covers(east.representative_point()))

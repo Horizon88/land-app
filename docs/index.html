@@ -779,7 +779,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   <div class="modal" style="max-width:540px">
     <h3 style="display:flex;align-items:center;gap:8px">☁ Sync with Siri
       <button class="close" id="syncClose" style="margin-left:auto">×</button></h3>
-    <p style="color:var(--txt-dim);font-size:13px;margin:6px 0 10px">Share your watchlist, offers, and approvals live across both your phones. One-time setup: create a free Firebase project, paste its config + a shared room name. Both of you use the <b>same config + room</b>.</p>
+    <p style="color:var(--txt-dim);font-size:13px;margin:6px 0 10px">Share your watchlist, offers, and approvals live across both your phones. One-time setup: create a free Firebase project, paste its config + a shared room name. Both of you use the <b>same config + room</b>. Each room has its own deals, archives and picks. Disconnect to return to your local lists.</p>
     <div id="syncStatusLine" style="font-size:12px;margin-bottom:10px"></div>
     <label style="font-size:11px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.05em">Firebase config (the JSON from your project settings)</label>
     <textarea id="syncConfig" rows="7" placeholder='{
@@ -1136,6 +1136,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ALL_COUNTRIES.forEach((c,i)=>{ if(!COLORS[c]) COLORS[c]=`hsl(${(i*47)%360} 70% 60%)`; });
   }
   countCountries();
+  // Unscoped lists may contain private data from older Sync sessions.
+  // Keep them on this device and never use them to seed a new destination.
+  let bookScope = '';
+  function bookKey(key){ return bookScope ? key + ':' + bookScope : key; }
+  let repoArchives = {};
   const LS_KEY = 'archives_v1';
   const WL_KEY = 'watchlist_v1';
   const DL_KEY = 'deed_log_v1';   // Thai deed evaluation workspace
@@ -1148,25 +1153,29 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   //   3. the ☁ Sync room, when connected (cross-device)
   const UNARCH_KEY = 'unarchived_overrides_v1';   // repo archives you've restored
   function loadArchives(){
-    try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }
+    try { return JSON.parse(localStorage.getItem(bookKey(LS_KEY)) || '{}'); }
     catch(e){ return {}; }
   }
   let storageWarned = false;
   function saveArchives(a){
-    try { localStorage.setItem(LS_KEY, JSON.stringify(a)); }
+    try { localStorage.setItem(bookKey(LS_KEY), JSON.stringify(a)); }
     catch(e){
       if(!storageWarned){ storageWarned = true;
         alert('This browser is not saving your archives (storage blocked or full), so they would come back next visit.\n\nOpen the 📦 archive panel → "📋 Copy archive list" and send it over to save them permanently.'); }
     }
   }
   let archives = loadArchives();
-  let unarchOverrides = (()=>{ try { return new Set(JSON.parse(localStorage.getItem(UNARCH_KEY)||'[]')); } catch(e){ return new Set(); } })();
-  function saveUnarch(){ try { localStorage.setItem(UNARCH_KEY, JSON.stringify([...unarchOverrides])); } catch(e){} }
+  function loadOverrides(key){
+    try { return new Set(JSON.parse(localStorage.getItem(bookKey(key)) || '[]')); }
+    catch(e){ return new Set(); }
+  }
+  let unarchOverrides = loadOverrides(UNARCH_KEY);
+  function saveUnarch(){ try { localStorage.setItem(bookKey(UNARCH_KEY), JSON.stringify([...unarchOverrides])); } catch(e){} }
   // permanent, repo-committed archives
   try {
     const ar = await fetch('archived.json', {cache:'no-cache'});
     if(ar.ok){ const j = await ar.json();
-      Object.entries(j.archives||{}).forEach(([u,a])=>{ if(!unarchOverrides.has(u) && !archives[u]) archives[u] = Object.assign({repo:true}, a); }); }
+      repoArchives = j.archives || {}; }
   } catch(e){}
   // permanent swipe / promote decisions (docs/decisions.json, synced from Plot Swipe by Claude)
   let DECISIONS = {keep:{}, skip:{}, maybe:{}};
@@ -1200,10 +1209,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   // ---- watchlist (localStorage) — "cool but too expensive, revisit later" ----
   function loadWatch(){
-    try { return JSON.parse(localStorage.getItem(WL_KEY) || '{}'); }
+    try { return JSON.parse(localStorage.getItem(bookKey(WL_KEY)) || '{}'); }
     catch(e){ return {}; }
   }
-  function saveWatch(w){ localStorage.setItem(WL_KEY, JSON.stringify(w)); }
+  function saveWatch(w){ localStorage.setItem(bookKey(WL_KEY), JSON.stringify(w)); }
   let watchlist = loadWatch();
   function isWatched(u){ return !!watchlist[u]; }
   function toggleWatch(r){
@@ -2657,14 +2666,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const SL_KEY = 'shortlist_v1';
   const TRI_KEY = 'triaged_v1';
   const UNSTAR_KEY = 'unstarred_overrides_v1';
-  function loadShortlist(){ try { return JSON.parse(localStorage.getItem(SL_KEY) || '{}'); } catch(e){ return {}; } }
-  function saveShortlist(s){ try { localStorage.setItem(SL_KEY, JSON.stringify(s)); } catch(e){ /* storage blocked: stars stay for this visit; 📋 Copy archives + stars makes them permanent */ } }
-  function loadTriaged(){ try { return JSON.parse(localStorage.getItem(TRI_KEY)||'{}'); } catch(e){ return {}; } }
-  function saveTriaged(){ try { localStorage.setItem(TRI_KEY, JSON.stringify(triaged)); } catch(e){} }
-  function saveUnstar(){ try { localStorage.setItem(UNSTAR_KEY, JSON.stringify([...unstarred])); } catch(e){} }
+  function loadShortlist(){ try { return JSON.parse(localStorage.getItem(bookKey(SL_KEY)) || '{}'); } catch(e){ return {}; } }
+  function saveShortlist(s){ try { localStorage.setItem(bookKey(SL_KEY), JSON.stringify(s)); } catch(e){ /* storage blocked: stars stay for this visit; 📋 Copy archives + stars makes them permanent */ } }
+  function loadTriaged(){ try { return JSON.parse(localStorage.getItem(bookKey(TRI_KEY))||'{}'); } catch(e){ return {}; } }
+  function saveTriaged(){ try { localStorage.setItem(bookKey(TRI_KEY), JSON.stringify(triaged)); } catch(e){} }
+  function saveUnstar(){ try { localStorage.setItem(bookKey(UNSTAR_KEY), JSON.stringify([...unstarred])); } catch(e){} }
   let shortlist = loadShortlist();
   let triaged = loadTriaged();
-  const unstarred = (()=>{ try { return new Set(JSON.parse(localStorage.getItem(UNSTAR_KEY)||'[]')); } catch(e){ return new Set(); } })();
+  let unstarred = loadOverrides(UNSTAR_KEY);
   function markPick(u, extra){
     extra = extra || {};
     if(unstarred.has(u)){ unstarred.delete(u); saveUnstar(); }
@@ -2690,28 +2699,52 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       saveArchives(archives);
     }
   }
-  // Union: local stars, committed keeps, and local Keeps. Never the whole catalogue.
-  Object.entries(DECISIONS.keep||{}).forEach(([u,a])=>{
-    if(unstarred.has(u)) return;
-    if(!shortlist[u]) shortlist[u] = {tags:(a.tags&&a.tags.length)?a.tags:['swipe-keep'], reason:a.reason||'', ts:a.ts||0, repo:true};
-  });
-  Object.entries(triaged).forEach(([u,a])=>{
-    if(!a || a.k!=='keep' || unstarred.has(u) || shortlist[u]) return;
-    shortlist[u] = {tags:['triage-keep'], reason:'', ts:a.ts||0};
-  });
-  Object.keys(shortlist).forEach(u=>{
-    if(unstarred.has(u)){ delete shortlist[u]; return; }
-    if(!triaged[u] || triaged[u].k!=='keep') triaged[u] = {k:'keep', ts:shortlist[u].ts||0};
-  });
-  saveShortlist(shortlist); saveTriaged();
-  let appliedSkip = false;
-  Object.entries(DECISIONS.skip||{}).forEach(([u,a])=>{
-    if(unarchOverrides.has(u) || archives[u]) return;
-    if(shortlist[u]) return;   // an explicit save wins over Skip
-    archives[u] = {repo:true, code:a.code||'', tags:['swipe-skip'], reason:a.reason||'skipped in Plot Swipe', ts:a.ts||0};
-    appliedSkip = true;
-  });
-  if(appliedSkip) saveArchives(archives);
+  function mergeCommittedLists(){
+    Object.entries(repoArchives).forEach(([u,a])=>{
+      if(!unarchOverrides.has(u) && !archives[u]) archives[u] = Object.assign({repo:true}, a);
+    });
+    // Union: local stars, committed keeps, and local Keeps. Never the whole catalogue.
+    Object.entries(DECISIONS.keep||{}).forEach(([u,a])=>{
+      if(unstarred.has(u)) return;
+      if(!shortlist[u]) shortlist[u] = {tags:(a.tags&&a.tags.length)?a.tags:['swipe-keep'], reason:a.reason||'', ts:a.ts||0, repo:true};
+    });
+    Object.entries(triaged).forEach(([u,a])=>{
+      if(!a || a.k!=='keep' || unstarred.has(u) || shortlist[u]) return;
+      shortlist[u] = {tags:['triage-keep'], reason:'', ts:a.ts||0};
+    });
+    Object.keys(shortlist).forEach(u=>{
+      if(unstarred.has(u)){ delete shortlist[u]; return; }
+      if(!triaged[u] || triaged[u].k!=='keep') triaged[u] = {k:'keep', ts:shortlist[u].ts||0};
+    });
+    saveShortlist(shortlist); saveTriaged();
+    let appliedSkip = false;
+    Object.entries(DECISIONS.skip||{}).forEach(([u,a])=>{
+      if(unarchOverrides.has(u) || archives[u]) return;
+      if(shortlist[u]) return;   // an explicit save wins over Skip
+      archives[u] = {repo:true, code:a.code||'', tags:['swipe-skip'], reason:a.reason||'skipped in Plot Swipe', ts:a.ts||0};
+      appliedSkip = true;
+    });
+    if(appliedSkip) saveArchives(archives);
+  }
+  mergeCommittedLists();
+
+  function switchBooks(scope){
+    if (scope === bookScope) return;
+    bookScope = scope;
+    watchlist = loadWatch();
+    archives = loadArchives();
+    shortlist = loadShortlist();
+    triaged = loadTriaged();
+    unarchOverrides = loadOverrides(UNARCH_KEY);
+    unstarred = loadOverrides(UNSTAR_KEY);
+    mergeCommittedLists();
+    updateWatchChip();
+    refreshShortlistChip();
+    for (const id of ['detailBg','watchlistBg','shortlistBg','promoteBg']) {
+      document.getElementById(id)?.classList.remove('show');
+    }
+    try { render(); } catch(e){}
+  }
 
   // promote modal
   const promoteBg = document.getElementById('promoteBg');
@@ -3741,6 +3774,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const gen = syncGeneration;
     const active = () => gen === syncGeneration;
     try{
+      switchBooks(JSON.stringify([url, room]));
       if (window.SnowReconMap) SnowReconMap.switchScope(SnowReconMap.roomScope(url, room));
       const app = firebase.apps.find(a => a.options.databaseURL === url)
         || firebase.initializeApp(cfgObj, 'land-sync-' + firebase.apps.length);
@@ -3753,7 +3787,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         return target.once('value').then(snap => {
           if (!active()) return;
           const remote = snap.val() || {};
-          Object.keys(local).forEach(u => { const k=dealKey(u); if(k && !(k in remote)) push(u); });
+          Object.keys(local).forEach(u => { const k=dealKey(u); if(k && !local[u].repo && !(k in remote)) push(u); });
           apply(remote);
           target.on('value', s => { if (active()) apply(s.val() || {}); });
         });
@@ -3793,6 +3827,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function disconnectSync(){
     stopSync();
+    switchBooks('');
     localStorage.removeItem('fb_config');
     localStorage.removeItem('fb_room');
     setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)');
@@ -4728,12 +4763,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function snapDecision(u){
     return {
+      scope: bookScope,
       short: shortlist[u] ? JSON.parse(JSON.stringify(shortlist[u])) : null,
       tri: triaged[u] ? JSON.parse(JSON.stringify(triaged[u])) : null,
       arch: archives[u] ? JSON.parse(JSON.stringify(archives[u])) : null
     };
   }
   function restoreDecision(u, snap){
+    if(snap.scope !== bookScope) return;
     if(snap.short) shortlist[u]=snap.short; else delete shortlist[u];
     saveShortlist(shortlist);
     if(snap.tri) triaged[u]=snap.tri; else delete triaged[u];
@@ -4918,7 +4955,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
     if(snowView!=='slides'){
       SnowReconMap.bindNotes(r);
-      SnowReconMap.mount(r).catch(()=>{});
+      SnowReconMap.mount(r, DATA).catch(()=>{});
     }
     const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
     const tp=document.getElementById('triPhoto');

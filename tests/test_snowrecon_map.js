@@ -8,6 +8,8 @@ const vm = require('node:vm');
 function memoryStorage() {
   const data = {};
   return {
+    get length() { return Object.keys(data).length; },
+    key: i => Object.keys(data)[i],
     getItem: k => (k in data ? data[k] : null),
     setItem: (k, v) => { data[k] = String(v); },
     removeItem: k => { delete data[k]; },
@@ -65,7 +67,7 @@ test('local notes require consent and cannot be adopted by a second room after r
   await c.api.attachSync({...a, adoptLocal: true});
   await tick();
   assert.equal(a.data[plot].note, 'local');
-  assert.equal(JSON.parse(storage.getItem(c.api.NOTES_KEY))[plot], undefined);
+  assert.equal(client(storage).api.loadNotes()[plot], undefined);
   c.api.disconnectSync();
   c = client(storage);
   await c.api.attachSync({...b, adoptLocal: true});
@@ -145,8 +147,7 @@ test('per-pin edits preserve peer changes and respect deletions', () => {
   assert.equal(api.mergeRecords(local, {}, {changed:{p1:{added:true}}}).pins.length, 1);
 });
 
-test('pin editor sets literal values and clears the old popup before a failed read', async () => {
-  const {api, sandbox} = client();
+function leaflet({sandbox}) {
   const events = {}, el = {style:{}}, input = {focus() {}};
   const layers = new Set();
   let contents, popupOpen = false;
@@ -164,14 +165,15 @@ test('pin editor sets literal values and clears the old popup before a failed re
       bindTooltip() { return this; }
     };
   }
-  sandbox.document.getElementById = id => id === 'snowMap' ? el : null;
+  const pinBtn = {classList:{toggle(){}}, setAttribute(){}};
+  sandbox.document.getElementById = id => ({snowMap:el, snowPinBtn:pinBtn})[id];
   sandbox.document.addEventListener = (name, fn) => { events[name] = fn; };
   sandbox.fetch = async () => ({ok:false});
   sandbox.L = {
     map: () => ({
       removeLayer: layer => layers.delete(layer),
       closePopup() { popupOpen = false; },
-      getContainer: () => el, on() {}, invalidateSize() {}
+      getContainer: () => el, on(evt, cb) { events[evt+'Map'] = cb; }, invalidateSize() {}
     }),
     featureGroup:group, tileLayer:group, gridLayer:group, divIcon() {},
     marker: () => ({
@@ -180,6 +182,13 @@ test('pin editor sets literal values and clears the old popup before a failed re
       openPopup() { popupOpen = true; }
     })
   };
+  return {events, input, layers, get contents(){return contents;}, get popupOpen(){return popupOpen;},
+    addPin() { pinBtn.onclick(); events.clickMap({latlng:{lat:42,lng:141}}); }};
+}
+
+test('pin editor sets literal values and clears the old popup before a failed read', async () => {
+  const c = client(), {api} = c;
+  const ui = leaflet(c), {events, input, layers} = ui;
   const text = 'A &amp; B';
   await api.attachSync(room('A', {[plot]: {pins:[{...pin, text}]}}));
   await api.mount({snowrecon_id:plot});
@@ -189,13 +198,13 @@ test('pin editor sets literal values and clears the old popup before a failed re
   };
   events.click({target:button, preventDefault(){}, stopPropagation(){}});
   assert.equal(input.value, text);
-  assert.ok(popupOpen);
-  assert.ok(!contents.includes(text));
+  assert.ok(ui.popupOpen);
+  assert.ok(!ui.contents.includes(text));
   const b = room('B');
   b.read = async () => { throw Error('denied'); };
   const pending = api.attachSync(b);
-  assert.equal(popupOpen, false);
-  assert.equal(contents, '');
+  assert.equal(ui.popupOpen, false);
+  assert.equal(ui.contents, '');
   assert.ok(![...layers].some(layer => layer._snowSig));
   await assert.rejects(pending, /denied/);
   assert.equal(b.errors.length, 1);
@@ -219,8 +228,8 @@ test('a write failure reaches the attached error callback', async () => {
   assert.equal(a.data[plot].note, 'failed');
 });
 
-function syncUI() {
-  const {sandbox, edit, api} = client();
+function syncUI(storage) {
+  const {sandbox, edit, api} = client(storage);
   const apps = [], writes = [], reads = new Map();
   const firebase = {
     apps,
@@ -247,16 +256,23 @@ function syncUI() {
     database: (app=apps[0]) => app.database()
   };
   Object.assign(sandbox, {
-    firebase, syncRef:null, archRef:null, pickRef:null, syncGeneration:0,
-    lastRemoteKeys:new Set(), lastRemoteArch:new Set(), lastRemotePicks:new Set(),
-    watchlist:{}, archives:{}, shortlist:{},
-    syncPush(){}, archSyncPush(){}, pickSyncPush(){},
-    applyRemote(){}, applyRemoteArch(){}, applyRemotePicks(){}, updateSyncChip(){}, setSyncStatus(){}
+    firebase, btoa, DECISIONS:{}, updateWatchChip(){}, refreshShortlistChip(){}, render(){},
+    updateSyncChip(){}, setSyncStatus(){}
   });
+  sandbox.document.getElementById = id => id === 'detailBg' ? {classList:{contains:()=>false, remove(){}}} : null;
   const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8');
-  vm.runInContext(html.slice(html.indexOf('  function stopSync('), html.indexOf("  document.getElementById('syncChip').onclick")), sandbox);
+  const section = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
+  vm.runInContext([
+    section('  let bookScope =', '  // permanent, repo-committed archives'),
+    section('  function loadWatch()', '  let watchlist = loadWatch();') + '  let watchlist = loadWatch();',
+    section('  let syncRef =', '  function setDealNotes('),
+    section('  const SL_KEY =', '  // promote modal'),
+    section('  let lastRemoteKeys =', '  function setSyncStatus('),
+    section('  function applyRemote(remote)', "  document.getElementById('syncChip').onclick"),
+    'function books(){return [watchlist, archives, shortlist, triaged];}'
+  ].join('\n'), sandbox);
   return {connect: (databaseURL, name) => sandbox.connectSync({databaseURL}, name),
-    disconnect: sandbox.disconnectSync, edit, api, reads, writes};
+    disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
 }
 
 test('a different database gets its own Firebase refs', async () => {
@@ -373,8 +389,11 @@ test('Terrarium slope colours include tile edges and correct for latitude', () =
 test('each plot has only public boundary coordinates and forest status', () => {
   const dir = path.join(__dirname, '../docs/snowrecon_neighbors');
   const plots = JSON.parse(fs.readFileSync(path.join(dir, '../snowrecon_plots.geojson')));
-  const expected = plots.features.map(f => f.properties.id + '.geojson').sort();
-  assert.deepEqual(fs.readdirSync(dir).sort(), expected);
+  const expected = fs.readdirSync(dir);
+  const ids = new Set(plots.features.map(f => f.properties.id + '.geojson'));
+  for (const file of ids) assert.ok(expected.includes(file), file);
+  // Units without a verified highlight retain their nearby linework.
+  for (const file of expected) assert.ok(ids.has(file) || /^MT-U\d+\.geojson$/.test(file), file);
   for (const file of expected) {
     const data = JSON.parse(fs.readFileSync(path.join(dir, file)));
     assert.deepEqual(Object.keys(data).sort(), ['features', 'type']);
@@ -395,4 +414,194 @@ test('each plot has only public boundary coordinates and forest status', () => {
       }
     }
   }
+});
+
+test('no deals, archives or picks follow a switch of database or room, even after reload', async () => {
+  const storage = memoryStorage(), c = syncUI(storage);
+  for (const kind of ['deals', 'archives', 'picks']) {
+    c.reads.set('rooms/A/'+kind, Promise.resolve({val:()=>({key:{u:kind, notes:'private', reason:'private'}})}));
+  }
+  c.connect(db, 'A');
+  await tick();
+  assert.deepEqual(Array.from(c.books(), b=>Object.keys(b).length), [1,1,1,1]);
+  c.disconnect();
+  c.connect('https://second.invalid', 'B');
+  await tick();
+  assert.deepEqual(c.writes, []);
+  assert.deepEqual(Array.from(c.books(), b=>Object.keys(b).length), [0,0,0,0]);
+  const fresh = syncUI(storage);
+  fresh.connect(db, 'B');
+  await tick();
+  fresh.connect('https://second.invalid', 'A');
+  await tick();
+  assert.deepEqual(fresh.writes, []);
+  assert.deepEqual(Array.from(fresh.books(), b=>Object.keys(b).length), [0,0,0,0]);
+});
+
+for (const kind of ['pin', 'note']) {
+  test('late '+kind+' success after disconnect cannot replay over a peer edit', async () => {
+    const storage = memoryStorage(), c = client(storage), a = room('A');
+    const transaction = a.transaction.bind(a);
+    let finish;
+    a.transaction = async (...args) => {
+      const result = await transaction(...args);
+      if (!finish) await new Promise(resolve => {finish = resolve;});
+      return result;
+    };
+    await c.api.attachSync(a);
+    if (kind === 'pin') {
+      const ui = leaflet(c);
+      await c.api.mount({snowrecon_id:plot});
+      ui.addPin();
+    } else c.edit('mine');
+    await tick();
+    assert.equal(a.writes.length, 1);
+    c.api.disconnectSync();
+    await c.api.attachSync(room('B', {[plot]:{note:'other room'}}));
+    finish();
+    await tick();
+    assert.equal(c.api.loadNotes()[plot].note, 'other room');
+    a.data[plot] = {note:'peer', pins:[]};
+    await client(storage).api.attachSync(a);
+    assert.equal(a.writes.length, 1);
+    assert.equal(a.data[plot].note, 'peer');
+    assert.equal(a.data[plot].pins.length, 0);
+  });
+}
+
+test('late success cannot clear a later offline edit to the same note', async () => {
+  const storage = memoryStorage(), c = client(storage), a = room('A');
+  let finish;
+  const transaction = a.transaction.bind(a);
+  a.transaction = async (...args) => {
+    const result = await transaction(...args);
+    await new Promise(resolve => {finish = resolve;});
+    return result;
+  };
+  await c.api.attachSync(a);
+  c.edit('sent');
+  await tick();
+  c.api.disconnectSync();
+  c.edit('later');
+  finish();
+  await tick();
+  a.transaction = transaction;
+  await client(storage).api.attachSync(a);
+  assert.equal(a.data[plot].note, 'later');
+});
+
+test('two open tabs save different plots without clobbering each other', async () => {
+  const storage = memoryStorage(), a = client(storage), b = client(storage);
+  b.api.bindNotes('RN-18');
+  a.edit('first');
+  b.edit('second');
+  const notes = client(storage).api.loadNotes();
+  assert.deepEqual([notes[plot]?.note, notes['RN-18']?.note], ['first','second']);
+});
+
+test('offline pending edits survive other tabs saving in different rooms', async () => {
+  const storage = memoryStorage(), a = room('A'), b = room('B');
+  const first = client(storage), second = client(storage);
+  await first.api.attachSync(a);
+  await second.api.attachSync(b);
+  first.api.disconnectSync();
+  second.api.disconnectSync();
+  first.edit('pending A');
+  second.edit('pending B');
+  await client(storage).api.attachSync(a);
+  await client(storage).api.attachSync(b);
+  assert.deepEqual([a.data[plot]?.note, b.data[plot]?.note], ['pending A', 'pending B']);
+});
+
+test('reload before debounce preserves both local and offline room input', async () => {
+  const storage = memoryStorage(), c = client(storage), a = room('A');
+  c.field.value = 'last keystroke';
+  c.field.oninput();
+  assert.equal(client(storage).field.value, 'last keystroke');
+  await c.api.attachSync(a);
+  c.api.disconnectSync();
+  c.field.value = 'offline';
+  c.field.oninput();
+  await client(storage).api.attachSync(a);
+  assert.equal(a.data[plot]?.note, 'offline');
+});
+
+test('legacy Montana unit lookups assemble both U11 lots or fall back to the marker', () => {
+  const {unitBoundary} = client().api;
+  const features = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_'+name+'.geojson'))).features;
+  const plots = features('plots'), parcels = features('parcels');
+  const boundary = (id, name, lat, m2, lots = parcels) => {
+    const ft = plots.find(f => f.properties.id === 'MT-' + id);
+    return ft && unitBoundary({name:'Montana '+name, lat, m2}, ft, lots);
+  };
+  const name = '13-1871-10-1-01-01 + 13-1871-11-1-01-02';
+  const east = parcels.find(f => f.properties.parcel === '13187111101020000');
+  const west = plots.find(f => f.properties.id === 'MT-O69');
+  const unit = boundary('U11', name, 46.63471, 3842000);
+  assert.ok(unit);
+  const original = plots.find(f => f.properties.id === 'MT-U11');
+  if (JSON.stringify(original.geometry) === JSON.stringify(west.geometry)) {
+    assert.ok(JSON.stringify(unit.geometry).includes(JSON.stringify(east.geometry.coordinates[0])));
+    assert.equal(boundary('U11', name, 46.63471, 3842000, []), null);
+  }
+  for (const [id, lots, lat, m2] of [
+    ['U05','04-1977-34-1-01-01 + 04-1977-35-1-01-02',46.67147,3874000],
+    ['U18','13-1177-05-1-01-01 + 13-1177-08-1-01-01',46.03522,4215000],
+    ['U17','04-2198-13-2-01-01 + 04-2198-13-1-01-01',46.89085,2212000],
+    ['U29','04-2198-13-3-01-01 + 04-2198-13-2-01-01',46.8849,2335000],
+  ]) assert.ok(!boundary(id, lots, lat, m2), id);
+  assert.ok(boundary('U10','56-3956-09-1-01-01 + 56-3956-10-1-01-01',48.20359,5157000));
+});
+
+test('upgrading the map retains local and pending room records without mixing them', async () => {
+  const storage = memoryStorage(), scope = db+'\nA';
+  storage.setItem('snowrecon_map_notes_v1', JSON.stringify({[plot]:{note:'local'}}));
+  storage.setItem('snowrecon_map_notes_by_room_v1', JSON.stringify({[scope]:{[plot]:{note:'offline',pins:[pin]}}}));
+  storage.setItem('snowrecon_map_notes_pending_v1', JSON.stringify({[scope]:{[plot]:{
+    note:{}, changed:{p1:{added:true}}, deleted:{}
+  }}}));
+  const c = client(storage), a = room('A'), b = room('B');
+  assert.equal(c.field.value, 'local');
+  await c.api.attachSync(b);
+  assert.deepEqual(b.writes, []);
+  await c.api.attachSync(a);
+  assert.equal(a.data[plot].pins[0].id, pin.id);
+  assert.equal(a.data[plot].note, 'offline');
+  await client(storage).api.attachSync(a);
+  assert.deepEqual(a.writes, [plot]);
+});
+
+test('same-plot pin and note changes in stale tabs preserve both fields', async () => {
+  const storage = memoryStorage(), first = client(storage), second = client(storage);
+  const ui = leaflet(second);
+  await second.api.mount({snowrecon_id:plot});
+  first.edit('first note');
+  ui.addPin();
+  first.edit('next note');
+  const saved = client(storage).api.loadNotes()[plot];
+  assert.equal(saved.note, 'next note');
+  assert.equal(saved.pins.length, 1);
+});
+
+test('a reconnect waits for an earlier commit before retrying the same edit', async () => {
+  const c = client(), a = room('A');
+  let finish;
+  const transaction = a.transaction.bind(a);
+  a.transaction = async (...args) => {
+    const result = await transaction(...args);
+    if (!finish) await new Promise(resolve => {finish = resolve;});
+    return result;
+  };
+  await c.api.attachSync(a);
+  c.edit('sent');
+  await tick();
+  c.api.disconnectSync();
+  a.data[plot] = {note:'peer'};
+  const reconnect = c.api.attachSync(a);
+  await tick();
+  finish();
+  await reconnect;
+  assert.deepEqual(a.writes, [plot]);
+  assert.equal(a.data[plot].note, 'peer');
+  assert.equal(c.api.loadNotes()[plot].note, 'peer');
 });

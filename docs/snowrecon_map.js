@@ -17,10 +17,11 @@
   let baseLayer = null, fittedZoom = 14, japan = false;
   let notesCache = null;
   let activeScope = LOCAL_SCOPE;
-  let pendingCache = null;
+  const RECORD_PREFIX = 'snowrecon_map_plot_v2:';
+  const unsaved = new Map(); // Keep Sync usable even if local storage is full.
   let noteTimer = null, noteDraft = null;
   let syncGen = 0, session = null, syncListenOff = null, syncError = '';
-  let writing = new Set();
+  const writing = new Map();
   let openPinDraft = null; // {plotId, pinId, text}
   let popupDelegateBound = false;
 
@@ -36,53 +37,83 @@
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
     catch (e) { return false; }
   }
-  function roomsStore() { return readJSON(ROOMS_KEY, {}); }
-  function pendingStore() {
-    if (!pendingCache) pendingCache = readJSON(PENDING_KEY, {});
-    return pendingCache;
+  // A single storage write commits the plot and its edit identities together.
+  // No tab ever saves a cached snapshot of the other plots or rooms.
+  function prefix(scope) { return RECORD_PREFIX + JSON.stringify(scope) + ':'; }
+  function stateFor(scope, id) {
+    const key = prefix(scope) + id;
+    return unsaved.has(key) ? JSON.parse(unsaved.get(key)) : readJSON(key, {});
   }
-  function savePending() { writeJSON(PENDING_KEY, pendingStore()); }
-  function pendingFor(scope) {
-    const all = pendingStore();
-    if (!all[scope]) all[scope] = {};
-    return all[scope];
+  function saveState(scope, id, state) {
+    const key = prefix(scope) + id;
+    try {
+      if (state.record) localStorage.setItem(key, JSON.stringify(state));
+      else localStorage.removeItem(key);
+      unsaved.delete(key);
+    } catch (err) {
+      unsaved.set(key, JSON.stringify(state));
+      syncError = 'Plot notes could not be saved on this device. Export them before leaving.';
+      if (scope === activeScope) session?.onError?.(syncError, err);
+    }
+    if (scope === activeScope && notesCache) {
+      if (state.record) notesCache[id] = state.record;
+      else delete notesCache[id];
+    }
   }
-  // Each edit gets its own identity. An acknowledgement can clear only the
-  // edits included in that transaction, even if the same field changed again.
-  function markPending(id, patch) {
-    if (activeScope === LOCAL_SCOPE) return;
-    const bucket = pendingFor(activeScope);
-    const cur = bucket[id] || {};
-    cur.changed = cur.changed || {};
-    cur.deleted = cur.deleted || {};
-    if (patch.note) cur.note = {};
+  function editId() {
+    return global.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36);
+  }
+  function migrateNotes() {
+    const local = readJSON(NOTES_KEY, null);
+    const rooms = readJSON(ROOMS_KEY, null);
+    const pending = readJSON(PENDING_KEY, null);
+    if (!local && !rooms && !pending) return;
+    for (const [scope, records] of Object.entries({...rooms, [LOCAL_SCOPE]:local || {}})) {
+      for (const [id, record] of Object.entries(records)) {
+        const key = prefix(scope) + id;
+        if (readJSON(key, null)) continue;
+        const edits = pending?.[scope]?.[id];
+        if (edits) {
+          edits.changed ||= {};
+          edits.deleted ||= {};
+          if (edits.note) edits.note = editId();
+          for (const change of Object.values(edits.changed || {})) change.token = editId();
+          for (const pin of Object.keys(edits.deleted || {})) edits.deleted[pin] = editId();
+        }
+        if (!writeJSON(key, {record:cleanRecord(record), pending:edits})) return;
+      }
+    }
+    for (const key of [NOTES_KEY, ROOMS_KEY, PENDING_KEY]) localStorage.removeItem(key);
+  }
+
+  function markPending(state, patch) {
+    const cur = state.pending ||= { changed:{}, deleted:{} };
+    if (patch.note) cur.note = editId();
     if (patch.pin) {
       const added = patch.add || cur.changed[patch.pin]?.added;
-      cur.changed[patch.pin] = { added: !!added };
+      cur.changed[patch.pin] = { added: !!added, token:editId() };
       delete cur.deleted[patch.pin];
     }
     if (patch.remove) {
       delete cur.changed[patch.remove];
-      cur.deleted[patch.remove] = {};
+      cur.deleted[patch.remove] = editId();
     }
-    bucket[id] = cur;
-    savePending();
   }
 
-  function acknowledge(id, sent) {
-    const bucket = pendingFor(activeScope);
-    const cur = bucket[id];
+  function acknowledge(state, sent) {
+    const cur = state.pending;
+    if (!cur) return;
     if (cur.note === sent.note) delete cur.note;
-    for (const field of ['changed', 'deleted']) {
-      for (const [key, edit] of Object.entries(sent[field])) {
-        if (cur[field][key] === edit) delete cur[field][key];
-        else if (field === 'changed' && cur[field][key]) cur[field][key].added = false;
-      }
+    for (const [key, edit] of Object.entries(sent.changed)) {
+      if (cur.changed[key]?.token === edit.token) delete cur.changed[key];
+      else if (cur.changed[key]) cur.changed[key].added = false;
     }
-    if (!cur.note && !Object.keys(cur.changed || {}).length && !Object.keys(cur.deleted || {}).length) {
-      delete bucket[id];
+    for (const [key, token] of Object.entries(sent.deleted)) {
+      if (cur.deleted[key] === token) delete cur.deleted[key];
     }
-    savePending();
+    if (!cur.note && !Object.keys(cur.changed).length && !Object.keys(cur.deleted).length) {
+      delete state.pending;
+    }
   }
 
   function isMapPin(p) {
@@ -110,28 +141,33 @@
   // snowrecon_notes_v1 belongs to Slides. Even note-only records there
   // may belong to a private room and have no reliable map provenance.
   function loadBucket(scope) {
-    if (scope === LOCAL_SCOPE) return readJSON(NOTES_KEY, {});
-    const rooms = roomsStore();
-    return rooms[scope] ? JSON.parse(JSON.stringify(rooms[scope])) : {};
-  }
-  function saveBucket(scope, bucket) {
-    if (scope !== LOCAL_SCOPE) {
-      const rooms = roomsStore();
-      rooms[scope] = bucket;
-      writeJSON(ROOMS_KEY, rooms);
-    } else {
-      writeJSON(NOTES_KEY, bucket);
+    const start = prefix(scope), records = {};
+    try {
+      for (let i = 0; i < localStorage.length; ++i) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith(start)) continue;
+        const state = readJSON(key, {});
+        if (state.record) records[key.slice(start.length)] = cleanRecord(state.record);
+      }
+    } catch (e) { /* Storage may be blocked. */ }
+    for (const [key, value] of unsaved) {
+      if (!key.startsWith(start)) continue;
+      const id = key.slice(start.length), state = JSON.parse(value);
+      if (state.record) records[id] = cleanRecord(state.record);
+      else delete records[id];
     }
+    return records;
   }
   function loadNotes() {
-    if (notesCache) return notesCache;
-    notesCache = loadBucket(activeScope);
-    Object.keys(notesCache).forEach(id => { notesCache[id] = cleanRecord(notesCache[id]); });
-    return notesCache;
+    return notesCache ||= loadBucket(activeScope);
   }
-  function saveNotes() {
-    saveBucket(activeScope, loadNotes());
-  }
+  migrateNotes();
+  global.addEventListener?.('storage', event => {
+    if (event.key && !event.key.startsWith(prefix(activeScope))) return;
+    notesCache = null;
+    refreshCurrent();
+  });
+
   function plotRecord(id, create) {
     const all = loadNotes();
     if (!all[id]) {
@@ -153,11 +189,18 @@
     return { pins, note, total: pins + (note ? 1 : 0) };
   }
   function touch(id, patch) {
-    const rec = plotRecord(id, true);
-    rec.ts = Date.now();
-    saveNotes();
-    markPending(id, patch);
-    pushRecord(id);
+    const state = stateFor(activeScope, id);
+    const local = plotRecord(id, true);
+    local.ts = Date.now();
+    // Re-read before modifying a field, even if a storage event is still queued.
+    state.record = mergeRecords(local, state.record, {
+      note: patch.note,
+      changed: patch.pin ? {[patch.pin]:{added:patch.add}} : {},
+      deleted: patch.remove ? {[patch.remove]:true} : {}
+    });
+    if (activeScope !== LOCAL_SCOPE) markPending(state, patch);
+    saveState(activeScope, id, state);
+    if (!patch.note) pushRecord(id);
   }
 
   function reportWriteError(opts, err) {
@@ -166,60 +209,45 @@
   }
 
   async function pushRecord(id) {
-    const opts = session, gen = syncGen;
-    const pend = pendingFor(activeScope)[id];
-    if (!opts || !pend || writing.has(id)) return;
-    const sent = { note: pend.note, changed: {...pend.changed}, deleted: {...pend.deleted} };
-    const local = cleanRecord(loadNotes()[id]);
-    writing.add(id);
-    try {
-      const result = await opts.transaction(id, current => mergeRecords(local, current, sent));
+    const opts = session, gen = syncGen, scope = activeScope;
+    if (!opts) return;
+    const key = prefix(scope) + id;
+    async function send() {
       if (gen !== syncGen) return;
+      // Re-read after acquiring the lock. A different tab or a previous
+      // session may already have committed this edit.
+      const {record, pending:sent} = stateFor(scope, id);
+      if (!sent) return;
+      const result = await opts.transaction(id, current => mergeRecords(record, current, sent));
       if (!result.committed) throw new Error('Note transaction aborted');
-      acknowledge(id, sent);
-      const remaining = pendingFor(activeScope)[id];
-      loadNotes()[id] = mergeRecords(loadNotes()[id], result.snapshot.val(), remaining);
-      saveNotes();
-      refreshCurrent();
-      writing.delete(id);
-      if (remaining) return pushRecord(id);
-    } catch (err) {
-      if (gen !== syncGen) return;
-      writing.delete(id);
-      reportWriteError(opts, err);
+      const state = stateFor(scope, id);
+      acknowledge(state, sent);
+      // Even after disconnect, retire only the edits in this receipt.
+      if (gen === syncGen) {
+        state.record = mergeRecords(state.record, result.snapshot.val(), state.pending);
+      }
+      saveState(scope, id, state);
+      if (gen === syncGen) refreshCurrent();
     }
+    // Serialize this tab's writes, including across a disconnect. Web Locks
+    // extend the same exclusion to other tabs sharing this plot's storage.
+    while (writing.has(key)) await writing.get(key);
+    const flight = (global.navigator?.locks ? navigator.locks.request(key, send) : send())
+      .catch(err => { if (gen === syncGen) reportWriteError(opts, err); });
+    writing.set(key, flight);
+    try { await flight; } finally { writing.delete(key); }
   }
 
   function flushNotes() {
-    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
-    if (!noteDraft) return;
+    clearTimeout(noteTimer);
+    noteTimer = null;
     const draft = noteDraft;
     noteDraft = null;
-    const prevScope = activeScope;
-    const prevCache = notesCache;
-    if (draft.scope !== activeScope) {
-      activeScope = draft.scope;
-      notesCache = loadBucket(activeScope);
-    }
-    const rec = plotRecord(draft.id, true);
-    if (rec.note !== draft.value) {
-      rec.note = draft.value;
-      rec.ts = Date.now();
-      saveNotes();
-      markPending(draft.id, { note: true });
-      if (draft.scope === prevScope) pushRecord(draft.id);
-    }
-    if (draft.scope !== prevScope) {
-      activeScope = prevScope;
-      notesCache = prevCache;
-    } else {
-      refreshBadge();
-    }
+    if (draft && draft.scope === activeScope) pushRecord(draft.id);
   }
 
   function switchScope(next) {
     flushNotes();
-    saveNotes();
     openPinDraft = null;
     setPinMode(false);
     if (map && pinLayer) {
@@ -232,7 +260,6 @@
     }
     activeScope = next || LOCAL_SCOPE;
     notesCache = loadBucket(activeScope);
-    Object.keys(notesCache).forEach(id => { notesCache[id] = cleanRecord(notesCache[id]); });
     if (map && currentId) drawPins(true);
     refreshBadge();
     const notes = global.document && document.getElementById('snowNotes');
@@ -257,12 +284,13 @@
 
   function reconcileRemote(remote, scope) {
     if (scope && scope !== activeScope) return;
-    const all = loadNotes(), pending = pendingFor(activeScope);
+    const all = notesCache = loadBucket(activeScope);
     for (const id of new Set([...Object.keys(all), ...Object.keys(remote)])) {
-      if (!remote[id] && !pending[id]) delete all[id];
-      else all[id] = mergeRecords(all[id], remote[id], pending[id]);
+      const state = stateFor(activeScope, id);
+      if (!remote[id] && !state.pending) delete state.record;
+      else state.record = mergeRecords(state.record, remote[id], state.pending);
+      saveState(activeScope, id, state);
     }
-    saveNotes();
   }
 
   function walkCoords(coords, fn) {
@@ -298,9 +326,49 @@
     return loadPromise;
   }
 
+  // Older published lookups contain partial MT-U outlines. Check the
+  // listing area before highlighting them, including while assets are cached.
+  function unitBoundary(row, ft, parcels) {
+    const polygons = g => g.type === 'Polygon' ? [g.coordinates] :
+      g.type === 'MultiPolygon' ? g.coordinates : [];
+    function ringArea(ring) {
+      let sum = 0;
+      for (let i = 1; i < ring.length; ++i) {
+        const [x, y] = ring[i - 1], [u, v] = ring[i];
+        sum += (x - u) * (y + v);
+      }
+      return Math.abs(sum) / 2;
+    }
+    function matches(geometry) {
+      let area = 0;
+      for (const [outer, ...holes] of polygons(geometry)) {
+        area += ringArea(outer);
+        for (const hole of holes) area -= ringArea(hole);
+      }
+      return Math.abs(area * 111320 ** 2 * Math.cos(row.lat * Math.PI / 180) / row.m2 - 1) < 0.01;
+    }
+    if (matches(ft.geometry)) return ft;
+    const numbers = (row.name || '').replace(/^Montana /, '').split(' + ');
+    if (numbers.length < 2) return null;
+    const coordinates = [];
+    for (const number of numbers) {
+      if (!/^\d{2}-\d{4}-\d{2}-\d-\d{2}-\d{2}$/.test(number)) return null;
+      const id = number.replace(/-/g, '') + '0000';
+      const lots = parcels.filter(p => p.properties?.parcel === id);
+      if (!lots.length) return null;
+      const first = JSON.stringify(lots[0].geometry);
+      if (lots.some(p => JSON.stringify(p.geometry) !== first)) return null;
+      coordinates.push(...polygons(lots[0].geometry));
+    }
+    const geometry = {type:'MultiPolygon', coordinates};
+    return matches(geometry) ? {...ft, geometry} : null;
+  }
+
   function findPlot(id) {
     if (!plotsFc || !id) return null;
-    return (plotsFc.features || []).find(ft => ft.properties && ft.properties.id === id) || null;
+    const ft = plotsFc.features.find(ft => ft.properties?.id === id);
+    if (!ft || !id.startsWith('MT-U')) return ft;
+    return unitBoundary(map._snowRow, ft, parcelsFc.features);
   }
 
   function satelliteLayer(isJapan) {
@@ -594,7 +662,7 @@
     setPinMode(false);
   }
 
-  function addNeighbors(row) {
+  function addNeighbors(row, inventory) {
     if (!map) return;
     if (neighborLayer) { map.removeLayer(neighborLayer); neighborLayer = null; }
     neighborLayer = L.featureGroup().addTo(map);
@@ -606,6 +674,12 @@
       if (!id || id === current) return;
       const box = geomBBox(ft.geometry);
       if (!nearBox(box, lon, lat, pad)) return;
+      if (id.startsWith('MT-U')) {
+        const unit = inventory.find(r => r.snowrecon_id === id);
+        if (!unit) return;
+        ft = unitBoundary(unit, ft, parcelsFc.features);
+        if (!ft) return;
+      }
       const layer = L.geoJSON(ft, {
         style: { color: '#ffffff', weight: 1.4, opacity: 0.9, fillColor: '#ffffff', fillOpacity: 0.04 },
         onEachFeature: (f, lyr) => {
@@ -618,7 +692,7 @@
     });
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
-    if (findPlot(current)) {
+    if (findPlot(current) || current?.startsWith('MT-U')) {
       fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
@@ -675,7 +749,12 @@
     if (notes) {
       if (document.activeElement !== notes) notes.value = plotRecord(id).note || '';
       notes.oninput = () => {
-        noteDraft = { id: id, scope: activeScope, value: notes.value };
+        const rec = plotRecord(id, true);
+        if (rec.note === notes.value) return;
+        rec.note = notes.value;
+        touch(id, {note:true});
+        refreshBadge();
+        noteDraft = {id, scope:activeScope};
         clearTimeout(noteTimer);
         noteTimer = setTimeout(flushNotes, 200);
       };
@@ -750,7 +829,7 @@
     openPinDraft = null;
   }
 
-  async function mount(row) {
+  async function mount(row, inventory = []) {
     flushNotes();
     unmountMap();
     const el = document.getElementById('snowMap');
@@ -771,7 +850,7 @@
     map._snowRow = row;
     setBase('sat');
     slopeLayer = makeSlope().addTo(map);
-    addNeighbors(row);
+    addNeighbors(row, inventory);
     addCurrentPlot(row);
     drawPins(true);
     fitPlot();
@@ -806,7 +885,6 @@
     if (syncListenOff) { try { syncListenOff(); } catch (e) {} }
     syncListenOff = null;
     session = null;
-    writing = new Set();
   }
 
   async function adoptLocal(opts, gen) {
@@ -818,14 +896,14 @@
         // Never replace a record created after our initial read.
         const result = await opts.transaction(id, current => current == null ? cleanRecord(record) : undefined);
         if (!result.committed) continue;
-        const saved = loadBucket(LOCAL_SCOPE);
-        if (JSON.stringify(saved[id]) === JSON.stringify(record)) {
-          delete saved[id];
-          saveBucket(LOCAL_SCOPE, saved);
+        const saved = stateFor(LOCAL_SCOPE, id);
+        if (JSON.stringify(saved.record) === JSON.stringify(record)) {
+          saveState(LOCAL_SCOPE, id, {});
         }
         if (gen !== syncGen) return;
-        loadNotes()[id] = mergeRecords(loadNotes()[id], result.snapshot.val(), pendingFor(activeScope)[id]);
-        saveNotes();
+        const state = stateFor(activeScope, id);
+        state.record = mergeRecords(state.record, result.snapshot.val(), state.pending);
+        saveState(activeScope, id, state);
         refreshCurrent();
       } catch (err) {
         if (gen === syncGen) reportWriteError(opts, err);
@@ -848,6 +926,11 @@
       if (opts.onError) opts.onError(syncError, err);
     }
     try {
+      // Read after outstanding receipts for this destination. Otherwise a
+      // pending patch could mask the peer value in the reconnect snapshot.
+      const flights = [...writing].filter(([key]) => key.startsWith(prefix(next)));
+      if (flights.length) await Promise.all(flights.map(([, done]) => done));
+      if (gen !== syncGen) return;
       const remote = await opts.read();
       if (gen !== syncGen) return;
       applyRemote(remote || {}, gen);
@@ -859,7 +942,7 @@
       throw err;
     }
     if (gen !== syncGen) return;
-    await Promise.all(Object.keys(pendingFor(next)).map(pushRecord));
+    await Promise.all(Object.keys(loadNotes()).filter(id => stateFor(next, id).pending).map(pushRecord));
     if (opts.adoptLocal && gen === syncGen) await adoptLocal(opts, gen);
   }
 
@@ -871,13 +954,12 @@
 
   function exportObject() {
     flushNotes();
-    return { exported_at: new Date().toISOString(), plots: loadNotes() };
+    return { exported_at: new Date().toISOString(), plots: loadBucket(activeScope) };
   }
 
   function resetForTests() {
     flushNotes();
     notesCache = null;
-    pendingCache = null;
     activeScope = LOCAL_SCOPE;
     currentId = null;
     noteDraft = null;
@@ -887,7 +969,7 @@
   }
 
   global.SnowReconMap = {
-    shadeSlope, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
+    shadeSlope, unitBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
     getScope: () => activeScope, getSyncError: () => syncError, isMapPin

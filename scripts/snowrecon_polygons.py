@@ -2,7 +2,7 @@
 """Build lightweight SnowRecon plot and cadastral polygon files for Plot Swipe.
 
 Reads committed outlines plus the candidate GeoJSON scans and writes:
-  docs/snowrecon_plots.geojson    one feature per plot id (RN/FN/MP/N44/MT/original)
+  docs/snowrecon_plots.geojson    verified outlines (incomplete MT units use markers)
   docs/snowrecon_parcels.geojson  nearby cadastral parcels for neighbour context
 
 Only public location fields are kept. Owner names and registry personal data
@@ -10,7 +10,9 @@ are never copied.
 """
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 import json
+import math
 import os
 import re
 import sys
@@ -238,17 +240,82 @@ def public_parcel(ft, ids):
     return True
 
 
-def assemble_mt_u10(plots, parcels, row):
-    # The source outline is only MT-O49, the western half of this unit.
-    required = {"56395609101010000", "56395610101010000"}
-    lots = {f["properties"]["parcel"]: shape(f["geometry"]) for f in parcels
-            if f["properties"].get("parcel") in required}
-    if lots.keys() != required:
-        raise ValueError("missing MT-U10 lot")
-    unit = unary_union(list(lots.values()))
-    if not unit.is_valid or not unit.covers(Point(row["lon"], row["lat"])):
-        raise ValueError("invalid MT-U10 assembly")
-    plots["MT-U10"]["geometry"] = clean_geom(mapping(unit))
+def validate_geometry(ft, *, scan):
+    props = ft["properties"]
+    geom = ft["geometry"]
+    if geom["type"] not in ("Polygon", "MultiPolygon"):
+        raise ValueError(f"expected polygon for {props['id']}")
+    polygon = shape(geom)
+    if polygon.is_empty or not polygon.area > 0:
+        raise ValueError(f"empty polygon for {props['id']}")
+    if not polygon.is_valid:
+        # Some committed cadastral rings touch after six-decimal rounding.
+        # Only repair negligible rounding defects in these existing sources.
+        repaired = shape(clean_geom(mapping(polygon.buffer(0))))
+        if scan or not repaired.is_valid or not math.isclose(repaired.area, polygon.area, rel_tol=1e-6):
+            raise ValueError(f"invalid polygon for {props['id']}")
+        ft["geometry"] = mapping(repaired)
+
+
+def validate_coverage(plots, parcels, listed):
+    actual = defaultdict(Counter)
+    for pid, ft in plots.items():
+        validate_geometry(ft, scan=ft["properties"]["deck"] not in ("montana", "japan"))
+    for ft in parcels:
+        props = ft["properties"]
+        candidate = props["kind"] == "parcel"
+        validate_geometry(ft, scan=candidate)
+        if candidate:
+            actual[props["id"]][str(props["chiban"])] += 1
+    # RN and MP listings enumerate the required cadastral numbers. Check the
+    # multiset per candidate so one duplicate cannot hide a missing lot.
+    for pid, row in listed.items():
+        if not pid.startswith(("RN-", "MP-")):
+            continue
+        match = re.search(r"(single|\d+) parcels?: ([^·]+)", row.get("desc", ""))
+        if not match:
+            raise ValueError(f"cannot verify parcel inventory for {pid}")
+        count = 1 if match[1] == "single" else int(match[1])
+        expected = Counter(part.split()[-1] for part in match[2].strip().split(", "))
+        if sum(expected.values()) != count or actual[pid] != expected:
+            raise ValueError(f"incomplete parcel coverage for {pid}")
+
+
+def matches_unit(geom, row):
+    # Local equirectangular area is sufficient to reject a partial outline
+    # or a much larger property returned under the same cadastral number.
+    area = geom.area * 111320 ** 2 * math.cos(math.radians(row["lat"]))
+    return (geom.is_valid and math.isclose(area, row["m2"], rel_tol=0.01)
+            and geom.covers(Point(row["lon"], row["lat"])))
+
+
+def assemble_mt_units(plots, parcels, listed):
+    by_number = defaultdict(list)
+    for ft in parcels:
+        if ft["properties"]["kind"] == "mt-parcel":
+            by_number[ft["properties"]["parcel"]].append(shape(ft["geometry"]))
+    for pid in list(plots):
+        if not pid.startswith("MT-U"):
+            continue
+        row = listed[pid]
+        # A complete source outline can span lots absent from the nearby
+        # parcel overlay. Never replace it with just the available subset.
+        if matches_unit(shape(plots[pid]["geometry"]), row):
+            continue
+        numbers = re.findall(r"\b\d{2}-\d{4}-\d{2}-\d-\d{2}-\d{2}\b", row["name"])
+        lots = []
+        for number in numbers:
+            candidates = by_number[number.replace("-", "") + "0000"]
+            if not candidates or any(not g.equals(candidates[0]) for g in candidates[1:]):
+                break
+            lots.append(candidates[0])
+        if len(lots) == len(numbers) == row["name"].count("+") + 1 and len(lots) >= 2:
+            unit = clean_geom(mapping(unary_union(lots)))
+            if matches_unit(shape(unit), row):
+                plots[pid]["geometry"] = unit
+                continue
+        # An absent feature selects the listing marker in Plot Swipe.
+        del plots[pid]
 
 
 def resolve_scans(argv):
@@ -296,8 +363,12 @@ def main(argv):
         print("missing polygons:", ", ".join(missing_ids[:40]), file=sys.stderr)
         return 1
     parcels = [ft for ft in parcels if public_parcel(ft, listed)]
-    if "MT-U10" in plots:
-        assemble_mt_u10(plots, parcels, listed["MT-U10"])
+    try:
+        validate_coverage(plots, parcels, listed)
+        assemble_mt_units(plots, parcels, listed)
+    except (ValueError, KeyError, TypeError, IndexError) as exc:
+        print(f"cannot verify SnowRecon geometry: {exc}", file=sys.stderr)
+        return 1
 
     write_fc(os.path.join(DOCS, "snowrecon_plots.geojson"), list(plots.values()))
     write_fc(os.path.join(DOCS, "snowrecon_parcels.geojson"), parcels)
