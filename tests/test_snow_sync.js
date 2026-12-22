@@ -63,6 +63,7 @@ function harness(server){
     snowSaveOk: true,
     snowPinIdMaps: {},
     snowQueueCleared: {},
+    snowQueueDirty: {},
     SNOW_NOTES_KEY: 'snowrecon_notes_v1',
     commits,
     server
