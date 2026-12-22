@@ -66,6 +66,7 @@ function harness(server){
     snowQueueDirty: {},
     snowAdoptUnowned: false,
     snowConnectQueueRev: {},
+    snowTabToken: 'test-tab',
     SNOW_NOTES_KEY: 'snowrecon_notes_v1',
     commits,
     server

@@ -41,7 +41,7 @@
     state.notifying=true;
     try{
       Object.keys(state.listeners).forEach(p=>{
-        if(p===path || path.startsWith(p+'/') || p.startsWith(path+'/')){
+        if(!path || p===path || path.startsWith(p+'/') || p.startsWith(path+'/')){
           (state.listeners[p]||[]).forEach(fn=>fn({val:()=>clone(get(p))}));
         }
       });
@@ -51,7 +51,7 @@
     channel.onmessage = ev => {
       if(!ev || !ev.data || ev.data.path==null) return;
       sync();
-      notify(ev.data.path);
+      notify(ev.data.path || '');
     };
   }
   function finishWrite(path, body){
