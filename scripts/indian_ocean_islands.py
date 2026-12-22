@@ -59,14 +59,14 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    alias_time, gone, norm, ListingHistory, sitemap, text)
+                                    alias_time, gone, norm, ListingHistory, remember_withdrawal_on_miss, sitemap, text)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   alias_time, gone, norm, ListingHistory, sitemap, text)
+                                   alias_time, gone, norm, ListingHistory, remember_withdrawal_on_miss, sitemap, text)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
@@ -579,12 +579,12 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
         return "conflicting identity"
     offer, about = ld.get("offers") or {}, ld.get("about") or {}
     box = soup.select_one(".property-price-holder")
-    tags = " ".join(text(t) for t in soup.select(".pipeline-status-tag"))
+    tags = [text(t) for t in soup.select(".pipeline-status-tag")]
     title = text(soup.select_one("h1.custom-page-title")) or (ld.get("name") or "").strip()
     availability = str(offer.get("availability") or "").rsplit("/", 1)[-1] if isinstance(offer, dict) else ""
     if (availability in {"OutOfStock", "SoldOut", "Discontinued"}
             or (box and (box.select_one(".per-month") or re.search(r"(?:per\s+|/\s*)(?:month|week|night)", text(box), re.I)))
-            or gone((tags,), (title,))):
+            or gone(tags, (title,))):
         return "not for sale"
     # InStock applies to rentals too. Only the visible price distinguishes a monthly rate.
     visible = text(box.select_one("#originalpricevalue")) if box else ""
@@ -688,8 +688,8 @@ def pg_page(soup, url, card=None):
     if not h1 or not tag:
         return "not a listing"
     title = text(h1)
-    badges = " ".join(text(li) for li in soup.select("li.badge"))
-    if gone((badges,), (title,)) or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I):
+    badges = [text(li) for li in soup.select("li.badge")]
+    if gone(badges, (title,)) or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I):
         return "not for sale"
     if tag.split(" - ", 1)[0] != "Property for Sale":
         return "unknown offer"
@@ -979,6 +979,8 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None, held_urls=()):
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
         if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
             cache[u].update(verified_ns=verified_ns, attempt=previous["attempt"])
+            if soup is None:
+                remember_withdrawal_on_miss(previous, cache[u])
         if key == "pamgolding" and soup is None:
             cache[u]["target"] = target
             dead_targets.add(target)

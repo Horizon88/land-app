@@ -56,7 +56,7 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    GONE, ListingHistory, alias_time, gone, sitemap, text)
+                                    GONE, ListingHistory, alias_time, gone, remember_withdrawal_on_miss, sitemap, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -64,7 +64,7 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   GONE, ListingHistory, alias_time, gone, sitemap, text)
+                                   GONE, ListingHistory, alias_time, gone, remember_withdrawal_on_miss, sitemap, text)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1754,6 +1754,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
         result = entry(lm, today, c)
         if key == "paradise-lc":
             result["attempt"] = cache[u]["attempt"]
+            if soup is None:
+                remember_withdrawal_on_miss(cache[u], result)
         if key == "ghg-lc" and isinstance(c, str):
             ref = str(GHG_RECORDS[u]["id"])
             if c == "gone (404)":
@@ -1765,8 +1767,9 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
             if isinstance(c, str):
                 result["source_id"] = fields["Property ID"]
                 previous = cache[u]
-                if (previous.get("source_id") == result["source_id"]
-                        and previous.get("why") in DETAIL_REMOVALS | {"superseded"}):
+                prior_ref = previous.get("source_id") or previous.get("superseded_ref")
+                if (prior_ref == result["source_id"]
+                        and (previous.get("why") in DETAIL_REMOVALS or "withdrawn_since" in previous)):
                     result["withdrawn_since"] = alias_time(previous)
         cache[u] = result
     if rep["blocked"]:

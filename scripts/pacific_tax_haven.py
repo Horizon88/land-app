@@ -236,6 +236,16 @@ def alias_time(entry):
     return tuple(entry.get("withdrawn_since", (entry.get("at", ""), entry.get("verified_ns", 0))))
 
 
+def remember_withdrawal_on_miss(previous, missing):
+    """A 404 retires only this URL. Keep earlier evidence for a matching ID if the page returns."""
+    if "withdrawn_since" in previous:
+        missing["withdrawn_since"] = previous["withdrawn_since"]
+        # source_id would make a Seeff miss participate in ID-wide reconciliation.
+        ref = previous.get("superseded_ref") or previous.get("source_id")
+        if ref:
+            missing["superseded_ref"] = ref
+
+
 def detail_matches(soup, url, ref, expected, final_url=None):
     """A known ID can confirm a changed slug. A conflicting ID always overrides a matching URL."""
     known = {str(v) for v in expected if v}
@@ -322,7 +332,7 @@ NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sal
 SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
 # Check standalone labels before normalizing away delimiters. Keep descriptive
 # phrases like "reserved parking" and "leased solar panels".
-TITLE_LABEL = re.compile(r"(?:^|[:|\u2010-\u2015\u2212-])\s*(?:leased|pending|reserved|rented|"
+TITLE_LABEL = re.compile(r"(?:^|[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pending|reserved|rented|"
                          r"off[\s_\u2010-\u2015\u2212-]+market)\s*(?:$|[:|\u2010-\u2015\u2212-])", re.I)
 
 
@@ -346,7 +356,9 @@ def for_sale(status=(), titles=()):
 # Additional explicit status labels used by the St. Lucia and Mauritius portals.
 GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
                   r"deposit taken|off market|withdrawn|not for sale|leased|rented)\b", re.I)
-STATUS_ONLY = re.compile(r"\b(?:to let|inactive|expired|unavailable|not available|no longer available)\b", re.I)
+# Availability must describe the property, not buyer eligibility ("Not available to foreigners").
+STATUS_ONLY = re.compile(r"\b(?:to let|inactive|expired)\b|"
+                         r"\b(?:unavailable|not available|no longer available)(?: for sale| for purchase| to buy| to purchase)?[.!]?$", re.I)
 
 
 def gone(status, titles=()):
