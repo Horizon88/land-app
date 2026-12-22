@@ -75,14 +75,16 @@ HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence
 SUBJECT = rf"\b(?:this|the) (?:{HOME}|{PARCEL}|land|listing)"
 RENTAL = r"(?:for|to) (?:(?:long|short) term )?(?:rent(?:al)?|lease)"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
+STATUS_LABEL = r"(?:(?:property|listing|sale) )?status\s*:\s*"
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
-    rf"{SUBJECT} (?:was|has {STATUS_MODIFIER}been) {STATUS_MODIFIER}sold\b|"
-    rf"(?:{SUBJECT} (?:is |has been )?|"
-    rf"(?:^|[.!?]\s+)(?:(?:(?:property|listing|sale) )?status\s*:\s*)?){STATUS_MODIFIER}"
+    rf"(?:^|[.!?]\s+){STATUS_LABEL}{STATUS_MODIFIER}sold\b|"
+    rf"{SUBJECT} (?:was|has(?: {STATUS_MODIFIER}been)?) {STATUS_MODIFIER}sold\b|"
+    rf"(?:{SUBJECT} (?:is |has been )?|\bthis is |"
+    rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?){STATUS_MODIFIER}"
     rf"(?:(?:only (?:available )?|available only ){RENTAL}|"
-    rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|rental)(?: only|[,;: ]+not for sale)|"
+    rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not for sale)|"
     r"sold(?=[.!?,;:]|$| subject to contract)|(?:no longer|not) (?:currently )?"
     rf"(?:for sale|available(?! {RENTAL})|on the market)|"
     r"under (?:offer|contract)|off (?:the )?market|withdrawn|unavailable|sale (?:agreed|pending)|"
@@ -162,16 +164,22 @@ OFFERED_AREA = re.compile(rf"(?:\b(?:selling|offering|sale of|for sale:?) (?:onl
 # An advertised group of lots or a price for each cannot value the parent parcel.
 MULTIPLE_LOTS = re.compile(
     rf"\b{PARCEL}s {SALE_TERMS}|"
+    rf"\b{PARCEL}s (?:of |measuring )?{MEASUREMENT} (?:each|apiece)\b|"
     rf"\b{PARCEL}s[,:]? (?:priced )?(?:at )?(?:USD? |BMD |BBD )?\$?\s*{NUMBER} each\b|"
     rf"\b(?:selling|offering|for sale:?) (?:\w+ )?(?:{MEASUREMENT} )?{PARCEL}s\b", re.I)
+# The quantity and the per-parcel price can occur in separate sentences.
+PLURAL_PARCEL = re.compile(rf"\b{PARCEL}s\b", re.I)
+PRICE_EACH = re.compile(rf"(?:\$|\b(?:USD?|BMD|BBD|BDS|asking|priced at)\b)\s*{NUMBER}"
+                        r"(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))? (?:each|apiece)\b", re.I)
 # A subdivided parent's area cannot establish the size of an individual lot.
 DIVISION = r"(?:split|(?:sub[ -]?)?divided)"
 DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}\b|"
                             rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
-LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the) )"
+LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offering) )"
                        rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)? (?:measures |comprises |is (?={MEASUREMENT}))|"
+                       rf"{LOT_SUBJECT} #?\d+[a-z]?\s*\(\s*(?={MEASUREMENT})|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
-THIS_PARCEL = re.compile(rf"\bthis {SIZED_PARCEL}", re.I)
+THIS_PARCEL = re.compile(rf"\bthis (?:(?:{HOME} )?is (?:an? )?)?{SIZED_PARCEL}", re.I)
 TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
 
 
@@ -201,7 +209,8 @@ def described_lot(desc):
 def lot_agrees(lot, desc, *, headline=False):
     """Check structured sizes against explicit claims, not every nearby area."""
     desc = normalize_square_units(DASHES.sub("-", desc))
-    if PARTIAL_LOT.search(desc) or DIVIDED_PARCEL.search(desc) or MULTIPLE_LOTS.search(desc):
+    if (PARTIAL_LOT.search(desc) or DIVIDED_PARCEL.search(desc) or MULTIPLE_LOTS.search(desc)
+            or (PLURAL_PARCEL.search(desc) and PRICE_EACH.search(desc))):
         return False
 
     def agrees(value):
@@ -580,7 +589,7 @@ def merge(rows, fresh, today=None):
                     # Older blurbs lost paragraph breaks, so a once-standalone
                     # measurement may no longer be recognizable as a lot claim.
                     plot = item.get("plot_m2")
-                    changed_plot = old.get("plot_m2") is not None and old["plot_m2"] != plot
+                    changed_plot = old.get("plot_m2") != plot
                     if (old.get("tp") != item.get("tp") or not lot_agrees(plot, v)
                             or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""

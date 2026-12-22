@@ -202,6 +202,10 @@ def caller_alarm(delay, interval=0, action=None):
 class Parse(unittest.TestCase):
     def test_explicit_sale_restrictions_override_live_cards(self):
         for desc in ("This villa has just been sold.", "The property is listed for rent only.",
+                     "Status: Sold on 1 May 2026.", "Status: SOLD STC.", "This property has sold.",
+                     "This is a rental only.", "This villa has already sold.", "This house is a rental only.",
+                     "This is for rent only.", "This is rental only.",
+                     "Sea views<br>Listing status: <b>SOLD</b> subject to contract.",
                      "Property status: SOLD.", "This villa was sold.", "For long-term rent only.",
                      "This villa is available for rental only.", "This property is offered on a fractional basis.",
                      "Listing status: Sold.", "This villa was recently sold to a new owner.",
@@ -212,6 +216,7 @@ class Parse(unittest.TestCase):
                 self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
                 self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
         for desc in ("This villa is being sold furnished.", "This villa is listed for sale with rental income.",
+                     "The neighbouring property has sold.", "The neighbouring house is a rental only.",
                      "The neighbouring villa was sold.", "This villa is available for long-term rent or sale.",
                      "The neighbouring house has just been sold.", "This property is not for rent only.",
                      "The sale is for a villa with a 50% deposit."):
@@ -219,6 +224,12 @@ class Parse(unittest.TestCase):
 
     def test_offered_parcel_overrides_structured_area_across_blocks(self):
         for desc in ("A 1-acre lot for sale.", "Only 1 acre of the 4 acres is for sale.",
+                     "Four lots of 1 acre each at $1,200,000 each.", "Lot 3 (1 acre) for sale.",
+                     "This is a 1-acre lot.", "This property is an 800 m² residential plot.",
+                     "Plot #3 (about 800 m²) is available.", "Four plots of 1 acre each.",
+                     "For sale: Lot 3 (1 acre).",
+                     "Four lots with sea views. Asking $1,200,000 each.",
+                     "Two parcels with beach access at USD 600,000 each.",
                      "For sale: a 1-acre lot.", "Lot 3 measures 1 acre.", "Only 1 acre out of 4 acres is for sale.",
                      "Four 1-acre lots available at $1,200,000 each.", "Plot #3 comprises 800 m².",
                      "Lots available at $1,200,000 each.", "Four 1-acre lots for sale.",
@@ -233,6 +244,8 @@ class Parse(unittest.TestCase):
                 self.assertEqual(home["m2"], 120)
                 self.assertFalse({"plot_m2", "ac"}.intersection(home))
         for desc in ("A 4-acre lot for sale.", "Sea views<br>Lot measures 4 acres.",
+                     "This is a 4-acre lot.", "Lot 3 (4 acres) for sale.",
+                     "The neighbouring lot 3 (1 acre) has sold.", "Adjacent lots have trees on each side.",
                      "For sale: a 4-acre lot.", "Lot 3 measures 4 acres.", "The adjoining lot 2 measures 1 acre.",
                      "A park with four 1-acre lots is nearby.", "Four bedrooms, each with a view.",
                      "A 4-acre lot in a residential subdivision.", "The adjoining lot measures 800 m²."):
@@ -269,8 +282,18 @@ class Parse(unittest.TestCase):
             b.merge([old], [fresh], TODAY)
             self.assertEqual(old["desc"], "Sea views.")
 
+    def test_new_plot_rechecks_flattened_paragraphs(self):
+        fresh = bm(kind="House", desc="", **{"Lot Size": "4 acres"})
+        for desc, expected in (("Sea views</p><p>Lot measures 800 m².", ""), ("Sea views.", "Sea views.")):
+            old = bm(kind="House", desc=desc)
+            self.assertNotIn("plot_m2", old)
+            self.assertEqual(b.merge([old], [fresh], TODAY), (0, 1))
+            self.assertEqual((old["plot_m2"], old["desc"]), (16187, expected))
+            self.assertEqual(b.merge([old], [fresh], TODAY), (0, 0))
+
     def test_grouped_local_contacts_in_titles_descriptions_and_refresh(self):
         for contact in ("Call (246) 555 01 00", "Call (441) 555-01-00", "246 555 01 00",
+                        "Phone # 55 50 100", "Call me @ 555 01 00", "Tel. no. #55/50/100",
                         "Call 55 50 100", "Call 246/555/0100", "441/55/50/100", "Tel. 5-55-0100",
                         "Call 555-01-00", "Tel. 555 01 00", "Call 555.01.00 ext. 123"):
             with self.subTest(contact=contact):
@@ -281,7 +304,8 @@ class Parse(unittest.TestCase):
                 old = dict(bb(), desc=desc)
                 b.merge([old], [bb(desc="")], TODAY)
                 self.assertEqual(old["desc"], "Views. Sunny deck.")
-        copy = "Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026."
+        copy = ("Built 1990–1992. Asking $1200000. Renovated 2020-01-02. Call by 12/3/2026. "
+                "Call me @ 12/3/2026. Call for price @ $1200000.")
         self.assertEqual(b.blurb(copy), copy)
 
     def test_whole_price_field_must_match_card(self):
@@ -904,11 +928,30 @@ class Crawl(unittest.TestCase):
         self.assert_challenge_stops_host(b"<title>Verify you are a human</title>")
         self.assert_challenge_stops_host('<title>Just a moment...</title><form id="challenge-form">'.encode("utf-16"))
 
+    def test_verification_titles_and_headings_independently_stop_host(self):
+        for prefix in (b"<title>Human Verification</title><h1>Verify you're human</h1>"
+                       b"<p>Complete the security check to continue</p>",
+                       b"<title>Human Verification</title>",
+                       b"<title>Bay</title><h1>Verify you're human</h1>",
+                       b'<h2 class="check">Verify you&#8217;re a human</h2>',
+                       b"<h1>Verify <strong>you are human</strong></h1>",
+                       b"<h1>Complete the security check to continue</h1>"):
+            with self.subTest(prefix=prefix):
+                self.assert_challenge_stops_host(prefix)
+
+    def test_contact_form_captcha_is_not_a_challenge_page(self):
+        page = (b'<title>Bay</title><h1>Bay for sale</h1><form><div class="g-recaptcha"></div>'
+                b"<label>Verify you're human</label></form>")
+        with patch("pacific_tax_haven.MIN_GAP", 0), slow_server("/page", 0, wire_page=page) as (origin, paths):
+            client = b.robots_fetcher(time.monotonic() + 10)
+            with client.s:
+                self.assertEqual(client.get_bytes(origin + "/page"), page)
+            self.assertEqual(paths, ["/robots.txt", "/page"])
+
     def test_contracted_verification_titles_stop_host_before_retry(self):
         for title in ("Verify you're human", "Verify you’re human", "Verify you&#39;re a human"):
             with self.subTest(title=title):
-                self.assert_challenge_stops_host(
-                    f"<title>{title}</title><h1>Complete the security check to continue</h1>".encode())
+                self.assert_challenge_stops_host(f"<title>{title}</title>".encode())
 
     def test_late_challenge_stops_all_host_traffic(self):
         prefix = b"<style>" + b" " * 10000 + b'</style><title>Just a moment...</title><form id="challenge-form">'

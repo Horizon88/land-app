@@ -372,7 +372,8 @@ CONTACT = re.compile(rf"{EMAIL}|\[phone\]|"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
                      rf"(?:(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)[\s:'’,-]+){{0,8}}"
-                     rf"(?!{CONTACT_DATE})(?:{REGIONAL_PREFIX})?(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
+                     rf"(?:[#@]\s*)?(?!\s*{CONTACT_DATE})(?:{REGIONAL_PREFIX})?"
+                     rf"(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4})"
                      r"(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
 BLURB_TOKEN = re.compile(rf"(?P<contact>{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
@@ -701,17 +702,28 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE_TITLE = re.compile(r"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
-                             r"verify\s+you(?:\s+are|['’]re)\s+(?:a\s+)?human", re.I)
+VERIFICATION = (r"\b(?:human\s+verification|verify\s+you(?:\s+are|['’]re)\s+(?:a\s+)?human|"
+                r"complete\s+the\s+security\s+check)\b")
+CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
 # Keep the leading boundary for unquoted IDs.
 CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
+                       rf"<h[12](?:\s[^<>]*)?>[^<]*{VERIFICATION}|"
                        r"attention required! \| cloudflare|"
                        rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
+INLINE_FORMATTING = re.compile(r"</?(?:span|strong|b|em|i)\b[^<>]*>", re.I)
 
 def _challenge_marker(body):
-    return bool(CHALLENGE.search(body) or ("&" in body and CHALLENGE.search(html.unescape(body))))
+    if CHALLENGE.search(body):
+        return True
+    if "&" in body:
+        body = html.unescape(body)
+        if CHALLENGE.search(body):
+            return True
+    # Inline emphasis can split a heading. Keep block and form boundaries.
+    lower = body.lower()
+    return ("verif" in lower or "security" in lower) and bool(CHALLENGE.search(INLINE_FORMATTING.sub("", body)))
 
 def _has_challenge_body(body):
     if _challenge_marker(body):
