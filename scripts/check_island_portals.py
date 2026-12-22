@@ -610,6 +610,7 @@ class StLuciaCrawl(unittest.TestCase):
 
     def test_st_lucia_explicit_non_sale_titles_override_active_status(self):
         for marker in ("NOT FOR SALE", "WITHDRAWN", "TO LET", "UNDER OFFER", "Under–Offer",
+                       "SALE PENDING", "SALE AGREED", "DEPOSIT TAKEN", "Sale–Pending - Sold as is",
                        "Sold fully furnished - WITHDRAWN"):
             lot = records()[1]
             lot["title"]["rendered"] = marker + " - " + lot["title"]["rendered"]
@@ -680,19 +681,76 @@ class StLuciaCrawl(unittest.TestCase):
             clock.today.return_value = date(2026, 12, 10)
             _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
             self.assertEqual([(r["u"], r["usd"]) for r in rows], [(new, 450000)])
+            superseded = cache[key][PP_LAND]
+            self.assertEqual(superseded["at"], old["at"])
+            self.assertNotIn(superseded["why"], c.REMOVALS)
             f.pages[PP_LAND] = b"<h1>Maintenance</h1>"
             clock.today.return_value = date(2026, 12, 17)
             _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
             self.assertEqual(f.fetched[1::2], [PP_LAND, new, PP_LAND])
             self.assertEqual([(r["u"], r["source_id"], r["usd"]) for r in rows], [(new, "956", 450000)])
             retry = dict(cache[key][PP_LAND])
-            self.assertGreater(retry.pop("attempt"), 0)
-            self.assertEqual(retry, old)
+            self.assertGreater(retry["attempt"], superseded["attempt"])
+            self.assertEqual(retry, dict(superseded, attempt=retry["attempt"]))
             # Old caches may already contain an inconclusive skip with a stale ID.
             cache[key][PP_LAND].update(why="not a listing", at="2026-12-17")
             _, rows, cache = run_refresh(c, key, f, rows, cache, 0)
             self.assertEqual([r["u"] for r in rows], [new])
             self.assertEqual(cache[key][new]["c"]["id"], "956")
+
+    def test_paradise_old_withdrawal_cannot_erase_relisted_history_after_a_miss(self):
+        key, second, third = "paradise-lc", PP_LAND + "-second", PP_LAND + "-third"
+        land = raw("pp_land.html")
+        f = Pages({PP_LAND: land.replace(b">Active<", b">Sold<"),
+                   second: land.replace(PP_LAND.encode(), second.encode()),
+                   third: land.replace(PP_LAND.encode(), third.encode())})
+        rows, cache = [], {}
+        date = c.datetime.date
+        with patch.object(c.datetime, "date", wraps=date) as clock:
+            for day, urls in ((1, (PP_LAND,)), (2, (PP_LAND, second)),
+                              (17, (second, PP_LAND)), (18, (third, second, PP_LAND))):
+                clock.today.return_value = date(2026, 12, day)
+                f.pages[c.PP_INDEX] = paradise_index(*urls)
+                if day == 17:
+                    del f.pages[second]
+                _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+                if day == 2:
+                    self.assertEqual([r["u"] for r in rows], [second])
+                    rows[0]["r"] = 88
+                elif day < 18:
+                    self.assertEqual(rows, [])
+        self.assertEqual(f.fetched[1::2], [PP_LAND, second, second, third])
+        self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
+                         [(third, "956", 88, "2026-12-02")])
+
+    def test_paradise_successful_withdrawal_does_not_postpone_other_alias(self):
+        key, new = "paradise-lc", PP_LAND + "-new"
+        active = raw("pp_land.html").replace(PP_LAND.encode(), new.encode())
+        f = Pages({c.PP_INDEX: paradise_index(PP_LAND, new),
+                   PP_LAND: raw("pp_land.html").replace(b">Active<", b">Sold<"),
+                   new: active.replace(b">Active<", b">Sold<")})
+        date = c.datetime.date
+        with patch.object(c.datetime, "date", wraps=date) as clock:
+            clock.today.return_value = date(2026, 12, 1)
+            _, rows, cache = run_refresh(c, key, f, [], {}, 2)
+            self.assertEqual(rows, [])
+            f.fetched.clear()
+            f.pages[new] = active
+            clock.today.return_value = date(2026, 12, 16)
+            previous = cache[key][new]
+            _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+            self.assertEqual(cache[key][new], previous)
+            _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+            self.assertEqual(f.fetched, [c.PP_INDEX, PP_LAND, c.PP_INDEX, new])
+            self.assertEqual([(r["u"], r["source_id"]) for r in rows], [(new, "956")])
+            # With only one run per refresh interval, a successful response
+            # must also rotate behind the other alias.
+            f.fetched.clear()
+            for day in (date(2026, 12, 31), date(2027, 1, 15)):
+                clock.today.return_value = day
+                _, rows, cache = run_refresh(c, key, f, rows, cache, 1)
+            self.assertEqual(f.fetched[1::2], [new, PP_LAND])
+            self.assertEqual(rows, [])
 
     def test_paradise_aliases_do_not_share_retry_times(self):
         key, new = "paradise-lc", PP_LAND + "-new"
@@ -1637,11 +1695,12 @@ class MauritiusCrawl(unittest.TestCase):
         self.assertEqual([(r["u"], r["source_id"], r["r"], r["first_seen"]) for r in rows],
                          [(third, "133681", 88, "2026-12-02")])
 
-    def test_mauritius_explicit_lease_titles_override_sale_labels(self):
+    def test_mauritius_explicit_non_sale_titles_override_sale_labels(self):
         for key, url, name in (("seeff", SEEFF, "seeff_land.html"), ("pamgolding", PG_LAND, "pg_land.html")):
             page = soup(name)
             title = page.h1.get_text(strip=True)
-            for prefix in ("FOR LEASE - ", "UNDER CONTRACT - ", "FOR LEASE - Sold fully furnished - "):
+            for prefix in ("FOR LEASE - ", "UNDER CONTRACT - ", "FOR LEASE - Sold fully furnished - ",
+                           "SALE PENDING - ", "SALE AGREED - ", "DEPOSIT TAKEN - ", "Sold as is - Sale–Agreed - "):
                 with self.subTest(key=key, prefix=prefix):
                     page.h1.string = prefix + title
                     xml = f"<urlset><url><loc>{url}</loc></url></urlset>".encode()
@@ -1680,6 +1739,42 @@ class MauritiusCrawl(unittest.TestCase):
                 _, rows, _ = refresh(key, f, [villa], budget=budget, cached=False)
                 self.assertEqual(f.fetched, [io_.PG_MAP] + [rental] * budget)
                 self.assertEqual([r["u"] for r in rows], [PG_VILLA])
+
+    def test_seeff_rechecks_missing_sale_when_sitemap_switches_to_rental(self):
+        key, rental = "seeff", SEEFF.rstrip("/") + "-for-rent/"
+        other = "https://seeff.mu/property/another-plot/"
+        land = raw("seeff_land.html")
+        _, held, cache = run_refresh(io_, key, seeff_site(land), [], {}, 1)
+        self.assertEqual([r["source_id"] for r in held], ["MRL-002941"])
+        cache[key][SEEFF]["at"] = "2025-01-01"
+        monthly = land.replace(SEEFF.encode(), rental.encode()).replace(b"<p>Price</p>", b"<p>Price per month</p>")
+        part = "https://seeff.mu/property-sitemap1.xml"
+        def site(old):
+            f = seeff_site(old)
+            f.pages[part] = f"<urlset><url><loc>{rental}</loc></url><url><loc>{other}</loc></url></urlset>".encode()
+            f.pages[rental] = monthly
+            f.pages[other] = land.replace(SEEFF.encode(), other.encode()).replace(b"MRL-002941", b"MRL-003000")
+            return f
+
+        for old, keep in ((None, False), (monthly, False), (b"<h1>Maintenance</h1>", True),
+                          (io_.requests.ConnectionError(), True), ("seeff_rent.html", True)):
+            with self.subTest(old=type(old).__name__, keep=keep):
+                f = site(old)
+                result, rows, _ = run_refresh(io_, key, f, held, cache, 2, runs=2)
+                self.assertEqual(result, 0)
+                expected = {"MRL-003000", "MRL-002941"} if keep else {"MRL-003000"}
+                self.assertEqual({r["source_id"] for r in rows}, expected)
+                self.assertIn(SEEFF, f.fetched)
+                self.assertNotIn(rental, f.fetched)
+
+        # New sitemap details and held URL checks share a single budget.
+        f = site(None)
+        _, rows, saved = run_refresh(io_, key, f, held, cache, 1)
+        self.assertEqual(f.fetched, [io_.SEEFF_INDEX, part, other])
+        self.assertEqual({r["source_id"] for r in rows}, {"MRL-002941", "MRL-003000"})
+        _, rows, _ = run_refresh(io_, key, f, rows, saved, 1)
+        self.assertEqual(f.fetched[-3:], [io_.SEEFF_INDEX, part, SEEFF])
+        self.assertEqual([r["source_id"] for r in rows], ["MRL-003000"])
 
     def test_seeff_missing_original_moves_history_to_verified_alias(self):
         key, new = "seeff", "https://seeff.mu/property/new-slug/"

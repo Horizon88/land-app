@@ -1509,6 +1509,8 @@ def due(entry, lastmod, today):
     if "at" not in entry or (lastmod and entry.get("lm") != lastmod): return 1
     if not lastmod and (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(entry["at"])).days > REFRESH_DAYS:
         return 1
+    if entry.get("why") == "superseded":
+        return 0
     return 2 if "c" not in entry and entry.get("why") not in REMOVALS else 0
 
 
@@ -1525,8 +1527,11 @@ def reconcile_paradise(urls, cache, status):
     listed = {u for u, _ in urls}
     # Cards carry no ID. Any unresolved detail could be a renamed property, so
     # only explicit withdrawals can retire old inventory until we resolve it.
+    resolved = {verified_ref(cache.get(u, {})) for u in listed} - {None}
     for u in listed:
         e = cache.get(u, {})
+        if e.get("why") == "superseded" and e.get("source_id") in resolved:
+            continue
         if not verified_ref(e):
             status["listed"] = None
             break
@@ -1543,14 +1548,18 @@ def reconcile_paradise(urls, cache, status):
         # One crawl shares a timestamp. A confirmed withdrawal wins a tie.
         latest = max(group, key=lambda u: (cache[u]["at"], cache[u].get("verified_ns", 0),
                                            cache[u].get("why") in DETAIL_REMOVALS, u))
-        if cache[latest].get("why") in DETAIL_REMOVALS:
+        withdrawn = cache[latest].get("why") in DETAIL_REMOVALS
+        if withdrawn:
             status.setdefault("withdrawn_ids", set()).add(ref)
-            # The withdrawal applies to the ID. Retry order belongs to each URL.
-            evidence = {k: v for k, v in cache[latest].items() if k != "attempt"}
-            for u in group:
-                cache[u] = dict(evidence, attempt=cache[u]["attempt"]) if "attempt" in cache[u] else dict(evidence)
         else:
             superseded.update(u for u in group if u != latest)
+        # Invalidate contradictory evidence permanently, even if the winning
+        # URL later disappears. Keep each alias's own identity and fetch times.
+        for u in group:
+            if ("why" in cache[u]) != withdrawn:
+                local = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt")}
+                cache[u] = dict(local, source_id=ref, why="superseded", superseded_ns=time.time_ns())
+                superseded.add(u)
     if status["listed"] is not None:
         status["removed"].update(listed & superseded)
     return [(u, lm) for u, lm in urls if u not in superseded]
@@ -1673,8 +1682,13 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 rank[u] = -1
             elif "c" in e and str(e["c"].get("id")) != ref:
                 rank[u] = -1  # A different property can reuse an unchanged URL and lastmod.
-    # Rotate unsuccessful attempts behind other due pages, even with a one-page budget.
-    order = sorted((u for u in rank if rank[u]), key=lambda u: (cache.get(u, {}).get("attempt", 0), rank[u]))
+    # Move an invalidated alias behind its replacement once. Subsequent
+    # attempts, successful or not, rotate normally under a one-page budget.
+    def priority(u):
+        e = cache.get(u, {})
+        return max(e.get("attempt", 0), e.get("superseded_ns", 0)), rank[u]
+
+    order = sorted((u for u in rank if rank[u]), key=priority)
     todo = set(order[:max_new])
     verified_ns = time.time_ns()
     for u, lm in urls:
@@ -1716,13 +1730,15 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
             continue
         if isinstance(c, dict) and c["cf"] not in want: c = "other country"
         if not isinstance(c, dict) and c not in REMOVALS:
-            if "c" in cache[u] or (key == "paradise-lc" and cache[u].get("why") in DETAIL_REMOVALS):
+            if "c" in cache[u] or (key == "paradise-lc" and cache[u].get("why") in DETAIL_REMOVALS | {"superseded"}):
                 # Only the attempt time advances. Keep the last verified sale or withdrawal.
                 rep["skipped"][c] += 1
             else:
                 cache[u].update(entry(lm, today, c))
             continue
         result = entry(lm, today, c)
+        if key == "paradise-lc":
+            result["attempt"] = cache[u]["attempt"]
         if key == "ghg-lc" and isinstance(c, str):
             ref = str(GHG_RECORDS[u]["id"])
             if c == "gone (404)":

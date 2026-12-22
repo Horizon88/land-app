@@ -309,6 +309,7 @@ NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|
                           r"alquiler|alquila|per month|monthly)\b|/\s*month", re.I)
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
 NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sale|withdrawn|to let|"
+                                r"sale pending|sale agreed|deposit taken|"
                                 r"for rent|for lease|alquiler|se alquila|per month)\b|"
                                 r"/\s*month|^\W*rental\b", re.I)
 # These describe what a buyer receives. Keep independent status markers in the same title.

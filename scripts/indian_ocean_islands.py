@@ -907,6 +907,15 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     except (requests.RequestException, ValueError, TypeError, AttributeError, KeyError) as e:
         log(f"  {name}: listing index failed: {e.__class__.__name__}: {e}")
         return [], removed, {"blocked": f"{e.__class__.__name__}: {e}"}
+    # Seeff slugs carry no ID. When a sale vanishes from the filtered sitemap,
+    # recheck its own URL within the normal budget, including on rental-only maps.
+    rechecks = set()
+    if key == "seeff" and saved_ids:
+        indexed = {u for u, _, _ in listed}
+        for u in saved_ids:
+            if u not in indexed and SEEFF_AD.fullmatch(u) and due(cache.get(u), None, today):
+                listed.append((u, None, None))
+                rechecks.add(u)
     if limit:
         listed = listed[:limit]
     rep["listed"] = len(listed)
@@ -987,7 +996,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     out = []
     for u in dict.fromkeys(preferred.get(url, url) for url, _, _ in listed):
         e = cache.get(u)
-        if e is None:
+        if e is None or (u in rechecks and e.get("verified_ns") != verified_ns):
             continue
         if "c" in e:
             done = finish(e["c"])
