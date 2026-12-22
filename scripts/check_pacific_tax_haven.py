@@ -151,8 +151,9 @@ class ParseTest(unittest.TestCase):
         d = pt.blurb("Flat land near town. PRICE: $375,000 FJD. To book a tour, contact the agent at +000 000 0000 "
                      "or Horizon88@users.noreply.github.com! Power is on site.")
         self.assertEqual(d, "Flat land near town. PRICE: $375,000 FJD. Power is on site.")
-        kept = "Built 2019-2020 on 1,521 sqm. Listing ID 00000000, VUV 27000000."
-        for contact in ("Call 0000-0000.", "Call 0000 0000.", "WhatsApp 00000000.", "Tel: 000 0000."):
+        kept = "Built 2019-2020 on 1,521 sqm. Listing ID 00000000, VUV 27000000. Price Rs 5 123 000."
+        for contact in ("Call 0000-0000.", "Call 0000 0000.", "WhatsApp 00000000.", "Tel: 000 0000.",
+                        "758 555 0100.", "5 123 4567."):
             self.assertEqual(pt.blurb(f"{kept} {contact}"), kept)
 
     def test_ljh_description_only_fills_unknown_types(self):

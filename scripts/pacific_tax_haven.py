@@ -290,6 +290,7 @@ def detail_matches(soup, url, ref, expected, final_url=None):
 # Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
                      r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
+                     r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
                      r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:(?:me|us)\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
 
@@ -299,7 +300,7 @@ def blurb(s, n=600):
     return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(x))[:n]
 
 
-def redact_cached_descriptions(cache):
+def redact_cached_descriptions(cache, *, before_redact=None):
     """Scrub all persisted candidates, including older entries outside this crawl's budget."""
     for key, pages in cache.items():
         if key.startswith("_"):
@@ -309,6 +310,8 @@ def redact_cached_descriptions(cache):
             if candidate and candidate.get("desc"):
                 desc = candidate["desc"]
                 if CONTACT.search(" ".join(html.unescape(desc).split())):
+                    if before_redact:
+                        before_redact(candidate)
                     candidate["desc"] = blurb(desc, n=None)
 
 
@@ -397,8 +400,8 @@ STATUS_ONLY = re.compile(r"\b(?:to let|inactive|expired)\b|"
 # Only exempt restrictions on a class of buyers. A reservation for a specific
 # buyer, or a separate withdrawal in the same badge, still ends the sale.
 BUYER_RESTRICTION = re.compile(
-    r"\b(?:not for sale to|reserved for) (?:non )?(?:foreigners|locals|mauritians|"
-    r"(?:(?:foreign|local|mauritian|permanent) )?(?:buyers|citizens|nationals|residents))\b", re.I)
+    r"\b(?:not for sale to|reserved (?:exclusively )?for) (?:non )?(?:foreigners|locals|mauritians|"
+    r"(?:(?:foreign|overseas|local|mauritian|permanent) )?(?:buyers|investors|citizens|nationals|residents))\b", re.I)
 MIXED_USE = re.compile(r"\bmixed[\s_\u2010-\u2015\u2212-]*use\b", re.I)
 
 

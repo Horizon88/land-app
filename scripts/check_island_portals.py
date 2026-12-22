@@ -1628,6 +1628,38 @@ class ListingHistory(unittest.TestCase):
                         self.assertEqual(retired, [])
                         self.assertNotIn(rows[0]["source_id"], saved["_history"][key])
 
+    def test_paradise_index_omission_during_relisting_miss(self):
+        key, new = "paradise-lc", PP_LAND + "-second"
+        land = raw("pp_land.html")
+        f = paradise_site(land.replace(b">Active<", b">Sold<"))
+        f.pages[PP_HOUSE] = "pp_house.html"
+        active = land.replace(PP_LAND.encode(), new.encode())
+        both = [PP_LAND, new]
+        rows, cache = [], {}
+        date = c.datetime.date
+        with patch.object(c.datetime, "date", wraps=date) as clock:
+            for day, urls, detail in (("2026-12-01", [PP_LAND], None),
+                                      ("2026-12-02", both, active),
+                                      ("2026-12-17", both, None),
+                                      ("2026-12-18", [PP_HOUSE], None),
+                                      ("2027-01-01", both, active),
+                                      ("2027-01-16", both, active)):
+                clock.today.return_value = date.fromisoformat(day)
+                f.pages[c.PP_INDEX] = paradise_index(*urls)
+                f.pages[new] = detail
+                f.fetched.clear()
+                _, rows, cache = run_refresh(c, key, f, rows, cache, 2)
+                if day == "2026-12-02":
+                    rows[0]["r"] = 88
+                if day == "2026-12-18":
+                    self.assertEqual([r["u"] for r in rows], [PP_HOUSE])
+                    self.assertTrue(set(both).isdisjoint(cache[key]))
+                if day >= "2027-01-01":
+                    self.assertCountEqual([u for u in f.fetched if u in both], both)
+                with self.subTest(day=day):
+                    self.assertEqual([(r["u"], r["r"], r["first_seen"]) for r in rows if r["source_id"] == "956"],
+                                     [(new, 88, "2026-12-02")] if detail else [])
+
     def test_old_slug_404_cannot_renew_a_superseded_withdrawal(self):
         self.check_old_slug_miss(relisted=2)
 
@@ -1827,26 +1859,32 @@ class ListingHistory(unittest.TestCase):
 
 
 class ContactPrivacy(unittest.TestCase):
+    st_lucia = ((c, "ghg-lc", GHG_HOUSE, "ghg_house.html", ".description-content p"),
+                (c, "paradise-lc", PP_LAND, "pp_land.html", ".w-richtext p"))
+    mauritius = ((io_, "seeff", SEEFF, "seeff_land.html", ".property-description p"),
+                 (io_, "pamgolding", PG_LAND, "pg_land.html", 'meta[name="description"]'))
+
+    def site_with_prefix(self, key, url, name, selector, prefix):
+        page = soup(name)
+        node = page.select_one(selector)
+        if node.name == "meta":
+            node["content"] = prefix + node["content"]
+        else:
+            node.insert(0, prefix)
+        if key in ("ghg-lc", "paradise-lc"):
+            f = ghg_site([records()[0]]) if key == "ghg-lc" else paradise_site(name)
+        else:
+            f = seeff_site(name) if key == "seeff" else Pages({})
+            set_mauritius_sitemap(f, key, url)
+        f.pages[url] = page.encode()
+        return f
+
     def test_contacts_stay_out_of_shards_and_serialized_caches(self):
-        prefix = "Contact agent@example.test or call +1 758 555 0100. Call us at (758) 555 0100. "
-        for module, key, url, name, selector in (
-                (c, "ghg-lc", GHG_HOUSE, "ghg_house.html", ".description-content p"),
-                (c, "paradise-lc", PP_LAND, "pp_land.html", ".w-richtext p"),
-                (io_, "seeff", SEEFF, "seeff_land.html", ".property-description p"),
-                (io_, "pamgolding", PG_LAND, "pg_land.html", 'meta[name="description"]')):
+        prefix = ("Contact agent@example.test or call +1 758 555 0100. Call us at (758) 555 0100. "
+                  "Call 758 555 0100. WhatsApp: 5 123 4567. ")
+        for module, key, url, name, selector in self.st_lucia + self.mauritius:
             with self.subTest(key=key):
-                page = soup(name)
-                node = page.select_one(selector)
-                if node.name == "meta":
-                    node["content"] = prefix + node["content"]
-                else:
-                    node.insert(0, prefix)
-                if module is c:
-                    f = ghg_site([records()[0]]) if key == "ghg-lc" else paradise_site(name)
-                else:
-                    f = seeff_site(name) if key == "seeff" else Pages({})
-                    set_mauritius_sitemap(f, key, url)
-                f.pages[url] = page.encode()
+                f = self.site_with_prefix(key, url, name, selector, prefix)
                 _, rows, cache = run_refresh(module, key, f, [], {}, 1)
                 for legacy in (False, True):
                     if legacy:
@@ -1860,7 +1898,23 @@ class ContactPrivacy(unittest.TestCase):
                     self.assertTrue(cache[key][url]["c"]["desc"])
                     for target, data in (("shard", rows), ("cache", cache)):
                         with self.subTest(legacy=legacy, target=target):
-                            self.assertNotRegex(json.dumps(data), r"agent@example|555 0100")
+                            self.assertNotRegex(json.dumps(data), r"agent@example|555 0100|123 4567")
+
+    def test_beachfront_type_survives_contact_redaction_and_cache_hit(self):
+        prefix = "For this beachfront plot contact agent@example.test. "
+        for module, key, url, name, selector in self.mauritius:
+            with self.subTest(key=key):
+                f = self.site_with_prefix(key, url, name, selector, prefix)
+                rows, cache = [], {}
+                for budget in (1, 0, 1):
+                    if cache and budget:
+                        cache[key][url]["at"] = "2025-12-01"
+                    f.fetched.clear()
+                    _, rows, cache = run_refresh(module, key, f, rows, cache, budget)
+                    with self.subTest(budget=budget):
+                        self.assertEqual(f.fetched.count(url), budget)
+                        self.assertNotIn("agent@example", json.dumps([rows, cache]))
+                        self.assertEqual([(r["t"], r.get("v")) for r in rows], [("beachfront land", "beachfront")])
 
 
 class StatusLabels(unittest.TestCase):
@@ -1877,7 +1931,8 @@ class StatusLabels(unittest.TestCase):
                 for restriction in (b"Not available to foreigners", b"Not available for foreign buyers",
                                     b"Not for sale to foreigners", b"Reserved for Mauritian citizens",
                                     b"Not for sale to non-residents", b"Not for sale to non-Mauritians",
-                                    b"Reserved for citizens of Mauritius"):
+                                    b"Reserved for citizens of Mauritius", b"Reserved exclusively for Mauritian citizens",
+                                    b"Not for sale to overseas buyers", b"Not for sale to foreign investors"):
                     with self.subTest(restriction=restriction):
                         cache[key][url]["at"] = "2025-12-01"
                         f.pages[url] = raw(name).replace(badge, restriction)

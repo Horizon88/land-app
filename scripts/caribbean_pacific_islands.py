@@ -1791,13 +1791,6 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
             old = cache.pop(u)
             if key == "paradise-lc" and (evidence := withdrawal_evidence(old)):
                 pruned_withdrawals[u] = evidence
-        if key == "paradise-lc" and pruned_withdrawals:
-            # Keep only the original negative evidence for live replacements.
-            # An omitted URL must still be fetched as new if it returns.
-            live = {e["c"].get("id") for e in cache.values() if "c" in e}
-            for u in list(pruned_withdrawals):
-                if pruned_withdrawals[u]["superseded_ref"] not in live:
-                    del pruned_withdrawals[u]
     out = []
     for u, _ in urls:
         e = cache.get(u)
@@ -1973,6 +1966,14 @@ def run(a, want, portals, deadline):
         history = {}
         if prior:
             history = prior.reconcile(status[key].get("missing", ()), status[key].get("withdrawn_ids", {}))
+        if pruned and status[key]["listed"] is not None:
+            # A replacement can be missing from both the index and page cache.
+            # Keep the original withdrawal date until its history is resolved.
+            live = {e["c"].get("id") for e in pages.values() if "c" in e}
+            for url, evidence in list(pruned.items()):
+                ref = evidence["superseded_ref"]
+                if ref not in live and ref not in history:
+                    del pruned[url]
         for candidate in got:
             row = to_row(key, candidate, today)
             row.update(history.get(row.get("source_id"), {}))

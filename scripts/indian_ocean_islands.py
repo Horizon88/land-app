@@ -740,6 +740,13 @@ def ref_of(key, url):
 
 
 # ---------------------------------------------------------------- candidate -> row
+def mark_beachfront(c):
+    """Keep the view signal even when its only mention is in a contact sentence."""
+    words = " ".join(filter(None, (c.get("title"), c.get("desc"))))
+    if BEACHFRONT.search(words):
+        c["v"] = "beachfront"
+
+
 def finish(c):
     """Candidate -> (lat, lon, flags, derived fields) filled in; a skip reason when it can't be placed or priced."""
     c = dict(c)
@@ -761,9 +768,8 @@ def finish(c):
     if not c.get("town") and hit:
         c["town"] = hit[2].title()
     c["usd"] = usd
-    words = " ".join(filter(None, (c.get("title"), c.get("desc"))))
-    if BEACHFRONT.search(words):
-        c["v"] = "beachfront"
+    mark_beachfront(c)
+    if c.get("v") == "beachfront":
         c["t"] = f"beachfront {c['t']}"
     elif c["tp"] in ("house", "villa") and (c.get("plot_m2") or 0) >= 10_000:
         c["t"] = "estate"
@@ -1123,7 +1129,7 @@ def load_cache(path):
 
 
 def save_cache(path, cache):
-    redact_cached_descriptions(cache)
+    redact_cached_descriptions(cache, before_redact=mark_beachfront)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path + ".tmp", "w") as fh:
         json.dump(cache, fh, separators=(",", ":"), ensure_ascii=False)
