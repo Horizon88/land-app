@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowAssignPinIds, snowPinsKey, snowPinIdMap, snowRewritePinRefs};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowAssignPinIds, snowPinsKey, snowPinIdMap, snowRewritePinRefs, snowPinList, snowCarryPinIds};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -144,6 +144,10 @@ test('missing pin ids are derived from the pin itself, not its position', () => 
   const queued = api.snowRewritePinRefs({pinTexts: [{id: oldId, text: 'redacted'}], removedIds: [oldId], addedPins: []}, map);
   assert.equal(queued.pinTexts[0].id.includes('private'), false);
   assert.equal(queued.removedIds[0], queued.pinTexts[0].id);
+  const listed = api.snowCleanRecord({id: 'MP-01', note: 'keep', pins: {'3': {slideIndex: 0, x: 0.2, y: 0.5, text: 'A', src: 'img/snowrecon/MP-01-near.jpg'}}, ts: 1});
+  assert.equal(listed.pins.length, 1);
+  const kept = api.snowCarryPinIds([{id: 'a', slideIndex: 0, x: 0.2, y: 0.5, text: 'A', src: ''}], [{id: 'a', slideIndex: 0, x: 0.2, y: 0.5, text: 'new A', src: ''}]);
+  assert.equal(kept[0].id, 'a');
 });
 
 test('reconnect flushes note writes after the applying flag is cleared', () => {
