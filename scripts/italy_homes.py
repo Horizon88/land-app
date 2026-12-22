@@ -25,7 +25,7 @@ upsert only. A 403/429 stops the run. A budget stop, page overlap or a few unsta
 healthy; more than max(2, 10% of towns that reached page 2) unstable towns means pagination broke.
 Exit 2 for failures, incomplete towns, too many unstable towns, province downgrades or unexplained
 empty runs. A network outage or crawl deadline alone is a clean stop, even before the first town.
-A detail page that 404s is skipped. Network errors, 5xx and truncated pages get up to 3 attempts.
+Only a fully read detail 404 is skipped. Network errors, 5xx and truncated pages get up to 3 attempts.
 Unreachable provinces and town searches are skipped, preserving their previous rows.
 A held row whose card still shows the same euro ask is reused without fetching its detail
 page again, so re-runs are cheap.
@@ -58,6 +58,7 @@ from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
+from urllib3 import exceptions as http_errors
 
 if __package__:
     from .pacific_tax_haven import CHALLENGE
@@ -136,17 +137,36 @@ class HTTPDeadline(BudgetExpired):
         super().__init__(f"HTTP {response.status_code} on {response.url}")
         self.status = response.status_code
 
+def body_chunks(response):
+    # iter_content(n) can wait for all n bytes on a fixed-length response.
+    # urllib3's read1 returns available decoded bytes without filling a block.
+    read1 = getattr(response.raw, "read1", None)
+    if read1 is None:
+        # Buffered responses and older transports without read1.
+        yield from response.iter_content(chunk_size=1 if response.raw is not None else CHALLENGE_BYTES)
+        return
+    try:
+        while chunk := read1(1024, decode_content=True):
+            yield chunk
+    except (http_errors.ReadTimeoutError, http_errors.SSLError) as exc:
+        raise requests.ConnectionError(exc) from exc
+    except http_errors.HTTPError as exc:
+        raise requests.RequestException(exc) from exc
+
 def read_body(response):
-    # Keep the prefix across chunks so a split challenge is recognized before
-    # the next read. Error pages only need the challenge check, not the tail.
+    # Keep the prefix across reads so a split challenge is recognized before
+    # the next read. A 404 must reach EOF before it can retire a listing.
     body = bytearray()
-    for chunk in response.iter_content(chunk_size=1024):
-        checking = len(body) < CHALLENGE_BYTES
-        body.extend(chunk)
-        if checking and CHALLENGE.search(body[:CHALLENGE_BYTES].decode("utf-8", "ignore")):
-            raise Blocked(f"challenge page on {response.url}")
-        if response.status_code >= 400 and len(body) >= CHALLENGE_BYTES:
-            break
+    error = response.status_code >= 400
+    for chunk in body_chunks(response):
+        if len(body) < CHALLENGE_BYTES:
+            body.extend(chunk)
+            if CHALLENGE.search(body[:CHALLENGE_BYTES].decode("utf-8", "ignore")):
+                raise Blocked(f"challenge page on {response.url}")
+            if error and response.status_code != 404 and len(body) >= CHALLENGE_BYTES:
+                break
+        elif not error:
+            body.extend(chunk)
     return bytes(body)
 
 def request_page(url, deadline):
@@ -168,13 +188,13 @@ def request_page(url, deadline):
             try:
                 return r, read_body(r)
             except (requests.RequestException, BudgetExpired) as exc:
-                # A stalled error page still has a known status. Let get()
-                # apply the same detail-404 and 5xx rules as for a full body.
+                # Preserve the HTTP status but distinguish a failed read
+                # from a successfully received empty body.
                 if not 400 <= r.status_code < 600:
                     raise
                 if isinstance(exc, BudgetExpired) and end == deadline:
                     raise HTTPDeadline(r) from exc
-                return r, b""
+                return r, None
     except BudgetExpired:
         if end == deadline:
             raise
@@ -198,7 +218,7 @@ def get(url, detail=False, deadline=None):
         except NETWORK_ERRORS:
             if attempt == len(DELAYS): raise
             continue
-        if detail and r.status_code == 404: return None
+        if detail and r.status_code == 404 and body is not None: return None
         if r.status_code >= 500 and attempt < len(DELAYS): continue
         r.raise_for_status()
         if r.status_code == 200 and body.rstrip().lower().endswith(b"</html>"):

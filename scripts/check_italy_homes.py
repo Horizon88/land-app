@@ -1,6 +1,9 @@
 """Offline checks with synthetic Gate-away HTML. Run python3 scripts/check_italy_homes.py."""
-import io, json, tempfile, time, unittest
+import gzip, io, json, tempfile, time, unittest
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Event, Thread
 from unittest.mock import Mock, patch
 
 from urllib3.exceptions import ReadTimeoutError
@@ -12,6 +15,43 @@ PROV = "properties/veneto/belluno"
 PREFIX = PROV  # Compatibility with callers of the original province fixture.
 TOWN_A, TOWN_B = f"{PROV}/alpha", f"{PROV}/beta"
 URL = f"{it.BASE}/{TOWN_A}/id/"
+
+@contextmanager
+def local_response(status, body, *, stall=True, compressed=False):
+    """Exercise real HTTP buffering by withholding the rest of a fixed-length body."""
+    paths, release = [], Event()
+    if compressed:
+        body = gzip.compress(body)
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            paths.append(self.path)
+            self.send_response(status)
+            self.send_header("Content-Length", str(16384 if stall else len(body)))
+            if compressed:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+            self.wfile.flush()
+            if stall:
+                release.wait(5)
+
+        def log_message(self, *args):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = Thread(target=server.serve_forever, args=(0.01,), daemon=True)
+        thread.start()
+        try:
+            with patch.multiple(it, READ_TIMEOUT=0.1, DELAYS=(0, 0, 0)), patch.object(it.SESSION, "trust_env", False):
+                yield f"http://127.0.0.1:{server.server_port}", paths
+        finally:
+            release.set()
+            server.shutdown()
+            thread.join()
 
 def soup(html):
     return it.BeautifulSoup(html, "html.parser")
@@ -634,6 +674,50 @@ class ItalyTest(unittest.TestCase):
                            [b"<title>Just a mo", b"ment...</title>"]):
                 with self.subTest(status=status, chunks=len(chunks)):
                     self.check_stalled_response(status, chunks, [f"{it.BASE}/{PROV}"], expect_stall=False)
+
+    def test_short_challenge_stops_before_next_province(self):
+        for status in (200, 503):
+            for padding in (0, 1010):
+                body = b" " * padding + b"<title>Just a moment...</title>"
+                with self.subTest(status=status, padding=padding), local_response(status, body) as (base, paths):
+                    with patch.multiple(it, BASE=base, PATH=str(self.path), SEARCHES=[PROV, "properties/x/next"]), \
+                            self.assertRaises(SystemExit) as result:
+                        it.main()
+                    self.assertEqual(result.exception.code, 2)
+                    self.assertEqual(paths, [f"/{PROV}"])
+
+    def test_compressed_page_and_challenge(self):
+        body = b"<html><p>" + b"x" * 20000 + b"</p></html>"
+        with local_response(200, body, stall=False, compressed=True) as (base, paths):
+            self.assertEqual(it.get(base).p.string, "x" * 20000)
+            self.assertEqual(paths, ["/"])
+        with local_response(200, b"<title>Just a moment...</title>", compressed=True) as (base, paths):
+            with self.assertRaises(it.Blocked):
+                it.get(base)
+            self.assertEqual(paths, ["/"])
+
+    def test_only_complete_detail_404_removes_held_row(self):
+        held = old_row(TOWN_A, 1, lp="90000")
+        fetch = it.get
+        class DetailSite(Site):
+            def get(self, url, **kw):
+                if url == held["u"]:
+                    return fetch(base + "/id/1", **kw)
+                return super().get(url, **kw)
+
+        for body, stall, ids in [(b"<title>Just a moment...</title>", True, [1]), (b"", True, [1]),
+                                 (b" " * it.CHALLENGE_BYTES, True, [1, 2]), (b"gone", False, [1]),
+                                 (b"", False, [1])]:
+            with self.subTest(size=len(body), stall=stall), local_response(404, body, stall=stall) as (base, paths):
+                self.write([held])
+                site = DetailSite({TOWN_A: (chalets(TOWN_A, ids), len(ids))})
+                mine, publish = self.run_site(site, code=2 if stall else None)
+                self.assertEqual(paths, ["/id/1"])
+                if 2 in ids:
+                    self.assertEqual(mine.pop(URL + "2")["lp"], "100000")
+                self.assertEqual(mine, {held["u"]: held} if stall else {})
+                if body.startswith(b"<title>"):
+                    publish.assert_not_called()
 
     def test_stalled_error_body_preserves_http_failure_and_retry_limit(self):
         for status, attempts in [(401, 1), (500, 3)]:
