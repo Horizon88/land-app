@@ -134,6 +134,10 @@ test('missing pin ids are derived from the pin itself, not its position', () => 
     {slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
   ], ts: 1}})['MP-01'].pins.map(p => p.id);
   assert.deepEqual(ids, again);
+  const migrated = api.snowCleanRecord({id: 'MP-01', note: 'keep', pins: [
+    {id: 'pin-MP-01-0-0.2-0.5-private info-img/snowrecon/MP-01-near.jpg', slideIndex: 0, x: 0.2, y: 0.5, text: 'redacted', src: 'img/snowrecon/MP-01-near.jpg'}
+  ], ts: 1});
+  assert.equal(migrated.pins[0].id.includes('private'), false);
 });
 
 test('reconnect flushes note writes after the applying flag is cleared', () => {
