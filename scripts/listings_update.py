@@ -4,7 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 try:
@@ -37,8 +37,12 @@ def locked_listings(path):
 
 
 @contextmanager
-def edit_listings(path, countries=None, *, create=False):
-    """Enrich and publish listings. With create=True a missing plain file starts empty."""
+def edit_listings(path, countries=None, *, create=False, publish=nullcontext()):
+    """Enrich and publish listings. With create=True a missing plain file starts empty.
+
+    Enter the optional publication context only after staging, so a scraper
+    deadline can still interrupt lock acquisition and enrichment safely.
+    """
     path = Path(path)
     if create and not path.parent.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -57,8 +61,9 @@ def edit_listings(path, countries=None, *, create=False):
             staged = enrich(mine, scratch)
             if store:
                 enriched = shards.read_json(staged)
-                check_unchanged()
-                store.save(enriched, want)
-            else:
-                check_unchanged()
-                os.replace(staged, path)
+            check_unchanged()
+            with publish:
+                if store:
+                    store.save(enriched, want)
+                else:
+                    os.replace(staged, path)
