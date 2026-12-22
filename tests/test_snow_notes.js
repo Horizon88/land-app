@@ -150,6 +150,9 @@ test('missing pin ids are derived from the pin itself, not its position', () => 
   assert.equal(kept[0].id, 'a');
   const ui = api.snowCarryPinIds('MP-01', [{id: 'pin-200', slideIndex: 0, x: 0.2, y: 0.5, text: 'replacement', src: ''}], [{id: 'pin-100', slideIndex: 0, x: 0.2, y: 0.5, text: 'first', src: ''}]);
   assert.equal(ui[0].id, 'pin-200');
+  const once = api.snowAssignPinIds('MP-01', [{id: 'pin-MP-01-0-0.2-0.5-private info-img/snowrecon/MP-01-near.jpg', slideIndex: 0, x: 0.2, y: 0.5, text: 'redacted', src: 'img/snowrecon/MP-01-near.jpg'}]);
+  const carried = api.snowCarryPinIds('MP-01', once, once.concat(once));
+  assert.equal(carried[0].id, once[0].id);
 });
 
 test('reconnect flushes note writes after the applying flag is cleared', () => {
