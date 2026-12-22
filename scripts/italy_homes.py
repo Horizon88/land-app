@@ -125,9 +125,29 @@ SESSION = requests.Session()
 CONNECT_TIMEOUT, READ_TIMEOUT = 4, 10
 DELAYS = (2, 5, 10)
 NETWORK_ERRORS = (requests.Timeout, requests.ConnectionError)
+CHALLENGE_BYTES = 10000
 
 class Blocked(Exception):
-    """403/429: stop the whole run instead of hammering the site."""
+    """403/429 or a challenge page: stop the whole run instead of hammering the site."""
+
+class HTTPDeadline(BudgetExpired):
+    """The crawl expired while checking an HTTP error page for a challenge."""
+    def __init__(self, response):
+        super().__init__(f"HTTP {response.status_code} on {response.url}")
+        self.status = response.status_code
+
+def read_body(response):
+    # Keep the prefix across chunks so a split challenge is recognized before
+    # the next read. Error pages only need the challenge check, not the tail.
+    body = bytearray()
+    for chunk in response.iter_content(chunk_size=1024):
+        checking = len(body) < CHALLENGE_BYTES
+        body.extend(chunk)
+        if checking and CHALLENGE.search(body[:CHALLENGE_BYTES].decode("utf-8", "ignore")):
+            raise Blocked(f"challenge page on {response.url}")
+        if response.status_code >= 400 and len(body) >= CHALLENGE_BYTES:
+            break
+    return bytes(body)
 
 def request_page(url, deadline):
     # Socket timeouts alone don't bound DNS, redirects or a trickling response.
@@ -145,9 +165,16 @@ def request_page(url, deadline):
         with interrupt_at(end), SESSION.get(url, timeout=timeout, stream=True) as r:
             if r.status_code in (403, 429):
                 raise Blocked(f"{r.status_code} on {url}")
-            if CHALLENGE.search(r.content[:10000].decode("utf-8", "ignore")):
-                raise Blocked(f"challenge page on {url}")
-            return r
+            try:
+                return r, read_body(r)
+            except (requests.RequestException, BudgetExpired) as exc:
+                # A stalled error page still has a known status. Let get()
+                # apply the same detail-404 and 5xx rules as for a full body.
+                if not 400 <= r.status_code < 600:
+                    raise
+                if isinstance(exc, BudgetExpired) and end == deadline:
+                    raise HTTPDeadline(r) from exc
+                return r, b""
     except BudgetExpired:
         if end == deadline:
             raise
@@ -162,15 +189,20 @@ def get(url, detail=False, deadline=None):
         with interrupt_at(deadline):
             time.sleep(delay)
         try:
-            r = request_page(url, deadline)
+            r, body = request_page(url, deadline)
+        except HTTPDeadline as exc:
+            # Only terminal failures count against a budget stop.
+            if (detail and exc.status == 404) or (exc.status >= 500 and attempt < len(DELAYS)):
+                raise BudgetExpired from exc
+            raise
         except NETWORK_ERRORS:
             if attempt == len(DELAYS): raise
             continue
         if detail and r.status_code == 404: return None
         if r.status_code >= 500 and attempt < len(DELAYS): continue
         r.raise_for_status()
-        if r.status_code == 200 and r.content.rstrip().lower().endswith(b"</html>"):
-            return BeautifulSoup(r.content, "html.parser", from_encoding="utf-8")
+        if r.status_code == 200 and body.rstrip().lower().endswith(b"</html>"):
+            return BeautifulSoup(body, "html.parser", from_encoding="utf-8")
     raise ValueError(f"incomplete page: {url}")
 
 def text(node):
@@ -471,6 +503,13 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
         nonlocal failed
         failed = True
 
+    def resume_province(exc, prefix, i):
+        if isinstance(exc, HTTPDeadline):
+            print(f"  {exc}", file=sys.stderr)
+            mark_failed()
+        print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
+        if max_searches is not None and cursor.exists(): write_cursor(cursor, i)
+
     if sweep_minutes:
         sweep_deadline = started + sweep_minutes * 60
         if deadline is not None:
@@ -490,9 +529,8 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
                 if max_searches is not None: write_cursor(cursor, i + 1)
                 towns = province_towns(prefix, deadline)
                 towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
-        except BudgetExpired:
-            print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
-            if max_searches is not None and cursor.exists(): write_cursor(cursor, i)
+        except BudgetExpired as exc:
+            resume_province(exc, prefix, i)
             stop = True
             break
         except Blocked as e:
@@ -515,9 +553,8 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
                 if pages > 1: paginated += 1
                 if coverage is Coverage.UNSTABLE: unsteady += 1
                 done.append(town)
-            except BudgetExpired:
-                print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
-                if max_searches is not None: write_cursor(cursor, i)
+            except BudgetExpired as exc:
+                resume_province(exc, prefix, i)
                 stop = True; break
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break

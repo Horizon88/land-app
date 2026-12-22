@@ -591,27 +591,91 @@ class ItalyTest(unittest.TestCase):
                         it.get(URL)
                 request.assert_called_once()
 
-    def test_blocked_headers_stop_before_stalled_body(self):
+    def check_stalled_response(self, status, chunks, expected_urls, *, expect_stall):
         self.write([old_row(TOWN_A, 1)])
         before = self.path.read_bytes()
+        urls, streams, stalls = [], [], []
+
+        def stream(*args, **kw):
+            yield from chunks
+            stalls.append(status)
+            raise ReadTimeoutError(None, "fake", "body stalled")
+
+        def send(request, **kw):
+            urls.append(request.url)
+            raw = Mock(spec=["stream", "close"])
+            raw.stream.side_effect = stream
+            streams.append(raw)
+            response = it.requests.Response()
+            response.status_code, response.url, response.raw = status, request.url, raw
+            return response
+
+        with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV, "properties/x/next"]), \
+                patch.object(it.SESSION.get_adapter(it.BASE), "send", side_effect=send), \
+                patch.object(it.time, "sleep"), self.assertRaises(SystemExit) as exit_code:
+            it.main()
+        self.assertEqual(exit_code.exception.code, 2)
+        self.assertEqual(urls, expected_urls)
+        self.assertEqual(len(stalls), len(urls) if expect_stall else 0)
+        for raw in streams:
+            raw.close.assert_called_once()
+            if status in (403, 429):
+                raw.stream.assert_not_called()
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_blocked_headers_stop_before_stalled_body(self):
         for status in (403, 429):
             with self.subTest(status=status):
-                raw = Mock(spec=["stream", "close"])
-                raw.stream.side_effect = ReadTimeoutError(None, "fake", "body stalled")
-                def blocked(request, **kw):
-                    response = it.requests.Response()
-                    response.status_code, response.url, response.raw = status, request.url, raw
-                    return response
-                with patch.multiple(it, PATH=str(self.path), SEARCHES=[PROV, "properties/x/next"]), \
-                        patch.object(it.SESSION.get_adapter(it.BASE), "send", side_effect=blocked) as send, \
-                        patch.object(it.time, "sleep"), self.assertRaises(SystemExit) as exit_code:
-                    it.main()
-                self.assertEqual(exit_code.exception.code, 2)
-                send.assert_called_once()
-                self.assertEqual(send.call_args.args[0].url, f"{it.BASE}/{PROV}")
-                raw.stream.assert_not_called()
-                raw.close.assert_called_once()
+                self.check_stalled_response(status, [], [f"{it.BASE}/{PROV}"], expect_stall=False)
+
+    def test_streamed_challenge_stops_before_stall(self):
+        for status in (200, 503):
+            for chunks in ([b"<title>Just a moment...</title>".ljust(10 * 1024)],
+                           [b"<title>Just a mo", b"ment...</title>"]):
+                with self.subTest(status=status, chunks=len(chunks)):
+                    self.check_stalled_response(status, chunks, [f"{it.BASE}/{PROV}"], expect_stall=False)
+
+    def test_stalled_error_body_preserves_http_failure_and_retry_limit(self):
+        for status, attempts in [(401, 1), (500, 3)]:
+            with self.subTest(status=status):
+                urls = [f"{it.BASE}/{PROV}"] * attempts + [f"{it.BASE}/properties/x/next"] * attempts
+                self.check_stalled_response(status, [], urls, expect_stall=True)
+
+    def test_crawl_deadline_during_last_detail_rewinds_and_keeps_town(self):
+        fetch = it.get
+        class LastDetail(Site):
+            def get(self, url, **kw):
+                if url == URL + "2":
+                    return fetch(url, **kw)
+                return super().get(url, **kw)
+
+        for status, delays, code in [(200, (0,), None), (404, (0,), None), (401, (0,), 2),
+                                     (500, (0,), 2), (500, (0, 0), None)]:
+            with self.subTest(status=status, delays=delays):
+                self.write([old_row(TOWN_A, 9)])
+                before = self.path.read_bytes()
+                cursor = self.dir / "cursor"
+                cursor.write_text("0")
+                site = LastDetail({TOWN_A: (chalets(TOWN_A, [1, 2]), 2)})
+                response = it.requests.Response()
+                response.status_code, response.url = status, URL + "2"
+                response.raw = Mock(spec=["stream", "close"])
+                response.raw.stream.side_effect = it.BudgetExpired
+                with patch.object(it, "DELAYS", delays), patch.object(it.SESSION, "get", return_value=response):
+                    _, publish = self.run_site(site, searches=[PROV, "properties/x/next"], code=code,
+                                               max_searches=1, cursor=cursor, budget_minutes=0.25)
+                response.raw.close.assert_called_once()
+                self.assertEqual(cursor.read_text(), "0")
                 self.assertEqual(self.path.read_bytes(), before)
+                publish.assert_not_called()
+
+    def test_streamed_success_keeps_bytes_beyond_challenge_prefix(self):
+        response = it.requests.Response()
+        response.status_code = 200
+        response.raw = Mock(spec=["stream", "close"])
+        response.raw.stream.return_value = iter([b"<html>".ljust(9999), b"ok ", b"cf-chl</html>"])
+        with patch.object(it.SESSION, "get", return_value=response), patch.object(it.time, "sleep"):
+            self.assertEqual(it.text(it.get(URL)), "ok cf-chl")
 
     def test_only_italian_rows_reach_distance_enrichment(self):
         store = it.shards.Store(self.dir)
