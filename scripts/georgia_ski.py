@@ -7,8 +7,7 @@ paginated (?page=N, 24 per page) until the unique cards reach the advertised cou
 CollectionPage description; fewer is a failure. Directory cards count toward that total but are
 not detail URLs. Details have JSON-LD (price, photos, usually a pin) and a "Land status" field,
 kept because foreigners cannot own agricultural land. If geo is absent, check the listing's own
-map marker (the "markers" list of the page's map). A (0, 0) placeholder counts toward the same
-limit as a detail that did not load.
+map marker (the "markers" list of the page's map). Skip a (0, 0) placeholder or keep the held row.
 Every row shows its status in the app: warn "🚜 agricultural, foreigners can't own", perk
 "✅ non-agricultural land", or warn "land status unknown, check the registry".
 A held row whose card (ItemList offer) still shows the same price and currency is reused without
@@ -28,8 +27,9 @@ Apartments, hotels and other commercial buildings are skipped.
 Villas are stored as tp "house" with t "villa" (clean_listings.py takes a house's acres from plot_m2).
 
 Guards: exit 2 and keep the old rows if any search page failed to load or parse or fell short of
-its advertised count, a detail page had no listing data, more than max(3, 2%) attempted detail pages did
-not load (fewer: the held row is kept), a price is in an unknown currency, a complete crawl found
+its advertised count, a detail page had no listing data, more than max(3, 2%) of attempted details
+did not load, or failed loads and placeholder pins together exceed max(3, 2%) of checked listings
+(attempted details plus unchanged cards). Also stop if a price is in an unknown currency, a complete crawl found
 fewer than 80% of the rows already held, or the scrape found no rows at all. A detail page that 404s is only
 skipped. Budget stops and tolerated transient detail errors upsert by URL, keeping unseen rows.
 Reserve up to 20 seconds (at most a third of the budget) for Georgia-only enrichment and
@@ -205,7 +205,8 @@ def geplace(health, held, deadline, limit=None):
     crawl stopped early, and whether a detail failed transiently."""
     if limit == 0: return [], True, False
     stopped_early, reads, transient = False, 0, False
-    out, seen, missed = [], set(), 0       # a URL listed under two feeds is read once
+    out, seen = [], set()       # a URL listed under two feeds is read once
+    missed = unpinned = unchanged = 0
     for feed in FEEDS:
         items, failed, pages, advertised = set(), 0, 0, None
         pending, cached = [], []
@@ -271,6 +272,7 @@ def geplace(health, held, deadline, limit=None):
         if failed:
             print(f"  geplace: failed to load or validate {feed} page {n}", file=sys.stderr)
             pending, cached = [], []
+        unchanged += len(cached)
         out.extend(cached)
         for url, tp, prev in pending:
             try:
@@ -304,7 +306,7 @@ def geplace(health, held, deadline, limit=None):
                     failed += 1
                     print(f"  geplace: unknown currency on {url}", file=sys.stderr)
                     break
-                missed += 1
+                unpinned += 1
                 if prev: out.append({"reuse": prev})
                 print(f"  geplace: {url} has no pin" + (", kept the held row" if prev else ""), file=sys.stderr)
                 continue
@@ -338,7 +340,11 @@ def geplace(health, held, deadline, limit=None):
         print(f"  geplace {feed}: {len(items)} of {advertised} listings over {pages} pages, {kept} houses / plots read, "
               f"{len(cached)} unchanged, {skipped} skipped" + (" (FAILED)" if failed else ""), file=sys.stderr)
         if failed or stopped_early: break
-    health["geplace/details"] = {"failed": int(missed > max(3, reads // 50)), "missed": missed}
+    # A valid listing with a placeholder pin is a coverage gap. Unchanged cards
+    # count toward coverage, but must never dilute failures to fetch details.
+    checked = reads + unchanged
+    failed = missed > max(3, reads // 50) or missed + unpinned > max(3, checked // 50)
+    health["geplace/details"] = {"failed": int(failed), "missed": missed, "unpinned": unpinned}
     return out, stopped_early, transient
 
 # ---------------------------------------------------------------- merge
