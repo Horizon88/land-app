@@ -378,7 +378,7 @@ PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|
 FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:financing|finance|occupied|occupancy|is|are|will|can|has|offers?)\b)"
               rf"(?={NAME_WORD}\s+{NAME_WORD})")
 OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
-               rf"{FLAT_OWNER}|{OWNER_FIELD}"
+               rf"{FLAT_OWNER}|{OWNER_FIELD}(?: directly)?"
                r"(?:\s*[:,=(\[|]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
                rf"(?!\s+{PUBLIC_OWNER})")
 # In "Name - Owner: phone" the role identifies the preceding name. In

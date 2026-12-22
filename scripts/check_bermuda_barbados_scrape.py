@@ -349,6 +349,7 @@ class Parse(unittest.TestCase):
     def test_status_separators_and_sale_announcements(self):
         for desc in ("<p><strong>Property Status</strong> <span>SOLD</span></p>",
                      "[SOLD]", "**SOLD**", "Views.<br>[ SOLD ]<br>Contact us.",
+                     "[SOLD] Beachfront villa with sea views.", "**Sold** Beachfront villa.",
                      "This villa is now sold and unavailable.", "This property has been taken off the market.",
                      "<p>Views</p><p><b>Listing Status</b><span>SOLD</span></p>",
                      "SOLD • Contact us for similar properties.", "Sea view • SOLD • Contact us.",
@@ -358,7 +359,7 @@ class Parse(unittest.TestCase):
             with self.subTest(desc=desc):
                 self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
                 self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
-        for desc in ("Sold fully furnished • Sea view.", "The neighbouring villa was sold by our team.",
+        for desc in ("Sold furnished.", "Sold fully furnished • Sea view.", "The neighbouring villa was sold by our team.",
                      "This villa is sold furnished.", "This villa is for rent or sale.",
                      "This villa is being sold by the owner."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
@@ -366,6 +367,7 @@ class Parse(unittest.TestCase):
     def test_price_for_an_individual_share(self):
         for desc in ("Price is for one of four equal shares in this villa.",
                      "Each share is priced at $680,000.", "Shares are available at $680,000 each.",
+                     "Shares in this villa cost $680,000 each.", "Each share costs USD 680,000.",
                      "Only one share is for sale.", "One share in this villa is for sale.",
                      "This villa is for sale in four equal shares. Price is per share.",
                      "Price is per share.", "USD 680,000/share.", "Asking $680,000 for each share.",
@@ -380,6 +382,7 @@ class Parse(unittest.TestCase):
                 self.assertEqual(old["desc"], "")
         for desc in ("This is one of four equal villas.", "This villa shares a pool with three others.",
                      "Each of the villas shares a pool.", "This villa shares 2 pools with other guests.",
+                     "This villa shares costs with its neighbour.",
                      "The purchase price is payable in four equal instalments."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
@@ -425,6 +428,7 @@ class Parse(unittest.TestCase):
     def test_offered_parcel_overrides_structured_area_across_blocks(self):
         for desc in ("A 1-acre lot for sale.", "Only 1 acre of the 4 acres is for sale.",
                      "Each 1-acre lot is priced at $1,200,000.", "Each lot is $1,200,000.",
+                     "Each lot costs $1,200,000.", "Each residential parcel costs BMD 1,200,000.",
                      "Each 800 m² residential plot is offered at USD 1.2m.",
                      "Four 1-acre lots. Price shown is per lot.",
                      "The property consists of four 1-acre lots. Each lot is priced at $1,200,000.",
@@ -538,6 +542,8 @@ class Parse(unittest.TestCase):
 
     def test_owner_identity_in_title_and_retained_copy(self):
         for contact in ("Example Person - Owner (Tel: 555 0100)", "Owner | Example Person",
+                        "For viewings, contact the owner directly: Example Person",
+                        "Contact the property owner directly — Example A. Person",
                         "Example Person - Owner (Tel. no. 555 0100)", "Example Person - Owner (Phone # 555 0100)",
                         "Owner’s full name: Example Person", "Example Person — Owner (Phone: 555 0100)",
                         "Example Person - Owner: 555 0100", "Example Person | Owner | 555 0100",
@@ -2108,6 +2114,7 @@ time.sleep(1.2)
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
+                                    "For viewings, contact the owner directly: Example Person. "
                                     "Owner<br>Example Person. (555) 0100. 555/0100. "
                                     "Brochure: https://example.org/brochure?token=EXAMPLE_ONLY. "
                                     'Contact owner: <a href="mailto:sales@example.org">Example Person</a>. '

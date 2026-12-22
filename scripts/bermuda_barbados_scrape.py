@@ -168,7 +168,7 @@ SHARE_GROUP = rf"(?:the )?(?:(?:{SHARE_COUNT}|several|multiple) )?(?:equal )?(?:
 # Require a sale predicate after the subject. A villa that shares a pool
 # or a lot with a shared driveway is not itself a partial interest.
 PRICED_SUBJECT = (rf"(?:(?:is|are) )?(?:priced\b|(?:offered|listed|available) at\b|"
-                  rf"(?:for )?(?:{MONEY}|{LARGE_AMOUNT}))")
+                  rf"(?:(?:for|costs?) )?(?:{MONEY}|{LARGE_AMOUNT}))")
 SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
@@ -463,7 +463,8 @@ def partial_home(offer):
 def unavailable(prose):
     # Preserve label and announcement separators before folding hyphenated words.
     status = re.sub(r"\s*[•·●▪]\s*", ". ", DASHES.sub("-", prose))
-    status = re.sub(r"[\[(*_]+\s*(sold)\s*[\])*_]+", r"\1", status, flags=re.I)
+    # A closing badge ends the status even when listing copy follows on the same line.
+    status = re.sub(r"[\[(*_]+\s*(sold)\s*[\])*_]+", r"\1.", status, flags=re.I)
     status = re.sub(r"\b(status|sold)\s*[-|]", r"\1:", status, flags=re.I)
     status = re.sub(r"\s+([.!?,;:])", r"\1", status)
     return UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status))
