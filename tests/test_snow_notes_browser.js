@@ -101,7 +101,7 @@ function sharedRoom(){
   return {rooms:{A:{snowNotes:{[KEY]:{id:'MP-01', u:MP_U, note:'shared', pins:[PIN_A], ts:10}}}}};
 }
 
-test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 240000}, async t => {
+test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 300000}, async t => {
   const chrome = chromePath();
   if(!chrome){ t.skip('Chrome is not installed'); return; }
   const server = await startServer();
@@ -326,9 +326,9 @@ test('Plot Swipe notes survive local typing, reload, Connect, listener and ackno
   await connect(tab3);
   await tab3.evaled(`document.getElementById('syncDisconnect').click();`);
   await paste(tab3, 'unfinished');
-  await tab2.evaled(`const data=window.__fake.data; const rec=data.rooms.A.snowNotes[${JSON.stringify(KEY)}]; rec.pins=(rec.pins||[]).concat([{id:'d', slideIndex:0, x:0.6, y:0.6, text:'D', src:'img/snowrecon/MP-01-slope.jpg'}]); rec.ts=Date.now()+1000; window.__fake.data=data;`);
+  await tab2.evaled(`const data=window.__fake.data; const rec=data.rooms.A.snowNotes[${JSON.stringify(KEY)}]; rec.pins=(rec.pins||[]).concat([{id:'d', slideIndex:0, x:0.6, y:0.6, text:'D', src:'img/snowrecon/MP-01-slope.jpg'}]); rec.ts=Date.now()+1000; window.__fake.data=data; const room=data.rooms.A.snowNotes; Object.keys(window.__fake.listeners||{}).forEach(p=>(window.__fake.listeners[p]||[]).forEach(fn=>fn({val:()=>JSON.parse(JSON.stringify(room))})));`);
   await new Promise(r => setTimeout(r, 400));
-  const sawD = await tab2.evaled(`[...document.querySelectorAll('.snow-pinlist button, .snow-pin')].some(el => (el.textContent||'').includes('D')) || ((JSON.parse(localStorage.getItem('snowrecon_notes_v1')||'{}')['MP-01']||{}).pins||[]).some(p => p.text==='D')`);
+  const sawD = await tab2.evaled(`[...document.querySelectorAll('#snowPinList button, #snowPinList span, #snowPinList div')].some(el => /· D$/.test((el.textContent||'').trim()))`);
   assert.ok(sawD, 'tab 1 should receive peer pin D before the offline pin save');
   await addPin(tab3, 'C');
   state = await noteState(tab3);
@@ -404,6 +404,63 @@ test('Plot Swipe notes survive local typing, reload, Connect, listener and ackno
   const pinClear = await tab3.evaled(`JSON.parse(localStorage.getItem('snowrecon_notes_v1')||'{}')['MP-01']`);
   assert.ok(pinClear && !(pinClear.note||'').includes('private'), JSON.stringify(pinClear));
   assert.ok(pinClear && (pinClear.pins||[]).some(p => p.text==='C'), JSON.stringify(pinClear));
+
+  await resetPair();
+  await connect(tab3);
+  await tab3.evaled(`document.getElementById('syncDisconnect').click();`);
+  await tab2.evaled(`document.getElementById('syncDisconnect').click();`);
+  await paste(tab2, 'private A');
+  await connect(tab2);
+  await new Promise(r => setTimeout(r, 400));
+  await tab3.evaled(`document.getElementById('syncChip').click(); document.getElementById('syncConfig').value=JSON.stringify({apiKey:'k', databaseURL:'https://x.example', projectId:'https://x.example'}); document.getElementById('syncRoom').value='B'; document.getElementById('syncConnect').click(); document.getElementById('syncClose').click();`);
+  await new Promise(r => setTimeout(r, 900));
+  await addPin(tab3, 'C');
+  await new Promise(r => setTimeout(r, 500));
+  const roomB = await tab3.evaled(`Object.values((window.__fake.data.rooms.B && window.__fake.data.rooms.B.snowNotes)||{})[0] || null`);
+  assert.ok(!roomB || roomB.note!=='private A', JSON.stringify(roomB));
+
+  await resetPair();
+  await tab2.evaled(`window.__fake.data={rooms:{A:{snowNotes:{}}}};`);
+  await connect(tab2);
+  await connect(tab3);
+  await tab3.evaled(`document.getElementById('syncDisconnect').click();`);
+  await paste(tab3, 'unfinished');
+  await addPin(tab3, 'private pin');
+  await tab2.evaled(`window.__fake.writes=[];`);
+  await connect(tab2);
+  await new Promise(r => setTimeout(r, 600));
+  const republish = await tab2.evaled(`(window.__fake.writes||[]).filter(w=>String(w.path).includes(${JSON.stringify(KEY)})).map(w=>w.body)`);
+  assert.ok(!republish.some(body => body && (body.note==='unfinished' || (body.pins||[]).some(p => p.text==='private pin'))), JSON.stringify(republish));
+
+  await resetPair();
+  await tab2.evaled(`window.__fake.data={rooms:{A:{snowNotes:{${JSON.stringify(KEY)}:{id:'MP-01', u:${JSON.stringify(MP_U)}, note:'valuable', pins:[], ts:10}}}}}; window.__fake.holds['rooms/A/snowNotes']=true;`);
+  await connect(tab2);
+  await paste(tab2, 'draft');
+  await paste(tab2, '');
+  await tab2.evaled(`window.__release('rooms/A/snowNotes');`);
+  await new Promise(r => setTimeout(r, 600));
+  const keptValuable = await tab2.evaled(`(window.__fake.data.rooms.A.snowNotes||{})[${JSON.stringify(KEY)}]`);
+  assert.equal(keptValuable && keptValuable.note, 'valuable');
+  assert.ok(!keptValuable.deleted, JSON.stringify(keptValuable));
+
+  await resetPair();
+  await addPin(tab2, 'C');
+  await tab2.evaled(`window.__fake.data=${JSON.stringify(sharedRoom())}; window.__fake.holds['rooms/A/snowNotes']=true;`);
+  await connect(tab2);
+  await paste(tab2, 'mine');
+  await tab2.evaled(`window.__release('rooms/A/snowNotes');`);
+  await new Promise(r => setTimeout(r, 700));
+  const firstSync = await tab2.evaled(`(window.__fake.data.rooms.A.snowNotes||{})[${JSON.stringify(KEY)}]`);
+  assert.equal(firstSync && firstSync.note, 'mine');
+  assert.ok(firstSync && (firstSync.pins||[]).some(p => p.text==='C') && (firstSync.pins||[]).some(p => p.text==='A'), JSON.stringify(firstSync));
+
+  await resetPair();
+  await addPin(tab2, 'A');
+  await paste(tab3, 'B');
+  await tab2.send('Page.reload', {ignoreCache:true}); await ready(tab2);
+  const mergedLocal = await tab2.evaled(`JSON.parse(localStorage.getItem('snowrecon_notes_local_v1')||localStorage.getItem('snowrecon_notes_v1')||'{}')['MP-01']`);
+  assert.equal(mergedLocal && mergedLocal.note, 'B');
+  assert.ok(mergedLocal && (mergedLocal.pins||[]).some(p => p.text==='A'), JSON.stringify(mergedLocal));
 
   tab1.close(); tab2.close(); tab3.close(); browserWs.close();
 });

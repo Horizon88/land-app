@@ -105,6 +105,6 @@
   Object.defineProperty(state, 'data', {
     configurable: true,
     get(){ return sync(); },
-    set(v){ save(v || {}); if(channel) channel.postMessage({path:''}); }
+    set(v){ save(v || {}); notify(''); if(channel) channel.postMessage({path:''}); }
   });
 })();
