@@ -311,6 +311,56 @@ class Parse(unittest.TestCase):
                      "Land: Paget.", "The adjacent lot for sale measures 1 acre.", "The neighbouring lot: 800 m²."):
             self.assertEqual(bm(desc=term, **{"Lot Size": "4 acres"})["m2"], 16187, term)
 
+    def test_qualified_per_lot_asks(self):
+        for term in ("Price: $1,200,000 per 1-acre lot.", "The price shown is for each 1-acre lot.",
+                     "The asking price is for one of the four lots.", "Asking USD 1.2m / 800 m² plot.",
+                     "Price per one-acre residential parcel.", "Price is for each of the 4 plots.",
+                     "1,200,000 per 1-acre lot."):
+            with self.subTest(term=term):
+                self.assertIsNone(bm(desc=term, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bm(desc=term, **{"Lot Size": "1 acre"}))
+                self.assertIsNone(bb(desc=term, **{"property-type": "Land", "land-area": "4 acres"}))
+                self.assertFalse(b.sale_title("Bay - " + term))
+                fresh = bm(desc="", **{"Lot Size": "4 acres"})
+                old = dict(fresh, desc=term)
+                b.merge([old], [fresh], TODAY)
+                self.assertEqual(old["desc"], "")
+
+    def test_property_parcel_claims(self):
+        for term in ("The property is a 1-acre lot.", "This property sits on a 1-acre lot.",
+                     "The house sits on a 1-acre residential parcel.", "This villa sits on a 1-acre plot."):
+            with self.subTest(term=term):
+                self.assertIsNone(bm(desc=term, **{"Lot Size": "4 acres"}))
+                self.assertEqual(bm(desc=term, **{"Lot Size": "1 acre"})["m2"], 4047)
+                home = bb(desc=term, **{"land-area": "4 acres", "living-area": "200 m²"})
+                self.assertEqual(home["m2"], 200)
+                self.assertFalse({"plot_m2", "ac"}.intersection(home))
+        for term in ("The neighbouring property is a 1-acre lot.", "A nearby villa sits on a 1-acre lot.",
+                     "Zoning allows one dwelling per 1-acre lot."):
+            self.assertEqual(bm(desc=term, **{"Lot Size": "4 acres"})["m2"], 16187, term)
+
+    def test_status_separators_and_sale_announcements(self):
+        for desc in ("Status - SOLD", "Property status – SOLD", "SOLD | Contact us for similar properties.",
+                     "SOLD by our team.", "This villa is for rent, not sale.", "Listing status | SOLD",
+                     "Property status—For lease.", "This house is for lease, not for sale."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
+        for desc in ("The neighbouring villa was sold by our team.", "This villa is sold furnished.",
+                     "This villa is for rent or sale.", "This villa is being sold by the owner."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
+
+    def test_partial_home_purchase_wording(self):
+        for desc in ("Only half the villa is for sale.", "This villa is being sold in shares of 25%.",
+                     "Only 50% of this villa is included in the asking price.",
+                     "Half this house is being offered.", "Offered in shares of one quarter."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
+        for desc in ("Half the villa price is due as a deposit.", "Financing of 25% is available.",
+                     "Half the furniture is included in the asking price.", "Half the villa was renovated."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
+
     def test_explicit_sale_restrictions_override_live_cards(self):
         for desc in ("This villa has just been sold.", "The property is listed for rent only.",
                      "SOLD on 1 May 2026.", "This villa is now sold to a new owner.",
@@ -450,6 +500,20 @@ class Parse(unittest.TestCase):
                 page = bb_page().replace(">Bay<", f">{title}<")
                 row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
                 self.assertEqual(row["name"], "Villa")
+
+    def test_owner_identity_in_title_and_retained_copy(self):
+        for contact in ("Example Person - Owner: 555 0100", "Example Person | Owner | 555 0100",
+                        "Example Person (Property Owner)", "Owner & Agent: Example Person",
+                        "For sale by owner Example Person", "Example A. Person — Property Owner: 555 0100",
+                        "Property Owner and Agent: Example Person", "For sale by owner A. Example"):
+            with self.subTest(contact=contact):
+                desc = f"Views. {contact}. Sunny deck."
+                page = bb_page(desc=desc).replace(">Bay<", f">{contact}<")
+                row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+                self.assertEqual((row["name"], row["desc"]), ("Villa", "Views. Sunny deck."))
+                old = dict(bb(), name=contact, desc=desc)
+                b.merge([old], [bb(desc="")], TODAY)
+                self.assertEqual((old["name"], old["desc"]), ("Bay", "Views. Sunny deck."))
 
     def test_portal_price_labels_do_not_hide_extra_terms(self):
         for code, url, card, page, label, amount, usd in (
@@ -1190,6 +1254,15 @@ class Crawl(unittest.TestCase):
                        b"<main><form><div class='g-recaptcha'></div>"
                        b"<p>Verify <strong>you are</strong> human to continue.</p></form></main>",
                        b"<form><input type=hidden><button>Complete the security check</button></form>"):
+            with self.subTest(prefix=prefix):
+                self.assert_challenge_stops_host(prefix)
+
+    def test_verification_form_with_contact_fields(self):
+        for prefix in (b'<title>Security check</title><main><form><input type=email>'
+                       b'<p>Verify you are human to continue.</p><button>Verify</button></form></main>',
+                       b'<form><input type=tel>Confirm you are not a robot</form>',
+                       b'<form><input type=email>Verify you are human</form>',
+                       b'<title>Security check</title><form id="contact">Verify you are human</form>'):
             with self.subTest(prefix=prefix):
                 self.assert_challenge_stops_host(prefix)
 

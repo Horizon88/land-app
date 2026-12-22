@@ -21,14 +21,14 @@ if __package__:
     from . import shards
     from .fetch import robots_fetcher
     from .listings_update import edit_listings
-    from .pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
+    from .pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, TRAILING_OWNER, area_m2, blurb, for_sale, text
     from .scrape_budget import publication, run_budget
     from .view_fields import TOWN_PIN, VIEW_CARRY
 else:
     import shards
     from fetch import robots_fetcher
     from listings_update import edit_listings
-    from pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, area_m2, blurb, for_sale, text
+    from pacific_tax_haven import Blocked, COMMERCIAL_TITLE, DASHES, PATH, TRAILING_OWNER, area_m2, blurb, for_sale, text
     from scrape_budget import publication, run_budget
     from view_fields import TOWN_PIN, VIEW_CARRY
 
@@ -100,12 +100,13 @@ SALE_DATE = (rf"(?:{MONTH}|(?:19|20)\d\d\b|\d{{1,2}}(?:st|nd|rd|th)? (?:of )?{MO
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
+    rf"(?:^|[.!?]\s+){STATUS_MODIFIER}sold by\b|"
     rf"(?:^|[.!?]\s+){STATUS_LABEL}{STATUS_MODIFIER}(?:sold\b|{RENTAL}(?=[.!?,;:]|$))|"
     rf"{SUBJECT} (?:was|has(?: {STATUS_MODIFIER}been)?) {STATUS_MODIFIER}sold\b|"
     rf"(?:{SUBJECT} (?:is |has been )?|\bthis is |"
     rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?){STATUS_MODIFIER}"
     rf"(?:(?:(?:available|offered|listed) )?(?:only|exclusively) (?:available )?{RENTAL}|"
-    rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not for sale)|"
+    rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not (?:for )?sale)|"
     r"""(?:listed|marked|shown|advertised|recorded)(?: as)? ["'“‘]?sold|"""
     rf"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of|to|pending completion|"
     rf"and (?:is )?(?:now )?(?:off (?:the )?market|(?:no longer|not) (?:available|for sale|on the market)))\b|"
@@ -128,10 +129,6 @@ PRICE_CUE = (r"\b(?:price(?:(?: is)? (?:shown|listed|quoted|advertised|given))?(
              r"asking|priced|listed|offered)(?:\s*:)?"
              rf"(?: (?:of |at )?{ASK_AMOUNT}(?: is)?)?")
 PER_UNIT = r"(?:\s*[(\[,:\-]?\s*(?:(?:on a )?per[\s-]+|/)\s*|\s+an?\s+)"
-UNIT_ASK = re.compile(
-    rf"{PRICE_CUE}{PER_UNIT}{AREA_UNIT.pattern}|"
-    rf"(?:\b(?:price(?: is)?|priced|asking)|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
-    rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit)\b)", re.I)
 CARDINALS = "one two three four five six seven eight nine".split()
 ONES = "(?:" + "|".join(CARDINALS) + ")"
 WRITTEN_AREA = re.compile(rf"\b{ONES}(?=[ -]+{AREA_UNIT.pattern})", re.I)
@@ -147,11 +144,13 @@ FRACTION = (rf"(?:{WRITTEN_PERCENT}|\b(?:{ONES}[- ])?"
 SUBJECT_NOUN = (r"(?:the |this |an? )?"
                 r"(?:(?!(?:price|deposit|payment|cost|value)\b)[\w-]+(?:\.\d+[\w-]*)?,? ){0,5}")
 OF_SUBJECT = rf"of {SUBJECT_NOUN}"
-PORTION = rf"(?:{FRACTION}|\b(?:part|portion|section|share)) {OF_SUBJECT}"
+PORTION = (rf"(?:(?:{FRACTION}|\b(?:part|portion|section|share)) {OF_SUBJECT}|"
+           rf"\bhalf (?=(?:the|this) ){SUBJECT_NOUN})")
 EQUITY = rf"{FRACTION}[\s-]+equity(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?\b"
 HOME_PORTION = rf"(?:{PORTION}{HOME}\b|{EQUITY})"
 SALE_TERMS = (rf"(?:(?:is|are|will be) )?{STATUS_MODIFIER}"
-              rf"(?:{SALE_LISTING}|(?:being )?(?:sold|offered|available|included in (?:this|the) sale))\b")
+              rf"(?:{SALE_LISTING}|(?:being )?(?:sold|offered|available|"
+              r"included in (?:this|the) (?:sale|(?:asking )?price)))\b")
 SHARE_OFFER = re.compile(rf"(?:^|[.!?,;:] |\bonly ){FRACTION}[\s-]+{SALE_TERMS}|"
                          rf"\b(?:selling|offering|sale of) (?:only )?{FRACTION}(?=[.!?,;:]|$)", re.I)
 # Look for an offer or identification of the property, not a nearby resort.
@@ -160,6 +159,7 @@ TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|avail
                    rf"\btime[ -]?share (?:ownership\b|{SALE_TERMS})|(?:^|[.!?] )(?:a )?time[ -]?share(?=[.!?]|$)")
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
+    rf"\bin shares? of {FRACTION}|"
     r"\bfractional[\s-]+(?:sale|basis)\b|"
     rf"(?:{FRACTION}[\s-]*|\b(?:fractional|partial|undivided)[\s-]+)"
     r"(?:(?:equity|ownership|undivided)[\s-]+)?(?:ownership|interests?|shares?|stakes?)\b|"
@@ -192,6 +192,17 @@ EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*{APPROX}{LOT_SIZE}\s*\)", re.I)
 EQUIVALENT_CLAIM = re.compile(rf"\s*\(\s*{MEASUREMENT}", re.I)
 PARCEL_NOUN = rf"(?:building |residential )?{PARCEL}\b"
 SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
+MONEY = rf"(?=\$|\b{ASK_CURRENCY}){ASK_AMOUNT}"
+# A unit price remains unsafe even if the advertised lot happens to
+# match the structured acreage. Before a measured lot, require a price cue
+# or a large amount so "1/2-acre lot" isn't read as a price per two acres.
+LOT_PRICE = rf"(?:{PRICE_CUE}|{MONEY}|\b(?:\d{{1,3}}(?:,\d{{3}})+|\d{{4,}})\b)"
+UNIT_ASK = re.compile(
+    rf"{PRICE_CUE}{PER_UNIT}{AREA_UNIT.pattern}|"
+    rf"(?:\b(?:price(?: is)?|priced|asking)|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
+    rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit)\b)|"
+    rf"{LOT_PRICE}(?:(?:{PER_UNIT}| for each ){SIZED_PARCEL}|"
+    rf" for (?:one|1|each) of (?:the )?(?:\w+ )?(?:{MEASUREMENT} )?{PARCEL}s\b)", re.I)
 LAND_TOPIC = re.compile(rf"(?:(?:a|an|this|the) )?(?:{SIZED_PARCEL}|(?:{PARCEL}|land)\b(?! of\b))", re.I)
 LOT_DESCRIPTION = re.compile(
     rf"(?:^|[.!?]\s+)(?:a |an |this |the )?{SIZED_PARCEL}"
@@ -202,7 +213,6 @@ LOT_MEASURE = re.compile(
     rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
 # An explicit contradiction can occur in running prose. Keep the stricter
 # sentence boundaries above for inferring an otherwise missing size.
-MONEY = rf"(?=\$|\b{ASK_CURRENCY}){ASK_AMOUNT}"
 OFFERED_AREA = re.compile(rf"(?:(?:\b(?:selling|offering|sale of|for sale:?) |"
                           rf"(?:{PRICE_CUE}|{MONEY}) for )"
                           rf"(?:only )?(?:an? )?({MEASUREMENT})|"
@@ -233,7 +243,7 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
                        rf",? (?:measuring|comprising|spanning|covering) |"
                        rf"\s*[(,:-]\s*(?={MEASUREMENT}))|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
-THIS_PARCEL = re.compile(rf"\bthis (?:(?:{HOME} )?is (?:an? )?)?{SIZED_PARCEL}", re.I)
+THIS_PARCEL = re.compile(rf"\b(?:this (?:is )?|(?:this|the) {HOME} (?:is|sits on) )(?:an? )?{SIZED_PARCEL}", re.I)
 TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
 
 
@@ -335,11 +345,15 @@ def available_status(key, value):
     return status in {"available", "for sale", "available for sale", "active"}
 
 
+def unit_ask(raw):
+    return UNIT_ASK.search(normalize_square_units(DASHES.sub("-", raw)))
+
+
 def sale_title(title):
     title = re.sub(r"[\s-]+", " ", DASHES.sub("-", title or "")).strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not FRACTIONAL_INTEREST.search(title) and not PARTIAL_LOT.search(title)
-            and not UNIT_ASK.search(normalize_square_units(title)) and not COMMERCIAL_TITLE.search(title))
+            and not unit_ask(title) and not COMMERCIAL_TITLE.search(title))
 
 
 CONTACT_LINK = re.compile(
@@ -419,12 +433,12 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     # invalidates either source of lot size, even a structured field.
     body = DASHES.sub("-", desc)
     offer = " ".join(body.split())
-    if FRACTIONAL_INTEREST.search(offer) or UNIT_ASK.search(normalize_square_units(offer)):
+    if FRACTIONAL_INTEREST.search(offer) or unit_ask(offer):
         return None
     # A block can start a new announcement or continue the previous sentence.
     for prose in {offer, body.replace("\n", ". ")}:
-        # Preserve a status separator after SOLD before folding hyphenated words.
-        status = re.sub(r"\bsold\s*-", "sold:", prose, flags=re.I)
+        # Preserve label and announcement separators before folding hyphenated words.
+        status = re.sub(r"\b(status|sold)\s*[-|]", r"\1:", prose, flags=re.I)
         status = re.sub(r"\s+([.!?,;:])", r"\1", status)
         if (tp != "land" and partial_home(prose)) or UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status)):
             return None
@@ -442,12 +456,11 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     south, north, west, east = BOX[code]
     if not (south <= lat <= north and west <= lon <= east):
         return None
-    # Only restore the prefix if the suffix independently contains a contact.
-    # In "Name - Owner" the prefix itself is the identity.
+    # A phone number can make even a trailing owner role look private on its own.
     name = blurb(title, 140)
     if not name:
         parts = re.split(r"\s+[-–—|]\s+", title, maxsplit=1)
-        if len(parts) == 2 and not blurb(parts[1]):
+        if len(parts) == 2 and not TRAILING_OWNER.match(parts[1]) and not blurb(parts[1]):
             name = blurb(parts[0], 140)
     row = dict(cf=COUNTRIES[code], rg=parish[:40], a=parish[:40], tp=tp, t=tp, u=url,
                name=name or kind, desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
@@ -676,7 +689,7 @@ def merge(rows, fresh, today=None):
                     # measurement may no longer be recognizable as a lot claim.
                     plot = item.get("plot_m2")
                     changed_plot = old.get("plot_m2") != plot
-                    if (old.get("tp") != item.get("tp") or not lot_agrees(plot, v)
+                    if (old.get("tp") != item.get("tp") or unit_ask(v) or not lot_agrees(plot, v)
                             or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""
                 elif k == "imgs":

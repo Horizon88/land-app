@@ -371,15 +371,21 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-OWNER_ROLE = r"owner(?:s|\(s\))?(?:['’]s?)?(?:\s*/\s*agent)?"
+OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*agent)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
-OWNER_LABEL = (rf"\b(?:owned by\b|{OWNER_ROLE}(?: contact)?(?: names?| details)?"
+OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
+               rf"{OWNER_ROLE}(?: contact)?(?: names?| details)?"
                r"(?:\s*[:,=(\[]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
                rf"(?!\s+{PUBLIC_OWNER})")
+# In "Name - Owner: phone" the role identifies the preceding name. In
+# "Bay - Owner: Name" the name follows the label and Bay can be retained.
+TRAILING_OWNER = re.compile(
+    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:[.!?|]|$|[:,–—-]?\s*(?:{PHONE_CUE})?"
+    rf"(?:[+\d]|\(\s*\d|{EMAIL}|\[contact\])))", re.I)
 # Scan through initials in either label order, before splitting sentences.
 OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
          rf"\b{NAME_WORD}(?:[\s'’-]+{NAME_WORD}){{0,7}}\s*"
-         rf"(?:[(\[]\s*(?:the )?{OWNER_ROLE}\s*[)\]]|[,|-]\s*(?:the )?{OWNER_ROLE}(?=[.!?|]|$))")
+         rf"(?:[(\[]\s*(?:the )?{OWNER_ROLE}\s*[)\]]|[,|-]\s*{TRAILING_OWNER.pattern})")
 CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
@@ -735,7 +741,8 @@ VERIFY_PROMPT = re.compile(
     r"\b(?:(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
     r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check)\b", re.I)
 VERIFICATION = rf"(?:\bhuman\s+verification\b|{VERIFY_PROMPT.pattern})"
-CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|{VERIFICATION}", re.I)
+CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
+                             rf"\bsecurity\s+check\b|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
 # Keep the leading boundary for unquoted IDs.
@@ -752,12 +759,13 @@ def _contact_form(form):
     """Exempt embedded enquiry widgets, not a verification form on its own."""
     # CAPTCHA providers may themselves insert a response textarea.
     if (any(CONTACT_FORM.search(str(form.get(key, ""))) for key in ("id", "class", "action", "name"))
-            or form.select_one('textarea[name*="message" i], input[type="email"], input[type="tel"]')):
+            or form.select_one('textarea[name*="message" i]')):
         return True
-    # Some portals render just a CAPTCHA label and a client-side placeholder.
+    # A verification page may ask for an email or phone itself. Require
+    # listing or enquiry context for generic fields and CAPTCHA placeholders.
     heading = form.find_previous(["h1", "h2"])
     return bool(heading and re.search(r"\b(?:for sale|contact|enquir\w*|inquir\w*)\b", text(heading), re.I)
-                and form.select_one(".g-recaptcha, .h-captcha, .cf-turnstile"))
+                and form.select_one('input[type="email" i], input[type="tel" i], .g-recaptcha, .h-captcha, .cf-turnstile'))
 
 def _visible_prompt(markup, pattern):
     try:
