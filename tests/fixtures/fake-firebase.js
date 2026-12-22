@@ -1,19 +1,40 @@
 (() => {
+  const KEY = '__fake_firebase_db_v1';
   const state = window.__fake = window.__fake || {holds:{}, waiters:{}, data:{}, writes:[], listeners:{}, apps:[]};
-  try{ const seed=sessionStorage.getItem('seedRoom'); if(seed) state.data=JSON.parse(seed); }catch(e){}
+  const channel = typeof BroadcastChannel==='function' ? new BroadcastChannel(KEY) : null;
   function clone(v){ return v==null ? v : JSON.parse(JSON.stringify(v)); }
+  function load(){
+    try{
+      const raw=localStorage.getItem(KEY);
+      if(raw) return JSON.parse(raw) || {};
+    }catch(e){}
+    return {};
+  }
+  let cache = {};
+  function save(data){
+    cache = data || {};
+    try{ localStorage.setItem(KEY, JSON.stringify(cache)); }catch(e){}
+  }
+  function sync(){ cache = load(); return cache; }
+  try{
+    const seed=sessionStorage.getItem('seedRoom');
+    if(seed) save(JSON.parse(seed));
+    else sync();
+  }catch(e){}
   function get(path){
-    return path.split('/').filter(Boolean).reduce((o,k)=>o && o[k], state.data);
+    return path.split('/').filter(Boolean).reduce((o,k)=>o && o[k], sync());
   }
   function setPath(path, val){
+    const data = sync();
     const parts = path.split('/').filter(Boolean);
-    let o = state.data;
+    let o = data;
     parts.forEach((k,i)=>{
       if(i===parts.length-1){
         if(val===undefined) delete o[k];
         else o[k]=clone(val);
       } else o = o[k] || (o[k]={});
     });
+    save(data);
   }
   function notify(path){
     if(state.notifying) return;
@@ -26,10 +47,18 @@
       });
     }finally{ state.notifying=false; }
   }
+  if(channel){
+    channel.onmessage = ev => {
+      if(!ev || !ev.data || ev.data.path==null) return;
+      sync();
+      notify(ev.data.path);
+    };
+  }
   function finishWrite(path, body){
     state.writes.push({path, body: clone(body)});
     setPath(path, body);
     notify(path);
+    if(channel) channel.postMessage({path});
     if(state.holdWrites) return new Promise(resolve=>{(state.writeWaiters||(state.writeWaiters=[])).push(()=>resolve({committed:true, snapshot:{val:()=>clone(get(path))}}));});
     return Promise.resolve({committed:true, snapshot:{val:()=>clone(get(path))}});
   }
@@ -59,7 +88,7 @@
         if(next===undefined) return Promise.resolve({committed:false, snapshot:{val:()=>clone(get(path))}});
         return finishWrite(path, next).then(()=>({committed:true, snapshot:{val:()=>clone(get(path))}}));
       },
-      remove(){ setPath(path, undefined); notify(path); return Promise.resolve(); }
+      remove(){ setPath(path, undefined); notify(path); if(channel) channel.postMessage({path}); return Promise.resolve(); }
     };
   }
   const apps = state.apps;
@@ -73,4 +102,9 @@
     state.holds[path]=false;
     (state.waiters[path]||[]).splice(0).forEach(fn=>fn());
   };
+  Object.defineProperty(state, 'data', {
+    configurable: true,
+    get(){ return sync(); },
+    set(v){ save(v || {}); if(channel) channel.postMessage({path:''}); }
+  });
 })();
