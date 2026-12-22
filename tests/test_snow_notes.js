@@ -129,8 +129,11 @@ test('missing pin ids are derived from the pin itself, not its position', () => 
   ], ts: 1}});
   const ids = loaded['MP-01'].pins.map(p => p.id);
   assert.notEqual(ids[0], ids[1]);
-  assert.match(ids[0], /0\.2/);
-  assert.match(ids[1], /0\.8/);
+  const again = api.snowLoadNotes({'MP-01': {id: 'MP-01', u: 'u1', note: '', pins: [
+    {slideIndex: 0, x: 0.2, y: 0.2, text: 'A'},
+    {slideIndex: 0, x: 0.8, y: 0.8, text: 'B'}
+  ], ts: 1}})['MP-01'].pins.map(p => p.id);
+  assert.deepEqual(ids, again);
 });
 
 test('reconnect flushes note writes after the applying flag is cleared', () => {
@@ -396,6 +399,14 @@ test('an unsent edit that returns to the baseline is not kept as a deletion', ()
   const undone = api.snowDiffForSync(base, null, {id: 'MP-01', note: 'valuable', pins: []});
   assert.equal(undone.noteEdited, false);
   assert.equal(undone.pinsEdited, false);
+});
+
+test('a generated pin id stays short and does not contain the label', () => {
+  const label = 'private info ' + 'x'.repeat(40);
+  const pin = api.snowAssignPinIds('MP-01', [{slideIndex: 1, x: 0.2, y: 0.5, text: label, src: 'img/snowrecon/MP-01-slope.jpg'}])[0];
+  assert.ok(pin.id.length < 80);
+  assert.equal(pin.id.includes('private'), false);
+  assert.equal(api.snowCleanPin(pin).id, pin.id);
 });
 
 test('two pins at the same spot keep different identities', () => {
