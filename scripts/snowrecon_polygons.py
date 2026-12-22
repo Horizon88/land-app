@@ -259,6 +259,7 @@ def validate_geometry(ft, *, scan):
 
 def validate_coverage(plots, parcels, listed):
     actual = defaultdict(Counter)
+    lots = defaultdict(list)
     for pid, ft in plots.items():
         validate_geometry(ft, scan=ft["properties"]["deck"] not in ("montana", "japan"))
     for ft in parcels:
@@ -267,6 +268,7 @@ def validate_coverage(plots, parcels, listed):
         validate_geometry(ft, scan=candidate)
         if candidate:
             actual[props["id"]][str(props["chiban"])] += 1
+            lots[props["id"]].append(shape(ft["geometry"]))
     # RN and MP listings enumerate the required cadastral numbers. Check the
     # multiset per candidate so one duplicate cannot hide a missing lot.
     for pid, row in listed.items():
@@ -279,6 +281,12 @@ def validate_coverage(plots, parcels, listed):
         expected = Counter(part.split()[-1] for part in match[2].strip().split(", "))
         if sum(expected.values()) != count or actual[pid] != expected:
             raise ValueError(f"incomplete parcel coverage for {pid}")
+        # Six-decimal rounding can leave slivers along shared edges. Check
+        # both missing and excess area against the full parcel union.
+        boundary = shape(plots[pid]["geometry"])
+        footprint = unary_union(lots[pid])
+        if boundary.symmetric_difference(footprint).area > footprint.area * 1e-4:
+            raise ValueError(f"boundary disagrees with constituent parcels for {pid}")
 
 
 def matches_unit(geom, row):
@@ -287,6 +295,19 @@ def matches_unit(geom, row):
     area = geom.area * 111320 ** 2 * math.cos(math.radians(row["lat"]))
     return (geom.is_valid and math.isclose(area, row["m2"], rel_tol=0.01)
             and geom.covers(Point(row["lon"], row["lat"])))
+
+
+def resolve_rankoshi_lots(plots, parcels, listed):
+    # The legacy outlines for these single lots are displaced. Require
+    # an unambiguous cadastral match, including the district and lot number.
+    for pid, label in (("PF-022", "磯谷郡蘭越町 字清水 136-1"), ("E01-02", "磯谷郡蘭越町 字水上 250-1")):
+        if pid not in plots:
+            continue
+        matches = [ft for ft in parcels if ft["properties"]["kind"] == "jp-parcel"
+                   and ft["properties"]["label"] == label]
+        if len(matches) != 1 or not matches_unit(shape(matches[0]["geometry"]), listed[pid]):
+            raise ValueError(f"cannot verify named parcel for {pid}")
+        plots[pid]["geometry"] = matches[0]["geometry"]
 
 
 def assemble_mt_units(plots, parcels, listed):
@@ -365,6 +386,7 @@ def main(argv):
     parcels = [ft for ft in parcels if public_parcel(ft, listed)]
     try:
         validate_coverage(plots, parcels, listed)
+        resolve_rankoshi_lots(plots, parcels, listed)
         assemble_mt_units(plots, parcels, listed)
     except (ValueError, KeyError, TypeError, IndexError) as exc:
         print(f"cannot verify SnowRecon geometry: {exc}", file=sys.stderr)

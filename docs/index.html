@@ -1243,63 +1243,91 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // ---- cross-device sync (Firebase, optional) — shares watchlist/deals/offers/approvals ----
   let syncRef = null, syncApplying = false;
   function dealKey(u){ try { return btoa(unescape(encodeURIComponent(u))).replace(/[/+=]/g,c=>({'/':'_','+':'-','=':''}[c])); } catch(e){ return null; } }
-  function syncPush(u){ if(syncRef && !syncApplying && watchlist[u]){ const k=dealKey(u); if(k) syncRef.child(k).set(Object.assign({u:u}, watchlist[u])).catch(()=>{}); } }
-  function syncRemove(u){ if(syncRef && !syncApplying){ const k=dealKey(u); if(k) syncRef.child(k).remove().catch(()=>{}); } }
-  // archives ride the same ☁ Sync room so they follow you across devices
-  let archRef = null, lastRemoteArch = new Set();
-  // picks (Keep / ★ shortlist) ride the same room. Only the picked URLs, never the catalogue.
-  let pickRef = null, lastRemotePicks = new Set();
+  let archRef = null, pickRef = null;
   let syncGeneration = 0;
-  function archSyncPush(u){ if(archRef && !syncApplying && archives[u]){ const k=dealKey(u); if(k) archRef.child(k).set(Object.assign({}, archives[u], {u:u, repo:null})).catch(()=>{}); } }
-  function archSyncRemove(u){ if(archRef && !syncApplying){ const k=dealKey(u); if(k) archRef.child(k).remove().catch(()=>{}); } }
+
+  // Room caches are snapshots. Only explicit edits belong in the retry
+  // queue. A receipt may arrive after another edit or a change of room.
+  const bookWrites = new Set();
+  function pendingBook(key){
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); }
+    catch(e){ return {}; }
+  }
+  function savePendingBook(key, edits){
+    try {
+      if(Object.keys(edits).length) localStorage.setItem(key, JSON.stringify(edits));
+      else localStorage.removeItem(key);
+    } catch(e){ setSyncStatus('Could not save pending Sync edits on this device.','#ff8080'); }
+  }
+  async function sendBookEdit(ref, key, k, edit){
+    if(bookWrites.has(edit.token)) return;
+    bookWrites.add(edit.token);
+    try {
+      const child = ref.child(k);
+      if(edit.value === null) await child.remove();
+      else await child.set(edit.value);
+      const edits = pendingBook(key);
+      if(edits[k]?.token === edit.token){
+        delete edits[k];
+        savePendingBook(key, edits);
+      }
+    } catch(e){
+      if([syncRef, archRef, pickRef].includes(ref)) setSyncStatus('Sync edit pending. Reconnect to retry.','#ff8080');
+    } finally { bookWrites.delete(edit.token); }
+  }
+  function editBook(kind, ref, u, value){
+    if(!ref || !bookScope || syncApplying) return;
+    const k = dealKey(u);
+    if(!k) return;
+    const key = bookKey('sync_pending_v1:' + kind);
+    const edits = pendingBook(key);
+    const edit = {token:Date.now().toString(36) + Math.random().toString(36), value};
+    edits[k] = edit;
+    savePendingBook(key, edits);
+    sendBookEdit(ref, key, k, edit);
+  }
+  function syncPush(u){ if(watchlist[u]) editBook('deals', syncRef, u, {...watchlist[u], u}); }
+  function syncRemove(u){ editBook('deals', syncRef, u, null); }
+  function archSyncPush(u){ if(archives[u]) editBook('archives', archRef, u, {...archives[u], u, repo:null}); }
+  function archSyncRemove(u){ editBook('archives', archRef, u, null); }
   function isSwipeSkip(a){
     if(!a) return false;
     const tags=a.tags||[];
     return tags.includes('swipe-skip') || tags.includes('triage-skip');
   }
   function pickSyncPush(u){
-    if(pickRef && !syncApplying && shortlist[u]){
-      const k=dealKey(u); if(!k) return;
-      const a=shortlist[u];
-      pickRef.child(k).set({u:u, tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()}).catch(()=>{});
-    }
+    const a=shortlist[u];
+    if(a) editBook('picks', pickRef, u, {u, tags:a.tags||[], reason:a.reason||'', ts:a.ts||Date.now()});
   }
-  function pickSyncRemove(u){
-    if(pickRef && !syncApplying){ const k=dealKey(u); if(k) pickRef.child(k).remove().catch(()=>{}); }
-  }
+  function pickSyncRemove(u){ editBook('picks', pickRef, u, null); }
   function applyRemotePicks(remote){
     syncApplying = true;
-    const now = new Set(Object.keys(remote||{}));
+    for(const u of Object.keys(shortlist)){
+      if(remote[dealKey(u)] || shortlist[u].repo || (DECISIONS.keep||{})[u]) continue;
+      delete shortlist[u];
+      if(triaged[u]?.k === 'keep') delete triaged[u];
+    }
     Object.values(remote||{}).forEach(v=>{
       if(!v || !v.u || unstarred.has(v.u)) return;
       if(!shortlist[v.u]) shortlist[v.u] = {tags:v.tags&&v.tags.length?v.tags:['swipe-keep'], reason:v.reason||'', ts:v.ts||0};
       triaged[v.u] = {k:'keep', ts:(shortlist[v.u].ts)||v.ts||0};
       if(isSwipeSkip(archives[v.u])){ delete archives[v.u]; saveArchives(archives); }
     });
-    lastRemotePicks.forEach(k=>{
-      if(now.has(k)) return;
-      Object.keys(shortlist).forEach(u=>{
-        if(dealKey(u)!==k || shortlist[u].repo || (DECISIONS.keep||{})[u]) return;
-        delete shortlist[u];
-        if(triaged[u] && triaged[u].k==='keep') delete triaged[u];
-      });
-    });
-    lastRemotePicks = now;
     saveShortlist(shortlist); saveTriaged();
     try { refreshShortlistChip(); render(); } catch(e){}
     syncApplying = false;
   }
   function applyRemoteArch(remote){
     syncApplying = true;
-    const now = new Set(Object.keys(remote));
+    for(const u of Object.keys(archives)){
+      if(!remote[dealKey(u)] && !archives[u].repo) delete archives[u];
+    }
     Object.values(remote).forEach(v=>{
       if(!(v && v.u) || unarchOverrides.has(v.u) || archives[v.u]) return;
       // an explicit save is not overwritten by a swipe skip from another device
       if(shortlist[v.u] && isSwipeSkip(v)) return;
       archives[v.u] = v;
     });
-    lastRemoteArch.forEach(k=>{ if(!now.has(k)) Object.keys(archives).forEach(u=>{ if(dealKey(u)===k && !archives[u].repo) delete archives[u]; }); });
-    lastRemoteArch = now;
     saveArchives(archives);
     try { render(); } catch(e){}
     syncApplying = false;
@@ -3193,7 +3221,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }).join('')}
       </tbody></table>`;
     body.querySelectorAll('[data-unwatch]').forEach(el=>{
-      el.onclick=(e)=>{ e.stopPropagation(); delete watchlist[decodeURIComponent(el.dataset.unwatch)]; saveWatch(watchlist); updateWatchChip(); openWatchlistView(); };
+      el.onclick=(e)=>{ e.stopPropagation(); const u=decodeURIComponent(el.dataset.unwatch); delete watchlist[u]; saveWatch(watchlist); syncRemove(u); updateWatchChip(); openWatchlistView(); };
     });
   }
   document.getElementById('watchlistClose').onclick=()=>watchlistBg.classList.remove('show');
@@ -3739,15 +3767,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   })();
   // ---- sync connect / merge / live listener ----
   const syncBg = document.getElementById('syncBg');
-  let lastRemoteKeys = new Set();
   function setSyncStatus(msg,color){ const el=document.getElementById('syncStatusLine'); if(el){el.textContent=msg;el.style.color=color||'var(--txt-dim)';} }
   function updateSyncChip(on){ const s=document.getElementById('syncState'); if(s){ s.textContent=on?'on':'off'; s.parentElement.style.opacity=on?'1':'0.75'; } document.getElementById('syncDisconnect').style.display=on?'':'none'; }
   function applyRemote(remote){
     syncApplying=true;
-    const nowKeys=new Set(Object.keys(remote));
+    for(const u of Object.keys(watchlist)){
+      if(!remote[dealKey(u)]) delete watchlist[u];
+    }
     Object.values(remote).forEach(v=>{ if(v&&v.u){ watchlist[v.u]=v; } });
-    lastRemoteKeys.forEach(k=>{ if(!nowKeys.has(k)){ Object.keys(watchlist).forEach(u=>{ if(dealKey(u)===k) delete watchlist[u]; }); } });
-    lastRemoteKeys=nowKeys;
     saveWatch(watchlist); updateWatchChip();
     try { render(); } catch(e){}
     if(document.getElementById('detailBg').classList.contains('show') && openDetailUrl){ const row=DATA.find(x=>x.u===openDetailUrl); if(row) openDetail(row); }
@@ -3759,9 +3786,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if (ref) ref.off();
     }
     syncRef = archRef = pickRef = null;
-    lastRemoteKeys.clear();
-    lastRemoteArch.clear();
-    lastRemotePicks.clear();
+    switchBooks('');
     if (window.SnowReconMap) SnowReconMap.disconnectSync();
     updateSyncChip(false);
   }
@@ -3774,30 +3799,36 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const gen = syncGeneration;
     const active = () => gen === syncGeneration;
     try{
-      switchBooks(JSON.stringify([url, room]));
-      if (window.SnowReconMap) SnowReconMap.switchScope(SnowReconMap.roomScope(url, room));
       const app = firebase.apps.find(a => a.options.databaseURL === url)
         || firebase.initializeApp(cfgObj, 'land-sync-' + firebase.apps.length);
       const db = app.database();
       const ref = key => db.ref('rooms/'+room+'/'+key);
       const deals = ref('deals');
-      syncRef = deals;
       setSyncStatus('Connecting…','var(--txt-dim)');
-      function subscribe(target, local, push, apply) {
-        return target.once('value').then(snap => {
+      function subscribe(kind, target, snap, apply) {
+        const key = bookKey('sync_pending_v1:' + kind);
+        function receive(snapshot, retry = false) {
           if (!active()) return;
-          const remote = snap.val() || {};
-          Object.keys(local).forEach(u => { const k=dealKey(u); if(k && !local[u].repo && !(k in remote)) push(u); });
+          const remote = {...snapshot.val()};
+          for (const [k, edit] of Object.entries(pendingBook(key))) {
+            if (edit.value === null) delete remote[k];
+            else remote[k] = edit.value;
+            if (retry) sendBookEdit(target, key, k, edit);
+          }
           apply(remote);
-          target.on('value', s => { if (active()) apply(s.val() || {}); });
-        });
+        }
+        receive(snap, true);
+        if (active()) target.on('value', s => receive(s));
       }
-      subscribe(deals, watchlist, syncPush, applyRemote).then(() => {
+      deals.once('value').then(snap => {
         if (!active()) return;
+        switchBooks(JSON.stringify([url, room]));
+        syncRef = deals;
         archRef = ref('archives');
         pickRef = ref('picks');
-        subscribe(archRef, archives, archSyncPush, applyRemoteArch).catch(()=>{});
-        subscribe(pickRef, shortlist, pickSyncPush, applyRemotePicks).catch(()=>{});
+        subscribe('deals', deals, snap, applyRemote);
+        archRef.once('value').then(s => subscribe('archives', archRef, s, applyRemoteArch)).catch(()=>{});
+        pickRef.once('value').then(s => subscribe('picks', pickRef, s, applyRemotePicks)).catch(()=>{});
         updateSyncChip(true);
         setSyncStatus('Connected ✓ — deals, archives, picks and plot notes sync with '+(partner||'Siri')+'.','#7ce38b');
         if(window.SnowReconMap){
@@ -3827,7 +3858,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function disconnectSync(){
     stopSync();
-    switchBooks('');
     localStorage.removeItem('fb_config');
     localStorage.removeItem('fb_room');
     setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)');
@@ -3837,7 +3867,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     document.getElementById('syncRoom').value = localStorage.getItem('fb_room')||'';
     document.getElementById('syncPartner').value = approverB();
     if(typeof firebase==='undefined') setSyncStatus('Note: Firebase didn’t load in this browser — sync can’t run here.','#ffb86c');
-    else if(syncRef && window.SnowReconMap && SnowReconMap.getSyncError()) setSyncStatus(SnowReconMap.getSyncError(),'#ff8080');
+    else if(window.SnowReconMap && SnowReconMap.getSyncError()) setSyncStatus(SnowReconMap.getSyncError(),'#ff8080');
     else if(syncRef) setSyncStatus('Connected ✓','#7ce38b');
     else setSyncStatus('','');
     syncBg.classList.add('show');
@@ -4922,6 +4952,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>
           <textarea id="snowNotes" placeholder="e.g. FN-02: skip the narrow bottom plot, just want the two up top"></textarea>
+          <div id="snowSaveWarning" role="alert" style="color:#ff9292" hidden></div>
           <div class="row"><button type="button" class="btn" id="snowExport">Copy / Export Notes &amp; Pins JSON</button></div>
         </div>`;
     const slidesPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>

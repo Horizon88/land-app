@@ -44,6 +44,19 @@
     const key = prefix(scope) + id;
     return unsaved.has(key) ? JSON.parse(unsaved.get(key)) : readJSON(key, {});
   }
+  function saveWarning() {
+    const start = prefix(activeScope);
+    for (const key of unsaved.keys()) {
+      if (key.startsWith(start)) return 'Plot notes and pins could not be saved on this device. Export them before leaving.';
+    }
+    return '';
+  }
+  function showSaveWarning() {
+    const warning = global.document?.getElementById('snowSaveWarning');
+    if (!warning) return;
+    warning.textContent = saveWarning();
+    warning.hidden = !warning.textContent;
+  }
   function saveState(scope, id, state) {
     const key = prefix(scope) + id;
     try {
@@ -52,9 +65,9 @@
       unsaved.delete(key);
     } catch (err) {
       unsaved.set(key, JSON.stringify(state));
-      syncError = 'Plot notes could not be saved on this device. Export them before leaving.';
-      if (scope === activeScope) session?.onError?.(syncError, err);
+      if (scope === activeScope) session?.onError?.(saveWarning(), err);
     }
+    if (scope === activeScope) showSaveWarning();
     if (scope === activeScope && notesCache) {
       if (state.record) notesCache[id] = state.record;
       else delete notesCache[id];
@@ -204,7 +217,7 @@
   }
 
   function reportWriteError(opts, err) {
-    syncError = 'Plot notes could not be saved to the Sync room. They are still on this phone.';
+    syncError = 'Plot notes could not be saved to the Sync room. Export them before leaving.';
     if (opts.onError) opts.onError(syncError, err);
   }
 
@@ -260,6 +273,7 @@
     }
     activeScope = next || LOCAL_SCOPE;
     notesCache = loadBucket(activeScope);
+    showSaveWarning();
     if (map && currentId) drawPins(true);
     refreshBadge();
     const notes = global.document && document.getElementById('snowNotes');
@@ -326,28 +340,29 @@
     return loadPromise;
   }
 
+  const polygons = g => g.type === 'Polygon' ? [g.coordinates] :
+    g.type === 'MultiPolygon' ? g.coordinates : [];
+  function ringArea(ring) {
+    let sum = 0;
+    for (let i = 1; i < ring.length; ++i) {
+      const [x, y] = ring[i - 1], [u, v] = ring[i];
+      sum += (x - u) * (y + v);
+    }
+    return Math.abs(sum) / 2;
+  }
+  function matchesArea(row, geometry) {
+    let area = 0;
+    for (const [outer, ...holes] of polygons(geometry)) {
+      area += ringArea(outer);
+      for (const hole of holes) area -= ringArea(hole);
+    }
+    return Math.abs(area * 111320 ** 2 * Math.cos(row.lat * Math.PI / 180) / row.m2 - 1) < 0.01;
+  }
+
   // Older published lookups contain partial MT-U outlines. Check the
   // listing area before highlighting them, including while assets are cached.
   function unitBoundary(row, ft, parcels) {
-    const polygons = g => g.type === 'Polygon' ? [g.coordinates] :
-      g.type === 'MultiPolygon' ? g.coordinates : [];
-    function ringArea(ring) {
-      let sum = 0;
-      for (let i = 1; i < ring.length; ++i) {
-        const [x, y] = ring[i - 1], [u, v] = ring[i];
-        sum += (x - u) * (y + v);
-      }
-      return Math.abs(sum) / 2;
-    }
-    function matches(geometry) {
-      let area = 0;
-      for (const [outer, ...holes] of polygons(geometry)) {
-        area += ringArea(outer);
-        for (const hole of holes) area -= ringArea(hole);
-      }
-      return Math.abs(area * 111320 ** 2 * Math.cos(row.lat * Math.PI / 180) / row.m2 - 1) < 0.01;
-    }
-    if (matches(ft.geometry)) return ft;
+    if (matchesArea(row, ft.geometry)) return ft;
     const numbers = (row.name || '').replace(/^Montana /, '').split(' + ');
     if (numbers.length < 2) return null;
     const coordinates = [];
@@ -361,14 +376,44 @@
       coordinates.push(...polygons(lots[0].geometry));
     }
     const geometry = {type:'MultiPolygon', coordinates};
-    return matches(geometry) ? {...ft, geometry} : null;
+    return matchesArea(row, geometry) ? {...ft, geometry} : null;
+  }
+
+  const rankoshiLots = new Map([
+    ['PF-022', '磯谷郡蘭越町 字清水 136-1'],
+    ['E01-02', '磯谷郡蘭越町 字水上 250-1']
+  ]);
+
+  function containsListing(row, geometry) {
+    const {lon, lat} = row;
+    function inside(ring) {
+      let result = false;
+      for (let i = 1; i < ring.length; ++i) {
+        const [x, y] = ring[i - 1], [u, v] = ring[i];
+        if ((y > lat) !== (v > lat) && lon < x + (lat - y) * (u - x) / (v - y)) result = !result;
+      }
+      return result;
+    }
+    return polygons(geometry).some(([outer, ...holes]) => inside(outer) && !holes.some(inside));
+  }
+
+  function plotBoundary(row, ft, parcels) {
+    if (!ft) return null;
+    const id = ft.properties.id;
+    if (id.startsWith('MT-U')) return row ? unitBoundary(row, ft, parcels) : null;
+    // Cached Japanese outlines can be displaced onto unrelated land.
+    const label = rankoshiLots.get(id);
+    if (!label) return ft;
+    const lots = parcels.filter(p => p.properties?.kind === 'jp-parcel' && p.properties.label === label);
+    if (!row || lots.length !== 1) return null;
+    const geometry = lots[0].geometry;
+    return geometry && matchesArea(row, geometry) && containsListing(row, geometry) ? {...ft, geometry} : null;
   }
 
   function findPlot(id) {
     if (!plotsFc || !id) return null;
     const ft = plotsFc.features.find(ft => ft.properties?.id === id);
-    if (!ft || !id.startsWith('MT-U')) return ft;
-    return unitBoundary(map._snowRow, ft, parcelsFc.features);
+    return plotBoundary(map._snowRow, ft, parcelsFc.features);
   }
 
   function satelliteLayer(isJapan) {
@@ -672,14 +717,12 @@
     (plotsFc.features || []).forEach(ft => {
       const id = ft.properties && ft.properties.id;
       if (!id || id === current) return;
-      const box = geomBBox(ft.geometry);
-      if (!nearBox(box, lon, lat, pad)) return;
-      if (id.startsWith('MT-U')) {
-        const unit = inventory.find(r => r.snowrecon_id === id);
-        if (!unit) return;
-        ft = unitBoundary(unit, ft, parcelsFc.features);
+      if (!rankoshiLots.has(id) && !nearBox(geomBBox(ft.geometry), lon, lat, pad)) return;
+      if (id.startsWith('MT-U') || rankoshiLots.has(id)) {
+        ft = plotBoundary(inventory.find(r => r.snowrecon_id === id), ft, parcelsFc.features);
         if (!ft) return;
       }
+      if (rankoshiLots.has(id) && !nearBox(geomBBox(ft.geometry), lon, lat, pad)) return;
       const layer = L.geoJSON(ft, {
         style: { color: '#ffffff', weight: 1.4, opacity: 0.9, fillColor: '#ffffff', fillOpacity: 0.04 },
         onEachFeature: (f, lyr) => {
@@ -760,6 +803,7 @@
       };
       notes.onblur = () => flushNotes();
     }
+    showSaveWarning();
     if (exp) exp.onclick = () => exportNotes(exp);
     refreshBadge();
   }
@@ -917,12 +961,15 @@
     const gen = syncGen;
     const next = roomScope(opts.db, opts.room);
     if (next === LOCAL_SCOPE) throw new Error('Missing Sync database or room');
-    if (next !== activeScope) switchScope(next);
+    // Keep edits local until the first read confirms access to this room.
+    if (next !== activeScope && activeScope !== LOCAL_SCOPE) switchScope(LOCAL_SCOPE);
     syncError = '';
     function readFailed(err) {
       if (gen !== syncGen) return;
       detachSync();
-      syncError = 'Plot notes could not be read from the Sync room. Note writes are paused.';
+      syncError = activeScope === LOCAL_SCOPE
+        ? 'Plot notes could not be read from the Sync room. Notes are local only.'
+        : 'Plot notes could not be read from the Sync room. Note writes are paused.';
       if (opts.onError) opts.onError(syncError, err);
     }
     try {
@@ -933,6 +980,7 @@
       if (gen !== syncGen) return;
       const remote = await opts.read();
       if (gen !== syncGen) return;
+      if (next !== activeScope) switchScope(next);
       applyRemote(remote || {}, gen);
       session = opts;
       if (opts.listen) syncListenOff = opts.listen(val => applyRemote(val, gen), readFailed);
@@ -946,10 +994,13 @@
     if (opts.adoptLocal && gen === syncGen) await adoptLocal(opts, gen);
   }
 
+  // A lost connection retains the known room for offline edits. An
+  // explicit disconnect ends that association, including for exports.
   function disconnectSync() {
     flushNotes();
     detachSync();
-    // Retain the room bucket for offline edits until the next connection.
+    syncError = '';
+    if (activeScope !== LOCAL_SCOPE) switchScope(LOCAL_SCOPE);
   }
 
   function exportObject() {
@@ -969,9 +1020,9 @@
   }
 
   global.SnowReconMap = {
-    shadeSlope, unitBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
+    shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
-    getScope: () => activeScope, getSyncError: () => syncError, isMapPin
+    getScope: () => activeScope, getSyncError: () => saveWarning() || syncError, isMapPin
   };
 })(typeof window !== 'undefined' ? window : global);

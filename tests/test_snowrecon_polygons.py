@@ -132,6 +132,21 @@ class PublicationTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, result.stdout)
                 self.assert_unchanged(root)
 
+    def test_swapped_candidate_preserves_both_outputs(self):
+        root = self.make_checkout()
+        env = self.scans(root)
+        path = root / "RN.geojson"
+        scan = json.loads(path.read_text())
+        candidates = {ft["properties"]["id"]: ft for ft in scan["features"]
+                      if ft["properties"]["kind"] == "candidate"}
+        candidates["RN-17"]["geometry"] = candidates["RN-18"]["geometry"]
+        path.write_text(json.dumps(scan))
+        result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
+                                env=env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("RN-17", result.stderr)
+        self.assert_unchanged(root)
+
     def test_checker_ignores_configured_scans_and_preserves_checkout(self):
         root = self.make_checkout()
         result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],
@@ -157,3 +172,9 @@ class PublicationTests(unittest.TestCase):
                 if boundary is not None:
                     self.assertFalse(boundary.equals(by_id["MT-" + single]))
         self.assertTrue(by_id["MT-U11"].covers(east.representative_point()))
+
+        for pid, label in [("PF-022", "磯谷郡蘭越町 字清水 136-1"), ("E01-02", "磯谷郡蘭越町 字水上 250-1")]:
+            parcel = next(shape(ft["geometry"]) for ft in parcels if ft["properties"]["label"] == label)
+            row = self.listings[pid]
+            self.assertTrue(by_id[pid].equals(parcel))
+            self.assertTrue(by_id[pid].covers(Point(row["lon"], row["lat"])))

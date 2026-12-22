@@ -22,11 +22,11 @@ const plot = 'RN-17';
 const pin = { id: 'p1', n: 1, lat: 42, lon: 141, text: 'original', ts: 1 };
 
 function client(storage = memoryStorage()) {
-  const field = {}, button = {}, copied = [];
+  const field = {}, button = {}, warning = {}, copied = [];
   const sandbox = {
     localStorage: storage, setTimeout, clearTimeout, console,
     navigator: {clipboard: {writeText: async text => copied.push(text)}},
-    document: {getElementById: id => ({snowNotes: field, snowExport: button})[id]}
+    document: {getElementById: id => ({snowNotes: field, snowExport: button, snowSaveWarning: warning})[id]}
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
@@ -38,7 +38,7 @@ function client(storage = memoryStorage()) {
     field.oninput();
     api.flushNotes();
   }
-  return { api, sandbox, edit, button, copied, field };
+  return { api, sandbox, edit, button, copied, field, warning };
 }
 
 function room(name, initial = {}) {
@@ -46,6 +46,10 @@ function room(name, initial = {}) {
   return {
     db, room: name, data, writes, errors,
     read: async () => structuredClone(data),
+    listen(onValue, onError) {
+      this.goOffline = () => onError(Error('connection lost'));
+      return () => { delete this.goOffline; };
+    },
     onError: msg => errors.push(msg),
     async write(id, value) { writes.push(id); data[id] = value; },
     async transaction(id, update) {
@@ -240,7 +244,14 @@ function syncUI(storage) {
             once: () => reads.get(key) || Promise.resolve({val: () => null}),
             on() {}, off() {},
             child: id => app.database().ref(key+'/'+id),
-            set: async () => writes.push([options.databaseURL, key]),
+            set: async () => {
+              writes.push([options.databaseURL, key]);
+              if (sandbox.rejectWrites) throw Error('offline');
+            },
+            remove: async () => {
+              writes.push([options.databaseURL, key, 'remove']);
+              if (sandbox.rejectWrites) throw Error('offline');
+            },
             transaction: async update => {
               const value = update(null);
               await ref.set(value);
@@ -267,12 +278,11 @@ function syncUI(storage) {
     section('  function loadWatch()', '  let watchlist = loadWatch();') + '  let watchlist = loadWatch();',
     section('  let syncRef =', '  function setDealNotes('),
     section('  const SL_KEY =', '  // promote modal'),
-    section('  let lastRemoteKeys =', '  function setSyncStatus('),
     section('  function applyRemote(remote)', "  document.getElementById('syncChip').onclick"),
     'function books(){return [watchlist, archives, shortlist, triaged];}'
   ].join('\n'), sandbox);
   return {connect: (databaseURL, name) => sandbox.connectSync({databaseURL}, name),
-    disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
+    sandbox, disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
 }
 
 test('a different database gets its own Firebase refs', async () => {
@@ -320,7 +330,7 @@ test('reconnect writes a newer local note even when the remote id already exists
   const {api, edit} = client(storage);
   const a = room('A', {[plot]: {note:'old', pins:[pin], ts:10}});
   await api.attachSync(a);
-  api.disconnectSync();
+  a.goOffline();
   edit('newer local');
   a.data[plot].pins = [];
   await client(storage).api.attachSync(a);
@@ -481,7 +491,7 @@ test('late success cannot clear a later offline edit to the same note', async ()
   await c.api.attachSync(a);
   c.edit('sent');
   await tick();
-  c.api.disconnectSync();
+  a.goOffline();
   c.edit('later');
   finish();
   await tick();
@@ -504,8 +514,8 @@ test('offline pending edits survive other tabs saving in different rooms', async
   const first = client(storage), second = client(storage);
   await first.api.attachSync(a);
   await second.api.attachSync(b);
-  first.api.disconnectSync();
-  second.api.disconnectSync();
+  a.goOffline();
+  b.goOffline();
   first.edit('pending A');
   second.edit('pending B');
   await client(storage).api.attachSync(a);
@@ -519,7 +529,7 @@ test('reload before debounce preserves both local and offline room input', async
   c.field.oninput();
   assert.equal(client(storage).field.value, 'last keystroke');
   await c.api.attachSync(a);
-  c.api.disconnectSync();
+  a.goOffline();
   c.field.value = 'offline';
   c.field.oninput();
   await client(storage).api.attachSync(a);
@@ -604,4 +614,160 @@ test('a reconnect waits for an earlier commit before retrying the same edit', as
   assert.deepEqual(a.writes, [plot]);
   assert.equal(a.data[plot].note, 'peer');
   assert.equal(c.api.loadNotes()[plot].note, 'peer');
+});
+
+test('explicit disconnect restores local notes and never queues them for the old room', async () => {
+  const c = syncUI();
+  c.edit('private');
+  c.reads.set('rooms/A/snowMapNotes', Promise.resolve({val:()=>({[plot]:{note:'shared'}})}));
+  c.connect(db, 'A');
+  await tick();
+  assert.equal(c.api.exportObject().plots[plot].note, 'shared');
+  c.disconnect();
+  assert.equal(c.api.exportObject().plots[plot].note, 'private');
+  c.edit('still private');
+  c.connect(db, 'A');
+  await tick();
+  assert.deepEqual(c.writes, []);
+  c.disconnect();
+  assert.equal(c.api.exportObject().plots[plot].note, 'still private');
+});
+
+for (const path of ['deals', 'snowMapNotes']) {
+  test('edits during and after a failed '+path+' read stay local on retry', async () => {
+    const c = syncUI();
+    let fail;
+    c.reads.set('rooms/C/'+path, new Promise((resolve, reject) => { fail = reject; }));
+    c.connect(db, 'C');
+    await tick();
+    c.edit('while joining');
+    fail(Error('denied'));
+    await tick();
+    assert.equal(c.api.getScope(), 'local');
+    assert.equal(c.api.exportObject().plots[plot].note, 'while joining');
+    c.api.bindNotes('RN-18');
+    c.edit('after failure');
+    c.reads.clear();
+    c.connect(db, 'C');
+    await tick();
+    assert.deepEqual(c.writes, []);
+    assert.deepEqual(Object.keys(c.api.exportObject().plots), []);
+  });
+}
+
+test('rejoining a room respects peer deletions of deals, archives and picks', async () => {
+  const storage = memoryStorage(), c = syncUI(storage);
+  for (const u of ['deals', 'archives', 'picks']) {
+    const key = c.sandbox.dealKey(u);
+    c.reads.set('rooms/A/'+u, Promise.resolve({val:()=>({[key]:{u, notes:'private'}})}));
+  }
+  c.connect(db, 'A');
+  await tick();
+  assert.deepEqual(Array.from(c.books(), b => Object.keys(b).length), [1,1,1,1]);
+  c.disconnect();
+  const fresh = syncUI(storage);
+  fresh.connect(db, 'A');
+  await tick();
+  assert.deepEqual(fresh.writes, []);
+  assert.deepEqual(Array.from(fresh.books(), b => Object.keys(b).length), [0,0,0,0]);
+});
+
+test('only unacknowledged book edits retry in the same room, once', async () => {
+  const storage = memoryStorage(), c = syncUI(storage);
+  c.connect(db, 'A');
+  await tick();
+  c.sandbox.rejectWrites = true;
+  const [deals, archives, picks] = c.books();
+  deals.d = {notes:'edited'};
+  archives.a = {reason:'edited'};
+  picks.p = {reason:'edited'};
+  c.sandbox.syncPush('d');
+  c.sandbox.archSyncPush('a');
+  c.sandbox.pickSyncPush('p');
+  await tick();
+  assert.equal(c.writes.length, 3);
+  c.disconnect();
+  const fresh = syncUI(storage);
+  fresh.connect(db, 'B');
+  await tick();
+  assert.deepEqual(fresh.writes, []);
+  fresh.connect(db, 'A');
+  await tick();
+  assert.deepEqual(fresh.writes, c.writes);
+  assert.equal(fresh.books()[0].d.notes, 'edited');
+  fresh.connect(db, 'A');
+  await tick();
+  assert.deepEqual(fresh.writes, c.writes);
+  assert.deepEqual(Array.from(fresh.books(), b => Object.keys(b).length), [0,0,0,0]);
+});
+
+test('local quota failure keeps a visible, scoped warning and an exportable draft', async () => {
+  const storage = memoryStorage(), c = client(storage);
+  const save = storage.setItem;
+  storage.setItem = (key, value) => {
+    if (key.startsWith('snowrecon_map_plot_v2:')) throw new DOMException('Full', 'QuotaExceededError');
+    save(key, value);
+  };
+  c.api.bindNotes('FN-02');
+  c.edit('rescue');
+  assert.equal(c.warning.hidden, false);
+  assert.match(c.warning.textContent, /could not be saved.*export/i);
+  c.button.onclick();
+  assert.equal(JSON.parse(c.copied[0]).plots['FN-02'].note, 'rescue');
+  storage.setItem = save;
+  c.api.bindNotes('RN-18');
+  c.edit('another plot');
+  assert.equal(c.warning.hidden, false);
+  await c.api.attachSync(room('A'));
+  assert.equal(c.warning.hidden, true);
+  c.api.disconnectSync();
+  c.api.bindNotes('FN-02');
+  assert.equal(c.warning.hidden, false);
+  c.edit('saved');
+  assert.equal(c.warning.hidden, true);
+  assert.equal(client(storage).api.loadNotes()['FN-02'].note, 'saved');
+});
+
+test('Rankoshi highlights use the named cadastral parcel or fall back to a marker', () => {
+  const {plotBoundary} = client().api;
+  const features = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_'+name+'.geojson'))).features;
+  const plots = features('plots'), parcels = features('parcels');
+  for (const [id, label, lat, lon, m2] of [
+    ['PF-022', '磯谷郡蘭越町 字清水 136-1', 42.79457, 140.40406, 920000],
+    ['E01-02', '磯谷郡蘭越町 字水上 250-1', 42.77728, 140.53683, 1035000]
+  ]) {
+    const ft = plots.find(f => f.properties.id === id);
+    const parcel = parcels.find(f => f.properties.label === label);
+    const row = {snowrecon_id:id, name:'Rankoshi '+parcel.properties.chiban, lat, lon, m2};
+    assert.deepEqual(plotBoundary(row, ft, parcels).geometry, parcel.geometry);
+    assert.equal(plotBoundary(row, ft, []), null);
+    assert.equal(plotBoundary({...row, lon:lon+1}, ft, parcels), null);
+    assert.equal(plotBoundary({...row, m2:m2/2}, ft, parcels), null);
+    assert.equal(plotBoundary(row, ft, [parcel, parcel]), null);
+  }
+});
+
+test('pending removals survive reload and do not repeat after acknowledgement', async () => {
+  const storage = memoryStorage(), c = syncUI(storage);
+  c.connect(db, 'A');
+  await tick();
+  c.sandbox.rejectWrites = true;
+  c.sandbox.syncRemove('deals');
+  c.sandbox.archSyncRemove('archives');
+  c.sandbox.pickSyncRemove('picks');
+  await tick();
+  assert.equal(c.writes.length, 3);
+  const fresh = syncUI(storage);
+  for (const u of ['deals', 'archives', 'picks']) {
+    const key = fresh.sandbox.dealKey(u);
+    fresh.reads.set('rooms/A/'+u, Promise.resolve({val:()=>({[key]:{u}})}));
+  }
+  fresh.connect(db, 'A');
+  await tick();
+  assert.deepEqual(fresh.writes, c.writes);
+  assert.deepEqual(Array.from(fresh.books(), b => Object.keys(b).length), [0,0,0,0]);
+  fresh.reads.clear();
+  fresh.connect(db, 'A');
+  await tick();
+  assert.deepEqual(fresh.writes, c.writes);
 });
