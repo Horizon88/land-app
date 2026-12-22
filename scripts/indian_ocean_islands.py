@@ -215,7 +215,9 @@ def number(s):
 def kind(label, title="", desc=""):
     """Portal type label + title -> (tp, t), or a skip reason."""
     label = norm(unquote(label or "")).strip()
-    if MIXED_USE.search(label) or COMMERCIAL.search(label) or label in ("building", "development land commercial"):
+    if MIXED_USE.search(label) or MIXED_USE.search(title or ""):
+        return "commercial"
+    if COMMERCIAL.search(label) or label in ("building", "development land commercial"):
         return "commercial"
     if re.search(r"apartment|penthouse|loft|flat|duplex|studio|condo", label):
         return "apartment", "apartment"

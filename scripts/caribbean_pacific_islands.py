@@ -1273,7 +1273,7 @@ def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     offer = fields.get("Offer Type", "").lower()
     if gone((status, offer), (title,)): return "not for sale"
     if offer != "sale": return "unknown offer"
-    if re.search(r"commercial", fields.get("Type", ""), re.I) or COMMERCIAL_TITLE.search(title): return "commercial"
+    if re.search(r"commercial", fields.get("Type", ""), re.I) or commercial_title(title): return "commercial"
     # The listing's own currency is the round figure; the other is the site's conversion.
     amounts = {}
     for cls, prefix in (("currency_change", "US"), ("currency_change_xcd", "EC")):
@@ -1352,12 +1352,19 @@ BUILDING = re.compile(r"house|\bhomes?\b|villa|cottage|bungalow|residence\b|apar
 BEACH = re.compile(r"\b(?:beach\s?front|ocean\s?front|sea\s?front|water\s?front|absolute beach|on the beach|"
                    r"beachside|beach side)\b", re.I)
 ESTATE_M2 = 20_234          # 5 acres
+OFFICE_CONTACT = re.compile(r"\b(?:call|contact|phone|email|visit)\s+(?:(?:our|the)\s+)?(?:sales\s+)?office\b"
+                            r"(?=\s*(?:$|[^\w\s]|(?:for|to|on|at|today|now)\b))", re.I)
+
+
+def commercial_title(title):
+    # Ignore only the instruction. A separate "Office Building" still counts.
+    return MIXED_USE.search(title) or COMMERCIAL_TITLE.search(OFFICE_CONTACT.sub(" ", title))
 
 
 def classify(kind, title, desc=""):
     """-> (tp, label) or a skip reason. The raw kind field decides, then the title, then the description."""
     kind, title = kind or "", title or ""
-    if MIXED_USE.search(kind) or COMMERCIAL_TITLE.search(title): return "commercial"
+    if MIXED_USE.search(kind) or commercial_title(title): return "commercial"
     if COMMERCIAL.search(kind) and not re.search(r"land|\blots?\b|residential|house|home|villa|farm|condo|apartment",
                                                  kind, re.I):
         return "commercial"

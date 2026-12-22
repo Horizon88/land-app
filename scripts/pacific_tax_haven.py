@@ -291,18 +291,25 @@ def detail_matches(soup, url, ref, expected, final_url=None):
 # unlabeled patterns narrow so bare property IDs, prices and years survive.
 # Allow short contact instructions, but don't scan past an ID or price label.
 CONTACT_WORD = r"(?!(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b)[^\W\d_]+(?:['’\-][^\W\d_]+)*"
-# An explicit owner label can include a short name without an intervening "on" or "at".
-OWNER_LABEL = rf"(?:the\s+)?owner\b[\s:,-]+(?:(?!listing\b){CONTACT_WORD}[\s:,-]+){{0,4}}"
-PHONE_LABEL = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
-               r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*"
-               rf"(?:{OWNER_LABEL}|(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
+CONTACT_SEP = r"[\s:#,;|/\u2010-\u2015\u2212-]+"
+PHONE_PREFIX = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
+                r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*")
+PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
                r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
+# Match the whole owner label and short name before the generic phone/email
+# alternatives. A contact value is required so owner and price prose survives.
+OWNER_LABEL = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner\b{CONTACT_SEP}"
+               rf"(?:(?!listing\b){CONTACT_WORD}{CONTACT_SEP}){{0,4}}")
+EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
-PHONE_LIST = rf"{PHONE_NUMBER}(?:\s*(?:or|and|[/,&;|])\s*(?:\+\s*)?{PHONE_NUMBER})*"
+CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
+PHONE_LIST = rf"{PHONE_NUMBER}(?:{CONTACT_JOIN}(?:\+\s*)?{PHONE_NUMBER})*"
+OWNER_VALUE = rf"(?:\(?{EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
 CONTACT = re.compile(
+    rf"{OWNER_LABEL}{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
-    r"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+|"
+    rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
     r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
@@ -410,10 +417,12 @@ STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
 # Remove only the status phrase, leaving any other withdrawal in the same
 # field visible. "Not for sale to ..." qualifies the audience. For "Reserved
 # for", require a group so a named or individually identified buyer still counts.
-BUYER_GROUP = (r"(?:non )?(?:(?:foreign|overseas|international|local|mauritian|permanent) [a-z]+s|"
+# Qualifiers can be hyphenated ("first-time buyers"). Don't read past
+# an individual reservation into a separate eligibility label.
+BUYER_GROUP = (r"(?:non )?(?:(?:(?!(?:buyer|investor|purchaser|client)\b)[a-z]+ ){0,3}(?:buyers|investors|purchasers)|"
+               r"(?:foreign|overseas|international|local|mauritian|permanent) [a-z]+s|"
                r"(?:mauritian )?(?:passport|(?:id|identity) card) holders|"
-               r"holders of|people with|foreigners|expatriates|locals|mauritians|buyers|investors|"
-               r"purchasers|citizens|nationals|residents)\b")
+               r"holders of|people with|foreigners|expatriates|locals|mauritians|citizens|nationals|residents)\b")
 BUYER_RESTRICTION = re.compile(
     (r"\b(?:not for sale(?= to [a-z])|"
      rf"reserved (?:(?:exclusively|solely|only) )?for(?= {BUYER_GROUP}))").replace(" ", STATUS_SEPARATOR), re.I)

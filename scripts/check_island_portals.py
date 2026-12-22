@@ -17,6 +17,7 @@ import tempfile
 import time
 import unittest
 import warnings
+from itertools import product
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -1962,6 +1963,9 @@ class ContactPrivacy(unittest.TestCase):
                             "Call 758 555 0100", "WhatsApp: 5 123 4567", "Call 7585550100",
                             "Tel: 758 5550100", "WhatsApp: 51 23 45 67", "Mobile: 758-55-50100",
                             "Contact owner Alex Example: 7585550100", "Contact owner: 7585550100",
+                            "Contact owner Test Placeholder – 7585550100", "Owner: Test Placeholder, 7585550100",
+                            "Owner — Test Placeholder | agent@example.test",
+                            "Owner: Test Placeholder, Tel. 7585550100",
                             "Call us today on 7585550100", "Call 7585550100 or 7585550101"):
                 with self.subTest(key=key, contact=contact):
                     prefix = contact + ". "
@@ -1982,7 +1986,7 @@ class ContactPrivacy(unittest.TestCase):
                         with self.subTest(budget=budget, target="cache"):
                             self.assertTrue(cache[key][url]["c"]["desc"])
                             self.assertNotIn(contact.partition(" ")[2], json.dumps(cache))
-                            self.assertNotRegex(json.dumps([rows, cache]), r"Alex Example|758555010[01]")
+                            self.assertNotRegex(json.dumps([rows, cache]), r"Alex Example|Placeholder|758555010[01]|agent@example")
 
     def test_title_contacts_and_cached_place_copies(self):
         for module, key, url, name, selector in self.st_lucia + self.mauritius:
@@ -1991,6 +1995,10 @@ class ContactPrivacy(unittest.TestCase):
             title = original[key][url]["c"]["title"]
             for suffix in (" - Call 758 555 0100", " | Tel: 7585550100.", " - Email: agent@example.test",
                            " - Contact owner Alex Example: 7585550100", " - Contact owner: 7585550100",
+                           " - Owner: Test Placeholder, 7585550100", " - Contact owner Test Placeholder – 7585550100",
+                           " - Contact owner Test Placeholder: agent@example.test",
+                           " - Owner — Test Placeholder | agent@example.test",
+                           " - Owner: Test Placeholder (agent@example.test), 7585550100",
                            " - Call us today on 7585550100", " - Call 7585550100 or 7585550101"):
                 f = self.contact_site(key, url, name, selector, suffix=suffix)
                 rows, cache = [], {}
@@ -2008,7 +2016,15 @@ class ContactPrivacy(unittest.TestCase):
                         self.assertEqual([r["name"] for r in rows], [clean[0]["name"]])
                         self.assertEqual(cache[key][url]["c"]["title"], title)
                         self.assertEqual(cache[key][url]["c"].get("places"), original[key][url]["c"].get("places"))
-                        self.assertNotRegex(json.dumps([rows, cache]), r"Alex Example|555 0100|758555010[01]|agent@example")
+                        self.assertNotRegex(json.dumps([rows, cache]),
+                                            r"Alex Example|Placeholder|555 0100|758555010[01]|agent@example")
+
+    def test_owner_label_preserves_property_numbers(self):
+        for detail in ("Owner listing ID 7585550100", "Owner: price Rs 27000000",
+                       "Contact owner for reference 7585550100", "Owner asking USD 12345678"):
+            with self.subTest(detail=detail):
+                self.assertEqual(c.redact_title(detail), detail)
+                self.assertEqual(c.blurb(detail), detail)
 
     def test_office_contact_is_not_a_commercial_property(self):
         for module, key, url, name, selector in self.st_lucia:
@@ -2016,9 +2032,11 @@ class ContactPrivacy(unittest.TestCase):
             _, rows, cache = run_refresh(module, key, baseline, [], {}, 1)
             rows[0]["r"] = 88
             cache[key][url]["at"] = "2025-12-01"
-            for marker in ("", " - Office Building"):
-                with self.subTest(key=key, marker=marker):
-                    suffix = marker + " - Call our office on 7585550100"
+            instructions = ("Call our office on 7585550100", "Call our office for details",
+                            "Contact the sales office for a viewing")
+            for instruction, marker in product(instructions, ("", " - Office Building")):
+                with self.subTest(key=key, marker=marker, instruction=instruction):
+                    suffix = marker + " - " + instruction
                     f = self.contact_site(key, url, name, selector, suffix=suffix)
                     result, updated, saved = run_refresh(module, key, f, rows, cache, 1)
                     self.assertEqual(result, 0)
@@ -2027,9 +2045,12 @@ class ContactPrivacy(unittest.TestCase):
                         self.assertEqual(updated, [])
                         self.assertEqual(saved[key][url]["why"], "commercial")
                     else:
-                        self.assertEqual([(r["name"], r["usd"], r["r"]) for r in updated],
-                                         [(rows[0]["name"], rows[0]["usd"], 88)])
-                        self.assertEqual(saved[key][url]["c"]["title"], cache[key][url]["c"]["title"])
+                        self.assertEqual([(r["u"], r["usd"], r["r"]) for r in updated],
+                                         [(url, rows[0]["usd"], 88)])
+                        self.assertIn("c", saved[key][url])
+                        if "7585550100" in instruction:
+                            self.assertEqual(updated[0]["name"], rows[0]["name"])
+                            self.assertEqual(saved[key][url]["c"]["title"], cache[key][url]["c"]["title"])
                         self.assertNotIn("7585550100", json.dumps([updated, saved]))
 
     def test_beachfront_type_survives_contact_redaction_and_cache_hit(self):
@@ -2068,7 +2089,8 @@ class StatusLabels(unittest.TestCase):
                                     b"Not for sale to international buyers", b"Reserved solely for Mauritian citizens",
                                     b"Not for sale to foreign individuals", b"Not for sale to expatriates",
                                     b"Reserved for Mauritian passport holders", b"Reserved for Mauritian ID card holders",
-                                    b"Reserved for holders of a Mauritian passport"):
+                                    b"Reserved for holders of a Mauritian passport", b"Reserved for first-time buyers",
+                                    b"Reserved for qualifying local buyers"):
                     title = soup(name)
                     title.h1.append(" - " + restriction.decode())
                     tagged = raw(name).replace(badge, restriction)
@@ -2084,7 +2106,8 @@ class StatusLabels(unittest.TestCase):
 
                     with self.subTest(restriction=restriction):
                         # A separate withdrawal still overrides eligibility and sale labels.
-                        for label in ("Not available", "Sold", "Reserved"):
+                        for label in ("Not available", "Sold", "Reserved", "Reserved for a buyer",
+                                      "Reserved for a buyer - local buyers only"):
                             page = soup(tagged)
                             status = page.select_one(".pipeline-status-tag, li.badge")
                             withdrawn = copy.copy(status)
@@ -2144,6 +2167,27 @@ class StatusLabels(unittest.TestCase):
                             set_mauritius_sitemap(f, key, url)
                     _, rows, cache = refresh(key, f, [])
                     self.assertEqual([r["usd"] for r in rows], [])
+                    self.assertEqual(cache[url]["why"], "commercial")
+
+    def test_mixed_use_title_overrides_residential_type(self):
+        for label in ("Mixed-use land", "Mixed Use Residential Land", "Mixed–use plot"):
+            lot = records()[1]
+            lot["title"]["rendered"] = label + " - " + lot["title"]["rendered"]
+            pp = soup("pp_land.html")
+            pp.select_one('meta[property="og:title"]')["content"] += " - " + label
+            seeff, pg = soup("seeff_land.html"), soup("pg_land.html")
+            for page in (seeff, pg):
+                page.h1.append(" - " + label)
+            pg_site = Pages({PG_LAND: pg.encode()})
+            set_mauritius_sitemap(pg_site, "pamgolding", PG_LAND)
+            for key, url, f in (("ghg-lc", GHG_LOT, ghg_site([lot])),
+                                ("paradise-lc", PP_LAND, paradise_site(pp.encode())),
+                                ("seeff", SEEFF, seeff_site(seeff.encode())),
+                                ("pamgolding", PG_LAND, pg_site)):
+                with self.subTest(key=key, label=label):
+                    _, rows, cache = refresh(key, f, [])
+                    self.assertEqual(f.fetched.count(url), 1)
+                    self.assertEqual(rows, [])
                     self.assertEqual(cache[url]["why"], "commercial")
 
     def test_delimited_sold_before_furnishing_terms(self):
