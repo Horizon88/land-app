@@ -5431,6 +5431,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     Object.keys(snowNotes).forEach(id=>{
       const rec=snowNotes[id];
       const unowned=rec && !rec.draftScope && !Object.keys(rec.rooms||{}).length;
+      if(rec && rec.unsynced && rec.tab && rec.tab!==snowTabId()) return;
       if(rec && !snowStoredInOtherRoom(id, next) && (rec.draftScope===next || (snowAdoptUnowned && unowned))) drafts[id]=rec;
     });
     const loadedRaw=(snowRoomNotesStore()[next])||{};
@@ -5939,25 +5940,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const globalScope=globalDisk && (globalDisk.draftScope || Object.keys(globalDisk.rooms||{})[0]) || '';
       const disk=roomDisk || ((scopeNow ? globalScope===scopeNow : !globalScope) ? globalDisk : null);
       const localRec=snowNotes[k];
-      const foreign=!!((snowNotesReady || snowNotesConnecting) && disk && disk.unsynced && disk.tab && disk.tab!==snowTabId());
-      const latest=foreign ? (localRec||{note:'', pins:[], deleted:true}) : (disk && (!localRec || (disk.ts||0)>(localRec.ts||0) || ((disk.ts||0)===(localRec.ts||0) && disk.tab && disk.tab!==snowTabId())) ? disk : (localRec||disk));
       const shown=localRec||{note:'', pins:[], deleted:true};
       const noteChanged=String(rec.note||'')!==String(shown.deleted?'':(shown.note||''));
       const otherDraft=!!(disk && disk.unsynced && disk.tab && disk.tab!==snowTabId());
-      const otherClear=!!(otherDraft && localRec && (disk.ts||0)>(localRec.ts||0) && !snowNotesReady && !snowNotesConnecting);
-      let note=noteChanged ? (rec.note||'') : (otherDraft && (snowNotesReady || snowNotesConnecting) ? (shown.deleted?'':(shown.note||'')) : (otherClear ? (disk.deleted?'':(disk.note||'')) : ((localRec && localRec.unsynced && localRec.tab===snowTabId()) ? (localRec.deleted?'':(localRec.note||'')) : ((disk && localRec && (disk.ts||0)>(localRec.ts||0)) ? (disk.deleted?'':(disk.note||'')) : (latest && !latest.deleted ? (latest.note||'') : '')))));
-      const basePins=(latest && !latest.deleted ? latest.pins : [])||[];
+      const diskNewer=!!(disk && (!localRec || (disk.ts||0)>(localRec.ts||0)));
+      let note=noteChanged ? (rec.note||'') : (otherDraft && diskNewer && localRec && localRec.unsynced ? (disk.deleted?'':(disk.note||'')) : (shown.deleted?'':(shown.note||'')));
       const shownPins=shown.deleted?[]:(shown.pins||[]);
+      const diskPins=(!scopeNow && disk && !disk.deleted && (!otherDraft || diskNewer) ? disk.pins : shownPins)||[];
       const recPins=rec.pins||[];
       const recIds=new Set(recPins.map(p=>p && p.id));
       const shownIds=new Set(shownPins.map(p=>p && p.id));
-      let pins=basePins.map(p=>Object.assign({}, p));
+      let pins=diskPins.map(p=>Object.assign({}, p));
       shownPins.forEach(p=>{ if(p && p.id && !recIds.has(p.id)) pins=pins.filter(x=>!x || x.id!==p.id); });
       recPins.forEach(p=>{
         if(!p || !p.id) return;
         const at=pins.findIndex(x=>x && x.id===p.id);
         const before=shownPins.find(x=>x && x.id===p.id);
-        if(at<0 && (!shownIds.has(p.id) || shownIds.has(p.id))) pins.push(Object.assign({}, p));
+        if(at<0 && !shownIds.has(p.id)) pins.push(Object.assign({}, p));
         else if(at>=0 && before && String(before.text||'')!==String(p.text||'')) pins[at]=Object.assign({}, pins[at], {text:p.text||''});
       });
       rec=Object.assign({}, rec, {note, pins});
@@ -6007,6 +6006,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const baseline=snowLoadBase(k, scope) || null;
       const net=snowDiffFromBase(baseline, snowNotes[k]);
       if(!pendingNow && !(net.noteEdited || net.pinsEdited)) diff={noteEdited:false, note:'', pinsEdited:false, addedPins:[], removedIds:[], pinTexts:[]};
+      else if(!pendingNow && baseline){
+        diff=snowFoldIntent(snowNoteQueued[k], step);
+        if(baseline && String((snowNotes[k]&&snowNotes[k].deleted?'':(snowNotes[k]&&snowNotes[k].note))||'')===String(baseline.deleted?'':(baseline.note||''))){ diff.noteEdited=false; diff.note=''; }
+      }
       else if(!pendingNow){
         diff=net;
       }
