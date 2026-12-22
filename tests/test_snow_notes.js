@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowAssignPinIds, snowPinsKey};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowAssignPinIds, snowPinsKey, snowPinIdMap, snowRewritePinRefs};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -139,6 +139,11 @@ test('missing pin ids are derived from the pin itself, not its position', () => 
   ], ts: 1});
   assert.equal(migrated.pins[0].id.includes('private'), false);
   assert.match(html, /beforePins\[id\]/);
+  const oldId = 'pin-MP-01-0-0.2-0.5-private info-img/snowrecon/MP-01-near.jpg';
+  const map = api.snowPinIdMap('MP-01', [{id: oldId, slideIndex: 0, x: 0.2, y: 0.5, text: 'redacted', src: 'img/snowrecon/MP-01-near.jpg'}]);
+  const queued = api.snowRewritePinRefs({pinTexts: [{id: oldId, text: 'redacted'}], removedIds: [oldId], addedPins: []}, map);
+  assert.equal(queued.pinTexts[0].id.includes('private'), false);
+  assert.equal(queued.removedIds[0], queued.pinTexts[0].id);
 });
 
 test('reconnect flushes note writes after the applying flag is cleared', () => {
