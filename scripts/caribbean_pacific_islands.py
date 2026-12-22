@@ -56,7 +56,7 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    GONE, ListingHistory, gone, sitemap, text)
+                                    GONE, ListingHistory, alias_time, gone, sitemap, text)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -64,7 +64,7 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   GONE, ListingHistory, gone, sitemap, text)
+                                   GONE, ListingHistory, alias_time, gone, sitemap, text)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1546,8 +1546,7 @@ def reconcile_paradise(urls, cache, status):
         if listed.isdisjoint(group):
             continue
         # One crawl shares a timestamp. A confirmed withdrawal wins a tie.
-        latest = max(group, key=lambda u: (cache[u]["at"], cache[u].get("verified_ns", 0),
-                                           cache[u].get("why") in DETAIL_REMOVALS, u))
+        latest = max(group, key=lambda u: (alias_time(cache[u]), cache[u].get("why") in DETAIL_REMOVALS, u))
         withdrawn = cache[latest].get("why") in DETAIL_REMOVALS
         if withdrawn:
             status.setdefault("withdrawn_ids", set()).add(ref)
@@ -1558,6 +1557,10 @@ def reconcile_paradise(urls, cache, status):
         for u in group:
             if ("why" in cache[u]) != withdrawn:
                 local = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt")}
+                if not withdrawn:
+                    # Keep the start of this URL's negative status, never a live
+                    # withdrawal that could be revived by a miss on the new URL.
+                    local["withdrawn_since"] = alias_time(cache[u])
                 cache[u] = dict(local, source_id=ref, why="superseded", superseded_ns=time.time_ns())
                 superseded.add(u)
     if status["listed"] is not None:
@@ -1745,11 +1748,15 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None):
                 result.update(rest_id=ref, attempt=cache[u]["attempt"])
             else:
                 result["source_id"] = ref
-        cache[u] = result
         if key == "paradise-lc" and soup is not None:
-            cache[u]["verified_ns"] = verified_ns
+            result["verified_ns"] = verified_ns
             if isinstance(c, str):
-                cache[u]["source_id"] = fields["Property ID"]
+                result["source_id"] = fields["Property ID"]
+                previous = cache[u]
+                if (previous.get("source_id") == result["source_id"]
+                        and previous.get("why") in DETAIL_REMOVALS | {"superseded"}):
+                    result["withdrawn_since"] = alias_time(previous)
+        cache[u] = result
     if rep["blocked"]:
         status["listed"] = None  # partial refresh cannot establish that old listings disappeared
     # Capture direct misses before reconciliation filters pending occupants or

@@ -59,14 +59,14 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    gone, norm, ListingHistory, sitemap, text, title_without_sale_terms)
+                                    alias_time, gone, norm, ListingHistory, sitemap, text)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   gone, norm, ListingHistory, sitemap, text, title_without_sale_terms)
+                                   alias_time, gone, norm, ListingHistory, sitemap, text)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
@@ -567,11 +567,6 @@ def seeff_stored_ref(url, value):
     return None if ad and value == ad[1] else value
 
 
-def unavailable(status, title):
-    title = " ".join(title.split())
-    return gone((status,), (title,)) or SOLD.search(title_without_sale_terms(title))
-
-
 def seeff_page(soup, url, card=None, expected=(), final_url=None):
     body = soup.find("body")
     if not body or "single-property" not in (body.get("class") or []):
@@ -589,7 +584,7 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
     availability = str(offer.get("availability") or "").rsplit("/", 1)[-1] if isinstance(offer, dict) else ""
     if (availability in {"OutOfStock", "SoldOut", "Discontinued"}
             or (box and (box.select_one(".per-month") or re.search(r"(?:per\s+|/\s*)(?:month|week|night)", text(box), re.I)))
-            or unavailable(tags, title)):
+            or gone((tags,), (title,))):
         return "not for sale"
     # InStock applies to rentals too. Only the visible price distinguishes a monthly rate.
     visible = text(box.select_one("#originalpricevalue")) if box else ""
@@ -694,7 +689,7 @@ def pg_page(soup, url, card=None):
         return "not a listing"
     title = text(h1)
     badges = " ".join(text(li) for li in soup.select("li.badge"))
-    if unavailable(badges, title) or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I):
+    if gone((badges,), (title,)) or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I):
         return "not for sale"
     if tag.split(" - ", 1)[0] != "Property for Sale":
         return "unknown offer"
@@ -868,29 +863,29 @@ def reconcile_aliases(key, cache):
         if ref:
             aliases.setdefault(str(ref), []).append(url)
     preferred = {}
-    for urls in aliases.values():
+    for ref, urls in aliases.items():
         if len(urls) < 2:
             continue
         # Legacy entries have only a date. In one crawl a confirmed withdrawal wins,
         # then lastmod breaks ties between active details without relying on sitemap order.
-        latest = max(urls, key=lambda u: (cache[u].get("at", ""), cache[u].get("verified_ns", 0),
-                                          "why" in cache[u], cache[u].get("lm") or "", u))
-        evidence = {k: v for k, v in cache[latest].items() if k in ("why", "at", "verified_ns", "source_id")}
+        latest = max(urls, key=lambda u: (alias_time(cache[u]), "why" in cache[u], cache[u].get("lm") or "", u))
+        winner = cache[latest]
         for u in urls:
-            if "why" in evidence:
-                # Share the withdrawal, keeping sitemap changes and retry order local to each URL.
-                local = {k: v for k, v in cache[u].items() if k in ("lm", "attempt")}
-                cache[u] = {**evidence, **local}
+            local = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt", "verified_ns")}
+            if "why" in winner:
+                # Only the status is shared. No other URL has been fetched by this verification.
+                cache[u] = dict(local, why=winner["why"], withdrawn_since=alias_time(winner))
+                if key == "seeff":
+                    cache[u]["source_id"] = winner["source_id"]
             elif "why" in cache[u]:
-                # Keep the refresh schedule, but never revive a superseded withdrawal
-                # if the newer slug disappears. Pam Golding IDs are implicit in the URL.
-                cache[u] = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt")}
+                # A superseded status cannot revive if the new URL disappears.
+                cache[u] = dict(local, superseded_ref=ref, withdrawn_since=alias_time(cache[u]))
             else:
                 preferred[u] = latest
     return preferred
 
 
-def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
+def scrape(key, f, cache, limit, max_new, today, saved_ids=None, held_urls=()):
     """-> (candidates, removed URLs, report). Cache entries keep the last good detail and any failed attempt time."""
     _, _, name, urls_fn, page_fn = SOURCES[key]
     rep = Counter()
@@ -907,13 +902,14 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
     except (requests.RequestException, ValueError, TypeError, AttributeError, KeyError) as e:
         log(f"  {name}: listing index failed: {e.__class__.__name__}: {e}")
         return [], removed, {"blocked": f"{e.__class__.__name__}: {e}"}
-    # Seeff slugs carry no ID. When a sale vanishes from the filtered sitemap,
-    # recheck its own URL within the normal budget, including on rental-only maps.
+    # A held URL can disappear from the sitemap even when it never had a
+    # reference. Only revisit this portal's detail URLs, within the usual budget.
     rechecks = set()
-    if key == "seeff" and saved_ids:
+    if key in ("seeff", "pamgolding"):
+        pattern = SEEFF_AD if key == "seeff" else PG_AD
         indexed = {u for u, _, _ in listed}
-        for u in saved_ids:
-            if u not in indexed and SEEFF_AD.fullmatch(u) and due(cache.get(u), None, today):
+        for u in dict.fromkeys(held_urls):
+            if u not in indexed and pattern.fullmatch(u) and due(cache.get(u), None, today):
                 listed.append((u, None, None))
                 rechecks.add(u)
     if limit:
@@ -960,7 +956,7 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
                     rep["conflicting identity"] += 1
                     continue
             if soup is None:
-                if key == "seeff" and getattr(f, "final_url", u) != u:
+                if (key == "seeff" or u in rechecks) and getattr(f, "final_url", u) != u:
                     rep["conflicting identity"] += 1
                     continue
                 c = "gone (404)"
@@ -977,15 +973,21 @@ def scrape(key, f, cache, limit, max_new, today, saved_ids=None):
         if not isinstance(c, dict) and c not in REMOVALS and ("c" in cache[u] or c == "conflicting identity"):
             rep[c] += 1
             continue  # Retry the inconclusive refresh without losing the last good detail.
-        attempt = cache[u]["attempt"]
+        previous = cache[u]
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
         if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
-            cache[u].update(verified_ns=verified_ns, attempt=attempt)
+            cache[u].update(verified_ns=verified_ns, attempt=previous["attempt"])
         if key == "pamgolding" and soup is None:
             cache[u]["target"] = target
             dead_targets.add(target)
-        if key == "seeff" and soup is not None and isinstance(c, str) and c in REMOVALS:
-            cache[u]["source_id"] = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
+        if key in ("seeff", "pamgolding") and soup is not None and isinstance(c, str) and c in REMOVALS:
+            ref = ref_of(key, u)
+            if key == "seeff":
+                ref = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
+                cache[u]["source_id"] = ref
+            if "withdrawn_since" in previous and (key == "pamgolding" or
+                    str(ref) == str(previous.get("source_id") or previous.get("superseded_ref"))):
+                cache[u]["withdrawn_since"] = previous["withdrawn_since"]
     if dead_targets:
         # Multiple sitemap URLs can cache the same redirect destination. Don't
         # let a stale copy win alias selection or suppress a different live slug.
@@ -1162,7 +1164,7 @@ def main(argv=None):
                                    seeff_stored_ref if key == "seeff" else pg_stored_ref)
         got, gone, reports[key] = scrape(key, f, pages, args.limit,
                                          min(args.max_new, args.limit or args.max_new), today,
-                                         prior.ids if prior else None)
+                                         prior.ids if prior else None, prior.urls if prior else ())
         dead_urls, withdrawn = set(), set()
         for u in gone:
             if key in ("seeff", "pamgolding") and pages[u]["why"] == "gone (404)":

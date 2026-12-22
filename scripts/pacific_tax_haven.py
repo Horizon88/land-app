@@ -197,11 +197,12 @@ class ListingHistory:
     def __init__(self, path, country, rb, cache, key, stored_ref=None):
         store = shards.store_for(path)
         rows = store.load([country]) if store else shards.read_json(path, default=[])
-        self.saved, self.ids = {}, {}
+        self.saved, self.ids, self.urls = {}, {}, []
         for row in rows:
             url = row.get("u")
             if not url or (row.get("rb") or "").split("+")[0] != rb:
                 continue
+            self.urls.append(url)
             ref = row.get("source_id")
             if stored_ref:
                 ref = stored_ref(url, ref)
@@ -228,6 +229,11 @@ class ListingHistory:
         for ref in withdrawn:
             self.retired.pop(ref, None)
         return self.retired
+
+
+def alias_time(entry):
+    """Repeated checks of an unchanged withdrawal don't make it newer than a relisting."""
+    return tuple(entry.get("withdrawn_since", (entry.get("at", ""), entry.get("verified_ns", 0))))
 
 
 def detail_matches(soup, url, ref, expected, final_url=None):
@@ -309,11 +315,15 @@ NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|
                           r"alquiler|alquila|per month|monthly)\b|/\s*month", re.I)
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
 NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sale|withdrawn|to let|"
-                                r"sale pending|sale agreed|deposit taken|"
+                                r"sale pending|sale agreed|deposit taken|let agreed|"
                                 r"for rent|for lease|alquiler|se alquila|per month)\b|"
                                 r"/\s*month|^\W*rental\b", re.I)
 # These describe what a buyer receives. Keep independent status markers in the same title.
 SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
+# Check standalone labels before normalizing away delimiters. Keep descriptive
+# phrases like "reserved parking" and "leased solar panels".
+TITLE_LABEL = re.compile(r"(?:^|[:|\u2010-\u2015\u2212-])\s*(?:leased|pending|reserved|rented|"
+                         r"off[\s_\u2010-\u2015\u2212-]+market)\s*(?:$|[:|\u2010-\u2015\u2212-])", re.I)
 
 
 def title_without_sale_terms(title):
@@ -329,7 +339,8 @@ def for_sale(status=(), titles=()):
     """False for rentals and sold / under-contract listings. Status / type fields are matched broadly, titles
     only on explicit phrases; descriptions are never checked ('sold unfurnished' is fine there)."""
     return not (any(NOT_FOR_SALE.search(s or "") for s in status) or
-                any(NOT_FOR_SALE_TITLE.search(title_without_sale_terms(status_text(s))) for s in titles))
+                any(TITLE_LABEL.search(s or "") or NOT_FOR_SALE_TITLE.search(title_without_sale_terms(status_text(s)))
+                    for s in titles))
 
 
 # Additional explicit status labels used by the St. Lucia and Mauritius portals.
