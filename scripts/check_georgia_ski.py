@@ -502,6 +502,29 @@ class GeorgiaTest(unittest.TestCase):
         self.run_site(Site(feeds, details), code=2)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_cached_cards_count_for_placeholder_pins_but_not_transfer_failures(self):
+        # Four unpinned listings are within 2% at 200 checked cards, even if
+        # every other card is unchanged. Four failed downloads still abort.
+        for cached, failures, code in ((195, 0, 2), (195, 1, 2), (196, 0, None), (196, 4, 2)):
+            with self.subTest(cached=cached, failures=failures):
+                cards = [(url(i), "House", 100000) for i in range(cached + 4)]
+                held = [dict(u=u, rb=gs.COUNTRY, lp=str(price), cur="USD", lat=BATUMI[0], lon=BATUMI[1],
+                             coast_km=1, ski_km=None) for u, _, price in cards[4:]]
+                self.write(held)
+                before = self.path.read_bytes()
+                details = {u: detail(u, name, price, 0, 0) for u, name, price in cards[:4]}
+                site = Site({"houses": (cards, len(cards))}, details, fail=[url(i) for i in range(failures)])
+                with patch.multiple(gs, PATH=str(self.path), geplace_get=lambda u, deadline: site.get(u)), \
+                        patch.object(gs, "edit_listings") as edit:
+                    if code is None:
+                        gs.main()
+                    else:
+                        with self.assertRaises(SystemExit) as e: gs.main()
+                        self.assertEqual(e.exception.code, code)
+                    edit.assert_not_called()
+                self.assertEqual(self.path.read_bytes(), before)
+                self.assertEqual([u for u in site.calls if u in details], list(details))
+
     def test_paginates_to_advertised_count(self):
         feeds, details = self.standard()
         site = Site(feeds, details)
