@@ -9716,7 +9716,15 @@
   "rb": "src:redfin-us+region:Florida Keys+base+22+size+32+val+12",
   "coast_km": 0.14,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "view_deg": 325,
+  "view_near_km": 0.28,
+  "elev_m": 3,
+  "prom_m": 3,
+  "pano_deg": 0,
+  "relief_m": 8,
+  "view_v": 3,
+  "view_score": 66
  },
  {
   "cf": "USA",
@@ -9744,7 +9752,15 @@
   "rb": "src:redfin-us+region:Florida Keys+base+22+size+32+val+12",
   "coast_km": 0.36,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "view_deg": 270,
+  "view_near_km": 0.55,
+  "elev_m": 3,
+  "prom_m": 3,
+  "pano_deg": 0,
+  "relief_m": 11,
+  "view_v": 3,
+  "view_score": 35
  },
  {
   "cf": "Costa Rica",
@@ -11033,7 +11049,12 @@
   "coast_km": null,
   "ski_km": 28.31,
   "ski_r": "Cleary Summit",
-  "ski_lifts": 3
+  "ski_lifts": 3,
+  "cat_vert": 105,
+  "cat_vert3": 124,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 229 km",
+  "cat_score": 9
  },
  {
   "cf": "USA",
@@ -11061,7 +11082,12 @@
   "rb": "src:redfin-akmt+region:Willow-Talkeetna AK+base+22+size+32+val+12",
   "coast_km": null,
   "ski_km": null,
-  "ski_r": ""
+  "ski_r": "",
+  "cat_vert": 6,
+  "cat_vert3": 35,
+  "cat_ski": 0.0,
+  "cat_snow": "Denali / Alaska Range south \u00b7 75 km",
+  "cat_score": 5
  },
  {
   "cf": "USA",
