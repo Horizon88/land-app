@@ -275,7 +275,7 @@ def listings():
         manifest = store.manifest()
         if not manifest or not {"Japan", "USA"} <= manifest["countries"].keys():
             raise ValueError("incomplete SnowRecon shard manifest")
-        rows = store.read_parts(manifest)
+        rows = store.read_parts(manifest, want={"Japan", "USA"})
     result = {r["snowrecon_id"]: r for r in rows
               if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id")}
     if not result:
