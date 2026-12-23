@@ -2,10 +2,10 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 189410,
- "bytes": 192311825,
+ "total": 189411,
+ "bytes": 192313532,
  "tiers": {
-  "1": 174415,
+  "1": 174416,
   "2": 14995
  },
  "countries": {
@@ -194,11 +194,11 @@
    ]
   },
   "Brazil": {
-   "rows": 642,
-   "bytes": 490070,
+   "rows": 643,
+   "bytes": 491777,
    "tier": 1,
    "shards": [
-    "shards/brazil.23910167fdac383cdcb3744001433e7296c38543b30f0c51cb64fee3b12baf28.json"
+    "shards/brazil.bb0a2f2910ca165895ad4e80a447ea0637f577fe8985e266892fbd0efd957b9e.json"
    ]
   },
   "Indonesia": {
@@ -716,11 +716,11 @@
    "tier": 1
   },
   {
-   "path": "shards/brazil.23910167fdac383cdcb3744001433e7296c38543b30f0c51cb64fee3b12baf28.json",
+   "path": "shards/brazil.bb0a2f2910ca165895ad4e80a447ea0637f577fe8985e266892fbd0efd957b9e.json",
    "cf": "Brazil",
    "slug": "brazil",
-   "rows": 642,
-   "bytes": 490070,
+   "rows": 643,
+   "bytes": 491777,
    "tier": 1
   },
   {
