@@ -221,8 +221,8 @@ class GeorgiaTest(unittest.TestCase):
             duration = float("inf") if u in timeouts else latency
             advance(min(timeout, duration))
             page = site.get(u)
-            if timeout < duration: return "000", ""
-            return ("200", page) if page else ("503", "")
+            if timeout < duration: return "000", "", 28
+            return ("200", page, 0) if page else ("503", "", 0)
 
         with patch.multiple(gs, PATH=str(self.path), curl=curl), \
                 patch.object(gs.time, "monotonic", lambda: now), patch.object(gs.time, "sleep", advance), \
@@ -259,12 +259,12 @@ class GeorgiaTest(unittest.TestCase):
         self.write([{"u": url(77), "rb": gs.COUNTRY}])
         before = self.path.read_bytes()
         with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
-                patch.object(gs, "curl", side_effect=[("200", first), ("503", ""), ("503", "")]) as curl:
+                patch.object(gs, "curl", side_effect=[("200", first, 0), ("503", "", 0), ("503", "", 0)]) as curl:
             with self.assertRaises(SystemExit) as e: gs.main()
             self.assertEqual(e.exception.code, 2)
             self.assertEqual([c.args[0] for c in curl.call_args_list[1:]], [gs.SITE + "/en/houses?page=2"] * 2)
             self.assertEqual(self.path.read_bytes(), before)
-        with patch.object(gs.time, "sleep"), patch.object(gs, "curl", side_effect=[("503", ""), ("200", second)]):
+        with patch.object(gs.time, "sleep"), patch.object(gs, "curl", side_effect=[("503", "", 0), ("200", second, 0)]):
             self.assertEqual(gs.geplace_get(gs.SITE + "/en/houses?page=2", gs.time.monotonic() + 60), second)
 
     def test_search_404_reports_status_and_page_url(self):
@@ -272,7 +272,7 @@ class GeorgiaTest(unittest.TestCase):
         first = search("houses", feeds["houses"][0][:24], 31)
         before = self.path.read_bytes()
         with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
-                patch.object(gs, "curl", side_effect=[("200", first), ("404", "")]), \
+                patch.object(gs, "curl", side_effect=[("200", first, 0), ("404", "", 0)]), \
                 patch("sys.stderr", new_callable=io.StringIO) as log:
             with self.assertRaises(SystemExit) as e: gs.main()
         self.assertEqual(e.exception.code, 2)
@@ -416,6 +416,44 @@ class GeorgiaTest(unittest.TestCase):
                         self.assertEqual(e.exception.code, 2)
                     self.assertEqual([c.args[0] for c in get.call_args_list],
                                      [gs.SITE + "/en/houses", gs.SITE + "/en/houses?page=2"])
+                    edit.assert_not_called()
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_page_two_transfer_failure_near_deadline(self):
+        feeds, _ = self.standard()
+        first = search("houses", feeds["houses"][0][:24], 31)
+        self.write([dict(u=url(0), rb=gs.COUNTRY, lp="100000", cur="USD")])
+        before = self.path.read_bytes()
+        for exit_code, status, success in ((18, "503", False), (18, "200", False),
+                                           (28, "503", False), (28, "000", True),
+                                           (None, "000", True)):
+            with self.subTest(exit_code=exit_code, status=status):
+                now = 0
+                def advance(seconds):
+                    nonlocal now
+                    now += seconds
+                def transfer(cmd, timeout, **kwargs):
+                    if cmd[-1] == gs.SITE + "/en/houses":
+                        return gs.subprocess.CompletedProcess(cmd, 0, first + "\n200")
+                    self.assertEqual(cmd[-1], gs.SITE + "/en/houses?page=2")
+                    self.assertEqual(timeout, 3)
+                    advance(timeout)  # half a second remains in the crawl
+                    if exit_code is None:
+                        raise gs.subprocess.TimeoutExpired(cmd, timeout)
+                    return gs.subprocess.CompletedProcess(cmd, exit_code, "partial\n" + status)
+
+                with patch.object(gs, "PATH", str(self.path)), patch.object(gs.subprocess, "run", transfer), \
+                        patch.object(gs.time, "monotonic", lambda: now), patch.object(gs.time, "sleep", advance), \
+                        patch.object(gs, "edit_listings") as edit, patch("sys.stderr", new_callable=io.StringIO) as log:
+                    if success:
+                        gs.run(deadline=5.5, limit=None)
+                        self.assertIn("1 unchanged", log.getvalue())
+                        self.assertIn("crawl budget spent", log.getvalue())
+                    else:
+                        with self.assertRaises(SystemExit) as e: gs.run(deadline=5.5, limit=None)
+                        self.assertEqual(e.exception.code, 2)
+                        self.assertNotIn("crawl budget spent", log.getvalue())
+                        self.assertIn(f"curl exit {exit_code} (HTTP {status})", log.getvalue())
                     edit.assert_not_called()
                 self.assertEqual(self.path.read_bytes(), before)
 
@@ -613,7 +651,7 @@ class GeorgiaTest(unittest.TestCase):
         feeds, details = self.standard(20)
         for status, body in (("403", ""), ("429", ""), ("503", "/cdn-cgi/challenge-platform/")):
             before = self.path.read_bytes()
-            replies = [("200", search("houses", *feeds["houses"])), (status, body)]
+            replies = [("200", search("houses", *feeds["houses"]), 0), (status, body, 0)]
             with patch.object(gs, "PATH", str(self.path)), patch.object(gs.time, "sleep"), \
                     patch.object(gs, "curl", side_effect=replies) as curl:
                 with self.assertRaises(SystemExit) as e: gs.main()

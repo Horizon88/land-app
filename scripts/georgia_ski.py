@@ -68,6 +68,7 @@ PAGE_SIZE = 24
 DEFAULT_MINUTES = 2.5  # leave 30 seconds of headroom in the hourly runner
 REQUEST_TIMEOUT = 10
 CONNECT_TIMEOUT = 4
+CURL_TIMEOUT = 28  # CURLE_OPERATION_TIMEDOUT
 SKI = "src:georgia-ski"         # rows near a lift (the Georgia ski hunt keys on this prefix)
 COUNTRY = "src:georgia-geplace"  # every other geplace house / plot in Georgia
 # (name, lat, lon, radius km) for rg on rows away from the lifts; the first match wins.
@@ -104,9 +105,9 @@ def curl(url, timeout=REQUEST_TIMEOUT):
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired:
-        return "000", ""
+        return "000", "", None  # Python stopped curl before it returned an exit code.
     body, _, status = p.stdout.rpartition("\n")
-    return (status if p.returncode == 0 or status in ("403", "429") else "000"), body
+    return status, body, p.returncode
 
 def canon(u):
     """A geplace URL on the current host (rows and cards from geplace.com map to the same listing)."""
@@ -156,19 +157,28 @@ def geplace_get(url, deadline):
             if attempt: return None  # an earlier request failed and cannot be retried
             raise BudgetSpent
         time.sleep(delay)
-        left = deadline - time.monotonic()
+        started = time.monotonic()
+        left = deadline - started
         if left < 1:
             if attempt: return None
             raise BudgetSpent
-        status, body = curl(url, timeout=min(REQUEST_TIMEOUT, int(left)))
+        timeout = min(REQUEST_TIMEOUT, int(left))
+        status, body, exit_code = curl(url, timeout=timeout)
         if status in ("403", "429"): raise Blocked(f"{status} on {url}")
         if "cf-chl-" in body or "/cdn-cgi/challenge-platform/" in body:
             raise Blocked(f"{status} Cloudflare challenge on {url}")
-        if status == "200" and "application/ld+json" in body: return body
-        if status == "404": return ""
-        reason = {"000": "transfer failed or timed out", "200": "missing JSON-LD"}.get(status, f"HTTP {status}")
+        if exit_code is None:
+            reason = "request timed out"
+        elif exit_code:
+            reason = f"curl exit {exit_code} (HTTP {status})"
+        elif status == "200" and "application/ld+json" in body: return body
+        elif status == "404": return ""
+        else:
+            reason = "missing JSON-LD" if status == "200" else f"HTTP {status}"
         print(f"  geplace: {url}: {reason} (attempt {attempt + 1})", file=sys.stderr)
-        if status == "000" and left < REQUEST_TIMEOUT and time.monotonic() + 1 >= deadline:
+        # A shorter connection timeout or a known HTTP error is still a failed request.
+        if (exit_code in (None, CURL_TIMEOUT) and status in ("000", "200")
+                and timeout < REQUEST_TIMEOUT and time.monotonic() >= started + timeout):
             if attempt: return None  # a retry timeout cannot erase the earlier failure
             raise BudgetSpent
     return None
