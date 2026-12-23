@@ -1293,6 +1293,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     else if(waiting.length) setSyncStatus('Reading '+waiting.join(', ')+'…');
     else if(window.SnowReconMap?.getSyncError()) setSyncStatus(SnowReconMap.getSyncError(),'#ff8080');
     else if(dealConflict) setSyncStatus('Deal changed on another device. Kept the room version of conflicting fields.','#ffb86c');
+    else if(snowNotesConnecting) setSyncStatus('Connected to room “'+(snowNoteRoom||'')+'”. Reading plot notes…','var(--txt-dim)');
+    else if(syncRef && !snowNotesReady) setSyncStatus('Connected to room “'+(snowNoteRoom||'')+'”. Plot notes could not be read. Note writes are paused. Disconnect to stop sync.','#ff8080');
     else setSyncStatus('Connected ✓ — deals, archives and picks sync.','#7ce38b');
   }
   function canEditBook(kind){
@@ -4209,6 +4211,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     document.getElementById('syncRoom').value = (syncRef && snowNoteRoom) || localStorage.getItem('fb_room')||'';
     document.getElementById('syncPartner').value = approverB();
     if(typeof firebase==='undefined') setSyncStatus('Note: Firebase didn’t load in this browser — sync can’t run here.','#ffb86c');
+    else if(syncRef && snowNotesConnecting) setSyncStatus('Connected to room “'+(snowNoteRoom||'')+'”. Reading plot notes…','var(--txt-dim)');
     else if(syncRef && !snowNotesReady) setSyncStatus('Connected to room “'+(snowNoteRoom||'')+'”. Plot notes could not be read. Note writes are paused. Disconnect to stop sync.','#ff8080');
     else if(syncRef) showBookStatus();
     else if(window.SnowReconMap && SnowReconMap.getSyncError()) setSyncStatus(SnowReconMap.getSyncError(),'#ff8080');
@@ -5849,14 +5852,17 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!staged || staged.tab!==tab || staged.scope!==scope || !(staged.rev<=rev)) return false;
     if(saved){
       const mine=key=>raw.owners ? raw.owners[key]===tab : !raw.tab || raw.tab===tab;
+      raw.sent=raw.sent&&typeof raw.sent==='object'?raw.sent:{};
       if(staged.note && mine('note')){
         raw.note='';
         if(raw.owners) delete raw.owners.note;
+        raw.sent.note=scope;
       }
       const pins=new Set(staged.pins);
       raw.pins=(raw.pins||[]).filter(pin=>{
         if(!pins.has(pin.id) || !mine(pin.id)) return true;
         if(raw.owners) delete raw.owners[pin.id];
+        raw.sent[pin.id]=scope;
         return false;
       });
     }
@@ -5979,14 +5985,34 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     Object.keys(snowNotes).forEach(id=>{
       const live=snowNotes[id], raw=drafts[id];
       if(!live) return;
-      // A newer draft from another tab stays. Only this editor's revision can replace it.
-      if(raw && (raw.ts||0)>(live.ts||0)) return;
       const owners=Object.assign({}, raw && raw.owners);
-      if(!live.deleted){
-        if(live.note && !owners.note) owners.note=tab;
-        (live.pins||[]).forEach(pin=>{ if(pin && pin.id && !owners[pin.id]) owners[pin.id]=tab; });
+      const sent=raw && raw.sent && typeof raw.sent==='object' ? raw.sent : {};
+      const unsaved=!snowSaveOk;
+      if(!raw){
+        if(live.tab && live.tab!==tab) return;
+        if(live.note) owners.note=tab;
+        (live.pins||[]).forEach(pin=>{ if(pin && pin.id) owners[pin.id]=tab; });
+        drafts[id]={id, u:live.u||'', note:live.deleted?'':(live.note||''), pins:live.deleted?[]:(live.pins||[]), ts:live.ts||0, deleted:!!live.deleted, owners, tab};
+        return;
       }
-      drafts[id]=Object.assign({}, raw||{}, {note:live.deleted?'':(live.note||''), pins:live.deleted?[]:(live.pins||[]), ts:live.ts||(raw&&raw.ts)||0, deleted:!!live.deleted, owners, tab});
+      const pins=(raw.pins||[]).slice();
+      if(unsaved || (raw.ts||0)>(live.ts||0)){
+        (live.pins||[]).forEach(pin=>{
+          if(!pin || !pin.id || sent[pin.id]) return;
+          if(owners[pin.id] && owners[pin.id]!==tab) return;
+          if(!unsaved && owners[pin.id]!==tab) return;
+          if(pins.some(p=>p && p.id===pin.id)) return;
+          pins.push(pin);
+          owners[pin.id]=tab;
+        });
+      }
+      let note=raw.note||'';
+      if(unsaved && (live.ts||0)>=(raw.ts||0) && !sent.note){
+        note=live.deleted?'':(live.note||'');
+        if(note) owners.note=tab;
+      }
+      if(sent.note && owners.note!==tab) note='';
+      drafts[id]=Object.assign({}, raw, {id, u:raw.u||live.u||'', note, pins:pins.filter(pin=>pin && !sent[pin.id]), owners, tab, sent});
     });
     const transfers={};
     for(const [id, raw] of Object.entries(drafts)){
@@ -6639,6 +6665,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       });
       writes=merged.writes.filter(w=>w && !stale[w.id] && (!w.tab || w.tab===snowTabId() || snowNoteQueued[w.id]));
       snowNotesReady=true; snowNotesConnecting=false;
+      if(document.getElementById('syncBg')?.classList.contains('show') && syncRef) showBookStatus();
       snowLegacyRoomDb=snowNoteDb;
       snowBaseDb=snowNoteDb; snowBaseRoom=snowNoteRoom;
       try{ localStorage.setItem('snow_notes_db', snowNoteDb); localStorage.setItem('snow_notes_base_scope', JSON.stringify({db:snowBaseDb, room:snowBaseRoom})); }catch(e){}
@@ -6729,7 +6756,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         else { snowPinFocus=null; snowPinEdit=null; const host=document.getElementById('snowPinDraft'); if(host) host.replaceChildren(); }
       }
     }
-    if(snowMode && !(document.activeElement && (document.activeElement.id==='snowNote' || document.activeElement.id==='snowPinText' || document.activeElement.id==='snowPinSave'))){
+    if(snowMode && snowView==='slides' && !(document.activeElement && (document.activeElement.id==='snowNote' || document.activeElement.id==='snowPinText' || document.activeElement.id==='snowPinSave'))){
       const pinText=document.getElementById('snowPinText');
       const keep=pinText && snowPinEdit && snowPinEdit.dirty ? pinText.value : null;
       drawTriage();

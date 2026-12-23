@@ -479,5 +479,5 @@ test('a transfer only retires its own fields once its room revision is covered',
   assert.deepEqual(drafts, original);
   assert.equal(api.snowFinishTransfer(drafts, 'plot', 'one', 'A', 5), true);
   assert.deepEqual(drafts.plot, {note:'shared', pins:[{id:'other'}],
-    owners:{note:'two', other:'two'}, staged:{two:peer}});
+    owners:{note:'two', other:'two'}, staged:{two:peer}, sent:{p:'A'}});
 });

@@ -852,6 +852,105 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     assert.equal(panel.room, 'B');
     assert.match(panel.status, /room “B”/);
   });
+  await t.test('a second room receives only the pin this tab added', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(one, 'A-note');
+    await addPin(two, 'B-pin');
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}, B:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    await two.evaled(`__fake.data={rooms:{A:{snowNotes:{}}, B:{snowNotes:{}}}};`);
+    await connect(two, 'B');
+    const payload=await two.evaled(`(()=>{
+      const writes=(__fake.writes||[]).filter(w=>String(w.path).includes('rooms/B/snowNotes')).map(w=>w.body);
+      return {writes, saved:__fake.data.rooms?.B?.snowNotes?.[${JSON.stringify(KEY)}]||null};
+    })()`);
+    assert.equal(payload.saved && payload.saved.note || '', '');
+    assert.deepEqual((payload.saved && payload.saved.pins || []).map(p=>p.text), ['B-pin']);
+    assert.ok(payload.writes.every(body=>!body || body.note!=='A-note'), JSON.stringify(payload.writes));
+  });
+  await t.test('first Sync publishes a note that never reached disk', async t=>{
+    const tab=await openTab(true);
+    t.after(()=>closeTab(tab));
+    await tab.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name){
+        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
+        return set.apply(this, arguments);
+      };
+      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
+    }`);
+    await paste(tab, 'only in memory');
+    await tab.evaled(`window.__snowRestore()`);
+    assert.deepEqual(fields(await copy(tab)), ['only in memory', []]);
+    await tab.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(tab);
+    await checkUpload(tab, 'A', ['only in memory', []]);
+  });
+  await t.test('first Sync keeps a recoverable pin when a peer saved newer text', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(one, 'baseline');
+    await one.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name){
+        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
+        return set.apply(this, arguments);
+      };
+      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
+    }`);
+    await addPin(one, 'recoverable pin');
+    await one.evaled(`window.__snowRestore()`);
+    await paste(two, 'peer text');
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one);
+    const saved=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.deepEqual((saved && saved.pins || []).map(p=>p.text), ['recoverable pin']);
+  });
+  await t.test('a slide note update leaves an open map pin draft', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await two.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one);
+    await connect(two);
+    await one.evaled(`document.getElementById('snowViewMap').click()`);
+    await one.evaled(`document.getElementById('snowFullMap').click()`);
+    await one.evaled(`document.getElementById('snowPinBtn').click()`);
+    await one.evaled(`(()=>{
+      const map=document.getElementById('snowMap');
+      const rect=map.getBoundingClientRect();
+      map.dispatchEvent(new MouseEvent('click', {bubbles:true, clientX:rect.left+rect.width/2, clientY:rect.top+rect.height/2}));
+    })()`);
+    await new Promise(r=>setTimeout(r, 400));
+    await one.evaled(`{ const input=document.querySelector('.snow-pin-input'); if(!input) throw new Error('pin editor missing'); input.value='draft label'; input.dispatchEvent(new Event('input')); }`);
+    await two.evaled(`document.getElementById('triSkip').click()`);
+    await ready(two);
+    await paste(two, 'other plot');
+    await new Promise(r=>setTimeout(r, 500));
+    const draft=await one.evaled(`({full:!!document.querySelector('.snow-stage.full'), label:document.querySelector('.snow-pin-input')?.value||''})`);
+    assert.equal(draft.full, true);
+    assert.equal(draft.label, 'draft label');
+  });
+  await t.test('the Sync panel distinguishes a notes read that is still loading', async t=>{
+    const tab=await openTab(true);
+    t.after(()=>closeTab(tab));
+    await tab.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}}; __fake.holds['rooms/A/snowNotes']=true;`);
+    await tab.evaled(`{ document.getElementById('syncChip').click(); document.getElementById('syncConfig').value=JSON.stringify({databaseURL:'https://x.example', projectId:'https://x.example'}); document.getElementById('syncRoom').value='A'; document.getElementById('syncConnect').click(); }`);
+    await new Promise(r=>setTimeout(r, 900));
+    await tab.evaled(`document.getElementById('syncChip').click()`);
+    const loading=await tab.evaled(`document.getElementById('syncStatusLine').textContent`);
+    assert.match(loading, /Reading plot notes/);
+    assert.doesNotMatch(loading, /could not be read/);
+    await tab.evaled(`__release('rooms/A/snowNotes')`);
+    await new Promise(r=>setTimeout(r, 500));
+    const done=await tab.evaled(`document.getElementById('syncStatusLine').textContent`);
+    assert.doesNotMatch(done, /could not be read/);
+    assert.doesNotMatch(done, /Reading plot notes/);
+  });
 }));
 
 test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 480000}, async t => withBrowser(t, async ({openTab, connect, paste, typeChars, addPin, noteState}) => {
