@@ -246,6 +246,7 @@ function syncUI(storage) {
             on(event, cb) { listeners.set(key, cb); },
             off() { listeners.delete(key); },
             child: id => app.database().ref(key+'/'+id),
+            get parent() { return app.database().ref(key.slice(0,key.lastIndexOf('/'))); },
             set: async value => {
               if (!sandbox.rejectWrites) server.set(key, structuredClone(value));
               values.push(structuredClone(value));
@@ -258,6 +259,26 @@ function syncUI(storage) {
               if (sandbox.rejectWrites) throw Error('offline');
             },
             transaction: async update => {
+              // The fixture stores individual records. Expose their common
+              // room as one snapshot for conditional updates across books.
+              if (/^rooms\/[^/]+$/.test(key)) {
+                const room = {};
+                for (const [path,record] of server) {
+                  if (!path.startsWith(key+'/')) continue;
+                  const [, , kind, id] = path.split('/');
+                  (room[kind] ??= {})[id] = structuredClone(record);
+                }
+                const value = update(room);
+                if (value === undefined) return {committed:false, snapshot:{val:()=>room}};
+                if (sandbox.rejectWrites) throw Error('offline');
+                for (const path of server.keys()) if (path.startsWith(key+'/')) server.delete(path);
+                for (const [kind,records] of Object.entries(value))
+                  for (const [id,record] of Object.entries(records))
+                    server.set(key+'/'+kind+'/'+id, structuredClone(record));
+                writes.push([options.databaseURL, key]);
+                if (sandbox.afterCommit) await sandbox.afterCommit(key);
+                return {committed:true, snapshot:{val:()=>value}};
+              }
               const current = server.get(key) ?? null;
               const value = update(current);
               if (value === undefined) return {committed:false, snapshot:{val:()=>current}};
@@ -293,7 +314,7 @@ function syncUI(storage) {
     section("  document.getElementById('exportBtn').onclick", '  // ---- photo lightbox'),
     'let snowTab="japan", snowIdx=0, snowHist=[], snowList, tphoto, tbad;',
     section('  function snowMark(', '  function closeTriage()'),
-    section('  function loadWatch()', '  let watchlist = loadWatch();') + '  let watchlist = loadWatch();',
+    section('  function loadWatch()', '  // ---- deal tracking'),
     section('  function ensureDeal(', '  // approver B name'),
     section('  let syncRef =', '  let watchRows='),
     section('  const SL_KEY =', '  // promote modal'),
@@ -1348,6 +1369,121 @@ for (const delivered of [true,false]) {
     assert.equal(c.sandbox.snowMark(row), 'pass');
   });
 }
+
+function holdReceipt(c, path) {
+  let release;
+  const held = new Promise(resolve => {release = resolve;});
+  c.sandbox.afterCommit = k => k === path ? held : undefined;
+  return release;
+}
+
+for (const timing of ['lost receipt', 'peer Pass delivered', 'peer Pass undelivered']) {
+  test('Back after archive deletion with '+timing, async () => {
+    const storage = memoryStorage(), {c,row,key,path} = archiveRoom(storage);
+    const picks = 'rooms/A/picks', kept = {u:row.u, tags:['triage-keep'], ts:1};
+    c.connect(db,'A');
+    await tick();
+    c.snapshot(picks, {[key]:kept});
+    c.sandbox.snowApplyPass(row);
+    await tick();
+    const peer = {...c.server.get(path+'/'+key), reason:'newer', ts:Date.now()+1};
+    const release = holdReceipt(c, path+'/'+key);
+    c.sandbox.snowBack();
+    await tick();
+    assert.equal(c.server.has(path+'/'+key), false);
+    assert.equal(c.server.has(picks+'/'+key), false);
+    if (timing === 'lost receipt') {
+      const unrelated = 'rooms/A/deals/'+key;
+      c.server.set(unrelated, {u:row.u, notes:'untouched'});
+      const next = archiveRoom(storage).c;
+      for (const [k,v] of c.server) next.server.set(k,v);
+      readServer(next);
+      next.connect(db,'A');
+      await tick();
+      assert.equal(next.server.has(path+'/'+key), false);
+      assert.deepEqual(next.server.get(picks+'/'+key), kept);
+      assert.equal(next.sandbox.snowMark(row), 'keep');
+      assert.deepEqual(next.server.get(unrelated), c.server.get(unrelated));
+    } else {
+      if (timing === 'peer Pass delivered') c.snapshot(path, {[key]:peer});
+      else c.server.set(path+'/'+key, peer);
+      release();
+      await tick();
+      assert.deepEqual(c.server.get(path+'/'+key), peer);
+      assert.equal(c.server.has(picks+'/'+key), false);
+      assert.equal(c.sandbox.snowMark(row), 'pass');
+    }
+  });
+}
+
+test('the first note survives a delayed watch creation receipt', async () => {
+  const {c,row,key} = archiveRoom(), path = 'rooms/A/deals/'+key;
+  c.connect(db,'A');
+  await tick();
+  const release = holdReceipt(c, path);
+  c.sandbox.toggleWatch(row);
+  await tick();
+  assert.equal(c.server.get(path).notes, '');
+  c.sandbox.setDealNotes(row.u,'follow up');
+  release();
+  await tick();
+  assert.equal(c.server.get(path).notes, 'follow up');
+  assert.equal(c.books()[0][row.u].notes, 'follow up');
+  assert.doesNotMatch(c.sandbox.status, /changed on another device/i);
+});
+
+test('typing across the create receipt preserves peer offers and the latest note', async () => {
+  const {c,row,key} = archiveRoom(), path = 'rooms/A/deals/'+key;
+  c.connect(db,'A');
+  await tick();
+  const release = holdReceipt(c, path);
+  c.sandbox.toggleWatch(row);
+  await tick();
+  c.sandbox.setDealNotes(row.u,'f');
+  c.sandbox.setDealNotes(row.u,'follow');
+  const peer = {...c.server.get(path), offers:[{amount:42}]};
+  c.server.set(path, peer);
+  const finish = holdReceipt(c, path);
+  release();
+  await tick();
+  c.sandbox.setDealNotes(row.u,'follow up');
+  finish();
+  await tick();
+  assert.deepEqual(c.server.get(path), {...peer, notes:'follow up'});
+  assert.equal(c.books()[0][row.u].notes, 'follow up');
+});
+
+test('a queued first note respects a peer deletion before the create receipt', async () => {
+  const {c,row,key} = archiveRoom(), path = 'rooms/A/deals/'+key;
+  c.connect(db,'A');
+  await tick();
+  const release = holdReceipt(c, path);
+  c.sandbox.toggleWatch(row);
+  await tick();
+  c.sandbox.setDealNotes(row.u,'follow up');
+  c.server.delete(path);
+  release();
+  await tick();
+  assert.equal(c.server.has(path), false);
+  assert.equal(c.books()[0][row.u], undefined);
+});
+
+test('an offline watch and its first note retry together after reload', async () => {
+  const storage = memoryStorage(), {c,row,key} = archiveRoom(storage);
+  c.connect(db,'A');
+  await tick();
+  c.sandbox.rejectWrites = true;
+  c.sandbox.toggleWatch(row);
+  c.sandbox.setDealNotes(row.u,'follow up');
+  await tick();
+  const next = archiveRoom(storage).c;
+  next.connect(db,'A');
+  await tick();
+  const deal = next.server.get('rooms/A/deals/'+key);
+  assert.equal(deal.status, 'watching');
+  assert.equal(deal.notes, 'follow up');
+  assert.equal(next.books()[0][row.u].notes, 'follow up');
+});
 
 test('the last pick removal reveals an already received Pass', async () => {
   const {c,row,key,path} = archiveRoom();

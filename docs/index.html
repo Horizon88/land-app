@@ -1305,6 +1305,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     } catch(e){ setSyncStatus('Could not save pending Sync edits on this device.','#ff8080'); }
   }
   function dealChanges(u, value, fields, current, previous){
+    // Before the first listener snapshot, edits are relative to the watch
+    // being created. Keep its original values across successive keystrokes.
+    const creation = previous?.create ? previous : previous?.creation;
+    current ??= creation?.value;
     if(!current) return {u, value, create:true};
     const patch = previous?.bases ? previous.value : {};
     const bases = previous?.bases || {};
@@ -1316,13 +1320,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       else if(bookWrites.has(previous.token)) bases[field].push(patch[field]);
       patch[field] = structuredClone(after);
     }
-    return {u, value:patch, bases};
+    return {u, value:patch, bases, creation};
   }
   // Merge only fields edited here. A retry must neither recreate a
   // deleted deal nor replace a peer's changes to the same field.
   function mergeDeal(current, edit){
     if(edit.create) return current ? undefined : edit.value;
-    if(!current) return;
+    if(!current) return edit.creation && {...edit.creation.value, ...edit.value};
     const next = {...current};
     let changed = false;
     for(const [field, value] of Object.entries(edit.value)){
@@ -1335,7 +1339,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(changed) return next;
   }
   async function sendBookEdit(ref, key, k, edit){
-    if(bookWrites.has(edit.token)) return;
+    if(bookWrites.has(edit.token) || bookWrites.has(edit.creation?.token)) return;
     bookWrites.add(edit.token);
     try {
       const child = ref.child(k);
@@ -1353,12 +1357,21 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       } else if(edit.value === null) await child.remove();
       else await child.set(edit.value);
       const edits = pendingBook(key);
+      // The create receipt releases the latest queued patch. From here on
+      // a missing deal is a deletion and must not be recreated on retry.
+      if(edits[k]?.creation?.token === edit.token){
+        delete edits[k].creation;
+        savePendingBook(key, edits);
+        if(ref === syncRef && roomDeals[k] === original) roomDeals[k] = deal;
+        if(syncRef && key === bookKey('sync_pending_v1:deals')) sendBookEdit(syncRef, key, k, edits[k]);
+        return;
+      }
       if(edits[k]?.token === edit.token){
         delete edits[k];
         savePendingBook(key, edits);
         if(deal !== undefined && ref === syncRef){
           // A newer listener snapshot takes precedence over a late receipt.
-          if(roomDeals[k] === original) roomDeals[k] = deal;
+          if(sameRecord(roomDeals[k], original)) roomDeals[k] = deal;
           const current = roomDeals[k];
           if(current) watchlist[current.u] = structuredClone(current);
           else delete watchlist[edit.u];
@@ -5034,19 +5047,38 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         const expected = undo ? after : before, value = undo ? before : after;
         const ref = kind === 'picks' ? pickRef : archRef;
         const room = kind === 'picks' ? roomPicks : roomArchives;
+        const guard = undo && d.reverted ? d.changes[0] : null;
+        const other = kind === 'picks' ? roomArchives : roomPicks;
         let result;
         try {
-          result = await ref.child(k).transaction(current =>
-            sameRecord(current, expected) ? value : undefined, undefined, false);
+          if(guard){
+            // Restoring the opposite record is conditional on BOTH books.
+            // A peer may have replaced the first record since its receipt.
+            result = await ref.parent.transaction(current => {
+              if(!sameRecord(current?.[guard.kind]?.[k], guard.before) ||
+                 !sameRecord(current?.[kind]?.[k], expected)) return;
+              return {...current, [kind]:{...current?.[kind], [k]:value}};
+            }, undefined, false);
+          } else {
+            result = await ref.child(k).transaction(current =>
+              sameRecord(current, expected) ? value : undefined, undefined, false);
+          }
         } catch(e){
-          if(!/permission.denied/i.test(e.code || e.message)) throw e;
+          // Keep a partially undone decision queued if room access fails.
+          if(guard || !/permission.denied/i.test(e.code || e.message)) throw e;
         }
-        const actual = result ? result.snapshot.val() ?? null : room[k] ?? null;
+        const snapshot = result?.snapshot.val();
+        const actual = result ? (guard ? snapshot?.[kind]?.[k] : snapshot) ?? null : room[k] ?? null;
         const active = gen === syncGeneration;
         if(active){
           // A listener may already have delivered a still newer value.
           const current = kind === 'picks' ? roomPicks : roomArchives;
           if(current === room || sameRecord(current[k], expected)) current[k] = actual;
+          if(guard && result){
+            const guarded = kind === 'picks' ? roomArchives : roomPicks;
+            if(guarded === other || sameRecord(guarded[k], guard.before))
+              guarded[k] = snapshot?.[guard.kind]?.[k] ?? null;
+          }
         } else {
           // Record the receipt in its originating room, even if disconnected.
           // A rejoined client may already have asked to undo this operation.
@@ -5055,7 +5087,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
              (pending.reverted || 0) !== d.reverted) return;
           d.undo ||= pending.undo;
         }
-        if(result?.committed || (result && value != null && sameRecord(actual, value))){
+        // An undo deletion may already have committed before a reload.
+        // Forward deletions still need a receipt to claim them for Back.
+        if(result?.committed || (result && (undo || value != null) && sameRecord(actual, value))){
           if(undo) d.reverted++;
           else d.done++;
         } else if(!undo && result && value === null && actual === null){
