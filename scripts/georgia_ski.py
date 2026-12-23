@@ -98,6 +98,18 @@ def nearest_resort(lat, lon):
     r = min(RESORTS, key=lambda s: km(lat, lon, s["lat"], s["lon"]))
     return r, km(lat, lon, r["lat"], r["lon"])
 
+def timeout_status(headers, fallback="000"):
+    # With -L the last header block may still be an intermediate response.
+    # Keep final errors even when curl stalls partway through their body.
+    parts = re.split(r"^HTTP/[\d.]+ (\d{3})\b", headers, flags=re.MULTILINE)
+    status = parts[-2] if len(parts) > 1 else fallback
+    last = parts[-1]
+    if status.startswith("1"):
+        return "000"
+    if status.startswith("3") and re.search(r"(?im)^location:[ \t]*\S", last) and re.search(r"\n\r?\n", last):
+        return "000"
+    return status
+
 def curl(url, timeout=REQUEST_TIMEOUT):
     cmd = ["curl", "-q", "-s", "-L", "--connect-timeout", str(min(CONNECT_TIMEOUT, timeout)),
            "-m", str(timeout), "-A", UA, "-H", "Accept-Language: en-US,en;q=0.9",
@@ -107,9 +119,10 @@ def curl(url, timeout=REQUEST_TIMEOUT):
     except subprocess.TimeoutExpired as exc:
         # The watchdog can kill curl before -w runs. -D streams headers as they
         # arrive, including redirects. TimeoutExpired holds captured bytes.
-        statuses = re.findall(rb"^HTTP/[\d.]+ (\d{3})\b", exc.stderr or b"", re.MULTILINE)
-        return statuses[-1].decode() if statuses else "000", "", None
+        return timeout_status((exc.stderr or b"").decode("latin-1")), "", None
     body, _, status = p.stdout.rpartition("\n")
+    if p.returncode == CURL_TIMEOUT:
+        status = timeout_status(p.stderr or "", status)
     return status, body, p.returncode
 
 def canon(u):

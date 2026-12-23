@@ -460,6 +460,19 @@ class GeorgiaTest(unittest.TestCase):
                     edit.assert_not_called()
                 self.assertEqual(self.path.read_bytes(), before)
 
+    def test_curl_timeout_uses_only_the_final_response(self):
+        redirect = "HTTP/1.1 302 Found\r\nlocation: /next\r\n\r\n"
+        hints = "HTTP/2 103\r\n\r\n"
+        for headers, reported, expected in (
+                (redirect, "302", "000"),
+                (hints, "103", "000"),
+                (redirect + hints + "HTTP/2 503\r\n\r\n", "503", "503"),
+                (redirect + "HTTP/2 302\r\n\r\n", "302", "302"),
+                (redirect.rstrip(), "302", "302")):
+            with self.subTest(headers=headers), patch.object(gs.subprocess, "run") as run:
+                run.return_value = gs.subprocess.CompletedProcess([], 28, "\n" + reported, headers)
+                self.assertEqual(gs.curl(url(1)), (expected, "", 28))
+
     def test_stalled_page_two_after_verified_card(self):
         feeds, _ = self.standard()
         first = search("houses", feeds["houses"][0][:24], 31).encode()
@@ -472,7 +485,15 @@ class GeorgiaTest(unittest.TestCase):
                     self.end_headers()
                     self.wfile.write(first)
                     return
-                if status is not None:
+                if status == 302 and self.path == "/en/houses?page=2":
+                    self.send_response(302)
+                    self.send_header("Location", "/canonical-page-two")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                if status == 103:
+                    self.wfile.write(b"HTTP/1.1 103 Early Hints\r\n\r\n")
+                elif status in (503, 429):
                     self.send_response(status)
                     self.send_header("Content-Length", "64000")
                     self.end_headers()
@@ -483,11 +504,13 @@ class GeorgiaTest(unittest.TestCase):
             def log_message(self, *args):
                 pass
 
-        for status in (503, 429, None):
+        for status in (302, 103, None, 503, 429):
             with self.subTest(status=status), ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
                 paths, release = [], Event()
                 site = f"http://127.0.0.1:{server.server_port}"
-                self.write([dict(u=site + "/en/batumi/0", rb=gs.COUNTRY, lp="100000", cur="USD")])
+                self.write([dict(u=site + "/en/batumi/0", rb=gs.COUNTRY, lp="100000", cur="USD"),
+                            dict(u=site + "/en/batumi/1", rb=gs.COUNTRY, lp="1", cur="USD"),
+                            dict(u=site + "/en/batumi/77", rb=gs.COUNTRY)])
                 before = self.path.read_bytes()
                 thread = Thread(target=server.serve_forever, args=(0.01,), daemon=True)
                 thread.start()
@@ -498,11 +521,13 @@ class GeorgiaTest(unittest.TestCase):
                         # Leave 2.5s after page one regardless of startup latency.
                         # Only the crawl clock is simulated. Both curl timers are real.
                         clock.sleep.return_value = None
-                        clock.monotonic.side_effect = lambda: (0, 8, 10)[len(paths)]
+                        clock.monotonic.side_effect = lambda: (0, 8, 10)[min(len(paths), 2)]
                         deadline = 10.5
-                        if status is None:
+                        if status in (302, 103, None):
                             gs.run(deadline, limit=None)
+                            self.assertIn("HTTP 000", log.getvalue())
                             self.assertIn("1 unchanged", log.getvalue())
+                            self.assertIn("kept 2 other held rows", log.getvalue())
                             self.assertIn("crawl budget spent", log.getvalue())
                         else:
                             with self.assertRaises(SystemExit) as e: gs.run(deadline, limit=None)
@@ -510,7 +535,10 @@ class GeorgiaTest(unittest.TestCase):
                             self.assertIn(f"HTTP {status}", log.getvalue())
                             self.assertNotIn("crawl budget spent", log.getvalue())
                         edit.assert_not_called()
-                    self.assertEqual(paths, ["/en/houses", "/en/houses?page=2"])
+                    expected = ["/en/houses", "/en/houses?page=2"]
+                    if status == 302:
+                        expected.append("/canonical-page-two")
+                    self.assertEqual(paths, expected)
                     self.assertEqual(self.path.read_bytes(), before)
                 finally:
                     release.set()
