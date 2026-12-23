@@ -1,0 +1,103 @@
+"""Fail closed on unexpected text, attributes or geometry in the public bundle."""
+from collections import Counter
+import json
+import math
+from pathlib import Path
+import re
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+ID = re.compile(r"[A-Z0-9-]+v?")
+METRICS = set("score low high drop intermediate return_m lift storm track".split())
+FIELDS = set("snowrecon_id deck deck_rank lat lon m2 area scan scan_drop scan_return scan_lift refill".split())
+
+
+def require(condition, where):
+    if not condition:
+        raise ValueError(f"Unexpected public data in {where}")
+
+
+def coordinates(a, depth):
+    if not depth:
+        return (len(a) == 2 and all(type(v) in (int, float) for v in a)
+                and abs(a[0]) <= 180 and abs(a[1]) <= 90)
+    return isinstance(a, list) and a and all(coordinates(v, depth-1) for v in a)
+
+
+def features(path):
+    data = json.loads(path.read_bytes())
+    require(set(data) == {"type", "features"} and data["type"] == "FeatureCollection"
+            and data["features"], path)
+    for ft in data["features"]:
+        require(set(ft) == {"type", "properties", "geometry"} and ft["type"] == "Feature", path)
+        g = ft["geometry"]
+        depth = {"Polygon": 2, "MultiPolygon": 3, "MultiLineString": 2}[g["type"]]
+        require(set(g) == {"type", "coordinates"} and coordinates(g["coordinates"], depth), path)
+        yield ft["properties"]
+
+
+def check_inventory(rows):
+    counts = Counter(x["deck"] for x in rows)
+    # December 23 selected 40 Oregon/Idaho plots and all 18 Ruby passes.
+    # Additional Ruby passes are retained, never used to fill the other deck.
+    require(set(counts) == {"orid", "ruby"} and counts["orid"] == 40
+            and counts["ruby"] >= 18, "deck sizes")
+    require(len({x["snowrecon_id"] for x in rows}) == len(rows), "duplicate western IDs")
+    areas = Counter(x["area"] for x in rows)
+    require(set(areas) == {"McCall", "Baker / Elkhorns", "Wallowas", "Ruby Mountains"}
+            and min(areas.values()) >= 3, "coverage")
+    for row in rows:
+        require((row["area"] == "Ruby Mountains") == (row["deck"] == "ruby"), "deck area")
+        require(row["deck_rank"] > 0 and row["snowrecon_id"] ==
+                f'{row["deck"].upper()}-{row["deck_rank"]:03}', "western ID")
+
+
+def main():
+    data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
+    require(set(data) == {"rows", "matches"}, "v2")
+    rows = data["rows"]
+    check_inventory(rows)
+    for pid, v in data["matches"].items():
+        require(ID.fullmatch(pid) and set(v) == METRICS, "matches")
+    for v in rows:
+        require(set(v) == METRICS | FIELDS, "new row")
+    for v in rows + list(data["matches"].values()):
+        require(v["track"] in {"private-only", "private-base+usfs-sup"}, "track")
+        for k in v.keys() - {"area", "deck", "snowrecon_id", "track"}:
+            require(v[k] is None or isinstance(v[k], (float, int)) and math.isfinite(v[k]), k)
+
+    plots = {}
+    for p in features(DOCS / "snowrecon_plots.geojson"):
+        require(set(p) == {"id", "label", "deck"} and ID.fullmatch(p["id"])
+                and p["label"] == p["id"] and p["id"] not in plots and p["deck"] in
+                {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby"}, "plot")
+        plots[p["id"]] = p["deck"]
+    for v in rows:
+        require(plots.get(v["snowrecon_id"]) == v["deck"], "plot coverage")
+    # District and cadastral lot references must originate in the public map.
+    jp = set()
+    for ft in json.loads((DOCS / "jp_parcels.geojson").read_bytes())["features"]:
+        p = ft["properties"]
+        jp.add(((p.get("place") or p.get("area") or "") + " " + p["chiban"]).strip())
+    for p in features(DOCS / "snowrecon_parcels.geojson"):
+        keys = {"kind", "id", "label"}
+        if p["kind"] == "mt-parcel":
+            require(set(p) == keys | {"code", "parcel"} and p["code"] == p["id"]
+                    and ID.fullmatch(p["id"]) and p["label"] == p["parcel"]
+                    and p["parcel"].isdigit(), "MT parcel")
+        else:
+            require(set(p) == keys | {"chiban"} and re.fullmatch(r"[0-9XV()/ -]+", p["chiban"]), "lot")
+            require((p["kind"] == "jp-parcel" and not p["id"] and p["label"] in jp) or
+                    (p["kind"] == "parcel" and p["id"] in plots and
+                     p["label"] == p["id"] + " " + p["chiban"]), "lot label")
+    neighbors = list((DOCS / "snowrecon_neighbors").glob("*.geojson"))
+    require(set(plots) <= {f.stem for f in neighbors}, "neighbor coverage")
+    for path in neighbors:
+        require(ID.fullmatch(path.stem), path)
+        for p in features(path):
+            require(set(p) == {"forest"} and type(p["forest"]) is bool, path)
+    print(f"Zero PII detected. Checked {len(plots)} plots, parcel labels, "
+          f"{len(neighbors)} neighbor files and {len(rows)+len(data['matches'])} metric records.")
+
+
+if __name__ == "__main__":
+    main()

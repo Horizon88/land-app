@@ -62,7 +62,13 @@ def round_coords(obj, nd=6):
 def clean_geom(geom):
     if not geom or "coordinates" not in geom:
         return None
-    return {"type": geom["type"], "coordinates": round_coords(geom["coordinates"])}
+    coords = round_coords(geom["coordinates"])
+    if geom["type"] == "MultiLineString":
+        # A closed ring can be valid even when the endpoints coincide.
+        coords = [line for line in coords if any(pt != line[0] for pt in line)]
+        if not coords:
+            raise ValueError("all linework collapsed after rounding")
+    return {"type": geom["type"], "coordinates": coords}
 
 
 def pii_hits(props):
@@ -107,8 +113,7 @@ def scan_rankoshi(path, plots, parcels):
         elif kind == "parcel":
             cand = props.get("candidate") or ""
             chiban = props.get("chiban") or ""
-            oaza = props.get("oaza") or ""
-            label = " ".join(x for x in (cand, oaza, chiban) if x).strip() or cand or "parcel"
+            label = " ".join(x for x in (cand, chiban) if x).strip() or cand or "parcel"
             add_parcel(parcels, ft.get("geometry"), {
                 "id": cand, "label": label, "kind": "parcel", "chiban": chiban,
             })
@@ -139,8 +144,7 @@ def scan_multiparcel(path, plots, parcels):
         elif kind == "parcel":
             assembly = props.get("assembly") or ""
             chiban = props.get("chiban") or ""
-            oaza = props.get("oaza") or ""
-            label = " ".join(x for x in (assembly, oaza, chiban) if x).strip() or assembly or "parcel"
+            label = " ".join(x for x in (assembly, chiban) if x).strip() or assembly or "parcel"
             add_parcel(parcels, ft.get("geometry"), {
                 "id": assembly, "label": label, "kind": "parcel", "chiban": chiban,
             })
@@ -276,6 +280,10 @@ def listings():
               if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id")}
     if not result:
         raise ValueError("no published SnowRecon listings")
+    west = Path(DOCS) / "snowrecon_v2.json"
+    if west.exists():
+        for row in load(west)["rows"]:
+            result[row["snowrecon_id"]] = dict(row, cf="USA")
     return result
 
 
@@ -478,6 +486,15 @@ def main(argv):
 
     scan_jp_parcels(os.path.join(DOCS, "jp_parcels.geojson"), parcels)
 
+    # Western plots are generated separately from the December 23 scans.
+    # Preserve their full precision and verify them against the published rows.
+    west = {pid for pid, row in listed.items() if row.get("deck") in ("orid", "ruby")}
+    if west:
+        for ft in load(Path(DOCS) / "snowrecon_plots.geojson")["features"]:
+            pid = ft["properties"]["id"]
+            if pid in west:
+                plots[pid] = dict(type="Feature", geometry=ft["geometry"],
+                                  properties=dict(id=pid, label=pid, deck=listed[pid]["deck"]))
     plots = {pid: ft for pid, ft in plots.items() if pid in listed}
     missing_ids = sorted(listed.keys() - plots.keys())
     if missing_ids:

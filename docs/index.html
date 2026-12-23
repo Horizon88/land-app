@@ -163,7 +163,10 @@
   #triageBg.snow .snow-top,#triageBg.snow .snow-actions{flex:0 0 auto;padding:10px 12px;background:var(--panel)}
   #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
-  #triageBg.snow .snow-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .snow-metrics{margin-bottom:10px;font-size:13px;line-height:1.5;color:#d7e3f4}
+  .snow-metrics strong{color:#9fd4ff;font-size:15px}
+  #triageBg.snow .snow-tabs{display:flex;overflow-x:auto;gap:6px}
+  #triageBg.snow .snow-tabs button{white-space:nowrap}
   #triageBg.snow .snow-tabs button{flex:1;min-height:44px;font-weight:700;font-size:13px;padding:8px 4px}
   #triageBg.snow .snow-clear{margin-top:8px;font-size:15px;font-weight:700;line-height:1.35}
   #triageBg.snow .snow-op{margin-top:4px;font-size:14px;line-height:1.35;color:#d7e3f4}
@@ -1017,7 +1020,27 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(compSnapshot!==MANIFEST){ COMP_ROWS.clear(); compSnapshot=MANIFEST; }
     for(const [cf,rows] of loaded) COMP_ROWS.set(cf,rows);
   }
-  // A code, import or Swipe link can point to any row in the catalogue.
+  // #snowrecon opens Plot Swipe on the SnowRecon deck. Japan is the default
+  // tab; the last tab is remembered. #snowrecon-us opens Montana.
+  // #snowrecon-clear opens the 11-card Clearable deck.
+  // #snowrecon-north44 and #snowrecon-multiparcel open the newer Hokkaido decks.
+  // #snowrecon-rankoshi opens the Rankoshi–Niseko–Rusutsu deck.
+  // #snowrecon-furano opens the Furano deck.
+  const snowHashes = {
+    '#snowrecon': null,
+    '#snowrecon-us': 'montana',
+    '#snowrecon-or-id': 'orid',
+    '#snowrecon-ruby': 'ruby',
+    '#snowrecon-clear': 'clearable',
+    '#snowrecon-north44': 'north44',
+    '#snowrecon-multiparcel': 'multiparcel',
+    '#snowrecon-rankoshi': 'rankoshi',
+    '#snowrecon-furano': 'snowrecon-furano'
+  };
+  // Only these two country shards contain SnowRecon cards. Defer the
+  // remainder of the catalogue until the user leaves a direct Swipe link.
+  let snowDirect=location.hash in snowHashes;
+  // A code or import link can point to any row in the catalogue.
   if(!location.hash && !location.search){
     try {
       const preview=await readJSON('top_picks.json');
@@ -1028,7 +1051,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   try {
     if(slim) DATA=slim.rows;
-    else if(MANIFEST){ await loadCountries(null); DATA=await loadedRows(); }
+    else if(MANIFEST){ await loadCountries(snowDirect?['Japan','USA']:null); DATA=await loadedRows(); }
     else DATA=await readLegacy();
   } catch(e){
     loadingEl.textContent='Failed to load listings: '+e.message;
@@ -1094,8 +1117,34 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const savedPlots=await readJSON('saved_plots.json').catch(()=>[]);
   // the catalogue's real size per country: the manifest, else the preview, else the rows
   const manifestCounts=()=>Object.fromEntries(Object.entries(MANIFEST.countries).filter(([cf])=>cf).map(([cf,c])=>[cf,c.rows]));
+  const snowValues=new Map(), westRows=[];
+  let westRequest;
+  function westernListing(v){
+    const id=v.snowrecon_id, rg=v.deck==='ruby'?'Ruby Mountains, NV':'Eastern Oregon / Idaho Border';
+    return {snowrecon_id:id, code:id, deck:v.deck, deck_rank:v.deck_rank, cf:'USA', rg,
+      a:v.area+' · '+id, name:rg+' · '+id, rb:'src:snowrecon-us', r:v.score??v.scan,
+      lat:v.lat, lon:v.lon, m2:v.m2, u:`https://www.google.com/maps?q=${v.lat},${v.lon}#${id}`,
+      ac:Math.round(v.m2/4046.856*10)/10, desc:'Modeled terrain only. Availability, winter access and permits are unverified.'};
+  }
+  function loadWest(){
+    // A failed optional download must remain retryable for saved plots.
+    if(!westRequest) westRequest=readJSON('snowrecon_v2.json').then(({rows,matches})=>{
+      if(!Array.isArray(rows) || !rows.length || !matches) throw new Error('Incomplete western decks');
+      const listings=rows.map(westernListing);
+      for(const [id,v] of Object.entries(matches)) snowValues.set(id,v);
+      for(const v of rows) snowValues.set(v.snowrecon_id,v);
+      westRows.push(...listings);
+    }).catch(e=>{
+      westRequest=null;
+      throw e;
+    });
+    return westRequest;
+  }
+  await loadWest().catch(()=>{}); // Other decks can still open offline.
   function mergeListings(rows){
+    if(!slim) rows=rows.concat(westRows);
     COUNTRY_COUNTS_ALL=MANIFEST ? manifestCounts() : slim ? slim.counts : {};
+    if(!slim && MANIFEST) COUNTRY_COUNTS_ALL.USA=(COUNTRY_COUNTS_ALL.USA||0)+westRows.length;
     if(!slim && !MANIFEST) for(const r of rows) if(r.cf) COUNTRY_COUNTS_ALL[r.cf]=(COUNTRY_COUNTS_ALL[r.cf]||0)+1;
     const seen=new Set(userListings.map(r=>r.u));
     const saved=new Map(savedPlots.filter(r=>r && r.u).map(r=>[r.u,r]));
@@ -1128,7 +1177,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function countCountries(){
     countryCounts={};
     if(MANIFEST || slim){
-      for(const [cf,n] of Object.entries(MANIFEST ? manifestCounts() : slim.counts)) if(!HIDDEN.has(cf)) countryCounts[cf]=n;
+      for(const [cf,n] of Object.entries(COUNTRY_COUNTS_ALL)) if(!HIDDEN.has(cf)) countryCounts[cf]=n;
     } else {
       for(const r of DATA) if(r.cf) countryCounts[r.cf]=(countryCounts[r.cf]||0)+1;
     }
@@ -1542,6 +1591,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         found.set(row.u,current);
       }
     }
+    // Western decks live outside the shards, even when the map shows only a preview.
+    if([...missing].some(u=>/#(?:ORID|RUBY)-\d+$/.test(u))) await loadWest();
+    collect(westRows);
     if(!MANIFEST){
       if(missing.size) collect(await readLegacy());
     } else {
@@ -1945,7 +1997,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!PRICE_WATCH[r.u] },
     snowrecon: { label:'🎿 SnowRecon', desc:'Japan ski-terrain plots from SnowRecon: Hokkaido (11 Dec east-facing rescreen) and Iwate. Those Hokkaido cards lead with the terrain picture. No asking price. Best score first. Montana is not in this deck.',
       match:r=>(r.rb||'')==='src:snowrecon' && r.cf==='Japan' },
-    snowrecon_us: { label:'🎿 SnowRecon US', desc:'Montana ski-terrain plots. Kept in the repo, off the default SnowRecon deck. Open with #snowrecon-us.',
+    snowrecon_us: { label:'🎿 SnowRecon US', desc:'Montana, Eastern Oregon / Idaho Border and Ruby Mountains, NV. Open Swipe to browse by region.',
       match:r=>(r.rb||'')==='src:snowrecon-us' && r.cf==='USA' },
     vienna_value: { label:'🏛 Vienna below-district', desc:'Vienna apartments 60-250 m², ≥15% under the district median $/m², not tenanted',
       match:r=>r.cf==='Austria' && r.tp==='apartment' && r.rg==='Wien' && (r.m2||0)>=60 && (r.m2||0)<=250 && le(r._ratio,0.85) && (r._ratio||1)>=0.35 && !(r.warn||[]).some(w=>/tenanted/.test(w)) },
@@ -2347,7 +2399,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function render(){
     // a country chip, tax tier, hunt or region tab may need shards not loaded yet:
     // show what is here now, and render again once they arrive
-    if(MANIFEST && !slim && !fullRequest && missingCountries().length) ensureFull();
+    if(!snowDirect && MANIFEST && !slim && !fullRequest && missingCountries().length) ensureFull();
     syncSortControls(); syncIslandChips();
     const {regionTags, regionTotal, flags} = computeFlags();
     activeFlags = flags;
@@ -2415,6 +2467,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     renderInsights(regionTags);
   }
 
+  function snowMetrics(r){
+    const v=snowValues.get(r.snowrecon_id);
+    if(!v) return '';
+    const num=(x,unit)=>x==null?'—':x+unit;
+    const score=v.score==null?'unranked':v.score+'/100';
+    const network=r.cf==='Japan'?'AMeDAS':'SNOTEL';
+    return `<div class="snow-metrics">
+      <strong>${v.area?v.area+' · ':''}V2 ${v.scan!=null && v.score!=null?'estimate ':''}${score}</strong>
+      ${v.scan!=null?' · scan #'+v.deck_rank+' · '+v.scan+'/100':''}
+      <div>${num(v.low,'')}–${num(v.high,' m')} elevation · ${num(v.drop,' m')} vertical drop</div>
+      <div>15°–25° terrain ${num(v.intermediate,'%')} · intermediate return ${num(v.return_m,' m')}${v.drop && v.return_m!=null && v.return_m<=v.drop?' ('+Math.round(100*v.return_m/v.drop)+'% of drop)':''}</div>
+      <div>T-bar candidate ${v.lift==null?'—':v.lift?'yes':'no'} · ${network} mean storm interval ${num(v.storm,' days')}</div>
+      ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area and no federal bonus. Eligibility has not been confirmed.</details>`:''}
+      <div>${v.track}${v.scan!=null?' · '+r.ac+' acres':''}</div>
+      ${v.scan!=null && v.score==null?`<div class="snow-flag">${v.drop<150?'Below the V2 minimum drop of 150 m':v.area==='McCall' && v.low<1700?'Below the Idaho V2 base elevation of 1,700 m':'Outside V2 terrain or elevation limits'}</div>`:''}
+    </div>`;
+  }
   function rowNotes(r){
     let h='';
     const pws=pwSummary(r.u);
@@ -4947,9 +5016,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let tq=[], ti=0, tphoto=0, tstats={keep:0,skip:0,maybe:0}, tbad=new Set();
   let snowMode=false, snowTab='japan', snowIdx=0, snowHist=[], snowList=null;
   let snowView='map';
-  const SNOW_TAB_KEY='snowrecon_tab_v1', SNOW_HINT_KEY='snowrecon_hint_v1', SNOW_VIEW_KEY='snowrecon_view_v1';
-  try{ const v=localStorage.getItem(SNOW_VIEW_KEY); if(v==='slides'||v==='map') snowView=v; }catch(e){}
-  function saveSnowView(v){ snowView=v; try{ localStorage.setItem(SNOW_VIEW_KEY, v); }catch(e){} }
+  const SNOW_TAB_KEY='snowrecon_tab_v1', SNOW_HINT_KEY='snowrecon_hint_v1';
+  // Slides is a temporary choice. Every page load starts with the live map.
+  function saveSnowView(v){ snowView=v; }
   function snowWantedPlot(){ try{ return new URLSearchParams(location.search).get('plot')||''; }catch(e){ return ''; } }
   function snowJumpToPlot(id){
     if(!id) return false;
@@ -4959,7 +5028,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowIdx=at; return true;
   }
   function loadSnowTab(){
-    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano') return t; }catch(e){}
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano') return t; }catch(e){}
     return 'japan';
   }
   // Clearable is a fixed order of existing Japan cards. Same rows and photos.
@@ -5001,7 +5070,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     </div>`;
   }
   function saveSnowTab(t){ snowTab=t; try{ localStorage.setItem(SNOW_TAB_KEY, t); }catch(e){} }
-  function isExtraSnowDeck(r){ return r.deck==='north44' || r.deck==='multiparcel' || r.deck==='snowrecon-rankoshi' || r.deck==='snowrecon-furano'; }
+  function isExtraSnowDeck(r){ return r.deck==='orid' || r.deck==='ruby' || r.deck==='north44' || r.deck==='multiparcel' || r.deck==='snowrecon-rankoshi' || r.deck==='snowrecon-furano'; }
   function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan' && !isExtraSnowDeck(r); }
   function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
   function snowDeck(tab){
@@ -5010,7 +5079,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       DATA.forEach(r=>{ if(r.snowrecon_id) byId[r.snowrecon_id]=r; });
       return CLEARABLE.map(c=>byId[c.id]).filter(r=>r && !(r.deal&&r.deal.length));
     }
-    if(tab==='north44' || tab==='multiparcel' || tab==='rankoshi' || tab==='snowrecon-furano'){
+    if(tab==='orid' || tab==='ruby' || tab==='north44' || tab==='multiparcel' || tab==='rankoshi' || tab==='snowrecon-furano'){
       const deck=tab==='rankoshi'?'snowrecon-rankoshi':tab;
       return DATA.filter(r=>r.deck===deck && !(r.deal&&r.deal.length))
         .sort((a,b)=>(a.deck_rank||0)-(b.deck_rank||0) || (b.r||0)-(a.r||0));
@@ -5021,7 +5090,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(tab==='japan') return isJapanSnow(r);
       if(tab==='montana') return isMontanaSnow(r);
       return !isJapanSnow(r) && !isMontanaSnow(r);
-    }).sort((a,b)=>(b.r||0)-(a.r||0));
+    }).sort((a,b)=>(snowValues.get(b.snowrecon_id)?.score??-1)-(snowValues.get(a.snowrecon_id)?.score??-1) || (b.r||0)-(a.r||0));
   }
   function snowMark(r){
     if(!r) return '';
@@ -5279,18 +5348,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     if(h.tab!==snowTab){
       saveSnowTab(h.tab);
-      enterHunt(h.tab==='montana'?'snowrecon_us':'snowrecon');
+      enterHunt(['montana','orid','ruby'].includes(h.tab)?'snowrecon_us':'snowrecon');
     }
     const deck=snowDeck(snowTab);
     const at=deck.findIndex(r=>r.u===h.u);
     snowIdx=at>=0?at:h.idx; snowList=null; tphoto=0; tbad=new Set();
     drawTriage();
   }
-  function closeTriage(){ snowMode=false; try{ SnowReconMap.unmount(); }catch(e){} triageBg.classList.remove('show','snow'); render(); }
+  function closeTriage(){ snowDirect=false; snowMode=false; try{ SnowReconMap.unmount(); }catch(e){} triageBg.classList.remove('show','snow'); render(); }
   function openSnowDeck(tab){
     saveSnowTab(tab || loadSnowTab());
     snowMode=true; snowList=null; snowHist=[]; tphoto=0; tbad=new Set();
-    const hunt=snowTab==='montana'?'snowrecon_us':'snowrecon';
+    const hunt=['montana','orid','ruby'].includes(snowTab)?'snowrecon_us':'snowrecon';
     if(state.hunt!==hunt) enterHunt(hunt);
     snowIdx=snowFirstOpen(0);
     snowJumpToPlot(snowWantedPlot());
@@ -5307,7 +5376,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function openTriage(){
     if(slim){ ensureFull().then(ok=>{ if(ok) openTriage(); }); return; }
     if(state.hunt==='snowrecon' || state.hunt==='snowrecon_us' || snowMode){
-      openSnowDeck(state.hunt==='snowrecon_us'?'montana':(snowMode?snowTab:'japan'));
+      const saved=loadSnowTab();
+      const usTab=['montana','orid','ruby'].includes(saved)?saved:'montana';
+      openSnowDeck(snowMode?snowTab:state.hunt==='snowrecon_us'?usTab:'japan');
       return;
     }
     snowMode=false; triageBg.classList.remove('snow');
@@ -5318,13 +5389,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function drawSnow(){
     try{ SnowReconMap.unmount(); }catch(e){}
     const deck=snowDeck(snowTab);
-    const counts={japan:snowDeck('japan').length, montana:snowDeck('montana').length, elsewhere:snowDeck('elsewhere').length, clearable:snowDeck('clearable').length, north44:snowDeck('north44').length, multiparcel:snowDeck('multiparcel').length, rankoshi:snowDeck('rankoshi').length, 'snowrecon-furano':snowDeck('snowrecon-furano').length};
+    const counts={orid:snowDeck('orid').length, ruby:snowDeck('ruby').length, japan:snowDeck('japan').length, montana:snowDeck('montana').length, elsewhere:snowDeck('elsewhere').length, clearable:snowDeck('clearable').length, north44:snowDeck('north44').length, multiparcel:snowDeck('multiparcel').length, rankoshi:snowDeck('rankoshi').length, 'snowrecon-furano':snowDeck('snowrecon-furano').length};
     const tabBtn=(id,label)=>`<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${counts[id]}</button>`;
-    const tabs=`<span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('montana','Montana')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
+    const tabs=`<span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
     const bindTabs=()=>{
+      triageCard.querySelector('.snow-tabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
       triageCard.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
         saveSnowTab(b.dataset.tab); snowList=null; tphoto=0; tbad=new Set();
-        const hunt=snowTab==='montana'?'snowrecon_us':'snowrecon';
+        const hunt=['montana','orid','ruby'].includes(snowTab)?'snowrecon_us':'snowrecon';
         if(state.hunt!==hunt) enterHunt(hunt);
         snowIdx=snowFirstOpen(0); render(); drawTriage();
       });
@@ -5380,11 +5452,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const keptN=deck.filter(x=>snowMark(x)==='keep').length, passedN=deck.filter(x=>snowMark(x)==='pass').length;
     const mark=snowMark(r);
     let hinted=false; try{ hinted=localStorage.getItem(SNOW_HINT_KEY)==='1'; }catch(e){}
-    const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, tap Region for towns and ski hills, and use Add comment pin to drop a numbered note. Slides still holds the photos. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
+    const hint=hinted?'':`<div class="snow-hint">The map is live: pinch or scroll to zoom, tap Region for towns and ski hills, and use Add comment pin to drop a numbered note. Keep saves the plot on this phone. Pass sets it aside.<div style="margin-top:8px"><button type="button" class="btn" id="snowHint" style="min-height:44px">Got it</button></div></div>`;
     const pid=SnowReconMap.plotId(r);
+    const slides=snowView==='slides' && imgs.length>0;
     const badge=SnowReconMap.badge(pid);
     const badgeHtml=badge.total?`<span class="snow-badge" id="snowNoteBadge">${badge.note?'Note':''}${badge.note&&badge.pins?' · ':''}${badge.pins?badge.pins+' pin'+(badge.pins===1?'':'s'):''}</span>`:`<span class="snow-badge" id="snowNoteBadge" hidden></span>`;
-    const mapPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
+    const mapPane=`<div class="snow-view"${imgs.length?'':' style="display:none"'}><button type="button" class="btn on" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
         <div class="snow-stage" id="snowMapStage">
         <div class="snow-toolbar">
           <button type="button" class="btn on" id="snowSat">Satellite</button>
@@ -5410,7 +5483,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
     triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''}${badgeHtml}</div></div>
       <div class="snow-body">
-        ${snowView==='slides'?slidesPane:mapPane}
+        ${snowMetrics(r)}
+        ${slides?slidesPane:mapPane}
         <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
         ${snowTab==='clearable'?clearableNote(r):''}
         ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
@@ -5435,7 +5509,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
     // Both views show the live note and pin badge.
     SnowReconMap.bindNotes(r);
-    if(snowView!=='slides') SnowReconMap.mount(r, DATA).catch(()=>{});
+    if(document.getElementById('snowMap')) SnowReconMap.mount(r, DATA).catch(()=>{});
     const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
     const tp=document.getElementById('triPhoto');
     if(tp){
@@ -5572,21 +5646,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     button.onclick=async e=>{ if(await ensureFull()) action.call(button,e); };
   }
   document.getElementById('map').addEventListener('pointerdown',ensureFull);
-  // #snowrecon opens Plot Swipe on the SnowRecon deck. Japan is the default
-  // tab; the last tab is remembered. #snowrecon-us opens Montana.
-  // #snowrecon-clear opens the 11-card Clearable deck.
-  // #snowrecon-north44 and #snowrecon-multiparcel open the newer Hokkaido decks.
-  // #snowrecon-rankoshi opens the Rankoshi–Niseko–Rusutsu deck.
-  // #snowrecon-furano opens the Furano deck.
-  const snowHashes = {
-    '#snowrecon': null,
-    '#snowrecon-us': 'montana',
-    '#snowrecon-clear': 'clearable',
-    '#snowrecon-north44': 'north44',
-    '#snowrecon-multiparcel': 'multiparcel',
-    '#snowrecon-rankoshi': 'rankoshi',
-    '#snowrecon-furano': 'snowrecon-furano'
-  };
   if(location.hash in snowHashes){
     const tab = snowHashes[location.hash] || loadSnowTab();
     openSnowDeck(tab);
