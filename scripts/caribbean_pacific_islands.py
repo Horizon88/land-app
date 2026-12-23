@@ -56,7 +56,7 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    GONE, ListingHistory, MIXED_USE, alias_time, commercial_title, gone,
+                                    GONE, ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone,
                                     redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from .view_fields import TOWN_PIN
 else:
@@ -65,7 +65,7 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   GONE, ListingHistory, MIXED_USE, alias_time, commercial_title, gone,
+                                   GONE, ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone,
                                    redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from view_fields import TOWN_PIN
 
@@ -1066,13 +1066,30 @@ def ghg_meta(rec):
     return {k: (v[0] if isinstance(v, list) and v else v) for k, v in meta.items()}
 
 
+GHG_PRICE_LABELS = ("fave_property_price_prefix", "fave_property_price_postfix")
+
+
+def ghg_total_withdrawn(meta):
+    """Only explicit REST evidence can invalidate an earlier ask. Missing or garbled fields cannot."""
+    if str(meta.get("fave_show_price_placeholder")) == "1":
+        return True
+    for field in GHG_PRICE_LABELS:
+        label = str(meta.get(field) or "").strip()
+        if re.fullmatch(r"(?:price\s+)?(?:on|upon)\s+request|POA", label, re.I):
+            return True
+        currency, recurring = RENT_UNIT.subn("", label)
+        if recurring and (not currency or any(re.fullmatch(pat, currency, re.I) for pat, _ in CURRENCIES)):
+            return True
+    return False
+
+
 def ghg_price(meta):
     """Only a total ask, with an optional currency on either side and no conflicting qualifiers."""
     amount = _num(meta.get("fave_property_price"))
     if str(meta.get("fave_show_price_placeholder")) == "1" or not amount or amount <= 0:
         return None
     currencies = set()
-    for field in ("fave_property_price_prefix", "fave_property_price_postfix"):
+    for field in GHG_PRICE_LABELS:
         label = str(meta.get(field) or "").strip()
         label = re.sub(r"(?:^|[,\s]+)negotiable$", "", label, flags=re.I)
         if not label:
@@ -1153,7 +1170,7 @@ def ghg_urls(f, withdrawn=None):
                     withdrawn.pop(u, None)
                 continue
             _, _, reason = ghg_offer(rec)
-            if reason == "not for sale":
+            if reason == "not for sale" or (reason is None and ghg_total_withdrawn(ghg_meta(rec))):
                 if withdrawn is not None:
                     withdrawn[u] = ref
                 continue
@@ -1683,6 +1700,9 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
     status = {"listed": None, "removed": set()}
     withdrawn = {}
     cut = None
+    if key == "ghg-lc":
+        # The deadline can interrupt enumeration before ghg_urls even starts.
+        GHG_RECORDS.clear()
     try:
         try:
             with interrupt_at(getattr(f, "deadline", None)):
@@ -1698,8 +1718,13 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
     except (requests.RequestException, ValueError, TypeError, AttributeError, KeyError) as e:
         rep["blocked"] = f"enumeration failed: {e.__class__.__name__}: {e}"; log(f"  {name}: {rep['blocked']}")
     if rep["blocked"] is not None:
-        if withdrawn:
-            reconcile_ghg([], withdrawn, saved_ids, cache, status, today)
+        if key == "ghg-lc":
+            # Only apply explicit withdrawals from completed records. A partial
+            # index cannot authorize moves or pruning of unrelated sales.
+            commercial = [(u, rec.get("modified")) for u, rec in GHG_RECORDS.items()
+                          if ghg_offer(rec)[2] == "commercial"]
+            if withdrawn or commercial:
+                reconcile_ghg(commercial, withdrawn, saved_ids, cache, status, today)
         return [], rep, status
     urls = [(u, lm) for u, lm in dict(urls).items() if url_country(key, u) in want]
     urls.sort(key=lambda p: p[1] or "", reverse=True)       # newest first (stable: index order without lastmod)

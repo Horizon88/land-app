@@ -59,7 +59,7 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    ListingHistory, MIXED_USE, alias_time, commercial_title, gone, norm,
+                                    ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone, norm,
                                     redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
@@ -67,7 +67,7 @@ if __package__:
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   ListingHistory, MIXED_USE, alias_time, commercial_title, gone, norm,
+                                   ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone, norm,
                                    redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
@@ -640,7 +640,6 @@ PG_MAP = "https://www.pamgolding.mu/sitemap.xml"
 PG_AD = re.compile(r"https://www\.pamgolding\.mu/en/property-details/offer/([a-z0-9-]+)/property/(\d+)/[^/?#]+\.html")
 PG_PRICE = re.compile(r"Rs\s*(\d{1,3}(?:,\d{3})+|\d+)"
                       r"(?:\s*\(\s*([€$£]?)\s*(\d{1,3}(?:[ .,]\d{3})+|\d+)\s*([€$£]?)\s*\))?")
-PG_RENT_UNIT = re.compile(r"(?:\s+per\s+|\s*/\s*)(?:month|week|night|day)$", re.I)
 PG_SIGNS = {"€": "EUR", "$": "USD", "£": "GBP"}
 
 
@@ -709,7 +708,7 @@ def pg_page(soup, url, card=None):
     if isinstance(k, str):
         return k
     # A recurring ask explicitly replaces the sale. A missing or malformed total is inconclusive.
-    amount, rental = PG_RENT_UNIT.subn("", text(sub.find_next("p")))
+    amount, rental = RENT_UNIT.subn("", text(sub.find_next("p")))
     price = pg_price(amount)
     if not price or price[0] <= 0:
         return "no price"

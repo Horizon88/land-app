@@ -487,6 +487,29 @@ class StLuciaCrawl(unittest.TestCase):
                     self.assertEqual(cache[key][GHG_LOT]["c"]["price"], [amount, currency])
                     self.assertEqual(site.fetched.count(GHG_LOT), 1 - attempt)
 
+    def test_ghg_hidden_and_recurring_asks_invalidate_cached_total(self):
+        key = "ghg-lc"
+        _, held, original = run_refresh(c, key, ghg_site([records()[1]]), [], {}, 1)
+        self.assertEqual([r["usd"] for r in held], [123900])
+        for field, value, keep in (("fave_show_price_placeholder", "1", False),
+                                   ("fave_property_price_postfix", "per month", False),
+                                   ("fave_property_price_prefix", "USD / year", False),
+                                   ("fave_property_price_postfix", "Price Upon Request", False),
+                                   ("fave_property_price_postfix", "unknown", True),
+                                   ("fave_property_price", "", True),
+                                   ("fave_property_price", "1,23,900", True)):
+            lot = records()[1]
+            lot["property_meta"][field] = [value]
+            rows, cache = held, original
+            for attempt in range(2):
+                _, rows, cache = run_refresh(c, key, ghg_site([lot]), rows, cache, 1)
+                with self.subTest(field=field, value=value, attempt=attempt):
+                    self.assertEqual([r["usd"] for r in rows], [123900] if keep else [])
+                    self.assertEqual("c" in cache[key].get(GHG_LOT, {}), keep)
+            # A restored total must work with the original modified timestamp.
+            _, rows, _ = run_refresh(c, key, ghg_site([records()[1]]), rows, cache, 1)
+            self.assertEqual([r["usd"] for r in rows], [123900])
+
     def test_ghg_price_change_retries_after_failed_verification(self):
         key, lot = "ghg-lc", records()[1]
         _, rows, cache = run_refresh(c, key, ghg_site([lot]), [], {}, 1)
@@ -754,6 +777,27 @@ class StLuciaCrawl(unittest.TestCase):
         f = ghg_site([lot] + [house] * 99)
         f.pages[c.GHG_API + "2"] = Blocked("HTTP 429")
         self.check_ghg_block(f, c.GHG_API + "2")
+
+    def test_ghg_rest_block_keeps_page_one_withdrawals_without_pruning(self):
+        key = "ghg-lc"
+        house, lot = records()[:2]
+        _, held, original = run_refresh(c, key, ghg_site([house, lot]), [], {}, 2)
+        self.assertEqual({r["u"] for r in held}, {GHG_HOUSE, GHG_LOT})
+        others = [dict(house, id=i, link=c.GHG + f"/property/other-{i}/") for i in range(1, 100)]
+        for change in ("Mixed-use land", "SOLD", "hidden price"):
+            rec = copy.deepcopy(lot)
+            if change == "hidden price":
+                rec["property_meta"]["fave_show_price_placeholder"] = ["1"]
+            else:
+                rec["title"]["rendered"] = change + " - " + rec["title"]["rendered"]
+            site = ghg_site([rec] + others)
+            site.pages[c.GHG_API + "2"] = Blocked("HTTP 429")
+            result, rows, cache = run_refresh(c, key, site, held, original, 0)
+            with self.subTest(change=change):
+                self.assertEqual((result, site.fetched), (1, [c.GHG_API + "1", c.GHG_API + "2"]))
+                self.assertEqual([r["u"] for r in rows], [GHG_HOUSE])
+                self.assertIn("c", cache[key][GHG_HOUSE])
+                self.assertNotIn("c", cache[key].get(GHG_LOT, {}))
 
     def test_paradise_inconclusive_retry_cannot_renew_an_old_withdrawal(self):
         key, new = "paradise-lc", PP_LAND + "-new"
@@ -2121,6 +2165,7 @@ class ContactPrivacy(unittest.TestCase):
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             expected = original[key][url]["c"]
             for label in ("Owner(s): Alex Example, 7585550100", "Owned by: Alex Example",
+                          "Owned by Alex Example", "Owned by Alex J. Example & Jamie Sample",
                           "Owner: Alex J. Example, 7585550100", "Owner: Alex Example",
                           "Owner: Alex J. Example", "Owner name: A. J. Example, agent@example.test",
                           "Owner: Mr. Test J. Placeholder, 7585550100", "Owner's name: Test J. Placeholder",
@@ -2418,6 +2463,10 @@ class StatusLabels(unittest.TestCase):
         self.check_land_refresh(("Residential plot near the hotel", "Walking distance to the beach and restaurant",
                                  "Close to shops, restaurants and the hotel", "Next to a restaurant",
                                  "Hotel nearby", "Residential plot across from the hotel",
+                                 "Residential plot across the street from the hotel",
+                                 "Residential plot near the Bayview Hotel",
+                                 "Residential plot near the Beach View Hotel",
+                                 "Residential plot across the road from Coral Bay Hotel",
                                  "Not available for sale to foreigners", "Property is not available to foreigners",
                                  "Beach access is no longer available",
                                  "Not-available-to-foreigners", "Not-available-for-foreign-buyers",
@@ -2456,6 +2505,8 @@ class StatusLabels(unittest.TestCase):
 
     def test_commercial_title_overrides_residential_type(self):
         for label in ("Commercial land for sale", "Industrial land for sale", "Hotel for sale near the beach",
+                      "Bayview Hotel for sale", "Office Building near the Bayview Hotel",
+                      "Restaurant overlooking the hotel nearby",
                       "Restaurant near the hotel", "Residential plot near the hotel - Office Building"):
             with self.subTest(label=label):
                 self.assert_commercial_titles(lambda key, title: label)
@@ -2686,6 +2737,8 @@ class MauritiusCrawl(unittest.TestCase):
         self.assertEqual([r["lp"] for r in held], ["6900000"])
         original[key][PG_LAND]["at"] = "2025-01-01"
         for price, expected in (("Rs 80,000 per month", []), ("Rs 3,500 / night", []), ("Rs 20,000 per week", []),
+                                ("Rs 80,000 monthly", []), ("Rs 960,000 per year", []),
+                                ("Rs 960,000 annually", []), ("Rs 1,00,000 monthly", ["6900000"]),
                                 ("Price on request", ["6900000"]), ("Rs 1,00,000", ["6900000"]),
                                 ("Rs 1,00,000 per month", ["6900000"]),
                                 ("Rs 7,000,000", ["7000000"])):

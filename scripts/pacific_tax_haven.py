@@ -309,7 +309,8 @@ OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(
 OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
 OWNER_NAME_JOIN = r"(?:,?\s+|\s*[&/+]\s*)"
 OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNER_WORD})*"
-OWNER_FIELD = rf"{OWNER_PREFIX}(?:\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
+# "Owned by" introduces a name without punctuation. Bare "owner" can describe financing.
+OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
@@ -410,6 +411,8 @@ def area_m2(s):
     n = float(m[1].replace(",", "")) * next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
     return round(n, 1) if n < 100 else int(round(n))
 
+RENT_UNIT = re.compile(r"(?:(?:(?:^|\s+)per\s+|\s*/\s*)(?:month|week|night|day|year|annum)|"
+                       r"(?:^|\s+)(?:monthly|weekly|nightly|daily|yearly|annually))$", re.I)
 NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|rented|leased|for lease|"
                           r"alquiler|alquila|per month|monthly)\b|/\s*month", re.I)
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
@@ -488,9 +491,13 @@ OFFICE_CONTACT = re.compile(r"\b(?:call|contact|phone|email|visit)\s+(?:(?:our|t
                             r"(?=\s*(?:$|[^\w\s]|\d|(?:for|to|on|at|today|now)\b))", re.I)
 # Mask only the nearby venues. A separate use ("Hotel for sale near the
 # beach", "near the restaurant - Office Building") still decides the listing.
+# Try a short venue name before standalone "beach" (as in "Beach View Hotel").
+# Never consume a separate commercial use as part of the name.
+VENUE_WORD = rf"(?!(?:and|or|with|for)\b|{COMMERCIAL_TITLE.pattern})[^\W\d_]+(?:['’-][^\W\d_]+)*"
 AMENITY = (r"(?:(?:a|an|the|local|popular|new|luxury)\s+)*"
-           r"(?:beach(?:es)?|(?:shop|school|park|bank|supermarket|hotel|hostel|motel|restaurant|office|cafe|bar)s?)\b")
-NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|across from|close to|next to|adjacent to|"
+           rf"(?:(?:{VENUE_WORD}\s+){{0,3}}?(?:hotel|hostel|motel|restaurant)s?|"
+           r"beach(?:es)?|(?:shop|school|park|bank|supermarket|office|cafe|bar)s?)\b")
+NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|across (?:the (?:street|road) )?from|close to|next to|adjacent to|"
                     r"(?:walking distance|short walk|minutes?|steps?) (?:to|from|of))\s+"
                     rf"{AMENITY}(?:(?:,\s*(?:and\s+)?|\s+(?:and|&|or)\s+){AMENITY})*"
                     rf"|\b{AMENITY}\s+nearby\b", re.I)
