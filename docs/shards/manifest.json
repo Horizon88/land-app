@@ -2,11 +2,11 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 189401,
- "bytes": 192297172,
+ "total": 189403,
+ "bytes": 192302584,
  "tiers": {
-  "1": 174407,
-  "2": 14994
+  "1": 174408,
+  "2": 14995
  },
  "countries": {
   "Croatia": {
@@ -26,11 +26,11 @@
    ]
   },
   "USA": {
-   "rows": 21255,
-   "bytes": 19866732,
+   "rows": 21256,
+   "bytes": 19867837,
    "tier": 1,
    "shards": [
-    "shards/usa.da35be9aaf2b9ca0b8059e57aeb8117d1985917950a0adb93d24aa745d62c863.json"
+    "shards/usa.a16dc94cf3529eedeb254471c09cd22ab78167016ba6e6c6d1ab1e4bc34150bc.json"
    ]
   },
   "Japan": {
@@ -433,6 +433,14 @@
     "shards/finland.649b6e0f76c9628f8adbcf12b7776d1630f4c3518cf81d4b81aabae30717c578.json"
    ]
   },
+  "New Zealand": {
+   "rows": 2,
+   "bytes": 6925,
+   "tier": 2,
+   "shards": [
+    "shards/new_zealand.67762d750b9a153c3a70752a5869d0f76764fdb3e2fa58349d747070df2e6b7b.json"
+   ]
+  },
   "Norway": {
    "rows": 2,
    "bytes": 5335,
@@ -489,14 +497,6 @@
     "shards/mexico.7359c7085f27b0ce629f09a3df899b09ee3ea4d913783cd3834e72b00faacf9f.json"
    ]
   },
-  "New Zealand": {
-   "rows": 1,
-   "bytes": 2618,
-   "tier": 2,
-   "shards": [
-    "shards/new_zealand.78a01f14e180653e2bd1db2301cacf23c0ec3edbb70f93258ba6c854df511f18.json"
-   ]
-  },
   "Spain": {
    "rows": 1,
    "bytes": 2621,
@@ -548,11 +548,11 @@
    "tier": 1
   },
   {
-   "path": "shards/usa.da35be9aaf2b9ca0b8059e57aeb8117d1985917950a0adb93d24aa745d62c863.json",
+   "path": "shards/usa.a16dc94cf3529eedeb254471c09cd22ab78167016ba6e6c6d1ab1e4bc34150bc.json",
    "cf": "USA",
    "slug": "usa",
-   "rows": 21255,
-   "bytes": 19866732,
+   "rows": 21256,
+   "bytes": 19867837,
    "tier": 1
   },
   {
@@ -956,6 +956,14 @@
    "tier": 2
   },
   {
+   "path": "shards/new_zealand.67762d750b9a153c3a70752a5869d0f76764fdb3e2fa58349d747070df2e6b7b.json",
+   "cf": "New Zealand",
+   "slug": "new_zealand",
+   "rows": 2,
+   "bytes": 6925,
+   "tier": 2
+  },
+  {
    "path": "shards/norway.6976be435b61e3c151d46f67b6e79e36db636699905b398bc570be879f6f8fbe.json",
    "cf": "Norway",
    "slug": "norway",
@@ -1009,14 +1017,6 @@
    "slug": "mexico",
    "rows": 1,
    "bytes": 2587,
-   "tier": 2
-  },
-  {
-   "path": "shards/new_zealand.78a01f14e180653e2bd1db2301cacf23c0ec3edbb70f93258ba6c854df511f18.json",
-   "cf": "New Zealand",
-   "slug": "new_zealand",
-   "rows": 1,
-   "bytes": 2618,
    "tier": 2
   },
   {

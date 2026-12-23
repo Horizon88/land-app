@@ -57,11 +57,14 @@ class OwnerPicks(unittest.TestCase):
         self.assertIn("rank_score", row)
 
     def test_known_floor_area_and_lot_have_distinct_uses(self):
-        house = dict(PICK, poa=False, usd=400000, m2=200, living_m2=200, ac=None)
+        house = dict(PICK, poa=False, usd=400000, m2=200, living_m2=200, ac=None,
+                     user_added=True, added="2026-12-23")
         row, = clean([], [house])
         self.assertEqual((row["plot_m2"], row["living_m2"], row["m2"]), (6464, 200, 200))
         self.assertEqual(row["ac"], round(6464 / 4046.86, 3))
         self.assertEqual(row["upm"], 2000)
+        self.assertIs(row["user_added"], True)
+        self.assertEqual(row["added"], house["added"])
 
     def test_only_missing_current_urls_are_restored(self):
         today = dict(PICK, restore_until=date.today().isoformat())

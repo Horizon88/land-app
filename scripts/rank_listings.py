@@ -266,6 +266,11 @@ def prepare_feeds(rows):
     slim = []
     for row in preview_rows(rows):
         item = {k: row[k] for k in SLIM_FIELDS if row.get(k) is not None}
+        # Keep the initial Top Picks view filter consistent with the full shards.
+        if row["rank_tier"] == "top":
+            for key in ("name", "perks", "view_verified", "owner_pick", "user_added"):
+                if row.get(key):
+                    item[key] = row[key]
         if row.get("imgs"):
             item["imgs"] = row["imgs"][:1]
         slim.append(item)
