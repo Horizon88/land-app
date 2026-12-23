@@ -1232,12 +1232,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       delete watchlist[r.u];
       saveWatch(watchlist); syncRemove(r.u);
     } else {
-      watchlist[r.u] = {
+      const deal = {
         added: new Date().toISOString().slice(0,10),
-        seed_usd: r.usd,
-        cf: r.cf, rg: r.rg, ac: r.ac, name: r.name,
         status: 'watching', offers: [], notes: '',
       };
+      // Unpriced listings omit seed_usd. RTDB rejects undefined values.
+      for(const [field,value] of Object.entries({seed_usd:r.usd, cf:r.cf, rg:r.rg, ac:r.ac, name:r.name})){
+        if(value !== undefined) deal[field] = value;
+      }
+      watchlist[r.u] = deal;
       saveWatch(watchlist); syncPush(r.u);
     }
     updateWatchChip();
@@ -1304,6 +1307,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       else localStorage.removeItem(key);
     } catch(e){ setSyncStatus('Could not save pending Sync edits on this device.','#ff8080'); }
   }
+  // RTDB omits empty arrays from snapshots.
+  function dealField(field, value){ return value ?? (field === 'offers' ? [] : null); }
+  function matchesDeal(deal, value){
+    return !!deal && Object.keys(value).every(field =>
+      JSON.stringify(dealField(field, deal[field])) === JSON.stringify(dealField(field, value[field])));
+  }
   function dealChanges(u, value, fields, current, previous){
     // Before the first listener snapshot, edits are relative to the watch
     // being created. Keep its original values across successive keystrokes.
@@ -1313,7 +1322,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const patch = previous?.bases ? previous.value : {};
     const bases = previous?.bases || {};
     for(const field of fields || Object.keys(value)){
-      const before = current[field] ?? null, after = value[field] ?? null;
+      const before = dealField(field, current[field]), after = dealField(field, value[field]);
       if(JSON.stringify(before) === JSON.stringify(after) && !bases[field]) continue;
       // Successive keystrokes may race the preceding acknowledgement.
       if(!bases[field]) bases[field] = [before];
@@ -1330,9 +1339,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const next = {...current};
     let changed = false;
     for(const [field, value] of Object.entries(edit.value)){
-      const actual = current[field] ?? null;
+      const actual = dealField(field, current[field]);
       if(JSON.stringify(actual) === JSON.stringify(value)) continue;
-      if(!edit.bases[field].some(base => JSON.stringify(base) === JSON.stringify(actual))) continue;
+      if(!edit.bases[field].some(base => JSON.stringify(dealField(field, base)) === JSON.stringify(actual))) continue;
       next[field] = value;
       changed = true;
     }
@@ -1377,8 +1386,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           else delete watchlist[edit.u];
           saveWatch(watchlist);
           updateWatchChip();
-          dealConflict = !deal || Object.keys(edit.value).some(field =>
-            JSON.stringify(deal[field] ?? null) !== JSON.stringify(edit.value[field]));
+          dealConflict = !matchesDeal(deal, edit.value);
           showBookStatus();
         }
         if(conflict !== undefined && ref === archRef){
@@ -2781,7 +2789,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     };
     detailBody.querySelectorAll('[data-appr]').forEach(el=>{ el.onclick=()=>{ toggleOfferField(r.u, +el.getAttribute('data-appr'), el.getAttribute('data-who')); openDetail(r); }; });
     detailBody.querySelectorAll('[data-sent]').forEach(el=>{ el.onclick=()=>{ toggleOfferField(r.u, +el.getAttribute('data-sent'), 'sent'); openDetail(r); }; });
-    const dn=document.getElementById('dealNotes'); if(dn) dn.onblur=()=>setDealNotes(r.u, dn.value);
+    const dn=document.getElementById('dealNotes'); if(dn) dn.oninput=()=>setDealNotes(r.u, dn.value);
     detailBg.classList.add('show');
     if(r.lat){
       setTimeout(()=>{
@@ -3927,7 +3935,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     Object.values(remote).forEach(v=>{ if(v&&v.u){ watchlist[v.u]=structuredClone(v); } });
     saveWatch(watchlist); updateWatchChip();
     try { render(); } catch(e){}
-    if(document.getElementById('detailBg').classList.contains('show') && openDetailUrl){ const row=DATA.find(x=>x.u===openDetailUrl); if(row) openDetail(row); }
+    if(document.getElementById('detailBg').classList.contains('show') && openDetailUrl){
+      const row = DATA.find(x=>x.u===openDetailUrl);
+      if(!row) return;
+      const active = document.activeElement;
+      const selection = active?.id === 'dealNotes' && [active.selectionStart, active.selectionEnd];
+      openDetail(row);
+      const notes = document.getElementById('dealNotes');
+      if(selection && notes){
+        notes.focus({preventScroll:true});
+        notes.setSelectionRange(...selection);
+      }
+    }
   }
   function stopSync() {
     ++syncGeneration;
@@ -3967,17 +3986,30 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           if (!active()) return;
           const remote = {...snapshot.val()};
           if(kind === 'deals') roomDeals = {...remote};
-          for (const [k, edit] of Object.entries(pendingBook(key))) {
+          const edits = pendingBook(key);
+          for (const [k, edit] of Object.entries(edits)) {
             // Legacy full deals lack field baselines. Treat them as creates
             // so a retry cannot overwrite an existing peer record.
             if(kind === 'deals' && edit.value && !edit.u){
               edit.u = edit.value.u;
               edit.create = true;
             }
+            // Seeing the deal is a create receipt too. Persist that fact
+            // before a deletion or reload can turn a patch back into a create.
+            const created = kind === 'deals' && remote[k] && (edit.create || edit.creation);
+            if(created){
+              if(edit.create) delete edits[k];
+              else delete edit.creation;
+              savePendingBook(key, edits);
+              if(edit.create){
+                dealConflict = !matchesDeal(remote[k], edit.value);
+                continue;
+              }
+            }
             if (edit.value === null) delete remote[k];
             else if(edit.u) remote[k] = mergeDeal(remote[k], edit) || remote[k];
             else remote[k] = edit.value;
-            if (retry) sendBookEdit(target, key, k, edit);
+            if (retry || created) sendBookEdit(target, key, k, edit);
           }
           const previous = syncApplying;
           syncApplying = true;
@@ -5038,7 +5070,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       // A guarded inverse is safe even when that write did not commit.
       d.reverted ??= 0;
       if(d.undo && !d.done && !d.conflict){
-        d.done = 1;
+        // A paired write creates the new decision and removes the old
+        // one atomically. Its presence proves both steps committed, even
+        // if Back was queued just before a reload lost the receipt.
+        const first = d.changes[0];
+        const room = first.kind === 'picks' ? roomPicks : roomArchives;
+        d.done = d.paired && sameRecord(room[k], first.after) ? 2 : 1;
         saveSwipe(d);
       }
       while(d.undo ? d.reverted < d.done : d.done < d.changes.length){
@@ -5047,17 +5084,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         const expected = undo ? after : before, value = undo ? before : after;
         const ref = kind === 'picks' ? pickRef : archRef;
         const room = kind === 'picks' ? roomPicks : roomArchives;
-        const guard = undo && d.reverted ? d.changes[0] : null;
+        const paired = !undo && d.paired;
+        const guard = paired ? d.changes[1] : undo && d.reverted ? d.changes[0] : null;
         const other = kind === 'picks' ? roomArchives : roomPicks;
         let result;
         try {
           if(guard){
-            // Restoring the opposite record is conditional on BOTH books.
-            // A peer may have replaced the first record since its receipt.
+            // A paired decision must not leave a deletion with a separate,
+            // losable receipt. Back also checks both books before restoring.
             result = await ref.parent.transaction(current => {
               if(!sameRecord(current?.[guard.kind]?.[k], guard.before) ||
                  !sameRecord(current?.[kind]?.[k], expected)) return;
-              return {...current, [kind]:{...current?.[kind], [k]:value}};
+              const next = {...current, [kind]:{...current?.[kind], [k]:value}};
+              if(paired){
+                next[guard.kind] = {...current[guard.kind]};
+                delete next[guard.kind][k];
+              }
+              return next;
             }, undefined, false);
           } else {
             result = await ref.child(k).transaction(current =>
@@ -5087,14 +5130,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
              (pending.reverted || 0) !== d.reverted) return;
           d.undo ||= pending.undo;
         }
-        // An undo deletion may already have committed before a reload.
-        // Forward deletions still need a receipt to claim them for Back.
-        if(result?.committed || (result && (undo || value != null) && sameRecord(actual, value))){
+        // A second tab may already have committed this same decision.
+        const applied = result && sameRecord(actual, value) &&
+          (!paired || snapshot?.[guard.kind]?.[k] == null);
+        if(result?.committed || ((undo || value != null) && applied)){
           if(undo) d.reverted++;
-          else d.done++;
+          else d.done += paired ? 2 : 1;
         } else if(!undo && result && value === null && actual === null){
-          // An unacknowledged delete and a peer removal look identical.
-          // Keep the new decision, but never claim this removal on Back.
+          // Legacy two-step queues cannot prove who removed this record.
           d.changes.length = d.done;
         } else {
           d.conflict = true;
@@ -5169,6 +5212,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         change('picks', roomPicks[k], null);
       }
     }
+    // Older queued decisions may already be halfway through two writes.
+    d.paired = d.changes.length === 2;
     triaged[u] = {k:keep ? 'keep' : 'skip', ts};
     saveDecision();
     snowHist.push({u, tab:snowTab, idx:snowIdx, decision:d});

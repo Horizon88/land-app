@@ -315,6 +315,7 @@ function syncUI(storage) {
     'let snowTab="japan", snowIdx=0, snowHist=[], snowList, tphoto, tbad;',
     section('  function snowMark(', '  function closeTriage()'),
     section('  function loadWatch()', '  // ---- deal tracking'),
+    'function bindNote(r){'+section("    const dn=document.getElementById('dealNotes')", "    detailBg.classList.add('show')")+'}',
     section('  function ensureDeal(', '  // approver B name'),
     section('  let syncRef =', '  let watchRows='),
     section('  const SL_KEY =', '  // promote modal'),
@@ -1271,7 +1272,7 @@ test('a newer pick survives Back after Keep even before the listener fires', asy
   assert.equal(c.writes.length, 1);
 });
 
-test('immediate Back during Pass never removes the prior pick', async () => {
+test('immediate Back during an atomic Pass restores the prior pick', async () => {
   const {c, row, key, path} = archiveRoom();
   const pick = {u:row.u, tags:['triage-keep'], reason:'old', ts:3};
   c.connect(db, 'A');
@@ -1283,7 +1284,7 @@ test('immediate Back during Pass never removes the prior pick', async () => {
   assert.equal(c.server.has(path+'/'+key), false);
   assert.deepEqual(c.server.get('rooms/A/picks/'+key), pick);
   assert.equal(c.sandbox.snowMark(row), 'keep');
-  assert.ok(c.writes.every(w=>w[1].startsWith(path)));
+  assert.equal(c.writes[0][1], 'rooms/A'); // Both changes committed together.
 });
 
 test('a pick deleted by a peer during Pass cannot be resurrected by Back', async () => {
@@ -1319,9 +1320,7 @@ for (const back of [false, true]) {
       c.connect(db,'A');
       await tick();
       if (!back) c.snapshot(picks, {[key]:{u:row.u, tags:['triage-keep'], ts:1}});
-      let release;
-      const held = new Promise(resolve => {release = resolve;});
-      c.sandbox.afterCommit = k => k === (back ? path : picks)+'/'+key ? held : undefined;
+      const release = holdReceipt(c, (back ? path : picks)+'/'+key);
       c.sandbox.snowApplyPass(row);
       await tick();
       assert.ok(c.server.has(path+'/'+key));
@@ -1373,7 +1372,8 @@ for (const delivered of [true,false]) {
 function holdReceipt(c, path) {
   let release;
   const held = new Promise(resolve => {release = resolve;});
-  c.sandbox.afterCommit = k => k === path ? held : undefined;
+  // A transaction on a parent also commits its child records.
+  c.sandbox.afterCommit = k => k === path || path.startsWith(k+'/') ? held : undefined;
   return release;
 }
 
@@ -1415,6 +1415,142 @@ for (const timing of ['lost receipt', 'peer Pass delivered', 'peer Pass undelive
     }
   });
 }
+
+for (const keep of [false,true]) {
+  test('Back recovers the original '+(keep ? 'Pass' : 'Keep')+' after losing the forward deletion receipt', async () => {
+    const storage = memoryStorage(), {c,row,key,path} = archiveRoom(storage);
+    const picks = 'rooms/A/picks', from = keep ? path : picks, to = keep ? picks : path;
+    const prior = {u:row.u, tags:[keep ? 'triage-skip' : 'triage-keep'], ts:1};
+    c.connect(db,'A');
+    await tick();
+    c.snapshot(from, {[key]:prior});
+    holdReceipt(c, from+'/'+key);
+    if (keep) c.sandbox.snowApplyKeep(row);
+    else c.sandbox.snowApplyPass(row);
+    await tick();
+    assert.equal(c.server.has(from+'/'+key),false);
+    assert.ok(c.server.has(to+'/'+key));
+    c.sandbox.snowBack();
+    const next = archiveRoom(storage).c;
+    for (const [k,v] of c.server) next.server.set(k,v);
+    readServer(next);
+    next.connect(db,'A');
+    await tick();
+    assert.deepEqual(next.server.get(from+'/'+key),prior);
+    assert.equal(next.server.has(to+'/'+key),false);
+    assert.equal(next.sandbox.snowMark(row),keep ? 'pass' : 'keep');
+  });
+}
+
+test('Back in the originating tab reverses a Pass completed by another tab', async () => {
+  const storage = memoryStorage(), {c,row,key,path} = archiveRoom(storage);
+  const picks = 'rooms/A/picks', prior = {u:row.u, tags:['triage-keep'], ts:1};
+  c.connect(db,'A');
+  await tick();
+  c.snapshot(picks, {[key]:prior});
+  const release = holdReceipt(c, path+'/'+key);
+  c.sandbox.snowApplyPass(row);
+  await tick();
+  const next = archiveRoom(storage).c;
+  for (const [k,v] of c.server) next.server.set(k,v);
+  readServer(next);
+  next.connect(db,'A');
+  await tick();
+  assert.equal(next.server.has(picks+'/'+key),false);
+  c.snapshot(picks, {});
+  c.snapshot(path, {[key]:next.server.get(path+'/'+key)});
+  release();
+  await tick();
+  c.sandbox.snowBack();
+  await tick();
+  assert.deepEqual(c.server.get(picks+'/'+key),prior);
+  assert.equal(c.server.has(path+'/'+key),false);
+  assert.equal(c.sandbox.snowMark(row),'keep');
+});
+
+const priced = {usd:1000, cf:'Japan', rg:'Test', ac:1, name:'Test plot'};
+
+test('focused first note survives a detail refresh before the watch receipt', async () => {
+  const {c,row,key} = archiveRoom(), path = 'rooms/A/deals';
+  Object.assign(row,priced);
+  c.connect(db,'A');
+  await tick();
+  const release = holdReceipt(c, path+'/'+key);
+  c.sandbox.toggleWatch(row);
+  await tick();
+  const field = c.elements.dealNotes = {id:'dealNotes', value:'', selectionStart:3, selectionEnd:5};
+  c.sandbox.document.activeElement = field;
+  c.sandbox.bindNote(row);
+  Object.assign(c.sandbox, {openDetailUrl:row.u, DATA:[row], openDetail(){
+    field.onblur?.();
+    c.elements.dealNotes = {
+      value:c.books()[0][row.u].notes,
+      focus(){ c.sandbox.document.activeElement = this; },
+      setSelectionRange(start,end){ this.range = [start,end]; }
+    };
+  }});
+  c.elements.detailBg.classList.contains = () => true;
+  field.value = 'follow up';
+  field.oninput?.();
+  c.snapshot(path, {[key]:c.server.get(path+'/'+key)});
+  release();
+  await tick();
+  assert.equal(c.server.get(path+'/'+key).notes,'follow up');
+  assert.equal(c.books()[0][row.u].notes,'follow up');
+  assert.equal(c.elements.dealNotes.value,'follow up');
+  assert.equal(c.sandbox.document.activeElement,c.elements.dealNotes);
+  assert.deepEqual(c.elements.dealNotes.range,[3,5]);
+});
+
+for (const noteFirst of [false,true]) {
+  test('an observed watch cannot be recreated after peer deletion and a lost create receipt, note first = '+noteFirst, async () => {
+    const storage = memoryStorage(), {c,row,key} = archiveRoom(storage), path = 'rooms/A/deals';
+    c.connect(db,'A');
+    await tick();
+    holdReceipt(c, path+'/'+key);
+    c.sandbox.toggleWatch({...row,...priced});
+    await tick();
+    if (noteFirst) c.sandbox.setDealNotes(row.u,'follow up');
+    c.snapshot(path, {[key]:c.server.get(path+'/'+key)});
+    if (!noteFirst) c.sandbox.setDealNotes(row.u,'follow up');
+    c.snapshot(path, {});
+    const next = archiveRoom(storage).c;
+    next.connect(db,'A');
+    await tick();
+    assert.equal(next.server.has(path+'/'+key),false);
+    assert.equal(next.books()[0][row.u],undefined);
+    assert.deepEqual(next.writes,[]);
+  });
+}
+
+test('the first offer survives Firebase dropping the empty offers array', async () => {
+  const {c,row,key} = archiveRoom(), path = 'rooms/A/deals/'+key;
+  c.connect(db,'A');
+  await tick();
+  const release = holdReceipt(c,path);
+  c.sandbox.toggleWatch({...row,...priced});
+  await tick();
+  delete c.server.get(path).offers;
+  c.sandbox.addDealOffer(row.u,{amount:123});
+  release();
+  await tick();
+  for (const deal of [c.server.get(path),c.books()[0][row.u]]) {
+    assert.equal(deal.status,'bid');
+    assert.deepEqual(structuredClone(deal.offers),[{amount:123}]);
+  }
+  assert.doesNotMatch(c.sandbox.status,/changed on another device/i);
+});
+
+test('the first unpriced SnowRecon watch transaction contains no undefined fields', async () => {
+  const {c,row,key} = archiveRoom();
+  c.connect(db,'A');
+  await tick();
+  c.sandbox.toggleWatch(row);
+  await tick();
+  const sent = c.server.get('rooms/A/deals/'+key);
+  assert.equal(sent.u,row.u);
+  assert.deepEqual(sent, JSON.parse(JSON.stringify(sent)));
+});
 
 test('the first note survives a delayed watch creation receipt', async () => {
   const {c,row,key} = archiveRoom(), path = 'rooms/A/deals/'+key;
