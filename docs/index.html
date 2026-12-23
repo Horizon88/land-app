@@ -6051,13 +6051,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       Object.keys(pending.unsavedPins||{}).forEach(pinId=>{
         const pin=pending.pinRecords[pinId];
         if(!pin) return;
+        if(((raw && raw.pinTs && raw.pinTs[pinId])||0)>(pending.pinTs&&pending.pinTs[pinId]||0)) return;
         const at=keptPins.findIndex(p=>p && p.id===pinId);
         if(at>=0) keptPins[at]=Object.assign({}, keptPins[at], pin, {id:pinId});
         else if(pin.slideIndex!=null || pin.src || pin.x!=null) keptPins.push(pin);
       });
       mergeBase=Object.assign({}, disk, {
         note: pending.unsavedNote && (pending.noteTs||0)>=((raw && raw.noteTs)||0) ? (prev && typeof prev.note==='string' ? prev.note : '') : (disk.note||''),
-        pins: keptPins.filter(pin=>pin && !(pending.unsavedRemoved||{})[pin.id]),
+        pins: keptPins.filter(pin=>pin && !((pending.unsavedRemoved||{})[pin.id] && ((pending.pinTs&&pending.pinTs[pin.id])||0)>=((raw && raw.pinTs && raw.pinTs[pin.id])||0))),
         deleted:false
       });
     }
@@ -6125,8 +6126,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const edit=snowTabEdits[id];
       const sent=Object.assign({}, snowSentFor(id), raw && raw.sent);
       if(raw && !raw.owners && !raw.tab && !edit) return;
-      if(raw && edit && (raw.noteTs||0)>(edit.noteTs||0) && (raw.deleted || !raw.note) && !(raw.pins||[]).length) return;
-      if(raw && edit && raw.deleted && (raw.noteTs||0)>(edit.noteTs||0)) return;
+      if(raw && edit && (raw.noteTs||0)>(edit.noteTs||0) && (raw.deleted || !raw.note) && !(raw.pins||[]).length && !Object.keys(edit.pins||{}).length) return;
+      if(raw && edit && raw.deleted && (raw.noteTs||0)>(edit.noteTs||0) && !Object.keys(edit.pins||{}).length) return;
       if(!raw){
         let cleared=0;
         try{ cleared=(JSON.parse(localStorage.getItem('snowrecon_note_local_cleared_v1')||'{}')||{})[id]||0; }catch(e){}
@@ -6145,6 +6146,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(edit) pins=pins.filter(pin=>pin && !(edit.removed[pin.id] && ((edit.pinTs&&edit.pinTs[pin.id])||0)>=((raw.pinTs&&raw.pinTs[pin.id])||0)));
       if(edit){
         Object.keys(edit.pins).forEach(pinId=>{
+          if(((raw.pinTs&&raw.pinTs[pinId])||0)>((edit.pinTs&&edit.pinTs[pinId])||0)) return;
           if(raw.owners && raw.owners[pinId] && raw.owners[pinId]!==tab && !(edit.unsavedPins&&edit.unsavedPins[pinId])) return;
           if(!(edit.unsavedPins&&edit.unsavedPins[pinId]) && (raw.ts||0)>((edit.pinTs&&edit.pinTs[pinId])||0) && !(raw.pins||[]).some(p=>p && p.id===pinId)) return;
           const pin=(live.pins||[]).find(p=>p && p.id===pinId) || edit.pinRecords[pinId];
@@ -6156,7 +6158,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         });
       }
       let note=raw.note||'';
-      const peerNote=(raw.noteTs||0)>((edit && edit.noteTs)||0) && (!!raw.note || !!raw.deleted);
+      const peerNote=(raw.noteTs||0)>((edit && edit.noteTs)||0);
       if(edit && edit.note && !sent.note && !peerNote){
         note=live.deleted?'':(live.note||'');
         if(note) owners.note=tab; else delete owners.note;
