@@ -59,7 +59,7 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone, norm,
+                                    ListingHistory, MIXED_USE, RENT_FREQUENCY, RENT_UNIT, alias_time, commercial_title, gone, norm,
                                     redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
@@ -67,7 +67,7 @@ if __package__:
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone, norm,
+                                   ListingHistory, MIXED_USE, RENT_FREQUENCY, RENT_UNIT, alias_time, commercial_title, gone, norm,
                                    redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
@@ -583,19 +583,22 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
         return "conflicting identity"
     offer, about = ld.get("offers") or {}, ld.get("about") or {}
     box = soup.select_one(".property-price-holder")
+    heading = text(box.select_one(".price-title")).strip(" :") if box else ""
     tags = [text(t) for t in soup.select(".pipeline-status-tag")]
     title = text(soup.select_one("h1.custom-page-title")) or (ld.get("name") or "").strip()
     availability = str(offer.get("availability") or "").rsplit("/", 1)[-1] if isinstance(offer, dict) else ""
     if (availability in {"OutOfStock", "SoldOut", "Discontinued"}
+            or RENT_UNIT.search(heading)
+            or re.fullmatch(rf"{RENT_FREQUENCY}\s+(?:rent(?:al)?|price|rate)", heading, re.I)
             or (box and (box.select_one(".per-month") or re.search(r"(?:per\s+|/\s*)(?:month|week|night)", text(box), re.I)))
             or gone(tags, (title,))):
         return "not for sale"
-    # InStock applies to rentals too. Only the visible price distinguishes a monthly rate.
+    # InStock applies to rentals too. Require a visible total.
     visible = text(box.select_one("#originalpricevalue")) if box else ""
     if availability != "InStock" or not visible:
         return "unknown offer"
     # JSON-LD may repeat a unit price or minimum verbatim. Require an unqualified heading.
-    if text(box.select_one(".price-title")).casefold() != "price":
+    if heading.casefold() != "price":
         return "no price"
     fields = {}
     for el in soup.select(".property-main-features-wrapper-inner > div"):

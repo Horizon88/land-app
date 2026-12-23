@@ -301,7 +301,7 @@ EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
 OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
 OWNER_PREFIX = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?"
-                r"(?:owner(?:s|['’]s)?\b(?:\(s\))?|owned\s+by\b)"
+                r"(?:(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?|owned\s+by\b)"
                 rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
@@ -309,8 +309,10 @@ OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(
 OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
 OWNER_NAME_JOIN = r"(?:,?\s+|\s*[&/+]\s*)"
 OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNER_WORD})*"
-# "Owned by" introduces a name without punctuation. Bare "owner" can describe financing.
-OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
+# Predicates can introduce a name without punctuation. Keep ordinary sale terms.
+OWNER_PREDICATE = (r"\s+(?:is|are)(?:\s*:\s*|\s+)(?!(?:offering|selling|willing|open|available|seeking|looking|"
+                   r"accepting|financing|motivated|ready|negotiable)\b)")
+OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
@@ -411,8 +413,9 @@ def area_m2(s):
     n = float(m[1].replace(",", "")) * next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
     return round(n, 1) if n < 100 else int(round(n))
 
+RENT_FREQUENCY = r"(?:monthly|weekly|nightly|daily|yearly|annual(?:ly)?)"
 RENT_UNIT = re.compile(r"(?:(?:(?:^|\s+)per\s+|\s*/\s*)(?:month|week|night|day|year|annum)|"
-                       r"(?:^|\s+)(?:monthly|weekly|nightly|daily|yearly|annually))$", re.I)
+                       rf"(?:^|\s+){RENT_FREQUENCY})$", re.I)
 NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|rented|leased|for lease|"
                           r"alquiler|alquila|per month|monthly)\b|/\s*month", re.I)
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
@@ -497,7 +500,9 @@ VENUE_WORD = rf"(?!(?:and|or|with|for)\b|{COMMERCIAL_TITLE.pattern})[^\W\d_]+(?:
 AMENITY = (r"(?:(?:a|an|the|local|popular|new|luxury)\s+)*"
            rf"(?:(?:{VENUE_WORD}\s+){{0,3}}?(?:hotel|hostel|motel|restaurant)s?|"
            r"beach(?:es)?|(?:shop|school|park|bank|supermarket|office|cafe|bar)s?)\b")
+DISTANCE = r"\d+(?:[.,]\d+)?\s*(?:k?m|(?:kilo)?met(?:er|re)s?|miles?|mi|feet|ft|yards?)"
 NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|across (?:the (?:street|road) )?from|close to|next to|adjacent to|"
+                    rf"overlooking|views? (?:of|over|towards?)|{DISTANCE} (?:away )?(?:from|to)|"
                     r"(?:walking distance|short walk|minutes?|steps?) (?:to|from|of))\s+"
                     rf"{AMENITY}(?:(?:,\s*(?:and\s+)?|\s+(?:and|&|or)\s+){AMENITY})*"
                     rf"|\b{AMENITY}\s+nearby\b", re.I)

@@ -1067,16 +1067,17 @@ def ghg_meta(rec):
 
 
 GHG_PRICE_LABELS = ("fave_property_price_prefix", "fave_property_price_postfix")
+GHG_POA = re.compile(r"(?:price\s+)?(?:on|upon)\s+request|POA", re.I)
 
 
 def ghg_total_withdrawn(meta):
     """Only explicit REST evidence can invalidate an earlier ask. Missing or garbled fields cannot."""
     if str(meta.get("fave_show_price_placeholder")) == "1":
         return True
+    if any(GHG_POA.fullmatch(str(meta.get(k) or "").strip()) for k in ("fave_property_price", *GHG_PRICE_LABELS)):
+        return True
     for field in GHG_PRICE_LABELS:
         label = str(meta.get(field) or "").strip()
-        if re.fullmatch(r"(?:price\s+)?(?:on|upon)\s+request|POA", label, re.I):
-            return True
         currency, recurring = RENT_UNIT.subn("", label)
         if recurring and (not currency or any(re.fullmatch(pat, currency, re.I) for pat, _ in CURRENCIES)):
             return True
@@ -1133,7 +1134,16 @@ def ghg_urls(f, withdrawn=None):
     GHG_RECORDS.clear()
     partial = False
     claims = {}
+    eligibility = {}
+    aliases = {}
     out = {}
+
+    def discard(url):
+        GHG_RECORDS.pop(url, None)
+        out.pop(url, None)
+        if withdrawn is not None:
+            withdrawn.pop(url, None)
+
     for n in range(1, GHG_PAGES + 1):
         url = GHG_API + str(n)
         try:
@@ -1164,18 +1174,26 @@ def ghg_urls(f, withdrawn=None):
                 # if a later REST page repeats the first claim.
                 claims[u] = None
                 partial = True
-                GHG_RECORDS.pop(u, None)
-                out.pop(u, None)
-                if withdrawn is not None:
-                    withdrawn.pop(u, None)
+                discard(u)
                 continue
             _, _, reason = ghg_offer(rec)
-            if reason == "not for sale" or (reason is None and ghg_total_withdrawn(ghg_meta(rec))):
-                if withdrawn is not None:
-                    withdrawn[u] = ref
-                continue
             if reason == "unknown offer":
                 partial = True
+                continue
+            hidden = reason is None and ghg_total_withdrawn(ghg_meta(rec))
+            eligible = reason is None and not hidden
+            # A stale alias can disagree with the current sale. Exclude the
+            # entire ID before detail fetches, even if the next page blocks.
+            if eligibility.setdefault(ref, eligible) != eligible:
+                eligibility[ref] = None
+                partial = True
+                for alias in aliases.pop(ref, ()):
+                    discard(alias)
+                continue
+            aliases.setdefault(ref, set()).add(u)
+            if reason == "not for sale" or hidden:
+                if withdrawn is not None:
+                    withdrawn[u] = ref
                 continue
             GHG_RECORDS[u] = rec
             out[u] = rec.get("modified")

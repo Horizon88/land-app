@@ -495,6 +495,9 @@ class StLuciaCrawl(unittest.TestCase):
                                    ("fave_property_price_postfix", "per month", False),
                                    ("fave_property_price_prefix", "USD / year", False),
                                    ("fave_property_price_postfix", "Price Upon Request", False),
+                                   ("fave_property_price", "Price on request", False),
+                                   ("fave_property_price", "POA", False),
+                                   ("fave_property_price", "  upon REQUEST ", False),
                                    ("fave_property_price_postfix", "unknown", True),
                                    ("fave_property_price", "", True),
                                    ("fave_property_price", "1,23,900", True)):
@@ -777,6 +780,37 @@ class StLuciaCrawl(unittest.TestCase):
         f = ghg_site([lot] + [house] * 99)
         f.pages[c.GHG_API + "2"] = Blocked("HTTP 429")
         self.check_ghg_block(f, c.GHG_API + "2")
+
+    def test_ghg_contradictory_alias_keeps_verified_sale(self):
+        key = "ghg-lc"
+        house, lot = records()[:2]
+        _, held, original = run_refresh(c, key, ghg_site([house, lot]), [], {}, 2)
+        next(r for r in held if r["u"] == GHG_LOT)["r"] = 88
+        others = [dict(house, id=i, link=c.GHG + f"/property/other-{i}/") for i in range(1, 98)]
+        for label, blocked, reverse in product(("Mixed-use land", "SOLD"), (False, True), (False, True)):
+            stale = copy.deepcopy(lot)
+            stale["link"] = c.GHG + "/property/old-lot/"
+            stale["title"]["rendered"] = label + " - " + stale["title"]["rendered"]
+            aliases = [stale, lot] if reverse else [lot, stale]
+            site = ghg_site(aliases + [house] + (others if blocked else []))
+            if blocked:
+                site.pages[c.GHG_API + "2"] = Blocked("HTTP 429")
+            with self.subTest(label=label, blocked=blocked, reverse=reverse):
+                _, rows, cache = run_refresh(c, key, site, held, original, 0)
+                self.assertEqual(site.fetched, [c.GHG_API + "1"] + ([c.GHG_API + "2"] if blocked else []))
+                self.assertEqual([(r["u"], r["r"]) for r in rows if r["source_id"] == str(lot["id"])],
+                                 [(GHG_LOT, 88)])
+                self.assertEqual(cache[key][GHG_LOT]["c"], original[key][GHG_LOT]["c"])
+
+        # A repeated claim, even at the same URL, cannot settle the conflict
+        # or spend the detail budget on the disputed ID.
+        mixed = copy.deepcopy(lot)
+        mixed["class_list"].append("property_type-commercial-property")
+        site = ghg_site([lot, mixed, lot, house])
+        _, rows, cache = run_refresh(c, key, site, held, original, 2)
+        self.assertEqual(site.fetched, [c.GHG_API + "1"])
+        self.assertEqual(rows, held)
+        self.assertEqual(cache[key], original[key])
 
     def test_ghg_rest_block_keeps_page_one_withdrawals_without_pruning(self):
         key = "ghg-lc"
@@ -2165,6 +2199,8 @@ class ContactPrivacy(unittest.TestCase):
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             expected = original[key][url]["c"]
             for label in ("Owner(s): Alex Example, 7585550100", "Owned by: Alex Example",
+                          "The owner is Alex Example", "Registered proprietor: Alex Example",
+                          "Owners are Alex Example and Jamie Sample", "The proprietor is A. Example",
                           "Owned by Alex Example", "Owned by Alex J. Example & Jamie Sample",
                           "Owner: Alex J. Example, 7585550100", "Owner: Alex Example",
                           "Owner: Alex J. Example", "Owner name: A. J. Example, agent@example.test",
@@ -2256,6 +2292,7 @@ class ContactPrivacy(unittest.TestCase):
                        "Owner: listing ID 7585550100", "Owner: asking price USD 12345678",
                        "Owner: for reference 7585550100", "Owner: about listing ID 7585550100",
                        "Owner-occupied villa", "Owner financing available",
+                       "The owner is asking USD 12345678", "Owner is offering financing",
                        "Contact owner for reference 7585550100", "Owner asking USD 12345678"):
             with self.subTest(detail=detail):
                 self.assertEqual(c.redact_title(detail), detail)
@@ -2465,6 +2502,10 @@ class StatusLabels(unittest.TestCase):
                                  "Hotel nearby", "Residential plot across from the hotel",
                                  "Residential plot across the street from the hotel",
                                  "Residential plot near the Bayview Hotel",
+                                 "Residential plot 200 metres from the Bayview Hotel",
+                                 "Residential plot overlooking the Bayview Restaurant",
+                                 "Residential plot 1.5 km from Coral Bay Hotel",
+                                 "Residential plot with views of the Beach View Hotel",
                                  "Residential plot near the Beach View Hotel",
                                  "Residential plot across the road from Coral Bay Hotel",
                                  "Not available for sale to foreigners", "Property is not available to foreigners",
@@ -2506,6 +2547,7 @@ class StatusLabels(unittest.TestCase):
     def test_commercial_title_overrides_residential_type(self):
         for label in ("Commercial land for sale", "Industrial land for sale", "Hotel for sale near the beach",
                       "Bayview Hotel for sale", "Office Building near the Bayview Hotel",
+                      "Hotel 200 meters from the restaurant", "Office overlooking the Bayview Hotel",
                       "Restaurant overlooking the hotel nearby",
                       "Restaurant near the hotel", "Residential plot near the hotel - Office Building"):
             with self.subTest(label=label):
@@ -2728,6 +2770,29 @@ class MauritiusCrawl(unittest.TestCase):
                     _, rows, cache = refresh(key, f, [])
                     self.assertEqual([r["u"] for r in rows], [])
                     self.assertEqual(cache[url]["why"], "not for sale")
+
+    def test_seeff_recurring_headings_withdraw_cached_sale(self):
+        key = "seeff"
+        _, held, original = run_refresh(io_, key, seeff_site("seeff_land.html"), [], {}, 1)
+        self.assertEqual([r["lp"] for r in held], ["17300000"])
+        original[key][SEEFF]["at"] = "2025-01-01"
+        for heading, expected in (("Price per year", []), ("Monthly rent", []), ("Price per month", []),
+                                  ("Annual rental", []), ("Price / day", []), ("Weekly price", []),
+                                  ("Price per m²", ["17300000"]), ("Price From", ["17300000"]),
+                                  ("Price", ["800000"])):
+            page = edit("seeff_land.html", {"17,300,000": "800,000", "17300000": "800000"})
+            page.select_one(".price-title p").string = heading
+            site = seeff_site(page.encode())
+            rows, cache = held, original
+            for attempt in range(2):
+                site.fetched.clear()
+                _, rows, cache = run_refresh(io_, key, site, rows, cache, 1)
+                with self.subTest(heading=heading, attempt=attempt):
+                    if not attempt:
+                        self.assertIn(SEEFF, site.fetched)
+                    self.assertEqual([r["lp"] for r in rows], expected)
+                    if not expected:
+                        self.assertEqual(cache[key][SEEFF]["why"], "not for sale")
 
     def test_pg_rental_price_withdraws_sale_but_missing_total_keeps_it(self):
         key = "pamgolding"
