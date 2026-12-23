@@ -35,19 +35,31 @@ def features(path):
         yield ft["properties"]
 
 
+def check_inventory(rows):
+    counts = Counter(x["deck"] for x in rows)
+    # December 23 selected 40 Oregon/Idaho plots and all 18 Ruby passes.
+    # Additional Ruby passes are retained, never used to fill the other deck.
+    require(set(counts) == {"orid", "ruby"} and counts["orid"] == 40
+            and counts["ruby"] >= 18, "deck sizes")
+    require(len({x["snowrecon_id"] for x in rows}) == len(rows), "duplicate western IDs")
+    areas = Counter(x["area"] for x in rows)
+    require(set(areas) == {"McCall", "Baker / Elkhorns", "Wallowas", "Ruby Mountains"}
+            and min(areas.values()) >= 3, "coverage")
+    for row in rows:
+        require((row["area"] == "Ruby Mountains") == (row["deck"] == "ruby"), "deck area")
+        require(row["deck_rank"] > 0 and row["snowrecon_id"] ==
+                f'{row["deck"].upper()}-{row["deck_rank"]:03}', "western ID")
+
+
 def main():
     data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
     require(set(data) == {"rows", "matches"}, "v2")
     rows = data["rows"]
-    require(Counter(x["deck"] for x in rows) == {"orid": 40, "ruby": 18}, "deck sizes")
-    areas = Counter(x["area"] for x in rows)
-    require(set(areas) == {"McCall", "Baker / Elkhorns", "Wallowas", "Ruby Mountains"}
-            and min(areas.values()) >= 3, "coverage")
+    check_inventory(rows)
     for pid, v in data["matches"].items():
         require(ID.fullmatch(pid) and set(v) == METRICS, "matches")
     for v in rows:
-        require(set(v) == METRICS | FIELDS and v["snowrecon_id"] ==
-                f'{v["deck"].upper()}-{v["deck_rank"]:03}', "new row")
+        require(set(v) == METRICS | FIELDS, "new row")
     for v in rows + list(data["matches"].values()):
         require(v["track"] in {"private-only", "private-base+usfs-sup"}, "track")
         for k in v.keys() - {"area", "deck", "snowrecon_id", "track"}:

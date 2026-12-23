@@ -1117,16 +1117,30 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const savedPlots=await readJSON('saved_plots.json').catch(()=>[]);
   // the catalogue's real size per country: the manifest, else the preview, else the rows
   const manifestCounts=()=>Object.fromEntries(Object.entries(MANIFEST.countries).filter(([cf])=>cf).map(([cf,c])=>[cf,c.rows]));
-  const snowV2=await readJSON('snowrecon_v2.json').catch(()=>({rows:[],matches:{}}));
-  const snowValues=new Map(Object.entries(snowV2.matches));
-  const westRows=snowV2.rows.map(v=>{
-    snowValues.set(v.snowrecon_id,v);
+  const snowValues=new Map(), westRows=[];
+  let westRequest;
+  function westernListing(v){
     const id=v.snowrecon_id, rg=v.deck==='ruby'?'Ruby Mountains, NV':'Eastern Oregon / Idaho Border';
     return {snowrecon_id:id, code:id, deck:v.deck, deck_rank:v.deck_rank, cf:'USA', rg,
       a:v.area+' · '+id, name:rg+' · '+id, rb:'src:snowrecon-us', r:v.score??v.scan,
       lat:v.lat, lon:v.lon, m2:v.m2, u:`https://www.google.com/maps?q=${v.lat},${v.lon}#${id}`,
       ac:Math.round(v.m2/4046.856*10)/10, desc:'Modeled terrain only. Availability, winter access and permits are unverified.'};
-  });
+  }
+  function loadWest(){
+    // A failed optional download must remain retryable for saved plots.
+    if(!westRequest) westRequest=readJSON('snowrecon_v2.json').then(({rows,matches})=>{
+      if(!Array.isArray(rows) || !rows.length || !matches) throw new Error('Incomplete western decks');
+      const listings=rows.map(westernListing);
+      for(const [id,v] of Object.entries(matches)) snowValues.set(id,v);
+      for(const v of rows) snowValues.set(v.snowrecon_id,v);
+      westRows.push(...listings);
+    }).catch(e=>{
+      westRequest=null;
+      throw e;
+    });
+    return westRequest;
+  }
+  await loadWest().catch(()=>{}); // Other decks can still open offline.
   function mergeListings(rows){
     if(!slim) rows=rows.concat(westRows);
     COUNTRY_COUNTS_ALL=MANIFEST ? manifestCounts() : slim ? slim.counts : {};
@@ -1577,6 +1591,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         found.set(row.u,current);
       }
     }
+    // Western decks live outside the shards, even when the map shows only a preview.
+    if([...missing].some(u=>/#(?:ORID|RUBY)-\d+$/.test(u))) await loadWest();
+    collect(westRows);
     if(!MANIFEST){
       if(missing.size) collect(await readLegacy());
     } else {

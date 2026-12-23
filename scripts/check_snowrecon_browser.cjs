@@ -87,6 +87,26 @@ async function check() {
     assert.equal(geo.get('/snowrecon_plots.geojson'),200);
     assert.equal(geo.get('/snowrecon_parcels.geojson'),200);
     assert.deepEqual([...geo].filter(([,status]) => status!==200),[]);
+    await page.locator('#triKeep').click();
+    await page.locator('[data-tab="ruby"]').click();
+    await page.locator('#triKeep').click();
+    for (const reload of [false,true]) {
+      if (reload) {
+        await page.evaluate(() => { location.hash = 'snowrecon'; });
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]');
+      }
+      await page.keyboard.press('Escape');
+      if (!reload) await page.locator('#mMore').click();
+      await page.locator('#slChip').click();
+      const body = page.locator('#shortlistBody');
+      await body.getByText(/2 picked/).waitFor();
+      assert.doesNotMatch(await body.innerText(), /Unavailable/);
+      for (const id of ['ORID-001','RUBY-001']) {
+        assert.equal(await body.locator('.sl-picks [data-detail$="'+id+'"]').count(), 1);
+      }
+    }
+    console.log('Verified western Keeps, shortlist and remembered Ruby tab after reload');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

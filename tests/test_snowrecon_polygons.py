@@ -113,10 +113,24 @@ class PublicationTests(unittest.TestCase):
                 self.assertTrue(poly.is_valid)
                 generator.validate_scan(pid, poly, row)
                 lines = features(f"snowrecon_neighbors/{pid}.geojson")
+                # Re-serialize existing lines with the same rounding as a fresh scan.
+                for line in lines:
+                    cleaned = generator.feature(line["geometry"], line["properties"])
+                    geom = shape(cleaned["geometry"])
+                    self.assertTrue(geom.is_valid and not geom.is_empty)
                 # A copy of just the target perimeter is not neighbor coverage.
                 self.assertTrue(any(not line["properties"]["forest"] and
                                     shape(line["geometry"]).difference(poly.buffer(0.00005)).length > 0.001
                                     for line in lines))
+
+    def test_linework_collapsed_by_rounding_is_not_published(self):
+        tiny = [(1, 2), (1.0000001, 2)]
+        ring = [(1, 2), (3, 4), (1, 2)]
+        def lines(parts):
+            return generator.feature({"type": "MultiLineString", "coordinates": parts}, {"forest": False})
+        self.assertEqual(lines([tiny, ring])["geometry"]["coordinates"], [[list(p) for p in ring]])
+        with self.assertRaises(ValueError):
+            lines([tiny])
 
     def test_publication_filter(self):
         for pid in ("RN-21", "MP-11", ""):

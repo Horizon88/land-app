@@ -11,9 +11,10 @@ const section = (start, end) => {
 };
 const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 const build = new AsyncFunction('readJSON', 'userListings', 'savedPlots', 'DATA', 'updateWatchChip', 'applyXref',
-  section('  let MANIFEST;', '  // A code, import or Swipe') +
+  section('  let MANIFEST;', '  const snowHashes =') +
+  section('  const snowValues=', '  function mergeListings(') +
   section('  let watchRows=', '  function updateWatchChip()') +
-  'return {loadCountries, loadedCountries, loadedRows, loadComps, compsReady, compsFor, resolveWatchlist, resolveSaved};');
+  'return {westRows, loadCountries, loadedCountries, loadedRows, loadComps, compsReady, compsFor, resolveWatchlist, resolveSaved};');
 
 const manifestFor = files => {
   const shards = Object.entries(files).filter(([p])=>p!=='shards/manifest.json')
@@ -22,14 +23,16 @@ const manifestFor = files => {
   return {shards, countries, total:shards.reduce((a,e)=>a+e.rows,0)};
 };
 
-async function fixture(rows) {
+const v2 = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_v2.json')));
+async function fixture(rows, {snow=v2, user=[], saved=[], xref=()=>{}}={}) {
   const calls = [];
   const files = rows || {
     'Thailand.json': [{u:'th',cf:'Thailand'}],
     'Canada.json': [{u:'ca',cf:'Canada',usd:500}],
   };
   files['shards/manifest.json'] = manifestFor(files);
-  const api = await build(async p=>{calls.push(p); if(files[p] instanceof Error) throw files[p]; return files[p];}, [], [], [], ()=>{}, ()=>{});
+  files['snowrecon_v2.json'] = snow;
+  const api = await build(async p=>{calls.push(p); if(files[p] instanceof Error) throw files[p]; return files[p];}, user, saved, [], ()=>{}, xref);
   calls.length = 0;
   return {calls,files,...api};
 }
@@ -86,7 +89,7 @@ test('a persistent shard 404 is bounded and does not mark the country loaded', a
 // Execute the inline views, pricing and draft handlers with only the active tier in DATA.
 const buildViews = new Function('resolveSaved','loadComps','compsFor','DATA','document','window','pkg','shortlist', `
   const fmtUsd=n=>'$'+n, haversine=()=>0, alert=()=>{};
-  const findSimilar=()=>[], slCard=r=>r.cf, escHtml=String;
+  const findSimilar=()=>[], slCard=r=>r.snowrecon_id||r.cf, escHtml=String;
   ${section('  // ---- fair value + opening-bid model ----', '  window.__draftOffer')}
   ${section('  let pickedRows=', '  // ---- cross-reference a plot with')}
   ${section('  async function openShortlistView()', "  document.getElementById('shortlistClose')")}
@@ -204,6 +207,7 @@ test('saved views share the legacy download and preserve local plots and price o
   const calls=[];
   const read=async path=>{
     calls.push(path);
+    if(path==='snowrecon_v2.json') return v2;
     if(path==='shards/manifest.json') throw Object.assign(new Error('legacy'),{status:404});
     return [{u:'ca',cf:'Canada',usd:100}];
   };
@@ -214,5 +218,74 @@ test('saved views share the legacy download and preserve local plots and price o
   assert.equal(saved.get('ca').usd,300);
   assert.equal(watched.get('ca').usd,300);
   assert.equal(saved.get('local').usd,40);
-  assert.deepEqual(calls,['shards/manifest.json','listings.json']);
+  assert.deepEqual(calls,['shards/manifest.json','snowrecon_v2.json','listings.json']);
+});
+
+const swipe = new Function('localStorage', `
+  const bookKey=k=>k, loadOverrides=()=>new Set(), canEditBook=()=>true, dealKey=u=>u;
+  const isSwipeSkip=()=>false, archives={}, swipes={}, unarchOverrides=new Set(), bookScope='', roomPicks={};
+  const saveArchives=()=>{}, saveUnarch=()=>{}, snowHist=[], snowIdx=0;
+  let snowTab='japan';
+  ${section('  const SL_KEY =', '  function markPick(')}
+  ${section('  const SNOW_TAB_KEY=', '  const CLEARABLE =')}
+  ${section('  function saveSnowTab(', '  function isExtraSnowDeck(')}
+  ${section('  function saveDecision()', '  function restoreDecision(')}
+  ${section('  function queueSwipe(', '  function snowBack(')}
+  return {shortlist,saveSnowTab,loadSnowTab,snowApplyKeep};
+`);
+
+async function shortlistView(api, shortlist) {
+  const elements={};
+  const document={getElementById:id=>elements[id]??={classList:{add(){}},querySelectorAll:()=>[]}};
+  const views=buildViews(api.resolveSaved,api.loadComps,api.compsFor,[],document,{},{},shortlist);
+  await views.openShortlistView();
+  return elements.shortlistBody;
+}
+
+test('Keep in both western decks survives a reload and the last tab reopens without shard scans', async ()=>{
+  const values=new Map(), storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  for(const reload of [false,true]){
+    const ui=swipe(storage), api=await fixture();
+    if(!reload){
+      for(const deck of ['orid','ruby']){
+        ui.saveSnowTab(deck);
+        assert.ok(ui.snowApplyKeep(api.westRows.find(r=>r.deck===deck)));
+      }
+    }
+    assert.equal(ui.loadSnowTab(),'ruby');
+    const body=await shortlistView(api,ui.shortlist);
+    assert.match(body.innerHTML,/2 picked/);
+    assert.match(body.innerHTML,/ORID-001.*RUBY-001/);
+    assert.doesNotMatch(body.innerHTML,/Unavailable/);
+    assert.deepEqual(api.calls,[]);
+  }
+});
+
+test('western saved rows respect manual listings, saved plots and ask overrides', async ()=>{
+  const [a,b,c]=(await fixture()).westRows;
+  const api=await fixture(undefined,{user:[{u:a.u,usd:10}],saved:[{u:b.u,usd:20}],xref:r=>{r.usd=30;}});
+  const found=await api.resolveWatchlist([a,b,c].map(r=>[r.u,{}]));
+  assert.deepEqual([a,b,c].map(r=>found.get(r.u)?.usd),[10,20,30]);
+  assert.deepEqual(api.calls,[]);
+});
+
+test('a v2 outage prevents false delisting, permits regular lookups and retries on reopen', async ()=>{
+  const {u}=(await fixture()).westRows.find(r=>r.deck==='ruby');
+  const api=await fixture(undefined,{snow:new Error('offline')});
+  assert.equal((await api.resolveSaved([['ca',{}]])).get('ca').usd,500);
+  const body=await shortlistView(api,{[u]:{}});
+  assert.match(body.textContent,/Could not verify/);
+  await assert.rejects(api.resolveWatchlist([[u,{}]]));
+  api.files['snowrecon_v2.json']=v2;
+  assert.match((await shortlistView(api,{[u]:{}})).innerHTML,/1 picked/);
+});
+
+test('intermediate return above drop on MT-O214 omits the percentage', ()=>{
+  const metrics=new Function('snowValues', section('  function snowMetrics(', '  function rowNotes(')+'return snowMetrics;');
+  const values=new Map(Object.entries(v2.matches)), render=metrics(values);
+  const plot={snowrecon_id:'MT-O214'};
+  assert.ok(values.get(plot.snowrecon_id).return_m>values.get(plot.snowrecon_id).drop);
+  assert.doesNotMatch(render(plot),/% of drop/);
+  values.set(plot.snowrecon_id,{drop:200,return_m:100});
+  assert.match(render(plot),/50% of drop/);
 });

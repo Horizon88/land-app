@@ -62,7 +62,13 @@ def round_coords(obj, nd=6):
 def clean_geom(geom):
     if not geom or "coordinates" not in geom:
         return None
-    return {"type": geom["type"], "coordinates": round_coords(geom["coordinates"])}
+    coords = round_coords(geom["coordinates"])
+    if geom["type"] == "MultiLineString":
+        # A closed ring can be valid even when the endpoints coincide.
+        coords = [line for line in coords if any(pt != line[0] for pt in line)]
+        if not coords:
+            raise ValueError("all linework collapsed after rounding")
+    return {"type": geom["type"], "coordinates": coords}
 
 
 def pii_hits(props):

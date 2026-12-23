@@ -10,17 +10,22 @@ import json
 import os
 import re
 import runpy
-import requests
+import shutil
 import sys
 from collections import defaultdict
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import shapely as sh
-from pyproj import Transformer
 from shapely.geometry import mapping, shape
 
-import snowrecon_polygons as polygons
+if __package__:
+    from . import snowrecon_polygons as polygons
+    from .check_snowrecon_privacy import check_inventory
+else:
+    import snowrecon_polygons as polygons
+    from check_snowrecon_privacy import check_inventory
 
 DOCS = Path(polygons.DOCS)
 AREAS = {
@@ -94,6 +99,8 @@ def small_lots(sources, area, pid, poly, cache):
     if path and path.exists():
         rings = read(path)
     else:
+        import requests
+
         params = dict(where=where, geometry=envelope, geometryType="esriGeometryEnvelope",
                       inSR=4326, outSR=4326, spatialRel="esriSpatialRelIntersects",
                       returnGeometry="true", f="json")
@@ -110,6 +117,8 @@ def small_lots(sources, area, pid, poly, cache):
 
 
 def neighbors(scan, area, plots, sources, cache, stage):
+    from pyproj import Transformer
+
     # Clip boundaries, not polygons, to avoid drawing the buffer edge.
     zone = 32611
     forward = Transformer.from_crs(4326, zone, always_xy=True).transform
@@ -132,6 +141,54 @@ def neighbors(scan, area, plots, sources, cache, stage):
         ft = polygons.feature(mapping(sh.MultiLineString(parts)), {"forest": False})
         path = stage / "snowrecon_neighbors" / (pid + ".geojson")
         path.write_text(json.dumps(dict(type="FeatureCollection", features=[ft]), separators=(",", ":")))
+
+
+def legacy_plots(path, plots):
+    # Notes and pins are keyed by public ID alone. Never let a rank change
+    # retire a published ID or assign it to a different parcel.
+    targets = {ft["properties"]["id"]: shape(ft["geometry"]) for ft in plots}
+    legacy = []
+    for ft in read(path)["features"]:
+        pid = ft["properties"]["id"]
+        if ft["properties"]["deck"] in ("orid", "ruby"):
+            if pid not in targets or not targets[pid].equals(shape(ft["geometry"])):
+                raise ValueError(f"western plot identity changed for {pid}")
+        elif pid in targets:
+            raise ValueError(f"duplicate plot ID {pid}")
+        else:
+            legacy.append(ft)
+    return legacy
+
+
+def publish(stage, rows):
+    folder = stage / "snowrecon_neighbors"
+    expected = {row["snowrecon_id"] + ".geojson" for row in rows}
+    if {f.name for f in folder.iterdir() if f.is_file()} != expected:
+        raise ValueError("incomplete staged western neighbors")
+    dest = DOCS / folder.name
+    dest.mkdir(exist_ok=True)
+    stale = [f for f in dest.iterdir() if re.fullmatch(r"(ORID|RUBY)-[0-9]+[.]geojson", f.name)
+             and f.name not in expected]
+    outputs = [dest / name for name in sorted(expected)]
+    outputs.extend([DOCS / "snowrecon_plots.geojson", DOCS / "snowrecon_v2.json"])
+    backup = stage / "backup"
+    backup.mkdir()
+    # Undo successful replacements and prunes in reverse order on any error.
+    with ExitStack() as rollback:
+        for target in outputs:
+            prior = backup / target.name if target.exists() else None
+            if prior:
+                shutil.copy2(target, prior)
+            (stage / target.relative_to(DOCS)).replace(target)
+            if prior:
+                rollback.callback(prior.replace, target)
+            else:
+                rollback.callback(target.unlink)
+        for target in stale:
+            prior = backup / target.name
+            target.replace(prior)
+            rollback.callback(prior.replace, target)
+        rollback.pop_all()
 
 
 def build(scan, model, cache=None):
@@ -197,9 +254,8 @@ def build(scan, model, cache=None):
                 areas[p["window"]].append((pid, poly))
                 plots.append(dict(type="Feature", properties=dict(id=pid, label=pid, deck=row["deck"]),
                                   geometry=mapping(poly)))
-    if set(areas) != set(AREAS) or any(len(group) < 3 for group in areas.values()):
-        raise ValueError("incomplete western scan")
-    old = [f for f in read(path)["features"] if f["properties"]["deck"] not in ("orid", "ruby")]
+    check_inventory(rows)
+    old = legacy_plots(path, plots)
     # Finish all model, geometry and network work before replacing any file.
     with TemporaryDirectory(dir=DOCS) as tmp:
         stage = Path(tmp)
@@ -211,16 +267,7 @@ def build(scan, model, cache=None):
                                                  separators=(",", ":"), allow_nan=False))
         metrics_path = stage / "snowrecon_v2.json"
         metrics_path.write_text(json.dumps(dict(rows=rows, matches=matches), indent=2, allow_nan=False) + "\n")
-        dest = DOCS / folder.name
-        dest.mkdir(exist_ok=True)
-        current = {f.name for f in folder.iterdir()}
-        for name in current:
-            (folder / name).replace(dest / name)
-        (stage / path.name).replace(path)
-        metrics_path.replace(DOCS / metrics_path.name)
-        for f in dest.iterdir():
-            if re.fullmatch(r"(ORID|RUBY)-[0-9]+[.]geojson", f.name) and f.name not in current:
-                f.unlink()
+        publish(stage, rows)
 
 
 if __name__ == "__main__":

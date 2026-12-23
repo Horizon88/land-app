@@ -1934,3 +1934,24 @@ test('a pin snapshot retires only the pin while a new note is pending', async ()
   assert.equal(a.data[plot].note,'later');
   assert.equal(a.data[plot].pins.length,0);
 });
+
+test('western maps discard collapsed lines from previously published bundles', async () => {
+  const c = client();
+  leaflet(c);
+  const {L} = c.sandbox, id = 'ORID-013';
+  const ft = {properties:{id, deck:'orid'}, geometry:{type:'Polygon',
+    coordinates:[[[0,0],[1,0],[1,1],[0,0]]]}};
+  const ring = [[0,0],[0,1],[1,1],[0,0]];
+  const lines = {geometry:{type:'MultiLineString',coordinates:[[[1,1],[1,1]],ring]}};
+  c.sandbox.fetch = async url => ({ok:true, json:async () => ({
+    features:url.startsWith('snowrecon_neighbors/') ? [lines] : url==='snowrecon_plots.geojson' ? [ft] : []
+  })});
+  let drawn;
+  L.geoJSON = data => {
+    if(data.features) drawn = data.features[0].geometry.coordinates;
+    return L.featureGroup();
+  };
+  await c.api.mount({snowrecon_id:id});
+  await tick();
+  assert.deepEqual(drawn, [ring]);
+});
