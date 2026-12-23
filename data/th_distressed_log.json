@@ -285,5 +285,19 @@
   "source": "ghb-npa",
   "decision": "skip",
   "reason": "GHB bank NPA, still offered at ฿200,000 for 2 ngan (800 m²) in the Lan Thong Thani estate, Khlong Wan, Mueang Prachuap (promo to 25 Mar 2027); deed listed as 'chanote/Nor Sor 3 Gor 49685, 49686' (type unclear); no appraisal given, and the '11% of area price' compares an inland estate plot with coastal resort land"
+ },
+ {
+  "date": "2026-12-23",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-pit-trat-u5356259",
+  "source": "fazwaz",
+  "decision": "added",
+  "reason": "฿98,227,800 (Private Owner), 59,532 m² on the Bang Pit peninsula, two company-held chanote deeds. Same plot listed at ฿195,000,000 on FazWaz and ฿100,460,250 on Teedin108 3516182 in April 2024."
+ },
+ {
+  "date": "2026-12-23",
+  "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-ngop-trat-u6249016",
+  "source": "fazwaz",
+  "decision": "added",
+  "reason": "฿195,000,000 (Agent), 59,200 m² on the Bang Pit peninsula, two company-held chanote deeds. Same plot listed at ฿98,227,800 on FazWaz and ฿100,460,250 on Teedin108 3516182 in April 2024."
  }
 ]

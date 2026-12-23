@@ -353,6 +353,44 @@
    "cur": "THB",
    "history": [],
    "context": "Facebook group post; price not shown without a login."
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-pit-trat-u5356259": {
+   "code": "TH-4VQ056",
+   "label": "Bang Pit peninsula 37 rai, Laem Ngop (Trat), Private Owner",
+   "added": "2026-12-23",
+   "last_checked": "2026-12-23",
+   "history": [
+    {
+     "date": "2024-04-01",
+     "price": 100460250,
+     "event": "Listed on Teedin108 3516182 (THB)"
+    },
+    {
+     "date": "2026-12-23",
+     "price": 98227800,
+     "event": "Asking price on FazWaz U5356259 (THB)"
+    }
+   ],
+   "context": "FazWaz U5356259 (Private Owner), company-held, two chanote deeds. The other listing for this peninsula asks ฿195,000,000."
+  },
+  "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-ngop-trat-u6249016": {
+   "code": "TH-WMACK5",
+   "label": "Bang Pit peninsula 37 rai, Laem Ngop (Trat), Agent",
+   "added": "2026-12-23",
+   "last_checked": "2026-12-23",
+   "history": [
+    {
+     "date": "2024-04-01",
+     "price": 100460250,
+     "event": "Listed on Teedin108 3516182 (THB)"
+    },
+    {
+     "date": "2026-12-23",
+     "price": 195000000,
+     "event": "Asking price on FazWaz U6249016 (THB)"
+    }
+   ],
+   "context": "FazWaz U6249016 (Agent), company-held, two chanote deeds. The other listing for this peninsula asks ฿98,227,800."
   }
  }
 }
