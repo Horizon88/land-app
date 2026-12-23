@@ -56,8 +56,8 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                    GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_contacts,
-                                    redact_title, sitemap, text, withdrawal_evidence)
+                                    GONE, ListingHistory, MIXED_USE, alias_time, commercial_title, gone,
+                                    redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -65,8 +65,8 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
-                                   GONE, ListingHistory, MIXED_USE, alias_time, gone, redact_cached_contacts,
-                                   redact_title, sitemap, text, withdrawal_evidence)
+                                   GONE, ListingHistory, MIXED_USE, alias_time, commercial_title, gone,
+                                   redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1172,6 +1172,7 @@ def ghg_page(soup, url, final_url=None):
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
     title, status, reason = ghg_offer(rec)
     if reason: return reason
+    if commercial_title(title): return "commercial"
     title = redact_title(title)
     types = set(_terms(rec, "property_type"))
     # Commercial land only counts as land when the agency also files it as residential or agricultural.
@@ -1275,8 +1276,8 @@ def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     offer = fields.get("Offer Type", "").lower()
     if gone((status, offer), (title,)): return "not for sale"
     if offer != "sale": return "unknown offer"
-    title = redact_title(title)
     if re.search(r"commercial", fields.get("Type", ""), re.I) or commercial_title(title): return "commercial"
+    title = redact_title(title)
     # The listing's own currency is the round figure; the other is the site's conversion.
     amounts = {}
     for cls, prefix in (("currency_change", "US"), ("currency_change_xcd", "EC")):
@@ -1355,13 +1356,6 @@ BUILDING = re.compile(r"house|\bhomes?\b|villa|cottage|bungalow|residence\b|apar
 BEACH = re.compile(r"\b(?:beach\s?front|ocean\s?front|sea\s?front|water\s?front|absolute beach|on the beach|"
                    r"beachside|beach side)\b", re.I)
 ESTATE_M2 = 20_234          # 5 acres
-OFFICE_CONTACT = re.compile(r"\b(?:call|contact|phone|email|visit)\s+(?:(?:our|the)\s+)?(?:sales\s+)?office\b"
-                            r"(?=\s*(?:$|[^\w\s]|(?:for|to|on|at|today|now)\b))", re.I)
-
-
-def commercial_title(title):
-    # Ignore only the instruction. A separate "Office Building" still counts.
-    return MIXED_USE.search(title) or COMMERCIAL_TITLE.search(OFFICE_CONTACT.sub(" ", title))
 
 
 def classify(kind, title, desc=""):

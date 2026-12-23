@@ -59,16 +59,16 @@ import requests
 if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                    ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_contacts,
-                                    redact_title, sitemap, text, withdrawal_evidence)
+                                    ListingHistory, MIXED_USE, alias_time, commercial_title, gone, norm,
+                                    redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
-                                   ListingHistory, MIXED_USE, alias_time, gone, norm, redact_cached_contacts,
-                                   redact_title, sitemap, text, withdrawal_evidence)
+                                   ListingHistory, MIXED_USE, alias_time, commercial_title, gone, norm,
+                                   redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
@@ -215,7 +215,7 @@ def number(s):
 def kind(label, title="", desc=""):
     """Portal type label + title -> (tp, t), or a skip reason."""
     label = norm(unquote(label or "")).strip()
-    if MIXED_USE.search(label) or MIXED_USE.search(title or ""):
+    if MIXED_USE.search(label) or commercial_title(title):
         return "commercial"
     if COMMERCIAL.search(label) or label in ("building", "development land commercial"):
         return "commercial"

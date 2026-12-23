@@ -2044,7 +2044,13 @@ class ContactPrivacy(unittest.TestCase):
                           "Owner: Mr. Test J. Placeholder, 7585550100", "Owner's name: Test J. Placeholder",
                           "Owner: A.J.Placeholder", "Owner’s name: Dr.A.J.Placeholder, 7585550100",
                           "Owner: Ms. Test A. J. Placeholder, Tel. 7585550100",
-                          "Owner: Mrs. Test A. J. Placeholder, agent@example.test"):
+                          "Owner: Mrs. Test A. J. Placeholder, agent@example.test",
+                          "Owner contact: Alex Example, 7585550100",
+                          "Owner: Alex Example & Jamie Sample, 7585550100",
+                          "Owner’s contact: Alex Example & Jamie Sample, agent@example.test",
+                          "Owner contact: Alex Example, 7585550100 & Jamie Sample, 7585550101",
+                          "Owners: Alex Example, agent@example.test / Jamie Sample, Tel. 7585550101",
+                          "Owners: Alex Example and Jamie Sample"):
                 prefix, suffix = label + ". ", " - " + label
                 site = self.contact_site(key, url, name, selector, prefix, suffix)
                 rows, cache = [], {}
@@ -2067,7 +2073,8 @@ class ContactPrivacy(unittest.TestCase):
                         self.assertEqual(rows[0]["desc"], clean[0]["desc"])
                         for field in ("title", "desc", "places"):
                             self.assertEqual(cache[key][url]["c"].get(field), expected.get(field))
-                        self.assertNotRegex(json.dumps([rows, cache]), r"Alex|Example|Placeholder|7585550100|agent@example")
+                        self.assertNotRegex(json.dumps([rows, cache]),
+                                            r"Alex|Example|Jamie|Sample|Placeholder|758555010[01]|agent@example")
 
     def test_owner_field_cannot_mask_st_lucia_withdrawal(self):
         for module, key, url, name, selector in self.st_lucia:
@@ -2087,6 +2094,7 @@ class ContactPrivacy(unittest.TestCase):
 
     def test_owner_label_preserves_property_numbers(self):
         for detail in ("Owner listing ID 7585550100", "Owner: price Rs 27000000",
+                       "Owner contact: listing ID 7585550100", "Owner contact: price Rs 27000000",
                        "Owner's name: listing ID 7585550100", "Owner’s name: price Rs 27000000",
                        "Owner: listing ID 7585550100", "Owner: asking price USD 12345678",
                        "Owner: for reference 7585550100", "Owner: about listing ID 7585550100",
@@ -2246,26 +2254,54 @@ class StatusLabels(unittest.TestCase):
                     self.assertEqual([r["usd"] for r in rows], [])
                     self.assertEqual(cache[url]["why"], "commercial")
 
+    def land_title_sites(self, edit_title):
+        """Change only the title, leaving residential types and active sale labels intact."""
+        lot = records()[1]
+        lot["title"]["rendered"] = edit_title("ghg-lc", lot["title"]["rendered"])
+        yield "ghg-lc", GHG_LOT, ghg_site([lot])
+        pp = soup("pp_land.html")
+        title = pp.select_one('meta[property="og:title"]')
+        title["content"] = edit_title("paradise-lc", title["content"])
+        yield "paradise-lc", PP_LAND, paradise_site(pp.encode())
+        for key, url, name in (("seeff", SEEFF, "seeff_land.html"), ("pamgolding", PG_LAND, "pg_land.html")):
+            page = soup(name)
+            page.h1.string = edit_title(key, page.h1.get_text(strip=True))
+            f = seeff_site(page.encode()) if key == "seeff" else Pages({url: page.encode()})
+            set_mauritius_sitemap(f, key, url)
+            yield key, url, f
+
+    def test_bracketed_title_labels_override_active_status(self):
+        for marker in ("(RENTED)", "(PENDING)", "[OFF MARKET]", "[Leased]", "( Reserved )"):
+            for key, url, f in self.land_title_sites(lambda key, title: title + " " + marker):
+                with self.subTest(key=key, marker=marker):
+                    _, rows, cache = refresh(key, f, [])
+                    self.assertEqual(rows, [])
+                    if key == "ghg-lc":
+                        self.assertNotIn(url, f.fetched)
+                    else:
+                        self.assertEqual(cache[url]["why"], "not for sale")
+
+    def assert_commercial_titles(self, edit_title):
+        for key, url, f in self.land_title_sites(edit_title):
+            with self.subTest(key=key):
+                _, rows, cache = refresh(key, f, [])
+                self.assertEqual(f.fetched.count(url), 1)
+                self.assertEqual(rows, [])
+                self.assertEqual(cache[url]["why"], "commercial")
+
     def test_mixed_use_title_overrides_residential_type(self):
         for label in ("Mixed-use land", "Mixed Use Residential Land", "Mixed–use plot"):
-            lot = records()[1]
-            lot["title"]["rendered"] = label + " - " + lot["title"]["rendered"]
-            pp = soup("pp_land.html")
-            pp.select_one('meta[property="og:title"]')["content"] += " - " + label
-            seeff, pg = soup("seeff_land.html"), soup("pg_land.html")
-            for page in (seeff, pg):
-                page.h1.append(" - " + label)
-            pg_site = Pages({PG_LAND: pg.encode()})
-            set_mauritius_sitemap(pg_site, "pamgolding", PG_LAND)
-            for key, url, f in (("ghg-lc", GHG_LOT, ghg_site([lot])),
-                                ("paradise-lc", PP_LAND, paradise_site(pp.encode())),
-                                ("seeff", SEEFF, seeff_site(seeff.encode())),
-                                ("pamgolding", PG_LAND, pg_site)):
-                with self.subTest(key=key, label=label):
-                    _, rows, cache = refresh(key, f, [])
-                    self.assertEqual(f.fetched.count(url), 1)
-                    self.assertEqual(rows, [])
-                    self.assertEqual(cache[url]["why"], "commercial")
+            with self.subTest(label=label):
+                self.assert_commercial_titles(lambda key, title: label + " - " + title if key == "ghg-lc"
+                                              else title + " - " + label)
+
+    def test_commercial_title_overrides_residential_type(self):
+        for label in ("Commercial land for sale", "Industrial land for sale"):
+            with self.subTest(label=label):
+                self.assert_commercial_titles(lambda key, title: label)
+        for label in ("Mixed-use land", "Office Building"):
+            with self.subTest(label=label):
+                self.assert_commercial_titles(lambda key, title: title + " - Owner: Alex Example, " + label)
 
     def test_delimited_sold_before_furnishing_terms(self):
         for prefix, active in (("SOLD - Fully Furnished ", False), ("Sold fully furnished ", True)):
@@ -2305,6 +2341,8 @@ class StatusLabels(unittest.TestCase):
 
     def test_descriptive_titles_and_sale_terms_are_not_statuses(self):
         for phrase in ("SOLD AS IS", "Reserved parking", "Pending planning approval", "Leased solar panels",
+                       "(Reserved parking)", "[Pending planning approval]", "(Leased solar panels)",
+                       "Home office", "Call our office for details", "Email: office@example.test",
                        "Villa with a rented annex", "Expired planning permission", "Near an inactive volcano"):
             with self.subTest(phrase=phrase):
                 lot = records()[1]

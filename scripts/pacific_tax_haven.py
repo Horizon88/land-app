@@ -299,22 +299,26 @@ PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-
 EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Match periods inside honorifics and initials before blurb() splits sentences.
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
-OWNER_PREFIX = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner(?:['’]s)?\b(?:\s+name\b)?"
+OWNER_PREFIX = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner(?:s|['’]s)?\b"
+                r"(?:\s+(?:contact(?:\s+name)?|name)\b)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
 OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
 OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
-OWNER_FIELD = (rf"{OWNER_PREFIX}(?:\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+)"
-               rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:,?\s+{OWNER_WORD})*")
+OWNER_NAME_JOIN = r"(?:,?\s+|\s*[&/+]\s*)"
+OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNER_WORD})*"
+OWNER_FIELD = rf"{OWNER_PREFIX}(?:\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
 PHONE_LIST = rf"{PHONE_NUMBER}(?:{CONTACT_JOIN}(?:\+\s*)?{PHONE_NUMBER})*"
 OWNER_VALUE = rf"(?:\(?{EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
 OWNER_VALUES = rf"{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*"
+# Joint owners may share a number or each supply their own contact details.
+OWNER_CONTACT = (rf"(?:{OWNER_LABEL}|{OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
+                 rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*")
 CONTACT = re.compile(
-    rf"{OWNER_LABEL}{OWNER_VALUES}|"
-    rf"{OWNER_FIELD}(?:{CONTACT_SEP}{OWNER_VALUES})?|"
+    rf"{OWNER_CONTACT}|{OWNER_FIELD}|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
     rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
@@ -415,8 +419,8 @@ NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sal
 SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
 # Check standalone labels before normalizing away delimiters. Keep descriptive
 # phrases like "reserved parking" and "leased solar panels".
-TITLE_LABEL = re.compile(r"(?:^|[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pending|reserved|rented|"
-                         r"off[\s_\u2010-\u2015\u2212-]+market)\s*(?:$|[:|\u2010-\u2015\u2212-])", re.I)
+TITLE_LABEL = re.compile(r"(?:^|[(\[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pending|reserved|rented|"
+                         r"off[\s_\u2010-\u2015\u2212-]+market)\s*(?:$|[)\]:|\u2010-\u2015\u2212-])", re.I)
 
 
 # Strip buyer eligibility before checking standalone title labels. Match the
@@ -473,6 +477,17 @@ COMMERCIAL = re.compile(r"commercial|office|retail|showroom|business|industrial|
 # Titles mention shops and resorts nearby, so only these words mark a commercial listing there.
 COMMERCIAL_TITLE = re.compile(r"\b(commercial|(?<!\bhome[\s_\u2010-\u2015-])office|retail|showroom|industrial|"
                               r"warehouse|hotel|hostel|motel|restaurant|business for sale)\b", re.I)
+OFFICE_CONTACT = re.compile(r"\b(?:call|contact|phone|email|visit)\s+(?:(?:our|the)\s+)?(?:sales\s+)?office\b"
+                            r"(?=\s*(?:$|[^\w\s]|\d|(?:for|to|on|at|today|now)\b))", re.I)
+
+
+def commercial_title(title):
+    """Check property use before owner redaction can consume an adjacent label."""
+    # Ignore email addresses and office instructions, keeping a separate "Office Building".
+    title = re.sub(EMAIL, " ", title or "")
+    return MIXED_USE.search(title) or COMMERCIAL_TITLE.search(OFFICE_CONTACT.sub(" ", title))
+
+
 KINDS = (("apartment", r"apartment|condo|penthouse|\bunits?\b|\bflat\b|studio|apartamento"),
          ("house", r"house|home|casa|cottage|chalet|bungalow|cabin|townhouse|duplex|residence"),
          ("villa", r"\bvillas?\b"),
