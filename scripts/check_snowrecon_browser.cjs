@@ -35,7 +35,7 @@ async function check() {
       await page.waitForFunction(([z,d]) => (window.testMap.getZoom()-z)*d>0, [level,direction]);
       await page.waitForFunction(() => !window.testMap._animatingZoom);
     };
-    for (const [tab,id] of [['rankoshi','RN-01'],['orid','ORID-001'],['ruby','RUBY-001'],['japan','B3-01']]) {
+    for (const [tab,id] of [['rankoshi','RN-01'],['orid','ORID-005'],['ruby','RUBY-001'],['japan','B3-01']]) {
       if (tab !== 'rankoshi') await page.locator('[data-tab="'+tab+'"]').click();
       await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
@@ -67,7 +67,7 @@ async function check() {
         await waitZoom(before,1);
       }
       assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
-      if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
+      if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate 82\.49/);
       if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
       assert.equal(await page.locator('#snowNotes').inputValue(),'');
       await page.locator('#snowNotes').fill('note '+id);
@@ -83,7 +83,7 @@ async function check() {
     }
     await page.locator('[data-tab="orid"]').click();
     await page.waitForSelector('#snowMap .snow-pin');
-    assert.equal(await page.locator('#snowNotes').inputValue(),'note ORID-001');
+    assert.equal(await page.locator('#snowNotes').inputValue(),'note ORID-005');
     assert.equal(geo.get('/snowrecon_plots.geojson'),200);
     assert.equal(geo.get('/snowrecon_parcels.geojson'),200);
     assert.deepEqual([...geo].filter(([,status]) => status!==200),[]);
@@ -102,11 +102,17 @@ async function check() {
       const body = page.locator('#shortlistBody');
       await body.getByText(/2 picked/).waitFor();
       assert.doesNotMatch(await body.innerText(), /Unavailable/);
-      for (const id of ['ORID-001','RUBY-001']) {
+      for (const id of ['ORID-005','RUBY-001']) {
         assert.equal(await body.locator('.sl-picks [data-detail$="'+id+'"]').count(), 1);
       }
     }
     console.log('Verified western Keeps, shortlist and remembered Ruby tab after reload');
+    await page.goto('https://land.test/index.html?plot=ORID-001#snowrecon-or-id', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
+    assert.match(await page.locator('.snow-progress').innerText(), /20 of 40/);
+    assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
+    assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
+    console.log('Verified direct access to deferred McCall plot ORID-001');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

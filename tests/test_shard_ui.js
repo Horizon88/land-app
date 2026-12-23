@@ -280,6 +280,21 @@ test('a v2 outage prevents false delisting, permits regular lookups and retries 
   assert.match((await shortlistView(api,{[u]:{}})).innerHTML,/1 picked/);
 });
 
+test('OR/ID defers only McCall bases below 1,700 m and retains scan order and IDs', ()=>{
+  const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
+  const {snowDeck,belowMcCallFloor}=new Function('DATA','snowValues',
+    section('  function belowMcCallFloor(', '  function rowNotes(')+
+    section('  function snowDeck(', '  function snowMark(')+
+    'return {snowDeck,belowMcCallFloor};')([...v2.rows].reverse(),values);
+  const orid=v2.rows.filter(v=>v.deck==='orid');
+  const low=orid.filter(v=>v.area==='McCall' && v.low<1700);
+  assert.equal(low.length,21);
+  assert.deepEqual(snowDeck('orid'),[...orid.filter(v=>!low.includes(v)),...low]);
+  assert.deepEqual(snowDeck('ruby'),v2.rows.filter(v=>v.deck==='ruby'));
+  for(const base of [null,1700,1701]) assert.equal(belowMcCallFloor({...low[0],low:base}),false);
+  assert.equal(belowMcCallFloor({...low[0],area:'Wallowas'}),false);
+});
+
 test('intermediate return above drop on MT-O214 omits the percentage', ()=>{
   const metrics=new Function('snowValues', section('  function snowMetrics(', '  function rowNotes(')+'return snowMetrics;');
   const values=new Map(Object.entries(v2.matches)), render=metrics(values);
