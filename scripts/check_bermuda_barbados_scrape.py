@@ -201,6 +201,37 @@ def caller_alarm(delay, interval=0, action=None):
 
 
 class Parse(unittest.TestCase):
+    def test_labelled_price_and_parenthesized_sale_status(self):
+        for desc in ("Asking price: POA.", "Sale price: Price on application.",
+                     "Sale Price: POR.", "Price: On request.", "This villa is SOLD (STC).",
+                     "SOLD (subject to contract)."):
+            with self.subTest(desc=desc):
+                self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
+                old = dict(bb(), desc=desc)
+                b.merge([old], [bb(desc="")], TODAY)
+                self.assertEqual(old["desc"], "")
+        for desc in ("The neighbouring villa is SOLD (STC).", "This villa is sold (fully furnished).",
+                     "Furniture price: POA.", "The show home is sold (subject to contract)."):
+            self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
+
+    def test_badges_belong_to_the_current_listing(self):
+        page = bb_page(desc="", **{"living-area": "200 m²"})
+        title = '<div class="field-name-title">'
+        related = '<div class="node-property-for-sale">'
+        for badge in ('<span class="badge sold">SOLD</span>', '<span class="listing-status">Sold (STC)</span>',
+                      '<div class="ribbon"><strong>POA</strong></div>'):
+            with self.subTest(badge=badge):
+                current = page.replace(title, badge + title)
+                self.assertIsNone(b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(current)})))
+                card = bb_card().replace("<h5>", badge + "<h5>")
+                self.assertIsNone(b.detail("bb", BB, soup(card).div, site({})))
+                bermuda = bm_page().replace('<div class="attribute">', badge + '<div class="attribute">')
+                self.assertIsNone(b.bermuda(soup(bermuda), BM, soup(bm_card())))
+                for other in (page.replace(related, related + badge),
+                              page.replace(title, related + badge + "</div>" + title)):
+                    row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(other)}))
+                    self.assertEqual(row["m2"], 200)
+
     def test_sold_status_follows_the_advertised_home(self):
         for desc in ("This villa in Saint James has been sold.", "This villa is now listed as SOLD.",
                      "This villa is SOLD and off the market.",
@@ -329,7 +360,9 @@ class Parse(unittest.TestCase):
                 self.assertEqual(old["desc"], "")
 
     def test_property_parcel_claims(self):
-        for term in ("This property measures 1 acre.", "The property comprises 1 acre of land.",
+        for term in ("A 1-acre lot.", "A 1-acre lot with sea views.", "This property is on a 1 acre lot.",
+                     "The villa is situated on a 1-acre plot.", "Sea views. A 1-acre lot overlooking the bay.",
+                     "This property measures 1 acre.", "The property comprises 1 acre of land.",
                      "This property consists of 1 acre of land.", "This property has an area of 1 acre.",
                      "The property spans one acre.", "The property is a 1-acre lot.", "This property sits on a 1-acre lot.",
                      "This parcel consists of 1 acre.", "This plot of land measures 1 acre.",
@@ -342,6 +375,8 @@ class Parse(unittest.TestCase):
                 self.assertEqual(home["m2"], 200)
                 self.assertFalse({"plot_m2", "ac"}.intersection(home))
         for term in ("The neighbouring property measures 1 acre.", "This property comprises two houses.",
+                     "Next to a 1-acre lot with sea views.", "A 1-acre lot next door has sea views.",
+                     "The neighbouring property is on a 1 acre lot.", "A 1-acre lot nearby has sold.",
                      "The adjoining plot of land measures 1 acre.", "This parcel consists of two homes.",
                      "This property consists of two homes.", "Each 1-acre lot has road access.",
                      "The adjacent property has an area of 1 acre.", "Zoning allows one dwelling per 1/4 acre.",
@@ -373,6 +408,9 @@ class Parse(unittest.TestCase):
 
     def test_price_for_an_individual_share(self):
         for desc in ("Price is for one of four equal shares in this villa.",
+                     "This listing is for one share in the villa.", "This listing is for a share in the villa.",
+                     "This listing offers a single share in this house.",
+                     "The sale is for 1 ownership share in this property.", "This offer is for two shares.",
                      "For sale: one share in this villa.", "Offering a share in this house.",
                      "Selling two equal ownership shares.", "Each share is listed for USD 680,000.",
                      "Each share will cost $680,000.", "Each share: $680,000.",
@@ -571,6 +609,8 @@ class Parse(unittest.TestCase):
 
     def test_owner_identity_in_title_and_retained_copy(self):
         for contact in ("Example Person - Owner (Tel: 555 0100)", "Owner | Example Person",
+                        "Example Person — Owner of Bay Villa", "Owner / Seller: Example Person",
+                        "Example Person — the property owner of Bay Villa", "Owner and Seller: Example Person",
                         "Owner/Broker: Example Person", "Example Person is the owner",
                         "Property owner and broker: Example Person", "Example A. Person is the property owner",
                         "For viewings, contact the owner directly: Example Person",
@@ -818,6 +858,7 @@ class Parse(unittest.TestCase):
 
     def test_only_the_offered_parcel_supplies_acreage(self):
         for desc in ("A building lot within a 50-acre development.", "Adjacent to a 4-acre park.",
+                     "A 1-acre lot with sea views.", "This property is on a 1 acre lot.",
                      "Next to a 4-acre lot.", "The adjoining parcel measures 4 acres.",
                      "A 1.25-acre lot near a 4-acre park.", "This lot measures 1 to 2 acres."):
             with self.subTest(desc=desc):
@@ -1395,6 +1436,11 @@ class Crawl(unittest.TestCase):
     def test_visible_captcha_request_stops_before_acceptance_or_retry(self):
         for page in (b"<html><body><main><p>Human verification</p>"
                      b"<p>Please complete the CAPTCHA to continue.</p></main></body></html>",
+                     b"<main><h1>CAPTCHA Required</h1><p>Please complete the challenge to continue.</p>"
+                     b'<div class="g-recaptcha"></div></main>',
+                     b"<main><h1>Access denied</h1><p>Sorry, you have been blocked</p></main>",
+                     b'<main><h2 class="notice">Access <strong>denied</strong></h2></main>',
+                     b"<h1>CAP<span>TCHA</span> Required</h1>",
                      b"<main><p>Human verification required</p><p>Complete the verification below to continue.</p>"
                      b'<div class="g-recaptcha"></div></main>',
                      b"<p>Please solve the <strong>CAPTCHA</strong> to continue.</p>"):
@@ -1411,7 +1457,7 @@ class Crawl(unittest.TestCase):
 
     def test_contact_form_captcha_is_not_a_challenge_page(self):
         page = (b'<title>Bay</title><h1>Bay for sale</h1><form><div class="g-recaptcha"></div>'
-                b"<p>Human verification required</p>"
+                b"<h2>CAPTCHA Required</h2><p>Human verification required</p>"
                 b"<label>Verify you're human</label><p>Please complete the CAPTCHA to continue.</p></form>")
         with patch("pacific_tax_haven.MIN_GAP", 0), slow_server("/page", 0, wire_page=page) as (origin, paths):
             client = b.robots_fetcher(time.monotonic() + 10)

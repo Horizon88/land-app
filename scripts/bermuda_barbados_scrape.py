@@ -59,6 +59,8 @@ TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
 SALE_LISTING = r"(?:(?:being )?(?:listed|offered|advertised|put up) |up )?for sale"
 PRICE_RESTRICTION = r"(?:POA|POR|price on (?:request|application))"
+LABELLED_PRICE = (rf"(?:(?:asking|sale|listing) )?price\s*:\s*"
+                  rf"(?:{PRICE_RESTRICTION}|on (?:request|application))")
 EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|in contract|reserved|pending|"
                      r"sale (?:agreed|completed|cancelled|canceled)|"
                      r"closed|subject to contract|withdrawn|off (?:the )?market|"
@@ -105,7 +107,7 @@ SALE_DATE = (rf"(?:{MONTH}|(?:19|20)\d\d\b|\d{{1,2}}(?:st|nd|rd|th)? (?:of )?{MO
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
-    rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?{PRICE_RESTRICTION}(?=[.!?,;:]|$)|"
+    rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?(?:{PRICE_RESTRICTION}|{LABELLED_PRICE})(?=[.!?,;:]|$)|"
     rf"(?:^|[.!?]\s+){STATUS_MODIFIER}sold by\b|"
     rf"(?:^|[.!?]\s+){STATUS_LABEL}{STATUS_MODIFIER}(?:sold\b|{RENTAL}(?=[.!?,;:]|$))|"
     rf"{SUBJECT} (?:was|has(?: {STATUS_MODIFIER}been)?) {STATUS_MODIFIER}sold\b|"
@@ -114,7 +116,8 @@ UNAVAILABLE = re.compile(
     rf"(?:(?:(?:available|offered|listed) )?(?:only|exclusively) (?:available )?{RENTAL}|"
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not (?:for )?sale)|"
     r"""(?:listed|marked|shown|advertised|recorded)(?: as)? ["'“‘]?sold|"""
-    rf"sold(?=[.!?,;:]|$| (?:subject to contract|stc|out|as of|to|pending completion|"
+    rf"sold(?=[.!?,;:]|$|\s*\(\s*(?:stc|subject to contract)\s*\)|"
+    rf" (?:subject to contract|stc|out|as of|to|pending completion|"
     rf"and (?:is )?(?:now )?(?:unavailable|off (?:the )?market|(?:no longer|not) (?:available|for sale|on the market)))\b|"
     rf" on \d| \(?\s*(?:(?:on|in) )?{SALE_DATE})|"
     r"(?:no longer|not) (?:currently )?"
@@ -178,8 +181,8 @@ PRICED_SUBJECT = (r"(?:\s*:\s*| )(?:(?:is|are|will be) )?(?:priced\b|(?:offered|
 SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
-    rf"\b(?:selling|offering|sale of|for sale:?) (?:only )?"
-    rf"(?:(?:a )?{SHARE}\b|{SHARE_COUNT} {SHARE}s?\b|{SHARE}s (?:in|of) )|"
+    rf"\b(?:selling|offering|sale of|for sale:?|listing offers|(?:listing|offer|sale|price) (?:is )?for) (?:only )?"
+    rf"(?:(?:a (?:single )?)?{SHARE}\b|{SHARE_COUNT} {SHARE}s?\b|{SHARE}s (?:in|of) )|"
     rf"{SHARE_SUBJECT}(?: {SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
     rf"\bin shares? of {FRACTION}|"
@@ -272,7 +275,12 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
                        rf"property (?:measures|comprises|consists of|spans|covers|totals|is|sits on|"
                        rf"(?:has|covers|spans) (?:an? )?{AREA_LABEL} of) (?={MEASUREMENT})|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
-THIS_PARCEL = re.compile(rf"\b(?:this (?:is )?|(?:this|the) {HOME} (?:is|sits on) )(?:an? )?{SIZED_PARCEL}", re.I)
+# A leading parcel can have descriptive copy after it. Only use this
+# broader match to check an existing area, never to infer a missing one.
+THIS_PARCEL = re.compile(
+    rf"(?:(?:^|[.!?]\s+)(?:an? |the )?|\b(?:this (?:is )?|"
+    rf"(?:this|the) {HOME} (?:is |sits on |is (?:located |situated )?on ))(?:an? )?)"
+    rf"{SIZED_PARCEL}(?! (?:is )?(?:next door|nearby)\b)", re.I)
 TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
 
 
@@ -331,8 +339,8 @@ def lot_agrees(lot, desc, *, headline=False):
     for claim in LOT_CLAIM.finditer(desc):
         if not agrees(CLAIM_VALUE.match(desc, claim.end())):
             return False
-    patterns = (TITLE_PARCEL,) if headline else (LOT_DESCRIPTION, THIS_PARCEL)
-    return all(agrees(m) for pattern in patterns for m in pattern.finditer(desc))
+    pattern = TITLE_PARCEL if headline else THIS_PARCEL
+    return all(agrees(m) for m in pattern.finditer(desc))
 
 
 def price(code, raw):
@@ -488,6 +496,19 @@ def unavailable(prose):
     return UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status))
 
 
+def unavailable_badge(node):
+    """Check the current card or detail block, skipping nested property cards."""
+    def listing_container(tag):
+        return tag is node or bool({"node-property-for-sale", "item"}.intersection(tag.get("class", [])))
+
+    for badge in node.find_all(class_=STATUS_CLASS):
+        if listing_container(badge) or badge.find_parent(listing_container) is not node:
+            continue
+        if unavailable(text(badge)):
+            return True
+    return False
+
+
 def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
             headlines=(), lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
     tp = TYPES.get(kind)
@@ -518,7 +539,8 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     south, north, west, east = BOX[code]
     if not (south <= lat <= north and west <= lon <= east):
         return None
-    # A phone number can make even a trailing owner role look private on its own.
+    # A trailing owner role can identify the prefix even if the suffix
+    # also looks private on its own ("Example Person — Owner of Bay Villa").
     name = blurb(title, 140)
     if not name:
         parts = re.split(r"\s+[-–—|]\s+", title, maxsplit=1)
@@ -554,6 +576,8 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
 
 
 def bermuda(soup, url, card):
+    if any(unavailable_badge(block) for block in soup.select(".block.detail")):
+        return None
     attrs = {}
     lot_sizes = set()
     for label in soup.select(".block.detail .attribute .data-label"):
@@ -593,7 +617,7 @@ def barbados(soup, url, card):
     canonical = soup.select_one('link[rel="canonical"][href]')
     short = soup.select_one('link[rel="shortlink"][href]')
     ref = short and re.fullmatch(re.escape(BB) + r"/node/(\d+)", short["href"])
-    if not node or not canonical or unquote(canonical["href"]) != unquote(url) or not ref:
+    if not node or not canonical or unquote(canonical["href"]) != unquote(url) or not ref or unavailable_badge(node):
         return None
 
     def field(name):
@@ -656,7 +680,7 @@ def detail(code, url, card, fetch):
         title, amount = text(card.h5), text(card.select_one(".field-name-sale-price"))
     else:
         title, amount = text(card.h4), text(card.select_one(".price"))
-    if not price(code, amount) or not sale_title(title) or contact_path(urlsplit(url).path):
+    if not price(code, amount) or not sale_title(title) or contact_path(urlsplit(url).path) or unavailable_badge(card):
         return None
     soup = fetch.get(url)
     if soup:

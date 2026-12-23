@@ -371,7 +371,7 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*(?:agent|broker))?"
+OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*(?:agent|broker|seller))?"
 OWNER_FIELD = rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
 # Older blurbs flattened adjacent label/value nodes to a single space.
@@ -386,7 +386,7 @@ OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
 # In "Name - Owner: phone" the role identifies the preceding name. In
 # "Bay - Owner: Name" the name follows the label and Bay can be retained.
 TRAILING_OWNER = re.compile(
-    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:[.!?|]|:?$|(?:[:,/–—-]\s*)*"
+    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:of\b|[.!?|]|:?$|(?:[:,/–—-]\s*)*"
     rf"(?:[(\[]\s*{PHONE_CUE}|(?:{PHONE_CUE})?(?:[+\d]|\(\s*\d|{EMAIL}|\[contact\]))))", re.I)
 # Scan through initials in either label order, before splitting sentences.
 OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
@@ -770,7 +770,6 @@ CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
 # Keep the leading boundary for unquoted IDs.
 CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
-                       rf"<h[12](?:\s[^<>]*)?>[^<]*{VERIFICATION}|"
                        r"attention required! \| cloudflare|"
                        rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
 HEADING = re.compile(r"<(title|h[12])\b[^<>]*>(.*?)(?:</\1\s*>|$)", re.I | re.S)
@@ -806,6 +805,9 @@ def _visible_prompt(markup, pattern):
             form.extract()
         elif VERIFICATION_TEXT.search(form.get_text(" ")) or VERIFICATION_TEXT.search(form.get_text()):
             return True
+    for heading in fragment.find_all(["h1", "h2"]):
+        if CHALLENGE_TITLE.search(heading.get_text()) or CHALLENGE_TITLE.search(heading.get_text(" ")):
+            return True
     return pattern.search(fragment.get_text()) or pattern.search(fragment.get_text(" "))
 
 def _challenge_marker(body, *, from_start=True):
@@ -815,15 +817,17 @@ def _challenge_marker(body, *, from_start=True):
         body = html.unescape(body)
         if CHALLENGE.search(body):
             return True
-    # Parse only marked-up headings, including incomplete streaming fragments.
-    # Inline tags can split a word, but a line break separates words. Never
-    # combine a heading with a verification label in a following contact form.
+    # Inline tags can split words. Confirm heading hits in context so hidden
+    # text and CAPTCHA headings inside enquiry forms don't stop a listing.
     for heading in HEADING.finditer(body):
-        if "<" not in heading[2]:
+        if "<" in heading[2]:
+            if not _visible_prompt(heading[2], CHALLENGE_TITLE):
+                continue
+        elif not CHALLENGE_TITLE.search(heading[2]):
             continue
-        pattern = CHALLENGE_TITLE if heading[1].lower() == "title" else VERIFICATION_TEXT
-        if _visible_prompt(heading[2], pattern):
+        if heading[1].lower() == "title":
             return True
+        return bool(_visible_prompt(body, VERIFICATION_TEXT))
     # A prompt can be ordinary paragraph text. A sliding window might have
     # lost the opening contact form, so check those only on the full pass.
     if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser|"
