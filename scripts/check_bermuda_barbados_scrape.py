@@ -221,6 +221,8 @@ class Parse(unittest.TestCase):
         title = '<div class="field-name-title">'
         related = '<div class="node-property-for-sale">'
         for badge in ('<span class="badge sold">SOLD</span>', '<span class="listing-status">Sold (STC)</span>',
+                      '<span class="badge">For Rent</span>',
+                      '<div class="item"><span class="listing-status">For Rent</span></div>',
                       '<span class="listing-status">For Rent</span>', '<span class="listing-status">SOLD / STC</span>',
                       '<div class="ribbon"><strong>POA</strong></div>'):
             with self.subTest(badge=badge):
@@ -234,6 +236,9 @@ class Parse(unittest.TestCase):
                               page.replace(title, related + badge + "</div>" + title)):
                     row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(other)}))
                     self.assertEqual(row["m2"], 200)
+        related_card = bm_card().replace("<h4>", '<span class="listing-status">For Rent</span><h4>')
+        self.assertIsNotNone(bm(desc="A 1.25-acre lot." + related_card, **{"Lot Size": "1.25 acres"}))
+        self.assertIsNotNone(bb(desc='<span class="badge">Rental income potential</span>'))
 
     def test_sold_status_follows_the_advertised_home(self):
         for desc in ("This villa in Saint James has been sold.", "This villa is now listed as SOLD.",
@@ -412,6 +417,8 @@ class Parse(unittest.TestCase):
 
     def test_price_for_an_individual_share(self):
         for desc in ("Purchase one share in this villa.", "The asking price buys one share in the villa.",
+                     "The asking price represents one share in the villa.",
+                     "The price represents a single ownership share in this house.",
                      "Buy a single ownership share in this property.",
                      "Price is for one of four equal shares in this villa.",
                      "This listing is for one share in the villa.", "This listing is for a share in the villa.",
@@ -622,6 +629,8 @@ class Parse(unittest.TestCase):
                         "Example Person — Owner of Bay Villa", "Owner / Seller: Example Person",
                         "Example Person — the property owner of Bay Villa", "Owner and Seller: Example Person",
                         "Owner/Broker: Example Person", "Example Person is the owner",
+                        "Owner / Contact: Example Person", "Example Person is the registered owner",
+                        "Owner/Contact: Example A. Person", "Example Person — Registered Property Owner",
                         "Property owner and broker: Example Person", "Example A. Person is the property owner",
                         "For viewings, contact the owner directly: Example Person",
                         "Contact the property owner directly — Example A. Person",
@@ -1089,6 +1098,20 @@ class Parse(unittest.TestCase):
             self.assertEqual(bm(desc=desc, **{"Lot Size": "4 acres"})["m2"], 16187)
         self.assertEqual(bb(desc="Land area: 12,000 ft<sup>2</sup>.")["plot_m2"], 1115)
 
+    def test_offered_building_size_is_independent_of_the_lot(self):
+        fields = {"living-area": "200 m²", "land-area": "4 acres"}
+        for desc in ("For sale: a beautiful 200 m² villa.", "This 200 m² villa is for sale.",
+                     "Offering a 200 m² beachfront home.", "For sale: a 200 m² three-bedroom house."):
+            with self.subTest(desc=desc):
+                row = bb(desc=desc, **fields)
+                self.assertEqual((row["m2"], row.get("plot_m2"), row.get("ac")), (200, 16187, 4))
+        for desc in ("For sale: a beautiful 200 m² lot.", "For sale: a 200 m² villa on a 1-acre lot.",
+                     "For sale: a 200 m² villa. The lot measures 1 acre."):
+            with self.subTest(desc=desc):
+                row = bb(desc=desc, **fields)
+                self.assertEqual(row["m2"], 200)
+                self.assertFalse({"plot_m2", "ac"}.intersection(row))
+
     def test_structured_lot_must_match_the_offered_area(self):
         for desc in ("This 1-acre beachfront lot is for sale.", "For sale: a beautiful 1-acre lot.",
                      "For sale: a prime 1-acre ocean-view parcel.", "This 1-acre ocean-view plot is for sale.",
@@ -1479,6 +1502,9 @@ class Crawl(unittest.TestCase):
                      b'<main><p>CAPTCHA Required</p><p>Please complete the challenge to continue.</p>'
                      b'<div class="g-recaptcha"></div></main>',
                      b"<main><p>Access <strong>denied</strong></p></main>",
+                     b"<main><p>Access denied for your IP address.</p></main>",
+                     b"<main><h1>Access to this page has been denied</h1></main>",
+                     b"<main><p>Access to this <strong>website</strong> is denied.</p></main>",
                      b"<div>Sorry, you have been blocked.</div>",
                      b"<main><p>CAPTCHA Required</p></main>",
                      b"<html><body><main><p>Human verification</p>"
@@ -1501,6 +1527,27 @@ class Crawl(unittest.TestCase):
                         with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
                             client.get_bytes(origin + "/other")
                     self.assertEqual(paths, ["/robots.txt", "/page"])
+
+    def test_property_access_restriction_does_not_block_host(self):
+        page = bb_page(desc="Private road. Access denied to non-residents.").encode()
+        with patch("pacific_tax_haven.MIN_GAP", 0), slow_server("/page", 0, wire_page=page) as (origin, paths):
+            client = b.robots_fetcher(time.monotonic() + 45)
+            with client.s:
+                self.assertEqual(client.get_bytes(origin + "/page"), page)
+                client.get_bytes(origin + "/other")
+            self.assertFalse(client.blocked)
+            self.assertEqual(paths, ["/robots.txt", "/page", "/other"])
+
+    def test_property_access_restriction_split_between_reads(self):
+        reply = requests.Response()
+        reply.status_code = 200
+        reply.raw = io.BytesIO()
+        chunks = [b"<p>Private road. Access denied", b" to non-residents.</p>", b""]
+        reply.raw.read1 = Mock(side_effect=chunks)
+        client = b.robots_fetcher(time.monotonic() + 5)
+        with client.s, patch.object(client.s, "send", return_value=reply), \
+                patch.object(client, "_robots", return_value=([], 0)):
+            self.assertEqual(client.get_bytes(BB), b"".join(chunks))
 
     def test_contact_form_captcha_is_not_a_challenge_page(self):
         page = (b'<title>Bay</title><h1>Bay for sale</h1><div hidden>Access denied</div>'
@@ -2277,6 +2324,7 @@ time.sleep(1.2)
                 priced = dict(bb(**{"living-area": "100 m2"}), upm=6800)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
+                                    "Owner / Contact: Example Person. Example Person is the registered owner. "
                                     "For viewings, contact the owner directly: Example Person. "
                                     "Owner<br>Example Person. (555) 0100. 555/0100. "
                                     "Brochure: https://example.org/brochure?token=EXAMPLE_ONLY. "

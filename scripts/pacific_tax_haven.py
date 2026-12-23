@@ -371,8 +371,8 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-CO_ROLE = r"(?:agent|broker|seller)"
-OWNER_ROLE = (r"(?:property |(?:home|land)[ -]?)?owner(?:s|\(s\))?(?:['’]s?)?"
+CO_ROLE = r"(?:agent|broker|seller|contact)"
+OWNER_ROLE = (r"(?:registered )?(?:property |(?:home|land)[ -]?)?owner(?:s|\(s\))?(?:['’]s?)?"
               rf"(?:\s*(?:/|&|and\b)\s*{CO_ROLE})?")
 OWNER_FIELD = rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
@@ -761,8 +761,14 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
+WEB_TARGET = r"(?:(?:this|the|that)\s+)?(?:requested\s+)?(?:(?:web\s*)?(?:page|site)|url|resource|server)"
+WEB_DENIAL = rf"access\s+to\s+{WEB_TARGET}\s+(?:has\s+been\s+|is\s+)?denied"
+# Read the rest of the sentence before treating a bare denial as a block.
+# The next chunk may say who is barred from the property.
+BODY_DENIAL = (r"\baccess\s+(?:has\s+been\s+|is\s+)?denied\b"
+               r"(?!\s+(?:to|for)\s+(?:non[-\s]?)?(?:residents?|owners?|tenants?|guests?|visitors?|the public)\b)")
 VERIFICATION = (
-    r"\b(?:access\s+denied|you(?:\s+have|['’]ve)\s+been\s+blocked|(?:re|h)?captcha\s+(?:is\s+)?required|"
+    rf"\b(?:{WEB_DENIAL}|you(?:\s+have|['’]ve)\s+been\s+blocked|(?:re|h)?captcha\s+(?:is\s+)?required|"
     r"complete\s+the\s+challenge\s+to\s+continue|"
     r"human\s+verification|(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
     r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check|"
@@ -779,6 +785,7 @@ CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE
 HEADING = re.compile(r"<(title|h[12])\b[^<>]*>(.*?)(?:</\1\s*>|$)", re.I | re.S)
 HIDDEN_STYLE = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.I)
 VERIFICATION_TEXT = re.compile(VERIFICATION, re.I)
+FULL_PAGE_PROMPT = re.compile(rf"{VERIFICATION}|{BODY_DENIAL}", re.I)
 CONTACT_FORM = re.compile(r"contact|enquir|inquir|send[-_ ]?message", re.I)
 
 def _contact_form(form):
@@ -814,7 +821,7 @@ def _visible_prompt(markup, pattern):
             return True
     return pattern.search(fragment.get_text()) or pattern.search(fragment.get_text(" "))
 
-def _challenge_marker(body, *, from_start=True):
+def _challenge_marker(body, *, from_start=True, complete=True):
     if CHALLENGE.search(body):
         return True
     if "&" in body:
@@ -823,6 +830,7 @@ def _challenge_marker(body, *, from_start=True):
             return True
     # Inline tags can split words. Confirm heading hits in context so hidden
     # text and CAPTCHA headings inside enquiry forms don't stop a listing.
+    prompt = FULL_PAGE_PROMPT if complete else VERIFICATION_TEXT
     for heading in HEADING.finditer(body):
         if "<" in heading[2]:
             if not _visible_prompt(heading[2], CHALLENGE_TITLE):
@@ -831,12 +839,12 @@ def _challenge_marker(body, *, from_start=True):
             continue
         if heading[1].lower() == "title":
             return True
-        return bool(_visible_prompt(body, VERIFICATION_TEXT))
+        return bool(_visible_prompt(body, prompt))
     # A prompt can be ordinary paragraph text. A sliding window might have
     # lost the opening contact form, so check those only on the full pass.
     if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser|"
                                 r"denied|blocked|required(?=\s*[.!<]|$)|complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
-        return bool(_visible_prompt(body, VERIFICATION_TEXT))
+        return bool(_visible_prompt(body, prompt))
     return False
 
 def _has_challenge_body(body):
@@ -924,7 +932,7 @@ def _read_body(response, *, policy=False):
         # handles arbitrarily long tags without quadratic rescanning on trickles.
         start = max(0, len(body) - 512)
         body.extend(chunk)
-        if _challenge_marker(body[start:].decode("utf-8", "replace"), from_start=start == 0):
+        if _challenge_marker(body[start:].decode("utf-8", "replace"), from_start=start == 0, complete=False):
             # Never expose a truncated response for a second decoding pass.
             # The response context closes the unread stream as we unwind.
             if policy:

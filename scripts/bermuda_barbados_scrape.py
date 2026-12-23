@@ -80,7 +80,8 @@ SIZE = re.compile(rf"{NUMBER}\s*(?:{SQUARE_UNITS}|acres?)", re.I)
 LOT_SIZE = rf"({NUMBER}\s*-?\s*(?:acres?|{SQUARE_UNITS}))(?!\w)"
 PARCEL = r"(?:lot|plot|parcel)"
 LOT_SUBJECT = rf"(?:{PARCEL}(?: of land)?|land|site)"
-HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
+BUILDING = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence)"
+HOME = rf"(?:{BUILDING}|property)"
 # Status text has hyphens folded to spaces. Allow bedroom/bathroom lists,
 # but stop at a new subject, predicate or reference to another property.
 PROPERTY = rf"(?:{HOME}|{LOT_SUBJECT}|listing)"
@@ -183,7 +184,7 @@ SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
     rf"\b(?:buy(?:s|ing)?|purchase[sd]?|purchasing|selling|offering|sale of|for sale:?|listing offers|"
-    rf"(?:listing|offer|sale|price) (?:is )?for) (?:only )?"
+    rf"(?:listing|offer|sale|price) (?:(?:is )?for|represents)) (?:only )?"
     rf"(?:(?:a (?:single )?)?{SHARE}\b|{SHARE_COUNT} {SHARE}s?\b|{SHARE}s (?:in|of) )|"
     rf"{SHARE_SUBJECT}(?: {SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
@@ -283,6 +284,11 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
 # A leading parcel can have descriptive copy after it. Only use this
 # broader match to check an existing area, never to infer a missing one.
 QUALIFIED_PARCEL = rf"({MEASUREMENT}) {LOT_MODIFIERS}{PARCEL}\b"
+# In "for sale: a 200 m² villa on a 1-acre lot", only the latter
+# measurement describes the parcel. A bare offered size still needs checking.
+OFFERED_BUILDING = re.compile(
+    rf"{APPROX}{NUMBER}\s*-?\s*{SQUARE_UNITS} (?:{QUALIFIER}){{0,4}}{BUILDING}\b"
+    rf"(?! {LOT_SUBJECT}\b)(?: on (?:an? |the )?{LOT_MODIFIERS}{QUALIFIED_PARCEL})?", re.I)
 THIS_PARCEL = re.compile(
     rf"(?:(?:^|[.!?]\s+)(?:an? |the )?|\b(?:this (?:is )?|"
     rf"(?:this|the) {HOME} (?:is |sits on |is (?:located |situated )?on ))(?:an? )?)"
@@ -336,7 +342,13 @@ def lot_agrees(lot, desc, *, headline=False):
     for offer in OFFERED_AREA.finditer(desc):
         if offer[2] and re.search(rf"\b{OTHER_PARCEL} $", desc[:offer.start()], re.I):
             continue
-        if not agrees(CLAIM_VALUE.match(desc, offer.start(1) if offer[1] else offer.start(2))):
+        start = offer.start(1) if offer[1] else offer.start(2)
+        building = OFFERED_BUILDING.match(desc, start)
+        if building:
+            if building[1] and not agrees(building):
+                return False
+            continue
+        if not agrees(CLAIM_VALUE.match(desc, start)):
             return False
     for label in LOT_LABEL.finditer(desc):
         if re.search(rf"\b{OTHER_PARCEL} $", desc[:label.start()], re.I):
@@ -459,6 +471,7 @@ def public_image(url):
 
 STATUS_CLASS = re.compile(r"(?:^|[-_])(?:badge|label|ribbon|status|sold)(?:[-_]|$)", re.I)
 STATUS_FIELD = re.compile(r"(?:^|[-_])status(?:[-_]|$)", re.I)
+RENTAL_BADGE = re.compile(rf"(?:{RENTAL}|rental|rented|leased)(?: only)?[.!]?", re.I)
 
 
 def description(node):
@@ -515,14 +528,17 @@ def unavailable(prose):
 def unavailable_badge(node):
     """Check the current card or detail block, skipping nested property cards."""
     def listing_container(tag):
-        return tag is node or bool({"node-property-for-sale", "item"}.intersection(tag.get("class", [])))
+        classes = tag.get("class", [])
+        return (tag is node or "node-property-for-sale" in classes
+                or ("item" in classes and tag.select_one("a.p-detail[href]") is not None))
 
     for badge in node.find_all(class_=STATUS_CLASS):
         if listing_container(badge) or badge.find_parent(listing_container) is not node:
             continue
         value = text(badge)
-        if unavailable(value) or (any(STATUS_FIELD.search(cls) for cls in badge.get("class", []))
-                                  and not for_sale(status=[value])):
+        if (unavailable(value) or RENTAL_BADGE.fullmatch(value)
+                or (any(STATUS_FIELD.search(cls) for cls in badge.get("class", []))
+                    and not for_sale(status=[value]))):
             return True
     return False
 
