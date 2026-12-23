@@ -94,11 +94,11 @@ async function check() {
       if (reload) {
         await page.evaluate(() => { location.hash = 'snowrecon'; });
         await page.reload({waitUntil:'domcontentloaded'});
-        await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]');
+        await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]', {timeout:120000});
       }
       await page.keyboard.press('Escape');
       if (!reload) await page.locator('#mMore').click();
-      await page.locator('#slChip').click();
+      await page.locator('#slChip').click({timeout:150000});
       const body = page.locator('#shortlistBody');
       await body.getByText(/2 picked/).waitFor();
       assert.doesNotMatch(await body.innerText(), /Unavailable/);

@@ -1955,3 +1955,19 @@ test('western maps discard collapsed lines from previously published bundles', a
   await tick();
   assert.deepEqual(drawn, [ring]);
 });
+
+test('verified legacy highlights use the full parcel and still check the pin and area', {skip: !hasBundle}, () => {
+  const {plotBoundary} = client().api;
+  const plots = readJSON(path.join(assets, 'snowrecon_plots.geojson')).features;
+  const shards = path.join(__dirname, '../docs/shards');
+  const rows = fs.readdirSync(shards).filter(name => name.startsWith('japan.'))
+    .flatMap(name => readJSON(path.join(shards, name)));
+  for (const id of ['NT1-12','PF-012','PF-221','W1-03','W5-07','W7-02']) {
+    const row = rows.find(r => r.snowrecon_id === id);
+    const ft = plots.find(f => f.properties.id === id);
+    assert.ok(ft && row, id);
+    assert.equal(plotBoundary(row, ft, []), ft);
+    assert.equal(plotBoundary({...row, m2:row.m2 / 2}, ft, []), null);
+    assert.equal(plotBoundary({...row, lon:row.lon + 1}, ft, []), null);
+  }
+});

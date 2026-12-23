@@ -65,8 +65,19 @@ def main():
         for k in v.keys() - {"area", "deck", "snowrecon_id", "track"}:
             require(v[k] is None or isinstance(v[k], (float, int)) and math.isfinite(v[k]), k)
 
+    legacy = json.loads((DOCS.parent / "data/snowrecon_legacy.json").read_bytes())
+    for pid, record in legacy.items():
+        require(ID.fullmatch(pid) and type(record["count"]) is int and record["count"] >= 0, "lookup")
+        if record["count"] == 1:
+            g = record["geometry"]
+            require(set(record) == {"count", "geometry"} and set(g) == {"type", "coordinates"}
+                    and coordinates(g["coordinates"], {"Polygon": 2, "MultiPolygon": 3}[g["type"]]), pid)
+        else:
+            require(set(record) == {"count"}, pid)
     plots = {}
     for p in features(DOCS / "snowrecon_plots.geojson"):
+        if "verifiedParcel" in p:
+            require(p.pop("verifiedParcel") is True and legacy[p["id"]]["count"] == 1, "lookup")
         require(set(p) == {"id", "label", "deck"} and ID.fullmatch(p["id"])
                 and p["label"] == p["id"] and p["id"] not in plots and p["deck"] in
                 {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby"}, "plot")

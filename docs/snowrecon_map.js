@@ -469,6 +469,11 @@
   function plotBoundary(row, ft, parcels, lines) {
     if (!ft) return null;
     const id = ft.properties.id;
+    // Verified against full source parcels, before clipping neighbor lines.
+    if (ft.properties.verifiedParcel === true) {
+      return row && containsListing(row, ft.geometry) && matchesArea(row, ft.geometry, 0.1 + Number.EPSILON)
+        ? ft : null;
+    }
     if (id.startsWith('MT-U')) return row ? unitBoundary(row, ft, parcels) : null;
     const label = rankoshiLots.get(id);
     if (!label) {
