@@ -5949,8 +5949,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let snowPinIdMaps={};
   const SNOW_LOCAL_KEY='snowrecon_notes_local_v1';
   const SNOW_SENT_KEY='snowrecon_note_sent_v1';
-  let snowTabEdits={};
-  let snowUnsavedPlots={};
+  const snowUnsavedPlots={};
   function snowSentFor(id){
     try{ return ((JSON.parse(localStorage.getItem(SNOW_SENT_KEY)||'{}')||{})[id])||{}; }
     catch(e){ return {}; }
@@ -6037,135 +6036,90 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     return drafts;
   }
+  // Only replay edits that failed to reach the shared draft. A saved clear
+  // is a revision too, and says nothing about edits to other fields.
+  function snowRecoverDraft(raw, pending, tab, sent={}){
+    if(!pending) return raw;
+    const owners={...raw.owners}, pinTs={...raw.pinTs};
+    let note=raw.note||'', noteTs=raw.noteTs||0, pins=(raw.pins||[]).slice();
+    if(pending.note && !sent.note && pending.note.ts>noteTs){
+      note=pending.note.value;
+      noteTs=pending.note.ts;
+      if(note) owners.note=tab; else delete owners.note;
+    }
+    for(const [id, change] of Object.entries(pending.pins)){
+      if(sent[id] || change.ts<=(pinTs[id]||0)) continue;
+      pinTs[id]=change.ts;
+      const at=pins.findIndex(pin=>pin && pin.id===id);
+      if(change.pin){
+        if(at<0) pins.push(change.pin);
+        else pins[at]=change.pin;
+        owners[id]=tab;
+      } else {
+        if(at>=0) pins.splice(at,1);
+        delete owners[id];
+      }
+    }
+    return {...raw, note, noteTs, pins, pinTs, owners, deleted:!note && !pins.length};
+  }
   // Before first Sync the local view is shared. Only the fields this tab
   // actually changed are eligible for its first room transaction.
   function snowSaveLocalEdit(id, rec){
-    const drafts=snowAvailableDrafts(), raw=drafts[id];
+    const drafts=snowAvailableDrafts(), tab=snowTabId();
+    const prev=snowNotes[id], step=snowDiffFromBase(prev, rec);
+    const pending=snowUnsavedPlots[id] || {pins:{}};
+    const raw=snowRecoverDraft(drafts[id] || {id, u:rec.u}, snowUnsavedPlots[id], tab);
     const disk=snowCleanRecord(raw);
-    const prev=snowNotes[id];
-    const step=snowDiffFromBase(prev, rec);
-    let mergeBase=disk || prev;
-    const pending=snowTabEdits[id];
-    if(snowUnsavedPlots[id] && pending && disk){
-      const keptPins=(disk.pins||[]).slice();
-      Object.keys(pending.unsavedPins||{}).forEach(pinId=>{
-        const pin=pending.pinRecords[pinId];
-        if(!pin) return;
-        if(((raw && raw.pinTs && raw.pinTs[pinId])||0)>(pending.pinTs&&pending.pinTs[pinId]||0)) return;
-        const at=keptPins.findIndex(p=>p && p.id===pinId);
-        if(at>=0) keptPins[at]=Object.assign({}, keptPins[at], pin, {id:pinId});
-        else if(pin.slideIndex!=null || pin.src || pin.x!=null) keptPins.push(pin);
-      });
-      mergeBase=Object.assign({}, disk, {
-        note: pending.unsavedNote && (pending.noteTs||0)>=((raw && raw.noteTs)||0) ? (prev && typeof prev.note==='string' ? prev.note : '') : (disk.note||''),
-        pins: keptPins.filter(pin=>pin && !((pending.unsavedRemoved||{})[pin.id] && ((pending.pinTs&&pending.pinTs[pin.id])||0)>=((raw && raw.pinTs && raw.pinTs[pin.id])||0))),
-        deleted:false
-      });
+    const next=snowMergeUnsynced(disk, rec, step, true);
+    const owners={...raw.owners}, pinTs={...raw.pinTs};
+    if(step.noteEdited){
+      pending.note={value:next.note, ts:next.ts};
+      owners.note=tab;
     }
-    const next=snowMergeUnsynced(mergeBase, rec, step, true);
-    const owners=Object.assign({}, raw && raw.owners);
-    if(pending && pending.unsavedNote && (pending.noteTs||0)>=((raw && raw.noteTs)||0)) owners.note=snowTabId();
-    Object.keys(pending && pending.unsavedPins || {}).forEach(pinId=>{ owners[pinId]=snowTabId(); });
-    if(disk && !raw.owners && raw.tab===snowTabId()){
-      if(disk.note) owners.note=raw.tab;
-      disk.pins.forEach(pin=>owners[pin.id]=raw.tab);
-    }
-    if(step.noteEdited || (next.note && !owners.note)) owners.note=snowTabId();
+    if(next.note && !owners.note) owners.note=tab;
     if(!next.note) delete owners.note;
-    step.removedIds.forEach(key=>delete owners[key]);
-    step.addedPins.concat(step.pinTexts).forEach(pin=>owners[pin.id]=snowTabId());
-    (next.pins||[]).forEach(pin=>{ if(pin && pin.id && !owners[pin.id]) owners[pin.id]=snowTabId(); });
-    next.tab=snowTabId();
+    next.noteTs=step.noteEdited ? next.ts : raw.noteTs;
+    for(const key of step.removedIds){
+      pending.pins[key]={pin:null, ts:next.ts};
+      pinTs[key]=next.ts;
+      delete owners[key];
+    }
+    for(const {id:key} of step.addedPins.concat(step.pinTexts)){
+      const pin=next.pins.find(p=>p.id===key);
+      if(!pin) continue;
+      pending.pins[key]={pin, ts:next.ts};
+      pinTs[key]=next.ts;
+      owners[key]=tab;
+    }
+    next.pins.forEach(pin=>{ if(!owners[pin.id]) owners[pin.id]=tab; });
+    next.tab=tab;
     next.unsynced=true;
     snowNotes[id]=next;
-    const edit=snowTabEdits[id]||{pins:{}, removed:{}, pinRecords:{}, pinTs:{}, unsavedPins:{}, unsavedRemoved:{}};
-    if(step.noteEdited){ edit.note=true; edit.noteTs=next.ts||Date.now(); }
-    step.addedPins.concat(step.pinTexts).forEach(pin=>{
-      if(!pin || !pin.id) return;
-      const full=(next.pins||[]).find(p=>p && p.id===pin.id) || pin;
-      edit.pins[pin.id]=true; edit.pinRecords[pin.id]=full; edit.pinTs[pin.id]=next.ts||Date.now();
-    });
-    step.removedIds.forEach(key=>{ delete edit.pins[key]; delete edit.pinRecords[key]; edit.removed[key]=true; edit.pinTs[key]=next.ts||Date.now(); });
-    edit.ts=next.ts||Date.now();
-    snowTabEdits[id]=edit;
-    const pinTs=Object.assign({}, raw && raw.pinTs);
-    if(step.noteEdited) next.noteTs=next.ts||Date.now();
-    else next.noteTs=(raw && raw.noteTs) || (disk && disk.noteTs) || next.noteTs;
-    step.addedPins.concat(step.pinTexts).forEach(pin=>{ if(pin && pin.id) pinTs[pin.id]=next.ts||Date.now(); });
-    step.removedIds.forEach(key=>{ pinTs[key]=next.ts||Date.now(); });
-    drafts[id]=Object.assign({}, next, {owners, pinTs});
-    if(next.deleted || (!next.note && !(next.pins||[]).length)){
-      try{
-        const cleared=JSON.parse(localStorage.getItem('snowrecon_note_local_cleared_v1')||'{}')||{};
-        cleared[id]=next.ts||Date.now();
-        localStorage.setItem('snowrecon_note_local_cleared_v1', JSON.stringify(cleared));
-      }catch(e){}
-    }
-    try{
-      localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts));
-      snowUnsavedPlots[id]=false; edit.unsaved=false; edit.unsavedNote=false; edit.unsavedPins={}; edit.unsavedRemoved={};
-    }catch(e){
+    drafts[id]={...next, owners, pinTs};
+    for(let attempt=0; attempt<2; attempt++){
       try{
         localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts));
-        snowUnsavedPlots[id]=false; edit.unsaved=false; edit.unsavedNote=false; edit.unsavedPins={}; edit.unsavedRemoved={};
-      }catch(err){
-        snowSaveOk=false; snowUnsavedPlots[id]=true; edit.unsaved=true;
-        if(step.noteEdited || (pending && pending.unsavedNote)) edit.unsavedNote=true;
-        step.addedPins.concat(step.pinTexts).forEach(pin=>{ if(pin && pin.id) edit.unsavedPins[pin.id]=true; });
-        step.removedIds.forEach(key=>{ edit.unsavedRemoved[key]=true; });
-        snowTabEdits[id]=edit; return false;
-      }
+        delete snowUnsavedPlots[id];
+        return persistSnowNotes();
+      }catch(e){ /* Retry once before keeping the changes in memory. */ }
     }
-    return persistSnowNotes();
+    snowSaveOk=false;
+    snowUnsavedPlots[id]=pending;
+    return false;
   }
   function snowStageLocalDrafts(){
     const drafts=snowLocalDrafts(), tab=snowTabId(), scope=snowScopeNow();
+    const pendingIds=Object.keys(snowUnsavedPlots);
     Object.keys(snowNotes).forEach(id=>{
-      const live=snowNotes[id], raw=drafts[id];
-      if(!live) return;
-      const edit=snowTabEdits[id];
-      const sent=Object.assign({}, snowSentFor(id), raw && raw.sent);
-      if(raw && !raw.owners && !raw.tab && !edit) return;
-      if(raw && edit && (raw.noteTs||0)>(edit.noteTs||0) && (raw.deleted || !raw.note) && !(raw.pins||[]).length && !Object.keys(edit.pins||{}).length) return;
-      if(raw && edit && raw.deleted && (raw.noteTs||0)>(edit.noteTs||0) && !Object.keys(edit.pins||{}).length) return;
-      if(!raw){
-        let cleared=0;
-        try{ cleared=(JSON.parse(localStorage.getItem('snowrecon_note_local_cleared_v1')||'{}')||{})[id]||0; }catch(e){}
-        if(!edit || (cleared && cleared>=(edit.ts||0))) return;
-        const owners={};
-        const note=edit.note && !live.deleted ? (live.note||'') : '';
-        if(note) owners.note=tab;
-        const pins=Object.keys(edit.pins).map(pinId=>(live.pins||[]).find(pin=>pin && pin.id===pinId) || edit.pinRecords[pinId]).filter(pin=>pin && pin.id && !sent[pin.id]);
-        pins.forEach(pin=>{ owners[pin.id]=tab; });
-        if(!note && !pins.length) return;
-        drafts[id]={id, u:live.u||'', note, pins, ts:live.ts||0, owners, tab, sent};
-        return;
-      }
-      const owners=Object.assign({}, raw.owners);
-      let pins=(raw.pins||[]).slice();
-      if(edit) pins=pins.filter(pin=>pin && !(edit.removed[pin.id] && ((edit.pinTs&&edit.pinTs[pin.id])||0)>=((raw.pinTs&&raw.pinTs[pin.id])||0)));
-      if(edit){
-        Object.keys(edit.pins).forEach(pinId=>{
-          if(((raw.pinTs&&raw.pinTs[pinId])||0)>((edit.pinTs&&edit.pinTs[pinId])||0)) return;
-          if(raw.owners && raw.owners[pinId] && raw.owners[pinId]!==tab && !(edit.unsavedPins&&edit.unsavedPins[pinId])) return;
-          if(!(edit.unsavedPins&&edit.unsavedPins[pinId]) && (raw.ts||0)>((edit.pinTs&&edit.pinTs[pinId])||0) && !(raw.pins||[]).some(p=>p && p.id===pinId)) return;
-          const pin=(live.pins||[]).find(p=>p && p.id===pinId) || edit.pinRecords[pinId];
-          if(!pin || !pin.id || sent[pin.id]) return;
-          const at=pins.findIndex(p=>p && p.id===pin.id);
-          if(at>=0) pins[at]=pin;
-          else pins.push(pin);
-          owners[pin.id]=tab;
-        });
-      }
-      let note=raw.note||'';
-      const peerNote=(raw.noteTs||0)>((edit && edit.noteTs)||0);
-      if(edit && edit.note && !sent.note && !peerNote){
-        note=live.deleted?'':(live.note||'');
-        if(note) owners.note=tab; else delete owners.note;
-      }
-      if(sent.note && owners.note!==tab) note='';
-      const keptPins=pins.filter(pin=>pin && !sent[pin.id]);
-      drafts[id]=Object.assign({}, raw, {id, u:raw.u||live.u||'', note, pins:keptPins, deleted:!note && !keptPins.length, owners: raw.owners || edit ? owners : raw.owners, tab: raw.tab||tab, sent});
+      const live=snowNotes[id], pending=snowUnsavedPlots[id];
+      if(!live || (!drafts[id] && !pending)) return;
+      const raw=drafts[id] || {id, u:live.u, ts:live.ts, tab};
+      if(!raw.owners && !raw.tab && !pending) return;
+      const sent=Object.assign({}, snowSentFor(id), raw.sent);
+      const draft=snowRecoverDraft(raw, pending, tab, sent);
+      const note=sent.note && draft.owners?.note!==tab ? '' : draft.note||'';
+      const pins=(draft.pins||[]).filter(pin=>pin && !sent[pin.id]);
+      drafts[id]={...draft, id, u:raw.u||live.u||'', note, pins, deleted:!note && !pins.length, sent};
     });
     const transfers={};
     for(const [id, raw] of Object.entries(drafts)){
@@ -6191,27 +6145,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     });
     if(!Object.keys(transfers).length){
       // A clear that never reached disk must be stored before Sync reports success.
-      const dirty=Object.keys(snowNotes).some(id=>{
-        const live=snowNotes[id], raw=keptPeer[id];
-        if(!live || !raw) return false;
-        if(live.deleted && (raw.note || (raw.pins||[]).length)) return true;
-        if(snowTabEdits[id] && snowTabEdits[id].unsavedNote && (raw.note||'')!==(live.note||'')) return true;
-        const removed=snowTabEdits[id] && snowTabEdits[id].unsavedRemoved || {};
-        return (raw.pins||[]).some(pin=>pin && removed[pin.id]);
-      });
-      if(!dirty) return true;
-      try{
-        localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts));
-        Object.keys(snowTabEdits).forEach(id=>{
-          if(!snowTabEdits[id]) return;
-          if(snowTabEdits[id].unsavedNote || Object.keys(snowTabEdits[id].unsavedRemoved||{}).length){
-            snowTabEdits[id].unsavedNote=false;
-            snowTabEdits[id].unsavedRemoved={};
-            snowUnsavedPlots[id]=false;
-          }
-        });
-        return true;
-      }catch(e){ return false; }
+      if(!pendingIds.length) return true;
+      try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); }
+      catch(e){ return false; }
+      pendingIds.forEach(id=>delete snowUnsavedPlots[id]);
+      return true;
     }
     // Bind the fields before publishing the queue. A failed cleanup must never
     // leave an unbound copy that a later room can adopt.
@@ -6239,8 +6177,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         snowRememberSent(id, sent);
       }
       snowFinishTransfer(kept, id, tab, scope, diff.rev, saved);
-      if(saved) snowUnsavedPlots[id]=false;
     }
+    if(saved) pendingIds.forEach(id=>delete snowUnsavedPlots[id]);
     try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(kept)); }catch(e){ /* Bound until acknowledgement or cancellation. */ }
     return saved;
   }

@@ -1607,28 +1607,8 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     await reload(two);
     assert.deepEqual(fields(await copy(two)), ['newer peer text', ['A pin']]);
   });
-  await t.test('first Sync does not republish a note a peer cleared', async t=>{
-    const one=await openTab(true), two=await openTab(false);
-    t.after(()=>closeTab(one));
-    t.after(()=>closeTab(two));
-    await paste(one, 'previous text');
-    await addPin(two, 'peer pin');
-    await reload(two);
-    await paste(two, '');
-    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
-    await connect(one, 'A');
-    const saved=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
-    assert.notEqual(saved && saved.note, 'previous text');
-    await reload(two);
-    assert.deepEqual(fields(await copy(two)), ['', ['peer pin']]);
-  });
-  await t.test('clearing text keeps an unrelated new pin through first Sync', async t=>{
-    const one=await openTab(true), two=await openTab(false);
-    t.after(()=>closeTab(one));
-    t.after(()=>closeTab(two));
-    await paste(two, 'peer note');
-    await reload(one);
-    await one.evaled(`{
+  async function withFailedDraftWrites(tab, action){
+    await tab.evaled(`{
       const set=Storage.prototype.setItem;
       Storage.prototype.setItem=function(name){
         if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
@@ -1636,64 +1616,92 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
       };
       window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
     }`);
-    await addPin(one, 'new pin');
-    await one.evaled(`window.__snowRestore()`);
+    try{ await action(); }finally{ await tab.evaled('window.__snowRestore()'); }
+  }
+  async function renamePin(tab, label){
+    await tab.evaled(`{
+      document.querySelector('#snowPinList .snow-pinrow .pick').click();
+      document.getElementById('snowPinText').value=${JSON.stringify(label)};
+      document.getElementById('snowPinSave').click();
+    }`);
+  }
+  async function freshTabs(t){
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    return [one, two];
+  }
+  async function checkNoUpload(tab){
+    const {writes, room}=await noteState(tab);
+    assert.deepEqual(writes, []);
+    assert.equal(room, null);
+    assert.equal(await copy(tab), null);
+  }
+  for(const failed of [false, true]){
+    await t.test(failed ? 'first Sync respects a peer clear after a failed replacement' : 'first Sync does not republish a note a peer cleared', async t=>{
+      const [one, two]=await freshTabs(t);
+      await paste(one, 'previous text');
+      await addPin(two, 'B pin');
+      await reload(two);
+      if(failed) await withFailedDraftWrites(one, ()=>paste(one, 'failed replacement'));
+      await paste(two, '');
+      assert.deepEqual(fields((await noteState(two)).local), ['', ['B pin']]);
+      await connect(one);
+      await checkNoUpload(one);
+      await reload(two);
+      assert.deepEqual(fields(await copy(two)), ['', ['B pin']]);
+    });
+  }
+  await t.test('clearing text keeps an unrelated new pin through first Sync', async t=>{
+    const [one, two]=await freshTabs(t);
+    await paste(two, 'previous text');
+    await reload(one);
+    await withFailedDraftWrites(one, ()=>addPin(one, 'A pin'));
     await paste(two, '');
-    assert.deepEqual((fields(await copy(one))||['', []])[1], ['new pin']);
-    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
-    await connect(one, 'A');
-    const saved=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
-    assert.deepEqual((saved && saved.pins || []).map(p=>p.text), ['new pin']);
+    assert.deepEqual(fields(await copy(one))[1], ['A pin']);
+    await connect(one);
+    await checkUpload(one, 'A', ['', ['A pin']]);
+    assert.deepEqual(fields(await copy(one)), ['', ['A pin']]);
     await reload(two);
-    assert.deepEqual(fields(await copy(two)), ['', ['new pin']]);
+    assert.deepEqual(fields(await copy(two)), ['', ['A pin']]);
   });
   await t.test('first Sync does not overwrite a newer saved pin label', async t=>{
-    const one=await openTab(true), two=await openTab(false);
-    t.after(()=>closeTab(one));
-    t.after(()=>closeTab(two));
+    const [one, two]=await freshTabs(t);
     await addPin(two, 'original');
     await reload(one);
-    await one.evaled(`{
-      const set=Storage.prototype.setItem;
-      Storage.prototype.setItem=function(name){
-        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
-        return set.apply(this, arguments);
-      };
-      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
-    }`);
-    await one.evaled(`document.querySelector('#snowPinList .snow-pinrow .pick').click()`);
-    await one.evaled(`{ const editor=document.getElementById('snowPinText'); editor.value='older A'; document.getElementById('snowPinSave').click(); }`);
-    await one.evaled(`window.__snowRestore()`);
-    await two.evaled(`document.querySelector('#snowPinList .snow-pinrow .pick').click()`);
-    await two.evaled(`{ const editor=document.getElementById('snowPinText'); editor.value='newer B'; document.getElementById('snowPinSave').click(); }`);
-    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
-    await connect(one, 'A');
-    const saved=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
-    assert.notEqual(saved && saved.pins && saved.pins[0] && saved.pins[0].text, 'older A');
+    await withFailedDraftWrites(one, ()=>renamePin(one, 'older A'));
+    assert.deepEqual(fields(await copy(one)), ['', ['older A']]);
+    await renamePin(two, 'newer B');
+    assert.deepEqual(fields((await noteState(two)).local), ['', ['newer B']]);
+    await connect(one);
+    await checkNoUpload(one);
     await reload(two);
     assert.deepEqual(fields(await copy(two)), ['', ['newer B']]);
   });
   await t.test('saving a note keeps a pin a peer has since renamed', async t=>{
-    const one=await openTab(true), two=await openTab(false);
-    t.after(()=>closeTab(one));
-    t.after(()=>closeTab(two));
+    const [one, two]=await freshTabs(t);
     await addPin(two, 'original');
     await reload(one);
-    await one.evaled(`{
-      const set=Storage.prototype.setItem;
-      Storage.prototype.setItem=function(name){
-        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
-        return set.apply(this, arguments);
-      };
-      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
-    }`);
-    await removePin(one);
-    await one.evaled(`window.__snowRestore()`);
-    await two.evaled(`document.querySelector('#snowPinList .snow-pinrow .pick').click()`);
-    await two.evaled(`{ const editor=document.getElementById('snowPinText'); editor.value='renamed B'; document.getElementById('snowPinSave').click(); }`);
+    await withFailedDraftWrites(one, ()=>removePin(one));
+    assert.equal(await copy(one), null);
+    await renamePin(two, 'newer B');
+    assert.deepEqual(fields((await noteState(two)).local), ['', ['newer B']]);
     await paste(one, 'A note');
     await reload(two);
-    assert.deepEqual(fields(await copy(two)), ['A note', ['renamed B']]);
+    assert.deepEqual(fields(await copy(two)), ['A note', ['newer B']]);
+  });
+  await t.test('recovering a failed rename does not transfer ownership of a newer peer pin', async t=>{
+    const [one, two]=await freshTabs(t);
+    await addPin(two, 'original');
+    await reload(one);
+    await withFailedDraftWrites(one, ()=>renamePin(one, 'older A'));
+    await renamePin(two, 'newer B');
+    await paste(one, 'A note');
+    assert.deepEqual(fields((await noteState(one)).local), ['A note', ['newer B']]);
+    await connect(one);
+    await checkUpload(one, 'A', ['A note', []]);
+    await reload(two);
+    assert.deepEqual(fields(await copy(two)), ['', ['newer B']]);
   });
 }));
 
