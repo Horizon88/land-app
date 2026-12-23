@@ -6056,14 +6056,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         else if(pin.slideIndex!=null || pin.src || pin.x!=null) keptPins.push(pin);
       });
       mergeBase=Object.assign({}, disk, {
-        note: pending.unsavedNote ? (prev && typeof prev.note==='string' ? prev.note : '') : (disk.note||''),
+        note: pending.unsavedNote && (pending.noteTs||0)>=((raw && raw.noteTs)||0) ? (prev && typeof prev.note==='string' ? prev.note : '') : (disk.note||''),
         pins: keptPins.filter(pin=>pin && !(pending.unsavedRemoved||{})[pin.id]),
         deleted:false
       });
     }
     const next=snowMergeUnsynced(mergeBase, rec, step, true);
     const owners=Object.assign({}, raw && raw.owners);
-    if(pending && pending.unsavedNote) owners.note=snowTabId();
+    if(pending && pending.unsavedNote && (pending.noteTs||0)>=((raw && raw.noteTs)||0)) owners.note=snowTabId();
     Object.keys(pending && pending.unsavedPins || {}).forEach(pinId=>{ owners[pinId]=snowTabId(); });
     if(disk && !raw.owners && raw.tab===snowTabId()){
       if(disk.note) owners.note=raw.tab;
@@ -6087,7 +6087,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     step.removedIds.forEach(key=>{ delete edit.pins[key]; delete edit.pinRecords[key]; edit.removed[key]=true; edit.pinTs[key]=next.ts||Date.now(); });
     edit.ts=next.ts||Date.now();
     snowTabEdits[id]=edit;
-    drafts[id]=Object.assign({}, next, {owners});
+    const pinTs=Object.assign({}, raw && raw.pinTs);
+    if(step.noteEdited) next.noteTs=next.ts||Date.now();
+    else next.noteTs=(raw && raw.noteTs) || (disk && disk.noteTs) || next.noteTs;
+    step.addedPins.concat(step.pinTexts).forEach(pin=>{ if(pin && pin.id) pinTs[pin.id]=next.ts||Date.now(); });
+    step.removedIds.forEach(key=>{ pinTs[key]=next.ts||Date.now(); });
+    drafts[id]=Object.assign({}, next, {owners, pinTs});
     if(next.deleted || (!next.note && !(next.pins||[]).length)){
       try{
         const cleared=JSON.parse(localStorage.getItem('snowrecon_note_local_cleared_v1')||'{}')||{};
@@ -6120,7 +6125,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const edit=snowTabEdits[id];
       const sent=Object.assign({}, snowSentFor(id), raw && raw.sent);
       if(raw && !raw.owners && !raw.tab && !edit) return;
-      if(raw && edit && (raw.ts||0)>(edit.ts||0) && (!raw.note && !(raw.pins||[]).length || raw.deleted) && !(edit.unsavedNote && live.note)) return;
+      if(raw && edit && (raw.noteTs||0)>(edit.noteTs||0) && (raw.deleted || !raw.note) && !(raw.pins||[]).length) return;
+      if(raw && edit && raw.deleted && (raw.noteTs||0)>(edit.noteTs||0)) return;
       if(!raw){
         let cleared=0;
         try{ cleared=(JSON.parse(localStorage.getItem('snowrecon_note_local_cleared_v1')||'{}')||{})[id]||0; }catch(e){}
@@ -6136,7 +6142,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }
       const owners=Object.assign({}, raw.owners);
       let pins=(raw.pins||[]).slice();
-      if(edit) pins=pins.filter(pin=>pin && !(edit.removed[pin.id] && ((edit.pinTs&&edit.pinTs[pin.id])||0)>=(raw.ts||0)));
+      if(edit) pins=pins.filter(pin=>pin && !(edit.removed[pin.id] && ((edit.pinTs&&edit.pinTs[pin.id])||0)>=((raw.pinTs&&raw.pinTs[pin.id])||0)));
       if(edit){
         Object.keys(edit.pins).forEach(pinId=>{
           if(raw.owners && raw.owners[pinId] && raw.owners[pinId]!==tab && !(edit.unsavedPins&&edit.unsavedPins[pinId])) return;
@@ -6150,8 +6156,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         });
       }
       let note=raw.note||'';
-      const peerNote=raw.owners && raw.owners.note && raw.owners.note!==tab && (raw.ts||0)>((edit && edit.noteTs)||0) && !!raw.note;
-      if(edit && edit.note && !sent.note && !peerNote && (edit.unsavedNote || !((raw.ts||0)>(edit.noteTs||edit.ts||0) && !raw.note))){
+      const peerNote=(raw.noteTs||0)>((edit && edit.noteTs)||0) && (!!raw.note || !!raw.deleted);
+      if(edit && edit.note && !sent.note && !peerNote){
         note=live.deleted?'':(live.note||'');
         if(note) owners.note=tab; else delete owners.note;
       }
