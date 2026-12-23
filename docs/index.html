@@ -3814,9 +3814,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           Object.keys(fresh).forEach(id=>{
             const authorized=snowConnectQueueRev[id]||0;
             if((fresh[id].rev||0)>authorized && !(snowNoteQueued[id] && (snowNoteQueued[id].rev||0)>=(fresh[id].rev||0))) return;
+            if(snowNoteQueued[id] && (snowNoteQueued[id].rev||0)>(fresh[id].rev||0)) return;
             snowNoteQueued[id]=fresh[id];
           });
-          Object.keys(snowNoteQueued).forEach(id=>{ if(!fresh[id]) delete snowNoteQueued[id]; });
+          Object.keys(snowNoteQueued).forEach(id=>{ if(!fresh[id] && !(snowNoteQueued[id] && (snowNoteQueued[id].rev||0)>(snowConnectQueueRev[id]||0))) delete snowNoteQueued[id]; });
           reconcileSnowNotes(ns.val()||{});
           if(gen!==snowNoteGen || snowNoteRef!==notesRef) return;
           notesRef.on('value', s=>{ if(gen!==snowNoteGen) return; reconcileSnowNotes(s.val()||{}); });
@@ -3858,7 +3859,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function disconnectSync(){ const leaveDb=snowNoteDb||snowPendingDb||snowBaseDb, leaveRoom=snowNoteRoom||snowPendingRoom||snowBaseRoom; if(snowNotesLoaded && leaveDb && leaveRoom) snowSaveRoomNotes(snowRoomScope(leaveDb, leaveRoom)); snowNoteGen++; snowNoteInflight={}; snowNoteAgain={}; snowNotesReady=false; snowNotesConnecting=false; snowPersistQueue(); snowPersistPending(); snowNoteRoom=''; snowNoteDb=''; snowPendingDb=''; snowPendingRoom=''; snowNoteQueued={}; snowNoteQueueScope=''; snowPinDraft=null; snowPinFocus=null; snowPinEdit=null; try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); if(snowNoteRef) snowNoteRef.off(); }catch(e){} syncRef=null; archRef=null; pickRef=null; snowNoteRef=null; try{ if(typeof firebase!=='undefined' && firebase.apps && firebase.apps.length) firebase.app().delete(); }catch(e){} localStorage.removeItem('fb_config'); localStorage.removeItem('fb_room'); try{ localStorage.removeItem('snow_notes_pending'); }catch(e){} updateSyncChip(false); setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)'); }
   document.getElementById('syncChip').onclick=()=>{
     document.getElementById('syncConfig').value = localStorage.getItem('fb_config')||'';
-    document.getElementById('syncRoom').value = localStorage.getItem('fb_room')||'';
+    document.getElementById('syncRoom').value = snowNoteRoom || localStorage.getItem('fb_room')||'';
     document.getElementById('syncPartner').value = approverB();
     if(typeof firebase==='undefined') setSyncStatus('Note: Firebase didn’t load in this browser — sync can’t run here.','#ffb86c');
     else if(syncRef && !snowNotesReady) setSyncStatus('Plot notes could not be read. Note writes are paused. Disconnect to stop sync.','#ff8080');
@@ -5117,7 +5118,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const tab=snowTabId();
     const parts=snowQueueParts(q);
     if(parts[tab]) return parts[tab];
-    if(parts.legacy && snowNotes[id] && snowNotes[id].unsynced) return parts.legacy;
+    if(parts.legacy && (parts.legacy.noteEdited || parts.legacy.pinsEdited || (snowNotes[id] && snowNotes[id].unsynced))) return parts.legacy;
     return null;
   }
   function snowApplyEcho(local, remote, queued, pending){
@@ -5258,6 +5259,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // Older drafts have one marker directly on the plot.
     return staged.scope ? {[staged.tab]:staged} : staged;
   }
+  function snowTransferDurable(part){
+    if(!part || !part.scope) return false;
+    try{
+      const queue=((JSON.parse(localStorage.getItem('snowrecon_note_queue_v1')||'{}')||{})[part.scope]||{});
+      const queued=Object.values(queue).some(q=>q && ((q.parts && q.parts[part.tab] && (q.parts[part.tab].rev||0)>= (part.rev||0)) || (!q.parts && (q.rev||0)>=(part.rev||0))));
+      if(queued) return true;
+      const base=((JSON.parse(localStorage.getItem('snowrecon_note_base_v1')||'{}')||{})[part.scope]||{});
+      return Object.values(base).some(rec=>rec && rec.acks && (rec.acks[part.tab]||0)>=(part.rev||0));
+    }catch(e){ return false; }
+  }
   function snowFinishTransfer(drafts, id, tab, scope, rev, saved=true){
     const raw=drafts[id], parts=snowStagedParts(raw), staged=parts[tab];
     if(!staged || staged.tab!==tab || staged.scope!==scope || !(staged.rev<=rev)) return false;
@@ -5303,7 +5314,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // Without Web Locks only resume a tab that explicitly finished unloading.
     const released=tab=>'snow_notes_closed_'+tab;
     if(!navigator.locks) window.addEventListener('pagehide', event=>{
-      if(event.persisted || !(Object.keys(snowNoteQueued).length || Object.values(snowLocalDrafts()).some(rec=>rec && rec.tab===snowTabId()))) return;
+      if(event.persisted) return;
       try{ localStorage.setItem(released(snowTabId()), '1'); }catch(e){}
     });
     const claim=tab=>new Promise(resolve=>{
@@ -5311,7 +5322,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         try{
           const closed=localStorage.getItem(released(tab));
           localStorage.removeItem(released(tab));
-          resolve(!!closed || tab===previous);
+          resolve(!!closed);
         }catch(e){ resolve(false); }
         return;
       }
@@ -5353,6 +5364,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // Exclude only the transferred fields when cleanup was interrupted.
     for(const [id, raw] of Object.entries(drafts)){
       for(const part of Object.values(snowStagedParts(raw))){
+        if(!snowTransferDurable(part)) continue;
         snowFinishTransfer(drafts, id, part.tab, part.scope, part.rev);
       }
     }
@@ -5371,7 +5383,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(disk.note) owners.note=raw.tab;
       disk.pins.forEach(pin=>owners[pin.id]=raw.tab);
     }
-    if(step.noteEdited) owners.note=snowTabId();
+    if(step.noteEdited || (next.note && !owners.note)) owners.note=snowTabId();
     if(!next.note) delete owners.note;
     step.removedIds.forEach(key=>delete owners[key]);
     step.addedPins.concat(step.pinTexts).forEach(pin=>owners[pin.id]=snowTabId());
@@ -5380,11 +5392,21 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowNotes[id]=next;
     drafts[id]=Object.assign({}, next, {owners});
     try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); }
-    catch(e){ snowSaveOk=false; return false; }
+    catch(e){
+      try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); }
+      catch(err){ snowSaveOk=false; return false; }
+    }
     return persistSnowNotes();
   }
   function snowStageLocalDrafts(){
     const drafts=snowLocalDrafts(), tab=snowTabId(), scope=snowScopeNow();
+    Object.keys(snowNotes).forEach(id=>{
+      const live=snowNotes[id], raw=drafts[id];
+      if(!live || live.deleted || !raw) return;
+      if((live.ts||0)>=(raw.ts||0) && String(live.note||'')!==String(raw.note||'')){
+        drafts[id]=Object.assign({}, raw, {note:live.note||'', pins:live.pins||raw.pins, ts:live.ts||raw.ts});
+      }
+    });
     const transfers={};
     for(const [id, raw] of Object.entries(drafts)){
       const rec=snowCleanRecord(raw);
@@ -5394,7 +5416,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const pins=rec.pins.filter(p=>mine(p.id));
       if(!note && !pins.length) continue;
       const parts=snowStagedParts(raw);
-      if(parts[tab]) continue;
+      if(parts[tab] && snowTransferDurable(parts[tab])) continue;
+      if(parts[tab]) delete parts[tab];
       const edit=snowDiffFromBase(null, {id, u:rec.u, ts:rec.ts, note, pins});
       const diff=snowFoldIntent(snowNoteQueued[id], edit);
       diff.rev=Math.max(snowNoteRev[id]||0, snowNoteQueued[id]?.rev||0)+1;
@@ -6062,8 +6085,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       jump.onclick=()=>{
         const live=snowNoteOf(r).pins.find(p=>p.id===pinId);
         if(!live){ drawTriage(); return; }
-        const imgs=photosOf(r).filter(u=>!tbad.has(u));
-        const at=live.src?imgs.indexOf(live.src):live.slideIndex;
+        const photos=photosOf(r);
+        const imgs=photos.filter(u=>!tbad.has(u));
+        const original=live.src?photos.indexOf(live.src):live.slideIndex;
+        const at=imgs.indexOf(photos[original]);
         if(at<0 || at>=imgs.length) return;
         tphoto=at;
         const idx=snowNoteOf(r).pins.findIndex(p=>p.id===pinId);
@@ -6269,12 +6294,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!box) return;
     const src=(document.getElementById('triPhoto')||{}).getAttribute && document.getElementById('triPhoto').getAttribute('src') || '';
     const focusId=snowPinFocus && snowPinFocus.plot===snowPlotKey(r) ? snowPinFocus.id : '';
-    const sig=src+'|'+focusId+'|'+snowNoteOf(r).pins.map((p,i)=>snowPinMatchesSlide(p, src, tphoto)?[p.id, p.x, p.y, p.text||'', i].join(':'):'').filter(Boolean).join('|');
+    const slide=photosOf(r).indexOf(src);
+    const sig=src+'|'+focusId+'|'+snowNoteOf(r).pins.map((p,i)=>snowPinMatchesSlide(p, src, slide)?[p.id, p.x, p.y, p.text||'', i].join(':'):'').filter(Boolean).join('|');
     if(box.dataset.sig===sig){ applySnowZoom(); return; }
     box.dataset.sig=sig;
     box.replaceChildren();
     snowNoteOf(r).pins.forEach((p,i)=>{
-      if(!snowPinMatchesSlide(p, src, tphoto)) return;
+      if(!snowPinMatchesSlide(p, src, slide)) return;
       const b=document.createElement('button');
       b.type='button'; b.className='snow-pin'+(focusId && p.id===focusId?' on':''); b.dataset.pin=String(i);
       b.style.left=(p.x*100)+'%'; b.style.top=(p.y*100)+'%';

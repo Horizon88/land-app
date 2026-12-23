@@ -222,6 +222,10 @@ test('a pin stays on its image when an earlier photo fails', () => {
   const pin = {slideIndex: 1, src: 'img/snowrecon/MP-01-region.jpg', x: 0.2, y: 0.3};
   assert.equal(api.snowPinMatchesSlide(pin, 'img/snowrecon/MP-01-region.jpg', 0), true);
   assert.equal(api.snowPinMatchesSlide(pin, 'img/snowrecon/MP-01-terrain.jpg', 1), false);
+  const indexed = {slideIndex: 1, x: 0.2, y: 0.3};
+  assert.equal(api.snowPinMatchesSlide(indexed, 'img/snowrecon/MP-01-region.jpg', 1), true);
+  assert.equal(api.snowPinMatchesSlide(indexed, 'img/snowrecon/MP-01-terrain.jpg', 2), false);
+  assert.match(html, /photosOf\(r\)\.indexOf\(src\)/);
 });
 
 test('photo gestures ignore controls and zoom only once', () => {
