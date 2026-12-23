@@ -276,6 +276,10 @@ def listings():
               if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id")}
     if not result:
         raise ValueError("no published SnowRecon listings")
+    west = Path(DOCS) / "snowrecon_v2.json"
+    if west.exists():
+        for row in load(west)["rows"]:
+            result[row["snowrecon_id"]] = dict(row, cf="USA")
     return result
 
 
@@ -478,6 +482,15 @@ def main(argv):
 
     scan_jp_parcels(os.path.join(DOCS, "jp_parcels.geojson"), parcels)
 
+    # Western plots are generated separately from the December 23 scans.
+    # Preserve their full precision and verify them against the published rows.
+    west = {pid for pid, row in listed.items() if row.get("deck") in ("orid", "ruby")}
+    if west:
+        for ft in load(Path(DOCS) / "snowrecon_plots.geojson")["features"]:
+            pid = ft["properties"]["id"]
+            if pid in west:
+                plots[pid] = dict(type="Feature", geometry=ft["geometry"],
+                                  properties=dict(id=pid, label=pid, deck=listed[pid]["deck"]))
     plots = {pid: ft for pid, ft in plots.items() if pid in listed}
     missing_ids = sorted(listed.keys() - plots.keys())
     if missing_ids:
