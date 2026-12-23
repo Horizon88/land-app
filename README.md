@@ -11,9 +11,13 @@ Plot Swipe on the SnowRecon deck: add `#snowrecon` to that URL. Japan is the
 default tab; Montana, Elsewhere, and Clearable are tabs on that screen, and
 the last tab is remembered. `#snowrecon-us` opens Montana. `#snowrecon-clear`
 opens the 11-card Clearable deck. `#snowrecon-north44` and
-`#snowrecon-multiparcel` open the newer Hokkaido decks. A commit-pinned
+`#snowrecon-multiparcel` open the newer Hokkaido decks. SnowRecon cards open
+on a live Leaflet map with zoom, satellite, topo and slope. Cards use listing
+markers until the separately reviewed parcel outlines are deployed. Slides
+keeps the photo carousel. Click **Add comment pin** to drop a numbered note
+on the map; per-plot notes save in this browser. A commit-pinned
 `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
-skips the CDN cache.
+skips the CDN cache. Add `?plot=RN-17` to jump to one card.
 
 It's a single static page (`docs/index.html`): no build step, no server. Everything it
 shows comes from JSON files in `docs/`, refreshed by the Python scripts in `scripts/`.

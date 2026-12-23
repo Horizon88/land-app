@@ -143,7 +143,7 @@
         "prom_m": 59,
         "pressure": 6,
         "pressure_why": [
-            "10% of the area's price per m²"
+            "11% of the area's price per m²"
         ],
         "view_deg": 160,
         "view_near_km": 0.53,
@@ -2270,10 +2270,9 @@
         ],
         "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
         "source": "FazWaz U984030, checked 2026-12-11",
-        "pressure": 14,
+        "pressure": 6,
         "pressure_why": [
-            "listed by 2 agencies",
-            "25% of the area's price per m²"
+            "26% of the area's price per m²"
         ],
         "prom_m": 3,
         "view_deg": 180,

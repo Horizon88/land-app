@@ -17,14 +17,16 @@ Health is per town (the third path part after /properties/region/province):
   - unstable (pagination wrapped back to page 1, or the drifting count outran the page limit):
     upsert the cards seen, keeping unseen rows. Gate-away does this to busy towns (Turin's count
     swings 75-176 between pages) and to towns whose results shrink mid-crawl;
+  - unreachable detail: upsert readable listings and keep unseen rows;
   - incomplete (short or stalled search, --max-pages limit or unreadable details): upsert only and fail;
   - failed (a search page failed to load or parse): the town's old rows are kept unchanged.
 A province whose complete towns return < 80% of the rows held there (10+ held) is downgraded to
 upsert only. A 403/429 stops the run. A budget stop, page overlap or a few unstable towns are
 healthy; more than max(2, 10% of towns that reached page 2) unstable towns means pagination broke.
-Exit 2 for failures, incomplete towns, too many unstable towns, province downgrades or no towns
-scraped. Complete and upserted towns are still merged.
-A detail page that 404s is skipped. Timeouts, 5xx and truncated pages are retried 3 times.
+Exit 2 for failures, incomplete towns, too many unstable towns, province downgrades or unexplained
+empty runs. A network outage or crawl deadline alone is a clean stop, even before the first town.
+Only a fully read detail 404 is skipped. Network errors, 5xx and truncated pages get up to 3 attempts.
+Unreachable provinces and town searches are skipped, preserving their previous rows.
 A held row whose card still shows the same euro ask is reused without fetching its detail
 page again, so re-runs are cheap.
 
@@ -41,7 +43,7 @@ euro ask, type, living area, plot and beds (many pins are an approximate town pi
 Run time: a full crawl (~66 provinces) takes many hours on first run. Bound it with
   --max-searches N     crawl at most N provinces, starting at the cursor in data/raw/italy_homes.cursor
                        and advancing it, so scheduled runs rotate through all provinces;
-  --budget-minutes M   stop starting requests after M minutes; the cursor is rewound to the
+  --budget-minutes M   bound the entire run, reserving time to publish; the cursor is rewound to the
                        unfinished province so the next run resumes it (reused rows make it cheap).
 The cursor is advanced before a province starts, so a crash or kill never pins the rotation.
 
@@ -49,19 +51,24 @@ Usage: python3 scripts/italy_homes.py [--max-searches N] [--budget-minutes M] [-
                                      [--sweep-pages N] [--cursor PATH] [max_pages]
 (max_pages is a diagnostic per-town page limit; hitting it marks the town incomplete.)
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, math, os, re, subprocess, sys, tempfile, time
 from collections import defaultdict
 from enum import Enum, auto
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
+from urllib3 import exceptions as http_errors
 
 if __package__:
+    from .pacific_tax_haven import CHALLENGE
+    from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .listings_update import edit_listings
     from .view_fields import VIEW_CARRY
     from . import shards
 else:
+    from pacific_tax_haven import CHALLENGE
+    from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from listings_update import edit_listings
     from view_fields import VIEW_CARRY
     import shards
@@ -116,34 +123,106 @@ CARRY = VIEW_CARRY + ("v", "first_seen", "price_drops", "total_drop_pct",
 FOREIGN = ("Italy: non-EU buyers should check reciprocity and residency rules with a notary. "
            "Confirm local planning permission and any primary-residence restrictions before buying.")
 SESSION = requests.Session()
+CONNECT_TIMEOUT, READ_TIMEOUT = 4, 10
+DELAYS = (2, 5, 10)
+NETWORK_ERRORS = (requests.Timeout, requests.ConnectionError)
+CHALLENGE_BYTES = 10000
 
 class Blocked(Exception):
-    """403/429: stop the whole run instead of hammering the site."""
+    """403/429 or a challenge page: stop the whole run instead of hammering the site."""
 
-class BudgetExpired(Exception):
-    """No time for another request in this sweep or rotation."""
+class HTTPDeadline(BudgetExpired):
+    """The crawl expired while checking an HTTP error page for a challenge."""
+    def __init__(self, response):
+        super().__init__(f"HTTP {response.status_code} on {response.url}")
+        self.status = response.status_code
+
+def body_chunks(response):
+    # iter_content(n) can wait for all n bytes on a fixed-length response.
+    # urllib3's read1 returns available decoded bytes without filling a block.
+    read1 = getattr(response.raw, "read1", None)
+    if read1 is None:
+        # Buffered responses and older transports without read1.
+        yield from response.iter_content(chunk_size=1 if response.raw is not None else CHALLENGE_BYTES)
+        return
+    try:
+        while chunk := read1(1024, decode_content=True):
+            yield chunk
+    except (http_errors.ReadTimeoutError, http_errors.SSLError) as exc:
+        raise requests.ConnectionError(exc) from exc
+    except http_errors.HTTPError as exc:
+        raise requests.RequestException(exc) from exc
+
+def read_body(response):
+    # Keep the prefix across reads so a split challenge is recognized before
+    # the next read. A 404 must reach EOF before it can retire a listing.
+    body = bytearray()
+    error = response.status_code >= 400
+    for chunk in body_chunks(response):
+        if len(body) < CHALLENGE_BYTES:
+            body.extend(chunk)
+            if CHALLENGE.search(body[:CHALLENGE_BYTES].decode("utf-8", "ignore")):
+                raise Blocked(f"challenge page on {response.url}")
+            if error and response.status_code != 404 and len(body) >= CHALLENGE_BYTES:
+                break
+        elif not error:
+            body.extend(chunk)
+    return bytes(body)
+
+def request_page(url, deadline):
+    # Socket timeouts alone don't bound DNS, redirects or a trickling response.
+    now = time.monotonic()
+    end = now + CONNECT_TIMEOUT + READ_TIMEOUT
+    if deadline is not None:
+        end = min(end, deadline)
+    remaining = end - now
+    if remaining <= 0:
+        raise BudgetExpired
+    timeout = (min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining))
+    try:
+        # Check headers before buffering a potentially stalled body. Keep the
+        # body read under the same deadline and close even on an early block.
+        with interrupt_at(end), SESSION.get(url, timeout=timeout, stream=True) as r:
+            if r.status_code in (403, 429):
+                raise Blocked(f"{r.status_code} on {url}")
+            try:
+                return r, read_body(r)
+            except (requests.RequestException, BudgetExpired) as exc:
+                # Preserve the HTTP status but distinguish a failed read
+                # from a successfully received empty body.
+                if not 400 <= r.status_code < 600:
+                    raise
+                if isinstance(exc, BudgetExpired) and end == deadline:
+                    raise HTTPDeadline(r) from exc
+                return r, None
+    except BudgetExpired:
+        if end == deadline:
+            raise
+        raise requests.Timeout(f"request deadline reached on {url}") from None
 
 def get(url, detail=False, deadline=None):
-    for i, delay in enumerate((2, 5, 10)):
+    for attempt, delay in enumerate(DELAYS, 1):
         # Preserve the crawl delay even at the end of the budget. Skip the
         # attempt if the delay cannot fit, and check again after sleeping.
-        if deadline is not None and time.time() + delay >= deadline:
+        if deadline is not None and time.monotonic() + delay >= deadline:
             raise BudgetExpired
-        time.sleep(delay)
-        timeout = 60 if deadline is None else min(60, deadline - time.time())
-        if timeout <= 0:
-            raise BudgetExpired
+        with interrupt_at(deadline):
+            time.sleep(delay)
         try:
-            r = SESSION.get(url, timeout=timeout)
-        except (requests.Timeout, requests.ConnectionError):
-            if i == 2: raise
+            r, body = request_page(url, deadline)
+        except HTTPDeadline as exc:
+            # Only terminal failures count against a budget stop.
+            if (detail and exc.status == 404) or (exc.status >= 500 and attempt < len(DELAYS)):
+                raise BudgetExpired from exc
+            raise
+        except NETWORK_ERRORS:
+            if attempt == len(DELAYS): raise
             continue
-        if detail and r.status_code == 404: return None
-        if r.status_code in (403, 429): raise Blocked(f"{r.status_code} on {url}")
-        if r.status_code >= 500 and i < 2: continue
+        if detail and r.status_code == 404 and body is not None: return None
+        if r.status_code >= 500 and attempt < len(DELAYS): continue
         r.raise_for_status()
-        if r.status_code == 200 and r.content.rstrip().lower().endswith(b"</html>"):
-            return BeautifulSoup(r.content, "html.parser", from_encoding="utf-8")
+        if r.status_code == 200 and body.rstrip().lower().endswith(b"</html>"):
+            return BeautifulSoup(body, "html.parser", from_encoding="utf-8")
     raise ValueError(f"incomplete page: {url}")
 
 def text(node):
@@ -195,9 +274,10 @@ class Coverage(Enum):
     COMPLETE = auto()
     OVERLAP = auto()
     UNSTABLE = auto()
+    UNREACHABLE_DETAIL = auto()
     INCOMPLETE = auto()
 
-def town_cards(town, max_pages=None, deadline=None):
+def town_cards(town, max_pages, deadline, mark_failed):
     """Return a town's cards, coverage and number of search pages fetched."""
     url, items, seen = f"{BASE}/{town}", {}, set()
     page = get(url, deadline=deadline)
@@ -230,7 +310,9 @@ def town_cards(town, max_pages=None, deadline=None):
         if len(seen) == before: break
         if not href.endswith(f"?pag={n + 1}"): raise ValueError("unexpected pagination")
         # A reset can have a different layout, but cannot excuse earlier missing cards.
-        if len(page_ids) < expected: short_page = True
+        if len(page_ids) < expected:
+            short_page = True
+            mark_failed()
     else:
         # Only growth that actually requires another page explains an overrun.
         if limit != max_pages and not short_page and current > limit * PAGE_SIZE:
@@ -240,6 +322,8 @@ def town_cards(town, max_pages=None, deadline=None):
     if finished and not repeated and len(seen) >= max(advertised, current):
         return items, Coverage.COMPLETE, n
     overlap = finished and repeated
+    if not overlap:
+        mark_failed()
     print(f"  {town}: {len(seen)}/{current} unique cards "
           f"({'page overlap' if overlap else 'incomplete search'}), upsert only", file=sys.stderr)
     return items, Coverage.OVERLAP if overlap else Coverage.INCOMPLETE, n
@@ -302,9 +386,9 @@ def to_row(c, prev, today):
         row["first_seen"] = prev.get("first_seen") or today
     return row
 
-def scrape_town(town, held, max_pages, today, deadline=None):
+def scrape_town(town, held, max_pages, today, deadline, mark_failed):
     """Rows, coverage and page count for one town search. held: url -> old row."""
-    items, coverage, pages = town_cards(town, max_pages, deadline)
+    items, coverage, pages = town_cards(town, max_pages, deadline, mark_failed)
     region = town.split("/")[1].replace("-", " ").title()
     rows, bad = [], 0
     for ref, (link, city, eur) in items.items():
@@ -315,7 +399,13 @@ def scrape_town(town, held, max_pages, today, deadline=None):
             page = get(link, detail=True, deadline=deadline)
             if page is None: continue
             c = listing(page, link, city, region)
+        except NETWORK_ERRORS as e:
+            print(f"    skipping {link}: {e}", file=sys.stderr)
+            if coverage is Coverage.COMPLETE:
+                coverage = Coverage.UNREACHABLE_DETAIL
+            continue
         except (requests.RequestException, ValueError) as e:
+            mark_failed()
             print(f"    {e}", file=sys.stderr)
             bad += 1
             if bad > max(2, len(items) // 10): raise
@@ -349,7 +439,7 @@ def sweep(held, today, deadline, pages=SWEEP_PAGES):
         for region in SWEEP_REGIONS:
             url, seen = f"{BASE}/{index}/{region}", set()
             for n in range(1, pages + 1):
-                if time.time() >= deadline:
+                if time.monotonic() >= deadline:
                     print(f"  sweep: time budget spent at {index}/{region}", file=sys.stderr)
                     return rows
                 try:
@@ -362,7 +452,7 @@ def sweep(held, today, deadline, pages=SWEEP_PAGES):
                 ids = page_ids(page) - seen
                 seen |= ids
                 for ref, (link, _, city, eur) in found.items():
-                    if time.time() >= deadline: return rows
+                    if time.monotonic() >= deadline: return rows
                     if ref not in ids or link in rows: continue
                     prev = held.get(link)
                     if prev and eur is not None and prev.get("lp") == str(eur):
@@ -398,15 +488,22 @@ def dedupe(rows):
 
 def write_cursor(cursor, i):
     cursor.parent.mkdir(parents=True, exist_ok=True)
-    tmp = cursor.with_suffix(".tmp")
-    tmp.write_text(str(i % len(SEARCHES)))
-    tmp.replace(cursor)
+    with tempfile.TemporaryDirectory(dir=cursor.parent, prefix=".cursor-") as scratch:
+        tmp = Path(scratch) / "pending"
+        tmp.write_text(str(i % len(SEARCHES)))
+        tmp.replace(cursor)
 
 def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, sweep_minutes=None,
          sweep_pages=SWEEP_PAGES):
-    started, today = time.time(), time.strftime("%Y-%m-%d")
-    deadline = started + budget_minutes * 60 if budget_minutes is not None else None
-    d = shards.read_json(PATH)
+    with run_budget(budget_minutes) as (started, deadline):
+        return run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, deadline)
+
+
+def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, deadline):
+    today = time.strftime("%Y-%m-%d")
+    store = shards.store_for(PATH)
+    countries = {"Italy"} if store else None
+    d = store.load(countries) if store else shards.read_json(PATH)
     held = defaultdict(dict)
     for r in d:
         if owner(r): held[owner(r)][r["u"]] = r
@@ -416,47 +513,74 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
         start = int(cursor.read_text()) if cursor.exists() else 0
         order = [(start + k) % len(SEARCHES) for k in range(min(max_searches, len(SEARCHES)))]
 
-    results, failed, stop = {}, False, False      # town -> (rows, complete)
-    swept = {}                                     # url -> row, upsert only
+    results = {}  # town -> (rows, complete)
+    swept = {}    # url -> row, upsert only
+    failed = stop = skipped = False
+
+    # A deadline can discard the unfinished town's rows, but its known
+    # failures must survive even when scrape_town never returns.
+    def mark_failed():
+        nonlocal failed
+        failed = True
+
+    def resume_province(exc, prefix, i):
+        if isinstance(exc, HTTPDeadline):
+            print(f"  {exc}", file=sys.stderr)
+            mark_failed()
+        print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
+        if max_searches is not None and cursor.exists(): write_cursor(cursor, i)
+
     if sweep_minutes:
-        minutes = min(sweep_minutes, budget_minutes or sweep_minutes)
+        sweep_deadline = started + sweep_minutes * 60
+        if deadline is not None:
+            sweep_deadline = min(sweep_deadline, deadline)
         try:
             swept = sweep({u: r for town in held.values() for u, r in town.items()}, today,
-                          started + minutes * 60, sweep_pages)
+                          sweep_deadline, sweep_pages)
         except Blocked as e:
             print(f"  sweep: {e}, stopping", file=sys.stderr); failed = stop = True
     paginated = unsteady = 0
     for i in order:
-        if stop or (deadline is not None and time.time() >= deadline): break
+        if stop: break
         prefix = SEARCHES[i]
-        if max_searches is not None: write_cursor(cursor, i + 1)
         try:
-            towns = province_towns(prefix, deadline)
-        except BudgetExpired:
-            if max_searches is not None: write_cursor(cursor, i)
+            # Include parsing and local work between requests in the crawl budget.
+            with interrupt_at(deadline):
+                if max_searches is not None: write_cursor(cursor, i + 1)
+                towns = province_towns(prefix, deadline)
+                towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
+        except BudgetExpired as exc:
+            resume_province(exc, prefix, i)
+            stop = True
             break
         except Blocked as e:
             print(f"  {prefix}: {e}, stopping", file=sys.stderr); failed = True; break
+        except NETWORK_ERRORS as e:
+            print(f"  skipping {prefix}: {e}", file=sys.stderr)
+            skipped = True
+            continue
         except (requests.RequestException, ValueError) as e:
             print(f"  {prefix}: {e}", file=sys.stderr); failed = True; continue
-        towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
         done = []
         for town in towns:
             try:
-                if deadline is not None and time.time() >= deadline:
-                    raise BudgetExpired
-                rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline)
+                with interrupt_at(deadline):
+                    rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline, mark_failed)
+                if coverage is Coverage.UNREACHABLE_DETAIL and not rows:
+                    skipped = True
+                    continue
                 results[town] = (rows, coverage is Coverage.COMPLETE)
-                if coverage is Coverage.INCOMPLETE: failed = True
                 if pages > 1: paginated += 1
                 if coverage is Coverage.UNSTABLE: unsteady += 1
                 done.append(town)
-            except BudgetExpired:
-                print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
-                if max_searches is not None: write_cursor(cursor, i)
+            except BudgetExpired as exc:
+                resume_province(exc, prefix, i)
                 stop = True; break
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
+            except NETWORK_ERRORS as e:
+                print(f"  skipping {town}: {e}", file=sys.stderr)
+                skipped = True
             except (requests.RequestException, ValueError) as e:
                 print(f"  {town}: {e}", file=sys.stderr); failed = True
         whole = [t for t in done if results[t][1]]
@@ -471,6 +595,8 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
 
     if not results and not swept:
         print("italy-homes: nothing scraped, kept the old rows", file=sys.stderr)
+        if not failed and (skipped or stop):
+            return
         sys.exit(2)
     if unsteady > max(2, paginated // 10):
         print(f"italy-homes: {unsteady} of {paginated} paginated towns had unstable pagination", file=sys.stderr)
@@ -485,7 +611,7 @@ def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, 
             new.setdefault(u, r)
     fresh = dedupe(new.values())
     fresh_urls = {r["u"] for r in fresh}
-    with edit_listings(PATH) as d:
+    with publication(store), edit_listings(PATH, countries) as d:
         held_n = sum(1 for r in d if owner(r))
         protected = []
         for r in d:
@@ -502,12 +628,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("max_pages", nargs="?", type=int)
     parser.add_argument("--max-searches", type=int)
-    parser.add_argument("--budget-minutes", type=float)
+    parser.add_argument("--budget-minutes", "--max-minutes", type=float)
     parser.add_argument("--cursor", type=Path, default=CURSOR)
     parser.add_argument("--sweep-minutes", type=float, help="alpine plot/rustico sweep first (within the budget)")
     parser.add_argument("--sweep-pages", type=int, default=SWEEP_PAGES)
     args = parser.parse_args()
-    if any(n is not None and n <= 0 for n in (args.max_pages, args.max_searches, args.budget_minutes,
-                                              args.sweep_minutes, args.sweep_pages)):
-        parser.error("limits must be positive")
+    limits = (args.max_pages, args.max_searches, args.budget_minutes, args.sweep_minutes, args.sweep_pages)
+    if any(n is not None and not 0 < n < math.inf for n in limits):
+        parser.error("limits must be positive and finite")
     main(args.max_pages, args.max_searches, args.budget_minutes, args.cursor, args.sweep_minutes, args.sweep_pages)

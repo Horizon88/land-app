@@ -9,10 +9,12 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from email.utils import formatdate
 from pathlib import Path
 from unittest.mock import patch
 
 import requests
+from urllib3 import HTTPResponse
 
 import albania_scrape as a
 import shards
@@ -363,6 +365,302 @@ class Pinning(unittest.TestCase):
         self.assertEqual((cleaned[villa["u"]]["living_m2"], cleaned[villa["u"]]["upm"]), (320, 1518.8))
         self.assertEqual((cleaned[mapped["u"]]["lat"], cleaned[mapped["u"]]["plot_m2"]), (41.36971, 5200))
         self.assertTrue(all(r["code"].startswith("AL-") for r in cleaned.values()), [r["code"] for r in cleaned.values()])
+
+
+def response(status, body="", **headers):
+    result = requests.Response()
+    result.status_code, result._content = status, body.encode()
+    result.headers.update(headers)
+    return result
+
+
+def adapter_response(status, name, *values, body=b""):
+    """Let Requests apply its encoding defaults and fold repeated HTTP fields."""
+    raw = HTTPResponse(status=status, headers=[(name, v) for v in values],
+                       body=io.BytesIO(body), preload_content=False)
+    request = requests.Request("GET", C21).prepare()
+    return requests.adapters.HTTPAdapter().build_response(request, raw)
+
+
+class RateLimits(unittest.TestCase):
+    """Exercise the real robots, pacing and block checks with a virtual clock."""
+    def setUp(self):
+        self.now = 1800000000
+        self.waits = []
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        for name in ("time", "monotonic"):
+            stack.enter_context(patch.object(a.time, name, lambda: self.now))
+        stack.enter_context(patch.object(a.time, "sleep", self.sleep))
+        stack.enter_context(patch.object(a.random, "random", return_value=0.5))
+        self.get = stack.enter_context(patch.object(requests.Session, "get"))
+
+    def sleep(self, delay):
+        self.waits.append(delay)
+        self.now += delay
+
+    def test_retry_after_and_limit(self):
+        # HTTP dates are relative to the time the response arrived.
+        date = formatdate(self.now + 60, usegmt=True)
+        self.get.side_effect = [response(200, "User-agent: *\nCrawl-delay: 5"),
+                                response(429, **{"Retry-After": "15"}),
+                                response(429, **{"Retry-After": date}),
+                                response(200, full_page("land", 1, 100))]
+        fetch = a.AlbaniaFetcher(self.now + 65)
+        found, failed = quiet(a.crawl, ["land", "villa"], ["c21"], 2, fetch)
+        self.assertEqual((len(found), failed), (2, []))
+        self.assertEqual(self.waits, [5, 15, 40])
+        self.assertEqual([c.args[0] for c in self.get.call_args_list],
+                         [C21 + "/robots.txt"] + [a.search_url("land")] * 3)
+        self.assertEqual(self.get.call_args.kwargs["timeout"], 5)
+        self.assertEqual(fetch.stats, {429: 2, 200: 1})
+
+    def assert_partial_upsert(self, *replies, minutes=30, with_old=True, expected_exit=0):
+        self.get.reset_mock()
+        self.waits.clear()
+        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)), *replies,
+                                response(200, search_page("land", 2, [card()]))]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.json"
+            old = [dict(land(), lat=DURRES[0], lon=DURRES[1], last_seen=TODAY)] if with_old else []
+            path.write_text(json.dumps(old))
+            argv = ["x", "--types", "land", "--sources", "c21", "--out", str(path),
+                    "--max-minutes", str(minutes)]
+            with patch("sys.argv", argv), patch.object(a.Geocoder, "lookup", side_effect=lambda q, cf: PINS.get(q)), \
+                    patch.object(a.Geocoder, "save"), patch("subprocess.run"):
+                self.assertEqual(quiet(a.main), expected_exit)
+            rows = json.loads(path.read_text())
+        self.assertEqual(rows[:len(old)], old)
+        self.assertCountEqual([a.ad_key(row) for row in rows[len(old):]],
+                              [("c21", str(100 + i)) for i in range(a.PER_PAGE)])
+        self.assertEqual(self.get.call_count, 2 + len(replies))
+
+    def test_backoff_and_partial_upsert(self):
+        self.assert_partial_upsert(response(429), response(429, **{"Retry-After": "invalid"}), response(429), minutes=1)
+        self.assertEqual(self.waits, [3.5, 3.5, 10, 20])
+
+    def test_rejected_429_markup_stops_and_saves_prior_rows(self):
+        body = "<!doctype html><title>Too Many Requests</title><![error]>"
+        self.assert_partial_upsert(response(429, body), expected_exit=1)
+        self.assertEqual(self.waits, [3.5, 3.5])
+
+    def test_repeated_long_cooldown_keeps_prior_rows_without_retry(self):
+        for limited in (adapter_response(429, "Retry-After", "600", "600"),
+                        response(429, **{"Retry-After": "600, 600"})):
+            with self.subTest(raw=limited.raw is not None):
+                self.assert_partial_upsert(limited)
+                self.assertEqual(self.waits, [3.5, 3.5])
+
+    def test_combined_malformed_date_does_not_hide_long_cooldown(self):
+        limited = response(429, **{"Retry-After": "600, 1 Jan , 12:34:56 GMT"})
+        self.assert_partial_upsert(limited, with_old=False)
+        self.assertEqual(self.waits, [3.5, 3.5])
+
+    def test_longest_retry_after_preserves_http_dates(self):
+        date = formatdate(self.now + 40, usegmt=True)
+        for stamp in (date, "Friday, 15-Jan-27 08:00:40 GMT"):
+            with self.subTest(stamp=stamp):
+                self.assertEqual(a.retry_delay(response(429, **{"Retry-After": f"15, {stamp}, 30"})), 40)
+        self.get.side_effect = [response(404), adapter_response(429, "Retry-After", "15", date, "invalid"),
+                                response(429, **{"Retry-After": date + ", 30"}), response(404)]
+        fetch = a.AlbaniaFetcher(self.now + 90)
+        self.assertIsNone(quiet(fetch.get_bytes, a.search_url("land")))
+        self.assertEqual(self.waits, [3.5, 36.5, 30])
+
+    def test_malformed_retry_dates_keep_prior_rows_and_back_off(self):
+        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)),
+                                response(429, **{"Retry-After": "1 Jan , 12:34:56 GMT"}),
+                                response(429, **{"Retry-After": "1 Jan 2027 12.34.56.78 GMT"}),
+                                response(429)]
+        with patch("sys.argv", ["x", "--sources", "c21", "--geocode", "0"]), patch.object(a, "upsert") as save:
+            self.assertEqual(quiet(a.main), 0)
+        self.assertEqual(len(save.call_args.args[1]), a.PER_PAGE)
+        self.assertEqual(self.waits, [3.5, 3.5, 10, 20])
+
+    def test_robots_gap_prevents_retry_but_only_independent_failures_are_fatal(self):
+        for sources, expected in (("c21", 0), ("realestate,c21", 1)):
+            with self.subTest(sources=sources):
+                self.get.reset_mock()
+                self.waits.clear()
+                before = [] if sources == "c21" else [response(404), response(403)]
+                self.get.side_effect = before + [response(200, "User-agent: *\nCrawl-delay: 30"), response(429)]
+                # 48s crawl budget. The 10s backoff fits, but another 30s gap does not.
+                with patch("sys.argv", ["x", "--sources", sources, "--max-minutes", "1", "--dry-run"]):
+                    self.assertEqual(quiet(a.main), expected)
+                self.assertEqual(self.waits, ([1.5] if before else []) + [30])
+                self.assertEqual(self.get.call_count, len(before) + 2)
+
+    def test_deadline_during_backoff_is_still_a_soft_stop(self):
+        self.get.side_effect = [response(404), response(429)]
+
+        def oversleep(delay):
+            self.sleep(delay + 2 if delay == 10 else delay)
+
+        # 15s budget, 3.5s pacing, then a 10s backoff that wakes up late.
+        argv = ["x", "--sources", "c21", "--max-minutes", "0.25", "--geocode", "0", "--dry-run"]
+        with patch("sys.argv", argv), patch.object(a.time, "sleep", oversleep):
+            self.assertEqual(quiet(a.main), 0)
+        self.assertEqual(self.get.call_count, 2)
+
+    def test_retry_counts_time_spent_receiving_the_429_towards_robots_gap(self):
+        def reply(url, **kwargs):
+            if url.endswith("/robots.txt"):
+                return response(200, "User-agent: *\nCrawl-delay: 30")
+            if self.get.call_count == 2:
+                self.now += 15
+                return response(429)
+            return response(200, search_page(cards=[card()]))
+
+        self.get.side_effect = reply
+        fetch = a.AlbaniaFetcher(self.now + 65)
+        found, failed = quiet(a.crawl, ["land"], ["c21"], None, fetch)
+        self.assertEqual((len(found), failed), (1, []))
+        self.assertEqual(self.now, fetch.deadline - 5)
+
+    def test_soft_stop_keeps_later_map_types_in_order_up_to_unique_limit(self):
+        body = map_page(marker(1), marker(2, category="apartment-sale"), marker(3, category="villa-sale"),
+                        marker(3, category="villa-sale"), marker(4, category="apartment-sale"))
+        self.get.side_effect = [response(404), response(200, body), response(404),
+                                response(429, **{"Retry-After": "600"})]
+        fetch = a.AlbaniaFetcher(self.now + 120)
+        found, failed = quiet(a.crawl, ["land", "house", "villa", "apartment"], a.SRCS, 3, fetch)
+        self.assertEqual(failed, [])
+        self.assertEqual([url.rsplit(".", 1)[1] for url in found], ["1", "3", "2"])
+        self.assertEqual([call.args[0] for call in self.get.call_args_list],
+                         [REAL + "/robots.txt", a.MAP, C21 + "/robots.txt", a.search_url("land")])
+
+    def test_cooldown_cannot_fit_leaves_inventory_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.json"
+            original = json.dumps([dict(land(), lat=DURRES[0], lon=DURRES[1])])
+            path.write_text(original)
+            for minutes, delay in [(1, "50"), (30, "600")]:  # geocode reserve, then per-wait cap
+                self.get.side_effect = [response(404), response(429, **{"Retry-After": delay})]
+                argv = ["x", "--sources", "c21", "--out", str(path), "--max-minutes", str(minutes)]
+                with patch("sys.argv", argv), patch.object(a, "upsert") as save:
+                    self.assertEqual(quiet(a.main), 0)
+                    save.assert_not_called()
+                self.assertEqual(path.read_text(), original)
+            self.assertEqual(self.waits, [3.5, 3.5])
+
+    def test_no_retries_on_walls_or_robots(self):
+        for replies in ([response(429)], [response(404), response(403)],
+                        [response(404), response(429, "<title>Just a moment...</title>")],
+                        [response(404), response(429, **{"cf-mitigated": "challenge"})]):
+            self.get.reset_mock()
+            self.get.side_effect = replies
+            with patch("sys.argv", ["x", "--sources", "c21", "--dry-run"]):
+                self.assertEqual(quiet(a.main), 1)
+            self.assertEqual(self.get.call_count, len(replies))
+
+    def assert_challenge_stops(self, challenge):
+        self.get.reset_mock()
+        self.waits.clear()
+        robots = challenge.status_code == 200
+        replies = [challenge] if robots else [response(404), challenge]
+        self.get.side_effect = replies + [response(200, search_page(cards=[card()]))]
+        argv = ["x", "--types", "land", "--sources", "c21", "--geocode", "0", "--dry-run"]
+        with patch("sys.argv", argv):
+            self.assertEqual(quiet(a.main), 1)
+        expected = [C21 + "/robots.txt"] if robots else [C21 + "/robots.txt", a.search_url("land")]
+        self.assertEqual([call.args[0] for call in self.get.call_args_list], expected)
+        self.assertEqual(self.waits, [] if robots else [3.5])
+
+    def test_late_challenge_marker_stops_before_retry(self):
+        body = "<style>" + " " * 10500 + '</style><form id="challenge-form">'
+        self.assert_challenge_stops(response(429, body))
+
+    def test_challenge_form_id_variants_stop_before_retry(self):
+        for attr in ('id = "challenge-form"', "id= 'challenge-form'", "id=challenge-form",
+                     "ID\t=\nchallenge-form", "id ='challenge-form'", 'id="challenge&#45;form"',
+                     'id="challenge&#45;form-1"', 'id="challenge&#45;form_1"', 'id="challenge&#45;form2"'):
+            with self.subTest(attr=attr):
+                self.assert_challenge_stops(response(429, f'<form {attr} action="/verify"></form>'))
+
+    def test_quoted_challenge_ids_without_leading_space_stop_requests(self):
+        bodies = (
+            '<form action="/verify">Verify you are human</form>'
+            '<script>document.forms[0].id="challenge-form";</script>',
+            '<form method="post"id="challenge-form" action="/verify">',
+            "<script>document.forms[0].id = 'challenge-form';</script>",
+        )
+        for status in (200, 429, 503):
+            for body in bodies:
+                with self.subTest(status=status, body=body):
+                    self.assert_challenge_stops(response(status, body))
+
+    def test_suffixed_challenge_ids_stop_before_retry_or_robots_parse(self):
+        for status in (200, 429, 503):
+            for marker in ("challenge-form-1", "challenge-running-1", "challenge-error-text-1",
+                           "challenge-form_1", "challenge-form2"):
+                with self.subTest(status=status, marker=marker):
+                    body = f'<form id="{marker}" action="/verify"></form>'
+                    self.assert_challenge_stops(response(status, body))
+
+    def test_challenge_title_variants_stop_before_retry(self):
+        for body in ('<title lang="en">Verify you are human</title>',
+                     '<title data-rh="true">Just a moment...</title>',
+                     '<title>Verify you\nare human</title>',
+                     '<title> Just  a\t moment... </title>'):
+            with self.subTest(body=body):
+                self.assert_challenge_stops(response(429, body, **{"Content-Type": "text/html; charset=utf-8"}))
+
+    def test_challenge_title_uses_requests_latin1_default(self):
+        body = b'<title lang="en">Verify you\xa0are human</title>'
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html", body=body))
+
+    def test_challenge_script_uses_bom_encoding(self):
+        body = '<script>window._cf_chl_opt = {};</script>'.encode("utf-16")
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html", body=body))
+
+    def test_challenge_title_uses_document_charset_without_http_charset(self):
+        body = ('<!doctype html><html><head><meta charset="utf-8">'
+                '<title lang="en">Verify you\u00a0are human</title>'
+                '</head><body></body></html>').encode("utf-8")
+        challenge = adapter_response(429, "Content-Type", "text/html", body=body)
+        self.assertEqual(challenge.encoding, "ISO-8859-1")
+        self.assert_challenge_stops(challenge)
+
+    def test_challenge_title_prefers_explicit_http_charset(self):
+        body = ('<meta charset="iso-8859-1"><title lang="en">Verify you\u00a0are human</title>').encode("utf-8")
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html; charset=utf-8", body=body))
+
+    def test_challenge_title_survives_invalid_byte_outside_title(self):
+        title = '<title lang="en">Verify you\u00a0are human</title>'.encode("utf-8")
+        self.assert_challenge_stops(adapter_response(
+            429, "Content-Type", "text/html; charset=utf-8", body=title + b"<body>It\x92s me</body>"))
+
+    def test_challenge_title_survives_commented_out_charset(self):
+        title = '<title lang="en">Verify you\u00a0are human</title>'.encode("utf-8")
+        body = (b'<!doctype html><html><head><!-- <meta charset="iso-8859-1"> -->'
+                b'<meta charset="utf-8">' + title + b'</head><body></body></html>')
+        self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html", body=body))
+
+    def test_ordinary_rate_limit_title_allows_backoff(self):
+        self.get.side_effect = [response(404), response(429, '<title lang="en">Too Many Requests</title>'),
+                                response(200, search_page(cards=[card()]))]
+        argv = ["x", "--types", "land", "--sources", "c21", "--geocode", "0", "--dry-run"]
+        with patch("sys.argv", argv):
+            self.assertEqual(quiet(a.main), 0)
+        self.assertEqual([call.args[0] for call in self.get.call_args_list],
+                         [C21 + "/robots.txt"] + [a.search_url("land")] * 2)
+        self.assertEqual(self.waits, [3.5, 10])
+
+    def test_header_only_challenge_stops_before_retry_or_robots_parse(self):
+        for status in (429, 503, 200):
+            for challenge in (response(status, **{"CF-Mitigated": " ChAlLeNgE "}),
+                              adapter_response(status, "CF-Mitigated", "challenge", "challenge"),
+                              adapter_response(status, "CF-Mitigated", "other", " ChAlLeNgE ")):
+                with self.subTest(status=status, headers=challenge.headers):
+                    self.assert_challenge_stops(challenge)
+
+    def test_rate_limit_does_not_hide_another_source_failure(self):
+        self.get.side_effect = [response(404), response(403),  # map
+                                response(404), response(429), response(429)]  # search
+        with patch("sys.argv", ["x", "--max-minutes", "0.5", "--dry-run"]):
+            self.assertEqual(quiet(a.main), 1)
+        self.assertEqual(self.waits, [1.5, 3.5, 10])  # second backoff exceeds remaining time
+        self.assertEqual(self.get.call_count, 5)
 
 
 class Crawling(unittest.TestCase):

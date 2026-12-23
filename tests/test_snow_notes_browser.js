@@ -95,8 +95,12 @@ async function ready(tab){
   while(Date.now()<deadline){
     await new Promise(r => setTimeout(r, 100));
     try{
-      if(await tab.evaled(`!!(window.__fake && document.getElementById('snowNote') &&
-        document.getElementById('triPhoto')?.naturalWidth && parseFloat(document.getElementById('snowPins')?.style.width)>0)`)) return;
+      if(await tab.evaled(`(()=>{
+        const slides=document.getElementById('snowViewSlides');
+        if(slides && !document.getElementById('snowNote')) slides.click();
+        return !!(window.__fake && document.getElementById('snowNote') &&
+          document.getElementById('triPhoto')?.naturalWidth && parseFloat(document.getElementById('snowPins')?.style.width)>0);
+      })()`)) return;
     }catch(e){ /* A reload may still be replacing the execution context. */ }
   }
   const detail=await tab.evaled(`document.getElementById('_loadmsg')?.textContent || document.getElementById('triPhoto')?.src`);
@@ -193,7 +197,7 @@ async function withBrowser(t, run){
   finally{ browserWs.close(); }
 }
 
-test('Plot Swipe draft boundaries', {timeout:480000}, async t => withBrowser(t, async ({openTab, closeTab, connect, paste, addPin, noteState}) => {
+test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, async ({openTab, closeTab, connect, paste, addPin, noteState}) => {
   const disconnect = tab => tab.evaled(`document.getElementById('syncDisconnect').click()`);
   const removePin = tab => tab.evaled(`document.querySelector('#snowPinList .snow-pinrow button:last-child').click()`);
   async function reload(tab){

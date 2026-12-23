@@ -94,7 +94,7 @@
   const apps = state.apps;
   window.firebase = {
     apps,
-    initializeApp(cfg){ const app={options:cfg, delete(){ apps.length=0; return Promise.resolve(); }}; apps.push(app); return app; },
+    initializeApp(cfg){ const app={options:cfg, database(){ return { ref }; }, delete(){ apps.length=0; return Promise.resolve(); }}; apps.push(app); return app; },
     app(){ return apps[0]; },
     database(){ return { ref }; }
   };

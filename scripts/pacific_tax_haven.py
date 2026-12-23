@@ -52,10 +52,11 @@ import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedat
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
+from email.message import Message
 from urllib.parse import urljoin, urlparse
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, ParserRejectedMarkup, UnicodeDammit
 
 if __package__:
     from .view_fields import VIEW_CARRY
@@ -350,6 +351,12 @@ def candidate(cf, **c):
 class Blocked(Exception): pass
 class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumeration it skips the source
 
+class RateLimited(Blocked):
+    """A non-challenge 429. Hosts remain blocked unless a source handles it inside _get."""
+    def __init__(self, url, response):
+        super().__init__(f"HTTP 429 on {url}")
+        self.response = response
+
 class CutShort(Exception):
     """Enumeration stopped before a genuine end of results: the URLs found so far are usable, but the list
     may be missing listings, so the run is partial and nothing is dropped for being absent from it."""
@@ -357,8 +364,51 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE = re.compile(r"cf[-_]chl|<title>[^<]*(?:just a moment|captcha|attention required|access denied|verify you are human)|"
-                       r"attention required! \| cloudflare|id=[\"']challenge-(?:form|running|error-text)", re.I)
+CHALLENGE_TITLE = re.compile(r"just a moment|captcha|attention required|access denied|verify you are human", re.I)
+CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
+# Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
+# Keep the leading boundary for unquoted IDs.
+CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
+                       r"attention required! \| cloudflare|"
+                       rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
+
+def _has_challenge_body(body):
+    if CHALLENGE.search(body):
+        return True
+    if "<" not in body:
+        return False
+    page = BeautifulSoup(body, "html.parser")
+    for title in page.find_all("title"):
+        if CHALLENGE_TITLE.search(" ".join(title.get_text().split())):
+            return True
+    return any(CHALLENGE_ID_PREFIX.match(tag["id"]) for tag in page.find_all(id=True))
+
+def is_challenge(response):
+    # Requests joins repeated fields with commas.
+    if any(value.strip().lower() == "challenge" for value in response.headers.get("CF-Mitigated", "").split(",")):
+        return True
+    # A 429 must be clear of challenge markers before it can be retried.
+    body = response.text
+    if response.status_code != 429:
+        return CHALLENGE.search(body[:10000]) is not None
+    if not body:
+        return False
+    try:
+        if _has_challenge_body(body):
+            return True
+        # Requests defaults HTML to Latin-1. Check the BOM or document encoding
+        # independently, then the HTTP charset or UTF-8 in case detection was misled.
+        detected = UnicodeDammit(response.content, is_html=True).unicode_markup
+        if detected is None:
+            raise Blocked("Cannot decode HTTP 429 markup for a challenge")
+        if detected != body and _has_challenge_body(detected):
+            return True
+        headers = Message()
+        headers["Content-Type"] = response.headers.get("Content-Type", "")
+        fallback = response.content.decode(headers.get_content_charset() or "utf-8", errors="replace")
+        return fallback not in (body, detected) and _has_challenge_body(fallback)
+    except (ParserRejectedMarkup, LookupError, ValueError) as exc:
+        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
 
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
@@ -393,7 +443,7 @@ class Fetcher:
                 raise Blocked(self.blocked[host])
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
             if (300 <= r.status_code < 400 or r.status_code in (401, 403, 429) or r.status_code >= 500
-                    or CHALLENGE.search(r.text[:10000])):
+                    or is_challenge(r)):
                 self.blocked[host] = f"robots.txt HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
                 raise Blocked(self.blocked[host])
             # Blank lines would end a group early (firstnationalvanuatu.com has one right after
@@ -442,8 +492,9 @@ class Fetcher:
                 if i == RETRIES: raise
                 continue
             self.stats[r.status_code] += 1
-            if r.status_code in (403, 429): raise Blocked(f"HTTP {r.status_code} on {url}")
-            if CHALLENGE.search(r.text[:10000]): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if r.status_code == 403: raise Blocked(f"HTTP 403 on {url}")
+            if is_challenge(r): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            if r.status_code == 429: raise RateLimited(url, r)
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
