@@ -2,35 +2,35 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 189416,
- "bytes": 192317441,
+ "total": 190067,
+ "bytes": 194080464,
  "tiers": {
-  "1": 174418,
+  "1": 175069,
   "2": 14998
  },
  "countries": {
   "Croatia": {
    "rows": 24049,
-   "bytes": 21446249,
+   "bytes": 21568374,
    "tier": 1,
    "shards": [
-    "shards/croatia.d25ec7b917cdd6ddcb42db8f2cc26ae7d86e1f8c0e277c6c3520b73adcaaf313.json"
+    "shards/croatia.4a0c3e8e05f6f0fa0f37be578176bfbda11fb30d9dd8738003d6bc5df73c78ad.json"
    ]
   },
   "UAE": {
-   "rows": 21338,
-   "bytes": 16734893,
+   "rows": 21337,
+   "bytes": 16734374,
    "tier": 1,
    "shards": [
-    "shards/uae.3136dc774027d31d35511a25ef3563fb276f5fc98bb1b2a699def40a9b94c7b4.json"
+    "shards/uae.63a86246c44811df7a9c7594a87ab1ee3eedd9c3cdea5b6419a6a3e51830e80a.json"
    ]
   },
   "USA": {
-   "rows": 21264,
-   "bytes": 19876956,
+   "rows": 21251,
+   "bytes": 19869038,
    "tier": 1,
    "shards": [
-    "shards/usa.e6f84e3662cfb8bf43360700590cd3208a4fe8c7ca24eb823040137d1930f23c.json"
+    "shards/usa.f73812e2393424a7f40d10b3972dadbb979414bf2b40a89630c12dd4ba0492ed.json"
    ]
   },
   "Japan": {
@@ -38,39 +38,39 @@
    "bytes": 16554726,
    "tier": 1,
    "shards": [
-    "shards/japan.e30a6908b4382c9066a3e142bb4e728672571f278536ab0df3df91c410ea59b9.json"
+    "shards/japan.8a45fd3a766d04998a5c662144b82ae79ff6679ff261cdc04cab524008ee293b.json"
    ]
   },
   "Philippines": {
    "rows": 17213,
-   "bytes": 17369877,
+   "bytes": 17370043,
    "tier": 1,
    "shards": [
-    "shards/philippines.891007a593dcc52fe3765b81396b3b4c1d9668e720874987e5eef359990d6f53.json"
+    "shards/philippines.77aa366cad9f54ccb3395a591d9d8478b60ef2ea95bd40f7c9662e095a719507.json"
    ]
   },
   "Thailand": {
    "rows": 16400,
-   "bytes": 25359293,
+   "bytes": 25802206,
    "tier": 1,
    "shards": [
-    "shards/thailand.fad55ab6fe78f6f18e3d4f77e932e3924dcc5de7587d41b2360c401b3b72e766.json"
+    "shards/thailand.d793dfd88c77752f9aa0a00e010fe7c9b48497486401398613fe71e6392427c6.json"
    ]
   },
   "Paraguay": {
    "rows": 12562,
-   "bytes": 9105275,
+   "bytes": 9131328,
    "tier": 1,
    "shards": [
-    "shards/paraguay.cfe64373e77e22ff280f7d84b42daadaef4f25c9d95da89dfcb5290673b82a6f.json"
+    "shards/paraguay.9b7486bfa4fb178205d351c46d5945d9b70f8af43de303e008738d5ff2009f9e.json"
    ]
   },
   "Uruguay": {
-   "rows": 6307,
-   "bytes": 5160929,
+   "rows": 6308,
+   "bytes": 5187151,
    "tier": 1,
    "shards": [
-    "shards/uruguay.498b822510a656649c7fb70a57cb287b424baf3b0bf621d1d7904645e868f9aa.json"
+    "shards/uruguay.33398005f88cedec0cd8e95e245a6e42c4b711cec2e13940c0155b6b5003a64b.json"
    ]
   },
   "Canada": {
@@ -82,27 +82,35 @@
    ]
   },
   "Cyprus": {
-   "rows": 5054,
-   "bytes": 8338603,
+   "rows": 5062,
+   "bytes": 8469529,
    "tier": 1,
    "shards": [
-    "shards/cyprus.512730e77ee947ab0eb2117415162d370fa0e19e9f119f82509c1fdcdf4c406c.json"
+    "shards/cyprus.2405ad9af04feed4eb0d467ed62f9c9b1e8dc43e862cdb19c1bca1364559f132.json"
+   ]
+  },
+  "Italy": {
+   "rows": 4735,
+   "bytes": 6489260,
+   "tier": 1,
+   "shards": [
+    "shards/italy.14d94beaca0c09e391100595d4d347c21db8f0a6b56424489459e2ac4a21ab4f.json"
    ]
   },
   "Albania": {
    "rows": 4667,
-   "bytes": 5092555,
+   "bytes": 5092627,
    "tier": 1,
    "shards": [
-    "shards/albania.387cbde8f5ad610f280b183e669155a21c2664297c5312dd4553bf223beed89f.json"
+    "shards/albania.463e3b84ea7d2d83e8a2e801972f2ae30273ebb3ab11bf0f007179c914c56ef6.json"
    ]
   },
   "Costa Rica": {
-   "rows": 4499,
-   "bytes": 10403616,
+   "rows": 4507,
+   "bytes": 10427685,
    "tier": 1,
    "shards": [
-    "shards/costa_rica.f2aeb1d9df4a1f6dc89a99f46a56b4a10acb4a2f6091bff3b12cb2d7dd0ce50d.json"
+    "shards/costa_rica.d4579c7baeabc86744d7e670a1fbdc28298f006267802325a8953bfbc9065fc9.json"
    ]
   },
   "Malta": {
@@ -113,20 +121,12 @@
     "shards/malta.27e3f0f84b108056498af0421b6964e428f39d0ee3b576c21099f1f80c8fe36c.json"
    ]
   },
-  "Italy": {
-   "rows": 4087,
-   "bytes": 5555707,
-   "tier": 1,
-   "shards": [
-    "shards/italy.e24636afd53e83cd54bac990f34c83e062502126d8ebd9a671cb2183736cbefe.json"
-   ]
-  },
   "Austria": {
    "rows": 3234,
    "bytes": 4297926,
    "tier": 2,
    "shards": [
-    "shards/austria.3ab9ebdca17c81ed00234d8b4dd6814744509cddd0c4a7437c4b540970181a28.json"
+    "shards/austria.b5567a9879733c02ad9a9e0176f34310e27e75e671bb11371d4a78a5e7daeb8a.json"
    ]
   },
   "Portugal": {
@@ -147,10 +147,10 @@
   },
   "Bulgaria": {
    "rows": 2058,
-   "bytes": 1334035,
+   "bytes": 1359189,
    "tier": 1,
    "shards": [
-    "shards/bulgaria.4658488b3a73ba61e220381dbb07b31edac3ee20a63b54250e3bf3a2061c384a.json"
+    "shards/bulgaria.c288830f70c19ac3dfd8396c9eb8997fee6f8ed4e650f96ed209fb12587888e9.json"
    ]
   },
   "Chile": {
@@ -163,10 +163,10 @@
   },
   "Montenegro": {
    "rows": 1360,
-   "bytes": 907773,
+   "bytes": 925824,
    "tier": 1,
    "shards": [
-    "shards/montenegro.20b3215f5e9fe68b27ed9fa34605c36c73b6f2788d3d910be94b59a028d81945.json"
+    "shards/montenegro.41341b899e2d652a3bb3d92c46b96fb9aa88dcf0b1f85cac6e8d43453a7ac620.json"
    ]
   },
   "Poland": {
@@ -195,10 +195,10 @@
   },
   "Brazil": {
    "rows": 643,
-   "bytes": 491777,
+   "bytes": 491987,
    "tier": 1,
    "shards": [
-    "shards/brazil.bb0a2f2910ca165895ad4e80a447ea0637f577fe8985e266892fbd0efd957b9e.json"
+    "shards/brazil.debb3acb285266c9a032893a21d47740c4d7cbdc7d63595b712791bd22ae6d36.json"
    ]
   },
   "Indonesia": {
@@ -227,10 +227,10 @@
   },
   "Panama": {
    "rows": 399,
-   "bytes": 930458,
+   "bytes": 938603,
    "tier": 1,
    "shards": [
-    "shards/panama.4fdf45ce7bd9f6a9a19591a49f79fac2dd72cfc408a77d9917f01d94d6162f9c.json"
+    "shards/panama.1f7ab3fc13fcf1bf868f8b075ef273b6bc0ba8dc55d4e16f89ebfaf27d40367f.json"
    ]
   },
   "Fiji": {
@@ -251,10 +251,10 @@
   },
   "Ireland": {
    "rows": 305,
-   "bytes": 348440,
+   "bytes": 358201,
    "tier": 1,
    "shards": [
-    "shards/ireland.58b6106b0911005ae53d61357ac85f17e56776dd2afc34fbd94916b5372e812c.json"
+    "shards/ireland.864a1defd20d5eac976965ed1fd75a8e8022fad1dfb45e008ff672e3b8376fa6.json"
    ]
   },
   "Switzerland": {
@@ -291,10 +291,10 @@
   },
   "Turks and Caicos": {
    "rows": 153,
-   "bytes": 418337,
+   "bytes": 418831,
    "tier": 1,
    "shards": [
-    "shards/turks_and_caicos.7e23749169b215e105a1dc03eafb61ed532767e4a29f42eccd7081f90923a6ae.json"
+    "shards/turks_and_caicos.05a163d8648b10ee8c1417c2c223d7cd26237aa5c541b6c812e5dd0f3c9abb2c.json"
    ]
   },
   "Andorra": {
@@ -307,26 +307,26 @@
   },
   "Seychelles": {
    "rows": 144,
-   "bytes": 172827,
+   "bytes": 175274,
    "tier": 1,
    "shards": [
-    "shards/seychelles.28610a31a1a081d4b87113470ec242312561227190b43f4f82d87727be502e76.json"
+    "shards/seychelles.b229f14f7cfa375a53cc5d2f8ee4613323f165807f343c9d1196aef453641117.json"
    ]
   },
   "St. Lucia": {
    "rows": 144,
-   "bytes": 374361,
+   "bytes": 374473,
    "tier": 1,
    "shards": [
-    "shards/st_lucia.d6a9fcb15bd53fdc1686071bb269190d70c7c0bccd63a13a167838fb9103f93b.json"
+    "shards/st_lucia.394638687707e015de61a076902ac72ce90039d3a1f4393757ae9e09767234d3.json"
    ]
   },
   "Cayman Islands": {
    "rows": 133,
-   "bytes": 359988,
+   "bytes": 360311,
    "tier": 1,
    "shards": [
-    "shards/cayman_islands.04e17445e7ec36c6a877cd9171c404e6133a260e1ce9e71244aef4b46c584cea.json"
+    "shards/cayman_islands.5bced127e01e5e30225371624f9efe95bdaa6b3b3b5b64954eb37806ad945240.json"
    ]
   },
   "Grenada": {
@@ -342,7 +342,7 @@
    "bytes": 119402,
    "tier": 1,
    "shards": [
-    "shards/belize.abaf76ef0935d26802cd953d501b28c1ea972f1b1d260b174e951d6a66f61a4d.json"
+    "shards/belize.e90429f30745ab1a436d08185bd1d3be0d81856f245859bbd57e8c97e65a7f0e.json"
    ]
   },
   "Bahamas": {
@@ -371,18 +371,18 @@
   },
   "Cook Islands": {
    "rows": 29,
-   "bytes": 63903,
+   "bytes": 64150,
    "tier": 1,
    "shards": [
-    "shards/cook_islands.d61d6feade3e6b7af63ad790c9b3fae2d35bdb417d86b258300101e584f2f719.json"
+    "shards/cook_islands.88940dc6f487ab21199c23537825bf8263b728eb97b5b72142051c60a5af9fde.json"
    ]
   },
   "British Virgin Islands": {
    "rows": 26,
-   "bytes": 56013,
+   "bytes": 56222,
    "tier": 1,
    "shards": [
-    "shards/british_virgin_islands.3048662dfaa28ce812d22588c8e33a8791922fb5718a9335f5a78c92297d6fe1.json"
+    "shards/british_virgin_islands.f91d344835fbf4b244f45a7b9db23437ed1f8989bd3f7c5e29625cc28fe9ea3b.json"
    ]
   },
   "Maldives": {
@@ -406,7 +406,7 @@
    "bytes": 18174,
    "tier": 2,
    "shards": [
-    "shards/greece.ec5bdedfabff82ce8650e3eea355e251bd95f14f000e56bf2f3eb63293982857.json"
+    "shards/greece.f826032193f94e18d3b193be4d285598a52f83d390b679d3ee390a142f8a5904.json"
    ]
   },
   "Australia": {
@@ -443,10 +443,10 @@
   },
   "New Zealand": {
    "rows": 2,
-   "bytes": 6925,
+   "bytes": 7133,
    "tier": 2,
    "shards": [
-    "shards/new_zealand.67762d750b9a153c3a70752a5869d0f76764fdb3e2fa58349d747070df2e6b7b.json"
+    "shards/new_zealand.643c0368260a7b2957ae5067dbd6d7ad97ca8c4e217729096a26d7c5df254b3a.json"
    ]
   },
   "Norway": {
@@ -532,31 +532,31 @@
  },
  "shards": [
   {
-   "path": "shards/croatia.d25ec7b917cdd6ddcb42db8f2cc26ae7d86e1f8c0e277c6c3520b73adcaaf313.json",
+   "path": "shards/croatia.4a0c3e8e05f6f0fa0f37be578176bfbda11fb30d9dd8738003d6bc5df73c78ad.json",
    "cf": "Croatia",
    "slug": "croatia",
    "rows": 24049,
-   "bytes": 21446249,
+   "bytes": 21568374,
    "tier": 1
   },
   {
-   "path": "shards/uae.3136dc774027d31d35511a25ef3563fb276f5fc98bb1b2a699def40a9b94c7b4.json",
+   "path": "shards/uae.63a86246c44811df7a9c7594a87ab1ee3eedd9c3cdea5b6419a6a3e51830e80a.json",
    "cf": "UAE",
    "slug": "uae",
-   "rows": 21338,
-   "bytes": 16734893,
+   "rows": 21337,
+   "bytes": 16734374,
    "tier": 1
   },
   {
-   "path": "shards/usa.e6f84e3662cfb8bf43360700590cd3208a4fe8c7ca24eb823040137d1930f23c.json",
+   "path": "shards/usa.f73812e2393424a7f40d10b3972dadbb979414bf2b40a89630c12dd4ba0492ed.json",
    "cf": "USA",
    "slug": "usa",
-   "rows": 21264,
-   "bytes": 19876956,
+   "rows": 21251,
+   "bytes": 19869038,
    "tier": 1
   },
   {
-   "path": "shards/japan.e30a6908b4382c9066a3e142bb4e728672571f278536ab0df3df91c410ea59b9.json",
+   "path": "shards/japan.8a45fd3a766d04998a5c662144b82ae79ff6679ff261cdc04cab524008ee293b.json",
    "cf": "Japan",
    "slug": "japan",
    "rows": 21134,
@@ -564,35 +564,35 @@
    "tier": 1
   },
   {
-   "path": "shards/philippines.891007a593dcc52fe3765b81396b3b4c1d9668e720874987e5eef359990d6f53.json",
+   "path": "shards/philippines.77aa366cad9f54ccb3395a591d9d8478b60ef2ea95bd40f7c9662e095a719507.json",
    "cf": "Philippines",
    "slug": "philippines",
    "rows": 17213,
-   "bytes": 17369877,
+   "bytes": 17370043,
    "tier": 1
   },
   {
-   "path": "shards/thailand.fad55ab6fe78f6f18e3d4f77e932e3924dcc5de7587d41b2360c401b3b72e766.json",
+   "path": "shards/thailand.d793dfd88c77752f9aa0a00e010fe7c9b48497486401398613fe71e6392427c6.json",
    "cf": "Thailand",
    "slug": "thailand",
    "rows": 16400,
-   "bytes": 25359293,
+   "bytes": 25802206,
    "tier": 1
   },
   {
-   "path": "shards/paraguay.cfe64373e77e22ff280f7d84b42daadaef4f25c9d95da89dfcb5290673b82a6f.json",
+   "path": "shards/paraguay.9b7486bfa4fb178205d351c46d5945d9b70f8af43de303e008738d5ff2009f9e.json",
    "cf": "Paraguay",
    "slug": "paraguay",
    "rows": 12562,
-   "bytes": 9105275,
+   "bytes": 9131328,
    "tier": 1
   },
   {
-   "path": "shards/uruguay.498b822510a656649c7fb70a57cb287b424baf3b0bf621d1d7904645e868f9aa.json",
+   "path": "shards/uruguay.33398005f88cedec0cd8e95e245a6e42c4b711cec2e13940c0155b6b5003a64b.json",
    "cf": "Uruguay",
    "slug": "uruguay",
-   "rows": 6307,
-   "bytes": 5160929,
+   "rows": 6308,
+   "bytes": 5187151,
    "tier": 1
   },
   {
@@ -604,27 +604,35 @@
    "tier": 2
   },
   {
-   "path": "shards/cyprus.512730e77ee947ab0eb2117415162d370fa0e19e9f119f82509c1fdcdf4c406c.json",
+   "path": "shards/cyprus.2405ad9af04feed4eb0d467ed62f9c9b1e8dc43e862cdb19c1bca1364559f132.json",
    "cf": "Cyprus",
    "slug": "cyprus",
-   "rows": 5054,
-   "bytes": 8338603,
+   "rows": 5062,
+   "bytes": 8469529,
    "tier": 1
   },
   {
-   "path": "shards/albania.387cbde8f5ad610f280b183e669155a21c2664297c5312dd4553bf223beed89f.json",
+   "path": "shards/italy.14d94beaca0c09e391100595d4d347c21db8f0a6b56424489459e2ac4a21ab4f.json",
+   "cf": "Italy",
+   "slug": "italy",
+   "rows": 4735,
+   "bytes": 6489260,
+   "tier": 1
+  },
+  {
+   "path": "shards/albania.463e3b84ea7d2d83e8a2e801972f2ae30273ebb3ab11bf0f007179c914c56ef6.json",
    "cf": "Albania",
    "slug": "albania",
    "rows": 4667,
-   "bytes": 5092555,
+   "bytes": 5092627,
    "tier": 1
   },
   {
-   "path": "shards/costa_rica.f2aeb1d9df4a1f6dc89a99f46a56b4a10acb4a2f6091bff3b12cb2d7dd0ce50d.json",
+   "path": "shards/costa_rica.d4579c7baeabc86744d7e670a1fbdc28298f006267802325a8953bfbc9065fc9.json",
    "cf": "Costa Rica",
    "slug": "costa_rica",
-   "rows": 4499,
-   "bytes": 10403616,
+   "rows": 4507,
+   "bytes": 10427685,
    "tier": 1
   },
   {
@@ -636,15 +644,7 @@
    "tier": 1
   },
   {
-   "path": "shards/italy.e24636afd53e83cd54bac990f34c83e062502126d8ebd9a671cb2183736cbefe.json",
-   "cf": "Italy",
-   "slug": "italy",
-   "rows": 4087,
-   "bytes": 5555707,
-   "tier": 1
-  },
-  {
-   "path": "shards/austria.3ab9ebdca17c81ed00234d8b4dd6814744509cddd0c4a7437c4b540970181a28.json",
+   "path": "shards/austria.b5567a9879733c02ad9a9e0176f34310e27e75e671bb11371d4a78a5e7daeb8a.json",
    "cf": "Austria",
    "slug": "austria",
    "rows": 3234,
@@ -668,11 +668,11 @@
    "tier": 1
   },
   {
-   "path": "shards/bulgaria.4658488b3a73ba61e220381dbb07b31edac3ee20a63b54250e3bf3a2061c384a.json",
+   "path": "shards/bulgaria.c288830f70c19ac3dfd8396c9eb8997fee6f8ed4e650f96ed209fb12587888e9.json",
    "cf": "Bulgaria",
    "slug": "bulgaria",
    "rows": 2058,
-   "bytes": 1334035,
+   "bytes": 1359189,
    "tier": 1
   },
   {
@@ -684,11 +684,11 @@
    "tier": 2
   },
   {
-   "path": "shards/montenegro.20b3215f5e9fe68b27ed9fa34605c36c73b6f2788d3d910be94b59a028d81945.json",
+   "path": "shards/montenegro.41341b899e2d652a3bb3d92c46b96fb9aa88dcf0b1f85cac6e8d43453a7ac620.json",
    "cf": "Montenegro",
    "slug": "montenegro",
    "rows": 1360,
-   "bytes": 907773,
+   "bytes": 925824,
    "tier": 1
   },
   {
@@ -716,11 +716,11 @@
    "tier": 1
   },
   {
-   "path": "shards/brazil.bb0a2f2910ca165895ad4e80a447ea0637f577fe8985e266892fbd0efd957b9e.json",
+   "path": "shards/brazil.debb3acb285266c9a032893a21d47740c4d7cbdc7d63595b712791bd22ae6d36.json",
    "cf": "Brazil",
    "slug": "brazil",
    "rows": 643,
-   "bytes": 491777,
+   "bytes": 491987,
    "tier": 1
   },
   {
@@ -748,11 +748,11 @@
    "tier": 2
   },
   {
-   "path": "shards/panama.4fdf45ce7bd9f6a9a19591a49f79fac2dd72cfc408a77d9917f01d94d6162f9c.json",
+   "path": "shards/panama.1f7ab3fc13fcf1bf868f8b075ef273b6bc0ba8dc55d4e16f89ebfaf27d40367f.json",
    "cf": "Panama",
    "slug": "panama",
    "rows": 399,
-   "bytes": 930458,
+   "bytes": 938603,
    "tier": 1
   },
   {
@@ -772,11 +772,11 @@
    "tier": 2
   },
   {
-   "path": "shards/ireland.58b6106b0911005ae53d61357ac85f17e56776dd2afc34fbd94916b5372e812c.json",
+   "path": "shards/ireland.864a1defd20d5eac976965ed1fd75a8e8022fad1dfb45e008ff672e3b8376fa6.json",
    "cf": "Ireland",
    "slug": "ireland",
    "rows": 305,
-   "bytes": 348440,
+   "bytes": 358201,
    "tier": 1
   },
   {
@@ -812,11 +812,11 @@
    "tier": 1
   },
   {
-   "path": "shards/turks_and_caicos.7e23749169b215e105a1dc03eafb61ed532767e4a29f42eccd7081f90923a6ae.json",
+   "path": "shards/turks_and_caicos.05a163d8648b10ee8c1417c2c223d7cd26237aa5c541b6c812e5dd0f3c9abb2c.json",
    "cf": "Turks and Caicos",
    "slug": "turks_and_caicos",
    "rows": 153,
-   "bytes": 418337,
+   "bytes": 418831,
    "tier": 1
   },
   {
@@ -828,27 +828,27 @@
    "tier": 1
   },
   {
-   "path": "shards/seychelles.28610a31a1a081d4b87113470ec242312561227190b43f4f82d87727be502e76.json",
+   "path": "shards/seychelles.b229f14f7cfa375a53cc5d2f8ee4613323f165807f343c9d1196aef453641117.json",
    "cf": "Seychelles",
    "slug": "seychelles",
    "rows": 144,
-   "bytes": 172827,
+   "bytes": 175274,
    "tier": 1
   },
   {
-   "path": "shards/st_lucia.d6a9fcb15bd53fdc1686071bb269190d70c7c0bccd63a13a167838fb9103f93b.json",
+   "path": "shards/st_lucia.394638687707e015de61a076902ac72ce90039d3a1f4393757ae9e09767234d3.json",
    "cf": "St. Lucia",
    "slug": "st_lucia",
    "rows": 144,
-   "bytes": 374361,
+   "bytes": 374473,
    "tier": 1
   },
   {
-   "path": "shards/cayman_islands.04e17445e7ec36c6a877cd9171c404e6133a260e1ce9e71244aef4b46c584cea.json",
+   "path": "shards/cayman_islands.5bced127e01e5e30225371624f9efe95bdaa6b3b3b5b64954eb37806ad945240.json",
    "cf": "Cayman Islands",
    "slug": "cayman_islands",
    "rows": 133,
-   "bytes": 359988,
+   "bytes": 360311,
    "tier": 1
   },
   {
@@ -860,7 +860,7 @@
    "tier": 1
   },
   {
-   "path": "shards/belize.abaf76ef0935d26802cd953d501b28c1ea972f1b1d260b174e951d6a66f61a4d.json",
+   "path": "shards/belize.e90429f30745ab1a436d08185bd1d3be0d81856f245859bbd57e8c97e65a7f0e.json",
    "cf": "Belize",
    "slug": "belize",
    "rows": 49,
@@ -892,19 +892,19 @@
    "tier": 2
   },
   {
-   "path": "shards/cook_islands.d61d6feade3e6b7af63ad790c9b3fae2d35bdb417d86b258300101e584f2f719.json",
+   "path": "shards/cook_islands.88940dc6f487ab21199c23537825bf8263b728eb97b5b72142051c60a5af9fde.json",
    "cf": "Cook Islands",
    "slug": "cook_islands",
    "rows": 29,
-   "bytes": 63903,
+   "bytes": 64150,
    "tier": 1
   },
   {
-   "path": "shards/british_virgin_islands.3048662dfaa28ce812d22588c8e33a8791922fb5718a9335f5a78c92297d6fe1.json",
+   "path": "shards/british_virgin_islands.f91d344835fbf4b244f45a7b9db23437ed1f8989bd3f7c5e29625cc28fe9ea3b.json",
    "cf": "British Virgin Islands",
    "slug": "british_virgin_islands",
    "rows": 26,
-   "bytes": 56013,
+   "bytes": 56222,
    "tier": 1
   },
   {
@@ -924,7 +924,7 @@
    "tier": 1
   },
   {
-   "path": "shards/greece.ec5bdedfabff82ce8650e3eea355e251bd95f14f000e56bf2f3eb63293982857.json",
+   "path": "shards/greece.f826032193f94e18d3b193be4d285598a52f83d390b679d3ee390a142f8a5904.json",
    "cf": "Greece",
    "slug": "greece",
    "rows": 7,
@@ -964,11 +964,11 @@
    "tier": 2
   },
   {
-   "path": "shards/new_zealand.67762d750b9a153c3a70752a5869d0f76764fdb3e2fa58349d747070df2e6b7b.json",
+   "path": "shards/new_zealand.643c0368260a7b2957ae5067dbd6d7ad97ca8c4e217729096a26d7c5df254b3a.json",
    "cf": "New Zealand",
    "slug": "new_zealand",
    "rows": 2,
-   "bytes": 6925,
+   "bytes": 7133,
    "tier": 2
   },
   {
