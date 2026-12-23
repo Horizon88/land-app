@@ -1,8 +1,9 @@
 """Offline checks with synthetic geplace.ge HTML / JSON-LD. Run python3 scripts/check_georgia_ski.py."""
 import io, json, os, signal, tempfile, time, unittest
 from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Event
+from threading import Event, Thread
 from unittest.mock import patch
 
 import georgia_ski as gs
@@ -426,7 +427,7 @@ class GeorgiaTest(unittest.TestCase):
         before = self.path.read_bytes()
         for exit_code, status, success in ((18, "503", False), (18, "200", False),
                                            (28, "503", False), (28, "000", True),
-                                           (None, "000", True)):
+                                           (None, "503", False), (None, "000", True)):
             with self.subTest(exit_code=exit_code, status=status):
                 now = 0
                 def advance(seconds):
@@ -439,7 +440,8 @@ class GeorgiaTest(unittest.TestCase):
                     self.assertEqual(timeout, 3)
                     advance(timeout)  # half a second remains in the crawl
                     if exit_code is None:
-                        raise gs.subprocess.TimeoutExpired(cmd, timeout)
+                        headers = b"HTTP/1.1 302 Found\r\n\r\nHTTP/2 503\r\n" if status == "503" else None
+                        raise gs.subprocess.TimeoutExpired(cmd, timeout, stderr=headers)
                     return gs.subprocess.CompletedProcess(cmd, exit_code, "partial\n" + status)
 
                 with patch.object(gs, "PATH", str(self.path)), patch.object(gs.subprocess, "run", transfer), \
@@ -453,9 +455,67 @@ class GeorgiaTest(unittest.TestCase):
                         with self.assertRaises(SystemExit) as e: gs.run(deadline=5.5, limit=None)
                         self.assertEqual(e.exception.code, 2)
                         self.assertNotIn("crawl budget spent", log.getvalue())
-                        self.assertIn(f"curl exit {exit_code} (HTTP {status})", log.getvalue())
+                        reason = "request timed out" if exit_code is None else f"curl exit {exit_code}"
+                        self.assertIn(f"{reason} (HTTP {status})", log.getvalue())
                     edit.assert_not_called()
                 self.assertEqual(self.path.read_bytes(), before)
+
+    def test_stalled_page_two_after_verified_card(self):
+        feeds, _ = self.standard()
+        first = search("houses", feeds["houses"][0][:24], 31).encode()
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                paths.append(self.path)
+                if self.path == "/en/houses":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(first)
+                    return
+                if status is not None:
+                    self.send_response(status)
+                    self.send_header("Content-Length", "64000")
+                    self.end_headers()
+                    self.wfile.write(b"x" * 8192)
+                    self.wfile.flush()
+                release.wait(5)
+
+            def log_message(self, *args):
+                pass
+
+        for status in (503, 429, None):
+            with self.subTest(status=status), ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+                paths, release = [], Event()
+                site = f"http://127.0.0.1:{server.server_port}"
+                self.write([dict(u=site + "/en/batumi/0", rb=gs.COUNTRY, lp="100000", cur="USD")])
+                before = self.path.read_bytes()
+                thread = Thread(target=server.serve_forever, args=(0.01,), daemon=True)
+                thread.start()
+                try:
+                    with patch.multiple(gs, SITE=site, PATH=str(self.path)), patch.dict(os.environ, no_proxy="127.0.0.1"), \
+                            patch.object(gs, "time", wraps=time) as clock, \
+                            patch.object(gs, "edit_listings") as edit, patch("sys.stderr", new_callable=io.StringIO) as log:
+                        # Leave 2.5s after page one regardless of startup latency.
+                        # Only the crawl clock is simulated. Both curl timers are real.
+                        clock.sleep.return_value = None
+                        clock.monotonic.side_effect = lambda: (0, 8, 10)[len(paths)]
+                        deadline = 10.5
+                        if status is None:
+                            gs.run(deadline, limit=None)
+                            self.assertIn("1 unchanged", log.getvalue())
+                            self.assertIn("crawl budget spent", log.getvalue())
+                        else:
+                            with self.assertRaises(SystemExit) as e: gs.run(deadline, limit=None)
+                            self.assertEqual(e.exception.code, 2)
+                            self.assertIn(f"HTTP {status}", log.getvalue())
+                            self.assertNotIn("crawl budget spent", log.getvalue())
+                        edit.assert_not_called()
+                    self.assertEqual(paths, ["/en/houses", "/en/houses?page=2"])
+                    self.assertEqual(self.path.read_bytes(), before)
+                finally:
+                    release.set()
+                    server.shutdown()
+                    thread.join()
 
     def test_budget_timeout_on_retry_preserves_search_failure(self):
         land = "https://geplace.ge/en/land"

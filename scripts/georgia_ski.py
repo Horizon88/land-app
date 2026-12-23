@@ -101,11 +101,14 @@ def nearest_resort(lat, lon):
 def curl(url, timeout=REQUEST_TIMEOUT):
     cmd = ["curl", "-q", "-s", "-L", "--connect-timeout", str(min(CONNECT_TIMEOUT, timeout)),
            "-m", str(timeout), "-A", UA, "-H", "Accept-Language: en-US,en;q=0.9",
-           "-w", "\n%{http_code}", url]
+           "-D", "/dev/stderr", "-w", "\n%{http_code}", url]
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return "000", "", None  # Python stopped curl before it returned an exit code.
+    except subprocess.TimeoutExpired as exc:
+        # The watchdog can kill curl before -w runs. -D streams headers as they
+        # arrive, including redirects. TimeoutExpired holds captured bytes.
+        statuses = re.findall(rb"^HTTP/[\d.]+ (\d{3})\b", exc.stderr or b"", re.MULTILINE)
+        return statuses[-1].decode() if statuses else "000", "", None
     body, _, status = p.stdout.rpartition("\n")
     return status, body, p.returncode
 
@@ -168,7 +171,7 @@ def geplace_get(url, deadline):
         if "cf-chl-" in body or "/cdn-cgi/challenge-platform/" in body:
             raise Blocked(f"{status} Cloudflare challenge on {url}")
         if exit_code is None:
-            reason = "request timed out"
+            reason = f"request timed out (HTTP {status})"
         elif exit_code:
             reason = f"curl exit {exit_code} (HTTP {status})"
         elif status == "200" and "application/ld+json" in body: return body
