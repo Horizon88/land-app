@@ -318,7 +318,7 @@ class Inventory(unittest.TestCase):
 
     def test_refresh_replaces_measurements_and_keeps_only_compatible_history(self):
         r = c.seven_page(seven(), TC, URL)
-        old = dict(r, first_seen="2024-02-01", usd=100, price_drops=[10], view_deg=100, r=75,
+        old = dict(r, v="waterfront", view_verified=True, first_seen="2024-02-01", usd=100, price_drops=[10], view_deg=100, r=75,
                    rb=r["rb"] + "+view", plot_m2=1234, ac=.3, upm=7, code="TC-ABCDEF")
         other = dict(old, u="other", rb="src:other")
         unseen = dict(old, u="unseen")
@@ -329,6 +329,7 @@ class Inventory(unittest.TestCase):
         self.assertEqual((old["usd"], old["r"], old["price_drops"]), (1600000, 50, [10]))
         self.assertFalse({"plot_m2", "ac", "upm"} & old.keys())
         c.merge(rows, [dict(r, lat=21.8)], "2026-01-02")
+        self.assertEqual((old["v"], old["view_verified"]), ("waterfront", True))
         self.assertNotIn("view_deg", old)
         self.assertEqual(old["rb"], r["rb"])
         self.assertEqual(old["code"], "TC-ABCDEF")

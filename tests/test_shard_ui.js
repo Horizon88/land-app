@@ -332,3 +332,27 @@ test('All listings and code, URL or name searches include no-view rows', ()=>{
     assert.deepEqual(filt(rows,{...state,query}),rows);
   assert.deepEqual(filt(rows,{...state,query:'unrelated'}),[]);
 });
+
+test('confirmed open views lead the land preset without changing ordinary score sorts', ()=>{
+  const state={hunt:'view_land',sortKey:'view_score',sortAsc:false};
+  const sort=new Function('state', section('  const viewLabels', '  function topFeed') +
+    section('  function sortRows(rows)', '  function fmtUsd') + 'return sortRows;')(state);
+  const open={v:'sea_view',view_verified:true}, low={...open,view_score:14};
+  const high={view_score:98}, partial={v:'sea_visible',view_verified:true,view_score:61};
+  const rows=[high,partial,open,low];
+  assert.deepEqual(sort(rows),[low,open,high,partial]);
+  state.hunt='best_view';
+  assert.deepEqual(sort(rows),[high,partial,low,open]);
+  assert.ok(!('view_score' in open));
+});
+
+test('confirmed open views precede higher market scores without bypassing exclusions', ()=>{
+  const topFeed=new Function('ranked','REVIEWS',
+    section('  const viewLabels','  prepareRanks();') +
+    section('  function gemFeed(rows)','  const topButton=') + 'return topFeed;'
+  )(true, {rejected:{thumb:'down'}});
+  const high={rank_tier:'top',rank_score:95,cf:'USA',u:'high',view_score:80};
+  const open={rank_tier:'top',rank_score:34,cf:'USA',u:'open',view_verified:true,v:'sea_view'};
+  assert.deepEqual(topFeed([high,open,{...open,u:'rejected'},{...open,v:'no_view'},
+    {...open,deal:['blocked']}]),[open,high]);
+});

@@ -10,3 +10,11 @@ TOWN_PIN = "town"
 
 def town_pin(row):
     return row.get("loc_src") == TOWN_PIN
+
+
+def carry_verified_view(row, previous):
+    """Manual evidence follows a matching listing, even if its map pin moves."""
+    if previous.get("view_verified") is True and previous.get("tp") == row.get("tp"):
+        row["view_verified"] = True
+        if previous.get("v"):
+            row["v"] = previous["v"]
