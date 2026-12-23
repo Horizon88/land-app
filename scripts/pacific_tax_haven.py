@@ -49,7 +49,6 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
 """
 import math
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
-import urllib.parse
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -301,8 +300,9 @@ EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Match periods inside honorifics and initials before blurb() splits sentences.
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
 OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
-OWNER_PREFIX = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?"
-                r"(?:(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?|owned\s+by\b)"
+OWNER_INSTRUCTION = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})"
+OWNER_ROLE = r"\b(?:the\s+)?(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?"
+OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{OWNER_ROLE}|\bowned\s+by\b)"
                 rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
@@ -314,6 +314,8 @@ OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNE
 OWNER_PREDICATE = (r"\s+(?:is|are)(?:\s*:\s*|\s+)(?!(?:offering|selling|willing|open|available|seeking|looking|"
                    r"accepting|financing|motivated|ready|negotiable)\b)")
 OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
+# A contact instruction identifies the person even without a colon or commas.
+OWNER_DIRECT = rf"{OWNER_INSTRUCTION}{OWNER_ROLE}\s+{OWNER_NAMES}"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
@@ -325,7 +327,7 @@ OWNER_CONTACT = (rf"(?:{OWNER_LABEL}|{OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES})?")
 CONTACT = re.compile(
-    rf"{OWNER_CONTACT}|{OWNER_FIELD}|"
+    rf"{OWNER_CONTACT}|{OWNER_FIELD}|{OWNER_DIRECT}|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
     rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
@@ -351,10 +353,9 @@ def blurb(s, n=600):
     return " ".join(x for x in re.split(r"(?<=[.!?])\s+", masked) if "\0" not in x)[:n]
 
 
-PRIVATE_IMAGE_PARAMS = {
-    "access_token", "token", "auth", "authorization", "api_key", "apikey", "key", "password",
-    "signature", "sig", "x_amz_signature", "x_amz_credential", "x_amz_security_token", "x_goog_signature",
-}
+# Only forward simple public resize, quality and version parameters. Media
+# providers use many different names for signatures and access tokens.
+PUBLIC_IMAGE_PARAM = re.compile(r"(?:w|h|width|height|q|quality|v)=[0-9]+", re.I)
 
 
 def public_images(urls):
@@ -367,11 +368,9 @@ def public_images(urls):
             parts = urlparse(html.unescape(url))
         except ValueError:
             continue
-        if parts.username is not None:
+        if parts.username is not None or parts.fragment:
             continue
-        if any(name.casefold().replace("-", "_") in PRIVATE_IMAGE_PARAMS
-               for field in (parts.query, parts.fragment)
-               for name, _ in urllib.parse.parse_qsl(field, keep_blank_values=True)):
+        if parts.query and not all(PUBLIC_IMAGE_PARAM.fullmatch(p) for p in parts.query.split("&")):
             continue
         images.append(url)
     return images
@@ -442,7 +441,7 @@ def area_m2(s):
     n = float(m[1].replace(",", "")) * next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
     return round(n, 1) if n < 100 else int(round(n))
 
-PRICE_ON_REQUEST = re.compile(r"(?:price\s+)?(?:on|upon)\s+request|POA", re.I)
+PRICE_ON_REQUEST = re.compile(r"(?:price\s+)?(?:on|upon)\s+(?:request|application)|POA|[ie]nquire\s+within", re.I)
 RENT_FREQUENCY = r"(?:monthly|weekly|nightly|daily|yearly|annual(?:ly)?)"
 RENT_UNIT = re.compile(r"(?:(?:(?:^|\s+)per\s+|\s*/\s*)(?:month|week|night|day|year|annum)|"
                        rf"(?:^|\s+){RENT_FREQUENCY})$", re.I)

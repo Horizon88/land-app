@@ -573,6 +573,12 @@ def seeff_stored_ref(url, value):
     return None if ad and value == ad[1] else value
 
 
+def seeff_total(value):
+    total = re.fullmatch(r"([A-Z]{3})\s+(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?", value)
+    if total:
+        return float(total[2].replace(",", "")), total[1]
+
+
 def seeff_page(soup, url, card=None, expected=(), final_url=None):
     body = soup.find("body")
     if not body or "single-property" not in (body.get("class") or []):
@@ -597,10 +603,17 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
         return "not for sale"
     # InStock applies to rentals too. Require a visible total.
     visible = text(box.select_one("#originalpricevalue")) if box else ""
+    indicative = []
+    if box:
+        for node in box.select("p"):
+            match = re.fullmatch(r"Indicative Price\s*:\s*(.*)", text(node), re.I)
+            if match and match[1]:
+                indicative.append(match[1])
     if PRICE_ON_REQUEST.fullmatch(visible):
-        # A conflicting structured ask is inconclusive, as with mismatched numeric totals.
         structured = str(offer.get("price") or "").strip() if isinstance(offer, dict) else ""
-        return "no price" if structured and not PRICE_ON_REQUEST.fullmatch(structured) else "not for sale"
+        if any(s and not PRICE_ON_REQUEST.fullmatch(s) for s in [structured, *indicative]):
+            return "no price"
+        return "not for sale"
     if availability != "InStock" or not visible:
         return "unknown offer"
     # JSON-LD may repeat a unit price or minimum verbatim. Require an unqualified heading.
@@ -619,9 +632,13 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
         price = (float(offer["price"]), offer.get("priceCurrency"))
     except (KeyError, TypeError, ValueError):
         return "no price"
-    total = re.fullmatch(r"([A-Z]{3})\s+(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?", visible)
-    if not total or (float(total[2].replace(",", "")), total[1]) != price:
+    if seeff_total(visible) != price:
         return "no price"
+    # The indicative MUR figure can be a conversion of a foreign-currency ask.
+    for value in indicative:
+        other = seeff_total(value)
+        if not other or (other[1] == price[1] and other != price):
+            return "no price"
     if price[1] not in FX or not 0 < price[0] < math.inf:
         return "no price"
     geo = about.get("geo") or {}

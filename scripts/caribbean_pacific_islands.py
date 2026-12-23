@@ -1313,6 +1313,40 @@ def paradise_fields(soup):
     return fields
 
 
+def paradise_price(soup):
+    """Distinguish a verified total or withdrawal from conflicting price fields."""
+    prices = soup.select(".detail-list-grid .currency_change, .detail-list-grid .currency_change_xcd")
+    if prices and all(PRICE_ON_REQUEST.fullmatch(soup_text(node)) for node in prices):
+        for node in prices:
+            value = node.get("data-og-value", "").strip()
+            if value and _num(value) != 0 and not PRICE_ON_REQUEST.fullmatch(value):
+                return "no price"
+        return "not for sale"
+
+    displayed, amounts = {}, {}
+    for node in prices:
+        prefix = "EC" if "currency_change_xcd" in node["class"] else "US"
+        total = re.fullmatch(prefix + r"\s*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)", soup_text(node))
+        if not total: return "no price"
+        value = _num(total[1])
+        if value is None or displayed.setdefault(prefix, value) != value: return "no price"
+        raw = node.get("data-og-value", "").strip()
+        amount = _num(raw)
+        if raw and amount is None: return "no price"
+        if amount:
+            if amount != value: return "no price"
+            amounts[prefix] = amount
+    # The portal's conversions vary around the XCD peg (about 2.67–2.73).
+    # Check even a display without a usable attribute before choosing the round ask.
+    if all(displayed.get(k) for k in ("US", "EC")):
+        if not math.isclose(displayed["US"], displayed["EC"] * FX["XCD"], rel_tol=0.02):
+            return "no price"
+    usd, xcd = amounts.get("US"), amounts.get("EC")
+    if usd and (usd % 1000 == 0 or not xcd or xcd % 1000): return usd, "USD"
+    if xcd: return xcd, "XCD"
+    return "no price"
+
+
 def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     if fields is None: fields = paradise_fields(soup)
     if not re.fullmatch(r"[1-9]\d*", fields.get("Property ID", "")): return "not a listing"
@@ -1325,25 +1359,8 @@ def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     if offer != "sale": return "unknown offer"
     if re.search(r"commercial", fields.get("Type", ""), re.I) or commercial_title(title): return "commercial"
     title = redact_title(title)
-    # Conflicting currency displays are inconclusive. Only retire a consistent request-only ask.
-    prices = soup.select(".detail-list-grid .currency_change, .detail-list-grid .currency_change_xcd")
-    if prices and all(PRICE_ON_REQUEST.fullmatch(soup_text(node)) for node in prices):
-        return "not for sale"
-    # The listing's own currency is the round figure; the other is the site's conversion.
-    amounts = {}
-    for cls, prefix in (("currency_change", "US"), ("currency_change_xcd", "EC")):
-        node = soup.select_one(f".detail-list-grid .{cls}")
-        if not node: continue
-        total = re.fullmatch(prefix + r"\s*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)", soup_text(node))
-        if not total: return "no price"
-        amount = _num(node.get("data-og-value"))
-        if amount:
-            if amount != _num(total[1]): return "no price"
-            amounts[prefix] = amount
-    usd, xcd = amounts.get("US"), amounts.get("EC")
-    if usd and (usd % 1000 == 0 or not xcd or xcd % 1000): price = (usd, "USD")
-    elif xcd: price = (xcd, "XCD")
-    else: return "no price"
+    price = paradise_price(soup)
+    if isinstance(price, str): return price
     imgs = []
     for s in soup.select("script.w-json"):
         try: imgs += [i.get("url") for i in json.loads(s.string or "").get("items", []) if isinstance(i, dict)]

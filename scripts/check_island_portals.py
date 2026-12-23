@@ -167,6 +167,12 @@ def paradise_site(page):
     return Pages({c.PP_INDEX: f'<a class="property-card" href="{PP_LAND}"></a>'.encode(), PP_LAND: page})
 
 
+def repriced_paradise_land(page):
+    """Update both displays and both underlying totals for a verified price change."""
+    return (page.replace(b"450000", b"490000").replace(b"450,000.00", b"490,000.00")
+            .replace(b"1219500", b"1327900").replace(b"1,219,500.00", b"1,327,900.00"))
+
+
 def table(name):
     """A literal table from clean_listings.py, read without running the cleaner."""
     tree = ast.parse(Path(tax_tiers.ROOT, "scripts", "clean_listings.py").read_text(encoding="utf-8"))
@@ -496,6 +502,8 @@ class StLuciaCrawl(unittest.TestCase):
                                    ("fave_property_price_prefix", "USD / year", False),
                                    ("fave_property_price_postfix", "Price Upon Request", False),
                                    ("fave_property_price", "Price on request", False),
+                                   ("fave_property_price", "Price on application", False),
+                                   ("fave_property_price", "Inquire Within", False),
                                    ("fave_property_price", "POA", False),
                                    ("fave_property_price", "  upon REQUEST ", False),
                                    ("fave_property_price_postfix", "unknown", True),
@@ -504,6 +512,9 @@ class StLuciaCrawl(unittest.TestCase):
             lot = records()[1]
             lot["property_meta"][field] = [value]
             rows, cache = held, original
+            if value in ("Price on application", "Inquire Within"):
+                cache = copy.deepcopy(original)
+                cache[key][GHG_LOT]["at"] = "2025-01-01"
             for attempt in range(2):
                 _, rows, cache = run_refresh(c, key, ghg_site([lot]), rows, cache, 1)
                 with self.subTest(field=field, value=value, attempt=attempt):
@@ -951,8 +962,7 @@ class StLuciaCrawl(unittest.TestCase):
         for sold in (True, False):
             for urls in ((PP_LAND, new), (new, PP_LAND)):
                 with self.subTest(sold=sold, urls=urls):
-                    detail = (page.replace(b">Active<", b">Sold<") if sold else
-                              page.replace(b"450000", b"490000").replace(b"450,000.00", b"490,000.00"))
+                    detail = page.replace(b">Active<", b">Sold<") if sold else repriced_paradise_land(page)
                     f = Pages({c.PP_INDEX: paradise_index(*urls), new: detail})
                     rows = [dict(c.to_row(key, land, "2025-12-01"), r=88)]
                     cache = {key: {PP_LAND: c.entry(None, today, land)}}
@@ -1245,8 +1255,7 @@ class StLuciaCrawl(unittest.TestCase):
 
     def test_paradise_refresh_rejects_old_area_and_price_per_metre(self):
         land = paradise("pp_land.html", PP_LAND)
-        page = raw("pp_land.html").replace(b"27125 Sq Ft", b"20000 - 30000 Sq Ft").replace(b"450000", b"490000")
-        page = page.replace(b"450,000.00", b"490,000.00")
+        page = repriced_paradise_land(raw("pp_land.html")).replace(b"27125 Sq Ft", b"20000 - 30000 Sq Ft")
         got, _, status = quiet(c.scrape, "paradise-lc", paradise_site(page),
                                {PP_LAND: c.entry(None, "2026-01-01", land)}, {"St. Lucia"}, 0, 1, TODAY)
         rows = [dict(c.to_row("paradise-lc", land, TODAY), upm=179)]
@@ -2101,6 +2110,43 @@ class ListingHistory(unittest.TestCase):
 
 
 class PriceWithdrawal(unittest.TestCase):
+    def assert_conflict_preserves_ask(self, module, key, site, url, changed):
+        _, rows, cache = run_refresh(module, key, site, [], {}, 1)
+        self.assertEqual([r["u"] for r in rows], [url])
+        verified = cache[key][url]["c"]["price"]
+        rows[0]["r"] = 88
+        cache[key][url]["at"] = "2025-01-01"
+        site.pages[url] = changed
+        for budget in (1, 0):
+            site.fetched.clear()
+            _, rows, cache = run_refresh(module, key, site, rows, cache, budget)
+            with self.subTest(budget=budget):
+                self.assertEqual(site.fetched.count(url), budget)
+                self.assertEqual([(int(r["lp"]), r["cur"], r["r"]) for r in rows], [(*verified, 88)])
+                self.assertEqual(cache[key][url]["c"]["price"], verified)
+
+    def test_paradise_conflicting_currency_and_request_displays(self):
+        doubled = edit("pp_land.html", {'data-og-value="450000"': 'data-og-value="900000"',
+                                        "US $450,000.00": "US $900,000.00"})
+        request = edit("pp_land.html", {"US $450,000.00": "Price on request",
+                                        "EC $1,219,500.00": "Price on request"})
+        for case, page in (("currency", doubled), ("attributes", request)):
+            with self.subTest(case=case):
+                self.assert_conflict_preserves_ask(c, "paradise-lc", paradise_site("pp_land.html"),
+                                                   PP_LAND, page.encode())
+
+    def test_seeff_conflicting_indicative_price(self):
+        for label, amount in (("Price on request", "Price on request"), ("MUR 18,300,000", "18300000")):
+            with self.subTest(label=label):
+                page = soup("seeff_land.html")
+                page.select_one("#originalpricevalue").string = label
+                script = page.select_one('script[type="application/ld+json"]')
+                data = json.loads(script.string)
+                data["@graph"][0]["offers"]["price"] = amount
+                script.string = json.dumps(data)
+                self.assert_conflict_preserves_ask(io_, "seeff", seeff_site("seeff_land.html"),
+                                                   SEEFF, page.encode())
+
     def test_request_only_prices_retire_cached_asks_but_unreadable_totals_do_not(self):
         pg = Pages({PG_LAND: "pg_land.html"})
         set_mauritius_sitemap(pg, "pamgolding", PG_LAND)
@@ -2111,7 +2157,7 @@ class PriceWithdrawal(unittest.TestCase):
             _, held, original = run_refresh(module, key, site, [], {}, 1)
             self.assertEqual([r["u"] for r in held], [url])
             original[key][url]["at"] = "2025-01-01"
-            for label in ("Price on request", "POA", "", "unreadable"):
+            for label in ("Price on request", "POA", "Price on application", "Inquire Within", "", "unreadable"):
                 page = soup(name)
                 if key == "paradise-lc":
                     for node in page.select(".currency_change, .currency_change_xcd"):
@@ -2174,11 +2220,16 @@ class ContactPrivacy(unittest.TestCase):
         return f
 
     def test_private_images_stay_out_of_shards_and_caches(self):
+        for query in ("?access_token=review-fixture", "?__cld_token__=review-fixture",
+                      "?w=500&media_auth=review-fixture"):
+            with self.subTest(query=query):
+                self.check_private_images(query)
+
+    def check_private_images(self, query):
         for module, key, url, name, selector in self.st_lucia + self.mauritius:
             site = self.contact_site(key, url, name, selector)
             _, clean, original = run_refresh(module, key, site, [], {}, 1)
             page = soup(site.pages[url])
-            query = "?access_token=review-fixture"
             if key in ("ghg-lc", "pamgolding"):
                 page.select_one('meta[property="og:image"]')["content"] += query
             else:
@@ -2276,6 +2327,7 @@ class ContactPrivacy(unittest.TestCase):
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             expected = original[key][url]["c"]
             for label in ("Contact the owner, Alex Example, for a viewing.",
+                          "Contact the owner Alex Example for a viewing.",
                           "Owner(s): Alex Example, 7585550100", "Owned by: Alex Example",
                           "The owner is Alex Example", "Registered proprietor: Alex Example",
                           "Owners are Alex Example and Jamie Sample", "The proprietor is A. Example",
