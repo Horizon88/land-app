@@ -199,6 +199,8 @@ test('typing stops when the stored note no longer matches the last saved text', 
   assert.equal(api.snowNoteWriteAllowed('mine', 'mine'), true);
   assert.match(html, /area\.dataset\.saved=snowNoteOf\(r\)\.note/);
   assert.match(html, /snowRefreshPinList\(r\)/);
+  assert.match(html, /\.snow-badge:not\(\[hidden\]\)\{display:inline-block\}/);
+  assert.doesNotMatch(html, /\.snow-badge\{display:inline-block/);
 });
 
 test('a photo marker resolves the pin id after an earlier pin is deleted', () => {
