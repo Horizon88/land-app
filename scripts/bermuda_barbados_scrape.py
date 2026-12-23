@@ -167,12 +167,12 @@ SHARE_COUNT = rf"(?:\d+|{WRITTEN_NUMBER})"
 SHARE_GROUP = rf"(?:the )?(?:(?:{SHARE_COUNT}|several|multiple) )?(?:equal )?(?:ownership )?shares\b"
 # Require a sale predicate after the subject. A villa that shares a pool
 # or a lot with a shared driveway is not itself a partial interest.
-PRICED_SUBJECT = (rf"(?:(?:is|are) )?(?:priced\b|(?:offered|listed|available) at\b|"
-                  rf"(?:(?:for|costs?) )?(?:{MONEY}|{LARGE_AMOUNT}))")
+PRICED_SUBJECT = (rf"(?:\s*:\s*| )(?:(?:is|are|will be) )?(?:priced\b|(?:offered|listed|available) at\b|"
+                  rf"(?:(?:for|costs?|will cost) )?(?:{MONEY}|{LARGE_AMOUNT}(?!\s*{AREA_UNIT.pattern})))")
 SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
-    rf"{SHARE_SUBJECT} (?:{SALE_TERMS}|{PRICED_SUBJECT})|"
+    rf"{SHARE_SUBJECT}(?: {SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
     rf"\bin shares? of {FRACTION}|"
     r"\bfractional[\s-]+(?:sale|basis)\b|"
@@ -206,6 +206,7 @@ CLAIM_VALUE = re.compile(rf"{APPROX}{LOT_SIZE}", re.I)
 EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*{APPROX}{LOT_SIZE}\s*\)", re.I)
 EQUIVALENT_CLAIM = re.compile(rf"\s*\(\s*{MEASUREMENT}", re.I)
 PARCEL_NOUN = rf"(?:building |residential )?{PARCEL}\b"
+SHARE_NOUN = r"(?:equal )?(?:ownership )?share\b"
 SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
 # A unit price remains unsafe even if the advertised lot happens to
 # match the structured acreage. Before a measured lot, require a price cue
@@ -215,9 +216,9 @@ UNIT_ASK = re.compile(
     rf"{LOT_PRICE}{PER_UNIT}{MEASUREMENT}|"
     rf"{PRICE_CUE}{PER_UNIT}{AREA_UNIT.pattern}|"
     rf"(?:\b(?:price(?: is)?|priced|asking)|\d(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))?)"
-    rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|(?:{PARCEL}|site|unit|share)\b)|"
+    rf"{PER_UNIT}(?:{AREA_UNIT.pattern}|{PARCEL_NOUN}|{SHARE_NOUN}|(?:site|unit)\b)|"
     rf"{LOT_PRICE}(?: for each (?:{PARCEL_NOUN}|(?:site|unit)\b)|"
-    rf"(?:{PER_UNIT}| for (?:each|one|1|a) )(?:equal )?share\b|"
+    rf"(?:{PER_UNIT}| for (?:each|one|1|a) ){SHARE_NOUN}|"
     rf" for each {SIZED_PARCEL}|"
     rf" for (?:one|1|each) of (?:the )?(?:\w+ )?(?:{MEASUREMENT} )?{PARCEL}s\b)", re.I)
 LAND_TOPIC = re.compile(rf"(?:(?:a|an|this|the) )?(?:{SIZED_PARCEL}|(?:{PARCEL}|land)\b(?! of\b))", re.I)
@@ -236,9 +237,9 @@ OFFERED_AREA = re.compile(rf"(?:(?:\b(?:selling|offering|sale of|for sale:?) |"
                           rf"\b({MEASUREMENT})(?: {PARCEL_NOUN}| (?:out )?{OF_SUBJECT}{LOT_SUBJECT}|"
                           rf" (?:out )?of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
 # An advertised group of lots or a price for each cannot value the parent parcel.
+EACH_LOT_PRICE = re.compile(rf"\beach (?:{MEASUREMENT} )?{PARCEL_NOUN}{PRICED_SUBJECT}", re.I)
 MULTIPLE_LOTS = re.compile(
-    rf"\beach (?:{MEASUREMENT} )?{PARCEL_NOUN} {PRICED_SUBJECT}|"
-    rf"{PRICE_CUE}{PER_UNIT}(?:{PARCEL}|site|unit)\b|"
+    rf"{PRICE_CUE}{PER_UNIT}(?:{PARCEL_NOUN}|(?:site|unit)\b)|"
     rf"\b{PARCEL}s {SALE_TERMS}|"
     rf"\b{PARCEL}s (?:of |measuring )?{MEASUREMENT} (?:each|apiece)\b|"
     rf"\b{PARCEL}s[,:]? (?:priced )?(?:at )?(?:USD? |BMD |BBD )?\$?\s*{NUMBER} each\b|"
@@ -296,7 +297,7 @@ def lot_agrees(lot, desc, *, headline=False):
     # from free text or interpreting fractional terms like "one half".
     desc = WRITTEN_AREA.sub(lambda m: str(CARDINALS.index(m[0].lower()) + 1), desc)
     if (PARTIAL_LOT.search(desc) or DIVIDED_PARCEL.search(desc) or MULTIPLE_LOTS.search(desc)
-            or (PLURAL_PARCEL.search(desc) and PRICE_EACH.search(desc))):
+            or EACH_LOT_PRICE.search(desc) or (PLURAL_PARCEL.search(desc) and PRICE_EACH.search(desc))):
         return False
 
     def agrees(value):
@@ -372,7 +373,7 @@ def sale_title(title):
     title = re.sub(r"[\s-]+", " ", DASHES.sub("-", title or "")).strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not FRACTIONAL_INTEREST.search(title) and not PARTIAL_LOT.search(title)
-            and not unit_ask(title) and not COMMERCIAL_TITLE.search(title))
+            and not EACH_LOT_PRICE.search(title) and not unit_ask(title) and not COMMERCIAL_TITLE.search(title))
 
 
 CONTACT_LINK = re.compile(
@@ -424,6 +425,9 @@ def public_image(url):
         return False
 
 
+STATUS_CLASS = re.compile(r"(?:^|[-_])(?:badge|label|ribbon|status|sold)(?:[-_]|$)", re.I)
+
+
 def description(node):
     """Keep block breaks for standalone statuses, joining inline markup as prose."""
     blocks = {"p", "br", "div", "li", "section", "h1", "h2", "h3", "h4", "h5", "h6", "tr"}
@@ -435,14 +439,19 @@ def description(node):
                 # Preserve inline punctuation, ordinals and addresses split by <wbr>.
                 parts.append(re.sub(r"\s+", " ", child))
             elif isinstance(child, Tag):
-                if child.name in blocks:
+                # A status badge is a separate announcement even inside a paragraph.
+                # Plain emphasis in "Sold fully furnished" remains inline.
+                block = child.name in blocks or (
+                    any(STATUS_CLASS.search(cls) for cls in child.get("class", []))
+                    and text(child).casefold() == "sold")
+                if block:
                     parts.append("\n")
                 elif (isinstance(child.previous_sibling, Tag) and child.name not in ("sup", "wbr")
                       and child.previous_sibling.name != "wbr"):
                     # Adjacent formatted labels can be separate words without a text node.
                     parts.append(" ")
                 visit(child)
-                if child.name in blocks:
+                if block:
                     parts.append("\n")
 
     if node:

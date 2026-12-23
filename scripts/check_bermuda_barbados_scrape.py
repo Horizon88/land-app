@@ -366,6 +366,8 @@ class Parse(unittest.TestCase):
 
     def test_price_for_an_individual_share(self):
         for desc in ("Price is for one of four equal shares in this villa.",
+                     "Each share will cost $680,000.", "Each share: $680,000.",
+                     "Each ownership share:USD 680,000.", "Price per ownership share: $680,000.",
                      "Each share is priced at $680,000.", "Shares are available at $680,000 each.",
                      "Shares in this villa cost $680,000 each.", "Each share costs USD 680,000.",
                      "Only one share is for sale.", "One share in this villa is for sale.",
@@ -424,6 +426,19 @@ class Parse(unittest.TestCase):
                      "This villa is sold as is.", "Status: For rent or sale.", "The neighbouring villa is sold out.",
                      "The sale is for a villa with a 50% deposit."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
+
+    def test_each_lot_price_in_title_or_description(self):
+        for desc in ("Each lot will cost $1,200,000.", "Each lot: $1,200,000.",
+                     "Each residential plot:BMD 1,200,000."):
+            with self.subTest(desc=desc):
+                self.assertFalse(b.sale_title("Bay - " + desc))
+                self.assertIsNone(bm(desc=desc, **{"Lot Size": "4 acres"}))
+                self.assertIsNone(bb(desc=desc, **{"property-type": "Land", "land-area": "4 acres"}))
+                fresh = bm(desc="", **{"Lot Size": "4 acres"})
+                old = dict(fresh, desc=desc)
+                b.merge([old], [fresh], TODAY)
+                self.assertEqual(old["desc"], "")
+        self.assertTrue(b.sale_title("Each lot: 1,000 m²"))
 
     def test_offered_parcel_overrides_structured_area_across_blocks(self):
         for desc in ("A 1-acre lot for sale.", "Only 1 acre of the 4 acres is for sale.",
@@ -558,6 +573,19 @@ class Parse(unittest.TestCase):
                 old = dict(bb(), name=contact, desc=desc)
                 b.merge([old], [bb(desc="")], TODAY)
                 self.assertEqual((old["name"], old["desc"]), ("Bay", "Views. Sunny deck."))
+
+    def test_unspaced_owner_separators_on_detail_and_refresh(self):
+        for parse, fields in ((bm, {"Lot Size": "4 acres"}), (bb, {"living-area": "200 m²"})):
+            for contact in ("For viewings, contact the owner directly—Example Person",
+                            "Owner–Example A. Person", "Property owner-Example Person"):
+                with self.subTest(portal=parse.__name__, contact=contact):
+                    desc = f"Views. {contact}. Sunny deck. Owner-occupied."
+                    expected = "Views. Sunny deck. Owner-occupied."
+                    self.assertEqual(parse(desc=desc, **fields)["desc"], expected)
+                    fresh = parse(desc="", **fields)
+                    old = dict(fresh, desc=desc)
+                    b.merge([old], [fresh], TODAY)
+                    self.assertEqual(old["desc"], expected)
 
     def test_owner_label_boundaries_and_bare_local_numbers(self):
         for contact in ("<strong>Owner</strong> <span>Example Person</span>", "Owner<br>Example Person",
@@ -1015,6 +1043,7 @@ class Parse(unittest.TestCase):
 
     def test_unit_asks_cannot_supply_whole_parcel_prices(self):
         for term in ("The asking price is $1,200,000 per acre.", "USD 1,200,000/acre.",
+                     "Price per residential lot: $1,200,000.", "$1,200,000 per building plot.",
                      "Priced per acre.", "Asking $1,200,000 an acre.", "Asking $1,200,000 a plot.",
                      "This lot has been subdivided into four 1-acre lots. Price is per lot.",
                      "Price per parcel.", "USD 1,200,000/lot.", "Priced per square metre.",
@@ -1240,12 +1269,15 @@ class Parse(unittest.TestCase):
 
     def test_standalone_body_status_survives_html_boundaries(self):
         for desc in ("<p>Sea views</p><p>Sale pending</p>", "Sea views<br>SOLD",
+                     '<span class="badge sold">SOLD</span> Beachfront villa with sea views.',
+                     'Sea views <span class="listing-status"><b>Sold</b></span> Beachfront villa.',
                      "<div>Sea views</div><div><strong>Status:</strong> Offer accepted.</div>",
                      "Status: Offer accepted.", "Sale completed.", "Sea views<br>Sale completed<br>Bay"):
             for parse, fields in ((bb, {}), (bm, {"Lot Size": "4 acres"})):
                 with self.subTest(desc=desc, portal=parse.__name__):
                     self.assertIsNone(parse(desc=desc, **fields))
         for desc in ("The nearby house has a <strong>sale pending</strong>.",
+                     "<strong>Sold</strong> fully furnished.", '<span class="badge">Sold furnished</span>.',
                      "<p>Sea views</p><p>Sold unfurnished.</p>", "Offer accepted on the neighbouring lot."):
             self.assertIsNotNone(bb(desc=desc), desc)
 
@@ -1342,9 +1374,24 @@ class Crawl(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 self.assert_challenge_stops_host(prefix)
 
+    def test_visible_captcha_request_stops_before_acceptance_or_retry(self):
+        for page in (b"<html><body><main><p>Human verification</p>"
+                     b"<p>Please complete the CAPTCHA to continue.</p></main></body></html>",
+                     b"<p>Please solve the <strong>CAPTCHA</strong> to continue.</p>"):
+            for status in (200, 503):
+                with self.subTest(page=page, status=status), patch("pacific_tax_haven.MIN_GAP", 0), \
+                        slow_server("/page", 0, status, wire_page=page) as (origin, paths):
+                    client = b.robots_fetcher(time.monotonic() + 25)
+                    with client.s:
+                        with self.assertRaisesRegex(b.Blocked, "challenge"):
+                            client.get_bytes(origin + "/page")
+                        with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                            client.get_bytes(origin + "/other")
+                    self.assertEqual(paths, ["/robots.txt", "/page"])
+
     def test_contact_form_captcha_is_not_a_challenge_page(self):
         page = (b'<title>Bay</title><h1>Bay for sale</h1><form><div class="g-recaptcha"></div>'
-                b"<label>Verify you're human</label></form>")
+                b"<label>Verify you're human</label><p>Please complete the CAPTCHA to continue.</p></form>")
         with patch("pacific_tax_haven.MIN_GAP", 0), slow_server("/page", 0, wire_page=page) as (origin, paths):
             client = b.robots_fetcher(time.monotonic() + 10)
             with client.s:

@@ -377,9 +377,11 @@ PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|
 # Older blurbs flattened adjacent label/value nodes to a single space.
 FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:financing|finance|occupied|occupancy|is|are|will|can|has|offers?)\b)"
               rf"(?={NAME_WORD}\s+{NAME_WORD})")
+# Dash separators can touch both words. Keep ordinary owner-occupied copy.
+OWNER_DASH = r"\s*-(?!(?:occupied|occupancy|financed|financing|managed|built|operated)\b)"
 OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
                rf"{FLAT_OWNER}|{OWNER_FIELD}(?: directly)?"
-               r"(?:\s*[:,=(\[|]|\s+-|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
+               rf"(?:\s*[:,=(\[|]|{OWNER_DASH}|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
                rf"(?!\s+{PUBLIC_OWNER})")
 # In "Name - Owner: phone" the role identifies the preceding name. In
 # "Bay - Owner: Name" the name follows the label and Bay can be retained.
@@ -759,6 +761,7 @@ class CutShort(Exception):
 VERIFY_PROMPT = re.compile(
     r"\b(?:(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
     r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check|"
+    r"(?:complete|solve|pass)\s+(?:(?:the|a|this)\s+)?(?:re|h)?captcha|"
     r"(?:checking|verifying)\s+your\s+browser)\b", re.I)
 VERIFICATION = rf"(?:\bhuman\s+verification\b|{VERIFY_PROMPT.pattern})"
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
@@ -823,7 +826,8 @@ def _challenge_marker(body, *, from_start=True):
             return True
     # A prompt can be ordinary paragraph text. A sliding window might have
     # lost the opening contact form, so check those only on the full pass.
-    if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser)\b", body, re.I):
+    if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser|"
+                                r"complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
         return bool(_visible_prompt(body, VERIFY_PROMPT))
     return False
 
