@@ -1837,7 +1837,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   // Only inspect text for Top Picks. Missing enrichment isn't a negative review.
   const viewLabels = new Set(['sea_view','sea_visible','beachfront','waterfront','ocean',
-    'ocean_view','mountain','mountain_view','panoramic','lake_view','water_view']);
+    'ocean_view','mountain_view','panoramic','lake_view','water_view']);
   const viewClaim = /\b(?:sea|ocean|water|lake|mountain|panoramic|pacific) views?\b|\bviews? of (?:the )?(?:sea|ocean|lake|mountains|pacific)\b/i;
   function hasView(r){
     if(r.v==='no_view' || r.v==='none') return false;

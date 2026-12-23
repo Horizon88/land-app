@@ -302,11 +302,20 @@ test('Top Picks need view evidence except for personal picks', ()=>{
   const top = {rank_tier:'top', coast_km:0.1};
   for(const fields of [{}, {v:'coastal'}, {view_score:39}, {name:'No ocean view'},
     {v:'no_view',view_score:70}]) assert.ok(!isPick({...top,...fields}));
-  for(const fields of [{view_score:40}, {v:'sea_visible'}, {v:'mountain'}, {v:'waterfront'},
+  for(const fields of [{view_score:40}, {v:'sea_visible'}, {v:'mountain_view'}, {v:'waterfront'},
     {perks:['Panoramic ocean views']}, {view_verified:true}, {owner_pick:true}, {user_added:true}])
     assert.ok(isPick({...top,...fields}));
   assert.ok(!isPick({...top,deal:['restricted'],owner_pick:true}));
   assert.ok(!isPick({rank_tier:'standard',user_added:true}));
+});
+
+test('mountain geography alone does not establish a view', ()=>{
+  const row = {rank_tier:'top', v:'mountain', ski_km:1};
+  assert.ok(!isPick(row));
+  assert.ok(!isPick({...row, view_score:4}));
+  assert.ok(isPick({...row, view_score:40}));
+  assert.ok(isPick({...row, view_verified:true}));
+  assert.ok(isPick({...row, perks:['Mountain views']}));
 });
 
 test('raw land needs a strong or verified view', ()=>{
