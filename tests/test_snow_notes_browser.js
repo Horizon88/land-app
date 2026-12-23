@@ -1060,6 +1060,83 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     await connect(tab);
     await checkUpload(tab, 'A', ['legacy', []]);
   });
+  await t.test('a pin save does not publish another tab’s replacement note', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(one, 'old A');
+    await paste(two, 'private B');
+    await addPin(one, 'A pin');
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}, B:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    const roomA=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.equal(roomA && roomA.note || '', '');
+    assert.deepEqual((roomA && roomA.pins || []).map(p=>p.text), ['A pin']);
+    await two.evaled(`__fake.data={rooms:{A:{snowNotes:{}}, B:{snowNotes:{}}}};`);
+    await connect(two, 'B');
+    const roomB=await two.evaled(`__fake.data.rooms?.B?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.equal(roomB && roomB.note, 'private B');
+  });
+  await t.test('first Sync does not resurrect another tab’s confirmed deletion', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(one, 'gone');
+    await addPin(one, 'gone pin');
+    await reload(two);
+    await removePin(two);
+    await paste(two, '');
+    assert.equal(await copy(two), null);
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    const saved=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.equal(saved, null);
+  });
+  await t.test('first Sync keeps a pin label saved while storage failed', async t=>{
+    const tab=await openTab(true);
+    t.after(()=>closeTab(tab));
+    await addPin(tab, 'old label');
+    await tab.evaled(`document.querySelector('#snowPinList .snow-pinrow .pick').click()`);
+    await tab.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name){
+        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
+        return set.apply(this, arguments);
+      };
+      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
+    }`);
+    await tab.evaled(`{ const editor=document.getElementById('snowPinText'); editor.value='new label'; document.getElementById('snowPinSave').click(); }`);
+    await tab.evaled(`window.__snowRestore()`);
+    assert.deepEqual(fields(await copy(tab)), ['', ['new label']]);
+    await tab.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(tab);
+    await checkUpload(tab, 'A', ['', ['new label']]);
+  });
+  await t.test('a later pin save keeps an unsaved note revision', async t=>{
+    const tab=await openTab(true);
+    t.after(()=>closeTab(tab));
+    await paste(tab, 'first');
+    await tab.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name){
+        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
+        return set.apply(this, arguments);
+      };
+      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
+    }`);
+    await paste(tab, 'revised');
+    await tab.evaled(`window.__snowRestore()`);
+    await tab.evaled(`document.getElementById('triSkip').click()`);
+    await ready(tab);
+    await paste(tab, 'MP-02 note');
+    await tab.evaled(`document.getElementById('snowBack').click()`);
+    await ready(tab);
+    await addPin(tab, 'kept pin');
+    assert.deepEqual(fields(await copy(tab)), ['revised', ['kept pin']]);
+    await tab.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(tab);
+    await checkUpload(tab, 'A', ['revised', ['kept pin']]);
+  });
 }));
 
 test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 480000}, async t => withBrowser(t, async ({openTab, connect, paste, typeChars, addPin, noteState}) => {
