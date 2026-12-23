@@ -6048,20 +6048,22 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const pending=snowTabEdits[id];
     if(snowUnsavedPlots[id] && pending && disk){
       const keptPins=(disk.pins||[]).slice();
-      Object.keys(pending.pins||{}).forEach(pinId=>{
+      Object.keys(pending.unsavedPins||{}).forEach(pinId=>{
         const pin=pending.pinRecords[pinId];
         if(!pin) return;
         const at=keptPins.findIndex(p=>p && p.id===pinId);
         if(at>=0) keptPins[at]=pin; else keptPins.push(pin);
       });
       mergeBase=Object.assign({}, disk, {
-        note: pending.note ? ((prev && prev.note) || disk.note || '') : (disk.note||''),
-        pins: keptPins.filter(pin=>pin && !(pending.removed||{})[pin.id]),
+        note: pending.unsavedNote ? (prev && typeof prev.note==='string' ? prev.note : '') : (disk.note||''),
+        pins: keptPins.filter(pin=>pin && !(pending.unsavedRemoved||{})[pin.id]),
         deleted:false
       });
     }
     const next=snowMergeUnsynced(mergeBase, rec, step, true);
     const owners=Object.assign({}, raw && raw.owners);
+    if(pending && pending.unsavedNote) owners.note=snowTabId();
+    Object.keys(pending && pending.unsavedPins || {}).forEach(pinId=>{ owners[pinId]=snowTabId(); });
     if(disk && !raw.owners && raw.tab===snowTabId()){
       if(disk.note) owners.note=raw.tab;
       disk.pins.forEach(pin=>owners[pin.id]=raw.tab);
@@ -6074,7 +6076,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     next.tab=snowTabId();
     next.unsynced=true;
     snowNotes[id]=next;
-    const edit=snowTabEdits[id]||{pins:{}, removed:{}, pinRecords:{}, pinTs:{}};
+    const edit=snowTabEdits[id]||{pins:{}, removed:{}, pinRecords:{}, pinTs:{}, unsavedPins:{}, unsavedRemoved:{}};
     if(step.noteEdited){ edit.note=true; edit.noteTs=next.ts||Date.now(); }
     step.addedPins.concat(step.pinTexts).forEach(pin=>{ if(pin && pin.id){ edit.pins[pin.id]=true; edit.pinRecords[pin.id]=pin; edit.pinTs[pin.id]=next.ts||Date.now(); } });
     step.removedIds.forEach(key=>{ delete edit.pins[key]; delete edit.pinRecords[key]; edit.removed[key]=true; edit.pinTs[key]=next.ts||Date.now(); });
@@ -6088,10 +6090,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         localStorage.setItem('snowrecon_note_local_cleared_v1', JSON.stringify(cleared));
       }catch(e){}
     }
-    try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); snowUnsavedPlots[id]=false; edit.unsaved=false; }
-    catch(e){
-      try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); snowUnsavedPlots[id]=false; edit.unsaved=false; }
-      catch(err){ snowSaveOk=false; snowUnsavedPlots[id]=true; edit.unsaved=true; snowTabEdits[id]=edit; return false; }
+    try{
+      localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts));
+      snowUnsavedPlots[id]=false; edit.unsaved=false; edit.unsavedNote=false; edit.unsavedPins={}; edit.unsavedRemoved={};
+    }catch(e){
+      try{
+        localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts));
+        snowUnsavedPlots[id]=false; edit.unsaved=false; edit.unsavedNote=false; edit.unsavedPins={}; edit.unsavedRemoved={};
+      }catch(err){
+        snowSaveOk=false; snowUnsavedPlots[id]=true; edit.unsaved=true;
+        if(step.noteEdited || (pending && pending.unsavedNote)) edit.unsavedNote=true;
+        step.addedPins.concat(step.pinTexts).forEach(pin=>{ if(pin && pin.id) edit.unsavedPins[pin.id]=true; });
+        step.removedIds.forEach(key=>{ edit.unsavedRemoved[key]=true; });
+        snowTabEdits[id]=edit; return false;
+      }
     }
     return persistSnowNotes();
   }
@@ -6122,8 +6134,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(edit) pins=pins.filter(pin=>pin && !(edit.removed[pin.id] && ((edit.pinTs&&edit.pinTs[pin.id])||0)>=(raw.ts||0)));
       if(edit){
         Object.keys(edit.pins).forEach(pinId=>{
-          if(raw.owners && raw.owners[pinId] && raw.owners[pinId]!==tab) return;
-          if(!edit.unsaved && (raw.ts||0)>((edit.pinTs&&edit.pinTs[pinId])||0) && !(raw.pins||[]).some(p=>p && p.id===pinId)) return;
+          if(raw.owners && raw.owners[pinId] && raw.owners[pinId]!==tab && !(edit.unsavedPins&&edit.unsavedPins[pinId])) return;
+          if(!(edit.unsavedPins&&edit.unsavedPins[pinId]) && (raw.ts||0)>((edit.pinTs&&edit.pinTs[pinId])||0) && !(raw.pins||[]).some(p=>p && p.id===pinId)) return;
           const pin=(live.pins||[]).find(p=>p && p.id===pinId) || edit.pinRecords[pinId];
           if(!pin || !pin.id || sent[pin.id]) return;
           const at=pins.findIndex(p=>p && p.id===pin.id);
@@ -6133,7 +6145,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         });
       }
       let note=raw.note||'';
-      const peerNote=raw.owners && raw.owners.note && raw.owners.note!==tab && !(edit && edit.unsaved) && ((edit && edit.noteTs)||0)<=(raw.ts||0);
+      const peerNote=raw.owners && raw.owners.note && raw.owners.note!==tab && !(edit && edit.unsavedNote) && ((edit && edit.noteTs)||0)<=(raw.ts||0);
       if(edit && edit.note && !sent.note && !peerNote && !((raw.ts||0)>(edit.noteTs||edit.ts||0) && !raw.note)){
         note=live.deleted?'':(live.note||'');
         if(note) owners.note=tab; else delete owners.note;
@@ -6200,6 +6212,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         snowRememberSent(id, sent);
       }
       snowFinishTransfer(kept, id, tab, scope, diff.rev, saved);
+      if(saved) snowUnsavedPlots[id]=false;
     }
     try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(kept)); }catch(e){ /* Bound until acknowledgement or cancellation. */ }
     return saved;
@@ -7500,7 +7513,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
     // Both views show the live note and pin badge.
     SnowReconMap.bindNotes(r);
-    if(snowView==='slides'){
+    if(document.getElementById('snowStage')){
       if(typeof bindSnowPhoto==='function') bindSnowPhoto(r, imgs);
       if(typeof bindSnowNotes==='function') bindSnowNotes(r);
     } else if(document.getElementById('snowMap')) {
