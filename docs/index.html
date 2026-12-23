@@ -402,10 +402,10 @@
 <header>
   <h1>🌊 Coastal Land & 🏙 BKK Penthouses</h1>
   <div class="feed-switch" role="group" aria-label="Listing feed">
-    <button id="topPicks" aria-pressed="true">⭐ Top Picks</button>
-    <button id="allListings" aria-pressed="false">All listings</button>
+    <button id="topPicks" aria-pressed="true">⭐ Top Picks · views</button>
+    <button id="allListings" title="Show all listings, including those without a known view" aria-pressed="false">All listings</button>
   </div>
-  <input type="search" id="listingSearch" aria-label="Search all listings" placeholder="Search place, name or code">
+  <input type="search" id="listingSearch" aria-label="Search all listings" placeholder="Search place, name, code or URL">
   <div class="mbar" role="toolbar" aria-label="Phone controls">
     <label class="msort" title="Sort the list (works inside a hunt too)">↕
       <select id="mSort" aria-label="Sort by">
@@ -1835,9 +1835,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!slim) computeGems(ranked ? DATA.filter(r=>r.tp==='apartment' && (r.rg==='Tokyo'||r.rg==='Wien')) : DATA);
     picks=DATA.filter(isPick);
   }
+  // Only inspect text for Top Picks. Missing enrichment isn't a negative review.
+  const viewLabels = new Set(['sea_view','sea_visible','beachfront','waterfront','ocean',
+    'ocean_view','mountain_view','panoramic','lake_view','water_view']);
+  const viewClaim = /\b(?:sea|ocean|water|lake|mountain|panoramic|pacific) views?\b|\bviews? of (?:the )?(?:sea|ocean|lake|mountains|pacific)\b/i;
+  function hasView(r){
+    if(r.v==='no_view' || r.v==='none') return false;
+    if(r.view_verified===true || r.view_score>=40 || viewLabels.has(r.v)) return true;
+    const claim = text => viewClaim.test(text) && !/\b(?:no|without|blocked|obstructed)\b.{0,24}\bviews?\b/i.test(text);
+    return claim(r.name||'') || (r.perks||[]).some(claim);
+  }
+  function strongViewLand(r){
+    return r.tp==='land' && (r.view_verified===true || r.view_score>=60) && hasView(r);
+  }
   // Server ranks win; the client Gems engine is only a fallback for unranked feeds.
   function isPick(r){
-    return (ranked ? r.rank_tier==='top' : r._gemOk) && !r.deal?.length && REVIEWS[r.u]?.thumb!=='down';
+    return (ranked ? r.rank_tier==='top' : r._gemOk) && !r.deal?.length && REVIEWS[r.u]?.thumb!=='down'
+      && (r.owner_pick || r.user_added || hasView(r));
   }
   function topFeed(rows){ return gemFeed(rows.filter(isPick)); }
   prepareRanks();
@@ -1989,6 +2003,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.rooftop_pool },
     motivated: { label:'🤝 Motivated sellers', desc:'Sellers likely to negotiate: price cut 5%+ since we first saw it, or on the market 6 months or more (MLS days on market where known). Sorted by forced-sale score.',
       match:r=>r.tp!=='apartment' && ((r.total_drop_pct||0)>=5 || (r.days_on_market||0)>=180) },
+    view_land: { label:'🏞 Raw land with a view', desc:'Land with a verified view or a view score of at least 60.',
+      match:strongViewLand },
     best_view: { label:'🌅 Best views', desc:'Measured from terrain: how much open water is visible from the plot (viewshed over elevation data), plus view words in the listing and photo reviews. Score ≥60.',
       match:r=>(r.view_score||0)>=60 },
     your_picks: { label:'📌 Your picks', desc:'Listings you sent in yourself (links, Instagram finds), newest first',
@@ -2017,7 +2033,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     search.value=state.query='';
     if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
     if(!state.hunt) _preHunt={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters(); state.hunt=key; state.sortKey=(key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':(key==='georgia_ski'||key==='italy')?'usd':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'rank_score'); state.sortAsc=(key==='bkk_rooftop'||key==='georgia_ski'||key==='italy');
+    resetFilters(); state.hunt=key; state.sortKey=(key==='view_land'||key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':(key==='georgia_ski'||key==='italy')?'usd':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'rank_score'); state.sortAsc=(key==='bkk_rooftop'||key==='georgia_ski'||key==='italy');
     state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
     huntRow.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.hunt===key));
@@ -2290,7 +2306,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(state.hunt && (!HUNTS[state.hunt].match(r) || (r.deal&&r.deal.length))) return false;
       if(state.fresh==='new' && !isNew(r)) return false;
       if(state.fresh==='cut' && !isCut(r)) return false;
-      if(state.query && ![r.code,r.cf,r.rg,r.a,r.name].some(v=>v && String(v).toLowerCase().includes(state.query))) return false;
+      if(state.query && ![r.code,r.cf,r.rg,r.a,r.name,r.u,r.alt_u].some(v=>v && String(v).toLowerCase().includes(state.query))) return false;
       if(state.minR && r.r < state.minR) return false;
       // A missing price is not $0 and not over the cap. Japan/US terrain rows
       // from SnowRecon have no ask; coercing usd/upm to 0 hid or mis-sorted them.
@@ -2415,6 +2431,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       counter.textContent = ranked
         ? `⭐ ${all.length.toLocaleString()} Top Picks across ${ncf} countries · ranked within each market (of ${totalListings.toLocaleString()} listings)`
         : `✨ top ${all.length} gems across ${ncf} countries (of ${totalListings.toLocaleString()} listings) · ${Object.keys(flags).length} down-ranked by your archive patterns`;
+      counter.textContent += ' · Choose All listings to include unknown and no-view properties';
     } else if(state.hunt){
       const h=HUNTS[state.hunt]; const hidden=DATA.filter(r=>h.match(r) && r.deal && r.deal.length).length;
       counter.textContent = `${h.label}: ${all.length.toLocaleString()} listings · ${hidden} hidden for deal-killers ⛔ · ${h.desc}`;

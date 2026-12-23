@@ -289,3 +289,46 @@ test('intermediate return above drop on MT-O214 omits the percentage', ()=>{
   values.set(plot.snowrecon_id,{drop:200,return_m:100});
   assert.match(render(plot),/50% of drop/);
 });
+
+const {isPick, strongViewLand, filt} = new Function('ranked','REVIEWS','window','archives', `
+  ${section('  const viewLabels', '  function topFeed')}
+  return {isPick, strongViewLand, filt:(rows,state)=>{
+    ${section('  function filt(rows)', '  // applyWeights() overwrites')}
+    return filt(rows);
+  }};
+`)(true, {}, {}, {});
+
+test('Top Picks need view evidence except for personal picks', ()=>{
+  const top = {rank_tier:'top', coast_km:0.1};
+  for(const fields of [{}, {v:'coastal'}, {view_score:39}, {name:'No ocean view'},
+    {v:'no_view',view_score:70}]) assert.ok(!isPick({...top,...fields}));
+  for(const fields of [{view_score:40}, {v:'sea_visible'}, {v:'mountain_view'}, {v:'waterfront'},
+    {perks:['Panoramic ocean views']}, {view_verified:true}, {owner_pick:true}, {user_added:true}])
+    assert.ok(isPick({...top,...fields}));
+  assert.ok(!isPick({...top,deal:['restricted'],owner_pick:true}));
+  assert.ok(!isPick({rank_tier:'standard',user_added:true}));
+});
+
+test('mountain geography alone does not establish a view', ()=>{
+  const row = {rank_tier:'top', v:'mountain', ski_km:1};
+  assert.ok(!isPick(row));
+  assert.ok(!isPick({...row, view_score:4}));
+  assert.ok(isPick({...row, view_score:40}));
+  assert.ok(isPick({...row, view_verified:true}));
+  assert.ok(isPick({...row, perks:['Mountain views']}));
+});
+
+test('raw land needs a strong or verified view', ()=>{
+  assert.ok(strongViewLand({tp:'land',view_score:60}));
+  assert.ok(strongViewLand({tp:'land',view_verified:true}));
+  assert.ok(!strongViewLand({tp:'land',view_score:59,v:'waterfront'}));
+  assert.ok(!strongViewLand({tp:'house',view_score:90}));
+});
+
+test('All listings and code, URL or name searches include no-view rows', ()=>{
+  const rows=[{cf:'USA',v:'no_view',name:'Quiet lot',code:'US-ABC123',u:'example/Plot'}];
+  const state={type:'all',countries:new Set(['USA']),maxU:10000};
+  for(const query of ['', 'quiet', 'us-abc123', 'example/plot'])
+    assert.deepEqual(filt(rows,{...state,query}),rows);
+  assert.deepEqual(filt(rows,{...state,query:'unrelated'}),[]);
+});
