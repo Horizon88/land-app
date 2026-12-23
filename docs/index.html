@@ -1845,6 +1845,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const claim = text => viewClaim.test(text) && !/\b(?:no|without|blocked|obstructed)\b.{0,24}\bviews?\b/i.test(text);
     return claim(r.name||'') || (r.perks||[]).some(claim);
   }
+  // Keep in sync with rank_listings.confirmed_open_view.
+  function confirmedOpenView(r){
+    return r.view_verified===true && r.v!=='sea_visible' && viewLabels.has(r.v);
+  }
   function strongViewLand(r){
     return r.tp==='land' && (r.view_verified===true || r.view_score>=60) && hasView(r);
   }
@@ -1853,7 +1857,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return (ranked ? r.rank_tier==='top' : r._gemOk) && !r.deal?.length && REVIEWS[r.u]?.thumb!=='down'
       && (r.owner_pick || r.user_added || hasView(r));
   }
-  function topFeed(rows){ return gemFeed(rows.filter(isPick)); }
+  function topFeed(rows){
+    // Preserve country interleaving within each group.
+    return gemFeed(rows.filter(isPick)).sort((a,b)=>confirmedOpenView(b)-confirmedOpenView(a));
+  }
   prepareRanks();
   function rankOf(r){ return r.rank_score ?? r._gem ?? r.r; }
   function rankPills(r){
@@ -2003,7 +2010,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.rooftop_pool },
     motivated: { label:'🤝 Motivated sellers', desc:'Sellers likely to negotiate: price cut 5%+ since we first saw it, or on the market 6 months or more (MLS days on market where known). Sorted by forced-sale score.',
       match:r=>r.tp!=='apartment' && ((r.total_drop_pct||0)>=5 || (r.days_on_market||0)>=180) },
-    view_land: { label:'🏞 Raw land with a view', desc:'Land with a verified view or a view score of at least 60.',
+    view_land: { label:'🏞 Raw land with a view', desc:'Land with a verified view or a view score of at least 60. Confirmed open views come first.',
       match:strongViewLand },
     best_view: { label:'🌅 Best views', desc:'Measured from terrain: how much open water is visible from the plot (viewshed over elevation data), plus view words in the listing and photo reviews. Score ≥60.',
       match:r=>(r.view_score||0)>=60 },
@@ -2357,6 +2364,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const k=state.sortKey, dir=state.sortAsc?1:-1;
     const getV = (r) => k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
     return rows.slice().sort((a,b)=>{
+      if(state.hunt==='view_land' && k==='view_score' && !state.sortAsc){
+        const priority=confirmedOpenView(b)-confirmedOpenView(a);
+        if(priority) return priority;
+      }
       const av=getV(a), bv=getV(b);
       if(av==null && bv==null) return 0;
       if(av==null) return 1;

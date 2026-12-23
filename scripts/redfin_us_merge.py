@@ -15,10 +15,10 @@ from collections import Counter, defaultdict
 
 if __package__:
     from . import shards
-    from .view_fields import VIEW_CARRY
+    from .view_fields import VIEW_CARRY, carry_verified_view
 else:
     import shards
-    from view_fields import VIEW_CARRY
+    from view_fields import VIEW_CARRY, carry_verified_view
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RAW = "/tmp/redfin_us.json"
@@ -31,6 +31,7 @@ CARRY = VIEW_CARRY + ("first_seen", "price_drops", "total_drop_pct",
                       "distress", "distress_breakdown", "code", "perks", "warn")
 
 def carry_forward(row, previous):
+    carry_verified_view(row, previous)
     same_pin = previous.get("lat") == row["lat"] and previous.get("lon") == row["lon"]
     for key in CARRY:
         if not same_pin and key in VIEW_CARRY: continue

@@ -27,6 +27,22 @@ def by_u(rows):
 
 
 class RankTest(unittest.TestCase):
+    def test_confirmed_open_views_keep_scores_and_obey_blocks(self):
+        row = plot(1, m2=200, v="sea_view", view_verified=True)
+        plain = dict(row, view_verified=False)
+        rk.rank_listings([plain])
+        preview = rk.prepare_feeds([row])
+        self.assertEqual(row["rank_score"], plain["rank_score"])
+        self.assertEqual(row["rank_tier"], "top")
+        self.assertTrue(preview["rows"][0]["view_verified"])
+        self.assertNotIn("view_score", row)
+        for change in ({"v": "no_view"}, {"v": "sea_visible"}, {"view_verified": False},
+                       {"area_est": True}, {"deal": ["blocked"]}, {"restricted_foreign": True}):
+            other = dict(row, **change)
+            rk.rank_listings([other])
+            self.assertNotEqual(other["rank_tier"], "top", change)
+
+
     def test_home_price_and_size_band_use_living_area(self):
         home = plot(0, tp="villa", m2=6000, plot_m2=6000, living_m2=200,
                     usd=8_532_000, upm=1422)

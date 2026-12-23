@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 189411,
- "bytes": 192313532,
+ "bytes": 192312833,
  "tiers": {
   "1": 174416,
   "2": 14995
@@ -27,10 +27,10 @@
   },
   "USA": {
    "rows": 21263,
-   "bytes": 19876993,
+   "bytes": 19876289,
    "tier": 1,
    "shards": [
-    "shards/usa.61e2b64da1b6797dc51eb1d83c0d33c4a8b07670a09b175b3bbfc052f1eb7ce9.json"
+    "shards/usa.349db2abc07cae8ec85b22c1727fc354f124099ba2b2d468f8c130898989fa38.json"
    ]
   },
   "Japan": {
@@ -323,10 +323,10 @@
   },
   "Cayman Islands": {
    "rows": 133,
-   "bytes": 359983,
+   "bytes": 359988,
    "tier": 1,
    "shards": [
-    "shards/cayman_islands.e9ec7d53fd20f0d7cdf76cf98218b73c45f3fbcd33ccf6ae58b356afbdd47ccf.json"
+    "shards/cayman_islands.04e17445e7ec36c6a877cd9171c404e6133a260e1ce9e71244aef4b46c584cea.json"
    ]
   },
   "Grenada": {
@@ -548,11 +548,11 @@
    "tier": 1
   },
   {
-   "path": "shards/usa.61e2b64da1b6797dc51eb1d83c0d33c4a8b07670a09b175b3bbfc052f1eb7ce9.json",
+   "path": "shards/usa.349db2abc07cae8ec85b22c1727fc354f124099ba2b2d468f8c130898989fa38.json",
    "cf": "USA",
    "slug": "usa",
    "rows": 21263,
-   "bytes": 19876993,
+   "bytes": 19876289,
    "tier": 1
   },
   {
@@ -844,11 +844,11 @@
    "tier": 1
   },
   {
-   "path": "shards/cayman_islands.e9ec7d53fd20f0d7cdf76cf98218b73c45f3fbcd33ccf6ae58b356afbdd47ccf.json",
+   "path": "shards/cayman_islands.04e17445e7ec36c6a877cd9171c404e6133a260e1ce9e71244aef4b46c584cea.json",
    "cf": "Cayman Islands",
    "slug": "cayman_islands",
    "rows": 133,
-   "bytes": 359983,
+   "bytes": 359988,
    "tier": 1
   },
   {

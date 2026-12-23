@@ -37,6 +37,16 @@ def clean(rows, picks=None):
 
 
 class OwnerPicks(unittest.TestCase):
+    def test_stated_acres_must_match_suspect_lot(self):
+        peers = [dict(PRICED, u=str(i), usd=10000000) for i in range(21)]
+        lot = dict(PRICED, manual_added=True, m2=208008, usd=799000, area_est=True)
+        for acres in (51.4, 5.14, None):
+            result = clean(peers + [dict(lot, stated_ac=acres)])
+            row, = [r for r in result if r["u"] == lot["u"]]
+            self.assertEqual(bool(row.get("area_est")), acres != 51.4)
+            self.assertEqual(row["upm"], 3.84 if acres == 51.4 else None)
+
+
     def test_missing_or_empty_file_keeps_inventory(self):
         for picks in (None, []):
             with self.subTest(picks=picks):
