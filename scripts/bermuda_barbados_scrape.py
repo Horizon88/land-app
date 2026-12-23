@@ -183,8 +183,9 @@ PRICED_SUBJECT = (r"(?:\s*:\s*| )(?:(?:is|are|will be) )?(?:priced\b|(?:offered|
 SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
-    rf"\b(?:buy(?:s|ing)?|purchase[sd]?|purchasing|selling|offering|sale of|for sale:?|listing offers|"
-    rf"(?:listing|offer|sale|price) (?:(?:is )?for|represents)) (?:only )?"
+    rf"(?:\b(?:buy(?:s|ing)?|purchase[sd]?|purchasing|selling|offering|sale of|for sale:?|listing offers|"
+    rf"(?:listing|offer|sale) (?:(?:is )?for|represents))|"
+    rf"(?:{PRICE_CUE}|{MONEY}) (?:for|represents)) (?:only )?"
     rf"(?:(?:a (?:single )?)?{SHARE}\b|{SHARE_COUNT} {SHARE}s?\b|{SHARE}s (?:in|of) )|"
     rf"{SHARE_SUBJECT}(?: {SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
@@ -284,14 +285,15 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
 # A leading parcel can have descriptive copy after it. Only use this
 # broader match to check an existing area, never to infer a missing one.
 QUALIFIED_PARCEL = rf"({MEASUREMENT}) {LOT_MODIFIERS}{PARCEL}\b"
+ON_PARCEL = r"(?:(?:is )?(?:set |located |situated |built |sitting )?|sits )on"
 # In "for sale: a 200 m² villa on a 1-acre lot", only the latter
 # measurement describes the parcel. A bare offered size still needs checking.
 OFFERED_BUILDING = re.compile(
     rf"{APPROX}{NUMBER}\s*-?\s*{SQUARE_UNITS} (?:{QUALIFIER}){{0,4}}{BUILDING}\b"
-    rf"(?! {LOT_SUBJECT}\b)(?: on (?:an? |the )?{LOT_MODIFIERS}{QUALIFIED_PARCEL})?", re.I)
+    rf"(?! {LOT_SUBJECT}\b)(?: {ON_PARCEL} (?:an? |the )?{LOT_MODIFIERS}{QUALIFIED_PARCEL})?", re.I)
 THIS_PARCEL = re.compile(
     rf"(?:(?:^|[.!?]\s+)(?:an? |the )?|\b(?:this (?:is )?|"
-    rf"(?:this|the) {HOME} (?:is |sits on |is (?:located |situated )?on ))(?:an? )?)"
+    rf"(?:this|the) {HOME} (?:is|{ON_PARCEL}) )(?:an? )?)"
     rf"{QUALIFIED_PARCEL}(?! (?:is )?(?:next door|nearby)\b)", re.I)
 TITLE_PARCEL = re.compile(rf"\b{QUALIFIED_PARCEL}", re.I)
 
@@ -471,7 +473,9 @@ def public_image(url):
 
 STATUS_CLASS = re.compile(r"(?:^|[-_])(?:badge|label|ribbon|status|sold)(?:[-_]|$)", re.I)
 STATUS_FIELD = re.compile(r"(?:^|[-_])status(?:[-_]|$)", re.I)
-RENTAL_BADGE = re.compile(rf"(?:{RENTAL}|rental|rented|leased)(?: only)?[.!]?", re.I)
+RENTAL_BADGE = re.compile(
+    rf"(?:{STATUS_LABEL})?{STATUS_MODIFIER}(?:(?:available|offered|listed) )?"
+    rf"(?:{RENTAL}|rental|rented|leased)(?: only)?[.!]?", re.I)
 
 
 def description(node):
@@ -515,14 +519,15 @@ def partial_home(offer):
     return False
 
 
-def unavailable(prose):
+def unavailable(prose, *, badge=False):
     # Preserve label and announcement separators before folding hyphenated words.
     status = re.sub(r"\s*[•·●▪]\s*", ". ", DASHES.sub("-", prose))
     # A closing badge ends the status even when listing copy follows on the same line.
     status = re.sub(r"[\[(*_]+\s*(sold)\s*[\])*_]+", r"\1.", status, flags=re.I)
     status = re.sub(r"\b(status|sold)\s*[-|]", r"\1:", status, flags=re.I)
     status = re.sub(r"\s+([.!?,;:])", r"\1", status)
-    return UNAVAILABLE.search(re.sub(r"[\s-]+", " ", status))
+    status = re.sub(r"[\s-]+", " ", status).strip()
+    return UNAVAILABLE.search(status) or (badge and RENTAL_BADGE.fullmatch(status))
 
 
 def unavailable_badge(node):
@@ -536,7 +541,7 @@ def unavailable_badge(node):
         if listing_container(badge) or badge.find_parent(listing_container) is not node:
             continue
         value = text(badge)
-        if (unavailable(value) or RENTAL_BADGE.fullmatch(value)
+        if (unavailable(value, badge=True)
                 or (any(STATUS_FIELD.search(cls) for cls in badge.get("class", []))
                     and not for_sale(status=[value]))):
             return True

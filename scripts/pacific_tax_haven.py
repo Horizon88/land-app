@@ -371,10 +371,11 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-CO_ROLE = r"(?:agent|broker|seller|contact)"
+CONTACT_ROLE = r"contact(?:[ -]persons?)?"
+CO_ROLE = rf"(?:agent|broker|seller|{CONTACT_ROLE})"
 OWNER_ROLE = (r"(?:registered )?(?:property |(?:home|land)[ -]?)?owner(?:s|\(s\))?(?:['’]s?)?"
               rf"(?:\s*(?:/|&|and\b)\s*{CO_ROLE})?")
-OWNER_FIELD = rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
+OWNER_FIELD = rf"{OWNER_ROLE}(?: {CONTACT_ROLE})?(?:(?: full)? names?| details)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
 # Older blurbs flattened adjacent label/value nodes to a single space.
 FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:financing|finance|occupied|occupancy|is|are|will|can|has|offers?)\b)"
@@ -762,7 +763,8 @@ class CutShort(Exception):
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
 WEB_TARGET = r"(?:(?:this|the|that)\s+)?(?:requested\s+)?(?:(?:web\s*)?(?:page|site)|url|resource|server)"
-WEB_DENIAL = rf"access\s+to\s+{WEB_TARGET}\s+(?:has\s+been\s+|is\s+)?denied"
+WEB_DENIAL = (rf"access\s+to\s+{WEB_TARGET}\s+(?:has\s+been\s+|is\s+)?denied|"
+              rf"you\s+(?:do\s+not|don['’]t)\s+have\s+permission\s+to\s+access\s+{WEB_TARGET}")
 # Read the rest of the sentence before treating a bare denial as a block.
 # The next chunk may say who is barred from the property.
 BODY_DENIAL = (r"\baccess\s+(?:has\s+been\s+|is\s+)?denied\b"
@@ -843,7 +845,7 @@ def _challenge_marker(body, *, from_start=True, complete=True):
     # A prompt can be ordinary paragraph text. A sliding window might have
     # lost the opening contact form, so check those only on the full pass.
     if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser|"
-                                r"denied|blocked|required(?=\s*[.!<]|$)|complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
+                                r"denied|permission|blocked|required(?=\s*[.!<]|$)|complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
         return bool(_visible_prompt(body, prompt))
     return False
 

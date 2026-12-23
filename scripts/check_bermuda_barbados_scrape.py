@@ -217,11 +217,15 @@ class Parse(unittest.TestCase):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
     def test_badges_belong_to_the_current_listing(self):
-        page = bb_page(desc="", **{"living-area": "200 m²"})
+        page = bb_page(desc="", **{"living-area": "200 m²", "land-area": "4 acres"})
         title = '<div class="field-name-title">'
         related = '<div class="node-property-for-sale">'
         for badge in ('<span class="badge sold">SOLD</span>', '<span class="listing-status">Sold (STC)</span>',
+                      '<span class="badge">SOLD - Contact agent</span>',
                       '<span class="badge">For Rent</span>',
+                      '<span class="badge">Available for Rent</span>',
+                      '<div class="ribbon">Now available for long-term lease!</div>',
+                      '<span class="property-label">Offered for rental</span>',
                       '<div class="item"><span class="listing-status">For Rent</span></div>',
                       '<span class="listing-status">For Rent</span>', '<span class="listing-status">SOLD / STC</span>',
                       '<div class="ribbon"><strong>POA</strong></div>'):
@@ -239,6 +243,7 @@ class Parse(unittest.TestCase):
         related_card = bm_card().replace("<h4>", '<span class="listing-status">For Rent</span><h4>')
         self.assertIsNotNone(bm(desc="A 1.25-acre lot." + related_card, **{"Lot Size": "1.25 acres"}))
         self.assertIsNotNone(bb(desc='<span class="badge">Rental income potential</span>'))
+        self.assertIsNotNone(bb(desc='<span class="badge">Available for sale</span>'))
 
     def test_sold_status_follows_the_advertised_home(self):
         for desc in ("This villa in Saint James has been sold.", "This villa is now listed as SOLD.",
@@ -418,6 +423,10 @@ class Parse(unittest.TestCase):
     def test_price_for_an_individual_share(self):
         for desc in ("Purchase one share in this villa.", "The asking price buys one share in the villa.",
                      "The asking price represents one share in the villa.",
+                     "The asking price of $680,000 represents one share in the villa.",
+                     "The quoted price of USD 680,000 represents a single ownership share.",
+                     "The price listed at $680k represents two equal shares in this property.",
+                     "BBD 1,360,000 represents one share in the house.",
                      "The price represents a single ownership share in this house.",
                      "Buy a single ownership share in this property.",
                      "Price is for one of four equal shares in this villa.",
@@ -446,6 +455,7 @@ class Parse(unittest.TestCase):
                      "This villa for sale shares a pool.",
                      "Each of the villas shares a pool.", "This villa shares 2 pools with other guests.",
                      "This villa shares costs with its neighbour.",
+                     "The price of $680,000 represents excellent value. The villa shares a pool.",
                      "The purchase price is payable in four equal instalments."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
@@ -630,6 +640,8 @@ class Parse(unittest.TestCase):
                         "Example Person — the property owner of Bay Villa", "Owner and Seller: Example Person",
                         "Owner/Broker: Example Person", "Example Person is the owner",
                         "Owner / Contact: Example Person", "Example Person is the registered owner",
+                        "Owner / Contact Person: Example Person", "Property Owner & Contact Person: Example A. Person",
+                        "Owner Contact Person: Example Person", "Example Person (Owner/Contact Person)",
                         "Owner/Contact: Example A. Person", "Example Person — Registered Property Owner",
                         "Property owner and broker: Example Person", "Example A. Person is the property owner",
                         "For viewings, contact the owner directly: Example Person",
@@ -1101,16 +1113,26 @@ class Parse(unittest.TestCase):
     def test_offered_building_size_is_independent_of_the_lot(self):
         fields = {"living-area": "200 m²", "land-area": "4 acres"}
         for desc in ("For sale: a beautiful 200 m² villa.", "This 200 m² villa is for sale.",
+                     "For sale: a 200 m² villa set on a 4-acre lot.",
+                     "For sale: a 200 m² villa beside a 1-acre lot.",
+                     "For sale: a 200 m² villa set on a hill overlooking a 1-acre lot.",
                      "Offering a 200 m² beachfront home.", "For sale: a 200 m² three-bedroom house."):
             with self.subTest(desc=desc):
                 row = bb(desc=desc, **fields)
                 self.assertEqual((row["m2"], row.get("plot_m2"), row.get("ac")), (200, 16187, 4))
         for desc in ("For sale: a beautiful 200 m² lot.", "For sale: a 200 m² villa on a 1-acre lot.",
+                     "For sale: a beautiful 200 m² villa set on a 1-acre lot.",
+                     "Offering a 200 m² home situated on a 1-acre residential parcel.",
+                     "This villa is set on a 1-acre plot.",
+                     "For sale: a 200 m² house sitting on a 1-acre lot.",
                      "For sale: a 200 m² villa. The lot measures 1 acre."):
             with self.subTest(desc=desc):
                 row = bb(desc=desc, **fields)
-                self.assertEqual(row["m2"], 200)
-                self.assertFalse({"plot_m2", "ac"}.intersection(row))
+                old = bb(desc="", **fields)
+                b.merge([old], [row], TODAY)
+                for result in (row, old):
+                    self.assertEqual((result["m2"], result["living_m2"]), (200, 200))
+                    self.assertFalse({"plot_m2", "ac"}.intersection(result))
 
     def test_structured_lot_must_match_the_offered_area(self):
         for desc in ("This 1-acre beachfront lot is for sale.", "For sale: a beautiful 1-acre lot.",
@@ -1528,8 +1550,24 @@ class Crawl(unittest.TestCase):
                             client.get_bytes(origin + "/other")
                     self.assertEqual(paths, ["/robots.txt", "/page"])
 
+    def test_web_permission_refusal_stops_host_before_retry(self):
+        for page in (b"<main><h1>Forbidden</h1><p>You don't have permission to access this resource.</p></main>",
+                     b"<p>You do not have permission to access the requested <b>web page</b>.</p>",
+                     b"<p>You don&rsquo;t have permission to access this website.</p>"):
+            for status in (200, 503):
+                with self.subTest(page=page, status=status), \
+                        slow_server("/page", 0, status, wire_page=page) as (origin, paths):
+                    client = b.robots_fetcher(time.monotonic() + 25)
+                    with client.s, patch.object(client, "_wait"):
+                        with self.assertRaisesRegex(b.Blocked, "challenge"):
+                            client.get_bytes(origin + "/page")
+                        with self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                            client.get_bytes(origin + "/other")
+                    self.assertEqual(paths, ["/robots.txt", "/page"])
+
     def test_property_access_restriction_does_not_block_host(self):
-        page = bb_page(desc="Private road. Access denied to non-residents.").encode()
+        page = bb_page(desc="Private road. Access denied to non-residents. "
+                           "You don't have permission to access this private road.").encode()
         with patch("pacific_tax_haven.MIN_GAP", 0), slow_server("/page", 0, wire_page=page) as (origin, paths):
             client = b.robots_fetcher(time.monotonic() + 45)
             with client.s:
@@ -2325,6 +2363,7 @@ time.sleep(1.2)
                 self.assertEqual(b.upsert(store.legacy, [priced]), (0, 1))
                 page = bb_page(desc="Views. Contact the owner on 555 0100 for a tour. Call our agent at 555 0100. "
                                     "Owner / Contact: Example Person. Example Person is the registered owner. "
+                                    "Owner / Contact Person: Example Person. "
                                     "For viewings, contact the owner directly: Example Person. "
                                     "Owner<br>Example Person. (555) 0100. 555/0100. "
                                     "Brochure: https://example.org/brochure?token=EXAMPLE_ONLY. "
