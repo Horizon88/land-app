@@ -622,7 +622,7 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
         lat = lon = None
     if lat is not None and not (math.isfinite(lat) and math.isfinite(lon) and in_country("Mauritius", lat, lon)):
         lat = lon = None
-    region = text(soup.select_one(".property-region"))              # 'Trou Aux Biches, North'
+    region = redact_title(text(soup.select_one(".property-region")))  # 'Trou Aux Biches, North'
     town, _, district = region.partition(",")
     land = k[0] == "land"
     plot = mu_area(fields.get("Lot Size") or fields.get("Land Size"))
@@ -640,6 +640,7 @@ PG_MAP = "https://www.pamgolding.mu/sitemap.xml"
 PG_AD = re.compile(r"https://www\.pamgolding\.mu/en/property-details/offer/([a-z0-9-]+)/property/(\d+)/[^/?#]+\.html")
 PG_PRICE = re.compile(r"Rs\s*(\d{1,3}(?:,\d{3})+|\d+)"
                       r"(?:\s*\(\s*([€$£]?)\s*(\d{1,3}(?:[ .,]\d{3})+|\d+)\s*([€$£]?)\s*\))?")
+PG_RENT_UNIT = re.compile(r"(?:\s+per\s+|\s*/\s*)(?:month|week|night|day)$", re.I)
 PG_SIGNS = {"€": "EUR", "$": "USD", "£": "GBP"}
 
 
@@ -707,9 +708,13 @@ def pg_page(soup, url, card=None):
     k = kind(fields.get("Type") or (parts[1] if len(parts) > 1 else ""), title, desc)
     if isinstance(k, str):
         return k
-    price = pg_price(text(sub.find_next("p")))
+    # A recurring ask explicitly replaces the sale. A missing or malformed total is inconclusive.
+    amount, rental = PG_RENT_UNIT.subn("", text(sub.find_next("p")))
+    price = pg_price(amount)
     if not price or price[0] <= 0:
         return "no price"
+    if rental:
+        return "not for sale"
     # The URL's town and the title agree; the subtitle's place is sometimes another district.
     town = m[1].replace("-", " ").title() if m else (parts[-1] if len(parts) > 2 else "")
     land = k[0] == "land"
@@ -784,7 +789,8 @@ def to_row(key, c, today):
     _, rb, name, _, _ = SOURCES[key]
     cf = c["cf"]
     amount, cur = c["price"]
-    row = {"cf": cf, "rg": (c.get("region") or "")[:40], "a": (c.get("town") or "")[:40], "tp": c["tp"], "t": c["t"],
+    row = {"cf": cf, "rg": redact_title(c.get("region") or "")[:40], "a": redact_title(c.get("town") or "")[:40],
+           "tp": c["tp"], "t": c["t"],
            "beds": c.get("beds"), "usd": c["usd"], "cur": cur, "lp": str(int(round(amount))),
            "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"],
            "name": " ".join(redact_title(c.get("title") or "").split())[:140],

@@ -440,6 +440,65 @@ class StLuciaCrawl(unittest.TestCase):
             _, rows, _ = run_refresh(c, key, ghg_site([records()[1]]), rows, cache, 1)
             self.assertEqual([r["source_id"] for r in rows], ["24125"])
 
+    def test_ghg_rest_use_follows_held_id_without_accessible_detail(self):
+        key = "ghg-lc"
+        for move in (False, True):
+            lot = records()[1]
+            _, rows, cache = run_refresh(c, key, ghg_site([lot]), [], {}, 1)
+            self.assertEqual([r["source_id"] for r in rows], ["24125"])
+            if move:
+                lot["link"] = GHG_LOT.rstrip("/") + "-new/"
+            else:
+                cache = {}
+            lot["title"]["rendered"] = "Mixed-use land - " + lot["title"]["rendered"]
+            site = ghg_site([lot])
+            site.pages[lot["link"]] = c.requests.ConnectionError()
+            for attempt in range(2):
+                result, rows, cache = run_refresh(c, key, site, rows, cache, 1)
+                with self.subTest(move=move, attempt=attempt):
+                    self.assertEqual(result, 0)
+                    self.assertEqual(rows, [])
+                    self.assertFalse(any("c" in e for e in cache[key].values()))
+                    self.assertNotIn("24125", cache["_history"][key])
+
+    def test_ghg_reused_commercial_url_preserves_unresolved_sale(self):
+        house, lot = records()[:2]
+        house["link"], lot["link"] = GHG_LOT, GHG_LOT.rstrip("/") + "-new/"
+        house["title"]["rendered"] = "Mixed-use land - " + house["title"]["rendered"]
+        _, rows, cache = refresh("ghg-lc", ghg_site([house, lot]), [ghg(GHG_LOT)], budget=0)
+        self.assertEqual([(r["u"], r["source_id"]) for r in rows], [(GHG_LOT, "24125")])
+        self.assertEqual(cache[GHG_LOT]["c"]["id"], "24125")
+
+    def test_ghg_rest_price_change_without_modified_change(self):
+        key = "ghg-lc"
+        for amount, currency in ((239000, "USD"), (123900, "XCD")):
+            lot = records()[1]
+            _, rows, cache = run_refresh(c, key, ghg_site([lot]), [], {}, 1)
+            self.assertEqual([r["usd"] for r in rows], [123900])
+            rows[0]["r"] = 88
+            lot["property_meta"].update(fave_property_price=[str(amount)], fave_property_price_postfix=[currency])
+            site = ghg_site([lot])
+            for attempt in range(2):
+                site.fetched.clear()
+                _, rows, cache = run_refresh(c, key, site, rows, cache, 1)
+                with self.subTest(amount=amount, currency=currency, attempt=attempt):
+                    self.assertEqual([(r["lp"], r["cur"], r["usd"], r["r"]) for r in rows],
+                                     [(str(amount), currency, c.to_usd((amount, currency)), 88)])
+                    self.assertEqual(cache[key][GHG_LOT]["c"]["price"], [amount, currency])
+                    self.assertEqual(site.fetched.count(GHG_LOT), 1 - attempt)
+
+    def test_ghg_price_change_retries_after_failed_verification(self):
+        key, lot = "ghg-lc", records()[1]
+        _, rows, cache = run_refresh(c, key, ghg_site([lot]), [], {}, 1)
+        lot["property_meta"]["fave_property_price"] = ["239000"]
+        site = ghg_site([lot])
+        site.pages[GHG_LOT] = c.requests.ConnectionError()
+        _, rows, cache = run_refresh(c, key, site, rows, cache, 1)
+        self.assertIn(GHG_LOT, site.fetched)
+        self.assertEqual([r["usd"] for r in rows], [123900])
+        _, rows, _ = run_refresh(c, key, ghg_site([lot]), rows, cache, 1)
+        self.assertEqual([r["usd"] for r in rows], [239000])
+
     def test_ghg_direct_miss_retires_displaced_url_before_replacement_is_ready(self):
         key, new = "ghg-lc", GHG_LOT.rstrip("/") + "-new/"
         house, lot = records()[:2]
@@ -1603,7 +1662,7 @@ class PamGolding(unittest.TestCase):
         s = edit("pg_land.html", {"Accessible to local": "Sold"})
         self.assertEqual(io_.pg_page(s, PG_LAND), "not for sale")
         s = edit("pg_land.html", {"6,900,000": "25,000 per month"})
-        self.assertEqual(io_.pg_page(s, PG_LAND), "no price")
+        self.assertEqual(io_.pg_page(s, PG_LAND), "not for sale")
         s = edit("pg_land.html", {"Residential land": "Commercial building"})
         self.assertEqual(io_.pg_page(s, PG_LAND), "commercial")
         self.assertEqual(io_.pg_page(soup(b"<html><body><p>x</p></body></html>"), PG_LAND), "not a listing")
@@ -2061,7 +2120,8 @@ class ContactPrivacy(unittest.TestCase):
             baseline = self.contact_site(key, url, name, selector)
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             expected = original[key][url]["c"]
-            for label in ("Owner: Alex J. Example, 7585550100", "Owner: Alex Example",
+            for label in ("Owner(s): Alex Example, 7585550100", "Owned by: Alex Example",
+                          "Owner: Alex J. Example, 7585550100", "Owner: Alex Example",
                           "Owner: Alex J. Example", "Owner name: A. J. Example, agent@example.test",
                           "Owner: Mr. Test J. Placeholder, 7585550100", "Owner's name: Test J. Placeholder",
                           "Owner: A.J.Placeholder", "Owner’s name: Dr.A.J.Placeholder, 7585550100",
@@ -2100,6 +2160,32 @@ class ContactPrivacy(unittest.TestCase):
                             self.assertEqual(cache[key][url]["c"].get(field), expected.get(field))
                         self.assertNotRegex(json.dumps([rows, cache]),
                                             r"Alex|Example|Jamie|Sample|Placeholder|758555010[01]|agent@example")
+
+    def test_owner_fields_in_locations(self):
+        suffix = " - Owner: Alex Example"
+        for module, key, url, name, field, public, location, site in (
+                (c, "paradise-lc", PP_LAND, "pp_land.html", "town", "a", "Cap Estate", paradise_site),
+                (io_, "seeff", SEEFF, "seeff_land.html", "region", "rg", "Belle Vue Harel, North", seeff_site)):
+            _, clean, original = run_refresh(module, key, site(name), [], {}, 1)
+            page = soup(name)
+            page.find(string=location).replace_with(location + suffix)
+            fetcher = site(page.encode())
+            rows, cache = [], {}
+            for source, budget in (("fresh", 1), ("replay", 0), ("legacy", 0)):
+                if source == "legacy":
+                    rows, cache = copy.deepcopy((clean, original))
+                    rows[0][public] += suffix
+                    candidate = cache[key][url]["c"]
+                    candidate[field] += suffix
+                    if "places" in candidate:
+                        candidate["places"][-1] += suffix
+                fetcher.fetched.clear()
+                _, rows, cache = run_refresh(module, key, fetcher, rows, cache, budget)
+                with self.subTest(key=key, source=source):
+                    self.assertEqual(fetcher.fetched.count(url), budget)
+                    self.assertEqual(rows[0][public], clean[0][public])
+                    self.assertEqual(cache[key][url]["c"][field], original[key][url]["c"][field])
+                    self.assertNotRegex(json.dumps([rows, cache]), "Alex|Example")
 
     def test_owner_field_cannot_mask_st_lucia_withdrawal(self):
         for module, key, url, name, selector in self.st_lucia:
@@ -2331,14 +2417,16 @@ class StatusLabels(unittest.TestCase):
         self.assertEqual(io_.kind("Property", "Guest house near the hotel"), "commercial")
         self.check_land_refresh(("Residential plot near the hotel", "Walking distance to the beach and restaurant",
                                  "Close to shops, restaurants and the hotel", "Next to a restaurant",
-                                 "Hotel nearby", "Not available for sale to foreigners",
+                                 "Hotel nearby", "Residential plot across from the hotel",
+                                 "Not available for sale to foreigners", "Property is not available to foreigners",
+                                 "Beach access is no longer available",
                                  "Not-available-to-foreigners", "Not-available-for-foreign-buyers",
                                  "Beach access no longer available in winter"), active=True)
 
     def test_unavailable_titles_retire_scored_plots(self):
         self.check_land_refresh(("No longer available", "NOT AVAILABLE FOR SALE", "RENTED!",
                                  "Unavailable.", "Not available for purchase", "No longer available!",
-                                 "NOT-AVAILABLE-FOR-SALE"),
+                                 "NOT-AVAILABLE-FOR-SALE", "Property is no longer available"),
                                 active=False)
 
     def test_bracketed_title_labels_override_active_status(self):
@@ -2589,6 +2677,31 @@ class MauritiusCrawl(unittest.TestCase):
                     _, rows, cache = refresh(key, f, [])
                     self.assertEqual([r["u"] for r in rows], [])
                     self.assertEqual(cache[url]["why"], "not for sale")
+
+    def test_pg_rental_price_withdraws_sale_but_missing_total_keeps_it(self):
+        key = "pamgolding"
+        site = Pages({PG_LAND: "pg_land.html"})
+        set_mauritius_sitemap(site, key, PG_LAND)
+        _, held, original = run_refresh(io_, key, site, [], {}, 1)
+        self.assertEqual([r["lp"] for r in held], ["6900000"])
+        original[key][PG_LAND]["at"] = "2025-01-01"
+        for price, expected in (("Rs 80,000 per month", []), ("Rs 3,500 / night", []), ("Rs 20,000 per week", []),
+                                ("Price on request", ["6900000"]), ("Rs 1,00,000", ["6900000"]),
+                                ("Rs 1,00,000 per month", ["6900000"]),
+                                ("Rs 7,000,000", ["7000000"])):
+            page = soup("pg_land.html")
+            page.h1.find_next("p").find_next("p").string = price
+            site.pages[PG_LAND] = page.encode()
+            rows, cache = held, original
+            for attempt in range(2):
+                site.fetched.clear()
+                _, rows, cache = run_refresh(io_, key, site, rows, cache, 1)
+                with self.subTest(price=price, attempt=attempt):
+                    if not attempt:
+                        self.assertIn(PG_LAND, site.fetched)
+                    self.assertEqual([r["lp"] for r in rows], expected)
+                    if not expected:
+                        self.assertEqual(cache[key][PG_LAND]["why"], "not for sale")
 
     def test_pg_rental_slug_checks_only_held_ids_within_budget(self):
         key = "pamgolding"

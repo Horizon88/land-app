@@ -300,7 +300,8 @@ EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Match periods inside honorifics and initials before blurb() splits sentences.
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
 OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
-OWNER_PREFIX = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner(?:s|['’]s)?\b"
+OWNER_PREFIX = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?"
+                r"(?:owner(?:s|['’]s)?\b(?:\(s\))?|owned\s+by\b)"
                 rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
@@ -360,8 +361,9 @@ def redact_cached_contacts(cache, *, before_redact=None):
                 if before_redact:
                     before_redact(candidate)
                 candidate["desc"] = blurb(desc, n=None)
-            if candidate.get("title"):
-                candidate["title"] = redact_title(candidate["title"])
+            for field in ("title", "town", "region", "kind", "status"):
+                if candidate.get(field):
+                    candidate[field] = redact_title(candidate[field])
             if candidate.get("places"):
                 candidate["places"] = [redact_title(place) for place in candidate["places"]]
 
@@ -421,10 +423,11 @@ NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sal
 SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
 STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
 UNAVAILABLE = r"(?:unavailable|not available|no longer available)(?: for sale| for purchase| to buy| to purchase)?"
+TITLE_UNAVAILABLE = rf"(?:(?:(?:this|the) )?property is )?{UNAVAILABLE}"
 # Check standalone labels before normalizing away delimiters. Keep descriptive
 # phrases like "reserved parking" and "leased solar panels".
 TITLE_LABEL = re.compile(r"(?:^|[(\[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pending|reserved|rented|"
-                         rf"off{STATUS_SEPARATOR}market|{UNAVAILABLE.replace(' ', STATUS_SEPARATOR)}"
+                         rf"off{STATUS_SEPARATOR}market|{TITLE_UNAVAILABLE.replace(' ', STATUS_SEPARATOR)}"
                          rf"(?!{STATUS_SEPARATOR}(?:to|for)\b))"
                          r"[.!]*\s*(?:$|[)\]:|\u2010-\u2015\u2212-])", re.I)
 
@@ -487,7 +490,7 @@ OFFICE_CONTACT = re.compile(r"\b(?:call|contact|phone|email|visit)\s+(?:(?:our|t
 # beach", "near the restaurant - Office Building") still decides the listing.
 AMENITY = (r"(?:(?:a|an|the|local|popular|new|luxury)\s+)*"
            r"(?:beach(?:es)?|(?:shop|school|park|bank|supermarket|hotel|hostel|motel|restaurant|office|cafe|bar)s?)\b")
-NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|close to|next to|adjacent to|"
+NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|across from|close to|next to|adjacent to|"
                     r"(?:walking distance|short walk|minutes?|steps?) (?:to|from|of))\s+"
                     rf"{AMENITY}(?:(?:,\s*(?:and\s+)?|\s+(?:and|&|or)\s+){AMENITY})*"
                     rf"|\b{AMENITY}\s+nearby\b", re.I)

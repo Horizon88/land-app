@@ -1059,6 +1059,13 @@ GHG_RESIDENTIAL = {"residential-land", "agricultural-land", "agricultural", "res
                    "villa", "apartment-residential-property"}
 
 
+def ghg_meta(rec):
+    meta = rec.get("property_meta")
+    if not isinstance(meta, dict):
+        return {}
+    return {k: (v[0] if isinstance(v, list) and v else v) for k, v in meta.items()}
+
+
 def ghg_price(meta):
     """Only a total ask, with an optional currency on either side and no conflicting qualifiers."""
     amount = _num(meta.get("fave_property_price"))
@@ -1176,7 +1183,7 @@ def ghg_page(soup, url, final_url=None):
     countries = set(_terms(rec, "property_country"))
     if len(countries) > 1: return "conflicting country"
     if "saint-lucia" not in countries: return "other country"
-    meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
+    meta = ghg_meta(rec)
     title, status, reason = ghg_offer(rec)
     if reason: return reason
     title = redact_title(title)
@@ -1427,7 +1434,8 @@ def finalize(cf, raw):
 def to_row(key, c, today):
     """Candidate -> listing row (pacific_tax_haven.py's layout)."""
     cf, price = c["cf"], c["price"]
-    row = {"cf": cf, "rg": (c.get("region") or "")[:40], "a": (c.get("town") or "")[:40], "tp": c["tp"], "t": c["t"],
+    row = {"cf": cf, "rg": redact_title(c.get("region") or "")[:40], "a": redact_title(c.get("town") or "")[:40],
+           "tp": c["tp"], "t": c["t"],
            "beds": c.get("beds"), "usd": c["usd"], "cur": price[1], "lp": str(int(round(price[0]))),
            "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": redact_title(c["title"])[:140],
            "desc": blurb(c.get("desc")), "imgs": list(c.get("imgs") or [])[:10],
@@ -1590,7 +1598,7 @@ def reconcile_paradise(urls, cache, status):
     return [(u, lm) for u, lm in urls if u not in superseded]
 
 
-def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
+def reconcile_ghg(urls, withdrawn, saved_ids, cache, status, today):
     """REST IDs survive slug edits. Keep the previous detail until the new one validates."""
     partial_index = status["listed"] is None
     known = {u: str(e["c"]["id"]) for u, e in cache.items() if e.get("c", {}).get("id")}
@@ -1610,8 +1618,17 @@ def reconcile_ghg(urls, withdrawn, saved_ids, cache, status):
             status["listed"] = None
             continue
         status["removed"].add(u)
-    # Only verified detail withdrawals can follow an ID across slugs.
-    sold.update(ref for ref, u in active.items() if cache.get(u, {}).get("source_id") == ref)
+    # Explicit REST use follows the ID even if the detail failed, moved or was never cached.
+    # Invalidate only a matching candidate. A reused URL may still hold a different sale.
+    for u, lm in urls:
+        rec = GHG_RECORDS[u]
+        ref = str(rec["id"])
+        if ghg_offer(rec)[2] == "commercial":
+            sold.add(ref)
+            if cache.get(u, {}).get("c", {}).get("id") == ref:
+                cache[u] = dict(entry(lm, today, "commercial"), source_id=ref)
+        elif cache.get(u, {}).get("source_id") == ref:
+            sold.add(ref)
     status["withdrawn_ids"] = dict.fromkeys(sold)
     for old, ref in known.items():
         new = active.get(ref)
@@ -1682,7 +1699,7 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
         rep["blocked"] = f"enumeration failed: {e.__class__.__name__}: {e}"; log(f"  {name}: {rep['blocked']}")
     if rep["blocked"] is not None:
         if withdrawn:
-            reconcile_ghg([], withdrawn, saved_ids, cache, status)
+            reconcile_ghg([], withdrawn, saved_ids, cache, status, today)
         return [], rep, status
     urls = [(u, lm) for u, lm in dict(urls).items() if url_country(key, u) in want]
     urls.sort(key=lambda p: p[1] or "", reverse=True)       # newest first (stable: index order without lastmod)
@@ -1697,7 +1714,8 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
     if key == "ghg-lc":
         for u, lm in urls:
             e = cache.get(u, {})
-            ref = str(GHG_RECORDS[u]["id"])
+            rec = GHG_RECORDS[u]
+            ref = str(rec["id"])
             if e.get("why") in ("gone (404)", "missing replacement"):
                 # A miss belongs to one REST record, but is not a verified withdrawal.
                 # Retry active records the next day even if REST modified never changes.
@@ -1708,12 +1726,16 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
                     rank[u] = 1
             elif e.get("why") in DETAIL_REMOVALS and (
                     e.get("source_id") != ref or e.get("lm") != lm
-                    or e["why"] == "commercial" and ghg_offer(GHG_RECORDS[u])[2] != "commercial"):
+                    or e["why"] == "commercial" and ghg_offer(rec)[2] != "commercial"):
                 # REST can correct a use classification without advancing modified.
                 del cache[u]
                 rank[u] = -1
-            elif "c" in e and str(e["c"].get("id")) != ref:
-                rank[u] = -1  # A different property can reuse an unchanged URL and lastmod.
+            elif "c" in e:
+                if str(e["c"].get("id")) != ref:
+                    rank[u] = -1  # A different property can reuse an unchanged URL and lastmod.
+                elif (price := ghg_price(ghg_meta(rec))) and price != tuple(e["c"].get("price") or ()):
+                    # WordPress can change just the ask or currency without advancing modified.
+                    rank[u] = 1
     # Move an invalidated alias behind its replacement once. Subsequent
     # attempts, successful or not, rotate normally under a one-page budget.
     def priority(u):
@@ -1794,14 +1816,7 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
     if key in ("ghg-lc", "paradise-lc"):
         status["missing"] = {u for u, _ in urls if cache.get(u, {}).get("why") in ("gone (404)", "missing replacement")}
     if key == "ghg-lc":
-        # REST use changes can also precede a timestamp update. Never republish
-        # a contradictory cached detail, even when its refresh failed or was skipped.
-        for u, lm in urls:
-            rec = GHG_RECORDS[u]
-            ref = str(rec["id"])
-            if cache.get(u, {}).get("c", {}).get("id") == ref and ghg_offer(rec)[2] == "commercial":
-                cache[u] = dict(entry(lm, today, "commercial"), source_id=ref)
-        urls = reconcile_ghg(urls, withdrawn, saved_ids, cache, status)
+        urls = reconcile_ghg(urls, withdrawn, saved_ids, cache, status, today)
     elif key == "paradise-lc":
         urls = reconcile_paradise(urls, cache, status)
     status["removed"].update(status.get("missing", ()))
