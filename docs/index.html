@@ -6120,7 +6120,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const edit=snowTabEdits[id];
       const sent=Object.assign({}, snowSentFor(id), raw && raw.sent);
       if(raw && !raw.owners && !raw.tab && !edit) return;
-      if(raw && edit && (raw.ts||0)>(edit.ts||0) && (!raw.note && !(raw.pins||[]).length || raw.deleted)) return;
+      if(raw && edit && (raw.ts||0)>(edit.ts||0) && (!raw.note && !(raw.pins||[]).length || raw.deleted) && !(edit.unsavedNote && live.note)) return;
       if(!raw){
         let cleared=0;
         try{ cleared=(JSON.parse(localStorage.getItem('snowrecon_note_local_cleared_v1')||'{}')||{})[id]||0; }catch(e){}
@@ -6150,7 +6150,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         });
       }
       let note=raw.note||'';
-      const peerNote=raw.owners && raw.owners.note && raw.owners.note!==tab && !(edit && edit.unsavedNote) && ((edit && edit.noteTs)||0)<=(raw.ts||0);
+      const peerNote=raw.owners && raw.owners.note && raw.owners.note!==tab && (raw.ts||0)>((edit && edit.noteTs)||0) && !!raw.note;
       if(edit && edit.note && !sent.note && !peerNote && (edit.unsavedNote || !((raw.ts||0)>(edit.noteTs||edit.ts||0) && !raw.note))){
         note=live.deleted?'':(live.note||'');
         if(note) owners.note=tab; else delete owners.note;
@@ -6187,13 +6187,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         const live=snowNotes[id], raw=keptPeer[id];
         if(!live || !raw) return false;
         if(live.deleted && (raw.note || (raw.pins||[]).length)) return true;
-        return !!(snowTabEdits[id] && snowTabEdits[id].unsavedNote && (raw.note||'')!==(live.note||''));
+        if(snowTabEdits[id] && snowTabEdits[id].unsavedNote && (raw.note||'')!==(live.note||'')) return true;
+        const removed=snowTabEdits[id] && snowTabEdits[id].unsavedRemoved || {};
+        return (raw.pins||[]).some(pin=>pin && removed[pin.id]);
       });
       if(!dirty) return true;
       try{
         localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts));
         Object.keys(snowTabEdits).forEach(id=>{
-          if(snowTabEdits[id] && snowTabEdits[id].unsavedNote){ snowTabEdits[id].unsavedNote=false; snowUnsavedPlots[id]=false; }
+          if(!snowTabEdits[id]) return;
+          if(snowTabEdits[id].unsavedNote || Object.keys(snowTabEdits[id].unsavedRemoved||{}).length){
+            snowTabEdits[id].unsavedNote=false;
+            snowTabEdits[id].unsavedRemoved={};
+            snowUnsavedPlots[id]=false;
+          }
         });
         return true;
       }catch(e){ return false; }

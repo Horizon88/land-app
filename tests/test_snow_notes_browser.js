@@ -1448,6 +1448,74 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     assert.equal(draft.label, 'draft label');
     assert.equal(draft.map, true);
   });
+  await t.test('an older failed clear does not erase a peer’s newer note', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(two, 'first B');
+    await addPin(two, 'B pin');
+    await reload(one);
+    await one.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name){
+        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
+        return set.apply(this, arguments);
+      };
+      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
+    }`);
+    await paste(one, '');
+    await one.evaled(`window.__snowRestore()`);
+    await paste(two, 'replacement B');
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    await reload(two);
+    assert.deepEqual(fields(await copy(two)), ['replacement B', ['B pin']]);
+  });
+  await t.test('first Sync keeps a note after a peer adds and removes a pin', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await one.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name){
+        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
+        return set.apply(this, arguments);
+      };
+      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
+    }`);
+    await paste(one, 'kept note');
+    await one.evaled(`window.__snowRestore()`);
+    await addPin(two, 'temp pin');
+    await removePin(two);
+    assert.deepEqual(fields(await copy(one)), ['kept note', []]);
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    await checkUpload(one, 'A', ['kept note', []]);
+    assert.deepEqual(fields(await copy(one)), ['kept note', []]);
+  });
+  await t.test('first Sync persists a deleted pin when a peer note remains', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(two, 'peer note');
+    await addPin(one, 'gone pin');
+    await reload(one);
+    await one.evaled(`{
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(name){
+        if(name==='snowrecon_notes_local_v1' || name==='snowrecon_notes_v1') throw new DOMException('full', 'QuotaExceededError');
+        return set.apply(this, arguments);
+      };
+      window.__snowRestore=()=>{ Storage.prototype.setItem=set; };
+    }`);
+    await removePin(one);
+    await one.evaled(`window.__snowRestore()`);
+    assert.deepEqual(fields(await copy(one)), ['peer note', []]);
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    await reload(two);
+    assert.deepEqual(fields(await copy(two)), ['peer note', []]);
+  });
 }));
 
 test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 480000}, async t => withBrowser(t, async ({openTab, connect, paste, typeChars, addPin, noteState}) => {
