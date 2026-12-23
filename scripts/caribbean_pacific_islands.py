@@ -1093,7 +1093,14 @@ def ghg_offer(rec):
     status = offers + _terms(rec, "property_label")
     if gone(status, (title,)):
         return title, status, "not for sale"
-    return title, status, None if "for-sale" in offers else "unknown offer"
+    if "for-sale" not in offers:
+        return title, status, "unknown offer"
+    types = set(_terms(rec, "property_type"))
+    # Commercial land also filed as residential or agricultural can be eligible.
+    if (commercial_title(title) or any(MIXED_USE.search(t) for t in types) or types & GHG_COMMERCIAL
+            or "commercial-land" in types and not types & GHG_RESIDENTIAL):
+        return title, status, "commercial"
+    return title, status, None
 
 
 def ghg_urls(f, withdrawn=None):
@@ -1143,7 +1150,7 @@ def ghg_urls(f, withdrawn=None):
                 if withdrawn is not None:
                     withdrawn[u] = ref
                 continue
-            if reason:
+            if reason == "unknown offer":
                 partial = True
                 continue
             GHG_RECORDS[u] = rec
@@ -1172,11 +1179,8 @@ def ghg_page(soup, url, final_url=None):
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
     title, status, reason = ghg_offer(rec)
     if reason: return reason
-    if commercial_title(title): return "commercial"
     title = redact_title(title)
     types = set(_terms(rec, "property_type"))
-    # Commercial land only counts as land when the agency also files it as residential or agricultural.
-    if types & GHG_COMMERCIAL or "commercial-land" in types and not types & GHG_RESIDENTIAL: return "commercial"
     price = ghg_price(meta)
     if not price: return "no price"
     og = soup.select_one('meta[property="og:image"]')
@@ -1702,8 +1706,10 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
                     rank[u] = -1
                 elif e.get("at") != today:
                     rank[u] = 1
-            elif e.get("why") in DETAIL_REMOVALS and (e.get("source_id") != ref or e.get("lm") != lm):
-                # Recheck legacy negatives and withdrawals for a different REST record.
+            elif e.get("why") in DETAIL_REMOVALS and (
+                    e.get("source_id") != ref or e.get("lm") != lm
+                    or e["why"] == "commercial" and ghg_offer(GHG_RECORDS[u])[2] != "commercial"):
+                # REST can correct a use classification without advancing modified.
                 del cache[u]
                 rank[u] = -1
             elif "c" in e and str(e["c"].get("id")) != ref:
@@ -1788,6 +1794,13 @@ def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_wi
     if key in ("ghg-lc", "paradise-lc"):
         status["missing"] = {u for u, _ in urls if cache.get(u, {}).get("why") in ("gone (404)", "missing replacement")}
     if key == "ghg-lc":
+        # REST use changes can also precede a timestamp update. Never republish
+        # a contradictory cached detail, even when its refresh failed or was skipped.
+        for u, lm in urls:
+            rec = GHG_RECORDS[u]
+            ref = str(rec["id"])
+            if cache.get(u, {}).get("c", {}).get("id") == ref and ghg_offer(rec)[2] == "commercial":
+                cache[u] = dict(entry(lm, today, "commercial"), source_id=ref)
         urls = reconcile_ghg(urls, withdrawn, saved_ids, cache, status)
     elif key == "paradise-lc":
         urls = reconcile_paradise(urls, cache, status)

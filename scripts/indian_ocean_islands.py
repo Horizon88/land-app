@@ -228,7 +228,7 @@ def kind(label, title="", desc=""):
         return "villa", "villa"
     if re.search(r"house|bungalow|maison|residen|home|cottage|chalet", label):
         return "house", "house"
-    if COMMERCIAL.search(title or ""):
+    if commercial_title(title, COMMERCIAL):
         return "commercial"
     if re.search(r"\b(apartments?|condo|penthouse)\b", title or "", re.I):
         return "apartment", "apartment"

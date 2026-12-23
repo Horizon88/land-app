@@ -418,6 +418,28 @@ class StLuciaCrawl(unittest.TestCase):
                 _, rows, _ = run_refresh(c, key, ghg_site([lot]), rows, cache, 1)
                 self.assertEqual([r["source_id"] for r in rows], ["24125"])
 
+    def test_ghg_rest_use_overrides_unchanged_cached_sale(self):
+        key = "ghg-lc"
+        for change in ("Mixed-use land", "Commercial land for sale", "property_type-mixed-use-land",
+                       "property_type-commercial-property"):
+            lot = records()[1]
+            _, rows, cache = run_refresh(c, key, ghg_site([lot]), [], {}, 1)
+            self.assertEqual([(r["source_id"], r["usd"]) for r in rows], [("24125", 123900)])
+            if change.startswith("property_type-"):
+                lot["class_list"].append(change)
+            else:
+                lot["title"]["rendered"] = change + " - " + lot["title"]["rendered"]
+            for attempt, budget in enumerate((1, 1, 0)):
+                site = ghg_site([lot])
+                _, rows, cache = run_refresh(c, key, site, rows, cache, budget)
+                with self.subTest(change=change, attempt=attempt):
+                    self.assertEqual(site.fetched, [c.GHG_API + "1"])
+                    self.assertEqual(rows, [])
+                    self.assertNotIn("c", cache[key].get(GHG_LOT, {}))
+            # A correction without a timestamp change must allow a fresh detail.
+            _, rows, _ = run_refresh(c, key, ghg_site([records()[1]]), rows, cache, 1)
+            self.assertEqual([r["source_id"] for r in rows], ["24125"])
+
     def test_ghg_direct_miss_retires_displaced_url_before_replacement_is_ready(self):
         key, new = "ghg-lc", GHG_LOT.rstrip("/") + "-new/"
         house, lot = records()[:2]
@@ -2046,6 +2068,9 @@ class ContactPrivacy(unittest.TestCase):
                           "Owner: Ms. Test A. J. Placeholder, Tel. 7585550100",
                           "Owner: Mrs. Test A. J. Placeholder, agent@example.test",
                           "Owner contact: Alex Example, 7585550100",
+                          "Owner/Contact: Alex Example, 7585550100",
+                          "Owner name and phone: Alex Example, 7585550100",
+                          "Owners: Alex Example, 7585550100 & Jamie Sample",
                           "Owner: Alex Example & Jamie Sample, 7585550100",
                           "Owner’s contact: Alex Example & Jamie Sample, agent@example.test",
                           "Owner contact: Alex Example, 7585550100 & Jamie Sample, 7585550101",
@@ -2054,8 +2079,8 @@ class ContactPrivacy(unittest.TestCase):
                 prefix, suffix = label + ". ", " - " + label
                 site = self.contact_site(key, url, name, selector, prefix, suffix)
                 rows, cache = [], {}
-                for budget in (1, 0):
-                    if not budget:
+                for source, budget in (("fresh", 1), ("replay", 0), ("legacy", 0)):
+                    if source == "legacy":
                         # Seed a legacy cache independently of the fresh parse.
                         rows, cache = clean, copy.deepcopy(original)
                         candidate = cache[key][url]["c"]
@@ -2066,7 +2091,7 @@ class ContactPrivacy(unittest.TestCase):
                                                    for p in expected["places"]]
                     site.fetched.clear()
                     result, rows, cache = run_refresh(module, key, site, rows, cache, budget)
-                    with self.subTest(key=key, label=label, budget=budget):
+                    with self.subTest(key=key, label=label, source=source):
                         self.assertEqual(result, 0)
                         self.assertEqual(site.fetched.count(url), budget)
                         self.assertEqual(rows[0]["name"], clean[0]["name"])
@@ -2095,6 +2120,7 @@ class ContactPrivacy(unittest.TestCase):
     def test_owner_label_preserves_property_numbers(self):
         for detail in ("Owner listing ID 7585550100", "Owner: price Rs 27000000",
                        "Owner contact: listing ID 7585550100", "Owner contact: price Rs 27000000",
+                       "Owner/Contact: listing ID 7585550100", "Owner name and phone: price Rs 27000000",
                        "Owner's name: listing ID 7585550100", "Owner’s name: price Rs 27000000",
                        "Owner: listing ID 7585550100", "Owner: asking price USD 12345678",
                        "Owner: for reference 7585550100", "Owner: about listing ID 7585550100",
@@ -2254,9 +2280,11 @@ class StatusLabels(unittest.TestCase):
                     self.assertEqual([r["usd"] for r in rows], [])
                     self.assertEqual(cache[url]["why"], "commercial")
 
-    def land_title_sites(self, edit_title):
+    def land_title_sites(self, edit_title, modified=None):
         """Change only the title, leaving residential types and active sale labels intact."""
         lot = records()[1]
+        if modified:
+            lot["modified"] = modified
         lot["title"]["rendered"] = edit_title("ghg-lc", lot["title"]["rendered"])
         yield "ghg-lc", GHG_LOT, ghg_site([lot])
         pp = soup("pp_land.html")
@@ -2269,6 +2297,49 @@ class StatusLabels(unittest.TestCase):
             f = seeff_site(page.encode()) if key == "seeff" else Pages({url: page.encode()})
             set_mauritius_sitemap(f, key, url)
             yield key, url, f
+
+    def check_land_refresh(self, suffixes, active):
+        baseline = {}
+        for key, url, site in self.land_title_sites(lambda key, title: title):
+            module = io_ if key in io_.SOURCES else c
+            _, rows, cache = run_refresh(module, key, site, [], {}, 1)
+            rows[0]["r"] = 88
+            cache[key][url]["at"] = "2025-12-01"
+            baseline[key] = module, rows, cache
+        for suffix in suffixes:
+            for key, url, site in self.land_title_sites(lambda key, title: title + " - " + suffix,
+                                                       modified="2026-12-17T00:00:00"):
+                with self.subTest(key=key, suffix=suffix):
+                    module, rows, cache = baseline[key]
+                    _, updated, saved = run_refresh(module, key, site, rows, cache, 1)
+                    if active:
+                        self.assertEqual(site.fetched.count(url), 1)
+                        self.assertEqual([(r["u"], r["usd"], r["r"]) for r in updated],
+                                         [(url, rows[0]["usd"], 88)])
+                        self.assertIn("c", saved[key][url])
+                    else:
+                        self.assertEqual(updated, [])
+                        if key == "ghg-lc":
+                            self.assertNotIn(url, site.fetched)
+                            self.assertNotIn(url, saved[key])
+                        else:
+                            self.assertEqual(saved[key][url]["why"], "not for sale")
+
+    def test_amenities_and_eligibility_keep_scored_plots(self):
+        # A generic type falls back to Mauritius's broader title keywords.
+        self.assertEqual(io_.kind("Property", "Residential plot near the hotel"), ("land", "land"))
+        self.assertEqual(io_.kind("Property", "Guest house near the hotel"), "commercial")
+        self.check_land_refresh(("Residential plot near the hotel", "Walking distance to the beach and restaurant",
+                                 "Close to shops, restaurants and the hotel", "Next to a restaurant",
+                                 "Hotel nearby", "Not available for sale to foreigners",
+                                 "Not-available-to-foreigners", "Not-available-for-foreign-buyers",
+                                 "Beach access no longer available in winter"), active=True)
+
+    def test_unavailable_titles_retire_scored_plots(self):
+        self.check_land_refresh(("No longer available", "NOT AVAILABLE FOR SALE", "RENTED!",
+                                 "Unavailable.", "Not available for purchase", "No longer available!",
+                                 "NOT-AVAILABLE-FOR-SALE"),
+                                active=False)
 
     def test_bracketed_title_labels_override_active_status(self):
         for marker in ("(RENTED)", "(PENDING)", "[OFF MARKET]", "[Leased]", "( Reserved )"):
@@ -2296,7 +2367,8 @@ class StatusLabels(unittest.TestCase):
                                               else title + " - " + label)
 
     def test_commercial_title_overrides_residential_type(self):
-        for label in ("Commercial land for sale", "Industrial land for sale"):
+        for label in ("Commercial land for sale", "Industrial land for sale", "Hotel for sale near the beach",
+                      "Restaurant near the hotel", "Residential plot near the hotel - Office Building"):
             with self.subTest(label=label):
                 self.assert_commercial_titles(lambda key, title: label)
         for label in ("Mixed-use land", "Office Building"):

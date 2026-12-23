@@ -299,8 +299,9 @@ PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-
 EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Match periods inside honorifics and initials before blurb() splits sentences.
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
+OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
 OWNER_PREFIX = (rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner(?:s|['’]s)?\b"
-                r"(?:\s+(?:contact(?:\s+name)?|name)\b)?")
+                rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
 OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
@@ -314,9 +315,10 @@ CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
 PHONE_LIST = rf"{PHONE_NUMBER}(?:{CONTACT_JOIN}(?:\+\s*)?{PHONE_NUMBER})*"
 OWNER_VALUE = rf"(?:\(?{EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
 OWNER_VALUES = rf"{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*"
-# Joint owners may share a number or each supply their own contact details.
+# Joint owners may share a number, including one given before the last name.
 OWNER_CONTACT = (rf"(?:{OWNER_LABEL}|{OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
-                 rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*")
+                 rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*"
+                 rf"(?:{CONTACT_JOIN}{OWNER_NAMES})?")
 CONTACT = re.compile(
     rf"{OWNER_CONTACT}|{OWNER_FIELD}|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
@@ -417,15 +419,18 @@ NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sal
                                 r"/\s*month|^\W*rental\b", re.I)
 # These describe what a buyer receives. Keep independent status markers in the same title.
 SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
+STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
+UNAVAILABLE = r"(?:unavailable|not available|no longer available)(?: for sale| for purchase| to buy| to purchase)?"
 # Check standalone labels before normalizing away delimiters. Keep descriptive
 # phrases like "reserved parking" and "leased solar panels".
 TITLE_LABEL = re.compile(r"(?:^|[(\[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pending|reserved|rented|"
-                         r"off[\s_\u2010-\u2015\u2212-]+market)\s*(?:$|[)\]:|\u2010-\u2015\u2212-])", re.I)
+                         rf"off{STATUS_SEPARATOR}market|{UNAVAILABLE.replace(' ', STATUS_SEPARATOR)}"
+                         rf"(?!{STATUS_SEPARATOR}(?:to|for)\b))"
+                         r"[.!]*\s*(?:$|[)\]:|\u2010-\u2015\u2212-])", re.I)
 
 
 # Strip buyer eligibility before checking standalone title labels. Match the
 # same separators as status_text without losing the delimiters around "Sold".
-STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
 # Remove only the status phrase, leaving any other withdrawal in the same
 # field visible. "Not for sale to ..." qualifies the audience. For "Reserved
 # for", require a group so a named or individually identified buyer still counts.
@@ -461,8 +466,7 @@ def for_sale(status=(), titles=()):
 GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
                   r"deposit taken|off market|withdrawn|not for sale|leased|rented)\b", re.I)
 # Availability must describe the property, not buyer eligibility ("Not available to foreigners").
-STATUS_ONLY = re.compile(r"\b(?:to let|inactive|expired)\b|"
-                         r"\b(?:unavailable|not available|no longer available)(?: for sale| for purchase| to buy| to purchase)?[.!]?$", re.I)
+STATUS_ONLY = re.compile(rf"\b(?:to let|inactive|expired)\b|\b{UNAVAILABLE}[.!]*$", re.I)
 
 MIXED_USE = re.compile(r"\bmixed[\s_\u2010-\u2015\u2212-]*use\b", re.I)
 
@@ -479,13 +483,21 @@ COMMERCIAL_TITLE = re.compile(r"\b(commercial|(?<!\bhome[\s_\u2010-\u2015-])offi
                               r"warehouse|hotel|hostel|motel|restaurant|business for sale)\b", re.I)
 OFFICE_CONTACT = re.compile(r"\b(?:call|contact|phone|email|visit)\s+(?:(?:our|the)\s+)?(?:sales\s+)?office\b"
                             r"(?=\s*(?:$|[^\w\s]|\d|(?:for|to|on|at|today|now)\b))", re.I)
+# Mask only the nearby venues. A separate use ("Hotel for sale near the
+# beach", "near the restaurant - Office Building") still decides the listing.
+AMENITY = (r"(?:(?:a|an|the|local|popular|new|luxury)\s+)*"
+           r"(?:beach(?:es)?|(?:shop|school|park|bank|supermarket|hotel|hostel|motel|restaurant|office|cafe|bar)s?)\b")
+NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|close to|next to|adjacent to|"
+                    r"(?:walking distance|short walk|minutes?|steps?) (?:to|from|of))\s+"
+                    rf"{AMENITY}(?:(?:,\s*(?:and\s+)?|\s+(?:and|&|or)\s+){AMENITY})*"
+                    rf"|\b{AMENITY}\s+nearby\b", re.I)
 
 
-def commercial_title(title):
+def commercial_title(title, keywords=COMMERCIAL_TITLE):
     """Check property use before owner redaction can consume an adjacent label."""
     # Ignore email addresses and office instructions, keeping a separate "Office Building".
     title = re.sub(EMAIL, " ", title or "")
-    return MIXED_USE.search(title) or COMMERCIAL_TITLE.search(OFFICE_CONTACT.sub(" ", title))
+    return MIXED_USE.search(title) or keywords.search(NEARBY.sub(" ", OFFICE_CONTACT.sub(" ", title)))
 
 
 KINDS = (("apartment", r"apartment|condo|penthouse|\bunits?\b|\bflat\b|studio|apartamento"),
