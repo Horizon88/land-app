@@ -2501,6 +2501,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const num=(x,unit)=>x==null?'—':x+unit;
     const score=v.score==null?'unranked':v.score+'/100';
     const network=r.cf==='Japan'?'AMeDAS':'SNOTEL';
+    const flags=[];
+    if(v.scan!=null && v.score==null){
+      if(belowMcCallFloor(v)) flags.push('McCall · Below the Idaho V2 base elevation of 1,700 m · Listed last');
+      if(v.drop!=null && v.drop<150) flags.push('Below the V2 minimum drop of 150 m');
+      if(!flags.length) flags.push('Outside V2 terrain or elevation limits');
+    }
     return `<div class="snow-metrics">
       <strong>${v.area?v.area+' · ':''}V2 ${v.scan!=null && v.score!=null?'estimate ':''}${score}</strong>
       ${v.scan!=null?' · scan #'+v.deck_rank+' · '+v.scan+'/100':''}
@@ -2509,8 +2515,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div>T-bar candidate ${v.lift==null?'—':v.lift?'yes':'no'} · ${network} mean storm interval ${num(v.storm,' days')}</div>
       ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area and no federal bonus. Eligibility has not been confirmed.</details>`:''}
       <div>${v.track}${v.scan!=null?' · '+r.ac+' acres':''}</div>
-      ${v.scan!=null && v.score==null?`<div class="snow-flag">${v.drop<150?'Below the V2 minimum drop of 150 m':v.area==='McCall' && v.low<1700?'Below the Idaho V2 base elevation of 1,700 m':'Outside V2 terrain or elevation limits'}</div>`:''}
+      ${flags.length?`<div class="snow-flag">${flags.join(' · ')}</div>`:''}
     </div>`;
+  }
+  function belowMcCallFloor(v){
+    return v?.deck==='orid' && v.area==='McCall' && Number.isFinite(v.low) && v.low<1700;
   }
   function rowNotes(r){
     let h='';
@@ -5109,8 +5118,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     if(tab==='orid' || tab==='ruby' || tab==='north44' || tab==='multiparcel' || tab==='rankoshi' || tab==='snowrecon-furano'){
       const deck=tab==='rankoshi'?'snowrecon-rankoshi':tab;
-      return DATA.filter(r=>r.deck===deck && !(r.deal&&r.deal.length))
+      const rows=DATA.filter(r=>r.deck===deck && !(r.deal&&r.deal.length))
         .sort((a,b)=>(a.deck_rank||0)-(b.deck_rank||0) || (b.r||0)-(a.r||0));
+      // Keep scan order within each group and preserve every plot for saved links.
+      if(tab==='orid'){
+        const deferred=r=>belowMcCallFloor(snowValues.get(r.snowrecon_id));
+        rows.sort((a,b)=>Number(deferred(a))-Number(deferred(b)));
+      }
+      return rows;
     }
     return DATA.filter(r=>{
       if(!(r.rb||'').startsWith('src:snowrecon') || (r.deal&&r.deal.length)) return false;
