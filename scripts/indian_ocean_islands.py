@@ -60,7 +60,8 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
                                     ListingHistory, MIXED_USE, RENT_FREQUENCY, RENT_UNIT, alias_time, commercial_title, gone, norm,
-                                    redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
+                                    PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                    sitemap, text, withdrawal_evidence)
     from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
@@ -68,7 +69,8 @@ else:
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
                                    ListingHistory, MIXED_USE, RENT_FREQUENCY, RENT_UNIT, alias_time, commercial_title, gone, norm,
-                                   redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
+                                   PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                   sitemap, text, withdrawal_evidence)
     from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
@@ -595,6 +597,10 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
         return "not for sale"
     # InStock applies to rentals too. Require a visible total.
     visible = text(box.select_one("#originalpricevalue")) if box else ""
+    if PRICE_ON_REQUEST.fullmatch(visible):
+        # A conflicting structured ask is inconclusive, as with mismatched numeric totals.
+        structured = str(offer.get("price") or "").strip() if isinstance(offer, dict) else ""
+        return "no price" if structured and not PRICE_ON_REQUEST.fullmatch(structured) else "not for sale"
     if availability != "InStock" or not visible:
         return "unknown offer"
     # JSON-LD may repeat a unit price or minimum verbatim. Require an unqualified heading.
@@ -711,7 +717,10 @@ def pg_page(soup, url, card=None):
     if isinstance(k, str):
         return k
     # A recurring ask explicitly replaces the sale. A missing or malformed total is inconclusive.
-    amount, rental = RENT_UNIT.subn("", text(sub.find_next("p")))
+    visible = text(sub.find_next("p"))
+    if PRICE_ON_REQUEST.fullmatch(visible):
+        return "not for sale"
+    amount, rental = RENT_UNIT.subn("", visible)
     price = pg_price(amount)
     if not price or price[0] <= 0:
         return "no price"
@@ -796,7 +805,7 @@ def to_row(key, c, today):
            "beds": c.get("beds"), "usd": c["usd"], "cur": cur, "lp": str(int(round(amount))),
            "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"],
            "name": " ".join(redact_title(c.get("title") or "").split())[:140],
-           "desc": blurb(c.get("desc")), "imgs": [i for i in (c.get("imgs") or []) if i.startswith("http")][:6],
+           "desc": blurb(c.get("desc")), "imgs": [i for i in public_images(c.get("imgs")) if i.startswith("http")][:6],
            "perks": [], "r": 50, "rb": rb, "source": name, "foreign_note": FOREIGN[cf],
            "foreign_friction": FRICTION[cf], "first_seen": today, "loc_approx": bool(c["approx"])}
     if key in ("seeff", "pamgolding") and c.get("id"):

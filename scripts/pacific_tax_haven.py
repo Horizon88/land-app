@@ -49,6 +49,7 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
 """
 import math
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import urllib.parse
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -312,7 +313,7 @@ OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNE
 # Predicates can introduce a name without punctuation. Keep ordinary sale terms.
 OWNER_PREDICATE = (r"\s+(?:is|are)(?:\s*:\s*|\s+)(?!(?:offering|selling|willing|open|available|seeking|looking|"
                    r"accepting|financing|motivated|ready|negotiable)\b)")
-OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
+OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
@@ -350,6 +351,32 @@ def blurb(s, n=600):
     return " ".join(x for x in re.split(r"(?<=[.!?])\s+", masked) if "\0" not in x)[:n]
 
 
+PRIVATE_IMAGE_PARAMS = {
+    "access_token", "token", "auth", "authorization", "api_key", "apikey", "key", "password",
+    "signature", "sig", "x_amz_signature", "x_amz_credential", "x_amz_security_token", "x_goog_signature",
+}
+
+
+def public_images(urls):
+    """Omit private URLs entirely. Removing a signature can leave an unusable image."""
+    images = []
+    for url in urls or ():
+        if not isinstance(url, str):
+            continue
+        try:
+            parts = urlparse(html.unescape(url))
+        except ValueError:
+            continue
+        if parts.username is not None:
+            continue
+        if any(name.casefold().replace("-", "_") in PRIVATE_IMAGE_PARAMS
+               for field in (parts.query, parts.fragment)
+               for name, _ in urllib.parse.parse_qsl(field, keep_blank_values=True)):
+            continue
+        images.append(url)
+    return images
+
+
 def redact_cached_contacts(cache, *, before_redact=None):
     """Scrub all persisted candidates, including older entries outside this crawl's budget."""
     for key, pages in cache.items():
@@ -359,6 +386,8 @@ def redact_cached_contacts(cache, *, before_redact=None):
             candidate = entry.get("c")
             if not candidate:
                 continue
+            if candidate.get("imgs"):
+                candidate["imgs"] = public_images(candidate["imgs"])
             desc = candidate.get("desc")
             if desc and CONTACT.search(" ".join(html.unescape(desc).split())):
                 if before_redact:
@@ -413,6 +442,7 @@ def area_m2(s):
     n = float(m[1].replace(",", "")) * next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
     return round(n, 1) if n < 100 else int(round(n))
 
+PRICE_ON_REQUEST = re.compile(r"(?:price\s+)?(?:on|upon)\s+request|POA", re.I)
 RENT_FREQUENCY = r"(?:monthly|weekly|nightly|daily|yearly|annual(?:ly)?)"
 RENT_UNIT = re.compile(r"(?:(?:(?:^|\s+)per\s+|\s*/\s*)(?:month|week|night|day|year|annum)|"
                        rf"(?:^|\s+){RENT_FREQUENCY})$", re.I)

@@ -57,7 +57,8 @@ if __package__:
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                     PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
                                     GONE, ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone,
-                                    redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
+                                    PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                    sitemap, text, withdrawal_evidence)
     from .view_fields import TOWN_PIN
 else:
     import shards
@@ -66,7 +67,8 @@ else:
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
                                    GONE, ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone,
-                                   redact_cached_contacts, redact_title, sitemap, text, withdrawal_evidence)
+                                   PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                   sitemap, text, withdrawal_evidence)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -1067,14 +1069,13 @@ def ghg_meta(rec):
 
 
 GHG_PRICE_LABELS = ("fave_property_price_prefix", "fave_property_price_postfix")
-GHG_POA = re.compile(r"(?:price\s+)?(?:on|upon)\s+request|POA", re.I)
 
 
 def ghg_total_withdrawn(meta):
     """Only explicit REST evidence can invalidate an earlier ask. Missing or garbled fields cannot."""
     if str(meta.get("fave_show_price_placeholder")) == "1":
         return True
-    if any(GHG_POA.fullmatch(str(meta.get(k) or "").strip()) for k in ("fave_property_price", *GHG_PRICE_LABELS)):
+    if any(PRICE_ON_REQUEST.fullmatch(str(meta.get(k) or "").strip()) for k in ("fave_property_price", *GHG_PRICE_LABELS)):
         return True
     for field in GHG_PRICE_LABELS:
         label = str(meta.get(field) or "").strip()
@@ -1324,6 +1325,10 @@ def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     if offer != "sale": return "unknown offer"
     if re.search(r"commercial", fields.get("Type", ""), re.I) or commercial_title(title): return "commercial"
     title = redact_title(title)
+    # Conflicting currency displays are inconclusive. Only retire a consistent request-only ask.
+    prices = soup.select(".detail-list-grid .currency_change, .detail-list-grid .currency_change_xcd")
+    if prices and all(PRICE_ON_REQUEST.fullmatch(soup_text(node)) for node in prices):
+        return "not for sale"
     # The listing's own currency is the round figure; the other is the site's conversion.
     amounts = {}
     for cls, prefix in (("currency_change", "US"), ("currency_change_xcd", "EC")):
@@ -1473,7 +1478,7 @@ def to_row(key, c, today):
            "tp": c["tp"], "t": c["t"],
            "beds": c.get("beds"), "usd": c["usd"], "cur": price[1], "lp": str(int(round(price[0]))),
            "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": redact_title(c["title"])[:140],
-           "desc": blurb(c.get("desc")), "imgs": list(c.get("imgs") or [])[:10],
+           "desc": blurb(c.get("desc")), "imgs": public_images(c.get("imgs"))[:10],
            "perks": ["🏖 beachfront"] if c["t"].startswith("beachfront") else [], "r": 50, "rb": rb_of(key),
            "source": SOURCES[key][1], "foreign_note": FOREIGN[cf], "foreign_friction": FRICTION[cf],
            "first_seen": today, "last_seen": today, "loc_approx": bool(c.get("approx"))}

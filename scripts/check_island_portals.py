@@ -2100,6 +2100,50 @@ class ListingHistory(unittest.TestCase):
         self.assertEqual({r["u"]: r["r"] for r in rows}, {PP_HOUSE: 50, new: 50})
 
 
+class PriceWithdrawal(unittest.TestCase):
+    def test_request_only_prices_retire_cached_asks_but_unreadable_totals_do_not(self):
+        pg = Pages({PG_LAND: "pg_land.html"})
+        set_mauritius_sitemap(pg, "pamgolding", PG_LAND)
+        for module, key, url, name, site in (
+                (c, "paradise-lc", PP_LAND, "pp_land.html", paradise_site("pp_land.html")),
+                (io_, "seeff", SEEFF, "seeff_land.html", seeff_site("seeff_land.html")),
+                (io_, "pamgolding", PG_LAND, "pg_land.html", pg)):
+            _, held, original = run_refresh(module, key, site, [], {}, 1)
+            self.assertEqual([r["u"] for r in held], [url])
+            original[key][url]["at"] = "2025-01-01"
+            for label in ("Price on request", "POA", "", "unreadable"):
+                page = soup(name)
+                if key == "paradise-lc":
+                    for node in page.select(".currency_change, .currency_change_xcd"):
+                        node.string = label
+                        del node["data-og-value"]
+                elif key == "seeff":
+                    node = page.select_one("#originalpricevalue")
+                    node.string = label
+                    node.find_next_sibling("p").decompose()
+                    script = page.select_one('script[type="application/ld+json"]')
+                    data = json.loads(script.string)
+                    data["@graph"][0]["offers"]["price"] = label
+                    script.string = json.dumps(data)
+                else:
+                    page.h1.find_next("p").find_next("p").string = label
+                site.pages[url] = page.encode()
+                rows, cache = held, original
+                for attempt in range(2):
+                    site.fetched.clear()
+                    _, rows, cache = run_refresh(module, key, site, rows, cache, 1)
+                    with self.subTest(key=key, label=label, attempt=attempt):
+                        if not attempt:
+                            self.assertIn(url, site.fetched)
+                        if label in ("", "unreadable"):
+                            self.assertEqual([r["lp"] for r in rows], [held[0]["lp"]])
+                            self.assertIn("c", cache[key][url])
+                        else:
+                            self.assertEqual(rows, [])
+                            self.assertEqual(cache[key][url]["why"], "not for sale")
+                            self.assertNotIn("c", cache[key][url])
+
+
 class ContactPrivacy(unittest.TestCase):
     st_lucia = ((c, "ghg-lc", GHG_HOUSE, "ghg_house.html", ".description-content p"),
                 (c, "paradise-lc", PP_LAND, "pp_land.html", ".w-richtext p"))
@@ -2128,6 +2172,39 @@ class ContactPrivacy(unittest.TestCase):
             set_mauritius_sitemap(f, key, url)
         f.pages[url] = page.encode()
         return f
+
+    def test_private_images_stay_out_of_shards_and_caches(self):
+        for module, key, url, name, selector in self.st_lucia + self.mauritius:
+            site = self.contact_site(key, url, name, selector)
+            _, clean, original = run_refresh(module, key, site, [], {}, 1)
+            page = soup(site.pages[url])
+            query = "?access_token=review-fixture"
+            if key in ("ghg-lc", "pamgolding"):
+                page.select_one('meta[property="og:image"]')["content"] += query
+            else:
+                selector = "script.w-json" if key == "paradise-lc" else 'script[type="application/ld+json"]'
+                script = page.select_one(selector)
+                data = json.loads(script.string)
+                images = data["items"] if key == "paradise-lc" else data["@graph"][0]["image"]
+                images[0]["url"] += query
+                script.string = json.dumps(data)
+            site.pages[url] = page.encode()
+            rows, cache = [], {}
+            for source, budget in (("fresh", 1), ("replay", 0), ("legacy", 0)):
+                if source == "legacy":
+                    rows, cache = copy.deepcopy((clean, original))
+                    images = cache[key][url]["c"]["imgs"]
+                    first = images[0]
+                    images[:1] = [first + query, first + "?w=500&Access%5FToken=review-fixture",
+                                  first + "?w=500"]
+                site.fetched.clear()
+                _, rows, cache = run_refresh(module, key, site, rows, cache, budget)
+                for target, item in (("row", rows[0]), ("cache", cache[key][url]["c"])):
+                    with self.subTest(key=key, source=source, target=target):
+                        self.assertEqual(site.fetched.count(url), budget)
+                        self.assertNotIn("review-fixture", json.dumps(item))
+                        if source == "legacy":
+                            self.assertIn(first + "?w=500", item["imgs"])
 
     def test_contacts_stay_out_of_shards_and_serialized_caches(self):
         for module, key, url, name, selector in self.st_lucia + self.mauritius:
@@ -2198,7 +2275,8 @@ class ContactPrivacy(unittest.TestCase):
             baseline = self.contact_site(key, url, name, selector)
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             expected = original[key][url]["c"]
-            for label in ("Owner(s): Alex Example, 7585550100", "Owned by: Alex Example",
+            for label in ("Contact the owner, Alex Example, for a viewing.",
+                          "Owner(s): Alex Example, 7585550100", "Owned by: Alex Example",
                           "The owner is Alex Example", "Registered proprietor: Alex Example",
                           "Owners are Alex Example and Jamie Sample", "The proprietor is A. Example",
                           "Owned by Alex Example", "Owned by Alex J. Example & Jamie Sample",
@@ -2217,7 +2295,7 @@ class ContactPrivacy(unittest.TestCase):
                           "Owner contact: Alex Example, 7585550100 & Jamie Sample, 7585550101",
                           "Owners: Alex Example, agent@example.test / Jamie Sample, Tel. 7585550101",
                           "Owners: Alex Example and Jamie Sample"):
-                prefix, suffix = label + ". ", " - " + label
+                prefix, suffix = label.rstrip(".") + ". ", " - " + label
                 site = self.contact_site(key, url, name, selector, prefix, suffix)
                 rows, cache = [], {}
                 for source, budget in (("fresh", 1), ("replay", 0), ("legacy", 0)):
@@ -2804,7 +2882,7 @@ class MauritiusCrawl(unittest.TestCase):
         for price, expected in (("Rs 80,000 per month", []), ("Rs 3,500 / night", []), ("Rs 20,000 per week", []),
                                 ("Rs 80,000 monthly", []), ("Rs 960,000 per year", []),
                                 ("Rs 960,000 annually", []), ("Rs 1,00,000 monthly", ["6900000"]),
-                                ("Price on request", ["6900000"]), ("Rs 1,00,000", ["6900000"]),
+                                ("Price on request", []), ("Rs 1,00,000", ["6900000"]),
                                 ("Rs 1,00,000 per month", ["6900000"]),
                                 ("Rs 7,000,000", ["7000000"])):
             page = soup("pg_land.html")
