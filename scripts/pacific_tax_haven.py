@@ -371,7 +371,7 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*agent)?"
+OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*(?:agent|broker))?"
 OWNER_FIELD = rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
 # Older blurbs flattened adjacent label/value nodes to a single space.
@@ -391,7 +391,8 @@ TRAILING_OWNER = re.compile(
 # Scan through initials in either label order, before splitting sentences.
 OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
          rf"\b{NAME_WORD}(?:[\s'’-]+{NAME_WORD}){{0,7}}\s*"
-         rf"(?:[(\[]\s*(?:the )?{OWNER_ROLE}\s*[)\]]|[,|-]\s*{TRAILING_OWNER.pattern})")
+         rf"(?:[(\[]\s*(?:the )?{OWNER_ROLE}\s*[)\]]|"
+         rf"(?:[,|-]\s*|\b(?:is|are) ){TRAILING_OWNER.pattern})")
 CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
@@ -758,12 +759,11 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-VERIFY_PROMPT = re.compile(
-    r"\b(?:(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
+VERIFICATION = (
+    r"\b(?:human\s+verification|(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
     r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check|"
     r"(?:complete|solve|pass)\s+(?:(?:the|a|this)\s+)?(?:re|h)?captcha|"
-    r"(?:checking|verifying)\s+your\s+browser)\b", re.I)
-VERIFICATION = rf"(?:\bhuman\s+verification\b|{VERIFY_PROMPT.pattern})"
+    r"(?:checking|verifying)\s+your\s+browser)\b")
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
                              rf"\bsecurity\s+check\b|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
@@ -828,7 +828,7 @@ def _challenge_marker(body, *, from_start=True):
     # lost the opening contact form, so check those only on the full pass.
     if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser|"
                                 r"complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
-        return bool(_visible_prompt(body, VERIFY_PROMPT))
+        return bool(_visible_prompt(body, VERIFICATION_TEXT))
     return False
 
 def _has_challenge_body(body):

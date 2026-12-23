@@ -58,11 +58,12 @@ PARISHES = {
 TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa",
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
 SALE_LISTING = r"(?:(?:being )?(?:listed|offered|advertised|put up) |up )?for sale"
+PRICE_RESTRICTION = r"(?:POA|POR|price on (?:request|application))"
 EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|in contract|reserved|pending|"
                      r"sale (?:agreed|completed|cancelled|canceled)|"
                      r"closed|subject to contract|withdrawn|off (?:the )?market|"
                      rf"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|{SALE_LISTING}|on the market)|"
-                     r"fractional|time ?share|POA|POR|price on (?:request|application))\b", re.I)
+                     rf"fractional|time ?share|{PRICE_RESTRICTION})\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 PRICE = re.compile(rf"(?:(USD?|BMD?|BBD|BDS)\s*)?\$?\s*({NUMBER})\s*(USD?|BMD|BBD|BDS)?", re.I)
 CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM": "BMD"}
@@ -76,7 +77,7 @@ SIZE = re.compile(rf"{NUMBER}\s*(?:{SQUARE_UNITS}|acres?)", re.I)
 # parks, surrounding developments and adjoining lots can also quote acreage.
 LOT_SIZE = rf"({NUMBER}\s*-?\s*(?:acres?|{SQUARE_UNITS}))(?!\w)"
 PARCEL = r"(?:lot|plot|parcel)"
-LOT_SUBJECT = rf"(?:{PARCEL}|land|site)"
+LOT_SUBJECT = rf"(?:{PARCEL}(?: of land)?|land|site)"
 HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence|property)"
 # Status text has hyphens folded to spaces. Allow bedroom/bathroom lists,
 # but stop at a new subject, predicate or reference to another property.
@@ -97,16 +98,19 @@ STATUS_LABEL = r"(?:(?:property|listing|sale) )?status(?:\s*:\s*|\s+)"
 MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
          r"aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b")
 # A bare digit is not a date ("sold 100% furnished").
+PERIOD = r"(?:day|week|month|year)"
 SALE_DATE = (rf"(?:{MONTH}|(?:19|20)\d\d\b|\d{{1,2}}(?:st|nd|rd|th)? (?:of )?{MONTH}|"
-             r"\d{1,2}[./ -]\d{1,2}(?:[./ -]\d{2,4})?\b)")
+             r"\d{1,2}[./ -]\d{1,2}(?:[./ -]\d{2,4})?\b|"
+             rf"yesterday|(?:last|this) {PERIOD}|\w+ {PERIOD}s? ago)")
 # Body copy also discusses other homes and sale terms ("sold unfurnished").
 # Require a statement about the listing or a standalone status announcement.
 UNAVAILABLE = re.compile(
+    rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?{PRICE_RESTRICTION}(?=[.!?,;:]|$)|"
     rf"(?:^|[.!?]\s+){STATUS_MODIFIER}sold by\b|"
     rf"(?:^|[.!?]\s+){STATUS_LABEL}{STATUS_MODIFIER}(?:sold\b|{RENTAL}(?=[.!?,;:]|$))|"
     rf"{SUBJECT} (?:was|has(?: {STATUS_MODIFIER}been)?) {STATUS_MODIFIER}sold\b|"
     rf"(?:{SUBJECT} (?:is |has been )?|\bthis is |"
-    rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL})?){STATUS_MODIFIER}"
+    rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL}|{PROPERTY} (?={STATUS_MODIFIER}sold\b))?){STATUS_MODIFIER}"
     rf"(?:(?:(?:available|offered|listed) )?(?:only|exclusively) (?:available )?{RENTAL}|"
     rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not (?:for )?sale)|"
     r"""(?:listed|marked|shown|advertised|recorded)(?: as)? ["'“‘]?sold|"""
@@ -164,14 +168,18 @@ TIMESHARE_OFFER = (rf"(?:{SUBJECT} is |\b(?:this|it) is |\b(?:sold|offered|avail
                    rf"\btime[ -]?share (?:ownership\b|{SALE_TERMS})|(?:^|[.!?] )(?:a )?time[ -]?share(?=[.!?]|$)")
 # Limit share modifiers so "each of the villas shares a pool" remains a whole-home offer.
 SHARE_COUNT = rf"(?:\d+|{WRITTEN_NUMBER})"
-SHARE_GROUP = rf"(?:the )?(?:(?:{SHARE_COUNT}|several|multiple) )?(?:equal )?(?:ownership )?shares\b"
+SHARE = r"(?:equal )?(?:ownership )?share"
+SHARE_GROUP = rf"(?:the )?(?:(?:{SHARE_COUNT}|several|multiple) )?{SHARE}s\b"
 # Require a sale predicate after the subject. A villa that shares a pool
 # or a lot with a shared driveway is not itself a partial interest.
-PRICED_SUBJECT = (rf"(?:\s*:\s*| )(?:(?:is|are|will be) )?(?:priced\b|(?:offered|listed|available) at\b|"
-                  rf"(?:(?:for|costs?|will cost) )?(?:{MONEY}|{LARGE_AMOUNT}(?!\s*{AREA_UNIT.pattern})))")
+PRICED_SUBJECT = (r"(?:\s*:\s*| )(?:(?:is|are|will be) )?(?:priced\b|(?:offered|listed|available) at\b|"
+                  r"(?:(?:offered|listed|available) for |for |costs? |will cost )?"
+                  rf"(?:{MONEY}|{LARGE_AMOUNT}(?!\s*{AREA_UNIT.pattern})))")
 SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
+    rf"\b(?:selling|offering|sale of|for sale:?) (?:only )?"
+    rf"(?:(?:a )?{SHARE}\b|{SHARE_COUNT} {SHARE}s?\b|{SHARE}s (?:in|of) )|"
     rf"{SHARE_SUBJECT}(?: {SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
     rf"\bin shares? of {FRACTION}|"
@@ -206,7 +214,7 @@ CLAIM_VALUE = re.compile(rf"{APPROX}{LOT_SIZE}", re.I)
 EQUIVALENT_SIZE = re.compile(rf"\s*\(\s*{APPROX}{LOT_SIZE}\s*\)", re.I)
 EQUIVALENT_CLAIM = re.compile(rf"\s*\(\s*{MEASUREMENT}", re.I)
 PARCEL_NOUN = rf"(?:building |residential )?{PARCEL}\b"
-SHARE_NOUN = r"(?:equal )?(?:ownership )?share\b"
+SHARE_NOUN = rf"{SHARE}\b"
 SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
 # A unit price remains unsafe even if the advertised lot happens to
 # match the structured acreage. Before a measured lot, require a price cue
@@ -237,7 +245,8 @@ OFFERED_AREA = re.compile(rf"(?:(?:\b(?:selling|offering|sale of|for sale:?) |"
                           rf"\b({MEASUREMENT})(?: {PARCEL_NOUN}| (?:out )?{OF_SUBJECT}{LOT_SUBJECT}|"
                           rf" (?:out )?of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
 # An advertised group of lots or a price for each cannot value the parent parcel.
-EACH_LOT_PRICE = re.compile(rf"\beach (?:{MEASUREMENT} )?{PARCEL_NOUN}{PRICED_SUBJECT}", re.I)
+EACH_LOT_PRICE = re.compile(rf"\beach (?:{MEASUREMENT} )?{PARCEL_NOUN}{PRICED_SUBJECT}|"
+                            rf"{LOT_PRICE} for (?:one|1|a single) {PARCEL_NOUN}", re.I)
 MULTIPLE_LOTS = re.compile(
     rf"{PRICE_CUE}{PER_UNIT}(?:{PARCEL_NOUN}|(?:site|unit)\b)|"
     rf"\b{PARCEL}s {SALE_TERMS}|"
@@ -249,7 +258,7 @@ PLURAL_PARCEL = re.compile(rf"\b{PARCEL}s\b", re.I)
 PRICE_EACH = re.compile(
     rf"(?:\$|\b(?:USD?|BMD|BBD|BDS|asking|priced at)\b)\s*{NUMBER}"
     r"(?:\s*(?:USD?|BMD|BBD|BDS|million|k|m))? (?:each|apiece)\b|"
-    rf"{PRICE_CUE} for (?:one|1|each|a(?: single)?) {PARCEL}\b", re.I)
+    rf"{PRICE_CUE} for a {PARCEL_NOUN}", re.I)
 # A subdivided parent's area cannot establish the size of an individual lot.
 DIVISION = r"(?:split|(?:sub[ -]?)?divided)"
 DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}\b|"
@@ -257,7 +266,7 @@ DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offering) )"
                        rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)?(?: for sale)?(?:"
                        rf" (?:measures |comprises |(?:has|covers|spans) (?:an? )?{AREA_LABEL} of |"
-                       rf"(?:is (?:an? )?|spans |covers |totals |extends to )(?={MEASUREMENT}))|"
+                       rf"(?:is (?:an? )?|consists of |spans |covers |totals |extends to )(?={MEASUREMENT}))|"
                        rf",? (?:measuring|comprising|spanning|covering) |"
                        rf"\s*[(,:-]\s*(?={MEASUREMENT}))|"
                        rf"property (?:measures|comprises|consists of|spans|covers|totals|is|sits on|"
