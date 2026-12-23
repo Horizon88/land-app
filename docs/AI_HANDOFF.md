@@ -45,6 +45,28 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   Plot Swipe for the SnowRecon deck is that URL plus `#snowrecon` (Japan only).
   Montana is `#snowrecon-us`. The 11-card Clearable deck is `#snowrecon-clear`. North of 44°N is
   `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
+  Rankoshi is `#snowrecon-rankoshi`, Furano is `#snowrecon-furano`. Cards open on a live
+  Leaflet map (`docs/snowrecon_map.js`, polygons in `docs/snowrecon_plots.geojson`);
+  Deploy the map assets separately after data review. Until then cards show
+  listing markers and the existing slides. Stage both generated GeoJSON files,
+  the complete `snowrecon_neighbors/` folder and the reviewed Rankoshi slides
+  together. For offline validation, set `SNOWRECON_ASSET_DIR` to the staged
+  directory containing the GeoJSON files and run the polygon checker, Python
+  tests and Node tests before deploying. Without a bundle the tests use source
+  outlines and temporary synthetic candidate scans.
+  Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
+  Each card fetches one simplified MultiLineString collection from
+  `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ
+  AMX April 2024 z14 fude tiles and Montana DNRC DNRALL/Cadastral FeatureServer
+  layer 0. Clip boundary lines to 1.3 km around the plot, dissolve shared edges
+  by status and simplify at 0.000012°. Keep only coordinates and a boolean forest
+  flag. Coral indicates a Japanese parcel interior point within MLIT A13 (2015)
+  layers 08 or 10. This screen can miss partial overlap. Montana has no mask.
+  White does not establish private ownership or clearing eligibility.
+  Slides keeps the photo carousel. Map comment pins and per-plot notes live in
+  localStorage (`snowrecon_map_notes_v1`, scoped by Sync database and room) and ride
+  the Sync room under `/snowMapNotes`. Slide-pin notes from the other Plot Swipe notes
+  format stay on their own key and path.
   Commit-pin with
   `https://rawcdn.githack.com/Horizon88/land-app/<sha>/docs/index.html#snowrecon`
   when the branch URL is still serving a cached copy.

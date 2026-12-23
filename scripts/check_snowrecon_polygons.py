@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Offline checks for SnowRecon polygon generation."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(ROOT, "scripts", "snowrecon_polygons.py")
+ASSETS = Path(os.environ.get("SNOWRECON_ASSET_DIR", Path(ROOT) / "docs"))
+PLOTS = ASSETS / "snowrecon_plots.geojson"
+PARCELS = ASSETS / "snowrecon_parcels.geojson"
+
+
+def fail(msg):
+    print("FAIL", msg)
+    return 1
+
+
+def check_bundle():
+    plots = json.loads(PLOTS.read_text(encoding="utf-8"))
+    parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
+    ids = {ft["properties"]["id"] for ft in plots["features"]}
+    for needed in ("RN-17", "FN-02", "MT-O08", "E01-04", "MP-01", "N44-02"):
+        if needed not in ids:
+            return fail(f"missing plot {needed}")
+
+    for ft in parcels["features"]:
+        label = str((ft.get("properties") or {}).get("label") or "")
+        if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
+            return fail(f"address-like parcel label: {label}")
+
+    print("ok", len(ids), "plots", len(parcels["features"]), "parcels")
+    return 0
+
+
+def main():
+    bundle = PLOTS.exists() or PARCELS.exists() or (ASSETS / "snowrecon_neighbors").exists()
+    if bundle or "SNOWRECON_ASSET_DIR" in os.environ:
+        if not (PLOTS.is_file() and PARCELS.is_file()):
+            return fail("incomplete SnowRecon bundle")
+        if check_bundle():
+            return 1
+    else:
+        from snowrecon_polygons import scan_mt_parcels
+        scan_mt_parcels(os.path.join(ROOT, "docs", "mt_parcels.geojson"), [])
+        print("ok Montana source, no map bundle deployed")
+
+    # Exercise the missing-input path only in a disposable tree. In particular,
+    # developer scan paths must never turn this negative check into a real build.
+    with tempfile.TemporaryDirectory() as tmp:
+        for folder in ("scripts", "data", "docs"):
+            os.mkdir(os.path.join(tmp, folder))
+        for path in (SCRIPT, os.path.join(ROOT, "scripts", "shards.py"),
+                     os.path.join(ROOT, "data", "snowrecon_outlines.geojson")):
+            shutil.copy(path, os.path.join(tmp, os.path.relpath(path, ROOT)))
+        for path in (PLOTS, PARCELS):
+            if path.exists():
+                shutil.copy(path, Path(tmp) / "docs")
+        env = {k: v for k, v in os.environ.items()
+               if not (k.startswith("SNOWRECON_") and k.endswith("_GEOJSON"))}
+        proc = subprocess.run(
+            [sys.executable, os.path.join(tmp, "scripts", "snowrecon_polygons.py")],
+            cwd=tmp, env=env, capture_output=True, text=True,
+        )
+        if proc.returncode == 0 or "candidate scans not provided" not in proc.stderr:
+            return fail("expected missing candidate scans")
+        for path in (PLOTS, PARCELS):
+            copy = Path(tmp) / "docs" / path.name
+            if path.exists() != copy.exists() or (copy.exists() and path.read_bytes() != copy.read_bytes()):
+                return fail("failed generation changed " + path.name)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
