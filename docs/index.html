@@ -6044,7 +6044,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const disk=snowCleanRecord(raw);
     const prev=snowNotes[id];
     const step=snowDiffFromBase(prev, rec);
-    const next=snowMergeUnsynced(snowUnsavedPlots[id] ? prev : disk, rec, step, true);
+    let mergeBase=disk || prev;
+    const pending=snowTabEdits[id];
+    if(snowUnsavedPlots[id] && pending && disk){
+      const keptPins=(disk.pins||[]).slice();
+      Object.keys(pending.pins||{}).forEach(pinId=>{
+        const pin=pending.pinRecords[pinId];
+        if(!pin) return;
+        const at=keptPins.findIndex(p=>p && p.id===pinId);
+        if(at>=0) keptPins[at]=pin; else keptPins.push(pin);
+      });
+      mergeBase=Object.assign({}, disk, {
+        note: pending.note ? ((prev && prev.note) || disk.note || '') : (disk.note||''),
+        pins: keptPins.filter(pin=>pin && !(pending.removed||{})[pin.id]),
+        deleted:false
+      });
+    }
+    const next=snowMergeUnsynced(mergeBase, rec, step, true);
     const owners=Object.assign({}, raw && raw.owners);
     if(disk && !raw.owners && raw.tab===snowTabId()){
       if(disk.note) owners.note=raw.tab;
@@ -6058,10 +6074,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     next.tab=snowTabId();
     next.unsynced=true;
     snowNotes[id]=next;
-    const edit=snowTabEdits[id]||{pins:{}, removed:{}, pinRecords:{}};
-    if(step.noteEdited) edit.note=true;
-    step.addedPins.concat(step.pinTexts).forEach(pin=>{ if(pin && pin.id){ edit.pins[pin.id]=true; edit.pinRecords[pin.id]=pin; } });
-    step.removedIds.forEach(key=>{ delete edit.pins[key]; delete edit.pinRecords[key]; edit.removed[key]=true; });
+    const edit=snowTabEdits[id]||{pins:{}, removed:{}, pinRecords:{}, pinTs:{}};
+    if(step.noteEdited){ edit.note=true; edit.noteTs=next.ts||Date.now(); }
+    step.addedPins.concat(step.pinTexts).forEach(pin=>{ if(pin && pin.id){ edit.pins[pin.id]=true; edit.pinRecords[pin.id]=pin; edit.pinTs[pin.id]=next.ts||Date.now(); } });
+    step.removedIds.forEach(key=>{ delete edit.pins[key]; delete edit.pinRecords[key]; edit.removed[key]=true; edit.pinTs[key]=next.ts||Date.now(); });
     edit.ts=next.ts||Date.now();
     snowTabEdits[id]=edit;
     drafts[id]=Object.assign({}, next, {owners});
@@ -6072,10 +6088,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         localStorage.setItem('snowrecon_note_local_cleared_v1', JSON.stringify(cleared));
       }catch(e){}
     }
-    try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); snowUnsavedPlots[id]=false; }
+    try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); snowUnsavedPlots[id]=false; edit.unsaved=false; }
     catch(e){
-      try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); snowUnsavedPlots[id]=false; }
-      catch(err){ snowSaveOk=false; snowUnsavedPlots[id]=true; return false; }
+      try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); snowUnsavedPlots[id]=false; edit.unsaved=false; }
+      catch(err){ snowSaveOk=false; snowUnsavedPlots[id]=true; edit.unsaved=true; snowTabEdits[id]=edit; return false; }
     }
     return persistSnowNotes();
   }
@@ -6103,9 +6119,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }
       const owners=Object.assign({}, raw.owners);
       let pins=(raw.pins||[]).slice();
-      if(edit && !((raw.ts||0)>(live.ts||0))) pins=pins.filter(pin=>pin && !edit.removed[pin.id]);
+      if(edit) pins=pins.filter(pin=>pin && !(edit.removed[pin.id] && ((edit.pinTs&&edit.pinTs[pin.id])||0)>=(raw.ts||0)));
       if(edit){
         Object.keys(edit.pins).forEach(pinId=>{
+          if(raw.owners && raw.owners[pinId] && raw.owners[pinId]!==tab) return;
+          if(!edit.unsaved && (raw.ts||0)>((edit.pinTs&&edit.pinTs[pinId])||0) && !(raw.pins||[]).some(p=>p && p.id===pinId)) return;
           const pin=(live.pins||[]).find(p=>p && p.id===pinId) || edit.pinRecords[pinId];
           if(!pin || !pin.id || sent[pin.id]) return;
           const at=pins.findIndex(p=>p && p.id===pin.id);
@@ -6115,8 +6133,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         });
       }
       let note=raw.note||'';
-      const peerNote=raw.owners && raw.owners.note && raw.owners.note!==tab;
-      if(edit && edit.note && !sent.note && !peerNote && !((raw.ts||0)>(edit.ts||0) && !raw.note)){
+      const peerNote=raw.owners && raw.owners.note && raw.owners.note!==tab && !(edit && edit.unsaved) && ((edit && edit.noteTs)||0)<=(raw.ts||0);
+      if(edit && edit.note && !sent.note && !peerNote && !((raw.ts||0)>(edit.noteTs||edit.ts||0) && !raw.note)){
         note=live.deleted?'':(live.note||'');
         if(note) owners.note=tab; else delete owners.note;
       }
@@ -6508,6 +6526,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const scope=snowNoteDb && snowNoteRoom ? snowActiveRoom() : snowRoomScope(snowPendingDb||snowBaseDb, snowPendingRoom||snowBaseRoom);
     if(snowNoteSyncError && snowNoteSyncErrorScope===scope && snowNoteSyncErrorPlot && snowNoteSyncErrorPlot===plot) return snowNoteSyncError;
     if(snowPendingSyncFailed(plot, scope)) return 'Note sync failed. The note is still on this phone.';
+    if(snowUnsavedPlots[plot]) return 'Not saved — storage is full. Copy or export these notes.';
     return 'Saved on this phone';
   }
   function snowPendingSyncFailed(plot, scope){
@@ -6857,7 +6876,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function snowRefreshNoteFields(){
     const saved=document.getElementById('snowSaved');
     const deckNow=snowDeck(snowTab), row=deckNow && deckNow[snowIdx];
-    if(saved && row) saved.textContent=!snowSaveOk?'Not saved — storage is full. Copy or export these notes.':snowNoteStatus(snowPlotKey(row));
+    if(saved && row) saved.textContent=snowUnsavedPlots[snowPlotKey(row)]?'Not saved — storage is full. Copy or export these notes.':snowNoteStatus(snowPlotKey(row));
     const area=document.getElementById('snowNote');
     if(area && !area.dataset.dirty){
       const deck=snowDeck(snowTab), r=deck[snowIdx];
@@ -7347,7 +7366,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     };
     snowRefreshPinList(r);
     const saved=document.getElementById('snowSaved');
-    if(saved) saved.textContent=!snowSaveOk?'Not saved — storage is full. Copy or export these notes.':snowNoteStatus(snowPlotKey(r));
+    if(saved) saved.textContent=snowUnsavedPlots[snowPlotKey(r)]?'Not saved — storage is full. Copy or export these notes.':snowNoteStatus(snowPlotKey(r));
     if(snowPinFocus && snowPinFocus.plot===snowPlotKey(r)){
       const idx=snowNoteOf(r).pins.findIndex(p=>p.id===snowPinFocus.id);
       if(idx>=0) snowRefreshPinEditor(r, idx);
