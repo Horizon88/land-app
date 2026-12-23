@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, '../docs/index.html'), 'utf8')
 const start = html.indexOf('// SNOW_NOTES_PURE_BEGIN');
 const end = html.indexOf('// SNOW_NOTES_PURE_END');
 assert.ok(start >= 0 && end > start);
-const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowAssignPinIds, snowPinsKey, snowPinIdMap, snowRewritePinRefs, snowPinList, snowCarryPinIds};')();
+const api = new Function(html.slice(start, end) + '\nreturn {snowCleanPin, snowCleanRecord, snowReconcileNotes, snowPhotoGesture, snowPinMatchesSlide, snowApplyPinText, snowLoadNotes, snowKeepRemotePins, snowPinIndex, snowApplyConnectPatch, snowRoomScope, snowNoteWriteAllowed, snowAdoptLegacyRoom, snowQueuePinEdit, snowDiffFromBase, snowMergeUnsynced, snowDiffForSync, snowSeenElsewhere, snowApplyEcho, snowApplyPinDiff, snowFoldIntent, snowAssignPinIds, snowPinsKey, snowPinIdMap, snowRewritePinRefs, snowPinList, snowCarryPinIds, snowFinishTransfer};')();
 
 test('pin slide index and coordinates must be safe numbers', () => {
   assert.equal(api.snowCleanPin({slideIndex: '&lt;i&gt;index&lt;/i&gt;', x: 0.2, y: 0.3, text: 'x'}), null);
@@ -461,4 +461,19 @@ test('note helpers copy pins and keep a pending connect queue', () => {
   assert.match(html, /all\[scope\+'\\n'\+k\]/);
   assert.match(html, /if\(pending && \(pending\.tries\|\|0\)>0\) return;/);
   assert.match(html, /snowPinDraft=null; snowPinFocus=null; snowPinEdit=null;/);
+});
+
+test('a transfer only retires its own fields once its room revision is covered', () => {
+  const mine={tab:'one', scope:'A', rev:4, note:true, pins:['p']};
+  const peer={tab:'two', scope:'B', rev:1, note:true, pins:['other']};
+  const drafts={plot:{note:'shared', pins:[{id:'p'}, {id:'other'}],
+    owners:{note:'two', p:'one', other:'two'}, staged:{one:mine, two:peer}}};
+  const original=structuredClone(drafts);
+  assert.equal(api.snowFinishTransfer(drafts, 'plot', 'one', 'A', 3), false);
+  assert.equal(api.snowFinishTransfer(drafts, 'plot', 'one', 'B', 4), false);
+  assert.equal(api.snowFinishTransfer(drafts, 'plot', 'two', 'A', 4), false);
+  assert.deepEqual(drafts, original);
+  assert.equal(api.snowFinishTransfer(drafts, 'plot', 'one', 'A', 5), true);
+  assert.deepEqual(drafts.plot, {note:'shared', pins:[{id:'other'}],
+    owners:{note:'two', other:'two'}, staged:{two:peer}});
 });
