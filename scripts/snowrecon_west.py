@@ -2,10 +2,15 @@
 
 Run with Python 3.11+, Shapely 2.1 and the model's dependencies. The second
 argument is executable model code, including its original relative data layout.
+Usage: snowrecon_west.py SCAN MODEL [GEOMETRY_CACHE]. The trusted scan scripts
+supply public service URLs. Only polygon rings are cached from GIS responses.
+Run after snowrecon_polygons.py to retain the verified legacy map bundle.
 """
 import json
 import os
 import re
+import runpy
+import requests
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -34,6 +39,8 @@ def select(scan, name, limit):
     candidates = read(scan / (name + "_candidates.geojson"))["features"]
     passed = sorted((f for f in candidates if f["properties"]["status"] == "pass"),
                     key=lambda f: f["properties"]["rank"])
+    if limit is None:
+        return passed
     required = set()
     for area in {f["properties"]["window"] for f in passed}:
         required.update([f["properties"]["rank"] for f in passed
@@ -70,7 +77,39 @@ def matched(model, listings):
     return result
 
 
-def neighbors(scan, area, plots):
+def small_lots(sources, area, pid, poly, cache):
+    # The three large-lot caches omit parcels below 40 acres. Request no
+    # attribute fields and retain only coordinates within each search window.
+    if area == "wallowa-mtns-north":
+        return []
+    key, where = {
+        "McCall": ("valley", "County='Valley' AND (ASR_ACRES<40 OR ASR_ACRES IS NULL)"),
+        "Ruby Mountains": ("elko", "County='Elko' AND (Acres<40 OR Acres IS NULL)"),
+        "Baker / Elkhorns": ("baker", "(ACRES<40 OR ACRES IS NULL) AND (MapAcres<40 OR MapAcres IS NULL)"),
+    }[AREAS[area]]
+    x, y, east, north = poly.bounds
+    bbox = (x-.018, y-.012, east+.018, north+.012)
+    envelope = ",".join(str(round(v, 6)) for v in bbox)
+    path = cache / f"{pid}-{envelope}.json" if cache else None
+    if path and path.exists():
+        rings = read(path)
+    else:
+        params = dict(where=where, geometry=envelope, geometryType="esriGeometryEnvelope",
+                      inSR=4326, outSR=4326, spatialRel="esriSpatialRelIntersects",
+                      returnGeometry="true", f="json")
+        response = requests.get(sources[key]["url"] + "/query", params=params, timeout=45)
+        response.raise_for_status()
+        data = response.json()
+        if data.get("exceededTransferLimit") or "features" not in data:
+            raise ValueError(f"incomplete parcel query for {pid}")
+        rings = [ring for ft in data["features"] if ft.get("geometry")
+                 for ring in ft["geometry"]["rings"]]
+        if path:
+            path.write_text(json.dumps(rings))
+    return [sh.LineString(ring) for ring in rings]
+
+
+def neighbors(scan, area, plots, sources, cache, stage):
     # Clip boundaries, not polygons, to avoid drawing the buffer edge.
     zone = 32611
     forward = Transformer.from_crs(4326, zone, always_xy=True).transform
@@ -81,17 +120,27 @@ def neighbors(scan, area, plots):
     tree = sh.STRtree(edges)
     for pid, poly in plots:
         window = sh.transform(poly, forward, interleaved=False).buffer(1300)
-        lines = sh.union_all(sh.intersection(edges[tree.query(window)], window))
+        nearby = list(edges[tree.query(window)])
+        extra = small_lots(sources, area, pid, poly, cache)
+        if extra:
+            nearby.extend(sh.transform(extra, forward, interleaved=False))
+        lines = sh.union_all(sh.intersection(nearby, window))
         lines = sh.transform(lines.simplify(0.6), inverse, interleaved=False)
         parts = [g for g in sh.get_parts(lines) if g.geom_type == "LineString"]
         if not parts:
             raise ValueError(f"missing linework for {pid}")
         ft = polygons.feature(mapping(sh.MultiLineString(parts)), {"forest": False})
-        path = DOCS / "snowrecon_neighbors" / (pid + ".geojson")
+        path = stage / "snowrecon_neighbors" / (pid + ".geojson")
         path.write_text(json.dumps(dict(type="FeatureCollection", features=[ft]), separators=(",", ":")))
 
 
-def build(scan, model):
+def build(scan, model, cache=None):
+    path = DOCS / "snowrecon_plots.geojson"
+    if not path.exists() or not (DOCS / "snowrecon_parcels.geojson").exists():
+        raise SystemExit("Build the verified legacy bundle with snowrecon_polygons.py first")
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+    sources = runpy.run_path(str(scan / "scripts/common.py"))["SOURCES"]
     listings = polygons.listings()
     matches = matched(model, listings)
     rows, plots, areas = [], [], defaultdict(list)
@@ -104,7 +153,7 @@ def build(scan, model):
     with TemporaryDirectory() as tmp:
         storms.C = Path(tmp)
         for name, prefix, limit in [("eastern_oregon_idaho", "ORID", 40),
-                                    ("ruby_mountains_nv", "RUBY", 18)]:
+                                    ("ruby_mountains_nv", "RUBY", None)]:
             for ft in select(scan, name, limit):
                 p = ft["properties"]
                 pid = f'{prefix}-{p["rank"]:03}'
@@ -122,26 +171,56 @@ def build(scan, model):
                 # Apply v2 points to scan passes. No unverified federal bonus.
                 # The scan's north-to-east pod area proxies for north core.
                 core = p["pod_ha"] * p["pod_n_to_e_share"]
-                pts = score.points(t, p["road_dist_m"], score.capacity(t, z), 0, core, z["mean_days"])
-                values = metrics(t, round(max(0, sum(pts.values())), 2), z["mean_days"], p["track_tag"])
+                # Apply the model's terrain gates, including the regional
+                # floor where one is defined (Idaho, but not Oregon or Nevada).
+                floor = score.cfg["floor_m"].get(p["state"])
+                eligible = (t.get("coverage", 0) >= 0.9
+                            and (floor is None or t["base_m"] >= floor)
+                            and t.get("route_drop_m", 0) >= score.cfg["drop_m"]
+                            and t.get("connected_ac", 0) >= score.cfg["connected_ac"])
+                estimate = None
+                if eligible:
+                    pts = score.points(t, p["road_dist_m"], score.capacity(t, z), 0, core, z["mean_days"])
+                    estimate = round(max(0, sum(pts.values())), 2)
+                values = metrics(t, estimate, z["mean_days"], p["track_tag"])
                 row = dict(snowrecon_id=pid, deck=prefix.lower(), deck_rank=p["rank"],
                            lat=p["lat"], lon=p["lon"], m2=round(p["area_ha"] * 10000),
                            area=AREAS[p["window"]], scan=p["score_100"],
                            scan_drop=p["run_drop_m"], scan_return=p["pct_15_25"],
                            scan_lift=p["tbar_candidate"], refill=p["snotel_median_refill_interval_days"],
                            **values)
+                rounded = shape(polygons.clean_geom(mapping(poly)))
+                if rounded.is_valid:
+                    poly = rounded
                 polygons.validate_scan(pid, poly, row)
                 rows.append(row)
                 areas[p["window"]].append((pid, poly))
                 plots.append(dict(type="Feature", properties=dict(id=pid, label=pid, deck=row["deck"]),
                                   geometry=mapping(poly)))
-    for area, group in areas.items():
-        neighbors(scan, area, group)
-    path = DOCS / "snowrecon_plots.geojson"
+    if set(areas) != set(AREAS) or any(len(group) < 3 for group in areas.values()):
+        raise ValueError("incomplete western scan")
     old = [f for f in read(path)["features"] if f["properties"]["deck"] not in ("orid", "ruby")]
-    path.write_text(json.dumps(dict(type="FeatureCollection", features=old + plots), separators=(",", ":")))
-    (DOCS / "snowrecon_v2.json").write_text(json.dumps(dict(rows=rows, matches=matches),
-                                                       indent=2, allow_nan=False) + "\n")
+    # Finish all model, geometry and network work before replacing any file.
+    with TemporaryDirectory(dir=DOCS) as tmp:
+        stage = Path(tmp)
+        folder = stage / "snowrecon_neighbors"
+        folder.mkdir()
+        for area, group in areas.items():
+            neighbors(scan, area, group, sources, cache, stage)
+        (stage / path.name).write_text(json.dumps(dict(type="FeatureCollection", features=old + plots),
+                                                 separators=(",", ":"), allow_nan=False))
+        metrics_path = stage / "snowrecon_v2.json"
+        metrics_path.write_text(json.dumps(dict(rows=rows, matches=matches), indent=2, allow_nan=False) + "\n")
+        dest = DOCS / folder.name
+        dest.mkdir(exist_ok=True)
+        current = {f.name for f in folder.iterdir()}
+        for name in current:
+            (folder / name).replace(dest / name)
+        (stage / path.name).replace(path)
+        metrics_path.replace(DOCS / metrics_path.name)
+        for f in dest.iterdir():
+            if re.fullmatch(r"(ORID|RUBY)-[0-9]+[.]geojson", f.name) and f.name not in current:
+                f.unlink()
 
 
 if __name__ == "__main__":

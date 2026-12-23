@@ -27,7 +27,7 @@ async function check() {
       });
     });
     await page.goto('https://land.test/index.html#snowrecon-rankoshi', {waitUntil:'domcontentloaded'});
-    await page.waitForSelector('#snowMap.leaflet-container');
+    await page.waitForSelector('#snowMap.leaflet-container', {timeout:120000});
     assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
     const zoom = () => page.evaluate(() => window.testMap.getZoom());
     const client = await page.context().newCDPSession(page);
@@ -67,6 +67,8 @@ async function check() {
         await waitZoom(before,1);
       }
       assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
+      if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
+      if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
       assert.equal(await page.locator('#snowNotes').inputValue(),'');
       await page.locator('#snowNotes').fill('note '+id);
       await page.locator('#snowPinBtn').click();

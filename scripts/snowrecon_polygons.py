@@ -107,8 +107,7 @@ def scan_rankoshi(path, plots, parcels):
         elif kind == "parcel":
             cand = props.get("candidate") or ""
             chiban = props.get("chiban") or ""
-            oaza = props.get("oaza") or ""
-            label = " ".join(x for x in (cand, oaza, chiban) if x).strip() or cand or "parcel"
+            label = " ".join(x for x in (cand, chiban) if x).strip() or cand or "parcel"
             add_parcel(parcels, ft.get("geometry"), {
                 "id": cand, "label": label, "kind": "parcel", "chiban": chiban,
             })
@@ -139,8 +138,7 @@ def scan_multiparcel(path, plots, parcels):
         elif kind == "parcel":
             assembly = props.get("assembly") or ""
             chiban = props.get("chiban") or ""
-            oaza = props.get("oaza") or ""
-            label = " ".join(x for x in (assembly, oaza, chiban) if x).strip() or assembly or "parcel"
+            label = " ".join(x for x in (assembly, chiban) if x).strip() or assembly or "parcel"
             add_parcel(parcels, ft.get("geometry"), {
                 "id": assembly, "label": label, "kind": "parcel", "chiban": chiban,
             })
