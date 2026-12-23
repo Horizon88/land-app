@@ -61,7 +61,10 @@ def robots_fetcher(deadline=None):
         from .pacific_tax_haven import Fetcher
     else:
         from pacific_tax_haven import Fetcher
-    return Fetcher(deadline=deadline)
+    client = Fetcher(deadline=deadline)
+    # Ignore netrc credentials and environment proxies, including for robots.txt.
+    client.s.trust_env = False
+    return client
 
 
 def _curl(url: str, timeout: int = 18, proxy: str | None = None) -> tuple[int, str]:

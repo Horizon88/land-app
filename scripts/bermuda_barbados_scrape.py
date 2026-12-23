@@ -96,7 +96,9 @@ DETERMINER = rf"(?:this |the (?!(?:{QUALIFIER}){{0,7}}{OTHER_UNIT} ))"
 PLACE_WORD = rf"(?!(?:{PROPERTY}|is|was|has|and|but|which|that|sold|available)\b)(?:St\.|[\w'’]+)"
 LOCATION = rf"(?:,?(?: (?:located|situated))? (?:in|at|on|near) {PLACE_WORD}(?: {PLACE_WORD}){{0,5}},?)?"
 SUBJECT = rf"\b{DETERMINER}(?:{QUALIFIER}){{0,8}}{PROPERTY}{LOCATION}"
-RENTAL = r"(?:for|to) (?:(?:long|short) term )?(?:rent(?:al)?|lease)"
+RENTAL_TERM = r"(?:(?:long|short) term )?"
+RENTAL = rf"(?:for|to) {RENTAL_TERM}(?:rent(?:al)?|lease)"
+RENTAL_NOUN = rf"(?:a )?{RENTAL_TERM}rental"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
 STATUS_LABEL = r"(?:(?:property|listing|sale) )?status(?:\s*:\s*|\s+)"
 MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
@@ -116,7 +118,7 @@ UNAVAILABLE = re.compile(
     rf"(?:{SUBJECT} (?:is |has been )?|\bthis is |"
     rf"(?:^|[.!?]\s+)(?:{STATUS_LABEL}|{PROPERTY} (?={STATUS_MODIFIER}sold\b))?){STATUS_MODIFIER}"
     rf"(?:(?:(?:available|offered|listed) )?(?:only|exclusively) (?:available )?{RENTAL}|"
-    rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|(?:a )?rental)(?: only|[,;: ]+not (?:for )?sale)|"
+    rf"(?:(?:being )?(?:available|[a-z]+ed) )?(?:{RENTAL}|{RENTAL_NOUN})(?: only|[,;: ]+not (?:for )?sale)|"
     r"""(?:listed|marked|shown|advertised|recorded)(?: as)? ["'“‘]?sold|"""
     rf"sold(?=[.!?,;:]|$|\s*\(\s*(?:stc|subject to contract)\s*\)|"
     rf" (?:subject to contract|stc|out|as of|to|pending completion|"
@@ -185,7 +187,7 @@ FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
     rf"(?:\b(?:buy(?:s|ing)?|purchase[sd]?|purchasing|selling|offering|sale of|for sale:?|listing offers|"
     rf"(?:listing|offer|sale) (?:(?:is )?for|represents))|"
-    rf"(?:{PRICE_CUE}|{MONEY}) (?:for|represents)) (?:only )?"
+    rf"(?:{PRICE_CUE}|{MONEY}) (?:for|represents|covers)) (?:only )?"
     rf"(?:(?:a (?:single )?)?{SHARE}\b|{SHARE_COUNT} {SHARE}s?\b|{SHARE}s (?:in|of) )|"
     rf"{SHARE_SUBJECT}(?: {SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
@@ -286,11 +288,12 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
 # broader match to check an existing area, never to infer a missing one.
 QUALIFIED_PARCEL = rf"({MEASUREMENT}) {LOT_MODIFIERS}{PARCEL}\b"
 ON_PARCEL = r"(?:(?:is )?(?:set |located |situated |built |sitting )?|sits )on"
-# In "for sale: a 200 m² villa on a 1-acre lot", only the latter
-# measurement describes the parcel. A bare offered size still needs checking.
+# Keep the building size separate from either "on a 1-acre lot" or "on a lot of 1 acre".
 OFFERED_BUILDING = re.compile(
-    rf"{APPROX}{NUMBER}\s*-?\s*{SQUARE_UNITS} (?:{QUALIFIER}){{0,4}}{BUILDING}\b"
-    rf"(?! {LOT_SUBJECT}\b)(?: {ON_PARCEL} (?:an? |the )?{LOT_MODIFIERS}{QUALIFIED_PARCEL})?", re.I)
+    rf"{APPROX}{NUMBER}\s*-?\s*{SQUARE_UNITS} (?:{QUALIFIER}){{0,4}}{BUILDING}\b(?! {LOT_SUBJECT}\b)", re.I)
+BUILDING_ON = rf" {ON_PARCEL} (?:an? |the )?{LOT_MODIFIERS}"
+BUILDING_ON_SIZE = re.compile(rf"{BUILDING_ON}{QUALIFIED_PARCEL}", re.I)
+BUILDING_ON_LOT = re.compile(rf"{BUILDING_ON}{LOT_SUBJECT} of ({MEASUREMENT})", re.I)
 THIS_PARCEL = re.compile(
     rf"(?:(?:^|[.!?]\s+)(?:an? |the )?|\b(?:this (?:is )?|"
     rf"(?:this|the) {HOME} (?:is|{ON_PARCEL}) )(?:an? )?)"
@@ -347,7 +350,8 @@ def lot_agrees(lot, desc, *, headline=False):
         start = offer.start(1) if offer[1] else offer.start(2)
         building = OFFERED_BUILDING.match(desc, start)
         if building:
-            if building[1] and not agrees(building):
+            parcel = BUILDING_ON_SIZE.match(desc, building.end()) or BUILDING_ON_LOT.match(desc, building.end())
+            if parcel and not agrees(parcel):
                 return False
             continue
         if not agrees(CLAIM_VALUE.match(desc, start)):
@@ -475,7 +479,7 @@ STATUS_CLASS = re.compile(r"(?:^|[-_])(?:badge|label|ribbon|status|sold)(?:[-_]|
 STATUS_FIELD = re.compile(r"(?:^|[-_])status(?:[-_]|$)", re.I)
 RENTAL_BADGE = re.compile(
     rf"(?:{STATUS_LABEL})?{STATUS_MODIFIER}(?:(?:available|offered|listed) )?"
-    rf"(?:{RENTAL}|rental|rented|leased)(?: only)?[.!]?", re.I)
+    rf"(?:{RENTAL}|{RENTAL_NOUN}|rented|leased)(?: only)?[.!]?", re.I)
 
 
 def description(node):

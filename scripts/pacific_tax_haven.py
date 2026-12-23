@@ -373,7 +373,7 @@ SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
 CONTACT_ROLE = r"contact(?:[ -]persons?)?"
 CO_ROLE = rf"(?:agent|broker|seller|{CONTACT_ROLE})"
-OWNER_ROLE = (r"(?:registered )?(?:property |(?:home|land)[ -]?)?owner(?:s|\(s\))?(?:['’]s?)?"
+OWNER_ROLE = (r"(?:registered )?(?:property |(?:home|land)[ -]?)?(?:owner|proprietor)(?:s|\(s\))?(?:['’]s?)?"
               rf"(?:\s*(?:/|&|and\b)\s*{CO_ROLE})?")
 OWNER_FIELD = rf"{OWNER_ROLE}(?: {CONTACT_ROLE})?(?:(?: full)? names?| details)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
@@ -777,7 +777,7 @@ VERIFICATION = (
     r"(?:complete|solve|pass)\s+(?:(?:the|a|this)\s+)?(?:re|h)?captcha|"
     r"(?:checking|verifying)\s+your\s+browser)\b")
 CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
-                             rf"\bsecurity\s+check\b|{VERIFICATION}", re.I)
+                             rf"\b403\s+forbidden\b|\bsecurity\s+check\b|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
 # Keep the leading boundary for unquoted IDs.

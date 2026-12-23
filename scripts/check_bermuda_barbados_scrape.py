@@ -422,6 +422,8 @@ class Parse(unittest.TestCase):
 
     def test_price_for_an_individual_share(self):
         for desc in ("Purchase one share in this villa.", "The asking price buys one share in the villa.",
+                     "The asking price covers only one share in this villa.",
+                     "The price of $680,000 covers two equal ownership shares.",
                      "The asking price represents one share in the villa.",
                      "The asking price of $680,000 represents one share in the villa.",
                      "The quoted price of USD 680,000 represents a single ownership share.",
@@ -456,6 +458,7 @@ class Parse(unittest.TestCase):
                      "Each of the villas shares a pool.", "This villa shares 2 pools with other guests.",
                      "This villa shares costs with its neighbour.",
                      "The price of $680,000 represents excellent value. The villa shares a pool.",
+                     "The price covers the villa and its share of the shared driveway.",
                      "The purchase price is payable in four equal instalments."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
@@ -1113,6 +1116,8 @@ class Parse(unittest.TestCase):
     def test_offered_building_size_is_independent_of_the_lot(self):
         fields = {"living-area": "200 m²", "land-area": "4 acres"}
         for desc in ("For sale: a beautiful 200 m² villa.", "This 200 m² villa is for sale.",
+                     "For sale: a beautiful 200 m² villa on a lot of 4 acres.",
+                     "For sale: a 200 m² villa beside a lot of 1 acre.",
                      "For sale: a 200 m² villa set on a 4-acre lot.",
                      "For sale: a 200 m² villa beside a 1-acre lot.",
                      "For sale: a 200 m² villa set on a hill overlooking a 1-acre lot.",
@@ -1121,6 +1126,8 @@ class Parse(unittest.TestCase):
                 row = bb(desc=desc, **fields)
                 self.assertEqual((row["m2"], row.get("plot_m2"), row.get("ac")), (200, 16187, 4))
         for desc in ("For sale: a beautiful 200 m² lot.", "For sale: a 200 m² villa on a 1-acre lot.",
+                     "For sale: a beautiful 200 m² villa on a lot of 1 acre.",
+                     "Offering a 200 m² home situated on a residential parcel of one acre.",
                      "For sale: a beautiful 200 m² villa set on a 1-acre lot.",
                      "Offering a 200 m² home situated on a 1-acre residential parcel.",
                      "This villa is set on a 1-acre plot.",
@@ -1397,6 +1404,7 @@ class Parse(unittest.TestCase):
 
     def test_rental_only_and_sold_announcements_override_sale_flags(self):
         for desc in ("This villa is for rent only.", "This villa is available for rent, not for sale.",
+                     "Long-term rental only.", "This villa is a short term rental only.",
                      "This villa is only available for rent.", "This property is available only for lease.",
                      "Only for rent.", "Status: <strong>SOLD</strong>.", "<b>Sale completed</b>.",
                      "<strong>Status:</strong><em>SOLD</em>!", "Status: <b>Sold </b>.",
@@ -1407,6 +1415,7 @@ class Parse(unittest.TestCase):
                 self.assertIsNone(bb(desc=desc, **{"living-area": "200 m²"}))
                 self.assertIsNone(bm(kind="House", desc=desc, **{"Living Area": "200 m²"}))
         for desc in ("This villa is sold unfurnished.", "This villa is for sale with rental income.",
+                     "This villa is for sale with long-term rental income.",
                      "The guest suite is available for rent.", "This villa is not available for rent.",
                      "This villa is available for rent or sale.", "The neighbouring villa is for rent only."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
@@ -1552,6 +1561,8 @@ class Crawl(unittest.TestCase):
 
     def test_web_permission_refusal_stops_host_before_retry(self):
         for page in (b"<main><h1>Forbidden</h1><p>You don't have permission to access this resource.</p></main>",
+                     b"<html><title>403 Forbidden</title><h1>403 Forbidden</h1></html>",
+                     b"<title>403 Forbidden</title>",
                      b"<p>You do not have permission to access the requested <b>web page</b>.</p>",
                      b"<p>You don&rsquo;t have permission to access this website.</p>"):
             for status in (200, 503):
@@ -2166,6 +2177,25 @@ class Crawl(unittest.TestCase):
                 self.assertNotIn("EXAMPLE_ONLY", output.getvalue())
                 self.assertIn(type(failure).__name__, output.getvalue())
 
+    def test_public_requests_ignore_netrc_and_environment_proxies(self):
+        def response(body):
+            r = requests.Response()
+            r.status_code, r.raw = 200, io.BytesIO(body)
+            return r
+
+        with patch.dict(os.environ, {"HTTPS_PROXY": "http://proxy.invalid"}, clear=True), \
+                patch("requests.sessions.get_netrc_auth", return_value=("example", "unused")):
+            client = b.robots_fetcher()
+            replies = [response(b"User-agent: *\nAllow: /\n"), response(b"listing")]
+            with client.s, patch.object(client, "_wait"), patch.object(client.s, "send", side_effect=replies) as send:
+                self.assertEqual(client.get_bytes(BB), b"listing")
+            self.assertEqual([call.args[0].url for call in send.call_args_list], [b.BB + "/robots.txt", BB])
+            for call in send.call_args_list:
+                with self.subTest(url=call.args[0].url, setting="auth"):
+                    self.assertNotIn("Authorization", call.args[0].headers)
+                with self.subTest(url=call.args[0].url, setting="proxy"):
+                    self.assertFalse(call.kwargs["proxies"])
+
     def test_direct_client_honours_robots_and_stops_on_block(self):
         def response(status, body):
             r = requests.Response()
@@ -2343,6 +2373,24 @@ time.sleep(1.2)
             snapshot["owner_tier2"] = ["Bermuda"]
             path.write_text(json.dumps(snapshot))
             self.assertEqual(store.tiers()("Bermuda"), 2)
+
+    def test_registered_proprietor_removed_on_insert_and_legacy_refresh(self):
+        label = "Registered proprietor: Example Person"
+        desc = f"Views. {label}. Sunny deck."
+        fields = {"living-area": "200 m²", "land-area": "4 acres"}
+        page = bb_page(desc=desc, **fields).replace(">Bay<", f">{label}<")
+        row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+        with tempfile.TemporaryDirectory() as folder, patch("subprocess.run"):
+            store = shards.Store(Path(folder))
+            store.save([])
+            self.assertEqual(b.upsert(store.legacy, [row]), (1, 0))
+            inserted, = store.load()
+            with self.subTest(stage="insert"):
+                self.assertEqual((inserted["name"], inserted["desc"]), ("Villa", "Views. Sunny deck."))
+            store.save([dict(inserted, name=label, desc=desc)])
+            self.assertEqual(b.upsert(store.legacy, [bb(desc="", **fields)]), (0, 1))
+            refreshed, = store.load()
+            self.assertEqual((refreshed["name"], refreshed["desc"]), ("Bay", "Views. Sunny deck."))
 
     def test_cleaner_shards_and_codes(self):
         root = Path(__file__).resolve().parents[1]
