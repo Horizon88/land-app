@@ -1474,7 +1474,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function archSyncRemove(u){ editBook('archives', archRef, u, null); }
   // Plot Swipe notes and photo pins ride the same room, keyed by the plot URL.
-  let snowNoteRef = null, snowNoteGen = 0, snowNoteRoom = '';
+  let snowNoteRef = null, snowNoteGen = 0, snowNoteRoom = '', snowSyncApp = null;
   let snowNotePending = {}, snowNoteSyncError = '', snowPinEdit = null;
   let snowPinMode=false, snowPinFocus=null, snowPinDraft=null;
   let snowBaseCache=null;
@@ -4025,6 +4025,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if (ref) ref.off();
     }
     syncRef = archRef = pickRef = null;
+    snowSyncApp = null;
     if(typeof snowNoteRef!=='undefined') snowNoteRef = null;
     switchBooks('');
     if (window.SnowReconMap) SnowReconMap.disconnectSync();
@@ -4067,6 +4068,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }
       const app = firebase.apps.find(a => a.options.databaseURL === url)
         || firebase.initializeApp(cfgObj, 'land-sync-' + firebase.apps.length);
+      snowSyncApp = app;
       const db = app.database();
       const ref = key => db.ref('rooms/'+room+'/'+key);
       const deals = ref('deals');
@@ -4158,7 +4160,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         }).catch(()=>{
           if(!active()) return;
           snowNoteRef=null; snowNotesReady=false; snowNotesConnecting=false;
-          setSyncStatus('Plot notes could not be read. Note writes are paused. Disconnect to stop sync.','#ff8080');
+          setSyncStatus('Connected to room “'+room+'”. Plot notes could not be read. Note writes are paused. Disconnect to stop sync.','#ff8080');
         });
         }
         if(window.SnowReconMap){
@@ -4202,13 +4204,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     setSyncStatus('Disconnected — this device is local-only again.','var(--txt-dim)');
   }
   document.getElementById('syncChip').onclick=()=>{
-    const liveApp=syncRef && typeof firebase!=='undefined' && firebase.apps && firebase.apps.length ? firebase.apps[0] : null;
-    const liveCfg=liveApp ? liveApp.options : null;
+    const liveCfg=syncRef && snowSyncApp ? snowSyncApp.options : null;
     document.getElementById('syncConfig').value = liveCfg ? JSON.stringify(liveCfg) : (localStorage.getItem('fb_config')||'');
-    document.getElementById('syncRoom').value = snowNoteRoom || localStorage.getItem('fb_room')||'';
+    document.getElementById('syncRoom').value = (syncRef && snowNoteRoom) || localStorage.getItem('fb_room')||'';
     document.getElementById('syncPartner').value = approverB();
     if(typeof firebase==='undefined') setSyncStatus('Note: Firebase didn’t load in this browser — sync can’t run here.','#ffb86c');
-    else if(syncRef && !snowNotesReady) setSyncStatus('Plot notes could not be read. Note writes are paused. Disconnect to stop sync.','#ff8080');
+    else if(syncRef && !snowNotesReady) setSyncStatus('Connected to room “'+(snowNoteRoom||'')+'”. Plot notes could not be read. Note writes are paused. Disconnect to stop sync.','#ff8080');
     else if(syncRef) showBookStatus();
     else if(window.SnowReconMap && SnowReconMap.getSyncError()) setSyncStatus(SnowReconMap.getSyncError(),'#ff8080');
     else setSyncStatus('','');
@@ -5977,14 +5978,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const drafts=snowLocalDrafts(), tab=snowTabId(), scope=snowScopeNow();
     Object.keys(snowNotes).forEach(id=>{
       const live=snowNotes[id], raw=drafts[id];
-      if(!live || !raw) return;
-      if((live.ts||0)>=(raw.ts||0)){
-        drafts[id]=Object.assign({}, raw, {note:live.deleted?'':(live.note||''), pins:live.deleted?[]:(live.pins||[]), ts:live.ts||raw.ts, deleted:!!live.deleted});
+      if(!live) return;
+      // A newer draft from another tab stays. Only this editor's revision can replace it.
+      if(raw && (raw.ts||0)>(live.ts||0)) return;
+      const owners=Object.assign({}, raw && raw.owners);
+      if(!live.deleted){
+        if(live.note && !owners.note) owners.note=tab;
+        (live.pins||[]).forEach(pin=>{ if(pin && pin.id && !owners[pin.id]) owners[pin.id]=tab; });
       }
-    });
-    Object.keys(snowNotes).forEach(id=>{
-      const live=snowNotes[id];
-      if(live && live.deleted && drafts[id]) drafts[id]=Object.assign({}, drafts[id], {note:'', pins:[], deleted:true, ts:live.ts||drafts[id].ts});
+      drafts[id]=Object.assign({}, raw||{}, {note:live.deleted?'':(live.note||''), pins:live.deleted?[]:(live.pins||[]), ts:live.ts||(raw&&raw.ts)||0, deleted:!!live.deleted, owners, tab});
     });
     const transfers={};
     for(const [id, raw] of Object.entries(drafts)){
@@ -6004,7 +6006,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       transfers[id]=diff;
       raw.staged={...parts, [tab]:{scope, tab, rev:diff.rev, note:!!note, pins:pins.map(p=>p.id)}};
     }
-    if(!Object.keys(transfers).length) return true;
+    const keptPeer=snowLocalDrafts();
+    Object.keys(keptPeer).forEach(id=>{
+      if((keptPeer[id].ts||0)>((drafts[id]&&drafts[id].ts)||0)) drafts[id]=keptPeer[id];
+    });
+    if(!Object.keys(transfers).length){
+      // A clear that never reached disk must be stored before Sync reports success.
+      const dirty=Object.keys(snowNotes).some(id=>{
+        const live=snowNotes[id], raw=keptPeer[id];
+        return live && live.deleted && raw && (raw.note || (raw.pins||[]).length);
+      });
+      if(!dirty) return true;
+      try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); return true; }
+      catch(e){ return false; }
+    }
     // Bind the fields before publishing the queue. A failed cleanup must never
     // leave an unbound copy that a later room can adopt.
     const bound=JSON.stringify(drafts);
