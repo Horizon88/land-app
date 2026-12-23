@@ -11,7 +11,7 @@ import argparse
 import datetime
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 
 import requests
@@ -59,7 +59,7 @@ TYPES = {"Land": "land", "House": "house", "Townhouse": "house", "Villa": "villa
          "Condo": "apartment", "Apartment": "apartment", "Condo/Apartment": "apartment"}
 SALE_LISTING = r"(?:(?:being )?(?:listed|offered|advertised|put up) |up )?for sale"
 PRICE_RESTRICTION = r"(?:POA|POR|price on (?:request|application))"
-LABELLED_PRICE = (rf"(?:(?:asking|sale|listing) )?price\s*:\s*"
+LABELLED_PRICE = (rf"(?:the )?(?:(?:asking|sale|listing) )?price(?:\s*:\s*| is )"
                   rf"(?:{PRICE_RESTRICTION}|on (?:request|application))")
 EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|in contract|reserved|pending|"
                      r"sale (?:agreed|completed|cancelled|canceled)|"
@@ -84,8 +84,9 @@ HOME = r"(?:house|home|villa|townhouse|condo(?:minium)?|apartment|unit|residence
 # Status text has hyphens folded to spaces. Allow bedroom/bathroom lists,
 # but stop at a new subject, predicate or reference to another property.
 PROPERTY = rf"(?:{HOME}|{LOT_SUBJECT}|listing)"
-QUALIFIER = (rf"(?!(?:{PROPERTY}|neighbou?ring|adjacent|adjoining|nearby|next|other|another|"
-             r"across|beside|overlooks|near|of|and|with|in|on|the|an?|is|was|has)\b)\w+,? ")
+OTHER_PARCEL = r"(?:neighbou?ring|adjacent|adjoining|nearby)"
+QUALIFIER = (rf"(?!(?:{PROPERTY}|{OTHER_PARCEL}|next|other|another|"
+             r"across|beside|overlooks|near|of|and|with|in|on|the|an?|is|was|has)\b)\w+(?:-\w+)*,? ")
 # "This second villa" identifies the listing. "The first villa" and
 # "the show home" commonly identify a different unit in the development.
 ORDINAL = r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th))"
@@ -181,7 +182,8 @@ PRICED_SUBJECT = (r"(?:\s*:\s*| )(?:(?:is|are|will be) )?(?:priced\b|(?:offered|
 SHARE_SUBJECT = rf"\bshares?(?: (?:in|of) {SUBJECT_NOUN}{PROPERTY})?"
 FRACTIONAL_INTEREST = re.compile(
     rf"{TIMESHARE_OFFER}|"
-    rf"\b(?:selling|offering|sale of|for sale:?|listing offers|(?:listing|offer|sale|price) (?:is )?for) (?:only )?"
+    rf"\b(?:buy(?:s|ing)?|purchase[sd]?|purchasing|selling|offering|sale of|for sale:?|listing offers|"
+    rf"(?:listing|offer|sale|price) (?:is )?for) (?:only )?"
     rf"(?:(?:a (?:single )?)?{SHARE}\b|{SHARE_COUNT} {SHARE}s?\b|{SHARE}s (?:in|of) )|"
     rf"{SHARE_SUBJECT}(?: {SALE_TERMS}|{PRICED_SUBJECT})|"
     rf"\b(?:(?:{SHARE_COUNT}|each) of|(?:for sale|sold|offered|available) in) {SHARE_GROUP}|"
@@ -242,10 +244,13 @@ LOT_MEASURE = re.compile(
     rf"{LOT_SIZE}(?: of land)?(?=[.!?]|$)", re.I)
 # An explicit contradiction can occur in running prose. Keep the stricter
 # sentence boundaries above for inferring an otherwise missing size.
+# Allow descriptive words on either side of the size, but don't cross
+# another subject or a reference to a nearby parcel.
+LOT_MODIFIERS = rf"(?:(?=[a-z])(?!(?:each|per|park|borders?|within|to)\b){QUALIFIER}){{0,4}}?"
 OFFERED_AREA = re.compile(rf"(?:(?:\b(?:selling|offering|sale of|for sale:?) |"
                           rf"(?:{PRICE_CUE}|{MONEY}) for )"
-                          rf"(?:only )?(?:an? )?({MEASUREMENT})|"
-                          rf"\b({MEASUREMENT})(?: {PARCEL_NOUN}| (?:out )?{OF_SUBJECT}{LOT_SUBJECT}|"
+                          rf"(?:only )?(?:(?:(?:an?|the|this) |(?<=: )){LOT_MODIFIERS})?({MEASUREMENT})|"
+                          rf"\b({MEASUREMENT})(?: {LOT_MODIFIERS}{PARCEL_NOUN}| (?:out )?{OF_SUBJECT}{LOT_SUBJECT}|"
                           rf" (?:out )?of (?:the |this )?{MEASUREMENT})? (?={SALE_TERMS}))", re.I)
 # An advertised group of lots or a price for each cannot value the parent parcel.
 EACH_LOT_PRICE = re.compile(rf"\beach (?:{MEASUREMENT} )?{PARCEL_NOUN}{PRICED_SUBJECT}|"
@@ -277,11 +282,12 @@ LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offerin
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
 # A leading parcel can have descriptive copy after it. Only use this
 # broader match to check an existing area, never to infer a missing one.
+QUALIFIED_PARCEL = rf"({MEASUREMENT}) {LOT_MODIFIERS}{PARCEL}\b"
 THIS_PARCEL = re.compile(
     rf"(?:(?:^|[.!?]\s+)(?:an? |the )?|\b(?:this (?:is )?|"
     rf"(?:this|the) {HOME} (?:is |sits on |is (?:located |situated )?on ))(?:an? )?)"
-    rf"{SIZED_PARCEL}(?! (?:is )?(?:next door|nearby)\b)", re.I)
-TITLE_PARCEL = re.compile(rf"\b{SIZED_PARCEL}", re.I)
+    rf"{QUALIFIED_PARCEL}(?! (?:is )?(?:next door|nearby)\b)", re.I)
+TITLE_PARCEL = re.compile(rf"\b{QUALIFIED_PARCEL}", re.I)
 
 
 def normalize_square_units(raw):
@@ -328,10 +334,12 @@ def lot_agrees(lot, desc, *, headline=False):
         return not ALTERNATIVE_SIZE.match(desc, (equivalent or value).end())
 
     for offer in OFFERED_AREA.finditer(desc):
+        if offer[2] and re.search(rf"\b{OTHER_PARCEL} $", desc[:offer.start()], re.I):
+            continue
         if not agrees(CLAIM_VALUE.match(desc, offer.start(1) if offer[1] else offer.start(2))):
             return False
     for label in LOT_LABEL.finditer(desc):
-        if re.search(r"\b(?:adjoining|adjacent|nearby|neighbou?ring) $", desc[:label.start()], re.I):
+        if re.search(rf"\b{OTHER_PARCEL} $", desc[:label.start()], re.I):
             continue
         value = LABEL_VALUE.match(desc, label.end())
         if not agrees(value):
@@ -372,6 +380,13 @@ def size(raw, *, indoor=False):
     raw = normalize_square_units((raw or "").strip().rstrip(".,;:").rstrip())
     if (INDOOR_SIZE if indoor else SIZE).fullmatch(raw):
         return area_m2(raw)
+
+
+def measurement(values, *, indoor=False):
+    """Reserve None for absent fields. Invalid or conflicting sizes cannot waive floor checks."""
+    sizes = {size(value, indoor=indoor) for value in values if value}
+    if sizes:
+        return (sizes.pop() or 0) if len(sizes) == 1 else 0
 
 
 def available_status(key, value):
@@ -417,7 +432,7 @@ def contact_path(path):
     # A title-derived slug loses label punctuation. Screen the decoded words
     # and never rewrite the slug, which could point to a different property.
     words = re.sub(r"[-_]+", " ", DASHES.sub("-", unquote(path)))
-    return re.search(r"\b(?:owners?|owned by)\b", words, re.I) or CONTACT.search(words)
+    return re.search(r"\b(?:(?:home|land)?owners?|owned by)\b", words, re.I) or CONTACT.search(words)
 
 
 def public_listing(code, url):
@@ -443,6 +458,7 @@ def public_image(url):
 
 
 STATUS_CLASS = re.compile(r"(?:^|[-_])(?:badge|label|ribbon|status|sold)(?:[-_]|$)", re.I)
+STATUS_FIELD = re.compile(r"(?:^|[-_])status(?:[-_]|$)", re.I)
 
 
 def description(node):
@@ -504,13 +520,15 @@ def unavailable_badge(node):
     for badge in node.find_all(class_=STATUS_CLASS):
         if listing_container(badge) or badge.find_parent(listing_container) is not node:
             continue
-        if unavailable(text(badge)):
+        value = text(badge)
+        if unavailable(value) or (any(STATUS_FIELD.search(cls) for cls in badge.get("class", []))
+                                  and not for_sale(status=[value])):
             return True
     return False
 
 
 def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
-            headlines=(), lot=None, living=None, construction=None, floor_raw=None, unqualified=None):
+            headlines=(), lot=None, living=None, construction=None, floor=None, unqualified=None):
     tp = TYPES.get(kind)
     if (not ask or not ref or not tp or not parish or blurb(parish) != parish
             or not sale_title(title) or not public_listing(code, url)):
@@ -539,13 +557,14 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     south, north, west, east = BOX[code]
     if not (south <= lat <= north and west <= lon <= east):
         return None
-    # A trailing owner role can identify the prefix even if the suffix
-    # also looks private on its own ("Example Person — Owner of Bay Villa").
+    # An owner label can identify either side of the separator. Only recover
+    # a property title before such a label if a separate headline confirms it.
     name = blurb(title, 140)
     if not name:
         parts = re.split(r"\s+[-–—|]\s+", title, maxsplit=1)
         if len(parts) == 2 and not TRAILING_OWNER.match(parts[1]) and not blurb(parts[1]):
-            name = blurb(parts[0], 140)
+            if parts[0] in headlines or not re.match(rf"(?:the )?{OWNER_FIELD}\b", parts[1], re.I):
+                name = blurb(parts[0], 140)
     row = dict(cf=COUNTRIES[code], rg=parish[:40], a=parish[:40], tp=tp, t=tp, u=url,
                name=name or kind, desc=blurb(desc), lat=round(lat, 5), lon=round(lon, 5), loc_approx=True,
                r=50, rb=RB[code], source=SOURCES[code], source_id=ref, perks=[], **ask,
@@ -562,7 +581,6 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     else:
         # Ranking falls back to m2 for homes. Neither a gross floor area
         # nor an unspecified property size establishes usable living space.
-        floor = size(floor_raw, indoor=True)
         for key, value in (("construction_m2", construction), ("floor_m2", floor),
                            ("property_m2", unqualified)):
             if value and 1 <= value < 100_000:
@@ -570,7 +588,7 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
         # Screen out placeholders and unit mistakes while keeping the home.
         # Only a missing floor can waive the check. Allow for rounding across units.
         if (living and max(15, 8 * (row["beds"] or 0)) <= living <= 5_000
-                and (not floor_raw or living <= row.get("floor_m2", 0) * 1.05)):
+                and (floor is None or living <= row.get("floor_m2", 0) * 1.05)):
             row.update(living_m2=living, m2=living)
     return row
 
@@ -579,14 +597,14 @@ def bermuda(soup, url, card):
     if any(unavailable_badge(block) for block in soup.select(".block.detail")):
         return None
     attrs = {}
-    lot_sizes = set()
+    measurements = defaultdict(list)
     for label in soup.select(".block.detail .attribute .data-label"):
         key = text(label).rstrip(":").strip()
         value = text(label.find_parent(class_="row").select_one(".data-data"))
         if key.lower().endswith(("status", "availability")) and value and not available_status(key, value):
             return None
-        if key.lower() in ("lot size", "land area") and value:
-            lot_sizes.add(size(value))
+        if key.lower().endswith((" area", " size")):
+            measurements[key.lower()].append(value)
         attrs[key] = value
     kind = attrs.get("Type")
     parish, _, country = attrs.get("Location", "").rpartition(", ")
@@ -601,15 +619,16 @@ def bermuda(soup, url, card):
     desc = description(soup.select_one(".block.detail .description"))
     marker = soup.select_one("#map-display")
     pin = (marker.get("data-lat"), marker.get("data-lng")) if marker else None
-    # Keep None for unparsed fields. Only absent measurements allow inference.
-    lot = next(iter(lot_sizes)) if len(lot_sizes) == 1 else None
-    if not lot_sizes and kind in ("Land", "House", "Villa"):
+    lot = measurement(measurements["lot size"] + measurements["land area"])
+    if lot is None and kind in ("Land", "House", "Villa"):
         lot = described_lot(desc)
     image = soup.select_one('meta[property="og:image"]')
     return listing("bm", url, ref["value"], title, kind, parish, pin, ask, attrs.get("Bedrooms", ""),
                    image.get("content", "") if image else "", desc, headlines=(text(card.h4), heading), lot=lot,
-                   living=size(attrs.get("Living Area"), indoor=True), construction=size(attrs.get("Construction Area")),
-                   floor_raw=attrs.get("Floor Area"), unqualified=size(attrs.get("Property Size")))
+                   living=measurement(measurements["living area"], indoor=True),
+                   construction=measurement(measurements["construction area"]),
+                   floor=measurement(measurements["floor area"], indoor=True),
+                   unqualified=measurement(measurements["property size"]))
 
 
 def barbados(soup, url, card):
@@ -620,8 +639,17 @@ def barbados(soup, url, card):
     if not node or not canonical or unquote(canonical["href"]) != unquote(url) or not ref or unavailable_badge(node):
         return None
 
+    # Remove related listings before reading any field, including nested
+    # markup inside the description or price itself.
+    for related in node.select(".node-property-for-sale"):
+        related.extract()
+
+    def fields(name):
+        return [text(item) for item in node.select(".field-name-field-" + name + " .field-item")]
+
     def field(name):
-        return text(node.select_one(".field-name-field-" + name + " .field-item"))
+        values = set(fields(name))
+        return values.pop() if len(values) == 1 else ""
 
     if (field("property-status") != "live" or text(node.select_one(".field-name-listing-type-ds-")) != "sale"
             or node.select_one(".field-name-old-listing-ds-")):
@@ -636,10 +664,11 @@ def barbados(soup, url, card):
     return listing("bb", url, ref[1], title, field("property-type"),
                    parish, geo["content"].split(","), ask, field("bedrooms"),
                    image.get("content", "") if image else "", description(node.select_one(".field-name-body")),
-                   headlines=(text(card.h5),), lot=size(field("land-area")),
-                   living=size(field("living-area"), indoor=True),
-                   construction=size(field("construction-area")), floor_raw=field("floor-area"),
-                   unqualified=size(field("property-size")))
+                   headlines=(text(card.h5),), lot=measurement(fields("land-area")),
+                   living=measurement(fields("living-area"), indoor=True),
+                   construction=measurement(fields("construction-area")),
+                   floor=measurement(fields("floor-area"), indoor=True),
+                   unqualified=measurement(fields("property-size")))
 
 
 def page_url(feed, page):

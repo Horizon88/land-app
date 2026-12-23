@@ -371,7 +371,9 @@ CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)
 SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
 # Keep initials and honorifics with a labelled owner or contact.
 NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
-OWNER_ROLE = r"(?:property )?owner(?:s|\(s\))?(?:['’]s?)?(?:\s*(?:/|&|and\b)\s*(?:agent|broker|seller))?"
+CO_ROLE = r"(?:agent|broker|seller)"
+OWNER_ROLE = (r"(?:property |(?:home|land)[ -]?)?owner(?:s|\(s\))?(?:['’]s?)?"
+              rf"(?:\s*(?:/|&|and\b)\s*{CO_ROLE})?")
 OWNER_FIELD = rf"{OWNER_ROLE}(?: contact)?(?:(?: full)? names?| details)?"
 PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
 # Older blurbs flattened adjacent label/value nodes to a single space.
@@ -386,7 +388,7 @@ OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
 # In "Name - Owner: phone" the role identifies the preceding name. In
 # "Bay - Owner: Name" the name follows the label and Bay can be retained.
 TRAILING_OWNER = re.compile(
-    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:of\b|[.!?|]|:?$|(?:[:,/–—-]\s*)*"
+    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:of\b|at\b|[,.!?|]|/(?!\s*{CO_ROLE}\b)|:?$|(?:[:,/–—-]\s*)*"
     rf"(?:[(\[]\s*{PHONE_CUE}|(?:{PHONE_CUE})?(?:[+\d]|\(\s*\d|{EMAIL}|\[contact\]))))", re.I)
 # Scan through initials in either label order, before splitting sentences.
 OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
@@ -760,7 +762,9 @@ class CutShort(Exception):
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
 VERIFICATION = (
-    r"\b(?:human\s+verification|(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
+    r"\b(?:access\s+denied|you(?:\s+have|['’]ve)\s+been\s+blocked|(?:re|h)?captcha\s+(?:is\s+)?required|"
+    r"complete\s+the\s+challenge\s+to\s+continue|"
+    r"human\s+verification|(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
     r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check|"
     r"(?:complete|solve|pass)\s+(?:(?:the|a|this)\s+)?(?:re|h)?captcha|"
     r"(?:checking|verifying)\s+your\s+browser)\b")
@@ -831,7 +835,7 @@ def _challenge_marker(body, *, from_start=True):
     # A prompt can be ordinary paragraph text. A sliding window might have
     # lost the opening contact form, so check those only on the full pass.
     if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser|"
-                                r"complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
+                                r"denied|blocked|required(?=\s*[.!<]|$)|complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
         return bool(_visible_prompt(body, VERIFICATION_TEXT))
     return False
 
