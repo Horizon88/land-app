@@ -1,0 +1,113 @@
+// Run from the repo root with Playwright and Chrome installed. Only tiles and
+// third-party scripts use the network. Plot data comes from the actual checkout.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+
+async function check() {
+  const browser = await chromium.launch({channel:'chrome', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:412,height:880}, hasTouch:true});
+    const geo = new Map(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('response', r => {
+      if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
+    });
+    const root = path.resolve('docs');
+    await page.route('https://land.test/**', route => {
+      const file = path.resolve(root, '.' + new URL(route.request().url()).pathname);
+      return file.startsWith(root + path.sep) && fs.existsSync(file)
+        ? route.fulfill({path:file}) : route.fulfill({status:404});
+    });
+    await page.addInitScript(() => localStorage.setItem('snowrecon_view_v1', 'slides'));
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        L.Map.addInitHook(function(){ if(this.getContainer().id==='snowMap') window.testMap=this; });
+      });
+    });
+    await page.goto('https://land.test/index.html#snowrecon-rankoshi', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap.leaflet-container', {timeout:120000});
+    assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
+    const zoom = () => page.evaluate(() => window.testMap.getZoom());
+    const client = await page.context().newCDPSession(page);
+    const waitZoom = async (level, direction) => {
+      await page.waitForFunction(([z,d]) => (window.testMap.getZoom()-z)*d>0, [level,direction]);
+      await page.waitForFunction(() => !window.testMap._animatingZoom);
+    };
+    for (const [tab,id] of [['rankoshi','RN-01'],['orid','ORID-001'],['ruby','RUBY-001'],['japan','B3-01']]) {
+      if (tab !== 'rankoshi') await page.locator('[data-tab="'+tab+'"]').click();
+      await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
+      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      assert.equal(await page.locator('#snowSlope').getAttribute('aria-pressed'), 'true');
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('#snowMap canvas')).some(c => {
+        const d=c.getContext('2d').getImageData(0,0,256,256).data;
+        for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
+        return false;
+      }), null, {polling:400});
+      await page.locator('#snowMap').scrollIntoViewIfNeeded();
+      const frame=await page.locator('#snowMap').boundingBox();
+      const x=frame.x+frame.width/2, y=frame.y+frame.height/2;
+      if (tab==='rankoshi') {
+        const start=await zoom();
+        await page.locator('#snowMap .leaflet-control-zoom-in').click();
+        await waitZoom(start,1);
+        await page.locator('#snowMap .leaflet-control-zoom-out').click();
+        await waitZoom(start+1,-1);
+        await page.mouse.move(x,y);
+        await page.mouse.wheel(0,-90);
+        await waitZoom(start,1);
+        const before=await zoom();
+        const touch = (type,r) => client.send('Input.dispatchTouchEvent', {
+          type, touchPoints:r?[{x:x-r,y,id:1},{x:x+r,y,id:2}]:[]
+        });
+        await touch('touchStart',30);
+        for (const r of [38,50,65,80]) await touch('touchMove',r);
+        await touch('touchEnd');
+        await waitZoom(before,1);
+      }
+      assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
+      if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
+      if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
+      assert.equal(await page.locator('#snowNotes').inputValue(),'');
+      await page.locator('#snowNotes').fill('note '+id);
+      await page.locator('#snowPinBtn').click();
+      await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
+      await page.locator('.snow-pin-input').fill('pin '+id);
+      await page.locator('.snow-pin-save').click();
+      await page.waitForFunction(id => {
+        const d=SnowReconMap.exportObject().plots[id];
+        return d?.note==='note '+id && d.pins[0]?.text==='pin '+id;
+      },id);
+      console.log('Verified',id);
+    }
+    await page.locator('[data-tab="orid"]').click();
+    await page.waitForSelector('#snowMap .snow-pin');
+    assert.equal(await page.locator('#snowNotes').inputValue(),'note ORID-001');
+    assert.equal(geo.get('/snowrecon_plots.geojson'),200);
+    assert.equal(geo.get('/snowrecon_parcels.geojson'),200);
+    assert.deepEqual([...geo].filter(([,status]) => status!==200),[]);
+    await page.locator('#triKeep').click();
+    await page.locator('[data-tab="ruby"]').click();
+    await page.locator('#triKeep').click();
+    for (const reload of [false,true]) {
+      if (reload) {
+        await page.evaluate(() => { location.hash = 'snowrecon'; });
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]');
+      }
+      await page.keyboard.press('Escape');
+      if (!reload) await page.locator('#mMore').click();
+      await page.locator('#slChip').click();
+      const body = page.locator('#shortlistBody');
+      await body.getByText(/2 picked/).waitFor();
+      assert.doesNotMatch(await body.innerText(), /Unavailable/);
+      for (const id of ['ORID-001','RUBY-001']) {
+        assert.equal(await body.locator('.sl-picks [data-detail$="'+id+'"]').count(), 1);
+      }
+    }
+    console.log('Verified western Keeps, shortlist and remembered Ruby tab after reload');
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+}
+check().catch(e => { console.error(e); process.exitCode=1; });

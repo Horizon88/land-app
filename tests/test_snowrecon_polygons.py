@@ -96,6 +96,42 @@ class PublicationTests(unittest.TestCase):
                     if (p := ft["properties"])["kind"] == "parcel" and p["id"] not in ids]
         self.assertEqual((len(excluded), len(set(excluded))), (0, 0))
 
+    def test_western_decks_have_verified_targets_and_surrounding_lines(self):
+        rows = json.loads((DOCS / "snowrecon_v2.json").read_text())["rows"]
+        plots = {ft["properties"]["id"]: ft for ft in features(OUTPUTS[0])}
+        self.assertEqual(len({r["snowrecon_id"] for r in rows}), 58)
+        for deck, ranks in [("orid", [*range(1, 40), 43]), ("ruby", list(range(1, 19)))]:
+            self.assertEqual([r["deck_rank"] for r in rows if r["deck"] == deck], ranks)
+        for row in rows:
+            pid = row["snowrecon_id"]
+            with self.subTest(plot=pid):
+                if row["drop"] < 150 or (row["area"] == "McCall" and row["low"] < 1700):
+                    self.assertIsNone(row["score"])
+                ft = plots[pid]
+                self.assertEqual(ft["properties"]["deck"], row["deck"])
+                poly = shape(ft["geometry"])
+                self.assertTrue(poly.is_valid)
+                generator.validate_scan(pid, poly, row)
+                lines = features(f"snowrecon_neighbors/{pid}.geojson")
+                # Re-serialize existing lines with the same rounding as a fresh scan.
+                for line in lines:
+                    cleaned = generator.feature(line["geometry"], line["properties"])
+                    geom = shape(cleaned["geometry"])
+                    self.assertTrue(geom.is_valid and not geom.is_empty)
+                # A copy of just the target perimeter is not neighbor coverage.
+                self.assertTrue(any(not line["properties"]["forest"] and
+                                    shape(line["geometry"]).difference(poly.buffer(0.00005)).length > 0.001
+                                    for line in lines))
+
+    def test_linework_collapsed_by_rounding_is_not_published(self):
+        tiny = [(1, 2), (1.0000001, 2)]
+        ring = [(1, 2), (3, 4), (1, 2)]
+        def lines(parts):
+            return generator.feature({"type": "MultiLineString", "coordinates": parts}, {"forest": False})
+        self.assertEqual(lines([tiny, ring])["geometry"]["coordinates"], [[list(p) for p in ring]])
+        with self.assertRaises(ValueError):
+            lines([tiny])
+
     def test_publication_filter(self):
         for pid in ("RN-21", "MP-11", ""):
             ft = {"properties": {"kind": "parcel", "id": pid, "label": pid}}
@@ -283,12 +319,15 @@ class PublicationTests(unittest.TestCase):
 
     def test_complete_scans_assemble_verified_units_and_omit_partial_boundaries(self):
         root = self.make_checkout()
+        shutil.copy(DOCS / "snowrecon_v2.json", root / "docs")
         result = subprocess.run([sys.executable, root / "scripts/snowrecon_polygons.py"],
                                 env=self.scans(root), capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         plots, parcels = [json.loads((root / "docs" / name).read_text())["features"] for name in OUTPUTS]
         self.assertEqual(len(parcels), len(features(OUTPUTS[1])))
         by_id = {ft["properties"]["id"]: shape(ft["geometry"]) for ft in plots}
+        for row in json.loads((DOCS / "snowrecon_v2.json").read_text())["rows"]:
+            self.assertIn(row["snowrecon_id"], by_id)
         east = next(shape(ft["geometry"]) for ft in parcels
                     if ft["properties"].get("parcel") == "13187111101020000")
         for unit, single in [("U11", "O69"), ("U05", "O09"), ("U18", "O178"),

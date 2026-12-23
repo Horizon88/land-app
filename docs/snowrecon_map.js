@@ -818,6 +818,13 @@
         })
         .then(data => {
           if (group !== neighborLayer) return;
+          // Older western bundles include short edges rounded to a single point.
+          for (const {geometry} of data.features) {
+            if (geometry.type === 'MultiLineString') {
+              geometry.coordinates = geometry.coordinates.filter(line =>
+                line.some(([x,y]) => x !== line[0][0] || y !== line[0][1]));
+            }
+          }
           group.addLayer(L.geoJSON(data, {
             interactive: false,
             style: feature => feature.properties.forest
