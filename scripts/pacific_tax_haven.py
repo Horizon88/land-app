@@ -296,14 +296,16 @@ PHONE_PREFIX = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b
                 r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*")
 PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
                r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
-# Only an initial can carry a period inside a name. Keep sentence boundaries
-# intact for blurb(), and require a field delimiter for names without contacts.
-OWNER_PREFIX = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner\b(?:\s+name\b)?"
-OWNER_WORD = rf"(?!listing\b)(?:(?:[^\W\d_]\.)+|{CONTACT_WORD})"
+EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+# Match periods inside honorifics and initials before blurb() splits sentences.
+# Initials can run directly into a surname. Keep ordinary word-final stops intact.
+OWNER_PREFIX = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})?\b(?:the\s+)?owner(?:['’]s)?\b(?:\s+name\b)?"
+NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
+# Leave the next contact intact for OWNER_VALUES, even after a long name.
+OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
 OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
 OWNER_FIELD = (rf"{OWNER_PREFIX}(?:\s*[:\u2010-\u2015\u2212]\s*|\s+-\s+)"
                rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:,?\s+{OWNER_WORD})*")
-EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
@@ -640,6 +642,21 @@ class Fetcher:
         if dt > 0: time.sleep(dt)
         self.last[host] = time.time()
 
+    def _request(self, url, *, robots=False):
+        """Check HTML titles on every hop, including error pages and robots.txt."""
+        response = self.s.get(url, timeout=self.timeout, allow_redirects=False)
+        # The short raw-body scan misses attributes, entities and split words.
+        # Check just title text without parsing every listing or sitemap as HTML.
+        # HTTP 429 already gets a full markup and encoding check in is_challenge.
+        if response.status_code not in (403, 429):
+            for title in re.finditer(r"<title(?:\s[^<>]*)?>([^<]*)", response.text, re.I):
+                if CHALLENGE_TITLE.search(" ".join(html.unescape(title[1]).split())):
+                    if robots:
+                        raise Blocked(f"robots.txt HTTP {response.status_code} challenge")
+                    self.stats[response.status_code] += 1
+                    raise Blocked(f"challenge page (HTTP {response.status_code}) on {url}")
+        return response
+
     def _robots(self, url):
         p = urlparse(url)
         host = p.netloc
@@ -648,7 +665,7 @@ class Fetcher:
             rp = urllib.robotparser.RobotFileParser()
             self._wait(host, MIN_GAP)
             try:
-                r = self.s.get(f"{p.scheme}://{host}/robots.txt", timeout=self.timeout, allow_redirects=False)
+                r = self._request(f"{p.scheme}://{host}/robots.txt", robots=True)
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])
@@ -698,7 +715,7 @@ class Fetcher:
         for i in range(RETRIES + 1):
             self._wait(host, gap if i == 0 else gap + 5 * i)
             try:
-                r = self.s.get(url, timeout=self.timeout, allow_redirects=False)
+                r = self._request(url)
             except (requests.Timeout, requests.ConnectionError) as e:
                 self.stats[e.__class__.__name__] += 1
                 if i == RETRIES: raise

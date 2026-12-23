@@ -1364,17 +1364,27 @@ class RealFetcher(unittest.TestCase):
                 self.assertEqual(cache[PG_LAND]["c"]["price"], [price, "MUR"])
                 self.assertEqual(rows[0]["u"], renamed if target == renamed else PG_LAND)
 
-    def test_paradise_challenge_header_on_404_stops_before_next_detail(self):
+    def test_paradise_challenge_preserves_inventory_and_stops_before_next_detail(self):
         held = [paradise("pp_land.html", PP_LAND), paradise("pp_house.html", PP_HOUSE)]
-        f = Fetcher()
-        challenge = self.response(404)
-        challenge.headers = {"CF-Mitigated": "challenge"}
-        f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
-                                    self.response(200, paradise_index(PP_LAND, PP_HOUSE)),
-                                    challenge, self.response(200, raw("pp_house.html"))])
-        with patch("time.sleep"):
-            _, rows, _ = refresh("paradise-lc", f, held, 2)
-        self.assertEqual(({r["u"] for r in rows}, f.s.get.call_count), ({PP_LAND, PP_HOUSE}, 3))
+        title = b'<title lang="en">Just a moment...</title>'
+        for code, body in ((404, b""), (404, title), (410, title), (200, title),
+                           (404, b" " * 10000 + b"<title>Just&nbsp;a moment</title>"),
+                           (200, b'<TITLE dir="ltr" lang="en">Verify\n you are human</TITLE>')):
+            with self.subTest(code=code, body=body.strip()), patch("time.sleep"):
+                f = Fetcher()
+                challenge = self.response(code, body)
+                if not body:
+                    challenge.headers = {"CF-Mitigated": "challenge"}
+                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+                                            self.response(200, paradise_index(PP_LAND, PP_HOUSE)),
+                                            challenge, self.response(200, raw("pp_house.html"))])
+                _, rows, cache = refresh("paradise-lc", f, held, 2)
+                self.assertEqual({r["u"] for r in rows}, {PP_LAND, PP_HOUSE})
+                self.assertEqual(cache[PP_LAND]["c"]["id"], "956")
+                self.assertEqual(f.stats[code], 2 if code == 200 else 1)
+                self.assertEqual([call.args[0] for call in f.s.get.call_args_list][1:], [c.PP_INDEX, PP_LAND])
+                self.assertRaises(Blocked, f.get, PP_HOUSE)
+                self.assertEqual(f.s.get.call_count, 3)
 
     def test_403_and_429_block_the_host(self):
         for code in (403, 429):
@@ -1385,6 +1395,11 @@ class RealFetcher(unittest.TestCase):
             self.assertEqual(f.s.get.call_count, 2)
 
     def test_robots_disallow_and_challenge(self):
+        f = self.fetcher([(404, b'<title lang="en">Just a moment...</title>')])
+        with patch("time.sleep"):
+            self.assertRaises(Blocked, f.get, c.PP_INDEX)
+            self.assertRaises(Blocked, f.get, PP_LAND)
+        self.assertEqual(f.s.get.call_count, 1)
         f = self.fetcher([(200, b"User-agent: *\nDisallow: /real-estate/\n")])
         with patch("time.sleep"):
             self.assertRaises(Blocked, f.get, c.PP_INDEX)                    # Disallowed is a Blocked
@@ -2025,13 +2040,18 @@ class ContactPrivacy(unittest.TestCase):
             _, clean, original = run_refresh(module, key, baseline, [], {}, 1)
             expected = original[key][url]["c"]
             for label in ("Owner: Alex J. Example, 7585550100", "Owner: Alex Example",
-                          "Owner: Alex J. Example", "Owner name: A. J. Example, agent@example.test"):
+                          "Owner: Alex J. Example", "Owner name: A. J. Example, agent@example.test",
+                          "Owner: Mr. Test J. Placeholder, 7585550100", "Owner's name: Test J. Placeholder",
+                          "Owner: A.J.Placeholder", "Owner’s name: Dr.A.J.Placeholder, 7585550100",
+                          "Owner: Ms. Test A. J. Placeholder, Tel. 7585550100",
+                          "Owner: Mrs. Test A. J. Placeholder, agent@example.test"):
                 prefix, suffix = label + ". ", " - " + label
                 site = self.contact_site(key, url, name, selector, prefix, suffix)
                 rows, cache = [], {}
                 for budget in (1, 0):
                     if not budget:
-                        # A cache written by the old parser still contains the original field.
+                        # Seed a legacy cache independently of the fresh parse.
+                        rows, cache = clean, copy.deepcopy(original)
                         candidate = cache[key][url]["c"]
                         candidate["title"] = expected["title"] + suffix
                         candidate["desc"] = prefix + expected["desc"]
@@ -2047,10 +2067,27 @@ class ContactPrivacy(unittest.TestCase):
                         self.assertEqual(rows[0]["desc"], clean[0]["desc"])
                         for field in ("title", "desc", "places"):
                             self.assertEqual(cache[key][url]["c"].get(field), expected.get(field))
-                        self.assertNotRegex(json.dumps([rows, cache]), r"Alex|Example|7585550100|agent@example")
+                        self.assertNotRegex(json.dumps([rows, cache]), r"Alex|Example|Placeholder|7585550100|agent@example")
+
+    def test_owner_field_cannot_mask_st_lucia_withdrawal(self):
+        for module, key, url, name, selector in self.st_lucia:
+            baseline = self.contact_site(key, url, name, selector)
+            _, held, cache = run_refresh(module, key, baseline, [], {}, 1)
+            cache[key][url]["at"] = "2025-12-01"
+            for marker, existing in product(("SOLD", "Under Contract", "Not for Sale"), (False, True)):
+                with self.subTest(key=key, marker=marker, existing=existing):
+                    site = self.contact_site(key, url, name, selector, suffix=" - Owner: Test Placeholder, " + marker)
+                    _, rows, saved = run_refresh(module, key, site, held if existing else [], cache if existing else {}, 1)
+                    self.assertEqual(rows, [])
+                    if key == "ghg-lc":
+                        self.assertNotIn(url, site.fetched)
+                        self.assertNotIn(url, saved[key])
+                    else:
+                        self.assertEqual(saved[key][url]["why"], "not for sale")
 
     def test_owner_label_preserves_property_numbers(self):
         for detail in ("Owner listing ID 7585550100", "Owner: price Rs 27000000",
+                       "Owner's name: listing ID 7585550100", "Owner’s name: price Rs 27000000",
                        "Owner: listing ID 7585550100", "Owner: asking price USD 12345678",
                        "Owner: for reference 7585550100", "Owner: about listing ID 7585550100",
                        "Owner-occupied villa", "Owner financing available",

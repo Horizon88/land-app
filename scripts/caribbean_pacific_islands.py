@@ -1087,7 +1087,8 @@ def ghg_offer(rec):
     """REST can establish a withdrawal even when no detail is due or accessible."""
     rendered = rec.get("title")
     rendered = rendered.get("rendered") if isinstance(rendered, dict) else None
-    title = redact_title(" ".join(html.unescape(rendered).split())) if isinstance(rendered, str) else ""
+    # An owner field can include a comma and a withdrawal. Check the full title first.
+    title = " ".join(html.unescape(rendered).split()) if isinstance(rendered, str) else ""
     offers = _terms(rec, "property_status")
     status = offers + _terms(rec, "property_label")
     if gone(status, (title,)):
@@ -1171,6 +1172,7 @@ def ghg_page(soup, url, final_url=None):
     meta = {k: (v[0] if isinstance(v, list) and v else v) for k, v in (rec.get("property_meta") or {}).items()}
     title, status, reason = ghg_offer(rec)
     if reason: return reason
+    title = redact_title(title)
     types = set(_terms(rec, "property_type"))
     # Commercial land only counts as land when the agency also files it as residential or agricultural.
     if types & GHG_COMMERCIAL or "commercial-land" in types and not types & GHG_RESIDENTIAL: return "commercial"
@@ -1268,11 +1270,12 @@ def paradise_page(soup, url, expected=(), fields=None, final_url=None):
     if not re.fullmatch(r"[1-9]\d*", fields.get("Property ID", "")): return "not a listing"
     if not detail_matches(soup, url, fields["Property ID"], expected, final_url): return "conflicting identity"
     og = soup.select_one('meta[property="og:title"]')
-    title = redact_title((og.get("content") if og else "") or soup_text(soup.select_one("h1")))
+    title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
     status, kind = fields.get("Status", ""), "; ".join(filter(None, (fields.get("Type"), fields.get("Pro. Style"))))
     offer = fields.get("Offer Type", "").lower()
     if gone((status, offer), (title,)): return "not for sale"
     if offer != "sale": return "unknown offer"
+    title = redact_title(title)
     if re.search(r"commercial", fields.get("Type", ""), re.I) or commercial_title(title): return "commercial"
     # The listing's own currency is the round figure; the other is the site's conversion.
     amounts = {}
