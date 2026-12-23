@@ -15,7 +15,7 @@ Not used: realtor.com (robots.txt disallows generic crawlers) and the landrelay 
 
 Politeness: one UA naming the project, robots.txt honoured, at least 1.5 s
 between requests to a host (or the robots Crawl-delay if longer), 30 s timeouts, at most 2
-retries on timeouts / 5xx. A 403, 429 or challenge page, or robots.txt that can't be read (5xx,
+retries on timeouts / 5xx. A 401, 403, 429 or challenge page, or robots.txt that can't be read (5xx,
 401/403/429, unreachable, a challenge), stops that source: the fetcher refuses further requests to the host.
 
 Only for-sale listings: rentals, sold and under-contract listings are skipped, as are commercial
@@ -864,7 +864,7 @@ def _header_block(response, *, inspect_429=False):
     # Requests joins repeated fields with commas.
     if any(value.strip().lower() == "challenge" for value in response.headers.get("CF-Mitigated", "").split(",")):
         return f"challenge page (HTTP {response.status_code})"
-    if response.status_code == 403 or (response.status_code == 429 and not inspect_429):
+    if response.status_code in (401, 403) or (response.status_code == 429 and not inspect_429):
         return f"HTTP {response.status_code}"
 
 def _body_challenge(response):

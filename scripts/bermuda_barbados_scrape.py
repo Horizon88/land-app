@@ -65,7 +65,7 @@ EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|
                      r"sale (?:agreed|completed|cancelled|canceled)|"
                      r"closed|subject to contract|withdrawn|off (?:the )?market|"
                      rf"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|{SALE_LISTING}|on the market)|"
-                     rf"fractional|time ?share|{PRICE_RESTRICTION})\b", re.I)
+                     rf"lease only|fractional|time ?share|{PRICE_RESTRICTION})\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 PRICE = re.compile(rf"(?:(USD?|BMD?|BBD|BDS)\s*)?\$?\s*({NUMBER})\s*(USD?|BMD|BBD|BDS)?", re.I)
 CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM": "BMD"}
@@ -98,7 +98,7 @@ LOCATION = rf"(?:,?(?: (?:located|situated))? (?:in|at|on|near) {PLACE_WORD}(?: 
 SUBJECT = rf"\b{DETERMINER}(?:{QUALIFIER}){{0,8}}{PROPERTY}{LOCATION}"
 RENTAL_TERM = r"(?:(?:long|short) term )?"
 RENTAL = rf"(?:for|to) {RENTAL_TERM}(?:rent(?:al)?|lease)"
-RENTAL_NOUN = rf"(?:a )?{RENTAL_TERM}rental"
+RENTAL_NOUN = rf"(?:a )?{RENTAL_TERM}(?:rental|lease)"
 STATUS_MODIFIER = r"(?:(?:just|already|now|[a-z]+ly) )*"
 STATUS_LABEL = r"(?:(?:property|listing|sale) )?status(?:\s*:\s*|\s+)"
 MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
@@ -225,6 +225,12 @@ EQUIVALENT_CLAIM = re.compile(rf"\s*\(\s*{MEASUREMENT}", re.I)
 PARCEL_NOUN = rf"(?:building |residential )?{PARCEL}\b"
 SHARE_NOUN = rf"{SHARE}\b"
 SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
+# The price must denote the deposit itself. Ordinary terms such as
+# "10% of the price is due as a deposit" still describe a whole sale.
+DEPOSIT_ASK = re.compile(
+    r"\bprice(?: (?:shown|listed|quoted|advertised|given))?"
+    r"(?:\s*:\s*| (?:is|represents|covers) (?:for )?)(?:only |just )?(?:the |an? )?"
+    rf"(?:(?:{FRACTION}|{MONEY})[ -]+)?deposit\b", re.I)
 # A unit price remains unsafe even if the advertised lot happens to
 # match the structured acreage. Before a measured lot, require a price cue
 # or a large amount so "1/2-acre lot" isn't read as a price per two acres.
@@ -275,12 +281,11 @@ PRICE_EACH = re.compile(
 DIVISION = r"(?:split|(?:sub[ -]?)?divided)"
 DIVIDED_PARCEL = re.compile(rf"\b{LOT_SUBJECT} (?:has been |is |was )?{DIVISION}\b|"
                             rf"\b{DIVISION} into \w+ {PARCEL}s\b", re.I)
+LOT_PREDICATE = (rf"(?: (?:measures |comprises |(?:has|covers|spans) (?:an? )?{AREA_LABEL} of |"
+                 rf"(?:is (?:an? )?|consists of |spans |covers |totals |extends to )(?={MEASUREMENT}))|"
+                 rf",? (?:measuring|comprising|spanning|covering) |\s*[(,:-]\s*(?={MEASUREMENT}))")
 LOT_CLAIM = re.compile(rf"(?:^|[.!?]\s+|\b(?:this|the|for sale:?|selling|offering) )"
-                       rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)?(?: for sale)?(?:"
-                       rf" (?:measures |comprises |(?:has|covers|spans) (?:an? )?{AREA_LABEL} of |"
-                       rf"(?:is (?:an? )?|consists of |spans |covers |totals |extends to )(?={MEASUREMENT}))|"
-                       rf",? (?:measuring|comprising|spanning|covering) |"
-                       rf"\s*[(,:-]\s*(?={MEASUREMENT}))|"
+                       rf"(?:{LOT_SUBJECT}(?: #?\d+[a-z]?)?(?: for sale)?{LOT_PREDICATE}|"
                        rf"property (?:measures|comprises|consists of|spans|covers|totals|is|sits on|"
                        rf"(?:has|covers|spans) (?:an? )?{AREA_LABEL} of) (?={MEASUREMENT})|"
                        rf"(?:house|home|villa) sits on (?={MEASUREMENT}))", re.I)
@@ -293,7 +298,7 @@ OFFERED_BUILDING = re.compile(
     rf"{APPROX}{NUMBER}\s*-?\s*{SQUARE_UNITS} (?:{QUALIFIER}){{0,4}}{BUILDING}\b(?! {LOT_SUBJECT}\b)", re.I)
 BUILDING_ON = rf" {ON_PARCEL} (?:an? |the )?{LOT_MODIFIERS}"
 BUILDING_ON_SIZE = re.compile(rf"{BUILDING_ON}{QUALIFIED_PARCEL}", re.I)
-BUILDING_ON_LOT = re.compile(rf"{BUILDING_ON}{LOT_SUBJECT} of ({MEASUREMENT})", re.I)
+BUILDING_ON_LOT = re.compile(rf"{BUILDING_ON}{LOT_SUBJECT}(?: of |{LOT_PREDICATE})(?={MEASUREMENT})", re.I)
 THIS_PARCEL = re.compile(
     rf"(?:(?:^|[.!?]\s+)(?:an? |the )?|\b(?:this (?:is )?|"
     rf"(?:this|the) {HOME} (?:is|{ON_PARCEL}) )(?:an? )?)"
@@ -350,8 +355,9 @@ def lot_agrees(lot, desc, *, headline=False):
         start = offer.start(1) if offer[1] else offer.start(2)
         building = OFFERED_BUILDING.match(desc, start)
         if building:
-            parcel = BUILDING_ON_SIZE.match(desc, building.end()) or BUILDING_ON_LOT.match(desc, building.end())
-            if parcel and not agrees(parcel):
+            parcel = BUILDING_ON_SIZE.match(desc, building.end())
+            claim = BUILDING_ON_LOT.match(desc, building.end())
+            if (parcel and not agrees(parcel)) or (claim and not agrees(CLAIM_VALUE.match(desc, claim.end()))):
                 return False
             continue
         if not agrees(CLAIM_VALUE.match(desc, start)):
@@ -415,15 +421,16 @@ def available_status(key, value):
     return status in {"available", "for sale", "available for sale", "active"}
 
 
-def unit_ask(raw):
-    return UNIT_ASK.search(normalize_square_units(DASHES.sub("-", raw)))
+def partial_ask(raw):
+    offer = normalize_square_units(DASHES.sub("-", raw))
+    return UNIT_ASK.search(offer) or DEPOSIT_ASK.search(offer)
 
 
 def sale_title(title):
     title = re.sub(r"[\s-]+", " ", DASHES.sub("-", title or "")).strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not FRACTIONAL_INTEREST.search(title) and not PARTIAL_LOT.search(title)
-            and not EACH_LOT_PRICE.search(title) and not unit_ask(title) and not COMMERCIAL_TITLE.search(title))
+            and not EACH_LOT_PRICE.search(title) and not partial_ask(title) and not COMMERCIAL_TITLE.search(title))
 
 
 CONTACT_LINK = re.compile(
@@ -450,7 +457,7 @@ def contact_path(path):
     # A title-derived slug loses label punctuation. Screen the decoded words
     # and never rewrite the slug, which could point to a different property.
     words = re.sub(r"[-_]+", " ", DASHES.sub("-", unquote(path)))
-    return re.search(r"\b(?:(?:home|land)?owners?|owned by)\b", words, re.I) or CONTACT.search(words)
+    return re.search(rf"\b(?:{OWNER_FIELD}|owned by)\b", words, re.I) or CONTACT.search(words)
 
 
 def public_listing(code, url):
@@ -562,7 +569,7 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
     # invalidates either source of lot size, even a structured field.
     body = DASHES.sub("-", desc)
     offer = " ".join(body.split())
-    if FRACTIONAL_INTEREST.search(offer) or unit_ask(offer):
+    if FRACTIONAL_INTEREST.search(offer) or partial_ask(offer):
         return None
     # A block can start a new announcement or continue the previous sentence.
     for prose in {offer, body.replace("\n", ". ")}:
@@ -839,7 +846,7 @@ def merge(rows, fresh, today=None):
                     # measurement may no longer be recognizable as a lot claim.
                     plot = item.get("plot_m2")
                     changed_plot = old.get("plot_m2") != plot
-                    if (old.get("tp") != item.get("tp") or unit_ask(v) or FRACTIONAL_INTEREST.search(v)
+                    if (old.get("tp") != item.get("tp") or partial_ask(v) or FRACTIONAL_INTEREST.search(v)
                             or unavailable(v) or not lot_agrees(plot, v)
                             or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""

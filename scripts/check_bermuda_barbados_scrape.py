@@ -128,6 +128,8 @@ def slow_server(slow_path, delay, status=200, *, challenge=False, prefix=b"", ru
             if self.path == "/page" and wire_page is not None:
                 data = wire_page
                 self.send_response(status)
+                if status == 401:
+                    self.send_header("WWW-Authenticate", 'Basic realm="Members"')
                 self.send_header("Content-Encoding", encoding)
                 if content_range:
                     self.send_header("Content-Range", content_range)
@@ -728,6 +730,24 @@ class Parse(unittest.TestCase):
         url = BB + "-st%2Ejames-3-bedroom-2020-2022"
         self.assertEqual(b.barbados(soup(bb_page().replace(BB, url)), url, soup(bb_card()))["u"], url)
 
+    def test_proprietor_slugs_on_listing_and_fresh_or_retained_images(self):
+        slug = "example-person-registered-proprietor"
+        url = b.BB + "/for-sale/" + slug
+        page = bb_page().replace(">Bay<", ">Example Person (Registered Proprietor)<")
+        page = page.replace("bay.jpg", slug + ".jpg")
+        with self.subTest(field="listing"):
+            fetch = site({url: soup(page.replace(BB, url))})
+            self.assertIsNone(b.detail("bb", url, soup(bb_card(url)).div, fetch))
+            self.assertEqual(b.merge([], [dict(bb(), u=url)], TODAY), (0, 0))
+        with self.subTest(field="image"):
+            row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+            self.assertEqual((row["name"], row["imgs"]), ("Villa", []))
+        with self.subTest(field="retained images"):
+            safe = "https://example.org/bay.jpg"
+            old = dict(bb(), imgs=[safe, "https://example.org/example_person_registered%2Dproprietor.jpg"])
+            b.merge([old], [dict(bb(), imgs=[])], TODAY)
+            self.assertEqual(old["imgs"], [safe])
+
     def test_portal_price_labels_do_not_hide_extra_terms(self):
         for code, url, card, page, label, amount, usd in (
                 ("bm", BM, bm_card(), bm_page(), "Price:", "<span>$1,200,000</span>", 1200000),
@@ -1141,6 +1161,20 @@ class Parse(unittest.TestCase):
                     self.assertEqual((result["m2"], result["living_m2"]), (200, 200))
                     self.assertFalse({"plot_m2", "ac"}.intersection(result))
 
+    def test_measurement_following_offered_villa_on_refresh(self):
+        fields = {"living-area": "200 m²", "land-area": "4 acres"}
+        offer = "For sale: a beautiful 200 m² villa on a plot measuring "
+        for desc in (offer + "4 acres.", offer.replace(" on ", " beside ") + "1 acre."):
+            self.assertEqual(bb(desc=desc, **fields)["ac"], 4)
+        for desc in (offer + "1 acre.", "Offering a 200 m² home on a parcel spanning one acre."):
+            with self.subTest(desc=desc):
+                old = dict(bb(desc="", **fields), upm=3400)
+                row = bb(desc=desc, **fields)
+                b.merge([old], [row], TODAY)
+                self.assertEqual((old["living_m2"], old["m2"], old["upm"]), (200, 200, 3400))
+                for item in (row, old):
+                    self.assertFalse({"plot_m2", "ac"}.intersection(item))
+
     def test_structured_lot_must_match_the_offered_area(self):
         for desc in ("This 1-acre beachfront lot is for sale.", "For sale: a beautiful 1-acre lot.",
                      "For sale: a prime 1-acre ocean-view parcel.", "This 1-acre ocean-view plot is for sale.",
@@ -1420,6 +1454,30 @@ class Parse(unittest.TestCase):
                      "This villa is available for rent or sale.", "The neighbouring villa is for rent only."):
             self.assertEqual(bb(desc=desc, **{"living-area": "200 m²"})["m2"], 200, desc)
 
+    def test_lease_only_overrides_live_sale_card(self):
+        self.assertFalse(b.sale_title("Bay - Long-term lease only"))
+        for desc in ("Lease only.", "Long-term lease only.", "This villa is a short-term lease only."):
+            with self.subTest(desc=desc):
+                page = bb_page(desc=desc, **{"living-area": "200 m²", "land-area": "4 acres"})
+                self.assertIsNone(b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)})))
+        self.assertIsNotNone(bb(desc="For sale with long-term rental income."))
+        self.assertIsNotNone(bb(desc="The neighbouring villa is for lease only."))
+
+    def test_deposit_is_not_a_whole_property_ask(self):
+        statement = "The advertised price is the 10% deposit only."
+        for desc in (statement, statement + " The full purchase price is US$6,800,000.",
+                     "The asking price represents a deposit.", "Price shown: deposit only."):
+            with self.subTest(desc=desc):
+                page = bb_page(desc=desc, **{"living-area": "200 m²", "land-area": "4 acres"})
+                self.assertIsNone(b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)})))
+        for desc in ("The advertised price includes a 10% deposit.", "A 10% deposit is required.",
+                     "The purchase price is US$680,000 with a 10% deposit."):
+            self.assertEqual(bb(desc=desc)["usd"], 680000)
+        self.assertFalse(b.sale_title("Bay - Price shown: deposit only"))
+        old = dict(bb(), desc=statement)
+        b.merge([old], [bb(desc="")], TODAY)
+        self.assertEqual(old["desc"], "")
+
     def test_standalone_body_status_survives_html_boundaries(self):
         for desc in ("<p>Sea views</p><p>Sale pending</p>", "Sea views<br>SOLD",
                      '<span class="badge sold">SOLD</span> Beachfront villa with sea views.',
@@ -1455,6 +1513,17 @@ class Parse(unittest.TestCase):
 
 
 class Crawl(unittest.TestCase):
+    def test_authentication_challenge_stops_the_host(self):
+        with patch("pacific_tax_haven.MIN_GAP", 0), \
+                slow_server("/page", 0, 401, wire_page=b"Authentication required") as (origin, paths):
+            client = b.robots_fetcher(time.monotonic() + 10)
+            with client.s:
+                with self.subTest(path="/page"), self.assertRaisesRegex(b.Blocked, "401"):
+                    client.get_bytes(origin + "/page")
+                with self.subTest(path="/other"), self.assertRaisesRegex(b.Blocked, "blocked earlier"):
+                    client.get_bytes(origin + "/other")
+            self.assertEqual(paths, ["/robots.txt", "/page"])
+
     def assert_challenge_stops_host(self, prefix):
         for path, status in (("/robots.txt", 200), ("/for-sale/bay", 200), ("/for-sale/bay", 503)):
             with self.subTest(path=path, status=status), patch("pacific_tax_haven.MIN_GAP", 0), \
