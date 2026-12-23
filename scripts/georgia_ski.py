@@ -32,6 +32,7 @@ did not load, or failed loads and placeholder pins together exceed max(3, 2%) of
 (attempted details plus unchanged cards). Also stop if a price is in an unknown currency, a complete crawl found
 fewer than 80% of the rows already held, or the scrape found no rows at all. A detail page that 404s is only
 skipped. Budget stops and tolerated transient detail errors upsert by URL, keeping unseen rows.
+If time runs out during pagination, unchanged cards on validated pages still count as checked.
 Reserve up to 20 seconds (at most a third of the budget) for Georgia-only enrichment and
 publication. Unchanged, fully enriched rows skip enrichment and shard writes,
 but a stale compatibility mirror is still repaired.
@@ -217,8 +218,10 @@ def geplace(health, held, deadline, limit=None):
             try:
                 p = geplace_get(page_url, deadline)
             except BudgetSpent:
-                # No details from this incomplete search have been verified.
-                pending, cached = [], []
+                # Earlier pages already verified cached prices and currencies.
+                # Only new or changed cards still need an unread detail page.
+                pending = []
+                print(f"  geplace: crawl budget spent at {page_url}", file=sys.stderr)
                 stopped_early = True
                 break
             if p == "":

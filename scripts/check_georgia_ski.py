@@ -392,6 +392,33 @@ class GeorgiaTest(unittest.TestCase):
         self.assertEqual(self.run_budget(site, 0.45, code=2), {})
         self.assertEqual(site.calls.count(land), 1)  # retry delay would overshoot
 
+    def test_budget_during_first_feed_counts_only_verified_cards(self):
+        feeds, _ = self.standard()
+        first = search("houses", feeds["houses"][0][:24], 31)
+        same = dict(u=url(0), rb=gs.COUNTRY, lp="100000", cur="USD")
+        changed = dict(u=url(1), rb=gs.COUNTRY, lp="1", cur="USD")
+        unseen = dict(u=url(77), rb=gs.COUNTRY)
+        for held, second, success in (([same, changed, unseen], gs.BudgetSpent, True),
+                                      ([changed, unseen], gs.BudgetSpent, False),
+                                      ([same, changed, unseen], None, False)):
+            with self.subTest(held=held, second=second):
+                self.write(held)
+                before = self.path.read_bytes()
+                with patch.object(gs, "PATH", str(self.path)), \
+                        patch.object(gs, "geplace_get", side_effect=[first, second]) as get, \
+                        patch.object(gs, "edit_listings") as edit, patch("sys.stderr", new_callable=io.StringIO) as log:
+                    if success:
+                        gs.main(1, limit=40)
+                        self.assertIn("1 unchanged", log.getvalue())
+                        self.assertIn("kept 2 other held rows", log.getvalue())
+                    else:
+                        with self.assertRaises(SystemExit) as e: gs.main(1, limit=40)
+                        self.assertEqual(e.exception.code, 2)
+                    self.assertEqual([c.args[0] for c in get.call_args_list],
+                                     [gs.SITE + "/en/houses", gs.SITE + "/en/houses?page=2"])
+                    edit.assert_not_called()
+                self.assertEqual(self.path.read_bytes(), before)
+
     def test_budget_timeout_on_retry_preserves_search_failure(self):
         land = "https://geplace.ge/en/land"
         site = Site(*self.standard(1), fail={land})
