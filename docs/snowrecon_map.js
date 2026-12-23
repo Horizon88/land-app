@@ -234,6 +234,8 @@
       const result = await opts.transaction(id, current => mergeRecords(record, current, sent));
       if (!result.committed) throw new Error('Note transaction aborted');
       const state = stateFor(scope, id);
+      // A listener may already have retired this write and seen newer work.
+      if (!state.pending) return;
       acknowledge(state, sent);
       // Even after disconnect, retire only the edits in this receipt.
       if (gen === syncGen) {
@@ -296,11 +298,36 @@
     return { note: pend.note ? loc.note : rem.note, pins, ts: Math.max(loc.ts, rem.ts) };
   }
 
+  // Transactions use applyLocally:false. A matching room snapshot is
+  // therefore a receipt even if the page closes before the promise settles.
+  // Retire fields independently so a later draft stays queued.
+  function acknowledgeSnapshot(state, value) {
+    const {record, pending} = state;
+    if (!pending) return;
+    const remote = cleanRecord(value);
+    const pins = new Map(remote.pins.map(p => [p.id, p]));
+    const changed = {}, deleted = {};
+    for (const pin of record.pins) {
+      const edit = pending.changed[pin.id], saved = pins.get(pin.id);
+      if (!edit || !saved) continue;
+      // A pin observed in the room is no longer a new addition. Its
+      // position in the list can change when other pins are removed.
+      edit.added = false;
+      if (pin.ts === saved.ts && pin.text === saved.text &&
+          pin.lat === saved.lat && pin.lon === saved.lon) changed[pin.id] = edit;
+    }
+    for (const [id, token] of Object.entries(pending.deleted)) {
+      if (!pins.has(id)) deleted[id] = token;
+    }
+    acknowledge(state, {note: record.note === remote.note ? pending.note : undefined, changed, deleted});
+  }
+
   function reconcileRemote(remote, scope) {
     if (scope && scope !== activeScope) return;
     const all = notesCache = loadBucket(activeScope);
     for (const id of new Set([...Object.keys(all), ...Object.keys(remote)])) {
       const state = stateFor(activeScope, id);
+      acknowledgeSnapshot(state, remote[id]);
       if (!remote[id] && !state.pending) delete state.record;
       else state.record = mergeRecords(state.record, remote[id], state.pending);
       saveState(activeScope, id, state);

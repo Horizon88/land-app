@@ -1290,8 +1290,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   // Firebase drops null fields and can return keys in a different order.
   function sameRecord(a,b){
-    if(a == null || b == null) return a == b;
-    return Object.keys({...a,...b}).every(k => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
+    if(a === b || (a == null && b == null)) return true;
+    if(!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    if(Array.isArray(a) || Array.isArray(b))
+      return Array.isArray(a) && Array.isArray(b) && a.length === b.length &&
+        a.every((v,i) => sameRecord(v,b[i]));
+    return Object.keys({...a,...b}).every(k => sameRecord(a[k],b[k]));
   }
 
   // Room caches are snapshots. Only explicit edits belong in the retry
@@ -1310,8 +1314,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // RTDB omits empty arrays from snapshots.
   function dealField(field, value){ return value ?? (field === 'offers' ? [] : null); }
   function matchesDeal(deal, value){
+    if(value === null) return deal === null;
     return !!deal && Object.keys(value).every(field =>
-      JSON.stringify(dealField(field, deal[field])) === JSON.stringify(dealField(field, value[field])));
+      sameRecord(dealField(field, deal[field]), dealField(field, value[field])));
   }
   function dealChanges(u, value, fields, current, previous){
     // Before the first listener snapshot, edits are relative to the watch
@@ -1323,7 +1328,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const bases = previous?.bases || {};
     for(const field of fields || Object.keys(value)){
       const before = dealField(field, current[field]), after = dealField(field, value[field]);
-      if(JSON.stringify(before) === JSON.stringify(after) && !bases[field]) continue;
+      if(sameRecord(before, after) && !bases[field]) continue;
       // Successive keystrokes may race the preceding acknowledgement.
       if(!bases[field]) bases[field] = [before];
       else if(bookWrites.has(previous.token)) bases[field].push(patch[field]);
@@ -1334,20 +1339,39 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // Merge only fields edited here. A retry must neither recreate a
   // deleted deal nor replace a peer's changes to the same field.
   function mergeDeal(current, edit){
+    if(edit.value === null){
+      // An unwatch is safe only against the entire deal we saw.
+      if(current && edit.expected && matchesDeal(current, edit.expected) &&
+         matchesDeal(edit.expected, current)) return null;
+      return;
+    }
     if(edit.create) return current ? undefined : edit.value;
     if(!current) return edit.creation && {...edit.creation.value, ...edit.value};
     const next = {...current};
     let changed = false;
     for(const [field, value] of Object.entries(edit.value)){
       const actual = dealField(field, current[field]);
-      if(JSON.stringify(actual) === JSON.stringify(value)) continue;
-      if(!edit.bases[field].some(base => JSON.stringify(dealField(field, base)) === JSON.stringify(actual))) continue;
+      if(sameRecord(actual, value)) continue;
+      if(!edit.bases[field].some(base => sameRecord(dealField(field, base), actual))) continue;
       next[field] = value;
       changed = true;
     }
     if(changed) return next;
   }
-  async function sendBookEdit(ref, key, k, edit){
+  // Child subscriptions and completed once() reads don't keep the whole
+  // transaction path cached. Hold a value listener until transaction()
+  // installs its own watch, so its first null can't mimic a peer deletion.
+  async function transactWithBaseline(ref, update){
+    let ready;
+    try {
+      await new Promise((resolve, reject) => {
+        ready = resolve;
+        ref.on('value', ready, reject);
+      });
+      return ref.transaction(update, undefined, false);
+    } finally { ref.off('value', ready); }
+  }
+  async function sendBookEdit(ref, key, k, edit, retry = false){
     if(bookWrites.has(edit.token) || bookWrites.has(edit.creation?.token)) return;
     bookWrites.add(edit.token);
     try {
@@ -1355,7 +1379,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       let conflict, deal;
       const original = roomDeals[k];
       if(edit.u){
-        const result = await child.transaction(current => mergeDeal(current, edit), undefined, false);
+        const update = current => mergeDeal(current, edit);
+        const result = retry ? await transactWithBaseline(child, update)
+                             : await child.transaction(update, undefined, false);
         deal = result.snapshot.val() ?? null;
       } else if('expected' in edit){
         // Check again on the server, including on reconnect. A newer peer
@@ -1405,7 +1431,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const key = bookKey('sync_pending_v1:' + kind);
     const edits = pendingBook(key);
     const edit = {token:Date.now().toString(36) + Math.random().toString(36), value};
-    if(kind === 'deals' && value){
+    if(kind === 'deals' && value === null){
+      edit.u = u;
+      edit.expected = roomDeals[k] ?? (edits[k]?.create ? edits[k].value : edits[k]?.creation?.value) ?? null;
+    } else if(kind === 'deals'){
       Object.assign(edit, dealChanges(u, value, fields, roomDeals[k], edits[k]));
       if(!Object.keys(edit.value).length) return;
     }
@@ -3988,6 +4017,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           if(kind === 'deals') roomDeals = {...remote};
           const edits = pendingBook(key);
           for (const [k, edit] of Object.entries(edits)) {
+            // Legacy removals have no baseline. Never replay them blindly.
+            if(kind === 'deals' && edit.value === null && !edit.u){
+              delete edits[k];
+              savePendingBook(key, edits);
+              if(remote[k]) dealConflict = true;
+              continue;
+            }
             // Legacy full deals lack field baselines. Treat them as creates
             // so a retry cannot overwrite an existing peer record.
             if(kind === 'deals' && edit.value && !edit.u){
@@ -4006,10 +4042,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
                 continue;
               }
             }
-            if (edit.value === null) delete remote[k];
-            else if(edit.u) remote[k] = mergeDeal(remote[k], edit) || remote[k];
+            if (edit.value === null) {
+              if(!edit.u || mergeDeal(remote[k], edit) === null) delete remote[k];
+            } else if(edit.u) remote[k] = mergeDeal(remote[k], edit) || remote[k];
             else remote[k] = edit.value;
-            if (retry || created) sendBookEdit(target, key, k, edit);
+            if (retry || created) sendBookEdit(target, key, k, edit, retry);
           }
           const previous = syncApplying;
           syncApplying = true;
@@ -5085,15 +5122,22 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         const ref = kind === 'picks' ? pickRef : archRef;
         const room = kind === 'picks' ? roomPicks : roomArchives;
         const paired = !undo && d.paired;
-        const guard = paired ? d.changes[1] : undo && d.reverted ? d.changes[0] : null;
+        // Even a first decision must check for an unseen opposite swipe.
+        // A non-swipe archive can coexist with a pick.
+        let guard = paired ? d.changes[1] : undo && d.reverted ? d.changes[0] : null;
+        if(!guard && !undo && !d.done && value != null){
+          guard = {kind:kind === 'picks' ? 'archives' : 'picks', before:null, checkAbsent:true};
+        }
+        const guardMatches = record => guard.checkAbsent && guard.kind === 'archives'
+          ? !isSwipeSkip(record) : sameRecord(record, guard.before);
         const other = kind === 'picks' ? roomArchives : roomPicks;
         let result;
         try {
           if(guard){
             // A paired decision must not leave a deletion with a separate,
             // losable receipt. Back also checks both books before restoring.
-            result = await ref.parent.transaction(current => {
-              if(!sameRecord(current?.[guard.kind]?.[k], guard.before) ||
+            result = await transactWithBaseline(ref.parent, current => {
+              if(!guardMatches(current?.[guard.kind]?.[k]) ||
                  !sameRecord(current?.[kind]?.[k], expected)) return;
               const next = {...current, [kind]:{...current?.[kind], [k]:value}};
               if(paired){
@@ -5101,10 +5145,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
                 delete next[guard.kind][k];
               }
               return next;
-            }, undefined, false);
+            });
           } else {
-            result = await ref.child(k).transaction(current =>
-              sameRecord(current, expected) ? value : undefined, undefined, false);
+            result = await transactWithBaseline(ref.child(k), current =>
+              sameRecord(current, expected) ? value : undefined);
           }
         } catch(e){
           // Keep a partially undone decision queued if room access fails.
@@ -5131,8 +5175,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           d.undo ||= pending.undo;
         }
         // A second tab may already have committed this same decision.
+        const opposite = guard && snapshot?.[guard.kind]?.[k];
         const applied = result && sameRecord(actual, value) &&
-          (!paired || snapshot?.[guard.kind]?.[k] == null);
+          (!guard || (paired ? opposite == null : guardMatches(opposite)));
         if(result?.committed || ((undo || value != null) && applied)){
           if(undo) d.reverted++;
           else d.done += paired ? 2 : 1;

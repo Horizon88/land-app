@@ -234,22 +234,36 @@ test('a write failure reaches the attached error callback', async () => {
 
 function syncUI(storage) {
   const {sandbox, edit, api} = client(storage);
-  const apps = [], writes = [], values = [], reads = new Map(), listeners = new Map();
+  const apps = [], writes = [], reads = new Map(), listeners = new Map();
   const server = new Map();
   const firebase = {
     apps,
     initializeApp(options, name) {
       const app = {options, name, database: () => ({
         ref(key) {
+          const parent = key.slice(0,key.lastIndexOf('/'));
+          const isRoom = /^rooms\/[^/]+$/.test(key);
+          function roomValue() {
+            const room = {};
+            for (const [path,record] of server) {
+              if (!path.startsWith(key+'/')) continue;
+              const [, , kind, id] = path.split('/');
+              (room[kind] ??= {})[id] = structuredClone(record);
+            }
+            return Object.keys(room).length ? room : null;
+          }
           const ref = {
             once: () => reads.get(key) || Promise.resolve({val: () => null}),
-            on(event, cb) { listeners.set(key, cb); },
+            on(event, cb) {
+              listeners.set(key, cb);
+              if (isRoom) cb({val:roomValue});
+              if (key.split('/').length === 4) cb({val:()=>server.get(key) ?? null});
+            },
             off() { listeners.delete(key); },
             child: id => app.database().ref(key+'/'+id),
-            get parent() { return app.database().ref(key.slice(0,key.lastIndexOf('/'))); },
+            get parent() { return app.database().ref(parent); },
             set: async value => {
               if (!sandbox.rejectWrites) server.set(key, structuredClone(value));
-              values.push(structuredClone(value));
               writes.push([options.databaseURL, key]);
               if (sandbox.rejectWrites) throw Error('offline');
             },
@@ -259,15 +273,12 @@ function syncUI(storage) {
               if (sandbox.rejectWrites) throw Error('offline');
             },
             transaction: async update => {
-              // The fixture stores individual records. Expose their common
-              // room as one snapshot for conditional updates across books.
-              if (/^rooms\/[^/]+$/.test(key)) {
-                const room = {};
-                for (const [path,record] of server) {
-                  if (!path.startsWith(key+'/')) continue;
-                  const [, , kind, id] = path.split('/');
-                  (room[kind] ??= {})[id] = structuredClone(record);
-                }
+              // Neither child listeners nor completed once() reads warm
+              // the SDK cache. Aborting on the initial null stops all retries.
+              if (!listeners.has(key) && !listeners.has(parent) && update(null) === undefined)
+                return {committed:false, snapshot:{val:()=>null}};
+              if (isRoom) {
+                const room = roomValue();
                 const value = update(room);
                 if (value === undefined) return {committed:false, snapshot:{val:()=>room}};
                 if (sandbox.rejectWrites) throw Error('offline');
@@ -284,8 +295,9 @@ function syncUI(storage) {
               if (value === undefined) return {committed:false, snapshot:{val:()=>current}};
               if (value === null) await ref.remove();
               else await ref.set(value);
+              const saved = server.get(key) ?? null;
               if (sandbox.afterCommit) await sandbox.afterCommit(key);
-              return {committed:true, snapshot:{val:()=>value}};
+              return {committed:true, snapshot:{val:()=>saved}};
             }
           };
           return ref;
@@ -331,7 +343,7 @@ function syncUI(storage) {
       for (const [id, v] of Object.entries(value)) server.set(key+'/'+id, structuredClone(v));
       listeners.get(key)({val:()=>value});
     },
-    elements, values, sandbox, disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
+    elements, sandbox, disconnect: sandbox.disconnectSync, books:sandbox.books, edit, api, reads, writes};
 }
 
 test('a different database gets its own Firebase refs', async () => {
@@ -823,6 +835,7 @@ test('pending removals survive reload and do not repeat after acknowledgement', 
   const storage = memoryStorage(), c = syncUI(storage);
   c.connect(db, 'A');
   await tick();
+  c.snapshot('rooms/A/deals', {[c.sandbox.dealKey('deals')]:{u:'deals'}});
   c.sandbox.rejectWrites = true;
   c.sandbox.syncRemove('deals');
   c.sandbox.archSyncRemove('archives');
@@ -832,11 +845,13 @@ test('pending removals survive reload and do not repeat after acknowledgement', 
   const fresh = syncUI(storage);
   for (const u of ['deals', 'archives', 'picks']) {
     const key = fresh.sandbox.dealKey(u);
-    fresh.reads.set('rooms/A/'+u, Promise.resolve({val:()=>({[key]:{u}})}));
+    fresh.server.set('rooms/A/'+u+'/'+key, {u});
   }
+  readServer(fresh);
   fresh.connect(db, 'A');
   await tick();
   assert.deepEqual(fresh.writes, c.writes);
+  assert.equal(fresh.server.size,0);
   assert.deepEqual(Array.from(fresh.books(), b => Object.keys(b).length), [0,0,0,0]);
   fresh.reads.clear();
   fresh.connect(db, 'A');
@@ -981,16 +996,17 @@ for (const prior of [false, true]) {
     c.importFile({archives:{[row.u]:{tags:['bad-access'], reason:'no road', ts:1}}});
     c.sandbox.snowApplyPass(row);
     await tick();
-    assert.deepEqual(c.values[0].tags, ['triage-skip']);
-    c.snapshot(path, {[key]:c.values[0]});
+    const pass = c.server.get(path+'/'+key);
+    assert.deepEqual(pass.tags, ['triage-skip']);
+    c.snapshot(path, {[key]:pass});
     c.sandbox.snowBack();
     await tick();
+    assert.deepEqual(c.server.get(path+'/'+key), prior ? shared : undefined);
     c.snapshot(path, prior ? {[key]:shared} : {});
     assert.equal(c.books()[1][row.u].reason, 'no road');
     assert.equal(c.books()[3][row.u], undefined);
     const write = [db, path+'/'+key];
-    assert.deepEqual(c.writes.filter(w=>w[1].startsWith(path)), [write, prior ? write : [...write,'remove']]);
-    assert.deepEqual(c.values.slice(1), prior ? [shared] : []);
+    assert.deepEqual(c.writes, [[db,'rooms/A'], prior ? write : [...write,'remove']]);
   });
 }
 
@@ -1009,12 +1025,13 @@ test('a failed peer watchlist cache write warns without losing the next Pass', a
   c.sandbox.snowApplyPass(row);
   await tick();
   const key = c.sandbox.dealKey(row.u);
-  assert.deepEqual(c.writes, [[db,'rooms/A/archives/'+key]]);
+  assert.deepEqual(c.writes, [[db,'rooms/A']]);
+  assert.deepEqual(c.server.get('rooms/A/archives/'+key).tags, ['triage-skip']);
   assert.equal(c.elements.watchSaveWarning.hidden, false);
   c.snapshot('rooms/A/deals', {});
   assert.equal(c.elements.watchSaveWarning.hidden, true);
   c.disconnect();
-  c.reads.set('rooms/A/archives', Promise.resolve({val:()=>({[key]:c.values[0]})}));
+  readServer(c);
   c.connect(db, 'A');
   await tick();
   assert.equal(c.sandbox.snowMark(row), 'pass');
@@ -1029,7 +1046,8 @@ test('an exception during snapshot rendering cannot suppress later room edits', 
   assert.throws(()=>c.snapshot('rooms/A/deals', {}), /render failed/);
   c.sandbox.snowApplyPass({u:plot});
   await tick();
-  assert.deepEqual(c.writes, [[db,'rooms/A/archives/'+c.sandbox.dealKey(plot)]]);
+  assert.deepEqual(c.writes, [[db,'rooms/A']]);
+  assert.deepEqual(c.server.get('rooms/A/archives/'+c.sandbox.dealKey(plot)).tags, ['triage-skip']);
 });
 
 test('Slides follows peer note deletion and new pins without mounting a map', async () => {
@@ -1118,7 +1136,7 @@ for (const delivered of [true, false]) {
     await tick();
     c.sandbox.snowApplyPass(row);
     await tick();
-    const peer = {...c.values[0], reason:'changed by peer'};
+    const peer = {...c.server.get(path+'/'+key), reason:'changed by peer'};
     if (delivered) c.snapshot(path, {[key]:peer});
     else c.server.set(path+'/'+key, peer);
     c.sandbox.snowBack();
@@ -1196,7 +1214,7 @@ test('Back after Keep leaves a new peer archive untouched', async () => {
   assert.equal(c.books()[1][row.u].reason, peer.reason);
   assert.equal(c.sandbox.snowMark(row), '');
   assert.deepEqual(c.writes.map(w=>w.slice(1)), [
-    ['rooms/A/picks/'+key], ['rooms/A/picks/'+key,'remove']
+    ['rooms/A'], ['rooms/A/picks/'+key,'remove']
   ]);
 });
 
@@ -1753,4 +1771,166 @@ test('a receipt for room A cannot retire a pending swipe on the same plot in B',
   c.connect(db,'B');
   await tick();
   assert.ok(c.server.has('rooms/B/picks/'+key));
+});
+
+for (const keep of [true, false]) {
+  const previous = keep ? 'archives' : 'picks', next = keep ? 'picks' : 'archives';
+  const action = keep ? 'snowApplyKeep' : 'snowApplyPass';
+  const tag = keep ? 'triage-skip' : 'triage-keep';
+
+  test('cold Firebase room cache allows changing '+previous+' to '+next, async () => {
+    const {c,row,key} = archiveRoom();
+    readServer(c);
+    c.server.set('rooms/A/'+previous+'/'+key, {u:row.u,tags:[tag],ts:1});
+    c.connect(db,'A');
+    await tick();
+    assert.equal(c.sandbox.chip,'on');
+    c.sandbox[action](row);
+    await tick();
+    assert.deepEqual(c.writes, [[db,'rooms/A']]);
+    assert.equal(c.server.has('rooms/A/'+previous+'/'+key),false);
+    assert.equal(c.server.get('rooms/A/'+next+'/'+key).u,row.u);
+    assert.equal(c.sandbox.snowMark(row),keep ? 'keep' : 'pass');
+    assert.doesNotMatch(c.sandbox.status,/changed on another device/i);
+  });
+
+  test('a delayed peer '+previous+' snapshot prevents an opposite swipe from an empty card', async () => {
+    const {c,row,key} = archiveRoom(), path = 'rooms/A/'+previous;
+    c.connect(db,'A');
+    await tick();
+    const peer = {u:row.u,tags:[tag],ts:1};
+    c.server.set(path+'/'+key,peer);
+    c.sandbox[action](row);
+    await tick();
+    assert.deepEqual(c.server.get(path+'/'+key),peer);
+    c.snapshot(path,{[key]:peer});
+    assert.equal(c.server.has('rooms/A/'+next+'/'+key),false);
+    assert.equal(c.sandbox.snowMark(row),keep ? 'pass' : 'keep');
+    assert.match(c.sandbox.status,/changed on another device/i);
+  });
+}
+
+test('Keep preserves an unrelated archive arriving before its snapshot', async () => {
+  const {c,row,key,path} = archiveRoom();
+  c.connect(db,'A');
+  await tick();
+  const other = {u:row.u,tags:['bad-access'],ts:1};
+  c.server.set(path+'/'+key,other);
+  c.sandbox.snowApplyKeep(row);
+  await tick();
+  assert.deepEqual(c.server.get(path+'/'+key),other);
+  assert.equal(c.server.get('rooms/A/picks/'+key).u,row.u);
+});
+
+for (const approve of [false,true]) {
+  test('Firebase key order preserves a logged offer, early approval = '+approve, async () => {
+    const {c,row,key} = archiveRoom(), path = 'rooms/A/deals/'+key;
+    c.connect(db,'A');
+    await tick();
+    c.sandbox.toggleWatch(row);
+    await tick();
+    const release = holdReceipt(c,path);
+    const offer = {date:'2026-01-01',amount:123,response:'',approve_you:false,approve_siri:false,sent:false};
+    c.sandbox.addDealOffer(row.u,offer);
+    await tick();
+    const stored = c.server.get(path);
+    stored.offers[0] = Object.fromEntries(Object.entries(stored.offers[0]).sort());
+    if (approve) c.sandbox.toggleOfferField(row.u,0,'approve_you');
+    release();
+    await tick();
+    for (const deal of [c.server.get(path), c.books()[0][row.u]])
+      assert.equal(deal.offers[0].approve_you,approve);
+    assert.doesNotMatch(c.sandbox.status,/changed on another device/i);
+  });
+}
+
+for (const kind of ['note','pin']) {
+  test('a committed '+kind+' snapshot survives a lost receipt and reload without replay', async () => {
+    const storage = memoryStorage(), c = client(storage), a = room('A');
+    const transaction = a.transaction.bind(a);
+    a.transaction = async (...args) => {
+      await transaction(...args);
+      return new Promise(()=>{});
+    };
+    await c.api.attachSync(a);
+    if (kind === 'pin') {
+      const ui = leaflet(c);
+      await c.api.mount({snowrecon_id:plot});
+      ui.addPin();
+    } else c.edit('mine');
+    await tick();
+    assert.equal(a.writes.length,1);
+    c.api.applyRemote(await a.read());
+    const peer = {note:'newer',pins:[],ts:Date.now()+1000};
+    a.data[plot] = structuredClone(peer);
+    a.transaction = transaction;
+    const fresh = client(storage);
+    await fresh.api.attachSync(a);
+    assert.equal(a.writes.length,1);
+    assert.deepEqual(a.data[plot],peer);
+    assert.deepEqual(structuredClone(fresh.api.loadNotes()[plot]),peer);
+  });
+}
+
+test('a failed unwatch cannot delete a newer bid on reconnect', async () => {
+  const {c,row,key} = archiveRoom(), path = 'rooms/A/deals';
+  readServer(c);
+  c.connect(db,'A');
+  await tick();
+  const deal = {u:row.u,notes:'initial',status:'watching'};
+  c.snapshot(path,{[key]:deal});
+  c.sandbox.rejectWrites = true;
+  c.sandbox.toggleWatch(row);
+  await tick();
+  c.disconnect();
+  const peer = {...deal,notes:'newer',status:'bid',offers:[{amount:42}]};
+  c.server.set(path+'/'+key,peer);
+  c.sandbox.rejectWrites = false;
+  c.connect(db,'A');
+  await tick();
+  assert.deepEqual(c.server.get(path+'/'+key),peer);
+  assert.deepEqual(structuredClone(c.books()[0][row.u]),peer);
+  assert.match(c.sandbox.status,/changed on another device/i);
+});
+
+test('reordering offers is a change even when the individual objects match', () => {
+  const {c} = archiveRoom();
+  const first = {amount:123,sent:true}, second = {amount:456,sent:false};
+  assert.equal(c.sandbox.matchesDeal({offers:[first,second]}, {offers:[second,first]}),false);
+});
+
+test('a legacy unwatch without a prior deal cannot remove a bid', async () => {
+  const storage = memoryStorage(), {c,row,key} = archiveRoom(storage);
+  const pending = 'sync_pending_v1:deals:'+JSON.stringify([db,'A']);
+  storage.setItem(pending, JSON.stringify({[key]:{token:'old',value:null}}));
+  const peer = {u:row.u,status:'bid',offers:[{amount:42}]};
+  c.server.set('rooms/A/deals/'+key,peer);
+  readServer(c);
+  c.connect(db,'A');
+  await tick();
+  assert.deepEqual(c.writes,[]);
+  assert.deepEqual(structuredClone(c.books()[0][row.u]),peer);
+  assert.match(c.sandbox.status,/changed on another device/i);
+  assert.equal(storage.getItem(pending),null);
+});
+
+test('a pin snapshot retires only the pin while a new note is pending', async () => {
+  const storage = memoryStorage(), c = client(storage), a = room('A');
+  const transaction = a.transaction.bind(a);
+  a.transaction = async (...args) => {
+    await transaction(...args);
+    return new Promise(()=>{});
+  };
+  await c.api.attachSync(a);
+  const ui = leaflet(c);
+  await c.api.mount({snowrecon_id:plot});
+  ui.addPin();
+  await tick();
+  c.edit('later');
+  c.api.applyRemote(await a.read());
+  a.data[plot] = {note:'',pins:[]};
+  a.transaction = transaction;
+  await client(storage).api.attachSync(a);
+  assert.equal(a.data[plot].note,'later');
+  assert.equal(a.data[plot].pins.length,0);
 });
