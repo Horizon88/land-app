@@ -498,6 +498,70 @@ test('Plot Swipe draft boundaries', {timeout:300000}, async t => withBrowser(t, 
     await connect(one, 'B');
     await checkUpload(one, 'B', ['shared', ['local B']]);
   });
+  await t.test('a failed queue write keeps discarded text out of the next room', async t=>{
+    for(const fail of [{key:'snowrecon_note_queue_v1', times:1}, {key:'snowrecon_notes_local_v1', times:2}]){
+      const tab=await openTab(true);
+      t.after(()=>closeTab(tab));
+      await paste(tab, 'discard A');
+      await addPin(tab, 'keep A');
+      await tab.evaled(`__fake.data={rooms:{A:{snowNotes:{}}, B:{snowNotes:{}}}}; __fake.holds['rooms/A/snowNotes']=true;`);
+      await tab.evaled(`{
+        const set=Storage.prototype.setItem;
+        let left=${fail.times};
+        Storage.prototype.setItem=function(name, value){
+          if(name===${JSON.stringify(fail.key)} && left>0){
+            left-=1;
+            if(left===0) Storage.prototype.setItem=set;
+            throw new DOMException('full', 'QuotaExceededError');
+          }
+          return set.call(this, name, value);
+        };
+      }`);
+      await connect(tab);
+      await paste(tab, 'updated A');
+      await tab.evaled(`__release('rooms/A/snowNotes')`);
+      await new Promise(r => setTimeout(r, 700));
+      await checkUpload(tab, 'A', ['updated A', ['keep A']]);
+      await connect(tab, 'B');
+      await disconnect(tab);
+      await reload(tab);
+      await addPin(tab, 'C');
+      await connect(tab, 'B');
+      await checkUpload(tab, 'B', ['', ['C']]);
+    }
+  });
+  await t.test('a pin acknowledgement leaves another tab’s matching local note', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(one, 'shared');
+    await addPin(one, 'local B');
+    await two.evaled(`__fake.data=${JSON.stringify(sharedRoom())};`);
+    await connect(two);
+    await addPin(two, 'room C');
+    await new Promise(r => setTimeout(r, 500));
+    await reload(one);
+    assert.deepEqual(fields(await copy(one)), ['shared', ['local B']]);
+    await connect(one, 'B');
+    await checkUpload(one, 'B', ['shared', ['local B']]);
+  });
+  await t.test('canceling a staged pin keeps the other tab’s local fields', async t=>{
+    const one=await openTab(true), two=await openTab(false);
+    t.after(()=>closeTab(one));
+    await paste(one, 'private');
+    await addPin(one, 'private pin');
+    await addPin(two, 'C');
+    await two.evaled(`__fake.data={rooms:{A:{snowNotes:{}}, B:{snowNotes:{}}}}; __fake.holds['rooms/A/snowNotes']=true;`);
+    await connect(two);
+    await disconnect(two);
+    await removePin(two);
+    await two.evaled(`__release('rooms/A/snowNotes')`);
+    await closeTab(two);
+    await reload(one);
+    assert.deepEqual(fields(await copy(one)), ['private', ['private pin']]);
+    await connect(one, 'B');
+    await checkUpload(one, 'B', ['private', ['private pin']]);
+  });
   await t.test('offline reload shows the confirmed text and keeps deleted pins out of Copy notes', async t=>{
     const tab=await openTab(true);
     t.after(()=>closeTab(tab));

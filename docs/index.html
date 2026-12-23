@@ -3760,10 +3760,17 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       snowNoteQueued=snowLoadQueue(snowNoteDb, snowNoteRoom);
       snowNotePending=snowPendingForRoom(snowActiveRoom());
       snowLoadRev(snowActiveRoom());
-      if(!prevScope && adoptUnowned) snowStageLocalDrafts();
+      const staged=!(!prevScope && adoptUnowned) || snowStageLocalDrafts()!==false;
       snowConnectQueueRev={};
       Object.keys(snowNoteQueued).forEach(id=>{ snowConnectQueueRev[id]=snowNoteQueued[id] && snowNoteQueued[id].rev || 0; });
       if(snowNotesLoaded) snowSwitchRoomNotes(snowNoteDb, snowNoteRoom, prevScope);
+      if(snowNotesLoaded && !staged){
+        const drafts=snowLocalDrafts();
+        Object.keys(drafts).forEach(id=>{
+          const rec=snowCleanRecord(drafts[id]);
+          if(rec && !rec.deleted) snowNotes[id]=rec;
+        });
+      }
       if(snowNotesLoaded){ snowConnectSnap=JSON.parse(JSON.stringify(snowNotes)); snowConnectSnapScope=snowActiveRoom(); }
       const gen=++snowNoteGen;
       try{ if(syncRef) syncRef.off(); if(archRef) archRef.off(); if(pickRef) pickRef.off(); if(snowNoteRef) snowNoteRef.off(); }catch(e){}
@@ -5346,14 +5353,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const note=mine('note') ? rec.note : '';
       const pins=rec.pins.filter(p=>mine(p.id));
       if(!note && !pins.length) return;
-      if(raw.staged && raw.staged.scope && raw.staged.scope!==snowScopeNow()) return;
+      const prior=raw.staged && raw.staged[tab];
+      if(prior && prior.scope && prior.scope!==snowScopeNow()) return;
       const edit=snowDiffFromBase(null, {id, u:rec.u, ts:rec.ts, note, pins});
       const diff=snowFoldIntent(snowNoteQueued[id], edit);
       diff.rev=snowNoteRev[id]=Math.max(snowNoteRev[id]||0, snowNoteQueued[id]?.rev||0)+1;
       snowNoteQueued[id]=diff;
       snowQueueDirty[id]=true;
       changed=true;
-      raw.staged={scope:snowScopeNow(), tab, rev:diff.rev, note, pins:pins.map(p=>p.id)};
+      raw.staged=Object.assign({}, raw.staged && raw.staged.scope ? {} : raw.staged, {[tab]:{scope:snowScopeNow(), tab, rev:diff.rev, note, pins:pins.map(p=>p.id)}});
       stagedNow[id]=raw.staged;
       if(note) raw.note='';
       raw.pins=rec.pins.filter(p=>!mine(p.id));
@@ -5366,21 +5374,43 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // Transfer to the durable room queue first. Its matching revision survives
     // a failed read or reload and is retired by the transaction acknowledgement.
     if(!changed) return;
+    const bind=()=>{
+      const kept=snowLocalDrafts();
+      Object.keys(stagedNow).forEach(id=>{ if(kept[id]) kept[id]=Object.assign({}, kept[id], {staged:stagedNow[id]}); });
+      localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(kept));
+    };
+    try{ bind(); }catch(e){
+      try{ bind(); }catch(err){
+        try{ bind(); }catch(again){
+          snowSaveOk=false;
+          Object.keys(stagedNow).forEach(id=>{ delete snowNoteQueued[id]; snowQueueDirty[id]=false; });
+          return false;
+        }
+      }
+    }
     snowPersistRev();
-    if(!snowPersistQueue()) return;
+    if(!snowPersistQueue() && !snowPersistQueue()) return;
     try{
       const kept=snowLocalDrafts();
-      Object.keys(drafts).forEach(id=>{ if(drafts[id] && drafts[id].staged) kept[id]=Object.assign({}, kept[id]||{}, drafts[id]); });
+      Object.keys(drafts).forEach(id=>{ if(drafts[id]) kept[id]=Object.assign({}, kept[id]||{}, drafts[id]); });
       Object.keys(kept).forEach(id=>{ if(!drafts[id]) delete kept[id]; });
       localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(kept));
-    }catch(e){
-      snowSaveOk=false;
-      try{
-        const kept=snowLocalDrafts();
-        Object.keys(stagedNow).forEach(id=>{ if(kept[id]) kept[id]=Object.assign({}, kept[id], {staged:stagedNow[id]}); });
-        localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(kept));
-      }catch(err){}
-    }
+    }catch(e){ snowSaveOk=false; }
+  }
+  function snowStagedFor(raw, tab){
+    if(!raw || !raw.staged) return null;
+    if(raw.staged.scope) return raw.staged.tab===tab ? raw.staged : null;
+    return raw.staged[tab]||null;
+  }
+  function snowClearStaged(id){
+    const drafts=snowLocalDrafts(), raw=drafts[id];
+    if(!raw || !raw.staged) return;
+    const tab=snowTabId();
+    if(raw.staged.scope){ if(!raw.staged.tab || raw.staged.tab===tab) delete raw.staged; }
+    else delete raw.staged[tab];
+    if(raw.staged && !raw.staged.scope && !Object.keys(raw.staged).length) delete raw.staged;
+    drafts[id]=raw;
+    try{ localStorage.setItem(SNOW_LOCAL_KEY, JSON.stringify(drafts)); }catch(e){}
   }
   function snowCancelPending(id){
     if(!id || snowNoteInflight[id]) return;
@@ -5406,7 +5436,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   await snowClaimTab(snowScopeNow());
   const localDrafts=snowLocalDrafts();
   // A different tab may have connected while this tab was still working locally.
-  if(Object.values(localDrafts).some(rec=>rec && rec.owners && Object.values(rec.owners).includes(snowTabId()) && !(rec.staged && rec.staged.scope))){
+  if(Object.values(localDrafts).some(rec=>rec && rec.owners && Object.values(rec.owners).includes(snowTabId()) && !snowStagedFor(rec, snowTabId()))){
     snowBaseDb=snowBaseRoom=snowPendingDb=snowPendingRoom='';
     snowAutoConnect=null;
   }
@@ -5414,7 +5444,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowNotes=snowLoadNotes(localDrafts);
     Object.keys(snowNotes).forEach(id=>{
       const rec=snowNotes[id], raw=localDrafts[id];
-      if(rec.draftScope || Object.keys(rec.rooms).length || (raw && raw.staged && raw.staged.scope)) delete snowNotes[id];
+      if(rec.draftScope || Object.keys(rec.rooms).length) delete snowNotes[id];
+      else if(raw && snowStagedFor(raw, snowTabId()) && !(raw.owners && Object.values(raw.owners).some(owner=>owner!==snowTabId()))) delete snowNotes[id];
     });
   } else {
     Object.keys(snowNotes).forEach(id=>{
@@ -5476,31 +5507,22 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!id || !acked || typeof snowLocalDrafts!=='function') return;
     const drafts=snowLocalDrafts(), raw=drafts[id];
     if(!raw) return;
-    const staged=raw.staged;
-    if(staged && staged.tab && staged.tab!==snowTabId()) return;
-    if(staged && scope && staged.scope && staged.scope!==scope) return;
+    const staged=snowStagedFor(raw, snowTabId());
+    if(!staged) return;
+    if(scope && staged.scope && staged.scope!==scope) return;
     const owners=Object.assign({}, raw.owners);
-    if(staged && staged.note && (String(raw.note||'')===String(staged.note) || String(staged.note)!==String(acked.deleted?'':(acked.note||'')))){
+    if(staged.note && owners.note===snowTabId()){
       raw.note='';
       delete owners.note;
     }
-    const stagedPins=new Set((staged && staged.pins)||[]);
+    const stagedPins=new Set(staged.pins||[]);
     raw.pins=(raw.pins||[]).filter(p=>{
-      if(p && stagedPins.has(p.id)){ delete owners[p.id]; return false; }
+      if(p && stagedPins.has(p.id) && owners[p.id]===snowTabId()){ delete owners[p.id]; return false; }
       return true;
     });
-    if(!staged){
-      const ackedNote=acked.deleted?'':(acked.note||'');
-      if(String(raw.note||'')===String(ackedNote)){ raw.note=''; delete owners.note; }
-      const ackedPins=new Map(((acked.deleted?[]:acked.pins)||[]).map(p=>[p && p.id, p]));
-      raw.pins=(raw.pins||[]).filter(p=>{
-        const match=p && ackedPins.get(p.id);
-        if(match && String(match.text||'')===String(p.text||'')){ delete owners[p.id]; return false; }
-        return true;
-      });
-    }
     raw.owners=owners;
-    delete raw.staged;
+    if(raw.staged && raw.staged.scope) delete raw.staged;
+    else if(raw.staged) delete raw.staged[snowTabId()];
     if(!raw.note && !(raw.pins||[]).length) delete drafts[id];
     else drafts[id]=raw;
     try{ localStorage.setItem('snowrecon_notes_local_v1', JSON.stringify(drafts)); }catch(e){}
@@ -6160,7 +6182,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       else if(!snowLoadBase(k, scope) && (snowNotesConnecting || !snowNotesReady)) diff=snowDiffFromBase(null, snowNotes[k]);
       diff.rev=snowNoteRev[k];
       if(diff.noteEdited || diff.pinsEdited) snowNoteQueued[k]=diff;
-      else { delete snowNoteQueued[k]; snowQueueCleared[scope+'\n'+k]=snowNoteRev[k]||0; snowCancelPending(k); if(snowNotes[k]) snowNotes[k].unsynced=false; }
+      else { delete snowNoteQueued[k]; snowQueueCleared[scope+'\n'+k]=snowNoteRev[k]||0; snowCancelPending(k); snowClearStaged(k); if(snowNotes[k]) snowNotes[k].unsynced=false; }
       snowQueueDirty[k]=true;
       if(!snowPersistQueue()){ snowSaveOk=false; return false; }
     }
