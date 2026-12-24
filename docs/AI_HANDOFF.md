@@ -291,6 +291,50 @@ ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
 
+### SnowRecon western public land
+
+Open `#snowrecon-or-id` and `#snowrecon-ruby` on the live map. Keep the
+December 23 western scan and V2 model private. Use Python 3.11+ with Shapely
+2.1+, pyproj, pyogrio, NumPy, SciPy, Pillow, requests and beautifulsoup4.
+
+Download the OR, ID and NV `PADUS4_0_State_XX_GDB.zip` archives from
+[USGS ScienceBase, PAD-US 4.0 State Downloads](https://www.sciencebase.gov/catalog/item/652d4f80d34e44db0e2ee45c)
+([DOI](https://doi.org/10.5066/P96WBCHS)). Extract the three
+`PADUS4_0_StateXX.gdb` directories directly under an external cache
+`$PADUS`. Never commit source archives, databases or private scan data.
+The first command converts only USFS/BLM Fee and WA/IRA Designation records.
+Omit `--convert` to reuse the cached GeoPackages. The SHA-256 hashes in
+`data/snowrecon_publicland.json` identify those local files. A fresh conversion
+can change GeoPackage timestamps and hashes.
+
+```bash
+python scripts/snowrecon_publicland.py --padus "$PADUS" --convert
+python scripts/snowrecon_west.py "$SCAN" "$MODEL" --metrics-only
+python scripts/check_snowrecon_privacy.py
+python scripts/check_snowrecon_polygons.py
+python -m pytest -q tests/test_snowrecon*.py
+node --test tests/test_snowrecon_map.js
+node scripts/check_snowrecon_browser.cjs
+```
+
+Both build commands run offline. The second uses cached DEM and SNOTEL
+observations, checks ID order and geometry, and preserves legacy matches,
+outlines and neighbor files. Browser checks require Playwright, Chrome and
+network access to tiles.
+
+The 1.3 km screen uses UTM 11N. Fee distance and unit refer to the nearest
+USFS or BLM feature. A null distance means no feature in range. Null evidence
+means unverified. Shared length counts coincident boundaries only. Separate
+mapping sources can leave gaps or slivers even where lines look adjacent.
+The 200 m threshold excludes Wilderness (WA) and Inventoried Roadless Area
+(IRA) segments. Blocked means a restriction within 50 m without unrestricted
+fee land that close. These labels establish neither access nor permit rights.
+The December model defines its adjacency term in `score.land()`, with no
+federal weight in `score.cfg`. For a qualifying estimate the screened edge
+serves as a recreation proxy. Any WA/IRA within 50 m suppresses the bonus.
+None of the 58 outlines qualified in this run. Review new agency unit names
+before extending the privacy allowlist.
+
 **Picks are one list.** A Plot Swipe Keep and a ★ shortlist star are the same
 pick. Keeping a card stars it (★ chip and the Winners strip). Starring a
 listing in the main app marks it Keep, so Triage does not show it again as
