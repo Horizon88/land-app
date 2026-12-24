@@ -2495,6 +2495,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     renderInsights(regionTags);
   }
 
+  function publicLandLine(v){
+    const p=v.public_land;
+    if(!p) return 'public land unverified';
+    const parts=p.agency?[p.agency+' '+p.fee_m+' m', 'edge outside WA/IRA '+p.edge_m+' m']
+                        :['No USFS or BLM fee land within 1.3 km'];
+    if(p.wilderness_m!=null) parts.push('Wilderness '+p.wilderness_m+' m');
+    if(p.roadless_m!=null) parts.push('Roadless '+p.roadless_m+' m');
+    if(p.unit) parts.push(p.unit);
+    return escHtml(parts.concat('PAD-US 4.0').join(' · '));
+  }
   function snowMetrics(r){
     const v=snowValues.get(r.snowrecon_id);
     if(!v) return '';
@@ -2513,8 +2523,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div>${num(v.low,'')}–${num(v.high,' m')} elevation · ${num(v.drop,' m')} vertical drop</div>
       <div>15°–25° terrain ${num(v.intermediate,'%')} · intermediate return ${num(v.return_m,' m')}${v.drop && v.return_m!=null && v.return_m<=v.drop?' ('+Math.round(100*v.return_m/v.drop)+'% of drop)':''}</div>
       <div>T-bar candidate ${v.lift==null?'—':v.lift?'yes':'no'} · ${network} mean storm interval ${num(v.storm,' days')}</div>
-      ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area and no federal bonus. Eligibility has not been confirmed.</details>`:''}
-      <div>${v.track}${v.scan!=null?' · '+r.ac+' acres':''}</div>
+      ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area. PAD-US checks exact shared edges within a 1.3 km search. Overlap or proximity alone does not confirm access or permit eligibility.</details>`:''}
+      ${v.scan!=null?'<div class="snow-public-land">'+publicLandLine(v)+'</div>':''}
+      <div>${v.track||''}${v.scan!=null?' · '+r.ac+' acres':''}</div>
       ${flags.length?`<div class="snow-flag">${flags.join(' · ')}</div>`:''}
     </div>`;
   }

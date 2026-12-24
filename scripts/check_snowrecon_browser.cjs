@@ -84,6 +84,13 @@ async function check() {
     await page.locator('[data-tab="orid"]').click();
     await page.waitForSelector('#snowMap .snow-pin');
     assert.equal(await page.locator('#snowNotes').inputValue(),'note ORID-005');
+    for (const [hash,id] of [['ruby','RUBY-001'],['or-id','ORID-005']]) {
+      await page.goto('https://land.test/index.html?deck='+hash+'#snowrecon-'+hash, {waitUntil:'domcontentloaded'});
+      await page.waitForSelector('#snowMap .snow-pin');
+      assert.equal(await page.locator('#snowNotes').inputValue(),'note '+id);
+      assert.match(await page.locator('.snow-public-land').innerText(), /PAD-US 4\.0/);
+      assert.equal(await page.evaluate(id=>SnowReconMap.exportObject().plots[id].pins[0].text,id),'pin '+id);
+    }
     assert.equal(geo.get('/snowrecon_plots.geojson'),200);
     assert.equal(geo.get('/snowrecon_parcels.geojson'),200);
     assert.deepEqual([...geo].filter(([,status]) => status!==200),[]);

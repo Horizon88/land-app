@@ -35,6 +35,29 @@ def features(path):
         yield ft["properties"]
 
 
+DISTANCES = {"fee_m", "edge_m", "shared_m", "wilderness_m", "roadless_m"}
+UNITS = {"Boise National Forest", "Payette National Forest", "Humboldt National Forest",
+         "Whitman National Forest", "Wallowa National Forest", "Vale Baker Field Office",
+         "Wells Field Office", "Four Rivers Field Office", "Tuscarora Field Office"}
+TRACKS = {"private-only", "private-base+usfs-sup", "private-base+blocked"}
+
+
+def check_public(data):
+    require(set(data) == {"version", "sha256", "plots"} and data["version"] == "4.0", "PAD-US")
+    require(set(data["sha256"]) <= {"OR", "ID", "NV"} and all(
+        re.fullmatch("[a-f0-9]{64}", v) for v in data["sha256"].values()), "PAD-US hashes")
+    for pid, entry in data["plots"].items():
+        require(re.fullmatch(r"(ORID|RUBY)-[0-9]{3}", pid), "PAD-US ID")
+        if entry is None:
+            continue
+        require(set(entry) == DISTANCES | {"track", "agency", "unit"}, "PAD-US fields")
+        require(entry["track"] in TRACKS and entry["agency"] in {None, "BLM", "USFS"}
+                and entry["unit"] in UNITS | {None}, "PAD-US text")
+        for key in DISTANCES:
+            n = entry[key]
+            require(n is None or type(n) in (float, int) and math.isfinite(n) and n >= 0, key)
+
+
 def check_inventory(rows):
     counts = Counter(x["deck"] for x in rows)
     # December 23 selected 40 Oregon/Idaho plots and all 18 Ruby passes.
@@ -58,11 +81,21 @@ def main():
     check_inventory(rows)
     for pid, v in data["matches"].items():
         require(ID.fullmatch(pid) and set(v) == METRICS, "matches")
+    source = json.loads((DOCS.parent / "data/snowrecon_publicland.json").read_bytes())
+    check_public(source)
+    require(set(source["plots"]) == {r["snowrecon_id"] for r in rows}, "PAD-US coverage")
     for v in rows:
-        require(set(v) == METRICS | FIELDS, "new row")
-    for v in rows + list(data["matches"].values()):
+        require(set(v) == METRICS | FIELDS | {"public_land"}, "new row")
+        expected = source["plots"][v["snowrecon_id"]]
+        if expected is None:
+            require(v["track"] is None and v["public_land"] is None, "unverified")
+        else:
+            require(v["track"] == expected["track"] and v["public_land"] ==
+                    {k: n for k, n in expected.items() if k != "track"}, "PAD-US evidence")
+    for v in data["matches"].values():
         require(v["track"] in {"private-only", "private-base+usfs-sup"}, "track")
-        for k in v.keys() - {"area", "deck", "snowrecon_id", "track"}:
+    for v in rows + list(data["matches"].values()):
+        for k in v.keys() - {"area", "deck", "snowrecon_id", "track", "public_land"}:
             require(v[k] is None or isinstance(v[k], (float, int)) and math.isfinite(v[k]), k)
 
     plots = {}
