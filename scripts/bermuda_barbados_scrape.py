@@ -12,6 +12,7 @@ import datetime
 import math
 import re
 from collections import Counter, defaultdict
+from decimal import Decimal
 from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 
 import requests
@@ -67,7 +68,8 @@ EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|
                      rf"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|{SALE_LISTING}|on the market)|"
                      rf"lease only|fractional|time ?share|{PRICE_RESTRICTION})\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
-PRICE = re.compile(rf"(?:(USD?|BMD?|BBD|BDS)\s*)?\$?\s*({NUMBER})\s*(USD?|BMD|BBD|BDS)?", re.I)
+PRICE = re.compile(rf"(?:(?P<prefix>USD?|BMD?|BBD|BDS)\s*)?\$?\s*(?P<amount>{NUMBER})"
+                   r"\s*(?P<suffix>USD?|BMD|BBD|BDS)?", re.I)
 CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM": "BMD"}
 SQUARE_UNITS = (r"(?:sq\.?\s*(?:ft|feet|m(?:t|tr|eters?|etres?)?)\.?|"
                 r"square\s+(?:feet|foot|met(?:er|re)s?)|ft[²2]|m\s*[²2])")
@@ -226,9 +228,11 @@ PARCEL_NOUN = rf"(?:building |residential )?{PARCEL}\b"
 SHARE_NOUN = rf"{SHARE}\b"
 SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
 # The price must denote the deposit itself. Ordinary terms such as
-# "10% of the price is due as a deposit" still describe a whole sale.
+# "10% of the price is the deposit" qualify only a portion of that price.
 DEPOSIT_ASK = re.compile(
-    r"\bprice(?: (?:shown|listed|quoted|advertised|given))?"
+    rf"(?P<portion>{FRACTION} {OF_SUBJECT})?"
+    r"(?:\bprice(?: (?:shown|listed|quoted|advertised|given))?"
+    rf"|(?<![\w.,])(?=\S){PRICE.pattern})"
     r"(?:\s*:\s*| (?:is|represents|covers) (?:for )?)(?:only |just )?(?:the |an? )?"
     rf"(?:(?:{FRACTION}|{MONEY})[ -]+)?deposit\b", re.I)
 # A unit price remains unsafe even if the advertised lot happens to
@@ -378,17 +382,24 @@ def lot_agrees(lot, desc, *, headline=False):
 def price(code, raw):
     """Whole USD asks. Only propertyskipper specifies a default for bare dollars."""
     match = PRICE.fullmatch((raw or "").strip().upper())
-    if not match or (match[1] and match[3]):
+    if not match or (match["prefix"] and match["suffix"]):
         return None
-    cur = CUR.get(match[1] or match[3])
+    cur = CUR.get(match["prefix"] or match["suffix"])
     if not cur and code == "bm" and raw.strip().startswith("$"):
         cur = "BMD"
     if cur not in ("USD", "BMD" if code == "bm" else "BBD"):
         return None
-    amount = float(match[2].replace(",", ""))
+    local = match["amount"].replace(",", "")
+    amount = Decimal(local)
     usd = amount / 2 if cur == "BBD" else amount
     if 10_000 <= usd <= 500_000_000:
-        return dict(cur=cur, lp=match[2].replace(",", ""), usd=round(usd))
+        return dict(cur=cur, lp=local, usd=round(usd))
+
+
+def same_price(ask, card):
+    # Compare before rounding or converting to USD. Keep the portal's lp for display.
+    return (ask is not None and card is not None and ask["cur"] == card["cur"]
+            and Decimal(ask["lp"]) == Decimal(card["lp"]))
 
 
 def detail_price(code, field, selector):
@@ -421,16 +432,29 @@ def available_status(key, value):
     return status in {"available", "for sale", "available for sale", "active"}
 
 
-def partial_ask(raw):
+def partial_ask(raw, ask=None):
     offer = normalize_square_units(DASHES.sub("-", raw))
-    return UNIT_ASK.search(offer) or DEPOSIT_ASK.search(offer)
+    if UNIT_ASK.search(offer):
+        return True
+    for claim in DEPOSIT_ASK.finditer(offer):
+        if claim["portion"]:
+            continue
+        if not claim["amount"] or not ask:
+            return True
+        # A separate, smaller deposit is an ordinary payment term.
+        currency = claim["prefix"] or claim["suffix"]
+        if currency and CUR[currency.upper()] != ask["cur"]:
+            continue
+        if Decimal(claim["amount"].replace(",", "")) == Decimal(ask["lp"]):
+            return True
+    return False
 
 
-def sale_title(title):
+def sale_title(title, ask=None):
     title = re.sub(r"[\s-]+", " ", DASHES.sub("-", title or "")).strip()
     return (title and for_sale(status=[title]) and not EXCLUDE.search(title)
             and not FRACTIONAL_INTEREST.search(title) and not PARTIAL_LOT.search(title)
-            and not EACH_LOT_PRICE.search(title) and not partial_ask(title) and not COMMERCIAL_TITLE.search(title))
+            and not EACH_LOT_PRICE.search(title) and not partial_ask(title, ask) and not COMMERCIAL_TITLE.search(title))
 
 
 CONTACT_LINK = re.compile(
@@ -563,13 +587,13 @@ def listing(code, url, ref, title, kind, parish, pin, ask, beds, image, desc, *,
             headlines=(), lot=None, living=None, construction=None, floor=None, unqualified=None):
     tp = TYPES.get(kind)
     if (not ask or not ref or not tp or not parish or blurb(parish) != parish
-            or not sale_title(title) or not public_listing(code, url)):
+            or not sale_title(title, ask) or not public_listing(code, url)):
         return None
     # A share price cannot value the whole property. A partial parcel
     # invalidates either source of lot size, even a structured field.
     body = DASHES.sub("-", desc)
     offer = " ".join(body.split())
-    if FRACTIONAL_INTEREST.search(offer) or partial_ask(offer):
+    if FRACTIONAL_INTEREST.search(offer) or partial_ask(offer, ask):
         return None
     # A block can start a new announcement or continue the previous sentence.
     for prose in {offer, body.replace("\n", ". ")}:
@@ -644,8 +668,8 @@ def bermuda(soup, url, card):
     ask = detail_price("bm", soup.select_one(".price"), "span")
     heading = text(soup.select_one(".title h2"))
     if (not ref or not ref["value"].isdigit() or not attrs.get("Property Reference", "").endswith("#" + ref["value"])
-            or country != "Bermuda" or "For Sale in " not in heading or not sale_title(heading)
-            or ask != price("bm", text(card.select_one(".price")))):
+            or country != "Bermuda" or "For Sale in " not in heading or not sale_title(heading, ask)
+            or not same_price(ask, price("bm", text(card.select_one(".price"))))):
         return None
     title = text(mark_contacts(soup.select_one(".title + .location")))
     desc = description(soup.select_one(".block.detail .description"))
@@ -689,7 +713,8 @@ def barbados(soup, url, card):
     ask = detail_price("bb", node.select_one(".field-name-sale-price"), ".field-item")
     parish, _, country = text(node.select_one(".field-name-location-ds-")).rpartition(", ")
     geo = soup.select_one('meta[name="geo.position"][content]')
-    if country != "Barbados" or not geo or ask != price("bb", text(card.select_one(".field-name-sale-price"))):
+    if (country != "Barbados" or not geo
+            or not same_price(ask, price("bb", text(card.select_one(".field-name-sale-price"))))):
         return None
     image = soup.select_one('meta[property="og:image"]')
     title = text(mark_contacts(node.select_one(".field-name-title")))
@@ -741,7 +766,8 @@ def detail(code, url, card, fetch):
         title, amount = text(card.h5), text(card.select_one(".field-name-sale-price"))
     else:
         title, amount = text(card.h4), text(card.select_one(".price"))
-    if not price(code, amount) or not sale_title(title) or contact_path(urlsplit(url).path) or unavailable_badge(card):
+    ask = price(code, amount)
+    if not ask or not sale_title(title, ask) or contact_path(urlsplit(url).path) or unavailable_badge(card):
         return None
     soup = fetch.get(url)
     if soup:
@@ -846,10 +872,13 @@ def merge(rows, fresh, today=None):
                     # measurement may no longer be recognizable as a lot claim.
                     plot = item.get("plot_m2")
                     changed_plot = old.get("plot_m2") != plot
-                    if (old.get("tp") != item.get("tp") or partial_ask(v) or FRACTIONAL_INTEREST.search(v)
+                    if (old.get("tp") != item.get("tp") or partial_ask(v, item) or FRACTIONAL_INTEREST.search(v)
                             or unavailable(v) or not lot_agrees(plot, v)
                             or (changed_plot and AREA_UNIT.search(normalize_square_units(v)))):
                         v = ""
+                elif k == "img" and not public_image(v):
+                    # The cleaner promotes a legacy thumbnail into an empty gallery.
+                    continue
                 elif k == "imgs":
                     v = [url for url in (v or []) if public_image(url)]
                 item[k] = v

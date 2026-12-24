@@ -296,7 +296,8 @@ def detail_matches(soup, url, ref, expected, final_url=None):
 # An explicit phone label allows arbitrary groupings (7–15 digits). Keep
 # unlabeled patterns narrow so bare property IDs, prices and years survive.
 # Allow short contact instructions, but don't scan past an ID or price label.
-CONTACT_WORD = r"(?!(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b)[^\W\d_]+(?:['’\-][^\W\d_]+)*"
+PROPERTY_FIELD = r"(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b"
+CONTACT_WORD = rf"(?!{PROPERTY_FIELD})[^\W\d_]+(?:['’\-][^\W\d_]+)*"
 CONTACT_SEP = r"[\s:#,;|/\u2010-\u2015\u2212-]+"
 PHONE_PREFIX = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
                 r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*")
@@ -307,8 +308,9 @@ TITLE_EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
 OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
 OWNER_INSTRUCTION = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})"
+PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
 TITLE_OWNER_ROLE = r"\b(?:the\s+)?(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?"
-OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{TITLE_OWNER_ROLE}|\bowned\s+by\b)"
+OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{TITLE_OWNER_ROLE}|\bowned\s+by\b(?!\s+{PUBLIC_OWNER}))"
                 rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
@@ -376,9 +378,8 @@ CO_ROLE = rf"(?:agent|broker|seller|{CONTACT_ROLE})"
 OWNER_ROLE = (r"(?:registered )?(?:property |(?:home|land)[ -]?)?(?:owner|proprietor)(?:s|\(s\))?(?:['’]s?)?"
               rf"(?:\s*(?:/|&|and\b)\s*{CO_ROLE})?")
 OWNER_FIELD = rf"{OWNER_ROLE}(?: {CONTACT_ROLE})?(?:(?: full)? names?| details)?"
-PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
 # Older blurbs flattened adjacent label/value nodes to a single space.
-FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:financing|finance|occupied|occupancy|is|are|will|can|has|offers?)\b)"
+FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:asking|about|for|financing|finance|occupied|occupancy|is|are|will|can|has|offers?)\b)"
               rf"(?={NAME_WORD}\s+{NAME_WORD})")
 # Dash separators can touch both words. Keep ordinary owner-occupied copy.
 OWNER_DASH = r"\s*-(?!(?:occupied|occupancy|financed|financing|managed|built|operated)\b)"
@@ -396,7 +397,8 @@ OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
          rf"\b{NAME_WORD}(?:[\s'’-]+{NAME_WORD}){{0,7}}\s*"
          rf"(?:[(\[]\s*(?:the )?{OWNER_ROLE}\s*[)\]]|"
          rf"(?:[,|-]\s*|\b(?:is|are) ){TRAILING_OWNER.pattern})")
-CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
+# Descriptions can contain both labelled contacts and unlabelled local numbers.
+CONTACT = re.compile(rf"{TITLE_CONTACT.pattern}|{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      r"\+\s?\d[\d\s().-]{6,}\d|"
                      rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
                      # Previously flattened phone links can lack both a cue and an area code.
@@ -404,7 +406,7 @@ CONTACT = re.compile(rf"{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
                      rf"{PHONE_CUE}"
                      r"(?:(?:number|no)\b[\s:.-]*)?"
                      # Names, roles and prepositions between the cue and a local number.
-                     rf"(?:{NAME_WORD}[\s:'’,-]+){{0,8}}"
+                     rf"(?:(?!{PROPERTY_FIELD}){NAME_WORD}[\s:'’,-]+){{0,8}}"
                      rf"(?:[#@]\s*)?(?!\s*{CONTACT_DATE})(?:{REGIONAL_PREFIX})?"
                      rf"(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
                      r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{4}[.-]\d{4})"
@@ -474,10 +476,10 @@ def redact_cached_contacts(cache, *, before_redact=None):
             if candidate.get("imgs"):
                 candidate["imgs"] = public_images(candidate["imgs"])
             desc = candidate.get("desc")
-            if desc and CONTACT.search(" ".join(html.unescape(desc).split())):
+            if desc and (cleaned := blurb(desc, n=None)) != " ".join(html.unescape(desc).split()):
                 if before_redact:
                     before_redact(candidate)
-                candidate["desc"] = blurb(desc, n=None)
+                candidate["desc"] = cleaned
             for field in ("title", "town", "region", "kind", "status"):
                 if candidate.get(field):
                     candidate[field] = redact_title(candidate[field])
@@ -626,7 +628,7 @@ NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|across (?:the (?:street|r
 def commercial_title(title, keywords=COMMERCIAL_TITLE):
     """Check property use before owner redaction can consume an adjacent label."""
     # Ignore email addresses and office instructions, keeping a separate "Office Building".
-    title = re.sub(EMAIL, " ", title or "")
+    title = re.sub(TITLE_EMAIL, " ", title or "")
     return MIXED_USE.search(title) or keywords.search(NEARBY.sub(" ", OFFICE_CONTACT.sub(" ", title)))
 
 

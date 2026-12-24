@@ -763,6 +763,20 @@ class Parse(unittest.TestCase):
                         self.assertIsNotNone(row)
                         self.assertEqual(row["usd"], usd)
 
+    def test_decimal_price_agreement(self):
+        for code, url, card, page, whole, decimal, changed, other_currency in (
+                ("bb", BB, bb_card, bb_page, "$680,000 US", "$680,000.00 US", "$680,000.01 US", "BBD$1,360,000"),
+                ("bm", BM, bm_card, bm_page, "$1,200,000", "$1,200,000.00", "$1,200,000.01", "US$1,200,000")):
+            for shown, actual, agrees in ((whole, decimal, True), (decimal, whole, True), (whole, whole, True),
+                                           (whole, changed, False), (whole, other_currency, False)):
+                with self.subTest(code=code, shown=shown, actual=actual):
+                    row = b.detail(code, url, soup(card(price=shown)).div, site({url: soup(page(price=actual))}))
+                    if agrees:
+                        self.assertIsNotNone(row)
+                        self.assertEqual(row["usd"], b.price(code, whole)["usd"])
+                    else:
+                        self.assertIsNone(row)
+
     def test_whole_price_field_must_match_card(self):
         for code, url, card, page, nested in (
                 ("bm", BM, bm_card(), bm_page(), "<span>$1,200,000</span>"),
@@ -1462,6 +1476,36 @@ class Parse(unittest.TestCase):
                 self.assertIsNone(b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)})))
         self.assertIsNotNone(bb(desc="For sale with long-term rental income."))
         self.assertIsNotNone(bb(desc="The neighbouring villa is for lease only."))
+
+    def test_deposit_subject(self):
+        for desc, valid in (
+                ("US$680,000 is the 10% deposit only. The full purchase price is US$6,800,000.", False),
+                ("$680,000.00 US represents the deposit.", False),
+                ("10% of the purchase price is the deposit due at signing.", True),
+                ("Ten percent of the asking price is the deposit.", True),
+                ("10% of US$680,000 is the deposit due at signing.", True),
+                ("BBD$680,000 is the deposit.", True),
+                ("A 10% deposit is required at signing.", True),
+                ("US$68,000 is the 10% deposit due at signing.", True),
+                ("10% of the price is the deposit. The price shown is a deposit only.", False)):
+            with self.subTest(desc=desc):
+                page = bb_page(desc=desc, **{"living-area": "200 m²"})
+                row = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+                if valid:
+                    self.assertIsNotNone(row)
+                    self.assertEqual((row["usd"], row["m2"]), (680000, 200))
+                else:
+                    self.assertIsNone(row)
+
+    def test_deposit_amount_in_titles_and_retained_descriptions(self):
+        statement = "US$680,000 is the 10% deposit only."
+        card = soup(bb_card().replace(">Bay<", f">Bay - {statement}<")).div
+        client = site({})
+        self.assertIsNone(b.detail("bb", BB, card, client))
+        client.get.assert_not_called()
+        old = dict(bb(), desc=statement)
+        b.merge([old], [bb(desc="")], TODAY)
+        self.assertEqual(old["desc"], "")
 
     def test_deposit_is_not_a_whole_property_ask(self):
         statement = "The advertised price is the 10% deposit only."
@@ -2461,7 +2505,26 @@ time.sleep(1.2)
             refreshed, = store.load()
             self.assertEqual((refreshed["name"], refreshed["desc"]), ("Bay", "Views. Sunny deck."))
 
-    def test_cleaner_shards_and_codes(self):
+    def test_legacy_thumbnail_after_cleanup(self):
+        blocked = "https://example.org/example-person-registered-proprietor.jpg"
+        safe = "https://example.org/terrace.jpg"
+        page = bb_page().replace("https://example.org/bay.jpg", blocked)
+        fresh = b.detail("bb", BB, soup(bb_card()).div, site({BB: soup(page)}))
+        self.assertEqual(fresh["imgs"], [])
+        with self.cleaner_fixture() as (store, cleaner):
+            for thumbnail, expected in ((blocked, []), (safe, [safe])):
+                with self.subTest(thumbnail=thumbnail):
+                    store.save([dict(bb(), imgs=[], img=thumbnail)])
+                    with patch("subprocess.run"):
+                        b.upsert(store.legacy, [fresh])
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        runpy.run_path(cleaner)
+                    cleaned, = store.load()
+                    self.assertNotIn("img", cleaned)
+                    self.assertEqual(cleaned["imgs"], expected)
+
+    @contextlib.contextmanager
+    def cleaner_fixture(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as folder:
             docs, scripts = Path(folder) / "docs", Path(folder) / "scripts"
@@ -2469,7 +2532,10 @@ time.sleep(1.2)
             scripts.mkdir()
             cleaner = shutil.copy(root / "scripts" / "clean_listings.py", scripts)
             shutil.copy(root / "docs" / "tax_tiers.json", docs)
-            store = shards.Store(docs)
+            yield shards.Store(docs), cleaner
+
+    def test_cleaner_shards_and_codes(self):
+        with self.cleaner_fixture() as (store, cleaner):
             store.save([dict(bm(), lat=0, lon=0, u=BM + "bad", source_id="18")])
             with patch("subprocess.run"):  # skip the global dataset downloads
                 apt = dict(bm(kind="Condo", **{"Living Area": "120 sqm"}), source_id="99", u=BM + "99")
