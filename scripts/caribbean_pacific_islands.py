@@ -1313,6 +1313,10 @@ def paradise_fields(soup):
     return fields
 
 
+RENT_PERIODS = {"monthly": "month", "weekly": "week", "nightly": "night", "daily": "day",
+                "yearly": "year", "annual": "year", "annually": "year", "annum": "year"}
+
+
 def paradise_price(soup):
     """Distinguish a verified total or withdrawal from conflicting price fields."""
     prices = soup.select(".detail-list-grid .currency_change, .detail-list-grid .currency_change_xcd")
@@ -1323,15 +1327,24 @@ def paradise_price(soup):
                 return "no price"
         return "not for sale"
 
-    displayed, amounts = {}, {}
+    displayed, amounts, periods = {}, {}, set()
     for node in prices:
         prefix = "EC" if "currency_change_xcd" in node["class"] else "US"
-        total = re.fullmatch(prefix + r"\s*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)", soup_text(node))
+        label = soup_text(node)
+        unit = RENT_UNIT.search(label)
+        if unit:
+            period = unit[0].lower().strip(" /").removeprefix("per ")
+            periods.add(RENT_PERIODS.get(period, period))
+            label = label[:unit.start()]
+        else:
+            periods.add(None)
+        total = re.fullmatch(prefix + r"\s*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)", label)
         if not total: return "no price"
         value = _num(total[1])
         if value is None or displayed.setdefault(prefix, value) != value: return "no price"
         raw = node.get("data-og-value", "").strip()
         amount = _num(raw)
+        if unit and not amount: return "no price"
         if raw and amount is None: return "no price"
         if amount:
             if amount != value: return "no price"
@@ -1342,6 +1355,9 @@ def paradise_price(soup):
         if not math.isclose(displayed["US"], displayed["EC"] * FX["XCD"], rel_tol=0.02):
             return "no price"
     usd, xcd = amounts.get("US"), amounts.get("EC")
+    # Only matching, independently backed rates can retire a verified sale.
+    if len(periods) != 1: return "no price"
+    if None not in periods: return "not for sale" if usd and xcd else "no price"
     if usd and (usd % 1000 == 0 or not xcd or xcd % 1000): return usd, "USD"
     if xcd: return xcd, "XCD"
     return "no price"

@@ -49,6 +49,7 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
 """
 import math
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import urllib.parse
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -316,6 +317,9 @@ OWNER_PREDICATE = (r"\s+(?:is|are)(?:\s*:\s*|\s+)(?!(?:offering|selling|willing|
 OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
 # A contact instruction identifies the person even without a colon or commas.
 OWNER_DIRECT = rf"{OWNER_INSTRUCTION}{OWNER_ROLE}\s+{OWNER_NAMES}"
+# Anchor a trailing role to a contact instruction so a title before the name survives.
+OWNER_AFTER_NAME = (rf"{OWNER_INSTRUCTION}{OWNER_NAMES}\s*(?:\(\s*{OWNER_ROLE}\s*\)|[,\u2010-\u2015-]\s*{OWNER_ROLE})"
+                    r"(?:,?\s+for\s+(?:(?:a|more)\s+)?(?:viewing|details|information)\b)?")
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
@@ -327,7 +331,7 @@ OWNER_CONTACT = (rf"(?:{OWNER_LABEL}|{OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES})?")
 CONTACT = re.compile(
-    rf"{OWNER_CONTACT}|{OWNER_FIELD}|{OWNER_DIRECT}|"
+    rf"{OWNER_CONTACT}|{OWNER_FIELD}|{OWNER_DIRECT}|{OWNER_AFTER_NAME}|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
     rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
@@ -356,6 +360,8 @@ def blurb(s, n=600):
 # Only forward simple public resize, quality and version parameters. Media
 # providers use many different names for signatures and access tokens.
 PUBLIC_IMAGE_PARAM = re.compile(r"(?:w|h|width|height|q|quality|v)=[0-9]+", re.I)
+# Cloudinary delivery types and signatures can occur on custom CDN domains.
+PRIVATE_IMAGE_PATH = re.compile(r"/(?:(?:image|video|raw)/(?:authenticated|private)|s--[^/]+--)/", re.I)
 
 
 def public_images(urls):
@@ -369,6 +375,8 @@ def public_images(urls):
         except ValueError:
             continue
         if parts.username is not None or parts.fragment:
+            continue
+        if PRIVATE_IMAGE_PATH.search(urllib.parse.unquote(parts.path)):
             continue
         if parts.query and not all(PUBLIC_IMAGE_PARAM.fullmatch(p) for p in parts.query.split("&")):
             continue

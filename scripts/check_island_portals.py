@@ -2135,6 +2135,49 @@ class PriceWithdrawal(unittest.TestCase):
                 self.assert_conflict_preserves_ask(c, "paradise-lc", paradise_site("pp_land.html"),
                                                    PP_LAND, page.encode())
 
+    def test_paradise_corroborated_rates_retire_cached_sale(self):
+        key = "paradise-lc"
+        site = paradise_site("pp_land.html")
+        _, rows, cache = run_refresh(c, key, site, [], {}, 1)
+        self.assertEqual([r["usd"] for r in rows], [450000])
+        cache[key][PP_LAND]["at"] = "2025-01-01"
+        monthly = edit("pp_land.html", {"US $450,000.00": "US $2,000.00 per month",
+                                        "EC $1,219,500.00": "EC $5,400.00 per month",
+                                        'data-og-value="450000"': 'data-og-value="2000"',
+                                        'data-og-value="1219500"': 'data-og-value="5400"'}).encode()
+        conflicts = {"different periods": monthly.replace(b"per month", b"per week", 1),
+                     "mixed sale and rent": monthly.replace(b" per month", b"", 1),
+                     "missing attribute": monthly.replace(b'data-og-value="5400"', b""),
+                     "stale attribute": monthly.replace(b'"5400"', b'"1219500"'),
+                     "currency mismatch": monthly.replace(b"5,400", b"8,100").replace(b'"5400"', b'"8100"')}
+        for case, conflict in conflicts.items():
+            with self.subTest(case=case):
+                self.assert_conflict_preserves_ask(c, key, paradise_site("pp_land.html"), PP_LAND, conflict)
+        single = soup(monthly)
+        single.select_one(".currency_change_xcd").decompose()
+        self.assertEqual(c.paradise_price(single), "no price")
+        for period in (b"monthly", b"/month"):
+            self.assertEqual(c.paradise_price(soup(monthly.replace(b"per month", period, 1))), "not for sale")
+        site.pages[PP_LAND] = monthly
+        for attempt, budget in enumerate((1, 1, 0)):
+            site.fetched.clear()
+            _, rows, cache = run_refresh(c, key, site, rows, cache, budget)
+            with self.subTest(attempt=attempt):
+                if not attempt:
+                    self.assertIn(PP_LAND, site.fetched)
+                if not budget:
+                    self.assertNotIn(PP_LAND, site.fetched)
+                self.assertEqual(rows, [])
+                self.assertEqual(cache[key][PP_LAND]["why"], "not for sale")
+                self.assertNotIn("c", cache[key][PP_LAND])
+
+    def test_seeff_indicative_conversion_tolerates_fx_drift_but_not_currency_swaps(self):
+        page = edit("seeff_land.html", {'"priceCurrency": "MUR"': '"priceCurrency": "USD"',
+                                        '>MUR 17,300,000<': '>USD 17,300,000<'})
+        self.assert_conflict_preserves_ask(io_, "seeff", seeff_site("seeff_land.html"), SEEFF, page.encode())
+        plausible = page.encode().replace(b"USD 17,300,000", b"USD 400,000").replace(b'"17300000"', b'"400000"')
+        self.assertEqual(io_.seeff_page(soup(plausible), SEEFF)["price"], (400000, "USD"))
+
     def test_seeff_conflicting_indicative_price(self):
         for label, amount in (("Price on request", "Price on request"), ("MUR 18,300,000", "18300000")):
             with self.subTest(label=label):
@@ -2223,21 +2266,28 @@ class ContactPrivacy(unittest.TestCase):
         for query in ("?access_token=review-fixture", "?__cld_token__=review-fixture",
                       "?w=500&media_auth=review-fixture"):
             with self.subTest(query=query):
-                self.check_private_images(query)
+                self.check_private_images(lambda photo: photo + query)
 
-    def check_private_images(self, query):
+    def test_signed_image_paths_stay_out_of_shards_and_caches(self):
+        for path in ("authenticated/s--DEMOONLY--", "upload/s--DEMOONLY--", "upload/s%2D%2DDEMOONLY--",
+                     "authenticated"):
+            with self.subTest(path=path):
+                self.check_private_images(lambda _: f"https://res.cloudinary.com/example/image/{path}/v1/lot.jpg")
+
+    def check_private_images(self, private_url):
         for module, key, url, name, selector in self.st_lucia + self.mauritius:
             site = self.contact_site(key, url, name, selector)
             _, clean, original = run_refresh(module, key, site, [], {}, 1)
             page = soup(site.pages[url])
             if key in ("ghg-lc", "pamgolding"):
-                page.select_one('meta[property="og:image"]')["content"] += query
+                node = page.select_one('meta[property="og:image"]')
+                node["content"] = private_url(node["content"])
             else:
                 selector = "script.w-json" if key == "paradise-lc" else 'script[type="application/ld+json"]'
                 script = page.select_one(selector)
                 data = json.loads(script.string)
                 images = data["items"] if key == "paradise-lc" else data["@graph"][0]["image"]
-                images[0]["url"] += query
+                images[0]["url"] = private_url(images[0]["url"])
                 script.string = json.dumps(data)
             site.pages[url] = page.encode()
             rows, cache = [], {}
@@ -2246,16 +2296,19 @@ class ContactPrivacy(unittest.TestCase):
                     rows, cache = copy.deepcopy((clean, original))
                     images = cache[key][url]["c"]["imgs"]
                     first = images[0]
-                    images[:1] = [first + query, first + "?w=500&Access%5FToken=review-fixture",
-                                  first + "?w=500"]
+                    public = "https://res.cloudinary.com/example/image/upload/v1/lot.jpg"
+                    images[:1] = [private_url(first), first + "?w=500&Access%5FToken=review-fixture",
+                                  first + "?w=500", public]
                 site.fetched.clear()
                 _, rows, cache = run_refresh(module, key, site, rows, cache, budget)
                 for target, item in (("row", rows[0]), ("cache", cache[key][url]["c"])):
                     with self.subTest(key=key, source=source, target=target):
                         self.assertEqual(site.fetched.count(url), budget)
                         self.assertNotIn("review-fixture", json.dumps(item))
+                        self.assertNotRegex(json.dumps(item), r"DEMOONLY|/authenticated/")
                         if source == "legacy":
                             self.assertIn(first + "?w=500", item["imgs"])
+                            self.assertIn(public, item["imgs"])
 
     def test_contacts_stay_out_of_shards_and_serialized_caches(self):
         for module, key, url, name, selector in self.st_lucia + self.mauritius:
@@ -2328,6 +2381,8 @@ class ContactPrivacy(unittest.TestCase):
             expected = original[key][url]["c"]
             for label in ("Contact the owner, Alex Example, for a viewing.",
                           "Contact the owner Alex Example for a viewing.",
+                          "Contact Alex Example (the owner) for a viewing.",
+                          "Call Alex J. Example, the registered proprietor, for details.",
                           "Owner(s): Alex Example, 7585550100", "Owned by: Alex Example",
                           "The owner is Alex Example", "Registered proprietor: Alex Example",
                           "Owners are Alex Example and Jamie Sample", "The proprietor is A. Example",

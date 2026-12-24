@@ -632,15 +632,17 @@ def seeff_page(soup, url, card=None, expected=(), final_url=None):
         price = (float(offer["price"]), offer.get("priceCurrency"))
     except (KeyError, TypeError, ValueError):
         return "no price"
-    if seeff_total(visible) != price:
+    if seeff_total(visible) != price or price[1] not in FX or not 0 < price[0] < math.inf:
         return "no price"
-    # The indicative MUR figure can be a conversion of a foreign-currency ask.
+    # Require exact agreement in one currency. Allow for drift between
+    # Seeff's indicative conversion and our fixed exchange rates.
     for value in indicative:
         other = seeff_total(value)
-        if not other or (other[1] == price[1] and other != price):
+        if not other or other[1] not in FX:
             return "no price"
-    if price[1] not in FX or not 0 < price[0] < math.inf:
-        return "no price"
+        tolerance = 0 if other[1] == price[1] else 0.15
+        if not math.isclose(price[0] * FX[price[1]], other[0] * FX[other[1]], rel_tol=tolerance):
+            return "no price"
     geo = about.get("geo") or {}
     try:
         lat, lon = float(geo["latitude"]), float(geo["longitude"])
