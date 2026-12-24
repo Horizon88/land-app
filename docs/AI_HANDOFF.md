@@ -47,13 +47,33 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
   Rankoshi is `#snowrecon-rankoshi`, Furano is `#snowrecon-furano`. Cards open on a live
   Leaflet map (`docs/snowrecon_map.js`, polygons in `docs/snowrecon_plots.geojson`);
-  Deploy the map assets separately after data review. Until then cards show
-  listing markers and the existing slides. Stage both generated GeoJSON files,
-  the complete `snowrecon_neighbors/` folder and the reviewed Rankoshi slides
-  together. For offline validation, set `SNOWRECON_ASSET_DIR` to the staged
-  directory containing the GeoJSON files and run the polygon checker, Python
-  tests and Node tests before deploying. Without a bundle the tests use source
-  outlines and temporary synthetic candidate scans.
+  The committed bundle includes the plots, parcel overlay and per-plot
+  neighbor lines. Run `python scripts/snowrecon_legacy.py` to refresh the
+  27 legacy point lookups from Montana State Library cadastral layer 1 and
+  MOJ AMX April 2024 z14. The snapshot in `data/snowrecon_legacy.json`
+  contains only hit counts and geometry for unique hits. Run the polygon
+  generator with the original four scans after refreshing. The legacy pass
+  uses strict interior containment and ±10% of listed square meters, before
+  and after rounding. It never substitutes clipped neighbor linework for
+  the full parcel. Check the bundle with the polygon and privacy checkers,
+  Python and Node tests, and the browser check before publishing.
+  The December 23 lookup promoted NT1-12, PF-012, PF-221, W1-03, W5-07
+  and W7-02. PF-234, PF-241 and PF-243 each had two containing lots.
+  The other 18 markers had one undersized parcel. Shortfalls as a percentage
+  of listed area, rounded to two decimals, were as follows.
+
+  | Unit | Shortfall | Unit | Shortfall |
+  |---|---:|---|---:|
+  | MT-U03 | 53.35% | MT-U04 | 69.44% |
+  | MT-U05 | 33.73% | MT-U12 | 77.92% |
+  | MT-U14 | 87.58% | MT-U15 | 70.70% |
+  | MT-U16 | 54.83% | MT-U17 | 52.60% |
+  | MT-U18 | 37.01% | MT-U20 | 91.48% |
+  | MT-U21 | 12.32% | MT-U23 | 55.30% |
+  | MT-U24 | 58.02% | MT-U25 | 62.49% |
+  | MT-U27 | 88.68% | MT-U28 | 87.41% |
+  | MT-U29 | 50.21% | NT2-05v | 43.30% |
+
   Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
   Each card fetches one simplified MultiLineString collection from
   `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ

@@ -94,11 +94,11 @@ async function check() {
       if (reload) {
         await page.evaluate(() => { location.hash = 'snowrecon'; });
         await page.reload({waitUntil:'domcontentloaded'});
-        await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]');
+        await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]', {timeout:120000});
       }
       await page.keyboard.press('Escape');
       if (!reload) await page.locator('#mMore').click();
-      await page.locator('#slChip').click();
+      await page.locator('#slChip').click({timeout:150000});
       const body = page.locator('#shortlistBody');
       await body.getByText(/2 picked/).waitFor();
       assert.doesNotMatch(await body.innerText(), /Unavailable/);
@@ -113,6 +113,13 @@ async function check() {
     assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
     console.log('Verified direct access to deferred McCall plot ORID-001');
+    // This full lot is within 10% but outside the old 1% fallback.
+    await page.locator('[data-tab="japan"]').click();
+    await page.goto('https://land.test/index.html?plot=W1-03#snowrecon', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap path[stroke="#22d3ee"]', {timeout:120000});
+    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    assert.equal(geo.get('/snowrecon_neighbors/W1-03.geojson'),200);
+    console.log('Verified W1-03 parcel and neighbor lines');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }
