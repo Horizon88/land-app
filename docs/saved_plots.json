@@ -2444,11 +2444,8 @@
         ],
         "foreign_note": "Thailand: foreigners can't own land; legal routes are a registered 30-year lease, a Thai spouse's name with the standard declaration, or BOI.",
         "source": "FazWaz U5356259 (Private Owner), checked 2026-12-23",
-        "pressure": 27,
-        "pressure_why": [
-            "company-held (offers company ownership / share transfer)",
-            "495 days on the market"
-        ],
+        "pressure": 0,
+        "pressure_why": [],
         "prom_m": 0,
         "view_deg": 55,
         "view_near_km": 2.84,

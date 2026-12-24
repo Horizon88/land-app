@@ -1,24 +1,24 @@
-# Thai distressed run · 2026-12-22
+# Thai distressed run · 2026-12-23
 
-10759 Thai land and house listings tracked.
+10758 Thai land and house listings tracked.
 
 ## Sources
 
 | Step | Status | Rows | Note |
 |---|---|---|---|
-| propertyhub | ✅ ok | 2202 scraped / 2176 held | by province: [('Chiang Mai', 523), ('Prachuap Khiri Khan', 501), ('Surat Thani', 282), ('Nakhon Ratchasima', 275), ('Chiang Rai', 272), ('Phuket', 123), ('Krabi', 86), ('Trang', 37), ('Phang Nga', 32), ('Chumphon', 21),  |
-| fazwaz-south | ✅ ok | 745 scraped / 633 held | by province: [('Phang Nga', 82), ('Songkhla', 81), ('Nakhon Si Thammarat', 80), ('Phuket', 61), ('Koh Samui', 61), ('Krabi', 56), ('Chumphon', 44), ('Koh Phangan', 36), ('Koh Lanta', 34), ('Koh Yao', 29), ('Trang', 20),  |
-| dotproperty | ✅ ok | 5336 scraped / 2744 held | merged: 2728 new DotProperty rows (1082 dropped as FazWaz dupes); total 188899 / by province: [('Phuket', 849), ('Prachuap-khiri-khan', 713), ('Surat-thani', 469), ('Phangnga', 408), ('Krabi', 223), ('Nakhon-si-thammarat |
-| bam | ⛔ incomplete · 8d FAILING | 206 scraped / 3234 held | FAILING FOR 8 CONSECUTIVE DAYS. not merged, kept the old rows: land: HTTP Error 403: Forbidden; commercial: HTTP Error 403: Forbidden |
+| propertyhub | ✅ ok | 2200 scraped / 2173 held | by province: [('Chiang Mai', 523), ('Prachuap Khiri Khan', 501), ('Surat Thani', 281), ('Nakhon Ratchasima', 277), ('Chiang Rai', 273), ('Phuket', 121), ('Krabi', 86), ('Trang', 37), ('Phang Nga', 32), ('Chumphon', 21),  |
+| fazwaz-south | ✅ ok | 745 scraped / 614 held | by province: [('Phang Nga', 82), ('Songkhla', 81), ('Nakhon Si Thammarat', 80), ('Koh Samui', 62), ('Phuket', 60), ('Krabi', 56), ('Chumphon', 44), ('Koh Phangan', 36), ('Koh Lanta', 34), ('Koh Yao', 29), ('Trang', 20),  |
+| dotproperty | ✅ ok | 5336 scraped / 2724 held | merged: 2727 new DotProperty rows (1079 dropped as FazWaz dupes); total 190072 / by province: [('Phuket', 847), ('Prachuap-khiri-khan', 712), ('Surat-thani', 465), ('Phangnga', 409), ('Krabi', 227), ('Nakhon-si-thammarat |
+| bam | ⛔ incomplete · 9d FAILING | 0 scraped / 3234 held | FAILING FOR 9 CONSECUTIVE DAYS. not merged, kept the old rows: land: HTTP Error 403: Forbidden; commercial: HTTP Error 403: Forbidden; condominium: HTTP Error 403: Forbidden |
 | thailand-property | ⏸ off |  | its scraper reads at most 500 listings a run, so it can't give a complete snapshot to replace the old rows (follow-up) |
-| clean | ✅ ok |  | countries now: [('Croatia', 23595), ('UAE', 21338), ('USA', 21255), ('Japan', 21134), ('Philippines', 17212), ('Thailand', 16399), ('Paraguay', 12557), ('Uruguay', 6293), ('Canada', 5093), ('Cyprus', 5030), ('Albania', 4 |
-| history | ✅ ok |  | history 2026-12-23: 205086 URLs tracked, +1312 new, 19 price changes / enriched 188892 listings; distress changed on 2150 |
+| clean | ✅ ok |  | countries now: [('Croatia', 24049), ('UAE', 21337), ('USA', 21251), ('Japan', 21134), ('Philippines', 17213), ('Thailand', 16398), ('Paraguay', 12562), ('Uruguay', 6307), ('Canada', 5093), ('Cyprus', 5062), ('Italy', 473 |
+| history | ✅ ok |  | history 2026-12-24: 206399 URLs tracked, +27 new, 1 price changes / enriched 190064 listings; distress changed on 2139 |
 | companies | ✅ ok |  | th_company_lookup: nothing to look up |
 | pressure | ✅ ok |  | 46 TH-H2VG2C nakhon nayok $23,333: bank NPA (forced sale); 1273 days on the market; listed by 2 agencies / 46 TH-A20ZAF pathum thani $173,694: bank NPA (forced sale); 1710 days on the market; listed by 2 agencies |
 
 ## Alerts: they just blinked
 
-Nothing today.
+- [Koh Lanta, Krabi](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-20X9JZ) · ฿255,000,000 ($7,484,326) · 15.0 rai · pressure 15 · **pressure 0 -> 15** · company-held (offers company ownership / share transfer)
 
 ## New today
 
