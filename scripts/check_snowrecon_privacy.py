@@ -5,6 +5,11 @@ import math
 from pathlib import Path
 import re
 
+if __package__:
+    from .snowrecon_shard import encode, read_routes, read_terrain, terrain_files
+else:
+    from snowrecon_shard import encode, read_routes, read_terrain, terrain_files
+
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ID = re.compile(r"[A-Z0-9-]+v?")
 METRICS = set("score low high drop intermediate return_m lift storm track".split())
@@ -23,8 +28,9 @@ def coordinates(a, depth):
     return isinstance(a, list) and a and all(coordinates(v, depth-1) for v in a)
 
 
-def features(path):
-    data = json.loads(path.read_bytes())
+def features(path, data=None):
+    if data is None:
+        data = json.loads(path.read_bytes())
     require(set(data) == {"type", "features"} and data["type"] == "FeatureCollection"
             and data["features"], path)
     for ft in data["features"]:
@@ -101,8 +107,12 @@ def check_inventory(rows):
 
 def check_terrain(plots):
     raw = (DOCS / "snowrecon_terrain.json").read_bytes()
-    require(raw == (DOCS.parent / "data/snowrecon_terrain.json").read_bytes(), "terrain snapshot")
     rows = json.loads(raw)
+    files = terrain_files(DOCS, plots)
+    for row in rows.values():
+        if row is not None:
+            del row["has_lines"]
+    require(encode(rows) == (DOCS.parent / "data/snowrecon_terrain.json").read_bytes(), "terrain snapshot")
     require(rows.keys() == plots.keys(), "terrain coverage")
     bands = {"pct_15_25", "pct_25_35", "pct_35p"}
     lengths = {"steep_max_run_m", "return_15_25_m", "relief_m"}
@@ -116,11 +126,12 @@ def check_terrain(plots):
         require(row["steep_sustained"] is (row["steep_max_run_m"] >= 100)
                 and row["return_15_25_m"] <= row["relief_m"], pid)
     seen = set()
-    for props in features(DOCS / "snowrecon_terrain.geojson"):
-        require(set(props) == {"id", "class"}, "terrain properties")
-        pid, kind = props["id"], props["class"]
-        require(rows.get(pid) and kind in {"steep", "return"} and (pid, kind) not in seen, pid)
-        seen.add((pid, kind))
+    for file in files:
+        for props in features(file, read_terrain(file)):
+            require(set(props) == {"id", "class"} and props["id"] == file.stem, "terrain properties")
+            pid, kind = props["id"], props["class"]
+            require(rows.get(pid) and kind in {"steep", "return"} and (pid, kind) not in seen, pid)
+            seen.add((pid, kind))
     for pid, row in rows.items():
         if row:
             require(((pid, "steep") in seen) == row["steep_sustained"], pid)
@@ -187,7 +198,7 @@ def main():
             require((p["kind"] == "jp-parcel" and not p["id"] and p["label"] in jp) or
                     (p["kind"] == "parcel" and p["id"] in plots and
                      p["label"] == p["id"] + " " + p["chiban"]), "lot label")
-    check_routes(json.loads((DOCS / "snowrecon_routes.json").read_bytes()), plots)
+    check_routes(read_routes(DOCS), plots)
     neighbors = list((DOCS / "snowrecon_neighbors").glob("*.geojson"))
     require(set(plots) <= {f.stem for f in neighbors}, "neighbor coverage")
     for path in neighbors:

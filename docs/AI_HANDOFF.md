@@ -50,7 +50,11 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   [Hokkaido](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_01_GML.zip)
   and [Iwate](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_03_GML.zip).
 
-  To regenerate the separate display file `docs/snowrecon_routes.json` after
+  **Run 8 overlay shards.** The planner and card read `docs/snowrecon_routes.json`
+  for feasibility, distance, maximum grade and round-trip metrics. A vehicle tap
+  loads `docs/snowrecon_routes/<id>.json` once for both paths (lon, lat).
+  Missing files are cached as empty. Other failures retry on the next tap.
+  To regenerate the route summary and paths after
   updating outlines or road context, install the repo requirements plus
   `osmium==4.4.0`. Set `SNOWRECON_ROUTE_CACHE` outside the checkout (default
   `/tmp/sr5-routes`). Under its `osm/` directory save the December 23
@@ -105,8 +109,19 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   | MT-U29 | 50.21% | NT2-05v | 43.30% |
 
   Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
-  Lines starts off. Its first click fetches `docs/snowrecon_terrain.geojson`
-  once and draws only the active plot in a pane above parcel paths and below pins.
+  Lines starts off. Its first click fetches `docs/snowrecon_terrain/<id>.geojson`
+  and draws the active plot above parcel paths and below pins. Lines stays on
+  across swipes and prefetches the next open card while enabled. Plots without
+  features have no shard. The map skips rows marked `has_lines: false`.
+  Each shard is capped at 250,000 bytes. Terrain and route folders are capped at
+  14,000,000 and 3,500,000 bytes respectively. Four terrain collections exceed
+  the file cap as compact JSON (HR1-01, HR4-02, ORID-022 and PF-215). They use
+  gzip at the same URL. Decode the gzip signature with `read_terrain` in
+  `scripts/snowrecon_shard.py` or the map’s DecompressionStream before parsing.
+  To replay the original migration without DEM work, run
+  `python scripts/snowrecon_shard.py 295551f0` in a disposable checkout.
+  This replaces both overlay sets and checks byte-for-byte reconstruction
+  against the three original files from Git.
   Purple marks continuous >35° fall lines of at least 100 horizontal metres.
   Green marks the edge-connected 15–25° patch with the greatest vertical span.
   The card reports the whole plot’s band shares and that patch’s vertical metres.
@@ -121,8 +136,8 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   measurement. US plots use AWS Terrarium z15. Japan uses GSI DEM5A z15 with
   bilinear DEM10B z14 gap fill, so the Terrarium shading can differ in Japan.
   Missing elevations after fallback give a null row and no shapes. Commit
-  `data/snowrecon_terrain.json`, its identical card copy in `docs/` and the
-  GeoJSON, without tile caches. The December 24 build measured all 298 outlines,
+  `data/snowrecon_terrain.json`, the card copy in `docs/` (adds only the
+  boolean `has_lines` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
   including 65 with sustained runs. Marker-only cards say “terrain unverified”.
 
   Each card fetches one simplified MultiLineString collection from
@@ -344,8 +359,10 @@ app, open **🎿 SnowRecon** and then **🃏 Triage**.
 ### SnowRecon western public land
 
 Open `#snowrecon-or-id` and `#snowrecon-ruby` on the live map. Keep the
-December 23 western scan and V2 model private. Use Python 3.11+ with Shapely
-2.1+, pyproj, pyogrio, NumPy, SciPy, Pillow, requests and beautifulsoup4.
+December 23 western scan and V2 model private. For offline checks, install
+`python -m pip install -r requirements.txt` in a fresh environment. This includes
+the PAD-US pins pyogrio 0.11.1 and pyproj 3.6.1. For the private scan and model
+use Python 3.11+ with Shapely 2.1+ in a separate environment.
 
 Download the OR, ID and NV `PADUS4_0_State_XX_GDB.zip` archives from
 [USGS ScienceBase, PAD-US 4.0 State Downloads](https://www.sciencebase.gov/catalog/item/652d4f80d34e44db0e2ee45c)

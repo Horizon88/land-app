@@ -11,8 +11,10 @@ from shapely.geometry import shape
 
 if __package__:
     from . import snowrecon_dem as dem
+    from .snowrecon_shard import write_terrain
 else:
     import snowrecon_dem as dem
+    from snowrecon_shard import write_terrain
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -164,10 +166,8 @@ def main():
                                  geometry=geometry))
         print(pid, record and record["dem"], flush=True)
     summary = json.dumps(metrics, separators=(",", ":"), allow_nan=False) + "\n"
-    for folder in (ROOT / "data", DOCS):
-        (folder / "snowrecon_terrain.json").write_text(summary)
-    (DOCS / "snowrecon_terrain.geojson").write_text(json.dumps(
-        dict(type="FeatureCollection", features=features), separators=(",", ":"), allow_nan=False) + "\n")
+    (ROOT / "data/snowrecon_terrain.json").write_text(summary)
+    write_terrain(DOCS, metrics, features)
 
 
 if __name__ == "__main__":

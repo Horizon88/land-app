@@ -5580,7 +5580,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(viewSlides) viewSlides.onclick=()=>{ saveSnowView('slides'); drawTriage(); };
     // Both views show the live note and pin badge.
     SnowReconMap.bindNotes(r);
-    if(document.getElementById('snowMap')) SnowReconMap.mount(r, DATA).catch(()=>{});
+    if(document.getElementById('snowMap')){
+      // Reuse the planner's loaded summaries when available.
+      SnowReconMap.mount(r, DATA, {
+        nextId: SnowReconMap.plotId(deck[snowFirstOpen(snowIdx+1)]),
+        terrain: typeof snowTerrainRows==='undefined' ? terrainSummary?.catch(()=>({})) : snowTerrainRows,
+        routes: typeof snowTerrainRows==='undefined' ? undefined : snowRoutes
+      }).catch(()=>{});
+    }
     const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
     const tp=document.getElementById('triPhoto');
     if(tp){
