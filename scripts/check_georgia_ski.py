@@ -473,6 +473,13 @@ class GeorgiaTest(unittest.TestCase):
                 run.return_value = gs.subprocess.CompletedProcess([], 28, "\n" + reported, headers)
                 self.assertEqual(gs.curl(url(1)), (expected, "", 28))
 
+    def test_watchdog_preserves_challenge_before_incomplete_utf8(self):
+        expired = gs.subprocess.TimeoutExpired(
+            "curl", 2, output=b"/cdn-cgi/challenge-platform/\xe2\x82", stderr=b"HTTP/2 200\r\n\r\n")
+        with patch.object(gs.subprocess, "run", side_effect=expired), patch.object(gs.time, "sleep"):
+            with self.assertRaisesRegex(gs.Blocked, "200 Cloudflare challenge"):
+                gs.geplace_get(url(1), time.monotonic() + 2.5)
+
     def test_stalled_page_two_after_verified_card(self):
         feeds, _ = self.standard()
         first = search("houses", feeds["houses"][0][:24], 31).encode()
@@ -493,19 +500,22 @@ class GeorgiaTest(unittest.TestCase):
                     return
                 if status == 103:
                     self.wfile.write(b"HTTP/1.1 103 Early Hints\r\n\r\n")
-                elif status in (503, 429):
+                elif status in (200, 503, 429):
                     self.send_response(status)
                     self.send_header("Content-Length", "64000")
                     self.end_headers()
-                    self.wfile.write(b"x" * 8192)
+                    self.wfile.write(prefix.ljust(16384, b"x"))
                     self.wfile.flush()
                 release.wait(5)
 
             def log_message(self, *args):
                 pass
 
-        for status in (302, 103, None, 503, 429):
-            with self.subTest(status=status), ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        for status, prefix, success in (
+                (200, b"cf-chl-", False), (200, b"ordinary", True),
+                (302, b"", True), (103, b"", True), (None, b"", True),
+                (503, b"", False), (429, b"", False)):
+            with self.subTest(status=status, prefix=prefix), ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
                 paths, release = [], Event()
                 site = f"http://127.0.0.1:{server.server_port}"
                 self.write([dict(u=site + "/en/batumi/0", rb=gs.COUNTRY, lp="100000", cur="USD"),
@@ -523,9 +533,9 @@ class GeorgiaTest(unittest.TestCase):
                         clock.sleep.return_value = None
                         clock.monotonic.side_effect = lambda: (0, 8, 10)[min(len(paths), 2)]
                         deadline = 10.5
-                        if status in (302, 103, None):
+                        if success:
                             gs.run(deadline, limit=None)
-                            self.assertIn("HTTP 000", log.getvalue())
+                            self.assertIn("HTTP 200" if status == 200 else "HTTP 000", log.getvalue())
                             self.assertIn("1 unchanged", log.getvalue())
                             self.assertIn("kept 2 other held rows", log.getvalue())
                             self.assertIn("crawl budget spent", log.getvalue())
@@ -533,6 +543,8 @@ class GeorgiaTest(unittest.TestCase):
                             with self.assertRaises(SystemExit) as e: gs.run(deadline, limit=None)
                             self.assertEqual(e.exception.code, 2)
                             self.assertIn(f"HTTP {status}", log.getvalue())
+                            if status == 200:
+                                self.assertIn("Cloudflare challenge", log.getvalue())
                             self.assertNotIn("crawl budget spent", log.getvalue())
                         edit.assert_not_called()
                     expected = ["/en/houses", "/en/houses?page=2"]

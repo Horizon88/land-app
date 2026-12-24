@@ -118,8 +118,11 @@ def curl(url, timeout=REQUEST_TIMEOUT):
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         # The watchdog can kill curl before -w runs. -D streams headers as they
-        # arrive, including redirects. TimeoutExpired holds captured bytes.
-        return timeout_status((exc.stderr or b"").decode("latin-1")), "", None
+        # arrive, including redirects. Keep partial stdout for challenge detection
+        # even if the watchdog interrupted a multibyte character.
+        status = timeout_status((exc.stderr or b"").decode("latin-1"))
+        body = (exc.stdout or b"").decode("utf-8", errors="replace")
+        return status, body, None
     body, _, status = p.stdout.rpartition("\n")
     if p.returncode == CURL_TIMEOUT:
         status = timeout_status(p.stderr or "", status)
