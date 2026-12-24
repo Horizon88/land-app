@@ -1012,6 +1012,54 @@
     if (wrap) wrap.classList.remove('full');
   }
 
+  let routeRequest;
+  function showRoutes(target, id) {
+    const panel = document.getElementById('snowRoutes');
+    if (!panel) return;
+    if (!routeRequest) {
+      routeRequest = fetch('snowrecon_routes.json').then(r => {
+        if (!r.ok) throw new Error('Route data unavailable');
+        return r.json();
+      }).catch(() => { routeRequest = null; return {}; });
+    }
+    routeRequest.then(rows => {
+      if (map !== target || currentId !== id || !panel.isConnected) return;
+      const row = rows[id];
+      if (!row) return;
+      panel.replaceChildren();
+      let active, line;
+      for (const [vehicle, label] of [['cat','Cat ≤25°'], ['tracked','Tracked SxS ≤15°']]) {
+        const route = row[vehicle];
+        const item = document.createElement('div');
+        panel.append(item);
+        if (!route?.feasible) {
+          item.textContent = label + (route ? ' · No path in search area' : ' · Unverified');
+          continue;
+        }
+        const km = route[vehicle + '_route_km'];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn';
+        button.textContent = label;
+        button.setAttribute('aria-pressed', 'false');
+        button.disabled = route.path.length < 2;
+        button.onclick = () => {
+          if (line) target.removeLayer(line);
+          active?.setAttribute('aria-pressed', 'false');
+          if (active === button) { active = line = null; return; }
+          active = button;
+          button.setAttribute('aria-pressed', 'true');
+          line = L.polyline(route.path.map(([lon, lat]) => [lat, lon]), {
+            color:'#facc15', weight:3, dashArray:'7 5', interactive:false, smoothFactor:0
+          }).addTo(target);
+          target.fitBounds(line.getBounds(), {padding:[24,24], maxZoom:17});
+        };
+        const ratio = route.round_trip_m_per_km ?? '—';
+        item.append(button, ' ' + km + ' km · max ' + route.max_grade + '° · ' + ratio + ' m/km round trip');
+      }
+    });
+  }
+
   function unmount() {
     flushNotes();
     unmountMap();
@@ -1038,6 +1086,7 @@
       attributionControl: true
     });
     map._snowRow = row;
+    showRoutes(map, plotId(row));
     setBase('sat');
     slopeLayer = makeSlope().addTo(map);
     addNeighbors(row, inventory);

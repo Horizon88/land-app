@@ -185,6 +185,9 @@
   #triageBg.snow .snow-view{display:flex;gap:6px;margin:0 0 8px}
   #triageBg.snow .snow-view .btn{flex:1;min-height:44px;font-weight:700}
   #triageBg.snow .snow-view .btn.on{background:#1e3a2f;border-color:#7ce38b;color:#d8ffe4}
+  #snowRoutes{font-size:13px;line-height:1.6}
+  #snowRoutes .btn{margin:2px 4px 2px 0;padding:5px 8px}
+  #snowRoutes [aria-pressed="true"]{color:#facc15;border-color:#facc15}
   #triageBg.snow .snow-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
   #triageBg.snow .snow-toolbar .btn{min-height:40px;font-size:13px;font-weight:700;padding:6px 10px}
   #triageBg.snow .snow-toolbar .btn.on{background:#164e63;border-color:#22d3ee;color:#cffafe}
@@ -5535,6 +5538,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <div class="snow-mapwrap" id="snowMapWrap"><div id="snowMap" role="application" aria-label="Interactive plot map"></div></div>
         <small>White · parcel boundaries${r.cf==='Japan'?' &nbsp; <span style="color:#ff9292">Dashed coral · possible national or protection forest (2015)</span>':''} &nbsp; Violet · 23°+ &nbsp; Pink · 35°+<br>Lines: purple · >35° for ≥100 m &nbsp; Green · 15–25° return<br>Boundaries do not confirm ownership or clearing rights.</small>
         </div>
+        <div id="snowRoutes">Route estimates unverified</div>
+        <small>Road to high point · Select a vehicle to trace the dashed yellow route. Terrain only. Access and winter conditions unverified. Roads © OpenStreetMap contributors.</small>
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>
           <textarea id="snowNotes" placeholder="e.g. FN-02: skip the narrow bottom plot, just want the two up top"></textarea>
