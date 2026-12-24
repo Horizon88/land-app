@@ -1,0 +1,590 @@
+{
+  "version": "4.0",
+  "sha256": {
+    "ID": "3599f4fba193da49fefdc3e18f7979a7af9a329204fb0cee3b157115bb5e8240",
+    "NV": "9819e39670978361ea98a6c25eb08aefeff2f1d2fae0eece754cfb9860966c8b",
+    "OR": "a6224f017c39f6f66b9c4a111aad1428b2dbaea7a68a3d11062da876b81c9344"
+  },
+  "plots": {
+    "ORID-001": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 521.8
+    },
+    "ORID-002": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 2.1,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 0.0
+    },
+    "ORID-003": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 253.0
+    },
+    "ORID-004": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-006": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 16.4,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 0.0
+    },
+    "ORID-007": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Payette National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-009": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 1093.5
+    },
+    "ORID-010": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 4.3,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 0.0
+    },
+    "ORID-012": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-013": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 5.9,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 817.0
+    },
+    "ORID-014": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Four Rivers Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-015": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-018": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 953.4
+    },
+    "ORID-019": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 1292.3
+    },
+    "ORID-024": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 1.1,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-026": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 1.2,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-032": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 5.7,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-035": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Payette National Forest",
+      "fee_m": 3.2,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 1277.8
+    },
+    "ORID-037": {
+      "track": "private-only",
+      "agency": null,
+      "unit": null,
+      "fee_m": null,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-038": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-039": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Boise National Forest",
+      "fee_m": 5.3,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "RUBY-001": {
+      "track": "private-base+blocked",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.0,
+      "roadless_m": null
+    },
+    "RUBY-002": {
+      "track": "private-base+blocked",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 0.0
+    },
+    "RUBY-003": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.5,
+      "roadless_m": 0.0
+    },
+    "RUBY-004": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 136.0,
+      "roadless_m": 383.5
+    },
+    "RUBY-005": {
+      "track": "private-only",
+      "agency": null,
+      "unit": null,
+      "fee_m": null,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "RUBY-006": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Wells Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "RUBY-007": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.3,
+      "roadless_m": 370.8
+    },
+    "RUBY-008": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.0,
+      "roadless_m": 0.0
+    },
+    "RUBY-009": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.0,
+      "roadless_m": 0.0
+    },
+    "RUBY-010": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.0,
+      "roadless_m": 0.0
+    },
+    "RUBY-011": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.4,
+      "roadless_m": 0.0
+    },
+    "RUBY-012": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 171.2,
+      "roadless_m": 0.0
+    },
+    "RUBY-013": {
+      "track": "private-only",
+      "agency": null,
+      "unit": null,
+      "fee_m": null,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "RUBY-014": {
+      "track": "private-only",
+      "agency": null,
+      "unit": null,
+      "fee_m": null,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "RUBY-015": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Tuscarora Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "RUBY-016": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Wells Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "RUBY-017": {
+      "track": "private-base+blocked",
+      "agency": "USFS",
+      "unit": "Humboldt National Forest",
+      "fee_m": 2.9,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 2.9,
+      "roadless_m": null
+    },
+    "RUBY-018": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Wells Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-005": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-008": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Whitman National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 0.0
+    },
+    "ORID-011": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-016": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-017": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-020": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-021": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-022": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-023": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Whitman National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-025": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-027": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Wallowa National Forest",
+      "fee_m": 10.7,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 1213.4,
+      "roadless_m": 0.4
+    },
+    "ORID-028": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-029": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Whitman National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-030": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Wallowa National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 1159.5,
+      "roadless_m": null
+    },
+    "ORID-031": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-033": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": 0.0
+    },
+    "ORID-034": {
+      "track": "private-only",
+      "agency": "BLM",
+      "unit": "Vale Baker Field Office",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-036": {
+      "track": "private-only",
+      "agency": "USFS",
+      "unit": "Whitman National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": null,
+      "roadless_m": null
+    },
+    "ORID-043": {
+      "track": "private-base+blocked",
+      "agency": "USFS",
+      "unit": "Wallowa National Forest",
+      "fee_m": 0.0,
+      "edge_m": 0.0,
+      "shared_m": 0.0,
+      "wilderness_m": 0.0,
+      "roadless_m": null
+    }
+  }
+}
