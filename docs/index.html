@@ -5928,6 +5928,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         raw.note='';
         if(raw.owners) delete raw.owners.note;
         raw.sent.note=scope;
+        raw.sent.noteTs=raw.noteTs||0;
       }
       const pins=new Set(staged.pins);
       raw.pins=(raw.pins||[]).filter(pin=>{
@@ -6042,7 +6043,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!pending) return raw;
     const owners={...raw.owners}, pinTs={...raw.pinTs};
     let note=raw.note||'', noteTs=raw.noteTs||0, pins=(raw.pins||[]).slice();
-    if(pending.note && !sent.note && pending.note.ts>noteTs){
+    if(pending.note && pending.note.ts>noteTs && pending.note.ts>(sent.noteTs||0)){
       note=pending.note.value;
       noteTs=pending.note.ts;
       if(note) owners.note=tab; else delete owners.note;
@@ -6068,7 +6069,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const drafts=snowAvailableDrafts(), tab=snowTabId();
     const prev=snowNotes[id], step=snowDiffFromBase(prev, rec);
     const pending=snowUnsavedPlots[id] || {pins:{}};
-    const raw=snowRecoverDraft(drafts[id] || {id, u:rec.u}, snowUnsavedPlots[id], tab);
+    const raw=snowRecoverDraft(drafts[id] || {id, u:rec.u}, snowUnsavedPlots[id], tab, snowSentFor(id));
     const disk=snowCleanRecord(raw);
     const next=snowMergeUnsynced(disk, rec, step, true);
     const owners={...raw.owners}, pinTs={...raw.pinTs};
@@ -6117,17 +6118,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(!raw.owners && !raw.tab && !pending) return;
       const sent=Object.assign({}, snowSentFor(id), raw.sent);
       const draft=snowRecoverDraft(raw, pending, tab, sent);
-      const note=sent.note && draft.owners?.note!==tab ? '' : draft.note||'';
-      const pins=(draft.pins||[]).filter(pin=>pin && !sent[pin.id]);
-      drafts[id]={...draft, id, u:raw.u||live.u||'', note, pins, deleted:!note && !pins.length, sent};
+      drafts[id]={...draft, id, u:raw.u||live.u||'', sent};
     });
     const transfers={};
     for(const [id, raw] of Object.entries(drafts)){
       const rec=snowCleanRecord(raw);
       if(!rec || rec.deleted || rec.draftScope || Object.keys(rec.rooms).length) continue;
       const mine=key=>raw.owners ? raw.owners[key]===tab : !rec.tab || rec.tab===tab;
-      const note=mine('note') ? rec.note : '';
-      const pins=rec.pins.filter(p=>mine(p.id));
+      const sent=Object.assign({}, snowSentFor(id), raw.sent);
+      const note=mine('note') && !(sent.note && raw.owners?.note!==tab && (raw.noteTs||0)<=(sent.noteTs||0)) ? rec.note : '';
+      const pins=rec.pins.filter(p=>mine(p.id) && !sent[p.id]);
       if(!note && !pins.length) continue;
       const parts=snowStagedParts(raw);
       if(parts[tab] && parts[tab].scope && parts[tab].scope!==scope) continue;
@@ -6172,7 +6172,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(saved){
         const staged=drafts[id] && snowStagedParts(drafts[id])[tab];
         const sent={};
-        if(staged && staged.note) sent.note=scope;
+        if(staged && staged.note){ sent.note=scope; sent.noteTs=drafts[id] && drafts[id].noteTs || 0; }
         (staged && staged.pins || []).forEach(pinId=>{ sent[pinId]=scope; });
         snowRememberSent(id, sent);
       }

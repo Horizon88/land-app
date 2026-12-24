@@ -1703,6 +1703,54 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     await reload(two);
     assert.deepEqual(fields(await copy(two)), ['', ['newer B']]);
   });
+  await t.test('a pin-only transfer keeps another tab’s saved note', async t=>{
+    const three=await openTab(true), one=await openTab(false), two=await openTab(false);
+    t.after(()=>closeTab(three));
+    t.after(()=>closeTab(one));
+    t.after(()=>closeTab(two));
+    await paste(three, 'room C note');
+    await three.evaled(`__fake.data={rooms:{C:{snowNotes:{}}}};`);
+    await connect(three, 'C');
+    await paste(one, 'new private text');
+    await addPin(two, 'B pin');
+    await two.evaled(`__fake.data={rooms:{B:{snowNotes:{}}}};`);
+    await connect(two, 'B');
+    const roomB=await two.evaled(`__fake.data.rooms?.B?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.equal(roomB && roomB.note || '', '');
+    assert.deepEqual((roomB && roomB.pins || []).map(p=>p.text), ['B pin']);
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    await checkUpload(one, 'A', ['new private text', []]);
+  });
+  await t.test('first Sync publishes a note saved after an earlier transfer', async t=>{
+    const [one, two]=await freshTabs(t);
+    await paste(two, 'room B note');
+    await two.evaled(`__fake.data={rooms:{B:{snowNotes:{}}}};`);
+    await connect(two, 'B');
+    await withFailedDraftWrites(one, ()=>paste(one, 'later unsaved text'));
+    assert.deepEqual(fields(await copy(one)), ['later unsaved text', []]);
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    await checkUpload(one, 'A', ['later unsaved text', []]);
+  });
+  await t.test('a later pin save does not upload a superseded note', async t=>{
+    const [one, two]=await freshTabs(t);
+    await paste(two, 'old');
+    await reload(one);
+    await withFailedDraftWrites(one, ()=>paste(one, 'failed A'));
+    await paste(two, 'new B');
+    await two.evaled(`__fake.data={rooms:{B:{snowNotes:{}}}};`);
+    await connect(two, 'B');
+    const roomB=await two.evaled(`__fake.data.rooms?.B?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.equal(roomB && roomB.note, 'new B');
+    await addPin(one, 'A pin');
+    const draft=await one.evaled(`JSON.parse(localStorage.getItem('snowrecon_notes_local_v1')||'{}')['MP-01']||null`);
+    assert.notEqual(draft && draft.note, 'failed A');
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    const roomA=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.notEqual(roomA && roomA.note, 'failed A');
+  });
 }));
 
 test('Plot Swipe notes survive local typing, reload, Connect, listener and acknowledgement', {timeout: 480000}, async t => withBrowser(t, async ({openTab, connect, paste, typeChars, addPin, noteState}) => {
