@@ -338,6 +338,7 @@ class PublicationTests(unittest.TestCase):
 
     def test_checker_ignores_configured_scans_and_preserves_checkout(self):
         root = self.make_checkout()
+        shutil.copy(ASSETS / "snowrecon_terrain.geojson", root / "docs")
         result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],
                                 env=self.scans(root, point=True, omit_parcels=True),
                                 capture_output=True, text=True)

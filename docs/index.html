@@ -163,7 +163,7 @@
   #triageBg.snow .snow-top,#triageBg.snow .snow-actions{flex:0 0 auto;padding:10px 12px;background:var(--panel)}
   #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
-  .snow-metrics{margin-bottom:10px;font-size:13px;line-height:1.5;color:#d7e3f4}
+  .snow-metrics,#snowTerrain{margin-bottom:10px;font-size:13px;line-height:1.5;color:#d7e3f4}
   .snow-metrics strong{color:#9fd4ff;font-size:15px}
   #triageBg.snow .snow-tabs{display:flex;overflow-x:auto;gap:6px}
   #triageBg.snow .snow-tabs button{white-space:nowrap}
@@ -2495,6 +2495,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     renderInsights(regionTags);
   }
 
+  let terrainSummary;
+  async function showTerrain(id, chip){
+    try{
+      terrainSummary ||= readJSON('snowrecon_terrain.json');
+      const v=(await terrainSummary)[id];
+      if(v) chip.textContent=`Lines · 15–25°: ${v.pct_15_25}% · return ${v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
+    }catch(e){ terrainSummary=null; }
+  }
   function snowMetrics(r){
     const v=snowValues.get(r.snowrecon_id);
     if(!v) return '';
@@ -5506,13 +5514,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           <button type="button" class="btn on" id="snowSat">Satellite</button>
           <button type="button" class="btn" id="snowTopo">Topo</button>
           <button type="button" class="btn on" id="snowSlope" aria-pressed="true" title="Violet from 23°, pink from 35°">Steepness</button>
+          <button type="button" class="btn" id="snowLines" aria-pressed="false" title="Purple · sustained >35° (100 m or more). Green · best connected 15–25° return">Lines</button>
           <button type="button" class="btn" id="snowFit">Fit Plot</button>
           <button type="button" class="btn" id="snowRegion">Region</button>
           <button type="button" class="btn" id="snowFullMap">Full screen</button>
           <button type="button" class="btn pinbtn" id="snowPinBtn" aria-pressed="false">Add comment pin</button>
         </div>
         <div class="snow-mapwrap" id="snowMapWrap"><div id="snowMap" role="application" aria-label="Interactive plot map"></div></div>
-        <small>White · parcel boundaries${r.cf==='Japan'?' &nbsp; <span style="color:#ff9292">Dashed coral · possible national or protection forest (2015)</span>':''} &nbsp; Violet · 23°+ &nbsp; Pink · 35°+<br>Boundaries do not confirm ownership or clearing rights.</small>
+        <small>White · parcel boundaries${r.cf==='Japan'?' &nbsp; <span style="color:#ff9292">Dashed coral · possible national or protection forest (2015)</span>':''} &nbsp; Violet · 23°+ &nbsp; Pink · 35°+<br>Lines: purple · >35° for ≥100 m &nbsp; Green · 15–25° return<br>Boundaries do not confirm ownership or clearing rights.</small>
         </div>
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>
@@ -5527,6 +5536,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''}${badgeHtml}</div></div>
       <div class="snow-body">
         ${snowMetrics(r)}
+        <div id="snowTerrain">terrain unverified</div>
         ${slides?slidesPane:mapPane}
         <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
         ${snowTab==='clearable'?clearableNote(r):''}
@@ -5546,6 +5556,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         </div>
       </div>`;
     bindTabs();
+    showTerrain(pid, document.getElementById('snowTerrain'));
     const viewMap=document.getElementById('snowViewMap');
     const viewSlides=document.getElementById('snowViewSlides');
     if(viewMap) viewMap.onclick=()=>{ saveSnowView('map'); drawTriage(); };

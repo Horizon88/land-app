@@ -9,9 +9,11 @@ async function check() {
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
     const page = await browser.newPage({viewport:{width:412,height:880}, hasTouch:true});
+    let terrainLoads = 0;
     const geo = new Map(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => {
+      if (r.url().endsWith('/snowrecon_terrain.geojson')) terrainLoads++;
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
@@ -45,6 +47,23 @@ async function check() {
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
         return false;
       }), null, {polling:400});
+      const lines = page.locator('#snowLines');
+      assert.equal(await lines.getAttribute('aria-pressed'), 'false');
+      assert.equal(terrainLoads, tab==='rankoshi' ? 0 : 1);
+      await lines.click();
+      const green = page.locator('#snowMap path[fill="#16d766"]');
+      await green.first().waitFor();
+      assert.equal(await green.first().evaluate(el => el.closest('.leaflet-snowLines-pane').style.zIndex), '410');
+      assert.equal(await lines.getAttribute('aria-pressed'), 'true');
+      assert.match(await page.locator('#snowTerrain').innerText(), /15–25°: .*return .* m · >35°/);
+      await page.locator('#snowSlope').click();
+      await green.first().waitFor();
+      await lines.click();
+      assert.equal(await green.count(), 0);
+      await page.locator('#snowSlope').click();
+      await lines.click();
+      await green.first().waitFor();
+      assert.equal(terrainLoads, 1);
       await page.locator('#snowMap').scrollIntoViewIfNeeded();
       const frame=await page.locator('#snowMap').boundingBox();
       const x=frame.x+frame.width/2, y=frame.y+frame.height/2;
@@ -120,6 +139,16 @@ async function check() {
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     assert.equal(geo.get('/snowrecon_neighbors/W1-03.geojson'),200);
     console.log('Verified W1-03 parcel and neighbor lines');
+    await page.locator('#snowLines').click();
+    // At fit zoom this narrow 102 m strip can be a single screen pixel wide.
+    await page.waitForSelector('#snowMap path[fill="#8020dc"]', {state:'attached'});
+    assert.match(await page.locator('#snowTerrain').innerText(), /sustained/);
+    await page.goto('https://land.test/index.html#snowrecon-ruby', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]');
+    await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
+    await page.locator('#snowLines').click();
+    await page.waitForSelector('#snowMap path[fill="#16d766"]');
+    console.log('Verified sustained and return overlays, direct Ruby hash');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }
