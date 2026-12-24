@@ -35,6 +35,9 @@ def check_bundle():
         if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
             return fail(f"address-like parcel label: {label}")
 
+    routes = ASSETS / "snowrecon_routes.json"
+    if routes.exists() and set(json.loads(routes.read_bytes())) != ids:
+        return fail("route IDs differ from plotted IDs")
     print("ok", len(ids), "plots", len(parcels["features"]), "parcels")
     return 0
 

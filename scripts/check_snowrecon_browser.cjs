@@ -29,6 +29,16 @@ async function check() {
     await page.goto('https://land.test/index.html#snowrecon-rankoshi', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap.leaflet-container', {timeout:120000});
     assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
+    const route = page.locator('#snowRoutes button').first();
+    await route.waitFor();
+    assert.match(await page.locator('#snowRoutes').innerText(), /3\.517 km · max 24\.71° · 50\.9 m\/km/);
+    await route.click();
+    const trace = page.locator('#snowMap path[stroke="#facc15"][stroke-dasharray]');
+    await trace.waitFor();
+    await route.click();
+    await trace.waitFor({state:'detached'});
+    await page.locator('#snowFit').click();
+    await page.waitForFunction(() => !window.testMap._animatingZoom);
     const zoom = () => page.evaluate(() => window.testMap.getZoom());
     const client = await page.context().newCDPSession(page);
     const waitZoom = async (level, direction) => {
@@ -120,6 +130,11 @@ async function check() {
     assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
     console.log('Verified direct access to deferred McCall plot ORID-001');
+    await page.goto('https://land.test/index.html#snowrecon-furano', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('.snow-tabs .on[data-tab="snowrecon-furano"]', {timeout:120000});
+    await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
+    await page.waitForSelector('#snowRoutes button');
+    console.log('Verified Furano map and route controls');
     // This full lot is within 10% but outside the old 1% fallback.
     await page.locator('[data-tab="japan"]').click();
     await page.goto('https://land.test/index.html?plot=W1-03#snowrecon', {waitUntil:'domcontentloaded'});

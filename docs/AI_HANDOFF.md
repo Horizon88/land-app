@@ -39,6 +39,36 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
+- **SnowRecon Run 5, Backup A (December 24, 2026).** Hokkaido remains on hold.
+  The Japan bonus run stopped at its OSM gate. Overpass and the Geofabrik
+  Hokkaido extract had no matching `leisure=ski_resort` anchors. Niseko United
+  (relation 14756845), Furano (way 598421263) and Rusutsu (way 1081650975)
+  use `landuse=winter_sports`. Yōtei (node 204683948) is `natural=volcano`.
+  These are rejected candidates. No view or clearing flags were inferred.
+  [A13 v3.2](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-A13-v3_2.pdf)
+  has no distinct prefectural category. The existing forest inputs are
+  [Hokkaido](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_01_GML.zip)
+  and [Iwate](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_03_GML.zip).
+
+  To regenerate the separate display file `docs/snowrecon_routes.json` after
+  updating outlines or road context, install the repo requirements plus
+  `osmium==4.4.0`. Set `SNOWRECON_ROUTE_CACHE` outside the checkout (default
+  `/tmp/sr5-routes`). Under its `osm/` directory save the December 23
+  [Geofabrik](https://download.geofabrik.de/) extracts as `<region>.osm.pbf`
+  for asia/japan/{hokkaido,tohoku} and north-america/us/{montana,idaho,oregon,nevada}.
+  Run `python3 scripts/snowrecon_routes.py`, then the polygon, privacy and browser
+  checks. Keep extracts and DEM tiles local. No merge or score rebuild is needed.
+
+  For gaps and track starts, use the closest eligible OSM road to the outline
+  within 12 km under the context access filter. Snap to a GSI DEM10B z14
+  (Japan) or Terrarium z13 (US) cell. Search the rectangle from road to highest
+  in-outline cell plus 500 m per side. Dijkstra minimizes horizontal distance
+  over eight neighbours with absolute step angles ≤25° (cat) or ≤15° (tracked
+  side-by-side). Efficiency is positive net rise divided by twice the one-way
+  distance in km. Null means unverified. A failed search applies only to that
+  window. The grid ignores turning radius, side slope, obstacles, crossings,
+  property boundaries, legal access and snow conditions. These are terrain
+  estimates only. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`

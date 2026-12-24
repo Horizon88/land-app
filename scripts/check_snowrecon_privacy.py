@@ -42,6 +42,31 @@ UNITS = {"Boise National Forest", "Payette National Forest", "Humboldt National 
 TRACKS = {"private-only", "private-base+usfs-sup", "private-base+blocked"}
 
 
+def check_routes(rows, plots):
+    require(set(rows) == set(plots), "route coverage")
+    for entry in rows.values():
+        if entry is None:
+            continue
+        require(set(entry) == {"cat", "tracked"}, "vehicle types")
+        for vehicle, limit in (("cat", 25), ("tracked", 15)):
+            route = entry[vehicle]
+            if route is None:
+                continue
+            require(type(route["feasible"]) is bool, "route feasibility")
+            if not route["feasible"]:
+                require(set(route) == {"feasible"}, "blocked route")
+                continue
+            distance = vehicle + "_route_km"
+            require(set(route) == {"feasible", distance, "max_grade", "round_trip_m_per_km", "path"},
+                    "route fields")
+            for key in (distance, "max_grade", "round_trip_m_per_km"):
+                value = route[key]
+                if key == "round_trip_m_per_km" and route[distance] == 0 and value is None:
+                    continue
+                require(type(value) in (float, int) and math.isfinite(value) and value >= 0, key)
+            require(route["max_grade"] <= limit and coordinates(route["path"], 1), "route geometry")
+
+
 def check_public(data):
     require(set(data) == {"version", "sha256", "plots"} and data["version"] == "4.0", "PAD-US")
     require(set(data["sha256"]) <= {"OR", "ID", "NV"} and all(
@@ -133,6 +158,7 @@ def main():
             require((p["kind"] == "jp-parcel" and not p["id"] and p["label"] in jp) or
                     (p["kind"] == "parcel" and p["id"] in plots and
                      p["label"] == p["id"] + " " + p["chiban"]), "lot label")
+    check_routes(json.loads((DOCS / "snowrecon_routes.json").read_bytes()), plots)
     neighbors = list((DOCS / "snowrecon_neighbors").glob("*.geojson"))
     require(set(plots) <= {f.stem for f in neighbors}, "neighbor coverage")
     for path in neighbors:
