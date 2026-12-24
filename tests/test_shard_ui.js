@@ -280,15 +280,52 @@ test('a v2 outage prevents false delisting, permits regular lookups and retries 
   assert.match((await shortlistView(api,{[u]:{}})).innerHTML,/1 picked/);
 });
 
-test('OR/ID defers only McCall bases below 1,700 m and retains scan order and IDs', ()=>{
+function plannerFixture(query=''){
   const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
-  const {snowDeck,belowMcCallFloor}=new Function('DATA','snowValues',
+  return new Function('DATA','snowValues','location',
     section('  function belowMcCallFloor(', '  function rowNotes(')+
-    section('  function snowDeck(', '  function snowMark(')+
-    'return {snowDeck,belowMcCallFloor};')([...v2.rows].reverse(),values);
+    'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
+    section('  function snowBaseDeck(', '  function snowMark(')+
+    section('  function snowJumpToPlot(', '  function loadSnowTab(')+
+    `const snowTab='orid'; let snowIdx=0;
+     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,
+       jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
+  )([...v2.rows].reverse(),values,{hash:'#snowrecon-or-id?'+query});
+}
+
+test('planner preserves unknowns, excludes storm from filters and reads both vehicle results',()=>{
+  const api=plannerFixture('req=storm');
+  assert.equal(api.snowChecks({}).unknown,12);
+  assert.equal(api.snowChecks({}).met,0);
+  assert.equal(api.snowChecklist({}).match(/\? /g).length,12);
+  assert.ok(api.snowMatches({}));
+  for(const key of ['floor','steep','return','cat','sxs','road','lift','public','jp_base','jp_skithru','jp_view']){
+    assert.equal(plannerFixture('req='+key).snowMatches({}),false);
+    assert.equal(plannerFixture('allow='+key).snowMatches({}),true);
+  }
+  const row=v2.rows[0];
+  api.snowRoutes[row.snowrecon_id]={cat:{feasible:true},tracked:{feasible:false}};
+  const facts=api.snowFacts(row);
+  assert.ok(plannerFixture('req=cat').snowMatches(facts));
+  assert.equal(plannerFixture('allow=sxs').snowMatches(facts),false);
+  const terrain=plannerFixture('req=steep,return,road');
+  assert.ok(terrain.snowMatches({steep_sustained:false,return_15_25_m:150,osm_road_m:1000}));
+  assert.equal(terrain.snowMatches({steep_sustained:false,return_15_25_m:149,osm_road_m:1000}),false);
+  assert.equal(plannerFixture('req=public').snowMatches({cf:'USA',track:'private-only'}),false);
+  assert.equal(plannerFixture('req=jp_view').snowMatches({cf:'USA',jp_view:true}),false);
+});
+
+test('OR/ID defers only McCall bases below 1,700 m and retains scan order and IDs', ()=>{
+  const {snowDeck,belowMcCallFloor}=plannerFixture();
   const orid=v2.rows.filter(v=>v.deck==='orid');
   const low=orid.filter(v=>v.area==='McCall' && v.low<1700);
   assert.equal(low.length,21);
+  const filtered=plannerFixture('req=floor');
+  assert.deepEqual(filtered.snowDeck('orid'),orid.filter(v=>!low.includes(v)));
+  assert.equal(filtered.jump('ORID-001').snowrecon_id,'ORID-001');
+  for(const sort of ['score','met']){
+    assert.ok(plannerFixture('sort='+sort).snowDeck('orid').slice(-21).every(belowMcCallFloor));
+  }
   assert.deepEqual(snowDeck('orid'),[...orid.filter(v=>!low.includes(v)),...low]);
   assert.deepEqual(snowDeck('ruby'),v2.rows.filter(v=>v.deck==='ruby'));
   for(const base of [null,1700,1701]) assert.equal(belowMcCallFloor({...low[0],low:base}),false);
