@@ -4,6 +4,7 @@ scipy==1.13.1
 shapely==2.0.7
 pillow==11.3.0
 fiona==1.10.1
+rasterio==1.4.3  # SnowRecon terrain masks
 mapbox-vector-tile==2.2.0
 pmtiles==3.8.2
 requests==2.32.5

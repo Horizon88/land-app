@@ -75,6 +75,26 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   | MT-U29 | 50.21% | NT2-05v | 43.30% |
 
   Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
+  Lines starts off. Its first click fetches `docs/snowrecon_terrain.geojson`
+  once and draws only the active plot in a pane above parcel paths and below pins.
+  Purple marks continuous >35° fall lines of at least 100 horizontal metres.
+  Green marks the edge-connected 15–25° patch with the greatest vertical span.
+  The card reports the whole plot’s band shares and that patch’s vertical metres.
+  These are terrain estimates. A connected patch does not establish a skiable route.
+  Keep the display separate from v2 scoring, which uses different model inputs.
+
+  After updating outlines, run `python scripts/snowrecon_terrain.py` with the
+  dependencies in `requirements.txt`. It reads the public polygons, samples
+  pixel centres, computes slopes by central differences and traces the steepest
+  descending neighbour of eight until the grade or plot ends. Band limits are
+  [15,25), [25,35] and >35°. The map shapes are simplified and clipped after
+  measurement. US plots use AWS Terrarium z15. Japan uses GSI DEM5A z15 with
+  bilinear DEM10B z14 gap fill, so the Terrarium shading can differ in Japan.
+  Missing elevations after fallback give a null row and no shapes. Commit
+  `data/snowrecon_terrain.json`, its identical card copy in `docs/` and the
+  GeoJSON, without tile caches. The December 24 build measured all 298 outlines,
+  including 65 with sustained runs. Marker-only cards say “terrain unverified”.
+
   Each card fetches one simplified MultiLineString collection from
   `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ
   AMX April 2024 z14 fude tiles and Montana DNRC DNRALL/Cadastral FeatureServer

@@ -909,7 +909,49 @@
     refreshBadge();
   }
 
+  let terrainRequest;
+  function bindLines(target, id, button) {
+    if (!button) return;
+    let layer, enabled = false;
+    function pressed(on) {
+      enabled = on;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-pressed', String(on));
+    }
+    button.onclick = async () => {
+      pressed(!enabled);
+      if (!enabled) {
+        if (layer) target.removeLayer(layer);
+        return;
+      }
+      if (layer) return layer.addTo(target);
+      terrainRequest ||= fetch('snowrecon_terrain.geojson', {cache:'no-cache'})
+        .then(response => {
+          if (!response.ok) throw Error('Terrain unavailable');
+          return response.json();
+        }).catch(error => { terrainRequest = null; throw error; });
+      try {
+        const data = await terrainRequest;
+        if (!enabled || layer || !button.isConnected) return;
+        const pane = target.createPane('snowLines');
+        pane.style.zIndex = 410; // Above parcel paths, below marker pins.
+        pane.style.pointerEvents = 'none';
+        layer = L.geoJSON(data.features.filter(f => f.properties.id === id), {
+          pane:'snowLines', interactive:false,
+          style: f => ({
+            color: f.properties.class === 'steep' ? '#8020dc' : '#16d766',
+            weight:1, fillOpacity:0.6
+          })
+        }).addTo(target);
+      } catch (error) {
+        pressed(false);
+        console.warn('SnowRecon', error);
+      }
+    };
+  }
+
   function bindToolbar() {
+    bindLines(map, currentId, document.getElementById('snowLines'));
     const sat = document.getElementById('snowSat');
     const topo = document.getElementById('snowTopo');
     const slope = document.getElementById('snowSlope');
@@ -1121,7 +1163,7 @@
   }
 
   global.SnowReconMap = {
-    shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
+    bindLines, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
     getScope: () => activeScope, getSyncError: () => saveWarning() || syncError, isMapPin

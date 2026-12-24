@@ -1971,3 +1971,55 @@ test('verified legacy highlights use the full parcel and still check the pin and
     assert.equal(plotBoundary({...row, lon:row.lon + 1}, ft, []), null);
   }
 });
+
+test('Lines loads once, shows only the active plot and ignores a late response after switch-off', async () => {
+  const {api, sandbox} = client();
+  const {layers} = leaflet({sandbox});
+  const map = sandbox.L.map();
+  map.createPane = () => ({style:{}});
+  const button = {isConnected:true, classList:{toggle(){}}, setAttribute(k,v){ this[k]=v; }};
+  let requests = 0, resolve, drawn;
+  sandbox.fetch = url => {
+    assert.equal(url, 'snowrecon_terrain.geojson');
+    requests++;
+    return new Promise(done => { resolve=done; });
+  };
+  sandbox.L.geoJSON = (features, opts) => {
+    drawn = features.map(f => opts.style(f).color);
+    assert.equal(opts.interactive, false);
+    return sandbox.L.featureGroup();
+  };
+  api.bindLines(map, plot, button);
+  assert.equal(requests, 0);
+  const pending = button.onclick();
+  await button.onclick();
+  resolve({ok:true, json:async () => ({features:[
+    {properties:{id:plot,class:'steep'}}, {properties:{id:'other',class:'return'}},
+    {properties:{id:plot,class:'return'}}
+  ]})});
+  await pending;
+  assert.equal(layers.size, 0);
+  await button.onclick();
+  assert.deepEqual(drawn, ['#8020dc','#16d766']);
+  assert.equal(layers.size, 1);
+  await button.onclick();
+  assert.equal(button['aria-pressed'], 'false');
+  assert.equal(layers.size, 0);
+  assert.equal(requests, 1);
+});
+
+test('Lines retries a failed fetch and skips a detached card', async () => {
+  const {api, sandbox} = client();
+  sandbox.console = {warn(){}};
+  const button = {isConnected:true, classList:{toggle(){}}, setAttribute(k,v){ this[k]=v; }};
+  let requests = 0, panes = 0;
+  sandbox.fetch = async () => ({ok:++requests > 1, json:async () => ({features:[]})});
+  api.bindLines({createPane(){ panes++; }}, plot, button);
+  await button.onclick();
+  assert.equal(button['aria-pressed'], 'false');
+  const pending = button.onclick();
+  button.isConnected = false;
+  await pending;
+  assert.equal(requests, 2);
+  assert.equal(panes, 0);
+});

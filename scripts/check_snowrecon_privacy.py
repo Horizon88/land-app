@@ -74,6 +74,34 @@ def check_inventory(rows):
                 f'{row["deck"].upper()}-{row["deck_rank"]:03}', "western ID")
 
 
+def check_terrain(plots):
+    raw = (DOCS / "snowrecon_terrain.json").read_bytes()
+    require(raw == (DOCS.parent / "data/snowrecon_terrain.json").read_bytes(), "terrain snapshot")
+    rows = json.loads(raw)
+    require(rows.keys() == plots.keys(), "terrain coverage")
+    bands = {"pct_15_25", "pct_25_35", "pct_35p"}
+    lengths = {"steep_max_run_m", "return_15_25_m", "relief_m"}
+    for pid, row in rows.items():
+        if row is None:
+            continue
+        require(set(row) == bands | lengths | {"dem", "steep_sustained"}, pid)
+        require(row["dem"] in {"Terrarium", "DEM5A", "DEM10B", "DEM5A+DEM10B"}, pid)
+        require(all(type(row[k]) in (int, float) and 0 <= row[k] <= 100 for k in bands), pid)
+        require(all(type(row[k]) is int and row[k] >= 0 for k in lengths), pid)
+        require(row["steep_sustained"] is (row["steep_max_run_m"] >= 100)
+                and row["return_15_25_m"] <= row["relief_m"], pid)
+    seen = set()
+    for props in features(DOCS / "snowrecon_terrain.geojson"):
+        require(set(props) == {"id", "class"}, "terrain properties")
+        pid, kind = props["id"], props["class"]
+        require(rows.get(pid) and kind in {"steep", "return"} and (pid, kind) not in seen, pid)
+        seen.add((pid, kind))
+    for pid, row in rows.items():
+        if row:
+            require(((pid, "steep") in seen) == row["steep_sustained"], pid)
+            require(not row["return_15_25_m"] or (pid, "return") in seen, pid)
+
+
 def main():
     data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
     require(set(data) == {"rows", "matches"}, "v2")
@@ -115,6 +143,7 @@ def main():
                 and p["label"] == p["id"] and p["id"] not in plots and p["deck"] in
                 {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby"}, "plot")
         plots[p["id"]] = p["deck"]
+    check_terrain(plots)
     for v in rows:
         require(plots.get(v["snowrecon_id"]) == v["deck"], "plot coverage")
     # District and cadastral lot references must originate in the public map.
@@ -139,7 +168,7 @@ def main():
         require(ID.fullmatch(path.stem), path)
         for p in features(path):
             require(set(p) == {"forest"} and type(p["forest"]) is bool, path)
-    print(f"Zero PII detected. Checked {len(plots)} plots, parcel labels, "
+    print(f"Zero PII detected. Checked {len(plots)} plots, terrain, parcel labels, "
           f"{len(neighbors)} neighbor files and {len(rows)+len(data['matches'])} metric records.")
 
 
