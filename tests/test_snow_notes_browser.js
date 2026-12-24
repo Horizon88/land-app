@@ -1065,6 +1065,7 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     t.after(()=>closeTab(one));
     t.after(()=>closeTab(two));
     await paste(one, 'old A');
+    await reload(two);
     await paste(two, 'private B');
     await addPin(one, 'A pin');
     await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}, B:{snowNotes:{}}}};`);
@@ -1176,6 +1177,7 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     t.after(()=>closeTab(one));
     t.after(()=>closeTab(two));
     await paste(one, 'old A');
+    await reload(two);
     await two.evaled(`{
       const set=Storage.prototype.setItem;
       Storage.prototype.setItem=function(name){
@@ -1241,6 +1243,7 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     t.after(()=>closeTab(one));
     t.after(()=>closeTab(two));
     await paste(one, 'old A');
+    await reload(two);
     await two.evaled(`{
       const set=Storage.prototype.setItem;
       Storage.prototype.setItem=function(name){
@@ -1750,6 +1753,57 @@ test('Plot Swipe draft boundaries', {timeout:720000}, async t => withBrowser(t, 
     await connect(one, 'A');
     const roomA=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
     assert.notEqual(roomA && roomA.note, 'failed A');
+  });
+  await t.test('concurrent saves on different plots keep both notes', async t=>{
+    const [one, two]=await freshTabs(t);
+    await two.evaled(`document.getElementById('triSkip').click()`);
+    await ready(two);
+    await Promise.all([
+      one.evaled(`{ const area=document.getElementById('snowNote'); area.value='plot one'; area.dispatchEvent(new Event('input')); }`),
+      two.evaled(`{ const area=document.getElementById('snowNote'); area.value='plot two'; area.dispatchEvent(new Event('input')); }`)
+    ]);
+    const draft=await one.evaled(`(()=>{ const out=JSON.parse(localStorage.getItem('snowrecon_notes_local_v1')||'{}'); for(let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); if(key && key.indexOf('snowrecon_notes_local_v1:')===0) out[key.slice('snowrecon_notes_local_v1:'.length)]=JSON.parse(localStorage.getItem(key)||'null'); } return out; })()`);
+    assert.equal(draft['MP-01'] && draft['MP-01'].note, 'plot one');
+    assert.equal(draft['MP-02'] && draft['MP-02'].note, 'plot two');
+  });
+  await t.test('a stale tab does not overwrite a newer saved note', async t=>{
+    const [one, two]=await freshTabs(t);
+    await paste(one, 'original');
+    await reload(two);
+    await paste(one, 'peer revision');
+    await two.evaled(`{ const area=document.getElementById('snowNote'); area.focus(); area.value=area.value+'!'; area.dispatchEvent(new Event('input')); }`);
+    await reload(one);
+    assert.deepEqual(fields(await copy(one)), ['peer revision', []]);
+  });
+  await t.test('a pin-only transfer does not revive text a peer cleared', async t=>{
+    const [one, two]=await freshTabs(t);
+    await paste(two, 'old');
+    await reload(one);
+    await withFailedDraftWrites(one, ()=>paste(one, 'failed A'));
+    await addPin(two, 'B pin');
+    await paste(two, '');
+    await two.evaled(`__fake.data={rooms:{B:{snowNotes:{}}}};`);
+    await connect(two, 'B');
+    await addPin(one, 'A pin');
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    const roomA=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.notEqual(roomA && roomA.note, 'failed A');
+  });
+  await t.test('a note-only transfer does not revive a pin a peer deleted', async t=>{
+    const [one, two]=await freshTabs(t);
+    await addPin(two, 'original');
+    await reload(one);
+    await withFailedDraftWrites(one, ()=>renamePin(one, 'older A'));
+    await removePin(two);
+    await paste(two, 'B note');
+    await two.evaled(`__fake.data={rooms:{B:{snowNotes:{}}}};`);
+    await connect(two, 'B');
+    await paste(one, 'A note');
+    await one.evaled(`__fake.data={rooms:{A:{snowNotes:{}}}};`);
+    await connect(one, 'A');
+    const roomA=await one.evaled(`__fake.data.rooms?.A?.snowNotes?.[${JSON.stringify(KEY)}]||null`);
+    assert.deepEqual((roomA && roomA.pins || []).map(p=>p.text), []);
   });
 }));
 
