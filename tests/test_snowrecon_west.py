@@ -37,7 +37,7 @@ class WesternBuildTests(unittest.TestCase):
         self.addCleanup(sys.path.__setitem__, slice(None), sys.path[:])
         modules = dict(terrain=SimpleNamespace(measure=lambda *args: {}),
                        storms=SimpleNamespace(measure=lambda st: {"mean_days": 1}),
-                       score=SimpleNamespace(cfg={"floor_m": {}}))
+                       score=SimpleNamespace(cfg={"floor_m": {}}, capacity=lambda t, z: {}))
         for mock in (patch.dict(sys.modules, modules), patch.object(west, "DOCS", self.docs),
                      patch.object(west.polygons, "listings", return_value={}),
                      patch.object(west, "matched", return_value={}),
@@ -57,7 +57,7 @@ class WesternBuildTests(unittest.TestCase):
         p = dict(status="pass", window=list(west.AREAS)[area], rank=rank,
                  parcel_id=f"fixture-{area}-{rank}", lat=y, lon=x,
                  area_ha=west.polygons.area_m2(geom, y)/10000, state="NV" if area == 3 else "OR",
-                 snotel_station="(1:OR:SNTL)", pod_ha=1, pod_n_to_e_share=1,
+                 snotel_station="(1:OR:SNTL)", road_dist_m=120, pod_ha=1, pod_n_to_e_share=1,
                  track_tag="private-only", score_100=10, run_drop_m=100,
                  pct_15_25=10, tbar_candidate=False, snotel_median_refill_interval_days=1)
         return dict(type="Feature", properties=p, geometry=mapping(geom))
@@ -146,3 +146,34 @@ class WesternBuildTests(unittest.TestCase):
         with patch.object(Path, "replace", fail_second_prune), self.assertRaisesRegex(OSError, "prune failed"):
             self.build()
         self.assertTrue(self.snapshot() == before)
+
+    def test_capacity_is_the_same_object_used_for_points(self):
+        model = sys.modules["score"]
+        model.cfg.update(drop_m=150, connected_ac=12)
+        terrain = sys.modules["terrain"]
+        terrain.measure = lambda *args: dict(coverage=1, base_m=2000, route_drop_m=200, connected_ac=20)
+        cap = {"ac_per_day": 3.2, "days_without_refill": 5.25}
+        model.capacity = lambda t, z: cap
+        calls = []
+
+        def points(t, road, supplied, bonus, core, storm):
+            self.assertIs(supplied, cap)
+            calls.append(supplied)
+            return {"fixture": 77.25}
+
+        model.points = points
+        with patch.object(west, "federal_term", return_value=0):
+            self.build()
+        rows = west.read(self.metrics)["rows"]
+        self.assertEqual(len(calls), len(rows))
+        for row in rows:
+            self.assertEqual((row["score"], row["capacity"], row["capacity_days"]), (77.25, 3.2, 5.25))
+
+    def test_missing_station_and_no_days_conversion(self):
+        def missing(station):
+            raise FileNotFoundError(station)
+
+        x = dict(station="missing", terrain={}, storm_days=10)
+        cap = west.station_capacity(x, None, SimpleNamespace(measure=missing), {})
+        self.assertEqual(west.capacity_fields(cap), {"capacity": None})
+        self.assertEqual(west.capacity_fields({"ac_per_day": 3}), {"capacity": 3})

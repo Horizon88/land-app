@@ -123,6 +123,9 @@ async function check() {
         await waitZoom(before,1);
       }
       assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
+      if (tab==='orid' || tab==='ruby') {
+        assert.match(await page.locator('.snow-capacity').innerText(), /Terrain capacity [0-9.]+ days [✓✗]/);
+      }
       if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate 82\.49/);
       if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
       assert.equal(await page.locator('#snowNotes').inputValue(),'');
@@ -249,6 +252,20 @@ async function check() {
         await page.locator('#snowCompare summary').click();
         assert.equal(await page.locator('[data-map]').count(),3);
         assert.equal(await page.locator('[data-check="road"]').getAttribute('data-mode'),'2');
+        for(const width of [1280,375]){
+          await page.setViewportSize({width,height:850});
+          for(const parent of ['.snow-metrics','#snowCompare']){
+            const assumptions=page.locator(parent+' .snow-assumptions');
+            await assumptions.waitFor();
+            assert.deepEqual(await assumptions.locator('span').allTextContents(),
+              ['Assumes 12 riders','6 laps per rider per day','8 m track width','50% usable terrain']);
+            assert.ok(await assumptions.evaluate(el=>{
+              const body=el.closest('.snow-body');
+              return el.scrollWidth<=el.clientWidth && body.scrollWidth<=body.clientWidth &&
+                Array.from(el.children).every(item=>item.offsetWidth<=el.clientWidth);
+            }),parent+' assumptions overflow at '+width);
+          }
+        }
         if(process.env.SNOW_SCREENSHOTS){
           await page.setViewportSize({width:900,height:1500});
           await page.locator('#snowFilters summary').click();

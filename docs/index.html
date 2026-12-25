@@ -179,6 +179,8 @@
   .snow-scroll th:first-child{position:sticky;left:0;background:var(--panel);text-align:left;min-width:145px}
   .snow-scroll tbody tr:nth-child(odd){background:#ffffff08}
   .snow-metrics,#snowTerrain{margin-bottom:10px;font-size:13px;line-height:1.5;color:#d7e3f4}
+  .snow-assumptions{display:flex;flex-wrap:wrap;gap:0 10px;color:#b6c2d4;margin:2px 0 6px}
+  .snow-assumptions span{white-space:nowrap}
   .snow-metrics strong{color:#9fd4ff;font-size:15px}
   #triageBg.snow .snow-tabs{display:flex;overflow-x:auto;gap:6px}
   #triageBg.snow .snow-tabs button{white-space:nowrap}
@@ -2545,7 +2547,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ['jp_base','Base clear',v=>v.cf==='Japan'?snowFlag(v.jp_base):null],
     ['jp_skithru','Ski-through',v=>v.cf==='Japan'?snowFlag(v.jp_skithru):null],
     ['jp_view','Resort view',v=>v.cf==='Japan'?snowFlag(v.jp_view):null],
-    ['storm','Refill data',v=>Number.isFinite(v.storm)||Number.isFinite(v.refill)?true:null]
+    // Fresh terrain must last at least the mean interval between storms.
+    ['storm','Lasts to refill',v=>Number.isFinite(v.capacity_days) && Number.isFinite(v.storm)?v.capacity_days>=v.storm:null]
   ];
   const snowFilters=SNOW_CHECKS.filter(([key])=>key!=='storm');
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
@@ -2635,6 +2638,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   const compareMetrics=[
     ['low','Low (m)'],['high','High (m)'],['drop','Drop (m)'],['score','V2 score'],
+    ['capacity_days','Capacity (days)'],['storm','Storm interval (days)'],
     ['cat_km','Cat (km)'],['lap_per_km','Round trip (m/km)'],['return_15_25_m','15–25° return (m)'],
     ['steep_max_run_m','Longest >35° (m)'],['osm_road_m','Road (m)']
   ];
@@ -2644,6 +2648,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const line=(label,get)=>`<tr><th scope="row">${label}</th>${facts.map(v=>`<td>${get(v)}</td>`).join('')}</tr>`;
     return `<details id="snowCompare" ${compareOpen?'open':''}><summary>Compare · ${rows.length}/3</summary>
       ${rows.length<2?'<p>Add another plot to compare. Use Next to browse without voting.</p>':''}
+      ${snowCapacityAssumptions(facts)}
       <div class="snow-scroll"><table><thead><tr><th>Live map</th>${rows.map((r,i)=>`<th><button class="btn" data-map="${i}">${escHtml(r.snowrecon_id)}</button>
         <button class="btn" data-remove="${i}">Remove</button></th>`).join('')}</tr></thead><tbody>
       ${SNOW_CHECKS.map(([,label,check])=>line(label,v=>snowSymbol(check(v)))).join('')}
@@ -2739,6 +2744,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const num=(x,unit)=>x==null?'—':x+unit;
     const score=v.score==null?'unranked':v.score+'/100';
     const network=r.cf==='Japan'?'AMeDAS':'SNOTEL';
+    const days=v.capacity_days;
+    const capacity=Number.isFinite(days)?days+' days':num(v.capacity,' acres/day');
+    const verdict=!Number.isFinite(days)||!Number.isFinite(v.storm)?'':
+      days>=v.storm?' ✓ lasts to refill':
+      ' ✗ tracked out '+Number((v.storm-days).toFixed(2))+' days before refill';
     const flags=[];
     if(v.scan!=null && v.score==null){
       if(belowMcCallFloor(v)) flags.push('McCall · Below the Idaho V2 base elevation of 1,700 m · Listed last');
@@ -2751,11 +2761,19 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div>${num(v.low,'')}–${num(v.high,' m')} elevation · ${num(v.drop,' m')} vertical drop</div>
       <div>15°–25° terrain ${num(v.intermediate,'%')} · intermediate return ${num(v.return_m,' m')}${v.drop && v.return_m!=null && v.return_m<=v.drop?' ('+Math.round(100*v.return_m/v.drop)+'% of drop)':''}</div>
       <div>T-bar candidate ${v.lift==null?'—':v.lift?'yes':'no'} · ${network} mean storm interval ${num(v.storm,' days')}</div>
+      <div class="snow-capacity">Terrain capacity ${capacity}${verdict}</div>
+      ${snowCapacityAssumptions([v])}
       ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area. PAD-US checks exact shared edges within a 1.3 km search. Overlap or proximity alone does not confirm access or permit eligibility.</details>`:''}
       ${v.scan!=null?'<div class="snow-public-land">'+publicLandLine(v)+'</div>':''}
       <div>${v.track||''}${v.scan!=null?' · '+r.ac+' acres':''}</div>
       ${flags.length?`<div class="snow-flag">${flags.join(' · ')}</div>`:''}
     </div>`;
+  }
+  function snowCapacityAssumptions(rows){
+    if(!rows.some(v=>Number.isFinite(v.capacity_days)||Number.isFinite(v.capacity))) return '';
+    // December 23 V2 model config. Display only, shared by the card and compare tray.
+    return `<div class="snow-assumptions"><span>Assumes 12 riders</span><span>6 laps per rider per day</span>
+      <span>8 m track width</span><span>50% usable terrain</span></div>`;
   }
   function belowMcCallFloor(v){
     return v?.deck==='orid' && v.area==='McCall' && Number.isFinite(v.low) && v.low<1700;
