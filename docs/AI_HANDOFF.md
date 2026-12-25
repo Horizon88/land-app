@@ -385,6 +385,58 @@ ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
 
+### SnowRecon Honshu
+
+Open `#snowrecon-honshu`. The December 25 inventory contains 36 sites, including
+three within 80 km of Morioka. A disused lift can be part of an operating resort.
+These leads establish neither closure nor permission to enter, clear or ski.
+
+* © OpenStreetMap contributors (ODbL). Query both Overpass mirrors for
+  disused/abandoned aerialways and winter sports areas in the two boxes in
+  `snowrecon_honshu.py`. Keep ways in JP-02/03/04/05/06/07/15/20, excluding
+  station buildings and pylons. Group transitively within 1 km. Prefer the area
+  name, then the first named way. Morioka distances are great-circle distances
+  from station node 3647437876 (盛岡) to the highest lift endpoint.
+* Use GSI DEM5A with DEM10B fallback. Base/top span the lift endpoints. The
+  footprint maximum is reported separately. The trusted December 23 V2
+  `score.cfg["floor_m"]["JP"]` is 100 m. Apply it to the top for this screen
+  only. Prefer a Honshu override, then Japan/JP, otherwise use the 800 m
+  planner fallback. No V2 scores. Order by descending top then ascending km.
+* Assign HON numbers in ascending minimum OSM way ID order, independent of
+  display rank. Reuse published IDs by way overlap. Review splits, merges and
+  removals before changing any saved identity.
+* Use the MOJ AMX April 2024 z14 fude tiles. Publish a union only where the
+  complete lift network is covered inside the fetched tile window. Otherwise
+  the marker and diagnostic outline use the lift top and OSM area or 150 m
+  line buffer. Empty neighbor collections indicate no nearby linework in the
+  clipped window. Only geometry leaves the parcel decoder.
+* Use MLIT A13-15 layers 08/10 for national and protection forest. Any area
+  overlap blocks the screen. Without prefectural data, no site clears and
+  private ski-through stays unverified. The [JMA station table](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
+  supplies the nearest snow station. Match its name and coordinates to the
+  JMA normals block and take 年 / 最深積雪 in cm, display only, null if missing.
+
+Run from the repository root with `SNOWRECON_MODEL` pointing to the V2 directory
+containing config.json. Without it the publisher uses the dated JP snapshot.
+Place the eight A13-15_NN_GML.zip files under `A13_DIR` (default /tmp/a13).
+Use a fresh `SNOWRECON_HONSHU_CACHE` (default /tmp/sr-honshu) when refreshing
+sources. Roads can use Overpass or local Geofabrik extracts with pyosmium,
+`$SNOWRECON_ROUTE_CACHE/osm/tohoku.osm.pbf` (default /tmp/sr5-routes) and
+`$SNOWRECON_HONSHU_CACHE/chubu.osm.pbf`.
+
+```sh
+python3 scripts/snowrecon_honshu.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+```
+
+The first command runs only Honshu through seeds → polygons → forest →
+terrain → nearest public road → cat/SxS routes → road context and JMA.
+Road starts are needed before routing. Use these scoped helpers, since the
+standalone forest and context entry points rebuild other inventories.
+Lift shards are fetched on demand, separately from Lines and routes.
+
 ### SnowRecon western public land
 
 Open `#snowrecon-or-id` and `#snowrecon-ruby` on the live map. Keep the

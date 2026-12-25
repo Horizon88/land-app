@@ -866,8 +866,11 @@
     const ft = findPlot(currentId);
     if (ft) {
       plotLayer = L.geoJSON(ft, {
-        style: { color: '#22d3ee', weight: 3, opacity: 1, fillColor: '#facc15', fillOpacity: 0.22 }
+        style: { color: row.deck === 'honshu' ? '#ffffff' : '#22d3ee', weight: 3, opacity: 1, fillColor: '#facc15', fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.deck === 'honshu' && row.t === 'OSM footprint, not a parcel') {
+        L.marker([row.lat, row.lon]).addTo(plotLayer);
+      }
       plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
     } else if (row.lat != null && row.lon != null) {
       plotLayer = L.featureGroup([
@@ -978,7 +981,39 @@
     if (linesOn) toggle(true);
   }
 
+  function bindLifts(target, id, button) {
+    if (!button) return;
+    let layer, enabled = false;
+    function pressed(on) {
+      enabled = on;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-pressed', String(on));
+    }
+    button.onclick = async () => {
+      pressed(!enabled);
+      if (!enabled) {
+        if (layer) target.removeLayer(layer);
+        return;
+      }
+      if (layer) return layer.addTo(target);
+      try {
+        const data = await overlay('snowrecon_lifts/' + encodeURIComponent(id) + '.geojson');
+        if (!enabled || layer || !button.isConnected) return;
+        if (!data) throw Error('Missing lift lines');
+        const pane = target.createPane('snowLifts');
+        pane.style.zIndex = 420;
+        pane.style.pointerEvents = 'none';
+        layer = L.geoJSON(data, {pane:'snowLifts', interactive:false,
+          style:{color:'#ffffff', weight:2, dashArray:'6 5'}}).addTo(target);
+      } catch (error) {
+        pressed(false);
+        console.warn('SnowRecon', error);
+      }
+    };
+  }
+
   function bindToolbar(options) {
+    bindLifts(map, currentId, document.getElementById('snowLifts'));
     bindLines(map, currentId, document.getElementById('snowLines'), options.terrain, options.nextId);
     const sat = document.getElementById('snowSat');
     const topo = document.getElementById('snowTopo');
