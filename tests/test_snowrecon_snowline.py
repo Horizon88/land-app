@@ -58,8 +58,24 @@ def test_missing_day_excludes_season():
 def test_published_rows():
     data = json.loads((snow.ROOT / "data/snowrecon_snowline.json").read_bytes())
     assert set(data["plots"]) == set(snow.plots())
-    for pid, row in snow.plots().items():
-        assert data["plots"][pid] == snow.plot_result(row, data["regions"])
+    assert data["plots"] == snow.plot_results(
+        snow.plots(), data["regions"], lambda pid, point: data["plots"][pid].get("route_m"))
+
+
+def test_route_proxy_only_for_unresolved_base_with_floor():
+    rows = snow.plots()
+    regions = {"Iwate": {"floor_m": 903, "se_m": 162}}
+    samples = []
+
+    def sample(pid, point):
+        samples.append(pid)
+        return 513
+
+    results = snow.plot_results(rows, regions, sample)
+    assert samples == ["NT2-05v"]
+    assert results["NT2-05v"]["base_basis"] == "route_point"
+    assert results["NT2-05v"]["verdict"] == "fail"
+    assert results["NT3-08"]["base_basis"] == "dem_min"
 
 
 def test_ghcn_rejects_quality_flags_but_keeps_measurement_flags(monkeypatch):
@@ -69,3 +85,19 @@ def test_ghcn_rejects_quality_flags_but_keeps_measurement_flags(monkeypatch):
     monkeypatch.setattr(snow, "fetch", lambda name, url: line)
     _, _, daily = snow.ghcn(("USS0015D01S", 0))
     assert daily == {date(2026, 1, 1): 50, date(2026, 1, 3): 52}
+
+
+def test_base_precedence():
+    assert snow.plot_base({"low": 0}, {"base_m": 20}, {"base_m": 10}) == (0, "v2_low")
+    assert snow.plot_base({"low": None}, {"base_m": 20}, {"base_m": 10}) == (20, "row_base")
+    assert snow.plot_base({}, {}, None) == (None, None)
+
+
+def test_iwate_dem_base():
+    regions = json.loads((snow.ROOT / "data/snowrecon_snowline.json").read_bytes())["regions"]
+    before = json.dumps(regions)
+    base, basis = snow.plot_base({}, {}, {"base_m": 640})
+    result = snow.plot_result(dict(region="Iwate", base=base, base_basis=basis), regions)
+    assert result["base_basis"] == "dem_min"
+    assert result["verdict"] == "fail"
+    assert json.dumps(regions) == before

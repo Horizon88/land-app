@@ -2614,7 +2614,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function snowFloorChip(v){
     const fit=snowLines.regions?.[v.region];
     const metres=x=>Math.round(x).toLocaleString('en-US');
-    const base=Number.isFinite(v.low)?'Base '+metres(v.low)+' m':'Base unknown';
+    const dem=v.base_basis==='dem_min';
+    const proxy=v.base_basis==='route_point';
+    const elevation=dem?v.base_m:proxy?v.route_m:v.low;
+    const source=dem?' (DEM minimum in outline)':proxy?' (route point, unverified proxy)':'';
+    const base=Number.isFinite(elevation)?'Base '+metres(elevation)+' m'+source:'Base unknown';
     if(!fit) return base+' · Regional floor unavailable';
     const evidence=[escHtml(v.region),fit.n+(v.cf==='USA'?' SNOTEL':' AMeDAS')];
     if(Number.isFinite(fit.r2)) evidence.push('r² '+fit.r2.toFixed(2));

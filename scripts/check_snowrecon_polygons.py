@@ -162,6 +162,7 @@ def check_bundle():
 
     if (ASSETS / "snowrecon_terrain.geojson").exists():
         return fail("obsolete terrain monolith")
+    metrics = json.loads((ASSETS / "snowrecon_terrain.json").read_bytes())
     terrain = []
     for file in terrain_files(ASSETS, ids):
         features = read_terrain(file)["features"]
@@ -193,6 +194,15 @@ def check_bundle():
                 if not g.is_valid or g.geom_type != "MultiLineString" or g.bounds[3] > 41.4:
                     return fail(f"invalid neighbors {pid}")
         poly = raw.buffer(0)
+        row = metrics.get(pid)
+        if not row or not all(type(row.get(k)) is int for k in ("base_m", "top_m", "relief_m")):
+            return fail(f"missing terrain elevations for {pid}")
+        span = row["top_m"] - row["base_m"]
+        if span < 0 or abs(span - row["relief_m"]) > 1:
+            return fail(f"inconsistent terrain relief for {pid}")
+        pt = row.get("base_pt")
+        if not isinstance(pt, list) or len(pt) != 2 or not poly.contains(Point(pt)):
+            return fail(f"invalid terrain base point for {pid}")
         lots[ft["properties"]["id"]] = poly.buffer(0.000001)
         # Local equirectangular metres, matching the plot's latitude.
         sx = 111320 * math.cos(math.radians(poly.centroid.y))

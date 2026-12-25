@@ -2,7 +2,9 @@
  "_inputs": {
   "data/snowrecon_winners.json": "5e4b1fc79f7d0bec89ff5a7f6a95b66a490f710ac82b860b243868b24fd73191",
   "data/snowrecon_decks.json": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf",
-  "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b"
+  "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b",
+  "data/snowrecon_terrain.json": "3c16b8e098c9c8660dcad3c6510b3b2f2875370560ae35d03fa5f20596e044d3",
+  "data/snowrecon_context.json": "054bc6e453551f69e98315de7d388c811e35b97206abc87722e9599f6e570d79"
  },
  "regions": {
   "Kamikawa": {
@@ -3244,2131 +3246,2487 @@
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "SR-OSA-B01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-U11": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "T07": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O07": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O08": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O09": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O10": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U04": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "W1-05": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "W7-01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O13": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U05": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O14": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U03": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-U09": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O16": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U18": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O17": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O19": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O20": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR1-08": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-U25": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "PF-021": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O22": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O23": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U08": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-U15": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O25": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O26": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O27": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O28": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U28": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O31": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U02": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O33": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-233": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-U27": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O35": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O37": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O38": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O39": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O40": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O45": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O46": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O48": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O49": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O50": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O58": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U17": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O62": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O64": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-002": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-236": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O69": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O70": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O71": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "W1-03": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O72": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "W1-01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "PF-221": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O73": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "W1-08": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O78": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-234": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O79": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O80": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U14": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "B02": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O84": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-193": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-U12": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "E01-02": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O86": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-195": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "SR-OG058": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O87": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U19": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "HR-N7": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O90": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O100": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O101": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O103": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O107": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O91": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U06": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-U29": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-U21": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "B3-06": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O109": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O112": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U26": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "W1-10": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O118": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U20": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O120": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O122": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR-N1": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "W5-07": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "PF-243": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "W7-03": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O129": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O130": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O133": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-241": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O136": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U16": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O137": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O139": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U24": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "MT-O141": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "W1-02": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O144": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR1-16": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O150": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O151": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-U23": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": null
   },
   "W4-01": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "HR-N2": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O152": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "B03": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O153": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O154": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O156": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O157": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O158": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O159": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O160": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O162": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O163": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR1-01": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "PF-022": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "NT2-05v": {
    "region": "Iwate",
    "floor_m": 902.7460693461106,
    "se_m": 161.9250397737726,
-   "verdict": null
+   "verdict": "fail",
+   "base_basis": "route_point",
+   "route_m": 513
   },
   "MT-U10": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O169": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O170": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O171": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O173": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O174": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "NT3-08": {
    "region": "Iwate",
    "floor_m": 902.7460693461106,
    "se_m": 161.9250397737726,
-   "verdict": null
+   "verdict": "fail",
+   "base_basis": "dem_min"
   },
   "E06-08": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR-N6": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR1-04": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "SR-OSA-A13": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "E14-04": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O176": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR4-06": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O177": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "W1-07": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "B3-01": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O178": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "SR-OG063": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O181": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O182": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "SR-OG055": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "SR-OG082": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O184": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "W7-05": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "PF-215": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "PF-012": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O195": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O196": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O199": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O200": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O201": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "HR1-15": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "HR1-17": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "IB1-02": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O203": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O204": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O206": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O208": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O211": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O212": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "NT1-12": {
    "region": "Iwate",
    "floor_m": 902.7460693461106,
    "se_m": 161.9250397737726,
-   "verdict": null
+   "verdict": "fail",
+   "base_basis": "dem_min"
   },
   "MT-O213": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O214": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "E18-10": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MT-O215": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "PF-003": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O216": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "MT-O217": {
    "region": "Montana",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "SR-OG035": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "W1-04": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "HR4-02": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "W7-02": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-02": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-03": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-04": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-06": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-07": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-08": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-09": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-10": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-11": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-12": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-14": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-18": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-19": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-24": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "N44-28": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-01": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-02": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-03": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-04": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-05": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-06": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-07": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-08": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-09": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-10": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-12": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-13": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-14": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-15": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-16": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-17": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-18": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-19": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-20": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "MP-21": {
    "region": null,
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-01": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-02": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-03": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "RN-04": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-05": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "RN-06": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-07": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-08": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-09": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-10": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-11": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-12": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-13": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-14": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-15": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-16": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-17": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-18": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-19": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "RN-20": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-02": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-03": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-04": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-05": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-06": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-07": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-08": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-09": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-10": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-11": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-12": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-13": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-14": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-15": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-16": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-17": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-18": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-19": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "FN-20": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "dem_min"
   },
   "HON-010": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-030": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-012": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-009": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-017": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-032": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-008": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-013": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-001": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-011": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-004": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-023": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-015": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-014": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-007": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-005": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-006": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-027": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-036": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-020": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-021": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-002": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-035": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-018": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-016": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-025": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-022": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-029": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-028": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-024": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-026": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-003": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-031": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-034": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-019": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "HON-033": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "row_base"
   },
   "ORID-001": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-002": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-003": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-004": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-005": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-006": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-007": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-008": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-009": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-010": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-011": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-012": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-013": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-014": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-015": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-016": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-017": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-018": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-019": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-020": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-021": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-022": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-023": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-024": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "marginal"
+   "verdict": "marginal",
+   "base_basis": "v2_low"
   },
   "ORID-025": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-026": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-027": {
    "region": "Wallowas",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "ORID-028": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-029": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-030": {
    "region": "Wallowas",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "ORID-031": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-032": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-033": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-034": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-035": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "marginal"
+   "verdict": "marginal",
+   "base_basis": "v2_low"
   },
   "ORID-036": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-037": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-038": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-039": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "ORID-043": {
    "region": "Wallowas",
    "floor_m": null,
    "se_m": null,
-   "verdict": null
+   "verdict": null,
+   "base_basis": "v2_low"
   },
   "RUBY-001": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-002": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-003": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-004": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-005": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-006": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-007": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "marginal"
+   "verdict": "marginal",
+   "base_basis": "v2_low"
   },
   "RUBY-008": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-009": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-010": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-011": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-012": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "marginal"
+   "verdict": "marginal",
+   "base_basis": "v2_low"
   },
   "RUBY-013": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-014": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-015": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-016": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-017": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   },
   "RUBY-018": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "verdict": "fail"
+   "verdict": "fail",
+   "base_basis": "v2_low"
   }
  }
 }

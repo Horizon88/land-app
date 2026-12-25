@@ -364,6 +364,17 @@ async function check() {
       assert.match(await page.locator('.snow-checks').innerText(),/✗ Base clear/);
       console.log('Verified forest block and checklist',id);
     }
+    for(const [id,expected] of [
+      ['NT3-08',/Base 296 m \(DEM minimum in outline\).*903 ± 162 m .*Iwate.*fail/],
+      ['NT1-12',/Base 694 m \(DEM minimum in outline\).*903 ± 162 m .*Iwate.*fail/],
+      ['NT2-05v',/Base 513 m \(route point, unverified proxy\).*Iwate.*fail/],
+    ]){
+      await page.evaluate(()=>localStorage.setItem('snowrecon_tab_v1','japan'));
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      assert.match(await page.locator('.snow-floor').innerText(),expected);
+      console.log('Verified Iwate base source and verdict',id);
+    }
     for(const [id,tab,visible] of [['RN-04','rankoshi',true],['RN-13','rankoshi',false],
                                     ['RN-19','rankoshi',false],['MP-04','multiparcel',true]]){
       await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+tab+'?sort=rank',{waitUntil:'domcontentloaded'});
@@ -393,6 +404,8 @@ async function check() {
         path:path.join(process.env.SCREEN_EVIDENCE,name+'.png')});
     };
     await capture('screen');
+    console.log('Verified gate counts', await page.locator('[data-tab] small[title="All gates verified"]')
+      .evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.tab+' '+n.textContent).join(', ')));
     await page.locator('[data-tab="rankoshi"]').click();
     await page.locator('#snowFilters summary').click();
     await page.locator('#snowVerified').click();

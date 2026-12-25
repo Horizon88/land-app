@@ -148,7 +148,7 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   by ID in `docs/snowrecon_tbar.json` (including western cards) and updates
   the terrain flags. Keep DEM caches local. Run the polygon, privacy and
   freshness checks. Route shard contents affect access distance and tie breaks.
-  A v2 or deck change also requires refreshing regional snow lines before merge.
+  Changes to v2, decks, terrain or context require refreshing regional snow lines and the screen before merge.
 
   The planner checks pairs on a centred 20 m grid inside a 10 m inset,
   coarsening to at most 400 points. An entire straight 10 m radius corridor
@@ -348,7 +348,21 @@ shards. No scoring inputs change.
   variation among individual plots. Iwate's crossing exceeds the highest
   station, so it is an extrapolation. If McCall fails, show only the lowest
   station with median seasonal maximum ≥100 cm (JMA normal maximum in Japan).
-* Compare unrounded V2 low or base_m with floor ± one SE. At or above the
+* Run 25 chooses the v2 route low (`v2_low`, including direct western rows),
+  then the card's `base_m` (`row_base`), then terrain `base_m` (`dem_min`).
+  Terrain base and top are the minimum and maximum pixel-centre samples
+  inside the published outline, rounded independently to metres. Their
+  difference can differ from rounded relief by 1 m. Reuse `base_pt` for
+  mesh sampling. It gives the minimum cell centre as [longitude, latitude]
+  at five decimals. If rounding crosses the boundary, use the closest
+  interior five-decimal point in that cell.
+* For a missing base in a region with a qualifying floor, sample the route
+  DEM at the existing context `lot_pt` if available. This is an unverified
+  access-point proxy (`route_point`, `route_m`), never an outline minimum.
+  NT2-05v has no verified outline. Its legacy point is about 2.4 km from the
+  listing marker. Treat its verdict as provisional. Other marker-only plots
+  currently lack qualifying floors and keep null bases and verdicts.
+* Compare the selected elevation with the unrounded floor ± one SE. At or above the
   upper bound passes, below the lower bound fails. Marginal and missing
   results are unknown for filtering. No plot base is inferred from relief.
   The current snapshot has no passes, so Required returns an empty deck.
@@ -359,7 +373,12 @@ Rebuild with Python 3.9+ and curl. Raw downloads stay in
 `SNOWLINE_SOURCE=ghcn` to reproduce this source selection.
 
 ```bash
+# For unchanged outlines, preserve overlay shards and refresh metrics only.
+# SNOWRECON_DEM_CACHE can point at layer-z-x-y.png files (empty for 404).
+# The access-point fallback uses the route builder's SNOWRECON_ROUTE_CACHE.
+python3 scripts/snowrecon_terrain.py --metrics-only
 python3 scripts/snowrecon_snowline.py
+python3 scripts/snowrecon_screen.py
 python3 scripts/snowrecon_merge.py
 ```
 

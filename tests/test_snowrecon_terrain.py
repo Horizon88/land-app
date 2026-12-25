@@ -13,6 +13,23 @@ def ramp(degrees, length):
 
 
 class TerrainTests(unittest.TestCase):
+    def test_rounding_preserves_interior(self):
+        square = box(1.000002, 1, 2, 2)
+        centre = np.array([1.000003, 1.5])
+        self.assertEqual(terrain.base_point(square, centre), [1.00001, 1.5])
+
+    def test_masked_plane(self):
+        y, x = np.indices((5, 5))
+        inside = np.zeros((5, 5), bool)
+        inside[1:4, 1:4] = True
+        square = box(1, 1, 4, 4)
+        samples = (100 + x + 2*y, inside, 1, "test", square, lambda xy: xy, None)
+        with patch.object(terrain, "elevation_grid", return_value=samples):
+            row, _ = terrain.grid(square)
+        self.assertEqual((row["base_m"], row["top_m"]), (103, 109))
+        self.assertEqual(row["base_pt"], [1.5, 1.5])
+        self.assertEqual(row["top_m"] - row["base_m"], row["relief_m"])
+
     def test_fall_line_threshold(self):
         for length in (60, 100, 150):
             with self.subTest(length=length):

@@ -168,7 +168,10 @@ def check_terrain(plots):
     for pid, row in rows.items():
         if row is None:
             continue
-        require(set(row) == bands | lengths | {"dem", "steep_sustained"}, pid)
+        require(set(row) == bands | lengths | {"dem", "steep_sustained", "base_m", "top_m", "base_pt"}, pid)
+        require(type(row["base_m"]) is int and type(row["top_m"]) is int, pid)
+        require(isinstance(row["base_pt"], list) and coordinates(row["base_pt"], 0)
+                and all(round(v, 5) == v for v in row["base_pt"]), pid)
         require(row["dem"] in {"Terrarium", "DEM5A", "DEM10B", "DEM5A+DEM10B"}, pid)
         require(all(type(row[k]) in (int, float) and 0 <= row[k] <= 100 for k in bands), pid)
         require(all(type(row[k]) is int and row[k] >= 0 for k in lengths), pid)
@@ -349,7 +352,8 @@ def check_snowline():
     require(data["regions"] == fits, "snow-line fits")
     require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
                                     for src in ("ghcn", "awdb")], "calibration")
-    require(data["plots"] == {pid: model.plot_result(row, fits) for pid, row in expected.items()},
+    require(data["plots"] == model.plot_results(
+                expected, fits, lambda pid, point: data["plots"][pid].get("route_m")),
             "snow-line verdicts")
     summary = {name: {k: fit[k] for k in ("n", "r2", "observed_m")} for name, fit in fits.items()}
     require(public == dict(regions=summary, rows=snowline_rows(data)), "published snow lines")
