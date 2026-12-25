@@ -25,6 +25,11 @@ PRODUCTS = {
     "docs/snowrecon_routes.json": ((PLOTS, CONTEXT), "routes.py"),
     PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
     "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
+    "data/snowrecon_snowline.json": ((WINNERS, "data/snowrecon_decks.json",
+                                      "docs/snowrecon_v2.json"), "snowline.py"),
+    "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
+    "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
+    "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),
 }
 
 

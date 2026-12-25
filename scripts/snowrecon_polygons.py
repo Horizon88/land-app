@@ -380,7 +380,19 @@ def matches_unit(geom, row):
             and geom.covers(Point(row["lon"], row["lat"])))
 
 
-def resolve_japan_lots(plots, parcels, listed):
+def resolve_japan_lots(plots, parcels, listed, *, faces_by_id=None):
+    # Fresh AMX lookups already stitch the unique containing face across tiles.
+    if faces_by_id is not None:
+        for pid in list(plots):
+            faces = faces_by_id[pid]
+            if len(faces) == 1:
+                geometry = clean_geom(mapping(faces[0]))
+                if matches_unit(shape(geometry), listed[pid]):
+                    plots[pid]["geometry"] = geometry
+                    continue
+            del plots[pid]
+        return
+
     # The legacy outlines for these single lots are displaced. Require
     # an unambiguous cadastral match, including the district and lot number.
     named = {

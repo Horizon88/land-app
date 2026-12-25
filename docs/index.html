@@ -1052,6 +1052,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const snowHashes = {
     '#snowrecon': null,
     '#snowrecon-japan': 'japan',
+    '#snowrecon-hokkaido-screen': 'hokkaido-screen',
     '#snowrecon-elsewhere': 'elsewhere',
     '#snowrecon-us': 'montana',
     '#snowrecon-or-id': 'orid',
@@ -2553,6 +2554,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ['storm','Lasts to refill',v=>Number.isFinite(v.capacity_days) && Number.isFinite(v.storm)?v.capacity_days>=v.storm:null]
   ];
   const snowFilters=SNOW_CHECKS.filter(([key])=>key!=='storm');
+  const verifiedKeys=['jp_base','floor','steep','return','cat','road'];
+  const verifiedChecks=snowFilters.filter(([key])=>verifiedKeys.includes(key));
+  const verifiedPlot=r=>{ const facts=snowFacts(r); return verifiedChecks.every(([,,check])=>check(facts)===true); };
+  const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
   let snowTerrainRows={}, snowRoutes={}, snowLines={}, snowReady;
   function snowFacts(r){
@@ -2630,7 +2635,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }
     }
     const sort=params.get('sort');
-    return {modes,sort:['score','met'].includes(sort)?sort:'rank'};
+    return {modes,sort:['score','met','view'].includes(sort)?sort:'rank'};
   }
   const snowQuery=snowDirect?location.hash.split('?')[1]:undefined;
   if(snowQuery!==undefined) snowWrite(filterKey,snowQuery);
@@ -2670,6 +2675,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       rows=rows.filter(r=>r===snowException || snowMatches(snowFacts(r)));
     }
     if(planner.sort==='rank') return rows;
+    if(planner.sort==='view') return rows.sort((a,b)=>Number(snowFacts(b).jp_view===true)-Number(snowFacts(a).jp_view===true));
     const rank=new Map(rows.map(r=>{
       const v=snowFacts(r);
       return [r,planner.sort==='met'?snowChecks(v).met:v.score??-1];
@@ -2701,9 +2707,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const outside=snowException && deck.includes(snowException) && !snowMatches(snowFacts(snowException));
     return `<section class="snow-planner">
       <details id="snowFilters" ${filtersOpen?'open':''}><summary>Filters · ${deck.length-Number(!!outside)} of ${snowBaseDeck(snowTab).length} plots</summary>
+      ${hokkaidoTabs.includes(snowTab)?'<button class="btn" id="snowVerified">All gates verified</button>':''}
       <small>Tap to cycle · Off → ✓ Required → ✓? Allow unknown</small>
       <div class="snow-chips">${snowFilters.map(([key,label])=>`<button class="btn" data-check="${key}" data-mode="${planner.modes[key]||0}">${['','✓ ','✓? '][planner.modes[key]||0]}${label}</button>`).join('')}</div>
-      <label>Sort <select id="snowSort">${[['rank','Deck rank'],['score','V2 score'],['met','Checks met']].map(([key,label])=>`<option value="${key}" ${planner.sort===key?'selected':''}>${label}</option>`).join('')}</select></label>
+      <label>Sort <select id="snowSort">${[['rank','Deck rank'],['score','V2 score'],['met','Checks met'],['view','Resort view first']].map(([key,label])=>`<option value="${key}" ${planner.sort===key?'selected':''}>${label}</option>`).join('')}</select></label>
       <button class="btn" id="snowReset">Reset filters</button></details>
       ${outside && r===snowException?'<p>Linked plot outside filters</p>':''}
       ${r?snowChecklist(snowFacts(r)):''}
@@ -2724,6 +2731,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       planner.modes[b.dataset.check]=(+b.dataset.mode+1)%3;
       refresh();
     });
+    const verified=panel.querySelector('#snowVerified');
+    if(verified) verified.onclick=()=>{
+      planner={modes:Object.fromEntries(verifiedKeys.map(k=>[k,1])),sort:'view'};
+      filtersOpen=true; refresh();
+    };
     panel.querySelector('#snowSort').onchange=e=>{ planner.sort=e.target.value; refresh(); };
     panel.querySelector('#snowReset').onclick=()=>{ planner=parseSnowFilters(''); refresh(); };
     const tray=panel.querySelector('#snowCompare');
@@ -5366,7 +5378,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowIdx=at; return true;
   }
   function loadSnowTab(){
-    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='hokkaido-screen'||t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
     return 'japan';
   }
   // Clearable is a fixed order of existing Japan cards. Same rows and photos.
@@ -5408,10 +5420,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     </div>`;
   }
   function saveSnowTab(t){ snowTab=t; try{ localStorage.setItem(SNOW_TAB_KEY, t); }catch(e){} }
-  function isExtraSnowDeck(r){ return r.deck==='orid' || r.deck==='ruby' || r.deck==='north44' || r.deck==='multiparcel' || r.deck==='snowrecon-rankoshi' || r.deck==='snowrecon-furano' || r.deck==='honshu'; }
+  function isExtraSnowDeck(r){ return r.deck==='hokkaido-screen' || r.deck==='orid' || r.deck==='ruby' || r.deck==='north44' || r.deck==='multiparcel' || r.deck==='snowrecon-rankoshi' || r.deck==='snowrecon-furano' || r.deck==='honshu'; }
   function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan' && !isExtraSnowDeck(r); }
   function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
   function snowBaseDeck(tab){
+    if(tab==='hokkaido-screen'){
+      return DATA.filter(r=>r.deck===tab && !(r.deal&&r.deal.length))
+        .sort((a,b)=>b.screen_score-a.screen_score || Number(!!b.jp_bonus?.resort_view)-Number(!!a.jp_bonus?.resort_view));
+    }
     if(tab==='clearable'){
       const byId = {};
       DATA.forEach(r=>{ if(r.snowrecon_id) byId[r.snowrecon_id]=r; });
@@ -5739,9 +5755,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     try{ SnowReconMap.unmount(); }catch(e){}
     const deck=snowDeck(snowTab);
-    const counts={honshu:snowBaseDeck('honshu').length, orid:snowBaseDeck('orid').length, ruby:snowBaseDeck('ruby').length, japan:snowBaseDeck('japan').length, montana:snowBaseDeck('montana').length, elsewhere:snowBaseDeck('elsewhere').length, clearable:snowBaseDeck('clearable').length, north44:snowBaseDeck('north44').length, multiparcel:snowBaseDeck('multiparcel').length, rankoshi:snowBaseDeck('rankoshi').length, 'snowrecon-furano':snowBaseDeck('snowrecon-furano').length};
-    const tabBtn=(id,label)=>`<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${counts[id]}</button>`;
-    const tabs=`<span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('honshu','Honshu')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
+    const tabBtn=(id,label)=>{
+      const rows=snowBaseDeck(id);
+      const badge=hokkaidoTabs.includes(id)?` <small title="All gates verified">✓ ${rows.filter(verifiedPlot).length}</small>`:'';
+      return `<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${rows.length}${badge}</button>`;
+    };
+    const tabs=`<span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('hokkaido-screen','Hokkaido · verified')}${tabBtn('honshu','Honshu')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
     const bindTabs=()=>{
       bindPlanner(deck,deck[snowIdx]);
       triageCard.querySelector('.snow-tabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -5775,7 +5794,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     if(!deck.length){
       triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div></div>
-        <div class="snow-body">${snowPlanner(deck)}<p>No plots match. Try resetting the filters or switching tabs.</p></div>
+        <div class="snow-body">${snowPlanner(deck)}<p>${snowTab==='hokkaido-screen' && !snowBaseDeck(snowTab).length
+          ? 'No below-70 plots passed all six gates. Hokkaido has no verified regional snow line yet. Open a regional tab to browse the original plots.'
+          : 'No plots match. Try resetting the filters or switching tabs.'}</p></div>
         <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
       bindTabs();
       document.getElementById('snowClose').onclick=closeTriage;
@@ -5847,6 +5868,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <div id="snowTerrain">terrain unverified</div>
         ${slides?slidesPane:mapPane}
         <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
+        ${r.screen?`<div class="snow-clear">Below the 70-point shortlist (model score ${r.screen_score}) · passes all verified gates: forest clear, snow line, no sustained &gt;35°, 15–25° return ${snowFacts(r).return_15_25_m} m, cat route, road ${r.osm_road_m} m</div>`:''}
         ${snowTab==='clearable'?clearableNote(r):''}
         ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
         ${rowNotes(r)}

@@ -323,7 +323,12 @@ def publish_snowline():
     regions = {name: {k: fit[k] for k in ("n", "r2", "observed_m")}
                for name, fit in evidence["regions"].items()}
     with open(os.path.join(ROOT, "docs", "snowrecon_snowline.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(regions=regions, rows=snowline_rows(evidence)), f, separators=(",", ":"))
+        if __package__:
+            from .snowrecon_inputs import stamped
+        else:
+            from snowrecon_inputs import stamped
+        summary = dict(regions=regions, rows=snowline_rows(evidence))
+        json.dump(stamped("docs/snowrecon_snowline.json", summary), f, separators=(",", ":"))
         f.write("\n")
 
 
@@ -356,6 +361,28 @@ def add_japan_evidence(rows):
             view = resort["resort_km"] <= 25 and bool(resort["view_targets"])
         row["jp_bonus"] = dict(base_clear=forest.get("base_clear"),
                                skithru=forest.get("skithru"), resort_view=view)
+
+
+def screen_cards():
+    if not os.path.isfile(os.path.join(ROOT, "data/snowrecon_screen.json")):
+        return []
+    if __package__:
+        from .snowrecon_screen import checked_results
+    else:
+        from snowrecon_screen import checked_results
+    pool, results = checked_results()
+    cards = []
+    for p in pool["plots"]:
+        pid = p["id"]
+        evidence = results[pid]
+        if not evidence["promoted"]:
+            continue
+        plot = dict(p, country="Japan", region="Hokkaido", name=pid)
+        row = row_from(plot, maps_url(p["lat"], p["lon"], pid))
+        row.update(deck="hokkaido-screen", screen=True, screen_min=pool["screen_min"],
+                   screen_score=p["score"], osm_road_m=evidence["osm_road_m"])
+        cards.append(row)
+    return cards
 
 
 def main():
@@ -401,6 +428,12 @@ def main():
                 sys.exit(f"deck id collides with the snapshot: {r['snowrecon_id']}")
         rows.extend(decks)
         preserved = []
+
+    existing = {r["snowrecon_id"] for r in rows}
+    for card in screen_cards():
+        if card["snowrecon_id"] in existing:
+            sys.exit("screen ID collides with an existing deck")
+        rows.append(card)
 
     # Compare source fields separately from display-only evidence so a new
     # forest or sight-line result never invalidates daily ranks and history.
