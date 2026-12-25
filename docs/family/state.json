@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-25",
  "votes": {
   "ed": {
    "US-DGJPF3": {
@@ -393,6 +393,26 @@
    "status": "added",
    "reply": "2.5 rai with sea and mountain views in the hills between Chaweng and Bo Phut on Koh Samui. Facebook hides the price and deed type without a login, so we'd need to ask the seller. Foreigners can't own the land, only lease it or buy through a Thai spouse.",
    "app_url": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-X8TGJP"
+  },
+  {
+   "id": "th-TH-4VQ056",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-pit-trat-u5356259",
+   "note": "Distressed Thai find",
+   "who": "",
+   "at": "2026-12-23T13:46:43Z",
+   "status": "added",
+   "reply": "The private owner asks ฿98,227,800 for the 37-rai peninsula at Bang Pit, Laem Ngop, Trat. Another listing asks ฿195,000,000 for the same land, so confirm the price and check both chanote deeds before paying a deposit.",
+   "app_url": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-4VQ056"
+  },
+  {
+   "id": "th-TH-WMACK5",
+   "url": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-ngop-trat-u6249016",
+   "note": "Distressed Thai find",
+   "who": "",
+   "at": "2026-12-23T13:46:43Z",
+   "status": "added",
+   "reply": "The agent asks ฿195,000,000 for the 37-rai peninsula at Bang Pit, Laem Ngop, Trat. Another listing asks ฿98,227,800 for the same land, so confirm the price and check both chanote deeds before paying a deposit.",
+   "app_url": "https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-WMACK5"
   }
  ]
 }

@@ -79,6 +79,33 @@ class PublicationTests(unittest.TestCase):
             ASSETS = Path(tmp.name)
             synthetic_assets(ASSETS, cls.listings)
 
+    def test_legacy_promotion_limits(self):
+        record = generator.load(ROOT / "data/snowrecon_legacy.json")["W5-07"]
+        row = self.listings["W5-07"]
+        for count in (0, 2):
+            self.assertIsNone(generator.legacy_match({**record, "count": count}, row))
+        for area in (89999, 90000, 110000, 110001):
+            with patch.object(generator, "area_m2", return_value=area):
+                result = generator.legacy_match(record, {**row, "m2": 100000})
+                self.assertEqual(result is not None, 90000 <= area <= 110000)
+        x, y = shape(record["geometry"]).exterior.coords[0]
+        self.assertIsNone(generator.legacy_match(record, {**row, "lon": x, "lat": y}))
+
+    def test_verified_parcels_are_geometry_only(self):
+        expected = {"NT1-12", "PF-012", "PF-221", "W1-03", "W5-07", "W7-02"}
+        records = generator.load(ROOT / "data/snowrecon_legacy.json")
+        self.assertEqual(len(records), 27)
+        plots = {}
+        generator.promote_legacy(plots, self.listings)
+        self.assertEqual(set(plots), expected)
+        published = {f["properties"]["id"]: f for f in features(OUTPUTS[0])}
+        self.assertEqual(records.keys() & published.keys(), expected)
+        for pid, ft in plots.items():
+            self.assertEqual(ft, published[pid])
+            self.assertEqual(ft["properties"], dict(id=pid, label=pid, deck="japan", verifiedParcel=True))
+            self.assertEqual(set(ft["geometry"]), {"type", "coordinates"})
+            self.assertTrue(features(f"snowrecon_neighbors/{pid}.geojson"))
+
     def test_only_listed_candidates(self):
         ids = {ft["properties"]["id"] for ft in features(OUTPUTS[0])}
         self.assertFalse(ids - self.listings.keys())
@@ -311,6 +338,7 @@ class PublicationTests(unittest.TestCase):
 
     def test_checker_ignores_configured_scans_and_preserves_checkout(self):
         root = self.make_checkout()
+        shutil.copy(ASSETS / "snowrecon_terrain.geojson", root / "docs")
         result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],
                                 env=self.scans(root, point=True, omit_parcels=True),
                                 capture_output=True, text=True)

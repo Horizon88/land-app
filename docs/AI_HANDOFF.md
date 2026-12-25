@@ -39,6 +39,36 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
+- **SnowRecon Run 5, Backup A (December 24, 2026).** Hokkaido remains on hold.
+  The Japan bonus run stopped at its OSM gate. Overpass and the Geofabrik
+  Hokkaido extract had no matching `leisure=ski_resort` anchors. Niseko United
+  (relation 14756845), Furano (way 598421263) and Rusutsu (way 1081650975)
+  use `landuse=winter_sports`. Yōtei (node 204683948) is `natural=volcano`.
+  These are rejected candidates. No view or clearing flags were inferred.
+  [A13 v3.2](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-A13-v3_2.pdf)
+  has no distinct prefectural category. The existing forest inputs are
+  [Hokkaido](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_01_GML.zip)
+  and [Iwate](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_03_GML.zip).
+
+  To regenerate the separate display file `docs/snowrecon_routes.json` after
+  updating outlines or road context, install the repo requirements plus
+  `osmium==4.4.0`. Set `SNOWRECON_ROUTE_CACHE` outside the checkout (default
+  `/tmp/sr5-routes`). Under its `osm/` directory save the December 23
+  [Geofabrik](https://download.geofabrik.de/) extracts as `<region>.osm.pbf`
+  for asia/japan/{hokkaido,tohoku} and north-america/us/{montana,idaho,oregon,nevada}.
+  Run `python3 scripts/snowrecon_routes.py`, then the polygon, privacy and browser
+  checks. Keep extracts and DEM tiles local. No merge or score rebuild is needed.
+
+  For gaps and track starts, use the closest eligible OSM road to the outline
+  within 12 km under the context access filter. Snap to a GSI DEM10B z14
+  (Japan) or Terrarium z13 (US) cell. Search the rectangle from road to highest
+  in-outline cell plus 500 m per side. Dijkstra minimizes horizontal distance
+  over eight neighbours with absolute step angles ≤25° (cat) or ≤15° (tracked
+  side-by-side). Efficiency is positive net rise divided by twice the one-way
+  distance in km. Null means unverified. A failed search applies only to that
+  window. The grid ignores turning radius, side slope, obstacles, crossings,
+  property boundaries, legal access and snow conditions. These are terrain
+  estimates only. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - **Open the live app.** GitHub Pages is off (`https://horizon88.github.io/land-app/`
   returns 404). The page Edmund opens is the githack build of `docs/` on `main`:
   `https://raw.githack.com/Horizon88/land-app/main/docs/index.html`
@@ -47,14 +77,54 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   `#snowrecon-north44` and the multi-parcel assemblies are `#snowrecon-multiparcel`.
   Rankoshi is `#snowrecon-rankoshi`, Furano is `#snowrecon-furano`. Cards open on a live
   Leaflet map (`docs/snowrecon_map.js`, polygons in `docs/snowrecon_plots.geojson`);
-  Deploy the map assets separately after data review. Until then cards show
-  listing markers and the existing slides. Stage both generated GeoJSON files,
-  the complete `snowrecon_neighbors/` folder and the reviewed Rankoshi slides
-  together. For offline validation, set `SNOWRECON_ASSET_DIR` to the staged
-  directory containing the GeoJSON files and run the polygon checker, Python
-  tests and Node tests before deploying. Without a bundle the tests use source
-  outlines and temporary synthetic candidate scans.
+  The committed bundle includes the plots, parcel overlay and per-plot
+  neighbor lines. Run `python scripts/snowrecon_legacy.py` to refresh the
+  27 legacy point lookups from Montana State Library cadastral layer 1 and
+  MOJ AMX April 2024 z14. The snapshot in `data/snowrecon_legacy.json`
+  contains only hit counts and geometry for unique hits. Run the polygon
+  generator with the original four scans after refreshing. The legacy pass
+  uses strict interior containment and ±10% of listed square meters, before
+  and after rounding. It never substitutes clipped neighbor linework for
+  the full parcel. Check the bundle with the polygon and privacy checkers,
+  Python and Node tests, and the browser check before publishing.
+  The December 23 lookup promoted NT1-12, PF-012, PF-221, W1-03, W5-07
+  and W7-02. PF-234, PF-241 and PF-243 each had two containing lots.
+  The other 18 markers had one undersized parcel. Shortfalls as a percentage
+  of listed area, rounded to two decimals, were as follows.
+
+  | Unit | Shortfall | Unit | Shortfall |
+  |---|---:|---|---:|
+  | MT-U03 | 53.35% | MT-U04 | 69.44% |
+  | MT-U05 | 33.73% | MT-U12 | 77.92% |
+  | MT-U14 | 87.58% | MT-U15 | 70.70% |
+  | MT-U16 | 54.83% | MT-U17 | 52.60% |
+  | MT-U18 | 37.01% | MT-U20 | 91.48% |
+  | MT-U21 | 12.32% | MT-U23 | 55.30% |
+  | MT-U24 | 58.02% | MT-U25 | 62.49% |
+  | MT-U27 | 88.68% | MT-U28 | 87.41% |
+  | MT-U29 | 50.21% | NT2-05v | 43.30% |
+
   Steepness starts on and uses Mapzen Terrarium elevations (23° violet, 35° pink).
+  Lines starts off. Its first click fetches `docs/snowrecon_terrain.geojson`
+  once and draws only the active plot in a pane above parcel paths and below pins.
+  Purple marks continuous >35° fall lines of at least 100 horizontal metres.
+  Green marks the edge-connected 15–25° patch with the greatest vertical span.
+  The card reports the whole plot’s band shares and that patch’s vertical metres.
+  These are terrain estimates. A connected patch does not establish a skiable route.
+  Keep the display separate from v2 scoring, which uses different model inputs.
+
+  After updating outlines, run `python scripts/snowrecon_terrain.py` with the
+  dependencies in `requirements.txt`. It reads the public polygons, samples
+  pixel centres, computes slopes by central differences and traces the steepest
+  descending neighbour of eight until the grade or plot ends. Band limits are
+  [15,25), [25,35] and >35°. The map shapes are simplified and clipped after
+  measurement. US plots use AWS Terrarium z15. Japan uses GSI DEM5A z15 with
+  bilinear DEM10B z14 gap fill, so the Terrarium shading can differ in Japan.
+  Missing elevations after fallback give a null row and no shapes. Commit
+  `data/snowrecon_terrain.json`, its identical card copy in `docs/` and the
+  GeoJSON, without tile caches. The December 24 build measured all 298 outlines,
+  including 65 with sustained runs. Marker-only cards say “terrain unverified”.
+
   Each card fetches one simplified MultiLineString collection from
   `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ
   AMX April 2024 z14 fude tiles and Montana DNRC DNRALL/Cadastral FeatureServer
@@ -203,6 +273,35 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 
 ### 6b. SnowRecon winners (ski-terrain plots)
 
+**Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
+required and required or unknown. Required accepts only ✓. Allow unknown
+also keeps ?, which never earns a pass. The checklist counts passes among
+known results and lists unknowns separately. Refill availability (finite
+storm interval or scan refill) is display only. V2 scores are unchanged.
+
+- Base floor uses the western V2 screen. McCall below 1,700 m fails and
+  stays last in every sort. Oregon and Nevada have no configured minimum.
+  Without a western region and measured base, the result is unknown.
+- Steep passes when there is no sustained >35° run (100 m or longer).
+  Return requires at least 150 m of connected 15–25° vertical. Both use
+  the terrain summary. Road requires `osm_road_m` ≤1,000 m. Lift uses V2
+  `lift`. The US WA/IRA check needs PAD-US evidence and rejects the
+  `private-base+blocked` track. It does not establish legal access.
+- The optional Run 5 route panel supplies `cat.feasible` and
+  `tracked.feasible` from the route file. Compare shows
+  `cat.cat_route_km` and `cat.round_trip_m_per_km`. Japan flags
+  `jp_base`, `jp_skithru` and `jp_view` require explicit booleans on a
+  Japan plot. Missing route, road and Japan fields stay unknown.
+
+Example: `#snowrecon-or-id?req=floor,steep&allow=cat,sxs&sort=met`.
+Sort accepts `rank` (original deck order), `met` or `score`. Remaining
+chip keys are `return,road,lift,public,jp_base,jp_skithru,jp_view`.
+The hash overrides `snowrecon_filters_v1`. A link such as
+`?plot=ORID-001#snowrecon-or-id?req=floor` opens the excluded card
+without counting it as a match. Use Next to browse without voting.
+Compare saves up to three plot IDs in `snowrecon_compare_v1` locally.
+Select a column heading to return to that plot’s live map.
+
 Live ski-terrain plots from the private repo `Horizon88/snowrecon`
 (branch `codex/candidates-layer`) are merged as `src:snowrecon` land rows.
 They have no asking price. A re-run replaces only those rows. Ruled-out,
@@ -270,6 +369,50 @@ The snapshot reads `data/candidates.geojson` and keeps pins on the shortlist,
 ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
+
+### SnowRecon western public land
+
+Open `#snowrecon-or-id` and `#snowrecon-ruby` on the live map. Keep the
+December 23 western scan and V2 model private. Use Python 3.11+ with Shapely
+2.1+, pyproj, pyogrio, NumPy, SciPy, Pillow, requests and beautifulsoup4.
+
+Download the OR, ID and NV `PADUS4_0_State_XX_GDB.zip` archives from
+[USGS ScienceBase, PAD-US 4.0 State Downloads](https://www.sciencebase.gov/catalog/item/652d4f80d34e44db0e2ee45c)
+([DOI](https://doi.org/10.5066/P96WBCHS)). Extract the three
+`PADUS4_0_StateXX.gdb` directories directly under an external cache
+`$PADUS`. Never commit source archives, databases or private scan data.
+The first command converts only USFS/BLM Fee and WA/IRA Designation records.
+Omit `--convert` to reuse the cached GeoPackages. The SHA-256 hashes in
+`data/snowrecon_publicland.json` identify those local files. A fresh conversion
+can change GeoPackage timestamps and hashes.
+
+```bash
+python scripts/snowrecon_publicland.py --padus "$PADUS" --convert
+python scripts/snowrecon_west.py "$SCAN" "$MODEL" --metrics-only
+python scripts/check_snowrecon_privacy.py
+python scripts/check_snowrecon_polygons.py
+python -m pytest -q tests/test_snowrecon*.py
+node --test tests/test_snowrecon_map.js
+node scripts/check_snowrecon_browser.cjs
+```
+
+Both build commands run offline. The second uses cached DEM and SNOTEL
+observations, checks ID order and geometry, and preserves legacy matches,
+outlines and neighbor files. Browser checks require Playwright, Chrome and
+network access to tiles.
+
+The 1.3 km screen uses UTM 11N. Fee distance and unit refer to the nearest
+USFS or BLM feature. A null distance means no feature in range. Null evidence
+means unverified. Shared length counts coincident boundaries only. Separate
+mapping sources can leave gaps or slivers even where lines look adjacent.
+The 200 m threshold excludes Wilderness (WA) and Inventoried Roadless Area
+(IRA) segments. Blocked means a restriction within 50 m without unrestricted
+fee land that close. These labels establish neither access nor permit rights.
+The December model defines its adjacency term in `score.land()`, with no
+federal weight in `score.cfg`. For a qualifying estimate the screened edge
+serves as a recreation proxy. Any WA/IRA within 50 m suppresses the bonus.
+None of the 58 outlines qualified in this run. Review new agency unit names
+before extending the privacy allowlist.
 
 **Picks are one list.** A Plot Swipe Keep and a ★ shortlist star are the same
 pick. Keeping a card stars it (★ chip and the Winners strip). Starring a

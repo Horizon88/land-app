@@ -153,6 +153,13 @@ class WorkflowTest(unittest.TestCase):
 
 
 class MergeTest(unittest.TestCase):
+    def test_verified_label_survives_pin_correction_without_terrain(self):
+        row = dict(tp="house", v="", lat=1, lon=2)
+        merge.carry_forward(row, dict(row, lat=3, v="sea_view", view_verified=True, view_score=44))
+        self.assertEqual((row["v"], row["view_verified"]), ("sea_view", True))
+        self.assertNotIn("view_score", row)
+
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

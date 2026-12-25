@@ -116,6 +116,14 @@ def motivation(r):
                (min(1, pressure / 60), "🎯 seller pressure"))
 
 
+# A verified open outlook is a selection criterion independent of terrain
+# and bargain scores. "sea_visible" alone can be a partial glimpse.
+def confirmed_open_view(r):
+    return r.get("view_verified") is True and r.get("v") in (
+        "waterfront", "beachfront", "sea_view", "ocean", "ocean_view",
+        "panoramic", "lake_view", "water_view", "mountain_view")
+
+
 def score(r, groups):
     w = WEIGHTS
     tp = r.get("tp") or "land"
@@ -187,7 +195,7 @@ def score(r, groups):
         blocked = True
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
-    eligible = not blocked and strong >= 2 and result >= MIN_CANDIDATE
+    eligible = not blocked and (confirmed_open_view(r) or (strong >= 2 and result >= MIN_CANDIDATE))
     r["rank_tier"] = ("weak" if blocked or result < 25 else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
@@ -217,7 +225,7 @@ def rank_listings(rows):
     for cf, market in candidates.items():
         limit = max(COUNTRY_FLOOR, math.ceil(TOP_SHARE * countries[cf]))
         regions, seen = Counter(), set()
-        for r in sorted(market, key=lambda r: (-r["rank_score"], r["u"])):
+        for r in sorted(market, key=lambda r: (not confirmed_open_view(r), -r["rank_score"], r["u"])):
             region = r.get("rg")
             spot = (r["usd"], round(r["lat"], 3), round(r["lon"], 3))
             if regions[region] >= REGION_CAP or spot in seen:
@@ -236,7 +244,7 @@ def preview_rows(rows, limit=PREVIEW_MAX):
     Top rows go first (if they alone pass the limit, each country keeps its
     COUNTRY_FLOOR best, then the best overall). Strong rows fill what is left
     one country at a time, best first, so small markets keep a share."""
-    best = lambda r: (-r["rank_score"], r.get("u") or "")
+    best = lambda r: (not confirmed_open_view(r), -r["rank_score"], r.get("u") or "")
     top = [r for r in rows if r["rank_tier"] == "top"]
     if len(top) > limit:
         by_cf = defaultdict(list)
@@ -266,6 +274,11 @@ def prepare_feeds(rows):
     slim = []
     for row in preview_rows(rows):
         item = {k: row[k] for k in SLIM_FIELDS if row.get(k) is not None}
+        # Keep the initial Top Picks view filter consistent with the full shards.
+        if row["rank_tier"] == "top":
+            for key in ("name", "perks", "view_verified", "owner_pick", "user_added"):
+                if row.get(key):
+                    item[key] = row[key]
         if row.get("imgs"):
             item["imgs"] = row["imgs"][:1]
         slim.append(item)

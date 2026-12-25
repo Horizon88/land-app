@@ -298,6 +298,12 @@ for r in d:
     med = _med.get(r.get('cf'))
     suspect = (med and upm is not None and m2 > 100_000 and upm < med / 300
                and r.get('tp') != 'abandoned_ski')
+    # Compare independently recorded listing acreage to the current area.
+    # A low national price percentile alone cannot disprove a matching MLS lot.
+    if (r.get('manual_added') and r.get('tp') == 'land' and r.get('stated_ac')
+            and abs(r['stated_ac'] * 4046.86 - m2) <= 1 and usd * 4046.86 >= 400 * m2):
+        r.pop('area_est', None)
+        suspect = False
     if not suspect:
         keep.append(r)
         continue

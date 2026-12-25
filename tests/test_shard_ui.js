@@ -280,6 +280,58 @@ test('a v2 outage prevents false delisting, permits regular lookups and retries 
   assert.match((await shortlistView(api,{[u]:{}})).innerHTML,/1 picked/);
 });
 
+function plannerFixture(query=''){
+  const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
+  return new Function('DATA','snowValues','location',
+    section('  function belowMcCallFloor(', '  function rowNotes(')+
+    'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
+    section('  function snowBaseDeck(', '  function snowMark(')+
+    section('  function snowJumpToPlot(', '  function loadSnowTab(')+
+    `const snowTab='orid'; let snowIdx=0;
+     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,
+       jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
+  )([...v2.rows].reverse(),values,{hash:'#snowrecon-or-id?'+query});
+}
+
+test('planner preserves unknowns, excludes storm from filters and reads both vehicle results',()=>{
+  const api=plannerFixture('req=storm');
+  assert.equal(api.snowChecks({}).unknown,12);
+  assert.equal(api.snowChecks({}).met,0);
+  assert.equal(api.snowChecklist({}).match(/\? /g).length,12);
+  assert.ok(api.snowMatches({}));
+  for(const key of ['floor','steep','return','cat','sxs','road','lift','public','jp_base','jp_skithru','jp_view']){
+    assert.equal(plannerFixture('req='+key).snowMatches({}),false);
+    assert.equal(plannerFixture('allow='+key).snowMatches({}),true);
+  }
+  const row=v2.rows[0];
+  api.snowRoutes[row.snowrecon_id]={cat:{feasible:true},tracked:{feasible:false}};
+  const facts=api.snowFacts(row);
+  assert.ok(plannerFixture('req=cat').snowMatches(facts));
+  assert.equal(plannerFixture('allow=sxs').snowMatches(facts),false);
+  const terrain=plannerFixture('req=steep,return,road');
+  assert.ok(terrain.snowMatches({steep_sustained:false,return_15_25_m:150,osm_road_m:1000}));
+  assert.equal(terrain.snowMatches({steep_sustained:false,return_15_25_m:149,osm_road_m:1000}),false);
+  assert.equal(plannerFixture('req=public').snowMatches({cf:'USA',track:'private-only'}),false);
+  assert.equal(plannerFixture('req=jp_view').snowMatches({cf:'USA',jp_view:true}),false);
+});
+
+test('OR/ID defers only McCall bases below 1,700 m and retains scan order and IDs', ()=>{
+  const {snowDeck,belowMcCallFloor}=plannerFixture();
+  const orid=v2.rows.filter(v=>v.deck==='orid');
+  const low=orid.filter(v=>v.area==='McCall' && v.low<1700);
+  assert.equal(low.length,21);
+  const filtered=plannerFixture('req=floor');
+  assert.deepEqual(filtered.snowDeck('orid'),orid.filter(v=>!low.includes(v)));
+  assert.equal(filtered.jump('ORID-001').snowrecon_id,'ORID-001');
+  for(const sort of ['score','met']){
+    assert.ok(plannerFixture('sort='+sort).snowDeck('orid').slice(-21).every(belowMcCallFloor));
+  }
+  assert.deepEqual(snowDeck('orid'),[...orid.filter(v=>!low.includes(v)),...low]);
+  assert.deepEqual(snowDeck('ruby'),v2.rows.filter(v=>v.deck==='ruby'));
+  for(const base of [null,1700,1701]) assert.equal(belowMcCallFloor({...low[0],low:base}),false);
+  assert.equal(belowMcCallFloor({...low[0],area:'Wallowas'}),false);
+});
+
 test('intermediate return above drop on MT-O214 omits the percentage', ()=>{
   const metrics=new Function('snowValues', section('  function snowMetrics(', '  function rowNotes(')+'return snowMetrics;');
   const values=new Map(Object.entries(v2.matches)), render=metrics(values);
@@ -288,4 +340,71 @@ test('intermediate return above drop on MT-O214 omits the percentage', ()=>{
   assert.doesNotMatch(render(plot),/% of drop/);
   values.set(plot.snowrecon_id,{drop:200,return_m:100});
   assert.match(render(plot),/50% of drop/);
+});
+
+const {isPick, strongViewLand, filt} = new Function('ranked','REVIEWS','window','archives', `
+  ${section('  const viewLabels', '  function topFeed')}
+  return {isPick, strongViewLand, filt:(rows,state)=>{
+    ${section('  function filt(rows)', '  // applyWeights() overwrites')}
+    return filt(rows);
+  }};
+`)(true, {}, {}, {});
+
+test('Top Picks need view evidence except for personal picks', ()=>{
+  const top = {rank_tier:'top', coast_km:0.1};
+  for(const fields of [{}, {v:'coastal'}, {view_score:39}, {name:'No ocean view'},
+    {v:'no_view',view_score:70}]) assert.ok(!isPick({...top,...fields}));
+  for(const fields of [{view_score:40}, {v:'sea_visible'}, {v:'mountain_view'}, {v:'waterfront'},
+    {perks:['Panoramic ocean views']}, {view_verified:true}, {owner_pick:true}, {user_added:true}])
+    assert.ok(isPick({...top,...fields}));
+  assert.ok(!isPick({...top,deal:['restricted'],owner_pick:true}));
+  assert.ok(!isPick({rank_tier:'standard',user_added:true}));
+});
+
+test('mountain geography alone does not establish a view', ()=>{
+  const row = {rank_tier:'top', v:'mountain', ski_km:1};
+  assert.ok(!isPick(row));
+  assert.ok(!isPick({...row, view_score:4}));
+  assert.ok(isPick({...row, view_score:40}));
+  assert.ok(isPick({...row, view_verified:true}));
+  assert.ok(isPick({...row, perks:['Mountain views']}));
+});
+
+test('raw land needs a strong or verified view', ()=>{
+  assert.ok(strongViewLand({tp:'land',view_score:60}));
+  assert.ok(strongViewLand({tp:'land',view_verified:true}));
+  assert.ok(!strongViewLand({tp:'land',view_score:59,v:'waterfront'}));
+  assert.ok(!strongViewLand({tp:'house',view_score:90}));
+});
+
+test('All listings and code, URL or name searches include no-view rows', ()=>{
+  const rows=[{cf:'USA',v:'no_view',name:'Quiet lot',code:'US-ABC123',u:'example/Plot'}];
+  const state={type:'all',countries:new Set(['USA']),maxU:10000};
+  for(const query of ['', 'quiet', 'us-abc123', 'example/plot'])
+    assert.deepEqual(filt(rows,{...state,query}),rows);
+  assert.deepEqual(filt(rows,{...state,query:'unrelated'}),[]);
+});
+
+test('confirmed open views lead the land preset without changing ordinary score sorts', ()=>{
+  const state={hunt:'view_land',sortKey:'view_score',sortAsc:false};
+  const sort=new Function('state', section('  const viewLabels', '  function topFeed') +
+    section('  function sortRows(rows)', '  function fmtUsd') + 'return sortRows;')(state);
+  const open={v:'sea_view',view_verified:true}, low={...open,view_score:14};
+  const high={view_score:98}, partial={v:'sea_visible',view_verified:true,view_score:61};
+  const rows=[high,partial,open,low];
+  assert.deepEqual(sort(rows),[low,open,high,partial]);
+  state.hunt='best_view';
+  assert.deepEqual(sort(rows),[high,partial,low,open]);
+  assert.ok(!('view_score' in open));
+});
+
+test('confirmed open views precede higher market scores without bypassing exclusions', ()=>{
+  const topFeed=new Function('ranked','REVIEWS',
+    section('  const viewLabels','  prepareRanks();') +
+    section('  function gemFeed(rows)','  const topButton=') + 'return topFeed;'
+  )(true, {rejected:{thumb:'down'}});
+  const high={rank_tier:'top',rank_score:95,cf:'USA',u:'high',view_score:80};
+  const open={rank_tier:'top',rank_score:34,cf:'USA',u:'open',view_verified:true,v:'sea_view'};
+  assert.deepEqual(topFeed([high,open,{...open,u:'rejected'},{...open,v:'no_view'},
+    {...open,deal:['blocked']}]),[open,high]);
 });

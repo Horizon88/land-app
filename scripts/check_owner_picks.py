@@ -37,6 +37,16 @@ def clean(rows, picks=None):
 
 
 class OwnerPicks(unittest.TestCase):
+    def test_stated_acres_must_match_suspect_lot(self):
+        peers = [dict(PRICED, u=str(i), usd=10000000) for i in range(21)]
+        lot = dict(PRICED, manual_added=True, m2=208008, usd=799000, area_est=True)
+        for acres in (51.4, 5.14, None):
+            result = clean(peers + [dict(lot, stated_ac=acres)])
+            row, = [r for r in result if r["u"] == lot["u"]]
+            self.assertEqual(bool(row.get("area_est")), acres != 51.4)
+            self.assertEqual(row["upm"], 3.84 if acres == 51.4 else None)
+
+
     def test_missing_or_empty_file_keeps_inventory(self):
         for picks in (None, []):
             with self.subTest(picks=picks):
@@ -57,11 +67,14 @@ class OwnerPicks(unittest.TestCase):
         self.assertIn("rank_score", row)
 
     def test_known_floor_area_and_lot_have_distinct_uses(self):
-        house = dict(PICK, poa=False, usd=400000, m2=200, living_m2=200, ac=None)
+        house = dict(PICK, poa=False, usd=400000, m2=200, living_m2=200, ac=None,
+                     user_added=True, added="2026-12-23")
         row, = clean([], [house])
         self.assertEqual((row["plot_m2"], row["living_m2"], row["m2"]), (6464, 200, 200))
         self.assertEqual(row["ac"], round(6464 / 4046.86, 3))
         self.assertEqual(row["upm"], 2000)
+        self.assertIs(row["user_added"], True)
+        self.assertEqual(row["added"], house["added"])
 
     def test_only_missing_current_urls_are_restored(self):
         today = dict(PICK, restore_until=date.today().isoformat())

@@ -275,7 +275,7 @@ def listings():
         manifest = store.manifest()
         if not manifest or not {"Japan", "USA"} <= manifest["countries"].keys():
             raise ValueError("incomplete SnowRecon shard manifest")
-        rows = store.read_parts(manifest)
+        rows = store.read_parts(manifest, want={"Japan", "USA"})
     result = {r["snowrecon_id"]: r for r in rows
               if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id")}
     if not result:
@@ -448,6 +448,34 @@ def assemble_mt_units(plots, parcels, listed):
         del plots[pid]
 
 
+def legacy_match(record, row):
+    # Count before filtering by area. An overlapping second lot is a veto.
+    if record["count"] != 1:
+        return None
+    geom = shape(record["geometry"])
+    point = Point(row["lon"], row["lat"])
+    if geom.geom_type not in ("Polygon", "MultiPolygon") or row["m2"] <= 0:
+        return None
+    geometry = clean_geom(mapping(geom))
+    for candidate in (geom, shape(geometry)):
+        if not candidate.is_valid or not candidate.contains(point):
+            return None
+        if abs(area_m2(candidate, row["lat"]) - row["m2"]) > row["m2"] * 0.10:
+            return None
+    return geometry
+
+
+def promote_legacy(plots, listed):
+    for pid, record in load(Path(DATA) / "snowrecon_legacy.json").items():
+        if pid in plots or pid not in listed:
+            continue
+        geometry = legacy_match(record, listed[pid])
+        if geometry:
+            deck = "montana" if pid.startswith("MT-U") else "japan"
+            add_plot(plots, pid, geometry, pid, deck)
+            plots[pid]["properties"]["verifiedParcel"] = True
+
+
 def resolve_scans(argv):
     scans = dict(DEFAULT_SCANS)
     # Optional positional overrides: rn fn mp n44
@@ -506,6 +534,7 @@ def main(argv):
         validate_coverage(plots, parcels, listed)
         assemble_mt_units(plots, parcels, listed)
         resolve_japan_lots(plots, parcels, listed)
+        promote_legacy(plots, listed)
     except (OSError, ValueError, KeyError, TypeError, IndexError, shapely.errors.GEOSException) as exc:
         print(f"cannot verify SnowRecon geometry: {exc}", file=sys.stderr)
         return 1

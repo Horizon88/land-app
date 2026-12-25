@@ -2,8 +2,10 @@
 import json, math, sys, statistics
 if __package__:
     from . import shards
+    from .view_fields import carry_verified_view
 else:
     import shards
+    from view_fields import carry_verified_view
 from collections import Counter
 
 raw = json.load(open("/tmp/expand_landsearch.json"))
@@ -132,6 +134,11 @@ for r in raw:
     })
 
 existing = shards.load()
+previous = {e["u"]: e for e in existing if e.get("view_verified") and e.get("u")
+            and "src:landsearch-exp" in (e.get("rb") or "")}
+for row in rows:
+    if row["u"] in previous:
+        carry_verified_view(row, previous[row["u"]])
 existing = [e for e in existing if "src:landsearch-exp" not in (e.get("rb","") or "")]
 existing_urls = {e.get("u") for e in existing}
 rows = [r for r in rows if r["u"] not in existing_urls]

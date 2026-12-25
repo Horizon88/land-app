@@ -25,13 +25,13 @@ if __package__:
     from .listings_update import edit_listings
     from .pacific_tax_haven import Blocked, PATH, UNITS, blurb, sitemap
     from .tax_havens_global_scrape import TimedFetcher
-    from .view_fields import VIEW_CARRY
+    from .view_fields import VIEW_CARRY, carry_verified_view
 else:
     import caribbean_pacific_islands as islands
     from listings_update import edit_listings
     from pacific_tax_haven import Blocked, PATH, UNITS, blurb, sitemap
     from tax_havens_global_scrape import TimedFetcher
-    from view_fields import VIEW_CARRY
+    from view_fields import VIEW_CARRY, carry_verified_view
 
 KY, TC, VG = "Cayman Islands", "Turks and Caicos", "British Virgin Islands"
 SLUG = {KY: "cayman-islands", TC: "turks-and-caicos", VG: "bvi"}
@@ -318,6 +318,7 @@ def merge(rows, fresh, today):
                 if (old.get("usd"), old.get("m2")) == (item["usd"], item["m2"]):
                     carry.append("r")
         item.update({k: old[k] for k in carry if k in old})
+        carry_verified_view(item, old)
         if old != item:
             if old["u"] != item["u"]:
                 del held[old["u"]]

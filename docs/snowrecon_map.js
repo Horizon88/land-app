@@ -469,6 +469,11 @@
   function plotBoundary(row, ft, parcels, lines) {
     if (!ft) return null;
     const id = ft.properties.id;
+    // Verified against full source parcels, before clipping neighbor lines.
+    if (ft.properties.verifiedParcel === true) {
+      return row && containsListing(row, ft.geometry) && matchesArea(row, ft.geometry, 0.1 + Number.EPSILON)
+        ? ft : null;
+    }
     if (id.startsWith('MT-U')) return row ? unitBoundary(row, ft, parcels) : null;
     const label = rankoshiLots.get(id);
     if (!label) {
@@ -904,7 +909,49 @@
     refreshBadge();
   }
 
+  let terrainRequest;
+  function bindLines(target, id, button) {
+    if (!button) return;
+    let layer, enabled = false;
+    function pressed(on) {
+      enabled = on;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-pressed', String(on));
+    }
+    button.onclick = async () => {
+      pressed(!enabled);
+      if (!enabled) {
+        if (layer) target.removeLayer(layer);
+        return;
+      }
+      if (layer) return layer.addTo(target);
+      terrainRequest ||= fetch('snowrecon_terrain.geojson', {cache:'no-cache'})
+        .then(response => {
+          if (!response.ok) throw Error('Terrain unavailable');
+          return response.json();
+        }).catch(error => { terrainRequest = null; throw error; });
+      try {
+        const data = await terrainRequest;
+        if (!enabled || layer || !button.isConnected) return;
+        const pane = target.createPane('snowLines');
+        pane.style.zIndex = 410; // Above parcel paths, below marker pins.
+        pane.style.pointerEvents = 'none';
+        layer = L.geoJSON(data.features.filter(f => f.properties.id === id), {
+          pane:'snowLines', interactive:false,
+          style: f => ({
+            color: f.properties.class === 'steep' ? '#8020dc' : '#16d766',
+            weight:1, fillOpacity:0.6
+          })
+        }).addTo(target);
+      } catch (error) {
+        pressed(false);
+        console.warn('SnowRecon', error);
+      }
+    };
+  }
+
   function bindToolbar() {
+    bindLines(map, currentId, document.getElementById('snowLines'));
     const sat = document.getElementById('snowSat');
     const topo = document.getElementById('snowTopo');
     const slope = document.getElementById('snowSlope');
@@ -965,6 +1012,54 @@
     if (wrap) wrap.classList.remove('full');
   }
 
+  let routeRequest;
+  function showRoutes(target, id) {
+    const panel = document.getElementById('snowRoutes');
+    if (!panel) return;
+    if (!routeRequest) {
+      routeRequest = fetch('snowrecon_routes.json').then(r => {
+        if (!r.ok) throw new Error('Route data unavailable');
+        return r.json();
+      }).catch(() => { routeRequest = null; return {}; });
+    }
+    routeRequest.then(rows => {
+      if (map !== target || currentId !== id || !panel.isConnected) return;
+      const row = rows[id];
+      if (!row) return;
+      panel.replaceChildren();
+      let active, line;
+      for (const [vehicle, label] of [['cat','Cat ≤25°'], ['tracked','Tracked SxS ≤15°']]) {
+        const route = row[vehicle];
+        const item = document.createElement('div');
+        panel.append(item);
+        if (!route?.feasible) {
+          item.textContent = label + (route ? ' · No path in search area' : ' · Unverified');
+          continue;
+        }
+        const km = route[vehicle + '_route_km'];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn';
+        button.textContent = label;
+        button.setAttribute('aria-pressed', 'false');
+        button.disabled = route.path.length < 2;
+        button.onclick = () => {
+          if (line) target.removeLayer(line);
+          active?.setAttribute('aria-pressed', 'false');
+          if (active === button) { active = line = null; return; }
+          active = button;
+          button.setAttribute('aria-pressed', 'true');
+          line = L.polyline(route.path.map(([lon, lat]) => [lat, lon]), {
+            color:'#facc15', weight:3, dashArray:'7 5', interactive:false, smoothFactor:0
+          }).addTo(target);
+          target.fitBounds(line.getBounds(), {padding:[24,24], maxZoom:17});
+        };
+        const ratio = route.round_trip_m_per_km ?? '—';
+        item.append(button, ' ' + km + ' km · max ' + route.max_grade + '° · ' + ratio + ' m/km round trip');
+      }
+    });
+  }
+
   function unmount() {
     flushNotes();
     unmountMap();
@@ -991,6 +1086,7 @@
       attributionControl: true
     });
     map._snowRow = row;
+    showRoutes(map, plotId(row));
     setBase('sat');
     slopeLayer = makeSlope().addTo(map);
     addNeighbors(row, inventory);
@@ -1116,7 +1212,7 @@
   }
 
   global.SnowReconMap = {
-    shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
+    bindLines, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
     getScope: () => activeScope, getSyncError: () => saveWarning() || syncError, isMapPin

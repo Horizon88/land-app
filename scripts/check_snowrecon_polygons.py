@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+import math
+
+from shapely.affinity import scale
+from shapely.geometry import shape
 import os
 from pathlib import Path
 import shutil
@@ -30,11 +34,31 @@ def check_bundle():
         if needed not in ids:
             return fail(f"missing plot {needed}")
 
+    terrain = json.loads((ASSETS / "snowrecon_terrain.geojson").read_bytes())
+    clips = {}
+    for ft in plots["features"]:
+        poly = shape(ft["geometry"]).buffer(0)
+        # Local equirectangular metres, matching the plot's latitude.
+        sx = 111320 * math.cos(math.radians(poly.centroid.y))
+        clips[ft["properties"]["id"]] = (sx, scale(poly, sx, 111320, origin=(0, 0)).buffer(1300))
+    for ft in terrain["features"]:
+        pid = ft["properties"]["id"]
+        if pid not in ids:
+            return fail(f"unknown terrain plot {pid}")
+        sx, clip = clips[pid]
+        geom = shape(ft["geometry"])
+        if (geom.geom_type not in ("Polygon", "MultiPolygon") or geom.is_empty
+                or not geom.is_valid or not clip.covers(scale(geom, sx, 111320, origin=(0, 0)))):
+            return fail(f"invalid terrain or outside 1.3 km clip for {pid}")
+
     for ft in parcels["features"]:
         label = str((ft.get("properties") or {}).get("label") or "")
         if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
             return fail(f"address-like parcel label: {label}")
 
+    routes = ASSETS / "snowrecon_routes.json"
+    if routes.exists() and set(json.loads(routes.read_bytes())) != ids:
+        return fail("route IDs differ from plotted IDs")
     print("ok", len(ids), "plots", len(parcels["features"]), "parcels")
     return 0
 

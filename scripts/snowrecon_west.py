@@ -2,7 +2,7 @@
 
 Run with Python 3.11+, Shapely 2.1 and the model's dependencies. The second
 argument is executable model code, including its original relative data layout.
-Usage: snowrecon_west.py SCAN MODEL [GEOMETRY_CACHE]. The trusted scan scripts
+Usage: snowrecon_west.py SCAN MODEL [GEOMETRY_CACHE] [--metrics-only]. The trusted scan scripts
 supply public service URLs. Only polygon rings are cached from GIS responses.
 Run after snowrecon_polygons.py to retain the verified legacy map bundle.
 """
@@ -22,10 +22,10 @@ from shapely.geometry import mapping, shape
 
 if __package__:
     from . import snowrecon_polygons as polygons
-    from .check_snowrecon_privacy import check_inventory
+    from .check_snowrecon_privacy import check_inventory, check_public
 else:
     import snowrecon_polygons as polygons
-    from check_snowrecon_privacy import check_inventory
+    from check_snowrecon_privacy import check_inventory, check_public
 
 DOCS = Path(polygons.DOCS)
 AREAS = {
@@ -191,15 +191,47 @@ def publish(stage, rows):
         rollback.pop_all()
 
 
-def build(scan, model, cache=None):
+def federal_term(score, pid, evidence):
+    if not evidence or evidence["track"] != "private-base+usfs-sup":
+        return 0
+    # December V2 implements adjacency in land(), not as a scalar in cfg.
+    # The screened edge is a recreation proxy for the western estimates only.
+    key = {"USFS": "fs_rec_edge_m", "BLM": "blm_rec_edge_m"}[evidence["agency"]]
+    overlay = {key: evidence["fee_m"]}
+    for field in ("roadless_m", "wilderness_m"):
+        distance = evidence[field]
+        if distance is not None and distance <= 50:
+            # Presence alone suppresses the bonus. No overlap area is inferred.
+            return 0
+    return score.land(pid, overlay, False)[1]
+
+
+def public_fields(evidence):
+    if not evidence:
+        return dict(track=None, public_land=None)
+    return dict(track=evidence["track"], public_land={
+        k: v for k, v in evidence.items() if k != "track"})
+
+
+def public_records():
+    source = DOCS.parent / "data/snowrecon_publicland.json"
+    if not source.exists():
+        return {}
+    data = read(source)
+    check_public(data)
+    return data["plots"]
+
+
+def build(scan, model, cache=None, *, metrics_only=False):
     path = DOCS / "snowrecon_plots.geojson"
     if not path.exists() or not (DOCS / "snowrecon_parcels.geojson").exists():
         raise SystemExit("Build the verified legacy bundle with snowrecon_polygons.py first")
     if cache:
         cache.mkdir(parents=True, exist_ok=True)
-    sources = runpy.run_path(str(scan / "scripts/common.py"))["SOURCES"]
-    listings = polygons.listings()
-    matches = matched(model, listings)
+    records = public_records()
+    sources = None if metrics_only else runpy.run_path(str(scan / "scripts/common.py"))["SOURCES"]
+    metrics_path = DOCS / "snowrecon_v2.json"
+    matches = read(metrics_path)["matches"] if metrics_only else matched(model, polygons.listings())
     rows, plots, areas = [], [], defaultdict(list)
     sys.path.insert(0, str(model))
     os.chdir(model)
@@ -235,11 +267,14 @@ def build(scan, model, cache=None):
                             and (floor is None or t["base_m"] >= floor)
                             and t.get("route_drop_m", 0) >= score.cfg["drop_m"]
                             and t.get("connected_ac", 0) >= score.cfg["connected_ac"])
+                evidence = records.get(pid)
                 estimate = None
                 if eligible:
-                    pts = score.points(t, p["road_dist_m"], score.capacity(t, z), 0, core, z["mean_days"])
+                    pts = score.points(t, p["road_dist_m"], score.capacity(t, z),
+                                       federal_term(score, pid, evidence), core, z["mean_days"])
                     estimate = round(max(0, sum(pts.values())), 2)
-                values = metrics(t, estimate, z["mean_days"], p["track_tag"])
+                values = metrics(t, estimate, z["mean_days"], None)
+                values.update(public_fields(evidence))
                 row = dict(snowrecon_id=pid, deck=prefix.lower(), deck_rank=p["rank"],
                            lat=p["lat"], lon=p["lon"], m2=round(p["area_ha"] * 10000),
                            area=AREAS[p["window"]], scan=p["score_100"],
@@ -256,6 +291,15 @@ def build(scan, model, cache=None):
                                   geometry=mapping(poly)))
     check_inventory(rows)
     old = legacy_plots(path, plots)
+    if metrics_only:
+        previous = read(metrics_path)["rows"]
+        if [v["snowrecon_id"] for v in previous] != [v["snowrecon_id"] for v in rows]:
+            raise ValueError("western inventory changed")
+        with TemporaryDirectory(dir=DOCS) as tmp:
+            target = Path(tmp) / metrics_path.name
+            target.write_text(json.dumps(dict(rows=rows, matches=matches), indent=2, allow_nan=False) + "\n")
+            target.replace(metrics_path)
+        return
     # Finish all model, geometry and network work before replacing any file.
     with TemporaryDirectory(dir=DOCS) as tmp:
         stage = Path(tmp)
@@ -271,4 +315,12 @@ def build(scan, model, cache=None):
 
 
 if __name__ == "__main__":
-    build(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scan", type=Path)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("cache", type=Path, nargs="?")
+    parser.add_argument("--metrics-only", action="store_true")
+    args = parser.parse_args()
+    build(args.scan.resolve(), args.model.resolve(), args.cache and args.cache.resolve(),
+          metrics_only=args.metrics_only)
