@@ -11,11 +11,8 @@ from PIL import Image
 from shapely.geometry import shape
 from snowrecon_aerial import tile_xy
 from snowrecon_context import ROADS, road_ok, to_metres
-
-try:
-    from snowrecon_dem import GSI, TERRARIUM, decode_gsi, decode_terrarium, fetch
-except ModuleNotFoundError:  # Before the shared terrain helper lands.
-    from snowrecon_slope import GSI, TERRARIUM, decode_gsi, decode_terrarium, fetch
+from snowrecon_dem import GSI, TERRARIUM, decode_gsi, decode_terrarium, fetch
+from snowrecon_shard import write_routes
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.environ.get("SNOWRECON_ROUTE_CACHE", "/tmp/sr5-routes"))
@@ -208,9 +205,7 @@ def main():
     starts = road_points(lots)
     prefetch(lots, starts)
     rows = {pid: calculate(lot, starts.get(pid)) for pid, lot in lots.items()}
-    (ROOT / "docs/snowrecon_routes.json").write_text(
-        json.dumps(rows, allow_nan=False, separators=(",", ":")) + "\n"
-    )
+    write_routes(ROOT / "docs", rows)
 
 
 if __name__ == "__main__":

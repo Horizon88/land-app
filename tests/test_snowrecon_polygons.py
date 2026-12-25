@@ -192,7 +192,7 @@ class PublicationTests(unittest.TestCase):
         docs = root / "docs"
         (docs / "shards").mkdir(parents=True)
         (root / "scripts").mkdir()
-        for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "shards.py"]:
+        for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "snowrecon_shard.py", "shards.py"]:
             shutil.copy(ROOT / "scripts" / name, root / "scripts")
         (root / "data").symlink_to(ROOT / "data")
         for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:
@@ -338,7 +338,9 @@ class PublicationTests(unittest.TestCase):
 
     def test_checker_ignores_configured_scans_and_preserves_checkout(self):
         root = self.make_checkout()
-        shutil.copy(ASSETS / "snowrecon_terrain.geojson", root / "docs")
+        for name in ("snowrecon_terrain", "snowrecon_routes"):
+            (root / "docs" / name).symlink_to(ASSETS / name)
+            shutil.copy(ASSETS / (name + ".json"), root / "docs")
         result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],
                                 env=self.scans(root, point=True, omit_parcels=True),
                                 capture_output=True, text=True)
@@ -417,3 +419,34 @@ class PublicationTests(unittest.TestCase):
         self.assert_unchanged(root)
         self.assertEqual(sorted(p.name for p in docs.glob("snowrecon_*")),
                          sorted([*OUTPUTS, "snowrecon_neighbors"]))
+
+
+def test_overlay_shard_publication(tmp_path):
+    import pytest
+    from scripts import snowrecon_shard as shard
+
+    metrics = {"RN-01": {}, "RN-02": {}}
+    feature = {"properties": {"id": "RN-01", "class": "return"}}
+    shard.write_terrain(tmp_path, metrics, [feature])
+    file, = shard.terrain_files(tmp_path, metrics)
+    assert file.name == "RN-01.geojson"
+    assert shard.read_terrain(file)["features"] == [feature]
+    file.rename(file.with_name("RN-02.geojson"))
+    with pytest.raises(ValueError):
+        shard.terrain_files(tmp_path, metrics)
+    shard.write_terrain(tmp_path, metrics, [])
+    assert not shard.terrain_files(tmp_path, metrics)
+
+    rows = {"RN-01": {"cat": {"feasible": True, "path": [[1, 2]]}, "tracked": None}}
+    shard.write_routes(tmp_path, rows)
+    assert shard.read_routes(tmp_path) == rows
+    path = tmp_path / "snowrecon_routes/RN-01.json"
+    path.write_text('{"cat":[[1,2]],"extra":[]}')
+    with pytest.raises(ValueError):
+        shard.read_routes(tmp_path)
+    path.write_bytes(b" " * (shard.LIMIT + 1))
+    with pytest.raises(ValueError):
+        shard.read_routes(tmp_path)
+    shard.write_routes(tmp_path, rows)
+    with patch.dict(shard.CAPS, routes=1), pytest.raises(ValueError):
+        shard.read_routes(tmp_path)

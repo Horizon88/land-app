@@ -909,30 +909,56 @@
     refreshBadge();
   }
 
-  let terrainRequest;
-  function bindLines(target, id, button) {
+  const overlays = new Map();
+  async function decodeOverlay(response) {
+    if (response.status === 404) return null;
+    if (!response.ok) throw Error('Overlay unavailable');
+    if (!response.arrayBuffer) return response.json();
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes[0] === 31 && bytes[1] === 139) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).json();
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function overlay(url) {
+    if (!overlays.has(url)) {
+      overlays.set(url, fetch(url).then(decodeOverlay).catch(error => {
+        overlays.delete(url);
+        throw error;
+      }));
+    }
+    return overlays.get(url);
+  }
+  const terrainFor = id => overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
+  let linesOn = false, prefetchTimer;
+  function bindLines(target, id, button, rows = {}, nextId) {
     if (!button) return;
     let layer, enabled = false;
     function pressed(on) {
-      enabled = on;
+      enabled = linesOn = on;
       button.classList.toggle('on', on);
       button.setAttribute('aria-pressed', String(on));
     }
-    button.onclick = async () => {
-      pressed(!enabled);
+    async function toggle(on) {
+      pressed(on);
+      clearTimeout(prefetchTimer);
       if (!enabled) {
         if (layer) target.removeLayer(layer);
         return;
       }
-      if (layer) return layer.addTo(target);
-      terrainRequest ||= fetch('snowrecon_terrain.geojson', {cache:'no-cache'})
-        .then(response => {
-          if (!response.ok) throw Error('Terrain unavailable');
-          return response.json();
-        }).catch(error => { terrainRequest = null; throw error; });
       try {
-        const data = await terrainRequest;
-        if (!enabled || layer || !button.isConnected) return;
+        const summary = rows?.then ? await rows : rows;
+        if (!enabled || !button.isConnected) return;
+        if (nextId && summary[nextId]?.has_lines) {
+          prefetchTimer = setTimeout(() => {
+            if (enabled && button.isConnected) terrainFor(nextId).catch(() => {});
+          }, 1200);
+        }
+        if (summary[id]?.has_lines === false) return;
+        if (layer) return layer.addTo(target);
+        const data = await terrainFor(id);
+        if (!data || !enabled || layer || !button.isConnected) return;
         const pane = target.createPane('snowLines');
         pane.style.zIndex = 410; // Above parcel paths, below marker pins.
         pane.style.pointerEvents = 'none';
@@ -944,14 +970,16 @@
           })
         }).addTo(target);
       } catch (error) {
-        pressed(false);
+        if (button.isConnected && enabled) pressed(false);
         console.warn('SnowRecon', error);
       }
-    };
+    }
+    button.onclick = () => toggle(!enabled);
+    if (linesOn) toggle(true);
   }
 
-  function bindToolbar() {
-    bindLines(map, currentId, document.getElementById('snowLines'));
+  function bindToolbar(options) {
+    bindLines(map, currentId, document.getElementById('snowLines'), options.terrain, options.nextId);
     const sat = document.getElementById('snowSat');
     const topo = document.getElementById('snowTopo');
     const slope = document.getElementById('snowSlope');
@@ -1002,6 +1030,7 @@
   }
 
   function unmountMap() {
+    clearTimeout(prefetchTimer);
     setPinMode(false);
     if (map) {
       try { map.remove(); } catch (e) {}
@@ -1012,19 +1041,13 @@
     if (wrap) wrap.classList.remove('full');
   }
 
-  let routeRequest;
-  function showRoutes(target, id) {
+  function showRoutes(target, id, summary) {
     const panel = document.getElementById('snowRoutes');
     if (!panel) return;
-    if (!routeRequest) {
-      routeRequest = fetch('snowrecon_routes.json').then(r => {
-        if (!r.ok) throw new Error('Route data unavailable');
-        return r.json();
-      }).catch(() => { routeRequest = null; return {}; });
-    }
-    routeRequest.then(rows => {
+    const request = summary ? Promise.resolve(summary) : overlay('snowrecon_routes.json');
+    request.then(rows => {
       if (map !== target || currentId !== id || !panel.isConnected) return;
-      const row = rows[id];
+      const row = rows?.[id];
       if (!row) return;
       panel.replaceChildren();
       let active, line;
@@ -1042,14 +1065,28 @@
         button.className = 'btn';
         button.textContent = label;
         button.setAttribute('aria-pressed', 'false');
-        button.disabled = route.path.length < 2;
-        button.onclick = () => {
+        button.disabled = km === 0;
+        button.onclick = async () => {
           if (line) target.removeLayer(line);
           active?.setAttribute('aria-pressed', 'false');
           if (active === button) { active = line = null; return; }
           active = button;
           button.setAttribute('aria-pressed', 'true');
-          line = L.polyline(route.path.map(([lon, lat]) => [lat, lon]), {
+          line = null;
+          let paths;
+          try {
+            paths = await overlay('snowrecon_routes/' + encodeURIComponent(id) + '.json');
+          } catch (error) {
+            console.warn('SnowRecon', error);
+          }
+          if (map !== target || active !== button || line || !panel.isConnected) return;
+          if (!paths?.[vehicle] || paths[vehicle].length < 2) {
+            button.setAttribute('aria-pressed', 'false');
+            active = null;
+            if (paths === null) button.disabled = true;
+            return;
+          }
+          line = L.polyline(paths[vehicle].map(([lon, lat]) => [lat, lon]), {
             color:'#facc15', weight:3, dashArray:'7 5', interactive:false, smoothFactor:0
           }).addTo(target);
           target.fitBounds(line.getBounds(), {padding:[24,24], maxZoom:17});
@@ -1057,7 +1094,7 @@
         const ratio = route.round_trip_m_per_km ?? '—';
         item.append(button, ' ' + km + ' km · max ' + route.max_grade + '° · ' + ratio + ' m/km round trip');
       }
-    });
+    }).catch(error => console.warn('SnowRecon', error));
   }
 
   function unmount() {
@@ -1067,7 +1104,7 @@
     openPinDraft = null;
   }
 
-  async function mount(row, inventory = []) {
+  async function mount(row, inventory = [], options = {}) {
     flushNotes();
     unmountMap();
     const el = document.getElementById('snowMap');
@@ -1086,7 +1123,7 @@
       attributionControl: true
     });
     map._snowRow = row;
-    showRoutes(map, plotId(row));
+    showRoutes(map, plotId(row), options.routes);
     setBase('sat');
     slopeLayer = makeSlope().addTo(map);
     addNeighbors(row, inventory);
@@ -1097,7 +1134,7 @@
       if (!pinMode) return;
       dropPin(e.latlng);
     });
-    bindToolbar();
+    bindToolbar(options);
     setTimeout(() => { try { map.invalidateSize(); fitPlot(); } catch (e) {} }, 80);
   }
 

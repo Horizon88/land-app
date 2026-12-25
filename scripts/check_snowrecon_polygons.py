@@ -6,13 +6,15 @@ import json
 import math
 
 from shapely.affinity import scale
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+
+from snowrecon_shard import read_routes, read_terrain, terrain_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "snowrecon_polygons.py")
@@ -34,14 +36,22 @@ def check_bundle():
         if needed not in ids:
             return fail(f"missing plot {needed}")
 
-    terrain = json.loads((ASSETS / "snowrecon_terrain.geojson").read_bytes())
-    clips = {}
+    if (ASSETS / "snowrecon_terrain.geojson").exists():
+        return fail("obsolete terrain monolith")
+    terrain = []
+    for file in terrain_files(ASSETS, ids):
+        features = read_terrain(file)["features"]
+        if not features or any(ft["properties"]["id"] != file.stem for ft in features):
+            return fail(f"terrain ID mismatch for {file.stem}")
+        terrain.extend(features)
+    clips, lots = {}, {}
     for ft in plots["features"]:
         poly = shape(ft["geometry"]).buffer(0)
+        lots[ft["properties"]["id"]] = poly.buffer(0.000001)
         # Local equirectangular metres, matching the plot's latitude.
         sx = 111320 * math.cos(math.radians(poly.centroid.y))
         clips[ft["properties"]["id"]] = (sx, scale(poly, sx, 111320, origin=(0, 0)).buffer(1300))
-    for ft in terrain["features"]:
+    for ft in terrain:
         pid = ft["properties"]["id"]
         if pid not in ids:
             return fail(f"unknown terrain plot {pid}")
@@ -56,9 +66,13 @@ def check_bundle():
         if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
             return fail(f"address-like parcel label: {label}")
 
-    routes = ASSETS / "snowrecon_routes.json"
-    if routes.exists() and set(json.loads(routes.read_bytes())) != ids:
+    routes = read_routes(ASSETS)
+    if set(routes) != ids:
         return fail("route IDs differ from plotted IDs")
+    for pid, row in routes.items():
+        for route in (row or {}).values():
+            if route and route["feasible"] and not lots[pid].covers(Point(route["path"][-1])):
+                return fail(f"route ends outside {pid}")
     print("ok", len(ids), "plots", len(parcels["features"]), "parcels")
     return 0
 

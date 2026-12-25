@@ -7826,7 +7826,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(typeof bindSnowPhoto==='function') bindSnowPhoto(r, imgs);
       if(typeof bindSnowNotes==='function') bindSnowNotes(r);
     } else if(document.getElementById('snowMap')) {
-      SnowReconMap.mount(r, DATA).catch(()=>{});
+      // Reuse the planner's loaded summaries when available.
+      SnowReconMap.mount(r, DATA, {
+        nextId: SnowReconMap.plotId(deck[snowFirstOpen(snowIdx+1)]),
+        terrain: typeof snowTerrainRows==='undefined' ? terrainSummary?.catch(()=>({})) : snowTerrainRows,
+        routes: typeof snowTerrainRows==='undefined' ? undefined : snowRoutes
+      }).catch(()=>{});
     }
     const openFull=()=>{ if(imgs.length) openLightbox(imgs, tphoto); };
     const hintBtn=document.getElementById('snowHint');
