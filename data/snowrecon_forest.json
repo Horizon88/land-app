@@ -425,5 +425,329 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 2509
+ },
+ "HON-001": {
+  "hoan_pct": 2,
+  "kokuyu_pct": 85,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 3151,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-002": {
+  "hoan_pct": 3,
+  "kokuyu_pct": 23,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 128,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-003": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 45,
+  "base_clear": "unverified",
+  "skithru": "unverified"
+ },
+ "HON-004": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 100,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 1061,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-005": {
+  "hoan_pct": 19,
+  "kokuyu_pct": 81,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 904,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-006": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 1,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 594,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-007": {
+  "hoan_pct": 28,
+  "kokuyu_pct": 100,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 1038,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-008": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 30,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 1523,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-009": {
+  "hoan_pct": 57,
+  "kokuyu_pct": 59,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 907,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-010": {
+  "hoan_pct": 55,
+  "kokuyu_pct": 42,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 291,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-011": {
+  "hoan_pct": 32,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 129,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-012": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 17,
+  "base_clear": "unverified",
+  "skithru": "unverified"
+ },
+ "HON-013": {
+  "hoan_pct": 33,
+  "kokuyu_pct": 97,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 99,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-014": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 100,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 928,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-015": {
+  "hoan_pct": 23,
+  "kokuyu_pct": 100,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 837,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-016": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 52,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 166,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-017": {
+  "hoan_pct": 100,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": false,
+  "kokuyu_above_ha": 0,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-018": {
+  "hoan_pct": 23,
+  "kokuyu_pct": 21,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 1060,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-019": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 100,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 382,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-020": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": false,
+  "kokuyu_above_ha": 0,
+  "base_clear": "unverified",
+  "skithru": "unverified"
+ },
+ "HON-021": {
+  "hoan_pct": 35,
+  "kokuyu_pct": 79,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 151,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-022": {
+  "hoan_pct": 11,
+  "kokuyu_pct": 29,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 516,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-023": {
+  "hoan_pct": 29,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": false,
+  "kokuyu_above_ha": 0,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-024": {
+  "hoan_pct": 5,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 25,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-025": {
+  "hoan_pct": 10,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": false,
+  "kokuyu_above_ha": 0,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-026": {
+  "hoan_pct": 4,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 81,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-027": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 105,
+  "base_clear": "unverified",
+  "skithru": "unverified"
+ },
+ "HON-028": {
+  "hoan_pct": 2,
+  "kokuyu_pct": 1,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 679,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-029": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 50,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 427,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-030": {
+  "hoan_pct": 18,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 36,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-031": {
+  "hoan_pct": 23,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 76,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-032": {
+  "hoan_pct": 1,
+  "kokuyu_pct": 19,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 1743,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-033": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": false,
+  "kokuyu_above_ha": 0,
+  "base_clear": "unverified",
+  "skithru": "unverified"
+ },
+ "HON-034": {
+  "hoan_pct": 0,
+  "kokuyu_pct": 71,
+  "kokuyu_touch": true,
+  "kokuyu_above": true,
+  "kokuyu_above_ha": 1297,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-035": {
+  "hoan_pct": 20,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": false,
+  "kokuyu_above_ha": 0,
+  "base_clear": false,
+  "skithru": "unverified"
+ },
+ "HON-036": {
+  "hoan_pct": 10,
+  "kokuyu_pct": 0,
+  "kokuyu_touch": false,
+  "kokuyu_above": false,
+  "kokuyu_above_ha": 0,
+  "base_clear": false,
+  "skithru": "unverified"
  }
 }

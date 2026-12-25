@@ -220,20 +220,21 @@ async function check() {
     assert.match(await page.locator('#snowFilters summary').innerText(),/19 of 40/);
     await page.goto('https://land.test/index.html?deck=stored#snowrecon-or-id',{waitUntil:'domcontentloaded'});
     await page.getByText(/19 of 40 plots/).waitFor();
-    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano']){
+    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
       await page.evaluate(()=>{
         localStorage.setItem('snowrecon_tab_v1','japan');
         localStorage.removeItem('snowrecon_compare_v1');
       });
       await page.goto('https://land.test/index.html?deck='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
       await page.locator('#snowFilters summary').click();
-      for(const key of ['road','jp_view']){
+      const checkKey=hash==='snowrecon-honshu'?'lift':'road';
+      for(const key of [checkKey,'jp_view']){
         const chip=page.locator('[data-check="'+key+'"]');
         await chip.click();
         await chip.click();
         assert.equal(await chip.getAttribute('data-mode'),'2');
       }
-      assert.match(page.url(),/allow=road,jp_view/);
+      assert.ok(page.url().includes('allow='+checkKey+',jp_view'));
       assert.ok(await page.locator('.snow-chips').evaluate(el=>el.lastElementChild.offsetTop>el.firstElementChild.offsetTop));
       await page.locator('#snowAdd').click();
       await page.locator('#snowNext').click();
@@ -269,6 +270,30 @@ async function check() {
       }
       await page.locator('[data-map="0"]').click();
       await page.waitForFunction(id=>window.testMap._snowRow.snowrecon_id===id,first);
+      if(hash==='snowrecon-honshu'){
+        assert.equal(await page.evaluate(()=>window.testMap._snowRow.top_m),2036);
+        assert.equal(geo.has('/snowrecon_lifts/'+first+'.geojson'),false);
+        await page.locator('#snowLifts').click();
+        const lift=page.locator('#snowMap path[stroke="#ffffff"][stroke-dasharray="6 5"]');
+        await lift.first().waitFor();
+        assert.equal(geo.get('/snowrecon_lifts/'+first+'.geojson'),200);
+        await page.locator('#snowLifts').click();
+        await lift.first().waitFor({state:'detached'});
+        await page.locator('#snowLines').click();
+        await page.waitForSelector('#snowMap path[fill="#16d766"]',{state:'attached'});
+        await page.locator('#snowRoutes button').first().click();
+        await trace.waitFor();
+        await page.locator('#snowNotes').fill('Honshu trial');
+        await page.locator('#snowPinBtn').click();
+        await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
+        await page.locator('.snow-pin-input').fill('Honshu pin');
+        await page.locator('.snow-pin-save').click();
+        await page.locator('#snowNext').click();
+        await page.locator('#snowCompare summary').click();
+        await page.locator('[data-map="0"]').click();
+        await page.waitForSelector('#snowMap .snow-pin');
+        await page.waitForFunction(()=>document.querySelector('#snowNotes')?.value==='Honshu trial');
+      }
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
         const d=c.getContext('2d').getImageData(0,0,256,256).data;
