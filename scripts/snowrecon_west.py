@@ -56,15 +56,38 @@ def select(scan, name, limit):
     return [f for f in passed if f["properties"]["rank"] in required]
 
 
-def metrics(t, score, storm, track):
+def capacity_fields(cap):
+    # Only the V2 model supplies a conversion to days. Do not infer it from acres.
+    fields = {"capacity": cap.get("ac_per_day")}
+    if "days_without_refill" in cap:
+        fields["capacity_days"] = cap["days_without_refill"]
+    return fields
+
+
+def station_capacity(x, score, storms, weather):
+    station = x.get("station")
+    if not station:
+        return {}
+    if station not in weather:
+        try:
+            weather[station] = storms.measure(station)
+        except (FileNotFoundError, KeyError):
+            weather[station] = None
+    z = weather[station]
+    if not z or not z.get("observed_pairs") or z["mean_days"] != x["storm_days"]:
+        return {}
+    return score.capacity(x["terrain"], z)
+
+
+def metrics(t, score, storm, track, cap):
     return dict(score=score, low=t.get("base_m"), high=t.get("top_m"),
                 drop=t.get("route_drop_m"), intermediate=t.get("intermediate_pct"),
                 return_m=t.get("intermediate_vertical_m"), lift=t.get("tbar_study"),
-                storm=storm, track=track)
+                storm=storm, **capacity_fields(cap), track=track)
 
 
-def matched(model, listings):
-    result = {}
+def matched(model, listings, score, storms):
+    result, weather = {}, {}
     for country, suffix in [("USA", "us"), ("Japan", "hokkaido")]:
         by_point = defaultdict(list)
         for x in read(model / f"rerank_{suffix}.json")["candidates"]:
@@ -78,7 +101,7 @@ def matched(model, listings):
             if len(hits) == 1 and hits[0]["terrain"].get("base_m") is not None:
                 x = hits[0]
                 result[pid] = metrics(x["terrain"], x["score"] if x["rank"] else None,
-                                      x["storm_days"], x["track"])
+                                      x["storm_days"], x["track"], station_capacity(x, score, storms, weather))
     return result
 
 
@@ -231,12 +254,13 @@ def build(scan, model, cache=None, *, metrics_only=False):
     records = public_records()
     sources = None if metrics_only else runpy.run_path(str(scan / "scripts/common.py"))["SOURCES"]
     metrics_path = DOCS / "snowrecon_v2.json"
-    matches = read(metrics_path)["matches"] if metrics_only else matched(model, polygons.listings())
     rows, plots, areas = [], [], defaultdict(list)
     sys.path.insert(0, str(model))
     os.chdir(model)
     import terrain, storms, score
 
+    storms.C = model / "cache"
+    matches = matched(model, polygons.listings(), score, storms)
     terrain.C = scan / "cache/dem"
     weather = {}
     with TemporaryDirectory() as tmp:
@@ -269,11 +293,12 @@ def build(scan, model, cache=None, *, metrics_only=False):
                             and t.get("connected_ac", 0) >= score.cfg["connected_ac"])
                 evidence = records.get(pid)
                 estimate = None
+                cap = score.capacity(t, z)
                 if eligible:
-                    pts = score.points(t, p["road_dist_m"], score.capacity(t, z),
+                    pts = score.points(t, p["road_dist_m"], cap,
                                        federal_term(score, pid, evidence), core, z["mean_days"])
                     estimate = round(max(0, sum(pts.values())), 2)
-                values = metrics(t, estimate, z["mean_days"], None)
+                values = metrics(t, estimate, z["mean_days"], None, cap)
                 values.update(public_fields(evidence))
                 row = dict(snowrecon_id=pid, deck=prefix.lower(), deck_rank=p["rank"],
                            lat=p["lat"], lon=p["lon"], m2=round(p["area_ha"] * 10000),
@@ -292,9 +317,15 @@ def build(scan, model, cache=None, *, metrics_only=False):
     check_inventory(rows)
     old = legacy_plots(path, plots)
     if metrics_only:
-        previous = read(metrics_path)["rows"]
-        if [v["snowrecon_id"] for v in previous] != [v["snowrecon_id"] for v in rows]:
-            raise ValueError("western inventory changed")
+        previous = read(metrics_path)
+
+        def without_capacity(row):
+            return {k: v for k, v in row.items() if k not in ("capacity", "capacity_days")}
+        if ([without_capacity(r) for r in previous["rows"]] != [without_capacity(r) for r in rows]
+                or {k: without_capacity(v) for k, v in previous["matches"].items()} !=
+                   {k: without_capacity(v) for k, v in matches.items()}):
+            raise ValueError("capacity refresh would change existing metrics")
+        matches = {pid: matches[pid] for pid in previous["matches"]}
         with TemporaryDirectory(dir=DOCS) as tmp:
             target = Path(tmp) / metrics_path.name
             target.write_text(json.dumps(dict(rows=rows, matches=matches), indent=2, allow_nan=False) + "\n")

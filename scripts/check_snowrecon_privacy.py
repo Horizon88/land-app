@@ -12,7 +12,7 @@ else:
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ID = re.compile(r"[A-Z0-9-]+v?")
-METRICS = set("score low high drop intermediate return_m lift storm track".split())
+METRICS = set("score low high drop intermediate return_m lift storm track capacity".split())
 FIELDS = set("snowrecon_id deck deck_rank lat lon m2 area scan scan_drop scan_return scan_lift refill".split())
 
 
@@ -144,12 +144,12 @@ def main():
     rows = data["rows"]
     check_inventory(rows)
     for pid, v in data["matches"].items():
-        require(ID.fullmatch(pid) and set(v) == METRICS, "matches")
+        require(ID.fullmatch(pid) and set(v) - {"capacity_days"} == METRICS, "matches")
     source = json.loads((DOCS.parent / "data/snowrecon_publicland.json").read_bytes())
     check_public(source)
     require(set(source["plots"]) == {r["snowrecon_id"] for r in rows}, "PAD-US coverage")
     for v in rows:
-        require(set(v) == METRICS | FIELDS | {"public_land"}, "new row")
+        require(set(v) - {"capacity_days"} == METRICS | FIELDS | {"public_land"}, "new row")
         expected = source["plots"][v["snowrecon_id"]]
         if expected is None:
             require(v["track"] is None and v["public_land"] is None, "unverified")
@@ -159,6 +159,9 @@ def main():
     for v in data["matches"].values():
         require(v["track"] in {"private-only", "private-base+usfs-sup"}, "track")
     for v in rows + list(data["matches"].values()):
+        for key in ("capacity", "capacity_days"):
+            n = v.get(key)
+            require(n is None or type(n) in (float, int) and math.isfinite(n) and n >= 0, key)
         for k in v.keys() - {"area", "deck", "snowrecon_id", "track", "public_land"}:
             require(v[k] is None or isinstance(v[k], (float, int)) and math.isfinite(v[k]), k)
 

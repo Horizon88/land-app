@@ -21,6 +21,8 @@
       "return_m": 240.5,
       "lift": false,
       "storm": 18.41,
+      "capacity": 189.59,
+      "capacity_days": 0.76,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -53,6 +55,8 @@
       "return_m": 32.3,
       "lift": false,
       "storm": 9.83,
+      "capacity": 223.46,
+      "capacity_days": 1.15,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -85,6 +89,8 @@
       "return_m": 57.4,
       "lift": true,
       "storm": 9.83,
+      "capacity": 24.62,
+      "capacity_days": 6.49,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -117,6 +123,8 @@
       "return_m": 3.3,
       "lift": true,
       "storm": 9.83,
+      "capacity": 69.46,
+      "capacity_days": 3.01,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -149,6 +157,8 @@
       "return_m": 165.2,
       "lift": false,
       "storm": 11.3,
+      "capacity": 166.96,
+      "capacity_days": 2.15,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -181,6 +191,8 @@
       "return_m": 8.6,
       "lift": false,
       "storm": 9.83,
+      "capacity": 213.78,
+      "capacity_days": 0.98,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -213,6 +225,8 @@
       "return_m": 2.8,
       "lift": true,
       "storm": 10.42,
+      "capacity": 55.37,
+      "capacity_days": 2.64,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -245,6 +259,8 @@
       "return_m": 118.1,
       "lift": false,
       "storm": 10.15,
+      "capacity": 384.3,
+      "capacity_days": 0.75,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -277,6 +293,8 @@
       "return_m": 8.5,
       "lift": true,
       "storm": 9.83,
+      "capacity": 64.9,
+      "capacity_days": 3.73,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -309,6 +327,8 @@
       "return_m": 58.2,
       "lift": false,
       "storm": 9.83,
+      "capacity": 134.08,
+      "capacity_days": 1.84,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -341,6 +361,8 @@
       "return_m": 30.2,
       "lift": false,
       "storm": 14.28,
+      "capacity": 198.98,
+      "capacity_days": 1.0,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -373,6 +395,8 @@
       "return_m": 160.8,
       "lift": true,
       "storm": 9.83,
+      "capacity": 112.59,
+      "capacity_days": 1.74,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -405,6 +429,8 @@
       "return_m": 118.1,
       "lift": true,
       "storm": 18.41,
+      "capacity": 106.61,
+      "capacity_days": 0.79,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -437,6 +463,8 @@
       "return_m": 98.8,
       "lift": false,
       "storm": 10.42,
+      "capacity": 163.26,
+      "capacity_days": 0.85,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -469,6 +497,8 @@
       "return_m": 35.1,
       "lift": true,
       "storm": 12.67,
+      "capacity": 35.16,
+      "capacity_days": 6.24,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -501,6 +531,8 @@
       "return_m": 226.5,
       "lift": false,
       "storm": 11.3,
+      "capacity": 139.2,
+      "capacity_days": 0.73,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -533,6 +565,8 @@
       "return_m": 132.1,
       "lift": false,
       "storm": 14.28,
+      "capacity": 162.26,
+      "capacity_days": 0.81,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -565,6 +599,8 @@
       "return_m": 129.0,
       "lift": true,
       "storm": 9.83,
+      "capacity": 79.42,
+      "capacity_days": 3.51,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -597,6 +633,8 @@
       "return_m": 39.4,
       "lift": true,
       "storm": 9.83,
+      "capacity": 65.76,
+      "capacity_days": 1.55,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -629,6 +667,8 @@
       "return_m": 2.8,
       "lift": false,
       "storm": 10.15,
+      "capacity": 167.53,
+      "capacity_days": 3.02,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -661,6 +701,8 @@
       "return_m": 20.6,
       "lift": true,
       "storm": 11.3,
+      "capacity": 41.99,
+      "capacity_days": 10.67,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -693,6 +735,8 @@
       "return_m": 136.8,
       "lift": true,
       "storm": 11.3,
+      "capacity": 88.25,
+      "capacity_days": 4.28,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -725,6 +769,8 @@
       "return_m": 0.0,
       "lift": false,
       "storm": 14.28,
+      "capacity": 67.47,
+      "capacity_days": 1.65,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -757,6 +803,8 @@
       "return_m": 30.1,
       "lift": true,
       "storm": 9.83,
+      "capacity": 107.46,
+      "capacity_days": 1.8,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -789,6 +837,8 @@
       "return_m": 191.9,
       "lift": true,
       "storm": 11.3,
+      "capacity": 71.59,
+      "capacity_days": 5.56,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -821,6 +871,8 @@
       "return_m": 64.8,
       "lift": true,
       "storm": 9.83,
+      "capacity": 86.11,
+      "capacity_days": 1.26,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -853,6 +905,8 @@
       "return_m": 129.7,
       "lift": true,
       "storm": 13.12,
+      "capacity": 72.73,
+      "capacity_days": 4.52,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -885,6 +939,8 @@
       "return_m": 304.0,
       "lift": false,
       "storm": 11.3,
+      "capacity": 195.85,
+      "capacity_days": 2.94,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -917,6 +973,8 @@
       "return_m": 11.7,
       "lift": true,
       "storm": 10.15,
+      "capacity": 131.09,
+      "capacity_days": 0.58,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -949,6 +1007,8 @@
       "return_m": 63.3,
       "lift": false,
       "storm": 13.12,
+      "capacity": 116.43,
+      "capacity_days": 2.58,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -981,6 +1041,8 @@
       "return_m": 30.6,
       "lift": true,
       "storm": 11.3,
+      "capacity": 110.45,
+      "capacity_days": 1.67,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -1013,6 +1075,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 9.83,
+      "capacity": 66.9,
+      "capacity_days": 3.58,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1045,6 +1109,8 @@
       "return_m": 33.4,
       "lift": false,
       "storm": 14.28,
+      "capacity": 282.39,
+      "capacity_days": 1.38,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -1077,6 +1143,8 @@
       "return_m": 146.5,
       "lift": true,
       "storm": 14.28,
+      "capacity": 93.94,
+      "capacity_days": 1.88,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -1109,6 +1177,8 @@
       "return_m": 22.9,
       "lift": true,
       "storm": 9.83,
+      "capacity": 43.98,
+      "capacity_days": 2.72,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1141,6 +1211,8 @@
       "return_m": 5.5,
       "lift": false,
       "storm": 10.15,
+      "capacity": 143.33,
+      "capacity_days": 1.23,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1173,6 +1245,8 @@
       "return_m": 47.9,
       "lift": true,
       "storm": 9.83,
+      "capacity": 16.51,
+      "capacity_days": 11.6,
       "track": "private-only",
       "public_land": {
         "agency": null,
@@ -1205,6 +1279,8 @@
       "return_m": 5.0,
       "lift": true,
       "storm": 9.83,
+      "capacity": 94.65,
+      "capacity_days": 0.84,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1237,6 +1313,8 @@
       "return_m": 51.6,
       "lift": true,
       "storm": 9.83,
+      "capacity": 52.81,
+      "capacity_days": 2.5,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1269,6 +1347,8 @@
       "return_m": 297.4,
       "lift": false,
       "storm": 13.12,
+      "capacity": 137.35,
+      "capacity_days": 0.97,
       "track": "private-base+blocked",
       "public_land": {
         "agency": "USFS",
@@ -1301,6 +1381,8 @@
       "return_m": 218.1,
       "lift": true,
       "storm": 13.74,
+      "capacity": 118.99,
+      "capacity_days": 3.13,
       "track": "private-base+blocked",
       "public_land": {
         "agency": "USFS",
@@ -1333,6 +1415,8 @@
       "return_m": 8.5,
       "lift": false,
       "storm": 11.8,
+      "capacity": 329.64,
+      "capacity_days": 2.02,
       "track": "private-base+blocked",
       "public_land": {
         "agency": "USFS",
@@ -1365,6 +1449,8 @@
       "return_m": 35.6,
       "lift": false,
       "storm": 11.8,
+      "capacity": 199.41,
+      "capacity_days": 1.13,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1397,6 +1483,8 @@
       "return_m": 128.6,
       "lift": true,
       "storm": 11.15,
+      "capacity": 52.66,
+      "capacity_days": 3.52,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1429,6 +1517,8 @@
       "return_m": 70.2,
       "lift": false,
       "storm": 11.15,
+      "capacity": 189.16,
+      "capacity_days": 1.09,
       "track": "private-only",
       "public_land": {
         "agency": null,
@@ -1461,6 +1551,8 @@
       "return_m": 46.3,
       "lift": true,
       "storm": 8.34,
+      "capacity": 104.05,
+      "capacity_days": 1.83,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -1493,6 +1585,8 @@
       "return_m": 378.5,
       "lift": false,
       "storm": 11.15,
+      "capacity": 216.35,
+      "capacity_days": 1.27,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1525,6 +1619,8 @@
       "return_m": 304.5,
       "lift": false,
       "storm": 11.15,
+      "capacity": 173.65,
+      "capacity_days": 0.65,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1557,6 +1653,8 @@
       "return_m": 83.7,
       "lift": false,
       "storm": 11.15,
+      "capacity": 219.33,
+      "capacity_days": 0.65,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1589,6 +1687,8 @@
       "return_m": 7.6,
       "lift": false,
       "storm": 13.74,
+      "capacity": 216.49,
+      "capacity_days": 1.47,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1621,6 +1721,8 @@
       "return_m": 83.3,
       "lift": true,
       "storm": 11.8,
+      "capacity": 54.09,
+      "capacity_days": 4.3,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1653,6 +1755,8 @@
       "return_m": 71.1,
       "lift": false,
       "storm": 11.8,
+      "capacity": 192.29,
+      "capacity_days": 0.8,
       "track": "private-only",
       "public_land": {
         "agency": "USFS",
@@ -1685,6 +1789,8 @@
       "return_m": 371.8,
       "lift": false,
       "storm": 13.74,
+      "capacity": 166.24,
+      "capacity_days": 1.3,
       "track": "private-only",
       "public_land": {
         "agency": null,
@@ -1717,6 +1823,8 @@
       "return_m": 116.2,
       "lift": true,
       "storm": 11.15,
+      "capacity": 95.51,
+      "capacity_days": 3.58,
       "track": "private-only",
       "public_land": {
         "agency": null,
@@ -1749,6 +1857,8 @@
       "return_m": 39.4,
       "lift": true,
       "storm": 18.33,
+      "capacity": 130.8,
+      "capacity_days": 1.41,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -1781,6 +1891,8 @@
       "return_m": 10.0,
       "lift": true,
       "storm": 8.34,
+      "capacity": 55.65,
+      "capacity_days": 2.63,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -1813,6 +1925,8 @@
       "return_m": 39.6,
       "lift": false,
       "storm": 13.74,
+      "capacity": 128.81,
+      "capacity_days": 1.2,
       "track": "private-base+blocked",
       "public_land": {
         "agency": "USFS",
@@ -1845,6 +1959,8 @@
       "return_m": 7.2,
       "lift": true,
       "storm": 10.93,
+      "capacity": 72.73,
+      "capacity_days": 0.27,
       "track": "private-only",
       "public_land": {
         "agency": "BLM",
@@ -1867,6 +1983,8 @@
       "return_m": 70.2,
       "lift": true,
       "storm": 12.55,
+      "capacity": 84.97,
+      "capacity_days": 1.23,
       "track": "private-only"
     },
     "MT-O08": {
@@ -1878,6 +1996,8 @@
       "return_m": 284.5,
       "lift": true,
       "storm": 16.72,
+      "capacity": 113.58,
+      "capacity_days": 1.48,
       "track": "private-only"
     },
     "MT-O09": {
@@ -1889,6 +2009,8 @@
       "return_m": 27.8,
       "lift": false,
       "storm": 12.73,
+      "capacity": 184.46,
+      "capacity_days": 1.43,
       "track": "private-only"
     },
     "MT-O10": {
@@ -1900,6 +2022,8 @@
       "return_m": 284.9,
       "lift": false,
       "storm": 20.33,
+      "capacity": 232.86,
+      "capacity_days": 0.63,
       "track": "private-only"
     },
     "MT-O13": {
@@ -1911,6 +2035,8 @@
       "return_m": 509.9,
       "lift": false,
       "storm": 20.33,
+      "capacity": 261.61,
+      "capacity_days": 1.02,
       "track": "private-only"
     },
     "MT-O14": {
@@ -1922,6 +2048,8 @@
       "return_m": 9.0,
       "lift": false,
       "storm": 16.72,
+      "capacity": 97.07,
+      "capacity_days": 1.48,
       "track": "private-only"
     },
     "MT-O16": {
@@ -1933,6 +2061,8 @@
       "return_m": 0.0,
       "lift": false,
       "storm": 29.58,
+      "capacity": 160.69,
+      "capacity_days": 1.44,
       "track": "private-only"
     },
     "MT-O17": {
@@ -1944,6 +2074,8 @@
       "return_m": 141.8,
       "lift": false,
       "storm": 11.44,
+      "capacity": 147.88,
+      "capacity_days": 0.61,
       "track": "private-only"
     },
     "MT-O19": {
@@ -1955,6 +2087,8 @@
       "return_m": 295.3,
       "lift": false,
       "storm": 12.73,
+      "capacity": 104.9,
+      "capacity_days": 0.52,
       "track": "private-only"
     },
     "MT-O20": {
@@ -1966,6 +2100,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 12.73,
+      "capacity": 89.38,
+      "capacity_days": 1.37,
       "track": "private-only"
     },
     "MT-O22": {
@@ -1977,6 +2113,8 @@
       "return_m": 237.1,
       "lift": true,
       "storm": 11.32,
+      "capacity": 60.78,
+      "capacity_days": 1.12,
       "track": "private-only"
     },
     "MT-O23": {
@@ -1988,6 +2126,8 @@
       "return_m": 11.1,
       "lift": true,
       "storm": 20.33,
+      "capacity": 102.62,
+      "capacity_days": 1.47,
       "track": "private-only"
     },
     "MT-O25": {
@@ -1999,6 +2139,8 @@
       "return_m": 6.3,
       "lift": false,
       "storm": 20.22,
+      "capacity": 144.61,
+      "capacity_days": 0.87,
       "track": "private-only"
     },
     "MT-O26": {
@@ -2010,6 +2152,8 @@
       "return_m": 0.0,
       "lift": false,
       "storm": 12.73,
+      "capacity": 153.01,
+      "capacity_days": 1.7,
       "track": "private-only"
     },
     "MT-O27": {
@@ -2021,6 +2165,8 @@
       "return_m": 13.3,
       "lift": false,
       "storm": 12.73,
+      "capacity": 197.7,
+      "capacity_days": 0.72,
       "track": "private-only"
     },
     "MT-O28": {
@@ -2032,6 +2178,8 @@
       "return_m": 301.9,
       "lift": false,
       "storm": 20.33,
+      "capacity": 170.94,
+      "capacity_days": 1.34,
       "track": "private-only"
     },
     "MT-O31": {
@@ -2043,6 +2191,8 @@
       "return_m": 98.2,
       "lift": false,
       "storm": 14.38,
+      "capacity": 156.71,
+      "capacity_days": 0.72,
       "track": "private-only"
     },
     "MT-O33": {
@@ -2054,6 +2204,8 @@
       "return_m": 118.3,
       "lift": false,
       "storm": 20.22,
+      "capacity": 156.0,
+      "capacity_days": 0.97,
       "track": "private-only"
     },
     "MT-O35": {
@@ -2065,6 +2217,8 @@
       "return_m": 23.1,
       "lift": true,
       "storm": 20.33,
+      "capacity": 125.11,
+      "capacity_days": 1.88,
       "track": "private-only"
     },
     "MT-O37": {
@@ -2076,6 +2230,8 @@
       "return_m": 93.2,
       "lift": false,
       "storm": 12.73,
+      "capacity": 218.05,
+      "capacity_days": 1.03,
       "track": "private-only"
     },
     "MT-O38": {
@@ -2087,6 +2243,8 @@
       "return_m": 62.7,
       "lift": false,
       "storm": 7.75,
+      "capacity": 161.69,
+      "capacity_days": 0.95,
       "track": "private-only"
     },
     "MT-O39": {
@@ -2098,6 +2256,8 @@
       "return_m": 123.5,
       "lift": false,
       "storm": 7.75,
+      "capacity": 192.29,
+      "capacity_days": 0.84,
       "track": "private-only"
     },
     "MT-O40": {
@@ -2109,6 +2269,8 @@
       "return_m": 45.5,
       "lift": false,
       "storm": 11.32,
+      "capacity": 75.86,
+      "capacity_days": 1.01,
       "track": "private-only"
     },
     "MT-O45": {
@@ -2120,6 +2282,8 @@
       "return_m": 109.0,
       "lift": false,
       "storm": 20.33,
+      "capacity": 214.21,
+      "capacity_days": 0.94,
       "track": "private-only"
     },
     "MT-O46": {
@@ -2131,6 +2295,8 @@
       "return_m": 8.3,
       "lift": false,
       "storm": 20.33,
+      "capacity": 231.15,
+      "capacity_days": 1.11,
       "track": "private-only"
     },
     "MT-O48": {
@@ -2142,6 +2308,8 @@
       "return_m": 20.6,
       "lift": false,
       "storm": 10.82,
+      "capacity": 225.88,
+      "capacity_days": 1.1,
       "track": "private-only"
     },
     "MT-O49": {
@@ -2153,6 +2321,8 @@
       "return_m": 107.4,
       "lift": false,
       "storm": 10.82,
+      "capacity": 173.65,
+      "capacity_days": 1.5,
       "track": "private-only"
     },
     "MT-O50": {
@@ -2164,6 +2334,8 @@
       "return_m": 290.6,
       "lift": false,
       "storm": 10.82,
+      "capacity": 213.64,
+      "capacity_days": 1.0,
       "track": "private-only"
     },
     "MT-O58": {
@@ -2175,6 +2347,8 @@
       "return_m": 48.7,
       "lift": false,
       "storm": 20.33,
+      "capacity": 128.1,
+      "capacity_days": 1.68,
       "track": "private-only"
     },
     "MT-O62": {
@@ -2186,6 +2360,8 @@
       "return_m": 24.3,
       "lift": false,
       "storm": 16.72,
+      "capacity": 165.68,
+      "capacity_days": 1.27,
       "track": "private-only"
     },
     "MT-O64": {
@@ -2197,6 +2373,8 @@
       "return_m": 351.5,
       "lift": false,
       "storm": 12.73,
+      "capacity": 166.24,
+      "capacity_days": 0.6,
       "track": "private-only"
     },
     "MT-O69": {
@@ -2208,6 +2386,8 @@
       "return_m": 0.0,
       "lift": false,
       "storm": 29.58,
+      "capacity": 163.11,
+      "capacity_days": 1.72,
       "track": "private-only"
     },
     "MT-O70": {
@@ -2219,6 +2399,8 @@
       "return_m": 307.0,
       "lift": false,
       "storm": 17,
+      "capacity": 193.71,
+      "capacity_days": 0.99,
       "track": "private-only"
     },
     "MT-O71": {
@@ -2230,6 +2412,8 @@
       "return_m": 39.1,
       "lift": false,
       "storm": 20.33,
+      "capacity": 204.67,
+      "capacity_days": 1.02,
       "track": "private-only"
     },
     "MT-O72": {
@@ -2241,6 +2425,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 20.33,
+      "capacity": 75.72,
+      "capacity_days": 2.41,
       "track": "private-only"
     },
     "MT-O73": {
@@ -2252,6 +2438,8 @@
       "return_m": 12.7,
       "lift": true,
       "storm": 29.58,
+      "capacity": 133.37,
+      "capacity_days": 0.71,
       "track": "private-only"
     },
     "MT-O78": {
@@ -2263,6 +2451,8 @@
       "return_m": 248.5,
       "lift": false,
       "storm": 10.82,
+      "capacity": 154.57,
+      "capacity_days": 0.75,
       "track": "private-only"
     },
     "MT-O79": {
@@ -2274,6 +2464,8 @@
       "return_m": 344.0,
       "lift": false,
       "storm": 12.73,
+      "capacity": 122.98,
+      "capacity_days": 0.95,
       "track": "private-only"
     },
     "MT-O80": {
@@ -2285,6 +2477,8 @@
       "return_m": 43.8,
       "lift": true,
       "storm": 11.32,
+      "capacity": 124.54,
+      "capacity_days": 0.56,
       "track": "private-only"
     },
     "MT-O84": {
@@ -2296,6 +2490,8 @@
       "return_m": 44.8,
       "lift": false,
       "storm": 20.33,
+      "capacity": 183.18,
+      "capacity_days": 1.5,
       "track": "private-only"
     },
     "MT-O86": {
@@ -2307,6 +2503,8 @@
       "return_m": 265.7,
       "lift": false,
       "storm": 12.73,
+      "capacity": 116.0,
+      "capacity_days": 0.65,
       "track": "private-only"
     },
     "MT-O87": {
@@ -2318,6 +2516,8 @@
       "return_m": 13.0,
       "lift": true,
       "storm": 12.73,
+      "capacity": 108.32,
+      "capacity_days": 1.09,
       "track": "private-only"
     },
     "MT-O90": {
@@ -2329,6 +2529,8 @@
       "return_m": 12.5,
       "lift": false,
       "storm": 20.33,
+      "capacity": 196.28,
+      "capacity_days": 0.67,
       "track": "private-only"
     },
     "MT-O100": {
@@ -2340,6 +2542,8 @@
       "return_m": 59.4,
       "lift": false,
       "storm": 10.82,
+      "capacity": 138.06,
+      "capacity_days": 1.3,
       "track": "private-only"
     },
     "MT-O101": {
@@ -2351,6 +2555,8 @@
       "return_m": 228.7,
       "lift": true,
       "storm": 10.82,
+      "capacity": 98.49,
+      "capacity_days": 2.57,
       "track": "private-only"
     },
     "MT-O103": {
@@ -2362,6 +2568,8 @@
       "return_m": 430.4,
       "lift": false,
       "storm": 10.82,
+      "capacity": 142.48,
+      "capacity_days": 1.65,
       "track": "private-only"
     },
     "MT-O107": {
@@ -2373,6 +2581,8 @@
       "return_m": 50.7,
       "lift": false,
       "storm": 10.82,
+      "capacity": 236.84,
+      "capacity_days": 1.09,
       "track": "private-only"
     },
     "MT-O91": {
@@ -2384,6 +2594,8 @@
       "return_m": 273.0,
       "lift": false,
       "storm": 16.72,
+      "capacity": 149.73,
+      "capacity_days": 0.51,
       "track": "private-only"
     },
     "MT-O109": {
@@ -2395,6 +2607,8 @@
       "return_m": 16.5,
       "lift": false,
       "storm": 7.75,
+      "capacity": 139.49,
+      "capacity_days": 2.06,
       "track": "private-only"
     },
     "MT-O112": {
@@ -2406,6 +2620,8 @@
       "return_m": 312.8,
       "lift": false,
       "storm": 11.32,
+      "capacity": 106.89,
+      "capacity_days": 0.48,
       "track": "private-only"
     },
     "MT-O118": {
@@ -2417,6 +2633,8 @@
       "return_m": 174.4,
       "lift": true,
       "storm": 12.73,
+      "capacity": 53.52,
+      "capacity_days": 0.82,
       "track": "private-only"
     },
     "MT-O120": {
@@ -2428,6 +2646,8 @@
       "return_m": 0.0,
       "lift": false,
       "storm": 20.33,
+      "capacity": 217.34,
+      "capacity_days": 0.8,
       "track": "private-only"
     },
     "MT-O122": {
@@ -2439,6 +2659,8 @@
       "return_m": 137.1,
       "lift": false,
       "storm": 20.33,
+      "capacity": 150.45,
+      "capacity_days": 1.69,
       "track": "private-only"
     },
     "MT-O129": {
@@ -2450,6 +2672,8 @@
       "return_m": 255.1,
       "lift": false,
       "storm": 10.82,
+      "capacity": 149.73,
+      "capacity_days": 1.5,
       "track": "private-only"
     },
     "MT-O130": {
@@ -2461,6 +2685,8 @@
       "return_m": 309.2,
       "lift": false,
       "storm": 10.82,
+      "capacity": 106.61,
+      "capacity_days": 1.28,
       "track": "private-only"
     },
     "MT-O133": {
@@ -2472,6 +2698,8 @@
       "return_m": 185.5,
       "lift": true,
       "storm": 16.72,
+      "capacity": 97.78,
+      "capacity_days": 0.72,
       "track": "private-only"
     },
     "MT-O136": {
@@ -2483,6 +2711,8 @@
       "return_m": 71.1,
       "lift": true,
       "storm": 7.75,
+      "capacity": 69.74,
+      "capacity_days": 1.34,
       "track": "private-only"
     },
     "MT-O137": {
@@ -2494,6 +2724,8 @@
       "return_m": 6.0,
       "lift": false,
       "storm": 12.73,
+      "capacity": 167.95,
+      "capacity_days": 0.7,
       "track": "private-only"
     },
     "MT-O139": {
@@ -2505,6 +2737,8 @@
       "return_m": 228.9,
       "lift": true,
       "storm": 12.73,
+      "capacity": 94.22,
+      "capacity_days": 2.23,
       "track": "private-only"
     },
     "MT-O141": {
@@ -2516,6 +2750,8 @@
       "return_m": 144.1,
       "lift": false,
       "storm": 11.32,
+      "capacity": 122.12,
+      "capacity_days": 0.34,
       "track": "private-only"
     },
     "MT-O144": {
@@ -2527,6 +2763,8 @@
       "return_m": 73.6,
       "lift": true,
       "storm": 13.81,
+      "capacity": 101.91,
+      "capacity_days": 1.75,
       "track": "private-only"
     },
     "MT-O150": {
@@ -2538,6 +2776,8 @@
       "return_m": 23.7,
       "lift": false,
       "storm": 10.82,
+      "capacity": 119.84,
+      "capacity_days": 1.21,
       "track": "private-only"
     },
     "MT-O151": {
@@ -2549,6 +2789,8 @@
       "return_m": 0.0,
       "lift": false,
       "storm": 10.82,
+      "capacity": 226.74,
+      "capacity_days": 1.1,
       "track": "private-only"
     },
     "MT-O152": {
@@ -2560,6 +2802,8 @@
       "return_m": 24.9,
       "lift": true,
       "storm": 16.72,
+      "capacity": 123.83,
+      "capacity_days": 0.69,
       "track": "private-only"
     },
     "MT-O153": {
@@ -2571,6 +2815,8 @@
       "return_m": 0.0,
       "lift": false,
       "storm": 12.73,
+      "capacity": 126.68,
+      "capacity_days": 0.99,
       "track": "private-only"
     },
     "MT-O154": {
@@ -2582,6 +2828,8 @@
       "return_m": 208.2,
       "lift": false,
       "storm": 11.32,
+      "capacity": 128.24,
+      "capacity_days": 1.16,
       "track": "private-only"
     },
     "MT-O156": {
@@ -2593,6 +2841,8 @@
       "return_m": 246.3,
       "lift": true,
       "storm": 12.73,
+      "capacity": 80.56,
+      "capacity_days": 1.04,
       "track": "private-only"
     },
     "MT-O157": {
@@ -2604,6 +2854,8 @@
       "return_m": 106.5,
       "lift": false,
       "storm": 20.33,
+      "capacity": 178.63,
+      "capacity_days": 0.88,
       "track": "private-only"
     },
     "MT-O158": {
@@ -2615,6 +2867,8 @@
       "return_m": 9.4,
       "lift": true,
       "storm": 12.73,
+      "capacity": 127.67,
+      "capacity_days": 2.28,
       "track": "private-only"
     },
     "MT-O159": {
@@ -2626,6 +2880,8 @@
       "return_m": 62.6,
       "lift": true,
       "storm": 11.32,
+      "capacity": 52.09,
+      "capacity_days": 0.66,
       "track": "private-only"
     },
     "MT-O160": {
@@ -2637,6 +2893,8 @@
       "return_m": 21.2,
       "lift": false,
       "storm": 20.33,
+      "capacity": 140.34,
+      "capacity_days": 1.17,
       "track": "private-only"
     },
     "MT-O162": {
@@ -2648,6 +2906,8 @@
       "return_m": 260.8,
       "lift": true,
       "storm": 12.55,
+      "capacity": 101.2,
+      "capacity_days": 0.39,
       "track": "private-only"
     },
     "MT-O163": {
@@ -2659,6 +2919,8 @@
       "return_m": 120.5,
       "lift": false,
       "storm": 10.82,
+      "capacity": 128.67,
+      "capacity_days": 0.49,
       "track": "private-only"
     },
     "MT-O169": {
@@ -2670,6 +2932,8 @@
       "return_m": 341.0,
       "lift": false,
       "storm": 20.33,
+      "capacity": 191.86,
+      "capacity_days": 0.79,
       "track": "private-only"
     },
     "MT-O170": {
@@ -2681,6 +2945,8 @@
       "return_m": 136.9,
       "lift": false,
       "storm": 20.33,
+      "capacity": 244.53,
+      "capacity_days": 1.21,
       "track": "private-only"
     },
     "MT-O171": {
@@ -2692,6 +2958,8 @@
       "return_m": 56.9,
       "lift": true,
       "storm": 10.82,
+      "capacity": 95.65,
+      "capacity_days": 2.01,
       "track": "private-only"
     },
     "MT-O173": {
@@ -2703,6 +2971,8 @@
       "return_m": 136.4,
       "lift": true,
       "storm": 10.82,
+      "capacity": 126.39,
+      "capacity_days": 0.4,
       "track": "private-only"
     },
     "MT-O174": {
@@ -2714,6 +2984,8 @@
       "return_m": 267.7,
       "lift": false,
       "storm": 10.82,
+      "capacity": 144.61,
+      "capacity_days": 1.58,
       "track": "private-only"
     },
     "MT-O176": {
@@ -2725,6 +2997,8 @@
       "return_m": 292.8,
       "lift": false,
       "storm": 7.75,
+      "capacity": 133.94,
+      "capacity_days": 0.46,
       "track": "private-only"
     },
     "MT-O177": {
@@ -2736,6 +3010,8 @@
       "return_m": 179.6,
       "lift": false,
       "storm": 20.33,
+      "capacity": 148.6,
+      "capacity_days": 0.69,
       "track": "private-only"
     },
     "MT-O178": {
@@ -2747,6 +3023,8 @@
       "return_m": 18.2,
       "lift": true,
       "storm": 20.22,
+      "capacity": 77.43,
+      "capacity_days": 3.46,
       "track": "private-only"
     },
     "MT-O181": {
@@ -2758,6 +3036,8 @@
       "return_m": 168.9,
       "lift": false,
       "storm": 20.33,
+      "capacity": 174.36,
+      "capacity_days": 0.75,
       "track": "private-only"
     },
     "MT-O182": {
@@ -2769,6 +3049,8 @@
       "return_m": 111.9,
       "lift": false,
       "storm": 14.81,
+      "capacity": 226.59,
+      "capacity_days": 0.67,
       "track": "private-only"
     },
     "MT-O184": {
@@ -2780,6 +3062,8 @@
       "return_m": 319.0,
       "lift": false,
       "storm": 12.73,
+      "capacity": 149.31,
+      "capacity_days": 0.51,
       "track": "private-only"
     },
     "MT-O195": {
@@ -2791,6 +3075,8 @@
       "return_m": 29.5,
       "lift": true,
       "storm": 12.73,
+      "capacity": 53.66,
+      "capacity_days": 3.14,
       "track": "private-only"
     },
     "MT-O196": {
@@ -2802,6 +3088,8 @@
       "return_m": 8.6,
       "lift": false,
       "storm": 11.44,
+      "capacity": 243.1,
+      "capacity_days": 0.99,
       "track": "private-only"
     },
     "MT-O199": {
@@ -2813,6 +3101,8 @@
       "return_m": 50.8,
       "lift": true,
       "storm": 21.43,
+      "capacity": 124.54,
+      "capacity_days": 0.8,
       "track": "private-only"
     },
     "MT-O200": {
@@ -2824,6 +3114,8 @@
       "return_m": 168.0,
       "lift": false,
       "storm": 12.73,
+      "capacity": 111.3,
+      "capacity_days": 0.56,
       "track": "private-only"
     },
     "MT-O201": {
@@ -2835,6 +3127,8 @@
       "return_m": 124.8,
       "lift": true,
       "storm": 20.12,
+      "capacity": 94.22,
+      "capacity_days": 1.96,
       "track": "private-only"
     },
     "MT-O203": {
@@ -2846,6 +3140,8 @@
       "return_m": 186.5,
       "lift": false,
       "storm": 11.44,
+      "capacity": 116.71,
+      "capacity_days": 0.62,
       "track": "private-only"
     },
     "MT-O204": {
@@ -2857,6 +3153,8 @@
       "return_m": 35.4,
       "lift": false,
       "storm": 20.33,
+      "capacity": 136.92,
+      "capacity_days": 1.21,
       "track": "private-only"
     },
     "MT-O206": {
@@ -2868,6 +3166,8 @@
       "return_m": 97.7,
       "lift": true,
       "storm": 11.44,
+      "capacity": 120.98,
+      "capacity_days": 0.81,
       "track": "private-only"
     },
     "MT-O208": {
@@ -2879,6 +3179,8 @@
       "return_m": 13.0,
       "lift": true,
       "storm": 10.82,
+      "capacity": 93.37,
+      "capacity_days": 1.17,
       "track": "private-only"
     },
     "MT-O211": {
@@ -2890,6 +3192,8 @@
       "return_m": 157.1,
       "lift": false,
       "storm": 29.58,
+      "capacity": 137.35,
+      "capacity_days": 0.73,
       "track": "private-only"
     },
     "MT-O212": {
@@ -2901,6 +3205,8 @@
       "return_m": 89.2,
       "lift": true,
       "storm": 11.32,
+      "capacity": 81.13,
+      "capacity_days": 0.58,
       "track": "private-only"
     },
     "MT-O213": {
@@ -2912,6 +3218,8 @@
       "return_m": 89.9,
       "lift": true,
       "storm": 13.13,
+      "capacity": 132.08,
+      "capacity_days": 1.01,
       "track": "private-only"
     },
     "MT-O214": {
@@ -2923,6 +3231,8 @@
       "return_m": 225.5,
       "lift": true,
       "storm": 11.32,
+      "capacity": 37.15,
+      "capacity_days": 0.92,
       "track": "private-only"
     },
     "MT-O215": {
@@ -2934,6 +3244,8 @@
       "return_m": 44.2,
       "lift": true,
       "storm": 20.22,
+      "capacity": 122.55,
+      "capacity_days": 0.55,
       "track": "private-only"
     },
     "MT-O216": {
@@ -2945,6 +3257,8 @@
       "return_m": 247.9,
       "lift": false,
       "storm": 12.55,
+      "capacity": 106.04,
+      "capacity_days": 0.43,
       "track": "private-only"
     },
     "MT-O217": {
@@ -2956,6 +3270,8 @@
       "return_m": 238.7,
       "lift": true,
       "storm": 10.82,
+      "capacity": 115.86,
+      "capacity_days": 0.45,
       "track": "private-only"
     },
     "T07": {
@@ -2967,6 +3283,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 15.6,
+      "capacity": 128.38,
+      "capacity_days": 1.21,
       "track": "private-only"
     },
     "PF-021": {
@@ -2978,6 +3296,8 @@
       "return_m": 182.2,
       "lift": true,
       "storm": 9.27,
+      "capacity": 95.93,
+      "capacity_days": 0.78,
       "track": "private-only"
     },
     "PF-002": {
@@ -2989,6 +3309,8 @@
       "return_m": 139.4,
       "lift": true,
       "storm": 10.39,
+      "capacity": 60.35,
+      "capacity_days": 1.2,
       "track": "private-only"
     },
     "B02": {
@@ -3000,6 +3322,8 @@
       "return_m": 5.9,
       "lift": false,
       "storm": 14.12,
+      "capacity": 37.58,
+      "capacity_days": 1.59,
       "track": "private-only"
     },
     "E01-02": {
@@ -3011,6 +3335,8 @@
       "return_m": 7.2,
       "lift": true,
       "storm": 9.27,
+      "capacity": 84.26,
+      "capacity_days": 1.21,
       "track": "private-only"
     },
     "HR-N7": {
@@ -3022,6 +3348,8 @@
       "return_m": 13.5,
       "lift": true,
       "storm": 9.27,
+      "capacity": 67.75,
+      "capacity_days": 2.11,
       "track": "private-only"
     },
     "B3-06": {
@@ -3033,6 +3361,8 @@
       "return_m": 34.7,
       "lift": true,
       "storm": 11.7,
+      "capacity": 28.47,
+      "capacity_days": 2.25,
       "track": "private-only"
     },
     "B03": {
@@ -3044,6 +3374,8 @@
       "return_m": 124.3,
       "lift": true,
       "storm": 9.27,
+      "capacity": 71.88,
+      "capacity_days": 1.24,
       "track": "private-only"
     },
     "PF-022": {
@@ -3055,6 +3387,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 9.27,
+      "capacity": 36.01,
+      "capacity_days": 1.56,
       "track": "private-only"
     },
     "E06-08": {
@@ -3066,6 +3400,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 14.12,
+      "capacity": 50.96,
+      "capacity_days": 1.39,
       "track": "private-only"
     },
     "HR-N6": {
@@ -3077,6 +3413,8 @@
       "return_m": 42.5,
       "lift": true,
       "storm": 14.12,
+      "capacity": 58.07,
+      "capacity_days": 1.26,
       "track": "private-only"
     },
     "B3-01": {
@@ -3088,6 +3426,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 9.27,
+      "capacity": 78.43,
+      "capacity_days": 1.21,
       "track": "private-only"
     },
     "PF-012": {
@@ -3099,6 +3439,8 @@
       "return_m": 12.8,
       "lift": true,
       "storm": 16.21,
+      "capacity": 64.48,
+      "capacity_days": 1.58,
       "track": "private-only"
     },
     "PF-003": {
@@ -3110,6 +3452,8 @@
       "return_m": 85.0,
       "lift": true,
       "storm": 10.39,
+      "capacity": 88.1,
+      "capacity_days": 0.71,
       "track": "private-only"
     },
     "RN-03": {
@@ -3121,6 +3465,8 @@
       "return_m": 30.9,
       "lift": true,
       "storm": 9.17,
+      "capacity": 42.56,
+      "capacity_days": 2.11,
       "track": "private-only"
     },
     "RN-05": {
@@ -3132,6 +3478,8 @@
       "return_m": 0.0,
       "lift": true,
       "storm": 10.33,
+      "capacity": 50.53,
+      "capacity_days": 3.32,
       "track": "private-only"
     }
   }

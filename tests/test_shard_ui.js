@@ -332,6 +332,23 @@ test('OR/ID defers only McCall bases below 1,700 m and retains scan order and ID
   assert.equal(belowMcCallFloor({...low[0],area:'Wallowas'}),false);
 });
 
+test('capacity compares model days with the mean storm interval and preserves unknowns',()=>{
+  const values=new Map(), plot={snowrecon_id:'MT-O214'};
+  const render=new Function('snowValues',section('  function snowMetrics(', '  function rowNotes(')+'return snowMetrics;')(values);
+  const api=plannerFixture();
+  for(const [v,symbol,label] of [
+    [{storm:5,capacity_days:5},true,/5 days ✓ lasts to refill/],
+    [{storm:9.83,capacity_days:3.11},false,/✗ tracked out 6.72 days before refill/],
+    [{storm:4,capacity:null},null,/Terrain capacity —/],
+    [{capacity:10,storm:3},null,/Terrain capacity 10 acres\/day/],
+    [{capacity_days:5,refill:4},null,/Terrain capacity 5 days<\/div>/]
+  ]){
+    values.set(plot.snowrecon_id,v);
+    assert.match(render(plot),label);
+    assert.equal(api.snowChecks(v).results.at(-1)[1],symbol);
+  }
+});
+
 test('intermediate return above drop on MT-O214 omits the percentage', ()=>{
   const metrics=new Function('snowValues', section('  function snowMetrics(', '  function rowNotes(')+'return snowMetrics;');
   const values=new Map(Object.entries(v2.matches)), render=metrics(values);

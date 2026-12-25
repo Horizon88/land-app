@@ -291,8 +291,22 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 **Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
 required and required or unknown. Required accepts only ✓. Allow unknown
 also keeps ?, which never earns a pass. The checklist counts passes among
-known results and lists unknowns separately. Refill availability (finite
-storm interval or scan refill) is display only. V2 scores are unchanged.
+known results and lists unknowns separately. The Lasts to refill check compares V2 terrain capacity with the mean storm
+interval. It stays out of the filter bar. Missing values remain unknown.
+The scan median refill is separate. V2 scores are unchanged.
+
+**Run 9 terrain capacity.** In the December 23 model, `score.capacity(t, st)`
+returns a dictionary. `capacity` stores its `ac_per_day`, the daily track
+footprint in acres (riders × laps_per_day × track_width_m × ski_m / 4046.856).
+`capacity_days` stores `days_without_refill`, connected_ac × usable_share
+divided by the unrounded daily footprint. Both outputs use the model's own
+two-decimal rounding. The model also estimates three- and five-day refill
+probabilities separately from the mean interval comparison.
+A check passes when days without refill ≥ mean days between storms.
+This comparison estimates how long fresh terrain lasts for the modeled group.
+Regenerate with the western
+`--metrics-only` command below and the original cached station observations.
+Matches with missing series or a changed interval receive null capacity.
 
 - Base floor uses the western V2 screen. McCall below 1,700 m fails and
   stays last in every sort. Oregon and Nevada have no configured minimum.

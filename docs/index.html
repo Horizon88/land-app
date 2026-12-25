@@ -2544,7 +2544,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ['jp_base','Base clear',v=>v.cf==='Japan'?snowFlag(v.jp_base):null],
     ['jp_skithru','Ski-through',v=>v.cf==='Japan'?snowFlag(v.jp_skithru):null],
     ['jp_view','Resort view',v=>v.cf==='Japan'?snowFlag(v.jp_view):null],
-    ['storm','Refill data',v=>Number.isFinite(v.storm)||Number.isFinite(v.refill)?true:null]
+    // Fresh terrain must last at least the mean interval between storms.
+    ['storm','Lasts to refill',v=>Number.isFinite(v.capacity_days) && Number.isFinite(v.storm)?v.capacity_days>=v.storm:null]
   ];
   const snowFilters=SNOW_CHECKS.filter(([key])=>key!=='storm');
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
@@ -2633,6 +2634,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   const compareMetrics=[
     ['low','Low (m)'],['high','High (m)'],['drop','Drop (m)'],['score','V2 score'],
+    ['capacity_days','Capacity (days)'],['storm','Storm interval (days)'],
     ['cat_km','Cat (km)'],['lap_per_km','Round trip (m/km)'],['return_15_25_m','15–25° return (m)'],
     ['steep_max_run_m','Longest >35° (m)'],['osm_road_m','Road (m)']
   ];
@@ -2724,6 +2726,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const num=(x,unit)=>x==null?'—':x+unit;
     const score=v.score==null?'unranked':v.score+'/100';
     const network=r.cf==='Japan'?'AMeDAS':'SNOTEL';
+    const days=v.capacity_days;
+    const capacity=Number.isFinite(days)?days+' days':num(v.capacity,' acres/day');
+    const verdict=!Number.isFinite(days)||!Number.isFinite(v.storm)?'':
+      days>=v.storm?' ✓ lasts to refill':
+      ' ✗ tracked out '+Number((v.storm-days).toFixed(2))+' days before refill';
     const flags=[];
     if(v.scan!=null && v.score==null){
       if(belowMcCallFloor(v)) flags.push('McCall · Below the Idaho V2 base elevation of 1,700 m · Listed last');
@@ -2736,6 +2743,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div>${num(v.low,'')}–${num(v.high,' m')} elevation · ${num(v.drop,' m')} vertical drop</div>
       <div>15°–25° terrain ${num(v.intermediate,'%')} · intermediate return ${num(v.return_m,' m')}${v.drop && v.return_m!=null && v.return_m<=v.drop?' ('+Math.round(100*v.return_m/v.drop)+'% of drop)':''}</div>
       <div>T-bar candidate ${v.lift==null?'—':v.lift?'yes':'no'} · ${network} mean storm interval ${num(v.storm,' days')}</div>
+      <div class="snow-capacity">Terrain capacity ${capacity}${verdict}</div>
       ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area. PAD-US checks exact shared edges within a 1.3 km search. Overlap or proximity alone does not confirm access or permit eligibility.</details>`:''}
       ${v.scan!=null?'<div class="snow-public-land">'+publicLandLine(v)+'</div>':''}
       <div>${v.track||''}${v.scan!=null?' · '+r.ac+' acres':''}</div>
