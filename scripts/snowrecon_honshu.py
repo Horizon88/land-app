@@ -29,6 +29,11 @@ HONSHU_MIN_TOP_M = 800
 
 
 def floor():
+    evidence = DATA / "snowrecon_snowline.json"
+    if evidence.exists():
+        regional = json.loads(evidence.read_bytes())["regions"]["Tohoku"]["floor_m"]
+        if regional is not None:
+            return regional
     model = os.environ.get("SNOWRECON_MODEL")
     # score.cfg reads config.json. Mirror its 2026-12-23 JP entry for offline rebuilds.
     floors = json.loads((Path(model) / "config.json").read_bytes())["floor_m"] if model else {"JP": 100}

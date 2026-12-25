@@ -321,7 +321,12 @@ test('OR/ID defers only McCall bases below 1,700 m and retains scan order and ID
   const low=orid.filter(v=>v.area==='McCall' && v.low<1700);
   assert.equal(low.length,21);
   const filtered=plannerFixture('req=floor');
-  assert.deepEqual(filtered.snowDeck('orid'),orid.filter(v=>!low.includes(v)));
+  assert.deepEqual(filtered.snowDeck('orid'),[]); // absent station evidence
+  for(const verdict of ['pass','fail','marginal',null]){
+    const facts={floor_verdict:verdict};
+    assert.equal(filtered.snowMatches(facts),verdict==='pass');
+    assert.equal(plannerFixture('allow=floor').snowMatches(facts),verdict!=='fail');
+  }
   assert.equal(filtered.jump('ORID-001').snowrecon_id,'ORID-001');
   for(const sort of ['score','met']){
     assert.ok(plannerFixture('sort='+sort).snowDeck('orid').slice(-21).every(belowMcCallFloor));

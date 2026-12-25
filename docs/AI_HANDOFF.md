@@ -288,6 +288,59 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 
 ### 6b. SnowRecon winners (ski-terrain plots)
 
+**Run 13 regional snow lines.** Base floor is a display and checklist
+criterion. The McCall-last sort still uses the original Idaho V2 rule.
+The merger publishes a compact sidecar for all cards, including the legacy
+winners without mapped polygons and western rows loaded outside the listing
+shards. No scoring inputs change.
+
+* Assign the named decks to their regions, keeping the three OR/ID ranges
+  separate. For mixed Hokkaido cards use the closest Rankoshi, Furano or
+  north44 deck point within 60 km, otherwise leave the region unknown.
+  Include every eligible station within 60 km of any card in that group.
+  Distance and deck membership are proxies for range membership. There is
+  no ridgeline mask. Tohoku covers the full Honshu scan including Nagano.
+* US observations are SNOTEL daily SNWD. The December 2026 build used
+  [NOAA GHCN-Daily](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt)
+  USS stations because NRCS AWDB timed out. Use depths with blank QFLAG in mm,
+  converted to cm, for stations reporting in the season ending June 2026.
+  Average counts of days at or above 50 cm over each station's latest ten
+  complete July–June seasons. Years are ending years. Skip incomplete
+  seasons without filling gaps. The optional [AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/)
+  path reads the scan's cache/snotel first and converts inches to cm.
+* Match [JMA AMeDAS](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
+  snow stations by name and coordinates to [JMA normals](https://www.data.jma.go.jp/stats/etrn/).
+  Use the annual count under 最深積雪 ≧50cm and its published period, which
+  may be shorter than 1991–2020. Omit missing day counts. These normals and
+  recent US observations describe different periods.
+* Fit days against elevation by ordinary least squares. Require six stations,
+  positive slope and r² ≥ 0.4. McCall predicts D* = 113.239 days at
+  score.cfg["floor_m"]["ID"] = 1,700 m. Solve (D* − intercept) / slope.
+  Treat D* as fixed. Divide the fitted mean's standard error at that crossing
+  by the slope to get metres. This band excludes anchor uncertainty and
+  variation among individual plots. Iwate's crossing exceeds the highest
+  station, so it is an extrapolation. If McCall fails, show only the lowest
+  station with median seasonal maximum ≥100 cm (JMA normal maximum in Japan).
+* Compare unrounded V2 low or base_m with floor ± one SE. At or above the
+  upper bound passes, below the lower bound fails. Marginal and missing
+  results are unknown for filtering. No plot base is inferred from relief.
+  The current snapshot has no passes, so Required returns an empty deck.
+
+Rebuild with Python 3.9+ and curl. Raw downloads stay in
+`~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. Set
+`SNOWRECON_SCAN` to the western scan directory for the AWDB path or
+`SNOWLINE_SOURCE=ghcn` to reproduce this source selection.
+
+```bash
+python3 scripts/snowrecon_snowline.py
+python3 scripts/snowrecon_merge.py
+```
+
+Then recheck Honshu inclusion with `snowrecon_honshu.candidates()` before
+rebuilding the Honshu deck. A qualifying Tohoku floor overrides the planner
+parameter. Otherwise the existing JP model value (100 m offline) precedes
+the 800 m fallback. Repeat snowline and merge if the candidate set changes.
+
 **Run 10 Japan checks (25 December 2026).** Honshu’s separate generator
 owns the `HON-*` forest records. The Hokkaido/Iwate refresh preserves them.
 Honshu has no resort rows. Its planner uses the original base and ski-through
