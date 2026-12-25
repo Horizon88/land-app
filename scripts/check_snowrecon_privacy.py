@@ -138,6 +138,57 @@ def check_terrain(plots):
             require(not row["return_15_25_m"] or (pid, "return") in seen, pid)
 
 
+def check_japan(forest, resorts):
+    from datetime import date
+    anchors = {"niseko": ("relation", 14756845), "furano": ("way", 598421263),
+               "rusutsu": ("way", 1081650975), "yotei": ("node", 204683948)}
+    sources = resorts.get("_sources", {})
+    require(sources.keys() == anchors.keys(), "OSM anchors")
+    for key, (kind, ref) in anchors.items():
+        src = sources[key]
+        require(src == dict(type=kind, id=ref, date=date.fromisoformat(src["date"]).isoformat()), "OSM source")
+    honshu = {pid for pid in forest if re.fullmatch(r"HON-\d{3}", pid)}
+    require(forest.keys() - honshu == resorts.keys() - {"_sources"}, "Japan coverage")
+
+    def number(v):
+        return type(v) in (int, float) and math.isfinite(v)
+
+    a13 = set("hoan_pct kokuyu_pct kokuyu_touch kokuyu_above kokuyu_above_ha".split())
+    gate = set("doyu_pct doyu_touch doyu_src doyu_shift base_clear skithru skithru_ha skithru_edge_m".split())
+    for pid, f in forest.items():
+        require(ID.fullmatch(pid), "Japan plot ID")
+        require(a13 <= f.keys(), "A13 fields")
+        for k in a13:
+            require(type(f[k]) is (bool if k in ("kokuyu_touch", "kokuyu_above") else int), k)
+        if pid in honshu:
+            require(set(f) == a13 | {"base_clear", "skithru"}, "Honshu forest fields")
+            require((f["base_clear"] is False or f["base_clear"] == "unverified")
+                    and f["skithru"] == "unverified", "Honshu forest status")
+            continue
+        r = resorts[pid]
+        require(set(f) == (a13 if r is None else a13 | gate), "forest fields")
+        if r is None:
+            continue
+        require(f["doyu_src"] is None or re.fullmatch(r"199(?:12|13|16|18|19|21)00/2021", f["doyu_src"]), "district")
+        require(f["doyu_shift"] in (None, "helmert", "TKY2JGD"), "datum")
+        require(f["doyu_touch"] is None or type(f["doyu_touch"]) is bool, "touch")
+        for k in ("doyu_pct", "skithru_ha", "skithru_edge_m"):
+            require(f[k] is None or number(f[k]) and f[k] >= 0, k)
+        for k in ("base_clear", "skithru"):
+            require(f[k] == "unverified" or type(f[k]) is bool, k)
+            if f["doyu_src"] is None or f["doyu_pct"] is None:
+                require(f[k] == "unverified", "unverified forest")
+        require(set(r) == {"resort", "resort_km", "resort_drive_km", "view_targets", "view_clear_m", "dem"}, "resort fields")
+        require(r["resort"] in anchors.keys() - {"yotei"} and number(r["resort_km"]), "resort")
+        require(r["resort_drive_km"] is None or number(r["resort_drive_km"]), "drive")
+        require(r["dem"] in (None, ["DEM5A"], ["DEM10B"], ["DEM10B", "DEM5A"]), "DEM")
+        margins = r["view_clear_m"]
+        require(set(margins) in ({r["resort"]}, {r["resort"], "yotei"}), "targets")
+        require(all(v is None or number(v) for v in margins.values()), "margins")
+        views = r["view_targets"]
+        require(views is None or type(views) is list and set(views) <= margins.keys(), "views")
+
+
 def check_honshu(plots):
     ids = {pid for pid, deck in plots.items() if deck == "honshu"}
     data = DOCS.parent / "data"
@@ -145,6 +196,7 @@ def check_honshu(plots):
     forest = json.loads((data / "snowrecon_forest.json").read_bytes())
     roads = json.loads((data / "snowrecon_context.json").read_bytes())
     rows = [r for r in cards if r["deck"] == "honshu"]
+    require(ids == {pid for pid in forest if pid.startswith("HON-")}, "Honshu forest coverage")
     require(len(ids) == len(rows) and ids == {r["snowrecon_id"] for r in rows}, "Honshu cards")
     require({p.name for p in (DOCS / "snowrecon_lifts").iterdir()} ==
             {pid+".geojson" for pid in ids}, "Honshu lifts")
@@ -170,10 +222,6 @@ def check_honshu(plots):
         require(r["lat"] <= 41.4 and r["osm_ids"] and all(type(k) is int and k > 0 for k in r["osm_ids"])
                 and sorted(set(r["osm_ids"])) == r["osm_ids"] and used.isdisjoint(r["osm_ids"]), pid)
         used.update(r["osm_ids"])
-        gate = forest[pid]
-        require(set(gate) == {"hoan_pct", "kokuyu_pct", "kokuyu_touch", "kokuyu_above",
-                              "kokuyu_above_ha", "base_clear", "skithru"}, pid)
-        require(all(type(gate[k]) in (int, bool) for k in gate.keys() - {"base_clear", "skithru"}), pid)
         road = roads[pid]
         require(set(road) == {"osm_road_m", "osm_road_class", "road", "lot_pt", "road_pt"}
                 and road["osm_road_m"] == r["osm_road_m"] and
@@ -189,6 +237,8 @@ def check_honshu(plots):
 
 
 def main():
+    check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
+                  for name in ("forest", "resorts")))
     data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
     require(set(data) == {"rows", "matches"}, "v2")
     rows = data["rows"]

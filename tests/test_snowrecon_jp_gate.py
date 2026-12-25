@@ -1,0 +1,135 @@
+"""Offline geometry, GSI mesh controls, visibility and publication checks."""
+import json
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+import pytest
+from pyproj import Geod
+from shapely.geometry import Polygon, box
+
+from scripts.check_snowrecon_privacy import check_japan
+
+ROOT = Path(__file__).resolve().parents[1]
+with patch.object(sys, "path", [str(ROOT/"scripts"), *sys.path]):
+    from snowrecon_forest import datum_transform, gate
+    from snowrecon_resorts import anchor, clearance
+
+
+LOT = box(0, 0, 200, 200)
+EMPTY = Polygon()
+OUTSIDE = box(200, 0, 800, 200)
+
+
+def test_doyu_inside_and_near_boundary():
+    row = gate(LOT, EMPTY, EMPTY, box(50, 50, 150, 150))
+    assert row["base_clear"] is False and row["doyu_pct"] == 25
+    assert row["doyu_touch"]
+    row = gate(LOT, EMPTY, EMPTY, box(210, 0, 400, 200))
+    assert row["base_clear"] == row["skithru"] == "unverified"
+
+
+def test_private_only_outside():
+    row = gate(LOT, EMPTY, OUTSIDE, EMPTY)
+    assert row["base_clear"] is True and row["skithru"] is True
+    assert row["skithru_edge_m"] == 200 and row["skithru_ha"] == 10
+    assert gate(LOT, OUTSIDE, OUTSIDE, EMPTY)["skithru"] is False
+    assert gate(LOT, EMPTY, LOT, EMPTY)["base_clear"] is False
+
+
+def test_missing_doyu():
+    row = gate(LOT, LOT, OUTSIDE)
+    assert row["base_clear"] == row["skithru"] == "unverified"
+    assert row["doyu_pct"] is row["skithru_edge_m"] is None
+
+
+# GSI TKY2JGD.par v2.1.1 meshes 64414200, 64424200 and 64444200.
+@pytest.mark.parametrize("zone,x,y,lon,db,dl", [
+    (30171, 81523.272073, -110593.925753, 141.25, 8.81755, -13.22965),
+    (30172, 0, -111079.141930, 142.25, 8.93503, -13.53991),
+    (30173, 0, -111079.141930, 144.25, 9.17857, -14.17389),
+])
+def test_gsi_control(zone, x, y, lon, db, dl):
+    tr, method = datum_transform(zone)
+    error = Geod(ellps="WGS84").inv(*tr.transform(x, y), lon+dl/3600, 43+db/3600)[2]
+    assert error <= (2 if method == "TKY2JGD" else 15)
+
+
+def test_ridge():
+    start, target = (0, 0, 100), (0.01, 0, 100)
+    assert clearance(start, target, lambda x,y: 110 if .004 < x < .006 else 90) < 0
+    assert clearance(start, target, lambda x,y: 90) > 0
+    assert clearance(start, target, lambda x,y: None) is None
+
+
+def test_changed_anchor():
+    with pytest.raises(SystemExit) as error:
+        anchor([dict(type="way", id=598421263, tags={"landuse": "forest"})], "way", 598421263)
+    assert error.value.code
+
+
+@pytest.mark.parametrize("field,value", [("doyu_src", "1999900/2021"), ("林小班", 1),
+                                         ("owner", "text"), ("doyu_pct", "地番")])
+def test_private_fields(field, value):
+    forest, resorts = (json.loads((ROOT/f"data/snowrecon_{k}.json").read_bytes())
+                       for k in ("forest", "resorts"))
+    forest["RN-01"][field] = value
+    with pytest.raises(ValueError):
+        check_japan(forest, resorts)
+
+
+def test_yotei_search_uses_rim_and_excludes_distant_peak():
+    import numpy as np
+    from shapely.geometry import Point
+    import snowrecon_resorts as resorts
+
+    node = Point(0, 0)
+    geod = Geod(ellps="WGS84")
+
+    def synthetic_tile(z, x, y):
+        values = np.full((256, 256), 100.0)
+        for distance, height in [(400, 200), (1100, 300)]:
+            lon, lat, _ = geod.fwd(node.x, node.y, 45, distance)
+            tx, ty = resorts.tile_xy(lat, lon, z)
+            if (int(tx), int(ty)) == (x, y):
+                values[int(ty*256) % 256, int(tx*256) % 256] = height
+        return values
+
+    with patch.object(resorts, "tile", synthetic_tile):
+        lon, lat, height = resorts.yotei_peak(node, set())
+        assert height == 200
+        assert geod.inv(node.x, node.y, lon, lat)[2] == pytest.approx(400, abs=5)
+    with patch.object(resorts, "tile", return_value=None):
+        assert resorts.yotei_peak(node, set()) is None
+
+
+def test_honshu_uses_own_forest_status_without_resort():
+    from scripts.snowrecon_merge import add_japan_evidence
+
+    cards = json.loads((ROOT/"data/snowrecon_decks.json").read_bytes())["cards"]
+    rows = [r for r in cards if r["deck"] == "honshu"]
+    assert rows
+    original = [dict(r) for r in rows]
+    add_japan_evidence(rows)
+    for row, source in zip(rows, original):
+        assert row.pop("jp_bonus") == dict(base_clear=source["jp_base"],
+                                           skithru=source["jp_skithru"], resort_view=None)
+        assert row == source
+    rows[0]["jp_base"] = True
+    with pytest.raises(SystemExit, match="Honshu forest status mismatch"):
+        add_japan_evidence(rows)
+
+
+@pytest.mark.parametrize("field,value", [("doyu_pct", 0), ("owner", "text"),
+                                         ("hoan_pct", True), ("base_clear", True),
+                                         ("skithru", "private"), ("resort", None)])
+def test_honshu_rejects_extra_evidence_and_invalid_status(field, value):
+    forest, resorts = (json.loads((ROOT/f"data/snowrecon_{k}.json").read_bytes())
+                       for k in ("forest", "resorts"))
+    check_japan(forest, resorts)
+    if field == "resort":
+        resorts["HON-001"] = value
+    else:
+        forest["HON-001"][field] = value
+    with pytest.raises(ValueError):
+        check_japan(forest, resorts)

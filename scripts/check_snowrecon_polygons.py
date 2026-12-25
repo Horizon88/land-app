@@ -36,6 +36,23 @@ def check_bundle():
         if needed not in ids:
             return fail(f"missing plot {needed}")
 
+    if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        from snowrecon_japan import CACHE, fingerprint, inventory, japan_lots, municipalities
+        records = inventory(plots)
+        honshu = {ft["properties"]["id"] for ft in plots["features"]
+                  if ft["properties"]["deck"] == "honshu"}
+        for name, expected in (("forest", records.keys() | honshu),
+                               ("resorts", records.keys() | {"_sources"})):
+            rows = json.loads((Path(ROOT)/f"data/snowrecon_{name}.json").read_bytes())
+            if rows.keys() != expected:
+                return fail(f"{name} IDs differ from Japan outlines")
+        # Offline proof for this exact inventory. Changed rings require a fresh N03 overlay.
+        verified = "8f01294627f7d874ec187c0e9f14e366fc81c93b403e9686574d93665be9cba1"
+        if (CACHE/"n03.zip").exists() or fingerprint(records) != verified:
+            if not (CACHE/"n03.zip").exists():
+                return fail("changed Japan outlines require N03-20250101_01_GML.zip as A13_DIR/n03.zip")
+            municipalities(japan_lots())
+
     if (ASSETS / "snowrecon_terrain.geojson").exists():
         return fail("obsolete terrain monolith")
     terrain = []

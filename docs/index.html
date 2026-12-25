@@ -167,6 +167,8 @@
   .snow-planner summary{cursor:pointer;font-weight:700;padding:8px 0;color:#9fd4ff}
   .snow-planner .btn,.snow-planner select{min-height:36px;font-size:13px;padding:5px 9px}
   .snow-chips,.snow-checks{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  .snow-japan{margin:8px 0;padding:8px 10px;border-left:3px solid #80bfff;background:#17283d;color:#e4efff;font-size:14px;line-height:1.5}
+  .snow-japan small{display:block;margin-top:3px;color:#bacbe0}
   .snow-checks strong{width:100%}
   .snow-checks span{color:#b6c2d4;padding-right:6px}
   .snow-planner [data-mode="1"],.snow-checks [data-result="true"]{color:#7ce38b}
@@ -2555,12 +2557,31 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let snowTerrainRows={}, snowRoutes={}, snowReady;
   function snowFacts(r){
     const id=r.snowrecon_id||r.code;
-    const v={osm_road_m:r.osm_road_m,jp_base:r.jp_base,jp_skithru:r.jp_skithru,jp_view:r.jp_view,
+    const v={osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
+      jp_skithru:snowFlag(r.jp_bonus?.skithru),jp_view:snowFlag(r.jp_bonus?.resort_view),
       ...snowValues.get(id),...snowTerrainRows[id],...snowRoutes[id],cf:r.cf};
     if(r.deck==='honshu') Object.assign(v,{low:r.base_m,high:r.top_m,drop:r.top_m-r.base_m,lift:r.lift});
     v.cat_km=v.cat?.cat_route_km;
     v.lap_per_km=v.cat?.round_trip_m_per_km;
     return v;
+  }
+  function snowJapanEvidence(r){
+    if(r.cf!=='Japan' || r.deck==='honshu' || r.hoan_pct==null) return '';
+    const names={niseko:'Niseko',furano:'Furano',rusutsu:'Rusutsu',yotei:'Yōtei'};
+    const parts=[`国有 ${r.kokuyu_pct}% · 保安 ${r.hoan_pct}%`];
+    if(r.base_clear!=null){
+      parts.unshift('Base clear '+snowSymbol(snowFlag(r.base_clear)));
+      parts.push(r.base_clear==='unverified'?'道有林 unverified':`道有 ${r.doyu_pct}%`);
+      if(r.skithru_edge_m!=null) parts.push(`Ski-through ${snowSymbol(snowFlag(r.skithru))} ${Math.round(r.skithru_edge_m)} m private 保安林`);
+    }
+    if(r.resort){
+      parts.push(`${names[r.resort]} ${r.resort_km.toFixed(1)} km`);
+      parts.push(r.view_targets?.length?'views '+r.view_targets.map(k=>names[k]).join(' + '):
+        r.view_targets==null?'view unverified':'view blocked');
+    }
+    const legacy=r.desc?.includes('道有林')?
+      '<small>Legacy 道有林 % comes from the PR #31 deck snapshot (snowrecon_decks.json). It does not verify clearance.</small>':'';
+    return `<div class="snow-japan">${escHtml(parts.join(' · '))}${legacy}</div>`;
   }
   function snowChecks(v){
     const results=SNOW_CHECKS.map(([,label,check])=>[label,check(v)]);
@@ -5800,6 +5821,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div class="snow-body">
         ${snowPlanner(deck,r)}
         ${snowMetrics(r)}
+        ${snowJapanEvidence(r)}
         <div id="snowTerrain">terrain unverified</div>
         ${slides?slidesPane:mapPane}
         <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>

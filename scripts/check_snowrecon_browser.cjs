@@ -285,7 +285,11 @@ async function check() {
       await page.locator('[data-map="0"]').click();
       await page.waitForFunction(id=>window.testMap._snowRow.snowrecon_id===id,first);
       if(hash==='snowrecon-honshu'){
-        assert.equal(await page.evaluate(()=>window.testMap._snowRow.top_m),2036);
+        const hon=await page.evaluate(()=>window.testMap._snowRow);
+        assert.equal(hon.top_m,2036);
+        assert.deepEqual(hon.jp_bonus,{base_clear:hon.jp_base,skithru:hon.jp_skithru,resort_view:null});
+        assert.equal(await page.locator('.snow-japan').count(),0);
+        assert.match(await page.locator('.snow-metrics').first().innerText(),/Prefectural forest unverified/);
         assert.equal(geo.has('/snowrecon_lifts/'+first+'.geojson'),false);
         await page.locator('#snowLifts').click();
         const lift=page.locator('#snowMap path[stroke="#ffffff"][stroke-dasharray="6 5"]');
@@ -315,6 +319,29 @@ async function check() {
         return false;
       }),null,{polling:400});
       console.log('Verified 375px filters, compare and map',hash);
+    }
+    // The bare #snowrecon route restores the previous tab, here Honshu.
+    await page.evaluate(()=>localStorage.setItem('snowrecon_tab_v1','japan'));
+    for(const hash of ['snowrecon','snowrecon-rankoshi','snowrecon-furano','snowrecon-north44','snowrecon-multiparcel']){
+      await page.goto('https://land.test/index.html?gate='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
+        const d=c.getContext('2d').getImageData(0,0,256,256).data;
+        for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
+        return false;
+      }),null,{polling:400});
+      assert.match(await page.locator('.snow-japan').innerText(), /国有 .*保安/);
+      console.log('Verified Japan evidence, outlines and steepness',hash);
+    }
+    for(const [id,tab,visible] of [['RN-04','rankoshi',true],['RN-13','rankoshi',false],
+                                    ['RN-19','rankoshi',false],['MP-04','multiparcel',true]]){
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+tab+'?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      const evidence=await page.locator('.snow-japan').innerText();
+      assert.equal(evidence.includes('Yōtei'),visible,id);
+      assert.match(evidence,/道有林 unverified/);
+      assert.match(evidence,/Legacy 道有林 %.*PR #31/);
+      console.log('Verified Yōtei and legacy evidence',id);
     }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }

@@ -308,6 +308,37 @@ def load_decks(published_ids):
     return rows
 
 
+def add_japan_evidence(rows):
+    path = os.path.join(ROOT, "data", "snowrecon_resorts.json")
+    resorts = json.load(open(path)) if os.path.isfile(path) else {}
+    if resorts:
+        if __package__:
+            from .check_snowrecon_privacy import check_japan
+        else:
+            from check_snowrecon_privacy import check_japan
+        check_japan(FOREST, resorts)
+    for row in rows:
+        if row["cf"] != "Japan":
+            continue
+        pid = row["snowrecon_id"]
+        forest = FOREST.get(pid) or {}
+        if row.get("deck") == "honshu":
+            if (not pid.startswith("HON-") or row["jp_base"] != forest.get("base_clear")
+                    or row["jp_skithru"] != forest.get("skithru")):
+                sys.exit(f"Honshu forest status mismatch for {pid}")
+            row["jp_bonus"] = dict(base_clear=forest["base_clear"],
+                                   skithru=forest["skithru"], resort_view=None)
+            continue
+        resort = resorts.get(pid) or {}
+        row.update(forest)
+        row.update(resort)
+        view = None
+        if resort.get("view_targets") is not None:
+            view = resort["resort_km"] <= 25 and bool(resort["view_targets"])
+        row["jp_bonus"] = dict(base_clear=forest.get("base_clear"),
+                               skithru=forest.get("skithru"), resort_view=view)
+
+
 def main():
     doc = json.load(open(SNAPSHOT, encoding="utf-8"))
     rows = winners(doc)
@@ -352,6 +383,10 @@ def main():
         rows.extend(decks)
         preserved = []
 
+    # Compare source fields separately from display-only evidence so a new
+    # forest or sight-line result never invalidates daily ranks and history.
+    source_keys = {r["snowrecon_id"]: set(r) for r in rows}
+    add_japan_evidence(rows)
     kept = [(raw, obj) for raw, obj in objs if not is_snow(obj)]
     removed = len(objs) - len(kept)
     # Keep the daily pipeline's ordering and enrichment when source data
@@ -367,8 +402,13 @@ def main():
         row = pending.pop(obj.get("snowrecon_id"), None)
         if row is None:
             continue
-        source = {k: v for k, v in obj.items() if k not in enrichment or k in row}
-        parts.append(raw if source == row else json.dumps(row, ensure_ascii=False, separators=(",", ":")))
+        evidence = row.keys() - source_keys[row["snowrecon_id"]]
+        source = {k: v for k, v in obj.items() if k not in evidence and (k not in enrichment or k in row)}
+        if source == {k: v for k, v in row.items() if k not in evidence}:
+            record = {**obj, **row}
+            parts.append(raw if record == obj else shards.row_line(record))
+        else:
+            parts.append(shards.row_line(row))
     parts.extend(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in pending.values())
     written = rows
     new = "[" + ",".join(parts) + "]"
