@@ -10,6 +10,7 @@ from pmtiles.reader import Reader
 from shapely.geometry import Point, mapping, shape
 from shapely.ops import unary_union
 
+from snowrecon_inputs import stamped
 from snowrecon_outlines import MT_QUERY, PMTILES, mvt_shape, xyz
 from snowrecon_polygons import listings
 
@@ -94,4 +95,4 @@ if __name__ == "__main__":
     rows = listings()
     with ThreadPoolExecutor(5) as pool:
         results = dict(zip(UNITS, pool.map(lambda pid: lookup(pid, rows[pid]), UNITS)))
-    OUTPUT.write_text(json.dumps(results, separators=(",", ":")) + "\n")
+    OUTPUT.write_text(json.dumps(stamped(OUTPUT.as_posix(), results), separators=(",", ":")) + "\n")

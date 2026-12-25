@@ -6,8 +6,10 @@ from pathlib import Path
 import re
 
 if __package__:
+    from .snowrecon_inputs import payload
     from .snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 else:
+    from snowrecon_inputs import payload
     from snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -74,6 +76,7 @@ def check_routes(rows, plots):
 
 
 def check_public(data):
+    data = payload("data/snowrecon_publicland.json", data)
     require(set(data) == {"version", "sha256", "plots"} and data["version"] == "4.0", "PAD-US")
     require(set(data["sha256"]) <= {"OR", "ID", "NV"} and all(
         re.fullmatch("[a-f0-9]{64}", v) for v in data["sha256"].values()), "PAD-US hashes")
@@ -107,12 +110,19 @@ def check_inventory(rows):
 
 def check_terrain(plots):
     raw = (DOCS / "snowrecon_terrain.json").read_bytes()
-    rows = json.loads(raw)
+    rows = payload("docs/snowrecon_terrain.json", json.loads(raw))
     files = terrain_files(DOCS, plots)
     for row in rows.values():
         if row is not None:
             del row["has_lines"]
-    require(encode(rows) == (DOCS.parent / "data/snowrecon_terrain.json").read_bytes(), "terrain snapshot")
+    raw_source = (DOCS.parent / "data/snowrecon_terrain.json").read_bytes()
+    source = json.loads(raw_source)
+    payload("data/snowrecon_terrain.json", source)
+    if "_inputs" in source:
+        rows_with_inputs = {"_inputs": source["_inputs"], **rows}
+    else:
+        rows_with_inputs = rows
+    require(encode(rows_with_inputs) == raw_source, "terrain snapshot")
     require(rows.keys() == plots.keys(), "terrain coverage")
     bands = {"pct_15_25", "pct_25_35", "pct_35p"}
     lengths = {"steep_max_run_m", "return_15_25_m", "relief_m"}
@@ -139,6 +149,8 @@ def check_terrain(plots):
 
 
 def check_japan(forest, resorts):
+    forest = payload("data/snowrecon_forest.json", forest)
+    resorts = payload("data/snowrecon_resorts.json", resorts)
     from datetime import date
     anchors = {"niseko": ("relation", 14756845), "furano": ("way", 598421263),
                "rusutsu": ("way", 1081650975), "yotei": ("node", 204683948)}
@@ -192,9 +204,10 @@ def check_japan(forest, resorts):
 def check_honshu(plots):
     ids = {pid for pid, deck in plots.items() if deck == "honshu"}
     data = DOCS.parent / "data"
-    cards = json.loads((data / "snowrecon_decks.json").read_bytes())["cards"]
+    cards = payload("data/snowrecon_decks.json", json.loads((data / "snowrecon_decks.json").read_bytes()))["cards"]
     forest = json.loads((data / "snowrecon_forest.json").read_bytes())
     roads = json.loads((data / "snowrecon_context.json").read_bytes())
+    payload("data/snowrecon_context.json", roads)
     rows = [r for r in cards if r["deck"] == "honshu"]
     require(ids == {pid for pid in forest if pid.startswith("HON-")}, "Honshu forest coverage")
     require(len(ids) == len(rows) and ids == {r["snowrecon_id"] for r in rows}, "Honshu cards")
@@ -240,6 +253,7 @@ def main():
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
                   for name in ("forest", "resorts")))
     data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
+    data = payload("docs/snowrecon_v2.json", data)
     require(set(data) == {"rows", "matches"}, "v2")
     rows = data["rows"]
     check_inventory(rows)
@@ -266,7 +280,7 @@ def main():
             require(v[k] is None or isinstance(v[k], (float, int)) and math.isfinite(v[k]), k)
 
     legacy = json.loads((DOCS.parent / "data/snowrecon_legacy.json").read_bytes())
-    for pid, record in legacy.items():
+    for pid, record in payload("data/snowrecon_legacy.json", legacy).items():
         require(ID.fullmatch(pid) and type(record["count"]) is int and record["count"] >= 0, "lookup")
         if record["count"] == 1:
             g = record["geometry"]

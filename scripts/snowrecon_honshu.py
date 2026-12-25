@@ -12,6 +12,7 @@ from shapely.geometry import LineString, Polygon, mapping, shape
 
 import snowrecon_context as context
 import snowrecon_terrain as terrain
+from snowrecon_inputs import payload, stamped
 from snowrecon_shard import encode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -335,7 +336,7 @@ def build():
         road_extract(sites)
     plots = json.loads((DOCS / "snowrecon_plots.geojson").read_bytes())
     plots["features"] = [f for f in plots["features"] if f["properties"]["deck"] != "honshu"]
-    metrics = json.loads((DATA / "snowrecon_terrain.json").read_bytes())
+    metrics = payload("data/snowrecon_terrain.json", json.loads((DATA / "snowrecon_terrain.json").read_bytes()))
     features = [f for path in terrain_files(DOCS, metrics) if not path.stem.startswith("HON-")
                 for f in read_terrain(path)["features"]]
     routes = read_routes(DOCS)
@@ -362,13 +363,15 @@ def build():
         print(pid, site["osm_ids"], complete, forests[pid]["base_clear"], flush=True)
     for rank, row in enumerate(sorted(cards, key=lambda r: (-r["top_m"], r["morioka_km"])), 1):
         decks["cards"].append(dict(row, deck_rank=rank))
-    write_terrain(DOCS, metrics, features)
-    write_routes(DOCS, routes)
-    (DATA / "snowrecon_terrain.json").write_bytes(encode(metrics))
     (DOCS / "snowrecon_plots.geojson").write_bytes(encode(plots).rstrip())
-    for name, value in (("decks", decks), ("context", roads), ("forest", forests)):
+    for name, value in (("context", roads), ("forest", forests), ("decks", decks)):
+        value = stamped(f"data/snowrecon_{name}.json", value)
         (DATA / f"snowrecon_{name}.json").write_text(
             json.dumps(value, ensure_ascii=False, indent=None if name == "context" else 1) + "\n")
+
+    (DATA / "snowrecon_terrain.json").write_bytes(encode(stamped("data/snowrecon_terrain.json", metrics)))
+    write_terrain(DOCS, metrics, features)
+    write_routes(DOCS, routes)
 
 
 if __name__ == "__main__":

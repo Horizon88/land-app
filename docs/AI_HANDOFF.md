@@ -458,6 +458,31 @@ ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
 
+### SnowRecon CI
+
+`snowrecon-checks` runs on relevant PRs and pushes to main, including edits to
+`docs/index.html`. Python 3.11 runs the offline SnowRecon tests, privacy, polygon
+and freshness checks. Node 20 runs the map and shard UI tests. The Chrome check
+uses checkout fixtures and live tiles. It becomes blocking on 2027-01-01 UTC
+after the first week. The workflow has read-only access and needs no secrets.
+
+Run `python scripts/check_snowrecon_fresh.py` to identify stale products.
+Follow the printed rebuild commands upstream first, then check again. The
+`_inputs` hashes cover committed files only. Overlay summaries represent their
+shard families, with coverage checked by the privacy and polygon checks.
+Register a new product, its inputs and rebuild command in `PRODUCTS` in
+`scripts/snowrecon_inputs.py`. Call `stamped` in its writer and `payload` before
+iterating IDs. Missing stamps warn during migration. Invalid or stale hashes
+fail. Rebuild from source instead of editing hashes by hand.
+
+Daily refresh saves SnowRecon listings in `$RUNNER_TEMP` before merging.
+It checks IDs, explicit deck retirements, required fields and privacy after
+the merge and again before committing. A failed merge or check restores the
+saved rows through the shard writer and logs a warning. Other refreshes stay
+intact. A failed save or restore stops publication. Keep the merge, guard and
+their local dependencies standard-library only. The isolated merge test
+disables site packages and exercises a forbidden import in a temporary copy.
+
 ### SnowRecon Honshu
 
 Open `#snowrecon-honshu`. The December 25 inventory contains 36 sites, including

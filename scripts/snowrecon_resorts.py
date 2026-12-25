@@ -20,6 +20,7 @@ from shapely.ops import nearest_points, polygonize, unary_union
 from snowrecon_context import drive
 from snowrecon_dem import GSI, decode_gsi, fetch, tile_xy
 from snowrecon_forest import A13_DIR, ROOT, to_m
+from snowrecon_inputs import stamped
 from snowrecon_japan import japan_lots
 
 ROUTER = Lock()
@@ -212,7 +213,7 @@ def main():
         for pid, result in pool.map(compute, japan_lots().items()):
             out[pid] = result
             print(pid, result, flush=True)
-    (Path(ROOT)/"data/snowrecon_resorts.json").write_text(json.dumps(out, indent=1)+"\n")
+    (Path(ROOT)/"data/snowrecon_resorts.json").write_text(json.dumps(stamped("data/snowrecon_resorts.json", out), indent=1)+"\n")
 
 
 if __name__ == "__main__":
