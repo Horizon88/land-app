@@ -8,6 +8,7 @@ PLOTS = "docs/snowrecon_plots.geojson"
 WINNERS = "data/snowrecon_winners.json"
 OUTLINES = "data/snowrecon_outlines.geojson"
 CONTEXT = "data/snowrecon_context.json"
+DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
 FOREST = "data/snowrecon_forest.json"
 TERRAIN = "data/snowrecon_terrain.json"
 PUBLIC = "data/snowrecon_publicland.json"
@@ -16,7 +17,7 @@ PUBLIC = "data/snowrecon_publicland.json"
 PRODUCTS = {
     "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
     CONTEXT: ((WINNERS, OUTLINES), "context.py"),
-    FOREST: ((WINNERS, OUTLINES, PLOTS), "forest.py"),
+    FOREST: ((WINNERS, OUTLINES, PLOTS, DOYU_TABLE), "forest.py"),
     "data/snowrecon_resorts.json": ((WINNERS, OUTLINES, PLOTS), "resorts.py"),
     "data/snowrecon_decks.json": ((FOREST, CONTEXT, PLOTS), "honshu.py"),
     TERRAIN: ((PLOTS,), "terrain.py"),

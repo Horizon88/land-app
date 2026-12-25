@@ -69,7 +69,8 @@ def test_changed_anchor():
 
 
 @pytest.mark.parametrize("field,value", [("doyu_src", "1999900/2021"), ("林小班", 1),
-                                         ("owner", "text"), ("doyu_pct", "地番")])
+                                         ("owner", "text"), ("doyu_pct", "地番"),
+                                         ("doyu_muni", "arbitrary"), ("doyu_basis", "arbitrary")])
 def test_private_fields(field, value):
     forest, resorts = (json.loads((ROOT/f"data/snowrecon_{k}.json").read_bytes())
                        for k in ("forest", "resorts"))
@@ -133,3 +134,49 @@ def test_honshu_rejects_extra_evidence_and_invalid_status(field, value):
         forest["HON-001"][field] = value
     with pytest.raises(ValueError):
         check_japan(forest, resorts)
+
+
+def test_municipality_screen():
+    from snowrecon_japan import contained_town
+    from snowrecon_forest import screened_gate
+    town = ("後志", "留寿都村")
+    boundary = box(-100, -100, 300, 300)
+    assert contained_town(LOT, [(town, boundary)]) == town
+    row = screened_gate(LOT, EMPTY, OUTSIDE, town)
+    assert row["base_clear"] is True and row["skithru"] is True
+    assert row["doyu_basis"] == "municipality-absent" and row["doyu_pct"] == 0
+    assert screened_gate(LOT, EMPTY, LOT, town)["base_clear"] is False
+    assert screened_gate(LOT, LOT, EMPTY, town)["base_clear"] is False
+    for edge in (100, 249, 250):
+        crossing = contained_town(LOT, [(town, box(-100, -100, edge, 300)),
+                                        (("後志", "共和町"), box(edge, -100, 400, 300))])
+        assert crossing is None
+        assert screened_gate(LOT, EMPTY, EMPTY, crossing)["base_clear"] == "unverified"
+    assert contained_town(LOT, []) is None
+
+
+def test_polygon_precedence_and_code_table_conflict():
+    from snowrecon_forest import screened_gate
+    for town in (("後志", "ニセコ町"), ("胆振", "苫小牧市"), ("石狩", "千歳市")):
+        assert screened_gate(LOT, EMPTY, EMPTY, town)["base_clear"] == "unverified"
+        row = screened_gate(LOT, EMPTY, EMPTY, town, box(50, 50, 150, 150), "1991200/2021", "helmert")
+        assert row["doyu_basis"] == "polygon" and row["base_clear"] is False
+    with pytest.raises(ValueError, match="contradicts"):
+        screened_gate(LOT, EMPTY, EMPTY, ("後志", "留寿都村"), LOT)
+
+
+def test_table_one():
+    from collections import Counter
+    import hashlib
+    import re
+    from snowrecon_japan import CACHE, TABLE
+    rows = Counter((m["name"], m["code"]) for d in TABLE["districts"].values()
+                   for m in d["municipalities"])
+    assert len(rows) == sum(rows.values()) == 76
+    pdf = CACHE/"codes.pdf"
+    if not pdf.exists():
+        pytest.skip("cache 森林資源コード表 as A13_DIR/codes.pdf for source check")
+    import pypdf
+    assert hashlib.sha256(pdf.read_bytes()).hexdigest() == TABLE["sha256"]
+    page = pypdf.PdfReader(pdf).pages[0].extract_text().split("１　管理区")[1]
+    assert rows == Counter(re.findall(r"([^ ()\n]+[市町村])\)? \(?(\d\d)", page))

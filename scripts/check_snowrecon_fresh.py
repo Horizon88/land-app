@@ -3,9 +3,9 @@ import json
 import sys
 
 if __package__:
-    from .snowrecon_inputs import PRODUCTS, ROOT, payload, stamp
+    from .snowrecon_inputs import DOYU_TABLE, PRODUCTS, ROOT, WINNERS, payload, stamp
 else:
-    from snowrecon_inputs import PRODUCTS, ROOT, payload, stamp
+    from snowrecon_inputs import DOYU_TABLE, PRODUCTS, ROOT, WINNERS, payload, stamp
 
 
 def check(root=ROOT):
@@ -13,7 +13,7 @@ def check(root=ROOT):
     for folder in ("data", "docs"):
         for path in sorted((root / folder).glob("snowrecon_*.json")):
             product = path.relative_to(root).as_posix()
-            if product not in PRODUCTS and product != "data/snowrecon_winners.json":
+            if product not in PRODUCTS and product not in (WINNERS, DOYU_TABLE):
                 if "_inputs" in json.loads(path.read_bytes()):
                     print(f"::error::Register {product} and its rebuild command in snowrecon_inputs.py")
                     failures += 1

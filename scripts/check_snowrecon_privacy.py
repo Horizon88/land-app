@@ -166,7 +166,16 @@ def check_japan(forest, resorts):
         return type(v) in (int, float) and math.isfinite(v)
 
     a13 = set("hoan_pct kokuyu_pct kokuyu_touch kokuyu_above kokuyu_above_ha".split())
-    gate = set("doyu_pct doyu_touch doyu_src doyu_shift base_clear skithru skithru_ha skithru_edge_m".split())
+    # Exact public N03 names for this inventory, never arbitrary address text.
+    towns = (
+        "むかわ町 ニセコ町 上富良野町 上砂川町 下川町 中富良野町 京極町 仁木町 伊達市 "
+        "倶知安町 共和町 南富良野町 名寄市 喜茂別町 増毛町 士別市 壮瞥町 夕張市 "
+        "奈井江町 富良野市 寿都町 岩見沢市 島牧村 幌加内町 斜里町 新ひだか町 新得町 "
+        "札幌市 枝幸町 栗山町 様似町 歌志内市 沼田町 洞爺湖町 浜頓別町 浦河町 "
+        "深川市 清水町 滝上町 滝川市 留寿都村 真狩村 石狩市 積丹町 紋別市 "
+        "美唄市 美瑛町 芦別市 蘭越町 豊浦町 赤平市 黒松内町 "
+    ).split()
+    gate = set("doyu_basis doyu_muni doyu_pct doyu_touch doyu_src doyu_shift base_clear skithru skithru_ha skithru_edge_m".split())
     for pid, f in forest.items():
         require(ID.fullmatch(pid), "Japan plot ID")
         require(a13 <= f.keys(), "A13 fields")
@@ -181,7 +190,17 @@ def check_japan(forest, resorts):
         require(set(f) == (a13 if r is None else a13 | gate), "forest fields")
         if r is None:
             continue
-        require(f["doyu_src"] is None or re.fullmatch(r"199(?:12|13|16|18|19|21)00/2021", f["doyu_src"]), "district")
+        label, src = f["doyu_muni"], f["doyu_src"]
+        require(label is None or isinstance(label, str) and
+                all(name in towns for name in label.split(" / ")), "municipality")
+        if f["doyu_basis"] == "municipality-absent":
+            require(label in towns and src == "code-table:ad163632" and f["doyu_shift"] is None
+                    and f["doyu_pct"] == 0 and f["doyu_touch"] is False, "municipal absence")
+        elif f["doyu_basis"] == "polygon":
+            require(isinstance(src, str) and re.fullmatch(r"199(?:12|13|16|18|19|21)00/2021", src), "district")
+        else:
+            require(f["doyu_basis"] == "unverified" and src is None and f["doyu_pct"] is None
+                    and f["doyu_touch"] is None and f["doyu_shift"] is None, "unknown coverage")
         require(f["doyu_shift"] in (None, "helmert", "TKY2JGD"), "datum")
         require(f["doyu_touch"] is None or type(f["doyu_touch"]) is bool, "touch")
         for k in ("doyu_pct", "skithru_ha", "skithru_edge_m"):
