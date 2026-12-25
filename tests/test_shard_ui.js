@@ -344,7 +344,14 @@ test('capacity compares model days with the mean storm interval and preserves un
     [{capacity_days:5,refill:4},null,/Terrain capacity 5 days<\/div>/]
   ]){
     values.set(plot.snowrecon_id,v);
-    assert.match(render(plot),label);
+    const card=render(plot);
+    assert.match(card,label);
+    assert.equal(card.includes('snow-assumptions'),v.capacity!=null||v.capacity_days!=null);
+    if(card.includes('snow-assumptions')){
+      for(const text of ['12 riders','6 laps per rider per day','8 m track width','50% usable terrain']){
+        assert.ok(card.includes(text),text);
+      }
+    }
     assert.equal(api.snowChecks(v).results.at(-1)[1],symbol);
   }
 });
