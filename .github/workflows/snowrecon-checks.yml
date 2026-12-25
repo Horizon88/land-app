@@ -1,0 +1,84 @@
+name: snowrecon-checks
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/snowrecon_*'
+      - 'scripts/check_snowrecon_*'
+      - 'scripts/shards.py'
+      - 'docs/snowrecon*/**'
+      - 'docs/snowrecon_*'
+      - 'data/snowrecon_*'
+      - 'docs/index.html'
+      - 'tests/test_snowrecon_*'
+      - 'tests/test_shard_ui.js'
+      - 'requirements.txt'
+      - '.github/workflows/snowrecon-checks.yml'
+      - '.github/workflows/daily-refresh.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/snowrecon_*'
+      - 'scripts/check_snowrecon_*'
+      - 'scripts/shards.py'
+      - 'docs/snowrecon*/**'
+      - 'docs/snowrecon_*'
+      - 'data/snowrecon_*'
+      - 'docs/index.html'
+      - 'tests/test_snowrecon_*'
+      - 'tests/test_shard_ui.js'
+      - 'requirements.txt'
+      - '.github/workflows/snowrecon-checks.yml'
+      - '.github/workflows/daily-refresh.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  py:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest tests/test_snowrecon_*.py
+      - run: python scripts/check_snowrecon_privacy.py
+      - run: python scripts/check_snowrecon_polygons.py
+      - run: python scripts/check_snowrecon_fresh.py
+
+  node:
+    runs-on: ubuntu-latest
+    outputs:
+      rollout: ${{ steps.window.outputs.rollout }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tests/test_snowrecon_map.js
+      - run: node tests/test_shard_ui.js
+      - id: window
+        run: |
+          if [[ $(date -u +%F) < 2027-01-01 ]]; then echo 'rollout=true' >> "$GITHUB_OUTPUT"; fi
+
+  browser:
+    needs: node
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ needs.node.outputs.rollout == 'true' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --prefix "$RUNNER_TEMP" --no-save playwright@1.56.1
+      - run: npx playwright@1.56.1 install --with-deps chrome
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs
