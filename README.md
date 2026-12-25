@@ -7,6 +7,9 @@ the legally broken, and surfaces the few worth a look.
 **Open it:** https://raw.githack.com/Horizon88/land-app/main/docs/index.html
 
 GitHub Pages (`https://horizon88.github.io/land-app/`) is not enabled for this repo.
+Raw GitHub file URLs also cannot run the app: `raw.githubusercontent.com` serves
+`index.html` as `text/plain` with a sandbox CSP, so the browser will not execute it
+as a page.
 Plot Swipe on the SnowRecon deck: add `#snowrecon` to that URL. Japan is the
 default tab; Montana, Elsewhere, and Clearable are tabs on that screen, and
 the last tab is remembered. `#snowrecon-us` opens Montana. `#snowrecon-clear`
@@ -21,6 +24,11 @@ skips the CDN cache. Add `?plot=RN-17` to jump to one card.
 
 It's a single static page (`docs/index.html`): no build step, no server. Everything it
 shows comes from JSON files in `docs/`, refreshed by the Python scripts in `scripts/`.
+
+Grok Build hosts the same `docs/` folder. After a `main` merge, run
+`python3 scripts/prepare_grok_assets.py` and republish `docs/` so listing photos
+go out through the app assets folder. Hash routes such as `#snowrecon` stay on
+the site root.
 
 ## Using it
 
