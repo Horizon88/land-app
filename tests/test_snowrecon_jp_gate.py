@@ -37,8 +37,36 @@ def test_private_only_outside():
     assert gate(LOT, EMPTY, LOT, EMPTY)["base_clear"] is False
 
 
-def test_missing_doyu():
+def test_unknown_doyu_protection():
+    row = gate(LOT, EMPTY, LOT)
+    assert row["base_clear"] is False and row["block_basis"] == "hoan"
+    assert row["skithru"] == "unverified"
+
+
+def test_unknown_doyu_national():
     row = gate(LOT, LOT, OUTSIDE)
+    assert row["base_clear"] is False and row["block_basis"] == "kokuyu"
+    assert row["skithru"] == "unverified"
+
+
+def test_protection_inside_datum_tolerance():
+    row = gate(LOT, EMPTY, LOT, box(210, 0, 400, 200))
+    assert row["base_clear"] is False and row["block_basis"] == "hoan"
+    assert row["skithru"] == "unverified" and row["doyu_touch"]
+
+
+def test_frozen_card_precision_and_combined_basis():
+    a13 = dict(kokuyu_pct=4, hoan_pct=5)
+    assert gate(LOT, EMPTY, EMPTY, a13=a13)["block_basis"] == "kokuyu+hoan"
+    sliver = box(199.99, 0, 210, 200)
+    rounded = dict(kokuyu_pct=0, hoan_pct=0)
+    assert gate(LOT, EMPTY, sliver, a13=rounded)["base_clear"] == "unverified"
+    assert gate(LOT, EMPTY, sliver, EMPTY, a13=rounded)["block_basis"] == "hoan"
+
+
+def test_unknown_doyu_no_overlap():
+    row = gate(LOT, EMPTY, OUTSIDE)
+    assert "block_basis" not in row
     assert row["base_clear"] == row["skithru"] == "unverified"
     assert row["doyu_pct"] is row["skithru_edge_m"] is None
 

@@ -226,7 +226,12 @@ def check_japan(forest, resorts):
                     and f["skithru"] == "unverified", "Honshu forest status")
             continue
         r = resorts[pid]
-        require(set(f) == (a13 if r is None else a13 | gate), "forest fields")
+        blocked = f.get("base_clear") is False
+        fields = a13 if r is None else a13 | gate
+        if blocked:
+            require(f.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan"), "forest block basis")
+            fields = fields | {"block_basis"}
+        require(set(f) == fields, "forest fields")
         if r is None:
             continue
         label, src = f["doyu_muni"], f["doyu_src"]
@@ -247,7 +252,7 @@ def check_japan(forest, resorts):
         for k in ("base_clear", "skithru"):
             require(f[k] == "unverified" or type(f[k]) is bool, k)
             if f["doyu_src"] is None or f["doyu_pct"] is None:
-                require(f[k] == "unverified", "unverified forest")
+                require(f[k] == "unverified" or (k == "base_clear" and blocked), "unverified forest")
         require(set(r) == {"resort", "resort_km", "resort_drive_km", "view_targets", "view_clear_m", "dem"}, "resort fields")
         require(r["resort"] in anchors.keys() - {"yotei"} and number(r["resort_km"]), "resort")
         require(r["resort_drive_km"] is None or number(r["resort_drive_km"]), "drive")

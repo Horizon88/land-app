@@ -445,6 +445,7 @@ than 50 m inside one unlisted municipality gets 道有林 0% with
 `doyu_basis=municipality-absent`. The local projection is azimuthal
 equidistant. Listed, ambiguous and unknown locations remain unverified
 without polygons. Names separated by / identify nearby municipalities.
+Known 国有林 or 保安林 overlap blocks base clearance regardless of 道有林 status. Ski-through still needs 道有林 evidence.
 The 50 m test certifies the lot only. Ski-through uses the existing
 500 m A13 calculation assuming empty 道有林, so recheck off-lot area
 near boundaries. Rounded 0% A13 values can hide small overlaps.

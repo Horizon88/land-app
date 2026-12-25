@@ -353,9 +353,16 @@ async function check() {
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
         return false;
       }),null,{polling:400});
-      assert.match(await page.locator('.snow-japan').innerText(), /国有 .*保安/);
+      assert.match(await page.locator('.snow-japan').innerText(), /国有 .*保安|Base clear ✗ .*道有林 not needed/);
       await page.locator('.snow-floor').waitFor();
       console.log('Verified Japan evidence, snow line, outlines and steepness',hash);
+    }
+    for(const [id,pct] of [['E01-04',23],['W1-05',4],['HR1-08',3]]){
+      await page.goto(`https://land.test/index.html?plot=${id}#snowrecon-japan?sort=rank`,{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      assert.ok((await page.locator('.snow-japan').innerText()).includes(`Base clear ✗ (保安 ${pct}%) · 道有林 not needed`));
+      assert.match(await page.locator('.snow-checks').innerText(),/✗ Base clear/);
+      console.log('Verified forest block and checklist',id);
     }
     for(const [id,tab,visible] of [['RN-04','rankoshi',true],['RN-13','rankoshi',false],
                                     ['RN-19','rankoshi',false],['MP-04','multiparcel',true]]){

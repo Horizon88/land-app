@@ -1,7 +1,7 @@
 {
  "_inputs": {
   "data/snowrecon_screen_pool.json": "9f321becad6a62fbf8f14a92cd9be8471d767f92beece72423228e76ced3479a",
-  "data/snowrecon_snowline.json": "fd280354a95353c1d924d5728ab4218110324fe4b39d03442a4919dae2e3a339"
+  "data/snowrecon_snowline.json": "213f69e568c74c29aee0e4e208978f7fa218263dfa31c300fc733e77ae5cbe99"
  },
  "PF-214": {
   "score": 67.7,
@@ -91,7 +91,7 @@
  },
  "HRB-015": {
   "score": 65.4,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 158.98,
   "steep_sustained": false,
@@ -105,7 +105,8 @@
   "failed_gates": [
    "clear",
    "floor"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "H03": {
   "score": 65.3,
@@ -124,7 +125,8 @@
    "clear",
    "floor",
    "steep"
-  ]
+  ],
+  "block_basis": "kokuyu"
  },
  "W7-06-ski": {
   "score": 65.2,
@@ -142,11 +144,12 @@
   "failed_gates": [
    "clear",
    "floor"
-  ]
+  ],
+  "block_basis": "kokuyu+hoan"
  },
  "HR1-02": {
   "score": 64.9,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 284.67,
   "steep_sustained": true,
@@ -162,11 +165,12 @@
    "floor",
    "steep",
    "return"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "HRB-004": {
   "score": 64.9,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 284.67,
   "steep_sustained": true,
@@ -182,11 +186,12 @@
    "floor",
    "steep",
    "return"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "HRB-033": {
   "score": 64.8,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 134.33,
   "steep_sustained": false,
@@ -200,7 +205,8 @@
   "failed_gates": [
    "clear",
    "floor"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "SR-OG056": {
   "score": 64.8,
@@ -220,7 +226,7 @@
  },
  "W8-03-ski": {
   "score": 64.3,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 364.17437499999994,
   "steep_sustained": false,
@@ -234,11 +240,12 @@
   "failed_gates": [
    "clear",
    "floor"
-  ]
+  ],
+  "block_basis": "kokuyu"
  },
  "W5-11-ski": {
   "score": 63.8,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 397.99,
   "steep_sustained": true,
@@ -253,11 +260,12 @@
    "clear",
    "floor",
    "steep"
-  ]
+  ],
+  "block_basis": "kokuyu+hoan"
  },
  "N1": {
   "score": 63.4,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 203.79,
   "steep_sustained": false,
@@ -272,11 +280,12 @@
    "clear",
    "floor",
    "return"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "N1#2": {
   "score": 63.4,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 232.13,
   "steep_sustained": false,
@@ -291,7 +300,8 @@
    "clear",
    "floor",
    "return"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "B5-07": {
   "score": 62.9,
@@ -375,7 +385,7 @@
  },
  "B4-04": {
   "score": 62.3,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 109.45,
   "steep_sustained": false,
@@ -389,7 +399,8 @@
   "failed_gates": [
    "clear",
    "floor"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "T11": {
   "score": 62.0,
@@ -417,7 +428,8 @@
    "floor",
    "steep",
    "return"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "OSA-A06": {
   "score": 61.8,
@@ -444,7 +456,8 @@
    "clear",
    "floor",
    "steep"
-  ]
+  ],
+  "block_basis": "kokuyu+hoan"
  },
  "OS-A13": {
   "score": 61.2,
@@ -482,7 +495,7 @@
  },
  "HR4-01": {
   "score": 61.0,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 39.87,
   "steep_sustained": true,
@@ -497,11 +510,12 @@
    "clear",
    "floor",
    "steep"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "HRB-002": {
   "score": 61.0,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 39.87,
   "steep_sustained": true,
@@ -516,7 +530,8 @@
    "clear",
    "floor",
    "steep"
-  ]
+  ],
+  "block_basis": "hoan"
  },
  "W2-11": {
   "score": 61.0,
@@ -554,7 +569,7 @@
  },
  "W6-02": {
   "score": 60.3,
-  "base_clear": "unverified",
+  "base_clear": false,
   "doyu_basis": "unverified",
   "base_m": 358.11,
   "steep_sustained": true,
@@ -570,7 +585,8 @@
    "floor",
    "steep",
    "return"
-  ]
+  ],
+  "block_basis": "kokuyu+hoan"
  },
  "W8-10": {
   "score": 60.1,
@@ -588,6 +604,7 @@
   "failed_gates": [
    "clear",
    "floor"
-  ]
+  ],
+  "block_basis": "hoan"
  }
 }

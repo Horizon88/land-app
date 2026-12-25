@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,7 +90,7 @@ def forests(lots):
         extra = (local(coverage[0]), f"{code}/2021", coverage[1]) if coverage else ()
         gate = forest.screened_gate(forest.to_m(lot, c.y, c.x), local(national),
                                     local(protection), town, *extra)
-        result[pid] = dict(base_clear=gate["base_clear"], doyu_basis=gate["doyu_basis"])
+        result[pid] = {k: gate[k] for k in ("base_clear", "doyu_basis", "block_basis") if k in gate}
     return result
 
 
@@ -138,6 +139,32 @@ def floor_for(row, base, seeds, regions):
     km, region = min((snow.distance(point, q["point"]), q["region"]) for q in seeds.values()
                      if q["deck"] in ("rankoshi", "furano", "north44"))
     return snow.plot_result(dict(region=region if km <= snow.RADIUS else None, base=base), regions)
+
+
+def refresh_forest(rows, directory):
+    """Replay only the forest gate on previously resolved, cached MOJ faces."""
+    from shapely.geometry import shape
+    from snowrecon_polygons import clean_geom, matches_unit
+    from snowrecon_inputs import cached_payload
+
+    results = cached_payload(SCREEN)
+    lots = {}
+    for p in rows:
+        pid = p["id"]
+        if "skipped" in results[pid]:
+            continue
+        lot = shape(clean_geom(json.loads((directory / (pid + ".json")).read_bytes())))
+        if not matches_unit(lot, dict(p, m2=p["area_ha"] * 10000)):
+            raise ValueError(f"{pid}: cached face mismatch")
+        lots[pid] = lot
+    print(len(lots), "resolved", len(results) - len(lots), "skipped")
+    for pid, evidence in forests(lots).items():
+        row = results[pid]
+        row.pop("block_basis", None)
+        row.update(evidence or dict(base_clear="unverified", doyu_basis="unverified"))
+        row["failed_gates"] = failed_gates(row)
+        row["promoted"] = not row["failed_gates"]
+    return results
 
 
 def build(rows):
@@ -197,13 +224,15 @@ def checked_results(root=ROOT):
             failures = ["outline"]
         else:
             line = floor_for(p, r.get("base_m"), seeds, regions)
-            valid = (set(r) <= common | metrics | flags | {"base_clear", "doyu_basis", "region", "floor_verdict"}
+            valid = (set(r) <= common | metrics | flags | {"base_clear", "block_basis", "doyu_basis", "region", "floor_verdict"}
                      and all(type(r[k]) in (float, int) and math.isfinite(r[k])
                              for k in metrics if r.get(k) is not None)
                      and all(r.get(k) is None or type(r[k]) is bool for k in flags)
                      and (type(r["base_clear"]) is bool or r["base_clear"] == "unverified")
                      and r["doyu_basis"] in ("municipality-absent", "polygon", "unverified")
-                     and (r["doyu_basis"] != "unverified" or r["base_clear"] == "unverified")
+                     and (r["doyu_basis"] != "unverified" or r["base_clear"] is not True)
+                     and (r.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan")
+                          if r["base_clear"] is False else "block_basis" not in r)
                      and r["region"] == line["region"] and r["floor_verdict"] == line["verdict"])
             failures = failed_gates(r)
         if (not valid or r["score"] != p["score"] or r["failed_gates"] != failures
@@ -216,6 +245,7 @@ if __name__ == "__main__":
     from snowrecon_inputs import payload, stamped
     data = payload(POOL, json.loads((ROOT / POOL).read_bytes()))
     validate_pool(data)
-    result = build(data["plots"])
+    cache = os.environ.get("SNOWRECON_SCREEN_LOTS")
+    result = refresh_forest(data["plots"], Path(cache)) if cache else build(data["plots"])
     (ROOT / SCREEN).write_text(json.dumps(stamped(SCREEN, result), indent=1, allow_nan=False) + "\n")
     print(sum(r["promoted"] for r in result.values()), "promoted")
