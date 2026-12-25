@@ -4,6 +4,7 @@ the listing has none), for the Plot Swipe artifact.
 
 Writes <out>/deck.json and <out>/img/<code>.jpg (~720 px wide JPEGs).
 Usage: python3 scripts/swipe_deck.py <out_dir> [cards]
+The verified Thai villa collection is additional to the requested card budget.
 """
 import io, json, math, os, subprocess, sys
 from collections import defaultdict
@@ -66,12 +67,19 @@ def main(out, n_cards):
     # your own picks (Instagram finds, the scout, the inbox) and cards someone already swiped come first / stay
     must = set(filter(None, os.environ.get("KEEP_CODES", "").split(",")))
     first = []
+    villas = []
     for r in d:
         if r.get("cf") in hidden or not r.get("code") or r.get("u") in arch or r.get("deal") or r.get("lat") is None: continue
         if r.get("user_added") or r.get("code") in must:
             if r["code"] not in [x["code"] for x in first]: first.append(r)
             continue
         if not r.get("usd"): continue
+        # Keep verified Thai company villas outside the general country quota
+        # so the whole collection survives a refresh without displacing land.
+        if (r.get("cf") == "Thailand" and r.get("tp") == "villa" and r.get("company_owned")
+                and r.get("view_verified") and r.get("v") in ("sea_view", "beachfront")):
+            villas.append(r)
+            continue
         if special(r): pool["Alaska" if r.get("state") == "AK" else "Okinawa" if r.get("rg") == "Okinawa" else r["cf"]].append(r)
     # guaranteed quota per country, then interleave so countries alternate (best first)
     queues = {}
@@ -85,6 +93,10 @@ def main(out, n_cards):
     while len(picks) < n_cards and any(queues.values()):
         cf = max((c for c in queues if queues[c]), key=lambda c: score(queues[c][0]) + BOOST.get(c, 0) - 6 * taken[c] * 75 / QUOTA.get(c, OTHER * 4))
         picks.append(queues[cf].pop(0)); taken[cf] += 1
+    write_cards(out, picks + villas)
+
+
+def write_cards(out, picks):
     os.makedirs(os.path.join(out, "img"), exist_ok=True)
 
     def card(r):
@@ -98,6 +110,10 @@ def main(out, n_cards):
         c, s = r.get("coast_km"), r.get("ski_km")
         return {"code": r["code"], "u": r["u"], "cf": r["cf"], "rg": r.get("rg") or "", "a": r.get("a") or "",
                 "tp": r.get("tp") or "land", "name": (r.get("name") or "")[:140], "usd": r.get("usd"),
+                **({"company_owned": True, "land_ownership": r.get("land_ownership"),
+                    "price_thb": r.get("lp"), "plot_m2": r.get("plot_m2"), "view_notes": r.get("view_notes"),
+                    "distress_signals": r.get("distress_signals", [])}
+                   if r.get("company_owned") and r.get("cur") == "THB" else {}),
                 "pick": bool(r.get("user_added")), "lat": round(r["lat"], 5), "lon": round(r["lon"], 5), "cat": r.get("cat_score"), "cat_vert": r.get("cat_vert"), "cat_vert3": r.get("cat_vert3"), "mt": r.get("mt_score"), "mt_vert": r.get("mt_vert"), "mt_ski": r.get("mt_ski"),
                 "ac": r.get("ac"), "m2": r.get("m2"), "living_m2": r.get("living_m2"), "beds": r.get("beds"),
                 "year": r.get("year_built"), "coast_km": c, "ski_km": s, "ski_r": r.get("ski_r") or "",

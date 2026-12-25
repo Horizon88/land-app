@@ -153,7 +153,7 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
 </head>
 <body>
 <div class="top">
-  <div class="brand">Plot Swipe<small id="sub">oceanfront, ski and view plots</small><div class="who"><span id="who"></span> <button id="deckBtn" class="linkbtn" title="Switch between the listings deck and the Command Center leads">📋 Leads</button> <button id="switchRole" class="linkbtn">switch</button></div></div>
+  <div class="brand">Plot Swipe<small id="sub">oceanfront, ski and view properties</small><div class="who"><span id="who"></span> <button id="deckBtn" class="linkbtn" title="Switch between the listings deck and the Command Center leads">📋 Leads</button> <button id="switchRole" class="linkbtn">switch</button></div></div>
   <nav class="tabs" aria-label="Views">
     <button id="tSwipe" aria-pressed="true">Swipe</button>
     <button id="tKeep" aria-pressed="false">Kept<span class="n" id="nKeep">0</span></button>
@@ -226,7 +226,7 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
   const FOCUS=(decodeURIComponent(location.hash).match(/^#([A-Z]{2}-[0-9A-Z]{6})$/)||[])[1]||null;
   if(FOCUS) DECK='listings';
   try { deck=(await (await fetch((DECK==='leads'?'leads.json':'deck.json')+'?'+Date.now())).json()).cards; } catch(e){ $('stage').innerHTML='<div class="empty"><b>Deck missing</b>The card file did not load. Reload the page.</div>'; return; }
-  $('sub').textContent = DECK==='leads' ? `${deck.length} leads from the Land Command Center` : `${deck.length} oceanfront, ski and view plots`;
+  $('sub').textContent = DECK==='leads' ? `${deck.length} leads from the Land Command Center` : `${deck.length} oceanfront, ski and view properties`;
   $('deckBtn').textContent = DECK==='leads' ? '🏠 Listings' : '📋 Leads';
   $('deckBtn').onclick=()=>{ try{ localStorage.setItem('plots_deck', DECK==='leads'?'listings':'leads'); }catch(e){} location.reload(); };
 
@@ -344,8 +344,12 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
     if(c.view!=null && c.view>=50) facts.push('🌅 view '+c.view);
     if(c.cat>=40) facts.push(`🚜 cat-ski ${c.cat_vert} m vert (+${c.cat_vert3} m nearby)`);
     if(c.mt>=40) facts.push(`⛰ ${c.mt_vert} m vertical on the parcel, ${Math.round((c.mt_ski||0)*100)}% skiable`);
+    if(c.tp==='villa') facts.push('Villa'+(c.beds?' · '+esc(c.beds)+' bd':''));
+    if(c.tp==='land') facts.push('Land');
+    if(c.company_owned) facts.push(c.land_ownership==='Company'?'Company-held land':'Company-held building');
     if(c.tp==='house'){ if(c.beds) facts.push(c.beds+' bd'); if(c.living_m2) facts.push(c.living_m2+' m² inside'); }
-    if(c.ac) facts.push((c.ac>=1?c.ac.toFixed(c.ac>=10?0:1):c.ac.toFixed(2))+' ac');
+    if(c.tp==='villa' && c.plot_m2) facts.push(Number(c.plot_m2).toLocaleString()+' m² plot');
+    else if(c.ac) facts.push((c.ac>=1?c.ac.toFixed(c.ac>=10?0:1):c.ac.toFixed(2))+' ac');
     if(c.year) facts.push('built '+c.year);
     if(c.approx) facts.push('📍 approx. pin');
     return `<div class="card${behind?' behind':''}" data-code="${c.code}">
@@ -358,7 +362,11 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
         <div class="price">${c.lead?esc(c.stage||'Lead')+(c.ask?' · '+esc(c.ask):''):c.usd?fmt(c.usd):'Auction / price on request'}</div>
         <div class="place">${esc(c.a||c.rg)}${c.a&&c.rg&&c.a!==c.rg?', '+esc(c.rg):''} · ${esc(c.cf)}</div>
         <div class="facts">${facts.map(f=>`<span>${f}</span>`).join('')}</div>
-        <div class="more">${esc(c.name)}<br>${c.perks.map(p=>'✓ '+esc(p)).join('<br>')}${c.warn.length?'<br>'+c.warn.map(w=>`<span class="warn">⚠ ${esc(w)}</span>`).join('<br>'):''}
+        <div class="more">${esc(c.name)}<br>
+          ${c.price_thb?'฿'+Number(c.price_thb).toLocaleString()+' · $'+Number(c.usd).toLocaleString()+'<br>':''}
+          ${c.view_notes?esc(c.view_notes)+'<br>':''}
+          ${(c.distress_signals||[]).map(s=>esc(s)+'<br>').join('')}
+          ${c.perks.map(p=>'✓ '+esc(p)).join('<br>')}${c.warn.length?'<br>'+c.warn.map(w=>`<span class="warn">⚠ ${esc(w)}</span>`).join('<br>'):''}
           <br><a href="${c.u}" target="_blank" rel="noopener">Open the listing ↗</a>${c.lat!=null?` · <a href="https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}" target="_blank" rel="noopener">📍 Map ↗</a>`:''}</div>
       </div></div>`;
   }
