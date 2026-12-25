@@ -60,3 +60,12 @@ def test_published_rows():
     assert set(data["plots"]) == set(snow.plots())
     for pid, row in snow.plots().items():
         assert data["plots"][pid] == snow.plot_result(row, data["regions"])
+
+
+def test_ghcn_rejects_quality_flags_but_keeps_measurement_flags(monkeypatch):
+    # VALUE, MFLAG, QFLAG, SFLAG. Only the second day fails quality control.
+    cells = ["  500  T", "  640 XT", "  520B T"] + ["-9999   "] * 28
+    line = "USS0015D01S202601SNWD" + "".join(cells)
+    monkeypatch.setattr(snow, "fetch", lambda name, url: line)
+    _, _, daily = snow.ghcn(("USS0015D01S", 0))
+    assert daily == {date(2026, 1, 1): 50, date(2026, 1, 3): 52}

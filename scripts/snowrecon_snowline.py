@@ -135,7 +135,8 @@ def ghcn(item):
             continue
         for i in range(31):
             cell = line[21+i*8:29+i*8]
-            if cell[5:6] == " " and int(cell[:5]) >= 0:
+            # GHCN daily cells: VALUE (5), MFLAG, QFLAG, SFLAG.
+            if cell[6:7] == " " and int(cell[:5]) >= 0:
                 daily[date(int(line[11:15]), int(line[15:17]), i+1)] = int(cell[:5])/10
     return key, elev, daily
 
