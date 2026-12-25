@@ -272,6 +272,10 @@ if __name__ == "__main__":
     source = os.environ.get("SNOWLINE_SOURCE", "awdb" if "SNOWRECON_SCAN" in os.environ else "ghcn")
     if source not in ("ghcn", "awdb"):
         raise ValueError(source)
-    result = build(plots(), source)
+    if __package__:
+        from .snowrecon_inputs import stamped
+    else:
+        from snowrecon_inputs import stamped
+    result = stamped("data/snowrecon_snowline.json", build(plots(), source))
     (ROOT / "data/snowrecon_snowline.json").write_text(
         json.dumps(result, indent=1, allow_nan=False) + "\n")

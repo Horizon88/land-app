@@ -79,7 +79,7 @@ def test_freshness(tmp_path, capsys):
     output = capsys.readouterr().out
     assert FOREST in output and "python scripts/snowrecon_honshu.py" in output
     shutil.copy(ROOT / FOREST, forest)
-    terminal = tmp_path / "docs/snowrecon_v2.json"
+    terminal = tmp_path / "docs/snowrecon_snowline.json"
     data = json.loads(terminal.read_bytes())
     data["_inputs"] = {}
     terminal.write_text(json.dumps(data))

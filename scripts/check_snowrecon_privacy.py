@@ -277,6 +277,8 @@ def check_snowline():
         from snowrecon_merge import snowline_rows
     data = json.loads((DOCS.parent / "data/snowrecon_snowline.json").read_bytes())
     public = json.loads((DOCS / "snowrecon_snowline.json").read_bytes())
+    data = payload("data/snowrecon_snowline.json", data)
+    public = payload("docs/snowrecon_snowline.json", public)
     require(set(data) == {"regions", "plots", "calibration"}, "snow-line keys")
     expected = model.plots()
     require(set(data["regions"]) == {r["region"] for r in expected.values() if r["region"]},
@@ -313,6 +315,12 @@ def main():
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
                   for name in ("forest", "resorts")))
     check_snowline()
+    if __package__:
+        from .snowrecon_screen import checked_results
+    else:
+        from snowrecon_screen import checked_results
+    _, screen = checked_results()
+    print(f"Checked {len(screen)} screen candidates and gate records.")
     data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
     data = payload("docs/snowrecon_v2.json", data)
     require(set(data) == {"rows", "matches"}, "v2")

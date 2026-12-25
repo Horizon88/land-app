@@ -341,6 +341,44 @@ rebuilding the Honshu deck. A qualifying Tohoku floor overrides the planner
 parameter. Otherwise the existing JP model value (100 m offline) precedes
 the 800 m fallback. Repeat snowline and merge if the candidate set changes.
 
+**Run 21 Hokkaido re-screen (25 December 2026).** The private input is
+`east-rescreen-11dec` at the winners' pinned revision. The December 23 V2
+`score.cfg` reads `config.json` and has no shortlist score floor, so
+`SCREEN_MIN = 60` is the reported fallback. The upper bound of 70 is exclusive.
+Exclude winners, audited, ruled-out, rejected and unresolved entries, the
+Iwanai exclusions and N03 points in 渡島, 檜山 or 岩内町. Export only candidate
+IDs, numeric locations, area, drop and original scores. No source labels.
+
+Use the same A13, N03 and route caches as the Japan builders, with Python
+`osmium` and the Hokkaido OSM extract under `$SNOWRECON_ROUTE_CACHE/osm`.
+Set `SNOWRECON_MODEL` to the trusted V2 directory. Rebuild in this order.
+
+```sh
+REF=e1c3715888d81bcb775dba46fe92f610941113e1
+python3 scripts/snowrecon_snapshot.py --screen --repo "$REPO" --ref "$REF"
+python3 scripts/snowrecon_screen.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_fresh.py
+```
+
+Require a single stitched MOJ face containing the pin within 1% of the
+source area. Use the municipal forest screen, the nearest named Hokkaido
+deck within 60 km and the unrounded minimum GSI elevation inside the lot.
+Require verified base clearance, a passing regional floor, no sustained
+>35° run, ≥150 m of 15–25° return, a feasible ≤25° cat route and a mapped
+road within 1 km. Unknowns never pass. Promotion establishes neither
+ownership nor availability.
+
+Of 40 candidates, 25 matched outlines. None passed the snow-line gate.
+All three Hokkaido fits fell below the existing R² ≥0.4 threshold. Seven
+plots also lacked a nearby named deck. W7-13 passed the other five gates.
+No geometry or overlay was added. The `#snowrecon-hokkaido-screen` tab
+explains the empty result. On existing Japan and Hokkaido tabs, ✓ counts
+all six verified gates. **All gates verified** applies the six required
+filters and sorts resort views first. Reset restores the original deck.
+A future nonempty run requires publishing and checking the new outlines,
+neighbors and overlay shards before releasing the cards.
+
 **Run 10 Japan checks (25 December 2026).** Honshu’s separate generator
 owns the `HON-*` forest records. The Hokkaido/Iwate refresh preserves them.
 Honshu has no resort rows. Its planner uses the original base and ski-through

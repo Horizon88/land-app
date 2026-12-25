@@ -23,7 +23,7 @@ def plots():
     return {f["properties"]["id"]: shape(f["geometry"]).buffer(0) for f in features}
 
 
-def road_points(lots):
+def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "oregon", "nevada"), context=None):
     """Reuse road starts, filling gaps and replacing tracks from OSM ways."""
     import osmium
     import shapely
@@ -31,7 +31,8 @@ def road_points(lots):
     from shapely.geometry import LineString
     from shapely.ops import nearest_points
 
-    context = json.loads((ROOT / "data/snowrecon_context.json").read_bytes())
+    if context is None:
+        context = json.loads((ROOT / "data/snowrecon_context.json").read_bytes())
     points = {}
     missing = {}
     for pid, lot in lots.items():
@@ -44,7 +45,7 @@ def road_points(lots):
     index = STRtree([lot.envelope.buffer(0.2) for lot in missing.values()])
     ids = list(missing)
     best = {}
-    for region in ("hokkaido", "tohoku", "montana", "idaho", "oregon", "nevada"):
+    for region in regions:
         path = CACHE / "osm" / f"{region}.osm.pbf"
         ways = (
             osmium.FileProcessor(path)

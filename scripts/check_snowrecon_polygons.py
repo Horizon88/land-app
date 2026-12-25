@@ -50,6 +50,33 @@ def check_bundle():
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         from snowrecon_japan import (CACHE, LISTED, N03, TABLE, fingerprint, inventory,
                                       japan_lots, municipalities, screen_towns)
+        from snowrecon_screen import allowed, checked_results, failed_gates
+        pool, results = checked_results()
+        promoted = {pid for pid, r in results.items() if r["promoted"]}
+        screened = {f["properties"]["id"]: shape(f["geometry"]) for f in plots["features"]
+                    if f["properties"]["deck"] == "hokkaido-screen"}
+        if screened.keys() != promoted:
+            return fail("screened outlines differ from promotions")
+        if N03.exists():
+            points = {r["id"]: (Point(r["lon"], r["lat"]), False) for r in pool["plots"]}
+            points.update({pid: (g, False) for pid, g in screened.items()})
+            if any(not allowed(town) for town, _ in screen_towns(points).values()):
+                return fail("excluded or unresolved screen municipality")
+        elif promoted:
+            return fail("promoted outlines require N03")
+        if promoted:
+            from shards import read_json
+            cards = {r["snowrecon_id"]: r for r in read_json(str(ASSETS / "listings.json"))
+                     if r.get("deck") == "hokkaido-screen"}
+            terrain_rows = json.loads((ASSETS / "snowrecon_terrain.json").read_bytes())
+            routes = json.loads((ASSETS / "snowrecon_routes.json").read_bytes())
+            for pid in promoted:
+                card = cards[pid]
+                facts = dict(terrain_rows[pid], base_clear=card["jp_bonus"]["base_clear"],
+                             floor_verdict=lines["plots"][pid]["verdict"],
+                             cat_ok=routes[pid]["cat"]["feasible"], osm_road_m=card["osm_road_m"])
+                if failed_gates(facts) or not card["screen"] or card["screen_score"] != results[pid]["score"]:
+                    return fail("unverified screen promotion")
         records = inventory(plots)
         honshu = {ft["properties"]["id"] for ft in plots["features"]
                   if ft["properties"]["deck"] == "honshu"}

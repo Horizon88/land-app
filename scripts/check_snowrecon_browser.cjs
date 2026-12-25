@@ -366,6 +366,28 @@ async function check() {
       return false;
     }));
     console.log('Verified desktop snow line, white outline and purple steepness');
+    await page.goto('https://land.test/index.html?screen=1#snowrecon-hokkaido-screen?sort=rank',{waitUntil:'domcontentloaded'});
+    await page.getByText(/No below-70 plots/).waitFor();
+    const capture=async name=>{
+      if(process.env.SCREEN_EVIDENCE) await page.locator('#triageCard').screenshot({
+        path:path.join(process.env.SCREEN_EVIDENCE,name+'.png')});
+    };
+    await capture('screen');
+    await page.locator('[data-tab="rankoshi"]').click();
+    await page.locator('#snowFilters summary').click();
+    await page.locator('#snowVerified').click();
+    await page.getByText(/No plots match/).waitFor();
+    assert.equal(await page.locator('[data-check][data-mode="1"]').count(),6);
+    assert.equal(await page.locator('#snowSort').inputValue(),'view');
+    await capture('preset');
+    await page.setViewportSize({width:375,height:850});
+    await capture('mobile');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.getByText(/No plots match/).waitFor();
+    await page.locator('#snowFilters summary').click();
+    await page.locator('#snowReset').click();
+    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    console.log('Verified Hokkaido empty state, six required gates, sort, reload and map reset');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }
