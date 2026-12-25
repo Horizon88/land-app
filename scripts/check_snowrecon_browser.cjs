@@ -14,10 +14,14 @@ async function check() {
       if(msg.type()==='error' && !msg.text().startsWith('Failed to load resource')) errors.push(msg.text());
     });
     let terrainLoads = 0;
-    const geo = new Map(), errors = [];
+    const terrain = [], routes = [], geo = new Map(), errors = [];
+    page.on('request', r => {
+      if (r.url().endsWith('/snowrecon_terrain.geojson')) terrainLoads++;
+      if (r.url().includes('/snowrecon_routes/')) routes.push(new URL(r.url()).pathname);
+    });
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => {
-      if (r.url().endsWith('/snowrecon_terrain.geojson')) terrainLoads++;
+      if (r.url().includes('/snowrecon_terrain/')) terrain.push(r);
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
@@ -37,12 +41,21 @@ async function check() {
     assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
     const route = page.locator('#snowRoutes button').first();
     await route.waitFor();
+    assert.deepEqual(routes, []);
     assert.match(await page.locator('#snowRoutes').innerText(), /3\.517 km · max 24\.71° · 50\.9 m\/km/);
     await route.click();
     const trace = page.locator('#snowMap path[stroke="#facc15"][stroke-dasharray]');
     await trace.waitFor();
+    assert.deepEqual(routes, ['/snowrecon_routes/RN-01.json']);
     await route.click();
     await trace.waitFor({state:'detached'});
+    const tracked = page.locator('#snowRoutes button').last();
+    assert.match(await tracked.innerText(), /Tracked SxS/);
+    await tracked.click();
+    await trace.waitFor();
+    await tracked.click();
+    await trace.waitFor({state:'detached'});
+    assert.equal(routes.length, 1);
     await page.locator('#snowFit').click();
     await page.waitForFunction(() => !window.testMap._animatingZoom);
     const zoom = () => page.evaluate(() => window.testMap.getZoom());
@@ -62,11 +75,21 @@ async function check() {
         return false;
       }), null, {polling:400});
       const lines = page.locator('#snowLines');
-      assert.equal(await lines.getAttribute('aria-pressed'), 'false');
-      assert.equal(terrainLoads, tab==='rankoshi' ? 0 : 1);
-      await lines.click();
+      if (tab==='rankoshi') {
+        assert.equal(await lines.getAttribute('aria-pressed'), 'false');
+        assert.equal(terrain.length, 0);
+        await lines.click();
+      }
       const green = page.locator('#snowMap path[fill="#16d766"]');
       await green.first().waitFor();
+      if (tab==='rankoshi') {
+        assert.equal(terrainLoads, 0);
+        assert.equal(terrain.length, 1);
+        assert.equal(new URL(terrain[0].url()).pathname, '/snowrecon_terrain/RN-01.geojson');
+        const bytes = (await terrain[0].body()).length;
+        assert.ok(bytes < 100000);
+        console.log('First Lines tap', bytes, 'bytes, 1 shard, 0 monolith requests');
+      }
       assert.equal(await green.first().evaluate(el => el.closest('.leaflet-snowLines-pane').style.zIndex), '410');
       assert.equal(await lines.getAttribute('aria-pressed'), 'true');
       assert.match(await page.locator('#snowTerrain').innerText(), /15–25°: .*return .* m · >35°/);
@@ -77,7 +100,7 @@ async function check() {
       await page.locator('#snowSlope').click();
       await lines.click();
       await green.first().waitFor();
-      assert.equal(terrainLoads, 1);
+      assert.equal(terrain.filter(r => r.url().endsWith('/'+id+'.geojson')).length, 1);
       await page.locator('#snowMap').scrollIntoViewIfNeeded();
       const frame=await page.locator('#snowMap').boundingBox();
       const x=frame.x+frame.width/2, y=frame.y+frame.height/2;
@@ -158,8 +181,14 @@ async function check() {
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
     await page.waitForSelector('#snowRoutes button');
     console.log('Verified Furano map and route controls');
-    // This full lot is within 10% but outside the old 1% fallback.
     await page.locator('[data-tab="japan"]').click();
+    await page.goto('https://land.test/index.html?plot=HR1-01#snowrecon', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
+    await page.locator('#snowLines').click();
+    await page.waitForSelector('#snowMap path[fill="#8020dc"]', {state:'attached'});
+    assert.equal(geo.get('/snowrecon_terrain/HR1-01.geojson'),200);
+    console.log('Verified gzip terrain on HR1-01');
+    // This full lot is within 10% but outside the old 1% fallback.
     await page.goto('https://land.test/index.html?plot=W1-03#snowrecon', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]', {timeout:120000});
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
@@ -174,6 +203,7 @@ async function check() {
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
     await page.locator('#snowLines').click();
     await page.waitForSelector('#snowMap path[fill="#16d766"]');
+    assert.equal(terrainLoads, 0);
     console.log('Verified sustained and return overlays, direct Ruby hash');
     await page.setViewportSize({width:375,height:850});
     await page.goto('https://land.test/index.html?plot=ORID-001#snowrecon-or-id?req=floor',{waitUntil:'domcontentloaded'});

@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from scripts.check_snowrecon_privacy import check_routes
+from scripts.snowrecon_shard import read_routes
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     from snowrecon_routes import measure
@@ -56,7 +57,7 @@ def test_published_routes_match_outlines():
 
     docs = Path(__file__).resolve().parents[1] / "docs"
     plots = json.loads((docs / "snowrecon_plots.geojson").read_bytes())["features"]
-    routes = json.loads((docs / "snowrecon_routes.json").read_bytes())
+    routes = read_routes(docs)
     check_routes(routes, [f["properties"]["id"] for f in plots])
     for feature in plots:
         row = routes[feature["properties"]["id"]]

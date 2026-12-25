@@ -1980,7 +1980,7 @@ test('Lines loads once, shows only the active plot and ignores a late response a
   const button = {isConnected:true, classList:{toggle(){}}, setAttribute(k,v){ this[k]=v; }};
   let requests = 0, resolve, drawn;
   sandbox.fetch = url => {
-    assert.equal(url, 'snowrecon_terrain.geojson');
+    assert.equal(url, 'snowrecon_terrain/'+plot+'.geojson');
     requests++;
     return new Promise(done => { resolve=done; });
   };
@@ -2022,4 +2022,35 @@ test('Lines retries a failed fetch and skips a detached card', async () => {
   await pending;
   assert.equal(requests, 2);
   assert.equal(panes, 0);
+});
+
+test('Lines persists on swipe, skips empty plots and prefetches only while enabled', async () => {
+  const {api, sandbox} = client();
+  const requests = [];
+  let idle;
+  sandbox.setTimeout = fn => { idle = fn; return 1; };
+  sandbox.clearTimeout = () => { idle = null; };
+  sandbox.fetch = async url => { requests.push(url); return {status:404}; };
+  const button = () => ({isConnected:true, classList:{toggle(){}}, setAttribute(k,v){this[k]=v;}});
+  const rows = {a:{has_lines:false}, b:{has_lines:true}, c:{has_lines:false}};
+  const first = button();
+  api.bindLines({}, 'a', first, rows, 'b');
+  assert.equal(idle, undefined);
+  await first.onclick();
+  assert.deepEqual(requests, []);
+  await first.onclick();
+  assert.equal(idle, null);
+  await first.onclick();
+  idle();
+  await tick();
+  assert.deepEqual(requests, ['snowrecon_terrain/b.geojson']);
+  first.isConnected = false;
+  const second = button();
+  api.bindLines({}, 'b', second, rows, 'c');
+  await tick();
+  assert.equal(second['aria-pressed'], 'true');
+  assert.equal(idle, null);
+  await second.onclick();
+  await second.onclick();
+  assert.equal(requests.length, 1, 'missing shard cached as empty');
 });
