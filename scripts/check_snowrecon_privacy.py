@@ -188,7 +188,49 @@ def check_honshu(plots):
             require(props == {"id": pid}, pid)
 
 
+def check_snowline():
+    if __package__:
+        from . import snowrecon_snowline as model
+        from .snowrecon_merge import snowline_rows
+    else:
+        import snowrecon_snowline as model
+        from snowrecon_merge import snowline_rows
+    data = json.loads((DOCS.parent / "data/snowrecon_snowline.json").read_bytes())
+    public = json.loads((DOCS / "snowrecon_snowline.json").read_bytes())
+    require(set(data) == {"regions", "plots", "calibration"}, "snow-line keys")
+    expected = model.plots()
+    require(set(data["regions"]) == {r["region"] for r in expected.values() if r["region"]},
+            "snow-line regions")
+    fits = {}
+    for name, region in data["regions"].items():
+        stations = region["stations"]
+        require(len({s["id"] for s in stations}) == len(stations), "duplicate station")
+        for s in stations:
+            require(set(s) == {"id", "elev_m", "years", "snow_days", "max_cm"}, "station fields")
+            years = s["years"]
+            if re.fullmatch(r"[0-9]{5}", s["id"]):
+                require(re.fullmatch(r"[0-9]{4}-[0-9]{4}", years), "normal period")
+            else:
+                require(re.fullmatch(r"USS[A-Za-z0-9]{8}|[0-9]+:[A-Z]{2}:SNTL", s["id"])
+                        and len(years) == model.SEASONS and all(type(y) is int and 1900 <= y <= model.END
+                                                              for y in years), "SNOTEL series")
+            for key in ("elev_m", "snow_days", "max_cm"):
+                value = s[key]
+                require((value is None and key == "max_cm") or
+                        (type(value) in (float, int) and math.isfinite(value)), key)
+        fits[name] = model.fit(stations)
+    target = model.calibrate(fits)
+    require(data["regions"] == fits, "snow-line fits")
+    require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
+                                    for src in ("ghcn", "awdb")], "calibration")
+    require(data["plots"] == {pid: model.plot_result(row, fits) for pid, row in expected.items()},
+            "snow-line verdicts")
+    summary = {name: {k: fit[k] for k in ("n", "r2", "observed_m")} for name, fit in fits.items()}
+    require(public == dict(regions=summary, rows=snowline_rows(data)), "published snow lines")
+
+
 def main():
+    check_snowline()
     data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
     require(set(data) == {"rows", "matches"}, "v2")
     rows = data["rows"]

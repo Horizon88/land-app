@@ -32,6 +32,17 @@ def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
     ids = {ft["properties"]["id"] for ft in plots["features"]}
+    evidence = Path(ROOT) / "data/snowrecon_snowline.json"
+    if evidence.exists() or (ASSETS / "snowrecon_snowline.json").exists():
+        lines = json.loads(evidence.read_bytes())
+        winners = json.loads((Path(ROOT) / "data/snowrecon_winners.json").read_bytes())
+        # Some published legacy cards have no verified polygon.
+        if set(lines["plots"]) != ids | {r["id"] for r in winners["plots"] if r["status"] == "live"}:
+            return fail("snow-line IDs differ from published plots")
+        for name, region in lines["regions"].items():
+            if region["n"] != len(region["stations"]) or (region["floor_m"] is not None and
+                    (region["n"] < 6 or region["r2"] < .4 or region["slope"] <= 0)):
+                return fail(f"invalid snow-line fit for {name}")
     for needed in ("RN-17", "FN-02", "MT-O08", "E01-04", "MP-01", "N44-02"):
         if needed not in ids:
             return fail(f"missing plot {needed}")

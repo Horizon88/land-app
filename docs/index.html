@@ -167,6 +167,7 @@
   .snow-planner summary{cursor:pointer;font-weight:700;padding:8px 0;color:#9fd4ff}
   .snow-planner .btn,.snow-planner select{min-height:36px;font-size:13px;padding:5px 9px}
   .snow-chips,.snow-checks{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  .snow-floor{margin-top:8px;color:#d2e5fa;font-size:13px;line-height:1.45}
   .snow-checks strong{width:100%}
   .snow-checks span{color:#b6c2d4;padding-right:6px}
   .snow-planner [data-mode="1"],.snow-checks [data-result="true"]{color:#7ce38b}
@@ -2531,8 +2532,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   const snowFlag=value=>typeof value==='boolean'?value:null;
   const SNOW_CHECKS=[
-    // Base elevation: defer McCall below the Idaho V2 floor of 1,700 m.
-    ['floor','Base floor',v=>['orid','ruby'].includes(v.deck) && v.area && Number.isFinite(v.low)?!belowMcCallFloor(v):null],
+    ['floor','Base floor',v=>v.floor_verdict==='pass'?true:v.floor_verdict==='fail'?false:null],
     // Avoid sustained >35° terrain (100 m or longer).
     ['steep','No sustained >35°',v=>snowFlag(v.steep_sustained)===null?null:!v.steep_sustained],
     // Intermediate return: V2 minimum vertical of 150 m.
@@ -2552,11 +2552,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   ];
   const snowFilters=SNOW_CHECKS.filter(([key])=>key!=='storm');
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
-  let snowTerrainRows={}, snowRoutes={}, snowReady;
+  let snowTerrainRows={}, snowRoutes={}, snowLines={}, snowReady;
   function snowFacts(r){
     const id=r.snowrecon_id||r.code;
     const v={osm_road_m:r.osm_road_m,jp_base:r.jp_base,jp_skithru:r.jp_skithru,jp_view:r.jp_view,
-      ...snowValues.get(id),...snowTerrainRows[id],...snowRoutes[id],cf:r.cf};
+      ...snowValues.get(id),...snowTerrainRows[id],...snowRoutes[id],...snowLines.rows?.[id],cf:r.cf};
     if(r.deck==='honshu') Object.assign(v,{low:r.base_m,high:r.top_m,drop:r.top_m-r.base_m,lift:r.lift});
     v.cat_km=v.cat?.cat_route_km;
     v.lap_per_km=v.cat?.round_trip_m_per_km;
@@ -2568,9 +2568,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const unknown=results.filter(([,value])=>value===null).length;
     return {results,met,unknown};
   }
+  function snowFloorChip(v){
+    const fit=snowLines.regions?.[v.region];
+    const metres=x=>Math.round(x).toLocaleString('en-US');
+    const base=Number.isFinite(v.low)?'Base '+metres(v.low)+' m':'Base unknown';
+    if(!fit) return base+' · Regional floor unavailable';
+    const evidence=[escHtml(v.region),fit.n+(v.cf==='USA'?' SNOTEL':' AMeDAS')];
+    if(Number.isFinite(fit.r2)) evidence.push('r² '+fit.r2.toFixed(2));
+    let line=fit.n<6?'Insufficient stations':'Regional fit insufficient';
+    if(Number.isFinite(fit.observed_m)) line='Observed station snow line '+metres(fit.observed_m)+' m';
+    if(Number.isFinite(v.region_floor_m)){
+      line='Region floor '+metres(v.region_floor_m)+' ± '+metres(v.floor_se_m)+' m';
+    }
+    return base+' · '+line+' ('+evidence.join(', ')+')'+(v.floor_verdict?' · '+escHtml(v.floor_verdict):'');
+  }
   function snowChecklist(v){
     const {results,met,unknown}=snowChecks(v);
-    return `<div class="snow-checks"><strong>${met}/${results.length-unknown} known · ${unknown} unknown</strong>
+    return `<div class="snow-floor">${snowFloorChip(v)}</div><div class="snow-checks"><strong>${met}/${results.length-unknown} known · ${unknown} unknown</strong>
       ${results.map(([label,value])=>`<span data-result="${value}">${snowSymbol(value)} ${label}</span>`).join('')}</div>`;
   }
   const filterKey='snowrecon_filters_v1', compareKey='snowrecon_compare_v1';
@@ -2718,7 +2732,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // The route panel and its optional JSON ship together. Older decks have neither.
     const routes=snowMapPane({},[]).includes('id="snowRoutes"')
       ? fetch('snowrecon_routes.json').then(r=>r.ok?r.json():{}).catch(()=>({})) : {};
-    [snowTerrainRows,snowRoutes]=await Promise.all([readJSON('snowrecon_terrain.json').catch(()=>({})),routes]);
+    [snowTerrainRows,snowRoutes,snowLines]=await Promise.all([
+      readJSON('snowrecon_terrain.json').catch(()=>({})),routes,
+      readJSON('snowrecon_snowline.json').catch(()=>({}))]);
     comparisons=comparisons.filter(id=>DATA.some(r=>r.snowrecon_id===id));
   }
   function showTerrain(id, chip){

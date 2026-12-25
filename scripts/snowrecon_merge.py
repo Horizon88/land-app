@@ -308,6 +308,25 @@ def load_decks(published_ids):
     return rows
 
 
+def snowline_rows(evidence):
+    """Compact planner rows keyed by plot, including western plots outside the shards."""
+    return {pid: dict(region=p["region"], region_floor_m=p["floor_m"], floor_se_m=p["se_m"],
+                      floor_verdict=p["verdict"]) for pid, p in evidence["plots"].items()}
+
+
+def publish_snowline():
+    path = os.path.join(ROOT, "data", "snowrecon_snowline.json")
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        evidence = json.load(f)
+    regions = {name: {k: fit[k] for k in ("n", "r2", "observed_m")}
+               for name, fit in evidence["regions"].items()}
+    with open(os.path.join(ROOT, "docs", "snowrecon_snowline.json"), "w", encoding="utf-8") as f:
+        json.dump(dict(regions=regions, rows=snowline_rows(evidence)), f, separators=(",", ":"))
+        f.write("\n")
+
+
 def main():
     doc = json.load(open(SNAPSHOT, encoding="utf-8"))
     rows = winners(doc)
@@ -388,6 +407,7 @@ def main():
         shards.write_json(LISTINGS, json.loads(new))
     else:
         open(LISTINGS, "w", encoding="utf-8").write(new)
+    publish_snowline()
     extra = len(preserved)
     print(
         f"snowrecon: removed {removed}, wrote {len(written) + extra}, total {len(kept) + len(written) + extra}",

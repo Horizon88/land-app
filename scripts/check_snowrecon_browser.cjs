@@ -178,6 +178,7 @@ async function check() {
     assert.match(await page.locator('.snow-progress').innerText(), /20 of 40/);
     assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
+    assert.match(await page.locator('.snow-floor').innerText(), /Region floor 1,700 ± 40 m .*McCall.*fail/);
     console.log('Verified direct access to deferred McCall plot ORID-001');
     await page.goto('https://land.test/index.html#snowrecon-furano', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('.snow-tabs .on[data-tab="snowrecon-furano"]', {timeout:120000});
@@ -211,15 +212,15 @@ async function check() {
     await page.setViewportSize({width:375,height:850});
     await page.goto('https://land.test/index.html?plot=ORID-001#snowrecon-or-id?req=floor',{waitUntil:'domcontentloaded'});
     await page.getByText('Linked plot outside filters').waitFor();
-    assert.match(await page.locator('#snowFilters summary').innerText(),/19 of 40/);
+    assert.match(await page.locator('#snowFilters summary').innerText(),/· 0 of 40/);
     await page.locator('#snowFilters summary').click();
     await page.locator('[data-check="jp_view"]').click();
     await page.getByText(/No plots match/).waitFor();
     await page.locator('#snowReset').click();
     await page.locator('[data-check="floor"]').click();
-    assert.match(await page.locator('#snowFilters summary').innerText(),/19 of 40/);
+    assert.match(await page.locator('#snowFilters summary').innerText(),/· 0 of 40/);
     await page.goto('https://land.test/index.html?deck=stored#snowrecon-or-id',{waitUntil:'domcontentloaded'});
-    await page.getByText(/19 of 40 plots/).waitFor();
+    await page.getByText(/· 0 of 40 plots/).waitFor();
     for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
       await page.evaluate(()=>{
         localStorage.setItem('snowrecon_tab_v1','japan');
@@ -227,6 +228,15 @@ async function check() {
       });
       await page.goto('https://land.test/index.html?deck='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
       await page.locator('#snowFilters summary').click();
+      if(['snowrecon','snowrecon-us'].includes(hash)){
+        const floor=page.locator('[data-check="floor"]');
+        await floor.click();
+        await page.getByText(/No plots match/).waitFor();
+        await floor.click();
+        await page.locator('.snow-floor').waitFor();
+        assert.equal(await floor.getAttribute('data-mode'),'2');
+        await floor.click();
+      }
       const checkKey=hash==='snowrecon-honshu'?'lift':'road';
       for(const key of [checkKey,'jp_view']){
         const chip=page.locator('[data-check="'+key+'"]');
@@ -316,6 +326,17 @@ async function check() {
       }),null,{polling:400});
       console.log('Verified 375px filters, compare and map',hash);
     }
+    await page.setViewportSize({width:1280,height:850});
+    await page.goto('https://land.test/index.html?plot=RUBY-001#snowrecon-ruby?sort=rank',{waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    assert.match(await page.locator('.snow-floor').innerText(), /Ruby, 11 SNOTEL/);
+    assert.ok(await page.locator('.snow-floor').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
+      const pixels=c.getContext('2d').getImageData(0,0,256,256).data;
+      for(let i=0;i<pixels.length;i+=4) if(pixels[i]===158 && pixels[i+2]===255 && pixels[i+3]) return true;
+      return false;
+    }));
+    console.log('Verified desktop snow line, white outline and purple steepness');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }
