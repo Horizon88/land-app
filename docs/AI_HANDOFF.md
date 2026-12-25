@@ -39,12 +39,12 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
-- **SnowRecon Run 5, Backup A (December 24, 2026).** Hokkaido remains on hold.
+- **SnowRecon Run 5, Backup A (December 24, 2026).** Run 10 supersedes this hold.
   The Japan bonus run stopped at its OSM gate. Overpass and the Geofabrik
   Hokkaido extract had no matching `leisure=ski_resort` anchors. Niseko United
   (relation 14756845), Furano (way 598421263) and Rusutsu (way 1081650975)
   use `landuse=winter_sports`. Yōtei (node 204683948) is `natural=volcano`.
-  These are rejected candidates. No view or clearing flags were inferred.
+  Run 5 rejected these candidates. Run 10 checks the IDs and tags above.
   [A13 v3.2](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-A13-v3_2.pdf)
   has no distinct prefectural category. The existing forest inputs are
   [Hokkaido](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_01_GML.zip)
@@ -309,7 +309,18 @@ as `n03.zip` for district assignment and to recheck changed outlines against
 and the original outlines for four Japan cards missing from the map bundle.
 
 The [道有林課 FY2021 downloads](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html)
-were under maintenance. Retry 1991200 (Tokyo XI), 1991300, 1991600,
+failed DNS resolution for `www.fics.pref.hokkaido.lg.jp` three times over
+ten minutes. The [林野庁 layer](https://www.geospatial.jp/ckan/dataset/layer)
+only distinguishes national and private forest. The [ほっかいどう森まっぷ
+description](https://www.pref.hokkaido.lg.jp/sr/srk/252373.html) covers
+general private forest. The map returned HTTP 403. Neither verified 道有林.
+The 75 percentages in the older card descriptions come from
+`data/snowrecon_decks.json` in PR #31 and never determine the current gate.
+
+The [森林資源コード表](https://www.pref.hokkaido.lg.jp/fs/9/4/1/4/8/0/4/_/森林資源コード表.pdf)
+lists 南富良野町 under 上川南部. It omits 富良野市, 中富良野町, 上富良野町
+and 留寿都村. Leave their coverage unknown.
+Retry 1991200 (Tokyo XI), 1991300, 1991600,
 1991800, 1991900 and 1992100 (Tokyo XII) using the linked ZIP names.
 Tokyo XI–XIII use EPSG 30171–30173. Transform to 6668 with TKY2JGD
 when available, otherwise Helmert. Before publishing restored coverage,
@@ -327,8 +338,9 @@ relation 14756845, Furano way 598421263 and Rusutsu way 1081650975 must
 retain `landuse=winter_sports`. Yōtei node 204683948 must retain
 `natural=volcano`. Distances run from the centroid to the nearest resort
 edge. GSI DEM5A with DEM10B fallback supplies the high points. Sight lines
-use a 1.7 m observer, 30 m samples and refraction 0.13. Test Yōtei within
-40 km. A view bonus needs a visible target and resort distance ≤25 km.
+use a 1.7 m observer, 30 m samples and refraction 0.13. Use the Yōtei node
+for the 40 km cutoff. It lies in the crater, so aim at the highest GSI DEM
+cell within 1 km of the node (1,893.8 m in this run). A view bonus needs a visible target and resort distance ≤25 km.
 Null means missing evidence. Iwate gets only A13. Never feed these results
 into scores or ranks.
 

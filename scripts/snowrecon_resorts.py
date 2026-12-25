@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 from pyproj import Geod
 from shapely import contains_xy, prepare
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import nearest_points, polygonize, unary_union
 
 from snowrecon_context import drive
@@ -184,6 +184,14 @@ def measure(lot, resorts, peaks):
                 dem=sorted(used) or None)
 
 
+def yotei_peak(node, used):
+    # The volcano node lies in the crater. Search the rim without moving
+    # the OSM anchor used for the 40 km eligibility check.
+    search = Polygon([GEOD.fwd(node.x, node.y, azimuth, 1000)[:2]
+                      for azimuth in range(360)])
+    return highest(search, used)
+
+
 def main():
     CACHE.mkdir(exist_ok=True, parents=True)
     resorts, sources = anchors()
@@ -191,8 +199,7 @@ def main():
     for name, geom in resorts.items():
         used = set()
         if name == "yotei":
-            h = elevation(geom.x, geom.y, used)
-            peak = (geom.x, geom.y, h) if h is not None else None
+            peak = yotei_peak(geom, used)
         else:
             peak = highest(geom, used)
         peaks[name] = peak, used

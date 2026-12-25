@@ -76,3 +76,28 @@ def test_private_fields(field, value):
     forest["RN-01"][field] = value
     with pytest.raises(ValueError):
         check_japan(forest, resorts)
+
+
+def test_yotei_search_uses_rim_and_excludes_distant_peak():
+    import numpy as np
+    from shapely.geometry import Point
+    import snowrecon_resorts as resorts
+
+    node = Point(0, 0)
+    geod = Geod(ellps="WGS84")
+
+    def synthetic_tile(z, x, y):
+        values = np.full((256, 256), 100.0)
+        for distance, height in [(400, 200), (1100, 300)]:
+            lon, lat, _ = geod.fwd(node.x, node.y, 45, distance)
+            tx, ty = resorts.tile_xy(lat, lon, z)
+            if (int(tx), int(ty)) == (x, y):
+                values[int(ty*256) % 256, int(tx*256) % 256] = height
+        return values
+
+    with patch.object(resorts, "tile", synthetic_tile):
+        lon, lat, height = resorts.yotei_peak(node, set())
+        assert height == 200
+        assert geod.inv(node.x, node.y, lon, lat)[2] == pytest.approx(400, abs=5)
+    with patch.object(resorts, "tile", return_value=None):
+        assert resorts.yotei_peak(node, set()) is None

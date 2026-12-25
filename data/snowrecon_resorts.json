@@ -103,10 +103,12 @@
   "resort": "niseko",
   "resort_km": 18.5182,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -22.1408,
-   "yotei": -110.897
+   "yotei": 6.2788
   },
   "dem": [
    "DEM10B",
@@ -133,11 +135,12 @@
   "resort_km": 2.5998,
   "resort_drive_km": null,
   "view_targets": [
-   "rusutsu"
+   "rusutsu",
+   "yotei"
   ],
   "view_clear_m": {
    "rusutsu": 0.0138,
-   "yotei": -203.9608
+   "yotei": 5.7944
   },
   "dem": [
    "DEM10B"
@@ -232,7 +235,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -0.1379,
-   "yotei": -159.5103
+   "yotei": -8.8388
   },
   "dem": [
    "DEM10B",
@@ -259,7 +262,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -24.0109,
-   "yotei": -117.2434
+   "yotei": -0.1741
   },
   "dem": [
    "DEM10B",
@@ -299,7 +302,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -24.0109,
-   "yotei": -117.2434
+   "yotei": -0.1741
   },
   "dem": [
    "DEM10B",
@@ -313,7 +316,7 @@
   "view_targets": [],
   "view_clear_m": {
    "rusutsu": -2.3983,
-   "yotei": -186.2177
+   "yotei": -0.1461
   },
   "dem": [
    "DEM10B"
@@ -341,7 +344,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -64.3676,
-   "yotei": -137.5217
+   "yotei": -130.4874
   },
   "dem": [
    "DEM10B",
@@ -443,10 +446,12 @@
   "resort": "rusutsu",
   "resort_km": 4.6222,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "rusutsu": -0.4071,
-   "yotei": -202.4553
+   "yotei": 4.5789
   },
   "dem": [
    "DEM10B",
@@ -457,10 +462,12 @@
   "resort": "niseko",
   "resort_km": 9.9812,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -15.3478,
-   "yotei": -121.1567
+   "yotei": 11.7708
   },
   "dem": [
    "DEM10B",
@@ -487,7 +494,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -53.6103,
-   "yotei": -121.9773
+   "yotei": -0.1098
   },
   "dem": [
    "DEM10B",
@@ -589,10 +596,12 @@
   "resort": "niseko",
   "resort_km": 15.1278,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -11.7829,
-   "yotei": -113.8707
+   "yotei": 8.503
   },
   "dem": [
    "DEM10B",
@@ -630,11 +639,12 @@
   "resort_km": 0.0372,
   "resort_drive_km": null,
   "view_targets": [
-   "rusutsu"
+   "rusutsu",
+   "yotei"
   ],
   "view_clear_m": {
    "rusutsu": 0.6063,
-   "yotei": -213.9634
+   "yotei": 1.8747
   },
   "dem": [
    "DEM10B"
@@ -737,11 +747,12 @@
   "resort_km": 2.4925,
   "resort_drive_km": null,
   "view_targets": [
-   "rusutsu"
+   "rusutsu",
+   "yotei"
   ],
   "view_clear_m": {
    "rusutsu": 0.7992,
-   "yotei": -206.1293
+   "yotei": 1.8144
   },
   "dem": [
    "DEM10B"
@@ -806,7 +817,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -4.9945,
-   "yotei": -123.4624
+   "yotei": -93.321
   },
   "dem": [
    "DEM10B",
@@ -817,10 +828,12 @@
   "resort": "niseko",
   "resort_km": 9.2634,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -25.8454,
-   "yotei": -127.7696
+   "yotei": 18.4313
   },
   "dem": [
    "DEM10B",
@@ -834,7 +847,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -220.2499,
-   "yotei": -155.461
+   "yotei": -136.8963
   },
   "dem": [
    "DEM10B",
@@ -846,11 +859,12 @@
   "resort_km": 9.0271,
   "resort_drive_km": null,
   "view_targets": [
-   "niseko"
+   "niseko",
+   "yotei"
   ],
   "view_clear_m": {
    "niseko": 4.0471,
-   "yotei": -175.8151
+   "yotei": 0.7973
   },
   "dem": [
    "DEM10B",
@@ -864,7 +878,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -0.1629,
-   "yotei": -172.8605
+   "yotei": -18.8434
   },
   "dem": [
    "DEM10B",
@@ -875,10 +889,12 @@
   "resort": "niseko",
   "resort_km": 22.3945,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -69.1825,
-   "yotei": -139.1527
+   "yotei": 4.7019
   },
   "dem": [
    "DEM10B",
@@ -892,7 +908,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -1.0148,
-   "yotei": -168.1302
+   "yotei": -18.6133
   },
   "dem": [
    "DEM10B",
@@ -932,7 +948,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -0.1747,
-   "yotei": -163.2675
+   "yotei": -28.5022
   },
   "dem": [
    "DEM10B",
@@ -946,7 +962,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -16.5264,
-   "yotei": -120.4892
+   "yotei": -0.2471
   },
   "dem": [
    "DEM10B",
@@ -958,11 +974,12 @@
   "resort_km": 18.3863,
   "resort_drive_km": null,
   "view_targets": [
-   "rusutsu"
+   "rusutsu",
+   "yotei"
   ],
   "view_clear_m": {
    "rusutsu": 1.987,
-   "yotei": -161.63
+   "yotei": 5.2536
   },
   "dem": [
    "DEM10B",
@@ -978,7 +995,7 @@
   ],
   "view_clear_m": {
    "niseko": 6.6424,
-   "yotei": -180.151
+   "yotei": -11.8205
   },
   "dem": [
    "DEM10B",
@@ -989,10 +1006,12 @@
   "resort": "niseko",
   "resort_km": 12.2146,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -16.2608,
-   "yotei": -157.9173
+   "yotei": 3.5229
   },
   "dem": [
    "DEM10B",
@@ -1006,7 +1025,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -8.012,
-   "yotei": -125.8111
+   "yotei": -71.4689
   },
   "dem": [
    "DEM10B",
@@ -1017,10 +1036,12 @@
   "resort": "rusutsu",
   "resort_km": 4.6684,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "rusutsu": -0.2865,
-   "yotei": -179.4925
+   "yotei": 5.6017
   },
   "dem": [
    "DEM10B"
@@ -1031,11 +1052,12 @@
   "resort_km": 17.6597,
   "resort_drive_km": null,
   "view_targets": [
-   "rusutsu"
+   "rusutsu",
+   "yotei"
   ],
   "view_clear_m": {
    "rusutsu": 3.9741,
-   "yotei": -160.9601
+   "yotei": 1.0937
   },
   "dem": [
    "DEM10B",
@@ -1051,7 +1073,7 @@
   ],
   "view_clear_m": {
    "rusutsu": 3.5423,
-   "yotei": -161.9123
+   "yotei": -1.0837
   },
   "dem": [
    "DEM10B",
@@ -1067,7 +1089,7 @@
   ],
   "view_clear_m": {
    "niseko": 8.3379,
-   "yotei": -192.7076
+   "yotei": -0.4024
   },
   "dem": [
    "DEM10B",
@@ -1078,10 +1100,12 @@
   "resort": "niseko",
   "resort_km": 19.2337,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -26.6928,
-   "yotei": -114.3068
+   "yotei": 5.2455
   },
   "dem": [
    "DEM10B",
@@ -1092,10 +1116,12 @@
   "resort": "niseko",
   "resort_km": 8.8285,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -22.9254,
-   "yotei": -127.1787
+   "yotei": 10.6673
   },
   "dem": [
    "DEM10B",
@@ -1421,11 +1447,12 @@
   "resort_km": 17.3521,
   "resort_drive_km": null,
   "view_targets": [
-   "niseko"
+   "niseko",
+   "yotei"
   ],
   "view_clear_m": {
    "niseko": 4.6983,
-   "yotei": -186.6766
+   "yotei": 1.6456
   },
   "dem": [
    "DEM10B",
@@ -1439,7 +1466,7 @@
   "view_targets": [],
   "view_clear_m": {
    "rusutsu": -2.9701,
-   "yotei": -181.1734
+   "yotei": -0.1205
   },
   "dem": [
    "DEM10B",
@@ -1450,10 +1477,12 @@
   "resort": "rusutsu",
   "resort_km": 10.7573,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "rusutsu": -39.5817,
-   "yotei": -185.7193
+   "yotei": 2.6982
   },
   "dem": [
    "DEM10B"
@@ -1466,7 +1495,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -78.8356,
-   "yotei": -147.2984
+   "yotei": -0.0452
   },
   "dem": [
    "DEM10B",
@@ -1478,11 +1507,12 @@
   "resort_km": 16.5588,
   "resort_drive_km": null,
   "view_targets": [
-   "rusutsu"
+   "rusutsu",
+   "yotei"
   ],
   "view_clear_m": {
    "rusutsu": 0.4687,
-   "yotei": -179.3767
+   "yotei": 1.4777
   },
   "dem": [
    "DEM10B",
@@ -1524,7 +1554,7 @@
   "view_targets": [],
   "view_clear_m": {
    "niseko": -24.7445,
-   "yotei": -123.1286
+   "yotei": -0.0347
   },
   "dem": [
    "DEM10B",
@@ -1535,10 +1565,12 @@
   "resort": "niseko",
   "resort_km": 9.8918,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -15.3478,
-   "yotei": -121.1567
+   "yotei": 11.7708
   },
   "dem": [
    "DEM10B",
@@ -1562,10 +1594,12 @@
   "resort": "niseko",
   "resort_km": 20.6811,
   "resort_drive_km": null,
-  "view_targets": [],
+  "view_targets": [
+   "yotei"
+  ],
   "view_clear_m": {
    "niseko": -59.2741,
-   "yotei": -129.9092
+   "yotei": 5.1846
   },
   "dem": [
    "DEM10B",
@@ -1603,11 +1637,12 @@
   "resort_km": 13.9647,
   "resort_drive_km": null,
   "view_targets": [
-   "rusutsu"
+   "rusutsu",
+   "yotei"
   ],
   "view_clear_m": {
    "rusutsu": 0.829,
-   "yotei": -195.736
+   "yotei": 0.0538
   },
   "dem": [
    "DEM10B",

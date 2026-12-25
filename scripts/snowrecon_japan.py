@@ -13,6 +13,8 @@ CACHE = Path(os.environ.get("A13_DIR", "/tmp/a13"))
 DECKS = {"japan", "rankoshi", "furano", "north44", "multiparcel"}
 
 # Municipalities listed in the prefecture's FY2021 森林資源コード表.
+# Page 1 lists 南富良野町, but omits 富良野市, 中富良野町, 上富良野町
+# and 留寿都村. Exclude 渡島 and leave parenthesized entries unverified.
 # An unlisted municipality or a buffer spanning districts remains unknown.
 DISTRICTS = {
     "1991200": "寿都町 黒松内町 蘭越町 ニセコ町 真狩村 喜茂別町 京極町 倶知安町 豊浦町",

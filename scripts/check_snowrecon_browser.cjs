@@ -285,6 +285,16 @@ async function check() {
       assert.match(await page.locator('.snow-japan').innerText(), /国有 .*保安/);
       console.log('Verified Japan evidence, outlines and steepness',hash);
     }
+    for(const [id,tab,visible] of [['RN-04','rankoshi',true],['RN-13','rankoshi',false],
+                                    ['RN-19','rankoshi',false],['MP-04','multiparcel',true]]){
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+tab+'?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      const evidence=await page.locator('.snow-japan').innerText();
+      assert.equal(evidence.includes('Yōtei'),visible,id);
+      assert.match(evidence,/道有林 unverified/);
+      assert.match(evidence,/Legacy 道有林 %.*PR #31/);
+      console.log('Verified Yōtei and legacy evidence',id);
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }
