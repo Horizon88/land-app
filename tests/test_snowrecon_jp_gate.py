@@ -101,3 +101,35 @@ def test_yotei_search_uses_rim_and_excludes_distant_peak():
         assert geod.inv(node.x, node.y, lon, lat)[2] == pytest.approx(400, abs=5)
     with patch.object(resorts, "tile", return_value=None):
         assert resorts.yotei_peak(node, set()) is None
+
+
+def test_honshu_uses_own_forest_status_without_resort():
+    from scripts.snowrecon_merge import add_japan_evidence
+
+    cards = json.loads((ROOT/"data/snowrecon_decks.json").read_bytes())["cards"]
+    rows = [r for r in cards if r["deck"] == "honshu"]
+    assert rows
+    original = [dict(r) for r in rows]
+    add_japan_evidence(rows)
+    for row, source in zip(rows, original):
+        assert row.pop("jp_bonus") == dict(base_clear=source["jp_base"],
+                                           skithru=source["jp_skithru"], resort_view=None)
+        assert row == source
+    rows[0]["jp_base"] = True
+    with pytest.raises(SystemExit, match="Honshu forest status mismatch"):
+        add_japan_evidence(rows)
+
+
+@pytest.mark.parametrize("field,value", [("doyu_pct", 0), ("owner", "text"),
+                                         ("hoan_pct", True), ("base_clear", True),
+                                         ("skithru", "private"), ("resort", None)])
+def test_honshu_rejects_extra_evidence_and_invalid_status(field, value):
+    forest, resorts = (json.loads((ROOT/f"data/snowrecon_{k}.json").read_bytes())
+                       for k in ("forest", "resorts"))
+    check_japan(forest, resorts)
+    if field == "resort":
+        resorts["HON-001"] = value
+    else:
+        forest["HON-001"][field] = value
+    with pytest.raises(ValueError):
+        check_japan(forest, resorts)

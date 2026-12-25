@@ -39,9 +39,12 @@ def check_bundle():
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         from snowrecon_japan import CACHE, fingerprint, inventory, japan_lots, municipalities
         records = inventory(plots)
-        for name in ("forest", "resorts"):
+        honshu = {ft["properties"]["id"] for ft in plots["features"]
+                  if ft["properties"]["deck"] == "honshu"}
+        for name, expected in (("forest", records.keys() | honshu),
+                               ("resorts", records.keys() | {"_sources"})):
             rows = json.loads((Path(ROOT)/f"data/snowrecon_{name}.json").read_bytes())
-            if rows.keys() - {"_sources"} != records.keys():
+            if rows.keys() != expected:
                 return fail(f"{name} IDs differ from Japan outlines")
         # Offline proof for this exact inventory. Changed rings require a fresh N03 overlay.
         verified = "8f01294627f7d874ec187c0e9f14e366fc81c93b403e9686574d93665be9cba1"
@@ -60,7 +63,29 @@ def check_bundle():
         terrain.extend(features)
     clips, lots = {}, {}
     for ft in plots["features"]:
-        poly = shape(ft["geometry"]).buffer(0)
+        raw = shape(ft["geometry"])
+        pid = ft["properties"]["id"]
+        if pid.startswith("HON-"):
+            if (not raw.is_valid or raw.is_empty or raw.geom_type not in ("Polygon", "MultiPolygon")
+                    or raw.bounds[3] > 41.4 or ft["properties"]["deck"] != "honshu"):
+                return fail(f"invalid Honshu outline {pid}")
+            lines = json.loads((ASSETS / f"snowrecon_lifts/{pid}.geojson").read_bytes())["features"]
+            if len(lines) != 1 or lines[0]["properties"] != {"id": pid}:
+                return fail(f"missing lift footprint {pid}")
+            lift = shape(lines[0]["geometry"])
+            if (not lift.is_valid or lift.geom_type != "MultiLineString"
+                    or lift.bounds[3] > 41.4 or not raw.intersects(lift)):
+                return fail(f"disjoint Honshu outline {pid}")
+            nearby = json.loads((ASSETS / f"snowrecon_neighbors/{pid}.geojson").read_bytes())
+            # Confirmed AMX gaps. An empty response elsewhere is a regression.
+            empty = {4, 6, 7, 8, 12, 13, 17, 21, 23, 25, 28, 30, 35, 36}
+            if (not nearby["features"]) != (int(pid[4:]) in empty):
+                return fail(f"neighbor coverage changed for {pid}")
+            for edge in nearby["features"]:
+                g = shape(edge["geometry"])
+                if not g.is_valid or g.geom_type != "MultiLineString" or g.bounds[3] > 41.4:
+                    return fail(f"invalid neighbors {pid}")
+        poly = raw.buffer(0)
         lots[ft["properties"]["id"]] = poly.buffer(0.000001)
         # Local equirectangular metres, matching the plot's latitude.
         sx = 111320 * math.cos(math.radians(poly.centroid.y))

@@ -28,11 +28,11 @@ def coordinates(a, depth):
     return isinstance(a, list) and a and all(coordinates(v, depth-1) for v in a)
 
 
-def features(path, data=None):
+def features(path, data=None, *, allow_empty=False):
     if data is None:
         data = json.loads(path.read_bytes())
     require(set(data) == {"type", "features"} and data["type"] == "FeatureCollection"
-            and data["features"], path)
+            and isinstance(data["features"], list) and (allow_empty or data["features"]), path)
     for ft in data["features"]:
         require(set(ft) == {"type", "properties", "geometry"} and ft["type"] == "Feature", path)
         g = ft["geometry"]
@@ -147,7 +147,8 @@ def check_japan(forest, resorts):
     for key, (kind, ref) in anchors.items():
         src = sources[key]
         require(src == dict(type=kind, id=ref, date=date.fromisoformat(src["date"]).isoformat()), "OSM source")
-    require(forest.keys() == resorts.keys() - {"_sources"}, "Japan coverage")
+    honshu = {pid for pid in forest if re.fullmatch(r"HON-\d{3}", pid)}
+    require(forest.keys() - honshu == resorts.keys() - {"_sources"}, "Japan coverage")
 
     def number(v):
         return type(v) in (int, float) and math.isfinite(v)
@@ -156,10 +157,16 @@ def check_japan(forest, resorts):
     gate = set("doyu_pct doyu_touch doyu_src doyu_shift base_clear skithru skithru_ha skithru_edge_m".split())
     for pid, f in forest.items():
         require(ID.fullmatch(pid), "Japan plot ID")
-        r = resorts[pid]
-        require(set(f) == (a13 if r is None else a13 | gate), "forest fields")
+        require(a13 <= f.keys(), "A13 fields")
         for k in a13:
             require(type(f[k]) is (bool if k in ("kokuyu_touch", "kokuyu_above") else int), k)
+        if pid in honshu:
+            require(set(f) == a13 | {"base_clear", "skithru"}, "Honshu forest fields")
+            require((f["base_clear"] is False or f["base_clear"] == "unverified")
+                    and f["skithru"] == "unverified", "Honshu forest status")
+            continue
+        r = resorts[pid]
+        require(set(f) == (a13 if r is None else a13 | gate), "forest fields")
         if r is None:
             continue
         require(f["doyu_src"] is None or re.fullmatch(r"199(?:12|13|16|18|19|21)00/2021", f["doyu_src"]), "district")
@@ -180,6 +187,53 @@ def check_japan(forest, resorts):
         require(all(v is None or number(v) for v in margins.values()), "margins")
         views = r["view_targets"]
         require(views is None or type(views) is list and set(views) <= margins.keys(), "views")
+
+
+def check_honshu(plots):
+    ids = {pid for pid, deck in plots.items() if deck == "honshu"}
+    data = DOCS.parent / "data"
+    cards = json.loads((data / "snowrecon_decks.json").read_bytes())["cards"]
+    forest = json.loads((data / "snowrecon_forest.json").read_bytes())
+    roads = json.loads((data / "snowrecon_context.json").read_bytes())
+    rows = [r for r in cards if r["deck"] == "honshu"]
+    require(ids == {pid for pid in forest if pid.startswith("HON-")}, "Honshu forest coverage")
+    require(len(ids) == len(rows) and ids == {r["snowrecon_id"] for r in rows}, "Honshu cards")
+    require({p.name for p in (DOCS / "snowrecon_lifts").iterdir()} ==
+            {pid+".geojson" for pid in ids}, "Honshu lifts")
+    fields = set("snowrecon_id deck deck_rank cf rg tp rb a u t lift osm_road_m jp_base jp_skithru desc "
+                 "lat lon osm_ids name top_m base_m morioka_km amedas_id amedas_max_cm".split())
+    used = set()
+    for r in rows:
+        pid = r["snowrecon_id"]
+        require(set(r) == fields and re.fullmatch(r"HON-\d{3}", pid), pid)
+        require(r["a"] == pid and r["cf"] == "Japan" and r["rg"] == "Honshu" and
+                r["tp"] == "land" and r["rb"] == "src:snowrecon" and
+                r["t"] in ("MOJ assembly", "OSM footprint, not a parcel"), pid)
+        require(r["u"] == f"https://www.google.com/maps?q={r['lat']:.5f},{r['lon']:.5f}#{pid}", pid)
+        require(r["name"] is None or re.fullmatch(r"[一-龥ぁ-んァ-ヶー０-９0-9Ａ-ＺA-Za-z ・]{1,64}", r["name"]), pid)
+        require(not re.search(r"owner|chiban|地番|所在|所有|登記|地目", json.dumps(r, ensure_ascii=False), re.I), pid)
+        require(re.fullmatch(r"\d+ disused lifts · footprint high \d+ m · planner floor \d+ m · "
+                             r"AMeDAS [一-龥ぁ-んァ-ヶー]+ · A13 国有林 \d+% · 保安林 \d+%", r["desc"]), pid)
+        require(re.fullmatch(r"\d{5}", r["amedas_id"]) and type(r["lift"]) is bool, pid)
+        for key in ("deck_rank", "lat", "lon", "base_m", "top_m", "morioka_km", "amedas_max_cm", "osm_road_m"):
+            n = r[key]
+            require((key in ("amedas_max_cm", "osm_road_m") and n is None) or
+                    (type(n) in (int, float) and math.isfinite(n) and n >= 0), pid)
+        require(r["lat"] <= 41.4 and r["osm_ids"] and all(type(k) is int and k > 0 for k in r["osm_ids"])
+                and sorted(set(r["osm_ids"])) == r["osm_ids"] and used.isdisjoint(r["osm_ids"]), pid)
+        used.update(r["osm_ids"])
+        road = roads[pid]
+        require(set(road) == {"osm_road_m", "osm_road_class", "road", "lot_pt", "road_pt"}
+                and road["osm_road_m"] == r["osm_road_m"] and
+                road["osm_road_class"] in {"motorway", "trunk", "primary", "secondary", "tertiary",
+                                           "unclassified", "residential"}
+                and coordinates(road["road"], 2) and coordinates(road["road_pt"], 0)
+                and coordinates(road["lot_pt"], 0), pid)
+        require(r["jp_base"] == forest[pid]["base_clear"] and
+                (r["jp_base"] is False or r["jp_base"] == "unverified") and
+                r["jp_skithru"] == forest[pid]["skithru"] == "unverified", pid)
+        for props in features(DOCS / f"snowrecon_lifts/{pid}.geojson"):
+            require(props == {"id": pid}, pid)
 
 
 def main():
@@ -223,8 +277,9 @@ def main():
             require(p.pop("verifiedParcel") is True and legacy[p["id"]]["count"] == 1, "lookup")
         require(set(p) == {"id", "label", "deck"} and ID.fullmatch(p["id"])
                 and p["label"] == p["id"] and p["id"] not in plots and p["deck"] in
-                {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby"}, "plot")
+                {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby", "honshu"}, "plot")
         plots[p["id"]] = p["deck"]
+    check_honshu(plots)
     check_terrain(plots)
     for v in rows:
         require(plots.get(v["snowrecon_id"]) == v["deck"], "plot coverage")
@@ -249,7 +304,7 @@ def main():
     require(set(plots) <= {f.stem for f in neighbors}, "neighbor coverage")
     for path in neighbors:
         require(ID.fullmatch(path.stem), path)
-        for p in features(path):
+        for p in features(path, allow_empty=plots.get(path.stem) == "honshu"):
             require(set(p) == {"forest"} and type(p["forest"]) is bool, path)
     print(f"Zero PII detected. Checked {len(plots)} plots, terrain, parcel labels, "
           f"{len(neighbors)} neighbor files and {len(rows)+len(data['matches'])} metric records.")

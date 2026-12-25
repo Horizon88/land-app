@@ -258,6 +258,9 @@ def load_decks(published_ids):
             sys.exit("snowrecon_decks.json has a card that is not an object")
         row = dict(raw)
         row.pop("decks", None)
+        if row.get("deck") == "honshu":
+            row["name"] = row["name"] or row["snowrecon_id"]
+            row["imgs"] = []
         rows.append(row)
     blob = json.dumps(rows, ensure_ascii=False)
     for banned in ("登記", "根抵当", "owner", "Owner", "lien", "所有者"):
@@ -265,11 +268,12 @@ def load_decks(published_ids):
             sys.exit(f"refusing deck rows: output contains {banned!r}")
     seen = set()
     for r in rows:
-        missing = [k for k in _DECK_FIELDS if r.get(k) in (None, "")]
+        missing = [k for k in _DECK_FIELDS if r.get(k) in (None, "")
+                   and not (k == "r" and r.get("deck") == "honshu")]
         pid = r.get("snowrecon_id") or "?"
         if missing:
             sys.exit(f"refusing deck row: {pid} missing {', '.join(missing)}")
-        if not isinstance(r.get("r"), (int, float)) or isinstance(r.get("r"), bool):
+        if r["deck"] != "honshu" and (not isinstance(r.get("r"), (int, float)) or isinstance(r.get("r"), bool)):
             sys.exit(f"refusing deck row: {pid} score is not a number")
         if not isinstance(r.get("name"), str) or not isinstance(r.get("cf"), str):
             sys.exit(f"refusing deck row: {pid} name and country must be text")
@@ -277,7 +281,7 @@ def load_decks(published_ids):
             sys.exit(f"refusing deck row: {pid} has a price")
         if r.get("rb") != SRC:
             sys.exit(f"refusing deck row: {pid} must use {SRC}")
-        if r.get("deck") not in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano"):
+        if r.get("deck") not in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu"):
             sys.exit(f"refusing deck row: {pid} has deck {r.get('deck')!r}")
         if r.get("cf") != "Japan":
             sys.exit(f"refusing deck row: {pid} is not a Japan card")
@@ -285,7 +289,7 @@ def load_decks(published_ids):
             sys.exit(f"refusing deck row: duplicate id {pid}")
         seen.add(pid)
         imgs = r.get("imgs") or []
-        if not isinstance(imgs, list) or not imgs:
+        if not isinstance(imgs, list) or (not imgs and r["deck"] != "honshu"):
             sys.exit(f"refusing deck row: {pid} has no images")
         for rel in imgs:
             if not os.path.isfile(os.path.join(ROOT, "docs", rel)):
@@ -299,7 +303,7 @@ def load_decks(published_ids):
             "snowrecon_decks.json and not listed in retire: "
             + ", ".join(sorted(dropped))
         )
-    order = {"north44": 0, "multiparcel": 1, "snowrecon-rankoshi": 2, "snowrecon-furano": 3}
+    order = {"north44": 0, "multiparcel": 1, "snowrecon-rankoshi": 2, "snowrecon-furano": 3, "honshu": 4}
     rows.sort(key=lambda r: (order[r["deck"]], r.get("deck_rank") or 0))
     return rows
 
@@ -318,6 +322,13 @@ def add_japan_evidence(rows):
             continue
         pid = row["snowrecon_id"]
         forest = FOREST.get(pid) or {}
+        if row.get("deck") == "honshu":
+            if (not pid.startswith("HON-") or row["jp_base"] != forest.get("base_clear")
+                    or row["jp_skithru"] != forest.get("skithru")):
+                sys.exit(f"Honshu forest status mismatch for {pid}")
+            row["jp_bonus"] = dict(base_clear=forest["base_clear"],
+                                   skithru=forest["skithru"], resort_view=None)
+            continue
         resort = resorts.get(pid) or {}
         row.update(forest)
         row.update(resort)
@@ -357,7 +368,7 @@ def main():
     published = [
         (raw, obj)
         for raw, obj in objs
-        if is_snow(obj) and obj.get("deck") in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano")
+        if is_snow(obj) and obj.get("deck") in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu")
     ]
     published_ids = {obj.get("snowrecon_id") for _, obj in published if obj.get("snowrecon_id")}
     decks = load_decks(published_ids)
@@ -372,24 +383,34 @@ def main():
         rows.extend(decks)
         preserved = []
 
+    # Compare source fields separately from display-only evidence so a new
+    # forest or sight-line result never invalidates daily ranks and history.
+    source_keys = {r["snowrecon_id"]: set(r) for r in rows}
     add_japan_evidence(rows)
     kept = [(raw, obj) for raw, obj in objs if not is_snow(obj)]
     removed = len(objs) - len(kept)
-    # Keep published positions and the refresh pipeline's history/rank metadata.
+    # Keep the daily pipeline's ordering and enrichment when source data
+    # is identical. A changed source row must still be rebuilt from scratch.
     pending = {r["snowrecon_id"]: r for r in rows}
-    history = {"first_seen", "days_on_market", "price_drops", "rank_score", "rank_tier", "total_drop_pct"}
+    enrichment = {"first_seen", "days_on_market", "price_drops", "total_drop_pct",
+                  "rank_score", "rank_tier"}
     parts = []
     for raw, obj in objs:
         if not is_snow(obj) or raw in preserved:
             parts.append(raw)
             continue
-        fresh = pending.pop(obj.get("snowrecon_id"), None)
-        if fresh is not None:
-            record = {k: v for k, v in obj.items() if k in fresh or k in history}
-            record.update(fresh)
-            parts.append(shards.row_line(record))
-    parts.extend(shards.row_line(r) for r in pending.values())
-    written = list(rows)
+        row = pending.pop(obj.get("snowrecon_id"), None)
+        if row is None:
+            continue
+        evidence = row.keys() - source_keys[row["snowrecon_id"]]
+        source = {k: v for k, v in obj.items() if k not in evidence and (k not in enrichment or k in row)}
+        if source == {k: v for k, v in row.items() if k not in evidence}:
+            record = {**obj, **row}
+            parts.append(raw if record == obj else shards.row_line(record))
+        else:
+            parts.append(shards.row_line(row))
+    parts.extend(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in pending.values())
+    written = rows
     new = "[" + ",".join(parts) + "]"
     # The previous non-snowrecon objects must survive unchanged.
     rebuilt_old = "[" + ",".join(raw for raw, _ in kept) + "]"
@@ -401,7 +422,7 @@ def main():
     summary = []
     for r in written:
         summary.append(
-            f"  {float(r['r']):5.1f}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}"
+            f"  {str(r.get('r', '—')):>5}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}"
         )
     if shards.store_for(LISTINGS) is not None:
         shards.write_json(LISTINGS, json.loads(new))

@@ -408,3 +408,15 @@ test('confirmed open views precede higher market scores without bypassing exclus
   assert.deepEqual(topFeed([high,open,{...open,u:'rejected'},{...open,v:'no_view'},
     {...open,deal:['blocked']}]),[open,high]);
 });
+
+test('Honshu uses lift evidence and elevation without fabricating a score or clearance',()=>{
+  const api=plannerFixture('req=lift');
+  const row={deck:'honshu',cf:'Japan',snowrecon_id:'HON-001',lift:true,
+    base_m:500,top_m:900,jp_base:'unverified'};
+  const facts=api.snowFacts(row);
+  assert.equal(facts.drop,400);
+  assert.equal(facts.score,undefined);
+  assert.ok(api.snowMatches(facts));
+  assert.equal(plannerFixture('req=jp_base').snowMatches(facts),false);
+  assert.equal(plannerFixture('allow=jp_base').snowMatches(facts),true);
+});
