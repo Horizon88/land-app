@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    { "source": "/img/:path*", "destination": "/__cursor/assets/img/:path*" },
+    { "source": "/shards/:path*", "destination": "/__cursor/assets/shards/:path*" },
+    { "source": "/snowrecon_neighbors/:path*", "destination": "/__cursor/assets/snowrecon_neighbors/:path*" },
+    { "source": "/snowrecon_terrain/:path*", "destination": "/__cursor/assets/snowrecon_terrain/:path*" },
+    { "source": "/snowrecon_routes/:path*", "destination": "/__cursor/assets/snowrecon_routes/:path*" },
+    { "source": "/snowrecon_lifts/:path*", "destination": "/__cursor/assets/snowrecon_lifts/:path*" },
+    { "source": "/family/img/:path*", "destination": "/__cursor/assets/family/img/:path*" },
+    { "source": "/family/:file.json", "destination": "/__cursor/assets/family/:file.json" },
+    { "source": "/plans/:path*", "destination": "/__cursor/assets/plans/:path*" },
+    { "source": "/:file.json", "destination": "/__cursor/assets/:file.json" },
+    { "source": "/:file.geojson", "destination": "/__cursor/assets/:file.geojson" },
+    { "source": "/:file.csv", "destination": "/__cursor/assets/:file.csv" },
+    { "source": "/:file.md", "destination": "/__cursor/assets/:file.md" }
+  ]
+}

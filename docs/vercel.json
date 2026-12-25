@@ -1,5 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/img/:path*", "destination": "/__cursor/assets/img/:path*" }
-  ]
-}

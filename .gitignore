@@ -14,10 +14,7 @@ venv/
 /docs/.listings_migration.sha256
 
 # Grok Build publish-app uploads this folder separately from the site pack.
-/docs/__cursor/assets/
-# Listing photos stay tracked in git; ignore keeps them out of the publish pack.
-# Refresh jobs must `git add -f docs/img` so new photos are still committed.
-/docs/img/
+/grok-docs/__cursor/assets/
 
 # Local Nominatim responses, including negative lookups
 /data/geocode_cache.json

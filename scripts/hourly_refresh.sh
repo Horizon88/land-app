@@ -69,7 +69,6 @@ log "net-new Thai listings this run (excl. dotproperty churn): $NEW"
 # commit + push ONLY if there is a real change AND net-new listings
 if [ "${NEW:-0}" -gt 0 ] && ! git diff --quiet -- docs/; then
   git add docs/
-  git add -f docs/img
   git commit -q -m "Hourly refresh: +$NEW new Thai listings
 
 Automated scrape/merge/clean pass (DotProperty + FazWaz South + PropertyHub).

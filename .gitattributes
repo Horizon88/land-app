@@ -1,4 +1,0 @@
-# Keep listing photos in git, but leave them out of source archives.
-# Grok Build publish-app serves them from docs/__cursor/assets instead.
-docs/img export-ignore
-docs/img/** export-ignore

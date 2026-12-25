@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Country Ranking</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a2028; --panel2:#232b35; --border:#2e3845; --grid:#232b35;
+    --txt:#e4e6eb; --txt-dim:#8a93a3; --txt-mute:#5f6876; --accent:#4fa3ff;
+    --good:#7ce38b; --warn:#ffb86c;
+    /* tax-risk status colours for the bubbles (dark surface) */
+    --risk-safe:#3fb950; --risk-watch:#d29922; --risk-danger:#f85149;
+    /* sequential blue (dark-surface steps): low overall score → high */
+    --s-lo:#184f95; --s-hi:#9ec5f4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+  header{padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header a{color:var(--accent);text-decoration:none;font-size:13px}
+  h1{font-size:16px;font-weight:600}
+  .sub{color:var(--txt-dim);font-size:12px}
+  .controls{padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .ctl{display:flex;flex-direction:column;gap:6px}
+  .ctl>label,.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-dim)}
+  /* month bar */
+  .months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;width:min(460px,100%);user-select:none;touch-action:none}
+  .months button{font:inherit;font-size:12px;padding:7px 0;background:var(--panel2);color:var(--txt-dim);border:1px solid var(--border);cursor:pointer}
+  .months button:first-child{border-radius:6px 0 0 6px}
+  .months button:last-child{border-radius:0 6px 6px 0}
+  .months button.on{background:#1c3a5e;color:#fff;border-color:#2a78d6}
+  .months button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .presets{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);font-size:12px;cursor:pointer;color:var(--txt)}
+  .chip.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .chip:focus-visible{outline:2px solid var(--accent)}
+  input[type=range]{accent-color:var(--accent);width:180px}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .seg button{font:inherit;font-size:12px;padding:5px 12px;background:var(--panel2);color:var(--txt-dim);border:0;cursor:pointer}
+  .seg button.on{background:#1c3a5e;color:#fff}
+  main{padding:14px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1280px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px}
+  #chart{position:relative;width:100%;height:min(640px,72vh);min-height:380px}
+  #chart svg{width:100%;height:100%;display:block}
+  #chart3d{width:100%;height:min(640px,72vh);min-height:380px;display:none}
+  .axis text{fill:var(--txt-dim);font-size:11px}
+  .axis line,.axis path{stroke:var(--border)}
+  .gridline{stroke:var(--grid)}
+  .axis-title{fill:var(--txt-dim);font-size:12px}
+  .bub{cursor:pointer;transition:opacity .15s}
+  .bub circle{stroke:var(--bg);stroke-width:2}
+  .bub.few circle{stroke-dasharray:3 3;stroke:var(--txt-dim);stroke-width:1.5}
+  .labels text{fill:var(--txt);font-size:11px;pointer-events:none;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+  .bub:focus{outline:none}
+  .bub:focus circle,.bub:hover circle{stroke:var(--txt);stroke-width:2}
+  .dim .bub,.dim .labels text{opacity:.35}
+  .dim .labels text.hot{opacity:1}
+  .dim .bubx{opacity:.35}
+  .dim .bub.hot{opacity:1}
+  .zone{fill:var(--txt-mute);font-size:11px;font-style:italic}
+  #tip{position:absolute;pointer-events:none;background:#0b0f14;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.5;max-width:300px;opacity:0;transition:opacity .1s;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  #tip b{font-size:13px}
+  #tip .k{color:var(--txt-dim)}
+  #tip .n{font-variant-numeric:tabular-nums}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--txt-dim);margin-top:8px}
+  .legend svg{vertical-align:middle}
+  .grad{display:inline-block;width:90px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--s-lo),var(--s-hi));vertical-align:middle;margin:0 6px}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+  th{color:var(--txt-dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;position:sticky;top:0;background:var(--panel)}
+  th:nth-child(2),td:nth-child(2),td.note,th.note{text-align:left}
+  td.note{white-space:normal;color:var(--txt-dim);font-size:12px;min-width:280px}
+  tr:hover td{background:var(--panel2)}
+  .pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;border:1px solid var(--border);color:var(--txt-dim)}
+  .bar{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-left:6px;opacity:.8}
+  .res{font-size:12px;white-space:nowrap}
+  .res.s-non{color:var(--good)} .res.s-res{color:var(--warn)} .res.s-risk{color:#ffd166} .res.s-opt{color:var(--accent)}
+  .stay{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .stay output{font-variant-numeric:tabular-nums;color:var(--txt);font-size:13px;min-width:120px}
+  #detail{position:fixed;inset:0;background:rgba(5,8,12,.6);display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:40px 16px}
+  #detail.show{display:flex}
+  #detail .box{background:var(--panel);border:1px solid var(--border);border-radius:10px;max-width:720px;width:100%;padding:18px 20px 20px;position:relative}
+  #detail h2{font-size:18px;margin-bottom:2px}
+  #detail h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-dim);margin:16px 0 6px;font-weight:500}
+  #detail .x{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--txt-dim);font-size:20px;cursor:pointer}
+  #detail .x:focus-visible{outline:2px solid var(--accent)}
+  #detail p,#detail li{font-size:13px;line-height:1.55}
+  #detail ul{margin-left:18px}
+  #detail table{width:auto;min-width:320px}
+  #detail td,#detail th{padding:4px 10px;text-align:right;cursor:default}
+  #detail .calc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  #detail input[type=number]{background:var(--panel2);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:4px 8px;width:130px;font:inherit}
+  #detail .big{font-size:15px;color:var(--txt)}
+  #tbl tbody tr{cursor:pointer}
+  select.pp{background:var(--panel2);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:4px 6px;font:inherit;font-size:12px;max-width:150px}
+  .v-ok{color:var(--good)} .v-mid{color:#ffd166} .v-no{color:var(--danger,#ff8080)}
+  #visaCard{display:none}
+  .bub.novisa,.bub.nobudget{opacity:.13}
+  #homeBanner{padding:8px 16px;background:var(--panel2);border-bottom:1px solid var(--border);font-size:13px;display:none}
+  .method{color:var(--txt-dim);font-size:12px;line-height:1.6;max-width:75ch}
+  .method h3{color:var(--txt);font-size:13px;margin:0 0 6px}
+  .method p+p{margin-top:6px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:640px){ header{gap:8px} .controls{gap:14px} input[type=range]{width:140px} }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">← Listings</a>
+  <h1>🌍 Where to buy: countries ranked</h1>
+  <span class="sub" id="built"></span>
+</header>
+
+<div class="controls">
+  <div class="ctl">
+    <span class="lbl" id="monthsLbl">Months you'd be there</span>
+    <div class="months" id="months" role="group" aria-labelledby="monthsLbl"></div>
+    <div class="presets">
+      <button class="chip" data-p="0-11">All year</button>
+      <button class="chip" data-p="5-7">N. summer (Jun–Aug)</button>
+      <button class="chip" data-p="11-2">N. winter (Dec–Mar)</button>
+      <button class="chip" data-p="3-4">Spring (Apr–May)</button>
+      <button class="chip" data-p="8-9">Autumn (Sep–Oct)</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <label for="w">Quality of life ↔ weather</label>
+    <input id="w" type="range" min="0" max="100" value="50">
+    <span class="sub" id="wLbl"></span>
+  </div>
+  <div class="ctl">
+    <span class="lbl">Weather taste</span>
+    <label class="sub" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="snow"> ⛷ snowy months count as good</label>
+  </div>
+  <div class="ctl">
+    <span class="lbl">Land price based on</span>
+    <div class="seg" id="landSeg"><button data-l="either">🌊 or ⛷ Either</button><button data-l="ocean">🌊 Oceanfront</button><button data-l="ski">⛷ Ski</button><button data-l="all">All land</button></div>
+    <span class="sub">oceanfront = within 1 km of the sea · ski = within 2 km of a lift</span>
+    <label for="budget" class="lbl" style="margin-top:6px">Budget</label>
+    <div class="stay"><input id="budget" type="range" min="0" max="100" step="1"><output id="budgetLbl" for="budget"></output></div>
+  </div>
+  <div class="ctl">
+    <label for="days">Time there each year</label>
+    <div class="stay"><input id="days" type="range" min="0" max="365" step="1"><output id="daysLbl" for="days"></output></div>
+    <div class="presets" id="dayPresets">
+      <button class="chip" data-d="60">2 mo</button><button class="chip" data-d="90">3 mo</button><button class="chip" data-d="120">4 mo</button><button class="chip" data-d="183">6 mo</button><button class="chip" data-d="365">Live there</button>
+    </div>
+    <label class="sub" style="display:flex;gap:6px;align-items:center;cursor:pointer" title="A house or flat you can stay in. Bare land usually doesn't count."><input type="checkbox" id="home"> 🏡 I own a home there</label>
+    <label class="sub" style="display:flex;gap:6px;align-items:center">Tax-resident now in <select id="taxHome" class="pp"></select></label>
+    <label class="sub" style="display:flex;gap:6px;align-items:center">Your income US$ <input id="income" type="number" min="0" step="10000" style="width:110px;background:var(--panel2);border:1px solid var(--border);color:var(--txt);border-radius:6px;padding:3px 6px;font:inherit"> /yr</label>
+  </div>
+  <div class="ctl">
+    <span class="lbl">Income tax on</span>
+    <div class="seg"><button id="incHere" title="Top rate on income earned in that country">💼 Income earned there</button><button id="incAbroad" title="Investments, remote work, pension from abroad">🌍 Income from abroad</button></div>
+  </div>
+  <div class="ctl">
+    <span class="lbl">🛂 Passports</span>
+    <div class="stay"><label class="sub" for="ppYou">You</label><select id="ppYou" class="pp"></select>
+      <label class="sub" for="ppPartner">Partner</label><select id="ppPartner" class="pp"></select></div>
+    <label class="sub" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="visaOnly"> Only where everyone goes visa-free</label>
+  </div>
+  <div class="ctl">
+    <span class="lbl">View</span>
+    <div class="seg"><button id="v2" class="on">Bubbles</button><button id="v3">3D grid</button><button id="vV">🛂 Visas</button></div>
+  </div>
+</div>
+
+<div id="homeBanner"></div>
+<main>
+  <section class="card">
+    <div id="chart" aria-label="Bubble chart: x quality of life and weather, y price per acre, bubble size low income tax"><div id="tip" role="tooltip"></div></div>
+    <div id="chart3d"></div>
+    <div class="legend">
+      <span>↔ <b style="color:var(--txt)">quality of life + weather</b> (better →)</span>
+      <span>↕ <b style="color:var(--txt)">median price per acre</b> (log scale, <b style="color:var(--txt)">cheaper ↑</b>)</span>
+      <span><svg width="64" height="26" aria-hidden="true"><circle cx="9" cy="13" r="3" fill="var(--txt-dim)"/><circle cx="40" cy="13" r="9" fill="var(--txt-dim)"/></svg> bubble size: <b style="color:var(--txt)">big = low income tax</b> (extra tax on top of your home country, if you pick one), tiny = high</span>
+      <span>colour: tax risk at your settings
+        <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--risk-safe)"/></svg> safe
+        <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--risk-watch)"/></svg> watch (close to the line, home rules, or 5–20%)
+        <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--risk-danger)"/></svg> high tax (20%+)</span>
+      <span><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="var(--txt-dim)" stroke-dasharray="3 3"/></svg> dashed = price not comparable (few or only tiny plots)</span>
+    </div>
+  </section>
+
+  <section class="card" id="visaCard">
+    <p class="sub" id="visaIntro" style="margin-bottom:8px"></p>
+    <div class="tablewrap"><table id="vtbl"><thead><tr><th>Country</th><th class="vy">You</th><th class="vp">Partner</th><th>Longest visit, visa-free</th><th>Tax-free stay</th><th>Practical stay</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <div class="tablewrap">
+      <table id="tbl"><thead><tr>
+        <th data-k="rank">#</th><th data-k="cf">Country</th><th data-k="score">Score</th>
+        <th data-k="x">Life + weather</th><th data-k="wx">Weather (months)</th><th data-k="hdi">QoL (HDI)</th>
+        <th data-k="upa">$/acre</th><th data-k="budN">In budget</th><th data-k="visaK">Visa</th><th data-k="freeDays">Tax-free stay</th><th data-k="riskK">You'd be</th><th data-k="tax" id="taxHdr">Your tax</th><th data-k="inc_other" id="otherHdr">From abroad</th><th class="note">Income tax &amp; residency notes</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="card method">
+    <h3>How this is scored</h3>
+    <p><b>Land type</b>: by default the price is for <b>oceanfront or ski land</b> only: plots within 1 km of the ocean (or tagged beachfront/waterfront) or within 2 km of a ski lift at a ski area with 3+ lifts (OpenStreetMap/OpenSkiMap). Distances are recomputed for every listing from a world coastline and lift map. Switch to oceanfront, ski, or all land. Countries with no such plots in the app sit in the "no data" strip.</p>
+    <p><b>Price per acre</b> (cheaper is higher on the chart): median of the land listings in your app with plots of ¼–50 acres, so tiny building plots don't skew it (the middle half is shown on hover). Countries with fewer than 20 such plots fall back to all their listings and are drawn dashed: treat their height as rough.</p>
+    <p><b>Weather</b>: daily data (2016–2025, Open-Meteo/ERA5; 2021–2025 for countries added without listings, at their main sea and ski areas) at up to three spots where that country's listings actually are, averaged for the months you pick. Each month scores daytime highs (best 20–27 °C), rainy days and sunshine. With ⛷ on, snowy months (high ≤ 5 °C, 4+ snow days) score on snow instead of warmth.</p>
+    <p><b>Quality of life</b>: UN Human Development Index 2023 (health, education, income).</p>
+    <p><b>Income tax</b> (bubble size): the top personal rate if you live there, either on income earned in that country or, with 🌍, on income from abroad (investments, remote work). 0% = territorial or foreign income exempt. Many countries give new arrivals a few tax-free years on foreign income (UK, NZ, Japan, Chile, Indonesia, Portugal's IFICI); those are in the notes, the chart uses the long-run rate. Rough figures for 2026: confirm with a tax adviser, and note US citizens owe US tax wherever they live.</p>
+    <p><b>Your tax</b> (bubble size, table): what you'd pay at your days, home and income. Not tax-resident → 0% on income from abroad. Resident → 0% where foreign income is exempt, the flat investment rate where one exists, otherwise the country's bands (Japan +10% local tax, Italy +~2.5%; US federal only, no state tax). Income earned in a country is taxed there either way.</p>
+    <p><b>Visas</b>: pick your passport and your partner's to see each country's entry rule (open Passport Index dataset). "Only where everyone goes visa-free" fades the rest. The 🛂 Visas tab lists the longest visa-free visit next to the tax-free stay. Visa-free limits are per visit; Schengen allows 90 days in any 180 across the zone for non-EU passports.</p>
+    <p><b>Tax-resident now in</b> (default None): if you pick a country, it keeps taxing your worldwide income wherever you travel, until you formally move your tax home. A destination then only adds tax if it also makes you resident; with tax credits you pay about the higher of the two rates, and if both countries claim you a tax treaty decides. Bubble size then shows that extra tax.</p>
+    <p><b>Budget</b>: counts the oceanfront / ski plots and homes in the app at or under your budget; countries with none fade out.</p>
+    <p><b>Tax residency</b>: with the days slider and the 🏡 box, each country's rules decide whether you'd be tax-resident. If you're not, it doesn't tax your income from abroad (🌍 bubble = 0%); income earned inside a country is taxed there either way. Tests that average over several years (USA, Ireland, Norway, Mauritius) are shown as the per-year figure if you come every year. A home can make you resident with far fewer days (Germany: any day; Austria: over 70 days; UK: from 121 days), and a treaty between two countries can override this. The rules are summarised in the table; confirm with an adviser before relying on a day count.</p>
+    <p><b>Property purchase tax</b> (hover only): what a foreign buyer of a ~US$1M second home pays over 10 years: purchase taxes + foreign-buyer surcharges + 10 years of annual property/wealth tax, as a % of the price. Rules vary by region inside countries, so treat it as a guide and confirm locally. Foreign-ownership bans are in the notes; they aren't taxes but can rule a country out.</p>
+    <p><b>Colour</b> = tax risk at your days, home and income: 🟢 not resident or little tax · 🟡 within 20 days of becoming resident, a home that may make you resident, or 5–20% tax · 🔴 20% or more.</p>
+    <p><b>Score</b> = 40% life + weather, 30% cheapness (log price), 30% low income tax. Dashed (non-comparable) prices count as average cheapness.</p>
+  </section>
+</main>
+
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="box"><button class="x" aria-label="Close">✕</button><div id="dBody"></div></div></div>
+
+<script>
+(async function(){
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const PREF_KEY='country_rank_prefs_v1';
+  let prefs={from:0,to:11,w:50,snow:false,view:'2d',inc:'abroad',days:120,home:false,income:150000,ppYou:'',ppPartner:'',visaOnly:false,land:'either',taxHome:'',budgetPos:100};
+  try{ Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); }catch(e){} };
+
+  const data=await (await fetch('countries.json',{cache:'no-cache'})).json();
+  let VISA={passports:{},eta_days:{}}; try{ VISA=await (await fetch('visas.json',{cache:'no-cache'})).json(); }catch(e){}
+  document.getElementById('built').textContent=`${Object.keys(data.countries).length} countries · built ${data.built}`;
+  const C=Object.entries(data.countries).map(([cf,c])=>({cf,...c})).filter(c=>c.months);
+
+  // ---------- month bar: click a start month, then an end month (wraps past Dec) ----------
+  const mEl=document.getElementById('months');
+  MON.forEach((m,i)=>{ const b=document.createElement('button'); b.textContent=m; b.dataset.i=i; b.setAttribute('aria-pressed','false'); mEl.appendChild(b); });
+  const selMonths=()=>{ const a=[]; let i=prefs.from; for(let k=0;k<12;k++){ a.push(i); if(i===prefs.to) break; i=(i+1)%12; } return a; };
+  let anchor=null, dragging=false;
+  const paintMonths=()=>{ const s=new Set(selMonths()); [...mEl.children].forEach((b,i)=>{ b.classList.toggle('on',s.has(i)); b.setAttribute('aria-pressed',s.has(i)); });
+    document.querySelectorAll('.presets .chip[data-p]').forEach(c=>{ const [f,t]=c.dataset.p.split('-').map(Number); c.classList.toggle('on', f===prefs.from&&t===prefs.to); }); };
+  mEl.addEventListener('pointerdown',e=>{ const b=e.target.closest('button'); if(!b) return; anchor=+b.dataset.i; dragging=true; prefs.from=prefs.to=anchor; paintMonths(); });
+  mEl.addEventListener('pointerover',e=>{ if(!dragging) return; const b=e.target.closest('button'); if(!b) return; prefs.from=anchor; prefs.to=+b.dataset.i; paintMonths(); });
+  window.addEventListener('pointerup',()=>{ if(dragging){ dragging=false; save(); update(); } });
+  mEl.addEventListener('keydown',e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); const i=+b.dataset.i;
+      if(anchor===null||prefs.from!==prefs.to){ anchor=i; prefs.from=prefs.to=i; } else { prefs.from=anchor; prefs.to=i; anchor=null; }
+      paintMonths(); save(); update(); } });
+  document.querySelectorAll('.presets .chip[data-p]').forEach(c=>c.onclick=()=>{ const [f,t]=c.dataset.p.split('-').map(Number); prefs.from=f; prefs.to=t; paintMonths(); save(); update(); });
+
+  const dEl=document.getElementById('days'), dLbl=document.getElementById('daysLbl'), homeEl=document.getElementById('home');
+  const paintDays=()=>{ dEl.value=prefs.days; const mo=prefs.days/30.4;
+    dLbl.textContent=`${prefs.days} days${prefs.days>=365?' (all year)':prefs.days>=28?` (~${mo<10?mo.toFixed(1).replace(/\.0$/,''):Math.round(mo)} mo)`:''}`;
+    document.querySelectorAll('#dayPresets .chip').forEach(c=>c.classList.toggle('on',+c.dataset.d===prefs.days)); };
+  dEl.oninput=()=>{ prefs.days=+dEl.value; paintDays(); save(); update(); };
+  document.querySelectorAll('#dayPresets .chip').forEach(c=>c.onclick=()=>{ prefs.days=+c.dataset.d; paintDays(); save(); update(); });
+  homeEl.checked=prefs.home; homeEl.onchange=()=>{ prefs.home=homeEl.checked; save(); update(); };
+  const incEl=document.getElementById('income'); incEl.value=prefs.income;
+  incEl.oninput=()=>{ prefs.income=Math.max(0,+incEl.value||0); save(); update(); };
+  // passports
+  const PP=Object.keys(VISA.passports).sort();
+  ['ppYou','ppPartner'].forEach(id=>{ const sel=document.getElementById(id);
+    sel.innerHTML='<option value="">—</option>'+PP.map(p=>`<option>${p}</option>`).join(''); sel.value=prefs[id]||'';
+    sel.onchange=()=>{ prefs[id]=sel.value; save(); update(); }; });
+  const LAND_LBL={either:'oceanfront or ski land',ocean:'oceanfront land',ski:'ski land',all:'all land'};
+  const paintLand=()=>document.querySelectorAll('#landSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===prefs.land));
+  document.querySelectorAll('#landSeg button').forEach(b=>b.onclick=()=>{ prefs.land=b.dataset.l; paintLand(); save(); update(); });
+  paintLand();
+  // price for the selected land type (falls back to the no-listings strip when a country has none)
+  function landPrice(c){
+    if(prefs.land==='all') return c.usd_per_acre==null ? null :
+      {usd:c.usd_per_acre, p25:c.usd_per_acre_p25, p75:c.usd_per_acre_p75, n:c.n_price, basis:c.price_basis, skew:c.price_skew};
+    return (c.price_sets||{})[prefs.land]||null;
+  }
+  const voEl=document.getElementById('visaOnly'); voEl.checked=prefs.visaOnly; voEl.onchange=()=>{ prefs.visaOnly=voEl.checked; save(); update(); };
+  function visaFor(pp, cf){
+    if(!pp) return null;
+    const v=(VISA.passports[pp]||{})[cf];
+    if(v===undefined) return {easy:null, label:'check', cls:'v-mid', days:null};
+    if(typeof v==='number') return {easy:true, label:`✓ ${v} days`, cls:'v-ok', days:v};
+    if(v==='vf') return {easy:true, label:'✓ visa-free', cls:'v-ok', days:Infinity};
+    if(v==='own') return {easy:true, label:'✓ own country', cls:'v-ok', days:Infinity};
+    if(v==='eta'){ const d=VISA.eta_days?.[cf]; return {easy:true, label:`✓ online authorisation${d?` · ${d} days`:''}`, cls:'v-ok', days:d||90}; }
+    if(v==='voa') return {easy:false, label:'visa on arrival', cls:'v-mid', days:null};
+    if(v==='ev') return {easy:false, label:'e-visa (apply online)', cls:'v-mid', days:null};
+    return {easy:false, label:'✗ visa required', cls:'v-no', days:null};
+  }
+  const passports=()=>[['You',prefs.ppYou],['Partner',prefs.ppPartner]].filter(x=>x[1]);
+  // current tax residence (none by default)
+  const thEl=document.getElementById('taxHome');
+  thEl.innerHTML='<option value="">None</option>'+C.map(c=>c.cf).sort().map(c=>`<option>${c}</option>`).join('');
+  thEl.value=prefs.taxHome||''; thEl.onchange=()=>{ prefs.taxHome=thEl.value; save(); update(); };
+  // budget slider: log scale $25k .. $20M, far right = no limit
+  const bEl=document.getElementById('budget'), bLbl=document.getElementById('budgetLbl');
+  const budgetUsd=()=> prefs.budgetPos>=100 ? Infinity : Math.round(25000*Math.pow(800, prefs.budgetPos/99)/5000)*5000;
+  const paintBudget=()=>{ bEl.value=prefs.budgetPos; const b=budgetUsd(); bLbl.textContent= b===Infinity?'no limit':'up to '+money(b); };
+  bEl.oninput=()=>{ prefs.budgetPos=+bEl.value; paintBudget(); save(); update(); };
+  function inBudget(c){
+    const b=budgetUsd(), L=prefs.land, sp=c.special||[];
+    let plots=0, homes=0;
+    for(const [usd,ac,house,oc,sk] of sp){ if(usd>b) continue;
+      if(L==='ocean'&&!oc) continue; if(L==='ski'&&!sk) continue;
+      if(house) homes++; else plots++; }
+    return {plots, homes, n:plots+homes};
+  }
+  paintDays();
+  const wEl=document.getElementById('w'), snowEl=document.getElementById('snow');
+  wEl.value=prefs.w; snowEl.checked=prefs.snow;
+  wEl.oninput=()=>{ prefs.w=+wEl.value; save(); update(); };
+  snowEl.onchange=()=>{ prefs.snow=snowEl.checked; save(); update(); };
+
+  // ---------- scoring ----------
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function monthScore(m){
+    const snowy = prefs.snow && m.tmax<=5 && m.snow>=4;
+    const temp = snowy ? clamp(m.snow/10,0,1)*100
+               : m.tmax>=20&&m.tmax<=27 ? 100 : m.tmax<20 ? clamp(1-(20-m.tmax)/12,0,1)*100 : clamp(1-(m.tmax-27)/10,0,1)*100;
+    const wet = snowy ? 100 : clamp(1-m.wet/20,0,1)*100;
+    const sun = clamp(m.sun/9,0,1)*100;
+    return 0.5*temp + 0.25*wet + 0.25*sun;
+  }
+  const lg=Math.log10;
+  // would you be tax-resident with this many days a year (and a home there)?
+  function residency(c){
+    const R=c.residency||{days:183}, h=R.home, d=prefs.days, own=prefs.home&&h;
+    let thr=R.days, viaHome=false;
+    if(own && h.kind==='hard' && h.days+1<thr){ thr=h.days+1; viaHome=true; }
+    if(d>=thr) return {k:'res', label:'● resident', thr, why: viaHome?`owning a home: resident above ${h.days} days`:`${thr}+ days a year makes you resident`, rule:own?h.note:''};
+    if(own && h.kind==='soft' && d>h.days) return {k:'risk', label:'◐ maybe', thr, why:'a home there may make you resident', rule:h.note};
+    if(own && h.kind==='opt' && d>=h.days) return {k:'opt', label:'○ your choice', thr, why:`not resident, but you could opt in (${h.days}+ days)`, rule:h.note};
+    return {k:'non', label:'○ not resident', thr, why:`under ${thr} days a year`, rule:own?h.note:''};
+  }
+  const RES_ORDER={non:0,opt:1,risk:2,res:3};
+  // how dangerous is your tax position here? green / amber / red, always with a reason
+  function danger(r){
+    const d=prefs.days, thr=r.rs.thr, gap=thr-d, near = thr<366 && gap>0 && gap<=20, res=r.rs.k==='res';
+    if(prefs.taxHome===r.cf) return {lvl:r.taxTotal>=20?'danger':r.taxTotal>5?'watch':'safe', icon:r.taxTotal>=20?'🔴':r.taxTotal>5?'🟡':'🟢', label:`your tax home: ${r.taxTotal}%`};
+    if(r.tax>=20) return {lvl:'danger', icon:'🔴', label: res||prefs.inc==='here' ? `high tax: ${r.tax}%${prefs.inc==='here'?' on income earned there':', you\'re tax-resident'}` : `high tax: ${r.tax}%`};
+    if(r.dual && prefs.taxHome && prefs.taxHome!==r.cf) return {lvl:'watch', icon:'🟡', label:`resident here AND in ${prefs.taxHome}: a tax treaty decides`};
+    if(r.rs.k==='risk') return {lvl:'watch', icon:'🟡', label:'a home there may make you resident'};
+    if(near) return {lvl:'watch', icon:'🟡', label:`only ${gap} day${gap>1?'s':''} from becoming tax-resident`};
+    if(res && r.tax>5) return {lvl:'watch', icon:'🟡', label:`resident, moderate tax: ${r.tax}%`};
+    if(r.tax>5) return {lvl:'watch', icon:'🟡', label:`moderate tax: ${r.tax}%`};
+    return {lvl:'safe', icon:'🟢', label: res ? 'resident, but little or no tax' : 'safe: not tax-resident'};
+  }
+  const RISK_ORDER={safe:0,watch:1,danger:2};
+  // what YOU pay at your days / home / income: 0 on foreign income when not resident
+  function bandPct(b, usd){ if(!b||!b.usd_per_unit||!usd) return null; const loc=usd/b.usd_per_unit;
+    return taxOn(loc,b.bands)/loc*100 + (b.add_flat||0); }
+  function effective(c, rs, it){
+    const usd=prefs.income, resident=(rs.k==='res'||rs.k==='risk'), bp=bandPct(c.bands,usd);
+    if(prefs.inc==='abroad'){
+      if(!resident) return {pct:0, why:`not tax-resident at ${prefs.days} days: income from abroad isn't taxed here`};
+      if(it.abroad===0) return {pct:0, why:'resident, but foreign income is exempt'};
+      if(it.abroad<it.top) return {pct:it.abroad, why:`resident: investment income from abroad at a flat ${it.abroad}%`};
+      if(bp!=null) return {pct:bp, why:`resident: worldwide income at the normal bands${c.bands.add_flat?` + ${c.bands.add_flat_label}`:''}`};
+      return {pct:it.abroad, why:'resident: top rate (bands not added yet)'};
+    }
+    if(bp!=null) return {pct:bp, why:`income earned there, resident bands${c.bands.add_flat?` + ${c.bands.add_flat_label}`:''}; it's taxed there whether or not you're resident (non-resident rates can differ${c.bands.nonresident?': '+c.bands.nonresident:''})`};
+    return {pct:it.top, why:'income earned there at the top rate (bands not added yet)'};
+  }
+  function compute(){
+    const ms=selMonths(), w=prefs.w/100;
+    const rows=C.map(c=>{
+      const sel=ms.map(i=>c.months[i]);
+      const avg=k=>sel.reduce((s,m)=>s+m[k],0)/sel.length;
+      const wx=sel.reduce((s,m)=>s+monthScore(m),0)/sel.length;
+      const q=c.hdi!=null ? clamp((c.hdi-0.6)/(0.98-0.6),0,1)*100 : 50;
+      const it=c.income_tax, here=prefs.inc==='here';
+      const rs = prefs.taxHome===c.cf ? {k:'res', label:'● your tax home', thr:0, why:'you are tax-resident here now', rule:''} : residency(c);
+      let eff=effective(c, rs, it); const R0=c.residency||{days:183};
+      // home-country tax residence: you stay taxed at home; a destination only adds tax if it also claims you
+      let homePct=0, total=eff.pct, extra=eff.pct, dual=false;
+      if(prefs.taxHome){
+        const H=C.find(x=>x.cf===prefs.taxHome);
+        if(H===c){ eff=effective(c,{k:'res'},it); eff={...eff, why:'your current tax home: '+eff.why}; total=extra=eff.pct; }
+        else { homePct=H?effective(H,{k:'res'},H.income_tax).pct:0;
+          const dest=eff.pct; total=Math.max(homePct,dest); extra=Math.max(0,total-homePct); dual=(rs.k==='res'||rs.k==='risk');
+          eff={...eff, why: dest>0 ? `${eff.why}; you're also taxed in ${prefs.taxHome} (${homePct.toFixed(1)}%), so with tax credits you pay about the higher rate${dual?' and both countries may claim you (a tax treaty decides)':''}` : `nothing extra here; ${prefs.taxHome} taxes you at ~${homePct.toFixed(1)}% wherever you are`}; }
+      }
+      const bud=inBudget(c);
+      const vis=passports().map(([who,pp])=>({who,pp,...visaFor(pp,c.cf)}));
+      const visaOk = vis.length ? vis.every(v=>v.easy) : true;
+      const visaDays = vis.length && visaOk ? Math.min(...vis.map(v=>v.days??0)) : null;
+      const lp=landPrice(c);
+      return {...c, tax_obj:c.tax, it, rs, eff, resk:RES_ORDER[rs.k], wx, q, x: w*q+(1-w)*wx,
+        upa: lp?lp.usd:null, noPrice: !lp, price_skew: lp?lp.skew:true, n_price: lp?lp.n:0, price_basis: lp?lp.basis:'',
+        usd_per_acre_p25: lp?lp.p25:null, usd_per_acre_p75: lp?lp.p75:null,
+        vis, visaOk, visaDays, visaK: vis.length ? (visaOk ? 2 : vis.some(v=>v.easy) ? 1 : 0) : -1,
+        tax: Math.round((prefs.taxHome?extra:total)*10)/10, taxTotal: Math.round(total*10)/10, homePct, dual, bud, budN: bud.n,
+        taxUsd: Math.round(prefs.income*total/100), freeDays: rs.thr-1,
+        inc_other: here ? ((rs.k==='res'||rs.k==='risk')?it.abroad:0) : it.top,
+        tmax:avg('tmax'), wet:avg('wet'), sun:avg('sun'), snowd:avg('snow')};
+    });
+    rows.forEach(r=>{ r.risk=danger(r); r.riskK=RISK_ORDER[r.risk.lvl]; });
+    const priced=rows.filter(r=>!r.noPrice);
+    const pmin=Math.min(...priced.map(r=>lg(r.upa))), pmax=Math.max(...priced.map(r=>lg(r.upa)));
+    const tmax=Math.max(55,...rows.map(r=>r.tax));
+    rows.forEach(r=>{ r.cheap= r.price_skew ? 50 : 100*(1-(lg(r.upa)-pmin)/(pmax-pmin||1)); /* non-comparable prices get a neutral score */ r.lowtax=100*(1-r.tax/tmax);
+      r.score=0.4*r.x+0.3*r.cheap+0.3*r.lowtax; });
+    rows.sort((a,b)=>b.score-a.score).forEach((r,i)=>r.rank=i+1);
+    return {rows,tmax};
+  }
+
+  // ---------- formatting ----------
+  const money=v=> v>=1e6?'$'+(v/1e6).toFixed(1)+'M' : v>=1e3?'$'+Math.round(v/1e3)+'k' : '$'+Math.round(v);
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const css=getComputedStyle(document.documentElement);
+  const LO=hex(css.getPropertyValue('--s-lo').trim()), HI=hex(css.getPropertyValue('--s-hi').trim());
+  const colorFor=(s,smin,smax)=>{ const t=clamp((s-smin)/((smax-smin)||1),0,1); return `rgb(${LO.map((v,i)=>Math.round(lerp(v,HI[i],t))).join(',')})`; };
+  const radius=(tax,tmax)=> 3 + 15*Math.pow(1-tax/tmax, 1.2);
+
+  // ---------- 2D bubble chart (SVG) ----------
+  const chart=document.getElementById('chart'), tip=document.getElementById('tip');
+  const NS='http://www.w3.org/2000/svg';
+  const el=(n,a={},p)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; };
+  function draw2d(rows,tmax){
+    chart.querySelector('svg')?.remove();
+    const W=chart.clientWidth, H=chart.clientHeight, BAND=64, m={l:64,r:24,t:18,b:46+BAND};
+    const priced=rows.filter(r=>!r.noPrice), hasBand=priced.length<rows.length;
+    if(!hasBand) m.b=46;
+    const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'}); chart.insertBefore(svg,tip);
+    const xs=rows.map(r=>r.x), xmin=Math.floor(Math.min(...xs)/10)*10, xmax=Math.min(100,Math.ceil(Math.max(...xs)/10)*10);
+    const ylo=Math.floor(Math.min(...priced.map(r=>lg(r.upa)))), yhi=Math.ceil(Math.max(...priced.map(r=>lg(r.upa))));
+    const X=v=>m.l+(v-xmin)/(xmax-xmin||1)*(W-m.l-m.r);
+    const bandY=H-46-BAND/2+6;
+    // no-listing countries: small dots staggered over two rows so they don't pile up
+    const band=rows.filter(r=>r.noPrice).sort((a,b)=>a.x-b.x), stag={};
+    band.forEach((r,i)=>stag[r.cf]=(i%2?11:-11));
+    // cheaper is HIGHER: the most expensive price sits at the bottom of the plot
+    const Yr=r=> r.noPrice ? bandY+stag[r.cf] : m.t+(lg(r.upa)-ylo)/(yhi-ylo||1)*(H-m.t-m.b);
+    const Y=v=> m.t+(lg(v)-ylo)/(yhi-ylo||1)*(H-m.t-m.b);
+    const R=r=> r.noPrice ? Math.max(3,Math.min(radius(r.tax,tmax)*0.45,7)) : radius(r.tax,tmax);
+    const g=el('g',{class:'axis'},svg);
+    for(let e=ylo;e<=yhi;e++){ [1,3].forEach(k=>{ const v=k*10**e; if(lg(v)>yhi) return; const y=Y(v);
+      el('line',{x1:m.l,x2:W-m.r,y1:y,y2:y,class:'gridline','stroke-width':k===1?1:.5},g);
+      const t=el('text',{x:m.l-8,y:y+4,'text-anchor':'end'},g); t.textContent=money(v); }); }
+    for(let v=xmin;v<=xmax;v+=10){ const x=X(v); el('line',{x1:x,x2:x,y1:m.t,y2:H-46,class:'gridline'},g);
+      const t=el('text',{x,y:H-46+16,'text-anchor':'middle'},g); t.textContent=v; }
+    if(hasBand){ el('line',{x1:m.l,x2:W-m.r,y1:H-m.b+6,y2:H-m.b+6,stroke:'var(--border)','stroke-dasharray':'4 4'},g);
+      const bl=el('text',{x:m.l-8,y:bandY+4,'text-anchor':'end'},g); bl.textContent='no data'; }
+    const xt=el('text',{x:(m.l+W-m.r)/2,y:H-8,'text-anchor':'middle',class:'axis-title'},svg); xt.textContent='Quality of life + weather →';
+    const yt=el('text',{x:14,y:(m.t+H-m.b)/2,transform:`rotate(-90 14 ${(m.t+H-m.b)/2})`,'text-anchor':'middle',class:'axis-title'},svg); yt.textContent=`← Median price per acre of ${LAND_LBL[prefs.land]} (USD, log) · cheaper higher`;
+    const z=el('text',{x:W-m.r-6,y:m.t+14,'text-anchor':'end',class:'zone'},svg); z.textContent='sweet spot: cheap, good life ↗';
+    const smin=Math.min(...rows.map(r=>r.score)), smax=Math.max(...rows.map(r=>r.score));
+    const layer=el('g',{},svg), labels=el('g',{class:'labels'}), placed=[];
+    const circ=rows.map(r=>({cf:r.cf,x:X(r.x),y:Yr(r),r:R(r)}));
+    const onCircle=(a,self)=>circ.some(c=>{ if(c.cf===self) return false;
+      const nx=clamp(c.x,a.x,a.x+a.w), ny=clamp(c.y,a.y,a.y+a.h); return (nx-c.x)**2+(ny-c.y)**2 < (c.r-2)**2; });
+    const hits=(a,self)=>placed.some(p=>a.x<p.x+p.w&&a.x+a.w>p.x&&a.y<p.y+p.h&&a.y+a.h>p.y)||a.x<m.l||a.x+a.w>W-m.r||a.y<m.t||onCircle(a,self);
+    // rank order: better-ranked countries get first pick of label spots
+    const labelSpot=(r)=>{ const cx=X(r.x), cy=Yr(r), rr=R(r), w=r.cf.length*6.4+4, h=13;
+      const opts=[[cx-w/2,cy-rr-4-h],[cx-w/2,cy+rr+3],[cx+rr+4,cy-h/2],[cx-rr-4-w,cy-h/2]];
+      for(const [x,y] of opts){ const box={x,y,w,h}; if(!hits(box,r.cf)){ placed.push(box); return box; } }
+      for(const [x,y] of opts){ const box={x,y,w,h}; if(!placed.some(p=>box.x<p.x+p.w&&box.x+box.w>p.x&&box.y<p.y+p.h&&box.y+box.h>p.y)){ placed.push(box); return box; } }
+      if(r.noPrice) return null;   // crowded strip: name shows on hover and in the table
+      const box={x:opts[0][0],y:opts[0][1],w,h}; placed.push(box); return box; };
+    const hiddenV=r=> prefs.visaOnly && !r.visaOk;
+    const spots={}; [...rows].sort((a,b)=>a.rank-b.rank).forEach(r=>spots[r.cf]= hiddenV(r) ? null : labelSpot(r));
+    [...rows].sort((a,b)=>R(b)-R(a)).forEach(r=>{   // big bubbles behind small ones
+      const cx=X(r.x), cy=Yr(r), rr=R(r);
+      const b=el('g',{class:'bub'+(r.price_skew?' few':'')+(hiddenV(r)?' novisa':'')+(budgetUsd()!==Infinity&&!r.budN?' nobudget':''),tabindex:0,'aria-label':`${r.cf}: rank ${r.rank}`},layer);
+      el('circle',{cx,cy,r:rr,fill:`var(--risk-${r.risk.lvl})`,'fill-opacity':r.noPrice?.5:.85},b);
+      const sp=spots[r.cf]; const t=el('text',sp?{x:sp.x+sp.w/2,y:sp.y+sp.h-2,'text-anchor':'middle',class:'lab'}:{display:'none'},labels); t.textContent=r.cf; b._lab=t;
+      const show=()=>{ svg.classList.add('dim'); b.classList.add('hot'); b._lab.classList.add('hot'); tip.innerHTML=tipHtml(r); tip.style.opacity=1;
+        const tw=tip.offsetWidth, th=tip.offsetHeight; let lx=cx+rr+10, ly=cy-th/2;
+        if(lx+tw>W) lx=cx-rr-10-tw; ly=clamp(ly,4,H-th-4); tip.style.left=lx+'px'; tip.style.top=ly+'px'; };
+      const hide=()=>{ svg.classList.remove('dim'); b.classList.remove('hot'); b._lab.classList.remove('hot'); tip.style.opacity=0; };
+      b.addEventListener('pointerenter',show); b.addEventListener('pointerleave',hide);
+      b.addEventListener('focus',show); b.addEventListener('blur',hide);
+      b.addEventListener('click',()=>openDetail(r)); b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openDetail(r); } });
+    });
+    svg.appendChild(labels);
+  }
+  function tipHtml(r){
+    const ms=selMonths(), span=ms.length===12?'all year':`${MON[ms[0]]}–${MON[ms[ms.length-1]]}`;
+    return `<b>#${r.rank} ${r.cf}</b> <span class="k">score ${r.score.toFixed(0)}</span><br>
+      ${r.noPrice?`<span class="k">$/acre: no ${LAND_LBL[prefs.land]} listings in the app yet</span><br>`:`<span class="k">$/acre (${LAND_LBL[prefs.land]})</span> <span class="n">${money(r.upa)}</span>${r.usd_per_acre_p25?` <span class="k">(middle half ${money(r.usd_per_acre_p25)}–${money(r.usd_per_acre_p75)})</span>`:''}<br>
+      <span class="k">based on</span> ${r.n_price} ${r.price_basis}<br>`}
+      <span class="k">resident after ${(r.residency?.days??183)>=365?'a year':daysTxt(r.residency?.days??183)} · at ${prefs.days} days/yr${prefs.home?' with a home':''}:</span> <b>${r.rs.label.slice(2)}</b> <span class="k">(${r.rs.why})</span><br>
+      ${r.rs.rule?`<span class="k">${r.rs.rule}</span><br>`:''}${r.residency?.note?`<span class="k">${r.residency.note}</span><br>`:''}
+      <span class="k">weather ${span}</span> <span class="n">${r.wx.toFixed(0)}/100</span>: highs ${r.tmax.toFixed(0)} °C · ${r.wet.toFixed(0)} rainy d/mo · ${r.sun.toFixed(1)} h sun/d${r.snowd>=1?` · ${r.snowd.toFixed(0)} snow d/mo`:''}<br>
+      <span class="k">quality of life</span> HDI ${r.hdi??'n/a'}${r.hdi_note?` <span class="k">(${r.hdi_note})</span>`:''}<br>
+      <span>${r.risk.icon} <b>${r.risk.label}</b></span><br>
+      ${budgetUsd()!==Infinity?`<span class="k">in your budget:</span> <b>${r.bud.plots}</b> plots · <b>${r.bud.homes}</b> homes (${LAND_LBL[prefs.land]})<br>`:''}
+      <span class="k">your tax</span> <b>${r.taxTotal}%</b>${prefs.taxHome&&prefs.taxHome!==r.cf?` <span class="k">(${r.homePct.toFixed(1)}% at home + ${r.tax}% extra here)</span>`:''} <span class="k">${r.taxUsd?'(≈ US$'+r.taxUsd.toLocaleString()+'/yr) ':''}· ${r.eff.why}</span><br>
+      <span class="k">tax-free stay: up to</span> ${(r.residency?.days??183)>=365&&!(prefs.home&&r.residency?.home?.kind==='hard')?'any visit under a year':r.freeDays<=0?'none (any stay, with a home)':daysTxt(r.freeDays)}<br>
+      ${r.vis.length?`<span class="k">visa:</span> ${r.vis.map(v=>`${v.who} <span class="${v.cls}">${v.label}</span>`).join(' · ')}<br>`:''}
+      <span class="k">rates</span> <span class="n">${r.it.top}%</span> <span class="k">earned there ·</span> <span class="n">${(r.rs.k==='res'||r.rs.k==='risk')?r.it.abroad+'%':'0% (not resident'+(r.it.abroad?`; ${r.it.abroad}% if resident`:'')+')'}</span> <span class="k">on income from abroad</span><br>
+      <span class="k">${r.it.note}</span><br>
+      <span class="k" style="color:var(--accent)">click for tax bands and details</span><br>
+      <span class="k">buying + 10 yrs property tax: ${r.tax_obj.total10}% (${r.tax_obj.purchase}% buying${r.tax_obj.foreign?` + ${r.tax_obj.foreign}% foreign`:''} + ${r.tax_obj.annual}%/yr)</span>`;
+  }
+
+  // ---------- 3D (Plotly, loaded on demand) ----------
+  let plotlyReady=null;
+  const loadPlotly=()=> plotlyReady ||= new Promise((ok,fail)=>{ const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.33.0/plotly.min.js'; s.onload=ok; s.onerror=fail; document.head.appendChild(s); });
+  async function draw3d(rows,tmax){
+    const box=document.getElementById('chart3d');
+    try{ await loadPlotly(); }catch(e){ box.textContent='Could not load the 3D library. Check your connection and try again.'; return; }
+    rows=rows.filter(r=>!r.noPrice);
+    const smin=Math.min(...rows.map(r=>r.score)), smax=Math.max(...rows.map(r=>r.score));
+    const ax=(t,extra={})=>({title:{text:t,font:{color:'#8a93a3',size:12}},color:'#8a93a3',gridcolor:'#2e3845',zerolinecolor:'#2e3845',backgroundcolor:'#1a2028',showbackground:true,...extra});
+    Plotly.react(box,[{type:'scatter3d',mode:'markers+text',x:rows.map(r=>r.x),y:rows.map(r=>r.upa),z:rows.map(r=>r.tax),
+      text:rows.map(r=>r.cf),textposition:'top center',textfont:{color:'#e4e6eb',size:11},
+      hovertext:rows.map(r=>`#${r.rank} ${r.cf}<br>score ${r.score.toFixed(0)}<br>${money(r.upa)}/acre<br>life+weather ${r.x.toFixed(0)}<br>income tax ${r.tax}%`),hoverinfo:'text',
+      marker:{size:rows.map(r=>radius(r.tax,tmax)*0.8),color:rows.map(r=>({safe:'#3fb950',watch:'#d29922',danger:'#f85149'})[r.risk.lvl]),opacity:.9,line:{color:'#0f1419',width:1}}}],
+      {paper_bgcolor:'#1a2028',font:{color:'#e4e6eb'},margin:{l:0,r:0,t:0,b:0},showlegend:false,
+       scene:{xaxis:ax('Quality of life + weather →'),yaxis:ax('$ per acre (log, cheaper →)',{type:'log',autorange:'reversed'}),zaxis:ax('Income tax % (lower = bigger bubble)'),
+              camera:{eye:{x:1.6,y:-1.6,z:0.9}}}},
+      {responsive:true,displaylogo:false});
+  }
+
+  // ---------- country detail panel ----------
+  const months=d=> d>=365?'a full year':`≈ ${(d/30.4).toFixed(d%30.4<3||d>=180?0:1).replace(/\.0$/,'')} months`;
+  const daysTxt=d=> `${d} days (${months(d)})`;
+  const DL=document.getElementById('detail'), DB=document.getElementById('dBody');
+  let lastFocus=null, curRow=null;
+  const fmtMoney=(v,cur)=> (cur==='USD'?'$':'')+Math.round(v).toLocaleString()+(cur&&cur!=='USD'?' '+cur:'');
+  function taxOn(income, bands){ let t=0; for(let i=0;i<bands.length;i++){ const [lo,rate]=bands[i], hi=i+1<bands.length?bands[i+1][0]:Infinity;
+      if(income>lo) t+=(Math.min(income,hi)-lo)*rate/100; } return t; }
+  function calcHtml(r){
+    const b=r.bands; if(!b||!b.usd_per_unit) return '';
+    const usd=prefs.income||150000, loc=usd/b.usd_per_unit, t=taxOn(loc,b.bands);
+    return `<div class="calc"><label for="incomeIn">If you <i>were</i> resident, on a yearly income of US$</label><input id="incomeIn" type="number" min="0" step="10000" value="${usd}">
+      <span>→ <b class="big">${(t/loc*100+(b.add_flat||0)||0).toFixed(1)}%</b> average income tax${b.add_flat?` incl. ${b.add_flat_label}`:''} (≈ US$${Math.round(t*b.usd_per_unit+usd*(b.add_flat||0)/100).toLocaleString()} a year)</span></div>
+      <p class="sub" style="margin-top:4px">Bands only, before deductions, credits and local surcharges. ${b.currency} at ≈ US$${b.usd_per_unit}.</p>`;
+  }
+  function detailHtml(r){
+    const R=r.residency||{days:183}, h=R.home, b=r.bands, it=r.it, t=r.tax_obj;
+    const band = b ? `<h3>Income tax bands (${b.year}, ${b.currency}, residents)</h3>
+      <table><thead><tr><th>Income from</th><th>≈ US$</th><th>Rate</th></tr></thead><tbody>
+      ${b.bands.map(([lo,rate])=>`<tr><td>${fmtMoney(lo,b.currency)}</td><td>${b.usd_per_unit?'$'+Math.round(lo*b.usd_per_unit).toLocaleString():''}</td><td><b>${rate}%</b></td></tr>`).join('')}</tbody></table>
+      ${calcHtml(r)}
+      <ul style="margin-top:8px">${b.nonresident?`<li>Non-residents: ${b.nonresident}</li>`:''}${b.extras?`<li>${b.extras}</li>`:''}
+        ${b.capital_gains?`<li>Capital gains: ${b.capital_gains}</li>`:''}${b.dividends?`<li>Dividends: ${b.dividends}</li>`:''}</ul>
+      ${b.uncertain?`<p class="sub">⚠ ${b.why||'figures not fully verified'}</p>`:''}
+      ${b.source?`<p class="sub">Source: <a href="${b.source}" target="_blank" rel="noopener" style="color:var(--accent)">${new URL(b.source).hostname}</a></p>`:''}`
+      : `<h3>Income tax</h3><p>Top rate <b>${it.top}%</b>. Detailed bands not added yet for this country.</p>`;
+    return `<h2 id="dTitle">${r.cf}</h2><p class="sub">#${r.rank} · score ${r.score.toFixed(0)} · HDI ${r.hdi??'n/a'} · ${r.noPrice?'no land listings yet':money(r.upa)+'/acre'}</p>
+      <h3>When you become tax-resident</h3>
+      <p class="big">${R.days>=365?'Only if you live there (a year, or make it your home)':`After <b>${daysTxt(R.days)}</b> a year`} · tax-free stay up to <b>${R.days>=365?'under a year':daysTxt(R.days-1)}</b>${h&&h.kind==='hard'?` (<b>${h.days} days</b> if you own a home)`:''}</p>
+      <p class="big" style="margin-top:6px">Your tax at ${daysTxt(prefs.days)}${prefs.home?' with a home':''}, US$${prefs.income.toLocaleString()}/yr ${prefs.inc==='abroad'?'from abroad':'earned there'}: <b>${r.tax}%</b>${r.taxUsd?` ≈ US$${r.taxUsd.toLocaleString()} a year`:' (nothing)'}</p><p class="sub">${r.eff.why}</p>
+      ${R.note?`<p>${R.note}</p>`:''}
+      ${h?`<p><b>If you own a home there:</b> ${h.note}</p>`:''}
+      <p class="big">${r.risk.icon} <b>${r.risk.label}</b></p>
+      <p>At your settings (<b>${daysTxt(prefs.days)}</b>${prefs.home?', with a home':''}): <span class="res s-${r.rs.k}"><b>${r.rs.label}</b></span>, ${r.rs.why}.</p>
+      ${r.vis.length?`<h3>Visas</h3><p>${r.vis.map(v=>`${v.who} (${v.pp}): <span class="${v.cls}"><b>${v.label}</b></span>`).join('<br>')}</p>`:''}
+      <h3>Income from abroad (investments, remote work, pension)</h3>
+      <p class="big"><b>${it.abroad}%</b> if resident${r.rs.k==='non'||r.rs.k==='opt'?' · <b>0%</b> at your settings (not resident)':''}</p>
+      <p>${it.note}</p>
+      ${band}
+      <h3>Buying and owning property (foreign buyer)</h3>
+      <p>${t.purchase}% to buy${t.foreign?` + ${t.foreign}% foreign-buyer charge`:''} · ${t.annual}% a year · ≈ <b>${t.total10}%</b> over 10 years</p>
+      <p>${t.note}</p>`;
+  }
+  function openDetail(r){ curRow=r; lastFocus=document.activeElement; DB.innerHTML=detailHtml(r); DL.classList.add('show'); DL.querySelector('.x').focus(); wireCalc(); }
+  function wireCalc(){ const i=document.getElementById('incomeIn'); if(!i) return;
+    i.oninput=()=>{ prefs.income=Math.max(0,+i.value||0); incEl.value=prefs.income; save(); const c=i.closest('.calc'), pos=i.selectionStart;
+      c.outerHTML=calcHtml(curRow); const n=document.getElementById('incomeIn'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} wireCalc(); }; }
+  const closeDetail=()=>{ DL.classList.remove('show'); if(lastFocus) lastFocus.focus(); };
+  DL.querySelector('.x').onclick=closeDetail;
+  DL.addEventListener('click',e=>{ if(e.target===DL) closeDetail(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&DL.classList.contains('show')) closeDetail(); });
+  let ROWS=[];
+
+  // ---------- table ----------
+  let sortK='rank', sortDir=1;
+  document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; sortDir = sortK===k ? -sortDir : (k==='cf'||k==='rank'||k==='upa'||k==='tax'||k==='inc_other'||k==='resk'||k==='riskK'?1:-1); sortK=k; update(); });
+  function drawTable(rows){
+    const r2=[...rows].sort((a,b)=>{ const va=a[sortK], vb=b[sortK]; return (typeof va==='string'? va.localeCompare(vb) : (va??-1)-(vb??-1))*sortDir; });
+    document.querySelector('#tbl tbody').innerHTML=r2.map(r=>`<tr data-cf="${r.cf}" tabindex="0">
+      <td>${r.rank}</td><td><b>${r.cf}</b>${r.price_skew?' <span class="pill" title="price per acre not comparable: few listings or only small plots">≈ price</span>':''}</td>
+      <td>${r.score.toFixed(0)}<span class="bar" style="width:${(r.score*0.6).toFixed(0)}px"></span></td>
+      <td>${r.x.toFixed(0)}</td><td>${r.wx.toFixed(0)}</td><td>${r.hdi??'n/a'}</td>
+      <td>${r.noPrice?'<span class="k" style="color:var(--txt-mute)">no data</span>':money(r.upa)}</td>
+      <td><b>${r.bud.n}</b><br><span class="sub">${r.bud.plots} plots · ${r.bud.homes} homes</span></td>
+      <td>${r.vis.length?r.vis.map(v=>`<span class="${v.cls}" title="${v.who}: ${v.pp}">${v.label}</span>`).join('<br>'):'<span class="sub">pick passports</span>'}</td>
+      <td>${(r.residency?.days??183)>=365&&!(prefs.home&&r.residency?.home?.kind==='hard')?'<b>under 1 yr</b><br><span class="sub">unless you move there</span>':(prefs.taxHome===r.cf?`<b>—</b><br><span class="sub">your tax home</span>`:r.freeDays<=0?`<b>none</b><br><span class="sub">any stay, with a home</span>`:`<b>${r.freeDays} days</b><br><span class="sub">${months(r.freeDays)}</span>`)}</td>
+      <td><span class="res s-${r.rs.k}" data-thr="${r.rs.thr}" title="${(r.rs.why+'. '+(r.rs.rule||'')+' '+(r.residency?.note||'')).replace(/"/g,'&quot;')}">${r.rs.label}</span><br><span class="sub" title="${r.risk.label}">${r.risk.icon} ${r.risk.lvl==='safe'?'safe':r.risk.lvl==='watch'?'watch':'high tax'}</span></td><td title="${r.eff.why}"><b>${r.taxTotal}%</b>${prefs.taxHome&&prefs.taxHome!==r.cf?`<br><span class="sub">+${r.tax}% extra here</span>`:''}<br><span class="sub">${r.taxUsd?'≈ US$'+r.taxUsd.toLocaleString()+'/yr':'nothing'}</span></td><td>${r.inc_other}%</td><td class="note">${r.it.note}${r.residency?.note?` <br><i>Residency:</i> ${r.residency.note}`:''}${r.residency?.home?` <br><i>With a home:</i> ${r.residency.home.note}`:''}</td></tr>`).join('');
+  }
+
+  document.querySelector('#tbl tbody').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-cf]'); if(tr) openDetail(ROWS.find(x=>x.cf===tr.dataset.cf)); });
+  document.querySelector('#tbl tbody').addEventListener('keydown',e=>{ const tr=e.target.closest('tr[data-cf]'); if(tr&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); openDetail(ROWS.find(x=>x.cf===tr.dataset.cf)); } });
+  function drawVisas(rows){
+    const ps=passports();
+    document.querySelector('#vtbl .vy').textContent = prefs.ppYou ? `You (${prefs.ppYou})` : 'You';
+    document.querySelector('#vtbl .vp').textContent = prefs.ppPartner ? `Partner (${prefs.ppPartner})` : 'Partner';
+    document.getElementById('visaIntro').innerHTML = ps.length
+      ? `Entry rules for each passport (Passport Index data, built ${VISA.built||'?'}; rules change, so check before you fly). <b>Practical stay</b> = the shorter of the visa-free visit and your tax-free stay. Schengen countries allow 90 days in any 180 across the whole zone for non-EU passports.`
+      : 'Pick your passport and your partner\'s above to see where you can both go visa-free.';
+    const v=(pp,cf)=>visaFor(pp,cf);
+    const list=[...rows].sort((a,b)=>(b.visaK-a.visaK)||((b.visaDays??-1)-(a.visaDays??-1))||a.cf.localeCompare(b.cf));
+    document.querySelector('#vtbl tbody').innerHTML=list.map(r=>{
+      const y=v(prefs.ppYou,r.cf), p=v(prefs.ppPartner,r.cf);
+      const cell=x=> x?`<span class="${x.cls}">${x.label}</span>`:'<span class="sub">—</span>';
+      const vd=r.visaDays, fd=(r.residency?.days??183)>=365&&!(prefs.home&&r.residency?.home?.kind==='hard')?Infinity:Math.max(0,r.freeDays);
+      const fmt=d=> d===Infinity?'no limit':d==null?'—':`${d} days`;
+      const prac= vd==null?'—':fmt(Math.min(vd,fd));
+      return `<tr><td><b>${r.cf}</b></td><td>${cell(y)}</td><td>${cell(p)}</td><td>${r.vis.length?(r.visaOk?fmt(vd):'<span class="v-no">needs a visa</span>'):'—'}</td><td>${fmt(fd)}</td><td><b>${prac}</b></td></tr>`; }).join('');
+  }
+  function update(){
+    const {rows,tmax}=compute(); ROWS=rows;
+    const hb=document.getElementById('homeBanner');
+    if(prefs.taxHome){ const h=rows.find(r=>r.cf===prefs.taxHome);
+      hb.style.display='block';
+      hb.innerHTML=`🏠 You're tax-resident in <b>${prefs.taxHome}</b>: about <b>${h?h.taxTotal:'?'}%</b> (≈ US$${h?h.taxUsd.toLocaleString():'?'}/yr) on US$${prefs.income.toLocaleString()} ${prefs.inc==='abroad'?'from abroad':'earned there'}, wherever you travel. Other countries only add tax if they also make you resident; bubbles show that extra.`;
+    } else hb.style.display='none';
+    document.getElementById('wLbl').textContent = prefs.w===50?'equal weight':prefs.w>50?`${prefs.w}% life, ${100-prefs.w}% weather`:`${100-prefs.w}% weather, ${prefs.w}% life`;
+    const vc=document.getElementById('visaCard'), cc=chart.closest('.card');
+    vc.style.display = prefs.view==='visa' ? 'block' : 'none'; cc.style.display = prefs.view==='visa' ? 'none' : 'block';
+    if(prefs.view==='visa') drawVisas(rows);
+    else if(prefs.view==='3d'){ chart.style.display='none'; document.getElementById('chart3d').style.display='block'; draw3d(prefs.visaOnly?rows.filter(r=>r.visaOk):rows,tmax); }
+    else { document.getElementById('chart3d').style.display='none'; chart.style.display='block'; draw2d(rows,tmax); }
+    drawTable(rows);
+  }
+  const iH=document.getElementById('incHere'), iA=document.getElementById('incAbroad'), oh=document.getElementById('otherHdr');
+  const setInc=v=>{ prefs.inc=v; iH.classList.toggle('on',v==='here'); iA.classList.toggle('on',v==='abroad');
+    oh.textContent = v==='here' ? 'From abroad' : 'Top rate if earned there'; document.getElementById('taxHdr').textContent = v==='here'?'Your tax (earned there)':'Your tax (income from abroad)'; };
+  iH.onclick=()=>{ setInc('here'); save(); update(); }; iA.onclick=()=>{ setInc('abroad'); save(); update(); }; setInc(prefs.inc);
+  const v2=document.getElementById('v2'), v3=document.getElementById('v3'), vV=document.getElementById('vV');
+  const paintView=()=>{ v2.classList.toggle('on',prefs.view==='2d'); v3.classList.toggle('on',prefs.view==='3d'); vV.classList.toggle('on',prefs.view==='visa'); };
+  const setView=v=>{ prefs.view=v; paintView(); save(); update(); };
+  v2.onclick=()=>setView('2d'); v3.onclick=()=>setView('3d'); vV.onclick=()=>setView('visa');
+  paintView();
+  window.addEventListener('resize',()=>{ if(prefs.view==='2d') update(); });
+  paintBudget(); paintMonths(); update();
+})();
+</script>
+</body>
+</html>
