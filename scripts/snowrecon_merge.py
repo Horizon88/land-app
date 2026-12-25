@@ -304,6 +304,30 @@ def load_decks(published_ids):
     return rows
 
 
+def add_japan_evidence(rows):
+    path = os.path.join(ROOT, "data", "snowrecon_resorts.json")
+    resorts = json.load(open(path)) if os.path.isfile(path) else {}
+    if resorts:
+        if __package__:
+            from .check_snowrecon_privacy import check_japan
+        else:
+            from check_snowrecon_privacy import check_japan
+        check_japan(FOREST, resorts)
+    for row in rows:
+        if row["cf"] != "Japan":
+            continue
+        pid = row["snowrecon_id"]
+        forest = FOREST.get(pid) or {}
+        resort = resorts.get(pid) or {}
+        row.update(forest)
+        row.update(resort)
+        view = None
+        if resort.get("view_targets") is not None:
+            view = resort["resort_km"] <= 25 and bool(resort["view_targets"])
+        row["jp_bonus"] = dict(base_clear=forest.get("base_clear"),
+                               skithru=forest.get("skithru"), resort_view=view)
+
+
 def main():
     doc = json.load(open(SNAPSHOT, encoding="utf-8"))
     rows = winners(doc)
@@ -348,22 +372,25 @@ def main():
         rows.extend(decks)
         preserved = []
 
+    add_japan_evidence(rows)
     kept = [(raw, obj) for raw, obj in objs if not is_snow(obj)]
     removed = len(objs) - len(kept)
-    parts = ["["]
-    for i, (raw, _) in enumerate(kept):
-        if i:
-            parts.append(",")
-        parts.append(raw)
+    # Keep published positions and the refresh pipeline's history/rank metadata.
+    pending = {r["snowrecon_id"]: r for r in rows}
+    history = {"first_seen", "days_on_market", "price_drops", "rank_score", "rank_tier", "total_drop_pct"}
+    parts = []
+    for raw, obj in objs:
+        if not is_snow(obj) or raw in preserved:
+            parts.append(raw)
+            continue
+        fresh = pending.pop(obj.get("snowrecon_id"), None)
+        if fresh is not None:
+            record = {k: v for k, v in obj.items() if k in fresh or k in history}
+            record.update(fresh)
+            parts.append(shards.row_line(record))
+    parts.extend(shards.row_line(r) for r in pending.values())
     written = list(rows)
-    for raw in preserved:
-        parts.append(",")
-        parts.append(raw)
-    for r in rows:
-        parts.append(",")
-        parts.append(json.dumps(r, ensure_ascii=False, separators=(",", ":")))
-    parts.append("]")
-    new = "".join(parts)
+    new = "[" + ",".join(parts) + "]"
     # The previous non-snowrecon objects must survive unchanged.
     rebuilt_old = "[" + ",".join(raw for raw, _ in kept) + "]"
     old_only = "[" + ",".join(raw for raw, obj in objs if not is_snow(obj)) + "]"

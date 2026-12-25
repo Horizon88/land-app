@@ -192,7 +192,7 @@ class PublicationTests(unittest.TestCase):
         docs = root / "docs"
         (docs / "shards").mkdir(parents=True)
         (root / "scripts").mkdir()
-        for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "snowrecon_shard.py", "shards.py"]:
+        for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "snowrecon_shard.py", "snowrecon_japan.py", "shards.py"]:
             shutil.copy(ROOT / "scripts" / name, root / "scripts")
         (root / "data").symlink_to(ROOT / "data")
         for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:

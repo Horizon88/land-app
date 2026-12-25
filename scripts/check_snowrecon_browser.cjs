@@ -274,6 +274,17 @@ async function check() {
       }),null,{polling:400});
       console.log('Verified 375px filters, compare and map',hash);
     }
+    for(const hash of ['snowrecon','snowrecon-rankoshi','snowrecon-furano','snowrecon-north44','snowrecon-multiparcel']){
+      await page.goto('https://land.test/index.html?gate='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
+        const d=c.getContext('2d').getImageData(0,0,256,256).data;
+        for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
+        return false;
+      }),null,{polling:400});
+      assert.match(await page.locator('.snow-japan').innerText(), /国有 .*保安/);
+      console.log('Verified Japan evidence, outlines and steepness',hash);
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

@@ -288,6 +288,50 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 
 ### 6b. SnowRecon winners (ski-terrain plots)
 
+**Run 10 Japan checks (25 December 2026).** These fields only affect the
+card and planner. Run the following from the repository root with Shapely 2,
+Fiona, pyproj, NumPy, Pillow and the existing SnowRecon dependencies.
+
+```sh
+python3 scripts/snowrecon_forest.py
+python3 scripts/snowrecon_resorts.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+```
+
+Keep source material outside Git in `A13_DIR` (default `/tmp/a13`).
+Use MLIT [A13](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/)
+`A13-15_01_GML.zip` and `A13-15_03_GML.zip` (2015 layers 08 and 10).
+Cache [N03](https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/N03-20250101_01_GML.zip)
+as `n03.zip` for district assignment and to recheck changed outlines against
+渡島, 檜山 and 岩内町. Use the published unions, including assemblies,
+and the original outlines for four Japan cards missing from the map bundle.
+
+The [道有林課 FY2021 downloads](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html)
+were under maintenance. Retry 1991200 (Tokyo XI), 1991300, 1991600,
+1991800, 1991900 and 1992100 (Tokyo XII) using the linked ZIP names.
+Tokyo XI–XIII use EPSG 30171–30173. Transform to 6668 with TKY2JGD
+when available, otherwise Helmert. Before publishing restored coverage,
+verify three identifiable boundaries against GSI seamless photos at z17.
+Missing district data, uncertain district assignment or an edge within
+2 m (grid) or 15 m (Helmert) of a 道有林 boundary leaves both checks
+unverified. Never infer absence from general private forest. Base clear
+requires zero overlap with all three forests. Ski-through requires ≥100 m
+of shared edge with private 保安林 in the outer 500 m after subtracting
+national and prefectural forest. Neither check grants legal rights.
+
+© OpenStreetMap contributors. Refresh the cached JSON in `A13_DIR/resorts`
+by removing the four ID files before running the resort step. Niseko
+relation 14756845, Furano way 598421263 and Rusutsu way 1081650975 must
+retain `landuse=winter_sports`. Yōtei node 204683948 must retain
+`natural=volcano`. Distances run from the centroid to the nearest resort
+edge. GSI DEM5A with DEM10B fallback supplies the high points. Sight lines
+use a 1.7 m observer, 30 m samples and refraction 0.13. Test Yōtei within
+40 km. A view bonus needs a visible target and resort distance ≤25 km.
+Null means missing evidence. Iwate gets only A13. Never feed these results
+into scores or ranks.
+
 **Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
 required and required or unknown. Required accepts only ✓. Allow unknown
 also keeps ?, which never earns a pass. The checklist counts passes among
