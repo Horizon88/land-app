@@ -25,11 +25,11 @@ skips the CDN cache. Add `?plot=RN-17` to jump to one card.
 It's a single static page (`docs/index.html`): no build step, no server. Everything it
 shows comes from JSON files in `docs/`, refreshed by the Python scripts in `scripts/`.
 
-Grok Build publishes `grok-docs/`, a thin copy of the `docs/` HTML/JS plus the
-listing data and photos as app assets. After a `main` merge, run
-`python3 scripts/prepare_grok_assets.py`, commit any changed HTML/JS in
-`grok-docs/`, and republish `grok-docs/`. Hash routes such as `#snowrecon` stay
-on the site root.
+Grok Build publishes `grok-docs/`, a copy of `docs/` whose listing photos are
+served from the app assets folder. After a `main` merge, run
+`python3 scripts/prepare_grok_assets.py`, commit the refreshed `grok-docs/`
+files, and republish `grok-docs/`. Hash routes such as `#snowrecon` stay on
+the site root.
 
 ## Using it
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Prepare the Grok Build publish folder from docs/.
 
-docs/ is the source of truth and stays unchanged. grok-docs/ holds the HTML,
-JS, CSS, and Leaflet vendor files the host must serve directly. Listing data,
-GeoJSON, and photos are copied into grok-docs/__cursor/assets so the upload
-stays under the publish size limit. grok-docs/vercel.json rewrites the app's
-existing relative URLs onto those asset paths.
+docs/ is the source of truth and stays unchanged. grok-docs/ gets a copy of
+the static site except listing photos. Those photos stay committed under
+docs/img and are copied into grok-docs/__cursor/assets/img so the upload
+stays under the host size and asset-count limits. grok-docs/vercel.json
+rewrites /img/* onto those asset URLs.
 """
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "docs")
 DST = os.path.join(ROOT, "grok-docs")
 ASSETS = os.path.join(DST, "__cursor", "assets")
+IMG_SRC = os.path.join(SRC, "img")
+IMG_DST = os.path.join(ASSETS, "img")
 
-PACK_SUFFIXES = {".html", ".js", ".css"}
-PACK_DIRS = {"vendor"}
-SKIP_NAMES = {".nojekyll", "cursor-app.json", "vercel.json"}
-SKIP_DIRS = {"__cursor"}
+SKIP_NAMES = {"cursor-app.json", "vercel.json"}
+SKIP_DIRS = {"__cursor", "img"}
 
 
 def link_or_copy(src: str, dst: str) -> None:
@@ -34,44 +34,37 @@ def link_or_copy(src: str, dst: str) -> None:
         shutil.copy2(src, dst)
 
 
-def should_pack(rel: str) -> bool:
-    parts = rel.split(os.sep)
-    if parts[0] in PACK_DIRS:
-        return True
-    return os.path.splitext(rel)[1].lower() in PACK_SUFFIXES
-
-
-def copy_pack_file(src: str, dst: str) -> None:
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copy2(src, dst)
-
-
 def main() -> int:
-    if not os.path.isdir(SRC):
-        print(f"missing {SRC}", file=sys.stderr)
+    if not os.path.isdir(SRC) or not os.path.isdir(IMG_SRC):
+        print(f"missing {SRC} or {IMG_SRC}", file=sys.stderr)
         return 1
 
     pack_count = 0
     asset_count = 0
-    if os.path.isdir(ASSETS):
-        shutil.rmtree(ASSETS)
 
     for dirpath, dirnames, filenames in os.walk(SRC):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for name in filenames:
             src = os.path.join(dirpath, name)
             rel = os.path.relpath(src, SRC)
-            if name in SKIP_NAMES or rel in SKIP_NAMES:
+            if name in SKIP_NAMES:
                 continue
-            if should_pack(rel):
-                copy_pack_file(src, os.path.join(DST, rel))
-                pack_count += 1
-            else:
-                link_or_copy(src, os.path.join(ASSETS, rel))
-                asset_count += 1
+            dst = os.path.join(DST, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
+            pack_count += 1
 
-    print(f"packed {pack_count} app files into {DST}")
-    print(f"prepared {asset_count} asset files in {ASSETS}")
+    if os.path.isdir(IMG_DST):
+        shutil.rmtree(IMG_DST)
+    for dirpath, _, filenames in os.walk(IMG_SRC):
+        for name in filenames:
+            src = os.path.join(dirpath, name)
+            rel = os.path.relpath(src, IMG_SRC)
+            link_or_copy(src, os.path.join(IMG_DST, rel))
+            asset_count += 1
+
+    print(f"packed {pack_count} site files into {DST}")
+    print(f"prepared {asset_count} photo assets in {IMG_DST}")
     return 0
 
 
