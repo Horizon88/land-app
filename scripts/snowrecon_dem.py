@@ -1,6 +1,8 @@
 """Shared SnowRecon Terrarium and GSI tile loading and elevation grids."""
 import io
 import math
+import os
+from pathlib import Path
 import threading
 import time
 import urllib.error
@@ -44,10 +46,18 @@ def raw_tile(url):
     with _lock:
         if url in _raw:
             return _raw[url]
-    try:
-        data = fetch(url, tries=3)
-    except Exception:
-        data = None
+    # Existing offline cache uses layer-z-x-y.png and empty files for 404s.
+    cache = os.environ.get("SNOWRECON_DEM_CACHE")
+    path = Path(cache) / "-".join(url.split("/")[-4:]) if cache else None
+    if path and path.exists():
+        data = path.read_bytes() or None
+    else:
+        if path:
+            print("Fetching missing DEM tile", url, flush=True)
+        try:
+            data = fetch(url, tries=3)
+        except Exception:
+            data = None
     with _lock:
         _raw[url] = data
     return data

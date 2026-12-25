@@ -3,7 +3,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 import json
-from math import asin, cos, fsum, radians, sin, sqrt
+from math import asin, cos, fsum, isfinite, radians, sin, sqrt
 import os
 from pathlib import Path
 import re
@@ -34,11 +34,20 @@ def distance(a, b):
     return 2 * 6371 * asin(sqrt(sin((x-u)/2)**2 + cos(x)*cos(u)*sin((y-v)/2)**2))
 
 
+def plot_base(match, row, terrain):
+    for value, basis in ((match.get("low"), "v2_low"), (row.get("base_m"), "row_base"),
+                         ((terrain or {}).get("base_m"), "dem_min")):
+        if value is not None:
+            return value, basis
+    return None, None
+
+
 def plots():
     def load(name):
         return json.loads((ROOT / name).read_bytes())
 
     v2 = load("docs/snowrecon_v2.json")
+    terrain = load("data/snowrecon_terrain.json")
     rows = {r["id"]: r for r in load("data/snowrecon_winners.json")["plots"]}
     rows.update({r["snowrecon_id"]: r for r in load("data/snowrecon_decks.json")["cards"] + v2["rows"]})
     names = {"montana": "Montana", "ruby": "Ruby", "rankoshi": "Shiribeshi",
@@ -54,8 +63,10 @@ def plots():
             region = r["area"]
         elif r.get("region") == "Iwate":
             region = "Iwate"
+        # Western v2 rows carry low directly, outside matches.
+        base, basis = plot_base(v2["matches"].get(pid, r), r, terrain.get(pid))
         result[pid] = dict(deck=deck, region=region, point=(r["lat"], r["lon"]),
-                           base=v2["matches"].get(pid, r).get("low", r.get("base_m")))
+                           base=base, base_basis=basis)
     # Mixed Hokkaido decks inherit the nearest named deck within the search radius.
     seeds = [p for p in result.values() if p["deck"] in ("rankoshi", "furano", "north44")]
     for p in result.values():
@@ -215,7 +226,39 @@ def plot_result(row, regions):
     f = regions.get(row["region"], {})
     floor, se = f.get("floor_m"), f.get("se_m")
     return dict(region=row["region"], floor_m=floor, se_m=se,
-                verdict=verdict(row["base"], floor, se))
+                verdict=verdict(row["base"], floor, se), base_basis=row.get("base_basis"))
+
+
+def route_sample(pid, point):
+    """Use the same cached cell and zoom as the route builder."""
+    import snowrecon_routes as routes
+
+    lon, lat = point
+    z = 14 if lon > 0 else 13
+    x, y = routes.tile_xy(lat, lon, z)
+    key = z, int(x), int(y)
+    if not (routes.CACHE / f"{z}-{int(x)}-{int(y)}.png").exists():
+        print("Fetching missing route DEM tile", key, "for", pid)
+    height = routes.tile(key)[int(y * 256) % 256, int(x * 256) % 256]
+    return round(float(height)) if isfinite(height) else None
+
+
+def plot_results(rows, regions, sample):
+    """Only sample a legacy access point when it can resolve a verdict."""
+    context = json.loads((ROOT / "data/snowrecon_context.json").read_bytes())
+    results = {}
+    for pid, row in rows.items():
+        result = plot_result(row, regions)
+        point = (context.get(pid) or {}).get("lot_pt")
+        if row["base"] is None and point and result["floor_m"] is not None:
+            height = sample(pid, point)
+            if height is not None:
+                if type(height) is not int or not -500 <= height <= 9000:
+                    raise ValueError(f"Invalid route elevation for {pid}")
+                result.update(base_basis="route_point", route_m=height,
+                              verdict=verdict(height, result["floor_m"], result["se_m"]))
+        results[pid] = result
+    return results
 
 
 def awdb(rows):
@@ -265,7 +308,7 @@ def build(rows, source):
     target = calibrate(regions)
     return dict(regions=regions, calibration=dict(D_star=target, anchor="score.cfg floor_m ID 1700",
                                                  snotel=source),
-                plots={pid: plot_result(row, regions) for pid, row in rows.items()})
+                plots=plot_results(rows, regions, route_sample))
 
 
 if __name__ == "__main__":

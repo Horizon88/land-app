@@ -1,4 +1,5 @@
 """Build display-only SnowRecon terrain metrics and overlay from published plots."""
+import argparse
 from pathlib import Path
 import json
 import math
@@ -145,12 +146,33 @@ def elevation_grid(poly):
     return elev, inside, metres, source, pixels, inverse, project
 
 
-def grid(poly):
+def base_point(poly, centre):
+    # At a boundary, ordinary rounding can move a centre outside the plot.
+    # Adjacent 5-decimal grid points are still within the same z15 pixel.
+    lon, lat = centre.round(5)
+    if poly.contains(sh.Point(lon, lat)):
+        return [float(lon), float(lat)]
+    candidates = [(round(float(lon + dx*1e-5), 5), round(float(lat + dy*1e-5), 5))
+                  for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+    inside = [pt for pt in candidates if poly.contains(sh.Point(pt))]
+    return list(min(inside, key=lambda pt: math.dist(pt, centre)))
+
+
+def grid(poly, *, metrics_only=False):
     samples = elevation_grid(poly)
     if samples is None:
         return None, {}
     elev, inside, metres, source, pixels, inverse, _ = samples
     record, masks = diagnose(elev, inside, metres, source)
+    if record is not None:
+        heights = elev[inside]
+        index = heights.argmin()
+        y, x = np.unravel_index(np.flatnonzero(inside)[index], inside.shape)
+        centre = inverse(np.array([[x + .5, y + .5]]))[0]
+        record.update(base_m=round(float(heights[index])), top_m=round(float(heights.max())),
+                      base_pt=base_point(poly, centre))
+    if metrics_only:
+        return record, {}
     overlays = {}
     for kind, mask in masks.items():
         if not mask.any():
@@ -165,19 +187,29 @@ def grid(poly):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--metrics-only", action="store_true",
+                        help="Keep existing overlay shards. Run merge afterwards to publish metrics.")
+    args = parser.parse_args()
     plots = json.loads((DOCS / "snowrecon_plots.geojson").read_bytes())["features"]
     metrics, features = {}, []
     for ft in plots:
         pid = ft["properties"]["id"]
-        record, overlays = grid(sh.make_valid(shape(ft["geometry"])))
+        record, overlays = grid(sh.make_valid(shape(ft["geometry"])), metrics_only=args.metrics_only)
         metrics[pid] = record
         for kind, geometry in overlays.items():
             features.append(dict(type="Feature", properties={"id": pid, "class": kind},
                                  geometry=geometry))
         print(pid, record and record["dem"], flush=True)
-    summary = json.dumps(stamped("data/snowrecon_terrain.json", metrics), separators=(",", ":"), allow_nan=False) + "\n"
-    (ROOT / "data/snowrecon_terrain.json").write_text(summary)
-    write_terrain(DOCS, metrics, features)
+    path = ROOT / "data/snowrecon_terrain.json"
+    summary = stamped("data/snowrecon_terrain.json", metrics)
+    if args.metrics_only:
+        previous = json.loads(path.read_bytes())
+        if previous["_inputs"] != summary["_inputs"]:
+            raise ValueError("Outlines changed. Rebuild the overlay shards too.")
+    path.write_text(json.dumps(summary, separators=(",", ":"), allow_nan=False) + "\n")
+    if not args.metrics_only:
+        write_terrain(DOCS, metrics, features)
 
 
 if __name__ == "__main__":

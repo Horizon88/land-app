@@ -311,7 +311,8 @@ def load_decks(published_ids):
 def snowline_rows(evidence):
     """Compact planner rows keyed by plot, including western plots outside the shards."""
     return {pid: dict(region=p["region"], region_floor_m=p["floor_m"], floor_se_m=p["se_m"],
-                      floor_verdict=p["verdict"]) for pid, p in evidence["plots"].items()}
+                      floor_verdict=p["verdict"], base_basis=p["base_basis"],
+                      **({"route_m": p["route_m"]} if "route_m" in p else {})) for pid, p in evidence["plots"].items()}
 
 
 def publish_snowline():
