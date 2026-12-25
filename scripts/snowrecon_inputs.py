@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLOTS = "docs/snowrecon_plots.geojson"
 WINNERS = "data/snowrecon_winners.json"
 OUTLINES = "data/snowrecon_outlines.geojson"
+ROUTES = "docs/snowrecon_routes.json"
 CONTEXT = "data/snowrecon_context.json"
 DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
 FOREST = "data/snowrecon_forest.json"
@@ -21,7 +22,7 @@ PRODUCTS = {
     "data/snowrecon_resorts.json": ((WINNERS, OUTLINES, PLOTS), "resorts.py"),
     "data/snowrecon_decks.json": ((FOREST, CONTEXT, PLOTS), "honshu.py"),
     TERRAIN: ((PLOTS,), "terrain.py"),
-    "docs/snowrecon_routes.json": ((PLOTS, CONTEXT), "routes.py"),
+    ROUTES: ((PLOTS, CONTEXT), "routes.py"),
     PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
     "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
     "data/snowrecon_snowline.json": ((WINNERS, "data/snowrecon_decks.json",
@@ -29,7 +30,7 @@ PRODUCTS = {
     "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
     "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
     "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),
-    "data/snowrecon_tbar.json": ((PLOTS, CONTEXT, "docs/snowrecon_routes.json",
+    "data/snowrecon_tbar.json": ((PLOTS, CONTEXT, ROUTES,
                                   "docs/snowrecon_routes", "docs/snowrecon_v2.json",
                                   "data/snowrecon_decks.json"), "tbar.py"),
     "docs/snowrecon_tbar.json": (("data/snowrecon_tbar.json",), "merge.py"),

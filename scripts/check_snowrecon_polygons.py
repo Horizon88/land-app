@@ -65,6 +65,43 @@ def check_tbars(plots):
     print("ok", len(expected), "T-bar corridors, lengths and grades")
 
 
+def check_roads(routes, lots):
+    from snowrecon_polygons import listings
+
+    context = json.loads((Path(ROOT) / "data/snowrecon_context.json").read_bytes())
+    context.pop("_inputs", None)
+    cards = listings()
+    for pid, ctx in context.items():
+        card = cards.get(pid, {})
+        if ctx.get("osm_road_m") is not None and (
+                card.get("road_basis") != "context" or
+                any(card.get(k) != ctx[k] for k in ("osm_road_m", "osm_road_class"))):
+            return fail(f"changed context road for {pid}")
+    for pid, row in routes.items():
+        road = (row or {}).get("road") or {}
+        if road == {"reason": "no_eligible_road"}:
+            continue
+        if road.get("distance_m") is None or not road.get("point") or road.get("road_class") == "track":
+            return fail(f"missing or invalid road for {pid}")
+        lot = lots[pid]
+        sx = 111320 * math.cos(math.radians(lot.centroid.y))
+        point = Point(road["point"])
+        gap = scale(lot.boundary, sx, 110540, origin=point).distance(point)
+        if abs(gap - road["distance_m"]) > 5:
+            return fail(f"road distance mismatch for {pid}")
+        ctx = context.get(pid, {})
+        if road["basis"] == "context" and (road["point"] != ctx.get("road_pt") or
+                                          road["road_class"] != ctx.get("osm_road_class")):
+            return fail(f"road start differs from context for {pid}")
+        # V2-only cards join the summary in snowFacts in the browser.
+        if cards[pid].get("deck") not in ("orid", "ruby") and ctx.get("osm_road_m") is None:
+            card = cards[pid]
+            if (card.get("osm_road_m"), card.get("osm_road_class"), card.get("road_basis")) != (
+                    road["distance_m"], road["road_class"], road["basis"]):
+                return fail(f"route road missing from card for {pid}")
+    print("ok", len(routes), "route starts and", len(context), "context roads")
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
@@ -227,8 +264,10 @@ def check_bundle():
     routes = read_routes(ASSETS)
     if set(routes) != ids:
         return fail("route IDs differ from plotted IDs")
+    if check_roads(routes, lots):
+        return 1
     for pid, row in routes.items():
-        for route in (row or {}).values():
+        for route in (row["cat"], row["tracked"]):
             if route and route["feasible"] and not lots[pid].covers(Point(route["path"][-1])):
                 return fail(f"route ends outside {pid}")
     print("ok", len(ids), "plots", len(parcels["features"]), "parcels")

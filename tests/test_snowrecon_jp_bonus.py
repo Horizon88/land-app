@@ -44,7 +44,8 @@ def test_ridge_detour_and_missing_data():
 
 
 def test_route_privacy():
-    row = {"cat": screen([[0, 1]]), "tracked": None}
+    row = {"cat": screen([[0, 1]]), "tracked": None,
+           "road": dict(point=[141, 43], distance_m=0, basis="context", road_class="primary")}
     check_routes({"RN-01": row}, ["RN-01"])
     row["cat"]["extra"] = "unexpected"
     with pytest.raises(ValueError):
@@ -64,7 +65,7 @@ def test_published_routes_match_outlines():
         if not row:
             continue
         lot = shape(feature["geometry"]).buffer(0.000001)
-        for vehicle in row.values():
+        for vehicle in (row["cat"], row["tracked"]):
             if vehicle and vehicle["feasible"]:
                 assert lot.covers(Point(vehicle["path"][-1]))
         if row["tracked"] and row["tracked"]["feasible"]:

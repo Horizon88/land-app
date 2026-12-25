@@ -42,10 +42,9 @@ def terrain(lot):
 
 def roads(lots):
     import snowrecon_routes as routes
-    from snowrecon_context import to_metres
-    from shapely.geometry import Point
 
-    starts = routes.road_points(lots, regions=("hokkaido",), context={})
+    roads = routes.road_points(lots, regions=("hokkaido",), context={})
+    starts = {pid: road["point"] for pid, road in roads.items()}
     routes.prefetch(lots, starts)
     result = {}
     for pid, lot in lots.items():
@@ -53,10 +52,8 @@ def roads(lots):
             result[pid] = {}
             continue
         start = starts[pid]
-        c = lot.centroid
-        distance = to_metres(lot.boundary, c.y, c.x).distance(to_metres(Point(start), c.y, c.x))
         cat = (routes.calculate(lot, start) or {}).get("cat") or {}
-        result[pid] = dict(osm_road_m=round(distance), cat_ok=cat.get("feasible"),
+        result[pid] = dict(osm_road_m=roads[pid]["distance_m"], cat_ok=cat.get("feasible"),
                            cat_km=cat.get("cat_route_km"))
     return result
 

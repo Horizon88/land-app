@@ -14,3 +14,4 @@ beautifulsoup4==4.15.0
 pyogrio==0.11.1
 pyproj==3.6.1
 pytest==8.4.2  # SnowRecon offline tests
+pypdf==6.21.4  # SnowRecon cached municipal PDF extraction (#86/#87)

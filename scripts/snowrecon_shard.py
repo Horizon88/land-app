@@ -116,7 +116,8 @@ def read_routes(docs):
     rows = payload("docs/snowrecon_routes.json", json.loads(folder.with_suffix(".json").read_bytes()))
     expected = {}
     for pid, row in rows.items():
-        for vehicle, route in (row or {}).items():
+        for vehicle in ("cat", "tracked"):
+            route = (row or {}).get(vehicle)
             if route and "path" in route:
                 raise ValueError("path in route summary")
             if route and route["feasible"]:

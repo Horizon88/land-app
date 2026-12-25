@@ -243,7 +243,9 @@ def diagnostics(site, plot, layers):
     routes.CACHE.mkdir(exist_ok=True, parents=True)
     if road:
         routes.prefetch({key: plot}, {key: road["road_pt"]})
-    route = routes.calculate(plot, road.get("road_pt"))
+    route = routes.calculate(plot, road.get("road_pt")) or dict(cat=None, tracked=None)
+    route["road"] = (routes.road_record(plot, road["road_pt"], road["osm_road_class"], "context")
+                     if road else {"reason": "no_eligible_road"})
     return row, metric, masks, road, route
 
 
