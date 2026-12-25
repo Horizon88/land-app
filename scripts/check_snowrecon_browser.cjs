@@ -9,6 +9,10 @@ async function check() {
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
     const page = await browser.newPage({viewport:{width:412,height:880}, hasTouch:true});
+    page.setDefaultNavigationTimeout(120000);
+    page.on('console',msg=>{
+      if(msg.type()==='error' && !msg.text().startsWith('Failed to load resource')) errors.push(msg.text());
+    });
     let terrainLoads = 0;
     const geo = new Map(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -171,6 +175,75 @@ async function check() {
     await page.locator('#snowLines').click();
     await page.waitForSelector('#snowMap path[fill="#16d766"]');
     console.log('Verified sustained and return overlays, direct Ruby hash');
+    await page.setViewportSize({width:375,height:850});
+    await page.goto('https://land.test/index.html?plot=ORID-001#snowrecon-or-id?req=floor',{waitUntil:'domcontentloaded'});
+    await page.getByText('Linked plot outside filters').waitFor();
+    assert.match(await page.locator('#snowFilters summary').innerText(),/19 of 40/);
+    await page.locator('#snowFilters summary').click();
+    await page.locator('[data-check="jp_view"]').click();
+    await page.getByText(/No plots match/).waitFor();
+    await page.locator('#snowReset').click();
+    await page.locator('[data-check="floor"]').click();
+    assert.match(await page.locator('#snowFilters summary').innerText(),/19 of 40/);
+    await page.goto('https://land.test/index.html?deck=stored#snowrecon-or-id',{waitUntil:'domcontentloaded'});
+    await page.getByText(/19 of 40 plots/).waitFor();
+    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano']){
+      await page.evaluate(()=>{
+        localStorage.setItem('snowrecon_tab_v1','japan');
+        localStorage.removeItem('snowrecon_compare_v1');
+      });
+      await page.goto('https://land.test/index.html?deck='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.locator('#snowFilters summary').click();
+      for(const key of ['road','jp_view']){
+        const chip=page.locator('[data-check="'+key+'"]');
+        await chip.click();
+        await chip.click();
+        assert.equal(await chip.getAttribute('data-mode'),'2');
+      }
+      assert.match(page.url(),/allow=road,jp_view/);
+      assert.ok(await page.locator('.snow-chips').evaluate(el=>el.lastElementChild.offsetTop>el.firstElementChild.offsetTop));
+      await page.locator('#snowAdd').click();
+      await page.locator('#snowNext').click();
+      await page.locator('#snowAdd').click();
+      assert.equal(await page.locator('[data-map]').count(),2);
+      assert.ok(await page.locator('.snow-scroll').evaluate(el=>{
+        el.scrollLeft=20;
+        return el.scrollLeft>0 && document.documentElement.scrollWidth<=375 &&
+          el.closest('.snow-body').scrollWidth<=el.closest('.snow-body').clientWidth;
+      }));
+      if(hash==='snowrecon-or-id'){
+        await page.locator('#snowNext').click();
+        await page.locator('#snowAdd').click();
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.locator('#snowCompare summary').click();
+        assert.equal(await page.locator('[data-map]').count(),3);
+        assert.equal(await page.locator('[data-check="road"]').getAttribute('data-mode'),'2');
+        if(process.env.SNOW_SCREENSHOTS){
+          await page.setViewportSize({width:900,height:1500});
+          await page.locator('#snowFilters summary').click();
+          for(const [name,selector] of [['filters','#snowFilters'],['checklist','.snow-checks'],['compare','#snowCompare']]){
+            await page.locator(selector).screenshot({path:path.join(process.env.SNOW_SCREENSHOTS,name+'.png')});
+          }
+          await page.setViewportSize({width:375,height:850});
+        }
+      }
+      const first=await page.locator('[data-map="0"]').innerText();
+      if(fs.existsSync(path.join(root,'snowrecon_routes.json'))){
+        const route=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_routes.json')))[first]?.cat;
+        if(route?.feasible){
+          assert.equal(await page.locator('#snowCompare tbody tr').filter({hasText:'Cat (km)'}).locator('td').first().innerText(),String(route.cat_route_km));
+        }
+      }
+      await page.locator('[data-map="0"]').click();
+      await page.waitForFunction(id=>window.testMap._snowRow.snowrecon_id===id,first);
+      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
+        const d=c.getContext('2d').getImageData(0,0,256,256).data;
+        for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
+        return false;
+      }),null,{polling:400});
+      console.log('Verified 375px filters, compare and map',hash);
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

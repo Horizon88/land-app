@@ -273,6 +273,35 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 
 ### 6b. SnowRecon winners (ski-terrain plots)
 
+**Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
+required and required or unknown. Required accepts only ✓. Allow unknown
+also keeps ?, which never earns a pass. The checklist counts passes among
+known results and lists unknowns separately. Refill availability (finite
+storm interval or scan refill) is display only. V2 scores are unchanged.
+
+- Base floor uses the western V2 screen. McCall below 1,700 m fails and
+  stays last in every sort. Oregon and Nevada have no configured minimum.
+  Without a western region and measured base, the result is unknown.
+- Steep passes when there is no sustained >35° run (100 m or longer).
+  Return requires at least 150 m of connected 15–25° vertical. Both use
+  the terrain summary. Road requires `osm_road_m` ≤1,000 m. Lift uses V2
+  `lift`. The US WA/IRA check needs PAD-US evidence and rejects the
+  `private-base+blocked` track. It does not establish legal access.
+- The optional Run 5 route panel supplies `cat.feasible` and
+  `tracked.feasible` from the route file. Compare shows
+  `cat.cat_route_km` and `cat.round_trip_m_per_km`. Japan flags
+  `jp_base`, `jp_skithru` and `jp_view` require explicit booleans on a
+  Japan plot. Missing route, road and Japan fields stay unknown.
+
+Example: `#snowrecon-or-id?req=floor,steep&allow=cat,sxs&sort=met`.
+Sort accepts `rank` (original deck order), `met` or `score`. Remaining
+chip keys are `return,road,lift,public,jp_base,jp_skithru,jp_view`.
+The hash overrides `snowrecon_filters_v1`. A link such as
+`?plot=ORID-001#snowrecon-or-id?req=floor` opens the excluded card
+without counting it as a match. Use Next to browse without voting.
+Compare saves up to three plot IDs in `snowrecon_compare_v1` locally.
+Select a column heading to return to that plot’s live map.
+
 Live ski-terrain plots from the private repo `Horizon88/snowrecon`
 (branch `codex/candidates-layer`) are merged as `src:snowrecon` land rows.
 They have no asking price. A re-run replaces only those rows. Ruled-out,
