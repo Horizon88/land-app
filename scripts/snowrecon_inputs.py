@@ -21,7 +21,6 @@ PRODUCTS = {
     "data/snowrecon_resorts.json": ((WINNERS, OUTLINES, PLOTS), "resorts.py"),
     "data/snowrecon_decks.json": ((FOREST, CONTEXT, PLOTS), "honshu.py"),
     TERRAIN: ((PLOTS,), "terrain.py"),
-    "docs/snowrecon_terrain.json": ((TERRAIN,), "terrain.py"),
     "docs/snowrecon_routes.json": ((PLOTS, CONTEXT), "routes.py"),
     PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
     "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
@@ -30,11 +29,25 @@ PRODUCTS = {
     "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
     "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
     "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),
+    "data/snowrecon_tbar.json": ((PLOTS, CONTEXT, "docs/snowrecon_routes.json",
+                                  "docs/snowrecon_routes", "docs/snowrecon_v2.json",
+                                  "data/snowrecon_decks.json"), "tbar.py"),
+    "docs/snowrecon_tbar.json": (("data/snowrecon_tbar.json",), "merge.py"),
+    "docs/snowrecon_terrain.json": ((TERRAIN, "data/snowrecon_tbar.json"), "merge.py"),
 }
 
 
 def stamp(paths, root=ROOT):
-    return {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in paths}
+    def digest(path):
+        if not path.is_dir():
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+        # Cat-route endpoints live in the shards, outside the route summary.
+        result = hashlib.sha256()
+        for file in sorted(path.glob("*.json")):
+            result.update(file.name.encode() + b"\0" + hashlib.sha256(file.read_bytes()).digest())
+        return result.hexdigest()
+
+    return {path: digest(root / path) for path in paths}
 
 
 def stamped(product, data, root=ROOT):

@@ -71,8 +71,14 @@ def test_explicit_retirement(store):
 def test_freshness(tmp_path, capsys):
     for path in set(PRODUCTS).union(*(paths for paths, _ in PRODUCTS.values())):
         (tmp_path / path).parent.mkdir(exist_ok=True)
-        shutil.copy(ROOT / path, tmp_path / path)
+        copy = shutil.copytree if (ROOT / path).is_dir() else shutil.copy
+        copy(ROOT / path, tmp_path / path)
     assert not check(tmp_path)
+    route = tmp_path / "docs/snowrecon_routes/RN-01.json"
+    route.write_bytes(route.read_bytes() + b" ")
+    assert check(tmp_path)
+    assert "python scripts/snowrecon_tbar.py" in capsys.readouterr().out
+    shutil.copy(ROOT / route.relative_to(tmp_path), route)
     forest = tmp_path / FOREST
     forest.write_bytes(forest.read_bytes() + b" ")
     assert check(tmp_path)
@@ -86,5 +92,5 @@ def test_freshness(tmp_path, capsys):
     assert check(tmp_path)
     del data["_inputs"]
     terminal.write_text(json.dumps(data))
-    assert not check(tmp_path)
+    assert check(tmp_path)  # v2 is now an input to the lift screen
     assert "::warning::" in capsys.readouterr().out

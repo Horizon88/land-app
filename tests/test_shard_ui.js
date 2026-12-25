@@ -295,6 +295,10 @@ function plannerFixture(query=''){
 
 test('planner preserves unknowns, excludes storm from filters and reads both vehicle results',()=>{
   const api=plannerFixture('req=storm');
+  const lift=plannerFixture("req=lift");
+  assert.equal(lift.snowMatches({tbar_ok:false,lift:true}),false);
+  assert.ok(lift.snowMatches({tbar_ok:true,lift:false}));
+  assert.ok(lift.snowMatches({tbar_ok:null,lift:true}));
   assert.equal(api.snowChecks({}).unknown,12);
   assert.equal(api.snowChecks({}).met,0);
   assert.equal(api.snowChecklist({}).match(/\? /g).length,12);

@@ -136,9 +136,36 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   measurement. US plots use AWS Terrarium z15. Japan uses GSI DEM5A z15 with
   bilinear DEM10B z14 gap fill, so the Terrarium shading can differ in Japan.
   Missing elevations after fallback give a null row and no shapes. Commit
-  `data/snowrecon_terrain.json`, the card copy in `docs/` (adds only the
-  boolean `has_lines` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
+  `data/snowrecon_terrain.json`, the card copy in `docs/` (adds
+  `has_lines` and `has_tbar` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
   including 65 with sustained runs. Marker-only cards say “terrain unverified”.
+
+- **SnowRecon Run 14 · T-bar alignment.** After rebuilding plots, terrain,
+  context, routes and v2, run `python3 scripts/snowrecon_tbar.py` then
+  `python3 scripts/snowrecon_merge.py`. The first uses the terrain DEM loader
+  above and writes `data/snowrecon_tbar.json` plus one GeoJSON Feature in
+  `docs/snowrecon_tbar/` per passing plot. The merge publishes planner rows
+  by ID in `docs/snowrecon_tbar.json` (including western cards) and updates
+  the terrain flags. Keep DEM caches local. Run the polygon, privacy and
+  freshness checks. Route shard contents affect access distance and tie breaks.
+  A v2 or deck change also requires refreshing regional snow lines before merge.
+
+  The planner checks pairs on a centred 20 m grid inside a 10 m inset,
+  coarsening to at most 400 points. An entire straight 10 m radius corridor
+  must fit inside the outline. Require 300–1,200 horizontal metres, at least
+  80 m rise and 8–27° mean grade. Sample at equal intervals of at most 30 m
+  including both ends. Reject descents, pitches above 30° and cross-slopes
+  above 8° measured between the two corridor edges. Bilinear DEM samples
+  supply the heights. Choose greatest rise, then shortest distance from the
+  bottom to the cat-route endpoint or, failing that, the lot-side road point.
+  GeoJSON endpoints include elevation so offline checks can verify mean grade.
+
+  The solid white T-bar with end ticks and dashed Honshu OSM lifts toggle
+  independently. No shard means no passing pair or missing DEM coverage.
+  Only an unknown result falls back to the original lift flag in the checklist.
+  This discrete terrain screen cannot establish engineering feasibility,
+  ownership or access. Some Honshu outlines are OSM footprints. Keep these
+  results separate from model scores and ranks.
 
   Each card fetches one simplified MultiLineString collection from
   `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ
