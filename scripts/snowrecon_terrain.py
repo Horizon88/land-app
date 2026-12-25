@@ -94,7 +94,7 @@ def diagnose(elev, inside, metres, source):
                     "steep": sustained, "return": gentle}
 
 
-def grid(poly):
+def elevation_grid(poly):
     """Work in global z15 pixel coordinates, retaining a gradient halo."""
     west, south, east, north = poly.bounds
     left, top = dem.tile_xy(north, west, dem.Z)
@@ -138,8 +138,16 @@ def grid(poly):
             (rows+y0)/2 - .25 - b*256, (cols+x0)/2 - .25 - a*256], order=1)
         source = "DEM5A+DEM10B" if (inside & ~missing).any() else "DEM10B"
     if not np.isfinite(elev[needed]).all():
-        return None, {}
+        return None
     metres = 40075016.686 * math.cos(math.radians((south+north)/2)) / WORLD
+    return elev, inside, metres, source, pixels, inverse, project
+
+
+def grid(poly):
+    samples = elevation_grid(poly)
+    if samples is None:
+        return None, {}
+    elev, inside, metres, source, pixels, inverse, _ = samples
     record, masks = diagnose(elev, inside, metres, source)
     overlays = {}
     for kind, mask in masks.items():
