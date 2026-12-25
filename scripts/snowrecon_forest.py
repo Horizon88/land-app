@@ -26,7 +26,7 @@ from shapely.ops import transform, unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 
-from snowrecon_inputs import stamped
+from snowrecon_inputs import FOREST, cached_payload, stamped
 from snowrecon_japan import LISTED, TABLE_SOURCE, japan_lots, municipalities, screen_towns
 from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, save_jpeg, tile_xy
 from snowrecon_context import paint_road
@@ -364,10 +364,22 @@ def load_doyu(code):
     return index_of(polygons), shift
 
 
-def gate(lot, national, protection, doyu=None, source=None, shift=None):
+def gate(lot, national, protection, doyu=None, source=None, shift=None, *, a13=None):
     """All inputs are dissolved local metre geometries. None means unknown coverage."""
     row = dict(doyu_pct=None, doyu_touch=None, doyu_src=source, doyu_shift=shift,
                base_clear="unverified", skithru="unverified", skithru_ha=None, skithru_edge_m=None)
+    # A positive A13 intersection settles clearance even when the prefectural
+    # boundary is missing or uncertain. Ski-through still needs that boundary.
+    # Frozen winner percentages use the original card outline. For unknown
+    # coverage, screen those cards at their recorded whole-percent precision.
+    # Keep exact intersections for verified coverage and raw screen lots.
+    basis = []
+    for name, layer in (("kokuyu", national), ("hoan", protection)):
+        recorded = a13 is not None and a13[name + "_pct"] > 0
+        if recorded or ((a13 is None or doyu is not None) and lot.intersection(layer).area > 0):
+            basis.append(name)
+    if basis:
+        row.update(base_clear=False, block_basis="+".join(basis))
     if doyu is None:
         return row
     share = lot.intersection(doyu).area / lot.area * 100
@@ -378,13 +390,13 @@ def gate(lot, national, protection, doyu=None, source=None, shift=None):
     private = protection.intersection(lot.buffer(500)).difference(national).difference(doyu).difference(lot)
     private = private.buffer(0)  # discard any isolated line contacts
     edge = 0 if private.is_empty else private.boundary.intersection(lot.boundary).length
-    row.update(base_clear=not any(lot.intersection(g).area > 0 for g in (national, protection, doyu)),
+    row.update(base_clear=not basis and share == 0,
                skithru=bool(edge >= 100), skithru_edge_m=round(edge, 2),
                skithru_ha=round(private.area / 10000, 4))
     return row
 
 
-def screened_gate(lot, national, protection, town, polygons=None, source=None, shift=None):
+def screened_gate(lot, national, protection, town, polygons=None, source=None, shift=None, *, a13=None):
     absent = town is not None and town not in LISTED
     if polygons is not None:
         if absent and polygons.intersects(lot):
@@ -394,16 +406,19 @@ def screened_gate(lot, national, protection, town, polygons=None, source=None, s
         polygons, source, basis = Polygon(), TABLE_SOURCE, "municipality-absent"
     else:
         basis = "unverified"
-    return dict(gate(lot, national, protection, polygons, source, shift), doyu_basis=basis)
+    return dict(gate(lot, national, protection, polygons, source, shift, a13=a13), doyu_basis=basis)
 
 
 def main():
     lots = japan_lots()
     # Preserve the five frozen A13 metrics on the original winners.
-    old = json.load(open(FOREST_PATH)) if os.path.exists(FOREST_PATH) else {}
+    offline = os.environ.get("SNOWRECON_GATE_ONLY") == "1"
+    old = cached_payload(FOREST) if offline else (
+        json.load(open(FOREST_PATH)) if os.path.exists(FOREST_PATH) else {})
     legacy = ("hoan_pct", "kokuyu_pct", "kokuyu_touch", "kokuyu_above", "kokuyu_above_ha")
     winners = {p["id"] for p in json.load(open(SNAPSHOT))["plots"] if p["country"] == "Japan"}
-    out = {pid: {k: row[k] for k in legacy} for pid, row in old.items() if pid in winners}
+    # Gate-only refreshes preserve all DEM-dependent metrics without tile requests.
+    out = {pid: {k: old[pid][k] for k in legacy} for pid in lots if offline or pid in winners and pid in old}
     districts = {code: load_doyu(code) for code in ZONES}
     towns = screen_towns(lots, districts)
     coverage_codes = municipalities(lots) if any(districts.values()) else {}
@@ -431,16 +446,16 @@ def main():
                 polygon_args = (local(coverage[0]), f"{code}/2021", coverage[1]) if coverage else ()
                 town, label = towns[pid]
                 row.update(screened_gate(to_m(lot, c.y, c.x), local(kokuyu), local(hoan),
-                                         town, *polygon_args))
+                                         town, *polygon_args, a13=row))
                 row["doyu_muni"] = label
-                if row["base_clear"] is True and (row["hoan_pct"] or row["kokuyu_pct"]):
-                    row["base_clear"] = False
+                for kind in ("kokuyu", "hoan"):
+                    assert not row[kind + "_pct"] or kind in row.get("block_basis", ""), pid
             out[pid] = row
             print(pid, row, flush=True)
     # Honshu uses separate A13 inputs and is regenerated by snowrecon_honshu.py.
     out.update({pid: row for pid, row in old.items() if pid.startswith("HON-")})
     with open(FOREST_PATH, "w", encoding="utf-8") as file:
-        json.dump(stamped("data/snowrecon_forest.json", out), file, ensure_ascii=False, indent=1)
+        json.dump(stamped(FOREST, out), file, ensure_ascii=False, indent=1)
         file.write("\n")
 
 

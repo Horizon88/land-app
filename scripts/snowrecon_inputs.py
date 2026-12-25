@@ -37,6 +37,15 @@ PRODUCTS = {
 }
 
 
+def cached_payload(product, root=ROOT):
+    """Reuse cached metrics only if the product still matches its inputs."""
+    import json
+    data = json.loads((root / product).read_bytes())
+    if data.get("_inputs") != stamp(PRODUCTS[product][0], root):
+        raise ValueError(f"gate-only refresh requires current inputs for {product}")
+    return payload(product, data)
+
+
 def stamp(paths, root=ROOT):
     def digest(path):
         if not path.is_dir():

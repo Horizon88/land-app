@@ -1,8 +1,8 @@
 {
  "_inputs": {
   "data/snowrecon_winners.json": "5e4b1fc79f7d0bec89ff5a7f6a95b66a490f710ac82b860b243868b24fd73191",
-  "data/snowrecon_decks.json": "7fa2d637d08bb5b70b688e78f614361fda792706b424e2527ea32fff415c7b86",
-  "docs/snowrecon_v2.json": "8a439fb166669ba065503b74aab8bf2f89b35ed70efdf926eb5b2cf2c66955b0"
+  "data/snowrecon_decks.json": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf",
+  "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b"
  },
  "regions": {
   "Kamikawa": {

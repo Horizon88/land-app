@@ -2581,7 +2581,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const parts=[`国有 ${r.kokuyu_pct}% · 保安 ${r.hoan_pct}%`];
     if(r.base_clear!=null){
       const base='Base clear '+snowSymbol(snowFlag(r.base_clear));
-      if(r.doyu_basis==='municipality-absent'){
+      if(r.block_basis && r.doyu_basis==='unverified'){
+        const reasons=r.block_basis.split('+').map(kind=>{
+          const pct=r[kind+'_pct'];
+          return (kind==='kokuyu'?'国有 ':'保安 ')+(pct?pct+'%':'overlap below display precision');
+        });
+        parts[0]=`${base} (${reasons.join(' · ')}) · 道有林 not needed`;
+      }else if(r.doyu_basis==='municipality-absent'){
         const overlap=r.base_clear===false && !r.kokuyu_pct && !r.hoan_pct?' · overlap below display precision':'';
         parts[0]=`${base} (国有 ${r.kokuyu_pct} · 保安 ${r.hoan_pct} · 道有 0 — municipality has no 道有林, code table R3) · ${r.doyu_muni}${overlap}`;
       }else{

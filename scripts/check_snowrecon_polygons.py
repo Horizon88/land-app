@@ -128,6 +128,16 @@ def check_bundle():
                     for pid, r in forest.items() if "doyu_basis" in r}
         listed_names = {name for _, name in LISTED}
         for pid, (label, basis) in evidence.items():
+            row = forest[pid]
+            reason = row.get("block_basis")
+            if row["base_clear"] is False:
+                if reason not in ("kokuyu", "hoan", "kokuyu+hoan"):
+                    return fail(f"{pid}: missing or invalid forest block basis")
+            elif "block_basis" in row:
+                return fail(f"{pid}: unexpected forest block basis")
+            for kind in ("kokuyu", "hoan"):
+                if row[kind + "_pct"] > 0 and kind not in (reason or ""):
+                    return fail(f"{pid}: {kind} overlap must block clearance")
             if basis == "municipality-absent" and (not label or " / " in label or label in listed_names):
                 return fail(f"{pid}: invalid municipal absence")
         # Offline CI can replay only the exact overlay checked with the pinned N03.
