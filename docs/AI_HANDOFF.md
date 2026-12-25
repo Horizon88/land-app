@@ -311,24 +311,45 @@ as `n03.zip` for district assignment and to recheck changed outlines against
 渡島, 檜山 and 岩内町. Use the published unions, including assemblies,
 and the original outlines for four Japan cards missing from the map bundle.
 
-The [道有林課 FY2021 downloads](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html)
-failed DNS resolution for `www.fics.pref.hokkaido.lg.jp` three times over
-ten minutes. The [林野庁 layer](https://www.geospatial.jp/ckan/dataset/layer)
-only distinguishes national and private forest. The [ほっかいどう森まっぷ
-description](https://www.pref.hokkaido.lg.jp/sr/srk/252373.html) covers
-general private forest. The map returned HTTP 403. Neither verified 道有林.
-The 75 percentages in the older card descriptions come from
-`data/snowrecon_decks.json` in PR #31 and never determine the current gate.
+**Run 12 municipal screen (2026-12-25).** Three DNS retries for
+`www.fics.pref.hokkaido.lg.jp` failed. The [道有林課 download page](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html)
+directs users to the [森林資源コード表](https://www.pref.hokkaido.lg.jp/fs/9/4/1/4/8/0/4/_/森林資源コード表.pdf)
+for districts and municipalities. Table 1 (令和3年度末) has 76 entries,
+including (苫小牧市) and (千歳市). Keep the PDF as `A13_DIR/codes.pdf`
+and [MLIT N03](https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_01_GML.zip)
+as `A13_DIR/N03-20260101_01_GML.zip`. Both SHA-256 digests are in
+`data/snowrecon_doyu_municipalities.json`. Install pypdf for the cached
+source test. Keep both downloads out of Git.
 
-The [森林資源コード表](https://www.pref.hokkaido.lg.jp/fs/9/4/1/4/8/0/4/_/森林資源コード表.pdf)
-lists 南富良野町 under 上川南部. It omits 富良野市, 中富良野町, 上富良野町
-and 留寿都村. Leave their coverage unknown.
+Match N03_002 and N03_004 to the table's region and municipality (網走
+is now オホーツク). Dissolve fragments by that pair. A whole lot more
+than 50 m inside one unlisted municipality gets 道有林 0% with
+`doyu_basis=municipality-absent`. The local projection is azimuthal
+equidistant. Listed, ambiguous and unknown locations remain unverified
+without polygons. Names separated by / identify nearby municipalities.
+The 50 m test certifies the lot only. Ski-through uses the existing
+500 m A13 calculation assuming empty 道有林, so recheck off-lot area
+near boundaries. Rounded 0% A13 values can hide small overlaps.
+The polygon checker repeats containment with the cached archive. Offline
+CI pins the exact outlines, table and assignments. Refresh its fingerprint
+only after checking a new overlay. Refresh the deck and v2 input stamps
+when the forest hash changes.
+
+The [ほっかいどう森まっぷ](https://hokkaido-forest.geocloud.jp/webgis/)
+viewer was under maintenance. Retry FN-02, N44-10 and RN-10 when it
+returns. [General private forest](https://www.pref.hokkaido.lg.jp/sr/srk/252373.html)
+cannot establish 道有林 absence. The older percentages from PR #31 in
+`data/snowrecon_decks.json` never determine the current gate.
+
+Retry FICS before rebuilding. Replace the screen with polygon evidence
+where coverage is restored and stop on a conflict with Table 1.
 Retry 1991200 (Tokyo XI), 1991300, 1991600,
 1991800, 1991900 and 1992100 (Tokyo XII) using the linked ZIP names.
 Tokyo XI–XIII use EPSG 30171–30173. Transform to 6668 with TKY2JGD
 when available, otherwise Helmert. Before publishing restored coverage,
 verify three identifiable boundaries against GSI seamless photos at z17.
-Missing district data, uncertain district assignment or an edge within
+Without municipal proof, missing or uncertain district coverage leaves both
+checks unverified. With polygons, an edge within
 2 m (grid) or 15 m (Helmert) of a 道有林 boundary leaves both checks
 unverified. Never infer absence from general private forest. Base clear
 requires zero overlap with all three forests. Ski-through requires ≥100 m

@@ -339,7 +339,8 @@ async function check() {
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
       const evidence=await page.locator('.snow-japan').innerText();
       assert.equal(evidence.includes('Yōtei'),visible,id);
-      assert.match(evidence,/道有林 unverified/);
+      if(id==='RN-04') assert.match(evidence,/Base clear ✗ .*code table R3.*共和町/);
+      else assert.match(evidence,/道有林 unverified · .+/);
       assert.match(evidence,/Legacy 道有林 %.*PR #31/);
       console.log('Verified Yōtei and legacy evidence',id);
     }

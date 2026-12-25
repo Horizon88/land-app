@@ -1,28 +1,81 @@
-"""Japan plot inventory and MLIT N03-20250101 municipality checks."""
+"""Japan plot inventory and MLIT N03 municipality checks."""
 import hashlib
 import json
 import os
 from pathlib import Path
 import zipfile
 
+from pyproj import Transformer
 from shapely.geometry import shape
+from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.environ.get("A13_DIR", "/tmp/a13"))
 DECKS = {"japan", "rankoshi", "furano", "north44", "multiparcel"}
 
-# Municipalities listed in the prefecture's FY2021 森林資源コード表.
-# Page 1 lists 南富良野町, but omits 富良野市, 中富良野町, 上富良野町
-# and 留寿都村. Exclude 渡島 and leave parenthesized entries unverified.
-# An unlisted municipality or a buffer spanning districts remains unknown.
+TABLE = json.loads((ROOT/"data/snowrecon_doyu_municipalities.json").read_bytes())
+N03 = CACHE/TABLE["n03"]["source"].split("/")[-1]
+LISTED = {("オホーツク" if m["region"] == "網走" else m["region"], m["name"])
+          for d in TABLE["districts"].values() for m in d["municipalities"]}
+TABLE_SOURCE = "code-table:" + TABLE["sha256"][:8]
+
+
+def contained_town(lot, candidates):
+    """Metres. Reject ambiguous overlaps, holes and edges within 50 m."""
+    matches = [(key, geom) for key, geom in candidates if lot.distance(geom) <= 50]
+    if len(matches) == 1:
+        key, geom = matches[0]
+        if all(key) and geom.covers(lot) and lot.distance(geom.boundary) > 50:
+            return key
+    return None
+
+
+def screen_towns(lots, districts=None):
+    if hashlib.sha256(N03.read_bytes()).hexdigest() != TABLE["n03"]["sha256"]:
+        raise ValueError("N03 checksum mismatch")
+    with zipfile.ZipFile(N03) as archive:
+        features = json.loads(archive.read("N03-20260101_01.geojson"))["features"]
+    keys, shapes = [], []
+    for feature in features:
+        p = feature["properties"]
+        region = (p["N03_002"] or "").removesuffix("振興局").removesuffix("総合")
+        keys.append((region, p["N03_004"]))
+        shapes.append(shape(feature["geometry"]))
+    if not LISTED.issubset(keys):
+        raise ValueError("unmatched code table municipality")
+    tree = STRtree(shapes)
+    for coverage in (districts or {}).values():
+        if coverage:
+            (forest_tree, _), _ = coverage
+            for key, geom in zip(keys, shapes):
+                if key not in LISTED and len(forest_tree.query(geom, predicate="intersects")):
+                    raise ValueError(f"道有林 polygon contradicts code table in {key}")
+    result = {}
+    for pid, (lot, iwate) in lots.items():
+        if iwate:
+            continue
+        c = lot.centroid
+        near = lot.envelope.buffer(.002)
+        pieces = {}
+        for i in tree.query(near, predicate="intersects"):
+            pieces.setdefault(keys[i], []).append(shapes[i].intersection(near))
+        project = Transformer.from_crs(6668, f"+proj=aeqd +lat_0={c.y} +lon_0={c.x} +ellps=GRS80",
+                                       always_xy=True).transform
+        metric = transform(project, lot)
+        candidates = [(key, transform(project, unary_union(parts))) for key, parts in pieces.items()]
+        town = contained_town(metric, candidates)
+        names = sorted({key[1] for key, g in candidates if key[1] and metric.distance(g) <= 50})
+        result[pid] = town, " / ".join(names) or None
+    return result
+
+
+# Preserve the original conservative district assignment for polygon coverage.
+# Parenthesised entries and 渡島 remain excluded from ZIP assignment only.
 DISTRICTS = {
-    "1991200": "寿都町 黒松内町 蘭越町 ニセコ町 真狩村 喜茂別町 京極町 倶知安町 豊浦町",
-    "1991300": "安平町 厚真町 むかわ町 夕張市 由仁町",
-    "1991600": "江別市 当別町 岩見沢市 三笠市 美唄市 奈井江町 新十津川町 月形町 浦臼町 赤平市 滝川市 芦別市 歌志内市 上砂川町 深川市 雨竜町",
-    "1991800": "増毛町 留萌市 小平町 苫前町 初山別村",
-    "1991900": "旭川市 東川町 当麻町 愛別町 上川町 南富良野町",
-    "1992100": "士別市 名寄市 美深町 音威子府村 中川町",
+    f"199{d['code']}00": {m["name"] for m in d["municipalities"]
+                         if m["region"] != "渡島" and m["name"] not in ("千歳市", "苫小牧市")}
+    for d in TABLE["districts"].values() if d["code"] in (12, 13, 16, 18, 19, 21)
 }
 
 
@@ -47,7 +100,7 @@ def municipalities(lots):
     with zipfile.ZipFile(CACHE/"n03.zip") as archive:
         features = json.loads(archive.read("N03-20250101_01.geojson"))["features"]
     tree = STRtree([shape(f["geometry"]) for f in features])
-    codes = {town: code for code, towns in DISTRICTS.items() for town in towns.split()}
+    codes = {town: code for code, towns in DISTRICTS.items() for town in towns}
     result = {}
     for pid, (lot, iwate) in lots.items():
         if iwate:

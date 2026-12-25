@@ -37,7 +37,8 @@ def check_bundle():
             return fail(f"missing plot {needed}")
 
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
-        from snowrecon_japan import CACHE, fingerprint, inventory, japan_lots, municipalities
+        from snowrecon_japan import (CACHE, LISTED, N03, TABLE, fingerprint, inventory,
+                                      japan_lots, municipalities, screen_towns)
         records = inventory(plots)
         honshu = {ft["properties"]["id"] for ft in plots["features"]
                   if ft["properties"]["deck"] == "honshu"}
@@ -46,6 +47,27 @@ def check_bundle():
             rows = json.loads((Path(ROOT)/f"data/snowrecon_{name}.json").read_bytes())
             if rows.keys() - {"_inputs"} != expected:
                 return fail(f"{name} IDs differ from Japan outlines")
+            if name == "forest":
+                forest = rows
+        evidence = {pid: (r["doyu_muni"], r["doyu_basis"])
+                    for pid, r in forest.items() if "doyu_basis" in r}
+        listed_names = {name for _, name in LISTED}
+        for pid, (label, basis) in evidence.items():
+            if basis == "municipality-absent" and (not label or " / " in label or label in listed_names):
+                return fail(f"{pid}: invalid municipal absence")
+        # Offline CI can replay only the exact overlay checked with the pinned N03.
+        proof = fingerprint([records, TABLE, evidence])
+        if N03.exists():
+            towns = screen_towns(japan_lots())
+            if towns.keys() != evidence.keys():
+                return fail("Hokkaido evidence IDs differ from N03 inventory")
+            for pid, (town, label) in towns.items():
+                name, basis = evidence[pid]
+                absent = town is not None and town not in LISTED
+                if name != label or (basis != "polygon" and (basis == "municipality-absent") != absent):
+                    return fail(f"{pid}: N03 municipality mismatch")
+        elif proof != "633c01cadb22e5651ddbe5f3f4520db4bf7b24ca0bac382b712a7f949dad3d90":
+            return fail(f"changed municipality evidence requires {N03}")
         # Offline proof for this exact inventory. Changed rings require a fresh N03 overlay.
         verified = "8f01294627f7d874ec187c0e9f14e366fc81c93b403e9686574d93665be9cba1"
         if (CACHE/"n03.zip").exists() or fingerprint(records) != verified:

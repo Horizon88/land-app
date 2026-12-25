@@ -2,7 +2,8 @@
  "_inputs": {
   "data/snowrecon_winners.json": "5e4b1fc79f7d0bec89ff5a7f6a95b66a490f710ac82b860b243868b24fd73191",
   "data/snowrecon_outlines.geojson": "84d79f726e9c8f79e99f22f237472b3e75438db2c2e751db1f93d562f97e5576",
-  "docs/snowrecon_plots.geojson": "e22507dd13a043cde743fc693e702e3428529eaa6c0a1bff8d7cb1e6e5413d5a"
+  "docs/snowrecon_plots.geojson": "e22507dd13a043cde743fc693e702e3428529eaa6c0a1bff8d7cb1e6e5413d5a",
+  "data/snowrecon_doyu_municipalities.json": "a1db8bcd2df9807f7b3b195a9e07494d69df9ac7e7cefbcbe24c5730776a6d86"
  },
  "E01-04": {
   "hoan_pct": 23,
@@ -17,7 +18,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "上砂川町"
  },
  "SR-OSA-B01": {
   "hoan_pct": 0,
@@ -32,7 +35,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "上砂川町 / 歌志内市"
  },
  "T07": {
   "hoan_pct": 0,
@@ -40,14 +45,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 2223,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.2459,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "島牧村"
  },
  "W1-05": {
   "hoan_pct": 4,
@@ -62,7 +69,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "美唄市"
  },
  "W7-01": {
   "hoan_pct": 6,
@@ -70,14 +79,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 609,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": true,
+  "skithru_ha": 30.1366,
+  "skithru_edge_m": 129.32,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "清水町"
  },
  "HR1-08": {
   "hoan_pct": 3,
@@ -92,7 +103,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "増毛町"
  },
  "PF-021": {
   "hoan_pct": 83,
@@ -107,7 +120,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "PF-233": {
   "hoan_pct": 5,
@@ -122,7 +137,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "幌加内町 / 深川市"
  },
  "PF-002": {
   "hoan_pct": 28,
@@ -137,7 +154,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "喜茂別町 / 留寿都村 / 真狩村"
  },
  "PF-236": {
   "hoan_pct": 24,
@@ -152,7 +171,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "奈井江町 / 美唄市"
  },
  "W1-03": {
   "hoan_pct": 1,
@@ -167,7 +188,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "奈井江町 / 美唄市"
  },
  "W1-01": {
   "hoan_pct": 18,
@@ -182,7 +205,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "夕張市 / 岩見沢市"
  },
  "PF-221": {
   "hoan_pct": 2,
@@ -197,7 +222,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "幌加内町 / 深川市"
  },
  "W1-08": {
   "hoan_pct": 26,
@@ -212,7 +239,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "美唄市"
  },
  "PF-234": {
   "hoan_pct": 100,
@@ -227,7 +256,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "沼田町 / 深川市"
  },
  "B02": {
   "hoan_pct": 15,
@@ -235,14 +266,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 1475,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": true,
+  "skithru_ha": 0.8109,
+  "skithru_edge_m": 431.48,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "仁木町"
  },
  "PF-193": {
   "hoan_pct": 77,
@@ -257,7 +290,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "夕張市 / 岩見沢市"
  },
  "E01-02": {
   "hoan_pct": 23,
@@ -272,7 +307,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "PF-195": {
   "hoan_pct": 79,
@@ -287,7 +324,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "深川市 / 滝川市 / 赤平市"
  },
  "SR-OG058": {
   "hoan_pct": 0,
@@ -295,14 +334,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 547,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 1.033,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "札幌市"
  },
  "HR-N7": {
   "hoan_pct": 19,
@@ -317,7 +358,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "B3-06": {
   "hoan_pct": 0,
@@ -325,14 +368,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 343,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "洞爺湖町"
  },
  "W1-10": {
   "hoan_pct": 80,
@@ -347,7 +392,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "南富良野町"
  },
  "HR-N1": {
   "hoan_pct": 3,
@@ -362,7 +409,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "W5-07": {
   "hoan_pct": 0,
@@ -370,14 +419,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 684,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "石狩市"
  },
  "PF-243": {
   "hoan_pct": 100,
@@ -392,7 +443,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "沼田町 / 深川市"
  },
  "W7-03": {
   "hoan_pct": 1,
@@ -400,14 +453,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 1962,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 6.0184,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "清水町"
  },
  "PF-241": {
   "hoan_pct": 100,
@@ -422,7 +477,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "深川市"
  },
  "W1-02": {
   "hoan_pct": 13,
@@ -437,7 +494,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "夕張市 / 岩見沢市 / 栗山町"
  },
  "HR1-16": {
   "hoan_pct": 4,
@@ -452,7 +511,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "増毛町"
  },
  "W4-01": {
   "hoan_pct": 1,
@@ -460,14 +521,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 2317,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 65.9996,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "新ひだか町"
  },
  "HR-N2": {
   "hoan_pct": 0,
@@ -482,7 +545,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "喜茂別町"
  },
  "B03": {
   "hoan_pct": 0,
@@ -497,7 +562,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "HR1-01": {
   "hoan_pct": 16,
@@ -512,7 +579,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "様似町 / 浦河町"
  },
  "PF-022": {
   "hoan_pct": 57,
@@ -527,7 +596,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "NT2-05v": {
   "hoan_pct": 0,
@@ -549,14 +620,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 793,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 7.2786,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "積丹町"
  },
  "HR-N6": {
   "hoan_pct": 0,
@@ -564,14 +637,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 933,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 7.2786,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "積丹町"
  },
  "HR1-04": {
   "hoan_pct": 0,
@@ -586,7 +661,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "様似町"
  },
  "SR-OSA-A13": {
   "hoan_pct": 12,
@@ -594,14 +671,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 411,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": true,
+  "skithru_ha": 99.5301,
+  "skithru_edge_m": 1764.5,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "札幌市"
  },
  "E14-04": {
   "hoan_pct": 11,
@@ -616,7 +695,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "上砂川町"
  },
  "HR4-06": {
   "hoan_pct": 0,
@@ -631,7 +712,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "新ひだか町 / 浦河町"
  },
  "W1-07": {
   "hoan_pct": 0,
@@ -646,7 +729,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "美唄市"
  },
  "B3-01": {
   "hoan_pct": 0,
@@ -661,7 +746,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "ニセコ町 / 蘭越町 / 豊浦町"
  },
  "SR-OG063": {
   "hoan_pct": 11,
@@ -669,14 +756,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 152,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": true,
+  "skithru_ha": 39.1062,
+  "skithru_edge_m": 713.38,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "札幌市"
  },
  "SR-OG055": {
   "hoan_pct": 20,
@@ -684,14 +773,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 15,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": true,
+  "skithru_ha": 31.1131,
+  "skithru_edge_m": 1053.29,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "札幌市"
  },
  "SR-OG082": {
   "hoan_pct": 5,
@@ -699,14 +790,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 1110,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": true,
+  "skithru_ha": 149.6472,
+  "skithru_edge_m": 2998.72,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "留寿都村"
  },
  "W7-05": {
   "hoan_pct": 0,
@@ -714,14 +807,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 3832,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 2.8061,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "新得町"
  },
  "PF-215": {
   "hoan_pct": 11,
@@ -736,7 +831,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "上砂川町 / 奈井江町"
  },
  "PF-012": {
   "hoan_pct": 71,
@@ -744,14 +841,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 3042,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": true,
+  "skithru_ha": 176.7514,
+  "skithru_edge_m": 9606.62,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "島牧村"
  },
  "HR1-15": {
   "hoan_pct": 0,
@@ -759,14 +858,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 1103,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "斜里町"
  },
  "HR1-17": {
   "hoan_pct": 6,
@@ -781,7 +882,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "増毛町"
  },
  "IB1-02": {
   "hoan_pct": 16,
@@ -796,7 +899,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "むかわ町"
  },
  "NT1-12": {
   "hoan_pct": 6,
@@ -818,7 +923,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "南富良野町 / 富良野市"
  },
  "PF-003": {
   "hoan_pct": 78,
@@ -833,7 +940,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "喜茂別町 / 留寿都村 / 真狩村"
  },
  "SR-OG035": {
   "hoan_pct": 0,
@@ -848,7 +957,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "美唄市"
  },
  "W1-04": {
   "hoan_pct": 12,
@@ -863,7 +974,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "奈井江町 / 美唄市"
  },
  "HR4-02": {
   "hoan_pct": 15,
@@ -878,7 +991,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "様似町 / 浦河町"
  },
  "W7-02": {
   "hoan_pct": 0,
@@ -893,7 +1008,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "新得町 / 清水町"
  },
  "RN-01": {
   "hoan_pct": 0,
@@ -908,7 +1025,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "ニセコ町 / 豊浦町"
  },
  "RN-02": {
   "hoan_pct": 0,
@@ -923,7 +1042,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "RN-03": {
   "hoan_pct": 0,
@@ -938,7 +1059,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "黒松内町"
  },
  "RN-04": {
   "hoan_pct": 0,
@@ -946,14 +1069,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 621,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.9044,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "共和町"
  },
  "RN-05": {
   "hoan_pct": 0,
@@ -968,7 +1093,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "ニセコ町 / 真狩村"
  },
  "RN-06": {
   "hoan_pct": 0,
@@ -983,7 +1110,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "寿都町 / 蘭越町"
  },
  "RN-07": {
   "hoan_pct": 0,
@@ -991,14 +1120,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 404,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 5.3057,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "共和町"
  },
  "RN-08": {
   "hoan_pct": 0,
@@ -1013,7 +1144,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "黒松内町"
  },
  "RN-09": {
   "hoan_pct": 0,
@@ -1028,7 +1161,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "黒松内町"
  },
  "RN-10": {
   "hoan_pct": 0,
@@ -1043,7 +1178,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "ニセコ町"
  },
  "RN-11": {
   "hoan_pct": 0,
@@ -1058,7 +1195,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "RN-12": {
   "hoan_pct": 0,
@@ -1066,14 +1205,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": false,
   "kokuyu_above_ha": 0,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 28.7163,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "洞爺湖町"
  },
  "RN-13": {
   "hoan_pct": 0,
@@ -1088,7 +1229,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "倶知安町"
  },
  "RN-14": {
   "hoan_pct": 0,
@@ -1096,14 +1239,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 312,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 1.4817,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "共和町"
  },
  "RN-15": {
   "hoan_pct": 0,
@@ -1118,7 +1263,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "豊浦町"
  },
  "RN-16": {
   "hoan_pct": 0,
@@ -1126,14 +1273,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 76,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 1.3741,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "洞爺湖町"
  },
  "RN-17": {
   "hoan_pct": 0,
@@ -1148,7 +1297,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "洞爺湖町 / 豊浦町"
  },
  "RN-18": {
   "hoan_pct": 0,
@@ -1163,7 +1314,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "洞爺湖町 / 豊浦町"
  },
  "RN-19": {
   "hoan_pct": 0,
@@ -1178,7 +1331,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "京極町"
  },
  "RN-20": {
   "hoan_pct": 0,
@@ -1193,7 +1348,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "MP-03": {
   "hoan_pct": 0,
@@ -1208,7 +1365,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "FN-01": {
   "hoan_pct": 0,
@@ -1216,14 +1375,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 773,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.6602,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "美瑛町"
  },
  "FN-02": {
   "hoan_pct": 0,
@@ -1231,14 +1392,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 355,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-03": {
   "hoan_pct": 0,
@@ -1253,7 +1416,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "中富良野町 / 芦別市"
  },
  "FN-04": {
   "hoan_pct": 0,
@@ -1261,14 +1426,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 316,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "美瑛町"
  },
  "FN-05": {
   "hoan_pct": 0,
@@ -1283,7 +1450,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "上富良野町 / 中富良野町"
  },
  "FN-06": {
   "hoan_pct": 0,
@@ -1291,14 +1460,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 253,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-07": {
   "hoan_pct": 0,
@@ -1313,7 +1484,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "南富良野町"
  },
  "FN-08": {
   "hoan_pct": 0,
@@ -1321,14 +1494,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": false,
   "kokuyu_above_ha": 0,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 4.2361,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-09": {
   "hoan_pct": 0,
@@ -1336,14 +1511,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 188,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-10": {
   "hoan_pct": 0,
@@ -1351,14 +1528,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 294,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 1.6455,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "上富良野町"
  },
  "FN-11": {
   "hoan_pct": 0,
@@ -1366,14 +1545,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": false,
   "kokuyu_above_ha": 0,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 1.2913,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-12": {
   "hoan_pct": 0,
@@ -1381,14 +1562,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 38,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 3.8368,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-13": {
   "hoan_pct": 0,
@@ -1396,14 +1579,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 84,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 31.0673,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "上富良野町"
  },
  "FN-14": {
   "hoan_pct": 0,
@@ -1411,14 +1596,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 47,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-15": {
   "hoan_pct": 0,
@@ -1426,14 +1613,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": false,
   "kokuyu_above_ha": 0,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 3.3884,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-16": {
   "hoan_pct": 0,
@@ -1441,14 +1630,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 231,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 18.6469,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "上富良野町"
  },
  "FN-17": {
   "hoan_pct": 0,
@@ -1463,7 +1654,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "上富良野町 / 中富良野町"
  },
  "FN-18": {
   "hoan_pct": 0,
@@ -1471,14 +1664,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 80,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "上富良野町"
  },
  "FN-19": {
   "hoan_pct": 0,
@@ -1486,14 +1681,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": false,
   "kokuyu_above_ha": 0,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 1.625,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "中富良野町"
  },
  "FN-20": {
   "hoan_pct": 0,
@@ -1501,14 +1698,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 4,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "美瑛町"
  },
  "MP-01": {
   "hoan_pct": 0,
@@ -1516,14 +1715,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 606,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 2.0154,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "伊達市"
  },
  "MP-02": {
   "hoan_pct": 0,
@@ -1531,14 +1732,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 1116,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "石狩市"
  },
  "MP-04": {
   "hoan_pct": 0,
@@ -1553,7 +1756,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "京極町 / 倶知安町"
  },
  "MP-05": {
   "hoan_pct": 0,
@@ -1568,7 +1773,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "伊達市 / 壮瞥町"
  },
  "MP-06": {
   "hoan_pct": 0,
@@ -1576,14 +1783,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 503,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "壮瞥町"
  },
  "MP-07": {
   "hoan_pct": 0,
@@ -1598,7 +1807,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "MP-08": {
   "hoan_pct": 0,
@@ -1606,14 +1817,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 225,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "壮瞥町"
  },
  "MP-09": {
   "hoan_pct": 0,
@@ -1628,7 +1841,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "中富良野町 / 芦別市"
  },
  "MP-10": {
   "hoan_pct": 0,
@@ -1636,14 +1851,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 801,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "石狩市"
  },
  "MP-12": {
   "hoan_pct": 0,
@@ -1658,7 +1875,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "MP-13": {
   "hoan_pct": 0,
@@ -1673,7 +1892,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "MP-14": {
   "hoan_pct": 0,
@@ -1688,7 +1909,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "深川市"
  },
  "MP-15": {
   "hoan_pct": 0,
@@ -1703,7 +1926,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "蘭越町"
  },
  "MP-16": {
   "hoan_pct": 0,
@@ -1711,14 +1936,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 1217,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 5.3015,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "清水町"
  },
  "MP-17": {
   "hoan_pct": 0,
@@ -1726,14 +1953,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 11,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "新ひだか町"
  },
  "MP-18": {
   "hoan_pct": 0,
@@ -1741,14 +1970,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 820,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.1055,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "伊達市"
  },
  "MP-19": {
   "hoan_pct": 0,
@@ -1756,14 +1987,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 1158,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "島牧村"
  },
  "MP-20": {
   "hoan_pct": 0,
@@ -1771,14 +2004,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 585,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 61.6406,
+  "skithru_edge_m": 0.0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "島牧村"
  },
  "MP-21": {
   "hoan_pct": 0,
@@ -1793,7 +2028,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "新ひだか町 / 浦河町"
  },
  "N44-02": {
   "hoan_pct": 0,
@@ -1801,14 +2038,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 566,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.5176,
+  "skithru_edge_m": 20.4,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "幌加内町"
  },
  "N44-03": {
   "hoan_pct": 0,
@@ -1816,14 +2055,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 327,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "枝幸町"
  },
  "N44-04": {
   "hoan_pct": 0,
@@ -1838,7 +2079,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "士別市 / 幌加内町"
  },
  "N44-06": {
   "hoan_pct": 0,
@@ -1853,7 +2096,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "士別市"
  },
  "N44-07": {
   "hoan_pct": 0,
@@ -1868,7 +2113,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "士別市 / 幌加内町"
  },
  "N44-08": {
   "hoan_pct": 0,
@@ -1876,14 +2123,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 307,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "下川町"
  },
  "N44-09": {
   "hoan_pct": 0,
@@ -1898,7 +2147,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "名寄市"
  },
  "N44-10": {
   "hoan_pct": 0,
@@ -1906,14 +2157,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": false,
   "kokuyu_above_ha": 0,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "枝幸町"
  },
  "N44-11": {
   "hoan_pct": 0,
@@ -1921,14 +2174,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 84,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "枝幸町"
  },
  "N44-12": {
   "hoan_pct": 0,
@@ -1936,14 +2191,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 164,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "枝幸町"
  },
  "N44-14": {
   "hoan_pct": 0,
@@ -1958,7 +2215,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "士別市"
  },
  "N44-18": {
   "hoan_pct": 0,
@@ -1966,14 +2225,16 @@
   "kokuyu_touch": true,
   "kokuyu_above": true,
   "kokuyu_above_ha": 114,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": false,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "浜頓別町"
  },
  "N44-19": {
   "hoan_pct": 0,
@@ -1981,14 +2242,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": true,
   "kokuyu_above_ha": 12,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "滝上町"
  },
  "N44-24": {
   "hoan_pct": 0,
@@ -2003,7 +2266,9 @@
   "base_clear": "unverified",
   "skithru": "unverified",
   "skithru_ha": null,
-  "skithru_edge_m": null
+  "skithru_edge_m": null,
+  "doyu_basis": "unverified",
+  "doyu_muni": "滝上町 / 紋別市"
  },
  "N44-28": {
   "hoan_pct": 0,
@@ -2011,14 +2276,16 @@
   "kokuyu_touch": false,
   "kokuyu_above": false,
   "kokuyu_above_ha": 0,
-  "doyu_pct": null,
-  "doyu_touch": null,
-  "doyu_src": null,
+  "doyu_pct": 0.0,
+  "doyu_touch": false,
+  "doyu_src": "code-table:ad163632",
   "doyu_shift": null,
-  "base_clear": "unverified",
-  "skithru": "unverified",
-  "skithru_ha": null,
-  "skithru_edge_m": null
+  "base_clear": true,
+  "skithru": false,
+  "skithru_ha": 0.0,
+  "skithru_edge_m": 0,
+  "doyu_basis": "municipality-absent",
+  "doyu_muni": "滝上町"
  },
  "HON-001": {
   "hoan_pct": 2,
