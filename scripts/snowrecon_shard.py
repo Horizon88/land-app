@@ -44,6 +44,24 @@ def publish(docs, kind, records, summary):
     folder.with_suffix(".json").write_bytes(encode(summary))
 
 
+def terrain_summary(metrics, groups, tbar):
+    return {pid: dict(row, has_lines=pid in groups, has_tbar=tbar.get(pid, {}).get("tbar_ok") is True)
+            if row is not None else None for pid, row in metrics.items()}
+
+
+def publish_tbar():
+    source = DOCS.parent / "data/snowrecon_tbar.json"
+    if not source.exists():
+        return
+    rows = payload("data/snowrecon_tbar.json", json.loads(source.read_bytes()))
+    metrics = payload("data/snowrecon_terrain.json",
+                      json.loads((DOCS.parent / "data/snowrecon_terrain.json").read_bytes()))
+    groups = {f.stem for f in (DOCS/"snowrecon_terrain").glob("*.geojson")}
+    for name, summary in [("tbar", rows), ("terrain", terrain_summary(metrics, groups, rows))]:
+        path = f"docs/snowrecon_{name}.json"
+        (DOCS.parent/path).write_bytes(encode(stamped(path, summary)))
+
+
 def write_terrain(docs, metrics, features):
     groups = defaultdict(list)
     for ft in features:
@@ -51,6 +69,9 @@ def write_terrain(docs, metrics, features):
     records = {pid: dict(type="FeatureCollection", features=fts) for pid, fts in groups.items()}
     summary = {pid: dict(row, has_lines=pid in groups) if row is not None else None
                for pid, row in metrics.items()}
+    if docs == DOCS:
+        rows = json.loads((DOCS.parent/"data/snowrecon_tbar.json").read_bytes())
+        summary = terrain_summary(metrics, groups, rows)
     publish(docs, "terrain", records, summary)
 
 
@@ -123,6 +144,7 @@ def migrate(ref):
     for row in rows.values():
         if row is not None:
             del row["has_lines"]
+            row.pop("has_tbar", None)
     if (encode(dict(type="FeatureCollection", features=features)) != terrain
             or encode(read_routes(DOCS)) != routes or encode(rows) != metrics):
         raise ValueError("overlay migration changed source bytes")

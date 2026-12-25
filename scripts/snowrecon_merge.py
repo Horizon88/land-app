@@ -481,6 +481,11 @@ def main():
     else:
         open(LISTINGS, "w", encoding="utf-8").write(new)
     publish_snowline()
+    if __package__:
+        from .snowrecon_shard import publish_tbar
+    else:
+        from snowrecon_shard import publish_tbar
+    publish_tbar()
     extra = len(preserved)
     print(
         f"snowrecon: removed {removed}, wrote {len(written) + extra}, total {len(kept) + len(written) + extra}",

@@ -2057,3 +2057,33 @@ test('Lines persists on swipe, skips empty plots and prefetches only while enabl
   await second.onclick();
   assert.equal(requests.length, 1, 'missing shard cached as empty');
 });
+
+test('T-bar uses its own on-state, skips failures and cancels next-card prefetch', async () => {
+  const {api, sandbox} = client();
+  let idle;
+  const requests = [];
+  sandbox.setTimeout = fn => { idle = fn; return 1; };
+  sandbox.clearTimeout = () => { idle = null; };
+  sandbox.fetch = async url => { requests.push(url); return {status:404}; };
+  const button = () => ({isConnected:true, classList:{toggle(){}}, setAttribute(k,v){this[k]=v;}});
+  const rows = {a:{has_tbar:false,has_lines:true}, b:{has_tbar:true,has_lines:false}};
+  const first = button();
+  api.bindTbar({}, 'a', first, rows, 'b');
+  assert.equal(idle, undefined);
+  await first.onclick();
+  assert.deepEqual(requests, []);
+  await first.onclick();
+  assert.equal(idle, null);
+  await first.onclick();
+  idle();
+  await tick();
+  first.isConnected = false;
+  const second = button();
+  api.bindTbar({}, 'b', second, rows, 'a');
+  api.bindLines({}, 'a', button(), rows, 'b');
+  await tick();
+  assert.equal(second['aria-pressed'], 'true');
+  await second.onclick();
+  assert.equal(second['aria-pressed'], 'false');
+  assert.deepEqual(requests, ['snowrecon_tbar/b.geojson']);
+});

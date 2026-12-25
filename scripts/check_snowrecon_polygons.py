@@ -28,6 +28,43 @@ def fail(msg):
     return 1
 
 
+def check_tbars(plots):
+    folder = ASSETS / "snowrecon_tbar"
+    rows = json.loads(folder.with_suffix(".json").read_bytes())
+    rows.pop("_inputs", None)
+    if rows.keys() != {f["properties"]["id"] for f in plots}:
+        return fail("T-bar coverage")
+    expected = {folder/(pid+".geojson") for pid, row in rows.items() if row["tbar_ok"] is True}
+    if set(folder.iterdir()) != expected:
+        return fail("T-bar shard mismatch")
+    for ft in plots:
+        pid = ft["properties"]["id"]
+        r = rows[pid]
+        if not r["tbar_ok"]:
+            continue
+        path = folder/(pid+".geojson")
+        line = json.loads(path.read_bytes())
+        if path.stat().st_size > 5000 or line["properties"] != {"id": pid, "kind": "tbar"}:
+            return fail("invalid T-bar shard " + pid)
+        lot = shape(ft["geometry"]).buffer(0)
+        sx = 111320 * math.cos(math.radians(lot.centroid.y))
+        segment = shape(line["geometry"])
+        metric = scale(segment, sx, 111320, origin=(0, 0))
+        if (segment.geom_type != "LineString" or len(segment.coords) != 2 or not segment.has_z
+                or not lot.covers(segment)
+                or scale(lot.boundary, sx, 111320, origin=(0, 0)).distance(metric) < 9.98):
+            return fail("invalid T-bar corridor " + pid)
+        gain = segment.coords[1][2] - segment.coords[0][2]
+        avg = math.degrees(math.atan2(gain, metric.length))
+        if not (300 <= r["tbar_len_m"] <= 1200 and 80 <= r["tbar_gain_m"]
+                and 8 <= r["tbar_avg_deg"] <= 27 and r["tbar_max_deg"] <= 30
+                and r["tbar_cross_deg"] <= 8 and abs(gain-r["tbar_gain_m"]) <= .01
+                and abs(avg-r["tbar_avg_deg"]) <= .03
+                and abs(metric.length/r["tbar_len_m"]-1) <= .02):
+            return fail("invalid T-bar metrics " + pid)
+    print("ok", len(expected), "T-bar corridors, lengths and grades")
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
@@ -165,6 +202,8 @@ def check_bundle():
         if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
             return fail(f"address-like parcel label: {label}")
 
+    if check_tbars(plots["features"]):
+        return 1
     routes = read_routes(ASSETS)
     if set(routes) != ids:
         return fail("route IDs differ from plotted IDs")

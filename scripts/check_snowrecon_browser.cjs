@@ -14,9 +14,10 @@ async function check() {
       if(msg.type()==='error' && !msg.text().startsWith('Failed to load resource')) errors.push(msg.text());
     });
     let terrainLoads = 0;
-    const terrain = [], routes = [], geo = new Map(), errors = [];
+    const terrain = [], routes = [], tbars = [], geo = new Map(), errors = [];
     page.on('request', r => {
       if (r.url().endsWith('/snowrecon_terrain.geojson')) terrainLoads++;
+      if (r.url().includes('/snowrecon_tbar/')) tbars.push(new URL(r.url()).pathname);
       if (r.url().includes('/snowrecon_routes/')) routes.push(new URL(r.url()).pathname);
     });
     page.on('pageerror', e => errors.push(e.message));
@@ -39,6 +40,18 @@ async function check() {
     await page.goto('https://land.test/index.html#snowrecon-rankoshi', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap.leaflet-container', {timeout:120000});
     assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
+    const tbar = page.locator('#snowTbar');
+    await tbar.waitFor();
+    assert.deepEqual(tbars, []);
+    await tbar.click();
+    const alignment = page.locator('#snowMap .leaflet-snowTbar-pane path[stroke="#ffffff"]');
+    await alignment.waitFor();
+    assert.equal(await alignment.evaluate(el => el.closest('.leaflet-snowTbar-pane').style.zIndex), '420');
+    await tbar.click();
+    await alignment.waitFor({state:'detached'});
+    assert.deepEqual(tbars, ['/snowrecon_tbar/RN-01.geojson']);
+    assert.match(await page.locator('.snow-tbar').innerText(), /T-bar line .*avg .*cross/);
+    console.log('First T-bar tap, 1 shard, pane 420, removed on toggle');
     const route = page.locator('#snowRoutes button').first();
     await route.waitFor();
     assert.deepEqual(routes, []);

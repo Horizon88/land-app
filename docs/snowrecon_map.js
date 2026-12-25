@@ -934,18 +934,43 @@
     return overlays.get(url);
   }
   const terrainFor = id => overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
-  let linesOn = false, prefetchTimer;
-  function bindLines(target, id, button, rows = {}, nextId) {
+  const terrainState = {flag:'has_lines', load:terrainFor};
+  const tbarState = {flag:'has_tbar', load:id => overlay('snowrecon_tbar/' + encodeURIComponent(id) + '.geojson')};
+
+  function drawTbar(target, data) {
+    const ends = data.geometry.coordinates.map(([lon,lat]) => L.latLng(lat,lon));
+    const pane = target.createPane('snowTbar');
+    pane.style.zIndex = 420;
+    pane.style.pointerEvents = 'none';
+    const layer = L.polyline([], {pane:'snowTbar', interactive:false, color:'#ffffff',
+      weight:3, opacity:1, lineCap:'butt'});
+    function update() {
+      const [a,b] = ends.map(p => target.latLngToLayerPoint(p));
+      const d = b.subtract(a);
+      const tick = L.point(-d.y,d.x).multiplyBy(6/Math.max(1,Math.hypot(d.x,d.y)));
+      layer.setLatLngs([ends, ...[a,b].map(p => [p.subtract(tick),p.add(tick)]
+        .map(q => target.layerPointToLatLng(q)))]);
+    }
+    update();
+    target.on('zoomend', update);
+    return layer.addTo(target);
+  }
+
+  function bindTbar(target, id, button, rows, nextId) {
+    bindLines(target, id, button, rows, nextId, tbarState);
+  }
+
+  function bindLines(target, id, button, rows = {}, nextId, state = terrainState) {
     if (!button) return;
     let layer, enabled = false;
     function pressed(on) {
-      enabled = linesOn = on;
+      enabled = state.on = on;
       button.classList.toggle('on', on);
       button.setAttribute('aria-pressed', String(on));
     }
     async function toggle(on) {
       pressed(on);
-      clearTimeout(prefetchTimer);
+      clearTimeout(state.timer);
       if (!enabled) {
         if (layer) target.removeLayer(layer);
         return;
@@ -953,15 +978,21 @@
       try {
         const summary = rows?.then ? await rows : rows;
         if (!enabled || !button.isConnected) return;
-        if (nextId && summary[nextId]?.has_lines) {
-          prefetchTimer = setTimeout(() => {
-            if (enabled && button.isConnected) terrainFor(nextId).catch(() => {});
+        if (nextId && summary[nextId]?.[state.flag]) {
+          state.timer = setTimeout(() => {
+            if (enabled && button.isConnected) state.load(nextId).catch(() => {});
           }, 1200);
         }
-        if (summary[id]?.has_lines === false) return;
+        const available = summary[id]?.[state.flag];
+        if (available === false || (state === tbarState && !available)) return;
         if (layer) return layer.addTo(target);
-        const data = await terrainFor(id);
+        const data = await state.load(id);
         if (!data || !enabled || layer || !button.isConnected) return;
+        if (state === tbarState) {
+          if (data.properties.id !== id || data.properties.kind !== 'tbar') throw Error('Unexpected alignment');
+          layer = drawTbar(target, data);
+          return;
+        }
         const pane = target.createPane('snowLines');
         pane.style.zIndex = 410; // Above parcel paths, below marker pins.
         pane.style.pointerEvents = 'none';
@@ -978,7 +1009,7 @@
       }
     }
     button.onclick = () => toggle(!enabled);
-    if (linesOn) toggle(true);
+    if (state.on) toggle(true);
   }
 
   function bindLifts(target, id, button) {
@@ -1014,6 +1045,7 @@
 
   function bindToolbar(options) {
     bindLifts(map, currentId, document.getElementById('snowLifts'));
+    bindTbar(map, currentId, document.getElementById('snowTbar'), options.terrain, options.nextId);
     bindLines(map, currentId, document.getElementById('snowLines'), options.terrain, options.nextId);
     const sat = document.getElementById('snowSat');
     const topo = document.getElementById('snowTopo');
@@ -1065,7 +1097,8 @@
   }
 
   function unmountMap() {
-    clearTimeout(prefetchTimer);
+    clearTimeout(terrainState.timer);
+    clearTimeout(tbarState.timer);
     setPinMode(false);
     if (map) {
       try { map.remove(); } catch (e) {}
@@ -1284,7 +1317,7 @@
   }
 
   global.SnowReconMap = {
-    bindLines, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
+    bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
     getScope: () => activeScope, getSyncError: () => saveWarning() || syncError, isMapPin

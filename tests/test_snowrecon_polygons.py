@@ -341,7 +341,7 @@ class PublicationTests(unittest.TestCase):
         root = self.make_checkout()
         shutil.copy(DOCS / "snowrecon_v2.json", root / "docs")
         (root / "docs/snowrecon_lifts").symlink_to(ASSETS / "snowrecon_lifts")
-        for name in ("snowrecon_terrain", "snowrecon_routes"):
+        for name in ("snowrecon_terrain", "snowrecon_routes", "snowrecon_tbar"):
             (root / "docs" / name).symlink_to(ASSETS / name)
             shutil.copy(ASSETS / (name + ".json"), root / "docs")
         result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],

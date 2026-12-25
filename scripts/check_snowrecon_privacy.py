@@ -108,12 +108,51 @@ def check_inventory(rows):
                 f'{row["deck"].upper()}-{row["deck_rank"]:03}', "western ID")
 
 
+def check_tbar(plots):
+    source = "data/snowrecon_tbar.json"
+    rows = payload(source, json.loads((DOCS.parent/source).read_bytes()))
+    public = "docs/snowrecon_tbar.json"
+    require(rows == payload(public, json.loads((DOCS.parent/public).read_bytes()))
+            and rows.keys() == plots.keys(), "T-bar coverage")
+    numbers = set("tbar_len_m tbar_gain_m tbar_avg_deg tbar_max_deg tbar_cross_deg tbar_access_m".split())
+    flags = {"tbar_ok", "tbar_model", "tbar_agree"}
+    folder = DOCS/"snowrecon_tbar"
+    expected = set()
+    for pid, row in rows.items():
+        require(set(row) == numbers | flags | {"dem", "tbar_reason"}, pid)
+        require(all(row[k] is None or type(row[k]) is bool for k in flags), pid)
+        ok, model = row["tbar_ok"], row["tbar_model"]
+        require(row["tbar_agree"] is (None if ok is None or model is None else ok == model), pid)
+        require(row["tbar_reason"] == ("DEM unavailable" if ok is None else None), pid)
+        if not ok:
+            require(row["dem"] is None and all(row[k] is None for k in numbers), pid)
+            continue
+        require(row["dem"] in {"Terrarium", "DEM5A", "DEM10B", "DEM5A+DEM10B"}, pid)
+        require(all((k == "tbar_access_m" and row[k] is None) or
+                    (type(row[k]) in (int, float) and math.isfinite(row[k]) and row[k] >= 0)
+                    for k in numbers), pid)
+        file = folder/(pid+".geojson")
+        expected.add(file)
+        ft = json.loads(file.read_bytes())
+        require(set(ft) == {"type", "properties", "geometry"} and ft["type"] == "Feature"
+                and ft["properties"] == {"id": pid, "kind": "tbar"}, file)
+        g = ft["geometry"]
+        require(set(g) == {"type", "coordinates"} and g["type"] == "LineString"
+                and len(g["coordinates"]) == 2 and all(isinstance(p, list) and len(p) == 3
+                and coordinates(p[:2], 0) and type(p[2]) in (int, float) and -500 < p[2] < 9000
+                for p in g["coordinates"]), file)
+    require(set(folder.iterdir()) == expected, "T-bar shards")
+    return rows
+
+
 def check_terrain(plots):
     raw = (DOCS / "snowrecon_terrain.json").read_bytes()
     rows = payload("docs/snowrecon_terrain.json", json.loads(raw))
     files = terrain_files(DOCS, plots)
-    for row in rows.values():
+    tbar = check_tbar(plots)
+    for pid, row in rows.items():
         if row is not None:
+            require(row.pop("has_tbar") is (tbar[pid]["tbar_ok"] is True), pid)
             del row["has_lines"]
     raw_source = (DOCS.parent / "data/snowrecon_terrain.json").read_bytes()
     source = json.loads(raw_source)
@@ -392,7 +431,7 @@ def main():
         require(ID.fullmatch(path.stem), path)
         for p in features(path, allow_empty=plots.get(path.stem) == "honshu"):
             require(set(p) == {"forest"} and type(p["forest"]) is bool, path)
-    print(f"Zero PII detected. Checked {len(plots)} plots, terrain, parcel labels, "
+    print(f"Zero PII detected. Checked {len(plots)} plots, terrain, T-bars, parcel labels, "
           f"{len(neighbors)} neighbor files and {len(rows)+len(data['matches'])} metric records.")
 
 

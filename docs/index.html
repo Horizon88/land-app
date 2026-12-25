@@ -181,7 +181,7 @@
   .snow-scroll th,.snow-scroll td{min-width:125px;padding:5px;text-align:center;border-bottom:1px solid var(--border)}
   .snow-scroll th:first-child{position:sticky;left:0;background:var(--panel);text-align:left;min-width:145px}
   .snow-scroll tbody tr:nth-child(odd){background:#ffffff08}
-  .snow-metrics,#snowTerrain{margin-bottom:10px;font-size:13px;line-height:1.5;color:#d7e3f4}
+  .snow-metrics,.snow-tbar,#snowTerrain{margin-bottom:10px;font-size:13px;line-height:1.5;color:#d7e3f4}
   .snow-assumptions{display:flex;flex-wrap:wrap;gap:0 10px;color:#b6c2d4;margin:2px 0 6px}
   .snow-assumptions span{white-space:nowrap}
   .snow-metrics strong{color:#9fd4ff;font-size:15px}
@@ -2549,7 +2549,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ['sxs','Tracked SxS',v=>snowFlag(v.tracked?.feasible)],
     // Road approach: at most 1 km.
     ['road','Road ≤1 km',v=>Number.isFinite(v.osm_road_m)?v.osm_road_m<=1000:null],
-    ['lift','T-bar',v=>snowFlag(v.lift)],
+    ['lift','T-bar',v=>snowFlag(v.tbar_ok??v.lift)],
     // Require the PAD-US screen, not just the legacy private-only label.
     ['public','No WA/IRA block',v=>v.cf==='USA' && v.public_land && ['private-only','private-base+usfs-sup','private-base+blocked'].includes(v.track)?v.track!=='private-base+blocked':null],
     ['jp_base','Base clear',v=>v.cf==='Japan'?snowFlag(v.jp_base):null],
@@ -2564,12 +2564,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const verifiedPlot=r=>{ const facts=snowFacts(r); return verifiedChecks.every(([,,check])=>check(facts)===true); };
   const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
-  let snowTerrainRows={}, snowRoutes={}, snowLines={}, snowReady;
+  let snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowReady;
   function snowFacts(r){
     const id=r.snowrecon_id||r.code;
     const v={osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
       jp_skithru:snowFlag(r.jp_bonus?.skithru),jp_view:snowFlag(r.jp_bonus?.resort_view),
-      ...snowValues.get(id),...snowTerrainRows[id],...snowRoutes[id],...snowLines.rows?.[id],cf:r.cf};
+      ...snowValues.get(id),...snowTbars[id],...snowTerrainRows[id],...snowRoutes[id],...snowLines.rows?.[id],cf:r.cf};
     if(r.deck==='honshu') Object.assign(v,{low:r.base_m,high:r.top_m,drop:r.top_m-r.base_m,lift:r.lift});
     v.cat_km=v.cat?.cat_route_km;
     v.lap_per_km=v.cat?.round_trip_m_per_km;
@@ -2776,14 +2776,25 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // The route panel and its optional JSON ship together. Older decks have neither.
     const routes=snowMapPane({},[]).includes('id="snowRoutes"')
       ? fetch('snowrecon_routes.json').then(r=>r.ok?r.json():{}).catch(()=>({})) : {};
-    [snowTerrainRows,snowRoutes,snowLines]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),routes,
-      readJSON('snowrecon_snowline.json').catch(()=>({}))]);
+      readJSON('snowrecon_snowline.json').catch(()=>({})),
+      readJSON('snowrecon_tbar.json').catch(()=>({}))]);
     comparisons=comparisons.filter(id=>DATA.some(r=>r.snowrecon_id===id));
   }
   function showTerrain(id, chip){
     const v=snowTerrainRows[id];
     if(v && typeof v.steep_sustained==='boolean') chip.textContent=`Lines · 15–25°: ${v.pct_15_25}% · return ${v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
+  }
+  function snowTbarLine(r){
+    const v=snowFacts(r);
+    const flag=v.tbar_model??v.lift;
+    const model=flag==null?'':` · model: ${flag?'yes':'no'}${v.tbar_agree==null?'':v.tbar_agree?' ✓':' ✗ (disagree)'}`;
+    const access=v.tbar_access_m==null?'':` · ${Math.round(v.tbar_access_m)} m from ${v.cat?.feasible?'cat route':'road access point'}`;
+    const result=v.tbar_ok==null?'T-bar line unverified':v.tbar_ok?
+      `T-bar line ${Math.round(v.tbar_len_m)} m · +${Math.round(v.tbar_gain_m)} m · avg ${Math.round(v.tbar_avg_deg)}° (max ${Math.round(v.tbar_max_deg)}°, cross ${Math.round(v.tbar_cross_deg)}°)${access}`:
+      'No straight surface-lift line inside the '+(r.deck==='honshu'?'outline':'lot');
+    return `<div class="snow-tbar">${result}${model}</div>`;
   }
   function snowMetrics(r){
     if(r.deck==='honshu'){
@@ -2820,7 +2831,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${v.scan!=null?' · scan #'+v.deck_rank+' · '+v.scan+'/100':''}
       <div>${num(v.low,'')}–${num(v.high,' m')} elevation · ${num(v.drop,' m')} vertical drop</div>
       <div>15°–25° terrain ${num(v.intermediate,'%')} · intermediate return ${num(v.return_m,' m')}${v.drop && v.return_m!=null && v.return_m<=v.drop?' ('+Math.round(100*v.return_m/v.drop)+'% of drop)':''}</div>
-      <div>T-bar candidate ${v.lift==null?'—':v.lift?'yes':'no'} · ${network} mean storm interval ${num(v.storm,' days')}</div>
+      <div>${network} mean storm interval ${num(v.storm,' days')}</div>
       <div class="snow-capacity">Terrain capacity ${capacity}${verdict}</div>
       ${snowCapacityAssumptions([v])}
       ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area. PAD-US checks exact shared edges within a 1.3 km search. Overlap or proximity alone does not confirm access or permit eligibility.</details>`:''}
@@ -5847,6 +5858,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           <button type="button" class="btn" id="snowTopo">Topo</button>
           <button type="button" class="btn on" id="snowSlope" aria-pressed="true" title="Violet from 23°, pink from 35°">Steepness</button>
           <button type="button" class="btn" id="snowLines" aria-pressed="false" title="Purple · sustained >35° (100 m or more). Green · best connected 15–25° return">Lines</button>
+          <button type="button" class="btn" id="snowTbar" aria-pressed="false" title="Solid white with end ticks · screened surface lift">T-bar</button>
           ${r.deck==='honshu' && r.lift?'<button type="button" class="btn" id="snowLifts" aria-pressed="false">Lifts</button>':''}
           <button type="button" class="btn" id="snowFit">Fit Plot</button>
           <button type="button" class="btn" id="snowRegion">Region</button>
@@ -5873,6 +5885,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div class="snow-body">
         ${snowPlanner(deck,r)}
         ${snowMetrics(r)}
+        ${snowTbarLine(r)}
         ${snowJapanEvidence(r)}
         <div id="snowTerrain">terrain unverified</div>
         ${slides?slidesPane:mapPane}
