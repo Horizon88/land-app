@@ -92,5 +92,5 @@ def test_freshness(tmp_path, capsys):
     assert check(tmp_path)
     del data["_inputs"]
     terminal.write_text(json.dumps(data))
-    assert check(tmp_path)  # v2 is now an input to the lift screen
+    assert not check(tmp_path)
     assert "::warning::" in capsys.readouterr().out
