@@ -10,9 +10,11 @@ import shapely as sh
 from shapely.geometry import shape
 
 if __package__:
+    from .snowrecon_inputs import stamped
     from . import snowrecon_dem as dem
     from .snowrecon_shard import write_terrain
 else:
+    from snowrecon_inputs import stamped
     import snowrecon_dem as dem
     from snowrecon_shard import write_terrain
 
@@ -173,7 +175,7 @@ def main():
             features.append(dict(type="Feature", properties={"id": pid, "class": kind},
                                  geometry=geometry))
         print(pid, record and record["dem"], flush=True)
-    summary = json.dumps(metrics, separators=(",", ":"), allow_nan=False) + "\n"
+    summary = json.dumps(stamped("data/snowrecon_terrain.json", metrics), separators=(",", ":"), allow_nan=False) + "\n"
     (ROOT / "data/snowrecon_terrain.json").write_text(summary)
     write_terrain(DOCS, metrics, features)
 

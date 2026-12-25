@@ -48,7 +48,10 @@ DEFAULT_SCANS = {
 
 def load(path):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    if Path(path).name == "snowrecon_legacy.json":
+        data.pop("_inputs", None)
+    return data
 
 
 def round_coords(obj, nd=6):

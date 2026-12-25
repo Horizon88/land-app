@@ -6,6 +6,11 @@ from pathlib import Path
 import re
 import subprocess
 
+if __package__:
+    from .snowrecon_inputs import payload, stamped
+else:
+    from snowrecon_inputs import payload, stamped
+
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 LIMIT = 250_000
 CAPS = {"terrain": 14_000_000, "routes": 3_500_000}
@@ -34,6 +39,8 @@ def publish(docs, kind, records, summary):
     for file in folder.glob("*" + ext):
         if file.stem not in records:
             file.unlink()
+    if docs == DOCS:
+        summary = stamped(f"docs/snowrecon_{kind}.json", summary)
     folder.with_suffix(".json").write_bytes(encode(summary))
 
 
@@ -73,7 +80,7 @@ def check_files(folder, expected):
 
 
 def terrain_files(docs, ids):
-    rows = json.loads((docs / "snowrecon_terrain.json").read_bytes())
+    rows = payload("docs/snowrecon_terrain.json", json.loads((docs / "snowrecon_terrain.json").read_bytes()))
     if set(rows) != set(ids) or any(r is not None and type(r.get("has_lines")) is not bool
                                    for r in rows.values()):
         raise ValueError("terrain coverage or flags")
@@ -85,7 +92,7 @@ def terrain_files(docs, ids):
 
 def read_routes(docs):
     folder = docs / "snowrecon_routes"
-    rows = json.loads(folder.with_suffix(".json").read_bytes())
+    rows = payload("docs/snowrecon_routes.json", json.loads(folder.with_suffix(".json").read_bytes()))
     expected = {}
     for pid, row in rows.items():
         for vehicle, route in (row or {}).items():
@@ -112,7 +119,7 @@ def migrate(ref):
     write_routes(DOCS, json.loads(routes))
     features = [ft for file in terrain_files(DOCS, json.loads(metrics))
                 for ft in read_terrain(file)["features"]]
-    rows = json.loads((DOCS / "snowrecon_terrain.json").read_bytes())
+    rows = payload("docs/snowrecon_terrain.json", json.loads((DOCS / "snowrecon_terrain.json").read_bytes()))
     for row in rows.values():
         if row is not None:
             del row["has_lines"]

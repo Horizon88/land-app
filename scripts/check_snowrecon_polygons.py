@@ -44,7 +44,7 @@ def check_bundle():
         for name, expected in (("forest", records.keys() | honshu),
                                ("resorts", records.keys() | {"_sources"})):
             rows = json.loads((Path(ROOT)/f"data/snowrecon_{name}.json").read_bytes())
-            if rows.keys() != expected:
+            if rows.keys() - {"_inputs"} != expected:
                 return fail(f"{name} IDs differ from Japan outlines")
         # Offline proof for this exact inventory. Changed rings require a fresh N03 overlay.
         verified = "8f01294627f7d874ec187c0e9f14e366fc81c93b403e9686574d93665be9cba1"

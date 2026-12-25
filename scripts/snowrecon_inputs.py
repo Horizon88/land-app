@@ -1,0 +1,47 @@
+"""Committed inputs of each SnowRecon product. Never record local cache paths."""
+import hashlib
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+PLOTS = "docs/snowrecon_plots.geojson"
+WINNERS = "data/snowrecon_winners.json"
+OUTLINES = "data/snowrecon_outlines.geojson"
+CONTEXT = "data/snowrecon_context.json"
+FOREST = "data/snowrecon_forest.json"
+TERRAIN = "data/snowrecon_terrain.json"
+PUBLIC = "data/snowrecon_publicland.json"
+
+# Ordered upstream first. Terrain and route summaries cover their overlay shards.
+PRODUCTS = {
+    "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
+    CONTEXT: ((WINNERS, OUTLINES), "context.py"),
+    FOREST: ((WINNERS, OUTLINES, PLOTS), "forest.py"),
+    "data/snowrecon_resorts.json": ((WINNERS, OUTLINES, PLOTS), "resorts.py"),
+    "data/snowrecon_decks.json": ((FOREST, CONTEXT, PLOTS), "honshu.py"),
+    TERRAIN: ((PLOTS,), "terrain.py"),
+    "docs/snowrecon_terrain.json": ((TERRAIN,), "terrain.py"),
+    "docs/snowrecon_routes.json": ((PLOTS, CONTEXT), "routes.py"),
+    PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
+    "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
+}
+
+
+def stamp(paths, root=ROOT):
+    return {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in paths}
+
+
+def stamped(product, data, root=ROOT):
+    return {"_inputs": stamp(PRODUCTS[product][0], root), **payload(product, data)}
+
+
+def payload(product, data):
+    """Keep metadata out of plot iteration, without opening a free-text field."""
+    if "_inputs" not in data:
+        return data
+    inputs = data["_inputs"]
+    if (not isinstance(inputs, dict) or inputs.keys() != set(PRODUCTS[product][0])
+            or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v)
+                       for v in inputs.values())):
+        raise ValueError(f"invalid _inputs for {product}")
+    return {k: v for k, v in data.items() if k != "_inputs"}

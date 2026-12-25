@@ -1,4 +1,9 @@
 {
+ "_inputs": {
+  "data/snowrecon_winners.json": "5e4b1fc79f7d0bec89ff5a7f6a95b66a490f710ac82b860b243868b24fd73191",
+  "data/snowrecon_outlines.geojson": "84d79f726e9c8f79e99f22f237472b3e75438db2c2e751db1f93d562f97e5576",
+  "docs/snowrecon_plots.geojson": "e22507dd13a043cde743fc693e702e3428529eaa6c0a1bff8d7cb1e6e5413d5a"
+ },
  "_sources": {
   "niseko": {
    "type": "relation",

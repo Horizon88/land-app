@@ -21,9 +21,11 @@ import shapely as sh
 from shapely.geometry import mapping, shape
 
 if __package__:
+    from .snowrecon_inputs import stamped
     from . import snowrecon_polygons as polygons
     from .check_snowrecon_privacy import check_inventory, check_public
 else:
+    from snowrecon_inputs import stamped
     import snowrecon_polygons as polygons
     from check_snowrecon_privacy import check_inventory, check_public
 
@@ -316,6 +318,9 @@ def build(scan, model, cache=None, *, metrics_only=False):
                                   geometry=mapping(poly)))
     check_inventory(rows)
     old = legacy_plots(path, plots)
+    bundle = dict(rows=rows, matches=matches)
+    if records:
+        bundle = stamped("docs/snowrecon_v2.json", bundle, DOCS.parent)
     if metrics_only:
         previous = read(metrics_path)
 
@@ -325,10 +330,10 @@ def build(scan, model, cache=None, *, metrics_only=False):
                 or {k: without_capacity(v) for k, v in previous["matches"].items()} !=
                    {k: without_capacity(v) for k, v in matches.items()}):
             raise ValueError("capacity refresh would change existing metrics")
-        matches = {pid: matches[pid] for pid in previous["matches"]}
+        bundle["matches"] = {pid: matches[pid] for pid in previous["matches"]}
         with TemporaryDirectory(dir=DOCS) as tmp:
             target = Path(tmp) / metrics_path.name
-            target.write_text(json.dumps(dict(rows=rows, matches=matches), indent=2, allow_nan=False) + "\n")
+            target.write_text(json.dumps(bundle, indent=2, allow_nan=False) + "\n")
             target.replace(metrics_path)
         return
     # Finish all model, geometry and network work before replacing any file.
@@ -341,7 +346,7 @@ def build(scan, model, cache=None, *, metrics_only=False):
         (stage / path.name).write_text(json.dumps(dict(type="FeatureCollection", features=old + plots),
                                                  separators=(",", ":"), allow_nan=False))
         metrics_path = stage / "snowrecon_v2.json"
-        metrics_path.write_text(json.dumps(dict(rows=rows, matches=matches), indent=2, allow_nan=False) + "\n")
+        metrics_path.write_text(json.dumps(bundle, indent=2, allow_nan=False) + "\n")
         publish(stage, rows)
 
 
