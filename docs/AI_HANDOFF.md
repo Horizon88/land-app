@@ -424,6 +424,57 @@ shards. No scoring inputs change.
   unknown. If a grid fit fails or has no samples, only a station within
   15 km at or below base with ≥D* observed days can establish a pass.
   No qualifying local station leaves the result unknown.
+* **Runs 52–53, regional lift-base check (26 December 2026).** Run
+  `python3 scripts/snowrecon_floor_check.py` after changes to the snow-line
+  evidence. It writes the detailed `data/snowrecon_floor_check.json` and a
+  numeric/boolean regional summary for Plot Swipe in `docs/snowrecon_floor_check.json`.
+  The Snow section reads the summary only for display. Leave plot verdicts,
+  checks, presets, verified counts, scores and ranks unchanged.
+  * Search within 30 km of any regional plot in Shiribeshi, Kamikawa,
+    North44, Iwate and Tohoku to keep Japan's dense ski networks local.
+    Use 60 km in McCall, Baker / Elkhorns, Wallowas, Ruby and Montana
+    MT-O07 through MT-O10 to cover sparser western areas at the SNOTEL
+    search scale. A polygon can contribute once in each overlapping region.
+  * [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+    (ODbL), via Overpass. Count a winter_sports polygon with an active
+    chair, gondola, drag, T-bar, platter or mixed lift endpoint. Exclude
+    inactive lifecycle tags and inter-area transfer lifts. OSM status is
+    a proxy for operations. Split polygons, stale tags, access gondolas,
+    snowmaking and limited seasons can all affect this comparison. Refresh
+    the Overpass snapshot by moving the JSON cache out of
+    `/tmp/sr-context/floor`. DEM tiles stay there for reuse.
+  * Sample both endpoints with GSI DEM10 or US Terrarium. Use the lowest
+    base and highest summit across qualifying lifts. Apply the existing
+    unrounded ±1 SE bands to G02 depth or elevation, as published.
+    Iwate still uses 903 ± 162 m. Its separate experimental G02 fit on
+    18 stations gives 258.74 ± 17.32 cm and fails 10 of 11 bases as well.
+    MT-O09, MT-O10 and Wallowas are reference only. For Run 34, report
+    snow days at the closest regional SNOTEL at or below the base, null
+    if none qualifies.
+  * Flag `floor_suspect` when at least half of a nonempty sample fails.
+    Kamikawa, North44, Iwate, Tohoku, McCall, Ruby, MT-O07 and MT-O08
+    trigger review. Shiribeshi and Baker / Elkhorns do not. Ruby has just
+    one mapped reference, Elko Snobowl (1,930 m), about 504 m below the
+    crossing. It cannot establish a reliable Ruby Mountains floor.
+  * The alternative uses the regional 25th percentile in metres and its
+    bootstrap SE (10,000 resamples, seed 5253). One observation gives
+    zero bootstrap spread and no evidence about between-area variability.
+    Compare against existing plot elevations, including recorded route
+    proxies. Count any pass/marginal/fail change, omitting unknowns.
+    The scenario changes 153 of 222 comparable labels, including 41 of
+    66 US labels (62 fail and four marginal today). No changes are applied.
+
+| Area and operator source | Operator base | DEM base | Difference |
+|---|---:|---:|---:|
+| [Furano](https://www.princehotels.com/en/ski/furano/) | 235 m | 236 m | +1 m |
+| [Naeba](https://www.princehotels.com/en/ski/naeba/) | 900 m | 880 m | −20 m |
+| [Shiga Kogen Yakebitaiyama](https://www.princehotels.com/en/ski/shiga_kogen/) | 1,555 m | 1,553 m | −2 m |
+| [Turner Mountain](https://www.skiturner.com/) | 3,842 ft (1,171 m) | 1,179 m | +8 m |
+| [Whitefish](https://skiwhitefish.com/mountain-stats/) | 4,464 ft (1,361 m) | 1,367 m | +7 m |
+| [Discovery](https://www.skidiscovery.com/the-mountain/) | 8,158 ft summit − 2,388 ft vertical (1,759 m) | 1,743 m | −15 m |
+
+Differences use unrounded elevations and 0.3048 m/ft. Discovery's lowest elevation is inferred from the operator's summit and vertical drop. All six checks are within 30 m.
+
 * The stamped input `data/snowrecon_mesh.json` holds sampled depths,
   station and screen cells, nearby station IDs and per-tile SHA-256.
   Fetch `G02-12_{tile}-jgd_GML.zip` under

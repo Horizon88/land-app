@@ -1,0 +1,124 @@
+{
+  "_inputs": {
+    "data/snowrecon_floor_check.json": "5c948c09f0397ab1cb77a3f81e802c6eca9444842895640975391aa261a4b32d"
+  },
+  "regions": {
+    "Kamikawa": {
+      "count": 21,
+      "pass": 0,
+      "fail": 20,
+      "floor_suspect": true,
+      "lowest_pass_m": null,
+      "radius_km": 30,
+      "reference_only": false
+    },
+    "Montana MT-O09": {
+      "count": 3,
+      "pass": 0,
+      "fail": 0,
+      "floor_suspect": false,
+      "lowest_pass_m": null,
+      "radius_km": 60,
+      "reference_only": true
+    },
+    "Shiribeshi": {
+      "count": 25,
+      "pass": 14,
+      "fail": 10,
+      "floor_suspect": false,
+      "lowest_pass_m": 126.45,
+      "radius_km": 30,
+      "reference_only": false
+    },
+    "Montana MT-O07": {
+      "count": 2,
+      "pass": 0,
+      "fail": 2,
+      "floor_suspect": true,
+      "lowest_pass_m": null,
+      "radius_km": 60,
+      "reference_only": false
+    },
+    "Montana MT-O08": {
+      "count": 2,
+      "pass": 0,
+      "fail": 2,
+      "floor_suspect": true,
+      "lowest_pass_m": null,
+      "radius_km": 60,
+      "reference_only": false
+    },
+    "Montana MT-O10": {
+      "count": 5,
+      "pass": 0,
+      "fail": 0,
+      "floor_suspect": false,
+      "lowest_pass_m": null,
+      "radius_km": 60,
+      "reference_only": true
+    },
+    "North44": {
+      "count": 16,
+      "pass": 3,
+      "fail": 12,
+      "floor_suspect": true,
+      "lowest_pass_m": 128.4,
+      "radius_km": 30,
+      "reference_only": false
+    },
+    "Iwate": {
+      "count": 11,
+      "pass": 0,
+      "fail": 10,
+      "floor_suspect": true,
+      "lowest_pass_m": null,
+      "radius_km": 30,
+      "reference_only": false
+    },
+    "Tohoku": {
+      "count": 178,
+      "pass": 11,
+      "fail": 165,
+      "floor_suspect": true,
+      "lowest_pass_m": 216.92,
+      "radius_km": 30,
+      "reference_only": false
+    },
+    "McCall": {
+      "count": 3,
+      "pass": 1,
+      "fail": 2,
+      "floor_suspect": true,
+      "lowest_pass_m": 1782.51171875,
+      "radius_km": 60,
+      "reference_only": false
+    },
+    "Baker / Elkhorns": {
+      "count": 1,
+      "pass": 1,
+      "fail": 0,
+      "floor_suspect": false,
+      "lowest_pass_m": 2171.16796875,
+      "radius_km": 60,
+      "reference_only": false
+    },
+    "Wallowas": {
+      "count": 1,
+      "pass": 0,
+      "fail": 0,
+      "floor_suspect": false,
+      "lowest_pass_m": null,
+      "radius_km": 60,
+      "reference_only": true
+    },
+    "Ruby": {
+      "count": 1,
+      "pass": 0,
+      "fail": 1,
+      "floor_suspect": true,
+      "lowest_pass_m": null,
+      "radius_km": 60,
+      "reference_only": false
+    }
+  }
+}

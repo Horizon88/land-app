@@ -369,6 +369,7 @@ async function check() {
     assert.match(await page.locator('.snow-progress').innerText(), /20 of 40/);
     assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
+    assert.match(await page.locator('.snow-floor-ref').innerText(), /Floor suspect: McCall .*mapped lift bases/);
     assert.match(await page.locator('.snow-floor').innerText(), /Region floor 1,700 ± 40 m .*McCall.*fail/);
     console.log('Verified direct access to deferred McCall plot ORID-001');
     await page.goto('https://land.test/index.html#snowrecon-furano', {waitUntil:'domcontentloaded'});
@@ -563,7 +564,8 @@ async function check() {
       await page.goto('https://land.test/index.html?plot='+id+'#snowrecon?sort=rank',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
       assert.match(await page.locator('.snow-floor').innerText(),expected);
-      console.log('Verified Iwate base source and verdict',id);
+      assert.match(await page.locator('.snow-floor-ref').innerText(), /Floor suspect: Iwate .*mapped lift bases/);
+      console.log('Verified Iwate base source, verdict and lift reference',id);
     }
     for(const [id,tab,visible] of [['RN-04','rankoshi',true],['RN-13','rankoshi',false],
                                     ['RN-19','rankoshi',false],['MP-04','multiparcel',true]]){
