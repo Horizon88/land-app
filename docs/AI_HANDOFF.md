@@ -155,6 +155,22 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   `has_lines` and `has_tbar` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
   including 65 with sustained runs. Marker-only cards say “terrain unverified”.
 
+- **SnowRecon Run 37 · Map layers.** The Layers sheet and live key use
+  `LAYERS` in `docs/snowrecon_map.js`. Add a stable key, label, group
+  (`base`, `terrain`, `access`, `lifts` or `context`), an `available(row)` check
+  against the plot and its terrain/route summaries, and a `legend` array of
+  `{swatch:STYLE.example, text}`. Use that same style for drawing. The
+  `bind(target,id,ctx)` factory returns a function taking an on/off boolean.
+  Load shards lazily with `overlay()`, discard late results after unmount or
+  switch-off, and call `ctx.failed()` on failure. Add the key to
+  `presets.planner` only if it belongs in Planner view.
+  The device-only `snowrecon_layers_v1` holds the base, preset, overlays and
+  last custom selection. Defaults are Satellite and Steepness. Clean keeps
+  boundaries. Unavailable layers stay selected for later cards. A link like
+  `#snowrecon-rankoshi?layers=lines,route,tbar` replaces the overlay list
+  until an explicit edit. It leaves notes, pins and Sync alone. Set
+  `SNOW_SCREENSHOTS` to an existing directory to capture mobile evidence
+  with `node scripts/check_snowrecon_browser.cjs`.
 - **SnowRecon Run 14 · T-bar alignment.** After rebuilding plots, terrain,
   context, routes and v2, run `python3 scripts/snowrecon_tbar.py` then
   `python3 scripts/snowrecon_merge.py`. The first uses the terrain DEM loader

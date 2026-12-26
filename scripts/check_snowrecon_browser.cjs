@@ -37,17 +37,92 @@ async function check() {
         L.Map.addInitHook(function(){ if(this.getContainer().id==='snowMap') window.testMap=this; });
       });
     });
+    const paintedSlope = () => page.waitForFunction(() => Array.from(document.querySelectorAll('#snowMap canvas')).some(c => {
+        const d=c.getContext('2d').getImageData(0,0,256,256).data;
+        for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
+        return false;
+      }), null, {polling:400});
+    for (const [width,height] of [[375,812],[412,880]]) {
+      await page.setViewportSize({width,height});
+      await page.goto('https://land.test/index.html?mobile='+width+'#snowrecon-rankoshi',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('#snowSlope[aria-pressed=true]',{state:'attached'});
+      const toolbar = page.locator('.snow-toolbar');
+      assert.ok(await toolbar.evaluate(bar => {
+        const buttons = [...bar.querySelectorAll('button')];
+        return buttons.length === 5 && buttons.every(b => b.offsetTop === buttons[0].offsetTop && b.scrollWidth <= b.clientWidth) &&
+          bar.scrollWidth <= bar.clientWidth && document.documentElement.scrollWidth <= innerWidth;
+      }));
+      assert.equal(await page.locator('#snowSat').isChecked(),true);
+      assert.equal(await page.locator('.snow-layer[aria-pressed=true]').count(),1);
+      assert.equal(await page.locator('#snowLifts').count(),0);
+      const capture = async (el,name) => {
+        if (process.env.SNOW_SCREENSHOTS) await el.screenshot({path:path.join(process.env.SNOW_SCREENSHOTS,name+width+'.png')});
+      };
+      await capture(toolbar,'after');
+      await page.locator('#snowLayers').tap();
+      await page.locator('[data-preset=clean]').tap();
+      assert.equal(await page.locator('.snow-layer[aria-pressed=true]').count(),0);
+      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await page.locator('[data-preset=custom]').tap();
+      assert.equal(await page.locator('#snowSlope').getAttribute('aria-pressed'),'true');
+      await page.locator('[data-preset=planner]').tap();
+      async function plannerDrawn() {
+        for (const selector of ['.snow-steepness canvas','.leaflet-snowLines-pane path','.leaflet-snowRoute-pane path','.leaflet-snowTbar-pane path']) {
+          await page.waitForSelector('#snowMap '+selector,{state:'attached',timeout:10000});
+        }
+        await paintedSlope();
+        assert.equal(await page.locator('.snow-layer[aria-pressed=true]').count(),4);
+        assert.equal(await page.locator('[data-preset=planner]').getAttribute('aria-pressed'),'true');
+        assert.match(await page.locator('#snowLegend').innerText(),/Cat ≤25°/);
+      }
+      await plannerDrawn();
+      await capture(page.locator('#snowLayerPanel'),'panel');
+      await page.locator('#snowLayerDone').tap();
+      await page.locator('#snowMapStage').scrollIntoViewIfNeeded();
+      await page.waitForSelector('#snowMap .leaflet-tile-loaded');
+      await capture(page.locator('#snowMapStage'),'map');
+      await page.locator('#triSkip').tap();
+      await page.waitForFunction(()=>window.testMap._snowRow.snowrecon_id!=='RN-01');
+      const next = await page.evaluate(()=>window.testMap._snowRow.snowrecon_id);
+      console.log('Next plot',next);
+      await plannerDrawn();
+      for (const id of ['RN-01',next]) {
+        assert.equal(terrain.filter(r=>r.url().endsWith('/'+id+'.geojson')).length,1);
+        assert.equal(routes.filter(r=>r.endsWith('/'+id+'.json')).length,1);
+        assert.equal(tbars.filter(r=>r.endsWith('/'+id+'.geojson')).length,1);
+      }
+      await page.reload({waitUntil:'domcontentloaded'});
+      await plannerDrawn();
+      await page.locator('#snowPinBtn').tap();
+      await page.locator('#snowMap').tap({position:{x:170,y:121}});
+      await page.locator('.snow-pin-input').waitFor();
+      await page.goto('https://land.test/index.html?shared='+width+'#snowrecon-rankoshi?layers=lines,route,tbar',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('#snowRoute[aria-pressed=true]',{state:'attached'});
+      assert.equal(await page.locator('#snowSlope').getAttribute('aria-pressed'),'false');
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.snowrecon_layers_v1).preset),'planner');
+      console.log(width+'×'+height,'one row, Planner draws 4 overlays, 1 shard per Lines/route/T-bar per plot, Pass, reload, pin and hash override verified');
+      await page.evaluate(()=>localStorage.clear());
+      terrain.length = routes.length = tbars.length = 0;
+      geo.clear();
+    }
     await page.goto('https://land.test/index.html#snowrecon-rankoshi', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap.leaflet-container', {timeout:120000});
     assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
+    async function toggleLayer(button, desired) {
+      await button.waitFor({state:'attached'});
+      if (desired !== undefined && await button.getAttribute('aria-pressed') === String(desired)) return;
+      await page.locator('#snowLayers').click();
+      await button.click();
+      await page.locator('#snowLayerDone').click();
+    }
     const tbar = page.locator('#snowTbar');
-    await tbar.waitFor();
+    await tbar.waitFor({state:'attached'});
     assert.deepEqual(tbars, []);
-    await tbar.click();
+    await toggleLayer(tbar);
     const alignment = page.locator('#snowMap .leaflet-snowTbar-pane path[stroke="#ffffff"]');
     await alignment.waitFor();
     assert.equal(await alignment.evaluate(el => el.closest('.leaflet-snowTbar-pane').style.zIndex), '420');
-    await tbar.click();
+    await toggleLayer(tbar);
     await alignment.waitFor({state:'detached'});
     assert.deepEqual(tbars, ['/snowrecon_tbar/RN-01.geojson']);
     assert.match(await page.locator('.snow-tbar').innerText(), /T-bar line .*avg .*cross/);
@@ -82,16 +157,12 @@ async function check() {
       await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
       assert.equal(await page.locator('#snowSlope').getAttribute('aria-pressed'), 'true');
-      await page.waitForFunction(() => Array.from(document.querySelectorAll('#snowMap canvas')).some(c => {
-        const d=c.getContext('2d').getImageData(0,0,256,256).data;
-        for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
-        return false;
-      }), null, {polling:400});
+      await paintedSlope();
       const lines = page.locator('#snowLines');
       if (tab==='rankoshi') {
         assert.equal(await lines.getAttribute('aria-pressed'), 'false');
         assert.equal(terrain.length, 0);
-        await lines.click();
+        await toggleLayer(lines);
       }
       const green = page.locator('#snowMap path[fill="#16d766"]');
       await green.first().waitFor();
@@ -106,12 +177,12 @@ async function check() {
       assert.equal(await green.first().evaluate(el => el.closest('.leaflet-snowLines-pane').style.zIndex), '410');
       assert.equal(await lines.getAttribute('aria-pressed'), 'true');
       assert.match(await page.locator('#snowTerrain').innerText(), /15–25°: .*return .* m · >35°/);
-      await page.locator('#snowSlope').click();
+      await toggleLayer(page.locator('#snowSlope'));
       await green.first().waitFor();
-      await lines.click();
+      await toggleLayer(lines);
       assert.equal(await green.count(), 0);
-      await page.locator('#snowSlope').click();
-      await lines.click();
+      await toggleLayer(page.locator('#snowSlope'));
+      await toggleLayer(lines);
       await green.first().waitFor();
       assert.equal(terrain.filter(r => r.url().endsWith('/'+id+'.geojson')).length, 1);
       await page.locator('#snowMap').scrollIntoViewIfNeeded();
@@ -201,7 +272,7 @@ async function check() {
     await page.locator('[data-tab="japan"]').click();
     await page.goto('https://land.test/index.html?plot=HR1-01#snowrecon', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
-    await page.locator('#snowLines').click();
+    await toggleLayer(page.locator('#snowLines'), true);
     await page.waitForSelector('#snowMap path[fill="#8020dc"]', {state:'attached'});
     assert.equal(geo.get('/snowrecon_terrain/HR1-01.geojson'),200);
     console.log('Verified gzip terrain on HR1-01');
@@ -211,14 +282,14 @@ async function check() {
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     assert.equal(geo.get('/snowrecon_neighbors/W1-03.geojson'),200);
     console.log('Verified W1-03 parcel and neighbor lines');
-    await page.locator('#snowLines').click();
+    await toggleLayer(page.locator('#snowLines'), true);
     // At fit zoom this narrow 102 m strip can be a single screen pixel wide.
     await page.waitForSelector('#snowMap path[fill="#8020dc"]', {state:'attached'});
     assert.match(await page.locator('#snowTerrain').innerText(), /sustained/);
     await page.goto('https://land.test/index.html#snowrecon-ruby', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('.snow-tabs .on[data-tab="ruby"]');
     await page.waitForSelector('#snowMap path[stroke="#22d3ee"]');
-    await page.locator('#snowLines').click();
+    await toggleLayer(page.locator('#snowLines'), true);
     await page.waitForSelector('#snowMap path[fill="#16d766"]');
     assert.equal(terrainLoads, 0);
     console.log('Verified sustained and return overlays, direct Ruby hash');
@@ -316,13 +387,13 @@ async function check() {
         assert.equal(await page.locator('.snow-japan').count(),0);
         assert.match(await page.locator('.snow-metrics').first().innerText(),/Prefectural forest unverified/);
         assert.equal(geo.has('/snowrecon_lifts/'+first+'.geojson'),false);
-        await page.locator('#snowLifts').click();
+        await toggleLayer(page.locator('#snowLifts'));
         const lift=page.locator('#snowMap path[stroke="#ffffff"][stroke-dasharray="6 5"]');
         await lift.first().waitFor();
         assert.equal(geo.get('/snowrecon_lifts/'+first+'.geojson'),200);
-        await page.locator('#snowLifts').click();
+        await toggleLayer(page.locator('#snowLifts'));
         await lift.first().waitFor({state:'detached'});
-        await page.locator('#snowLines').click();
+        await toggleLayer(page.locator('#snowLines'), true);
         await page.waitForSelector('#snowMap path[fill="#16d766"]',{state:'attached'});
         await page.locator('#snowRoutes button').first().click();
         await trace.waitFor();
@@ -441,11 +512,12 @@ async function check() {
     assert.match(await page.locator('.snow-tabs .on').innerText(),/✓ 1/);
     await page.locator('#snowFilters summary').click();
     assert.equal(await page.locator('#snowSort').inputValue(),'planner');
-    await page.locator('#snowLines').click();
+    await toggleLayer(page.locator('#snowLines'), true);
     await page.waitForSelector('#snowMap path[fill="#16d766"]',{state:'attached'});
-    await page.locator('#snowTbar').click();
+    await toggleLayer(page.locator('#snowTbar'));
     await page.waitForSelector('#snowMap .leaflet-snowTbar-pane path');
-    await page.locator('#snowRoutes button').first().click();
+    // Cat route was selected on Honshu and should still be on for RB-001.
+    await page.waitForSelector('#snowRoutes button[aria-pressed=true]');
     await page.waitForSelector('#snowMap path[stroke="#facc15"]');
     await page.locator('#snowNotes').fill('belt note');
     await page.locator('#snowPinBtn').click();
