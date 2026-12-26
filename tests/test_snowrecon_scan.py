@@ -209,3 +209,68 @@ def test_checker_rejects_filled_gap_and_wrong_length(tmp_path):
             row["resolution"] = dict(result, gap_m=0)
             assert check(lot)
         osm.assert_not_called()
+
+
+def test_islands_only_join_mapped_gaps_and_keep_source_geometry():
+    a, b, blocked = [sh.box(x, 0, x + 40, 40) for x in (0, 52, 92)]
+    road = sh.LineString([(46, -10), (46, 50)])
+    tiles = {(1, 1): [a, b, blocked]}
+    forest = sh.STRtree([sh.box(125, 30, 150, 50)])
+    assert len(scan.clear_islands(tiles, forest, [], units=1)[0]) == 2
+    islands, count, clear = scan.clear_islands(tiles, forest, [road], units=1)
+    assert (count, clear) == (3, 2)
+    assert len(islands) == 1
+    lot, size = islands[0]
+    assert size == 2 and lot.equals(a.union(b)) and lot.disjoint(road)
+
+
+def test_low_relief_island():
+    z = np.array([[0, 149], [1, 2]])
+    with patch.object(scan.terrain, "elevation_grid", return_value=(z, z >= 0)):
+        assert scan.island_terrain(sh.box(0, 0, 1, 1)) is None
+
+
+def test_shared_tile_budget(capsys):
+    keys = {(x, 0) for x in range(405)}
+    selected = scan.tile_budget({"a": keys, "b": keys}, {"a": keys, "b": keys})
+    assert len(set.union(*selected.values())) == 400
+    assert "overflow 5" in capsys.readouterr().out
+
+
+def test_parcel_first_preserves_pod_ids():
+    old = {"RB-001": dict(run=[[142, 43]], area_m2=10)}
+    added = dict(run=[[140, 42]], area_m2=5, origin="parcel_first")
+    assert scan.assign_ids([added, *old.values()], "RB", old) == {**old, "RB-002": added}
+
+
+def test_slope_tile_needs_same_steep_cell_near_public_road():
+    z = np.tile(np.arange(6, dtype=float), (4, 1))
+    inside = np.zeros_like(z, dtype=bool)
+    inside[1, 2] = True
+    area = sh.box(0, 0, 6, 4)
+    roads = sh.STRtree([sh.LineString([(0, 0), (0, 4)])])
+
+    def keys(height, metres):
+        grid = (height, inside, metres, None, None, lambda xy: xy, lambda xy: xy)
+        with patch.object(scan.terrain, "elevation_grid", return_value=grid):
+            return scan.slope_tiles(area, roads)
+
+    assert keys(z, 1)
+    assert not keys(z * 0, 1)
+    assert not keys(z * 1000, 1000)
+
+
+def test_screen_whole_seam_parcel_before_dissolve():
+    tiles = {(1, 1): [sh.box(0, 0, 100, 100)], (2, 1): [sh.box(90, 0, 200, 100)]}
+    forest = sh.STRtree([sh.box(199.99, 0, 300, 100)])
+    assert scan.clear_islands(tiles, forest, [], units=1) == ([], 1, 0)
+    forest = sh.STRtree([sh.box(200, 0, 300, 100)])
+    islands, count, clear = scan.clear_islands(tiles, forest, [], units=1)
+    assert count == clear == 1 and islands[0][0].equals(sh.box(0, 0, 200, 100))
+
+
+def test_crossing_longer_than_30m_stays_separate_even_if_mapped():
+    tiles = {(1, 1): [sh.box(0, 0, 10, 10), sh.box(41, 0, 51, 10)]}
+    road = sh.LineString([(0, 5), (51, 5)])
+    islands, _, _ = scan.clear_islands(tiles, sh.STRtree([]), [road], units=1)
+    assert len(islands) == 2

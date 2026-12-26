@@ -200,6 +200,8 @@ def main():
     plots = json.loads((DOCS / "snowrecon_plots.geojson").read_bytes())["features"]
     metrics, features = {}, []
     for ft in plots:
+        if ft["properties"]["deck"] == "resort-belt":
+            continue  # Scoped diagnostics are published by snowrecon_scan.
         pid = ft["properties"]["id"]
         record, overlays = grid(sh.make_valid(shape(ft["geometry"])), metrics_only=args.metrics_only)
         metrics[pid] = record

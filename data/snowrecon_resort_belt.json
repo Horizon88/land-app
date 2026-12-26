@@ -928,6 +928,368 @@
     }
    },
    "overlay_sha256": "f5f2c8e0c27b804e98a36ab8cac596da525fcb16776e75d55d7de79752399110"
+  },
+  "RB-002": {
+   "run": [
+    [
+     140.90276956558228,
+     43.08796193966494
+    ],
+    [
+     140.88324,
+     43.07868
+    ]
+   ],
+   "base_m": 223.04,
+   "top_m": 421.86,
+   "drop": 198.81,
+   "town": "赤井川村",
+   "parcel_count": 82,
+   "origin": "parcel_first",
+   "region": "Shiribeshi",
+   "mesh_code": "64404790",
+   "plot_mesh_cm": 208,
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415,
+   "road": {
+    "point": [
+     140.88329773959984,
+     43.07868542538552
+    ],
+    "road_class": "unclassified",
+    "distance_m": 5,
+    "basis": "routes_osm"
+   },
+   "marker": false,
+   "base_clear": true,
+   "parcel_clear": true,
+   "resolution": {
+    "reason": "ok"
+   },
+   "doyu_basis": "municipality-absent",
+   "skithru": false,
+   "area_m2": 1157746,
+   "resort": "kiroro",
+   "resort_km": 7.6871,
+   "view_targets": [
+    "yotei"
+   ],
+   "view_clear_m": {
+    "kiroro": -1.1471,
+    "yotei": 1.618
+   },
+   "terrain": {
+    "pct_15_25": 41.52,
+    "pct_25_35": 16.95,
+    "pct_35p": 4.58,
+    "steep_max_run_m": 72,
+    "steep_sustained": false,
+    "return_15_25_m": 183,
+    "relief_m": 199,
+    "dem": "DEM10B",
+    "base_m": 223,
+    "top_m": 422,
+    "base_pt": [
+     140.88324,
+     43.07868
+    ],
+    "has_lines": true,
+    "has_tbar": true
+   },
+   "lift": {
+    "tbar_ok": true,
+    "tbar_model": null,
+    "tbar_agree": null,
+    "dem": "DEM10B",
+    "tbar_reason": null,
+    "tbar_len_m": 374.77,
+    "tbar_gain_m": 127.61,
+    "tbar_avg_deg": 18.8,
+    "tbar_max_deg": 27.56,
+    "tbar_cross_deg": 6.21,
+    "tbar_access_m": 838.0
+   },
+   "routes": {
+    "cat": {
+     "feasible": true,
+     "cat_route_km": 2.012,
+     "max_grade": 21.81,
+     "round_trip_m_per_km": 49.4
+    },
+    "tracked": {
+     "feasible": true,
+     "tracked_route_km": 2.108,
+     "max_grade": 14.77,
+     "round_trip_m_per_km": 47.1
+    }
+   },
+   "overlay_sha256": "a587ce5ede51548d12bc5f7f23db2d698ba5e469fdad6aa3c568fafdaa3e593f"
+  }
+ },
+ "parcel_first": {
+  "eligible": 1239,
+  "tiles": 64,
+  "funnel": {
+   "上富良野町": {
+    "eligible": 93,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "中富良野町": {
+    "eligible": 54,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "仁木町": {
+    "eligible": 64,
+    "tiles": 9,
+    "parcels": 44,
+    "clear": 43,
+    "islands": 2,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "伊達市": {
+    "eligible": 131,
+    "tiles": 10,
+    "parcels": 46,
+    "clear": 36,
+    "islands": 5,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "余市町": {
+    "eligible": 46,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "共和町": {
+    "eligible": 114,
+    "tiles": 8,
+    "parcels": 11,
+    "clear": 4,
+    "islands": 3,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "占冠村": {
+    "eligible": 2,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "古平町": {
+    "eligible": 3,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "壮瞥町": {
+    "eligible": 70,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "富良野市": {
+    "eligible": 180,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "小樽市": {
+    "eligible": 106,
+    "tiles": 15,
+    "parcels": 4,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "札幌市": {
+    "eligible": 210,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "泊村": {
+    "eligible": 16,
+    "tiles": 4,
+    "parcels": 22,
+    "clear": 22,
+    "islands": 1,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "洞爺湖町": {
+    "eligible": 73,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "留寿都村": {
+    "eligible": 56,
+    "tiles": 6,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "登別市": {
+    "eligible": 21,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "白老町": {
+    "eligible": 54,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "石狩市": {
+    "eligible": 8,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "美瑛町": {
+    "eligible": 52,
+    "tiles": 0,
+    "parcels": 0,
+    "clear": 0,
+    "islands": 0,
+    "relief": 0,
+    "terrain": 0,
+    "snow": 0,
+    "road": 0,
+    "gate": 0,
+    "published": 0
+   },
+   "赤井川村": {
+    "eligible": 95,
+    "tiles": 12,
+    "parcels": 182,
+    "clear": 154,
+    "islands": 9,
+    "relief": 2,
+    "terrain": 1,
+    "snow": 1,
+    "road": 1,
+    "gate": 1,
+    "published": 1
+   }
   }
  }
 }

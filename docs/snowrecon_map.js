@@ -815,7 +815,7 @@
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
     const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
-    if (row.deck !== 'resort-belt' && (currentPlot || current?.startsWith('MT-U') || japan)) {
+    if (currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
       fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');

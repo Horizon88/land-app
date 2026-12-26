@@ -426,9 +426,19 @@ async function check() {
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
+    assert.match(await page.locator('.snow-metrics').innerText(),/Clear private parcel assembly, \d+ parcels/);
+    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
+      const pixels=c.getContext('2d').getImageData(0,0,256,256).data;
+      for(let i=0;i<pixels.length;i+=4) if(pixels[i]===158 && pixels[i+2]===255 && pixels[i+3]) return true;
+      return false;
+    }));
+    console.log('Verified RB-002 assembly, planner first, white boundaries and purple steepness');
+    await page.goto('https://land.test/index.html?plot=RB-001#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-001');
     assert.match(await page.locator('.snow-metrics').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
-    assert.match(await page.locator('.snow-tabs .on').innerText(),/✓ 0/);
+    assert.match(await page.locator('.snow-tabs .on').innerText(),/✓ 1/);
     await page.locator('#snowFilters summary').click();
     assert.equal(await page.locator('#snowSort').inputValue(),'planner');
     await page.locator('#snowLines').click();
@@ -443,9 +453,10 @@ async function check() {
     await page.locator('.snow-pin-input').fill('belt pin');
     await page.locator('.snow-pin-save').click();
     await page.locator('#snowVerified').click();
-    await page.getByText(/No plots match/).waitFor();
+    await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
+    assert.equal(await page.locator('#snowNext').isDisabled(),true);
     await page.locator('#snowReset').click();
-    await page.reload({waitUntil:'domcontentloaded'});
+    await page.goto('https://land.test/index.html?plot=RB-001&reload=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap .snow-pin');
     assert.equal(await page.locator('#snowNotes').inputValue(),'belt note');
     await page.locator('#triKeep').click();

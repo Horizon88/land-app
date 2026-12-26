@@ -453,7 +453,19 @@ def check_belt():
     import hashlib
     product = "data/snowrecon_resort_belt.json"
     data = payload(product, json.loads((DOCS.parent / product).read_bytes()))
-    require(set(data) == {"anchors", "excluded", "funnel", "plots"}, product)
+    require(set(data) == {"anchors", "excluded", "funnel", "plots", "parcel_first"}, product)
+    pf = data["parcel_first"]
+    require(set(pf) == {"eligible", "tiles", "funnel"} and set(pf["funnel"]) == set(data["funnel"])
+            and type(pf["tiles"]) is int and type(pf["eligible"]) is int
+            and 0 <= pf["tiles"] <= min(400, pf["eligible"]), "parcel-first budget")
+    stages = "parcels clear islands relief terrain snow road gate published".split()
+    for name, counts in pf["funnel"].items():
+        require(set(counts) == {"eligible", "tiles", *stages}
+                and all(type(v) is int and v >= 0 for v in counts.values())
+                and counts["tiles"] <= min(pf["tiles"], counts["eligible"])
+                and all(counts[a] >= counts[b] for a,b in zip(stages, stages[1:]))
+                and counts["published"] == sum(p.get("origin") == "parcel_first" and p["town"] == name
+                                           for p in data["plots"].values()), "parcel-first counts")
     # Pin the two public N03 name lists, never accept arbitrary location strings.
     names = json.dumps([sorted(data["funnel"]), data["excluded"]]).encode()
     require(hashlib.sha256(names).hexdigest() ==
@@ -469,10 +481,16 @@ def check_belt():
     folder = DOCS / "snowrecon_belt"
     require({f.name for f in folder.iterdir()} == {pid+".json" for pid in data["plots"]}, "belt shards")
     for pid, p in data["plots"].items():
+        assembly = p.get("origin") == "parcel_first"
+        extra = {"origin", "parcel_count", "doyu_basis", "skithru"} if assembly else set()
+        if assembly:
+            require(p["marker"] is False and p["resolution"] == {"reason": "ok"}
+                    and type(p["parcel_count"]) is int and p["parcel_count"] > 0
+                    and p["doyu_basis"] == "municipality-absent" and type(p["skithru"]) is bool, pid)
         require(re.fullmatch(r"RB-\d{3}", pid) and set(p) == set((
             "run drop base_m top_m town region mesh_code plot_mesh_cm mesh_cm_star mesh_se_cm marker resolution parcel_clear "
             "road area_m2 base_clear resort resort_km view_targets view_clear_m terrain lift routes overlay_sha256"
-        ).split()), "belt fields")
+        ).split()) | extra, "belt fields")
         result = p["resolution"]
         require(result["reason"] in reasons and type(p["marker"]) is bool
                 and (type(p["parcel_clear"]) is bool if result["reason"] == "ok" else p["parcel_clear"] is None)
@@ -483,7 +501,7 @@ def check_belt():
                     and result["gap_m"] >= 0 and isinstance(result["gap_basis"], list)
                     and set(result["gap_basis"]) <= {"road", "waterway", "short", "unexplained"}, pid)
         else:
-            require(set(result) == {"reason"} and result["reason"] not in {"ok", "gap"}, pid)
+            require(set(result) == {"reason"} and (assembly or result["reason"] not in {"ok", "gap"}), pid)
         require(p["base_clear"] is True and p["town"] in data["funnel"]
                 and p["region"] in ("Shiribeshi", "Kamikawa") and re.fullmatch(r"\d{8}", p["mesh_code"])
                 and coordinates(p["run"], 1) and p["resort"] in data["anchors"].keys() - {"yotei"}
@@ -613,7 +631,7 @@ def main():
     check_routes(read_routes(DOCS), plots)
     check_card_roads()
     neighbors = list((DOCS / "snowrecon_neighbors").glob("*.geojson"))
-    require(set(plots) <= {f.stem for f in neighbors}, "neighbor coverage")
+    require(set(plots) | {pid for pid,p in belt["plots"].items() if p.get("origin")} <= {f.stem for f in neighbors}, "neighbor coverage")
     for path in neighbors:
         require(ID.fullmatch(path.stem), path)
         for p in features(path, allow_empty=plots.get(path.stem) == "honshu"):

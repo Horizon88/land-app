@@ -60,7 +60,16 @@ def cached_payload(product, root=ROOT):
 def stamp(paths, root=ROOT):
     def digest(path):
         if not path.is_dir():
-            return hashlib.sha256(path.read_bytes()).hexdigest()
+            raw = path.read_bytes()
+            # RB diagnostics live in the belt product and its own shards. Keep
+            # the original byte digest for every other deck and its dependencies.
+            if path.name == Path(PLOTS).name and b'"resort-belt"' in raw:
+                import json
+                bundle = json.loads(raw)
+                bundle["features"] = [f for f in bundle["features"]
+                                      if f["properties"]["deck"] != "resort-belt"]
+                raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
+            return hashlib.sha256(raw).hexdigest()
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
         for file in sorted(path.glob("*.json")):
