@@ -50,7 +50,8 @@ class Tmp(unittest.TestCase):
 
     def shard_files(self):
         return sorted(re.sub(r"\.[a-f0-9]{64}\.json$", ".json", p.name)
-                      for p in (self.docs / "shards").glob("*.json"))
+                      for p in (self.docs / "shards").glob("*.json")
+                      if not p.name.startswith("snowrecon."))
 
     def bump(self, path):
         """Make `path` newer than the manifest whatever the clock resolution."""

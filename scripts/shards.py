@@ -46,6 +46,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 SCHEMA = "listings_shards_v1"
+MAX_VIEW_BYTES = 2_000_000
 MAX_ROWS = 25_000
 MAX_BYTES = 25 * 1024 * 1024
 TIER_DEFAULT = 2   # countries missing from tax_tiers.json, as in tax_tiers.js
@@ -80,6 +81,32 @@ def split_rows(rows, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
 
 def encode_part(lines):
     return ("[\n" + ",\n".join(lines) + "\n]\n" if lines else "[]\n").encode()
+
+
+def is_snowrecon(row):
+    return str(row.get("rb", "")).startswith("src:snowrecon")
+
+
+def snowrecon_view(parts):
+    """Copy matching lines verbatim in manifest order, including retained parts."""
+    lines, sources = [], []
+    for entry, data in parts:
+        if b'src:snowrecon' not in data:
+            continue
+        start = len(lines)
+        for raw in data.splitlines():
+            if b'src:snowrecon' in raw:
+                line = raw.removesuffix(b',').decode()
+                if is_snowrecon(json.loads(line)):
+                    lines.append(line)
+        if len(lines) > start:
+            sources.append(entry["path"])
+    data = encode_part(lines)
+    if len(data) > MAX_VIEW_BYTES:
+        raise ValueError("SnowRecon view exceeds 2 MB")
+    digest = hashlib.sha256(data).hexdigest()
+    return {"path": f"shards/snowrecon.{digest}.json", "rows": len(lines),
+            "bytes": len(data), "sources": sources, "sha256": digest}, data
 
 
 _UMASK = os.umask(0)
@@ -353,7 +380,7 @@ class Store:
                 # slug collision, e.g. 'Côte' and 'Cote': a stable suffix from the full name
                 base = f"{base}_{hashlib.blake2b(str(cf).encode(), digest_size=2).hexdigest()}"
             names[cf] = base
-        staged = []
+        staged = {}
         for cf, base in names.items():
             parts = split_rows(groups[cf], self.max_rows, self.max_bytes)
             for i, lines in enumerate(parts, 1):
@@ -362,7 +389,7 @@ class Store:
                     raise ValueError(f"oversized row in {cf}")
                 stem = base if len(parts) == 1 else f"{base}_{i:02d}"
                 name = f"{stem}.{hashlib.sha256(data).hexdigest()}.json"
-                staged.append((name, data))
+                staged[f"shards/{name}"] = data
                 entries.append({"path": f"shards/{name}", "cf": cf, "slug": base, "rows": len(lines),
                                 "bytes": len(data), "tier": tier(cf)})
         totals = Counter()
@@ -372,15 +399,20 @@ class Store:
         entries.sort(key=lambda e: (-totals[e["cf"]], str(e["cf"])))
         manifest = {"schema": SCHEMA, "max_rows": self.max_rows, "max_bytes": self.max_bytes,
                     **_summary(entries), "shards": entries}
+        # Partial saves also need matching rows from untouched countries.
+        view, data = snowrecon_view(
+            (e, staged[e["path"]] if e["path"] in staged else self._part_bytes(e)) for e in entries)
+        staged[view["path"]] = data
+        manifest["views"] = {"snowrecon": view}
         # Shards first, manifest last: a reader that sees the new manifest sees its files.
-        for name, data in staged:
-            path = self.dir / name
+        for name, data in staged.items():
+            path = self.docs / name
             if not path.exists():
                 _atomic_write(path, data)
             elif path.read_bytes() != data:
                 raise ValueError(f"unexpected content at immutable path: {path}")
         _atomic_write(self.manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode())
-        live = {e["path"].split("/", 1)[1] for e in entries} | {"manifest.json"}
+        live = {e["path"].split("/", 1)[1] for e in entries} | {"manifest.json", Path(view["path"]).name}
         for path in self.dir.glob("*.json"):
             if path.name not in live:
                 path.unlink()
@@ -527,6 +559,9 @@ def main(argv):
     else:
         print(__doc__)
         return 2
+    if cmd in ("status", "materialize"):
+        for name, view in (STORE.manifest() or {}).get("views", {}).items():
+            print(f"  {view['path']}  view {name}: {view['rows']:,} rows, {view['bytes']:,} bytes")
     return 0
 
 

@@ -5,6 +5,59 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
+async function checkStartup(browser, root) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'shards/manifest.json')));
+  const {views, ...legacy} = manifest;
+  const countries = ['Japan','USA'].flatMap(cf => manifest.countries[cf].shards);
+  for (const hash of ['snowrecon','snowrecon-us','snowrecon-or-id']) {
+    for (const fallback of [true,false]) {
+      const page = await browser.newPage({viewport:{width:412,height:880},hasTouch:true});
+      try {
+        const requests = [];
+        await page.route('https://land.test/**', route => {
+          const name = new URL(route.request().url()).pathname.slice(1);
+          if (name === 'shards/manifest.json' && fallback) return route.fulfill({json:legacy});
+          if ((name.startsWith('shards/') && name !== 'shards/manifest.json') || name === 'listings.json')
+            requests.push(name);
+          const file = path.resolve(root,name);
+          return file.startsWith(root + path.sep) && fs.existsSync(file)
+            ? route.fulfill({path:file}) : route.fulfill({status:404});
+        });
+        await page.addInitScript(() => {
+          localStorage.setItem('snowrecon_view_v1','slides');
+          document.addEventListener('DOMContentLoaded',()=>L.Map.addInitHook(function(){
+            if(this.getContainer().id==='snowMap') window.startMap=this;
+          }));
+          document.addEventListener('load', e => {
+            if (e.target.matches?.('#snowMap img.leaflet-tile')) window.firstTile ??= performance.now();
+          }, true);
+        });
+        await page.goto('https://land.test/index.html#'+hash,{waitUntil:'domcontentloaded',timeout:120000});
+        await page.locator('#snowLayers').waitFor();
+        const expected = fallback ? countries : [views.snowrecon.path];
+        assert.deepEqual(requests.slice().sort(),expected.slice().sort());
+        await page.waitForFunction(()=>window.firstTile);
+        const bytes = requests.reduce((n,p)=>n+fs.statSync(path.join(root,p)).size,0);
+        console.log('#'+hash, fallback?'before':'after', '412px',bytes,'listing bytes',
+          Math.round(await page.evaluate(()=>window.firstTile)),'ms to first tile');
+        if (!fallback) {
+          await page.locator('#snowLayers').tap();
+          await page.locator('#snowLayerDone').tap();
+          await page.locator('#snowNotes').fill('startup check');
+          await page.locator('#snowPinBtn').tap();
+          await page.locator('#snowPinBtn[aria-pressed=true]').waitFor();
+          assert.equal(await page.locator('#snowNotes').inputValue(),'startup check');
+          for (const button of ['#triKeep','#triSkip']) {
+            const id = await page.evaluate(()=>window.startMap._snowRow.snowrecon_id);
+            await page.locator(button).tap();
+            await page.waitForFunction(old=>window.startMap._snowRow.snowrecon_id!==old,id);
+          }
+        }
+      } finally { await page.close(); }
+    }
+  }
+}
+
 async function check() {
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
@@ -26,6 +79,7 @@ async function check() {
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
+    await checkStartup(browser,root);
     await page.route('https://land.test/**', route => {
       const file = path.resolve(root, '.' + new URL(route.request().url()).pathname);
       return file.startsWith(root + path.sep) && fs.existsSync(file)

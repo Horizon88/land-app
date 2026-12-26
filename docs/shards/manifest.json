@@ -1101,5 +1101,17 @@
    "bytes": 2563,
    "tier": 2
   }
- ]
+ ],
+ "views": {
+  "snowrecon": {
+   "path": "shards/snowrecon.3b12f79a6d6d16628c0c0710cb6ede830487fe71f9edf5b8e826e984ce7a2dc7.json",
+   "rows": 299,
+   "bytes": 589479,
+   "sources": [
+    "shards/usa.cbf75527c8dff9238258d15e291462b0fa3412f381b0c691d09493b436a6d1bd.json",
+    "shards/japan.c47cd98f63358df91bf0444c39eed3aa54d02107ff606e97cb2ba0364c9829d3.json"
+   ],
+   "sha256": "3b12f79a6d6d16628c0c0710cb6ede830487fe71f9edf5b8e826e984ce7a2dc7"
+  }
+ }
 }
