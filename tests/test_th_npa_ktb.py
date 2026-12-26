@@ -28,9 +28,13 @@ def items():
 class FakeHttp:
     """Answers the KTB province list and searchAll from fixtures; `slices` maps province code -> items."""
 
-    def __init__(self, slices, overall_total, totals=None, overall_items=()):
+    def __init__(self, slices, overall_total, totals=None, overall_items=None, overall_body=None):
         self.slices, self.overall_total, self.requests = slices, overall_total, 0
-        self.overall_items = list(overall_items)    # dataResponse of the unfiltered (no province) search
+        # dataResponse of the unfiltered (no province) search: by default the first sliced asset, as the
+        # site answers a one-row page; overall_body replaces the whole unfiltered response
+        if overall_items is None:
+            overall_items = [i for rows in slices.values() for i in rows][:1]
+        self.overall_items, self.overall_body = list(overall_items), overall_body
         self.totals = totals or {}      # province code -> reported totalRows (default: the slice length)
         self.codes = {}                 # Http's status counters, read by npa.run
 
@@ -41,6 +45,8 @@ class FakeHttp:
         assert url == npa.KTB_API
         code = json_body.get("shrProvince")
         if code is None:
+            if self.overall_body is not None:
+                return json.dumps(self.overall_body, ensure_ascii=False)
             return json.dumps({"paging": {"totalRows": self.overall_total}, "dataResponse": self.overall_items},
                               ensure_ascii=False)
         rows = self.slices.get(code, [])
@@ -254,17 +260,121 @@ class KtbScrapeAndMerge(unittest.TestCase):
             npa.Http = real
 
     def test_unfiltered_id_missing_from_slices_never_removes_held_rows(self):
-        """Totals agree by coincidence, but the unfiltered search names an asset no province slice listed."""
-        valid = [items()[0], items()[1]]
-        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in valid + [items()[2]]]
+        """Totals agree by coincidence, but the unfiltered search names an asset no province slice listed.
+        The missing asset is land and land is returned, so only the guard (not the type filter) keeps it."""
+        land, other_land, condo = items()[0], items()[1], items()[2]
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (land, other_land, condo)]
+        slices = {"81": [land], "10": [condo]}
         listings = copy.deepcopy(held)
-        scraped, health = self.run_ktb(FakeHttp({"81": valid}, overall_total=2, overall_items=[items()[2]]), listings)
+        scraped, health = self.run_ktb(FakeHttp(slices, overall_total=2, overall_items=[other_land]), listings)
         h = health["ktb"]
         self.assertEqual(h["status"], "partial")
         self.assertFalse(h["inventory_complete"])
         self.assertIn("missing from the province slices", h["note"])
+        self.assertIn("land", {r["tp"] for r in scraped["ktb"]})
         self.assertEqual(npa.merge(listings, scraped, health, "2026-12-26"), set())
-        self.assertIn(held[2]["u"], [r["u"] for r in listings])
+        self.assertIn(held[1]["u"], [r["u"] for r in listings])
+        self.assertEqual(health["ktb"]["removed"], 0)
+        # control: the unfiltered search names a sliced asset, so the same held land row is removed
+        listings = copy.deepcopy(held)
+        scraped, health = self.run_ktb(FakeHttp(slices, overall_total=2, overall_items=[land]), listings)
+        self.assertEqual(health["ktb"]["status"], "ok")
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertNotIn(held[1]["u"], [r["u"] for r in listings])
+        self.assertEqual(health["ktb"]["removed"], 1)
+
+    def test_unfiltered_response_without_asset_list_never_removes_held_rows(self):
+        """totalRows=1 with no usable dataResponse cannot cross-check the one province result."""
+        land, other_land = items()[0], items()[1]
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (land, other_land)]
+        bodies = [{"paging": {"totalRows": 1}}]
+        bodies += [{"paging": {"totalRows": 1}, "dataResponse": bad} for bad in (None, [], {}, "x", 0)]
+        for body in bodies:
+            listings = copy.deepcopy(held)
+            scraped, health = self.run_ktb(FakeHttp({"81": [land]}, overall_total=1, overall_body=body), listings)
+            h = health["ktb"]
+            self.assertEqual(h["status"], "partial", body)
+            self.assertFalse(h["inventory_complete"], body)
+            self.assertIn("no asset list", h["note"])
+            self.assertEqual(npa.merge(listings, scraped, health, "2026-12-26"), set())
+            self.assertIn(held[1]["u"], [r["u"] for r in listings], body)
+            self.assertEqual(health["ktb"]["removed"], 0)
+        # an empty inventory needs no list; a valid one-item list is the control that removes the gone row
+        self.assertTrue(npa.scrape_ktb(FakeHttp({}, overall_total=0, overall_body={"paging": {"totalRows": 0}}),
+                                       {})[1]["inventory_complete"])
+        listings = copy.deepcopy(held)
+        scraped, health = self.run_ktb(FakeHttp({"81": [land]}, overall_total=1), listings)
+        self.assertEqual(health["ktb"]["status"], "ok")
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertNotIn(held[1]["u"], [r["u"] for r in listings])
+
+    BAD_POINTS = ((0, 0), (0.0, 0.0), ("0", "0"), (51.5, -0.1), (99.2, 7.7), ("abc", "x"), (True, True))
+
+    def test_invalid_held_point_is_not_a_placement(self):
+        """A held (0, 0) must neither stand in for a missing fresh point nor overwrite a valid one."""
+        land, other_land = items()[0], items()[1]
+        base = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (land, other_land)]
+        gone = dict(base[1], u=npa.KTB_DETAIL.format(999999))
+        unplaced = dict(land, lat=None, lon=None)
+        for la, lo in self.BAD_POINTS:
+            held = [dict(base[0], lat=la, lon=lo), copy.deepcopy(base[1]), copy.deepcopy(gone)]
+            # fresh point missing: the asset is unplaced, so the run may only upsert
+            listings = copy.deepcopy(held)
+            scraped, health = self.run_ktb(FakeHttp({"81": [unplaced, other_land]}, overall_total=2), listings)
+            h = health["ktb"]
+            self.assertEqual(h["no_coord"], 1, (la, lo))
+            self.assertNotEqual(h["status"], "ok", (la, lo))
+            npa.merge(listings, scraped, health, "2026-12-26")
+            self.assertIn(gone["u"], [r["u"] for r in listings], (la, lo))
+            self.assertEqual(health["ktb"].get("removed", 0), 0)
+            # fresh point valid: it wins over the bad held one and replaces it on the merged row
+            listings = copy.deepcopy(held)
+            scraped, health = self.run_ktb(FakeHttp({"81": [land, other_land]}, overall_total=2), listings)
+            self.assertEqual(health["ktb"]["no_coord"], 0)
+            self.assertEqual(health["ktb"]["status"], "ok")
+            fresh = next(r for r in scraped["ktb"] if r["u"] == base[0]["u"])
+            self.assertEqual((fresh["lat"], fresh["lon"]), (7.72962, 99.245956))
+            npa.merge(listings, scraped, health, "2026-12-26")
+            merged = next(r for r in listings if r["u"] == base[0]["u"])
+            self.assertEqual((merged["lat"], merged["lon"]), (7.72962, 99.245956), (la, lo))
+        # fill_coords on its own: a bad held point never overwrites a valid fresh one, a good one is reused
+        rec = npa.parse_ktb_item(land)
+        h = {}
+        npa.fill_coords(None, [rec], {rec["url"]: (0, 0)}, None, h)
+        self.assertEqual(((rec["lat"], rec["lon"]), h["no_coord"]), ((7.72962, 99.245956), 0))
+        rec = npa.parse_ktb_item(unplaced)
+        npa.fill_coords(None, [rec], {rec["url"]: (8.0, 98.3)}, None, h)
+        self.assertEqual(((rec["lat"], rec["lon"]), h["no_coord"]), ((8.0, 98.3), 0))
+
+    def test_malformed_prices_are_rejected(self):
+        for good in (1002000, 1002000.0, 1001999.6, "1002000", "1,002,000", " 1,002,000.00 ", "1002000.0"):
+            self.assertEqual(npa._int_price(good), 1002000, good)
+        for bad in ("10,02,00", "1,0020,00", "1,002,00", ",100", "100,", "1,,002", "1e6", "-5", "+5", "1 002 000",
+                    "1.002.000", "", "ติดต่อธนาคาร", None, True, False, -5, 0, float("nan"), float("inf"), [1]):
+            self.assertEqual(npa._int_price(bad), 0, bad)
+
+    def test_malformed_fresh_price_keeps_the_held_price(self):
+        """priceNumber "10,02,00" once read as ฿100,200: a false 90% cut over the held ฿1,002,000."""
+        land, other_land = items()[0], items()[1]
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (land, other_land)]
+        before_score = sig.score_row(held[0], {}, date(2026, 12, 26))[0]
+        vos = [{"price": 1114000.0, "year": "2025"}, {"price": "10,02,00", "year": "2026"}]
+        for fresh in (dict(land, priceNumber="10,02,00"), dict(land, priceNumber="10,02,00", shrPriceVos=vos)):
+            self.assertEqual(npa.parse_ktb_item(fresh)["price_thb"], 0)
+            listings = copy.deepcopy(held)
+            scraped, health = self.run_ktb(FakeHttp({"81": [fresh, other_land]}, overall_total=2), listings)
+            npa.merge(listings, scraped, health, "2026-12-26")
+            kept = next(r for r in listings if r["u"] == held[0]["u"])     # observed, so preserved
+            self.assertEqual((kept["lp"], kept["baht"]), ("1002000", 1002000))
+            self.assertFalse(kept.get("price_drops"))
+            self.assertFalse(kept.get("total_drop_pct"))
+            score, why = sig.score_row(kept, {}, date(2026, 12, 26))
+            self.assertEqual(score, before_score)
+            self.assertFalse([w for w in why if w[0].startswith("price cut") and "90" in w[0]], why)
+        # a malformed yearly price is left out of the list, so it cannot form a cut either
+        r = npa.parse_ktb_item(dict(land, shrPriceVos=vos))
+        self.assertEqual(r["price_history"], None)
+        self.assertIsNone(r["published_cut_pct"])
 
     def test_ktb_total_is_a_nonnegative_whole_number(self):
         for ok, want in ((0, 0), (5, 5), (5.0, 5), ("7", 7), (" 7 ", 7)):

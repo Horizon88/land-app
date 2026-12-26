@@ -199,11 +199,19 @@ def in_thailand(lat, lon):
     return lat is not None and lon is not None and TH_BOX[0] <= lat <= TH_BOX[1] and TH_BOX[2] <= lon <= TH_BOX[3]
 
 def _coord(x):
+    if isinstance(x, bool):
+        return None
     try:
         v = float(x)
     except (TypeError, ValueError):
         return None
     return v if v else None
+
+def placed_point(lat, lon):
+    """(lat, lon) as floats when the point is inside Thailand, else None: a held (0, 0), a swapped pair or
+    text never counts as placed."""
+    la, lo = _coord(lat), _coord(lon)
+    return (la, lo) if in_thailand(la, lo) else None
 
 BLOCK_MARKERS = ("_Incapsula_Resource", "Incapsula incident", "cf-chl-", "Attention Required! | Cloudflare",
                  "Access Denied")
@@ -396,13 +404,20 @@ def ktb_area_m2(item):
         return round(float(m.group(1)) * 1600 + float(m.group(2)) * 400 + float(m.group(3)) * 4, 1)
     return thai_area_m2(a)
 
+PRICE_TEXT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?")
+
 def _int_price(x):
-    s = str(x or "").replace(",", "").strip()
-    try:
-        v = float(s)
-    except ValueError:
+    """A price in whole baht, or 0 when there is none ("ติดต่อธนาคาร") or it is malformed: commas only in
+    thousands groups ("1,002,000", never "10,02,00"), no signs, exponents, bools or non-finite values."""
+    if isinstance(x, bool) or x is None:
         return 0
-    return int(v) if v > 0 else 0
+    if isinstance(x, (int, float)):
+        v = float(x)
+    elif isinstance(x, str) and PRICE_TEXT.fullmatch(x.strip()):
+        v = float(x.strip().replace(",", ""))
+    else:
+        return 0
+    return int(round(v)) if math.isfinite(v) and v > 0 else 0
 
 def ktb_id(x):
     """collGrpId -> canonical decimal string, or None. Only whole positive numbers are IDs: anything else
@@ -488,7 +503,9 @@ def parse_ktb_page(text):
     total = (data.get("paging") or {}).get("totalRows")
     out["total"] = ktb_total(total)
     out["invalid"] = 0
-    for item in data.get("dataResponse") or []:
+    items = data.get("dataResponse")
+    out["items_ok"] = isinstance(items, list)     # a missing / null / non-list payload lists nothing
+    for item in items if out["items_ok"] else []:
         if isinstance(item, str):
             item = json.loads(item)
         if not isinstance(item, dict) or ktb_id(item.get("collGrpId")) is None:
@@ -607,7 +624,7 @@ def _num(x):
 def update_row(old, new, today):
     """Update a held row in place from a fresh scrape (keeps first_seen, coordinates, owned fields)."""
     before, after = _num(old.get("lp")), _num(new.get("lp"))
-    held_point = old.get("lat") is not None and old.get("lon") is not None
+    held_point = placed_point(old.get("lat"), old.get("lon")) is not None   # a held (0, 0) is replaced
     # BAM publishes the complete price card on every refresh. GHB may only
     # publish an appraisal on the initial detail lookup.
     if new.get("npa_bank") == "BAM":
@@ -654,7 +671,7 @@ def merge(listings, scraped, health, today=None):
         held_idx = [i for i, r in enumerate(listings) if source_of(r) == src]
         h["held"] = len(held_idx)
         status = h.get("status", "failed")
-        placed = [r for r in rows if r.get("lat") is not None and r.get("lon") is not None]
+        placed = [r for r in rows if placed_point(r.get("lat"), r.get("lon"))]
         if status not in ("ok", "partial") or not placed:
             h["status"] = status if status not in ("ok", "partial") else "failed"
             h.setdefault("error", "0 placed rows")
@@ -909,12 +926,15 @@ def fill_coords(http, recs, held, parse_detail, h):
     """Use held points first. A wall aborts the source, a deadline ends all its requests."""
     no_pt = fetched = 0
     for r in recs:
-        pt = held.get(r["url"])
+        pt = placed_point(*(held.get(r["url"]) or (None, None)))
         if pt:
             r["lat"], r["lon"] = pt
             continue
-        if r.get("lat") is not None and r.get("lon") is not None:
+        fresh = placed_point(r.get("lat"), r.get("lon"))
+        if fresh:
+            r["lat"], r["lon"] = fresh
             continue
+        r["lat"] = r["lon"] = None      # an invalid held or fresh point is no placement
         if not parse_detail or h.get("timed_out"):
             no_pt += 1
             continue
@@ -935,8 +955,9 @@ def fill_coords(http, recs, held, parse_detail, h):
             h["detail_errors"] = h.get("detail_errors", 0) + 1
             h.setdefault("note", f"detail failed: {type(e).__name__}")
             d = None
-        if d and d.get("lat") is not None and d.get("lon") is not None:
-            r["lat"], r["lon"] = d["lat"], d["lon"]
+        pt = placed_point(d.get("lat"), d.get("lon")) if d else None
+        if pt:
+            r["lat"], r["lon"] = pt
             for k in ("m2", "price_thb", "rg", "appraised_thb", "normal_thb", "district"):
                 if d.get(k) and not r.get(k):
                     r[k] = d[k]
@@ -971,6 +992,10 @@ def scrape_ktb(http, held, limit=None, houses=False, log=print):
         if h.get("timed_out") or (limit and len(rows) >= limit):
             complete = False
             break
+    if complete and overall["total"] > 0 and (not overall.get("items_ok") or not overall["rows"] and not overall.get("invalid")):
+        # a positive total with no asset list cannot cross-check the slices
+        complete = False
+        h["note"] = f"unfiltered search reports {overall['total']} assets but returned no asset list"
     if overall.get("invalid"):
         complete = False
         h["note"] = f"unfiltered search returned {overall['invalid']} assets without a valid ID"
@@ -991,8 +1016,7 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
     """Scrape the sources inside the time budget. Returns ({source: rows}, health)."""
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
-    held = {r["u"]: (r["lat"], r["lon"]) if r.get("lat") is not None and r.get("lon") is not None else None
-            for r in listings if source_of(r)}
+    held = {r["u"]: placed_point(r.get("lat"), r.get("lon")) for r in listings if source_of(r)}
     start = time.monotonic()
     end = start + budget_min * 60
     scraped, health = {}, {}
@@ -1005,7 +1029,7 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
             recs, h, complete = SCRAPERS[src](http, held, limit=limit, houses=houses, log=log)
             observed = h.pop("_observed", set())
             rows = [x for x in (build_row(src, r, today) for r in recs) if x]
-            h["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in rows)
+            h["kept"] = sum(placed_point(r["lat"], r["lon"]) is not None for r in rows)
             h["status"] = "ok" if complete and limit is None and h["kept"] == len(rows) else "partial"
             if not h["kept"]:
                 h["status"] = "failed"; h["error"] = "0 placed rows"
