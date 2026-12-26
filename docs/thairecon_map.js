@@ -3,7 +3,7 @@
   const route = () => /^#thairecon(?:=([^&?]*))?$/i.exec(location.hash);
   const direct = !!route();
   window.ThaiRecon = { direct };
-  const groups = { lead: 'Leads', millionaires_mile: "Millionaire’s Mile", outreach: 'Other outreach' };
+  const groups = { featured: 'Featured', millionaires_mile: "Millionaire’s Mile", other: 'Other plots' };
   const precision = {
     dol_landsmaps_parcel: 'DOL LandsMaps parcel location',
     listing_pin: 'Listing pin · parcel unconfirmed',
@@ -15,10 +15,12 @@
     estate_approx: 'Approximate · estate-level pin'
   };
   const verdict = {
+    cliff_edge: 'Direct cliff-edge / waterfront',
     road_setback: 'Road setback · NOT direct beachfront',
     road_or_buffer_setback: 'Road or buffer setback',
     unverified: 'Waterfront unverified'
   };
+  const verdictLabel = key => Object.hasOwn(verdict, key) ? verdict[key] : verdict.unverified;
   const root = document.createElement('dialog');
   root.id = 'thaiRecon';
   root.setAttribute('aria-label', 'Thai Recon');
@@ -79,10 +81,10 @@
     card.replaceChildren(
       element('small', [p.code, p.kind, groups[p.group]].join(' · ')),
       element('h2', p.title), element('div', [p.area, p.region].filter(Boolean).join(', ')),
-      element('strong', verdict[p.waterfront_verdict], p.waterfront_verdict),
+      element('strong', verdictLabel(p.waterfront_verdict), p.waterfront_verdict),
       element('p', p.waterfront_status), facts
     );
-    for (const note of [p.area_note, p.competing_price_note]) if (note) card.append(element('p', note));
+    for (const note of [p.price_note, p.area_note, p.competing_price_note]) if (note) card.append(element('p', note));
     if (p.competing_price_url) card.append(link('Competing listing', p.competing_price_url));
     card.append(element('p', precision[p.coord_precision] || p.coord_precision, 'tr-pin-note'));
     if (p.boundary_note) card.append(element('p', p.boundary_note));
@@ -135,8 +137,12 @@
     if (outline) map.flyToBounds(outline.getBounds(), options);
     else map.flyTo(marker.getLatLng(), 17, options);
     const label = element('div', p.code);
-    label.append(element('div', verdict[p.waterfront_verdict], p.waterfront_verdict));
-    marker.bindTooltip(label, {permanent:true, direction:'top', offset:[0,-14], className:'tr-label'});
+    label.append(element('div', verdictLabel(p.waterfront_verdict), p.waterfront_verdict));
+    const compact = map.getSize().y < 370;
+    marker.bindTooltip(label, {
+      permanent:true, direction:compact ? 'bottom' : 'top',
+      offset:[0, compact ? 14 : -14], className:'tr-label'
+    });
   }
 
   function step(delta) {
@@ -147,23 +153,32 @@
     map = L.map($('#trMap'), {maxZoom:21, keyboard:false});
     const base = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     const tiles = '/MapServer/tile/{z}/{y}/{x}';
-    const satellite = L.tileLayer(base + 'World_Imagery' + tiles, {
+    const imagery = () => L.tileLayer(base + 'World_Imagery' + tiles, {
       attribution:'Esri World Imagery', maxNativeZoom:19, maxZoom:21
-    }).addTo(map);
+    });
+    const satellite = imagery().addTo(map);
+    const hybridImage = imagery();
+    const labels = L.tileLayer(base + 'Reference/World_Boundaries_and_Places' + tiles, {
+      attribution:'Esri Reference', maxNativeZoom:16, maxZoom:21, zIndex:2
+    });
+    const hybrid = L.layerGroup([hybridImage, labels]);
     const roads = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxNativeZoom:19, maxZoom:21
     });
-    L.control.layers({Satellite:satellite, Roads:roads}, {}, {collapsed:false}).addTo(map);
+    L.control.layers({Satellite:satellite, Hybrid:hybrid, Roads:roads}, {}, {collapsed:false, autoZIndex:false}).addTo(map);
     L.control.scale({imperial:false}).addTo(map);
     let fallbackUsed = false;
-    for (const layer of [satellite, roads]) {
+    for (const [layer, active, fallback] of [
+      [satellite, satellite, roads], [roads, roads, satellite],
+      [hybridImage, hybrid, roads], [labels, hybrid, satellite]
+    ]) {
       let errors = 0;
       layer.on('tileload', () => errors = 0);
       layer.on('tileerror', () => {
-        if (++errors === 4 && !fallbackUsed && map.hasLayer(layer)) {
+        if (++errors === 4 && !fallbackUsed && map.hasLayer(active)) {
           fallbackUsed = true;
-          map.removeLayer(layer);
-          (layer === roads ? satellite : roads).addTo(map);
+          map.removeLayer(active);
+          fallback.addTo(map);
         }
       });
     }
