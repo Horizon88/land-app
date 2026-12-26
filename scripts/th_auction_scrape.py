@@ -41,11 +41,14 @@ Merge (by URL https://www.krungsriproperty.com/detail?code=<code>), per province
   * a province whose distinct codes add up to its total and whose rows all have a point is
     "complete": held rows of that province and of the scraped kinds that it no longer lists are removed;
   * anything else (budget, --limit, pagination gap, unplaced rows, a failed or point-less detail page,
-    a candidate dropped for a missing size / price, a card or detail page of another province, a card
-    whose anchor id disagrees with its visible code) only adds and updates; a province whose pages
-    hold no card of that province with a consistent id is not merged at all.
-Every published row (new or held) goes through sanitize_row(): staff names, phones, emails, LINE ids,
-deed / chanote and house numbers are scrubbed from every free-text field, image URLs lose their query.
+    a detail page whose own code is not the one requested, a card without a type or price, a candidate
+    dropped for a missing size, a card or detail page of another province, a held row of the same URL
+    in another province, a card whose anchor id disagrees with its visible code or repeats another's)
+    only adds and updates; a province whose pages hold no card of that province with a consistent id
+    is not merged at all. A held row is never moved to another province.
+Every published row (new or held) goes through sanitize_row(): staff / contact / owner names (titled or
+not), phones in every format, emails, LINE ids, deed / chanote and house numbers are scrubbed from every
+free-text field, image URLs lose their query.
 Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
 marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1.
@@ -126,18 +129,46 @@ LAND_UNITS = re.compile(r"ไร่|งาน|ตร\.?\s*ว|ตารางว
 # ---------------------------------------------------------------- privacy
 # Published rows never carry staff names, phone numbers, emails, LINE ids, deed / chanote numbers,
 # house numbers or image URL query strings, whatever field the site puts them in.
-PII_RX = [re.compile(rx, re.I) for rx in (
-    r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+",                                                   # email
-    r"(?<!\d)(?:\+?66|0)[\s-]?\d{1,2}[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)",                   # phone
-    r"(?:เลขที่\s*)?(?:โฉนด(?:ที่ดิน)?|น\.?\s*ส\.?\s*[34]\s*ก?\.?|ส\.\s*ป\.\s*ก\.?|\bchanote|"
-    r"\btitle\s*deed|\bdeed)\s*(?:เลขที่|no\.?|number|#|:)?\s*[\d/,.\- ]*",                # deed / chanote
-    r"เลขที่\s*\d[\d/\-]*", r"(?<![\d.])\d+/\d+(?![\d.])",                               # house number
-    r"(?:คุณ(?!ภาพ|ค่า|สมบัติ)|นางสาว|นาง(?!ฟ้า)|นาย(?!หน้า|ทุน|จ้าง)|น\.ส\.(?!\s*[34]))\s*"
-    r"[^\s,;:()]+(?:\s+[^\s,;:()\d]+)?",                                                 # Thai staff name
-    r"\b(?:Mr|Mrs|Ms|Miss|Khun)\.?\s+[A-Za-z]+(?:\s+[A-Za-z]+)?",                         # English staff name
-    r"\bline\s*(?:id)?\s*:?\s*@?[\w.-]+|ไลน์\s*:?\s*@?[\w.-]*",                           # LINE id
-    r"(?:สนใจ)?ติดต่อ(?:สอบถาม|เจ้าหน้าที่)?|เจ้าหน้าที่(?:ขาย)?|โทร(?!ทัศน์)\.?|\btel\b\.?|\bcontact\b",
+# Phone numbers in every Thai format: 0xx-xxx-xxxx (mobile, 10 digits), 0x-xxx-xxxx (landline, 9),
+# "(081) 234-5678", "(02) 555-0100", "+66 81 234 5678", "+66 (0) 2 555 0100", separators " ", ".", "-",
+# an optional extension ("ต่อ 12", "ext. 12"). Up to two words before it (the contact's name, untitled or
+# not) and a "โทร" / "tel" label go with it: a public field never names whom to call.
+_S = r"[\s.\-]{0,3}"
+_TAIL = rf"(?:[689](?:{_S}\d){{8}}|[2-7](?:{_S}\d){{7}})"
+PHONE = (rf"(?<!\d)(?:\+{_S}66{_S}(?:\(\s*0\s*\){_S})?{_TAIL}|(?<![\w+])66{_S}{_TAIL}|0{_TAIL}"
+         rf"|\(\s*0[689]\d\s*\)(?:{_S}\d){{7}}|\(\s*0[689]\s*\)(?:{_S}\d){{8}}|\(\s*0[2-7]\s*\)(?:{_S}\d){{7}})"
+         rf"(?:\s*(?:ต่อ|ext\.?|x)\s*\d{{1,5}})?(?!\d)")
+_WORD = r"[^\s\d,;:()\[\]]+"
+# a word before a phone is taken for the contact's name unless it is listing / place text
+_PLACE = (r"(?:หาด|เกาะ|อ่าว|ทะเล|ท่า|ถนน|ถ\.|ซอย|ซ\.|ตำบล|ต\.|อำเภอ|อ\.|จังหวัด|จ\.|หมู่|ม\.|ที่ดิน|บ้าน|คอนโด|"
+          r"ห้อง|อาคาร|โครงการ|หมู่บ้าน|ตลาด|โรง|วัด|ศูนย์|สถานี|สนามบิน|ห้าง|มหาวิทยาลัย|สำนักงาน|ธนาคาร|ใกล้|ติด|"
+          r"วิว|ขาย|ราคา|ไร่|งาน|ตร\.|beach|sea|bay|island|road|soi|near|land|house|villa|condo|for\b|sale\b)")
+_NAME_WORD = rf"(?<![^\s,;:()\[\]])(?!{_PLACE}){_WORD}"     # whole words only (Thai has no \b)
+_PHONE_LABEL = r"(?:โทร(?!ทัศน์)(?:ศัพท์)?|มือถือ|เบอร์(?:โทร)?|\btel|\bphone|\bmobile|\bcall)\.?\s*[:：]?\s*"
+# deed / title numbers: "โฉนดเลขที่ 4567", "โฉนดที่ดินเลขที่ : 4567", "เลขโฉนด: 4567", "deed no.: 4567",
+# "chanote: 12:34", "น.ส.3 ก. 8812", "ส.ป.ก. 4-01 1234", "หน้าสำรวจ 55", "ระวาง 4931 II"
+_DEED_KW = (r"(?:เลข\s*(?:ที่\s*)?)?(?:โฉนด(?:ที่ดิน)?|น\.?\s*ส\.?\s*[34]\s*(?:ก|ข)?\.?|ส\.\s*ป\.\s*ก\.?|"
+            r"ส\.\s*ค\.\s*1|หน้าสำรวจ|ระวาง|เลขที่ดิน|\bchanote|\bchanod|\btitle\s*deed|\bland\s*title|\bdeed)")
+_DEED_LABEL = r"(?:\s*(?:เลขที่|เลข|ที่|no\.?|number|nr\.?|#|[:：=]))*"
+_DEED_NUM = r"(?:\s*\d(?:[\d/,.:：\-–\s]*\d)?(?:\s*[IVX]+\b)?)?"
+# words that introduce a contact / owner / officer: the (untitled) name after them goes too
+_NAME_KW = (r"(?:สนใจ)?(?:ผู้)?ติดต่อ(?:สอบถาม|เจ้าหน้าที่)?|สอบถาม(?:เพิ่มเติม)?|เจ้าหน้าที่(?:ขาย|ดูแล)?|"
+            r"ผู้ดูแล(?:ทรัพย์)?|ผู้ประสานงาน|ผู้รับผิดชอบ|ผู้ขาย|ผู้แทน|ตัวแทน|นายหน้า|เจ้าของ(?:ทรัพย์|กรรมสิทธิ์)?|"
+            r"ชื่อ(?:ผู้ติดต่อ)?(?=\s*[:：])|\bcontact(?:\s*person)?|\bowner|\bagent|\bsales(?:\s*officer)?|\bofficer")
+PII_RX = [(re.compile(rx, re.I), repl) for rx, repl in (
+    (r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", " "),                                                # email
+    (rf"(?:{_NAME_WORD}\s+){{0,2}}(?:{_PHONE_LABEL})?{PHONE}", " "),                       # phone (+ name)
+    (rf"{_DEED_KW}{_DEED_LABEL}{_DEED_NUM}", " "),                                         # deed / chanote
+    (r"เลขที่\s*[:：]?\s*\d[\d/\-]*", " "), (r"(?<![\d.])\d+/\d+(?![\d.])", " "),          # house number
+    (r"(?:คุณ(?!ภาพ|ค่า|สมบัติ)|นางสาว|นาง(?!ฟ้า)|นาย(?!หน้า|ทุน|จ้าง)|น\.ส\.(?!\s*[34])|ดร\.|ว่าที่\s*ร\.?\s*ต\.?)\s*"
+     r"[^\s,;:()]+(?:\s+[^\s,;:()\d]+)?", " "),                                             # Thai titled name
+    (r"\b(?:Mr|Mrs|Ms|Miss|Khun|Dr)\.?\s+[A-Za-z]+(?:\s+[A-Za-z]+)?", " "),                 # English titled name
+    (r"\bline\s*(?:id)?\s*:?\s*@?[\w.-]+|ไลน์\s*:?\s*@?[\w.-]*", " "),                      # LINE id
+    (rf"(?:{_NAME_KW})\s*[:：\-]?\s*(?:(?!{_PLACE}|{_NAME_KW}){_WORD}(?:\s+(?!{_NAME_KW}){_NAME_WORD})?)?",
+     " "),                                                                                  # untitled name
+    (rf"{_PHONE_LABEL}|\bline\b", " "),                                                    # bare labels
 )]
+THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
 # structured fields: identifiers, codes and URLs that are checked on their own, not as free text
 NOT_TEXT = {"u", "img", "imgs", "lp", "rb", "cur", "first_seen", "npa_code", "source_platform", "cf", "tp",
             "distress_type", "npa_bank", "t", "foreign_note", "distress_breakdown"}
@@ -147,8 +178,9 @@ def scrub_text(s):
     """Free text with any personal / deed detail removed (whitespace and stray separators tidied)."""
     if not isinstance(s, str) or not s:
         return s
-    for rx in PII_RX:
-        s = rx.sub(" ", s)
+    s = s.translate(THAI_DIGITS)          # ๐๘๑... is a phone number too
+    for rx, repl in PII_RX:
+        s = rx.sub(repl, s)
     s = re.sub(r"\s+", " ", s)
     return re.sub(r"^[\s,;:/\-]+|[\s,;:/\-]+$", "", s)
 
@@ -227,15 +259,18 @@ def parse_list(text):
     rows, seen, bad = [], set(), []
     starts = [(m.start(), m.group(1)) for m in re.finditer(r"<a id=\S+?_card_([A-Z0-9]+) onclick=\"_open\('\1'\);\"", text)]
     for n, (at, code) in enumerate(starts):
-        if code in seen:
-            continue
-        seen.add(code)
         end = starts[n + 1][0] if n + 1 < len(starts) else len(text)
         block = text[at:end]
+        # every card's visible code is checked before duplicates are skipped: a second card whose
+        # (truncated) anchor collides with a code already seen is another listing, not a repeat
         shown = re.search(r'result-card-code-value"[^>]*>\s*([^<]*?)\s*<', block)
         if not shown or npa.clean_text(shown.group(1)) != code:
             bad.append(code)      # anchor / onclick id disagrees with the visible code: not this listing
             continue
+        if code in seen:
+            bad.append(code)      # the same code twice on one page: the page is not a clean inventory
+            continue
+        seen.add(code)
         kind = _span(block, code, "type")
         tp, sub = type_of(kind)
         normal = npa.parse_price(_span(block, code, "originalPrice"))
@@ -275,6 +310,10 @@ def parse_detail(text):
         return None
     text = htmlmod.unescape(text)      # the site entity-encodes its Thai text
     d = {}
+    # the page's own property code (รหัสทรัพย์): the caller checks it is the listing it asked for
+    m = re.search(r'<span id="[^"]*_code"[^>]*>\s*([^<]*?)\s*</span>', text)
+    if m and npa.clean_text(m.group(1)):
+        d["code"] = npa.clean_text(m.group(1))
     m = re.search(r"google\.com/maps\?q=\$\{\s*(-?[\d.]+)\s*\},\s*\$\{\s*(-?[\d.]+)\s*\}", text) or \
         re.search(r"google\.com/maps\?q=(-?[\d.]+),\s*(-?[\d.]+)", text)
     if m:
@@ -428,6 +467,12 @@ def merge(listings, scraped, health, today=None):
                 ph["status"] = "too few"
                 ph["error"] = f"kept {len(placed)} rows vs {len(held_here)} held (< 50%): not merged"
                 failed.add(src); continue
+            # a row whose URL is held (or already merged) in another province is not moved there
+            conflicts = [r for r in placed if by_url.get(r["u"]) is not None
+                         and listings[by_url[r["u"]]].get("rg") != prov]
+            if conflicts:
+                ph["province_conflict"] = len(conflicts)
+                placed = [r for r in placed if r not in conflicts]
             if len(placed) != len(mine):
                 ph["status"] = status = "partial"
             seen = set(ph.get("preserve", []))
@@ -466,11 +511,22 @@ def wanted(rec, townhouses):
         return False
     return townhouses or rec.get("sub") != "townhouse"
 
-def keepable(rec, townhouses):
-    if not wanted(rec, townhouses) or not rec.get("price_thb"):
-        return False
+def too_small(rec):
+    """A known size under the floor for its type: a real, unwanted listing (not a parse failure)."""
     m2 = rec.get("m2") or 0
-    return not m2 or not ((rec["tp"] == "land" and m2 < 200) or (rec["tp"] == "apartment" and m2 < 18))
+    return bool(m2) and ((rec.get("tp") == "land" and m2 < 200) or (rec.get("tp") == "apartment" and m2 < 18))
+
+def card_verdict(rec, townhouses):
+    """"keep", "unwanted" (a type or size we never publish) or "unreadable" (the card could not be
+    read: no type, or a wanted listing without a price). Unreadable cards are dropped candidates:
+    they keep the province from being complete, so they never authorize deleting a held row."""
+    if not (rec.get("kind") or "").strip():
+        return "unreadable"
+    if not wanted(rec, townhouses):
+        return "unwanted"
+    if not rec.get("price_thb") or rec["price_thb"] <= 0:
+        return "unreadable"
+    return "unwanted" if too_small(rec) else "keep"
 
 def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=print):
     """Page one province; place new rows from their detail pages. Returns (recs, health)."""
@@ -501,8 +557,11 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
                     h["province_mismatch"] = h.get("province_mismatch", 0) + 1
                     continue
                 observed.add(r["url"])
-                if keepable(r, townhouses):
+                verdict = card_verdict(r, townhouses)
+                if verdict == "keep":
                     recs.append(r)
+                elif verdict == "unreadable":
+                    h["unreadable_cards"] = h.get("unreadable_cards", 0) + 1
             expected = min(PAGE_SIZE, total - (page - 1) * PAGE_SIZE)
             if len(observed) - before != expected:
                 h["note"] = f"saw {len(observed)} of {total} distinct codes through page {page}"; break
@@ -514,10 +573,13 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
     except npa.OutOfTime:
         h["timed_out"] = True
         h["note"] = "time budget reached while paging"
+    if h.get("unreadable_cards"):
+        complete = False
+        h.setdefault("note", f"{h['unreadable_cards']} cards without a type or price")
     if h.get("province_mismatch") or h.get("bad_ids"):
         complete = False
         h.setdefault("note", f"{h.get('province_mismatch', 0)} cards of another province, "
-                             f"{len(h.get('bad_ids', []))} inconsistent ids")
+                             f"{len(h.get('bad_ids', []))} inconsistent or duplicate ids")
         if not observed:
             raise ValueError(f"no card on the {prov} pages is a {prov} listing with a consistent id")
     if limit:
@@ -532,11 +594,19 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
 DETAIL_KEYS = ("district", "tambon", "nearby", "appraised_thb", "floor_m2")
 
 def fill_details(http, recs, held, h):
-    """Place each row: a held point first, else its detail page. A wall aborts the province,
-    the deadline ends the detail requests (the province is then partial)."""
+    """Place each row: a held point first (only when the held row is of the same province), else its
+    detail page (only when the page is that listing's own). A wall aborts the province, the deadline
+    ends the detail requests (the province is then partial). held: {url: ((lat, lon) | None, rg)}."""
     no_pt = fetched = 0
     for r in recs:
-        pt = held.get(r["url"])
+        pt, held_rg = held.get(r["url"]) or (None, None)
+        if held_rg and held_rg != r.get("rg"):
+            # the held row of this URL is in another province: neither its point nor this card is
+            # trusted until the two agree (the held row stays as it is)
+            h["held_province_conflict"] = h.get("held_province_conflict", 0) + 1
+            r["_failed"] = f"held row is in {held_rg}"
+            no_pt += 1
+            continue
         if pt:
             r["lat"], r["lon"] = pt
             continue
@@ -548,7 +618,6 @@ def fill_details(http, recs, held, h):
             d = parse_detail(http.fetch(r["url"]))
             if d is None:
                 raise npa.Blocked("wall on detail page")
-            fetched += 1
         except npa.Blocked:
             raise
         except npa.OutOfTime:
@@ -561,6 +630,14 @@ def fill_details(http, recs, held, h):
             h["detail_errors"] = h.get("detail_errors", 0) + 1
             h.setdefault("note", f"detail failed: {type(e).__name__}")
             d = None
+        if d is not None and d.get("code") != r.get("code"):
+            # not the page that was asked for (or a page without its code): none of it is used
+            h["identity_mismatch"] = h.get("identity_mismatch", 0) + 1
+            r["_failed"] = f"detail page is for {d.get('code') or 'no code'}"
+            no_pt += 1
+            continue
+        if d is not None:
+            fetched += 1
         if d and d.get("rg") and d["rg"] != r.get("rg"):
             h["province_mismatch"] = h.get("province_mismatch", 0) + 1
             r["_failed"] = f"detail page is in {d['rg']}"
@@ -584,7 +661,8 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
     held_rows = {r["u"]: r for r in listings if source_of(r)}
-    held = {u: (r["lat"], r["lon"]) if r.get("lat") is not None and r.get("lon") is not None else None
+    held = {u: ((r["lat"], r["lon"]) if r.get("lat") is not None and r.get("lon") is not None else None,
+                r.get("rg"))
             for u, r in held_rows.items()}
     http = npa.Http(time.monotonic() + budget_min * 60)
     t0 = time.monotonic()
@@ -598,20 +676,23 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
             observed = ph.pop("_observed", set())
             for r in recs:     # a held row's detail fields (its detail page is not re-read)
                 ex = held_rows.get(r["url"]) or {}
+                if ex.get("rg") != r.get("rg"):
+                    continue
                 for k in ("tambon", "nearby", "appraised_thb"):
                     if k in ex and k not in r:
                         r[k] = ex[k]
-            built, dropped = [], 0
+            built, dropped = [], ph.get("unreadable_cards", 0)
             for r in recs:
                 x = build_row(r, today)
                 if x:
                     built.append(x)
-                elif r.get("_failed") or not r.get("m2") or not r.get("price_thb"):
+                elif r.get("_failed") or not too_small(r):
                     dropped += 1    # unknown, not unwanted: its detail failed or its size / price is missing
             ph["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in built)
             ph["dropped"] = dropped
             failures = (ph.get("no_coord", 0) + ph.get("detail_errors", 0) + dropped
                         + ph.get("province_mismatch", 0) + len(ph.get("bad_ids", []))
+                        + ph.get("identity_mismatch", 0) + ph.get("held_province_conflict", 0)
                         + sum(1 for r in recs if r.get("_failed")))
             complete = (ph.get("inventory_complete") and limit is None and ph["kept"] == len(built)
                         and not failures)
