@@ -449,8 +449,73 @@ def check_doyu(data_dir):
     require(sorted(codes) == sorted(ZONES), path)
 
 
+def check_belt():
+    import hashlib
+    product = "data/snowrecon_resort_belt.json"
+    data = payload(product, json.loads((DOCS.parent / product).read_bytes()))
+    require(set(data) == {"anchors", "excluded", "funnel", "plots"}, product)
+    # Pin the two public N03 name lists, never accept arbitrary location strings.
+    names = json.dumps([sorted(data["funnel"]), data["excluded"]]).encode()
+    require(hashlib.sha256(names).hexdigest() ==
+            "15ea6e6f2907df5cc7f575add1bb87bfd75bdbd1cbd469ffa8d5e53b949d1f4a", "belt towns")
+    require(data["anchors"] == dict(niseko=14756845, rusutsu=1081650975, furano=598421263,
+                                    kiroro=1081650641, yotei=204683948), "belt anchors")
+    for counts in data["funnel"].values():
+        require(set(counts) == set("searched pods snow road fude clear published".split())
+                and all(type(v) is int and v >= 0 for v in counts.values()), "belt counts")
+    folder = DOCS / "snowrecon_belt"
+    require({f.name for f in folder.iterdir()} == {pid+".json" for pid in data["plots"]}, "belt shards")
+    for pid, p in data["plots"].items():
+        require(re.fullmatch(r"RB-\d{3}", pid) and set(p) == set((
+            "run drop base_m top_m town region mesh_code plot_mesh_cm mesh_cm_star mesh_se_cm marker "
+            "road area_m2 base_clear resort resort_km view_targets view_clear_m terrain lift routes overlay_sha256"
+        ).split()), "belt fields")
+        require(p["marker"] is True and p["base_clear"] is True and p["town"] in data["funnel"]
+                and p["region"] in ("Shiribeshi", "Kamikawa") and re.fullmatch(r"\d{8}", p["mesh_code"])
+                and coordinates(p["run"], 1) and p["resort"] in data["anchors"].keys() - {"yotei"}
+                and set(p["view_clear_m"]) <= {p["resort"], "yotei"}
+                and (p["view_targets"] is None or isinstance(p["view_targets"], list))
+                and set(p["view_targets"] or []) <= p["view_clear_m"].keys(), pid)
+        def numeric(values):
+            return all(type(v) in (int, float) and math.isfinite(v) for v in values)
+        require(numeric(p[k] for k in "drop base_m top_m plot_mesh_cm mesh_cm_star mesh_se_cm area_m2 resort_km".split())
+                and numeric(v for v in p["view_clear_m"].values() if v is not None), pid)
+        for k, keys in [("terrain", "pct_15_25 pct_25_35 pct_35p steep_max_run_m steep_sustained return_15_25_m "
+                         "relief_m dem base_m top_m base_pt has_lines has_tbar"),
+                        ("lift", "tbar_ok tbar_model tbar_agree dem tbar_reason tbar_len_m tbar_gain_m "
+                         "tbar_avg_deg tbar_max_deg tbar_cross_deg tbar_access_m")]:
+            require(set(p[k]) == set(keys.split()), pid)
+            for field, value in p[k].items():
+                if field == "dem":
+                    require(value in (None, "DEM10B", "DEM5A", "DEM5A+DEM10B"), pid)
+                elif field == "base_pt":
+                    require(coordinates(value, 0), pid)
+                else:
+                    require(value is None or type(value) is bool or numeric([value]), pid)
+        raw = (folder / (pid+".json")).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == p["overlay_sha256"], pid)
+        shard = json.loads(raw)
+        require(set(shard) == {"lines", "tbar", "paths"} and set(shard["lines"]) <= {"return", "steep"}
+                and set(shard["paths"]) <= {"cat", "tracked"}, pid)
+        for geom in shard["lines"].values():
+            require(set(geom) == {"type", "coordinates"} and
+                    coordinates(geom["coordinates"], {"Polygon": 2, "MultiPolygon": 3}[geom["type"]]), pid)
+        line = shard["tbar"]
+        if line is not None:
+            require(set(line) == {"type", "coordinates"} and line["type"] == "LineString"
+                    and len(line["coordinates"]) == 2 and all(len(pt) == 3 and numeric(pt)
+                    for pt in line["coordinates"]), pid)
+        require(set(p["routes"]) == {"cat", "tracked"}, pid)
+        routes = dict(p["routes"], road=p["road"])
+        for key, path in shard["paths"].items():
+            routes[key] = dict(routes[key], path=path)
+        check_routes({pid: routes}, {pid})
+    return data
+
+
 def main():
     check_doyu(DOCS.parent / "data")
+    check_belt()
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
                   for name in ("forest", "resorts")))
     check_snowline()

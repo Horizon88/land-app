@@ -434,6 +434,41 @@ def screen_cards(inputs):
     return cards
 
 
+def belt_cards(data):
+    for pid, p in data.get("plots", {}).items():
+        if p["base_clear"] is not True or p["marker"] is not True or not 0 <= p["resort_km"] <= 25:
+            raise ValueError("invalid resort-belt marker")
+        lon, lat = p["run"][0]
+        url = maps_url(lat, lon, pid)
+        road = p["road"]
+        # Clearance is for a diagnostic corridor only. No verified parcel gate.
+        yield dict(snowrecon_id=pid, cf="Japan", rg="Hokkaido", rb=SRC, deck="resort-belt",
+                   name=pid, a=p["town"] + " · " + pid, tp="land", code=plot_code(url, "Japan"),
+                   u=url, lat=lat, lon=lon, desc="Terrain pod, not a parcel. Parcel outline pending.",
+                   osm_road_m=road["distance_m"], osm_road_class=road["road_class"], road_basis=road["basis"],
+                   resort=p["resort"], resort_km=p["resort_km"], view_targets=p["view_targets"],
+                   view_clear_m=p["view_clear_m"],
+                   jp_bonus=dict(base_clear=None, skithru=None,
+                                 resort_view=None if p["view_targets"] is None else bool(p["view_targets"])),
+                   pod={k: p[k] for k in ("base_m", "top_m", "drop", "region", "plot_mesh_cm",
+                                          "mesh_cm_star", "mesh_se_cm", "terrain", "routes", "lift")})
+
+
+def load_belt(previous):
+    path = Path(ROOT) / "data/snowrecon_resort_belt.json"
+    known = {r["snowrecon_id"] for r in previous if r.get("deck") == "resort-belt"}
+    if not path.exists() and not known:
+        return {}
+    if __package__:
+        from .check_snowrecon_privacy import check_belt
+    else:
+        from check_snowrecon_privacy import check_belt
+    data = check_belt()
+    if not known <= data["plots"].keys():
+        raise ValueError("resort belt refresh dropped a published ID")
+    return data
+
+
 def load_inputs(previous):
     published = [r for r in previous if r.get("deck") in
                  ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu")]
@@ -442,6 +477,7 @@ def load_inputs(previous):
     images = {str(f.relative_to(docs)) for f in (docs / "img/snowrecon").glob("*.jpg") if f.is_file()}
     return dict(snapshot=json.loads(Path(SNAPSHOT).read_bytes()), context=optional(CONTEXT_PATH, {}),
                 forest=forest, resorts=resorts, images=images, screen=load_screen(),
+                belt=load_belt(previous),
                 routes=optional(docs / "snowrecon_routes.json", {}),
                 decks=load_decks({r["snowrecon_id"] for r in published}),
                 published=published, previous=previous)
@@ -485,6 +521,12 @@ def build_rows(inputs):
     # forest or sight-line result never invalidates daily ranks and history.
     source_keys = {r["snowrecon_id"]: set(r) for r in rows}
     add_japan_evidence(rows, inputs)
+    for card in belt_cards(inputs.get("belt", {})):
+        pid = card["snowrecon_id"]
+        if pid in source_keys:
+            raise ValueError("duplicate resort belt ID")
+        rows.append(card)
+        source_keys[pid] = set(card)
     add_road_evidence(rows, inputs["context"], inputs["routes"])
     previous = {r.get("snowrecon_id"): r for r in inputs["previous"]}
     result = []

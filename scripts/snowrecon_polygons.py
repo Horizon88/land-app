@@ -280,6 +280,7 @@ def listings():
             raise ValueError("incomplete SnowRecon shard manifest")
         rows = store.read_parts(manifest, want={"Japan", "USA"})
     result = {r["snowrecon_id"]: r for r in rows
+              if r.get("deck") != "resort-belt"  # Terrain markers have no parcel geometry.
               if str(r.get("rb", "")).startswith("src:snowrecon") and r.get("snowrecon_id")}
     if not result:
         raise ValueError("no published SnowRecon listings")

@@ -815,7 +815,7 @@
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
     const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
-    if (currentPlot || current?.startsWith('MT-U') || japan) {
+    if (row.deck !== 'resort-belt' && (currentPlot || current?.startsWith('MT-U') || japan)) {
       fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
@@ -933,9 +933,17 @@
     }
     return overlays.get(url);
   }
-  const terrainFor = id => overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
+  // Marker overlays are scoped to the run corridor, outside the parcel inventory.
+  const beltOverlay = id => overlay('snowrecon_belt/' + encodeURIComponent(id) + '.json');
+  const terrainFor = id => id.startsWith('RB-') ? beltOverlay(id).then(data => ({
+    features:Object.entries(data.lines).map(([kind,geometry])=>({
+      type:'Feature', properties:{id,class:kind}, geometry
+    }))
+  })) : overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
   const terrainState = {flag:'has_lines', load:terrainFor};
-  const tbarState = {flag:'has_tbar', load:id => overlay('snowrecon_tbar/' + encodeURIComponent(id) + '.geojson')};
+  const tbarState = {flag:'has_tbar', load:id => id.startsWith('RB-')
+    ? beltOverlay(id).then(data=>({properties:{id,kind:'tbar'},geometry:data.tbar}))
+    : overlay('snowrecon_tbar/' + encodeURIComponent(id) + '.geojson')};
 
   function drawTbar(target, data) {
     const ends = data.geometry.coordinates.map(([lon,lat]) => L.latLng(lat,lon));
@@ -1143,7 +1151,7 @@
           line = null;
           let paths;
           try {
-            paths = await overlay('snowrecon_routes/' + encodeURIComponent(id) + '.json');
+            paths = id.startsWith('RB-') ? (await beltOverlay(id)).paths : await overlay('snowrecon_routes/' + encodeURIComponent(id) + '.json');
           } catch (error) {
             console.warn('SnowRecon', error);
           }

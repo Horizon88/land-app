@@ -51,9 +51,14 @@ def anchor(elements, kind, ref):
     return result
 
 
-def anchors():
+def kiroro(matches):
+    """Only the unique, pinned winter_sports way from the Hokkaido extract."""
+    return ("way", 1081650641) if set(matches) == {("way", 1081650641)} else None
+
+
+def anchors(extra=None):
     out, sources = {}, {}
-    for name, (kind, ref) in ANCHORS.items():
+    for name, (kind, ref) in {**ANCHORS, **(extra or {})}.items():
         path = CACHE / f"{ref}.json"
         if not path.exists():
             suffix = "" if kind == "node" else "/full"
