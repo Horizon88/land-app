@@ -17,29 +17,12 @@ on:
       - 'tests/test_mobile_decisions.js'
       - 'tests/test_snowrecon_*'
       - 'tests/test_shard_ui.js'
+      - 'tests/test_shards.py'
       - 'requirements.txt'
       - '.github/workflows/snowrecon-checks.yml'
       - '.github/workflows/daily-refresh.yml'
   push:
     branches: [main]
-    paths:
-      - 'scripts/snowrecon_*'
-      - 'scripts/check_snowrecon_*'
-      - 'scripts/shards.py'
-      - 'docs/shards/**'
-      - 'docs/snowrecon*/**'
-      - 'docs/snowrecon_*'
-      - 'data/snowrecon_*'
-      - 'docs/index.html'
-      - 'docs/family/index.html'
-      - 'docs/decision_buttons.js'
-      - 'scripts/check_mobile_decisions.cjs'
-      - 'tests/test_mobile_decisions.js'
-      - 'tests/test_snowrecon_*'
-      - 'tests/test_shard_ui.js'
-      - 'requirements.txt'
-      - '.github/workflows/snowrecon-checks.yml'
-      - '.github/workflows/daily-refresh.yml'
 
 permissions:
   contents: read
@@ -54,10 +37,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: python3 scripts/snowrecon_guard.py consistent
       - run: python -m pip install -r requirements.txt
       - run: python3 scripts/check_snowrecon_core_usage.py
-      - run: python -m pytest tests/test_snowrecon_*.py
-      - run: python3 scripts/snowrecon_guard.py consistent
+      - run: python -m pytest tests/test_snowrecon_*.py tests/test_shards.py
       - run: python scripts/check_snowrecon_privacy.py
       - run: python scripts/check_snowrecon_polygons.py
       - run: python scripts/check_snowrecon_fresh.py

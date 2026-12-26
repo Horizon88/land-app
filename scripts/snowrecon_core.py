@@ -5,6 +5,7 @@ snowrecon_dem also uses the aerial frame bounds.
 """
 from functools import lru_cache
 import hashlib
+from http.client import IncompleteRead
 import json
 import math
 from pathlib import Path
@@ -184,26 +185,47 @@ def osm_object(kind, ref):
     return _dem().fetch(f"https://api.openstreetmap.org/api/0.6/{kind}/{ref}{suffix}.json")
 
 
+def _validate_mirror(url):
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.path != "/api/interpreter":
+        raise ValueError("invalid Overpass mirror")
+
+
 def post(url, data, timeout=90):
+    _validate_mirror(url)
     body = urllib.parse.urlencode({"data": data}).encode()
     req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except (IncompleteRead, ConnectionResetError):
+            if attempt == 2:
+                raise
+            time.sleep(1.5 * 2**attempt)
 
 
-def overpass(query, timeout=90, *, cache=Path("/tmp/sr-context/overpass")):
-    """Cache successful JSON by exact query. Never persist partial responses."""
+def overpass(query, timeout=90, *, cache=Path("/tmp/sr-context/overpass"),
+             max_age=7 * 86400):
+    """Cache by exact query for max_age seconds. None pins even legacy snapshots."""
     path = Path(cache) / (hashlib.sha256(query.encode()).hexdigest() + ".json")
     if path.exists():
-        return json.loads(path.read_bytes())
+        cached = json.loads(path.read_bytes())
+        fetched = cached.pop("_fetched_at", None)
+        if max_age is None or (fetched is not None and 0 <= time.time() - fetched < max_age):
+            return cached
     last = ValueError("no Overpass mirrors configured")
     for endpoint in OVERPASS:
+        _validate_mirror(endpoint)
         for attempt in range(3):
             try:
                 result = post(endpoint, query, timeout=timeout)
                 if (not isinstance(result, dict) or result.get("remark")
                         or not isinstance(result.get("elements"), list)):
                     raise ValueError("incomplete Overpass response")
+            except (IncompleteRead, ConnectionResetError) as exc:
+                last = exc
+                break  # post exhausted its retries on this mirror.
             except (OSError, ValueError) as exc:
                 last = exc
                 if attempt < 2:
@@ -211,7 +233,7 @@ def overpass(query, timeout=90, *, cache=Path("/tmp/sr-context/overpass")):
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)
             with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-                tmp.write(json.dumps(result).encode())
+                tmp.write(json.dumps(dict(result, _fetched_at=time.time())).encode())
             Path(tmp.name).replace(path)
             return result
     raise last

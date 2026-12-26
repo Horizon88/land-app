@@ -1,6 +1,5 @@
 """Snapshot and recover just the SnowRecon rows in a daily listings refresh."""
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -72,30 +71,40 @@ def verify():
     print(f"Verified {len(current)} SnowRecon rows")
 
 
-def consistent():
-    """Verify listings and the two planner datasets stored outside the shards."""
+def consistent(repair=False):
+    """Check authoritative rows and planner evidence before any view repair."""
     store = shards.Store(LISTINGS.parent)
     with store.locked():
         manifest = store.manifest()
         if not manifest:
             count = snowrecon_merge.check_rows([r for r in store.load() if selected(r)])
         else:
-            cards, sources = [], []
-            for entry in manifest["shards"]:
-                rows = store.read_parts({"shards": [entry]})
-                matches = [row for row in rows if selected(row)]
-                if matches:
-                    sources.append(entry["path"])
-                    cards.extend(matches)
+            cards = store.snowrecon_rows(manifest, selected)
             count = snowrecon_merge.check_rows(cards)
-            expected = shards.encode_part([shards.row_line(row) for row in cards])
-            digest = hashlib.sha256(expected).hexdigest()
-            view = manifest.get("views", {}).get("snowrecon", {})
-            if (view.get("rows") != count or view.get("sources") != sources
-                    or view.get("path") != f"shards/snowrecon.{digest}.json"
-                    or view.get("sha256") != digest or view.get("bytes") != len(expected)
-                    or len(expected) > shards.MAX_VIEW_BYTES or store._part_bytes(view) != expected):
+        check_planners()
+        if manifest:
+            expected, data = shards.encode_view(cards)
+            current = current_view(store, manifest, expected, data)
+            if not current and repair:
+                store.rebuild_view()
+                current = current_view(store, store.manifest(), expected, data)
+            if not current:
                 raise SystemExit("Stale SnowRecon listing view or manifest")
+    print(f"Consistent: {count} SnowRecon rows and planner evidence")
+
+
+def current_view(store, manifest, expected, data):
+    view = manifest.get("views", {}).get("snowrecon")
+    if not isinstance(view, dict) or any(view.get(k) != expected[k]
+                                        for k in ("rows", "bytes", "path", "sha256")):
+        return False
+    try:
+        return store._part_bytes(view) == data
+    except ValueError:  # Missing or damaged derived file.
+        return False
+
+
+def check_planners():
     errors = []
     snow = ROOT / "data/snowrecon_snowline.json"
     if snow.exists() or (ROOT / "docs/snowrecon_snowline.json").exists():
@@ -114,7 +123,6 @@ def consistent():
         errors.extend(snowrecon_merge.differences(actual, expected))
     if errors:
         raise SystemExit("Stale SnowRecon planner evidence:\n" + "\n".join(errors))
-    print(f"Consistent: {count} SnowRecon rows and planner evidence")
 
 
 def restore():
@@ -136,4 +144,11 @@ if __name__ == "__main__":
     actions = {"save": save, "verify": verify, "restore": restore, "consistent": consistent}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=actions)
-    actions[parser.parse_args().action]()
+    parser.add_argument("--repair", action="store_true", help="rebuild a stale view after consistency checks")
+    args = parser.parse_args()
+    if args.action == "consistent":
+        consistent(args.repair)
+    elif args.repair:
+        parser.error("--repair requires consistent")
+    else:
+        actions[args.action]()
