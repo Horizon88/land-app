@@ -21,12 +21,14 @@ from shapely.ops import transform, unary_union
 from pmtiles.reader import Reader
 import mapbox_vector_tile
 
+from snowrecon_inputs import PARCEL_SOURCES
 from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, save_jpeg
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUTLINES = os.path.join(ROOT, "data", "snowrecon_outlines.geojson")
 SNOW = os.environ.get("SNOWRECON", "/agent/repos/snowrecon")
-PMTILES = "https://data.source.coop/smartmaps/amx-2024-04/MojMap_amx_2024.pmtiles"
+
+PMTILES = PARCEL_SOURCES["amx2024"]["url"]
 MT_QUERY = (
     "https://gisservice.mt.gov/arcgis/rest/services/"
     "msdi_cadastral_map_v1/MapServer/1/query"

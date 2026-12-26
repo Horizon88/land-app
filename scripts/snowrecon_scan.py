@@ -19,7 +19,8 @@ from pyproj import Transformer
 from scipy import ndimage as nd
 from shapely.affinity import scale
 from shapely.ops import transform
-from snowrecon_inputs import stamped
+import snowrecon_parcels_src as parcels
+from snowrecon_inputs import parcel_source, stamped
 
 REGIONS = {
     "resort_belt": {
@@ -660,10 +661,10 @@ def island_rows(areas, selected, windows, counts):
 
 
 def partial_windows(areas):
-    """Replay Run 36 from cached geometry only. Never expand the AMX download budget."""
+    """Replay Run 36 from cached geometry only. Never expand the parcel download budget."""
 
     def cached(key):
-        path = honshu.CACHE / ("amx-%s-%s.json" % key)
+        path = parcels.tile_path(honshu.CACHE, key)
         if not path.exists():
             raise FileNotFoundError("Run the pod scan first to cache Run 36 geometry")
         return honshu.fude(key)
@@ -787,13 +788,10 @@ def diagnostics(p, lot, anchors):
     return {"lines": masks, "tbar": line, "paths": paths}
 
 
-def cached_assembly(lot):
+def cached_assembly(lot, *, source=None):
     # Publication and offline verification must never request additional tiles.
     return {
-        key: [
-            sh.geometry.shape(g)
-            for g in json.loads((honshu.CACHE / ("amx-%s-%s.json" % key)).read_bytes())
-        ]
+        key: parcels.cached(honshu.CACHE, key, source=source)
         for key in sorted(honshu.tiles(lot.buffer(0.00001)))
     }
 
@@ -893,17 +891,25 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("region", choices=REGIONS)
     parser.add_argument("--mode", choices=("pod_first", "parcel_first"), default="pod_first")
+    # Dry runs skip publish() but still fetch and cache tiles as usual.
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    source = parcel_source()
+    if source["name"] != "amx2024" and not args.dry_run:
+        parser.error("comparison sources require --dry-run")
+    print("Parcel source", source, flush=True)
     config = REGIONS[args.region]
     resorts.CACHE.mkdir(parents=True, exist_ok=True)
     honshu.CACHE.mkdir(parents=True, exist_ok=True)
     anchors = resolve()
     areas, excluded = search_area(config, anchors, boundaries())
     print("Excluded", excluded, flush=True)
-    if args.mode == "parcel_first":
-        publish(config, anchors, excluded, *parcel_first(areas), islands=True)
-    else:
-        publish(config, anchors, excluded, *funnel(areas, discover(areas)))
+    islands = args.mode == "parcel_first"
+    counts, results = parcel_first(areas) if islands else funnel(areas, discover(areas))
+    if args.dry_run:
+        print(json.dumps(dict(source=source, funnel=counts), ensure_ascii=False))
+        return
+    publish(config, anchors, excluded, counts, results, islands=islands)
 
 
 if __name__ == "__main__":

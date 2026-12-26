@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 import math
+import os
 from pathlib import Path
 import re
 
@@ -545,7 +546,20 @@ def check_belt():
     return data
 
 
+def check_parcel_cache(cache):
+    for pattern in ("amx-*.json", "mojxml-*.json"):
+        for path in cache.glob(pattern):
+            rows = json.loads(path.read_bytes())
+            require(isinstance(rows, list), path)
+            for g in rows:
+                require(isinstance(g, dict) and set(g) == {"type", "coordinates"}
+                        and g["type"] in ("Polygon", "MultiPolygon")
+                        and coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3),
+                        path)
+
+
 def main():
+    check_parcel_cache(Path(os.environ.get("SNOWRECON_HONSHU_CACHE", "/tmp/sr-honshu")))
     check_doyu(DOCS.parent / "data")
     belt = check_belt()
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())

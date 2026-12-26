@@ -17,13 +17,14 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terrain
+from snowrecon_inputs import PARCEL_SOURCES
 from pmtiles.reader import Reader
 import mapbox_vector_tile as mvt
 from shapely.geometry import shape, mapping
 from shapely.ops import unary_union
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-URL = "https://data.source.coop/smartmaps/amx-2024-04/MojMap_amx_2024.pmtiles"
+URL = PARCEL_SOURCES["amx2024"]["url"]
 OUT = os.path.join(ROOT, "data", "jp_cadastral.json")
 GEO = os.path.join(ROOT, "docs", "jp_parcels.geojson")
 CSV = os.path.join(ROOT, "docs", "jp_parcels_for_hitomi.csv")

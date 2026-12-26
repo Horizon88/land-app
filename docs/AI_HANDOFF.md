@@ -592,6 +592,64 @@ legacy dependency hashes cover the other outlines only. Run the polygon
 checker locally with cached AMX, OSM, DEM, A13, N03 and resort sources
 before updating the offline assembly and inventory fingerprints.
 
+**Run 39 parcel sources (26 December 2026).** Leave
+`SNOWRECON_PARCEL_SOURCE` unset for publication. The default `amx2024`
+is the [SmartMaps PMTiles object](https://data.source.coop/smartmaps/amx-2024-04/MojMap_amx_2024.pmtiles)
+dated 18 April 2024. Its geometry-only z14 cache keeps the existing
+`amx-X-Y.json` names. The [MOJ 2026 release](https://www.geospatial.jp/ckan/dataset/houmusyouchizu-2026-1-72)
+was published on G空間情報センター on 15 April 2026. See
+`scripts/snowrecon_moj2026.json` for the 94 municipal ZIP URLs, byte
+counts and SHA-256 digests. Select the 2026 resource in each package,
+which also lists the previous vintage. 幌加内町 uses archive code 01439
+and N03 code 01472.
+
+Use the Run 36 environment, including the OSM extract, pinned N03,
+DEMs and forest layers. Use an external `SNOWRECON_HONSHU_CACHE` with
+several GB free. The preparation command downloads about 2.8 GB, verifies
+the ZIPs in memory and indexes only referenced public-plane polygons.
+The parser handles plane X as northing and Y as easting, including zones
+XI–XIII in Hokkaido and the Honshu zones needed by published plots.
+Arbitrary-coordinate sheets are excluded. The Digital Agency converter
+requires GDAL bindings and writes attributes, so use the geometry-only
+reader here. No ZIP, XML or parcel attributes go to disk. Each
+`mojxml-2026-X-Y.json` contains whole geometries intersecting that tile.
+An empty array means a checked tile with no geometry. A missing file
+stops the comparison. The municipal selection limits what can be seen
+across the outer boundary.
+
+```sh
+SNOWRECON_PARCEL_SOURCE=mojxml python3 scripts/snowrecon_parcel_compare.py --prepare
+SNOWRECON_PARCEL_SOURCE=amx2024 python3 scripts/snowrecon_parcel_compare.py
+SNOWRECON_PARCEL_SOURCE=amx2024 python3 scripts/snowrecon_scan.py resort_belt --dry-run
+SNOWRECON_PARCEL_SOURCE=mojxml python3 scripts/snowrecon_scan.py resort_belt --dry-run
+```
+
+The paired report can populate missing 2024 tiles. Coverage columns give
+2024 hits, 2026 hits and total sample points on a 16 × 16 grid per z14
+tile inside each N03 mask. Use the clipped resort belt and, pending a
+Run 28 definition, the eight full municipalities intersecting North44.
+Outline columns give symmetric differences as percentages of published
+area for the two reconstructions, then each reconstruction against the
+published shape. Select features with more than half their area inside
+the plot and union them. This spatial check can flag tile clipping,
+quantization or OSM fallback footprints as well as actual survey changes.
+It cannot certify lot identity. Review empty reconstructions separately.
+
+Both vintages matched 4 of 22 road passes. 洞爺湖町 lost its match and
+赤井川村 went from one to two. Keep XML for discovery with `--dry-run`
+(including `--mode parcel_first`). Keep deck publication pinned to 2024.
+Never switch unless every municipality retains at least as many road
+matches and every outline difference above 1% has explicit review approval.
+Then rerun both modes in order, preserve RB IDs, merge and check consistency.
+
+For the annual refresh, check the SmartMaps listing, then the MOJ CKAN
+prefectural organizations. Intersect current N03 with the scan masks and
+published Japan plots, check ward and historical code changes, and update
+the manifest from the newest resource of each municipality. Verify the
+release and new digests independently. Update the source settings and
+cache prefix together, rebuild in a fresh cache and repeat the comparisons
+before changing any publication guard.
+
 **Run 21 Hokkaido re-screen (25 December 2026).** The private input is
 `east-rescreen-11dec` at the winners' pinned revision. The December 23 V2
 `score.cfg` reads `config.json` and has no shortlist score floor, so
