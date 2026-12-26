@@ -7,6 +7,13 @@ const root = path.resolve('docs');
 const url = 'https://land.test/';
 const hooks = `
   window.testDeck = {
+    peerPick(id){
+      const remote={};
+      for(const u of Object.keys(shortlist)) remote[dealKey(u)]={u,...shortlist[u]};
+      const u=DATA.find(r=>r.snowrecon_id===id).u;
+      remote[dealKey(u)]={u,ts:Date.now()};
+      applyRemotePicks(remote);
+    },
     block(status){ bookScope='test'; bookReads.set('archives',status); },
     stall(){
       bookReads.set('archives','ready'); bookReads.set('picks','ready');
@@ -100,6 +107,64 @@ async function check(engine) {
     }
     assert.deepEqual((await votes()).slice(9),['skip','skip','skip']);
     console.log(engine.name(),'family passed');
+    async function checkNav(){
+      for(const selector of ['#snowHome','#snowKeeps']){
+        assert.ok(await page.locator(selector).evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          return r.height>=44 && r.width>=44 && r.left>=0 && r.right<=innerWidth &&
+            r.top>=0 && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        }),selector+' visible and tappable');
+      }
+    }
+    const count=async n=>assert.equal(await page.locator('#snowKeepsCount').innerText(),String(n));
+    await page.goto(url+'index.html?nav=1&plot=W1-05#snowrecon-japan?layers=route&open=snow',{waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap.leaflet-container');
+    assert.match(await page.locator('.snow-progress').innerText(),/W1-05/);
+    await checkNav();
+    await tap('#triKeep');
+    await count(1); // Japan and Clearable share this row.
+    await tap('#snowBack');
+    await count(0);
+    await tap('#triKeep');
+    for(const tab of await page.locator('.snow-tabs [data-tab]').evaluateAll(els=>els.map(el=>el.dataset.tab))){
+      await page.locator('[data-tab="'+tab+'"]').tap();
+      await checkNav();
+    }
+    await page.goto(url+'index.html?nav=1&plot=ORID-001#snowrecon-or-id?req=floor',{waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#triKeep');
+    await count(1);
+    await tap('#triKeep');
+    await count(2);
+    // The last decision can leave a synthesized click over the new Close button.
+    await page.locator('#snowClose').evaluate(el=>el.dispatchEvent(
+      new PointerEvent('click',{pointerType:'touch',detail:1,bubbles:true})));
+    await checkNav();
+    await page.locator('#snowKeeps').tap();
+    await checkNav();
+    await page.evaluate(()=>testDeck.peerPick('RUBY-001'));
+    await count(3);
+    assert.equal(await page.locator('[data-jump]').count(),3);
+    const japan=page.locator('[data-jump]').filter({hasText:'W1-05'});
+    assert.match(await japan.innerText(),/ha/);
+    await japan.tap();
+    await page.waitForSelector('[data-tab="japan"].on');
+    assert.match(await page.locator('.snow-progress').innerText(),/W1-05/);
+    await page.locator('#snowKeeps').tap();
+    await page.locator('[data-jump]').filter({hasText:'ORID-001'}).tap();
+    await page.waitForSelector('[data-tab="orid"].on');
+    assert.match(await page.locator('.snow-progress').innerText(),/ORID-001/);
+    await tap('#triSkip');
+    await count(2);
+    await tap('#snowPassed');
+    await checkNav();
+    await tap('#snowHome');
+    assert.equal(page.url(),url+'index.html?nav=1');
+    assert.equal(await page.locator('#triageBg').isVisible(),false);
+    await page.evaluate(()=>localStorage.clear());
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#_loadmsg',{state:'detached',timeout:60000});
+    assert.equal(await page.locator('#triageBg').isVisible(),false);
+    console.log(engine.name(),'375px navigation, cross-tab Keeps and room snapshot passed');
     await page.goto(url+'index.html#snowrecon-or-id',{waitUntil:'domcontentloaded'});
     await page.waitForSelector('#triKeep');
     await page.evaluate(()=>document.querySelector('#packageBar').style.display='flex');

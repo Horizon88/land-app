@@ -203,6 +203,16 @@
   function plotId(row) {
     return (row && (row.snowrecon_id || row.code)) || '';
   }
+  function plotStats(row, facts) {
+    const ha = row.metrics?.area_ha ?? (row.m2 != null ? row.m2 / 10000 : row.ac * 0.404686);
+    const vertical = facts.drop ?? row.metrics?.vertical_m ?? facts.relief_m ?? row.mt_vert;
+    const score = facts.score ?? row.metrics?.score ?? row.screen_score ?? row.mt_score;
+    const stats = [];
+    if (Number.isFinite(ha) && ha > 0) stats.push(ha.toFixed(1) + ' ha');
+    if (Number.isFinite(vertical)) stats.push(Math.round(vertical) + ' m vertical');
+    if (Number.isFinite(score)) stats.push((facts.scan != null ? 'Estimated score ' : 'Score ') + score);
+    return stats;
+  }
   function badge(id) {
     const rec = loadNotes()[id];
     if (!rec) return { pins: 0, note: false, total: 0 };
@@ -1500,7 +1510,7 @@
 
   global.SnowReconMap = {
     STYLE, LAYERS, readLayers, saveLayers, withPreset,
-    bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
+    bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
     getScope: () => activeScope, getSyncError: () => saveWarning() || syncError, isMapPin

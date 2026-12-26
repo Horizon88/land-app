@@ -163,7 +163,10 @@
   .triage-btns .btn{flex:1;font-size:14px;padding:10px}
   #triageBg.snow .triage-card{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:94vh;height:94vh}
   #triageBg.snow .snow-top,#triageBg.snow .snow-actions{flex:0 0 auto;padding:10px 12px;background:var(--panel)}
-  #triageBg.snow .snow-top{padding-top:calc(10px + env(safe-area-inset-top))}
+  .snow-nav{display:flex;flex:none;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+  .snow-nav .btn{min-height:44px;font-size:15px;font-weight:700}
+  #snowKeeps{color:#ffd166;border-color:#997531;background:#302615}
+  .snow-row [data-jump]{flex:1;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
   #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
   .snow-top:has(#snowFilters[open]){max-height:50vh;overflow:auto}
@@ -3923,6 +3926,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const shortlistCountEl=document.getElementById('shortlistCount');
   function refreshShortlistChip(){
     const n=Object.keys(shortlist).length;
+    if(document.querySelector('#triageBg.snow #snowKeeps')) refreshSnowKeeps();
     const chip=document.getElementById('slChip');
     if(chip){ chip.textContent=`★ ${n}`; chip.style.display=n?'':'none'; }
     renderWinners();
@@ -6197,6 +6201,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     drawTriage();
   }
   function closeTriage(){
+    if(snowMode && location.hash.startsWith('#snowrecon')){
+      const url=new URL(location.href);
+      url.hash='';
+      url.searchParams.delete('plot');
+      history.replaceState(history.state,'',url);
+    }
     const deferred=snowDirect && MANIFEST;
     snowDirect=false;
     snowMode=false;
@@ -6239,6 +6249,45 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     triageBg.classList.add('show'); drawTriage();
   }
   let doyuStatus;
+  function snowCatalog(){
+    return [
+      ['japan', 'Japan'],
+      ['resort-belt', 'Resort belt (scan)'],
+      ['hokkaido-screen', 'Hokkaido · verified'],
+      ['honshu', 'Honshu'],
+      ['montana', 'Montana'],
+      ['orid', 'Eastern OR / ID'],
+      ['ruby', 'Ruby Mtns, NV'],
+      ['elsewhere', 'Elsewhere'],
+      ['clearable', 'Clearable'],
+      ['north44', 'North 44°N'],
+      ['multiparcel', 'Multi-Parcel'],
+      ['rankoshi', 'Rankoshi · Niseko'],
+      ['snowrecon-furano', 'Furano']
+    ].map(([id,label])=>({id,label,rows:snowBaseDeck(id)}));
+  }
+  // Use the same URL identity as picks. Clearable also appears in Japan.
+  function snowKeeps(catalog){
+    const kept=new Map();
+    for(const {id,rows} of catalog){
+      for(const r of rows){
+        if(snowMark(r)==='keep' && (!kept.has(r.u) || id===snowTab)) kept.set(r.u,{tab:id,r});
+      }
+    }
+    return kept;
+  }
+  function refreshSnowKeeps(){
+    // A room snapshot must not remount the live map or discard a pin draft.
+    if(snowList==='all'){ drawTriage(); return; }
+    document.getElementById('snowKeepsCount').textContent=snowKeeps(snowCatalog()).size;
+  }
+  function snowKeepLabel(r){
+    const facts=snowFacts(r);
+    const stats=SnowReconMap.plotStats(r,facts);
+    if(verifiedChecksFor(r).every(([,,check])=>check(facts)===true)) stats.push('✓ All gates verified');
+    const place=[r.rg,r.metrics?.municipality||r.a||r.name].filter(Boolean).join(' · ');
+    return `<strong>${escHtml(SnowReconMap.plotId(r))}</strong> · ${escHtml(place)}<br><small>${escHtml(stats.join(' · '))}</small>`;
+  }
   async function drawSnow(openTab){
     if(openTab){
       await (snowReady ||= loadSnowPlanner());
@@ -6246,13 +6295,19 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     try{ SnowReconMap.unmount(); }catch(e){}
     const deck=snowDeck(snowTab);
-    const tabBtn=(id,label)=>{
-      const rows=snowBaseDeck(id);
+    const catalog=snowCatalog(), keeps=snowKeeps(catalog);
+    const nav=`<nav class="snow-nav" aria-label="SnowRecon">
+      <button type="button" class="btn" id="snowHome">← Plot Swipe</button>
+      <button type="button" class="btn" id="snowKeeps" aria-pressed="${snowList==='all'}">★ Keeps (<span id="snowKeepsCount">${keeps.size}</span>)</button>
+    </nav>`;
+    const tabBtn=({id,label,rows})=>{
       const badge=hokkaidoTabs.includes(id)?` <small title="All gates verified">✓ ${rows.filter(verifiedPlot).length}</small>`:'';
       return `<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${rows.length}${badge}</button>`;
     };
-    const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('resort-belt','Resort belt (scan)')}${tabBtn('hokkaido-screen','Hokkaido · verified')}${tabBtn('honshu','Honshu')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
+    const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${catalog.map(tabBtn).join('')}</div>`;
     const bindTabs=()=>{
+      document.getElementById('snowHome').onclick=closeTriage;
+      document.getElementById('snowKeeps').onclick=()=>{ snowList=snowList==='all'?null:'all'; drawTriage(); };
       bindPlanner(deck,deck[snowIdx]);
       if(hokkaidoTabs.includes(snowTab) || snowTab==='hokkaido-screen'){
         const line=triageCard.querySelector('#doyuStatus');
@@ -6272,16 +6327,28 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       });
     };
     if(snowList){
-      const rows=snowList==='kept'?deck.filter(r=>snowMark(r)==='keep'):deck.filter(r=>snowMark(r)==='pass');
-      const title=snowList==='kept'?'Kept':'Passed';
-      const move=snowList==='kept'?'Pass':'Keep';
-      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${title} · ${rows.length}</div></div>
-        <div class="snow-body">${rows.length?rows.map(r=>`<div class="snow-row"><button type="button" class="btn" data-jump="${encodeURIComponent(r.u)}" style="flex:1;text-align:left">${r.rg||''} · ${r.a||r.name||''}</button><button type="button" class="btn" data-move="${encodeURIComponent(r.u)}">${move}</button></div>`).join(''):`<p>Nothing ${snowList==='kept'?'kept':'passed'} in this tab yet.</p>`}</div>
+      const all=snowList==='all', passed=snowList==='passed';
+      const rows=all?Array.from(keeps.values(),entry=>entry.r):deck.filter(r=>snowMark(r)===(passed?'pass':'keep'));
+      const title=all?'Keeps across all tabs':passed?'Passed':'Kept';
+      const empty=all?'No keeps yet. Tap Keep on a plot to save it here.':`Nothing ${title.toLowerCase()} in this tab yet.`;
+      const row=r=>`<div class="snow-row">
+        <button type="button" class="btn" data-jump="${encodeURIComponent(r.u)}">${all?snowKeepLabel(r):escHtml((r.rg||'')+' · '+(r.a||r.name||''))}</button>
+        ${all?'':`<button type="button" class="btn" data-move="${encodeURIComponent(r.u)}">${passed?'Keep':'Pass'}</button>`}
+      </div>`;
+      triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${title} · ${rows.length}</div></div>
+        <div class="snow-body">${rows.length?rows.map(row).join(''):`<p>${empty}</p>`}</div>
         <div class="snow-actions"><button type="button" class="btn" id="snowListBack" style="min-height:44px;width:100%">Back to cards</button></div>`;
       bindTabs();
       document.getElementById('snowListBack').onclick=()=>{ snowList=null; drawTriage(); };
       triageCard.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
         const u=decodeURIComponent(b.dataset.jump);
+        if(all){
+          const {tab,r}=keeps.get(u);
+          compareOpen=filtersOpen=false;
+          saveSnowView('map'); saveSnowTab(tab); snowURL(SnowReconMap.plotId(r));
+          openSnowDeck(tab);
+          return;
+        }
         const at=deck.findIndex(r=>r.u===u);
         if(at>=0){ snowIdx=at; snowList=null; tphoto=0; drawTriage(); }
       });
@@ -6293,18 +6360,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return;
     }
     if(!deck.length){
-      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div>${snowFilterBar(deck)}</div>
+      triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div>${snowFilterBar(deck)}</div>
         <div class="snow-body">${snowPlanner(deck)}<p>${snowTab==='hokkaido-screen' && !snowBaseDeck(snowTab).length
           ? 'No below-70 plots passed all six gates. Open a regional tab to browse the original plots.'
           : 'No plots match. Try resetting the filters or switching tabs.'}</p></div>
         <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
       bindTabs();
-      document.getElementById('snowClose').onclick=closeTriage;
+      bindDecision(document.getElementById('snowClose'),closeTriage);
       return;
     }
     if(snowIdx>=deck.length){
       const kept=deck.filter(r=>snowMark(r)==='keep').length, passed=deck.filter(r=>snowMark(r)==='pass').length;
-      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">All ${deck.length} reviewed</div>${snowFilterBar(deck)}</div>
+      triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">All ${deck.length} reviewed</div>${snowFilterBar(deck)}</div>
         <div class="snow-body">${snowPlanner(deck)}<p>Every plot in this tab has a Keep or a Pass.</p></div>
         <div class="snow-actions">
           <div class="snow-side"><button type="button" class="btn" id="snowBack"${snowHist.length?'':' disabled'}>Back</button><button type="button" class="btn" id="snowKept">Kept ${kept}</button><button type="button" class="btn" id="snowPassed">Passed ${passed}</button></div>
@@ -6314,7 +6381,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       document.getElementById('snowBack').onclick=snowBack;
       document.getElementById('snowKept').onclick=()=>{ snowList='kept'; drawTriage(); };
       document.getElementById('snowPassed').onclick=()=>{ snowList='passed'; drawTriage(); };
-      document.getElementById('snowClose').onclick=closeTriage;
+      bindDecision(document.getElementById('snowClose'),closeTriage);
       return;
     }
     const r=deck[snowIdx];
@@ -6358,7 +6425,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <div class="snow-photo">${img?`<img id="triPhoto" src="${img}" alt="Plot photo ${tphoto+1} of ${imgs.length}">`:''}
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
-    triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
+    triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
         ${snowFilterBar(deck,r)}</div>
       <div class="snow-body">
         ${snowVerdict(r)}
