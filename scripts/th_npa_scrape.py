@@ -406,8 +406,8 @@ def _int_price(x):
 
 def ktb_id(x):
     """collGrpId -> canonical decimal string, or None. Only whole positive numbers are IDs: anything else
-    (decimals, signs, text, bools) would make a detail URL LISTING_URLS does not own, so the item is dropped
-    and the page's distinct-ID count no longer adds up (the inventory is then partial, never removing rows)."""
+    (decimals, signs, text, bools, null) would make a detail URL LISTING_URLS does not own, so the item is
+    dropped and counted as invalid; any invalid item makes that page's inventory partial (never removing rows)."""
     if isinstance(x, bool):
         return None
     if isinstance(x, int):
@@ -432,17 +432,21 @@ def parse_ktb_item(item):
     prov = clean_text(item.get("shrProvinceName"))
     district = re.sub(r"^(?:อำเภอ|เขต)\s*", "", clean_text(item.get("shrAmphurName")))
     tambon = re.sub(r"^(?:ตำบล|แขวง)\s*", "", clean_text(item.get("shrTambonName")))
-    history = []
+    history, years = [], set()
     for p in item.get("shrPriceVos") or []:
+        y = str((p or {}).get("year") or "").strip()
+        if not y.isdigit():
+            continue
+        years.add(int(y))
         v = _int_price((p or {}).get("price"))
-        if v and str((p or {}).get("year") or "").isdigit():
-            history.append([int(p["year"]), v])
+        if v:
+            history.append([int(y), v])
     history.sort()
-    # a cut only when the latest published year is today's price and the year right before it was higher
-    # (a gap year means the two prices are not one yearly step apart)
+    # a cut only when the latest listed year has a price equal to today's and the year right before it was
+    # higher (a gap year, or a latest year listed without a price, leaves only a stale pair: no cut)
     cut = None
-    if (price and len(history) >= 2 and history[-1][1] == price and history[-2][0] == history[-1][0] - 1
-            and history[-2][1] > price):
+    if (price and len(history) >= 2 and history[-1][0] == max(years) and history[-1][1] == price
+            and history[-2][0] == history[-1][0] - 1 and history[-2][1] > price):
         cut = round((history[-2][1] - price) / history[-2][1] * 100, 1)
     img = item.get("fileName") or ""
     return {
@@ -461,17 +465,21 @@ def parse_ktb_item(item):
     }
 
 def parse_ktb_page(text):
-    """searchAll response -> {"total", "blocked", "rows"} (the page_inventory shape)."""
+    """searchAll response -> {"total", "blocked", "rows", "invalid"} (the page_inventory shape)."""
     out = {"total": None, "blocked": is_blocked(text), "rows": []}
     if out["blocked"]:
         return out
     data = json.loads(text)
     total = (data.get("paging") or {}).get("totalRows")
     out["total"] = int(total) if isinstance(total, (int, float)) else None
+    out["invalid"] = 0
     for item in data.get("dataResponse") or []:
-        rec = parse_ktb_item(item)
-        if rec:
-            out["rows"].append(rec)
+        if isinstance(item, str):
+            item = json.loads(item)
+        if not isinstance(item, dict) or ktb_id(item.get("collGrpId")) is None:
+            out["invalid"] += 1      # an asset we cannot identify: the page can no longer prove the inventory
+            continue
+        out["rows"].append(parse_ktb_item(item))
     return out
 
 def parse_ktb_provinces(text):
@@ -780,6 +788,10 @@ def page_inventory(fetch_page, size, kind, rows, h, limit, houses):
                     rows.append(r)
                     if limit and len(rows) >= limit:
                         return False
+            # valid rows above still upsert, but an unidentifiable item means the page proves nothing
+            if result.get("invalid"):
+                h["note"] = f"{kind}: {result['invalid']} item(s) without a valid ID on page {page}"
+                return False
             if total is None or result["total"] != total:
                 h["note"] = f"{kind}: missing or inconsistent total on page {page}"
                 return False

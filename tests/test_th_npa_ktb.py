@@ -28,8 +28,10 @@ def items():
 class FakeHttp:
     """Answers the KTB province list and searchAll from fixtures; `slices` maps province code -> items."""
 
-    def __init__(self, slices, overall_total):
+    def __init__(self, slices, overall_total, totals=None):
         self.slices, self.overall_total, self.requests = slices, overall_total, 0
+        self.totals = totals or {}      # province code -> reported totalRows (default: the slice length)
+        self.codes = {}                 # Http's status counters, read by npa.run
 
     def fetch(self, url, data=None, json_body=None, tries=3):
         self.requests += 1
@@ -41,7 +43,7 @@ class FakeHttp:
             return json.dumps({"paging": {"totalRows": self.overall_total}, "dataResponse": []})
         rows = self.slices.get(code, [])
         page, size = json_body["paging"]["currentPage"], json_body["paging"]["rowsPerPage"]
-        return json.dumps({"paging": {"totalRows": len(rows)},
+        return json.dumps({"paging": {"totalRows": self.totals.get(code, len(rows))},
                            "dataResponse": rows[(page - 1) * size: page * size]}, ensure_ascii=False)
 
 
@@ -176,6 +178,40 @@ class KtbScrapeAndMerge(unittest.TestCase):
         npa.merge(held, {"ktb": rows}, health, "2026-12-26")
         self.assertEqual(held, before)
 
+    def test_invalid_ids_on_a_page_never_remove_held_rows(self):
+        """3 items arrive but the API reports 2: the 2 valid IDs must not prove a complete inventory."""
+        valid = [items()[0], items()[1]]                 # both placed, so only the bad ID can block an ok run
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in valid]
+        gone = dict(held[0], u=npa.KTB_DETAIL.format(999999))
+        for bad in (True, False, 169662.5, None, "abc", "", "-5"):
+            listings = copy.deepcopy(held) + [copy.deepcopy(gone)]
+            page = valid + [dict(items()[2], collGrpId=bad)]
+            fake = FakeHttp({"81": page}, overall_total=2, totals={"81": 2})
+            real, npa.Http = npa.Http, lambda deadline: fake
+            try:
+                scraped, health = npa.run(["ktb"], listings, today="2026-12-26", log=lambda *a: None)
+            finally:
+                npa.Http = real
+            h = health["ktb"]
+            self.assertEqual(h["status"], "partial", bad)
+            self.assertFalse(h["inventory_complete"], bad)
+            self.assertIn("without a valid ID", h["note"])
+            self.assertEqual(len(scraped["ktb"]), 2, bad)     # the valid rows still upsert
+            self.assertEqual(npa.merge(listings, scraped, health, "2026-12-26"), set())
+            self.assertIn(gone["u"], [r["u"] for r in listings], bad)
+            self.assertEqual(health["ktb"]["removed"], 0)
+        # control: the same page without the bad item is a complete, ok run that drops the gone row
+        listings = copy.deepcopy(held) + [copy.deepcopy(gone)]
+        fake = FakeHttp({"81": valid}, overall_total=2)
+        real, npa.Http = npa.Http, lambda deadline: fake
+        try:
+            scraped, health = npa.run(["ktb"], listings, today="2026-12-26", log=lambda *a: None)
+        finally:
+            npa.Http = real
+        self.assertEqual(health["ktb"]["status"], "ok")
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertNotIn(gone["u"], [r["u"] for r in listings])
+
     def test_slice_total_mismatch_is_incomplete(self):
         http = FakeHttp(self.slices(), overall_total=len(items()) + 3)
         _, h, complete = npa.scrape_ktb(http, {})
@@ -292,6 +328,34 @@ class PublicDistressSignals(unittest.TestCase):
         self.assertIn(["bank NPA (KTB)", 40], why)
         self.assertIn(["price cut 10.1%", 15], why)
         self.assertEqual(sig.tags_of(why), ["npa", "price-cut"])
+
+    def test_stale_yearly_cut_without_current_price_scores_nothing(self):
+        """2024 -> 2025 cut, 2026 listed without a price: the stale pair must not score a current cut."""
+        def vos(p2026):
+            return [{"price": 1250000.0, "year": "2024"}, {"price": 1114000.0, "year": "2025"},
+                    {"price": p2026, "year": "2026"}]
+        held = npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-01-01")
+        for missing in (None, 0.0, "", "ติดต่อธนาคาร"):
+            item = dict(items()[0], priceNumber=1114000.0, shrPriceVos=vos(missing))
+            rec = npa.parse_ktb_item(item)
+            self.assertIsNone(rec["published_cut_pct"], missing)
+            listings = [copy.deepcopy(held)]
+            row = npa.build_row("ktb", rec, "2026-12-26")
+            health = {"ktb": {"status": "partial"}}
+            self.assertEqual(npa.merge(listings, {"ktb": [row]}, health, "2026-12-26"), set())
+            merged = listings[0]
+            self.assertNotIn("published_cut_pct", merged)
+            merged.pop("price_drops", None); merged.pop("total_drop_pct", None)   # isolate the yearly list
+            score, why = sig.score_row(merged, {}, self.TODAY)
+            self.assertFalse([w for w in why if w[0].startswith("price cut")], why)
+            self.assertEqual(score, 40)
+        # control: the same cut with 2026 published at today's price earns the 15 points
+        item = dict(items()[0], priceNumber=1114000.0,
+                    shrPriceVos=[{"price": 1250000.0, "year": "2025"}, {"price": 1114000.0, "year": "2026"}])
+        row = npa.build_row("ktb", npa.parse_ktb_item(item), "2026-12-26")
+        score, why = sig.score_row(row, {}, self.TODAY)
+        self.assertIn(["price cut 10.9%", 15], why)
+        self.assertEqual(score, 55)
 
     def test_keyword_npa_is_wording_not_origin(self):
         self.assertEqual(sig.tags_of([["keywords: NPA", 15]]), ["urgent-wording"])
