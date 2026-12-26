@@ -13,7 +13,7 @@ def check(root=ROOT):
     for folder in ("data", "docs"):
         for path in sorted((root / folder).glob("snowrecon_*.json")):
             product = path.relative_to(root).as_posix()
-            if path.name == "snowrecon_doyu_watch.json":
+            if path.name in ("snowrecon_doyu_watch.json", "snowrecon_landsale.json"):
                 continue  # informational probe, independent of generated products
             if product not in PRODUCTS and product not in (WINNERS, DOYU_TABLE, MESH):
                 if "_inputs" in json.loads(path.read_bytes()):

@@ -763,3 +763,16 @@ test('floor policy v1 and device-only v2 preview share the six gate checks',()=>
   api.setFloorPreview(false);
   assert.equal(api.verifiedPlot(row),false);
 });
+
+test('public land panel has no map, warns on stale checks and expires on Japan time',()=>{
+  const panel=new Function('escHtml',section('  function salePanel(', '  let doyuStatus;')+'return salePanel;')(String);
+  const snapshot=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/snowrecon_landsale.json'),'utf8'));
+  assert.match(html, /'#snowrecon-landsale': 'landsale'/);
+  assert.doesNotMatch(panel(snapshot), /snowMap|data-plot/);
+  snapshot.leads=[{status:'auction',municipality:'釧路市',area_m2:69122,estimate_yen:18690000,
+    opens:'2027-02-08',closes:'2027-02-16',notice:'https://www.koubai.nta.go.jp/'}];
+  const end=Date.parse('2027-02-17T00:00:00+09:00');
+  assert.match(panel(snapshot,end-1), /Official notice/);
+  assert.doesNotMatch(panel(snapshot,end), /Official notice/);
+  assert.match(panel(snapshot,Date.parse(snapshot.checked_at)+8*86400000), /Stale/);
+});

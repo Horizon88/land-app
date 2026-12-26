@@ -682,6 +682,13 @@ async function check() {
     await page.locator('#triSkip').click();
     await page.getByText('Passed 1',{exact:true}).waitFor();
     console.log('Verified RB-001 marker, planner default, overlays, verified exclusion, notes, pins, Keep and Pass');
+    await page.goto('https://land.test/index.html#snowrecon-landsale',{waitUntil:'domcontentloaded'});
+    await page.locator('#salePanel h3').waitFor();
+    assert.equal(await page.locator('#snowMap').count(),0);
+    await page.locator('[data-tab="japan"]').click();
+    await page.locator('[data-tab="landsale"]').click();
+    await page.locator('#salePanel h3').waitFor();
+    console.log('Verified public sale deep link, tab navigation and no map');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

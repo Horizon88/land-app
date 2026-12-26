@@ -630,6 +630,12 @@ def check_parcel_cache(cache):
 
 
 def main():
+    if __package__:
+        from .snowrecon_landsale import check as check_sales
+    else:
+        from snowrecon_landsale import check as check_sales
+    check_sales()
+    print("Checked public land allowlist and published copy.")
     check_parcel_cache(Path(os.environ.get("SNOWRECON_HONSHU_CACHE", "/tmp/sr-honshu")))
     check_doyu(DOCS.parent / "data")
     belt = check_belt()
