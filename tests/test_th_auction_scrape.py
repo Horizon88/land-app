@@ -26,25 +26,38 @@ PII = ("คุณทดสอบ", "02-000-0000", "99999", "12/3", "ถนนท
 TODAY = "2026-12-26"
 
 
-def list_page(total, cards):
-    """A synthetic search page in the live markup: total + cards (code, type, price, area)."""
-    out = [f'<span id="x_totalResult" class="ks-search-results-number">&nbsp;{total:,}</span>']
-    for code, kind, price, area in cards:
-        out.append(
-            f'<a id=x_card_{code} onclick="_open(\'{code}\');" class="result-card">'
-            f'<img class="result-card-image" src="/images/{code.lower()}/00/01" id="x_card_{code}_coverImage" />'
-            f'<span id="x_card_{code}_name">ทรัพย์ {code}</span>'
-            f'<span class="result-card-code-value" id="x_card_{code}_code">{code}</span>'
-            f'<span id="x_card_{code}_location">เกาะสมุย, สุราษฎร์ธานี</span>'
-            f'<span class="ks-card-property-type-Name" id="x_card_{code}_type">{kind}</span>'
+def card(code, kind, price, area, anchor=None, shown=None, name=None, location="เกาะสมุย, สุราษฎร์ธานี",
+         img=None):
+    """One result card in the live markup. anchor: the id in the anchor / onclick / span ids;
+    shown: the visible property code (both default to code)."""
+    anchor, shown = anchor or code, shown or code
+    img = img if img is not None else f"/images/{code.lower()}/00/01"
+    return (f'<a id=x_card_{anchor} onclick="_open(\'{anchor}\');" class="result-card">'
+            f'<img class="result-card-image" src="{img}" id="x_card_{anchor}_coverImage" />'
+            f'<span id="x_card_{anchor}_name">{name if name is not None else "ทรัพย์ " + code}</span>'
+            f'<span class="result-card-code-value" id="x_card_{anchor}_code">{shown}</span>'
+            f'<span id="x_card_{anchor}_location">{location}</span>'
+            f'<span class="ks-card-property-type-Name" id="x_card_{anchor}_type">{kind}</span>'
             f'<div class="result-card-propertysize"><img/><span class="ks-thongterm14-des">{area}</span></div>'
-            f'<span id="x_card_{code}_salePrice"> {price:,} บาท</span></a>')
+            f'<span id="x_card_{anchor}_salePrice"> {price:,} บาท</span></a>')
+
+
+def list_page(total, cards):
+    """A synthetic search page in the live markup: total + cards ((code, type, price, area) or card() html)."""
+    out = [f'<span id="x_totalResult" class="ks-search-results-number">&nbsp;{total:,}</span>']
+    out += [c if isinstance(c, str) else card(*c) for c in cards]
     return "<html>" + "\n".join(out) + "</html>"
 
 
-def detail_page(lat, lon):
-    return ("<html><span id=\"1_location\">ตำบลบ่อผุด อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี</span>"
-            f"<script>var mapUrl = `https://www.google.com/maps?q=${{{lat}}},${{{lon}}}`;</script></html>")
+def detail_page(lat, lon, location="ตำบลบ่อผุด อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี", extra=""):
+    body = f"<html><span id=\"1_location\">{location}</span>{extra}"
+    if lat is not None:
+        body += f"<script>var mapUrl = `https://www.google.com/maps?q=${{{lat}}},${{{lon}}}`;</script>"
+    return body + "</html>"
+
+
+def label(name, value):
+    return f'<div class="row"><div class="l">{name}</div><div class="v">{value}</div></div>'
 
 
 class FakeHttp:
@@ -381,6 +394,225 @@ class Main(unittest.TestCase):
         self.assertEqual(ta.resolve_provinces("priority"), list(ta.PRIORITY))
         self.assertIn("Rayong", ta.resolve_provinces("coastal"))
         self.assertEqual(ta.resolve_provinces("phuket,KRABI"), ["Phuket", "Krabi"])
+
+
+# ---------------------------------------------------------------- review regressions (PR #109)
+
+class FailedDetailsNeverAuthorizeRemoval(unittest.TestCase):
+    """P1: a card with no area whose detail fails / has no point vanished in build_row() and the
+    province still came out "ok", so held rows it no longer listed were deleted."""
+    def site(self, detail):
+        site = surat_site(12)
+        site[ta.KS_LIST.format(SURAT, 2)] = list_page(12, [(f"SY{i:03d}", "ที่ดินเปล่า", 1_000_000 + i,
+                                                           "1 ไร่ 0 งาน 0 ตร.ว." if i < 11 else "")
+                                                          for i in range(10, 12)])
+        site[ta.KS_DETAIL.format("SY011")] = detail
+        return site
+
+    def check(self, detail):
+        listings = [held_row("GONE1")]
+        scraped, health = run_with(self.site(detail), listings)
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual(ph["status"], "partial")
+        self.assertNotIn("verified_types", ph)
+        ta.merge(listings, scraped, health, TODAY)
+        self.assertIn(ta.KS_DETAIL.format("GONE1"), {r["u"] for r in listings})
+        self.assertEqual(health["krungsri"]["removed"], 0)
+        return ph
+
+    def test_http_500_detail(self):
+        ph = self.check(RuntimeError("HTTP 500 https://www.krungsriproperty.com/detail?code=SY011"))
+        self.assertEqual(ph["detail_errors"], 1)
+
+    def test_detail_without_coordinates(self):
+        ph = self.check(detail_page(None, None))
+        self.assertEqual(ph["no_coord"], 1)
+
+    def test_placed_but_sizeless_candidate(self):
+        # the detail page answers with a point but no land size: the row cannot be built
+        ph = self.check(detail_page(9.5, 100.0))
+        self.assertEqual(ph["dropped"], 1)
+
+
+class WrongProvinceResponse(unittest.TestCase):
+    """P1: the requested province overwrote the card's own province, so another province's
+    inventory could stand in for it and delete its held rows."""
+    def phuket_cards(self, n):
+        return [card(f"PK{i:03d}", "ที่ดินเปล่า", 2_000_000, "1 ไร่ 0 งาน 0 ตร.ว.", location="กะทู้, ภูเก็ต")
+                for i in range(n)]
+
+    def test_whole_response_of_another_province(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(4, self.phuket_cards(4))}
+        for i in range(4):
+            site[ta.KS_DETAIL.format(f"PK{i:03d}")] = detail_page(7.9, 98.3, "ตำบลกะทู้ อำเภอกะทู้ จังหวัดภูเก็ต")
+        listings = [held_row(f"H{i}") for i in range(3)]
+        scraped, health = run_with(site, listings)
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual(ph["status"], "failed")
+        self.assertEqual(scraped["krungsri"], [])
+        self.assertEqual(ta.merge(listings, scraped, health, TODAY), {"krungsri"})
+        self.assertEqual({r["u"] for r in listings}, {ta.KS_DETAIL.format(f"H{i}") for i in range(3)})
+
+    def test_mixed_page_is_partial(self):
+        cards = [("SY000", "ที่ดินเปล่า", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว.")] + self.phuket_cards(1)
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(2, cards), ta.KS_DETAIL.format("SY000"): detail_page(9.5, 100.0),
+                ta.KS_DETAIL.format("PK000"): detail_page(7.9, 98.3)}
+        listings = [held_row("GONE1")]
+        scraped, health = run_with(site, listings)
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual((ph["status"], ph["province_mismatch"]), ("partial", 1))
+        ta.merge(listings, scraped, health, TODAY)
+        urls = {r["u"] for r in listings}
+        self.assertIn(ta.KS_DETAIL.format("GONE1"), urls)
+        self.assertNotIn(ta.KS_DETAIL.format("PK000"), urls)
+        self.assertTrue(all(r["rg"] == "Surat Thani" for r in listings))
+
+    def test_detail_page_in_another_province(self):
+        site = surat_site(3)
+        site[ta.KS_DETAIL.format("SY002")] = detail_page(7.9, 98.3, "ตำบลกะทู้ อำเภอกะทู้ จังหวัดภูเก็ต")
+        listings = [held_row("GONE1")]
+        scraped, health = run_with(site, listings)
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual(ph["status"], "partial")
+        ta.merge(listings, scraped, health, TODAY)
+        self.assertIn(ta.KS_DETAIL.format("GONE1"), {r["u"] for r in listings})
+        self.assertNotIn(ta.KS_DETAIL.format("SY002"), {r["u"] for r in listings})
+
+
+class InconsistentListingIds(unittest.TestCase):
+    """P1: a truncated anchor id (matching its onclick) that disagrees with the visible code counted
+    toward the province total, so the real (held) listing was deleted."""
+    def test_truncated_anchor_never_counts_or_removes(self):
+        cards = [("SY000", "ที่ดินเปล่า", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว."),
+                 card("SY012", "ที่ดินเปล่า", 1_200_000, "1 ไร่ 0 งาน 0 ตร.ว.", anchor="SY01")]
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(2, cards), ta.KS_DETAIL.format("SY000"): detail_page(9.5, 100.0),
+                ta.KS_DETAIL.format("SY01"): detail_page(9.5, 100.0)}
+        res = ta.parse_list(site[ta.KS_LIST.format(SURAT, 1)])
+        self.assertEqual([r["code"] for r in res["rows"]], ["SY000"])
+        self.assertEqual(res["bad_ids"], ["SY01"])
+        listings = [held_row("SY012")]
+        scraped, health = run_with(site, listings)
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual(ph["status"], "partial")
+        self.assertFalse(ph["inventory_complete"])
+        self.assertEqual(ph["observed"], 1)
+        ta.merge(listings, scraped, health, TODAY)
+        urls = {r["u"] for r in listings}
+        self.assertIn(ta.KS_DETAIL.format("SY012"), urls)
+        self.assertNotIn(ta.KS_DETAIL.format("SY01"), urls)
+        self.assertEqual(health["krungsri"]["removed"], 0)
+
+    def test_missing_visible_code_is_inconsistent(self):
+        page = list_page(1, [("SY000", "ที่ดินเปล่า", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว.")]).replace(
+            '<span class="result-card-code-value" id="x_card_SY000_code">SY000</span>', "")
+        self.assertEqual(ta.parse_list(page)["bad_ids"], ["SY000"])
+
+
+LEAKS = ("สมหญิง", "สมศรี", "081-234-5678", "089 111 2222", "+66 2 555 0100", "sale@krungsri.test",
+         "ks.officer@example.com", "4567", "นส.3", "chanote", "token", "SECRET", "sig=", "?", "#frag", "12/3", "77/9",
+         "ติดต่อ", "โทร", "@ksline")
+
+
+class PublicOutputPrivacy(unittest.TestCase):
+    """P1: officer names, phones, emails, deed / chanote numbers and image URL tokens must not reach
+    name, nearby, img, imgs or any other published field."""
+    def assert_clean(self, row):
+        blob = json.dumps({k: v for k, v in row.items() if k != "u"}, ensure_ascii=False)
+        for marker in LEAKS + PII:
+            self.assertNotIn(marker, blob)
+
+    def test_pipeline_scrubs_every_field(self):
+        name = ("ที่ดินเปล่า วิวทะเล ติดต่อคุณสมหญิง ใจดี โทร 081-234-5678 sale@krungsri.test "
+                "โฉนดเลขที่ 4567 นส.3 ก. 8812 chanote no. 4567")
+        page = list_page(1, [card("SY000", "ที่ดินเปล่า", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว.", name=name,
+                                  img="/images/abc123/00/01?token=SECRET&sig=x#frag")])
+        rec = ta.parse_list(page)["rows"][0]
+        near = ('<div class="left ks-overflow">หาดเฉวง คุณสมศรี 089 111 2222</div>'
+                '<div class="right"><span>0.5 กม.</span></div>'
+                '<div class="left ks-overflow">ks.officer@example.com</div>'
+                '<div class="right"><span>0.9 กม.</span></div>'
+                '<div class="left ks-overflow">Line: @ksline +66 2 555 0100</div>'
+                '<div class="right"><span>1.0 กม.</span></div>')
+        d = ta.parse_detail(detail_page(9.5, 100.0, "เลขที่ 77/9 ตำบลบ่อผุด อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี", near))
+        d.pop("m2", None)
+        rec.update(d)
+        row = ta.build_row(rec, TODAY)
+        self.assert_clean(row)
+        self.assertEqual(row["img"], "https://www.krungsriproperty.com/images/abc123/00/01")
+        self.assertEqual(row["imgs"], [row["img"]])
+        self.assertTrue(row["name"].startswith("ที่ดินเปล่า วิวทะเล"))
+        self.assertEqual(row["nearby"], [["หาดเฉวง", 0.5]])
+        self.assertIn("sea", row["view_kw"])
+
+    def test_foreign_image_hosts_dropped(self):
+        self.assertEqual(ta.clean_img("https://evil.test/images/a/00/01"), "")
+        self.assertEqual(ta.clean_img("https://www.krungsriproperty.com/getmedia/x.jpg?ext=.jpg"), "")
+        self.assertEqual(ta.clean_img("https://www.krungsriproperty.com/images/a/00/01?t=1"),
+                         "https://www.krungsriproperty.com/images/a/00/01")
+
+    def test_held_rows_are_scrubbed_on_merge(self):
+        listings = [held_row("SY000", name="บ้าน ติดต่อคุณสมหญิง 081-234-5678",
+                             img="https://www.krungsriproperty.com/images/a/00/01?token=SECRET",
+                             imgs=["https://www.krungsriproperty.com/images/a/00/01?token=SECRET"],
+                             nearby=[["ks.officer@example.com", 0.2], ["หาดเฉวง", 0.4]])]
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [("SY000", "ที่ดินเปล่า", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว.")])}
+        site[ta.KS_LIST.format(SURAT, 1)] = npa.Blocked("HTTP 403")   # even when nothing else is merged
+        scraped, health = run_with(site, listings)
+        ta.merge(listings, scraped, health, TODAY)
+        self.assert_clean(listings[0])
+        self.assertEqual(listings[0]["nearby"], [["หาดเฉวง", 0.4]])
+
+    def test_ordinary_text_survives(self):
+        for text in ("ที่ดินเปล่า วิวทะเล ติดถนนใหญ่", "คอนโด คุณภาพดี ใกล้หาด", "บ้านเดี่ยว 2 ชั้น", "Sea view villa"):
+            self.assertEqual(ta.scrub_text(text), text)
+
+
+class FloorAreaIsNotLand(unittest.TestCase):
+    """P2: usable floor area (พื้นที่ใช้สอย) became m2 / plot_m2 / ac / rai / baht_rai for houses."""
+    def test_detail_floor_area_is_not_land(self):
+        d = ta.parse_detail(detail_page(9.5, 100.0, extra=label("พื้นที่ใช้สอย", "250 ตร.ม.")))
+        self.assertNotIn("m2", d)
+        self.assertNotIn("land_m2", d)
+        self.assertEqual(d["floor_m2"], 250.0)
+
+    def test_house_without_land_size_is_not_published_with_floor_as_plot(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [("SX1", "บ้านเดี่ยว", 5_000_000, "")]),
+                ta.KS_DETAIL.format("SX1"): detail_page(9.5, 100.0, extra=label("พื้นที่ใช้สอย", "250 ตร.ม."))}
+        scraped, health = run_with(site, [])
+        self.assertEqual(scraped["krungsri"], [])
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "partial")
+
+    def test_bare_m2_on_house_card_is_floor(self):
+        rec = ta.parse_list(list_page(1, [("SX1", "บ้านเดี่ยว", 5_000_000, "250 ตร.ม.")]))["rows"][0]
+        self.assertEqual(rec["m2"], 0.0)
+
+    def test_house_keeps_land_plot_and_floor_apart(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [("SX1", "บ้านเดี่ยว", 4_000_000, "0 ไร่ 1 งาน 0 ตร.ว.")]),
+                ta.KS_DETAIL.format("SX1"): detail_page(9.5, 100.0, extra=label("พื้นที่ใช้สอย", "250 ตร.ม."))}
+        scraped, _ = run_with(site, [])
+        row = scraped["krungsri"][0]
+        self.assertEqual((row["m2"], row["plot_m2"], row["floor_m2"]), (400, 400, 250.0))
+        self.assertEqual((row["rai"], row["baht_rai"], row["baht_wah"]), (0.25, 16_000_000, 40_000))
+        self.assertEqual(row["ac"], round(400 / 4046.86, 3))
+
+    def test_land_size_still_fills_a_sizeless_card(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [("SX1", "บ้านเดี่ยว", 4_000_000, "")]),
+                ta.KS_DETAIL.format("SX1"): detail_page(9.5, 100.0, extra=label("ขนาดที่ดิน", "0 ไร่ 2 งาน 0 ตร.ว.")
+                                                        + label("พื้นที่ใช้สอย", "250 ตร.ม."))}
+        scraped, _ = run_with(site, [])
+        self.assertEqual(scraped["krungsri"][0]["plot_m2"], 800)
+
+
+class AdminAbbreviations(unittest.TestCase):
+    """Minor: "ต." / "อ." / "เขต" inside street-address text was read as the tambon / amphoe."""
+    def test_embedded_street_text_is_not_an_admin_label(self):
+        loc = "เลขที่ 5 ถนนเลียบหาดต.1 ซอยร่วมใจอ.2 ในเขตเทศบาล ตำบลบ่อผุด อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี"
+        d = ta.parse_detail(detail_page(9.5, 100.0, loc))
+        self.assertEqual((d["tambon"], d["district"]), ("บ่อผุด", "เกาะสมุย"))
+
+    def test_abbreviations_still_read(self):
+        d = ta.parse_detail(detail_page(9.5, 100.0, "ต.บ่อผุด อ.เกาะสมุย จ.สุราษฎร์ธานี"))
+        self.assertEqual((d["tambon"], d["district"], d["rg"]), ("บ่อผุด", "เกาะสมุย", "Surat Thani"))
 
 
 if __name__ == "__main__":
