@@ -1,0 +1,240 @@
+"""Offline tests for the Krungthai (KTB) NPA source and the public-listing Thai distress signals."""
+import copy
+import json
+import os
+import sys
+import unittest
+from datetime import date
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import th_distress_signals as sig  # noqa: E402
+import th_npa_scrape as npa  # noqa: E402
+
+FX = os.path.join(ROOT, "scripts", "fixtures", "th_npa")
+PII_KEYS = ("contactName", "contactTel", "addr", "road", "shrAddrline1", "shrAddrline2")
+
+
+def fixture(name):
+    with open(os.path.join(FX, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def items():
+    return json.loads(fixture("ktb_search.json"))["dataResponse"]
+
+
+class FakeHttp:
+    """Answers the KTB province list and searchAll from fixtures; `slices` maps province code -> items."""
+
+    def __init__(self, slices, overall_total):
+        self.slices, self.overall_total, self.requests = slices, overall_total, 0
+
+    def fetch(self, url, data=None, json_body=None, tries=3):
+        self.requests += 1
+        if url == npa.KTB_PROVINCES:
+            return fixture("ktb_provinces.json")
+        assert url == npa.KTB_API
+        code = json_body.get("shrProvince")
+        if code is None:
+            return json.dumps({"paging": {"totalRows": self.overall_total}, "dataResponse": []})
+        rows = self.slices.get(code, [])
+        page, size = json_body["paging"]["currentPage"], json_body["paging"]["rowsPerPage"]
+        return json.dumps({"paging": {"totalRows": len(rows)},
+                           "dataResponse": rows[(page - 1) * size: page * size]}, ensure_ascii=False)
+
+
+class KtbParser(unittest.TestCase):
+    def setUp(self):
+        self.recs = {r["id"]: r for r in (npa.parse_ktb_item(i) for i in items())}
+
+    def test_land_with_published_cut(self):
+        r = self.recs["214464"]
+        self.assertEqual(r["url"], "https://npa.krungthai.com/property-detail/214464")
+        self.assertEqual((r["tp"], r["rg"], r["district"]), ("land", "Krabi", "คลองท่อม"))
+        self.assertEqual(r["price_thb"], 1002000)
+        self.assertEqual(r["m2"], 392.8)
+        self.assertEqual((r["lat"], r["lon"]), (7.72962, 99.245956))
+        self.assertEqual(r["price_history"], [[2024, 1132000], [2025, 1114000], [2026, 1002000]])
+        self.assertEqual(r["published_cut_pct"], round((1114000 - 1002000) / 1114000 * 100, 1))
+        self.assertIsNone(r["normal_thb"])
+        self.assertTrue(r["img"].startswith("https://npa.krungthai.com/image/product/thumb/"))
+
+    def test_condo_special_price_and_area_text(self):
+        r = self.recs["169662"]
+        self.assertEqual((r["tp"], r["rg"], r["district"]), ("apartment", "Bangkok", "บางกะปิ"))
+        self.assertEqual(r["m2"], 94.64)
+        self.assertEqual((r["price_thb"], r["normal_thb"]), (3408000, 6247000))
+        self.assertEqual(r["sale_mode"], "ราคาพิเศษ")
+
+    def test_contact_bank_price_and_missing_point(self):
+        self.assertEqual(self.recs["129600"]["price_thb"], 0)
+        self.assertFalse(npa.keepable(self.recs["129600"], False))
+        self.assertIsNone(self.recs["210668"]["lat"])
+        self.assertEqual(npa.ktb_area_m2({"area": "14-3-80"}), 14 * 1600 + 3 * 400 + 80 * 4)
+
+    def test_no_contact_or_address_is_copied(self):
+        raw = items()[0]
+        raw.update(contactName="PERSON NAME", contactTel="081-234-5678", addr="99/9 SOME STREET",
+                   road="SOME ROAD")
+        rec = npa.parse_ktb_item(raw)
+        row = npa.build_row("ktb", rec, "2026-12-26")
+        blob = json.dumps([rec, row], ensure_ascii=False)
+        for needle in ("PERSON NAME", "081-234-5678", "99/9 SOME STREET", "SOME ROAD"):
+            self.assertNotIn(needle, blob)
+        for k in PII_KEYS:
+            self.assertNotIn(k, rec)
+            self.assertNotIn(k, row)
+
+    def test_fixture_is_pii_free(self):
+        for item in items():
+            for k in PII_KEYS:
+                self.assertNotIn(k, item)
+
+    def test_row_schema(self):
+        row = npa.build_row("ktb", self.recs["214464"], "2026-12-26")
+        self.assertTrue(row["npa"])
+        self.assertEqual((row["npa_bank"], row["distress_type"]), ("KTB", "bank_npa"))
+        self.assertTrue(row["rb"].startswith("src:ktb-npa"))
+        self.assertEqual(row["published_cut_pct"], 10.1)
+        self.assertEqual(row["usd"], round(1002000 / 36))
+        self.assertEqual(npa.source_of(row), "ktb")
+        condo = npa.build_row("ktb", self.recs["169662"], "2026-12-26")
+        self.assertEqual(condo["discount_pct"], round((1 - 3408000 / 6247000) * 100, 1))
+
+    def test_provinces_focus_first(self):
+        order = [name for _, name in npa.parse_ktb_provinces(fixture("ktb_provinces.json"))]
+        self.assertEqual(order[:4], ["Phuket", "Surat Thani", "Krabi", "Trat"])
+        self.assertEqual(order[-1], "Bangkok")
+
+
+class KtbScrapeAndMerge(unittest.TestCase):
+    def slices(self):
+        by = {"81": [], "10": []}
+        for i in items():
+            by["10" if "กรุงเทพ" in i["shrProvinceName"] else "81"].append(i)
+        return by
+
+    def test_complete_inventory(self):
+        http = FakeHttp(self.slices(), overall_total=len(items()))
+        rows, h, complete = npa.scrape_ktb(http, {})
+        self.assertTrue(h["inventory_complete"])
+        self.assertEqual(h["listed"], 5)
+        # 4 priced rows; one has no point, so the run may only upsert
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(h["no_coord"], 1)
+        self.assertFalse(complete)
+
+    def test_slice_total_mismatch_is_incomplete(self):
+        http = FakeHttp(self.slices(), overall_total=len(items()) + 3)
+        _, h, complete = npa.scrape_ktb(http, {})
+        self.assertFalse(complete)
+        self.assertFalse(h["inventory_complete"])
+        self.assertIn("province slices", h["note"])
+
+    def test_partial_run_never_removes_and_dedupes(self):
+        held_row = npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-01-01")
+        gone = dict(held_row, u=npa.KTB_DETAIL.format(999999))
+        other = {"u": "https://example.test/keep", "cf": "Thailand", "lat": 8.0, "lon": 98.0}
+        listings = [copy.deepcopy(held_row), gone, other]
+        fresh = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-12-26") for i in items()]
+        fresh = [r for r in fresh if r and r["lat"] is not None]
+        health = {"ktb": {"status": "partial"}}
+        failed = npa.merge(listings, {"ktb": fresh}, health, "2026-12-26")
+        self.assertEqual(failed, set())
+        urls = [r["u"] for r in listings]
+        self.assertEqual(len(urls), len(set(urls)))
+        self.assertIn(gone["u"], urls)                  # partial: nothing removed
+        self.assertIn(other["u"], urls)
+        kept = next(r for r in listings if r["u"] == held_row["u"])
+        self.assertEqual(kept["first_seen"], "2026-01-01")
+        self.assertEqual(health["ktb"]["removed"], 0)
+
+    def test_failed_or_tiny_scrape_is_not_merged(self):
+        held = [npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-01-01")]
+        held += [dict(held[0], u=npa.KTB_DETAIL.format(900000 + i)) for i in range(5)]
+        before = copy.deepcopy(held)
+        health = {"ktb": {"status": "ok", "verified_types": ["land"], "inventory_complete": True}}
+        failed = npa.merge(held, {"ktb": [held[0]]}, health, "2026-12-26")
+        self.assertEqual(failed, {"ktb"})
+        self.assertEqual(held, before)
+        health = {"ktb": {"status": "blocked"}}
+        self.assertEqual(npa.merge(held, {"ktb": []}, health, "2026-12-26"), {"ktb"})
+        self.assertEqual(held, before)
+
+    def test_update_drops_stale_published_cut(self):
+        old = npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-01-01")
+        self.assertIn("published_cut_pct", old)
+        item = dict(items()[0], shrPriceVos=[{"price": 1002000.0, "year": "2026"}])
+        new = npa.build_row("ktb", npa.parse_ktb_item(item), "2026-12-26")
+        npa.update_row(old, new, "2026-12-26")
+        self.assertNotIn("published_cut_pct", old)
+        self.assertNotIn("price_history_thb", old)
+
+
+def public_row(**kw):
+    """A FazWaz-style Thai row shaped like TH-S6CE6F: public listing data only."""
+    r = {"cf": "Thailand", "tp": "land", "rg": "Koh Chang (Trat)", "m2": 12019, "cur": "USD", "lp": "6100000",
+         "usd": 6100000, "u": "https://example.test/th-s6ce6f", "rb": "src:fazwaz+sea+12", "code": "TH-S6CE6F",
+         "name": "Tranquility Bay Residence", "days_on_market": 177, "price_drops": [], "total_drop_pct": 0,
+         "distress": 8, "distress_breakdown": [["on-market ≥90d", 8]],
+         "nominee": {"hits": ["offers-company-transfer"], "own": "Thai Ownership, Company",
+                     "excerpt": "Beach Front Land For Sale", "listed": "Dec 23, 2025", "updated": "8 months ago"}}
+    r.update(kw)
+    return r
+
+
+class PublicDistressSignals(unittest.TestCase):
+    TODAY = date(2026, 12, 26)
+
+    def test_th_s6ce6f_shape_is_tagged(self):
+        rows = [public_row()]
+        sig.apply(rows, today=self.TODAY)
+        r = rows[0]
+        self.assertEqual(r["th_distress_tags"], ["company-seller", "stale-365d"])
+        self.assertEqual(r["th_distress_score"], 15)
+        self.assertIn(["368 days on market (listed Dec 23, 2025)", 10], r["th_distress_reasons"])
+        self.assertEqual(r["distress"], 15)
+        self.assertEqual(r["th_distress_lift"], 7)
+        self.assertNotIn("owner_pick", r)
+        self.assertNotIn("user_added", r)
+        again = copy.deepcopy(rows)
+        sig.apply(again, today=self.TODAY)            # idempotent
+        self.assertEqual(again, rows)
+
+    def test_reasons_carry_no_private_fields(self):
+        rows = [public_row(nominee={"hits": ["company-only-transfer"], "listed": "Jan 2, 2024",
+                                    "own": "Company", "excerpt": "Owner must sell"})]
+        sig.apply(rows, today=self.TODAY)
+        blob = json.dumps([rows[0]["th_distress_reasons"], rows[0]["th_distress_tags"]], ensure_ascii=False)
+        # reasons name the signal, never the listing text or the ownership field
+        self.assertNotIn("Owner must sell", blob)
+        self.assertNotIn("own", json.dumps(rows[0]["th_distress_tags"]))
+        self.assertIn("urgent-wording", rows[0]["th_distress_tags"])
+        self.assertIn("stale-730d", rows[0]["th_distress_tags"])
+
+    def test_own_count_wins_when_longer_and_bad_dates_ignored(self):
+        self.assertEqual(sig.market_days(public_row(days_on_market=900), self.TODAY), (900, None))
+        self.assertEqual(sig.market_days(public_row(nominee={"listed": "8 months ago"}), self.TODAY), (177, None))
+        self.assertEqual(sig.market_days({"cf": "Thailand"}, self.TODAY), (0, None))
+
+    def test_no_signal_means_no_tags(self):
+        rows = [public_row(nominee=None, days_on_market=10, th_distress_tags=["stale-365d"])]
+        sig.apply(rows, today=self.TODAY)
+        self.assertNotIn("th_distress_tags", rows[0])
+        self.assertEqual(rows[0]["distress"], 8)
+
+    def test_ktb_published_cut_scores_as_price_cut(self):
+        row = npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-12-26")
+        score, why = sig.score_row(row, {}, self.TODAY)
+        self.assertIn(["bank NPA (KTB)", 40], why)
+        self.assertIn(["price cut 10.1%", 15], why)
+        self.assertEqual(sig.tags_of(why), ["npa", "price-cut"])
+
+    def test_keyword_npa_is_wording_not_origin(self):
+        self.assertEqual(sig.tags_of([["keywords: NPA", 15]]), ["urgent-wording"])
+
+
+if __name__ == "__main__":
+    unittest.main()

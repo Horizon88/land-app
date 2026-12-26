@@ -127,6 +127,25 @@ def test_bam():
     check("bam: partner stock flagged (not an NPA)", condo["partner"] is True and condo["tp"] == "apartment")
 
 
+def test_ktb():
+    items = json.loads(fx("ktb_search.json"))["dataResponse"]
+    recs = {r["id"]: r for r in (npa.parse_ktb_item(i) for i in items)}
+    land = recs["214464"]
+    check("ktb: url", land["url"] == "https://npa.krungthai.com/property-detail/214464", land["url"])
+    check("ktb: land in Krabi", land["tp"] == "land" and land["rg"] == "Krabi", (land["tp"], land["rg"]))
+    check("ktb: sumAreaNum is m2", land["m2"] == 392.8, land["m2"])
+    check("ktb: published cut vs last year", land["published_cut_pct"] == 10.1, land["published_cut_pct"])
+    condo = recs["169662"]
+    check("ktb: condo area from text", condo["tp"] == "apartment" and condo["m2"] == 94.64, condo["m2"])
+    check("ktb: normal price above special", condo["normal_thb"] == 6247000 and condo["price_thb"] == 3408000)
+    check("ktb: 'ask the bank' price -> 0", recs["129600"]["price_thb"] == 0)
+    row = npa.build_row("ktb", land)
+    check("ktb row: npa fields", row and row["npa_bank"] == "KTB" and row["rb"].startswith("src:ktb-npa")
+          and npa.source_of(row) == "ktb")
+    check("ktb row: no contact / address copied", row and not any(k in json.dumps(row, ensure_ascii=False)
+          for k in ("contactName", "contactTel", '"addr"', '"road"')))
+
+
 # ---------------------------------------------------------------- scorer
 
 def base_row(**kw):
@@ -451,7 +470,7 @@ def live():
 
 
 def main():
-    test_units(); test_ghb(); test_sam(); test_bam(); test_scorer(); test_distress_field(); test_merge()
+    test_units(); test_ghb(); test_sam(); test_bam(); test_ktb(); test_scorer(); test_distress_field(); test_merge()
     test_coverage(); test_details(); test_refresh_fields(); test_concurrent_write()
     print(f"\n{'ALL OK' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")
     if "--live" in sys.argv:

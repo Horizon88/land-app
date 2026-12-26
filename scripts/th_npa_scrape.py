@@ -1,4 +1,4 @@
-"""Thai bank NPA (repossessed) inventory: GHB, SAM and BAM, merged into docs/listings.json.
+"""Thai bank NPA (repossessed) inventory: GHB, SAM, BAM and KTB, merged into docs/listings.json.
 
 Sources (plain HTTP, no browser, no relay):
   ghb  GHB Home Center (Government Housing Bank NPA), server-rendered HTML.
@@ -14,6 +14,13 @@ Sources (plain HTTP, no browser, no relay):
   bam  BAM, POST https://bam-bo-api-prd.bam.co.th/api/v3/properties/search/list (JSON). Items are
        converted with scripts/bam_scrape.convert so the URL (and so the row) is the one bam_merge.py
        writes: the two never duplicate, and bam_merge.py replaces these rows when th_daily runs it.
+  ktb  Krungthai Bank NPA, POST https://npa.krungthai.com/api/v1/product/searchAll (JSON, 100 a page at
+       most). Searched one province at a time (province codes from the site's open province list), coastal
+       provinces first, so every slice fits one or two pages and its total can be verified; the slice totals
+       must add up to the unfiltered total of the same types. Items carry coordinates, the normal and current
+       price and the bank's yearly published prices; a current price below last year's is kept as
+       published_cut_pct, a current price below the normal price as discount_pct. The items also name a bank
+       contact person and phone and a street address: none of those are ever copied.
 
 Every row gets npa: true, distress_type ("bank_npa" / "amc_npa"), npa_bank, appraised_thb (BAM centre
 price), special_thb, discount_pct ((1 - price / appraised) x 100) when both are published.
@@ -26,7 +33,7 @@ to /tmp/th_npa_health.json and the exit code is 1 (other sources still merge). A
 --limit-truncated scrape only adds and updates. listings.json is written atomically (temp + rename; the
 docs/shards store when it is docs/listings.json), and not at all if it changed during the scrape.
 
-Usage: python3 scripts/th_npa_scrape.py [--sources ghb,sam,bam] [--limit N] [--budget MIN]
+Usage: python3 scripts/th_npa_scrape.py [--sources ghb,sam,bam,ktb] [--limit N] [--budget MIN]
                                          [--dry-run] [--houses] [--listings FILE]
 """
 import argparse, html as htmlmod, json, math, os, re, sys, tempfile, time
@@ -50,17 +57,27 @@ SAM_LIST = "https://www.sam.or.th/site/npa/page_list.php"
 SAM_DETAIL = "https://www.sam.or.th/site/npa/detail.php?id={}"
 BAM_API = "https://bam-bo-api-prd.bam.co.th/api/v3/properties/search/list"
 BAM_TYPES = ("land", "condominium")
+KTB = "https://npa.krungthai.com"
+KTB_API = KTB + "/api/v1/product/searchAll"
+KTB_PROVINCES = KTB + "/api/v1/system/DopaProvince/dopaProvinceListNew/detail"
+KTB_DETAIL = KTB + "/property-detail/{}"
+KTB_PAGE = 100                 # the API caps rowsPerPage at 100
+# collCateNo: 1 vacant land, 2 land with buildings, 11 condominium; houses 3 detached, 4 twin, 5 townhouse, 36 townhome
+KTB_TYPES = {"land": ("1", "2"), "condo": ("11",), "house": ("3", "4", "5", "36")}
+# coastal / island view markets are searched first so a budget cut still covers them
+KTB_FOCUS = ("Phuket", "Surat Thani", "Krabi", "Phang Nga", "Trat", "Prachuap Khiri Khan", "Chonburi")
 GHB_PT = {"land": 6, "condo": 4, "house": (1, 2, 3)}
-SOURCES = ("ghb", "sam", "bam")
-SRC_TAG = {"ghb": "src:ghb-npa", "sam": "src:sam-npa", "bam": "src:bam"}
-BANK = {"ghb": "GHB", "sam": "SAM", "bam": "BAM"}
-DTYPE = {"ghb": "bank_npa", "sam": "amc_npa", "bam": "amc_npa"}
-HOSTS = {"ghb": "ghbhomecenter.com", "sam": "sam.or.th", "bam": "bam.co.th"}
+SOURCES = ("ghb", "sam", "bam", "ktb")
+SRC_TAG = {"ghb": "src:ghb-npa", "sam": "src:sam-npa", "bam": "src:bam", "ktb": "src:ktb-npa"}
+BANK = {"ghb": "GHB", "sam": "SAM", "bam": "BAM", "ktb": "KTB"}
+DTYPE = {"ghb": "bank_npa", "sam": "amc_npa", "bam": "amc_npa", "ktb": "bank_npa"}
+HOSTS = {"ghb": "ghbhomecenter.com", "sam": "sam.or.th", "bam": "bam.co.th", "ktb": "npa.krungthai.com"}
 # Only the canonical detail URLs emitted by the three parsers belong to this merge.
 LISTING_URLS = {
     "ghb": re.compile(re.escape(GHB) + r"/property-[0-9]+"),
     "sam": re.compile(re.escape(SAM_DETAIL.format("")) + r"[0-9]+"),
     "bam": re.compile(re.escape(f"https://www.{HOSTS['bam']}/th/npa/property/") + r"[0-9]+"),
+    "ktb": re.compile(re.escape(KTB_DETAIL.format("")) + r"[0-9]+"),
 }
 TH_BOX = (5.5, 20.7, 97.2, 105.8)
 # BAM rows are also written by scripts/bam_merge.py (th_daily), which owns their removal
@@ -97,7 +114,7 @@ PROV_ALIAS = {"กรุงเทพฯ": "Bangkok", "กรุงเทพ": "B
 # GHB / SAM / BAM property type -> listings tp (None = not wanted; "house" only with --houses)
 TYPE_TP = [
     ("ที่ดินพร้อมสิ่งปลูกสร้าง", "land"), ("ที่ดินเปล่า", "land"), ("ที่เกษตร", "land"), ("ที่ดิน", "land"),
-    ("ห้องชุดพักอาศัย", "apartment"), ("ห้องชุด", "apartment"), ("คอนโด", "apartment"),
+    ("ห้องชุดพักอาศัย", "apartment"), ("ห้องชุด", "apartment"), ("คอนโด", "apartment"), ("อาคารชุด", "apartment"),
     ("แฟลต", "apartment"), ("condominium", "apartment"),
     ("บ้านเดี่ยว", "house"), ("บ้านแฝด", "house"), ("ทาวน์เฮ้าส์", "house"), ("ทาวน์โฮม", "house"),
     ("vacant land", "land"), ("agriculture land", "land"),
@@ -362,6 +379,95 @@ def parse_bam_item(item):
     return rec
 
 
+# ---------------------------------------------------------------- KTB
+
+def ktb_area_m2(item):
+    """sumAreaNum is m² for land; condos give only area ('30 ตร.ม.'); rai-ngan-wah text ('5-2-89') as a fallback."""
+    try:
+        v = float(item.get("sumAreaNum") or 0)
+    except (TypeError, ValueError):
+        v = 0
+    if v > 0:
+        return round(v, 1)
+    a = str(item.get("area") or item.get("calSumAreaCollGrpId") or "").strip()
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)", a)
+    if m:
+        return round(float(m.group(1)) * 1600 + float(m.group(2)) * 400 + float(m.group(3)) * 4, 1)
+    return thai_area_m2(a)
+
+def _int_price(x):
+    s = str(x or "").replace(",", "").strip()
+    try:
+        v = float(s)
+    except ValueError:
+        return 0
+    return int(v) if v > 0 else 0
+
+def parse_ktb_item(item):
+    """One KTB searchAll item -> record. Only public asset fields are read: the item's contact name / phone
+    and street address (addr, road, shrAddrline*) are never copied."""
+    if isinstance(item, str):
+        item = json.loads(item)
+    gid = item.get("collGrpId")
+    if not gid:
+        return None
+    kind = item.get("collCateName") or ""
+    price = _int_price(item.get("priceNumber"))      # "ติดต่อธนาคาร" (ask the bank) -> 0
+    normal = _int_price(item.get("nmlPrice"))
+    la, lo = _coord(item.get("lat")), _coord(item.get("lon"))
+    ok = in_thailand(la, lo)
+    prov = clean_text(item.get("shrProvinceName"))
+    district = re.sub(r"^(?:อำเภอ|เขต)\s*", "", clean_text(item.get("shrAmphurName")))
+    tambon = re.sub(r"^(?:ตำบล|แขวง)\s*", "", clean_text(item.get("shrTambonName")))
+    history = []
+    for p in item.get("shrPriceVos") or []:
+        v = _int_price((p or {}).get("price"))
+        if v and str((p or {}).get("year") or "").isdigit():
+            history.append([int(p["year"]), v])
+    history.sort()
+    # a cut only when the latest published year is today's price and the year before was higher
+    cut = None
+    if price and len(history) >= 2 and history[-1][1] == price and history[-2][1] > price:
+        cut = round((history[-2][1] - price) / history[-2][1] * 100, 1)
+    img = item.get("fileName") or ""
+    return {
+        "id": str(gid), "url": KTB_DETAIL.format(gid),
+        "price_thb": price, "normal_thb": normal if normal > price else None,
+        "kind": kind, "tp": tp_of(kind),
+        "m2": ktb_area_m2(item),
+        "rg": province_en(prov), "district": district,
+        "name": " ".join(x for x in (kind, clean_text(item.get("propertyName")), tambon, district, prov) if x),
+        "lat": la if ok else None, "lon": lo if ok else None,
+        "code": clean_text(item.get("collCode")),
+        "img": f"{KTB}/image/product/{img}" if img and not img.startswith("http") else img,
+        "sale_mode": clean_text(item.get("cateName")),
+        "price_history": history if len(history) > 1 else None,
+        "published_cut_pct": cut,
+    }
+
+def parse_ktb_page(text):
+    """searchAll response -> {"total", "blocked", "rows"} (the page_inventory shape)."""
+    out = {"total": None, "blocked": is_blocked(text), "rows": []}
+    if out["blocked"]:
+        return out
+    data = json.loads(text)
+    total = (data.get("paging") or {}).get("totalRows")
+    out["total"] = int(total) if isinstance(total, (int, float)) else None
+    for item in data.get("dataResponse") or []:
+        rec = parse_ktb_item(item)
+        if rec:
+            out["rows"].append(rec)
+    return out
+
+def parse_ktb_provinces(text):
+    """The site's province list -> [(code, English province)], focus provinces first."""
+    data = json.loads(text)
+    out = [(str(p["value"]), PROV_EN.get(clean_text(p.get("text")), clean_text(p.get("text"))))
+           for p in data.get("data") or [] if p.get("value")]
+    rank = {p: i for i, p in enumerate(KTB_FOCUS)}
+    return sorted(out, key=lambda x: (rank.get(x[1], len(rank)), x[0]))
+
+
 # ---------------------------------------------------------------- rows in the listings schema
 
 def size_bonus(ac):
@@ -426,6 +532,10 @@ def build_row(src, rec, today=None):
         row["floor"] = rec["floor"]
     if rec.get("dom_src"):
         row["dom_src"] = rec["dom_src"]
+    if rec.get("price_history"):
+        row["price_history_thb"] = rec["price_history"]
+    if rec.get("published_cut_pct"):
+        row["published_cut_pct"] = rec["published_cut_pct"]
     for k in ("appraised_thb", "special_thb", "discount_pct", "npa_code"):
         if row[k] is None:
             del row[k]
@@ -452,6 +562,10 @@ def update_row(old, new, today):
     # publish an appraisal on the initial detail lookup.
     if new.get("npa_bank") == "BAM":
         for k in ("appraised_thb", "special_thb"):
+            old.pop(k, None)
+    # KTB republishes its normal price and yearly price list on every page
+    if new.get("npa_bank") == "KTB":
+        for k in ("appraised_thb", "normal_thb", "price_history_thb", "published_cut_pct"):
             old.pop(k, None)
     for k, v in new.items():
         if k in KEEP_ON_UPDATE and k in old:
@@ -777,7 +891,39 @@ def fill_coords(http, recs, held, parse_detail, h):
     h["details_fetched"] = h.get("details_fetched", 0) + fetched
     h["no_coord"] = h.get("no_coord", 0) + no_pt
 
-SCRAPERS = {"ghb": scrape_ghb, "sam": scrape_sam, "bam": scrape_bam}
+def scrape_ktb(http, held, limit=None, houses=False, log=print):
+    """Page each province separately; the slices must add up to the unfiltered total of the same types."""
+    types = list(KTB_TYPES["land"] + KTB_TYPES["condo"] + (KTB_TYPES["house"] if houses else ()))
+    rows, h, complete = [], {"listed": 0, "pages": 0}, True
+    def search(page, province=None, size=KTB_PAGE):
+        body = {"typeProp": types, "paging": {"currentPage": page, "rowsPerPage": size, "totalRows": 0}}
+        if province:
+            body["shrProvince"] = province
+        return parse_ktb_page(http.fetch(KTB_API, json_body=body))
+    try:
+        provinces = parse_ktb_provinces(http.fetch(KTB_PROVINCES))
+        overall = search(1, size=1)
+    except OutOfTime:
+        h["timed_out"] = True
+        raise
+    if overall["blocked"]:
+        raise Blocked("wall on the KTB search")
+    if not provinces or overall["total"] is None:
+        raise RuntimeError("KTB province list or total missing")
+    h["provinces"] = len(provinces)
+    for code, name in provinces:
+        if not page_inventory(lambda page: search(page, code), KTB_PAGE, f"ktb {name}", rows, h, limit, houses):
+            complete = False
+        if h.get("timed_out") or (limit and len(rows) >= limit):
+            complete = False
+            break
+    if complete and h["listed"] != overall["total"]:
+        complete = False
+        h["note"] = f"province slices list {h['listed']} of {overall['total']} assets"
+    fill_coords(http, rows, held, None, h)
+    return finish_inventory(rows, h, complete, limit)
+
+SCRAPERS = {"ghb": scrape_ghb, "sam": scrape_sam, "bam": scrape_bam, "ktb": scrape_ktb}
 
 
 def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None, log=None):
@@ -823,7 +969,7 @@ def run(sources, listings, limit=None, budget_min=20.0, houses=False, today=None
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sources", default="ghb,sam,bam")
+    ap.add_argument("--sources", default="ghb,sam,bam,ktb")
     ap.add_argument("--limit", type=int, default=None, help="at most N rows per source (no removals)")
     ap.add_argument("--budget", type=float, default=20.0, help="minutes for the whole run (default 20)")
     ap.add_argument("--dry-run", action="store_true", help="no write; print a sample")
