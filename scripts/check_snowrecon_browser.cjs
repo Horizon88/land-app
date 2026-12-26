@@ -598,6 +598,18 @@ async function check() {
     await capture('screen');
     console.log('Verified gate counts', await page.locator('[data-tab] small[title="All gates verified"]')
       .evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.tab+' '+n.textContent).join(', ')));
+    const furanoCount=page.locator('[data-tab="snowrecon-furano"] small');
+    const deviceSettings=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)
+      .filter(([k])=>k!=='snowrecon_floor_preview_v2')));
+    const beforePreview=await deviceSettings();
+    assert.equal(await furanoCount.innerText(),'✓ 0');
+    await page.locator('#floorPreview').check();
+    assert.equal(await furanoCount.innerText(),'✓ 1');
+    assert.deepEqual(await deviceSettings(),beforePreview);
+    await page.locator('#floorPreview').uncheck();
+    assert.equal(await furanoCount.innerText(),'✓ 0');
+    assert.deepEqual(await deviceSettings(),beforePreview);
+    console.log('Verified device-only floor preview, Furano 0 → 1 → 0');
     await page.locator('[data-tab="rankoshi"]').click();
     await page.locator('#snowFilters summary').click();
     await page.locator('#snowVerified').click();

@@ -290,7 +290,7 @@ function plannerFixture(query='',storage,wide=false){
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {location,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {location,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )([...v2.rows].reverse(),values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -734,4 +734,32 @@ test('regional lift references render inside Snow without changing planner gates
   api.snowFloorRefs.regions.Wallowas={count:0,radius_km:60};
   assert.match(render(),/No mapped operating ski area within 60 km/);
   assert.doesNotMatch(render(),/undefined|NaN|null/);
+});
+
+test('floor policy v1 and device-only v2 preview share the six gate checks',()=>{
+  const policy=require('../scripts/snowrecon_policy.json');
+  const saved=new Map();
+  const storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const api=plannerFixture('',storage);
+  assert.equal(api.SNOWRECON_FLOOR_POLICY,policy.SNOWRECON_FLOOR_POLICY);
+  assert.equal(api.SNOWRECON_FLOOR_POLICY,'v1');
+  saved.clear();
+  const row={snowrecon_id:'X',cf:'Japan',jp_bonus:{base_clear:true}};
+  const facts=Object.freeze({floor_verdict:'fail',floor_verdict_v2:'pass',steep_sustained:false,
+    return_15_25_m:150,cat:{feasible:true},osm_road_m:1000});
+  api.snowValues.set('X',facts);
+  assert.equal(api.verifiedPlot(row),false);
+  assert.match(api.snowFilterBar([],row),/Floor policy preview: v2/);
+  const snow=api.SNOW_SECTIONS.find(s=>s.key==='snow');
+  for(const render of [snow.render,snow.summary,api.snowVerdict])
+    assert.match(render(row),/Floor v1 ✗ .*v2 ✓/);
+  api.setFloorPreview(true);
+  assert.equal(api.verifiedPlot(row),true);
+  assert.match(api.snowVerdict(row),/6 gates verified/);
+  assert.deepEqual([...saved],[['snowrecon_floor_preview_v2','1']]);
+  assert.equal(plannerFixture('',storage).snowFloorCheck(facts),true);
+  assert.equal(plannerFixture().snowFloorCheck(facts),false);
+  assert.equal(api.snowFloorCheck({...facts,floor_verdict_v2:null}),null);
+  api.setFloorPreview(false);
+  assert.equal(api.verifiedPlot(row),false);
 });

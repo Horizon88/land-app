@@ -307,9 +307,14 @@ def load_decks(published_ids):
 
 def snowline_rows(evidence):
     """Compact planner rows keyed by plot, including western plots outside the shards."""
+    if __package__:
+        from .snowrecon_inputs import V2_FIELDS
+    else:
+        from snowrecon_inputs import V2_FIELDS
     return {pid: dict(region=p["region"], region_floor_m=p["floor_m"], floor_se_m=p["se_m"],
                       floor_verdict=p["verdict"], base_basis=p["base_basis"],
-                      **{k: p[k] for k in ("route_m", "basis", "mesh_cm_star", "mesh_se_cm",
+                      **{("floor_verdict_v2" if k == "verdict_v2" else k): p[k]
+                         for k in V2_FIELDS + ("route_m", "basis", "mesh_cm_star", "mesh_se_cm",
                                            "mesh_src", "plot_mesh_cm", "station_id") if k in p})
             for pid, p in evidence["plots"].items()}
 
@@ -320,7 +325,7 @@ def publish_snowline():
         return
     with open(path, encoding="utf-8") as f:
         evidence = json.load(f)
-    regions = {name: {k: fit[k] for k in ("n", "r2", "observed_m")}
+    regions = {name: {k: fit[k] for k in ("n", "r2", "observed_m", "floor_v2")}
                for name, fit in evidence["regions"].items()}
     with open(os.path.join(ROOT, "docs", "snowrecon_snowline.json"), "w", encoding="utf-8") as f:
         if __package__:
