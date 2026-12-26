@@ -5,29 +5,29 @@ import hashlib
 import json
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-import numpy as np
-from scipy import ndimage as nd
-from pyproj import Transformer
-import shapely as sh
-from shapely.ops import transform
-from shapely.affinity import scale
 
+import numpy as np
+import shapely as sh
+import snowrecon_honshu as honshu
 import snowrecon_japan as japan
 import snowrecon_resorts as resorts
 import snowrecon_routes as routes
 import snowrecon_screen as screen
 import snowrecon_snowline as climate
 import snowrecon_terrain as terrain
-import snowrecon_honshu as honshu
+from pyproj import Transformer
+from scipy import ndimage as nd
+from shapely.affinity import scale
+from shapely.ops import transform
 from snowrecon_inputs import stamped
 
 REGIONS = {
-    "resort_belt": dict(
-        prefix="RB",
-        radius=25000,
-        anchors=("niseko", "rusutsu", "furano", "kiroro"),
-        exclude=("渡島", "檜山", "岩内町"),
-    )
+    "resort_belt": {
+        "prefix": "RB",
+        "radius": 25000,
+        "anchors": ("niseko", "rusutsu", "furano", "kiroro"),
+        "exclude": ("渡島", "檜山", "岩内町"),
+    }
 }
 PRODUCT = "data/snowrecon_resort_belt.json"
 
@@ -157,12 +157,12 @@ def find_pods(z, inside, m, inv):
         while i >= 0:
             path.append([x[i] + 0.5, y[i] + 0.5])
             i = target[i]
-        yield dict(
-            run=inv(np.array(path)).tolist(),
-            drop=round(float(drops[j]), 2),
-            base_m=round(float(h[base[j]]), 2),
-            top_m=round(float(h[j]), 2),
-        )
+        yield {
+            "run": inv(np.array(path)).tolist(),
+            "drop": round(float(drops[j]), 2),
+            "base_m": round(float(h[base[j]]), 2),
+            "top_m": round(float(h[j]), 2),
+        }
 
 
 def discover(areas):
@@ -183,12 +183,151 @@ def corridor(run):
     return scale(local.buffer(30), 1 / sx, 1 / 110540, origin=(0, 0))
 
 
-def parcel(run):
-    line = sh.LineString(run)
+REASONS = ("ok", "no_tiles", "window_truncated", "gap", "partial")
+
+
+def osm_strips(rows):
+    """Keep only nearby linework, including tracks ineligible for road access."""
+    if not rows:
+        return {}
+    import osmium
+
+    windows = sh.STRtree([sh.LineString(p["run"]).envelope.buffer(0.0002) for p in rows.values()])
+    ids = list(rows)
+    strips = {i: [] for i in ids}
+    ways = (
+        osmium.FileProcessor(routes.CACHE / "osm/hokkaido.osm.pbf")
+        .with_locations()
+        .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
+        .with_filter(osmium.filter.KeyFilter("highway", "waterway"))
+    )
+    for way in ways:
+        if way.tags.get("highway") in routes.ROADS | {"track", "service", "living_street"}:
+            kind = "road"
+        elif way.tags.get("waterway") in {"river", "stream", "canal", "drain", "ditch"}:
+            kind = "waterway"
+        else:
+            continue
+        if len(way.nodes) >= 2:
+            line = sh.LineString([(n.lon, n.lat) for n in way.nodes])
+            for j in windows.query(line, predicate="intersects"):
+                strips[ids[j]].append((kind, line))
+    return strips
+
+
+def matched_geometry(line, fetched):
+    # Buffered MVT fragments of the same parcel overlap across tile seams.
+    # Never follow a neighbour merely sharing a boundary.
+    pieces = [
+        (k, part)
+        for k, features in fetched.items()
+        for g in features
+        for part in sh.get_parts(g)
+        if not part.is_empty
+    ]
+    index = sh.STRtree([g for _, g in pieces])
+    seen = set(index.query(line, predicate="intersects"))
+    todo = list(seen)
+    while todo:
+        key, g = pieces[todo.pop()]
+        for j in index.query(g):
+            other, h = pieces[j]
+            if j not in seen and other != key and substantial_overlap(g, h):
+                seen.add(j)
+                todo.append(j)
+    return sh.union_all([pieces[j][1] for j in sorted(seen)])
+
+
+def fetch_lot(line, *, load_tile=None):
+    load_tile = load_tile or honshu.fude
     keys = honshu.tiles(line.buffer(0.004))
-    lot = sh.union_all([g for key in sorted(keys) for g in honshu.fude(key) if g.intersects(line)])
-    if not lot.is_empty and lot.covers(line) and honshu.tiles(lot.buffer(0.00001)) <= keys:
-        return lot
+    fetched = {}
+    for _ in range(4):
+        if len(keys) > 36:
+            break
+        for key in sorted(keys - fetched.keys()):
+            fetched[key] = load_tile(key)
+        lot = matched_geometry(line, fetched)
+        if lot.is_empty:
+            return None, "partial" if any(fetched.values()) else "no_tiles"
+        extent = honshu.tiles(lot.buffer(0.00001))
+        if extent <= fetched.keys():
+            return lot, "ok"
+        keys |= extent
+    return None, "window_truncated"
+
+
+def assess(line, lot, strips):
+    c = line.centroid
+
+    def metres(g):
+        return resorts.to_m(g, c.y, c.x)
+
+    parts = list(sh.get_parts(lot))
+    links = [set() for _ in parts]
+    for i, part in enumerate(parts):
+        for j in range(i):
+            if part.intersects(parts[j]):
+                links[i].add(j)
+                links[j].add(i)
+
+    # Compute differences before projection so shared edges remain exact.
+    # Only OSM linework gets a proximity mask. Never modify the lot.
+    gaps = [g for g in sh.get_parts(line.difference(lot)) if not g.is_empty]
+    masks = [(kind, metres(g).buffer(10)) for kind, g in strips] if gaps else []
+    mapped = sh.union_all([mask for _, mask in masks])
+    bases = []
+    total = 0
+    for gap in gaps:
+        segment = metres(gap)
+        total += segment.length
+        if not mapped.covers(segment):
+            bases.append("short" if segment.length <= 30 else "unexplained")
+            continue
+        bases.extend(kind for kind, mask in masks if mask.intersects(segment))
+        # Only a mapped crossing may connect otherwise separate polygons.
+        if len(gap.boundary.geoms) == 2:
+            a, b = gap.boundary.geoms
+            for i, part in enumerate(parts):
+                if part.distance(a) < 1e-10:
+                    for j, other in enumerate(parts):
+                        if other.distance(b) < 1e-10:
+                            links[i].add(j)
+                            links[j].add(i)
+    seen = set()
+    todo = [0]
+    while todo:
+        i = todo.pop()
+        seen.add(i)
+        todo.extend(links[i] - seen)
+    if total > 0.05 * metres(line).length or "unexplained" in bases:
+        reason = "gap"
+    elif (
+        not lot.covers(sh.Point(line.coords[0]))
+        or resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area > 5_000_000
+        or len(seen) != len(parts)
+        or not all(g.intersects(line) for g in parts)
+    ):
+        reason = "partial"
+    else:
+        reason = "ok"
+    return {"reason": reason, "gap_m": round(total, 3), "gap_basis": sorted(set(bases))}
+
+
+def parcel(run, strips=()):
+    line = sh.LineString(run)
+    lot, reason = fetch_lot(line)
+    if lot is None:
+        return None, {"reason": reason}
+    result = assess(line, lot, strips)
+    return (lot if result["reason"] == "ok" else None), result
+
+
+def substantial_overlap(g, h):
+    # Reject quantization slivers between adjacent lots. Require area/perimeter
+    # greater than one z14 MVT grid step (4096 units per tile).
+    overlap = g.intersection(h)
+    return overlap.area > overlap.length * (360 / 2**26)
 
 
 def qualified(gate):
@@ -197,18 +336,35 @@ def qualified(gate):
     )
 
 
-def assign_ids(rows, prefix):
+def assign_ids(rows, prefix, previous=None):
     def key(p):
         x, y = p["run"][0]
         return climate.mesh_code(y, x), p["area_m2"], x, y
 
-    return {f"{prefix}-{i:03d}": p for i, p in enumerate(sorted(rows, key=key), 1)}
+    ordered = sorted(rows, key=key)
+    if not previous:
+        return {f"{prefix}-{i:03d}": p for i, p in enumerate(ordered, 1)}
+    by_top = {tuple(p["run"][0]): p for p in ordered}
+    if len(by_top) != len(ordered):
+        raise ValueError("duplicate slope top")
+    result = {}
+    for pid, old in previous.items():
+        top = tuple(old["run"][0])
+        if top not in by_top:
+            raise ValueError("Published terrain marker changed: " + pid)
+        result[pid] = by_top.pop(top)
+    for p in by_top.values():
+        result[f"{prefix}-{len(result) + 1:03d}"] = p
+    return result
 
 
 def funnel(areas, rows):
     regions = json.loads((japan.ROOT / "data/snowrecon_snowline.json").read_bytes())["regions"]
     counts = {
-        name: dict(searched=1, pods=0, snow=0, road=0, fude=0, clear=0, published=0) for name in areas
+        name: dict(
+            searched=1, pods=0, snow=0, road=0, fude=0, clear=0, published=0, **dict.fromkeys(REASONS, 0)
+        )
+        for name in areas
     }
     codes = [climate.mesh_code(*p["run"][-1][::-1]) for p in rows]
     cm = climate.load_mesh(set(codes), climate.mesh()["sha256"])
@@ -237,20 +393,43 @@ def funnel(areas, rows):
     near = {i: p for i, p in snow.items() if i in starts and starts[i]["distance_m"] <= 2000}
     print("Road candidates", len(near), flush=True)
     lots = {}
+    strips = osm_strips(near)
     with ThreadPoolExecutor(5) as pool:
-        for i, lot in zip(near, pool.map(parcel, [p["run"] for p in near.values()])):
+        matches = pool.map(parcel, (p["run"] for p in near.values()), (strips[i] for i in near))
+        for i, (lot, resolution) in zip(near, matches):
             p = near[i]
             stats = counts[p["town"]]
             stats["road"] += 1
+            stats[resolution["reason"]] += 1
+            p["resolution"] = resolution
             stats["fude"] += int(lot is not None)
             p.update(marker=lot is None, road=starts[i])
             lots[i] = corridor(p["run"]) if lot is None else lot
+    # Recheck saved marker corridors independently if their newly resolved
+    # parcel fails. Never grant the parcel the corridor's forest clearance.
+    existing = japan.ROOT / PRODUCT
+    saved = json.loads(existing.read_bytes())["plots"] if existing.exists() else {}
+    tops = {tuple(p["run"][0]) for p in saved.values() if p["marker"]}
+    fallback = {
+        i: corridor(p["run"]) for i, p in near.items() if not p["marker"] and tuple(p["run"][0]) in tops
+    }
     gates = screen.forests(lots) if lots else {}
+    marker_gates = screen.forests(fallback) if fallback else {}
     results = []
     for i, lot in lots.items():
         p = near[i]
-        if not qualified(gates[i]) or not areas[p["town"]].covers(lot):
-            continue
+        inside = areas[p["town"]].covers(lot)
+        print(i, p["town"], p["resolution"], "inside", inside, gates[i], flush=True)
+        p["parcel_clear"] = None if p["marker"] else qualified(gates[i])
+        if not qualified(gates[i]) or not inside:
+            if (
+                i not in fallback
+                or not qualified(marker_gates[i])
+                or not areas[p["town"]].covers(fallback[i])
+            ):
+                continue
+            lot = fallback[i]
+            p["marker"] = True
         counts[p["town"]]["clear"] += 1
         p.update(area_m2=round(resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area), base_clear=True)
         results.append((p, lot))
@@ -301,7 +480,7 @@ def diagnostics(p, lot, anchors):
         lift=lift,
         routes=route,
     )
-    return dict(lines=masks, tbar=line, paths=paths)
+    return {"lines": masks, "tbar": line, "paths": paths}
 
 
 def publish(config, anchors, excluded, counts, results):
@@ -309,21 +488,23 @@ def publish(config, anchors, excluded, counts, results):
 
     folder = japan.ROOT / "docs/snowrecon_belt"
     folder.mkdir(exist_ok=True)
-    rows = assign_ids([p for p, g in results], config["prefix"])
-    shapes = {tuple(p["run"][0]): g for p, g in results}
-    # A changed ordering must not silently attach saved notes to different runs.
     existing = japan.ROOT / PRODUCT
-    if existing.exists():
-        for pid, old in json.loads(existing.read_bytes())["plots"].items():
-            if pid not in rows or old["run"][0] != rows[pid]["run"][0]:
-                raise ValueError("Published terrain marker changed: " + pid)
+    previous = json.loads(existing.read_bytes())["plots"] if existing.exists() else {}
+    rows = assign_ids([p for p, g in results], config["prefix"], previous)
+    shapes = {tuple(p["run"][0]): g for p, g in results}
+    outlines = []
     shards = {}
     for pid, p in rows.items():
+        geom = shapes[tuple(p["run"][0])]
         if not p["marker"]:
-            raise ValueError(
-                "Parcel coverage changed: rebuild parcel inventory before publishing a verified outline"
+            outlines.append(
+                {
+                    "type": "Feature",
+                    "properties": {"id": pid, "label": pid, "deck": "resort-belt"},
+                    "geometry": sh.geometry.mapping(geom),
+                }
             )
-        overlay = diagnostics(p, shapes[tuple(p["run"][0])], anchors)
+        overlay = diagnostics(p, geom, anchors)
         if p["resort_km"] > config["radius"] / 1000:
             raise ValueError("outside resort belt")
         shards[pid] = encode(overlay)
@@ -332,8 +513,14 @@ def publish(config, anchors, excluded, counts, results):
     refs = {k: v[1] for k, v in resorts.ANCHORS.items()}
     if "kiroro" in anchors:
         refs["kiroro"] = 1081650641
-    product = stamped(PRODUCT, dict(anchors=refs, excluded=excluded, funnel=counts, plots=rows))
+    product = stamped(PRODUCT, {"anchors": refs, "excluded": excluded, "funnel": counts, "plots": rows})
     raw = json.dumps(product, ensure_ascii=False, allow_nan=False, indent=1) + "\n"
+    plots = japan.ROOT / "docs/snowrecon_plots.geojson"
+    bundle = json.loads(plots.read_bytes())
+    others = [f for f in bundle["features"] if f["properties"]["deck"] != "resort-belt"]
+    if outlines or len(others) != len(bundle["features"]):
+        bundle["features"] = others + outlines
+        plots.write_text(json.dumps(bundle, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
     for pid, data in shards.items():
         (folder / f"{pid}.json").write_bytes(data)
     (japan.ROOT / PRODUCT).write_text(raw)

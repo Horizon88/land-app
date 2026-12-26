@@ -42,7 +42,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "中富良野町": {
    "searched": 1,
@@ -51,7 +56,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "仁木町": {
    "searched": 1,
@@ -60,7 +70,12 @@
    "road": 2,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 2
   },
   "伊達市": {
    "searched": 1,
@@ -69,7 +84,12 @@
    "road": 2,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 2
   },
   "余市町": {
    "searched": 1,
@@ -78,7 +98,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "共和町": {
    "searched": 1,
@@ -87,7 +112,12 @@
    "road": 3,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 1,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 2
   },
   "占冠村": {
    "searched": 1,
@@ -96,7 +126,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "古平町": {
    "searched": 1,
@@ -105,7 +140,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "壮瞥町": {
    "searched": 1,
@@ -114,7 +154,12 @@
    "road": 1,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 1,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "富良野市": {
    "searched": 1,
@@ -123,16 +168,26 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "小樽市": {
    "searched": 1,
    "pods": 6,
    "snow": 4,
    "road": 4,
-   "fude": 0,
+   "fude": 1,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 1,
+   "no_tiles": 0,
+   "window_truncated": 1,
+   "gap": 0,
+   "partial": 2
   },
   "札幌市": {
    "searched": 1,
@@ -141,7 +196,12 @@
    "road": 2,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 2,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "泊村": {
    "searched": 1,
@@ -150,16 +210,26 @@
    "road": 2,
    "fude": 1,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 1,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 1
   },
   "洞爺湖町": {
    "searched": 1,
    "pods": 5,
    "snow": 1,
    "road": 1,
-   "fude": 0,
+   "fude": 1,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 1,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "留寿都村": {
    "searched": 1,
@@ -168,7 +238,12 @@
    "road": 1,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 1
   },
   "登別市": {
    "searched": 1,
@@ -177,7 +252,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "白老町": {
    "searched": 1,
@@ -186,7 +266,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "石狩市": {
    "searched": 1,
@@ -195,7 +280,12 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "美瑛町": {
    "searched": 1,
@@ -204,16 +294,26 @@
    "road": 0,
    "fude": 0,
    "clear": 0,
-   "published": 0
+   "published": 0,
+   "ok": 0,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 0
   },
   "赤井川村": {
    "searched": 1,
    "pods": 6,
    "snow": 5,
    "road": 4,
-   "fude": 0,
+   "fude": 1,
    "clear": 1,
-   "published": 1
+   "published": 1,
+   "ok": 1,
+   "no_tiles": 0,
+   "window_truncated": 0,
+   "gap": 0,
+   "partial": 3
   }
  },
  "plots": {
@@ -753,6 +853,13 @@
    "plot_mesh_cm": 196,
    "mesh_cm_star": 155.81192122590664,
    "mesh_se_cm": 3.5979615879503415,
+   "resolution": {
+    "reason": "ok",
+    "gap_m": 0.202,
+    "gap_basis": [
+     "short"
+    ]
+   },
    "marker": true,
    "road": {
     "point": [
@@ -763,6 +870,7 @@
     "distance_m": 220,
     "basis": "routes_osm"
    },
+   "parcel_clear": false,
    "area_m2": 31845,
    "base_clear": true,
    "resort": "kiroro",

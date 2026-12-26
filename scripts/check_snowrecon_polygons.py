@@ -102,9 +102,71 @@ def check_roads(routes, lots):
     print("ok", len(routes), "route starts and", len(context), "context roads")
 
 
+# Update only after checking the new inventory against complete local sources.
+SCAN_OUTLINE_SHA256 = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+
+
+def cached_scan_lots(rows):
+    from importlib.util import find_spec
+    from shapely.geometry import LineString
+    from snowrecon_scan import fetch_lot, honshu, routes
+
+    if find_spec("osmium") is None or not (routes.CACHE / "osm/hokkaido.osm.pbf").is_file():
+        return None
+
+    def cached_tile(key):
+        # Never let a missing expansion tile trigger a network fetch in CI.
+        path = honshu.CACHE / ("amx-%s-%s.json" % key)
+        return [shape(g) for g in json.loads(path.read_bytes())]
+
+    try:
+        return {pid: fetch_lot(LineString(row["run"]), load_tile=cached_tile)[0]
+                for pid, row in rows.items()}
+    except FileNotFoundError:
+        return None
+
+
+def check_scan_outlines(rows, features):
+    """Rebuild from local sources or verify the previously checked geometry and evidence."""
+    from shapely.geometry import LineString
+    from snowrecon_scan import assess, japan, osm_strips, resorts
+
+    expected = {pid: p for pid, p in rows.items() if p["marker"] is False}
+    if len(features) != len(expected) or {f["properties"]["id"] for f in features} != set(expected):
+        return fail("resort belt outline inventory")
+    evidence = []
+    for ft in features:
+        pid = ft["properties"]["id"]
+        row = expected[pid]
+        lot = shape(ft["geometry"])
+        if (lot.geom_type not in ("Polygon", "MultiPolygon") or not lot.is_valid
+                or not lot.covers(Point(row["run"][0])) or row["parcel_clear"] is not True
+                or resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area > 5_000_000
+                or "gap_m" not in row["resolution"] or row["resolution"]["reason"] != "ok"):
+            return fail("invalid cadastral scan outline " + pid)
+        evidence.append([ft, row["run"], row["resolution"]])
+
+    originals = cached_scan_lots(expected) if expected else None
+    if originals is None:
+        if japan.fingerprint(evidence) != SCAN_OUTLINE_SHA256:
+            return fail("changed scan outlines require osmium and local Hokkaido OSM and AMX tiles")
+        return
+    strips = osm_strips(expected)
+    for ft in features:
+        pid = ft["properties"]["id"]
+        row, original = expected[pid], originals[pid]
+        if (original is None or not shape(ft["geometry"]).equals(original)
+                or assess(LineString(row["run"]), original, strips[pid]) != row["resolution"]):
+            return fail("invalid cadastral scan outline " + pid)
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
+    scan = [ft for ft in plots["features"] if ft["properties"]["deck"] == "resort-belt"]
+    if scan and ASSETS.resolve() != (Path(ROOT) / "docs").resolve():
+        return fail("scan outlines require the resort belt inventory")
+    plots["features"] = [ft for ft in plots["features"] if ft["properties"]["deck"] != "resort-belt"]
     ids = {ft["properties"]["id"] for ft in plots["features"]}
     evidence = Path(ROOT) / "data/snowrecon_snowline.json"
     if evidence.exists() or (ASSETS / "snowrecon_snowline.json").exists():
@@ -135,15 +197,18 @@ def check_bundle():
         from snowrecon_japan import (CACHE, LISTED, N03, TABLE, fingerprint, inventory,
                                       japan_lots, municipalities, screen_towns)
         from snowrecon_screen import allowed, checked_results, failed_gates
-        from snowrecon_scan import corridor, assign_ids, REGIONS, search_area, boundaries
+        from snowrecon_scan import corridor, REGIONS, search_area, boundaries
         from snowrecon_resorts import anchors
         belt = json.loads((Path(ROOT) / "data/snowrecon_resort_belt.json").read_bytes())
         markers = belt["plots"]
-        if (ids.intersection(markers) or assign_ids(markers.values(), "RB") != markers or
+        if check_scan_outlines(markers, scan):
+            return 1
+        shapes = {ft["properties"]["id"]: shape(ft["geometry"]) for ft in scan}
+        if (ids.intersection(markers) or set(markers) != {f"RB-{i+1:03d}" for i in range(len(markers))} or
                 sum(v["published"] for v in belt["funnel"].values()) != len(markers)):
             return fail("resort marker inventory")
         for pid, row in markers.items():
-            if (row["marker"] is not True or row["base_clear"] is not True or
+            if (type(row["marker"]) is not bool or row["base_clear"] is not True or
                     row["town"] in {name for _, name in LISTED} | {"岩内町"} or
                     not 0 <= row["resort_km"] <= 25 or row["drop"] < 150 or
                     row["road"]["distance_m"] > 2000 or
@@ -157,11 +222,12 @@ def check_bundle():
             if set(areas) != set(belt["funnel"]) or excluded != belt["excluded"]:
                 return fail("resort belt municipality inventory")
             for pid, row in markers.items():
-                if not areas[row["town"]].covers(corridor(row["run"])):
+                geom = corridor(row["run"]) if row["marker"] else shapes[pid]
+                if not areas[row["town"]].covers(geom):
                     return fail("resort corridor outside eligible area " + pid)
-        elif fingerprint(markers) != "8cbd74b75eca7f70d8d7193a4570d547e4f6bcc5e61b1239f4e1b0ae552fb1ae":
+        elif fingerprint(markers) != "0105ced62e0a8675a6f93d579c4a6ded6a8a683f75f60461c274c4cf2e8129dc":
             return fail("changed resort markers require pinned N03 and resort polygons")
-        print("ok", len(markers), "resort belt markers outside parcel inventory")
+        print("ok", len(markers) - len(scan), "resort belt markers,", len(scan), "cadastral outlines")
         pool, results = checked_results()
         promoted = {pid for pid, r in results.items() if r["promoted"]}
         screened = {f["properties"]["id"]: shape(f["geometry"]) for f in plots["features"]

@@ -467,20 +467,48 @@ retaining the largest drop of at least 150 m per pod. Test its bottom
 cell against the Run 23 mesh threshold plus one standard error (Kamikawa
 in the Furano buffer, Shiribeshi elsewhere), then require an eligible
 non-track OSM road within 2 km. The planner's road gate remains 1 km.
-Only geometry from AMX is used. Require a complete union over the run,
-including its top, with no unresolved tile edges.
 
-Of 84 pods, 35 passed snow and 22 passed road. Only one had complete
-fude coverage and it failed the forest screen. For incomplete coverage
-the marker fallback applies the same forest screen to a 30 m buffer on
-each side of the run. Only RB-001 in 赤井川村 cleared that screen. Its
-69 m corridor return differs from the wider pod's qualifying return.
-The marker has no parcel clearance, score, outline or verified badge.
-Its separate overlay shard stores terrain masks, vehicle paths and the
-T-bar. A future clear parcel requires a parcel inventory rebuild before
-publication. Never promote the corridor to a lot. IDs use ascending
-top-cell JIS code, area then top coordinates. A changed published top
-stops the rebuild to protect saved notes and pins.
+**Run 36 parcel resolution (26 December 2026).** Run 28 inherits this
+resolver. Read April 2024 AMX geometry only. The municipal funnel classifies
+each road pass once, before the forest and area gates.
+
+- `no_tiles` means every fetched tile had zero features. `partial` includes
+  populated tiles with no run intersection, a missing top, disconnected
+  lots and groups over 500 ha.
+- Start with the Run 32 ±0.004° window. Expand to the matched extent up to
+  three times, at most 36 distinct z14 tiles total. Follow overlapping
+  fragments across tiles using geometry alone. Reject seam slivers whose
+  area divided by perimeter is at most one MVT grid step. An unresolved
+  edge yields `window_truncated` and can never become an outline.
+- `gap` means less than 95% length covered or an uncovered stretch over
+  30 m that is not entirely within 10 m of OSM road or waterway linework.
+  Record total uncovered metres and bases (short, road, waterway or
+  unexplained). Every component must touch the run. Only mapped crossings
+  may link disconnected components. Keep the top covered and publish only
+  the original polygon union. Gaps stay empty, with a card note only.
+- `ok` counts a geometric match. Require separate in-area and forest
+  clearance for publication. A saved marker can survive a failed lot
+  only when its 30 m buffer on each side independently clears both gates.
+  `base_clear` describes the displayed geometry and `parcel_clear` the
+  matched lot. Keep old IDs by top coordinate, then append new IDs in
+  top-cell JIS, area and coordinate order. Stop on a lost published top.
+
+For new scan outlines, run the polygon checker with osmium, the Hokkaido
+OSM extract and all required AMX tiles. After verifying the source unions,
+pin `SCAN_OUTLINE_SHA256` to `fingerprint(evidence)` in the checker. The
+offline check binds each feature to its run and gap evidence.
+
+Run 32 and Run 36 both found 84 pods, 35 snow passes and 22 road passes.
+Matches rose from one to four. One window remains truncated, four had no
+features, 13 had no intersection and zero failed the gap test alone.
+Three local GSI checks covered 小樽市 (47), 洞爺湖町 (69) and 赤井川村 (81). The first two have full coverage. The
+last has a 0.202 m gap below aerial resolution without OSM support. No
+road or creek crossing was inferred. Keep withheld outlines and aerial
+checks outside the published site. 小樽市 and 赤井川村 failed national
+and protection forest screening. 洞爺湖町 and the original 泊村 match
+failed containment. No new outline cleared. RB-001 remains a marker in
+赤井川村 with the same overlay, no score and no verified badge. Its 69 m
+corridor return differs from the wider pod's qualifying return.
 
 Planner order defaults on this tab and is optional on other Hokkaido
 tabs. Sort by count of the six verified gates descending, resort view

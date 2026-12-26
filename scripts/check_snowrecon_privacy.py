@@ -460,17 +460,31 @@ def check_belt():
             "15ea6e6f2907df5cc7f575add1bb87bfd75bdbd1cbd469ffa8d5e53b949d1f4a", "belt towns")
     require(data["anchors"] == dict(niseko=14756845, rusutsu=1081650975, furano=598421263,
                                     kiroro=1081650641, yotei=204683948), "belt anchors")
+    reasons = {"ok", "no_tiles", "partial", "gap", "window_truncated"}
     for counts in data["funnel"].values():
-        require(set(counts) == set("searched pods snow road fude clear published".split())
-                and all(type(v) is int and v >= 0 for v in counts.values()), "belt counts")
+        require(set(counts) == set("searched pods snow road fude clear published".split()) | reasons
+                and all(type(v) is int and v >= 0 for v in counts.values())
+                and counts["fude"] == counts["ok"]
+                and counts["road"] == sum(counts[k] for k in reasons), "belt counts")
     folder = DOCS / "snowrecon_belt"
     require({f.name for f in folder.iterdir()} == {pid+".json" for pid in data["plots"]}, "belt shards")
     for pid, p in data["plots"].items():
         require(re.fullmatch(r"RB-\d{3}", pid) and set(p) == set((
-            "run drop base_m top_m town region mesh_code plot_mesh_cm mesh_cm_star mesh_se_cm marker "
+            "run drop base_m top_m town region mesh_code plot_mesh_cm mesh_cm_star mesh_se_cm marker resolution parcel_clear "
             "road area_m2 base_clear resort resort_km view_targets view_clear_m terrain lift routes overlay_sha256"
         ).split()), "belt fields")
-        require(p["marker"] is True and p["base_clear"] is True and p["town"] in data["funnel"]
+        result = p["resolution"]
+        require(result["reason"] in reasons and type(p["marker"]) is bool
+                and (type(p["parcel_clear"]) is bool if result["reason"] == "ok" else p["parcel_clear"] is None)
+                and (p["marker"] or p["parcel_clear"] is True), pid)
+        if "gap_m" in result:
+            require(set(result) == {"reason", "gap_m", "gap_basis"}
+                    and type(result["gap_m"]) in (float, int) and math.isfinite(result["gap_m"])
+                    and result["gap_m"] >= 0 and isinstance(result["gap_basis"], list)
+                    and set(result["gap_basis"]) <= {"road", "waterway", "short", "unexplained"}, pid)
+        else:
+            require(set(result) == {"reason"} and result["reason"] not in {"ok", "gap"}, pid)
+        require(p["base_clear"] is True and p["town"] in data["funnel"]
                 and p["region"] in ("Shiribeshi", "Kamikawa") and re.fullmatch(r"\d{8}", p["mesh_code"])
                 and coordinates(p["run"], 1) and p["resort"] in data["anchors"].keys() - {"yotei"}
                 and set(p["view_clear_m"]) <= {p["resort"], "yotei"}
@@ -515,7 +529,7 @@ def check_belt():
 
 def main():
     check_doyu(DOCS.parent / "data")
-    check_belt()
+    belt = check_belt()
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
                   for name in ("forest", "resorts")))
     check_snowline()
@@ -562,13 +576,20 @@ def main():
         else:
             require(set(record) == {"count"}, pid)
     plots = {}
+    scan_ids = {pid for pid, row in belt["plots"].items() if not row["marker"]}
     for p in features(DOCS / "snowrecon_plots.geojson"):
+        if p.get("deck") == "resort-belt":
+            pid = p["id"]
+            require(pid in scan_ids and p == dict(id=pid, label=pid, deck="resort-belt"), "belt outline")
+            scan_ids.remove(pid)
+            continue
         if "verifiedParcel" in p:
             require(p.pop("verifiedParcel") is True and legacy[p["id"]]["count"] == 1, "lookup")
         require(set(p) == {"id", "label", "deck"} and ID.fullmatch(p["id"])
                 and p["label"] == p["id"] and p["id"] not in plots and p["deck"] in
                 {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby", "honshu"}, "plot")
         plots[p["id"]] = p["deck"]
+    require(not scan_ids, "missing belt outline")
     check_honshu(plots)
     check_terrain(plots)
     for v in rows:
