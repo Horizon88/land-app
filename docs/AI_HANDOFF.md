@@ -545,12 +545,68 @@ McCall deferral stay unchanged.
   hashes the full audit and local sample, and merge hashes all evidence.
 * Default `SNOWRECON_FLOOR_POLICY` is `v1`. “Floor policy preview: v2”
   saves only `snowrecon_floor_preview_v2` on this device. FN-01 adds one
-  Furano badge under v2. To adopt v2, set the value in both
-  `scripts/snowrecon_policy.json` and `docs/index.html`, update the policy
-  expectations in the UI and browser tests, then rerun the checks. Revert
-  both values to restore v1. No score rebuild is needed.
+  Furano badge under v2. See Run 59 below for regional adoption.
 * Run 34 two-anchor comparison is **GO** for follow-up. Run 18 remains
   **DEFER**. Neither changes the active policy in this release.
+
+### Run 59 · Opportunity grid and regional floors
+
+The shipped policy keeps v1 everywhere. The optional `regions` object in
+`scripts/snowrecon_policy.json` overrides `SNOWRECON_FLOOR_POLICY` by exact
+region name. Mirror it in `floorRegions` in `docs/index.html`. Only eligible
+regions may resolve to v2. Run the builder and checks below after a change.
+The preview checkbox and map selector share the device's v2 preview setting.
+Explicit v1 is temporary. Active restores the configured regional floors.
+These controls change the planner checks and map, leaving scores and outlines alone.
+
+Run from the repo root with the #81 OSM extract and resort anchors, the #86
+N03 and A13 archives, #107 land-use cache, and warm GSI and AMX geometry
+caches. The builder needs osmium as in the resort scan. Missing cached DEM
+or parcel evidence yields unknown. G02 uses the #95 archive hashes only.
+Use `--fetch-mesh` to retrieve missing pinned archives. Missing or invalid
+depths remain unavailable even after a fetch.
+
+```sh
+python3 scripts/snowrecon_opportunity.py
+python3 scripts/snowrecon_scan.py resort_belt --targets data/snowrecon_scan_targets.json --dry-run
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+python3 scripts/check_snowrecon_fresh.py
+```
+
+* Include JIS third-order centres in N03 polygons clipped to the 40 km
+  resort buffer, plus the eight full North44 towns in the parcel comparison.
+  Exclude Oshima, Hiyama and Iwanai. The offline checker pins the sorted
+  mesh, municipality and region tuples from this intersection. Recompute
+  and independently review the digest when boundaries or deck seeds change.
+* The data snowline fits supply v1. The operator fit supplies v2 only for
+  eligible regions. Both use the same ±1 SE rule. With no named deck seed
+  within 60 km the verdict is unknown. The 道有林 code table conservatively
+  defers listed municipalities even if individual parcels might clear.
+* Stage one takes at most 6,000 cells. Look for 150 m of relief using
+  cached z14 samples and a one-cell halo for runs that cross a boundary.
+  Require an eligible road within 2 km of the cell. Stage two reserves the
+  verified bases under both floor scenarios and distributes remaining slots
+  across sorted surviving mesh codes. Test up to 800 cells and 1,200 unique
+  AMX tiles. Look for at least one of 100 sample points with parcel coverage
+  outside national or protection forest and screened park or conservation
+  restrictions. Verify actual boundaries, contiguous terrain, winter access,
+  ownership and permits separately. A missing sample can miss a small parcel.
+* The 600,000-byte public file groups identical cell attributes in `cells`.
+  Each `codes` array contains eight-digit strings sharing town, region,
+  screen and v1/v2/active snow verdicts. Only a pass with an open screen
+  contributes to municipality totals. Inconsistencies are verified base mesh
+  codes without an active opening. More than 10% stops publication.
+* Target schema version 1 has `_inputs`, `policy` set to `active`, and
+  sorted code arrays `open` and `unknown`. The default `--open-kind open`
+  scans openings. Use `--open-kind unknown` to investigate snow passes with
+  missing evidence. A one-cell halo allows descending runs into target bases.
+  The scan checks the input stamps and selected codes before reading DEM
+  tiles. The unfiltered scan retains its existing v1 rules.
+* If #114 is available the summary shows municipality and area only.
+  It never uses a public sale as a plot or map marker.
+
+### Snowline rebuild
 
 Rebuild with Python 3.9+ and curl. Raw downloads stay in
 `~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. The default uses NOAA daily depths and the AWDB station inventory

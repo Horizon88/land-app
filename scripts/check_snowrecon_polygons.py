@@ -495,6 +495,8 @@ def check_bundle():
 
 
 def main():
+    from snowrecon_opportunity import check_products
+    check_products()
     bundle = PLOTS.exists() or PARCELS.exists() or (ASSETS / "snowrecon_neighbors").exists()
     if bundle or "SNOWRECON_ASSET_DIR" in os.environ:
         if not (PLOTS.is_file() and PARCELS.is_file()):

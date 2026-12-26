@@ -25,6 +25,13 @@ V2_FIELDS = ("verdict_v2", "ski_base_m", "snowline_m_v1", "snowline_m_v2",
              "vert_above_snowline_m_v1", "vert_above_snowline_m_v2")
 PUBLIC = "data/snowrecon_publicland.json"
 
+GRID = "docs/snowrecon_opportunity.json"
+TARGETS = "data/snowrecon_scan_targets.json"
+GRID_INPUTS = ("scripts/snowrecon_policy.json", "docs/snowrecon_snowline.json", AUDIT,
+               "data/snowrecon_snowline.json", MESH, TERRAIN, ROUTES, DOYU_TABLE,
+               "data/snowrecon_decks.json", WINNERS, "docs/snowrecon_v2.json", LANDUSE,
+               FOREST, "docs/snowrecon_terrain.json", "data/snowrecon_resort_belt.json")
+
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
 PRODUCTS = {
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
@@ -56,6 +63,8 @@ PRODUCTS = {
                                   "data/snowrecon_decks.json"), "tbar.py"),
     "docs/snowrecon_tbar.json": (("data/snowrecon_tbar.json",), "merge.py"),
     "docs/snowrecon_terrain.json": ((TERRAIN, "data/snowrecon_tbar.json"), "merge.py"),
+    GRID: (GRID_INPUTS, "opportunity.py"),
+    TARGETS: (GRID_INPUTS + (GRID,), "opportunity.py"),
 }
 
 
@@ -91,7 +100,7 @@ def stamp(paths, root=ROOT):
     def digest(path):
         if not path.is_dir():
             raw = path.read_bytes()
-            if path.name == "snowrecon_snowline.json" and any(
+            if path.name == "snowrecon_snowline.json" and AUDIT not in paths and any(
                     key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
                 raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
             # RB diagnostics live in the belt product and its own shards. Keep
