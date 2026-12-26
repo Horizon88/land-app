@@ -2600,8 +2600,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ['storm','Lasts to refill',v=>Number.isFinite(v.capacity_days) && Number.isFinite(v.storm)?v.capacity_days>=v.storm:null]
   ];
   const snowFilters=SNOW_CHECKS.filter(([key])=>key!=='storm');
+  const snowZoneSliverPct=0.05; // Match SLIVER_PCT in snowrecon_permit_rules.py.
   snowFilters.push(['no_farmland','No farmland-zone base',v=>
-    v.cf==='Japan' && Number.isFinite(v.permits?.nouyouchi_pct)?v.permits.nouyouchi_pct===0:null]);
+    v.cf==='Japan' && Number.isFinite(v.permits?.nouyouchi_pct)?v.permits.nouyouchi_pct<=snowZoneSliverPct:null]);
   const verifiedKeys=['jp_base','floor','steep','return','cat','road'];
   const verifiedChecks=snowFilters.filter(([key])=>verifiedKeys.includes(key));
   const verifiedPlot=r=>{ const facts=snowFacts(r); return verifiedChecks.every(([,,check])=>check(facts)===true); };
@@ -2635,13 +2636,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const p=r.permit_profile;
     if(r.cf!=='Japan'||!p) return '';
     const scope=r.deck==='resort-belt'&&!r.origin&&!r.resolution?' (run corridor only)':'';
+    const zone=p.nouyouchi_pct>snowZoneSliverPct?' (check 農振除外 + 転用)':
+      p.nouyouchi_pct>0?' (boundary sliver ≤0.05%)':'';
     const show=x=>x>0&&x<0.01?'&lt;0.01':Number(x.toFixed(2));
     return `<div class="snow-permits"><strong>Permits${scope} · ${escHtml(p.permit_profile)}</strong>
-      · 農用地区域 ${show(p.nouyouchi_pct)}%${p.nouyouchi_pct>0?' (check 農振除外 + 転用)':''}
+      · 農用地区域 ${show(p.nouyouchi_pct)}%${zone}
       · MAFF fields ${show(p.farmland_ha)} ha
       · private forest plan ${show(p.forestplan_ha)} ha${p.rinchi_permit?' → check 林地開発許可':''}
       · ${p.toshi?'inside':'outside'} 都市計画区域${p.youto?' · '+escHtml(p.youto):''}
-      <small>MLIT 2015–19 and MAFF 2026 screen. Not legal advice. Confirm with 北海道 or the municipality.</small></div>`;
+      <small>MLIT 2015–19 and MAFF 2026. The 5% heavy threshold is for screening only. Not legal advice. Confirm with 北海道 or the municipality.</small></div>`;
   }
   function snowJapanEvidence(r){
     if(r.cf!=='Japan' || r.deck==='honshu' || r.hoan_pct==null) return '';
@@ -2811,7 +2814,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(sort==='planner') return plannerOrder(rows);
     if(sort==='rank') return rows;
     if(planner.sort==='view') return rows.sort((a,b)=>Number(snowFacts(b).jp_view===true)-Number(snowFacts(a).jp_view===true));
-    // Preserve the existing Checks met ordering when displaying supplemental land use.
+    // Preserve the existing Checks met ordering when displaying land use and permits.
     const rank=new Map(rows.map(r=>{
       const v=snowFacts(r);
       return [r,planner.sort==='met'?snowChecks({...v,jp_landuse:null,permits:null}).met:v.score??-1];

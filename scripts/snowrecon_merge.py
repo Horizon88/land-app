@@ -486,9 +486,9 @@ def load_landuse():
 
 def load_permits():
     if __package__:
-        from .check_snowrecon_privacy import check_permits
+        from .snowrecon_permit_rules import check_permits
     else:
-        from check_snowrecon_privacy import check_permits
+        from snowrecon_permit_rules import check_permits
     path = Path(ROOT) / "data/snowrecon_permits.json"
     return check_permits(json.loads(path.read_bytes())) if path.exists() else None
 

@@ -16,6 +16,7 @@ import snowrecon_japan as japan
 from snowrecon_forest import load_kind
 from snowrecon_inputs import ROOT, PERMITS, PLOTS, stamped
 from snowrecon_honshu import CODES as HONSHU_CODES
+from snowrecon_permit_rules import permit_level
 from snowrecon_scan import corridor
 from snowrecon_screen import checked_results
 
@@ -59,9 +60,8 @@ def profile(lot, fields, forests, cities=(), zones=()):
 
     pct = 100 * area(fields) / lot.area
     ha = area(forests) / 10000
-    level = "heavy" if pct > 5 else "standard" if ha > 1 and pct == 0 else "light"
-    classes = sorted({name for g, name in zones if lot.intersection(g).area > 0})
-    return dict(permit_profile=level, nouyouchi_pct=pct, farmland_ha=None,
+    classes = sorted({name for g, name in zones if name and lot.intersection(g).area > 0})
+    return dict(permit_profile=permit_level(pct, ha), nouyouchi_pct=pct, farmland_ha=None,
                 forestplan_ha=ha, rinchi_permit=ha > 1, toshi=area(cities) > 0,
                 youto=" / ".join(classes) or None)
 
@@ -88,7 +88,7 @@ def features(path, mask):
                     if not g.is_valid:
                         g = g.buffer(0)
                     if g.intersects(mask):
-                        yield g, feature.properties["A29_005"] if path.name.startswith("A29") else None
+                        yield g, (feature.properties["A29_005"] or "") if path.name.startswith("A29") else None
 
 
 MAFF = ("https://services8.arcgis.com/cW9ZoPyzxXOxrpu1/arcgis/rest/services/"
@@ -99,7 +99,8 @@ def farmland(lot, digest):
     # MAFF's public map generalizes field boundaries. Request no attributes.
     bounds = ",".join(map(str, lot.bounds))
     key = hashlib.sha256(bounds.encode()).hexdigest()
-    path = japan.CACHE / "maff2026" / (key + ".json")
+    # Old geometry-only caches discarded the GeoJSON transfer-limit flag.
+    path = japan.CACHE / "maff2026" / "v2" / (key + ".json")
     if not path.exists():
         import requests
         response = requests.get(MAFF, params=dict(geometry=bounds, geometryType="esriGeometryEnvelope",
@@ -107,7 +108,8 @@ def farmland(lot, digest):
                                 spatialRel="esriSpatialRelIntersects", f="geojson"), timeout=60)
         response.raise_for_status()
         data = response.json()
-        if data.get("exceededTransferLimit") or len(data["features"]) >= 1000:
+        if (data.get("properties", {}).get("exceededTransferLimit")
+                or data.get("exceededTransferLimit") or len(data["features"]) >= 1000):
             raise ValueError("Incomplete MAFF response")
         geometries = [f["geometry"] for f in data["features"]]
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -142,7 +144,7 @@ def build(lots):
             hits = []
             for i in tree.query(lot, predicate="intersects"):
                 g = transform(project, tree.geometries[i].intersection(lot.envelope.buffer(.001)))
-                hits.append((g, labels[i]) if labels[i] else g)
+                hits.append((g, labels[i]) if labels[i] is not None else g)
             parts.append(hits)
         metric = transform(project, lot)
         result[pid] = profile(metric, *parts)

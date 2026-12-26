@@ -549,15 +549,21 @@ test('Japan land use gates the dedicated filter independently of verified gates'
   assert.match(required.snowChecklist({cf:'Japan',jp_landuse:result}),/m² water inside outline.*blocked ✗/);
 });
 
-test('Japan permit status and zero-zone filtering stay separate from verified',()=>{
+test('Japan permit check and farmland filter treat boundary slivers consistently',()=>{
   const api=plannerFixture('req=no_farmland');
-  for(const [level,pct,expected] of [['heavy',6,false],['standard',0,null],['light',1,true]]){
-    const row={cf:'Japan',permit_profile:{permit_profile:level,nouyouchi_pct:pct,farmland_ha:0,forestplan_ha:1.2,rinchi_permit:true}};
+  for(const [level,pct,ha,expected] of [
+    ['heavy',6,1.2,false],['standard',5,1.2,null],['standard',1,0,null],
+    ['standard',0.006,1.2,null],['standard',0,1.2,null],['light',0.05,1,true],['light',0,0,true]
+  ]){
+    const row={cf:'Japan',permit_profile:{permit_profile:level,nouyouchi_pct:pct,farmland_ha:0,forestplan_ha:ha,rinchi_permit:ha>1}};
     const v=api.snowFacts(row);
-    assert.equal(api.snowMatches(v),pct===0);
+    assert.equal(api.snowMatches(v),pct<=0.05);
     assert.equal(api.snowChecks(v).results.find(([label])=>label.startsWith('Permits'))[1],expected);
-    assert.match(api.snowPermitChip(row),/林地開発許可/);
-    assert.match(api.snowPermitChip(row),/Not legal advice/);
+    const chip=api.snowPermitChip(row);
+    assert.equal(chip.includes('林地開発許可'),ha>1);
+    assert.equal(chip.includes('農振除外'),pct>0.05);
+    assert.equal(chip.includes('boundary sliver'),pct>0&&pct<=0.05);
+    assert.match(chip,/5% heavy threshold is for screening only.*Not legal advice/);
   }
   assert.equal(api.snowMatches({cf:'Japan'}),false);
 });

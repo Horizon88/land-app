@@ -267,7 +267,7 @@ def check_bundle():
         from snowrecon_resorts import anchors
         belt = json.loads((Path(ROOT) / "data/snowrecon_resort_belt.json").read_bytes())
         from snowrecon_permits import outlines, projector, screen_lots
-        from check_snowrecon_privacy import check_permits
+        from snowrecon_permit_rules import check_permits
         from shapely.ops import transform as project
         permits = check_permits(json.loads((Path(ROOT) / "data/snowrecon_permits.json").read_bytes()))
         lots = outlines()
