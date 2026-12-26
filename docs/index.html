@@ -1103,6 +1103,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // #snowrecon-furano opens the Furano deck.
   const snowHashes = {
     '#snowrecon': null,
+    '#snowrecon-landsale': 'landsale',
     '#snowrecon-japan': 'japan',
     '#snowrecon-resort-belt': 'resort-belt',
     '#snowrecon-hokkaido-screen': 'hokkaido-screen',
@@ -5808,7 +5809,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowIdx=at; return true;
   }
   function loadSnowTab(){
-    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='landsale'||t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
     return 'japan';
   }
   // Clearable is a fixed order of existing Japan cards. Same rows and photos.
@@ -5854,6 +5855,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan' && !isExtraSnowDeck(r); }
   function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
   function snowBaseDeck(tab){
+    if(tab==='landsale') return [];
     if(tab==='hokkaido-screen'){
       return DATA.filter(r=>r.deck===tab && !(r.deal&&r.deal.length))
         .sort((a,b)=>b.screen_score-a.screen_score || Number(!!b.jp_bonus?.resort_view)-Number(!!a.jp_bonus?.resort_view));
@@ -6238,6 +6240,27 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ti=0; tphoto=0; tbad=new Set(); tstats={keep:0,skip:0,maybe:0};
     triageBg.classList.add('show'); drawTriage();
   }
+  function salePanel(snapshot,now=Date.now()){
+    const {checked_at,counts,leads}=snapshot;
+    const today=new Date(now+9*3600000).toISOString().slice(0,10);
+    const current=leads.filter(r=>!r.closes || r.closes>=today);
+    const stale=now-Date.parse(checked_at)>7*86400000;
+    const rows=current.map(r=>{
+      const url=new URL(r.notice);
+      if(!['https://lfb.mof.go.jp','https://www.koubai.nta.go.jp'].includes(url.origin)) throw Error('Unknown notice');
+      const terms=r.status==='planned'?'国有地 · planned tender · price and dates pending':
+        '国税庁 · estimate ¥'+r.estimate_yen.toLocaleString('en-US')+' · bids '+escHtml(r.opens)+' – '+escHtml(r.closes)+' JST';
+      return `<article class="snow-planner"><strong>${escHtml(r.municipality)} · ${(r.area_m2/10000).toFixed(2)} ha</strong>
+        <p>${terms}</p><p>${r.blocker==='district_unresolved'?'District unconfirmed':'Parcel review needed'} · gates unassessed</p>
+        <a class="btn" href="${escHtml(url.href)}" target="_blank" rel="noopener noreferrer">Official notice ↗</a></article>`;
+    }).join('');
+    return `<h3>Hokkaido public land · ≥3 ha</h3>
+      <p>${stale?'⚠ Stale · ':''}Checked ${escHtml(checked_at.slice(0,10))} UTC · weekly</p>
+      <p>${counts.planned_rows} planned tender lots · ${counts.land_auctions} Sapporo land auctions</p>
+      <p>${current.length} municipality leads · 0 located${current.length<leads.length?' · expired auctions hidden':''}</p>
+      ${rows || '<p>No current leads meet the size and area filters.</p>'}
+      <small>Municipality only. Verify the official map before screening. Opportunity grid unavailable.</small>`;
+  }
   let doyuStatus;
   async function drawSnow(openTab){
     if(openTab){
@@ -6247,11 +6270,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     try{ SnowReconMap.unmount(); }catch(e){}
     const deck=snowDeck(snowTab);
     const tabBtn=(id,label)=>{
+      if(id==='landsale') return `<button type="button" class="btn${snowTab===id?' on':''}" data-tab="landsale">${label}</button>`;
       const rows=snowBaseDeck(id);
       const badge=hokkaidoTabs.includes(id)?` <small title="All gates verified">✓ ${rows.filter(verifiedPlot).length}</small>`:'';
       return `<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${rows.length}${badge}</button>`;
     };
-    const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('resort-belt','Resort belt (scan)')}${tabBtn('hokkaido-screen','Hokkaido · verified')}${tabBtn('honshu','Honshu')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
+    const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('landsale','For sale (public)')}${tabBtn('resort-belt','Resort belt (scan)')}${tabBtn('hokkaido-screen','Hokkaido · verified')}${tabBtn('honshu','Honshu')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
     const bindTabs=()=>{
       bindPlanner(deck,deck[snowIdx]);
       if(hokkaidoTabs.includes(snowTab) || snowTab==='hokkaido-screen'){
@@ -6271,6 +6295,17 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         snowIdx=snowFirstOpen(0); render(); drawTriage();
       });
     };
+    if(snowTab==='landsale'){
+      triageCard.innerHTML=`<div class="snow-top">${tabs}</div>
+        <div class="snow-body" id="salePanel" aria-live="polite">Loading public land notices…</div>
+        <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
+      bindTabs();
+      document.getElementById('snowClose').onclick=closeTriage;
+      const panel=triageCard.querySelector('#salePanel');
+      try{ panel.innerHTML=salePanel(await readJSON('snowrecon_landsale.json')); }
+      catch(e){ panel.textContent='Public land check unavailable.'; }
+      return;
+    }
     if(snowList){
       const rows=snowList==='kept'?deck.filter(r=>snowMark(r)==='keep'):deck.filter(r=>snowMark(r)==='pass');
       const title=snowList==='kept'?'Kept':'Passed';

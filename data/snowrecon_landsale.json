@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-12-26T14:17:01+00:00",
+  "counts": {
+    "planned_pdfs": 6,
+    "planned_rows": 62,
+    "keyword_hits": 6,
+    "sapporo": 3,
+    "land_auctions": 2
+  },
+  "leads": [
+    {
+      "municipality": "鶴居村",
+      "area_m2": 178194.81,
+      "notice": "https://lfb.mof.go.jp/hokkaido/content/honkyoku/022/kongonyusatsu_kushiro202612.pdf",
+      "status": "planned",
+      "location_basis": "municipality",
+      "blocker": "district_unresolved"
+    }
+  ]
+}
