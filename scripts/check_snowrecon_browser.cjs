@@ -499,6 +499,7 @@ async function check() {
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
     assert.match(await page.locator('.snow-metrics').innerText(),/Mapped parcel assembly, \d+ parcels/);
+    assert.match(await page.locator('.snow-permits').innerText(),/heavy.*農用地区域 5.09%.*MAFF fields 3.13 ha.*92.32 ha/s);
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
       const pixels=c.getContext('2d').getImageData(0,0,256,256).data;
@@ -510,6 +511,7 @@ async function check() {
     console.log('Verified RB-002 assembly, planner first, white boundaries and purple steepness');
     await page.goto('https://land.test/index.html?plot=RB-001#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-001');
+    assert.match(await page.locator('.snow-permits').innerText(),/run corridor only.*standard.*林地開発許可/s);
     assert.match(await page.locator('.snow-metrics').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
     assert.match(await page.locator('.snow-tabs .on').innerText(),/✓ 1/);
     await page.locator('#snowFilters summary').click();

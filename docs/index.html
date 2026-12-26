@@ -171,8 +171,8 @@
   .snow-planner .btn,.snow-planner select{min-height:36px;font-size:13px;padding:5px 9px}
   .snow-chips,.snow-checks{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
   .snow-floor,.snow-landuse{margin-top:8px;color:#d2e5fa;font-size:13px;line-height:1.45}
-  .snow-japan{margin:8px 0;padding:8px 10px;border-left:3px solid #80bfff;background:#17283d;color:#e4efff;font-size:14px;line-height:1.5}
-  .snow-japan small{display:block;margin-top:3px;color:#bacbe0}
+  .snow-japan,.snow-permits{margin:8px 0;padding:8px 10px;border-left:3px solid #80bfff;background:#17283d;color:#e4efff;font-size:14px;line-height:1.5}
+  .snow-japan small,.snow-permits small{display:block;margin-top:3px;color:#bacbe0}
   .snow-checks strong{width:100%}
   .snow-checks span{color:#b6c2d4;padding-right:6px}
   .snow-planner [data-mode="1"],.snow-checks [data-result="true"]{color:#7ce38b}
@@ -2593,12 +2593,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     ['public','No WA/IRA block',v=>v.cf==='USA' && v.public_land && ['private-only','private-base+usfs-sup','private-base+blocked'].includes(v.track)?v.track!=='private-base+blocked':null],
     ['jp_landuse','No park or water block',v=>v.cf==='Japan'?({none:true,notice:true,blocked:false}[v.jp_landuse?.status]??null):null],
     ['jp_base','Base clear',v=>v.cf==='Japan'?snowFlag(v.jp_base):null],
+    ['jp_permits','Permits',v=>v.cf==='Japan'?({light:true,heavy:false}[v.permits?.permit_profile]??null):null],
     ['jp_skithru','Ski-through',v=>v.cf==='Japan'?snowFlag(v.jp_skithru):null],
     ['jp_view','Resort with view',v=>v.cf==='Japan'?snowFlag(v.jp_view):null],
     // Fresh terrain must last at least the mean interval between storms.
     ['storm','Lasts to refill',v=>Number.isFinite(v.capacity_days) && Number.isFinite(v.storm)?v.capacity_days>=v.storm:null]
   ];
   const snowFilters=SNOW_CHECKS.filter(([key])=>key!=='storm');
+  snowFilters.push(['no_farmland','No farmland-zone base',v=>
+    v.cf==='Japan' && Number.isFinite(v.permits?.nouyouchi_pct)?v.permits.nouyouchi_pct===0:null]);
   const verifiedKeys=['jp_base','floor','steep','return','cat','road'];
   const verifiedChecks=snowFilters.filter(([key])=>verifiedKeys.includes(key));
   const verifiedPlot=r=>{ const facts=snowFacts(r); return verifiedChecks.every(([,,check])=>check(facts)===true); };
@@ -2607,7 +2610,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowReady;
   function snowFacts(r){
     const id=r.snowrecon_id||r.code;
-    const v={jp_landuse:r.jp_landuse,osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
+    const v={jp_landuse:r.jp_landuse,permits:r.permit_profile,osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
       jp_skithru:snowFlag(r.jp_bonus?.skithru),jp_view:snowFlag(r.jp_bonus?.resort_view),
       ...snowValues.get(id),...snowTbars[id],...snowTerrainRows[id],...snowRoutes[id],...snowLines.rows?.[id],cf:r.cf};
     if(r.deck==='resort-belt') Object.assign(v,{low:r.pod.base_m,high:r.pod.top_m,drop:r.pod.drop,
@@ -2627,6 +2630,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!Number.isFinite(v.osm_road_m)) return '';
     const details=[v.osm_road_class,v.road_basis==='routes_osm'?'route start':''].filter(Boolean);
     return '<div>Road '+v.osm_road_m+' m'+(details.length?' ('+escHtml(details.join(', '))+')':'')+'</div>';
+  }
+  function snowPermitChip(r){
+    const p=r.permit_profile;
+    if(r.cf!=='Japan'||!p) return '';
+    const scope=r.deck==='resort-belt'&&!r.origin&&!r.resolution?' (run corridor only)':'';
+    const show=x=>x>0&&x<0.01?'&lt;0.01':Number(x.toFixed(2));
+    return `<div class="snow-permits"><strong>Permits${scope} · ${escHtml(p.permit_profile)}</strong>
+      · 農用地区域 ${show(p.nouyouchi_pct)}%${p.nouyouchi_pct>0?' (check 農振除外 + 転用)':''}
+      · MAFF fields ${show(p.farmland_ha)} ha
+      · private forest plan ${show(p.forestplan_ha)} ha${p.rinchi_permit?' → check 林地開発許可':''}
+      · ${p.toshi?'inside':'outside'} 都市計画区域${p.youto?' · '+escHtml(p.youto):''}
+      <small>MLIT 2015–19 and MAFF 2026 screen. Not legal advice. Confirm with 北海道 or the municipality.</small></div>`;
   }
   function snowJapanEvidence(r){
     if(r.cf!=='Japan' || r.deck==='honshu' || r.hoan_pct==null) return '';
@@ -2659,7 +2674,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return `<div class="snow-japan">${escHtml(parts.join(' · '))}${legacy}</div>`;
   }
   function snowChecks(v){
-    const results=SNOW_CHECKS.filter(([key])=>key!=='jp_landuse' || v.cf==='Japan').map(([,label,check])=>[label,check(v)]);
+    const results=SNOW_CHECKS.filter(([key])=>v.cf==='Japan' || (key!=='jp_landuse' && key!=='jp_permits')).map(([key,label,check])=>
+      [key==='jp_permits'&&v.permits?.permit_profile==='standard'?'Permits (permit)':label,check(v)]);
     const met=results.filter(([,value])=>value===true).length;
     const unknown=results.filter(([,value])=>value===null).length;
     return {results,met,unknown};
@@ -2798,7 +2814,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // Preserve the existing Checks met ordering when displaying supplemental land use.
     const rank=new Map(rows.map(r=>{
       const v=snowFacts(r);
-      return [r,planner.sort==='met'?snowChecks({...v,jp_landuse:null}).met:v.score??-1];
+      return [r,planner.sort==='met'?snowChecks({...v,jp_landuse:null,permits:null}).met:v.score??-1];
     }));
     const deferred=r=>belowMcCallFloor(snowValues.get(r.snowrecon_id));
     return rows.sort((a,b)=>Number(deferred(a))-Number(deferred(b)) || rank.get(b)-rank.get(a));
@@ -2818,7 +2834,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${snowCapacityAssumptions(facts)}
       <div class="snow-scroll"><table><thead><tr><th>Live map</th>${rows.map((r,i)=>`<th><button class="btn" data-map="${i}">${escHtml(r.snowrecon_id)}</button>
         <button class="btn" data-remove="${i}">Remove</button></th>`).join('')}</tr></thead><tbody>
-      ${SNOW_CHECKS.map(([,label,check])=>line(label,v=>snowSymbol(check(v)))).join('')}
+      ${SNOW_CHECKS.map(([key,label,check])=>line(label,v=>key==='jp_permits'?escHtml(v.permits?.permit_profile||'?'):snowSymbol(check(v)))).join('')}
       ${compareMetrics.map(([key,label])=>line(label,v=>Number.isFinite(v[key])?v[key]:'?')).join('')}
       </tbody></table></div></details>`;
   }
@@ -6116,6 +6132,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         ${snowRoadLine(r)}
         ${snowTbarLine(r)}
         ${snowJapanEvidence(r)}
+        ${snowPermitChip(r)}
         <div id="snowTerrain">terrain unverified</div>
         ${slides?slidesPane:mapPane}
         <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>

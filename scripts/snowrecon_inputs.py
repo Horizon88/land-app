@@ -12,6 +12,7 @@ CONTEXT = "data/snowrecon_context.json"
 DOYU_POLYGONS = "data/snowrecon_doyu_polygons.geojson"
 DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
 FOREST = "data/snowrecon_forest.json"
+PERMITS = "data/snowrecon_permits.json"
 TERRAIN = "data/snowrecon_terrain.json"
 MESH = "data/snowrecon_mesh.json"
 LANDUSE = "data/snowrecon_landuse.json"
@@ -38,6 +39,8 @@ PRODUCTS = {
     "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
     "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
     "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),
+    PERMITS: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_resort_belt.json",
+               "data/snowrecon_screen_pool.json", "data/snowrecon_screen.json"), "permits.py"),
     "data/snowrecon_tbar.json": ((PLOTS, CONTEXT, ROUTES,
                                   "docs/snowrecon_routes", "docs/snowrecon_v2.json",
                                   "data/snowrecon_decks.json"), "tbar.py"),

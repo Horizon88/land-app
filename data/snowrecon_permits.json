@@ -1,0 +1,1840 @@
+{
+ "_inputs": {
+  "data/snowrecon_winners.json": "5e4b1fc79f7d0bec89ff5a7f6a95b66a490f710ac82b860b243868b24fd73191",
+  "data/snowrecon_outlines.geojson": "84d79f726e9c8f79e99f22f237472b3e75438db2c2e751db1f93d562f97e5576",
+  "docs/snowrecon_plots.geojson": "548fa7f966494722b68f6d875a42b26d56827bae8e9723e5b23934d2a84d0d0c",
+  "data/snowrecon_resort_belt.json": "49ca1269b67a8ae67180aa2c5cbba180a289d73f200745167b610bc72dff811d",
+  "data/snowrecon_screen_pool.json": "9f321becad6a62fbf8f14a92cd9be8471d767f92beece72423228e76ced3479a",
+  "data/snowrecon_screen.json": "52280b933b7cd4d3f25a77c84f37f5b77315ea0efd47b0858308d76d5c1dcf87"
+ },
+ "_sources": {
+  "A12-15_01_GML.zip": "d7a99b41a24e64c7a15b4ac97232b133db81a130ae92ba88dd9bcc0a46bced50",
+  "A12-15_02_GML.zip": "20b36809b5dfccb73b85b7de280fb21a6dba4d0c440c47564ccafc136b3a7264",
+  "A12-15_03_GML.zip": "3d2e04d9b39811a6cb5c7eebd602e56f085c5ed4860e9a475c60c0d0942bc8f0",
+  "A12-15_04_GML.zip": "920ac2c2921ca44f4004e6f8d768abb1a28aee3467508dd8ff6917fe01f6071a",
+  "A12-15_05_GML.zip": "fcd84cf77819115316260e1d3430c8ed3ae0d1585218647728afa9fb10d89ebc",
+  "A12-15_06_GML.zip": "64603cda272b67f148ac8c54f8183a288a587e949ec67be79735e27c81652760",
+  "A12-15_07_GML.zip": "1bf98b3c441c3cab58584f41ce2522676d12a46d705c5579075c1c23f6670abc",
+  "A12-15_15_GML.zip": "c92dc1ee719e47cf1c3a67bdf6fe12960b90a40f779eeafb938b227ac08fc03f",
+  "A12-15_20_GML.zip": "78e038dcae8bf20de1e7650f7a4f5d6c390384cba37b60e6421472fe5c0e873c",
+  "A13-15_01_GML.zip": "1bd1bb84f0840a1829a92406de21dc4fe2965170e6ae12e4778d5dc3f6475d9a",
+  "A13-15_02_GML.zip": "22cf7234ac80bfcb876fa986381eadd611e6700d1e292a4182b651d88381fb1d",
+  "A13-15_03_GML.zip": "8564f2779a8f969255a6c486efb50b3ab639c0dbf4e43264efd0a6d97efd443a",
+  "A13-15_04_GML.zip": "50d38677c8fd1b7ca07df4aef054b5651ca37bb1b0f0db1c0e3805430325d3d1",
+  "A13-15_05_GML.zip": "c505b2c2eab37a4032750cd2dc090d083066869c2d450acefb776c9cb2cb8e81",
+  "A13-15_06_GML.zip": "798b33db9fdbbef1ab0dbce5b3a2bbc0626d2b39b4aa25eb2d04e01ec0b2f492",
+  "A13-15_07_GML.zip": "700910083daf7846e802581ccba92059472727cd01845a8e289866cec99ec5b3",
+  "A13-15_15_GML.zip": "ca6809656433ea15736958267fedee1cc8e29ac081457c7f892c5b2905bd43e8",
+  "A13-15_20_GML.zip": "241ed68b3e77a1d12c6b0ea5317d61ff63e6cdf087e07267fda29c881075e8df",
+  "A09-18_01_GML.zip": "ca75d823f2406415f6a628aa564a7d848f4b2f3349c74bc050802ea3c94128dc",
+  "A09-18_02_GML.zip": "147cba67ac55bbfe756ac2dbd3c067b405a681d4c42f30e852ddea49022d9760",
+  "A09-18_03_GML.zip": "cbd17ee9f139a6cd19330853c72c1638d8235e0b5985da89d7fe8d765cd807c6",
+  "A09-18_04_GML.zip": "719e763fc4d296115fcec3f6f0c0a24e3e5e7c1fb2e1ac30f45f4f4f09e20330",
+  "A09-18_05_GML.zip": "5cddebc8b984610068fc3d9f2d35e94b2a0a8933c42d4559cf5352ff05ce3208",
+  "A09-18_06_GML.zip": "c8121a8ae421430f41896cc997f9edd5c3847a611b774a537a8beae1e72fad56",
+  "A09-18_07_GML.zip": "23f6854844ff3bfdcc696d40ca0c588cf9c384ce25bd066cf39f65c3043bd172",
+  "A09-18_15_GML.zip": "40619013a8ccbe929c143ec10f45f0d6a1dc8240fbd0960fb7d10b63ab712d00",
+  "A09-18_20_GML.zip": "f641a844845d221d35cec0d0c5ef8b4881fab17d8b88009a0fe5a1f08a174a2f",
+  "A29-19_01_GML.zip": "3375b81bf485cd8f59360cc0bce0eef45f170bc39bc35896323d0df110c76f9c",
+  "A29-19_02_GML.zip": "6ab16d61fabf49057e935f5d51a62c510249e6db300455c1ab1fa61a6fc9d8ed",
+  "A29-19_03_GML.zip": "141f32d6fcc1318fd4bffcd076405e2e64c69bc6c2c9750b8604eb189dbd6b5a",
+  "A29-19_04_GML.zip": "69ad28f75c65423807955d224897b4f15f9f2879da15de79ee20289803cb7612",
+  "A29-19_05_GML.zip": "30c1f2952e58630896e182f65b28baf5e21aba07cd8adbd458b69b8f63332de8",
+  "A29-19_06_GML.zip": "3f107a9386ae559ba76b4937055d4f3fcb7ddf3bd47e8978a88b17d115f8e49e",
+  "A29-19_07_GML.zip": "192dd1effd6ab39222000fe49ae82feb95ce5261116a90d6c3b997cb08f2256b",
+  "A29-19_15_GML.zip": "5bf87fdeadec4384422fa642a7fd104facb2662db1fe524e66570066790feac3",
+  "A29-19_20_GML.zip": "cf01bc096ebd6f8d3be485068b0142a41c77b5d0820596d2b7c7e54ff8c42182",
+  "MAFF-2026": "f2af169d2db262caa86464ecad3f99a631b239198e456258602889d829c8334f"
+ },
+ "B02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 116.17476837765722,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "B03": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 103.20396712819044,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "B3-01": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 170.1974960084306,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "B3-02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 24.144504878547817,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "B3-06": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 62.77593676909557,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "B4-04": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.005987599868924742,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 127.77479019342188,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "B5-07": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 72.41223539679311,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "E01-02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 103.38439887033043,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "E01-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 99.60455960889206,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "E06-08": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 80.12449669480375,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "E14-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 182.70339000277602,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "E18-10": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 81.18046214504494,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-01": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 12.419333410976126,
+  "farmland_ha": 24.913639359635606,
+  "forestplan_ha": 190.87426197056408,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-02": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 4.153669626601456,
+  "farmland_ha": 1.4792680627082755,
+  "forestplan_ha": 51.27724260405761,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-03": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 10.918808986888225,
+  "farmland_ha": 4.14070793195332,
+  "forestplan_ha": 42.67350617840622,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 108.52707812765709,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-05": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 13.608343631814348,
+  "farmland_ha": 6.687905735769681,
+  "forestplan_ha": 41.6234880173736,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-06": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 39.44203332690699,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-07": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 13.632424167180382,
+  "farmland_ha": 4.909216300768238,
+  "forestplan_ha": 36.47937509665282,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-08": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 7.84616550916077,
+  "farmland_ha": 4.330724731894597,
+  "forestplan_ha": 35.46385997753877,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-09": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 4.032301488455153,
+  "farmland_ha": 0.11730314402696604,
+  "forestplan_ha": 19.798977308464515,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-10": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.004989646645366832,
+  "forestplan_ha": 52.90629904899458,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-11": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 31.83961955207096,
+  "farmland_ha": 9.332049047303988,
+  "forestplan_ha": 31.795463195827708,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-12": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 29.949076464345712,
+  "farmland_ha": 3.3534904084737027,
+  "forestplan_ha": 42.11387486675716,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-13": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 4.337257792543442,
+  "farmland_ha": 6.490301147778718,
+  "forestplan_ha": 48.68184400896555,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-14": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 45.19040770755296,
+  "farmland_ha": 3.681060764614325,
+  "forestplan_ha": 25.938338931639347,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-15": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 5.3533164725667355,
+  "farmland_ha": 3.8813611179160534,
+  "forestplan_ha": 35.856683513107946,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-16": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.6461727793230495,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 46.95014785375301,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-17": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 16.75233640313454,
+  "farmland_ha": 11.475235539314546,
+  "forestplan_ha": 19.45179533816671,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-18": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.29259484487956877,
+  "forestplan_ha": 47.62015725746156,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-19": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 35.734467157185165,
+  "farmland_ha": 4.107853680723179,
+  "forestplan_ha": 23.233497825130573,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "FN-20": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 5.974146420929152,
+  "farmland_ha": 3.5685015043637147,
+  "forestplan_ha": 56.37520373585604,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "H03": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 65.37421428388686,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-001": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.840536468757211,
+  "forestplan_ha": 24.8471146861213,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-002": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.7066239012697751,
+  "farmland_ha": 2.3110337559964136,
+  "forestplan_ha": 36.33625598579434,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-003": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 11.786371738177595,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 10.570715318725279,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-004": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 0.0,
+  "rinchi_permit": false,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-005": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 41.313614267513344,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-006": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 35.05625237389287,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-007": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 4.349369137437004,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 0.0,
+  "rinchi_permit": false,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-008": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 42.93350051331465,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-009": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 5.156456321984653,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-010": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 9.395394428809114,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 15.44803735682201,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-011": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 22.90644508718895,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-012": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 70.6559569829756,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-013": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 0.5636188794606928,
+  "rinchi_permit": false,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-014": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 0.0,
+  "rinchi_permit": false,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-015": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 22.945755631195844,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 0.0,
+  "rinchi_permit": false,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-016": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 3.5555234926358215,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-017": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 27.08319519132607,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-018": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 1.0334815446732288,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-019": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 0.0,
+  "rinchi_permit": false,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-020": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 59.1607949429707,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": "第一種低層住居専用地域"
+ },
+ "HON-021": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 2.1637380964901523,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-022": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 3.184955371673371,
+  "forestplan_ha": 50.290951008905566,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-023": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 58.768146725510285,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-024": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 1.5479650711079322,
+  "farmland_ha": 1.4706208699019545,
+  "forestplan_ha": 36.737811573225784,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-025": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 12.569937034727056,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-026": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 68.73166962382899,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 84.84602428220522,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-027": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 20.834527563665002,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-028": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 88.99582481472729,
+  "farmland_ha": 34.23014025631103,
+  "forestplan_ha": 2.4464995828880323,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-029": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.5829325546760782,
+  "forestplan_ha": 9.083946168927463,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-030": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 124.29960972637686,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-031": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 7.366713326190342,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": "商業地域"
+ },
+ "HON-032": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 2.1300063417939388,
+  "forestplan_ha": 176.58636305460863,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-033": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 8.097090302650464,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-034": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 4.048603049433435,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 15.579057161898385,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HON-035": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.9345120009308926,
+  "forestplan_ha": 66.12240094964592,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "HON-036": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 33.843629275265485,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR-N1": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 56.58922357179562,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR-N2": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.2719721313067604,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 90.34353305604326,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR-N6": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 86.20964805265588,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR-N7": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 145.217293409087,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR1-01": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.0896921042389807,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 1717.944353556316,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR1-02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 282.3399052165289,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR1-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 306.949302436617,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR1-08": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 195.181816301189,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR1-15": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 308.5157429709441,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR1-16": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 122.0567420694454,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR1-17": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 165.22719165078388,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR4-01": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 2.51147726653106,
+  "farmland_ha": 0.4722497494796156,
+  "forestplan_ha": 401.798024416951,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR4-02": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.18028432833752456,
+  "farmland_ha": 1.800162454034264,
+  "forestplan_ha": 1362.8672429765359,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HR4-06": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.45520932229303657,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 179.09374202713772,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HRB-002": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 2.51147726653106,
+  "farmland_ha": 0.4722497494796156,
+  "forestplan_ha": 401.798024416951,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HRB-004": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 282.3399052165289,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HRB-015": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 195.19567757569527,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "HRB-033": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 165.24151340924905,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "IB1-02": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.009771806372589674,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 722.1891736622099,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-01": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 143.06375602392822,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "MP-02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 193.8895978463187,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-03": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 5.1717860365680615,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 89.95545424552503,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 148.70025771632564,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-05": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 143.08799325566295,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-06": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 2.6257585783428805,
+  "farmland_ha": 0.004021905229224499,
+  "forestplan_ha": 185.75995789535554,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-07": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 23.204707556344765,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 140.15188951770313,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-08": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.5831868770434708,
+  "forestplan_ha": 189.32101695264868,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-09": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 117.97868579781088,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-10": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.3142732464391453,
+  "farmland_ha": 0.057620061488911925,
+  "forestplan_ha": 120.31647174356145,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-12": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 97.01507169323669,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-13": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 121.96694128548971,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-14": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 57.63103525701292,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-15": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 1.7410038443757703,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 48.49632255563338,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-16": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.012394806091869581,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 247.10670627140817,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-17": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 1.498980737862588,
+  "forestplan_ha": 51.44364686444693,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-18": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 62.41836519347434,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-19": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 56.81669573582027,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-20": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 83.20999502013338,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "MP-21": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 2.2294735989947854,
+  "farmland_ha": 4.30695803964309,
+  "forestplan_ha": 192.7645491028917,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N1": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 12.265390348922942,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N1#2": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 32.734722569730714,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-02": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 2.980038557269768,
+  "farmland_ha": 0.002688147284872753,
+  "forestplan_ha": 143.5674082646224,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-03": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 210.08314730536276,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 186.806693732977,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-06": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 5.598117978021782,
+  "farmland_ha": 0.41730173817027116,
+  "forestplan_ha": 148.69095536030636,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-07": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 188.53662397848686,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-08": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 201.91529520694573,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-09": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 164.53817350796334,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-10": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.0754082642821301,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 211.83199274879826,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-11": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 198.44078001223946,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-12": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.19940032579353492,
+  "farmland_ha": 0.10781917913427974,
+  "forestplan_ha": 202.85417124071225,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-14": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.03637618382919304,
+  "forestplan_ha": 201.89598234893393,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-18": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.07516364734069744,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 201.17841796831436,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-19": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 214.26098350525396,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-24": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 209.92996951009644,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "N44-28": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 184.67184332102025,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "NT1-12": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 2.6062676793331767,
+  "farmland_ha": 0.7717613240062617,
+  "forestplan_ha": 59.43804305010654,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "NT2-05v": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 9.574062142003095,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "NT3-08": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 56.18239326753846,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-002": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 165.75089629611244,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-003": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 93.87102278854451,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-012": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 180.46123927913996,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-021": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 100.6030956959992,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-022": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 90.8567167404846,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-193": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 644.3691384603516,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "PF-195": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 537.9159538206676,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-214": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.01158165209524251,
+  "farmland_ha": 0.039984289270732956,
+  "forestplan_ha": 650.815316301347,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-215": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 1024.90918003311,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "PF-221": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 1.6009860114292325,
+  "farmland_ha": 1.7577854705642006,
+  "forestplan_ha": 1160.1955988847974,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-233": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 173.62889381745518,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-234": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 47.954405359282134,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-236": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 275.07911407493003,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-241": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 64.1871754281344,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "PF-243": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 27.037440943568782,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RB-001": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 3.2054451921579536,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RB-002": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 5.094615383227678,
+  "farmland_ha": 3.1334760784949447,
+  "forestplan_ha": 92.32167510567119,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-01": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 79.28262778946734,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-02": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.7284384342837826,
+  "farmland_ha": 1.0929256385244364,
+  "forestplan_ha": 46.72427699432294,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-03": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 4.544856427641612,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 136.73821009728388,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 116.41653430528505,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-05": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 224.5290848203662,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-06": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 25.450902147020276,
+  "farmland_ha": 0.01972195952986202,
+  "forestplan_ha": 118.12424442927916,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-07": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 81.84910177836421,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 210.01670805824835,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-08": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 6.261916413299325,
+  "farmland_ha": 3.736203166888538,
+  "forestplan_ha": 198.7748651533916,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-09": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 6.864946528645686,
+  "farmland_ha": 4.867643641808883,
+  "forestplan_ha": 119.63405846304937,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-10": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 2.731367551734706,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 56.83521608958963,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-11": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 9.939941973680854,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 68.32234408926571,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-12": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 38.53057603219013,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-13": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 100.15591541378467,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-14": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.9216739656818898,
+  "farmland_ha": 0.05764594461535759,
+  "forestplan_ha": 149.38216485747037,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-15": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 51.59763018768812,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-16": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 2.933644580333972,
+  "forestplan_ha": 76.27411856785722,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-17": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 37.449095889197785,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-18": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 18.534957870494985,
+  "farmland_ha": 11.14775926144852,
+  "forestplan_ha": 97.5947852141079,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-19": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 22.990726566134192,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 37.31724478603123,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "RN-20": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 13.620817522745398,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 39.79847396290808,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "SR-OG035": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 138.69127679151003,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "SR-OG055": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 64.84681900077588,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": "第一種中高層住居専用地域 / 第一種低層住居専用地域"
+ },
+ "SR-OG058": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 120.55262480847533,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "SR-OG063": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 113.68105048741742,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": "第一種低層住居専用地域"
+ },
+ "SR-OG082": {
+  "permit_profile": "heavy",
+  "nouyouchi_pct": 27.020003563435125,
+  "farmland_ha": 78.87686442838725,
+  "forestplan_ha": 122.33333726803514,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "SR-OSA-A13": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 97.32851236659683,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "SR-OSA-B01": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 121.33603696957445,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "T04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 244.82552917673965,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "T07": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 185.87421280374764,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W1-01": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.010445609688311985,
+  "farmland_ha": 0.006868054287825168,
+  "forestplan_ha": 869.1546984249359,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W1-02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 776.668647708719,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W1-03": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 689.7483652649487,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "W1-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 484.5648878470539,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W1-05": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 713.0316728439193,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "W1-07": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 564.6585398560471,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "W1-08": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 268.6288202748086,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "W1-10": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 108.62250227763329,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W2-11": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.5789999107240836,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 283.9839503136757,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W4-01": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.13392761045089777,
+  "farmland_ha": 0.6432713238691894,
+  "forestplan_ha": 470.3898677311667,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W4-04": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 150.96679657638356,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W5-02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 118.10132495240029,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W5-07": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.020011525070844655,
+  "forestplan_ha": 69.1252823952149,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W5-11-ski": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 10.330216555115152,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "W6-02": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 135.16882004788792,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "W7-01": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.12506227896241429,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 152.95633779056178,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W7-02": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.45336463306211155,
+  "farmland_ha": 1.4315967748427019,
+  "forestplan_ha": 210.296447275723,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W7-03": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.013992068684846858,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 232.93789275598553,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W7-05": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.31447610453300695,
+  "farmland_ha": 0.023017731612871586,
+  "forestplan_ha": 269.3156795288237,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W7-06-ski": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 0.6028569597789066,
+  "farmland_ha": 20.657171806010194,
+  "forestplan_ha": 609.7015515211012,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": "第一種中高層住居専用地域"
+ },
+ "W7-12": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 3.5077448827120135,
+  "farmland_ha": 0.1548144768436117,
+  "forestplan_ha": 307.84541209838216,
+  "rinchi_permit": true,
+  "toshi": true,
+  "youto": null
+ },
+ "W7-13": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 143.55303167629992,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W8-03-ski": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 61.05011418506788,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W8-06": {
+  "permit_profile": "standard",
+  "nouyouchi_pct": 0.0,
+  "farmland_ha": 0.0,
+  "forestplan_ha": 26.695567140399334,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ },
+ "W8-10": {
+  "permit_profile": "light",
+  "nouyouchi_pct": 1.9223117742048537,
+  "farmland_ha": 0.05691454006943331,
+  "forestplan_ha": 93.36825073625289,
+  "rinchi_permit": true,
+  "toshi": false,
+  "youto": null
+ }
+}
