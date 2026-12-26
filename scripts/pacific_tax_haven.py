@@ -383,7 +383,11 @@ FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:asking|about|for|financing|finance|occupi
               rf"(?={NAME_WORD}\s+{NAME_WORD})")
 # Dash separators can touch both words. Keep ordinary owner-occupied copy.
 OWNER_DASH = r"\s*-(?!(?:occupied|occupancy|financed|financing|managed|built|operated)\b)"
-OWNER_LABEL = (rf"\b(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
+# A flattened owner field can introduce sale terms or a listing reference.
+# Exclude those values only from the name rule. Still scan the rest for contacts.
+OWNER_TERMS = (rf"{OWNER_PREFIX}[\s:,-]+(?:is\s+|are\s+)?"
+               rf"(?:(?:about|for|asking)\s+)?(?:(?:listing\s+)?{PROPERTY_FIELD}|offering\s+financing\b)")
+OWNER_LABEL = (rf"\b(?!{OWNER_TERMS})(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
                rf"{FLAT_OWNER}|{OWNER_FIELD}(?: directly)?"
                rf"(?:\s*[:,=(\[|]|{OWNER_DASH}|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
                rf"(?!\s+{PUBLIC_OWNER})")
