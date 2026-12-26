@@ -865,6 +865,35 @@ cell within 1 km of the node (1,893.8 m in this run). A view bonus needs a visib
 Null means missing evidence. Iwate gets only A13. Never feed these results
 into scores or ranks.
 
+**Run 47. How a run adds a card section**
+
+Runs 43–46, 35, 40, 22 and 30 should add an entry to `SNOW_SECTIONS`
+in `docs/index.html`. The card already places the verdict and map or slides
+above the registry, then the editable notes and decision buttons below it.
+Leave the template, deck filters and six verified gates alone.
+
+```js
+{key:'example', title:'Example', order:70,
+  available:r=>r.example!=null,
+  summary:r=>r.example.status || 'Unverified',
+  render:r=>'<p>'+escHtml(r.example.detail)+'</p>'},
+```
+
+Choose a stable, unique key and a numeric order before deck notes (100).
+Use a short plain-text summary. The registry escapes it, sorts available
+entries and wraps each renderer's HTML in a native `<details>`. Escape
+dynamic text inside the renderer. Keep IDs unique, preserve unknowns and
+test both a supported deck and a deck without the evidence. For example,
+Run 41 land use and Run 42 permits share `forest`. Both checks remain in
+`checklist`. Heavy permits also appear in the verdict without changing the six gates.
+
+On phones all sections start closed. Above 700 CSS pixels only the
+checklist starts open. A toggle saves that key on the device in
+`snowrecon_sections_v1`. Open `#snowrecon?open=terrain,access` to show
+only those sections or use `open=` to collapse all. Linked views leave
+saved section preferences intact and update the link as sections change.
+Tap the verdict to open and scroll to Checklist.
+
 **Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
 required and required or unknown. Required accepts only ✓. Allow unknown
 also keeps ?, which never earns a pass. The checklist counts passes among

@@ -42,6 +42,59 @@ async function check() {
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
         return false;
       }), null, {polling:400});
+    // Let Chrome commit scrolling and layout before the next touch on the fixed footer.
+    const tapPass = async () => {
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      await page.locator('#triSkip').tap();
+    };
+    for(const [width,height] of [[375,812],[412,880]]){
+      await page.setViewportSize({width,height});
+      for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-resort-belt']){
+        await page.goto('https://land.test/index.html?layout='+width+hash+'#'+hash,{waitUntil:'domcontentloaded'});
+        await page.waitForSelector('#snowMap.leaflet-container');
+        const top=await page.locator('#snowMap').evaluate(map=>{
+          const body=map.closest('.snow-body'), strip=document.querySelector('#snowVerdict');
+          if(strip.scrollWidth>strip.clientWidth || body.scrollWidth>body.clientWidth ||
+             map.getBoundingClientRect().top>=body.getBoundingClientRect().bottom) return Infinity;
+          return map.getBoundingClientRect().top-map.closest('.triage-card').getBoundingClientRect().top;
+        });
+        console.log(width+'×'+height, hash, 'map top',Math.round(top),'px');
+        assert.ok(top>=0 && top<=812);
+        assert.equal(await page.locator('.snow-section[open]').count(),0);
+        assert.equal(await page.locator('.snow-top #snowFilters').count(),1);
+        assert.equal(await page.locator('#snowVerdict [data-result]').count(),6);
+        await page.locator('#snowVerdict').tap();
+        await page.locator('#snow-section-checklist[open] .snow-checks').waitFor();
+        await page.locator('#snow-section-checklist > summary').tap();
+        await page.locator('#snow-section-terrain > summary').tap();
+        await page.waitForFunction(()=>JSON.parse(localStorage.snowrecon_sections_v1||'{}').terrain);
+        const previous=await page.locator('.snow-progress').innerText();
+        await tapPass();
+        await page.waitForFunction(old=>document.querySelector('.snow-progress').innerText!==old,previous);
+        assert.deepEqual(await page.locator('.snow-section[open]').evaluateAll(els=>els.map(el=>el.dataset.section)),['terrain']);
+        if(hash==='snowrecon'){
+          await page.reload({waitUntil:'domcontentloaded'});
+          await page.locator('#snow-section-terrain[open]').waitFor();
+          await page.goto('https://land.test/index.html?linked='+width+'#snowrecon?open=access,snow',{waitUntil:'domcontentloaded'});
+          await page.locator('#snowMap.leaflet-container').waitFor();
+          assert.deepEqual(await page.locator('.snow-section[open]').evaluateAll(els=>els.map(el=>el.dataset.section)),['snow','access']);
+          await page.locator('#snow-section-snow > summary').tap();
+          await page.waitForFunction(()=>location.hash.endsWith('&open=access'));
+          await page.locator('#snowViewSlides').tap();
+          await page.locator('#triPhoto').waitFor();
+          await page.locator('#snowViewMap').tap();
+          await page.locator('#snowMap.leaflet-container').waitFor();
+          assert.equal(await page.locator('#snow-section-access').evaluate(el=>el.open),true);
+        }
+        await page.evaluate(()=>localStorage.clear());
+      }
+    }
+    // Exercise the remaining evidence and comparison checks with sections expanded.
+    await page.addInitScript(()=>localStorage.setItem('snowrecon_sections_v1', JSON.stringify({
+      checklist:true,snow:true,terrain:true,access:true,lift:true,forest:true,notes:true
+    })));
+    terrain.length = routes.length = tbars.length = 0;
+    geo.clear();
     for (const [width,height] of [[375,812],[412,880]]) {
       await page.setViewportSize({width,height});
       await page.goto('https://land.test/index.html?mobile='+width+'#snowrecon-rankoshi',{waitUntil:'domcontentloaded'});
@@ -81,7 +134,7 @@ async function check() {
       await page.locator('#snowMapStage').scrollIntoViewIfNeeded();
       await page.waitForSelector('#snowMap .leaflet-tile-loaded');
       await capture(page.locator('#snowMapStage'),'map');
-      await page.locator('#triSkip').tap();
+      await tapPass();
       await page.waitForFunction(()=>window.testMap._snowRow.snowrecon_id!=='RN-01');
       const next = await page.evaluate(()=>window.testMap._snowRow.snowrecon_id);
       console.log('Next plot',next);
@@ -365,7 +418,7 @@ async function check() {
         if(process.env.SNOW_SCREENSHOTS){
           await page.setViewportSize({width:900,height:1500});
           await page.locator('#snowFilters summary').click();
-          for(const [name,selector] of [['filters','#snowFilters'],['checklist','.snow-checks'],['compare','#snowCompare']]){
+          for(const [name,selector] of [['filters','#snowFilters'],['checklist','#snowPlanner .snow-checks'],['compare','#snowCompare']]){
             await page.locator(selector).screenshot({path:path.join(process.env.SNOW_SCREENSHOTS,name+'.png')});
           }
           await page.setViewportSize({width:375,height:850});
@@ -437,14 +490,14 @@ async function check() {
       assert.match(chip,/standard.*林地開発許可/s);
       assert.equal(chip.includes('農振除外'),zone);
       assert.equal(chip.includes('boundary sliver'),!zone);
-      assert.match(await page.locator('.snow-checks').innerText(),/\? Permits \(permit\)/);
+      assert.match(await page.locator('#snowPlanner .snow-checks').innerText(),/\? Permits \(permit\)/);
       console.log('Verified forest permit and agricultural-zone status',id);
     }
     for(const [id,pct] of [['E01-04',23],['W1-05',4],['HR1-08',3]]){
       await page.goto(`https://land.test/index.html?plot=${id}#snowrecon-japan?sort=rank`,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
       assert.ok((await page.locator('.snow-japan').innerText()).includes(`Base clear ✗ (保安 ${pct}%) · 道有林 not needed`));
-      assert.match(await page.locator('.snow-checks').innerText(),/✗ Base clear/);
+      assert.match(await page.locator('#snowPlanner .snow-checks').innerText(),/✗ Base clear/);
       console.log('Verified forest block and checklist',id);
     }
     for(const [id,expected] of [
@@ -517,7 +570,7 @@ async function check() {
       return false;
     }));
     assert.match(await page.locator('.snow-landuse').innerText(),/47876.85 m² water inside outline .*blocked ✗/);
-    assert.match(await page.locator('.snow-checks').innerText(),/✗ No park or water block/);
+    assert.match(await page.locator('#snowPlanner .snow-checks').innerText(),/✗ No park or water block/);
     assert.match(await page.locator('.snow-permits').innerText(),/5% heavy threshold is for screening only/);
     console.log('Verified RB-002 assembly, planner first, white boundaries and purple steepness');
     await page.goto('https://land.test/index.html?plot=RB-001#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
