@@ -41,17 +41,23 @@ Merge (by URL https://www.krungsriproperty.com/detail?code=<code>), per province
   * a province whose distinct codes add up to its total and whose rows all have a point is
     "complete": held rows of that province and of the scraped kinds that it no longer lists are removed;
   * anything else (budget, --limit, pagination gap, unplaced rows, a failed or point-less detail page,
-    a detail page whose own code element is missing or not the one requested, a card without a type,
-    or with a missing, masked ("3,xxx,xxx") or unreadable price (no fallback to another price), a
+    a detail page whose own code element is missing or not the one requested, a card without a type or
+    with one that is neither published nor a known exclusion ("-", "ไม่ระบุ"), or with a missing, blank,
+    cut-off, masked ("3,xxx,xxx", "3.450") or unreadable price (no fallback to the crossed-out normal
+    price), a total that is not an exact whole number ("1,xxx", "1+"), a map point that is not on the
+    detail page's own map, not a real number pair or outside the listing's province box, a
     candidate dropped for a missing size, a card or detail page of another province, a held row of
     the same URL in another (or no) province, a card whose anchor id disagrees with its visible code or
     repeats another's on any page) only adds and updates; a province whose pages hold no card of that
     province with a consistent id is not merged at all. A held row is never moved to another province,
-    and a URL this run saw in a province other than its held row's (or in two) is never removed.
-  * a held point is reused only for a held row of the same, named province; its detail-only fields
-    (tambon, nearby, land / unit size, floor area) come with it, so a price change still applies.
-Every published row (new or held) goes through sanitize_row(): staff / contact / owner names (titled or
-not), phones in every format, emails, LINE ids, deed / chanote and house numbers are scrubbed from every
+    and a URL this run saw in a province other than its held row's (or in two) is never removed: every
+    card on every page read counts, even when that province's scan then fails.
+  * a held point is reused only when it is a real point inside its row's (same, named) province and the
+    row's property type is unchanged; its detail-only fields (tambon, nearby, land / unit size, floor
+    area) come with it, so a price change still applies. A type change re-reads the detail page and
+    drops the held plot / floor area.
+Every published row (new or held) goes through sanitize_row(): staff / contact / owner / titleholder / director
+names (titled or not), phones in every format, emails, LINE ids, deed / chanote and house numbers are scrubbed from every
 free-text field, image URLs lose their query.
 Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
@@ -61,7 +67,7 @@ Usage: python3 scripts/th_auction_scrape.py [--provinces priority|coastal|Phuket
                                              [--townhouses] [--limit N] [--budget MIN]
                                              [--dry-run] [--listings FILE]
 """
-import argparse, html as htmlmod, json, os, re, sys, time
+import argparse, html as htmlmod, json, math, os, re, sys, time
 from datetime import date
 
 try:
@@ -93,6 +99,17 @@ KS_PROVINCE = {
     "Rayong": "49", "Chanthaburi": "7", "Ranong": "48", "Satun": "58", "Trang": "15",
     "Chumphon": "12", "Songkhla": "57", "Phetchaburi": "39", "Nakhon Si Thammarat": "22",
 }
+# province bounding boxes (lat_min, lat_max, lon_min, lon_max) with a ~0.1° margin, islands included
+# (Ko Tao, Similan / Surin, Ko Lipe, Ko Kut): a point outside its listing's province is not its point
+PROVINCE_BOX = {
+    "Phuket": (7.4, 8.3, 98.1, 98.7), "Surat Thani": (8.2, 10.2, 98.3, 100.3), "Krabi": (7.3, 8.7, 98.5, 99.5),
+    "Trat": (11.5, 12.8, 102.1, 103.0), "Phang Nga": (7.9, 9.4, 97.5, 98.8),
+    "Prachuap Khiri Khan": (10.9, 12.9, 99.0, 100.1), "Chonburi": (12.5, 13.7, 100.6, 101.8),
+    "Rayong": (12.4, 13.2, 100.9, 101.9), "Chanthaburi": (12.2, 13.3, 101.6, 102.6),
+    "Ranong": (9.2, 10.9, 98.2, 99.0), "Satun": (6.3, 7.3, 99.0, 100.3), "Trang": (6.8, 8.0, 99.1, 100.0),
+    "Chumphon": (9.4, 11.3, 98.6, 99.6), "Songkhla": (6.3, 8.0, 100.0, 101.2),
+    "Phetchaburi": (12.5, 13.5, 99.0, 100.2), "Nakhon Si Thammarat": (7.7, 9.5, 99.2, 100.5),
+}
 PRIORITY = ("Phuket", "Surat Thani", "Krabi", "Trat", "Phang Nga", "Prachuap Khiri Khan", "Chonburi")
 COASTAL = tuple(KS_PROVINCE)
 
@@ -103,6 +120,12 @@ TYPE_TP = [
     ("บ้านเดี่ยว", ("house", "house")), ("บ้านแฝด", ("house", "house")), ("พูลวิลล่า", ("house", "house")),
     ("ทาวน์เฮาส์", ("house", "townhouse")), ("ทาวน์โฮม", ("house", "townhouse")),
 ]
+# card types Krungsri lists that are deliberately not published (shophouses, offices, factories,
+# warehouses, sheds, hotels / apartment buildings): only these, and townhouses without --townhouses,
+# are known exclusions; any other type ("-", "N/A", "ไม่ระบุ", a new label) is an unread card
+EXCLUDED_TYPES = ("อาคารพาณิชย์", "ตึกแถว", "อาคารสำนักงาน", "สำนักงาน", "โฮมออฟฟิศ", "โรงงาน", "โกดัง",
+                  "คลังสินค้า", "โรงเรือน", "โรงแรม", "อพาร์ทเม้นท์", "อพาร์ทเมนท์", "อพาร์ตเมนต์", "หอพัก",
+                  "สถานีบริการน้ำมัน")
 
 # sea / beach / island / hill / view words (Thai and English) in public listing text
 VIEW_WORDS = [
@@ -124,41 +147,71 @@ def _span(block, code, field):
     return npa.clean_text(m.group(1)) if m else ""
 
 # a card price is a whole amount and nothing else: "3,450,000 บาท", "฿ 400,000", "1,690,000.00"
-PRICE_RX = re.compile(r"(?:฿\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*(?:บาท|baht|thb)?\.?", re.I)
+# ("3.450 บาท" or "3,450,000.50" is not a whole amount); anything under MIN_PRICE is not a property price
+PRICE_RX = re.compile(r"(?:฿\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.0{1,2})?\s*(?:บาท|baht|thb)?\.?", re.I)
+MIN_PRICE = 10_000
 
 def card_price(block, code, field):
-    """(baht, readable) for one price span: (0, True) when the card has no such span or it is empty,
-    (0, False) when it holds anything that is not a whole amount ("ติดต่อสอบถาม", "3,xxx,xxx บาท",
-    "-"): a masked or corrupted price is never read as a partial number."""
-    m = re.search(r'_card_' + re.escape(code) + '_' + field + r'"[^>]*>(.*?)</span', block, re.S)
+    """(baht, readable, present) for one price span: (0, True, False) when the card has no such span,
+    (0, False, True) when the span is empty, blank, cut off (no closing tag) or holds anything that is
+    not a whole amount ("ติดต่อสอบถาม", "3,xxx,xxx บาท", "-", "3.450 บาท"): a missing or corrupted price
+    is never read as a partial number."""
+    opened = re.search(r'_card_' + re.escape(code) + '_' + field + r'"[^>]*>', block)
+    if not opened:
+        return 0, True, False
+    m = re.match(r"([^<]*)</span", block[opened.end():])
     if not m:
-        return 0, True
+        return 0, False, True
     s = npa.clean_text(m.group(1)).replace("\xa0", " ").strip()
-    if not s:
-        return 0, True
-    full = PRICE_RX.fullmatch(s)
+    full = PRICE_RX.fullmatch(s) if s else None
     if not full:
-        return 0, False
+        return 0, False, True
     v = int(full.group(1).replace(",", ""))
-    return v, v > 0
+    return (v, True, True) if v >= MIN_PRICE else (0, False, True)
+
+TOTAL_RX = re.compile(r"\d{1,3}(?:,\d{3})+|\d+")
 
 ADMIN_PREFIX = re.compile(r"^(?:กิ่งอำเภอ|อำเภอ|อ\.|เขต|ตำบล|ต\.|แขวง)\s*")
 # tambon / amphoe labels in a detail address: a label starts the text or follows a space / comma, so
 # "ถนนเลียบหาดต.1" or "ในเขตเทศบาล" in the street part is not read as one; full forms win over "ต." / "อ."
 TAMBON_RX = (re.compile(r"(?:^|[\s,])(?:ตำบล|แขวง)\s*([^\s,]+)"), re.compile(r"(?:^|[\s,])ต\.\s*([^\s,]+)"))
 AMPHOE_RX = (re.compile(r"(?:^|[\s,])(?:กิ่งอำเภอ|อำเภอ|เขต)\s*([^\s,]+)"), re.compile(r"(?:^|[\s,])อ\.\s*([^\s,]+)"))
+# the detail page's own map: `var mapUrl = \`https://www.google.com/maps?q=${lat},${lon}\`` (in _openMap()).
+# Other Maps links on the page (branches, offices) are not this listing's; a number must end at its
+# delimiter, so "100.xxx" is no longitude
+_NUM = r"(-?\d{1,3}(?:\.\d+)?)"
+_MAP_NUM = rf"(?:\$\{{\s*{_NUM}\s*\}}|{_NUM}(?=[,`'\"&]))"
+MAP_RX = re.compile(rf"mapUrl\s*=\s*[`'\"]https?://(?:www\.)?google\.com/maps\?q={_MAP_NUM},\s*{_MAP_NUM}(?=[`'\"&])")
+
+def valid_point(lat, lon, prov=None):
+    """A real point: two finite, non-zero numbers inside Thailand and, with prov, inside that province's
+    box (a swapped, (0, 0), empty-string or out-of-province point is no point)."""
+    if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (lat, lon)):
+        return False
+    if not (math.isfinite(lat) and math.isfinite(lon)) or not lat or not lon or not npa.in_thailand(lat, lon):
+        return False
+    if prov is None:
+        return True
+    box = PROVINCE_BOX.get(prov)
+    return bool(box) and box[0] <= lat <= box[1] and box[2] <= lon <= box[3]
+
 LAND_UNITS = re.compile(r"ไร่|งาน|ตร\.?\s*ว|ตารางวา|วา")
 
 # ---------------------------------------------------------------- privacy
 # Published rows never carry staff names, phone numbers, emails, LINE ids, deed / chanote numbers,
 # house numbers or image URL query strings, whatever field the site puts them in.
 # Phone numbers in every Thai format: 0xx-xxx-xxxx (mobile, 10 digits), 0x-xxx-xxxx (landline, 9),
-# "(081) 234-5678", "(02) 555-0100", "+66 81 234 5678", "+66 (0) 2 555 0100", separators " ", ".", "-",
+# "(081) 234-5678", "(02) 555-0100", "+66 81 234 5678", "+66 (0) 2 555 0100", "+66 (81) 234-5678", separators " ", ".", "-",
 # an optional extension ("ต่อ 12", "ext. 12"). Up to two words before it (the contact's name, untitled or
 # not) and a "โทร" / "tel" label go with it: a public field never names whom to call.
 _S = r"[\s.\-]{0,3}"
 _TAIL = rf"(?:[689](?:{_S}\d){{8}}|[2-7](?:{_S}\d){{7}})"
-PHONE = (rf"(?<!\d)(?:\+{_S}66{_S}(?:\(\s*0\s*\){_S})?{_TAIL}|(?<![\w+])66{_S}{_TAIL}|0{_TAIL}"
+# the area / mobile prefix in parentheses after the country code: "+66 (81) 234-5678", "+66 (76) 123-456",
+# "+66 (2) 555-0100"
+_PTAIL = (rf"(?:\(\s*[689]\d\s*\)(?:{_S}\d){{7}}|\(\s*[2-7]\d\s*\)(?:{_S}\d){{6}}|\(\s*[689]\s*\)(?:{_S}\d){{8}}"
+          rf"|\(\s*[2-7]\s*\)(?:{_S}\d){{7}})")
+_CC = rf"(?:\+{_S}66|\(\s*\+\s*66\s*\))"
+PHONE = (rf"(?<!\d)(?:{_CC}{_S}(?:\(\s*0\s*\){_S})?(?:{_TAIL}|{_PTAIL})|(?<![\w+])66{_S}{_TAIL}|0{_TAIL}"
          rf"|\(\s*0[689]\d\s*\)(?:{_S}\d){{7}}|\(\s*0[689]\s*\)(?:{_S}\d){{8}}|\(\s*0[2-7]\s*\)(?:{_S}\d){{7}}"
          rf"|\(\s*0[2-7]\d\s*\)(?:{_S}\d){{6}})"
          rf"(?:\s*(?:ต่อ|ext\.?|x)\s*\d{{1,5}})?(?!\d)")
@@ -182,7 +235,9 @@ _DEED_LABEL = r"(?:\s*(?:เลขที่|เลข|ที่|no\.?|number|nr\
 _DEED_NUM = r"(?:\s*\d(?:[\d/,.:：\-–\s]*\d)?(?:\s*[IVX]+\b)?)?"
 # words that introduce a contact / owner / officer: the (untitled) name after them goes too
 _NAME_KW = (r"(?:สนใจ)?(?:ผู้)?ติดต่อ(?:สอบถาม|เจ้าหน้าที่)?|สอบถาม(?:เพิ่มเติม)?|เจ้าหน้าที่(?:ขาย|ดูแล)?|"
-            r"ผู้ดูแล(?:ทรัพย์)?|ผู้ประสานงาน|ผู้รับผิดชอบ|ผู้ขาย|ผู้แทน|ตัวแทน|นายหน้า|เจ้าของ(?:ทรัพย์|กรรมสิทธิ์)?|"
+            r"ผู้ดูแล(?:ทรัพย์)?|ผู้ประสานงาน|ผู้รับผิดชอบ|ผู้ขาย|ผู้แทน|ตัวแทน|นายหน้า|เจ้าของ(?:ที่ดิน|ทรัพย์(?:สิน)?|กรรมสิทธิ์|ห้อง(?:ชุด)?|บ้าน|โครงการ)?|"
+            r"ผู้(?:ถือ|มี)?กรรมสิทธิ์|ผู้ถือ(?:สิทธิ์|โฉนด)?|ผู้จัดการ|กรรมการ(?:ผู้จัดการ|บริษัท)?|"
+            r"\bdirector|\btitle\s*holder|\bmanager|"
             r"ชื่อ(?:ผู้ติดต่อ)?(?=\s*[:：])|\bcontact(?:\s*person)?|\bowner|\bagent|\bsales(?:\s*officer)?|\bofficer")
 PII_RX = [(re.compile(rx, re.I), repl) for rx, repl in (
     (r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", " "),                                                # email
@@ -281,10 +336,14 @@ def parse_list(text):
     m = re.search(r'_totalResult"[^>]*>([^<]*)<', text)
     total = None
     if m:
-        digits = re.sub(r"[^\d]", "", htmlmod.unescape(m.group(1)))
-        total = int(digits) if digits else None
-    if not total:          # 0 results: the cards shown are the "recommended" block
+        # an exact whole number only: "1,xxx", "1+" or "1.5" is no total (never read as 1)
+        s = htmlmod.unescape(m.group(1)).replace("\xa0", " ").strip()
+        if TOTAL_RX.fullmatch(s):
+            total = int(s.replace(",", ""))
+    if total == 0:         # 0 results: the cards shown are the "recommended" block
         return {"total": total, "blocked": False, "rows": [], "bad_ids": []}
+    # without a readable total the cards are still read: they are sightings (cross-province
+    # protection), never a complete inventory
     rec = text.find('id="divRecommendProperties"')
     if rec >= 0:
         text = text[:rec]
@@ -306,11 +365,12 @@ def parse_list(text):
         kind = _span(block, code, "type")
         tp, sub = type_of(kind)
         prices = [card_price(block, code, f) for f in ("originalPrice", "promoPrice", "salePrice")]
-        (normal, _), (special, _), (sale, _) = prices
-        # one unreadable price makes the whole card unreadable: a masked special price never falls
-        # back to the crossed-out normal one
-        price_ok = all(ok for _, ok in prices)
-        price = (special or sale or normal) if price_ok else 0
+        (normal, _, _), (special, _, has_special), (sale, _, has_sale) = prices
+        # one unreadable price makes the whole card unreadable, and the asking price is the special or
+        # the sale price only: a missing, blank or masked special price never falls back to the
+        # crossed-out normal one
+        price_ok = all(ok for _, ok, _ in prices) and (has_special or has_sale)
+        price = (special or sale) if price_ok else 0
         size = re.search(r'result-card-propertysize.*?<span[^>]*>([^<]*)<', block, re.S)
         loc = _span(block, code, "location")
         parts = [p.strip() for p in loc.split(",") if p.strip()]
@@ -352,11 +412,12 @@ def parse_detail(text):
     own.discard("")
     if len(own) == 1:
         d["code"] = own.pop()
-    m = re.search(r"google\.com/maps\?q=\$\{\s*(-?[\d.]+)\s*\},\s*\$\{\s*(-?[\d.]+)\s*\}", text) or \
-        re.search(r"google\.com/maps\?q=(-?[\d.]+),\s*(-?[\d.]+)", text)
-    if m:
-        lat, lon = npa._coord(m.group(1)), npa._coord(m.group(2))
-        if npa.in_thailand(lat, lon):
+    # the page's own map point only, and only when the page names one point (the caller checks it is
+    # inside the listing's province)
+    points = {(float(a or b), float(c or e)) for a, b, c, e in MAP_RX.findall(text)}
+    if len(points) == 1:
+        lat, lon = points.pop()
+        if valid_point(lat, lon):
             d["lat"], d["lon"] = round(lat, 6), round(lon, 6)
     # land size and condo unit size only; usable floor area (พื้นที่ใช้สอย) is kept apart and never
     # stands in for the plot
@@ -436,7 +497,7 @@ def build_row(rec, today=None):
         "cur": "THB", "lp": str(price), "rb": "+".join(rb),
         "img": img, "imgs": [img] if img else [], "u": rec["url"],
         "apt": "", "apt_km": None, "coast_km": None,
-        "name": name[:200],
+        "name": scrub_text(name)[:200],     # scrubbed before the cut: a cut phone would not match
         "npa": True, "distress_type": "bank_npa", "npa_bank": BANK,
         "npa_code": rec.get("code"),
         "foreign_friction": ff,
@@ -497,7 +558,7 @@ def merge(listings, scraped, health, today=None):
         for prov, ph in provs.items():
             status = ph.get("status", "failed")
             mine = [r for r in rows if r.get("rg") == prov]
-            placed = [r for r in mine if r.get("lat") is not None and r.get("lon") is not None]
+            placed = [r for r in mine if valid_point(r.get("lat"), r.get("lon"), prov)]
             held_here = [i for i in held_idx if listings[i].get("rg") == prov]
             ph["held"] = len(held_here)
             if status not in ("ok", "partial"):
@@ -523,8 +584,13 @@ def merge(listings, scraped, health, today=None):
                     listings.append(row); by_url[row["u"]] = len(listings) - 1; added += 1
                 else:
                     previous = listings[i].copy()
+                    if not valid_point(listings[i].get("lat"), listings[i].get("lon"), prov):
+                        # a held (0, 0), swapped or empty point is not kept over a real one
+                        listings[i].pop("lat", None); listings[i].pop("lon", None)
                     npa.update_row(listings[i], row, today)
-                    for k in ("normal_thb", "special_thb", "promo_cut_pct"):
+                    # fields the fresh row no longer has: an ended promotion, and a plot / floor area
+                    # that does not belong to its (possibly changed) property type
+                    for k in ("normal_thb", "special_thb", "promo_cut_pct", "plot_m2", "floor_m2"):
                         if k not in row:
                             listings[i].pop(k, None)
                     updated += listings[i] != previous
@@ -560,11 +626,18 @@ def too_small(rec):
     m2 = rec.get("m2") or 0
     return bool(m2) and ((rec.get("tp") == "land" and m2 < 200) or (rec.get("tp") == "apartment" and m2 < 18))
 
+def excluded_type(kind):
+    k = (kind or "").strip()
+    return any(x in k for x in EXCLUDED_TYPES)
+
 def card_verdict(rec, townhouses):
-    """"keep", "unwanted" (a type or size we never publish) or "unreadable" (the card could not be
-    read: no type, or a wanted listing without a price). Unreadable cards are dropped candidates:
-    they keep the province from being complete, so they never authorize deleting a held row."""
+    """"keep", "unwanted" (a recognized type or a size we never publish) or "unreadable" (the card
+    could not be read: no type or an unrecognized one, or a wanted listing without a price). Unreadable
+    cards are dropped candidates: they keep the province from being complete, so they never authorize
+    deleting a held row."""
     if not (rec.get("kind") or "").strip():
+        return "unreadable"
+    if rec.get("tp") is None and not excluded_type(rec["kind"]):
         return "unreadable"
     if not wanted(rec, townhouses):
         return "unwanted"
@@ -572,8 +645,12 @@ def card_verdict(rec, townhouses):
         return "unreadable"
     return "unwanted" if too_small(rec) else "keep"
 
-def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=print):
-    """Page one province; place new rows from their detail pages. Returns (recs, health)."""
+def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=print, sightings=None):
+    """Page one province; place new rows from their detail pages. Returns (recs, health).
+    sightings (a set) gets the URL of every card on every page read, this province's or another's, as
+    soon as the page is parsed: before any check and even when the scan then fails or raises, so a
+    listing seen here keeps its cross-province protection."""
+    sightings = set() if sightings is None else sightings
     h = {"listed": 0, "pages": 0, "observed": 0}
     recs, observed, total, page = [], set(), None, 1
     complete = False
@@ -581,6 +658,8 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
         while True:
             res = parse_list(http.fetch(KS_LIST.format(code, page)))
             h["pages"] += 1
+            sightings.update(r["url"] for r in res["rows"])
+            sightings.update(KS_DETAIL.format(c) for c in res.get("bad_ids", []))
             if res["blocked"]:
                 raise npa.Blocked(f"wall on {prov} page {page}")
             if page == 1:
@@ -604,7 +683,6 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
                     # a card of another (or no readable) province: not this province's inventory, and
                     # not deletable from the province it names either
                     h["province_mismatch"] = h.get("province_mismatch", 0) + 1
-                    h.setdefault("_foreign", set()).add(r["url"])
                     continue
                 observed.add(r["url"])
                 verdict = card_verdict(r, townhouses)
@@ -646,10 +724,14 @@ DETAIL_KEYS = ("district", "tambon", "nearby", "appraised_thb", "floor_m2")
 def fill_details(http, recs, held, h):
     """Place each row: a held point first (only when the held row is of the same province), else its
     detail page (only when the page is that listing's own). A wall aborts the province, the deadline
-    ends the detail requests (the province is then partial). held: {url: ((lat, lon) | None, rg)}."""
+    ends the detail requests (the province is then partial). held: {url: ((lat, lon) | None, rg[, tp])};
+    a held point is reused only when it is a real point of the card's province and, when the held type
+    is known, of the card's type (a land row now listed as a condo re-reads its detail page)."""
     no_pt = fetched = 0
     for r in recs:
-        pt, held_rg = held.get(r["url"]) or (None, None)
+        entry = held.get(r["url"]) or (None, None)
+        pt, held_rg = entry[0], entry[1]
+        held_tp = entry[2] if len(entry) > 2 else None
         if r["url"] in held and held_rg != r.get("rg"):
             # the held row of this URL is in another province: neither its point nor this card is
             # trusted until the two agree (the held row stays as it is)
@@ -657,7 +739,8 @@ def fill_details(http, recs, held, h):
             r["_failed"] = f"held row is in {held_rg or 'no province'}"
             no_pt += 1
             continue
-        if pt and held_rg and held_rg == r.get("rg"):
+        if (pt and held_rg and held_rg == r.get("rg") and valid_point(pt[0], pt[1], held_rg)
+                and (held_tp is None or held_tp == r.get("tp"))):
             r["lat"], r["lon"] = pt
             r["_held_point"] = True     # its detail page is not re-read: run() keeps the held detail fields
             continue
@@ -693,6 +776,10 @@ def fill_details(http, recs, held, h):
             h["province_mismatch"] = h.get("province_mismatch", 0) + 1
             r["_failed"] = f"detail page is in {d['rg']}"
             no_pt += 1
+        elif d and d.get("lat") is not None and not valid_point(d["lat"], d["lon"], r.get("rg")):
+            h["point_outside_province"] = h.get("point_outside_province", 0) + 1
+            r["_failed"] = "map point outside its province"
+            no_pt += 1
         elif d and d.get("lat") is not None:
             r["lat"], r["lon"] = d["lat"], d["lon"]
             area = d.get("unit_m2") if r.get("tp") == "apartment" else d.get("land_m2")
@@ -712,8 +799,8 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
     held_rows = {r["u"]: r for r in listings if source_of(r)}
-    held = {u: ((r["lat"], r["lon"]) if r.get("lat") is not None and r.get("lon") is not None else None,
-                r.get("rg"))
+    held = {u: ((r["lat"], r["lon"]) if valid_point(r.get("lat"), r.get("lon"), r.get("rg")) else None,
+                r.get("rg"), r.get("tp"))
             for u, r in held_rows.items()}
     http = npa.Http(time.monotonic() + budget_min * 60)
     t0 = time.monotonic()
@@ -721,16 +808,15 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     kinds = ["land", "apartment", "house"]
     seen_in = {}        # url -> provinces whose pages showed it (as theirs or as another's)
     for prov in provinces:
-        ph = {}
+        ph, sightings = {}, set()
         try:
             recs, ph = scrape_province(http, prov, KS_PROVINCE[prov], held, limit=limit,
-                                       townhouses=townhouses, log=log)
+                                       townhouses=townhouses, log=log, sightings=sightings)
             observed = ph.pop("_observed", set())
-            for u in observed | ph.pop("_foreign", set()):
-                seen_in.setdefault(u, set()).add(prov)
             for r in recs:     # a held row's detail fields (its detail page is not re-read)
                 ex = held_rows.get(r["url"]) or {}
-                if not r.get("_held_point") or not ex.get("rg") or ex["rg"] != r.get("rg"):
+                if (not r.get("_held_point") or not ex.get("rg") or ex["rg"] != r.get("rg")
+                        or ex.get("tp") != r.get("tp")):
                     continue
                 for k in ("tambon", "nearby", "appraised_thb", "floor_m2"):
                     if k in ex and k not in r:
@@ -748,7 +834,7 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
                     built.append(x)
                 elif r.get("_failed") or not too_small(r):
                     dropped += 1    # unknown, not unwanted: its detail failed or its size / price is missing
-            ph["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in built)
+            ph["kept"] = sum(valid_point(r.get("lat"), r.get("lon"), prov) for r in built)
             ph["dropped"] = dropped
             failures = (ph.get("no_coord", 0) + ph.get("detail_errors", 0) + dropped
                         + ph.get("province_mismatch", 0) + len(ph.get("bad_ids", []))
@@ -767,6 +853,8 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
             ph.update(status="failed", error="time budget spent before the first page")
         except Exception as e:
             ph.update(status="failed", error=f"{type(e).__name__}: {str(e)[:200]}")
+        for u in sightings:     # recorded however the scan ended (ok, partial, failed or blocked)
+            seen_in.setdefault(u, set()).add(prov)
         h["provinces"][prov] = ph
         log(f"  krungsri {prov}: {json.dumps({k: v for k, v in ph.items() if k != 'preserve'}, ensure_ascii=False)}")
         if ph.get("status") == "blocked":
@@ -775,7 +863,7 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     # deleted, whichever province is scanned first and however complete that scan was
     h["contested"] = sorted(u for u, ps in seen_in.items()
                             if len(ps) > 1 or (u in held and any(p != held[u][1] for p in ps)))
-    h["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in rows)
+    h["kept"] = sum(valid_point(r.get("lat"), r.get("lon"), r.get("rg")) for r in rows)
     h["status"] = ("ok" if all(p.get("status") == "ok" for p in h["provinces"].values()) else
                    "blocked" if any(p.get("status") == "blocked" for p in h["provinces"].values()) else "partial")
     if not h["kept"] and any(p.get("listed") for p in h["provinces"].values()):
