@@ -3,13 +3,20 @@
 Writes on every cf == "Thailand" row:
   th_distress_score    0-100
   th_distress_reasons  [[reason, points], ...]
+  th_distress_tags     short filterable slugs for the signals that fired ("npa", "price-cut", "stale-365d",
+                       "company-seller", ...); absent when none fired
 
 Signals
   origin      bank NPA / AMC / court auction (npa, distress_type, or a src:*-npa / src:bam row)  +40,
               and +10 / +15 when the published discount vs appraisal is >= 20% / >= 35%
   price cuts  total_drop_pct >= 5 / 10 / 20  +8 / +15 / +25;  2 or 3+ separate cuts  +5 / +8
-  stale       days_on_market >= 180 / 365 / 730  +5 / +10 / +15
-  keywords    Thai + English urgent-sale words in t / name / desc / distress_keywords
+              (a bank's own published cut vs its previous yearly price, published_cut_pct, counts the same
+              while its latest priced year in price_history_thb is the current year)
+  stale       days on market >= 180 / 365 / 730  +5 / +10 / +15: the longer of days_on_market (since we first
+              saw it) and the days since the portal's public listing date (nominee.listed, "Dec 23, 2025")
+  seller      public listing data from the nominee scan (nominee.hits): a company-held seller offering a
+              company / share transfer  +5; a stale listing the seller keeps bumping  +5
+  keywords    Thai + English urgent-sale words in t / name / desc / distress_keywords / nominee.excerpt
               (first +15, each further distinct one +5, at most +25). English words match on word
               boundaries; "NPA" only as its own upper-case token. On NPA rows the words that only
               restate the origin (NPA, ทรัพย์ธนาคาร, หลุดจำนอง, foreclosure) are not counted again.
@@ -27,11 +34,13 @@ breakdown labels, keeps it. `distressed` (cheap-for-area) is never read or writt
 Also writes docs/th_distress.json: the top 200 Thai distressed deals and counts by province, source,
 reason and distress_type (runtime output, not committed).
 
+Only public listing fields are read; nothing here looks at owners, companies' registry data or deeds.
+
 Usage: python3 scripts/th_distress_signals.py [--listings FILE] [--out FILE] [--dry-run]
 """
 import argparse, json, os, re, statistics, sys, tempfile
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, datetime
 
 if __package__:
     from . import shards
@@ -45,7 +54,10 @@ TAG = "th-signals"
 TOP_N = 200
 MIN_COMPS = 8
 
-NPA_SOURCES = ("src:ghb-npa", "src:sam-npa", "src:bam", "src:led")
+NPA_SOURCES = ("src:ghb-npa", "src:sam-npa", "src:bam", "src:ktb-npa", "src:led")
+# nominee.hits that say the seller is offering its land through a company / share transfer. A bare
+# "company-held" (who holds it) is not an offer and scores nothing.
+COMPANY_HITS = {"company-only-transfer", "company-or-lease-transfer", "offers-company-transfer", "share-transfer"}
 NPA_TYPES = {"bank_npa": "bank NPA", "amc_npa": "AMC NPA", "court_auction": "court auction"}
 
 # (label, regex). Thai has no spaces between words, so Thai phrases match as substrings; they are
@@ -65,6 +77,7 @@ KEYWORDS = [
     ("below market", re.compile(r"\bbelow\s+(?:the\s+)?market(?:\s+(?:price|value))?\b", re.I)),
     ("below appraisal", re.compile(r"\bbelow\s+(?:the\s+)?(?:appraisal|appraised|valuation)\b", re.I)),
     ("fire sale", re.compile(r"\bfire[\s-]sale\b", re.I)),
+    ("sacrifice", re.compile(r"\bsacrific(?:e|ed|ing)\b", re.I)),
     ("foreclosure", re.compile(r"\bforeclos(?:ure|ed)\b", re.I)),
     ("must sell", re.compile(r"\bmust\s+(?:be\s+)?sell|\bmust\s+go\b", re.I)),
     ("price reduced", re.compile(r"\bprice\s+(?:reduced|reduction|drop(?:ped)?|cut)\b|\breduced\s+price\b", re.I)),
@@ -124,8 +137,26 @@ def comparables(rows):
 # words that only restate a bank / AMC origin: an NPA row already has the origin points
 ORIGIN_WORDS = {"NPA", "ทรัพย์ธนาคาร", "หลุดจำนอง", "foreclosure"}
 
+def nominee(r):
+    n = r.get("nominee")
+    return n if isinstance(n, dict) else {}
+
+def listed_date(r):
+    """The portal's public listing date ("Dec 23, 2025"), or None."""
+    try:
+        return datetime.strptime(str(nominee(r).get("listed") or "").strip(), "%b %d, %Y").date()
+    except ValueError:
+        return None
+
+def market_days(r, today=None):
+    """(days on market, listing date or None): the longer of our own count and the portal's listing date."""
+    dom = int(r.get("days_on_market") or 0)
+    listed = listed_date(r)
+    since = ((today or date.today()) - listed).days if listed else 0
+    return (since, listed) if since > dom else (dom, None)
+
 def keyword_hits(r):
-    parts = [r.get("t"), r.get("name"), r.get("desc")]
+    parts = [r.get("t"), r.get("name"), r.get("desc"), nominee(r).get("excerpt")]
     kw = r.get("distress_keywords")
     if isinstance(kw, list):
         parts += [str(x) for x in kw]
@@ -135,7 +166,14 @@ def keyword_hits(r):
     skip = ORIGIN_WORDS if is_npa(r) else ()
     return [label for label, rx in KEYWORDS if label not in skip and rx.search(text)]
 
-def score_row(r, comps):
+def published_cut_current(r, today=None):
+    """A bank's yearly cut counts only while its latest priced year (price_history_thb) is this year."""
+    try:
+        return int((r.get("price_history_thb") or [])[-1][0]) == (today or date.today()).year
+    except (TypeError, ValueError, IndexError):
+        return False
+
+def score_row(r, comps, today=None):
     reasons = []
     if is_npa(r):
         kind = NPA_TYPES.get(r.get("distress_type"), "bank NPA")
@@ -151,6 +189,8 @@ def score_row(r, comps):
     # price. Only observed price history establishes a separate cut.
     bam = r.get("npa_bank") == "BAM" or source(r) == "src:bam"
     tdp = (r.get("total_drop_pct") or 0) if n or not bam else 0
+    if published_cut_current(r, today):
+        tdp = max(tdp, r.get("published_cut_pct") or 0)
     if tdp >= 20:
         reasons.append([f"price cut {tdp:g}%", 25])
     elif tdp >= 10:
@@ -161,13 +201,19 @@ def score_row(r, comps):
         reasons.append([f"{n} separate price cuts", 8])
     elif n == 2:
         reasons.append(["2 separate price cuts", 5])
-    dom = r.get("days_on_market") or 0
+    dom, listed = market_days(r, today)
+    on = f"{dom} days on market" + (f" (listed {listed:%b} {listed.day}, {listed.year})" if listed else "")
     if dom >= 730:
-        reasons.append([f"{dom} days on market", 15])
+        reasons.append([on, 15])
     elif dom >= 365:
-        reasons.append([f"{dom} days on market", 10])
+        reasons.append([on, 10])
     elif dom >= 180:
-        reasons.append([f"{dom} days on market", 5])
+        reasons.append([on, 5])
+    hits = set(nominee(r).get("hits") or ())
+    if hits & COMPANY_HITS:
+        reasons.append(["company-held seller (company / share transfer offered)", 5])
+    if "stale-but-bumping" in hits:
+        reasons.append(["stale listing the seller keeps bumping", 5])
     hits = keyword_hits(r)
     if hits:
         reasons.append([f"keywords: {', '.join(hits)}", min(25, 15 + 5 * (len(hits) - 1))])
@@ -207,13 +253,20 @@ def apply_lift(r, score, reasons):
     elif "distress_breakdown" in r:
         r.pop("distress_breakdown")
 
-def apply(listings):
+def apply(listings, today=None):
     thai = [r for r in listings if r.get("cf") == "Thailand"]
     comps = comparables(thai)
     for r in thai:
-        s, why = score_row(r, comps)
+        if "published_cut_pct" in r and not published_cut_current(r, today):
+            r.pop("published_cut_pct")    # last year's cut has expired; price_history_thb keeps the record
+        s, why = score_row(r, comps, today)
         r["th_distress_score"] = s
         r["th_distress_reasons"] = why
+        tags = tags_of(why)
+        if tags:
+            r["th_distress_tags"] = tags
+        else:
+            r.pop("th_distress_tags", None)
         apply_lift(r, s, why)
     return thai
 
@@ -221,21 +274,39 @@ def source(r):
     rb = r.get("rb") or ""
     return rb.split("+")[0] if rb.startswith("src:") else (r.get("source_platform") or "other")
 
+# keywords first: "keywords: NPA, below appraisal" is wording, not the origin or a published discount
+REASON_KINDS = (("keywords", "urgent-sale keywords"), ("NPA", "NPA / AMC origin"), ("court auction", "NPA / AMC origin"),
+                ("below appraisal", "below appraisal"), ("separate price cuts", "repeated price cuts"),
+                ("price cut", "price cut"), ("days on market", "stale on market"),
+                ("company-held seller", "company-held seller"), ("keeps bumping", "bumped while stale"),
+                ("median", "below province median"))
+KIND_TAG = {"NPA / AMC origin": "npa", "below appraisal": "below-appraisal", "repeated price cuts": "repeated-cuts",
+            "price cut": "price-cut", "company-held seller": "company-seller", "bumped while stale": "bumped",
+            "urgent-sale keywords": "urgent-wording", "below province median": "below-median"}
+
 def reason_kind(why):
-    for key, kind in (("NPA", "NPA / AMC origin"), ("court auction", "NPA / AMC origin"),
-                      ("below appraisal", "below appraisal"), ("separate price cuts", "repeated price cuts"),
-                      ("price cut", "price cut"), ("days on market", "stale on market"),
-                      ("keywords", "urgent-sale keywords"), ("median", "below province median")):
+    for key, kind in REASON_KINDS:
         if key in why:
             return kind
     return why
+
+def tags_of(reasons):
+    """[[reason, points], ...] -> sorted slugs; time on market becomes stale-180d / stale-365d / stale-730d."""
+    tags = set()
+    for why, pts in reasons:
+        kind = reason_kind(why)
+        if kind == "stale on market":
+            tags.add({5: "stale-180d", 10: "stale-365d"}.get(pts, "stale-730d"))
+        elif kind in KIND_TAG:
+            tags.add(KIND_TAG[kind])
+    return sorted(tags)
 
 def report(thai):
     hot = [r for r in thai if r.get("th_distress_score", 0) >= 30]
     top = sorted(hot, key=lambda r: (r["th_distress_score"], -(r.get("usd") or 0)), reverse=True)[:TOP_N]
     keys = ("u", "name", "rg", "a", "tp", "usd", "lp", "cur", "m2", "rai", "baht_rai", "lat", "lon", "code",
             "npa", "npa_bank", "distress_type", "appraised_thb", "discount_pct", "total_drop_pct",
-            "days_on_market", "distress", "th_distress_score", "th_distress_reasons")
+            "days_on_market", "distress", "th_distress_score", "th_distress_reasons", "th_distress_tags")
     rc = Counter()
     for r in hot:
         for why, _ in r["th_distress_reasons"]:
