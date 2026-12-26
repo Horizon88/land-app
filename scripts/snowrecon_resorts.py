@@ -11,14 +11,14 @@ import time
 from urllib.error import HTTPError
 
 import numpy as np
-from PIL import Image
 from pyproj import Geod
 from shapely import contains_xy, prepare
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import nearest_points, polygonize, unary_union
 
 from snowrecon_context import drive
-from snowrecon_dem import GSI, decode_gsi, fetch, tile_xy
+from snowrecon_dem import GSI, fetch
+from snowrecon_core import elev_at, osm_object, read_tile, tile_xy
 from snowrecon_forest import A13_DIR, ROOT, to_m
 from snowrecon_inputs import stamped
 from snowrecon_japan import japan_lots
@@ -61,8 +61,7 @@ def anchors(extra=None):
     for name, (kind, ref) in {**ANCHORS, **(extra or {})}.items():
         path = CACHE / f"{ref}.json"
         if not path.exists():
-            suffix = "" if kind == "node" else "/full"
-            path.write_bytes(fetch(f"https://api.openstreetmap.org/api/0.6/{kind}/{ref}{suffix}.json"))
+            path.write_bytes(osm_object(kind, ref))
         out[name] = anchor(json.loads(path.read_bytes())["elements"], kind, ref)
         sources[name] = dict(type=kind, id=ref, date=datetime.fromtimestamp(
             path.stat().st_mtime, timezone.utc).date().isoformat())
@@ -87,20 +86,11 @@ def tile(z, x, y):
             return None
     if not path.stat().st_size:
         return None
-    with Image.open(path) as image:
-        return decode_gsi(np.asarray(image.convert("RGB")))
+    return read_tile(path, japan=True)
 
 
 def elevation(lon, lat, used):
-    for z, name in ((15, "DEM5A"), (14, "DEM10B")):
-        x, y = tile_xy(lat, lon, z)
-        arr = tile(z, int(x), int(y))
-        if arr is not None:
-            v = arr[int(y*256)%256, int(x*256)%256]
-            if np.isfinite(v):
-                used.add(name)
-                return float(v)
-    return None
+    return elev_at(lon, lat, used=used, loader=tile)
 
 
 def highest(poly, used):

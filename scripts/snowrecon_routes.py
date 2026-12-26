@@ -8,11 +8,10 @@ import math
 import os
 
 import numpy as np
-from PIL import Image
 from shapely.geometry import Point, shape
-from snowrecon_aerial import tile_xy
+from snowrecon_core import read_tile, tile_xy
 from snowrecon_context import ROADS, road_ok, to_metres
-from snowrecon_dem import GSI, TERRARIUM, decode_gsi, decode_terrarium, fetch
+from snowrecon_dem import GSI, TERRARIUM, fetch
 from snowrecon_inputs import ROUTES, cached_payload, stamped
 from snowrecon_shard import encode, write_routes
 
@@ -113,8 +112,7 @@ def cache_tile(key):
 def tile(key):
     z, x, _ = key
     japan = x >= 2 ** (z - 1)
-    with Image.open(cache_tile(key)) as im:
-        return (decode_gsi if japan else decode_terrarium)(np.asarray(im.convert("RGB")))
+    return read_tile(cache_tile(key), japan)
 
 
 def window(lot, start=None):

@@ -1005,6 +1005,34 @@ ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
 
+### SnowRecon core helpers
+
+Import shared helpers from `snowrecon_core` in scripts or `scripts.snowrecon_core`
+in package code. Keep the daily merge independent of geospatial dependencies.
+
+- Use `tile_xy(lat, lon, z)` for fractional XYZ tile coordinates. For heights in
+  metres use `elev_at(lon, lat, zoom=None)`. Japan uses GSI DEM5A z15 then
+  DEM10B z14 at voids. The western US uses Terrarium. Explicit coarse zooms
+  sample the requested level. A missing height is `None`. Keep grid stitching
+  and RGB decoding in `snowrecon_dem`.
+- `sample_line(line, step_m)` includes endpoints and retains voids.
+  `sample_polygon(polygon, step_m)` returns valid interior samples, trying
+  a representative point if the grid gives none.
+- Select `crs = local_crs(lot)` once from the centroid. Use the same UTM zone
+  for `to_metres(geom, crs)` and `from_metres(geom, crs)` across the group.
+  `hav_km(a, b)` takes two (latitude, longitude) pairs. Preserve the existing
+  local offsets, JGD2011 equal-area and UTM 11N screens on replay.
+- `overpass(query)` retries mirrors and caches complete responses by query
+  hash under `/tmp/sr-context/overpass`. Remove the matching entry and any
+  derived caller cache to refresh. Pinned resort objects use `osm_object`
+  for the full OSM member tree.
+
+Run 54 retains the old caller imports and adapters for one release, including
+forest’s z13 `elev_at`, `to_m`, context’s `to_metres`, snapshot’s `hav` and
+snowline’s `distance`. Remove deprecated aliases in the release after Run 54
+once dependent branches have migrated. Run
+`python3 scripts/check_snowrecon_core_usage.py` before submitting changes.
+
 ### SnowRecon CI
 
 `snowrecon-checks` runs on relevant PRs and pushes to main, including edits to

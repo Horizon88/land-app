@@ -5,13 +5,18 @@ from datetime import date
 import hashlib
 import json
 from functools import lru_cache
-from math import asin, cos, fsum, isfinite, radians, sin, sqrt
+from math import fsum, isfinite, sqrt
 import os
 from pathlib import Path
 import re
 from statistics import mean, median
 import subprocess
 import zipfile
+
+if __package__:
+    from .snowrecon_core import hav_km as distance
+else:
+    from snowrecon_core import hav_km as distance
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.environ.get("SNOWLINE_CACHE", Path.home() / ".cache/snowrecon/snowline"))
@@ -86,12 +91,6 @@ def fetch(name, url):
         raw = subprocess.check_output(["curl", "-fsSL", "--retry", "2", "--max-time", "60", url])
         path.write_bytes(raw)
     return path.read_text()
-
-
-def distance(a, b):
-    x, y = map(radians, a)
-    u, v = map(radians, b)
-    return 2 * 6371 * asin(sqrt(sin((x-u)/2)**2 + cos(x)*cos(u)*sin((y-v)/2)**2))
 
 
 def plot_base(match, row, terrain):

@@ -15,9 +15,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import LineString, Point, box
-from shapely.ops import nearest_points, transform, unary_union
+from shapely.ops import nearest_points, unary_union
 
 from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, gsi_frame, naip_frame, save_jpeg
+# Deprecated re-exports for one release.
+from snowrecon_core import OVERPASS, UA, hav_km, local_offsets as to_metres, overpass, post
 from snowrecon_inputs import stamped
 from snowrecon_outlines import draw_geom, load_outlines, project
 
@@ -25,11 +27,6 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CONTEXT = os.path.join(ROOT, "data", "snowrecon_context.json")
 CACHE = "/tmp/sr-context"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-UA = "land-app snowrecon context"
-OVERPASS = [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-]
 ROAD_RE = "motorway|trunk|primary|secondary|tertiary|unclassified|residential|track"
 ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential"}
 BLOCKED = {"private", "no", "customers", "permit", "restricted"}
@@ -75,33 +72,6 @@ FALLBACK = {
         ("Maverick Mountain", 45.421, -113.128),
     ],
 }
-
-
-def post(url, data, timeout=90):
-    body = urllib.parse.urlencode({"data": data}).encode()
-    req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)
-
-
-def overpass(query, timeout=90):
-    last = None
-    for ep in OVERPASS:
-        for _ in range(3):
-            try:
-                return post(ep, query, timeout=timeout)
-            except Exception as e:
-                last = e
-                time.sleep(1.5)
-    raise last
-
-
-def to_metres(geom, lat0, lon0):
-    cos = math.cos(math.radians(lat0))
-    return transform(
-        lambda x, y, z=None: ((x - lon0) * 111320.0 * cos, (y - lat0) * 110540.0),
-        geom,
-    )
 
 
 def closed(tags):
@@ -161,14 +131,6 @@ out center tags;
     json.dump(rows, open(cache, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"ski {region} {len(rows)}", flush=True)
     return rows
-
-
-def hav_km(a, b):
-    r = 6371.0
-    p1, p2 = math.radians(a[0]), math.radians(b[0])
-    dp, dl = math.radians(b[0] - a[0]), math.radians(b[1] - a[1])
-    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(min(1.0, h)))
 
 
 def ski_ok(name):
