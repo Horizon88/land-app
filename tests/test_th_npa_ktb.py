@@ -246,6 +246,55 @@ class KtbScrapeAndMerge(unittest.TestCase):
         npa.merge(listings, scraped, health, "2026-12-26")
         self.assertNotIn(gone["u"], [r["u"] for r in listings])
 
+    def run_ktb(self, fake, listings):
+        real, npa.Http = npa.Http, lambda deadline: fake
+        try:
+            return npa.run(["ktb"], listings, today="2026-12-26", log=lambda *a: None)
+        finally:
+            npa.Http = real
+
+    def test_unfiltered_id_missing_from_slices_never_removes_held_rows(self):
+        """Totals agree by coincidence, but the unfiltered search names an asset no province slice listed."""
+        valid = [items()[0], items()[1]]
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in valid + [items()[2]]]
+        listings = copy.deepcopy(held)
+        scraped, health = self.run_ktb(FakeHttp({"81": valid}, overall_total=2, overall_items=[items()[2]]), listings)
+        h = health["ktb"]
+        self.assertEqual(h["status"], "partial")
+        self.assertFalse(h["inventory_complete"])
+        self.assertIn("missing from the province slices", h["note"])
+        self.assertEqual(npa.merge(listings, scraped, health, "2026-12-26"), set())
+        self.assertIn(held[2]["u"], [r["u"] for r in listings])
+
+    def test_ktb_total_is_a_nonnegative_whole_number(self):
+        for ok, want in ((0, 0), (5, 5), (5.0, 5), ("7", 7), (" 7 ", 7)):
+            self.assertEqual(npa.ktb_total(ok), want, ok)
+        for bad in (True, False, 1.7, -1, -1.0, "2.5", "-3", "", "abc", None, [2], float("nan"), float("inf")):
+            self.assertIsNone(npa.ktb_total(bad), bad)
+
+    def test_malformed_totals_never_remove_held_rows(self):
+        one = [items()[0]]                               # True == 1 and int(1.7) == 1 would both "match"
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in one]
+        gone = dict(held[0], u=npa.KTB_DETAIL.format(999999))
+        for bad in (True, 1.7, "1.5", -1, "abc", None):
+            for fake in (FakeHttp({"81": one}, overall_total=bad),
+                         FakeHttp({"81": one}, overall_total=1, totals={"81": bad})):
+                listings = copy.deepcopy(held) + [copy.deepcopy(gone)]
+                try:
+                    scraped, health = self.run_ktb(fake, listings)
+                except RuntimeError:
+                    continue                             # a missing unfiltered total aborts the source outright
+                self.assertNotEqual(health["ktb"]["status"], "ok", bad)
+                self.assertFalse(health["ktb"].get("inventory_complete"), bad)
+                npa.merge(listings, scraped, health, "2026-12-26")
+                self.assertIn(gone["u"], [r["u"] for r in listings], bad)
+        # control: the same one-asset inventory with a clean total removes the gone row
+        listings = copy.deepcopy(held) + [copy.deepcopy(gone)]
+        scraped, health = self.run_ktb(FakeHttp({"81": one}, overall_total=1.0, totals={"81": "1"}), listings)
+        self.assertEqual(health["ktb"]["status"], "ok")
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertNotIn(gone["u"], [r["u"] for r in listings])
+
     def test_slice_total_mismatch_is_incomplete(self):
         http = FakeHttp(self.slices(), overall_total=len(items()) + 3)
         _, h, complete = npa.scrape_ktb(http, {})
@@ -345,10 +394,12 @@ class PublicDistressSignals(unittest.TestCase):
         self.assertNotIn("company-seller", rows[0]["th_distress_tags"])
         self.assertFalse(any("company-held seller" in w for w, _ in rows[0]["th_distress_reasons"]))
         self.assertEqual(rows[0]["th_distress_score"], 10)
-        for hit in ("company-only-transfer", "offers-company-transfer", "share-transfer"):
+        for hit in ("company-only-transfer", "company-or-lease-transfer", "offers-company-transfer", "share-transfer"):
             rows = [public_row(nominee={"hits": ["company-held", hit]})]
             sig.apply(rows, today=self.TODAY)
             self.assertIn("company-seller", rows[0]["th_distress_tags"], hit)
+            self.assertIn(["company-held seller (company / share transfer offered)", 5],
+                          rows[0]["th_distress_reasons"], hit)
 
     def test_no_signal_means_no_tags(self):
         rows = [public_row(nominee=None, days_on_market=10, th_distress_tags=["stale-365d"])]
@@ -417,8 +468,15 @@ class PublicDistressSignals(unittest.TestCase):
         self.assertEqual(score, 40)
         self.assertNotIn("price-cut", sig.tags_of(why))
         rows = [row]
+        history = copy.deepcopy(row["price_history_thb"])
         sig.apply(rows, today=date(2027, 1, 2))
         self.assertNotIn("price-cut", rows[0].get("th_distress_tags") or [])
+        self.assertNotIn("published_cut_pct", rows[0])            # the expired cut is not left on the row
+        self.assertEqual(rows[0]["price_history_thb"], history)  # the yearly record is kept
+        # a cut that is still current survives apply()
+        rows = [npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-12-26")]
+        sig.apply(rows, today=self.TODAY)
+        self.assertEqual(rows[0]["published_cut_pct"], 10.1)
 
     def test_keyword_npa_is_wording_not_origin(self):
         self.assertEqual(sig.tags_of([["keywords: NPA", 15]]), ["urgent-wording"])

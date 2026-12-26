@@ -57,7 +57,7 @@ MIN_COMPS = 8
 NPA_SOURCES = ("src:ghb-npa", "src:sam-npa", "src:bam", "src:ktb-npa", "src:led")
 # nominee.hits that say the seller is offering its land through a company / share transfer. A bare
 # "company-held" (who holds it) is not an offer and scores nothing.
-COMPANY_HITS = {"company-only-transfer", "offers-company-transfer", "share-transfer"}
+COMPANY_HITS = {"company-only-transfer", "company-or-lease-transfer", "offers-company-transfer", "share-transfer"}
 NPA_TYPES = {"bank_npa": "bank NPA", "amc_npa": "AMC NPA", "court_auction": "court auction"}
 
 # (label, regex). Thai has no spaces between words, so Thai phrases match as substrings; they are
@@ -257,6 +257,8 @@ def apply(listings, today=None):
     thai = [r for r in listings if r.get("cf") == "Thailand"]
     comps = comparables(thai)
     for r in thai:
+        if "published_cut_pct" in r and not published_cut_current(r, today):
+            r.pop("published_cut_pct")    # last year's cut has expired; price_history_thb keeps the record
         s, why = score_row(r, comps, today)
         r["th_distress_score"] = s
         r["th_distress_reasons"] = why

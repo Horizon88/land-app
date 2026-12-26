@@ -467,6 +467,18 @@ def parse_ktb_item(item, year=None):
         "published_cut_pct": cut,
     }
 
+def ktb_total(x):
+    """paging.totalRows -> nonnegative int, or None. Bools, negatives and fractions are not counts."""
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, int):
+        return x if x >= 0 else None
+    if isinstance(x, float):
+        return int(x) if x.is_integer() and x >= 0 else None
+    if isinstance(x, str) and re.fullmatch(r"[0-9]+", x.strip()):
+        return int(x)
+    return None
+
 def parse_ktb_page(text):
     """searchAll response -> {"total", "blocked", "rows", "invalid"} (the page_inventory shape)."""
     out = {"total": None, "blocked": is_blocked(text), "rows": []}
@@ -474,7 +486,7 @@ def parse_ktb_page(text):
         return out
     data = json.loads(text)
     total = (data.get("paging") or {}).get("totalRows")
-    out["total"] = int(total) if isinstance(total, (int, float)) else None
+    out["total"] = ktb_total(total)
     out["invalid"] = 0
     for item in data.get("dataResponse") or []:
         if isinstance(item, str):
@@ -962,6 +974,10 @@ def scrape_ktb(http, held, limit=None, houses=False, log=print):
     if overall.get("invalid"):
         complete = False
         h["note"] = f"unfiltered search returned {overall['invalid']} assets without a valid ID"
+    missing = {r["url"] for r in overall["rows"]} - h.get("_observed", set())
+    if complete and missing:
+        complete = False
+        h["note"] = f"{len(missing)} asset(s) from the unfiltered search missing from the province slices"
     if complete and h["listed"] != overall["total"]:
         complete = False
         h["note"] = f"province slices list {h['listed']} of {overall['total']} assets"
