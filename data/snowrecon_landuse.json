@@ -1,0 +1,2692 @@
+{
+  "_inputs": {
+    "data/snowrecon_winners.json": "5e4b1fc79f7d0bec89ff5a7f6a95b66a490f710ac82b860b243868b24fd73191",
+    "data/snowrecon_outlines.geojson": "84d79f726e9c8f79e99f22f237472b3e75438db2c2e751db1f93d562f97e5576",
+    "docs/snowrecon_plots.geojson": "548fa7f966494722b68f6d875a42b26d56827bae8e9723e5b23934d2a84d0d0c",
+    "data/snowrecon_screen_pool.json": "9f321becad6a62fbf8f14a92cd9be8471d767f92beece72423228e76ced3479a",
+    "data/snowrecon_resort_belt.json": "49ca1269b67a8ae67180aa2c5cbba180a289d73f200745167b610bc72dff811d"
+  },
+  "sources": {
+    "names.html": {
+      "version": "NaturalParkNameCd-v3_0 (2010)",
+      "sha256": "cb7c694ea38ab857c5f3c82138b724baa20aaa968d3ab0606a4674a1f234bc44"
+    },
+    "parks.zip": {
+      "version": "A10-10 (2010)",
+      "sha256": "2bb74125f5d594fa8a7a632e7b22fef0754443c80e0c6ee8d891e11e2e236a1a"
+    },
+    "N03_01.zip": {
+      "version": "N03-20260101_01",
+      "sha256": "075eaa5ddd53689a4d2efb647fb85a8aed44d9a364d574402cb9208470254dc9"
+    },
+    "A10-15_01.zip": {
+      "version": "A10-15_01 (2015)",
+      "sha256": "a391f21008e493ae98db78216c8700ec0df7866f57579fc542922d1ef6d826de"
+    },
+    "A11-15_01.zip": {
+      "version": "A11-15_01 (2015)",
+      "sha256": "c7495df2d7bff2fd7c58548e2c4b4ab07c0a9844cfdda55ff8a9f5836181a730"
+    },
+    "A15-15_01.zip": {
+      "version": "A15-15_01 (2015)",
+      "sha256": "737d94340efdddff6c9286be99b3c24882ee4a616670aabd1e323f83812579df"
+    },
+    "N03_03.zip": {
+      "version": "N03-20260101_03",
+      "sha256": "871e3010f40d79db706cd2c686eda1c5fb0d13437e64ec36618cb8cc355a1265"
+    },
+    "A10-15_03.zip": {
+      "version": "A10-15_03 (2015)",
+      "sha256": "e84380b3290f08e18c9ae46444ac0a9a53c3d7d1820d7cb685bdb366106ced59"
+    },
+    "A11-15_03.zip": {
+      "version": "A11-15_03 (2015)",
+      "sha256": "d859922f7a2cf33d4030d5d7120f74c63e963c573c47a312644f4b5a422be279"
+    },
+    "A15-15_03.zip": {
+      "version": "A15-15_03 (2015)",
+      "sha256": "a8e858aff230008dfe0a756759fa9ffcd3a716bfafcc073cbcaaad865bb35690"
+    },
+    "N03_04.zip": {
+      "version": "N03-20260101_04",
+      "sha256": "2123ed0df27c92ed77e1d9d63ad4b764f3acba667963f37b7f0dd44c20e65f79"
+    },
+    "A10-15_04.zip": {
+      "version": "A10-15_04 (2015)",
+      "sha256": "7f96352c443ac425fb4162da6025456af67c2d285548f187818f6a1db37a279b"
+    },
+    "A11-15_04.zip": {
+      "version": "A11-15_04 (2015)",
+      "sha256": "3d822410758b5502bf1b83304fe5108b64fc9510298559381ad062ea3173efef"
+    },
+    "A15-15_04.zip": {
+      "version": "A15-15_04 (2015)",
+      "sha256": "c45bc606ca19dd821ff26b8e50ce743a8c5ee2db7d00d346dfcc155e7968acdf"
+    },
+    "N03_05.zip": {
+      "version": "N03-20260101_05",
+      "sha256": "8669e6d7fd383bb5302851c2c964ba7f33475829712181fe39929b8a8b3900ab"
+    },
+    "A10-15_05.zip": {
+      "version": "A10-15_05 (2015)",
+      "sha256": "ee9ee86971ca08a82296836264f076c5c2d831d2b16291bddc5eda0bc34b265d"
+    },
+    "A11-15_05.zip": {
+      "version": "A11-15_05 (2015)",
+      "sha256": "3dadc2f7cd30b15ba0180e9dcdab581ac6543dec43b974af2247764543bacb29"
+    },
+    "A15-15_05.zip": {
+      "version": "A15-15_05 (2015)",
+      "sha256": "97b528edf3fc46efd3cce1392a10c6c3a0e33d18a888b46e8e4172080e4bb966"
+    },
+    "N03_06.zip": {
+      "version": "N03-20260101_06",
+      "sha256": "12318a76dd31f36efbf9a44e20af9bf02b40409c321aeb82d6223ceeee743e96"
+    },
+    "A10-15_06.zip": {
+      "version": "A10-15_06 (2015)",
+      "sha256": "94cda383401f534dae04f15be50c8881549f425a0d9a19edf3d5559ef7217579"
+    },
+    "A11-15_06.zip": {
+      "version": "A11-15_06 (2015)",
+      "sha256": "568976bd31319711f7b76d06cc1af27a2e905acb9c06318e196af239f65610c1"
+    },
+    "A15-15_06.zip": {
+      "version": "A15-15_06 (2015)",
+      "sha256": "9178ee1d10d1279531098fe43194547ebf529d841004949f027e1d92169faf44"
+    },
+    "N03_07.zip": {
+      "version": "N03-20260101_07",
+      "sha256": "8d002eb07f13044cdb7f0e5e6e28a677ce1096a4a3cc5621e8b2417c924e4c61"
+    },
+    "A10-15_07.zip": {
+      "version": "A10-15_07 (2015)",
+      "sha256": "695a3470b90b0259ff2a81b0615b1631f1ac2d12a80c0b14728179e32469ef28"
+    },
+    "A11-15_07.zip": {
+      "version": "A11-15_07 (2015)",
+      "sha256": "7535b0cf450a1f2added2cb6a38dc69a2cb8dc5acb4f05d4329be1fda62e9953"
+    },
+    "A15-15_07.zip": {
+      "version": "A15-15_07 (2015)",
+      "sha256": "52dc8b68de70c2570c9f47ae1470d883260395cf43d5e4ac41469853af0f5c1d"
+    },
+    "N03_10.zip": {
+      "version": "N03-20260101_10",
+      "sha256": "0981c3412b098ff2a9947e7a8bc57bc353275c2c337b76f7adea52c08b0d7b07"
+    },
+    "A10-15_10.zip": {
+      "version": "A10-15_10 (2015)",
+      "sha256": "4771527c9bd4535a90029639475744cc828eada7a2d9ff4b315bd9638cf8441f"
+    },
+    "A11-15_10.zip": {
+      "version": "A11-15_10 (2015)",
+      "sha256": "af6ec2733d80683449619ccbbdafb1675fb3a1b3b9e6c75c0879a4f0a0f8996d"
+    },
+    "A15-15_10.zip": {
+      "version": "A15-15_10 (2015)",
+      "sha256": "340ebda5e932c74c3e90facec311242e44aa9c6a173cd62b60fc9e053127cd71"
+    },
+    "N03_15.zip": {
+      "version": "N03-20260101_15",
+      "sha256": "6c19cff61236639e30902e634df6a559682c916e7f3bf064d626a1d3d1849460"
+    },
+    "A10-15_15.zip": {
+      "version": "A10-15_15 (2015)",
+      "sha256": "f60935d9a6e02fe7627b76cf25246048ef5d41e66a687f3e0e6ddb1769dd4c6e"
+    },
+    "A11-15_15.zip": {
+      "version": "A11-15_15 (2015)",
+      "sha256": "6c1700365875b43835518a9e7b5a1bcfa225c79ccb688d07b82a63de60b1ea3c"
+    },
+    "A15-15_15.zip": {
+      "version": "A15-15_15 (2015)",
+      "sha256": "c0c5aa0e86b43f0274616a8b509ea2e59b1c50f136a2dc137a7c627acf7be247"
+    },
+    "N03_20.zip": {
+      "version": "N03-20260101_20",
+      "sha256": "85bfe8fa33aeaf36213c5c3ee770ed61a865beade8fad7bd274709ca5ea9c163"
+    },
+    "A10-15_20.zip": {
+      "version": "A10-15_20 (2015)",
+      "sha256": "58cf0507105a52da26b05c7f593f73bd850e02301b7edb7e581d31550dcac5eb"
+    },
+    "A11-15_20.zip": {
+      "version": "A11-15_20 (2015)",
+      "sha256": "f3efa3bbb9ebc75e92d4cee84872596ff51677aa5d8f15f6ffa5d4694b1b102a"
+    },
+    "A15-15_20.zip": {
+      "version": "A15-15_20 (2015)",
+      "sha256": "bcf8a6088384547c13d47e1c71ded15b61524821d11ee6d766108becca36ef63"
+    },
+    "W01-14.zip": {
+      "version": "W01-14 (2014)",
+      "sha256": "eeeb240fcf558c5fc0d9081f731836127ee19230ee3158a214742748643eb6a7"
+    },
+    "W09-05.zip": {
+      "version": "W09-05 (2005)",
+      "sha256": "e5d0f1bc77427c8c44a855ff361d3b9d94b76fe3c5e31a423ab9abc570950787"
+    },
+    "hokkaido.pbf": {
+      "version": "Geofabrik OSM 2026-12-25T21:21:35Z",
+      "sha256": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268"
+    },
+    "tohoku.pbf": {
+      "version": "Geofabrik OSM 2026-12-25T21:21:35Z",
+      "sha256": "b9dcdb755559a35c7fc3f15ee0446be9631dce8d735363a5a4a5cdb21a8b8346"
+    },
+    "chubu.pbf": {
+      "version": "Geofabrik OSM 2026-12-25T21:21:35Z",
+      "sha256": "0fa91a767e635021077a10c7097bc925b66a304856c6a4cd5542c0503adc6067"
+    },
+    "kanto.pbf": {
+      "version": "Geofabrik OSM 2026-12-25T21:21:35Z",
+      "sha256": "7b4137083d27dcff8c8db2a730ec703b5b8e83766449a4cdd612eebff928848f"
+    }
+  },
+  "plots": {
+    "E01-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "SR-OSA-B01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "T07": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 0.091323
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-05": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 327.73,
+      "water_pct": 0.004356,
+      "water_block": false
+    },
+    "W7-01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR1-08": {
+      "parks": [
+        "暑寒別天売焼尻"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 0.087892
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-021": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-233": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-002": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-236": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM",
+        "W09"
+      ],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-221": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-08": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-234": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "B02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-193": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "E01-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-195": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {},
+      "water_m2": 2868.83,
+      "water_pct": 0.052378,
+      "water_block": true
+    },
+    "SR-OG058": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR-N7": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "B3-06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-10": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR-N1": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W5-07": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-243": {
+      "parks": [],
+      "reserves": [
+        "鷹泊"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 70.839492
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W7-03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-241": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR1-16": {
+      "parks": [
+        "暑寒別天売焼尻"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 0.576725
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W4-01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR-N2": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "B03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR1-01": {
+      "parks": [
+        "日高山脈襟裳"
+      ],
+      "reserves": [
+        "アポイ岳"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {
+        "park_protection": 0.210868,
+        "park_special": 3.884654,
+        "wildlife": 0.236838
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-022": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "NT2-05v": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "NT3-08": {
+      "parks": [],
+      "reserves": [
+        "八幡平市矢神岳"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "E06-08": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR-N6": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR1-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "SR-OSA-A13": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {},
+      "water_m2": 709.0,
+      "water_pct": 0.044086,
+      "water_block": true
+    },
+    "E14-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR4-06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-07": {
+      "parks": [],
+      "reserves": [
+        "東明"
+      ],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {
+        "wildlife": 1.045437
+      },
+      "water_m2": 543.0,
+      "water_pct": 0.009207,
+      "water_block": true
+    },
+    "B3-01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "SR-OG063": {
+      "parks": [],
+      "reserves": [
+        "北大簾舞"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 21.942691
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "SR-OG055": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "SR-OG082": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 222.83,
+      "water_pct": 0.006256,
+      "water_block": false
+    },
+    "W7-05": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-215": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-012": {
+      "parks": [
+        "狩場茂津多"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR1-15": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HR1-17": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "IB1-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "NT1-12": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "E18-10": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "PF-003": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "SR-OG035": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W1-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 112.21,
+      "water_pct": 0.002317,
+      "water_block": false
+    },
+    "HR4-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "W7-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 331.12,
+      "water_pct": 0.068752,
+      "water_block": false
+    },
+    "RN-03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-05": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-07": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-08": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-09": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-10": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {},
+      "water_m2": 513.88,
+      "water_pct": 0.086127,
+      "water_block": true
+    },
+    "RN-11": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {},
+      "water_m2": 1748.45,
+      "water_pct": 0.232427,
+      "water_block": true
+    },
+    "RN-12": {
+      "parks": [
+        "支笏洞爺"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 32.298493
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-13": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-14": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-15": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-16": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-17": {
+      "parks": [
+        "支笏洞爺"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 66.375827
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-18": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 305.27,
+      "water_pct": 0.027519,
+      "water_block": false
+    },
+    "RN-19": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "RN-20": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-01": {
+      "parks": [],
+      "reserves": [
+        "白金"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 1.109896
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-05": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-07": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-08": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-09": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-10": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-11": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-12": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-13": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-14": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-15": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-16": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-17": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-18": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-19": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "FN-20": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 0.325856
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-05": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 0.339766
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-07": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-08": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-09": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-10": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-12": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-13": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-14": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-15": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-16": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-17": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-18": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-19": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-20": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "MP-21": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-03": {
+      "parks": [],
+      "reserves": [
+        "歌登王子"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 54.51363
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-07": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-08": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-09": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-10": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-11": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-12": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-14": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-18": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-19": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-24": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "N44-28": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-001": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "苗場山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_ordinary": 77.108777,
+        "park_special": 22.89021,
+        "wildlife": 60.368048
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-002": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-003": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-004": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "苗場山"
+      ],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {
+        "park_ordinary": 89.148687,
+        "park_special": 10.851058,
+        "wildlife": 99.602582
+      },
+      "water_m2": 14928.9,
+      "water_pct": 1.169187,
+      "water_block": true
+    },
+    "HON-005": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-006": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "park_ordinary": 3.884743
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-007": {
+      "parks": [
+        "磐梯朝日"
+      ],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {
+        "park_special": 100.0
+      },
+      "water_m2": 777.89,
+      "water_pct": 0.097249,
+      "water_block": true
+    },
+    "HON-008": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "佐武流山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "park_ordinary": 100.0,
+        "wildlife": 2.931851
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-009": {
+      "parks": [
+        "中部山岳"
+      ],
+      "reserves": [
+        "乗鞍"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_ordinary": 9.812806,
+        "park_special": 90.187194,
+        "wildlife": 59.565162
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-010": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-011": {
+      "parks": [
+        "八ケ岳中信高原"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-012": {
+      "parks": [
+        "八ケ岳中信高原"
+      ],
+      "reserves": [
+        "八島ヶ原",
+        "大門",
+        "車山白樺湖"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 100.0,
+        "wildlife": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-013": {
+      "parks": [
+        "八ケ岳中信高原"
+      ],
+      "reserves": [
+        "八島ヶ原"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 25.145655,
+        "wildlife": 2.251046
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-014": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "妙高山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 100.0,
+        "wildlife": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-015": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 77.038896
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-016": {
+      "parks": [],
+      "reserves": [
+        "高社山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 99.768757
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-017": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-018": {
+      "parks": [
+        "蔵王"
+      ],
+      "reserves": [
+        "蔵王連峰"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 7.811027,
+        "wildlife": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-019": {
+      "parks": [],
+      "reserves": [
+        "小国"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-020": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "浅間",
+        "碓氷湖"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 0.589891,
+        "wildlife": 2.926482
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-021": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-022": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-023": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "地獄谷",
+        "志賀高原"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 100.0,
+        "wildlife": 99.997035
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-024": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-025": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-026": {
+      "parks": [
+        "磐梯朝日"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "park_ordinary": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-027": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-028": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-029": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-030": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "焼額"
+      ],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_ordinary": 98.630315,
+        "park_special": 1.369685,
+        "wildlife": 86.436241
+      },
+      "water_m2": 9.38,
+      "water_pct": 0.000609,
+      "water_block": false
+    },
+    "HON-031": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-032": {
+      "parks": [
+        "上信越高原"
+      ],
+      "reserves": [
+        "妙高山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "zones": {
+        "park_special": 64.52734,
+        "wildlife": 13.841263
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-033": {
+      "parks": [],
+      "reserves": [
+        "倉ノ山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "wildlife": 100.0
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-034": {
+      "parks": [
+        "最上川"
+      ],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "notice",
+      "zones": {
+        "park_ordinary": 97.30987
+      },
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-035": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "none",
+      "zones": {},
+      "water_m2": 0.0,
+      "water_pct": 0.0,
+      "water_block": false
+    },
+    "HON-036": {
+      "parks": [],
+      "reserves": [
+        "斑尾"
+      ],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {
+        "wildlife": 100.0
+      },
+      "water_m2": 8409.69,
+      "water_pct": 1.957851,
+      "water_block": true
+    },
+    "RB-002": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [
+        "OSM"
+      ],
+      "dam_point": false,
+      "status": "blocked",
+      "zones": {},
+      "water_m2": 47876.85,
+      "water_pct": 4.111583,
+      "water_block": true
+    },
+    "PF-214": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W7-13": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W5v-C01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W4-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "Badj16-C04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "B7-C01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "SR-OG050": {
+      "parks": [],
+      "reserves": [
+        "新得山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": [
+        "wildlife"
+      ]
+    },
+    "HRB-015": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "H03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W7-06-ski": {
+      "parks": [],
+      "reserves": [
+        "新得山"
+      ],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": [
+        "wildlife"
+      ]
+    },
+    "HR1-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "HRB-004": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "HRB-033": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "SR-OG056": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "SR-OG044": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W8-03-ski": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W5-11-ski": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "N1": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "N1#2": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "B5-07": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "Badj18-C01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "HR-N4": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "B3-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W7-12": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W8v-C04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "B4-04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "T11": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W5-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "OSA-A06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "T04": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "OS-A13": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "OSA-A13": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W8-06": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "HR4-01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "HRB-002": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W2-11": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W2u-C01": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W8v-C03": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W6-02": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "W8-10": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    },
+    "RB-001": {
+      "parks": [],
+      "reserves": [],
+      "water_sources": [],
+      "dam_point": false,
+      "status": "unknown",
+      "reason": "no_outline",
+      "point_zones": []
+    }
+  }
+}

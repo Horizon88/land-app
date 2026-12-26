@@ -215,6 +215,19 @@ def check_scan_outlines(rows, features):
 
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
+    if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        from snowrecon_landuse import inventory
+        land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
+        lots = inventory()
+        if land.keys() != lots.keys():
+            return fail("Japan land-use coverage")
+        for pid, lot in lots.items():
+            row = land[pid]
+            if lot.geom_type == "Point":
+                if row.get("reason") != "no_outline" or row.get("status") != "unknown":
+                    return fail("missing point-only reason " + pid)
+            elif not {"zones", "water_m2", "status"} <= row.keys() or "reason" in row:
+                return fail("unmeasured Japan outline " + pid)
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
     scan = [ft for ft in plots["features"] if ft["properties"]["deck"] == "resort-belt"]
     if scan and ASSETS.resolve() != (Path(ROOT) / "docs").resolve():

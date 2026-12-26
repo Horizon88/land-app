@@ -54,6 +54,36 @@ TRACKS = {"private-only", "private-base+usfs-sup", "private-base+blocked"}
 ROAD_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential"}
 
 
+# Reviewed public designation names only. Never accept arbitrary source text.
+PARKS = set("上信越高原 中部山岳 八ケ岳中信高原 支笏洞爺 日高山脈襟裳 暑寒別天売焼尻 最上川 狩場茂津多 磐梯朝日 蔵王".split())
+RESERVES = set(("アポイ岳 乗鞍 佐武流山 倉ノ山 八島ヶ原 八幡平市矢神岳 北大簾舞 地獄谷 大門 妙高山 小国 志賀高原 "
+                "斑尾 新得山 東明 歌登王子 浅間 焼額 白金 碓氷湖 苗場山 蔵王連峰 車山白樺湖 高社山 鷹泊").split())
+ZONES = set(("park_protection park_special park_ordinary park_1 park_2 park_3 wildlife wildlife_special "
+             "conservation conservation_special").split())
+
+
+def check_landuse():
+    product = "data/snowrecon_landuse.json"
+    data = payload(product, json.loads((DOCS.parent / product).read_bytes()))
+    require(set(data) == {"sources", "plots"}, product)
+    for pid, row in data["plots"].items():
+        require(row["status"] in ("blocked", "permit", "notice", "unknown", "none")
+                and type(row["dam_point"]) is bool, pid)
+        for key, allowed in (("parks", PARKS), ("reserves", RESERVES), ("water_sources", {"OSM", "W09"})):
+            require(isinstance(row[key], list) and set(row[key]) <= allowed, pid)
+        base = {"status", "parks", "reserves", "water_sources", "dam_point"}
+        if "reason" in row:
+            require(set(row) == base | {"reason", "point_zones"} and row["reason"] == "no_outline"
+                    and row["status"] == "unknown" and isinstance(row["point_zones"], list)
+                    and set(row["point_zones"]) <= ZONES, pid)
+        else:
+            require(set(row) == base | {"water_m2", "water_pct", "water_block", "zones"}
+                    and type(row["water_block"]) is bool and isinstance(row["zones"], dict)
+                    and row["zones"].keys() <= ZONES and all(type(v) in (float, int) and math.isfinite(v)
+                    and v >= 0 for v in [row["water_m2"], row["water_pct"], *row["zones"].values()]), pid)
+    return data["plots"]
+
+
 def check_card_roads():
     if __package__:
         from .shards import Store
@@ -62,7 +92,12 @@ def check_card_roads():
     store = Store(DOCS)
     with store.locked():
         cards = store.read_parts(store.manifest(), want={"Japan", "USA"})
+    landuse = check_landuse()
     for card in cards:
+        if card.get("snowrecon_id") and card.get("cf") == "Japan":
+            require(card.get("jp_landuse") == landuse[card["snowrecon_id"]], "Japan land use")
+        elif "jp_landuse" in card:
+            raise ValueError("Unexpected land use outside Japan cards")
         if not card.get("snowrecon_id") or "road_basis" not in card:
             continue
         kind = card.get("osm_road_class")

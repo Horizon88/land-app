@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 195422,
- "bytes": 198228314,
+ "bytes": 198257479,
  "tiers": {
   "1": 180424,
   "2": 14998
@@ -36,10 +36,10 @@
   },
   "Japan": {
    "rows": 21199,
-   "bytes": 16716960,
+   "bytes": 16746125,
    "tier": 1,
    "shards": [
-    "shards/japan.45cc4d17b60d0135cc95b43a3a04927fe2e60a35d5fc7bc6ed0c0724cee0ab4a.json"
+    "shards/japan.6f62b0b23f57f40b0f03d7fec1fe351bb04e2717f752070cd4ee010ae405c522.json"
    ]
   },
   "Philippines": {
@@ -581,11 +581,11 @@
    "tier": 1
   },
   {
-   "path": "shards/japan.45cc4d17b60d0135cc95b43a3a04927fe2e60a35d5fc7bc6ed0c0724cee0ab4a.json",
+   "path": "shards/japan.6f62b0b23f57f40b0f03d7fec1fe351bb04e2717f752070cd4ee010ae405c522.json",
    "cf": "Japan",
    "slug": "japan",
    "rows": 21199,
-   "bytes": 16716960,
+   "bytes": 16746125,
    "tier": 1
   },
   {

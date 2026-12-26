@@ -5,6 +5,7 @@ import hashlib
 import json
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import shapely as sh
@@ -893,6 +894,7 @@ def main():
     parser.add_argument("--mode", choices=("pod_first", "parcel_first"), default="pod_first")
     # Dry runs skip publish() but still fetch and cache tiles as usual.
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--landuse-cache", type=Path, help="Measure final scan outlines after publication")
     args = parser.parse_args()
     source = parcel_source()
     if source["name"] != "amx2024" and not args.dry_run:
@@ -910,6 +912,11 @@ def main():
         print(json.dumps(dict(source=source, funnel=counts), ensure_ascii=False))
         return
     publish(config, anchors, excluded, counts, results, islands=islands)
+    if args.landuse_cache:
+        import snowrecon_landuse
+        snowrecon_landuse.publish(args.landuse_cache)
+    else:
+        print("Run python3 scripts/snowrecon_landuse.py before merge.")
 
 
 if __name__ == "__main__":
