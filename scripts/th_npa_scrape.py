@@ -448,7 +448,7 @@ def parse_ktb_item(item, year=None):
     prov = clean_text(item.get("shrProvinceName"))
     district = re.sub(r"^(?:อำเภอ|เขต)\s*", "", clean_text(item.get("shrAmphurName")))
     tambon = re.sub(r"^(?:ตำบล|แขวง)\s*", "", clean_text(item.get("shrTambonName")))
-    history, years = [], set()
+    history, years, by_year = [], set(), {}
     for p in item.get("shrPriceVos") or []:
         y = str((p or {}).get("year") or "").strip()
         if not y.isdigit():
@@ -457,6 +457,7 @@ def parse_ktb_item(item, year=None):
         v = _int_price((p or {}).get("price"))
         if v:
             history.append([int(y), v])
+            by_year.setdefault(int(y), set()).add(v)
     history.sort()
     # a cut only when the latest listed year has a price equal to today's and the year right before it was
     # higher (a gap year, a latest year listed without a price, or a current year left out entirely leaves
@@ -464,7 +465,9 @@ def parse_ktb_item(item, year=None):
     cut = None
     if (price and len(history) >= 2 and history[-1][0] == max(years) and history[-1][1] == price
             and (year is None or history[-1][0] == year)
-            and history[-2][0] == history[-1][0] - 1 and history[-2][1] > price):
+            and history[-2][0] == history[-1][0] - 1 and history[-2][1] > price
+            # two different prices listed for either year: which one held is unknown, so no cut
+            and len(by_year[history[-1][0]]) == 1 and len(by_year[history[-2][0]]) == 1):
         cut = round((history[-2][1] - price) / history[-2][1] * 100, 1)
     img = item.get("fileName") or ""
     return {
@@ -505,6 +508,8 @@ def parse_ktb_page(text):
     out["invalid"] = 0
     items = data.get("dataResponse")
     out["items_ok"] = isinstance(items, list)     # a missing / null / non-list payload lists nothing
+    # ...but a nonempty non-list payload (an object, a JSON string) may hold assets we cannot read
+    out["malformed"] = not out["items_ok"] and bool(items)
     for item in items if out["items_ok"] else []:
         if isinstance(item, str):
             item = json.loads(item)
@@ -831,6 +836,9 @@ def page_inventory(fetch_page, size, kind, rows, h, limit, houses):
             # valid rows above still upsert, but an unidentifiable item means the page proves nothing
             if result.get("invalid"):
                 h["note"] = f"{kind}: {result['invalid']} item(s) without a valid ID on page {page}"
+                return False
+            if result.get("malformed"):
+                h["note"] = f"{kind}: unreadable asset list on page {page}"
                 return False
             if total is None or result["total"] != total:
                 h["note"] = f"{kind}: missing or inconsistent total on page {page}"

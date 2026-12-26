@@ -147,6 +147,26 @@ class KtbParser(unittest.TestCase):
         skipped = dict(items()[0], shrPriceVos=[{"price": 1132000.0, "year": "2024"}, {"price": 1002000.0, "year": "2026"}])
         self.assertIsNone(npa.parse_ktb_item(skipped)["published_cut_pct"])
 
+    def test_conflicting_same_year_prices_publish_no_cut(self):
+        """Two 2025 prices (฿1.5M, ฿0.9M) leave the previous price unknown: no 33.2% cut, no distress bonus."""
+        vos = [{"price": 1500000.0, "year": "2025"}, {"price": 900000.0, "year": "2025"},
+               {"price": 1002000.0, "year": "2026"}]
+        for order in (vos, vos[::-1], [vos[1], vos[2], vos[0]]):
+            r = npa.parse_ktb_item(dict(items()[0], shrPriceVos=order))
+            self.assertIsNone(r["published_cut_pct"], order)
+            row = npa.build_row("ktb", r, "2026-12-26")
+            self.assertNotIn("published_cut_pct", row)
+            _, why = sig.score_row(row, {}, date(2026, 12, 26))
+            self.assertNotIn("price-cut", sig.tags_of(why))
+        # conflicting prices in the current year likewise
+        now = [{"price": 1114000.0, "year": "2025"}, {"price": 1002000.0, "year": "2026"},
+               {"price": 1050000.0, "year": "2026"}]
+        self.assertIsNone(npa.parse_ktb_item(dict(items()[0], shrPriceVos=now))["published_cut_pct"])
+        # a repeated identical price is not a conflict
+        same = [{"price": 1114000.0, "year": "2025"}, {"price": 1114000.0, "year": "2025"},
+                {"price": 1002000.0, "year": "2026"}]
+        self.assertEqual(npa.parse_ktb_item(dict(items()[0], shrPriceVos=same))["published_cut_pct"], 10.1)
+
     def test_provinces_focus_first(self):
         order = [name for _, name in npa.parse_ktb_provinces(fixture("ktb_provinces.json"))]
         self.assertEqual(order[:4], ["Phuket", "Surat Thani", "Krabi", "Trat"])
@@ -307,6 +327,42 @@ class KtbScrapeAndMerge(unittest.TestCase):
         self.assertEqual(health["ktb"]["status"], "ok")
         npa.merge(listings, scraped, health, "2026-12-26")
         self.assertNotIn(held[1]["u"], [r["u"] for r in listings])
+
+    def test_malformed_province_payload_never_removes_held_rows(self):
+        """A province reporting totalRows=0 with a nonempty non-list dataResponse may still hold assets."""
+        land, phuket = items()[0], items()[1]
+        self.assertEqual(npa.ktb_id(phuket["collGrpId"]), "209500")
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (land, phuket)]
+
+        class Malformed(FakeHttp):
+            def __init__(self, payload, **kw):
+                super().__init__({"81": [land]}, overall_total=1, **kw)
+                self.payload = payload
+
+            def fetch(self, url, data=None, json_body=None, tries=3):
+                if url == npa.KTB_API and json_body.get("shrProvince") == "83":
+                    self.requests += 1
+                    return json.dumps({"paging": {"totalRows": 0}, "dataResponse": self.payload},
+                                      ensure_ascii=False)
+                return super().fetch(url, data, json_body, tries)
+
+        for payload in ({"0": phuket}, phuket, json.dumps([phuket], ensure_ascii=False), "x"):
+            listings = copy.deepcopy(held)
+            scraped, health = self.run_ktb(Malformed(payload), listings)
+            h = health["ktb"]
+            self.assertEqual(h["status"], "partial", type(payload))
+            self.assertFalse(h["inventory_complete"])
+            self.assertIn("unreadable asset list", h["note"])
+            npa.merge(listings, scraped, health, "2026-12-26")
+            self.assertIn(held[1]["u"], [r["u"] for r in listings], type(payload))
+            self.assertEqual(health["ktb"].get("removed", 0), 0)
+        # control: an empty province (null / [] / {} payload) still proves the inventory and removes the gone row
+        for payload in (None, [], {}):
+            listings = copy.deepcopy(held)
+            scraped, health = self.run_ktb(Malformed(payload), listings)
+            self.assertEqual(health["ktb"]["status"], "ok", payload)
+            npa.merge(listings, scraped, health, "2026-12-26")
+            self.assertNotIn(held[1]["u"], [r["u"] for r in listings], payload)
 
     BAD_POINTS = ((0, 0), (0.0, 0.0), ("0", "0"), (51.5, -0.1), (99.2, 7.7), ("abc", "x"), (True, True))
 
