@@ -651,6 +651,7 @@ test('Japan permit check and farmland filter treat boundary slivers consistently
 // Run the direct-link startup and close handlers, including the real country
 // replacement in hydrate(). Stub the market controls that follow replacement.
 const directLink = new AsyncFunction('readJSON', 'location', `
+  const history={replaceState(state,title,url){location.href=url.href;}};
   let DATA, slim=null, fullRequest=null, snowMode=true, COUNTRY_COUNTS_ALL;
   const loadingEl={remove(){}}, document={body:{appendChild(){}}},
         triageBg={classList:{remove(){}}}, SnowReconMap={unmount(){}},
@@ -677,16 +678,18 @@ for(const withView of [true,false]){
       files['view.json']=[{...jp},{...us}];
     }
     const calls=[];
+    const location=new URL('https://land.test/index.html?other=1&plot=abc#snowrecon?layers=route');
     const api=await directLink(async (path,hash)=>{
       if(path==='shards/manifest.json') return manifest;
       calls.push(path);
       if(path==='view.json') assert.equal(hash,'digest');
       return files[path];
-    },{hash:'#snowrecon'});
+    },location);
     assert.deepEqual(calls,withView?['view.json']:['Japan.json','USA.json']);
     assert.equal(api.loadedCountries.size,withView?0:2);
     if(withView) assert.deepEqual(api.DATA,[jp,us]);
     const rows=await api.leave();
+    assert.equal(location.href,'https://land.test/index.html?other=1');
     assert.deepEqual(rows.map(r=>r.u),['jp','other','us','ca']);
     assert.equal(rows[0],jp);
     assert.deepEqual(calls.filter(p=>p!=='view.json'),['Japan.json','USA.json','Canada.json']);
