@@ -3,9 +3,9 @@ import json
 import sys
 
 if __package__:
-    from .snowrecon_inputs import DOYU_TABLE, PRODUCTS, ROOT, WINNERS, payload, stamp
+    from .snowrecon_inputs import DOYU_TABLE, dependencies, MESH, PRODUCTS, ROOT, WINNERS, payload, stamp
 else:
-    from snowrecon_inputs import DOYU_TABLE, PRODUCTS, ROOT, WINNERS, payload, stamp
+    from snowrecon_inputs import DOYU_TABLE, dependencies, MESH, PRODUCTS, ROOT, WINNERS, payload, stamp
 
 
 def check(root=ROOT):
@@ -13,13 +13,15 @@ def check(root=ROOT):
     for folder in ("data", "docs"):
         for path in sorted((root / folder).glob("snowrecon_*.json")):
             product = path.relative_to(root).as_posix()
-            if product not in PRODUCTS and product not in (WINNERS, DOYU_TABLE):
+            if path.name == "snowrecon_doyu_watch.json":
+                continue  # informational probe, independent of generated products
+            if product not in PRODUCTS and product not in (WINNERS, DOYU_TABLE, MESH):
                 if "_inputs" in json.loads(path.read_bytes()):
                     print(f"::error::Register {product} and its rebuild command in snowrecon_inputs.py")
                     failures += 1
                 else:
                     print(f"::warning::{product} has no _inputs yet")
-    for product, (paths, builder) in PRODUCTS.items():
+    for product, (_, builder) in PRODUCTS.items():
         command = "python scripts/snowrecon_" + builder
         try:
             data = json.loads((root / product).read_bytes())
@@ -28,8 +30,8 @@ def check(root=ROOT):
             if "_inputs" not in data:
                 print(f"::warning::{product} has no _inputs yet")
                 continue
-            payload(product, data)
-            changed = [p for p, digest in stamp(paths, root).items() if data["_inputs"][p] != digest]
+            payload(product, data, root)
+            changed = [p for p, digest in stamp(dependencies(product, root), root).items() if data["_inputs"][p] != digest]
             if changed:
                 raise ValueError("changed " + ", ".join(changed))
         except (OSError, ValueError) as exc:

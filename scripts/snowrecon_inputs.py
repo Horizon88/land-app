@@ -9,9 +9,11 @@ WINNERS = "data/snowrecon_winners.json"
 OUTLINES = "data/snowrecon_outlines.geojson"
 ROUTES = "docs/snowrecon_routes.json"
 CONTEXT = "data/snowrecon_context.json"
+DOYU_POLYGONS = "data/snowrecon_doyu_polygons.geojson"
 DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
 FOREST = "data/snowrecon_forest.json"
 TERRAIN = "data/snowrecon_terrain.json"
+MESH = "data/snowrecon_mesh.json"
 PUBLIC = "data/snowrecon_publicland.json"
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
@@ -26,7 +28,7 @@ PRODUCTS = {
     PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
     "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
     "data/snowrecon_snowline.json": ((WINNERS, "data/snowrecon_decks.json",
-                                      "docs/snowrecon_v2.json", TERRAIN, CONTEXT), "snowline.py"),
+                                      "docs/snowrecon_v2.json", TERRAIN, CONTEXT, MESH), "snowline.py"),
     "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
     "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
     "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),
@@ -38,13 +40,20 @@ PRODUCTS = {
 }
 
 
+def dependencies(product, root=ROOT):
+    paths = PRODUCTS[product][0]
+    if product == FOREST and (root / DOYU_POLYGONS).is_file():
+        return paths + (DOYU_POLYGONS,)
+    return paths
+
+
 def cached_payload(product, root=ROOT):
     """Reuse cached metrics only if the product still matches its inputs."""
     import json
     data = json.loads((root / product).read_bytes())
-    if data.get("_inputs") != stamp(PRODUCTS[product][0], root):
+    if data.get("_inputs") != stamp(dependencies(product, root), root):
         raise ValueError(f"gate-only refresh requires current inputs for {product}")
-    return payload(product, data)
+    return payload(product, data, root)
 
 
 def stamp(paths, root=ROOT):
@@ -61,15 +70,15 @@ def stamp(paths, root=ROOT):
 
 
 def stamped(product, data, root=ROOT):
-    return {"_inputs": stamp(PRODUCTS[product][0], root), **payload(product, data)}
+    return {"_inputs": stamp(dependencies(product, root), root), **payload(product, data, root)}
 
 
-def payload(product, data):
+def payload(product, data, root=ROOT):
     """Keep metadata out of plot iteration, without opening a free-text field."""
     if "_inputs" not in data:
         return data
     inputs = data["_inputs"]
-    if (not isinstance(inputs, dict) or inputs.keys() != set(PRODUCTS[product][0])
+    if (not isinstance(inputs, dict) or inputs.keys() != set(dependencies(product, root))
             or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v)
                        for v in inputs.values())):
         raise ValueError(f"invalid _inputs for {product}")

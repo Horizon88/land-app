@@ -1,6 +1,8 @@
 """Use disposable shards, never the published checkout."""
 import json
 import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -94,3 +96,86 @@ def test_freshness(tmp_path, capsys):
     terminal.write_text(json.dumps(data))
     assert not check(tmp_path)
     assert "::warning::" in capsys.readouterr().out
+
+
+@pytest.fixture
+def refresh(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAND_LISTINGS_MIRROR", "0")
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    for module in ("shards", "snowrecon_merge", "snowrecon_guard", "snowrecon_shard",
+                   "snowrecon_inputs", "check_snowrecon_privacy"):
+        shutil.copy(ROOT / f"scripts/{module}.py", scripts)
+    data = tmp_path / "data"
+    data.mkdir()
+    plots = [dict(id=pid, name=pid, status="live", score=80, country="Japan",
+                  region="Hokkaido", lat=43, lon=141) for pid in ("A", "B")]
+    (data / "snowrecon_winners.json").write_text(json.dumps(dict(plots=plots)))
+    forest = tmp_path / FOREST
+    forest.write_text(json.dumps({p["id"]: dict(base_clear="unverified") for p in plots}))
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    shards.Store(docs).save([dict(cf="Japan", rb="other")])
+
+    def run(module="merge", *args, ok=True):
+        result = subprocess.run([sys.executable, "-S", scripts / f"snowrecon_{module}.py", *args],
+                                text=True, capture_output=True, cwd=tmp_path)
+        assert (result.returncode == 0) == ok, result.stderr
+        return result.stderr
+
+    run()
+    forest.write_text(json.dumps({p["id"]: dict(base_clear=False, block_basis="hoan") for p in plots}))
+    return run
+
+
+def test_stale_forest_and_read_only_check(refresh, tmp_path):
+    def snapshot():
+        return {p.name: p.read_bytes() for p in (tmp_path / "docs/shards").glob("*.json")}
+
+    stale = snapshot()
+    for cmd in (("guard", "consistent"), ("merge", "--check")):
+        error = refresh(*cmd, ok=False)
+        for pid in ("A", "B"):
+            assert f"{pid}: base_clear, block_basis, jp_bonus" in error
+        assert snapshot() == stale
+    refresh()
+    repaired = snapshot()
+    assert repaired != stale
+    refresh("merge", "--check")
+    refresh("guard", "consistent")
+    assert snapshot() == repaired
+
+
+def test_rebased_manifest_points_to_old_daily_shard(refresh, tmp_path):
+    store = shards.Store(tmp_path / "docs")
+    daily = store.load()
+    daily[0]["updated"] = True
+    daily[1]["rank_score"] = 75
+    store.save(daily)
+    old = {p: p.read_bytes() for p in store.dir.glob("*.json")}
+    refresh()
+    assert store.manifest()["shards"][0]["path"] != json.loads(
+        old[store.manifest_path])["shards"][0]["path"]
+    # Replay just the daily files over main, leaving main's forest input in place.
+    for path, contents in old.items():
+        path.write_bytes(contents)
+    assert "block_basis" in refresh("guard", "consistent", ok=False)
+    refresh()
+    refresh("guard", "consistent")
+    other, a, b = store.load()
+    assert other["updated"] and a["rank_score"] == 75
+    for row in (a, b):
+        assert row["base_clear"] is False and row["block_basis"] == "hoan"
+
+
+def test_planner_evidence_reports_ids_and_fields(refresh, tmp_path):
+    refresh()
+    data, docs = tmp_path / "data", tmp_path / "docs"
+    snow = dict(region="test", floor_m=100, se_m=10, verdict="pass", base_basis="test")
+    (data / "snowrecon_snowline.json").write_text(json.dumps(dict(plots={"A": snow})))
+    (docs / "snowrecon_snowline.json").write_text('{"rows":{"A":{"floor_verdict":"fail"}}}')
+    (data / "snowrecon_publicland.json").write_text('{"plots":{"B":null}}')
+    (docs / "snowrecon_v2.json").write_text(
+        '{"rows":[{"snowrecon_id":"B","track":"old","public_land":null}]}')
+    error = refresh("guard", "consistent", ok=False)
+    assert "A:" in error and "floor_verdict" in error and "B: track" in error

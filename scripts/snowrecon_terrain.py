@@ -158,6 +158,15 @@ def base_point(poly, centre):
     return list(min(inside, key=lambda pt: math.dist(pt, centre)))
 
 
+def minimum(poly, samples):
+    elev, inside, _, _, _, inverse, _ = samples
+    heights = elev[inside]
+    index = heights.argmin()
+    y, x = np.unravel_index(np.flatnonzero(inside)[index], inside.shape)
+    centre = inverse(np.array([[x + .5, y + .5]]))[0]
+    return float(heights[index]), base_point(poly, centre)
+
+
 def grid(poly, *, metrics_only=False):
     samples = elevation_grid(poly)
     if samples is None:
@@ -165,12 +174,9 @@ def grid(poly, *, metrics_only=False):
     elev, inside, metres, source, pixels, inverse, _ = samples
     record, masks = diagnose(elev, inside, metres, source)
     if record is not None:
-        heights = elev[inside]
-        index = heights.argmin()
-        y, x = np.unravel_index(np.flatnonzero(inside)[index], inside.shape)
-        centre = inverse(np.array([[x + .5, y + .5]]))[0]
-        record.update(base_m=round(float(heights[index])), top_m=round(float(heights.max())),
-                      base_pt=base_point(poly, centre))
+        height, point = minimum(poly, samples)
+        record.update(base_m=round(height), top_m=round(float(elev[inside].max())),
+                      base_pt=point)
     if metrics_only:
         return record, {}
     overlays = {}

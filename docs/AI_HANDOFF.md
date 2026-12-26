@@ -281,6 +281,24 @@ Common fields:
 
 ## 6. Refresh — how to pull new listings
 
+### Daily refresh and SnowRecon
+
+A rebased manifest can still select a shard built before a SnowRecon change.
+After each successful rebase, the daily job rebuilds the rows, verifies the
+saved inventory and privacy checks, then runs `python3 scripts/snowrecon_guard.py consistent`.
+Every plot must match the committed inputs, allowing daily enrichment and
+coordinate rounding. The guard also checks the snowline and public-land
+planner rows. The job amends changed outputs and retries a rejected push
+once from the latest branch tip. A rebase or validation failure stops publication.
+
+If main fails, start a repair branch from current main. Run the guard to
+identify stale IDs and fields, run `python3 scripts/snowrecon_merge.py`, then
+rerun `consistent` and `python3 scripts/check_snowrecon_privacy.py`. For stale
+public-land planner data, regenerate the western metrics first (see below).
+Review and commit the regenerated shard files, manifest and changed summaries
+together in a repair PR.
+
+
 Pipeline per Thai source is **scrape → merge**, then global **nominee scan → nominee
 merge → clean**. The daily run is `python3 scripts/th_daily.py` (see `scripts/th_daily_task.md`).
 Known limit: the row-loss guard is source-wide only (no merge below 80% of held rows), so a province
@@ -330,7 +348,7 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 
 ### 6b. SnowRecon winners (ski-terrain plots)
 
-**Run 13 regional snow lines.** Base floor is a display and checklist
+**Runs 13, 23 and 25 regional snow lines.** Base floor is a display and checklist
 criterion. The McCall-last sort still uses the original Idaho V2 rule.
 The merger publishes a compact sidecar for all cards, including the legacy
 winners without mapped polygons and western rows loaded outside the listing
@@ -349,20 +367,51 @@ shards. No scoring inputs change.
   Average counts of days at or above 50 cm over each station's latest ten
   complete July–June seasons. Years are ending years. Skip incomplete
   seasons without filling gaps. The optional [AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/)
-  path reads the scan's cache/snotel first and converts inches to cm.
+  daily path reads the scan's cache/snotel first and converts inches to cm.
+  Run 23 verifies every Montana and Wallowas USS series against NRCS AWDB
+  `networkCode=SNTL` and a `:SNTL` triplet. Require a unique same-state
+  site within 1.5 km because the NOAA coordinates are rounded. No COOP.
+  Montana groups are connected components of plots linked at ≤60 km,
+  labeled by least plot ID. The 60 km station radius applies within each
+  group. MT-O07 and MT-O08 qualify. MT-O09 and MT-O10 fall below r² 0.4,
+  and Wallowas has five stations. All three retain null station floors.
+  McCall, Baker / Elkhorns, Ruby and Iwate retain the Run 25 records.
 * Match [JMA AMeDAS](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
   snow stations by name and coordinates to [JMA normals](https://www.data.jma.go.jp/stats/etrn/).
   Use the annual count under 最深積雪 ≧50cm and its published period, which
   may be shorter than 1991–2020. Omit missing day counts. These normals and
   recent US observations describe different periods.
-* Fit days against elevation by ordinary least squares. Require six stations,
+* Fit days against elevation (or mesh depth below) by ordinary least squares. Require six stations,
   positive slope and r² ≥ 0.4. McCall predicts D* = 113.239 days at
   score.cfg["floor_m"]["ID"] = 1,700 m. Solve (D* − intercept) / slope.
   Treat D* as fixed. Divide the fitted mean's standard error at that crossing
-  by the slope to get metres. This band excludes anchor uncertainty and
+  by the slope to get metres or centimetres. This band excludes anchor uncertainty and
   variation among individual plots. Iwate's crossing exceeds the highest
   station, so it is an extrapolation. If McCall fails, show only the lowest
   station with median seasonal maximum ≥100 cm (JMA normal maximum in Japan).
+* Run 23 uses [MLIT G02-12 平年値メッシュ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-G02.html),
+  JMA 1981–2010 normals, field G02_058 (annual 最深積雪, cm). The free
+  fallback predates the usual station period by ten years. Sample the
+  JIS X 0410 third-order cell at each AMeDAS site and at the lowest
+  in-outline DEM point, never the pin. Regress station days on mesh cm.
+  Compare the plot cell with the unrounded crossing ± one SE. The mesh
+  says nothing about elevation in metres, so leave floor_m and se_m null.
+  Shiribeshi needs 155.81 ± 3.60 cm, Kamikawa 142.01 ± 5.20,
+  North44 147.41 ± 4.32 and Tohoku 229.40 ± 5.22. No base cell means
+  unknown. If a grid fit fails or has no samples, only a station within
+  15 km at or below base with ≥D* observed days can establish a pass.
+  No qualifying local station leaves the result unknown.
+* The stamped input `data/snowrecon_mesh.json` holds sampled depths,
+  station and screen cells, nearby station IDs and per-tile SHA-256.
+  Fetch `G02-12_{tile}-jgd_GML.zip` under
+  [G02-12](https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/) using
+  the first four digits of the cell. Never commit archives. On a refresh,
+  compute codes with `mesh_code(lat, lon)` from AMeDAS degrees/minutes
+  and Run 25 base_pt or the screen's terrain.minimum. Update `within_15km`
+  with `local_ids` on those bases and the station inventory. Pin archive
+  hashes and use `load_mesh` to extract the union of sampled cells.
+  Set `SNOWRECON_VERIFY_MESH=1` for both builders to replay raw extraction,
+  validate checksums and verify the base samples and nearby IDs.
 * Run 25 chooses the v2 route low (`v2_low`, including direct western rows),
   then the card's `base_m` (`row_base`), then terrain `base_m` (`dem_min`).
   Terrain base and top are the minimum and maximum pixel-centre samples
@@ -380,12 +429,12 @@ shards. No scoring inputs change.
 * Compare the selected elevation with the unrounded floor ± one SE. At or above the
   upper bound passes, below the lower bound fails. Marginal and missing
   results are unknown for filtering. No plot base is inferred from relief.
-  The current snapshot has no passes, so Required returns an empty deck.
+  Run 23 has 34 passes, 178 failures, 10 marginal and 133 unknowns.
 
 Rebuild with Python 3.9+ and curl. Raw downloads stay in
-`~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. Set
-`SNOWRECON_SCAN` to the western scan directory for the AWDB path or
-`SNOWLINE_SOURCE=ghcn` to reproduce this source selection.
+`~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. The default uses NOAA daily depths and the AWDB station inventory
+(cache key `awdb-stations`). Set `SNOWLINE_SOURCE=awdb` and
+`SNOWRECON_SCAN` for AWDB daily data in Montana and Wallowas only.
 
 ```bash
 # For unchanged outlines, preserve overlay shards and refresh metrics only.
@@ -430,9 +479,12 @@ Require verified base clearance, a passing regional floor, no sustained
 road within 1 km. Unknowns never pass. Promotion establishes neither
 ownership nor availability.
 
-Of 40 candidates, 25 matched outlines. None passed the snow-line gate.
-All three Hokkaido fits fell below the existing R² ≥0.4 threshold. Seven
-plots also lacked a nearby named deck. W7-13 passed the other five gates.
+Run 23 rechecked 40 candidates. Of 25 matched outlines, five passed
+the floor, 13 failed and seven lacked a named deck within 60 km. Each
+floor pass lacked verified forest clearance. W7-13 passed the other five
+gates but its lowest cell 65422428 has 107 cm, below Kamikawa's 136.81 cm
+lower bound. No promotions. Five existing plots pass all six gates
+(B3-06, MP-01, MP-08, N44-10 and RN-07).
 No geometry or overlay was added. The `#snowrecon-hokkaido-screen` tab
 explains the empty result. On existing Japan and Hokkaido tabs, ✓ counts
 all six verified gates. **All gates verified** applies the six required
@@ -494,10 +546,30 @@ returns. [General private forest](https://www.pref.hokkaido.lg.jp/sr/srk/252373.
 cannot establish 道有林 absence. The older percentages from PR #31 in
 `data/snowrecon_decks.json` never determine the current gate.
 
-Retry FICS before rebuilding. Replace the screen with polygon evidence
-where coverage is restored and stop on a conflict with Table 1.
-Retry 1991200 (Tokyo XI), 1991300, 1991600,
-1991800, 1991900 and 1992100 (Tokyo XII) using the linked ZIP names.
+**Run 33 — 道有林 recovery.** Source © Hokkaido, Hokkaido Open Data,
+[道有林課 R3 district boundaries and code table](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html).
+Run `python3 scripts/snowrecon_doyu_watch.py` locally or see
+`data/snowrecon_doyu_watch.json`. HTTP 0 means no response. An unreadable
+DOP page conservatively keeps the maintenance flag on. Daily refresh opens
+one recovery issue after DNS, a ZIP 200 and a confirmed end to maintenance.
+During an Actions outage, run the watcher manually and publish both the
+data file and its identical docs mirror. The Hokkaido tab shows the last
+check date and recovery status from the mirror.
+
+With the pinned N03 and A13 caches in A13_DIR, run
+`python3 scripts/snowrecon_forest.py --doyu-polygons [--cache DIR]`.
+The optional directory holds only the raw district ZIPs. Keep them outside
+the repo. Check the printed layer schemas and SHA-256s. The committed
+GeoJSON uses all 13 R3 districts, dissolved by district, clipped to 2 km
+from Japan plots and screen centres, simplified at 2 m in UTM 54N.
+A null geometry means no intersection with the clip. Only the district
+code, vintage, source URL and archive hash accompany each geometry.
+The collection records the datum method and clip input hashes. Move stale
+copies aside before rebuilding. Reuse the copy offline for forest and
+Run 21 gates. Refresh downstream products in dependency order, run merge,
+replay the screen and run `python3 scripts/snowrecon_guard.py consistent`.
+Stop on any conflict with Table 1.
+
 Tokyo XI–XIII use EPSG 30171–30173. Transform to 6668 with TKY2JGD
 when available, otherwise Helmert. Before publishing restored coverage,
 verify three identifiable boundaries against GSI seamless photos at z17.

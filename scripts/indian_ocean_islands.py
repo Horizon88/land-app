@@ -9,6 +9,12 @@ Sources (plain HTML, robots.txt honoured, checked Dec 2026):
                    (~580 sale URLs). JSON-LD RealEstateListing (price + currency, area, rooms, photos) and the
                    page's map marker for the listing id. A few ads are on Mahé: the JSON-LD country says
                    so, or the marker falls inside the Seychelles.
+  mu  seeff        seeff.mu: sitemap_index.xml -> property-sitemapN.xml -> /property/<slug>/ (sale and rent, plus
+                   /fr/ copies). JSON-LD RealEstateListing (price + currency, map pin, photos); rentals are
+                   only marked "per month" in the price box, status tags (Under Offer / Sold) above the title.
+  mu  pamgolding   pamgolding.mu: sitemap.xml -> /en/property-details/offer/<town>/property/<id>/<slug>.html
+                   (~600, sale and rent). "Property for Sale - <type> - <place>" subtitle, Rs price (with the
+                   EUR asking price in brackets for foreign sales), Characteristics list. No pins: town centres.
   sc  remax-sc     remax-paradise-seychelles.com: sitemap.xml -> /<place>-<type>-for-sale-<id> (~66 ads). Price
                    from product:price meta, fields from the property-features table, island / district from
                    the breadcrumbs. No coordinates: town pins.
@@ -31,8 +37,8 @@ TOWNS centre with loc_approx and loc_src "town"), photos, description, foreign_n
 Detail results are cached in data/indian_ocean_islands_cache.json (gitignored), keyed by URL and the
 sitemap lastmod (pages without one are refetched after REFRESH_DAYS); each run fetches at most --max-new
 uncached pages per portal. Every run is a partial upsert of the Mauritius and Seychelles shards through
-listings_update.edit_listings: a portal's rows are matched by its own rb and listing id, other sources'
-rows are never touched, and a row is only removed when its page is gone (404) or says sold / rented.
+listings_update.edit_listings. Match by portal and listing ID, remove explicit withdrawals and commercial
+ads, and keep the first portal in SOURCES for cross-portal duplicates. Leave unrelated sources alone.
 """
 import argparse
 import datetime
@@ -46,20 +52,26 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 import requests
 
 if __package__:
     from .listings_update import edit_listings
-    from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, area_m2, blurb, jsonld, norm,
-                                    sitemap, text)
+    from .pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
+                                    ListingHistory, MIXED_USE, RENT_FREQUENCY, RENT_UNIT, alias_time, commercial_title, gone, norm,
+                                    PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                    sitemap, text, withdrawal_evidence)
+    from .scrape_budget import BudgetExpired, interrupt_at
     from .tax_havens_global_scrape import TimedFetcher
     from .view_fields import TOWN_PIN
 else:
     from listings_update import edit_listings
-    from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, area_m2, blurb, jsonld, norm,
-                                   sitemap, text)
+    from pacific_tax_haven import (Blocked, CARRY, Disallowed, PATH, UNITS, area_m2, blurb, detail_matches, jsonld,
+                                   ListingHistory, MIXED_USE, RENT_FREQUENCY, RENT_UNIT, alias_time, commercial_title, gone, norm,
+                                   PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                   sitemap, text, withdrawal_evidence)
+    from scrape_budget import BudgetExpired, interrupt_at
     from tax_havens_global_scrape import TimedFetcher
     from view_fields import TOWN_PIN
 
@@ -146,7 +158,8 @@ ISLANDS = {"mahe": "Mahé", "praslin": "Praslin", "la digue": "La Digue", "eden 
 
 COMMERCIAL = re.compile(r"\b(commercial|offices?|retail|shops?|warehouse|industrial|hotel|guest ?house|restaurant|"
                         r"business)\b", re.I)
-SOLD = re.compile(r"\b(sold|under offer|under contract|rented|let agreed|for rent|to let)\b", re.I)
+SOLD = re.compile(r"\b(sold|under offer|under contract|rented|let agreed|for rent|to let|withdrawn|"
+                  r"off market|not for sale)\b", re.I)
 BEACHFRONT = re.compile(r"\b(beach ?front|pieds dans l.eau|direct beach access|on the beach|ocean ?front|"
                         r"sea ?front|water ?front|frontage)\b", re.I)
 VILLA = re.compile(r"\bvillas?\b", re.I)
@@ -204,6 +217,8 @@ def number(s):
 def kind(label, title="", desc=""):
     """Portal type label + title -> (tp, t), or a skip reason."""
     label = norm(unquote(label or "")).strip()
+    if MIXED_USE.search(label) or commercial_title(title):
+        return "commercial"
     if COMMERCIAL.search(label) or label in ("building", "development land commercial"):
         return "commercial"
     if re.search(r"apartment|penthouse|loft|flat|duplex|studio|condo", label):
@@ -215,7 +230,7 @@ def kind(label, title="", desc=""):
         return "villa", "villa"
     if re.search(r"house|bungalow|maison|residen|home|cottage|chalet", label):
         return "house", "house"
-    if COMMERCIAL.search(title or ""):
+    if commercial_title(title, COMMERCIAL):
         return "commercial"
     if re.search(r"\b(apartments?|condo|penthouse)\b", title or "", re.I):
         return "apartment", "apartment"
@@ -503,8 +518,250 @@ def seyprop_page(soup, url, card=None):
                 imgs=[i for i in imgs if i], desc=first(soup, 'meta[property="og:description"]'))
 
 
+def mu_area(value):
+    """Read a whole size field. Never use just the last number in a range or a grouped quantity."""
+    s = " ".join(html.unescape(value or "").split())
+    m = re.fullmatch(r"(?:about )?((?:\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+|\d+)(?:\.\d+)?|\.\d+)"
+                     r"\s*([^\d\s].*)", s, re.I)
+    if not m:
+        return None
+    n = float(m[1].replace(",", "").replace(" ", ""))
+    for pattern, factor in UNITS:
+        if re.fullmatch(pattern, m[2], re.I):
+            size = n * factor
+            if 0 < size < math.inf:
+                return round(size, 1) if size < 100 else round(size)
+    return None
+
+
+# ---------------------------------------------------------------- Mauritius: Seeff
+SEEFF_INDEX = "https://seeff.mu/sitemap_index.xml"
+SEEFF_MAP = re.compile(r"https://seeff\.mu/property-sitemap\d*\.xml")
+SEEFF_AD = re.compile(r"https://seeff\.mu/property/([a-z0-9-]+)/")
+RENT_SLUG = re.compile(r"(?:^|-)(?:for-rent|to-let|to-rent|rental|long-term-rental|short-term-rental)(?:-|$)")
+
+
+def seeff_urls(f):
+    """English listing URLs from every property sitemap; /fr/ copies, the archive page and rental slugs are left
+    out (rentals share the sitemap and the page says so only in the price box)."""
+    data = f.get_bytes(SEEFF_INDEX)
+    if data is None:
+        raise ValueError("sitemap index gone")
+    maps = [loc for loc, _ in sitemap(data, index=True) if SEEFF_MAP.fullmatch(loc)]
+    if not maps:
+        raise ValueError("no property sitemaps")
+    out = {}
+    for m in maps:
+        part = f.get_bytes(m)
+        if part is None:
+            raise ValueError(f"{m} gone")
+        for loc, lm in sitemap(part):
+            ad = SEEFF_AD.fullmatch(loc)
+            if ad and not RENT_SLUG.search(ad[1]):
+                out.setdefault(loc, lm)
+    return [(u, lm, None) for u, lm in out.items()]
+
+
+def seeff_reference(soup, ld):
+    visible = re.sub(r"^Ref:\s*", "", text(soup.select_one(".property-reference")))
+    return visible or ld.get("identifier")
+
+
+def seeff_stored_ref(url, value):
+    """Older caches and shards stored the URL slug when the page had no reference."""
+    ad = SEEFF_AD.fullmatch(url)
+    return None if ad and value == ad[1] else value
+
+
+def seeff_total(value):
+    total = re.fullmatch(r"([A-Z]{3})\s+(\d{1,3}(?:,\d{3})+|\d+)(?:\.00)?", value)
+    if total:
+        return float(total[2].replace(",", "")), total[1]
+
+
+def seeff_page(soup, url, card=None, expected=(), final_url=None):
+    body = soup.find("body")
+    if not body or "single-property" not in (body.get("class") or []):
+        return "not a listing"
+    ld = jsonld(soup, "RealEstateListing")
+    ref = seeff_reference(soup, ld)
+    if ld.get("identifier") and str(ref) != str(ld["identifier"]):
+        return "conflicting identity"
+    if not detail_matches(soup, url, ref, expected, final_url):
+        return "conflicting identity"
+    offer, about = ld.get("offers") or {}, ld.get("about") or {}
+    box = soup.select_one(".property-price-holder")
+    heading = text(box.select_one(".price-title")).strip(" :") if box else ""
+    tags = [text(t) for t in soup.select(".pipeline-status-tag")]
+    title = text(soup.select_one("h1.custom-page-title")) or (ld.get("name") or "").strip()
+    availability = str(offer.get("availability") or "").rsplit("/", 1)[-1] if isinstance(offer, dict) else ""
+    if (availability in {"OutOfStock", "SoldOut", "Discontinued"}
+            or RENT_UNIT.search(heading)
+            or re.fullmatch(rf"{RENT_FREQUENCY}\s+(?:rent(?:al)?|price|rate)", heading, re.I)
+            or (box and (box.select_one(".per-month") or re.search(r"(?:per\s+|/\s*)(?:month|week|night)", text(box), re.I)))
+            or gone(tags, (title,))):
+        return "not for sale"
+    # InStock applies to rentals too. Require a visible total.
+    visible = text(box.select_one("#originalpricevalue")) if box else ""
+    indicative = []
+    if box:
+        for node in box.select("p"):
+            match = re.fullmatch(r"Indicative Price\s*:\s*(.*)", text(node), re.I)
+            if match and match[1]:
+                indicative.append(match[1])
+    if PRICE_ON_REQUEST.fullmatch(visible):
+        structured = str(offer.get("price") or "").strip() if isinstance(offer, dict) else ""
+        if any(s and not PRICE_ON_REQUEST.fullmatch(s) for s in [structured, *indicative]):
+            return "no price"
+        return "not for sale"
+    if availability != "InStock" or not visible:
+        return "unknown offer"
+    # JSON-LD may repeat a unit price or minimum verbatim. Require an unqualified heading.
+    if heading.casefold() != "price":
+        return "no price"
+    fields = {}
+    for el in soup.select(".property-main-features-wrapper-inner > div"):
+        k, v = el.select_one(".property-main-feature-title"), el.select_one(".property-main-feature-value")
+        if k and v:
+            fields[text(k)] = " ".join(v.get_text(" ").split())
+    desc = text(soup.select_one(".property-description, .about-property")) or ld.get("description") or ""
+    k = kind(fields.get("Type"), title, desc)
+    if isinstance(k, str):
+        return k
+    try:
+        price = (float(offer["price"]), offer.get("priceCurrency"))
+    except (KeyError, TypeError, ValueError):
+        return "no price"
+    if seeff_total(visible) != price or price[1] not in FX or not 0 < price[0] < math.inf:
+        return "no price"
+    # Require exact agreement in one currency. Allow for drift between
+    # Seeff's indicative conversion and our fixed exchange rates.
+    for value in indicative:
+        other = seeff_total(value)
+        if not other or other[1] not in FX:
+            return "no price"
+        tolerance = 0 if other[1] == price[1] else 0.15
+        if not math.isclose(price[0] * FX[price[1]], other[0] * FX[other[1]], rel_tol=tolerance):
+            return "no price"
+    geo = about.get("geo") or {}
+    try:
+        lat, lon = float(geo["latitude"]), float(geo["longitude"])
+    except (KeyError, TypeError, ValueError):
+        lat = lon = None
+    if lat is not None and not (math.isfinite(lat) and math.isfinite(lon) and in_country("Mauritius", lat, lon)):
+        lat = lon = None
+    region = redact_title(text(soup.select_one(".property-region")))  # 'Trou Aux Biches, North'
+    town, _, district = region.partition(",")
+    land = k[0] == "land"
+    plot = mu_area(fields.get("Lot Size") or fields.get("Land Size"))
+    living = None if land else mu_area(fields.get("Building Size") or fields.get("Floor Size"))
+    beds = number(fields.get("Bedrooms"))
+    imgs = [i.get("url") for i in ld.get("image") or [] if isinstance(i, dict) and isinstance(i.get("url"), str)]
+    return dict(cf="Mauritius", id=ref, u=url, title=title, tp=k[0], t=k[1],
+                price=price, beds=beds or None, plot_m2=plot or None, living_m2=living or None,
+                town=town.strip().title(), region=district.strip(), places=(town, title, region),
+                lat=lat, lon=lon, imgs=imgs, desc=desc)
+
+
+# ---------------------------------------------------------------- Mauritius: Pam Golding
+PG_MAP = "https://www.pamgolding.mu/sitemap.xml"
+PG_AD = re.compile(r"https://www\.pamgolding\.mu/en/property-details/offer/([a-z0-9-]+)/property/(\d+)/[^/?#]+\.html")
+PG_PRICE = re.compile(r"Rs\s*(\d{1,3}(?:,\d{3})+|\d+)"
+                      r"(?:\s*\(\s*([€$£]?)\s*(\d{1,3}(?:[ .,]\d{3})+|\d+)\s*([€$£]?)\s*\))?")
+PG_SIGNS = {"€": "EUR", "$": "USD", "£": "GBP"}
+
+
+def pg_urls(f, held_ids=()):
+    """Keep rental slugs only for existing sales. Normal detail limits and identity checks still apply."""
+    data = f.get_bytes(PG_MAP)
+    if data is None:
+        raise ValueError("sitemap gone")
+    return [(loc, lm, None) for loc, lm in dict(sitemap(data)).items()
+            if (ad := PG_AD.fullmatch(loc))
+            and (ad[2] in held_ids or not RENT_SLUG.search(loc.rsplit("/", 1)[-1][:-5]))]
+
+
+def pg_price(s):
+    """'Rs 6,900,000' -> (6900000, 'MUR'); 'Rs 181,512,554 (3 590 000 €)' -> (3590000, 'EUR') and
+    'Rs 20,233,586 ($ 433,000 )' -> (433000, 'USD'): the foreign ask the rupee figure was converted from. Anything
+    per month / week is a rental; a bracket with no currency sign, or two different ones, is not a price."""
+    s = " ".join(html.unescape(s or "").split())          # split() also takes the narrow no-break spaces
+    m = PG_PRICE.fullmatch(s)
+    if not m:
+        return None
+    if not m[3]:
+        return float(m[1].replace(",", "")), "MUR"
+    if bool(m[2]) == bool(m[4]):
+        return None
+    return float(re.sub(r"\D", "", m[3])), PG_SIGNS[m[2] or m[4]]
+
+
+def pg_detail_url(url):
+    return urlsplit(url)._replace(query="", fragment="").geturl()
+
+
+def pg_stored_ref(url, value):
+    match = PG_AD.fullmatch(url)
+    return match[2] if match and (not value or str(value) == match[2]) else None
+
+
+def pg_page(soup, url, card=None):
+    # A successful HTTP response can still be another property's page. Check
+    # every declared identity before treating even a rental badge as evidence.
+    m = PG_AD.fullmatch(url)
+    for tag in soup.select('link[rel~="canonical" i][href], meta[property="og:url" i][content]'):
+        link = tag["href"] if tag.name == "link" else tag["content"]
+        target = PG_AD.fullmatch(pg_detail_url(urljoin(url, link.strip())))
+        if not m or not target or target[2] != m[2]:
+            return "conflicting identity"
+    h1 = soup.select_one("h1")
+    sub = h1.find_next("p") if h1 else None
+    tag = text(sub)                                          # 'Property for Sale - Apartment - Roches Noires'
+    if not h1 or not tag:
+        return "not a listing"
+    title = text(h1)
+    badges = [text(li) for li in soup.select("li.badge")]
+    if gone(badges, (title,)) or re.search(r"\b(?:rental|for rent|to let|for lease)\b", tag, re.I):
+        return "not for sale"
+    if tag.split(" - ", 1)[0] != "Property for Sale":
+        return "unknown offer"
+    fields = {}
+    for h5 in soup.select(".media-body h5"):
+        v = h5.find_next_sibling("p")
+        if v:
+            fields.setdefault(text(h5), text(v))
+    parts = [p.strip() for p in tag.split(" - ")]
+    desc = re.sub(r"^Rs[\s\d,]+\|\s*", "", first(soup, 'meta[name="description"]'))
+    k = kind(fields.get("Type") or (parts[1] if len(parts) > 1 else ""), title, desc)
+    if isinstance(k, str):
+        return k
+    # A recurring ask explicitly replaces the sale. A missing or malformed total is inconclusive.
+    visible = text(sub.find_next("p"))
+    if PRICE_ON_REQUEST.fullmatch(visible):
+        return "not for sale"
+    amount, rental = RENT_UNIT.subn("", visible)
+    price = pg_price(amount)
+    if not price or price[0] <= 0:
+        return "no price"
+    if rental:
+        return "not for sale"
+    # The URL's town and the title agree; the subtitle's place is sometimes another district.
+    town = m[1].replace("-", " ").title() if m else (parts[-1] if len(parts) > 2 else "")
+    land = k[0] == "land"
+    plot = mu_area(fields.get("Land area"))
+    living = None if land else mu_area(fields.get("Living space area"))
+    imgs = [urljoin(url, a.get("href") or a.get("src")) for a in soup.select('a[href*="/photo/"], img[src*="/photo/"]')]
+    imgs = list(dict.fromkeys([first(soup, 'meta[property="og:image"]')] + imgs))
+    return dict(cf="Mauritius", id=m[2] if m else url, u=url, title=title, tp=k[0], t=k[1],
+                price=price, beds=number(fields.get("Bedroom(s)")) or None, plot_m2=plot or None,
+                living_m2=living or None, town=town, region="", places=(town, title, parts[-1] if parts else ""),
+                lat=None, lon=None, imgs=[i for i in imgs if i], desc=desc)
+
+
 SOURCES = {   # key: (country code, rb, display name, enumerate -> [(url, lastmod, card)], parse detail page)
     "barnes": ("mu", "src:barnes-mu", "BARNES Mauritius", barnes_urls, barnes_page),
+    "seeff": ("mu", "src:seeff-mu", "Seeff Mauritius", seeff_urls, seeff_page),
+    "pamgolding": ("mu", "src:pamgolding-mu", "Pam Golding Properties Mauritius", pg_urls, pg_page),
     "remax-sc": ("sc", "src:remax-sc", "RE/MAX Paradise Seychelles", remax_urls, remax_page),
     "arriva": ("sc", "src:arriva-sc", "Arriva Real Estate Seychelles", arriva_urls, arriva_page),
     "seyprop": ("sc", "src:premium-realty-sc", "Premium Realty Seychelles", seyprop_urls, seyprop_page),
@@ -514,12 +771,19 @@ REMOVALS = {"gone (404)", "not for sale", "commercial"}
 
 def ref_of(key, url):
     """The listing id a portal keeps when it edits a slug."""
-    m = {"barnes": BARNES_AD, "remax-sc": REMAX_AD, "seyprop": SEYPROP_AD}.get(key)
+    m = {"barnes": BARNES_AD, "remax-sc": REMAX_AD, "seyprop": SEYPROP_AD, "pamgolding": PG_AD}.get(key)
     hit = m.match(url) if m else None
     return hit[hit.lastindex] if hit else url
 
 
 # ---------------------------------------------------------------- candidate -> row
+def mark_beachfront(c):
+    """Keep the view signal even when its only mention is in a contact sentence."""
+    words = " ".join(filter(None, (c.get("title"), c.get("desc"))))
+    if BEACHFRONT.search(words):
+        c["v"] = "beachfront"
+
+
 def finish(c):
     """Candidate -> (lat, lon, flags, derived fields) filled in; a skip reason when it can't be placed or priced."""
     c = dict(c)
@@ -541,9 +805,8 @@ def finish(c):
     if not c.get("town") and hit:
         c["town"] = hit[2].title()
     c["usd"] = usd
-    words = " ".join(filter(None, (c.get("title"), c.get("desc"))))
-    if BEACHFRONT.search(words):
-        c["v"] = "beachfront"
+    mark_beachfront(c)
+    if c.get("v") == "beachfront":
         c["t"] = f"beachfront {c['t']}"
     elif c["tp"] in ("house", "villa") and (c.get("plot_m2") or 0) >= 10_000:
         c["t"] = "estate"
@@ -556,12 +819,16 @@ def to_row(key, c, today):
     _, rb, name, _, _ = SOURCES[key]
     cf = c["cf"]
     amount, cur = c["price"]
-    row = {"cf": cf, "rg": (c.get("region") or "")[:40], "a": (c.get("town") or "")[:40], "tp": c["tp"], "t": c["t"],
+    row = {"cf": cf, "rg": redact_title(c.get("region") or "")[:40], "a": redact_title(c.get("town") or "")[:40],
+           "tp": c["tp"], "t": c["t"],
            "beds": c.get("beds"), "usd": c["usd"], "cur": cur, "lp": str(int(round(amount))),
-           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": " ".join((c.get("title") or "").split())[:140],
-           "desc": blurb(c.get("desc")), "imgs": [i for i in (c.get("imgs") or []) if i.startswith("http")][:6],
+           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"],
+           "name": " ".join(redact_title(c.get("title") or "").split())[:140],
+           "desc": blurb(c.get("desc")), "imgs": [i for i in public_images(c.get("imgs")) if i.startswith("http")][:6],
            "perks": [], "r": 50, "rb": rb, "source": name, "foreign_note": FOREIGN[cf],
            "foreign_friction": FRICTION[cf], "first_seen": today, "loc_approx": bool(c["approx"])}
+    if key in ("seeff", "pamgolding") and c.get("id"):
+        row["source_id"] = str(c["id"])
     if c["approx"]:
         row["loc_src"] = TOWN_PIN
     if c.get("v"):
@@ -578,20 +845,39 @@ def to_row(key, c, today):
     return row
 
 
+def property_match(c):
+    """The same cross-portal comparison for candidates and stored rows."""
+    m2 = c.get("plot_m2") if c.get("tp") == "land" else c.get("living_m2") or c.get("plot_m2")
+    town = norm(c.get("town") or c.get("a"))
+    if m2 and town and c.get("usd"):
+        return c["cf"], c["tp"], round(c["usd"], -3), float(f"{m2:.3g}"), town
+    return None
+
+
+def listing_key(key, c):
+    return key, str(c.get("source_id") or c.get("id") or ref_of(key, c["u"]))
+
+
 def dedupe(cands):
-    """[(key, candidate)] without repeats: within a portal by listing id, across portals on (country, type,
-    price to USD 1,000, area to 3 significant figures, town). Earlier entries win."""
-    seen_id, seen_kv, out = set(), {}, []
+    """Only collapse cross-portal matches when each portal has one distinct ID in the group."""
+    cands = list(cands)
+    groups = {}
+    ambiguous = set()
     for key, c in cands:
-        ref = (key, str(c.get("id") or c["u"]))
+        match = property_match(c)
+        if match:
+            ref = listing_key(key, c)
+            if groups.setdefault((match, key), ref) != ref:
+                ambiguous.add(match)
+
+    seen_id, winners, out = set(), {}, []
+    for key, c in cands:
+        ref = listing_key(key, c)
         if ref in seen_id:
             continue
-        m2 = c.get("plot_m2") if c["tp"] == "land" else c.get("living_m2") or c.get("plot_m2")
-        town = norm(c.get("town"))
-        if m2 and town:
-            match = (c["cf"], c["tp"], round(c["usd"], -3), float(f"{m2:.3g}"), town)
-            if seen_kv.setdefault(match, key) != key:
-                continue
+        match = property_match(c)
+        if match and match not in ambiguous and winners.setdefault(match, key) != key:
+            continue
         seen_id.add(ref)
         out.append((key, c))
     return out
@@ -599,7 +885,7 @@ def dedupe(cands):
 
 # ---------------------------------------------------------------- crawl
 def due(entry, lastmod, today):
-    if entry is None or entry.get("card"):
+    if entry is None or "at" not in entry or entry.get("card"):
         return True
     if lastmod and entry.get("lm") != lastmod:
         return True
@@ -607,14 +893,55 @@ def due(entry, lastmod, today):
     return age.days > REFRESH_DAYS
 
 
-def scrape(key, f, cache, limit, max_new, today):
-    """-> (candidates, removed URLs, report). cache[url] = {"lm", "at", "c" | "why", "card"?}, updated in place."""
+def reconcile_aliases(key, cache, indexed):
+    """Publish one verified detail per property, independent of sitemap order and cache hits."""
+    aliases = {}
+    for url, e in cache.items():
+        if "c" not in e and e.get("why") not in REMOVALS:
+            continue
+        if key == "pamgolding":
+            if e.get("why") == "gone (404)":
+                continue  # A missing slug says nothing about other URLs for this property.
+            ref = ref_of(key, url)
+        else:
+            if "c" in e:
+                e["c"]["id"] = seeff_stored_ref(url, e["c"].get("id"))
+            ref = e.get("source_id") or e.get("c", {}).get("id")
+        if ref:
+            aliases.setdefault(str(ref), []).append(url)
+    preferred = {}
+    for ref, urls in aliases.items():
+        if len(urls) < 2:
+            continue
+        # A same-crawl withdrawal wins. For equally recent sales, prefer a sitemap
+        # detail over a missing URL rechecked for retirement, even on cache hits.
+        latest = max(urls, key=lambda u: (alias_time(cache[u]), "why" in cache[u], u in indexed,
+                                          cache[u].get("lm") or "", u))
+        winner = cache[latest]
+        for u in urls:
+            local = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt", "verified_ns")}
+            if "why" in winner:
+                # Only the status is shared. No other URL has been fetched by this verification.
+                cache[u] = dict(local, why=winner["why"], withdrawn_since=alias_time(winner))
+                if key == "seeff":
+                    cache[u]["source_id"] = winner["source_id"]
+            elif "why" in cache[u]:
+                # A superseded status cannot revive if the new URL disappears.
+                cache[u] = dict(local, superseded_ref=ref, withdrawn_since=alias_time(cache[u]))
+            else:
+                preferred[u] = latest
+    return preferred
+
+
+def scrape(key, f, cache, limit, max_new, today, saved_ids=None, held_urls=()):
+    """-> (candidates, removed URLs, report). Cache entries keep the last good detail and any failed attempt time."""
     _, _, name, urls_fn, page_fn = SOURCES[key]
     rep = Counter()
     removed = set()
     try:
-        listed = urls_fn(f)
-    except TimeoutError:
+        with interrupt_at(getattr(f, "deadline", None)):
+            listed = urls_fn(f, set((saved_ids or {}).values())) if key == "pamgolding" else urls_fn(f)
+    except (TimeoutError, BudgetExpired):
         log(f"  {name}: crawl deadline reached before the listing index")
         return [], removed, {"blocked": "deadline"}
     except Blocked as e:
@@ -623,23 +950,38 @@ def scrape(key, f, cache, limit, max_new, today):
     except (requests.RequestException, ValueError, TypeError, AttributeError, KeyError) as e:
         log(f"  {name}: listing index failed: {e.__class__.__name__}: {e}")
         return [], removed, {"blocked": f"{e.__class__.__name__}: {e}"}
+    # A held URL can disappear from the sitemap even when it never had a
+    # reference. Only revisit this portal's detail URLs, within the usual budget.
+    rechecks = set()
+    if key in ("seeff", "pamgolding"):
+        pattern = SEEFF_AD if key == "seeff" else PG_AD
+        indexed = {u for u, _, _ in listed}
+        for u in dict.fromkeys(held_urls):
+            if u not in indexed and pattern.fullmatch(u) and due(cache.get(u), None, today):
+                listed.append((u, None, None))
+                rechecks.add(u)
     if limit:
         listed = listed[:limit]
     rep["listed"] = len(listed)
     todo = [u for u, lm, _ in listed if due(cache.get(u), lm, today)]
-    todo = set(sorted(todo, key=lambda u: u in cache)[:max_new])     # new URLs before stale ones
+    # Untried URLs first, then due details in least-recently-attempted order.
+    todo = set(sorted(todo, key=lambda u: (u in cache, cache.get(u, {}).get("attempt", 0)))[:max_new])
     stop = None
+    verified_ns = time.time_ns()
+    dead_targets = set()
     for u, lm, card in listed:
         if isinstance(card, dict) and (u not in cache or cache[u].get("card")):
-            cache[u] = {"lm": lm, "at": today, "c": card, "card": True}
+            cache.setdefault(u, {}).update(lm=lm, at=today, c=card, card=True)
         elif isinstance(card, str):
             cache[u] = {"lm": lm, "at": today, "why": card}
             continue
         if u not in todo or stop:
             continue
+        cache.setdefault(u, {})["attempt"] = time.time_ns()
         try:
-            soup = f.get(u)
-        except TimeoutError:
+            with interrupt_at(getattr(f, "deadline", None)):
+                soup = f.get(u)
+        except (TimeoutError, BudgetExpired):
             stop = "deadline"
             continue
         except Disallowed:
@@ -655,16 +997,61 @@ def scrape(key, f, cache, limit, max_new, today):
             continue
         rep["fetched"] += 1
         try:
-            c = "gone (404)" if soup is None else page_fn(soup, u, card)
+            target = u
+            if key == "pamgolding":
+                target = pg_detail_url(getattr(f, "final_url", u))
+                if not PG_AD.fullmatch(target) or ref_of(key, target) != ref_of(key, u):
+                    rep["conflicting identity"] += 1
+                    continue
+            if soup is None:
+                if (key == "seeff" or u in rechecks) and getattr(f, "final_url", u) != u:
+                    rep["conflicting identity"] += 1
+                    continue
+                c = "gone (404)"
+            elif key == "seeff":
+                expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
+                c = page_fn(soup, u, card, expected=[seeff_stored_ref(u, v) for v in expected],
+                            final_url=getattr(f, "final_url", u))
+            else:
+                c = page_fn(soup, target, card)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
             rep["errors"] += 1
             log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
+        previous = cache[u]
+        # Only Pam Golding encodes the verified property ID in the URL.
+        url_ref = ref_of(key, u) if key == "pamgolding" else None
+        evidence = withdrawal_evidence(previous, url_ref) if key in ("seeff", "pamgolding") else {}
+        if (not isinstance(c, dict) and c not in REMOVALS
+                and ("c" in previous or evidence or c == "conflicting identity")):
+            rep[c] += 1
+            continue  # Only the attempt advances. Keep the last verified sale or withdrawal.
         cache[u] = {"lm": lm, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
+        if key in ("seeff", "pamgolding") and (isinstance(c, dict) or c in REMOVALS):
+            cache[u].update(verified_ns=verified_ns, attempt=previous["attempt"])
+            if soup is None:
+                cache[u].update(evidence)
+                if key == "pamgolding":
+                    cache[u]["target"] = target
+                    dead_targets.add(target)
+            elif isinstance(c, str):
+                ref = url_ref
+                if key == "seeff":
+                    ref = seeff_reference(soup, jsonld(soup, "RealEstateListing"))
+                    cache[u]["source_id"] = ref
+                if ref and evidence.get("superseded_ref") == str(ref):
+                    cache[u]["withdrawn_since"] = evidence["withdrawn_since"]
+    if dead_targets:
+        # Multiple sitemap URLs can cache the same redirect destination. Don't
+        # let a stale copy win alias selection or suppress a different live slug.
+        for url, e in list(cache.items()):
+            if e.get("c", {}).get("u") in dead_targets and e.get("verified_ns") != verified_ns:
+                del cache[url]
+    preferred = reconcile_aliases(key, cache, indexed) if key in ("seeff", "pamgolding") else {}
     out = []
-    for u, _, _ in listed:
+    for u in dict.fromkeys(preferred.get(url, url) for url, _, _ in listed):
         e = cache.get(u)
-        if e is None:
+        if e is None or (u in rechecks and e.get("verified_ns") != verified_ns):
             continue
         if "c" in e:
             done = finish(e["c"])
@@ -672,7 +1059,7 @@ def scrape(key, f, cache, limit, max_new, today):
                 out.append(done)
             else:
                 rep[done] += 1
-        else:
+        elif "why" in e:
             rep[e["why"]] += 1
             if e["why"] in REMOVALS:
                 removed.add(u)
@@ -685,37 +1072,72 @@ def scrape(key, f, cache, limit, max_new, today):
 
 
 # ---------------------------------------------------------------- upsert
-def merge(rows, fresh, removed, today=None):
-    """Upsert portal rows into the island rows in place. fresh = [(key, row)], removed = {(key, url)}.
+def merge(rows, fresh, removed, today=None, *, missing=()):
+    """Upsert portal rows into the island rows in place. fresh = [(key, row)], removed = {(key, url or verified reference)}.
+    Missing URLs only retire that exact slug when no live replacement was found.
     Returns (added, updated, removed)."""
     today = today or datetime.date.today().isoformat()
     owner = {rb: key for key, (_, rb, *_rest) in SOURCES.items()}
-    rb0 = lambda r: (r.get("rb") or "").split("+")[0]
-    index = {}
-    for r in rows:
-        key = owner.get(rb0(r))
-        if key and r.get("cf") in COUNTRIES.values():
-            index[key, ref_of(key, r.get("u") or "")] = r
     gone = {(key, ref_of(key, u)) for key, u in removed}
-    dropped = sum(1 for k in gone if k in index)
-    if dropped:
-        rows[:] = [r for r in rows if not any(index.get(k) is r for k in gone)]
-        for k in gone:
-            index.pop(k, None)
+    incoming, by_url = {}, {}
+    for key, item in fresh:
+        ref = listing_key(key, item)
+        incoming.setdefault(ref, item)
+        by_url[key, item["u"]] = ref
+
+    # Compare the new versions with stored rows from portals outside this refresh.
+    # Only reconcile groups seen this run, leaving unrelated inventory untouched.
+    touched = {property_match(r) for r in incoming.values()} - {None}
+    held, discard = {}, set()
+    compare = [(key, row) for (key, _), row in incoming.items()]
+    for i, r in enumerate(rows):
+        key = owner.get((r.get("rb") or "").split("+")[0])
+        if not key or r.get("cf") not in COUNTRIES.values() or not r.get("u"):
+            continue
+        if (key, ref_of(key, r["u"])) in gone or (key, r.get("source_id")) in gone:
+            discard.add(i)
+            continue
+        # Rows saved before source_id can acquire it on their next same-URL refresh.
+        ref = by_url.get((key, r["u"])) or listing_key(key, r)
+        if ref not in incoming:
+            if (key, r["u"]) in missing:
+                discard.add(i)
+                continue
+            if property_match(r) not in touched:
+                continue
+            compare.append((key, r))
+        if ref in held:
+            discard.add(i)
+        else:
+            held[ref] = i
+
+    priority = {key: i for i, key in enumerate(SOURCES)}
+    compare.sort(key=lambda pair: priority[pair[0]])
+    winners = {listing_key(key, r) for key, r in dedupe(compare)}
+    discard.update(held[ref] for ref in held.keys() - winners)
+
     added = updated = 0
-    for key, incoming in fresh:
-        item = dict(incoming)
-        old = index.get((key, ref_of(key, item["u"])))
-        if old is None:
+    for ref, incoming_row in incoming.items():
+        if ref not in winners:
+            continue
+        item = dict(incoming_row)
+        if ref not in held:
             rows.append(item)
-            index[key, ref_of(key, item["u"])] = item
             added += 1
             continue
+        old = rows[held[ref]]
         item["first_seen"] = old.get("first_seen") or today
         moved = (old.get("lat"), old.get("lon")) != (item["lat"], item["lon"])
         # keep scores and enrichment from other jobs; location-derived fields only while the pin stays put
+        excluded = {"loc_src"}
+        if ref[0] == "seeff" and not seeff_stored_ref(old["u"], old.get("source_id")):
+            excluded.add("source_id")
+        if ref[0] in ("seeff", "pamgolding"):
+            excluded.update(("m2", "living_m2", "plot_m2", "ac"))
+            if not item.get("m2") or item["m2"] != old.get("m2") or item["usd"] != old.get("usd"):
+                excluded.add("upm")
         item.update({k: v for k, v in old.items()
-                     if k not in item and k != "loc_src" and not (moved and k in CARRY)})
+                     if k not in item and k not in excluded and not (moved and k in CARRY)})
         for k in ("r", "perks"):
             if k in old:
                 item[k] = old[k]
@@ -725,13 +1147,15 @@ def merge(rows, fresh, removed, today=None):
             old.clear()
             old.update(item)
             updated += 1
-    return added, updated, dropped
+    if discard:
+        rows[:] = [r for i, r in enumerate(rows) if i not in discard]
+    return added, updated, len(discard)
 
 
-def upsert(path, fresh, removed):
+def upsert(path, fresh, removed, *, missing=()):
     """Lock, load only the island shards, merge, enrich distances and save them back."""
     with edit_listings(path, list(COUNTRIES.values()), create=True) as rows:
-        return merge(rows, fresh, removed)
+        return merge(rows, fresh, removed, missing=missing)
 
 
 def load_cache(path):
@@ -744,6 +1168,7 @@ def load_cache(path):
 
 
 def save_cache(path, cache):
+    redact_cached_contacts(cache, before_redact=mark_beachfront)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path + ".tmp", "w") as fh:
         json.dump(cache, fh, separators=(",", ":"), ensure_ascii=False)
@@ -778,7 +1203,7 @@ def main(argv=None):
     deadline = time.monotonic() + 60 * args.max_minutes
     today = datetime.date.today().isoformat()
     cache = {} if args.dry_run else load_cache(args.cache)
-    cands, removed, reports = [], set(), {}
+    observed, removed, missing, reports = [], set(), set(), {}
     for key in SOURCES:
         if key not in portals or SOURCES[key][0] not in codes:
             continue
@@ -786,14 +1211,39 @@ def main(argv=None):
             log(f"  {SOURCES[key][2]}: no budget left")
             break
         f = TimedFetcher(deadline)
-        got, gone, reports[key] = scrape(key, f, cache.setdefault(key, {}), args.limit,
-                                         min(args.max_new, args.limit or args.max_new), today)
-        cands += [(key, c) for c in got if c["tp"] in types]
-        removed |= {(key, u) for u in gone}
-    kept = dedupe(cands)
-    if len(kept) < len(cands):
-        log(f"  dropped {len(cands) - len(kept)} duplicate listings")
-    fresh = [(key, to_row(key, c, today)) for key, c in kept]
+        pages = cache.setdefault(key, {})
+        prior = None
+        if key in ("seeff", "pamgolding") and not args.dry_run:
+            prior = ListingHistory(args.out, "Mauritius", SOURCES[key][1], cache, key,
+                                   seeff_stored_ref if key == "seeff" else pg_stored_ref)
+        got, gone, reports[key] = scrape(key, f, pages, args.limit,
+                                         min(args.max_new, args.limit or args.max_new), today,
+                                         prior.ids if prior else None, prior.urls if prior else ())
+        dead_urls, withdrawn = set(), {}
+        for u in gone:
+            if key in ("seeff", "pamgolding") and pages[u]["why"] == "gone (404)":
+                dead_urls.add(u)
+                if key == "pamgolding":
+                    dead_urls.add(pages[u].get("target", u))
+            else:
+                removed.add((key, u))
+                if key == "seeff" and pages[u].get("source_id"):
+                    ref = str(pages[u]["source_id"])
+                    removed.add((key, ref))
+                    withdrawn[ref] = alias_time(pages[u])
+                elif key == "pamgolding":
+                    withdrawn[ref_of(key, u)] = alias_time(pages[u])
+        missing.update((key, u) for u in dead_urls)
+        history = prior.reconcile(dead_urls, withdrawn) if prior else {}
+        for candidate in got:
+            if candidate["tp"] in types:
+                row = to_row(key, candidate, today)
+                row.update(history.get(row.get("source_id"), {}))
+                observed.append((key, row))
+    # Merge needs even the losing portal's current identity if its stored price has changed.
+    fresh = dedupe(observed)
+    if len(fresh) < len(observed):
+        log(f"  dropped {len(observed) - len(fresh)} duplicate listings")
     by = Counter((r["cf"], r["source"], r["tp"]) for _, r in fresh)
     for (cf, src, tp), n in sorted(by.items()):
         print(f"{cf:<11} {src:<30} {tp:<9} {n}")
@@ -804,8 +1254,8 @@ def main(argv=None):
         print(f"dry run: {len(fresh)} rows, nothing written")
     else:
         save_cache(args.cache, cache)
-        if fresh or removed:
-            print("added, updated, removed:", upsert(args.out, fresh, removed))
+        if fresh or removed or missing:
+            print("added, updated, removed:", upsert(args.out, observed, removed, missing=missing))
     healthy = [k for k, rep in reports.items() if rep.get("rows")]
     print("ok:", ",".join(healthy) or "none", "| failed:",
           ",".join(f"{k} ({rep['blocked']})" for k, rep in reports.items() if rep.get("blocked")) or "none")

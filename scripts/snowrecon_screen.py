@@ -35,7 +35,8 @@ def terrain(lot):
     metrics, _ = model.diagnose(*grid[:4])
     if not metrics:
         return {}
-    return dict(base_m=float(grid[0][grid[1]].min()),
+    height, point = model.minimum(lot, grid)
+    return dict(base_m=height, base_pt=point,
                 steep_sustained=bool(metrics["steep_sustained"]),
                 return_15_25_m=metrics["return_15_25_m"])
 
@@ -63,9 +64,9 @@ def forests(lots):
     from shapely.ops import unary_union
 
     inventory = {pid: (lot, False) for pid, lot in lots.items()}
-    districts = {code: forest.load_doyu(code) for code in forest.ZONES}
-    towns = forest.screen_towns(inventory, districts)
-    codes = forest.municipalities(inventory) if any(districts.values()) else {}
+    coverage = forest.load_doyu()
+    towns = forest.screen_towns(inventory, {"DOP": coverage})
+    mask = forest.clip_mask() if coverage else None
     bounds = unary_union([g.envelope.buffer(.04) for g in lots.values()])
     path = Path(forest.A13_DIR) / forest.ZIPS["Hokkaido"]
     national, protection = (forest.index_of(forest.load_kind(path, kind, bounds))
@@ -82,9 +83,9 @@ def forests(lots):
             clipped = unary_union([g.intersection(near) for g in forest.hits(*layer, near)])
             return forest.to_m(clipped, c.y, c.x)
 
-        code = codes.get(pid)
-        coverage = districts.get(code)
-        extra = (local(coverage[0]), f"{code}/2021", coverage[1]) if coverage else ()
+        extra = ()
+        if coverage and mask.covers(forest.transform(forest.METRIC, lot).buffer(500)):
+            extra = forest.polygon_args(coverage, town, local)
         gate = forest.screened_gate(forest.to_m(lot, c.y, c.x), local(national),
                                     local(protection), town, *extra)
         result[pid] = {k: gate[k] for k in ("base_clear", "doyu_basis", "block_basis") if k in gate}
@@ -127,7 +128,7 @@ def resolve(rows):
     return {pid: shape(ft["geometry"]) for pid, ft in plots.items()}, skipped
 
 
-def floor_for(row, base, seeds, regions):
+def floor_for(row, base, seeds, regions, base_pt=None):
     if __package__:
         from . import snowrecon_snowline as snow
     else:
@@ -135,7 +136,14 @@ def floor_for(row, base, seeds, regions):
     point = row["lat"], row["lon"]
     km, region = min((snow.distance(point, q["point"]), q["region"]) for q in seeds.values()
                      if q["deck"] in ("rankoshi", "furano", "north44"))
-    return snow.plot_result(dict(region=region if km <= snow.RADIUS else None, base=base), regions)
+    code = snow.mesh()["screen"].get(row["id"]) if base is not None else None
+    if os.environ.get("SNOWRECON_VERIFY_MESH"):
+        snow.verify_base(row["id"], base_pt, code)
+    elif base_pt and snow.mesh_code(*base_pt[::-1]) != code:
+        raise ValueError(f"Update screen mesh cell for {row['id']}")
+    nearby = snow.mesh()["within_15km"].get(row["id"], [])
+    return snow.plot_result(dict(region=region if km <= snow.RADIUS else None, base=base,
+                                 mesh_code=code, local_ids=nearby), regions)
 
 
 def refresh_forest(rows, directory):
@@ -186,7 +194,7 @@ def build(rows):
                                skipped=skipped[pid])
             continue
         info = forest[pid] or dict(base_clear="unverified", doyu_basis="unverified")
-        line = floor_for(row, grids[pid].get("base_m"), seeds, regions)
+        line = floor_for(row, grids[pid].get("base_m"), seeds, regions, grids[pid].pop("base_pt", None))
         record = dict(score=row["score"], **info, **grids[pid], **road[pid],
                       region=line["region"], floor_verdict=line["verdict"])
         failures = failed_gates(record)
@@ -228,7 +236,8 @@ def checked_results(root=ROOT):
                      and (type(r["base_clear"]) is bool or r["base_clear"] == "unverified")
                      and r["doyu_basis"] in ("municipality-absent", "polygon", "unverified")
                      and (r["doyu_basis"] != "unverified" or r["base_clear"] is not True)
-                     and (r.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan")
+                     and (r.get("block_basis") != "doyu" or r["doyu_basis"] == "polygon")
+                     and (r.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan", "doyu")
                           if r["base_clear"] is False else "block_basis" not in r)
                      and r["region"] == line["region"] and r["floor_verdict"] == line["verdict"])
             failures = failed_gates(r)

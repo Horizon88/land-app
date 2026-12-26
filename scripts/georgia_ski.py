@@ -32,6 +32,7 @@ did not load, or failed loads and placeholder pins together exceed max(3, 2%) of
 (attempted details plus unchanged cards). Also stop if a price is in an unknown currency, a complete crawl found
 fewer than 80% of the rows already held, or the scrape found no rows at all. A detail page that 404s is only
 skipped. Budget stops and tolerated transient detail errors upsert by URL, keeping unseen rows.
+If time runs out during pagination, unchanged cards on validated pages still count as checked.
 Reserve up to 20 seconds (at most a third of the budget) for Georgia-only enrichment and
 publication. Unchanged, fully enriched rows skip enrichment and shard writes,
 but a stale compatibility mirror is still repaired.
@@ -67,6 +68,7 @@ PAGE_SIZE = 24
 DEFAULT_MINUTES = 2.5  # leave 30 seconds of headroom in the hourly runner
 REQUEST_TIMEOUT = 10
 CONNECT_TIMEOUT = 4
+CURL_TIMEOUT = 28  # CURLE_OPERATION_TIMEDOUT
 SKI = "src:georgia-ski"         # rows near a lift (the Georgia ski hunt keys on this prefix)
 COUNTRY = "src:georgia-geplace"  # every other geplace house / plot in Georgia
 # (name, lat, lon, radius km) for rg on rows away from the lifts; the first match wins.
@@ -96,16 +98,35 @@ def nearest_resort(lat, lon):
     r = min(RESORTS, key=lambda s: km(lat, lon, s["lat"], s["lon"]))
     return r, km(lat, lon, r["lat"], r["lon"])
 
+def timeout_status(headers, fallback="000"):
+    # With -L the last header block may still be an intermediate response.
+    # Keep final errors even when curl stalls partway through their body.
+    parts = re.split(r"^HTTP/[\d.]+ (\d{3})\b", headers, flags=re.MULTILINE)
+    status = parts[-2] if len(parts) > 1 else fallback
+    last = parts[-1]
+    if status.startswith("1"):
+        return "000"
+    if status.startswith("3") and re.search(r"(?im)^location:[ \t]*\S", last) and re.search(r"\n\r?\n", last):
+        return "000"
+    return status
+
 def curl(url, timeout=REQUEST_TIMEOUT):
     cmd = ["curl", "-q", "-s", "-L", "--connect-timeout", str(min(CONNECT_TIMEOUT, timeout)),
            "-m", str(timeout), "-A", UA, "-H", "Accept-Language: en-US,en;q=0.9",
-           "-w", "\n%{http_code}", url]
+           "-D", "/dev/stderr", "-w", "\n%{http_code}", url]
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return "000", ""
+    except subprocess.TimeoutExpired as exc:
+        # The watchdog can kill curl before -w runs. -D streams headers as they
+        # arrive, including redirects. Keep partial stdout for challenge detection
+        # even if the watchdog interrupted a multibyte character.
+        status = timeout_status((exc.stderr or b"").decode("latin-1"))
+        body = (exc.stdout or b"").decode("utf-8", errors="replace")
+        return status, body, None
     body, _, status = p.stdout.rpartition("\n")
-    return (status if p.returncode == 0 or status in ("403", "429") else "000"), body
+    if p.returncode == CURL_TIMEOUT:
+        status = timeout_status(p.stderr or "", status)
+    return status, body, p.returncode
 
 def canon(u):
     """A geplace URL on the current host (rows and cards from geplace.com map to the same listing)."""
@@ -155,19 +176,28 @@ def geplace_get(url, deadline):
             if attempt: return None  # an earlier request failed and cannot be retried
             raise BudgetSpent
         time.sleep(delay)
-        left = deadline - time.monotonic()
+        started = time.monotonic()
+        left = deadline - started
         if left < 1:
             if attempt: return None
             raise BudgetSpent
-        status, body = curl(url, timeout=min(REQUEST_TIMEOUT, int(left)))
+        timeout = min(REQUEST_TIMEOUT, int(left))
+        status, body, exit_code = curl(url, timeout=timeout)
         if status in ("403", "429"): raise Blocked(f"{status} on {url}")
         if "cf-chl-" in body or "/cdn-cgi/challenge-platform/" in body:
             raise Blocked(f"{status} Cloudflare challenge on {url}")
-        if status == "200" and "application/ld+json" in body: return body
-        if status == "404": return ""
-        reason = {"000": "transfer failed or timed out", "200": "missing JSON-LD"}.get(status, f"HTTP {status}")
+        if exit_code is None:
+            reason = f"request timed out (HTTP {status})"
+        elif exit_code:
+            reason = f"curl exit {exit_code} (HTTP {status})"
+        elif status == "200" and "application/ld+json" in body: return body
+        elif status == "404": return ""
+        else:
+            reason = "missing JSON-LD" if status == "200" else f"HTTP {status}"
         print(f"  geplace: {url}: {reason} (attempt {attempt + 1})", file=sys.stderr)
-        if status == "000" and left < REQUEST_TIMEOUT and time.monotonic() + 1 >= deadline:
+        # A shorter connection timeout or a known HTTP error is still a failed request.
+        if (exit_code in (None, CURL_TIMEOUT) and status in ("000", "200")
+                and timeout < REQUEST_TIMEOUT and time.monotonic() >= started + timeout):
             if attempt: return None  # a retry timeout cannot erase the earlier failure
             raise BudgetSpent
     return None
@@ -217,8 +247,10 @@ def geplace(health, held, deadline, limit=None):
             try:
                 p = geplace_get(page_url, deadline)
             except BudgetSpent:
-                # No details from this incomplete search have been verified.
-                pending, cached = [], []
+                # Earlier pages already verified cached prices and currencies.
+                # Only new or changed cards still need an unread detail page.
+                pending = []
+                print(f"  geplace: crawl budget spent at {page_url}", file=sys.stderr)
                 stopped_early = True
                 break
             if p == "":

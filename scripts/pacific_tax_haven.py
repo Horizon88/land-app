@@ -49,6 +49,7 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
 """
 import math
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import urllib.parse
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -191,15 +192,220 @@ def norm(s):
 
 def text(node): return " ".join(node.stripped_strings) if node else ""
 
-# Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
-CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+\s?\d[\d\s().-]{6,}\d|"
-                     r"\b(?:call|whatsapp|phone|tel|mobile|contact)\b[\s:.-]*(?:me\s+)?(?:on\s+|at\s+)?\d{3,4}\s?\d{4}\b|"
-                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
+
+class ListingHistory:
+    """Keep URL identity checks separate from the history of retired URLs."""
+
+    def __init__(self, path, country, rb, cache, key, stored_ref=None):
+        store = shards.store_for(path)
+        rows = store.load([country]) if store else shards.read_json(path, default=[])
+        self.saved, self.ids, self.urls = {}, {}, []
+        # Snapshot the last verified sale by ID before a direct miss or index
+        # omission can replace or prune the detail, including redirect aliases.
+        active = {}
+        for entry in cache[key].values():
+            ref = entry.get("c", {}).get("id")
+            if ref and "at" in entry:
+                ref = str(ref)
+                active[ref] = max(active.get(ref, ("", 0)), alias_time(entry))
+        for row in rows:
+            url = row.get("u")
+            if not url or (row.get("rb") or "").split("+")[0] != rb:
+                continue
+            self.urls.append(url)
+            ref = row.get("source_id")
+            if stored_ref:
+                ref = stored_ref(url, ref)
+            if ref:
+                ref = str(ref)
+                self.ids[url] = ref
+                self.saved[url] = {k: row[k] for k in ("r", "first_seen") if k in row}
+                if ref in active:
+                    self.saved[url]["active_at"] = active[ref]
+        # Keep unresolved IDs outside the page cache, which can be pruned or
+        # overwritten by a different occupant. Migrate old URL-bound backups first.
+        self.retired = cache.setdefault("_history", {}).setdefault(key, {})
+        for entry in cache[key].values():
+            old = entry.pop("history", None)
+            if old and old.get("source_id"):
+                self.retired.setdefault(str(old["source_id"]), {k: old[k] for k in ("r", "first_seen") if k in old})
+        # The cache is saved before publication. Only a row read back from the
+        # shard proves recovery succeeded and supersedes the backup.
+        for ref in self.ids.values():
+            self.retired.pop(ref, None)
+
+    def reconcile(self, missing, withdrawn, *, listed=None):
+        """A missing URL retires the page. Only a verified withdrawal retires the ID."""
+        for url, ref in self.ids.items():
+            if url in missing or (listed is not None and url not in listed):
+                self.retired[ref] = self.saved[url]
+        for ref, since in withdrawn.items():
+            # A repeated Sold page can be the only surviving alias. Compare its
+            # original date with the sale even after the active URL disappeared.
+            # GHG reports current withdrawals without alias timestamps.
+            active = self.retired.get(ref, {}).get("active_at")
+            if since is None or not active or since >= tuple(active):
+                self.retired.pop(ref, None)
+        return {ref: {k: v for k, v in saved.items() if k in ("r", "first_seen")}
+                for ref, saved in self.retired.items()}
+
+
+def alias_time(entry):
+    """Repeated checks of an unchanged withdrawal don't make it newer than a relisting."""
+    return tuple(entry.get("withdrawn_since", (entry.get("at", ""), entry.get("verified_ns", 0))))
+
+
+def withdrawal_evidence(entry, url_ref=None):
+    """Carry a verified withdrawal across a URL miss without making the miss an ID-wide removal."""
+    ref = entry.get("superseded_ref") or entry.get("source_id") or url_ref
+    # The first withdrawal has only its own verification time. Later checks
+    # and missing pages must keep that original time, never the retry time.
+    if ref and ("withdrawn_since" in entry or entry.get("why") in ("not for sale", "commercial", "other country")):
+        return {"superseded_ref": str(ref), "withdrawn_since": alias_time(entry)}
+    return {}
+
+
+def detail_matches(soup, url, ref, expected, final_url=None):
+    """A known ID can confirm a changed slug. A conflicting ID always overrides a matching URL."""
+    known = {str(v) for v in expected if v}
+    if known and known != {str(ref)}:
+        return False
+    requested = urlparse(url)
+    # A redirect is evidence even if the destination omits all canonical tags.
+    targets = []
+    if final_url and final_url != url:
+        if not known:
+            return False
+        targets.append(final_url)
+    for tag in soup.select('link[rel~="canonical" i][href], meta[property="og:url" i][content]'):
+        targets.append(urljoin(final_url or url, (tag.get("href") or tag.get("content") or "").strip()))
+    for link in targets:
+        target = urlparse(link)
+        if target.netloc != requested.netloc:
+            return False
+        old, new = requested.path.rstrip("/"), target.path.rstrip("/")
+        if old != new and (not known or old.rpartition("/")[0] != new.rpartition("/")[0]):
+            return False
+    return True
+
+# An explicit phone label allows arbitrary groupings (7–15 digits). Keep
+# unlabeled patterns narrow so bare property IDs, prices and years survive.
+# Allow short contact instructions, but don't scan past an ID or price label.
+CONTACT_WORD = r"(?!(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b)[^\W\d_]+(?:['’\-][^\W\d_]+)*"
+CONTACT_SEP = r"[\s:#,;|/\u2010-\u2015\u2212-]+"
+PHONE_PREFIX = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
+                r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*")
+PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
+               r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
+EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+# Match periods inside honorifics and initials before blurb() splits sentences.
+# Initials can run directly into a surname. Keep ordinary word-final stops intact.
+OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
+OWNER_INSTRUCTION = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})"
+OWNER_ROLE = r"\b(?:the\s+)?(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?"
+OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{OWNER_ROLE}|\bowned\s+by\b)"
+                rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
+NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
+# Leave the next contact intact for OWNER_VALUES, even after a long name.
+OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
+OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
+OWNER_NAME_JOIN = r"(?:,?\s+|\s*[&/+]\s*)"
+OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNER_WORD})*"
+# Predicates can introduce a name without punctuation. Keep ordinary sale terms.
+OWNER_PREDICATE = (r"\s+(?:is|are)(?:\s*:\s*|\s+)(?!(?:offering|selling|willing|open|available|seeking|looking|"
+                   r"accepting|financing|motivated|ready|negotiable)\b)")
+OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
+# A contact instruction identifies the person even without a colon or commas.
+OWNER_DIRECT = rf"{OWNER_INSTRUCTION}{OWNER_ROLE}\s+{OWNER_NAMES}"
+# Anchor a trailing role to a contact instruction so a title before the name survives.
+OWNER_AFTER_NAME = (rf"{OWNER_INSTRUCTION}{OWNER_NAMES}\s*(?:\(\s*{OWNER_ROLE}\s*\)|[,\u2010-\u2015-]\s*{OWNER_ROLE})"
+                    r"(?:,?\s+for\s+(?:(?:a|more)\s+)?(?:viewing|details|information)\b)?")
+# A dot between digits is a separator. A full stop before a space ends the sentence.
+PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
+CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
+PHONE_LIST = rf"{PHONE_NUMBER}(?:{CONTACT_JOIN}(?:\+\s*)?{PHONE_NUMBER})*"
+OWNER_VALUE = rf"(?:\(?{EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
+OWNER_VALUES = rf"{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*"
+# Joint owners may share a number, including one given before the last name.
+OWNER_CONTACT = (rf"(?:{OWNER_LABEL}|{OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
+                 rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*"
+                 rf"(?:{CONTACT_JOIN}{OWNER_NAMES})?")
+CONTACT = re.compile(
+    rf"{OWNER_CONTACT}|{OWNER_FIELD}|{OWNER_DIRECT}|{OWNER_AFTER_NAME}|"
+    rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
+    rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
+    r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
+    r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
+    r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
+
+
+def redact_title(value):
+    """Remove just the contact from a heading or place, preserving the listing name."""
+    if not value:
+        return value
+    cleaned, count = CONTACT.subn(" ", " ".join(html.unescape(value).split()))
+    if not count:
+        return value
+    return " ".join(cleaned.removesuffix(" .").split()).strip(" |,:;–—-")
+
 
 def blurb(s, n=600):
-    """Description text without the sentences that carry an email address or phone number (agent contacts)."""
+    """Drop contact sentences, matching before splitting so 'Tel. 12345678' stays together."""
     s = " ".join(html.unescape(s or "").split())
-    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", s) if not CONTACT.search(x))[:n]
+    # A final initial can also end the contact sentence.
+    masked = CONTACT.sub(lambda m: "\0." if m[0].endswith(".") else "\0", s)
+    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", masked) if "\0" not in x)[:n]
+
+
+# Only forward simple public resize, quality and version parameters. Media
+# providers use many different names for signatures and access tokens.
+PUBLIC_IMAGE_PARAM = re.compile(r"(?:w|h|width|height|q|quality|v)=[0-9]+", re.I)
+# Cloudinary delivery types and signatures can occur on custom CDN domains.
+PRIVATE_IMAGE_PATH = re.compile(r"/(?:(?:image|video|raw)/(?:authenticated|private)|s--[^/]+--)/", re.I)
+
+
+def public_images(urls):
+    """Omit private URLs entirely. Removing a signature can leave an unusable image."""
+    images = []
+    for url in urls or ():
+        if not isinstance(url, str):
+            continue
+        try:
+            parts = urlparse(html.unescape(url))
+        except ValueError:
+            continue
+        if parts.username is not None or parts.fragment:
+            continue
+        if PRIVATE_IMAGE_PATH.search(urllib.parse.unquote(parts.path)):
+            continue
+        if parts.query and not all(PUBLIC_IMAGE_PARAM.fullmatch(p) for p in parts.query.split("&")):
+            continue
+        images.append(url)
+    return images
+
+
+def redact_cached_contacts(cache, *, before_redact=None):
+    """Scrub all persisted candidates, including older entries outside this crawl's budget."""
+    for key, pages in cache.items():
+        if key.startswith("_"):
+            continue
+        for entry in pages.values():
+            candidate = entry.get("c")
+            if not candidate:
+                continue
+            if candidate.get("imgs"):
+                candidate["imgs"] = public_images(candidate["imgs"])
+            desc = candidate.get("desc")
+            if desc and CONTACT.search(" ".join(html.unescape(desc).split())):
+                if before_redact:
+                    before_redact(candidate)
+                candidate["desc"] = blurb(desc, n=None)
+            for field in ("title", "town", "region", "kind", "status"):
+                if candidate.get(field):
+                    candidate[field] = redact_title(candidate[field])
+            if candidate.get("places"):
+                candidate["places"] = [redact_title(place) for place in candidate["places"]]
+
 
 # ---------------------------------------------------------------- parsing helpers
 NOT_IN_WORD = r"(?<![a-z])"     # codes can follow the number without a space: '$333,000FJD'
@@ -243,23 +449,109 @@ def area_m2(s):
     n = float(m[1].replace(",", "")) * next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
     return round(n, 1) if n < 100 else int(round(n))
 
+PRICE_ON_REQUEST = re.compile(r"(?:price\s+)?(?:on|upon)\s+(?:request|application)|POA|[ie]nquire\s+within", re.I)
+RENT_FREQUENCY = r"(?:monthly|weekly|nightly|daily|yearly|annual(?:ly)?)"
+RENT_UNIT = re.compile(r"(?:(?:(?:^|\s+)per\s+|\s*/\s*)(?:month|week|night|day|year|annum)|"
+                       rf"(?:^|\s+){RENT_FREQUENCY})$", re.I)
 NOT_FOR_SALE = re.compile(r"\b(sold|under contract|for rent|rent|rents|rentals?|rented|leased|for lease|"
                           r"alquiler|alquila|per month|monthly)\b|/\s*month", re.I)
 # Titles are looser ("house for sale with vacation rentals"), so only the explicit phrases count there.
-NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|for rent|for lease|alquiler|se alquila|per month)\b|"
+NOT_FOR_SALE_TITLE = re.compile(r"\b(sold|under contract|under offer|not for sale|withdrawn|to let|"
+                                r"sale pending|sale agreed|deposit taken|let agreed|"
+                                r"reserved (?:(?:solely|exclusively|only) )?for "
+                                r"(?:(?:a|an|the|one|our) )?(?:\w+ )?(?:buyer|investor|client|purchaser)|"
+                                r"for rent|for lease|alquiler|se alquila|per month)\b|"
                                 r"/\s*month|^\W*rental\b", re.I)
+# These describe what a buyer receives. Keep independent status markers in the same title.
+SALE_TERMS = re.compile(r"\bsold\s+(?:as[\s-]+is|(?:(?:fully|partly|partially)\s+)?(?:un)?furnished)\b", re.I)
+STATUS_SEPARATOR = r"[\s_\u2010-\u2015\u2212-]+"
+UNAVAILABLE = r"(?:unavailable|not available|no longer available)(?: for sale| for purchase| to buy| to purchase)?"
+TITLE_UNAVAILABLE = rf"(?:(?:(?:this|the) )?property is )?{UNAVAILABLE}"
+# Check standalone labels before normalizing away delimiters. Keep descriptive
+# phrases like "reserved parking" and "leased solar panels".
+TITLE_LABEL = re.compile(r"(?:^|[(\[:|\u2010-\u2015\u2212-])\s*(?:sold|leased|pending|reserved|rented|"
+                         rf"off{STATUS_SEPARATOR}market|{TITLE_UNAVAILABLE.replace(' ', STATUS_SEPARATOR)}"
+                         rf"(?!{STATUS_SEPARATOR}(?:to|for)\b))"
+                         r"[.!]*\s*(?:$|[)\]:|\u2010-\u2015\u2212-])", re.I)
+
+
+# Strip buyer eligibility before checking standalone title labels. Match the
+# same separators as status_text without losing the delimiters around "Sold".
+# Remove only the status phrase, leaving any other withdrawal in the same
+# field visible. "Not for sale to ..." qualifies the audience. For "Reserved
+# for", require a group so a named or individually identified buyer still counts.
+# Qualifiers can be hyphenated ("first-time buyers"). Don't read past
+# an individual reservation into a separate eligibility label.
+BUYER_GROUP = (r"(?:non )?(?:(?:(?!(?:buyer|investor|purchaser|client)\b)[a-z]+ ){0,3}(?:buyers|investors|purchasers)|"
+               r"(?:foreign|overseas|international|local|mauritian|permanent) [a-z]+s|"
+               r"(?:mauritian )?(?:passport|(?:id|identity) card) holders|"
+               r"holders of|people with|foreigners|expatriates|locals|mauritians|citizens|nationals|residents)\b")
+BUYER_RESTRICTION = re.compile(
+    (r"\b(?:not for sale(?= to [a-z])|"
+     rf"reserved (?:(?:exclusively|solely|only) )?for(?= {BUYER_GROUP}))").replace(" ", STATUS_SEPARATOR), re.I)
+
+
+def status_text(label):
+    """Normalize status separators while keeping price units like /month intact."""
+    return re.sub(STATUS_SEPARATOR, " ", label or "").strip()
+
+
+def without_buyer_restrictions(label):
+    return BUYER_RESTRICTION.sub(" ", (label or "").replace("_", " "))
+
 
 def for_sale(status=(), titles=()):
     """False for rentals and sold / under-contract listings. Status / type fields are matched broadly, titles
     only on explicit phrases; descriptions are never checked ('sold unfurnished' is fine there)."""
     return not (any(NOT_FOR_SALE.search(s or "") for s in status) or
-                any(NOT_FOR_SALE_TITLE.search(s or "") for s in titles))
+                any(TITLE_LABEL.search(s) or NOT_FOR_SALE_TITLE.search(SALE_TERMS.sub(" ", status_text(s)))
+                    for s in map(without_buyer_restrictions, titles)))
+
+
+# Additional explicit status labels used by the St. Lucia and Mauritius portals.
+GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
+                  r"deposit taken|off market|withdrawn|not for sale|leased|rented)\b", re.I)
+# Availability must describe the property, not buyer eligibility ("Not available to foreigners").
+STATUS_ONLY = re.compile(rf"\b(?:to let|inactive|expired)\b|\b{UNAVAILABLE}[.!]*$", re.I)
+
+MIXED_USE = re.compile(r"\bmixed[\s_\u2010-\u2015\u2212-]*use\b", re.I)
+
+
+def gone(status, titles=()):
+    labels = [status_text(without_buyer_restrictions(s)) for s in status]
+    return not for_sale(labels, titles) or any(GONE.search(s) or STATUS_ONLY.search(s) for s in labels)
+
 
 COMMERCIAL = re.compile(r"commercial|office|retail|showroom|business|industrial|warehouse|medical|hotel|hostel|"
                         r"restaurant|\bshops?\b|bodega|\blocal\b|resort|motel", re.I)
 # Titles mention shops and resorts nearby, so only these words mark a commercial listing there.
-COMMERCIAL_TITLE = re.compile(r"\b(commercial|office|retail|showroom|industrial|warehouse|hotel|hostel|motel|"
-                              r"restaurant|business for sale)\b", re.I)
+COMMERCIAL_TITLE = re.compile(r"\b(commercial|(?<!\bhome[\s_\u2010-\u2015-])office|retail|showroom|industrial|"
+                              r"warehouse|hotel|hostel|motel|restaurant|business for sale)\b", re.I)
+OFFICE_CONTACT = re.compile(r"\b(?:call|contact|phone|email|visit)\s+(?:(?:our|the)\s+)?(?:sales\s+)?office\b"
+                            r"(?=\s*(?:$|[^\w\s]|\d|(?:for|to|on|at|today|now)\b))", re.I)
+# Mask only the nearby venues. A separate use ("Hotel for sale near the
+# beach", "near the restaurant - Office Building") still decides the listing.
+# Try a short venue name before standalone "beach" (as in "Beach View Hotel").
+# Never consume a separate commercial use as part of the name.
+VENUE_WORD = rf"(?!(?:and|or|with|for)\b|{COMMERCIAL_TITLE.pattern})[^\W\d_]+(?:['’-][^\W\d_]+)*"
+AMENITY = (r"(?:(?:a|an|the|local|popular|new|luxury)\s+)*"
+           rf"(?:(?:{VENUE_WORD}\s+){{0,3}}?(?:hotel|hostel|motel|restaurant)s?|"
+           r"beach(?:es)?|(?:shop|school|park|bank|supermarket|office|cafe|bar)s?)\b")
+DISTANCE = r"\d+(?:[.,]\d+)?\s*(?:k?m|(?:kilo)?met(?:er|re)s?|miles?|mi|feet|ft|yards?)"
+NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|across (?:the (?:street|road) )?from|close to|next to|adjacent to|"
+                    rf"overlooking|views? (?:of|over|towards?)|{DISTANCE} (?:away )?(?:from|to)|"
+                    r"(?:walking distance|short walk|minutes?|steps?) (?:to|from|of))\s+"
+                    rf"{AMENITY}(?:(?:,\s*(?:and\s+)?|\s+(?:and|&|or)\s+){AMENITY})*"
+                    rf"|\b{AMENITY}\s+nearby\b", re.I)
+
+
+def commercial_title(title, keywords=COMMERCIAL_TITLE):
+    """Check property use before owner redaction can consume an adjacent label."""
+    # Ignore email addresses and office instructions, keeping a separate "Office Building".
+    title = re.sub(EMAIL, " ", title or "")
+    return MIXED_USE.search(title) or keywords.search(NEARBY.sub(" ", OFFICE_CONTACT.sub(" ", title)))
+
+
 KINDS = (("apartment", r"apartment|condo|penthouse|\bunits?\b|\bflat\b|studio|apartamento"),
          ("house", r"house|home|casa|cottage|chalet|bungalow|cabin|townhouse|duplex|residence"),
          ("villa", r"\bvillas?\b"),
@@ -429,6 +721,21 @@ class Fetcher:
         if dt > 0: time.sleep(dt)
         self.last[host] = time.time()
 
+    def _request(self, url, *, robots=False):
+        """Check HTML titles on every hop, including error pages and robots.txt."""
+        response = self.s.get(url, timeout=self.timeout, allow_redirects=False)
+        # The short raw-body scan misses attributes, entities and split words.
+        # Check just title text without parsing every listing or sitemap as HTML.
+        # HTTP 429 already gets a full markup and encoding check in is_challenge.
+        if response.status_code not in (403, 429):
+            for title in re.finditer(r"<title(?:\s[^<>]*)?>([^<]*)", response.text, re.I):
+                if CHALLENGE_TITLE.search(" ".join(html.unescape(title[1]).split())):
+                    if robots:
+                        raise Blocked(f"robots.txt HTTP {response.status_code} challenge")
+                    self.stats[response.status_code] += 1
+                    raise Blocked(f"challenge page (HTTP {response.status_code}) on {url}")
+        return response
+
     def _robots(self, url):
         p = urlparse(url)
         host = p.netloc
@@ -437,7 +744,7 @@ class Fetcher:
             rp = urllib.robotparser.RobotFileParser()
             self._wait(host, MIN_GAP)
             try:
-                r = self.s.get(f"{p.scheme}://{host}/robots.txt", timeout=self.timeout, allow_redirects=False)
+                r = self._request(f"{p.scheme}://{host}/robots.txt", robots=True)
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])
@@ -474,8 +781,9 @@ class Fetcher:
             except Blocked as e:
                 self.blocked.setdefault(host, str(e))
                 raise
-            if r is None: return None
-            if not 300 <= r.status_code < 400: return r.content
+            if r is None or not 300 <= r.status_code < 400:
+                self.final_url = url  # Preserve the target even for a redirected 404/410.
+                return None if r is None else r.content
             if not r.is_redirect: raise requests.HTTPError("invalid redirect")
             url = urljoin(url, r.headers["Location"])
         raise requests.TooManyRedirects("redirect limit exceeded")
@@ -486,7 +794,7 @@ class Fetcher:
         for i in range(RETRIES + 1):
             self._wait(host, gap if i == 0 else gap + 5 * i)
             try:
-                r = self.s.get(url, timeout=self.timeout, allow_redirects=False)
+                r = self._request(url)
             except (requests.Timeout, requests.ConnectionError) as e:
                 self.stats[e.__class__.__name__] += 1
                 if i == RETRIES: raise

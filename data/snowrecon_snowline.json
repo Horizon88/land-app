@@ -4,7 +4,8 @@
   "data/snowrecon_decks.json": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf",
   "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b",
   "data/snowrecon_terrain.json": "3c16b8e098c9c8660dcad3c6510b3b2f2875370560ae35d03fa5f20596e044d3",
-  "data/snowrecon_context.json": "054bc6e453551f69e98315de7d388c811e35b97206abc87722e9599f6e570d79"
+  "data/snowrecon_context.json": "054bc6e453551f69e98315de7d388c811e35b97206abc87722e9599f6e570d79",
+  "data/snowrecon_mesh.json": "1a356879487be9e1b3ebccc05dea759266ccb0a25cbec14ac350ad055956fd77"
  },
  "regions": {
   "Kamikawa": {
@@ -14,478 +15,360 @@
      "elev_m": 134,
      "snow_days": 87.4,
      "years": "1991-2020",
-     "max_cm": 105
+     "max_cm": 105,
+     "mesh_code": "66420332",
+     "mesh_max_cm": 102
     },
     {
      "id": "12411",
      "elev_m": 327,
      "snow_days": 87.2,
      "years": "1991-2020",
-     "max_cm": 95
+     "max_cm": 95,
+     "mesh_code": "65426610",
+     "mesh_max_cm": 89
     },
     {
      "id": "12442",
      "elev_m": 120,
      "snow_days": 69.9,
      "years": "1991-2020",
-     "max_cm": 89
+     "max_cm": 89,
+     "mesh_code": "65425209",
+     "mesh_max_cm": 89
     },
     {
      "id": "12471",
      "elev_m": 548,
      "snow_days": 119.8,
      "years": "1991-2020",
-     "max_cm": 131
+     "max_cm": 131,
+     "mesh_code": "65425704",
+     "mesh_max_cm": 121
     },
     {
      "id": "12501",
      "elev_m": 211,
      "snow_days": 21.6,
      "years": "2006-2020",
-     "max_cm": 62
+     "max_cm": 62,
+     "mesh_code": "65424305",
+     "mesh_max_cm": 76
     },
     {
      "id": "12551",
      "elev_m": 256,
      "snow_days": 62.6,
      "years": "1991-2020",
-     "max_cm": 81
+     "max_cm": 81,
+     "mesh_code": "65423309",
+     "mesh_max_cm": 77
     },
     {
      "id": "12626",
      "elev_m": 173,
      "snow_days": 55.0,
      "years": "1991-2020",
-     "max_cm": 78
+     "max_cm": 78,
+     "mesh_code": "65420302",
+     "mesh_max_cm": 73
     },
     {
      "id": "12691",
      "elev_m": 349,
      "snow_days": 62.5,
      "years": "1991-2020",
-     "max_cm": 84
+     "max_cm": 84,
+     "mesh_code": "64426405",
+     "mesh_max_cm": 75
     },
     {
      "id": "12746",
      "elev_m": 331,
      "snow_days": 77.0,
      "years": "1991-2020",
-     "max_cm": 95
+     "max_cm": 95,
+     "mesh_code": "64423371",
+     "mesh_max_cm": 87
     },
     {
      "id": "13277",
      "elev_m": 24,
      "snow_days": 50.0,
      "years": "1991-2020",
-     "max_cm": 90
+     "max_cm": 90,
+     "mesh_code": "65417530",
+     "mesh_max_cm": 80
     },
     {
      "id": "14071",
      "elev_m": 4,
      "snow_days": 81.6,
      "years": "1991-2020",
-     "max_cm": 123
+     "max_cm": 123,
+     "mesh_code": "65410374",
+     "mesh_max_cm": 115
     },
     {
      "id": "14101",
      "elev_m": 8,
      "snow_days": 89.4,
      "years": "1991-2020",
-     "max_cm": 131
+     "max_cm": 131,
+     "mesh_code": "64416561",
+     "mesh_max_cm": 116
     },
     {
      "id": "14121",
      "elev_m": 6,
      "snow_days": 79.4,
      "years": "1991-2020",
-     "max_cm": 115
+     "max_cm": 115,
+     "mesh_code": "64416239",
+     "mesh_max_cm": 108
     },
     {
      "id": "14163",
      "elev_m": 17,
      "snow_days": 65.7,
      "years": "1991-2020",
-     "max_cm": 97
+     "max_cm": 97,
+     "mesh_code": "64414276",
+     "mesh_max_cm": 96
     },
     {
      "id": "14206",
      "elev_m": 27,
      "snow_days": 45.8,
      "years": "1991-2020",
-     "max_cm": 84
+     "max_cm": 84,
+     "mesh_code": "64413415",
+     "mesh_max_cm": 81
     },
     {
      "id": "14296",
      "elev_m": 22,
      "snow_days": 7.4,
      "years": "2006-2020",
-     "max_cm": 52
+     "max_cm": 52,
+     "mesh_code": "64411535",
+     "mesh_max_cm": 65
     },
     {
      "id": "15076",
      "elev_m": 160,
      "snow_days": 137.6,
      "years": "1991-2020",
-     "max_cm": 195
+     "max_cm": 195,
+     "mesh_code": "66420112",
+     "mesh_max_cm": 190
     },
     {
      "id": "15161",
      "elev_m": 54,
      "snow_days": 86.3,
      "years": "1991-2020",
-     "max_cm": 111
+     "max_cm": 111,
+     "mesh_code": "65424065",
+     "mesh_max_cm": 109
     },
     {
      "id": "15241",
      "elev_m": 51,
      "snow_days": 93.0,
      "years": "1991-2020",
-     "max_cm": 114
+     "max_cm": 114,
+     "mesh_code": "65412785",
+     "mesh_max_cm": 108
     },
     {
      "id": "15251",
      "elev_m": 92,
      "snow_days": 53.6,
      "years": "1991-2020",
-     "max_cm": 81
+     "max_cm": 81,
+     "mesh_code": "65422125",
+     "mesh_max_cm": 78
     },
     {
      "id": "15321",
      "elev_m": 16,
      "snow_days": 84.2,
      "years": "1991-2020",
-     "max_cm": 116
+     "max_cm": 116,
+     "mesh_code": "65410636",
+     "mesh_max_cm": 109
     },
     {
      "id": "15356",
      "elev_m": 42,
      "snow_days": 81.9,
      "years": "1991-2020",
-     "max_cm": 120
+     "max_cm": 120,
+     "mesh_code": "64416652",
+     "mesh_max_cm": 118
     },
     {
      "id": "15442",
      "elev_m": 292,
      "snow_days": 97.5,
      "years": "1991-2020",
-     "max_cm": 139
+     "max_cm": 139,
+     "mesh_code": "64414746",
+     "mesh_max_cm": 132
     },
     {
      "id": "17482",
      "elev_m": 472,
      "snow_days": 59.7,
      "years": "1993-2020",
-     "max_cm": 89
+     "max_cm": 89,
+     "mesh_code": "65436132",
+     "mesh_max_cm": 70
     },
     {
      "id": "20186",
      "elev_m": 537,
      "snow_days": 82.6,
      "years": "1991-2020",
-     "max_cm": 106
+     "max_cm": 106,
+     "mesh_code": "65430145",
+     "mesh_max_cm": 96
     },
     {
      "id": "20266",
      "elev_m": 288,
      "snow_days": 14.9,
      "years": "1991-2020",
-     "max_cm": 55
+     "max_cm": 55,
+     "mesh_code": "64436293",
+     "mesh_max_cm": 56
     },
     {
      "id": "20356",
      "elev_m": 177,
      "snow_days": 29.7,
      "years": "1991-2020",
-     "max_cm": 76
+     "max_cm": 76,
+     "mesh_code": "64424697",
+     "mesh_max_cm": 66
     },
     {
      "id": "20421",
      "elev_m": 92,
      "snow_days": 39.9,
      "years": "1991-2020",
-     "max_cm": 80
+     "max_cm": 80,
+     "mesh_code": "64432083",
+     "mesh_max_cm": 69
     },
     {
      "id": "20432",
      "elev_m": 38,
      "snow_days": 26.2,
      "years": "1991-2020",
-     "max_cm": 71
+     "max_cm": 71,
+     "mesh_code": "64433106",
+     "mesh_max_cm": 57
     },
     {
      "id": "20551",
      "elev_m": 149,
      "snow_days": 60.0,
      "years": "2006-2020",
-     "max_cm": 94
+     "max_cm": 94,
+     "mesh_code": "64430187",
+     "mesh_max_cm": 87
     },
     {
      "id": "20601",
      "elev_m": 248,
      "snow_days": 62.2,
      "years": "1991-2020",
-     "max_cm": 106
+     "max_cm": 106,
+     "mesh_code": "63437077",
+     "mesh_max_cm": 93
     },
     {
      "id": "20696",
      "elev_m": 86,
      "snow_days": 58.2,
      "years": "1991-2020",
-     "max_cm": 99
+     "max_cm": 99,
+     "mesh_code": "63436201",
+     "mesh_max_cm": 90
     },
     {
      "id": "21031",
      "elev_m": 33,
      "snow_days": 28.8,
      "years": "1991-2020",
-     "max_cm": 69
+     "max_cm": 69,
+     "mesh_code": "64411676",
+     "mesh_max_cm": 67
     },
     {
      "id": "21126",
      "elev_m": 58,
      "snow_days": 14.8,
      "years": "1991-2020",
-     "max_cm": 57
+     "max_cm": 57,
+     "mesh_code": "64421111",
+     "mesh_max_cm": 54
     },
     {
      "id": "21187",
      "elev_m": 6,
      "snow_days": 0.2,
      "years": "1991-2020",
-     "max_cm": 31
+     "max_cm": 31,
+     "mesh_code": "63417443",
+     "mesh_max_cm": 24
     },
     {
      "id": "22036",
      "elev_m": 280,
      "snow_days": 61.3,
      "years": "1991-2020",
-     "max_cm": 84
+     "max_cm": 84,
+     "mesh_code": "64422355",
+     "mesh_max_cm": 84
     },
     {
      "id": "22106",
      "elev_m": 243,
      "snow_days": 8.4,
      "years": "2004-2020",
-     "max_cm": 48
+     "max_cm": 48,
+     "mesh_code": "63427351",
+     "mesh_max_cm": 78
     },
     {
      "id": "22241",
      "elev_m": 7,
      "snow_days": 0.0,
      "years": "1991-2020",
-     "max_cm": 21
+     "max_cm": 21,
+     "mesh_code": "63424218",
+     "mesh_max_cm": 19
     }
    ],
    "n": 38,
-   "slope": 0.058448516526495145,
-   "intercept": 49.839336005384524,
-   "r2": 0.07426430243796305,
+   "slope": 0.9844761573268359,
+   "intercept": -26.56340062652278,
+   "r2": 0.8001478067379045,
    "floor_m": null,
    "se_m": null,
-   "observed_m": null
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
-  "Montana": {
+  "Montana MT-O09": {
    "stations": [
     {
-     "id": "USS0010C03S",
-     "elev_m": 1981.2,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 44,
-     "max_cm": 63.5
-    },
-    {
-     "id": "USS0010C08S",
-     "elev_m": 2468.9,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 113.9,
-     "max_cm": 127.0
-    },
-    {
-     "id": "USS0010D10S",
-     "elev_m": 1996.4,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 103.8,
-     "max_cm": 139.7
-    },
-    {
-     "id": "USS0010D13S",
-     "elev_m": 2090.9,
-     "years": [
-      2015,
-      2016,
-      2017,
-      2018,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025
-     ],
-     "snow_days": 113.7,
-     "max_cm": 109.19999999999999
-    },
-    {
-     "id": "USS0010D16S",
-     "elev_m": 2468.9,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 208.1,
-     "max_cm": 212.10000000000002
-    },
-    {
-     "id": "USS0010D35S",
-     "elev_m": 2231.1,
-     "years": [
-      2013,
-      2014,
-      2015,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2026
-     ],
-     "snow_days": 176.5,
-     "max_cm": 177.8
-    },
-    {
-     "id": "USS0011D08S",
-     "elev_m": 2621.3,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 181.8,
-     "max_cm": 156.25
-    },
-    {
-     "id": "USS0011D11S",
-     "elev_m": 2407.9,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 178.4,
-     "max_cm": 180.35000000000002
-    },
-    {
-     "id": "USS0011D19S",
-     "elev_m": 2706.6,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 180.4,
-     "max_cm": 163.85
-    },
-    {
-     "id": "USS0011D28S",
-     "elev_m": 2529.8,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 179.9,
-     "max_cm": 176.55
-    },
-    {
-     "id": "USS0011E39S",
-     "elev_m": 2133.6,
-     "years": [
-      2016,
-      2017,
-      2018,
-      2019,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 34.7,
-     "max_cm": 59.7
-    },
-    {
-     "id": "USS0012B14S",
+     "id": "414:MT:SNTL",
      "elev_m": 2118.4,
      "years": [
       2014,
@@ -500,64 +383,11 @@
       2026
      ],
      "snow_days": 168,
-     "max_cm": 203.2
+     "max_cm": 203.2,
+     "ghcn_id": "USS0012B14S"
     },
     {
-     "id": "USS0012D09S",
-     "elev_m": 2188.5,
-     "years": [
-      2011,
-      2012,
-      2013,
-      2014,
-      2015,
-      2016,
-      2018,
-      2019,
-      2023,
-      2026
-     ],
-     "snow_days": 108.1,
-     "max_cm": 95.25
-    },
-    {
-     "id": "USS0013A24S",
-     "elev_m": 1325.9,
-     "years": [
-      2015,
-      2016,
-      2017,
-      2018,
-      2020,
-      2021,
-      2022,
-      2023,
-      2025,
-      2026
-     ],
-     "snow_days": 114.4,
-     "max_cm": 123.2
-    },
-    {
-     "id": "USS0013A25S",
-     "elev_m": 1841.0,
-     "years": [
-      2015,
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2023,
-      2024,
-      2025
-     ],
-     "snow_days": 212.8,
-     "max_cm": 298.45
-    },
-    {
-     "id": "USS0013B07S",
+     "id": "667:MT:SNTL",
      "elev_m": 1929.4,
      "years": [
       2017,
@@ -572,10 +402,11 @@
       2026
      ],
      "snow_days": 206.8,
-     "max_cm": 281.95000000000005
+     "max_cm": 281.95000000000005,
+     "ghcn_id": "USS0013B07S"
     },
     {
-     "id": "USS0013B22S",
+     "id": "562:MT:SNTL",
      "elev_m": 1447.8,
      "years": [
       2016,
@@ -590,10 +421,11 @@
       2026
      ],
      "snow_days": 93.8,
-     "max_cm": 116.85
+     "max_cm": 116.85,
+     "ghcn_id": "USS0013B22S"
     },
     {
-     "id": "USS0013C01S",
+     "id": "901:MT:SNTL",
      "elev_m": 2255.5,
      "years": [
       2016,
@@ -608,10 +440,11 @@
       2026
      ],
      "snow_days": 203.1,
-     "max_cm": 242.60000000000002
+     "max_cm": 242.60000000000002,
+     "ghcn_id": "USS0013C01S"
     },
     {
-     "id": "USS0013C03S",
+     "id": "760:MT:SNTL",
      "elev_m": 2209.8,
      "years": [
       2016,
@@ -626,10 +459,11 @@
       2025
      ],
      "snow_days": 164.9,
-     "max_cm": 176.55
+     "max_cm": 176.55,
+     "ghcn_id": "USS0013C03S"
     },
     {
-     "id": "USS0013C13S",
+     "id": "349:MT:SNTL",
      "elev_m": 2197.6,
      "years": [
       2016,
@@ -644,10 +478,11 @@
       2026
      ],
      "snow_days": 110.1,
-     "max_cm": 104.15
+     "max_cm": 104.15,
+     "ghcn_id": "USS0013C13S"
     },
     {
-     "id": "USS0013C31S",
+     "id": "657:MT:SNTL",
      "elev_m": 1905.0,
      "years": [
       2015,
@@ -662,10 +497,11 @@
       2026
      ],
      "snow_days": 107.1,
-     "max_cm": 100.35
+     "max_cm": 100.35,
+     "ghcn_id": "USS0013C31S"
     },
     {
-     "id": "USS0013C33S",
+     "id": "410:MT:SNTL",
      "elev_m": 1706.9,
      "years": [
       2015,
@@ -680,10 +516,11 @@
       2026
      ],
      "snow_days": 18.3,
-     "max_cm": 58.4
+     "max_cm": 58.4,
+     "ghcn_id": "USS0013C33S"
     },
     {
-     "id": "USS0013C36S",
+     "id": "930:MT:SNTL",
      "elev_m": 2194.6,
      "years": [
       2016,
@@ -698,10 +535,11 @@
       2026
      ],
      "snow_days": 128.2,
-     "max_cm": 111.75
+     "max_cm": 111.75,
+     "ghcn_id": "USS0013C36S"
     },
     {
-     "id": "USS0013C38S",
+     "id": "604:MT:SNTL",
      "elev_m": 1426.5,
      "years": [
       2017,
@@ -716,10 +554,11 @@
       2026
      ],
      "snow_days": 29.2,
-     "max_cm": 66.05
+     "max_cm": 66.05,
+     "ghcn_id": "USS0013C38S"
     },
     {
-     "id": "USS0013C39S",
+     "id": "433:MT:SNTL",
      "elev_m": 1761.7,
      "years": [
       2015,
@@ -734,10 +573,11 @@
       2026
      ],
      "snow_days": 92.6,
-     "max_cm": 90.15
+     "max_cm": 90.15,
+     "ghcn_id": "USS0013C39S"
     },
     {
-     "id": "USS0013C43S",
+     "id": "850:MT:SNTL",
      "elev_m": 2377.4,
      "years": [
       2016,
@@ -752,10 +592,11 @@
       2026
      ],
      "snow_days": 205.8,
-     "max_cm": 208.3
+     "max_cm": 208.3,
+     "ghcn_id": "USS0013C43S"
     },
     {
-     "id": "USS0013C44S",
+     "id": "313:MT:SNTL",
      "elev_m": 2514.6,
      "years": [
       2017,
@@ -770,10 +611,11 @@
       2026
      ],
      "snow_days": 174.6,
-     "max_cm": 139.7
+     "max_cm": 139.7,
+     "ghcn_id": "USS0013C44S"
     },
     {
-     "id": "USS0013D22S",
+     "id": "727:MT:SNTL",
      "elev_m": 2420.1,
      "years": [
       2017,
@@ -788,10 +630,11 @@
       2026
      ],
      "snow_days": 189,
-     "max_cm": 201.89999999999998
+     "max_cm": 201.89999999999998,
+     "ghcn_id": "USS0013D22S"
     },
     {
-     "id": "USS0013D26S",
+     "id": "381:MT:SNTL",
      "elev_m": 1959.9,
      "years": [
       2015,
@@ -806,46 +649,11 @@
       2025
      ],
      "snow_days": 71,
-     "max_cm": 81.3
+     "max_cm": 81.3,
+     "ghcn_id": "USS0013D26S"
     },
     {
-     "id": "USS0014A14S",
-     "elev_m": 1534.7,
-     "years": [
-      2016,
-      2017,
-      2018,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 104.4,
-     "max_cm": 99.05
-    },
-    {
-     "id": "USS0014B04S",
-     "elev_m": 1722.1,
-     "years": [
-      2016,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 94.2,
-     "max_cm": 88.9
-    },
-    {
-     "id": "USS0014B05S",
+     "id": "783:MT:SNTL",
      "elev_m": 1874.5,
      "years": [
       2017,
@@ -860,10 +668,11 @@
       2026
      ],
      "snow_days": 139.2,
-     "max_cm": 141.0
+     "max_cm": 141.0,
+     "ghcn_id": "USS0014B05S"
     },
     {
-     "id": "USS0014C04S",
+     "id": "735:ID:SNTL",
      "elev_m": 1880.6,
      "years": [
       2011,
@@ -878,10 +687,11 @@
       2026
      ],
      "snow_days": 180.7,
-     "max_cm": 214.60000000000002
+     "max_cm": 214.60000000000002,
+     "ghcn_id": "USS0014C04S"
     },
     {
-     "id": "USS0014C05S",
+     "id": "588:ID:SNTL",
      "elev_m": 1597.2,
      "years": [
       2015,
@@ -896,10 +706,11 @@
       2026
      ],
      "snow_days": 152.7,
-     "max_cm": 218.4
+     "max_cm": 218.4,
+     "ghcn_id": "USS0014C05S"
     },
     {
-     "id": "USS0014C12S",
+     "id": "836:MT:SNTL",
      "elev_m": 1950.7,
      "years": [
       2017,
@@ -914,10 +725,11 @@
       2026
      ],
      "snow_days": 191.7,
-     "max_cm": 284.5
+     "max_cm": 284.5,
+     "ghcn_id": "USS0014C12S"
     },
     {
-     "id": "USS0014C13S",
+     "id": "835:MT:SNTL",
      "elev_m": 1706.9,
      "years": [
       2017,
@@ -932,10 +744,11 @@
       2026
      ],
      "snow_days": 127.7,
-     "max_cm": 172.7
+     "max_cm": 172.7,
+     "ghcn_id": "USS0014C13S"
     },
     {
-     "id": "USS0014D02S",
+     "id": "662:MT:SNTL",
      "elev_m": 1722.1,
      "years": [
       2013,
@@ -950,118 +763,11 @@
       2026
      ],
      "snow_days": 127.2,
-     "max_cm": 125.75
+     "max_cm": 125.75,
+     "ghcn_id": "USS0014D02S"
     },
     {
-     "id": "USS0015A08S",
-     "elev_m": 1706.9,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 145,
-     "max_cm": 149.85000000000002
-    },
-    {
-     "id": "USS0015A12S",
-     "elev_m": 1554.5,
-     "years": [
-      2015,
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2026
-     ],
-     "snow_days": 170.8,
-     "max_cm": 234.95
-    },
-    {
-     "id": "USS0015B02S",
-     "elev_m": 1566.7,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 151.5,
-     "max_cm": 199.39999999999998
-    },
-    {
-     "id": "USS0015B09S",
-     "elev_m": 1688.6,
-     "years": [
-      2015,
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2025
-     ],
-     "snow_days": 148.9,
-     "max_cm": 157.45
-    },
-    {
-     "id": "USS0015B14S",
-     "elev_m": 1862.3,
-     "years": [
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 208.5,
-     "max_cm": 365.8
-    },
-    {
-     "id": "USS0015B21S",
-     "elev_m": 1295.4,
-     "years": [
-      2015,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ],
-     "snow_days": 107.9,
-     "max_cm": 127.0
-    },
-    {
-     "id": "USS0015C10S",
+     "id": "530:MT:SNTL",
      "elev_m": 1844.0,
      "years": [
       2017,
@@ -1076,10 +782,11 @@
       2026
      ],
      "snow_days": 208.2,
-     "max_cm": 302.25
+     "max_cm": 302.25,
+     "ghcn_id": "USS0015C10S"
     },
     {
-     "id": "USS0015C16S",
+     "id": "411:ID:SNTL",
      "elev_m": 1914.1,
      "years": [
       2015,
@@ -1094,10 +801,806 @@
       2026
      ],
      "snow_days": 204.7,
-     "max_cm": 317.5
+     "max_cm": 317.5,
+     "ghcn_id": "USS0015C16S"
+    }
+   ],
+   "n": 23,
+   "slope": 0.10391200691114834,
+   "intercept": -59.67995495723051,
+   "r2": 0.2973404665784769,
+   "floor_m": null,
+   "se_m": null,
+   "observed_m": null,
+   "basis": "station"
+  },
+  "Shiribeshi": {
+   "stations": [
+    {
+     "id": "14071",
+     "elev_m": 4,
+     "snow_days": 81.6,
+     "years": "1991-2020",
+     "max_cm": 123,
+     "mesh_code": "65410374",
+     "mesh_max_cm": 115
     },
     {
-     "id": "USS0016A04S",
+     "id": "14101",
+     "elev_m": 8,
+     "snow_days": 89.4,
+     "years": "1991-2020",
+     "max_cm": 131,
+     "mesh_code": "64416561",
+     "mesh_max_cm": 116
+    },
+    {
+     "id": "14121",
+     "elev_m": 6,
+     "snow_days": 79.4,
+     "years": "1991-2020",
+     "max_cm": 115,
+     "mesh_code": "64416239",
+     "mesh_max_cm": 108
+    },
+    {
+     "id": "14163",
+     "elev_m": 17,
+     "snow_days": 65.7,
+     "years": "1991-2020",
+     "max_cm": 97,
+     "mesh_code": "64414276",
+     "mesh_max_cm": 96
+    },
+    {
+     "id": "14191",
+     "elev_m": 231,
+     "snow_days": 94.9,
+     "years": "1991-2020",
+     "max_cm": 127,
+     "mesh_code": "64413157",
+     "mesh_max_cm": 119
+    },
+    {
+     "id": "14206",
+     "elev_m": 27,
+     "snow_days": 45.8,
+     "years": "1991-2020",
+     "max_cm": 84,
+     "mesh_code": "64413415",
+     "mesh_max_cm": 81
+    },
+    {
+     "id": "14296",
+     "elev_m": 22,
+     "snow_days": 7.4,
+     "years": "2006-2020",
+     "max_cm": 52,
+     "mesh_code": "64411535",
+     "mesh_max_cm": 65
+    },
+    {
+     "id": "15321",
+     "elev_m": 16,
+     "snow_days": 84.2,
+     "years": "1991-2020",
+     "max_cm": 116,
+     "mesh_code": "65410636",
+     "mesh_max_cm": 109
+    },
+    {
+     "id": "15356",
+     "elev_m": 42,
+     "snow_days": 81.9,
+     "years": "1991-2020",
+     "max_cm": 120,
+     "mesh_code": "64416652",
+     "mesh_max_cm": 118
+    },
+    {
+     "id": "15442",
+     "elev_m": 292,
+     "snow_days": 97.5,
+     "years": "1991-2020",
+     "max_cm": 139,
+     "mesh_code": "64414746",
+     "mesh_max_cm": 132
+    },
+    {
+     "id": "16076",
+     "elev_m": 25,
+     "snow_days": 87.8,
+     "years": "1991-2020",
+     "max_cm": 129,
+     "mesh_code": "64406610",
+     "mesh_max_cm": 129
+    },
+    {
+     "id": "16091",
+     "elev_m": 25,
+     "snow_days": 83.3,
+     "years": "1991-2020",
+     "max_cm": 118,
+     "mesh_code": "64416011",
+     "mesh_max_cm": 117
+    },
+    {
+     "id": "16126",
+     "elev_m": 145,
+     "snow_days": 108.5,
+     "years": "1991-2020",
+     "max_cm": 166,
+     "mesh_code": "64405605",
+     "mesh_max_cm": 159
+    },
+    {
+     "id": "16156",
+     "elev_m": 11,
+     "snow_days": 71.9,
+     "years": "1991-2020",
+     "max_cm": 106,
+     "mesh_code": "64403478",
+     "mesh_max_cm": 124
+    },
+    {
+     "id": "16206",
+     "elev_m": 38,
+     "snow_days": 85.7,
+     "years": "1991-2020",
+     "max_cm": 129,
+     "mesh_code": "64401473",
+     "mesh_max_cm": 131
+    },
+    {
+     "id": "16217",
+     "elev_m": 176,
+     "snow_days": 117.7,
+     "years": "1991-2020",
+     "max_cm": 183,
+     "mesh_code": "64402680",
+     "mesh_max_cm": 184
+    },
+    {
+     "id": "16252",
+     "elev_m": 33,
+     "snow_days": 32.4,
+     "years": "1991-2020",
+     "max_cm": 73,
+     "mesh_code": "64401157",
+     "mesh_max_cm": 67
+    },
+    {
+     "id": "16286",
+     "elev_m": 263,
+     "snow_days": 112.3,
+     "years": "1991-2020",
+     "max_cm": 145,
+     "mesh_code": "64401755",
+     "mesh_max_cm": 142
+    },
+    {
+     "id": "16321",
+     "elev_m": 28,
+     "snow_days": 82.0,
+     "years": "1991-2020",
+     "max_cm": 135,
+     "mesh_code": "63407294",
+     "mesh_max_cm": 128
+    },
+    {
+     "id": "21031",
+     "elev_m": 33,
+     "snow_days": 28.8,
+     "years": "1991-2020",
+     "max_cm": 69,
+     "mesh_code": "64411676",
+     "mesh_max_cm": 67
+    },
+    {
+     "id": "21161",
+     "elev_m": 393,
+     "snow_days": 101.8,
+     "years": "1991-2020",
+     "max_cm": 127,
+     "mesh_code": "64410006",
+     "mesh_max_cm": 123
+    },
+    {
+     "id": "21187",
+     "elev_m": 6,
+     "snow_days": 0.2,
+     "years": "1991-2020",
+     "max_cm": 31,
+     "mesh_code": "63417443",
+     "mesh_max_cm": 24
+    },
+    {
+     "id": "21226",
+     "elev_m": 4,
+     "snow_days": 38.5,
+     "years": "1991-2020",
+     "max_cm": 77,
+     "mesh_code": "63407501",
+     "mesh_max_cm": 79
+    },
+    {
+     "id": "21261",
+     "elev_m": 6,
+     "snow_days": 0.1,
+     "years": "1991-2020",
+     "max_cm": 28,
+     "mesh_code": "63416258",
+     "mesh_max_cm": 29
+    },
+    {
+     "id": "21312",
+     "elev_m": 192,
+     "snow_days": 43.8,
+     "years": "1991-2020",
+     "max_cm": 84,
+     "mesh_code": "63415059",
+     "mesh_max_cm": 83
+    },
+    {
+     "id": "21323",
+     "elev_m": 40,
+     "snow_days": 0.0,
+     "years": "1991-2020",
+     "max_cm": 26,
+     "mesh_code": "63403778",
+     "mesh_max_cm": 20
+    },
+    {
+     "id": "23031",
+     "elev_m": 6,
+     "snow_days": 32.9,
+     "years": "1991-2020",
+     "max_cm": 75,
+     "mesh_code": "63406229",
+     "mesh_max_cm": 73
+    },
+    {
+     "id": "23086",
+     "elev_m": 8,
+     "snow_days": 40.4,
+     "years": "1991-2020",
+     "max_cm": 80,
+     "mesh_code": "63403201",
+     "mesh_max_cm": 80
+    },
+    {
+     "id": "23166",
+     "elev_m": 126,
+     "snow_days": 28.3,
+     "years": "2002-2020",
+     "max_cm": null,
+     "mesh_code": "63400487",
+     "mesh_max_cm": 68
+    },
+    {
+     "id": "23191",
+     "elev_m": 162,
+     "snow_days": 25.4,
+     "years": "1991-2020",
+     "max_cm": 69,
+     "mesh_code": "62407577",
+     "mesh_max_cm": 63
+    },
+    {
+     "id": "24051",
+     "elev_m": 20,
+     "snow_days": 60.7,
+     "years": "1991-2020",
+     "max_cm": 95,
+     "mesh_code": "63405010",
+     "mesh_max_cm": 99
+    },
+    {
+     "id": "24141",
+     "elev_m": 6,
+     "snow_days": 7.7,
+     "years": "1991-2020",
+     "max_cm": 49,
+     "mesh_code": "63391758",
+     "mesh_max_cm": 53
+    }
+   ],
+   "n": 32,
+   "slope": 0.9048562780665562,
+   "intercept": -27.748728696387204,
+   "r2": 0.9265653654949949,
+   "floor_m": null,
+   "se_m": null,
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
+  },
+  "Montana MT-O07": {
+   "stations": [
+    {
+     "id": "403:MT:SNTL",
+     "elev_m": 2621.3,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 181.8,
+     "max_cm": 156.25,
+     "ghcn_id": "USS0011D08S"
+    },
+    {
+     "id": "603:MT:SNTL",
+     "elev_m": 2407.9,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 178.4,
+     "max_cm": 180.35000000000002,
+     "ghcn_id": "USS0011D11S"
+    },
+    {
+     "id": "590:MT:SNTL",
+     "elev_m": 2706.6,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 180.4,
+     "max_cm": 163.85,
+     "ghcn_id": "USS0011D19S"
+    },
+    {
+     "id": "916:MT:SNTL",
+     "elev_m": 2529.8,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 179.9,
+     "max_cm": 176.55,
+     "ghcn_id": "USS0011D28S"
+    },
+    {
+     "id": "753:MT:SNTL",
+     "elev_m": 2133.6,
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 34.7,
+     "max_cm": 59.7,
+     "ghcn_id": "USS0011E39S"
+    },
+    {
+     "id": "315:MT:SNTL",
+     "elev_m": 2188.5,
+     "years": [
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2018,
+      2019,
+      2023,
+      2026
+     ],
+     "snow_days": 108.1,
+     "max_cm": 95.25,
+     "ghcn_id": "USS0012D09S"
+    }
+   ],
+   "n": 6,
+   "slope": 0.22686453544086888,
+   "intercept": -407.68863060846047,
+   "r2": 0.7519378281170735,
+   "floor_m": 2296.204190834066,
+   "se_m": 72.19633356101413,
+   "observed_m": null,
+   "basis": "station"
+  },
+  "Montana MT-O08": {
+   "stations": [
+    {
+     "id": "700:MT:SNTL",
+     "elev_m": 1981.2,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 44,
+     "max_cm": 63.5,
+     "ghcn_id": "USS0010C03S"
+    },
+    {
+     "id": "725:MT:SNTL",
+     "elev_m": 2468.9,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 113.9,
+     "max_cm": 127.0,
+     "ghcn_id": "USS0010C08S"
+    },
+    {
+     "id": "929:MT:SNTL",
+     "elev_m": 1996.4,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 103.8,
+     "max_cm": 139.7,
+     "ghcn_id": "USS0010D10S"
+    },
+    {
+     "id": "578:MT:SNTL",
+     "elev_m": 2090.9,
+     "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "snow_days": 113.7,
+     "max_cm": 109.19999999999999,
+     "ghcn_id": "USS0010D13S"
+    },
+    {
+     "id": "754:MT:SNTL",
+     "elev_m": 2468.9,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 208.1,
+     "max_cm": 212.10000000000002,
+     "ghcn_id": "USS0010D16S"
+    },
+    {
+     "id": "365:MT:SNTL",
+     "elev_m": 2231.1,
+     "years": [
+      2013,
+      2014,
+      2015,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2026
+     ],
+     "snow_days": 176.5,
+     "max_cm": 177.8,
+     "ghcn_id": "USS0010D35S"
+    }
+   ],
+   "n": 6,
+   "slope": 0.17914054790082815,
+   "intercept": -268.5591814637371,
+   "r2": 0.47094137935025115,
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "observed_m": null,
+   "basis": "station"
+  },
+  "Montana MT-O10": {
+   "stations": [
+    {
+     "id": "469:MT:SNTL",
+     "elev_m": 1325.9,
+     "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2020,
+      2021,
+      2022,
+      2023,
+      2025,
+      2026
+     ],
+     "snow_days": 114.4,
+     "max_cm": 123.2,
+     "ghcn_id": "USS0013A24S"
+    },
+    {
+     "id": "664:MT:SNTL",
+     "elev_m": 1841.0,
+     "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2023,
+      2024,
+      2025
+     ],
+     "snow_days": 212.8,
+     "max_cm": 298.45,
+     "ghcn_id": "USS0013A25S"
+    },
+    {
+     "id": "510:MT:SNTL",
+     "elev_m": 1534.7,
+     "years": [
+      2016,
+      2017,
+      2018,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 104.4,
+     "max_cm": 99.05,
+     "ghcn_id": "USS0014A14S"
+    },
+    {
+     "id": "1144:MT:SNTL",
+     "elev_m": 1722.1,
+     "years": [
+      2016,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 94.2,
+     "max_cm": 88.9,
+     "ghcn_id": "USS0014B04S"
+    },
+    {
+     "id": "783:MT:SNTL",
+     "elev_m": 1874.5,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 139.2,
+     "max_cm": 141.0,
+     "ghcn_id": "USS0014B05S"
+    },
+    {
+     "id": "311:MT:SNTL",
+     "elev_m": 1706.9,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 145,
+     "max_cm": 149.85000000000002,
+     "ghcn_id": "USS0015A08S"
+    },
+    {
+     "id": "932:MT:SNTL",
+     "elev_m": 1554.5,
+     "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2026
+     ],
+     "snow_days": 170.8,
+     "max_cm": 234.95,
+     "ghcn_id": "USS0015A12S"
+    },
+    {
+     "id": "594:ID:SNTL",
+     "elev_m": 1566.7,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 151.5,
+     "max_cm": 199.39999999999998,
+     "ghcn_id": "USS0015B02S"
+    },
+    {
+     "id": "803:ID:SNTL",
+     "elev_m": 1688.6,
+     "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2025
+     ],
+     "snow_days": 148.9,
+     "max_cm": 157.45,
+     "ghcn_id": "USS0015B09S"
+    },
+    {
+     "id": "600:ID:SNTL",
+     "elev_m": 1862.3,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 208.5,
+     "max_cm": 365.8,
+     "ghcn_id": "USS0015B14S"
+    },
+    {
+     "id": "535:ID:SNTL",
+     "elev_m": 1295.4,
+     "years": [
+      2015,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 107.9,
+     "max_cm": 127.0,
+     "ghcn_id": "USS0015B21S"
+    },
+    {
+     "id": "530:MT:SNTL",
+     "elev_m": 1844.0,
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "snow_days": 208.2,
+     "max_cm": 302.25,
+     "ghcn_id": "USS0015C10S"
+    },
+    {
+     "id": "645:ID:SNTL",
      "elev_m": 1585.0,
      "years": [
       2016,
@@ -1112,10 +1615,11 @@
       2026
      ],
      "snow_days": 171.9,
-     "max_cm": 229.85
+     "max_cm": 229.85,
+     "ghcn_id": "USS0016A04S"
     },
     {
-     "id": "USS0016A08S",
+     "id": "323:ID:SNTL",
      "elev_m": 1645.9,
      "years": [
       2016,
@@ -1130,10 +1634,11 @@
       2026
      ],
      "snow_days": 201.5,
-     "max_cm": 308.6
+     "max_cm": 308.6,
+     "ghcn_id": "USS0016A08S"
     },
     {
-     "id": "USS0016B14S",
+     "id": "623:ID:SNTL",
      "elev_m": 1374.6,
      "years": [
       2015,
@@ -1148,251 +1653,18 @@
       2026
      ],
      "snow_days": 123.2,
-     "max_cm": 166.35
+     "max_cm": 166.35,
+     "ghcn_id": "USS0016B14S"
     }
    ],
-   "n": 48,
-   "slope": 0.04840276432798153,
-   "intercept": 48.957335211168626,
-   "r2": 0.11554192154984934,
+   "n": 15,
+   "slope": 0.12766070527633133,
+   "intercept": -54.35616735527279,
+   "r2": 0.359584370527556,
    "floor_m": null,
    "se_m": null,
-   "observed_m": null
-  },
-  "Shiribeshi": {
-   "stations": [
-    {
-     "id": "14071",
-     "elev_m": 4,
-     "snow_days": 81.6,
-     "years": "1991-2020",
-     "max_cm": 123
-    },
-    {
-     "id": "14101",
-     "elev_m": 8,
-     "snow_days": 89.4,
-     "years": "1991-2020",
-     "max_cm": 131
-    },
-    {
-     "id": "14121",
-     "elev_m": 6,
-     "snow_days": 79.4,
-     "years": "1991-2020",
-     "max_cm": 115
-    },
-    {
-     "id": "14163",
-     "elev_m": 17,
-     "snow_days": 65.7,
-     "years": "1991-2020",
-     "max_cm": 97
-    },
-    {
-     "id": "14191",
-     "elev_m": 231,
-     "snow_days": 94.9,
-     "years": "1991-2020",
-     "max_cm": 127
-    },
-    {
-     "id": "14206",
-     "elev_m": 27,
-     "snow_days": 45.8,
-     "years": "1991-2020",
-     "max_cm": 84
-    },
-    {
-     "id": "14296",
-     "elev_m": 22,
-     "snow_days": 7.4,
-     "years": "2006-2020",
-     "max_cm": 52
-    },
-    {
-     "id": "15321",
-     "elev_m": 16,
-     "snow_days": 84.2,
-     "years": "1991-2020",
-     "max_cm": 116
-    },
-    {
-     "id": "15356",
-     "elev_m": 42,
-     "snow_days": 81.9,
-     "years": "1991-2020",
-     "max_cm": 120
-    },
-    {
-     "id": "15442",
-     "elev_m": 292,
-     "snow_days": 97.5,
-     "years": "1991-2020",
-     "max_cm": 139
-    },
-    {
-     "id": "16076",
-     "elev_m": 25,
-     "snow_days": 87.8,
-     "years": "1991-2020",
-     "max_cm": 129
-    },
-    {
-     "id": "16091",
-     "elev_m": 25,
-     "snow_days": 83.3,
-     "years": "1991-2020",
-     "max_cm": 118
-    },
-    {
-     "id": "16126",
-     "elev_m": 145,
-     "snow_days": 108.5,
-     "years": "1991-2020",
-     "max_cm": 166
-    },
-    {
-     "id": "16156",
-     "elev_m": 11,
-     "snow_days": 71.9,
-     "years": "1991-2020",
-     "max_cm": 106
-    },
-    {
-     "id": "16206",
-     "elev_m": 38,
-     "snow_days": 85.7,
-     "years": "1991-2020",
-     "max_cm": 129
-    },
-    {
-     "id": "16217",
-     "elev_m": 176,
-     "snow_days": 117.7,
-     "years": "1991-2020",
-     "max_cm": 183
-    },
-    {
-     "id": "16252",
-     "elev_m": 33,
-     "snow_days": 32.4,
-     "years": "1991-2020",
-     "max_cm": 73
-    },
-    {
-     "id": "16286",
-     "elev_m": 263,
-     "snow_days": 112.3,
-     "years": "1991-2020",
-     "max_cm": 145
-    },
-    {
-     "id": "16321",
-     "elev_m": 28,
-     "snow_days": 82.0,
-     "years": "1991-2020",
-     "max_cm": 135
-    },
-    {
-     "id": "21031",
-     "elev_m": 33,
-     "snow_days": 28.8,
-     "years": "1991-2020",
-     "max_cm": 69
-    },
-    {
-     "id": "21161",
-     "elev_m": 393,
-     "snow_days": 101.8,
-     "years": "1991-2020",
-     "max_cm": 127
-    },
-    {
-     "id": "21187",
-     "elev_m": 6,
-     "snow_days": 0.2,
-     "years": "1991-2020",
-     "max_cm": 31
-    },
-    {
-     "id": "21226",
-     "elev_m": 4,
-     "snow_days": 38.5,
-     "years": "1991-2020",
-     "max_cm": 77
-    },
-    {
-     "id": "21261",
-     "elev_m": 6,
-     "snow_days": 0.1,
-     "years": "1991-2020",
-     "max_cm": 28
-    },
-    {
-     "id": "21312",
-     "elev_m": 192,
-     "snow_days": 43.8,
-     "years": "1991-2020",
-     "max_cm": 84
-    },
-    {
-     "id": "21323",
-     "elev_m": 40,
-     "snow_days": 0.0,
-     "years": "1991-2020",
-     "max_cm": 26
-    },
-    {
-     "id": "23031",
-     "elev_m": 6,
-     "snow_days": 32.9,
-     "years": "1991-2020",
-     "max_cm": 75
-    },
-    {
-     "id": "23086",
-     "elev_m": 8,
-     "snow_days": 40.4,
-     "years": "1991-2020",
-     "max_cm": 80
-    },
-    {
-     "id": "23166",
-     "elev_m": 126,
-     "snow_days": 28.3,
-     "years": "2002-2020",
-     "max_cm": null
-    },
-    {
-     "id": "23191",
-     "elev_m": 162,
-     "snow_days": 25.4,
-     "years": "1991-2020",
-     "max_cm": 69
-    },
-    {
-     "id": "24051",
-     "elev_m": 20,
-     "snow_days": 60.7,
-     "years": "1991-2020",
-     "max_cm": 95
-    },
-    {
-     "id": "24141",
-     "elev_m": 6,
-     "snow_days": 7.7,
-     "years": "1991-2020",
-     "max_cm": 49
-    }
-   ],
-   "n": 32,
-   "slope": 0.15890837540195746,
-   "intercept": 47.96474709080877,
-   "r2": 0.20180447347183583,
-   "floor_m": null,
-   "se_m": null,
-   "observed_m": null
+   "observed_m": null,
+   "basis": "station"
   },
   "North44": {
    "stations": [
@@ -1401,261 +1673,337 @@
      "elev_m": 12,
      "snow_days": 50.6,
      "years": "1991-2020",
-     "max_cm": null
+     "max_cm": null,
+     "mesh_code": "68420103",
+     "mesh_max_cm": 80
     },
     {
      "id": "11121",
      "elev_m": 29,
      "snow_days": 91.5,
      "years": "1991-2020",
-     "max_cm": 111
+     "max_cm": 111,
+     "mesh_code": "67416698",
+     "mesh_max_cm": 116
     },
     {
      "id": "11176",
      "elev_m": 15,
      "snow_days": 66.8,
      "years": "1991-2020",
-     "max_cm": 91
+     "max_cm": 91,
+     "mesh_code": "67415622",
+     "mesh_max_cm": 101
     },
     {
      "id": "11276",
      "elev_m": 23,
      "snow_days": 109.4,
      "years": "1991-2020",
-     "max_cm": 145
+     "max_cm": 145,
+     "mesh_code": "67423252",
+     "mesh_max_cm": 135
     },
     {
      "id": "11291",
      "elev_m": 7,
      "snow_days": 83.9,
      "years": "1991-2020",
-     "max_cm": 104
+     "max_cm": 104,
+     "mesh_code": "67423426",
+     "mesh_max_cm": 103
     },
     {
      "id": "11316",
      "elev_m": 14,
      "snow_days": 117.7,
      "years": "1991-2020",
-     "max_cm": 156
+     "max_cm": 156,
+     "mesh_code": "67422318",
+     "mesh_max_cm": 143
     },
     {
      "id": "12041",
      "elev_m": 44,
      "snow_days": 133.4,
      "years": "1991-2020",
-     "max_cm": null
+     "max_cm": null,
+     "mesh_code": "67420271",
+     "mesh_max_cm": 184
     },
     {
      "id": "12141",
      "elev_m": 75,
      "snow_days": 118.1,
      "years": "1991-2020",
-     "max_cm": 137
+     "max_cm": 137,
+     "mesh_code": "66425277",
+     "mesh_max_cm": 130
     },
     {
      "id": "12181",
      "elev_m": 93,
      "snow_days": 97.3,
      "years": "1991-2020",
-     "max_cm": 109
+     "max_cm": 109,
+     "mesh_code": "66424346",
+     "mesh_max_cm": 105
     },
     {
      "id": "12231",
      "elev_m": 142,
      "snow_days": 103.4,
      "years": "1991-2020",
-     "max_cm": null
+     "max_cm": null,
+     "mesh_code": "66423550",
+     "mesh_max_cm": 118
     },
     {
      "id": "12301",
      "elev_m": 134,
      "snow_days": 87.4,
      "years": "1991-2020",
-     "max_cm": 105
+     "max_cm": 105,
+     "mesh_code": "66420332",
+     "mesh_max_cm": 102
     },
     {
      "id": "12411",
      "elev_m": 327,
      "snow_days": 87.2,
      "years": "1991-2020",
-     "max_cm": 95
+     "max_cm": 95,
+     "mesh_code": "65426610",
+     "mesh_max_cm": 89
     },
     {
      "id": "12442",
      "elev_m": 120,
      "snow_days": 69.9,
      "years": "1991-2020",
-     "max_cm": 89
+     "max_cm": 89,
+     "mesh_code": "65425209",
+     "mesh_max_cm": 89
     },
     {
      "id": "12471",
      "elev_m": 548,
      "snow_days": 119.8,
      "years": "1991-2020",
-     "max_cm": 131
+     "max_cm": 131,
+     "mesh_code": "65425704",
+     "mesh_max_cm": 121
     },
     {
      "id": "12501",
      "elev_m": 211,
      "snow_days": 21.6,
      "years": "2006-2020",
-     "max_cm": 62
+     "max_cm": 62,
+     "mesh_code": "65424305",
+     "mesh_max_cm": 76
     },
     {
      "id": "12551",
      "elev_m": 256,
      "snow_days": 62.6,
      "years": "1991-2020",
-     "max_cm": 81
+     "max_cm": 81,
+     "mesh_code": "65423309",
+     "mesh_max_cm": 77
     },
     {
      "id": "13121",
      "elev_m": 22,
      "snow_days": 50.2,
      "years": "1991-2020",
-     "max_cm": 81
+     "max_cm": 81,
+     "mesh_code": "66416621",
+     "mesh_max_cm": 83
     },
     {
      "id": "13181",
      "elev_m": 8,
      "snow_days": 73.6,
      "years": "1991-2020",
-     "max_cm": 99
+     "max_cm": 99,
+     "mesh_code": "66414536",
+     "mesh_max_cm": 100
     },
     {
      "id": "13206",
      "elev_m": 12,
      "snow_days": 95.2,
      "years": "1991-2020",
-     "max_cm": 125
+     "max_cm": 125,
+     "mesh_code": "66413517",
+     "mesh_max_cm": 126
     },
     {
      "id": "13277",
      "elev_m": 24,
      "snow_days": 50.0,
      "years": "1991-2020",
-     "max_cm": 90
+     "max_cm": 90,
+     "mesh_code": "65417530",
+     "mesh_max_cm": 80
     },
     {
      "id": "14071",
      "elev_m": 4,
      "snow_days": 81.6,
      "years": "1991-2020",
-     "max_cm": 123
+     "max_cm": 123,
+     "mesh_code": "65410374",
+     "mesh_max_cm": 115
     },
     {
      "id": "15041",
      "elev_m": 256,
      "snow_days": 152.0,
      "years": "1991-2020",
-     "max_cm": 235
+     "max_cm": 235,
+     "mesh_code": "66423132",
+     "mesh_max_cm": 227
     },
     {
      "id": "15076",
      "elev_m": 160,
      "snow_days": 137.6,
      "years": "1991-2020",
-     "max_cm": 195
+     "max_cm": 195,
+     "mesh_code": "66420112",
+     "mesh_max_cm": 190
     },
     {
      "id": "15161",
      "elev_m": 54,
      "snow_days": 86.3,
      "years": "1991-2020",
-     "max_cm": 111
+     "max_cm": 111,
+     "mesh_code": "65424065",
+     "mesh_max_cm": 109
     },
     {
      "id": "15241",
      "elev_m": 51,
      "snow_days": 93.0,
      "years": "1991-2020",
-     "max_cm": 114
+     "max_cm": 114,
+     "mesh_code": "65412785",
+     "mesh_max_cm": 108
     },
     {
      "id": "15251",
      "elev_m": 92,
      "snow_days": 53.6,
      "years": "1991-2020",
-     "max_cm": 81
+     "max_cm": 81,
+     "mesh_code": "65422125",
+     "mesh_max_cm": 78
     },
     {
      "id": "15321",
      "elev_m": 16,
      "snow_days": 84.2,
      "years": "1991-2020",
-     "max_cm": 116
+     "max_cm": 116,
+     "mesh_code": "65410636",
+     "mesh_max_cm": 109
     },
     {
      "id": "17036",
      "elev_m": 14,
      "snow_days": 31.9,
      "years": "1991-2020",
-     "max_cm": 73
+     "max_cm": 73,
+     "mesh_code": "66426797",
+     "mesh_max_cm": 62
     },
     {
      "id": "17091",
      "elev_m": 122,
      "snow_days": 78.4,
      "years": "1991-2020",
-     "max_cm": 105
+     "max_cm": 105,
+     "mesh_code": "66423794",
+     "mesh_max_cm": 88
     },
     {
      "id": "17112",
      "elev_m": 16,
      "snow_days": 16.3,
      "years": "1991-2020",
-     "max_cm": 63
+     "max_cm": 63,
+     "mesh_code": "66434218",
+     "mesh_max_cm": 54
     },
     {
      "id": "17116",
      "elev_m": 18,
      "snow_days": 46.4,
      "years": "2008-2020",
-     "max_cm": null
+     "max_cm": null,
+     "mesh_code": "66433362",
+     "mesh_max_cm": 57
     },
     {
      "id": "17196",
      "elev_m": 164,
      "snow_days": 70.5,
      "years": "1991-2020",
-     "max_cm": 108
+     "max_cm": 108,
+     "mesh_code": "66432014",
+     "mesh_max_cm": 89
     },
     {
      "id": "17306",
      "elev_m": 78,
      "snow_days": 46.8,
      "years": "1991-2020",
-     "max_cm": 90
+     "max_cm": 90,
+     "mesh_code": "66430463",
+     "mesh_max_cm": 74
     },
     {
      "id": "17316",
      "elev_m": 52,
      "snow_days": 60.6,
      "years": "1991-2020",
-     "max_cm": 96
+     "max_cm": 96,
+     "mesh_code": "66430620",
+     "mesh_max_cm": 80
     },
     {
      "id": "17482",
      "elev_m": 472,
      "snow_days": 59.7,
      "years": "1993-2020",
-     "max_cm": 89
+     "max_cm": 89,
+     "mesh_code": "65436132",
+     "mesh_max_cm": 70
     },
     {
      "id": "17596",
      "elev_m": 322,
      "snow_days": 39.0,
      "years": "1991-2020",
-     "max_cm": 81
+     "max_cm": 81,
+     "mesh_code": "65434396",
+     "mesh_max_cm": 61
     }
    ],
    "n": 36,
-   "slope": 0.029982110123899813,
-   "intercept": 75.20449124259815,
-   "r2": 0.015343264176324816,
+   "slope": 0.7916112664863295,
+   "intercept": -3.4560670202089625,
+   "r2": 0.837864880278105,
    "floor_m": null,
    "se_m": null,
-   "observed_m": null
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "Iwate": {
    "stations": [
@@ -1801,639 +2149,823 @@
      "elev_m": 31,
      "snow_days": 42.2,
      "years": "1991-2020",
-     "max_cm": 88
+     "max_cm": 88,
+     "mesh_code": "60407336",
+     "mesh_max_cm": 80
     },
     {
      "id": "31646",
      "elev_m": 137,
      "snow_days": 51.4,
      "years": "1991-2020",
-     "max_cm": 94
+     "max_cm": 94,
+     "mesh_code": "60405479",
+     "mesh_max_cm": 86
     },
     {
      "id": "31721",
      "elev_m": 62,
      "snow_days": 3.3,
      "years": "1991-2020",
-     "max_cm": 52
+     "max_cm": 52,
+     "mesh_code": "60414260",
+     "mesh_max_cm": 46
     },
     {
      "id": "32111",
      "elev_m": 5,
      "snow_days": 3.2,
      "years": "1991-2020",
-     "max_cm": 39
+     "max_cm": 39,
+     "mesh_code": "60402032",
+     "mesh_max_cm": 36
     },
     {
      "id": "32126",
      "elev_m": 29,
      "snow_days": 29.0,
      "years": "1991-2020",
-     "max_cm": 75
+     "max_cm": 75,
+     "mesh_code": "60402279",
+     "mesh_max_cm": 72
     },
     {
      "id": "32146",
      "elev_m": 123,
      "snow_days": 24.8,
      "years": "1991-2020",
-     "max_cm": 71
+     "max_cm": 71,
+     "mesh_code": "60402652",
+     "mesh_max_cm": 63
     },
     {
      "id": "32296",
      "elev_m": 9,
      "snow_days": 12.2,
      "years": "1991-2020",
-     "max_cm": 55
+     "max_cm": 55,
+     "mesh_code": "59407029",
+     "mesh_max_cm": 49
     },
     {
      "id": "32311",
      "elev_m": 119,
      "snow_days": 69.9,
      "years": "1991-2020",
-     "max_cm": 123
+     "max_cm": 123,
+     "mesh_code": "59407392",
+     "mesh_max_cm": 114
     },
     {
      "id": "32402",
      "elev_m": 6,
      "snow_days": 2.8,
      "years": "1991-2020",
-     "max_cm": 37
+     "max_cm": 37,
+     "mesh_code": "59404067",
+     "mesh_max_cm": 31
     },
     {
      "id": "32466",
      "elev_m": 60,
      "snow_days": 54.9,
      "years": "1991-2020",
-     "max_cm": 102
+     "max_cm": 102,
+     "mesh_code": "59403424",
+     "mesh_max_cm": 97
     },
     {
      "id": "32496",
      "elev_m": 24,
      "snow_days": 33.9,
      "years": "1991-2020",
-     "max_cm": 81
+     "max_cm": 81,
+     "mesh_code": "59402138",
+     "mesh_max_cm": 70
     },
     {
      "id": "32571",
      "elev_m": 9,
      "snow_days": 1.9,
      "years": "1991-2020",
-     "max_cm": 43
+     "max_cm": 43,
+     "mesh_code": "59400034",
+     "mesh_max_cm": 32
     },
     {
      "id": "32596",
      "elev_m": 59,
      "snow_days": 60.4,
      "years": "1991-2020",
-     "max_cm": 119
+     "max_cm": 119,
+     "mesh_code": "58407484",
+     "mesh_max_cm": 105
     },
     {
      "id": "32626",
      "elev_m": 48,
      "snow_days": 58.5,
      "years": "1991-2020",
-     "max_cm": 109
+     "max_cm": 109,
+     "mesh_code": "58406180",
+     "mesh_max_cm": 98
     },
     {
      "id": "32691",
      "elev_m": 73,
      "snow_days": 50.4,
      "years": "1991-2020",
-     "max_cm": 100
+     "max_cm": 100,
+     "mesh_code": "58406327",
+     "mesh_max_cm": 87
     },
     {
      "id": "32771",
      "elev_m": 334,
      "snow_days": 82.2,
      "years": "1991-2020",
-     "max_cm": 144
+     "max_cm": 144,
+     "mesh_code": "58403452",
+     "mesh_max_cm": 132
     },
     {
      "id": "33071",
      "elev_m": 91,
      "snow_days": 1.3,
      "years": "1991-2020",
-     "max_cm": 41
+     "max_cm": 41,
+     "mesh_code": "60413253",
+     "mesh_max_cm": 34
     },
     {
      "id": "33176",
      "elev_m": 431,
      "snow_days": 53.6,
      "years": "1991-2020",
-     "max_cm": 86
+     "max_cm": 86,
+     "mesh_code": "60410178",
+     "mesh_max_cm": 79
     },
     {
      "id": "33186",
      "elev_m": 418,
      "snow_days": 4.1,
      "years": "1991-2020",
-     "max_cm": 53
+     "max_cm": 53,
+     "mesh_code": "60410346",
+     "mesh_max_cm": 38
     },
     {
      "id": "33226",
      "elev_m": 272,
      "snow_days": 1.2,
      "years": "1991-2020",
-     "max_cm": 45
+     "max_cm": 45,
+     "mesh_code": "59417045",
+     "mesh_max_cm": 40
     },
     {
      "id": "33421",
      "elev_m": 196,
      "snow_days": 17.8,
      "years": "1991-2020",
-     "max_cm": 65
+     "max_cm": 65,
+     "mesh_code": "59404738",
+     "mesh_max_cm": 61
     },
     {
      "id": "33431",
      "elev_m": 155,
      "snow_days": 1.2,
      "years": "1991-2020",
-     "max_cm": 36
+     "max_cm": 36,
+     "mesh_code": "59414133",
+     "mesh_max_cm": 35
     },
     {
      "id": "33441",
      "elev_m": 734,
      "snow_days": 57.3,
      "years": "1991-2020",
-     "max_cm": 91
+     "max_cm": 91,
+     "mesh_code": "59413288",
+     "mesh_max_cm": 77
     },
     {
      "id": "33631",
      "elev_m": 250,
      "snow_days": 104.1,
      "years": "1991-2020",
-     "max_cm": 191
+     "max_cm": 191,
+     "mesh_code": "58407672",
+     "mesh_max_cm": 171
     },
     {
      "id": "34216",
      "elev_m": 28,
      "snow_days": 0.5,
      "years": "1991-2020",
-     "max_cm": 26
+     "max_cm": 26,
+     "mesh_code": "57407712",
+     "mesh_max_cm": 22
     },
     {
      "id": "34311",
      "elev_m": 256,
      "snow_days": 0.4,
      "years": "1991-2020",
-     "max_cm": 36
+     "max_cm": 36,
+     "mesh_code": "57403560",
+     "mesh_max_cm": 29
     },
     {
      "id": "34392",
      "elev_m": 39,
      "snow_days": 0.0,
      "years": "1991-2020",
-     "max_cm": 16
+     "max_cm": 16,
+     "mesh_code": "57403711",
+     "mesh_max_cm": 10
     },
     {
      "id": "34461",
      "elev_m": 87,
      "snow_days": 0.0,
      "years": "1991-2020",
-     "max_cm": 19
+     "max_cm": 19,
+     "mesh_code": "57400418",
+     "mesh_max_cm": 12
     },
     {
      "id": "35052",
      "elev_m": 3,
      "snow_days": 0.2,
      "years": "1991-2020",
-     "max_cm": 32
+     "max_cm": 32,
+     "mesh_code": "58392697",
+     "mesh_max_cm": 23
     },
     {
      "id": "35116",
      "elev_m": 171,
      "snow_days": 75.8,
      "years": "1991-2020",
-     "max_cm": 137
+     "max_cm": 137,
+     "mesh_code": "58402256",
+     "mesh_max_cm": 123
     },
     {
      "id": "35146",
      "elev_m": 17,
      "snow_days": 26.3,
      "years": "1991-2020",
-     "max_cm": 73
+     "max_cm": 73,
+     "mesh_code": "58391767",
+     "mesh_max_cm": 67
     },
     {
      "id": "35162",
      "elev_m": 105,
      "snow_days": 67.2,
      "years": "1991-2020",
-     "max_cm": 128
+     "max_cm": 128,
+     "mesh_code": "58401204",
+     "mesh_max_cm": 114
     },
     {
      "id": "35176",
      "elev_m": 211,
      "snow_days": 70.0,
      "years": "1991-2020",
-     "max_cm": 136
+     "max_cm": 136,
+     "mesh_code": "58401411",
+     "mesh_max_cm": 124
     },
     {
      "id": "35201",
      "elev_m": 38,
      "snow_days": 24.0,
      "years": "1991-2020",
-     "max_cm": 76
+     "max_cm": 76,
+     "mesh_code": "58390607",
+     "mesh_max_cm": 68
     },
     {
      "id": "35216",
      "elev_m": 326,
      "snow_days": 132.0,
      "years": "1991-2020",
-     "max_cm": 321
+     "max_cm": 321,
+     "mesh_code": "57407133",
+     "mesh_max_cm": 293
     },
     {
      "id": "35231",
      "elev_m": 106,
      "snow_days": 73.2,
      "years": "1991-2020",
-     "max_cm": 153
+     "max_cm": 153,
+     "mesh_code": "57407332",
+     "mesh_max_cm": 132
     },
     {
      "id": "35361",
      "elev_m": 442,
      "snow_days": 122.2,
      "years": "1991-2020",
-     "max_cm": 262
+     "max_cm": 262,
+     "mesh_code": "57394769",
+     "mesh_max_cm": 245
     },
     {
      "id": "35376",
      "elev_m": 133,
      "snow_days": 28.0,
      "years": "1991-2020",
-     "max_cm": 77
+     "max_cm": 77,
+     "mesh_code": "57404145",
+     "mesh_max_cm": 70
     },
     {
      "id": "35426",
      "elev_m": 153,
      "snow_days": 6.5,
      "years": "1991-2020",
-     "max_cm": 51
+     "max_cm": 51,
+     "mesh_code": "57403207",
+     "mesh_max_cm": 42
     },
     {
      "id": "35456",
      "elev_m": 210,
      "snow_days": 51.8,
      "years": "1991-2020",
-     "max_cm": 109
+     "max_cm": 109,
+     "mesh_code": "57401021",
+     "mesh_max_cm": 100
     },
     {
      "id": "35486",
      "elev_m": 141,
      "snow_days": 80.4,
      "years": "1991-2020",
-     "max_cm": 172
+     "max_cm": 172,
+     "mesh_code": "57390598",
+     "mesh_max_cm": 166
     },
     {
      "id": "35552",
      "elev_m": 247,
      "snow_days": 44.0,
      "years": "1991-2020",
-     "max_cm": 103
+     "max_cm": 103,
+     "mesh_code": "56406191",
+     "mesh_max_cm": 88
     },
     {
      "id": "36056",
      "elev_m": 194,
      "snow_days": 5.6,
      "years": "1992-2020",
-     "max_cm": 54
+     "max_cm": 54,
+     "mesh_code": "56406374",
+     "mesh_max_cm": 42
     },
     {
      "id": "36127",
      "elev_m": 67,
      "snow_days": 0.1,
      "years": "1991-2020",
-     "max_cm": 26
+     "max_cm": 26,
+     "mesh_code": "56405317",
+     "mesh_max_cm": 18
     },
     {
      "id": "36251",
      "elev_m": 164,
      "snow_days": 42.3,
      "years": "1991-2020",
-     "max_cm": 96
+     "max_cm": 96,
+     "mesh_code": "56393502",
+     "mesh_max_cm": 87
     },
     {
      "id": "36276",
      "elev_m": 519,
      "snow_days": 37.1,
      "years": "1991-2020",
-     "max_cm": 90
+     "max_cm": 90,
+     "mesh_code": "56402068",
+     "mesh_max_cm": 65
     },
     {
      "id": "36361",
      "elev_m": 212,
      "snow_days": 10.0,
      "years": "1991-2020",
-     "max_cm": 59
+     "max_cm": 59,
+     "mesh_code": "56391782",
+     "mesh_max_cm": 48
     },
     {
      "id": "36426",
      "elev_m": 377,
      "snow_days": 108.6,
      "years": "1991-2020",
-     "max_cm": 231
+     "max_cm": 231,
+     "mesh_code": "56390215",
+     "mesh_max_cm": 220
     },
     {
      "id": "36562",
      "elev_m": 646,
      "snow_days": 45.1,
      "years": "1991-2020",
-     "max_cm": 87
+     "max_cm": 87,
+     "mesh_code": "55407035",
+     "mesh_max_cm": 85
     },
     {
      "id": "36667",
      "elev_m": 355,
      "snow_days": 0.3,
      "years": "1991-2020",
-     "max_cm": 25
+     "max_cm": 25,
+     "mesh_code": "55405157",
+     "mesh_max_cm": 14
     },
     {
      "id": "36716",
      "elev_m": 975,
      "snow_days": 111.0,
      "years": "1991-2020",
-     "max_cm": 222
+     "max_cm": 222,
+     "mesh_code": "55394310",
+     "mesh_max_cm": 203
     },
     {
      "id": "42046",
      "elev_m": 700,
      "snow_days": 99.7,
      "years": "1991-2020",
-     "max_cm": 207
+     "max_cm": 207,
+     "mesh_code": "55392034",
+     "mesh_max_cm": 205
     },
     {
      "id": "42091",
      "elev_m": 524,
      "snow_days": 69.6,
      "years": "1991-2020",
-     "max_cm": 155
+     "max_cm": 155,
+     "mesh_code": "55381727",
+     "mesh_max_cm": 111
     },
     {
      "id": "42121",
      "elev_m": 1224,
      "snow_days": 55.9,
      "years": "1991-2020",
-     "max_cm": 99
+     "max_cm": 99,
+     "mesh_code": "54387447",
+     "mesh_max_cm": 88
     },
     {
      "id": "42251",
      "elev_m": 112,
      "snow_days": 0.0,
      "years": "1991-2020",
-     "max_cm": 11
+     "max_cm": 11,
+     "mesh_code": "54394084",
+     "mesh_max_cm": 5
     },
     {
      "id": "43156",
      "elev_m": 232,
      "snow_days": 0.2,
      "years": "1991-2020",
-     "max_cm": 18
+     "max_cm": 18,
+     "mesh_code": "53397085",
+     "mesh_max_cm": 10
     },
     {
      "id": "48031",
      "elev_m": 576,
      "snow_days": 90.4,
      "years": "1991-2020",
-     "max_cm": 205
+     "max_cm": 205,
+     "mesh_code": "55382395",
+     "mesh_max_cm": 201
     },
     {
      "id": "48061",
      "elev_m": 685,
      "snow_days": 56.8,
      "years": "1991-2020",
-     "max_cm": 114
+     "max_cm": 114,
+     "mesh_code": "55381175",
+     "mesh_max_cm": 96
     },
     {
      "id": "48066",
      "elev_m": 311,
      "snow_days": 66.9,
      "years": "1991-2020",
-     "max_cm": 144
+     "max_cm": 144,
+     "mesh_code": "55382350",
+     "mesh_max_cm": 137
     },
     {
      "id": "48097",
      "elev_m": 553,
      "snow_days": 78.4,
      "years": "1991-2020",
-     "max_cm": 160
+     "max_cm": 160,
+     "mesh_code": "55371784",
+     "mesh_max_cm": 153
     },
     {
      "id": "48141",
      "elev_m": 701,
      "snow_days": 47.2,
      "years": "1991-2020",
-     "max_cm": 100
+     "max_cm": 100,
+     "mesh_code": "55370638",
+     "mesh_max_cm": 95
     },
     {
      "id": "48156",
      "elev_m": 418,
      "snow_days": 0.1,
      "years": "1991-2020",
-     "max_cm": 33
+     "max_cm": 33,
+     "mesh_code": "54387195",
+     "mesh_max_cm": 24
     },
     {
      "id": "48191",
      "elev_m": 783,
      "snow_days": 10.1,
      "years": "1991-2020",
-     "max_cm": 59
+     "max_cm": 59,
+     "mesh_code": "54376626",
+     "mesh_max_cm": 52
     },
     {
      "id": "48216",
      "elev_m": 1252,
      "snow_days": 67.6,
      "years": "1991-2020",
-     "max_cm": 104
+     "max_cm": 104,
+     "mesh_code": "54386236",
+     "mesh_max_cm": 98
     },
     {
      "id": "48331",
      "elev_m": 999,
      "snow_days": 1.2,
      "years": "1991-2020",
-     "max_cm": 35
+     "max_cm": 35,
+     "mesh_code": "54384413",
+     "mesh_max_cm": 27
     },
     {
      "id": "48361",
      "elev_m": 610,
      "snow_days": 0.3,
      "years": "1991-2020",
-     "max_cm": 26
+     "max_cm": 26,
+     "mesh_code": "54372797",
+     "mesh_max_cm": 19
     },
     {
      "id": "48491",
      "elev_m": 760,
      "snow_days": 0.3,
      "years": "1991-2020",
-     "max_cm": 21
+     "max_cm": 21,
+     "mesh_code": "54380058",
+     "mesh_max_cm": 17
     },
     {
      "id": "48531",
      "elev_m": 1138,
      "snow_days": 33.4,
      "years": "1991-2020",
-     "max_cm": 75
+     "max_cm": 75,
+     "mesh_code": "53377428",
+     "mesh_max_cm": 72
     },
     {
      "id": "48767",
      "elev_m": 516,
      "snow_days": 0.1,
      "years": "1991-2020",
-     "max_cm": 20
+     "max_cm": 20,
+     "mesh_code": "53372625",
+     "mesh_max_cm": 14
     },
     {
      "id": "49142",
      "elev_m": 273,
      "snow_days": 0.1,
      "years": "1991-2020",
-     "max_cm": 15
+     "max_cm": 15,
+     "mesh_code": "53384404",
+     "mesh_max_cm": 8
     },
     {
      "id": "52041",
      "elev_m": 460,
      "snow_days": 67.9,
      "years": "1991-2020",
-     "max_cm": 139
+     "max_cm": 139,
+     "mesh_code": "54373068",
+     "mesh_max_cm": 132
     },
     {
      "id": "52051",
      "elev_m": 452,
      "snow_days": 40.6,
      "years": "1991-2020",
-     "max_cm": 99
+     "max_cm": 99,
+     "mesh_code": "54373284",
+     "mesh_max_cm": 85
     },
     {
      "id": "52146",
      "elev_m": 560,
      "snow_days": 6.1,
      "years": "1991-2020",
-     "max_cm": 55
+     "max_cm": 55,
+     "mesh_code": "54371280",
+     "mesh_max_cm": 44
     },
     {
      "id": "54191",
      "elev_m": 33,
      "snow_days": 33.6,
      "years": "1991-2020",
-     "max_cm": 86
+     "max_cm": 86,
+     "mesh_code": "57391415",
+     "mesh_max_cm": 75
     },
     {
      "id": "54232",
      "elev_m": 4,
      "snow_days": 0.7,
      "years": "1991-2020",
-     "max_cm": 32
+     "max_cm": 32,
+     "mesh_code": "56396071",
+     "mesh_max_cm": 25
     },
     {
      "id": "54296",
      "elev_m": 3,
      "snow_days": 3.9,
      "years": "1991-2020",
-     "max_cm": 43
+     "max_cm": 43,
+     "mesh_code": "56395056",
+     "mesh_max_cm": 43
     },
     {
      "id": "54421",
      "elev_m": 105,
      "snow_days": 45.8,
      "years": "1991-2020",
-     "max_cm": 109
+     "max_cm": 109,
+     "mesh_code": "56394305",
+     "mesh_max_cm": 96
     },
     {
      "id": "54501",
      "elev_m": 22,
      "snow_days": 27.4,
      "years": "1991-2020",
-     "max_cm": 89
+     "max_cm": 89,
+     "mesh_code": "56381645",
+     "mesh_max_cm": 78
     },
     {
      "id": "54541",
      "elev_m": 2,
      "snow_days": 4.1,
      "years": "1991-2020",
-     "max_cm": 51
+     "max_cm": 51,
+     "mesh_code": "56380424",
+     "mesh_max_cm": 46
     },
     {
      "id": "54566",
      "elev_m": 222,
      "snow_days": 109.4,
      "years": "1991-2020",
-     "max_cm": null
+     "max_cm": null,
+     "mesh_code": "56390013",
+     "mesh_max_cm": 249
     },
     {
      "id": "54616",
      "elev_m": 98,
      "snow_days": 75.1,
      "years": "1991-2020",
-     "max_cm": 207
+     "max_cm": 207,
+     "mesh_code": "55386777",
+     "mesh_max_cm": 187
     },
     {
      "id": "54651",
      "elev_m": 13,
      "snow_days": 32.2,
      "years": "1991-2020",
-     "max_cm": 96
+     "max_cm": 96,
+     "mesh_code": "55385129",
+     "mesh_max_cm": 103
     },
     {
      "id": "54661",
      "elev_m": 127,
      "snow_days": 67.9,
      "years": "1991-2020",
-     "max_cm": 174
+     "max_cm": 174,
+     "mesh_code": "55385326",
+     "mesh_max_cm": 156
     },
     {
      "id": "54676",
      "elev_m": 185,
      "snow_days": 89.0,
      "years": "1991-2020",
-     "max_cm": 217
+     "max_cm": 217,
+     "mesh_code": "55385578",
+     "mesh_max_cm": 204
     },
     {
      "id": "54721",
      "elev_m": 59,
      "snow_days": 28.8,
      "years": "1991-2020",
-     "max_cm": 94
+     "max_cm": 94,
+     "mesh_code": "55385001",
+     "mesh_max_cm": 101
     },
     {
      "id": "54816",
      "elev_m": 349,
      "snow_days": 78.4,
      "years": "1991-2020",
-     "max_cm": 204
+     "max_cm": 204,
+     "mesh_code": "55383127",
+     "mesh_max_cm": 193
     },
     {
      "id": "54836",
      "elev_m": 453,
      "snow_days": 110.4,
      "years": "1991-2020",
-     "max_cm": 271
+     "max_cm": 271,
+     "mesh_code": "55383594",
+     "mesh_max_cm": 262
     },
     {
      "id": "54841",
      "elev_m": 332,
      "snow_days": 81.5,
      "years": "1991-2020",
-     "max_cm": 208
+     "max_cm": 208,
+     "mesh_code": "55383634",
+     "mesh_max_cm": 194
     },
     {
      "id": "55022",
      "elev_m": 42,
      "snow_days": 2.1,
      "years": "1991-2020",
-     "max_cm": 44
+     "max_cm": 44,
+     "mesh_code": "55373425",
+     "mesh_max_cm": 75
     },
     {
      "id": "55267",
      "elev_m": 214,
      "snow_days": 39.9,
      "years": "1991-2020",
-     "max_cm": 117
+     "max_cm": 117,
+     "mesh_code": "54375168",
+     "mesh_max_cm": 108
     }
    ],
    "n": 90,
-   "slope": 0.029828089888474386,
-   "intercept": 31.46443878877283,
-   "r2": 0.059080268472977746,
+   "slope": 0.526089592011444,
+   "intercept": -7.448160807167241,
+   "r2": 0.9076143658959617,
    "floor_m": null,
    "se_m": null,
-   "observed_m": null
+   "observed_m": null,
+   "basis": "mesh",
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "McCall": {
    "stations": [
@@ -2928,7 +3460,7 @@
   "Wallowas": {
    "stations": [
     {
-     "id": "USS0017D02S",
+     "id": "302:OR:SNTL",
      "elev_m": 2255.5,
      "years": [
       2014,
@@ -2943,10 +3475,11 @@
       2026
      ],
      "snow_days": 177.1,
-     "max_cm": 176.5
+     "max_cm": 176.5,
+     "ghcn_id": "USS0017D02S"
     },
     {
-     "id": "USS0017D06S",
+     "id": "647:OR:SNTL",
      "elev_m": 1755.6,
      "years": [
       2015,
@@ -2961,10 +3494,11 @@
       2026
      ],
      "snow_days": 157.8,
-     "max_cm": 193.05
+     "max_cm": 193.05,
+     "ghcn_id": "USS0017D06S"
     },
     {
-     "id": "USS0017D07S",
+     "id": "812:OR:SNTL",
      "elev_m": 1749.6,
      "years": [
       2015,
@@ -2979,10 +3513,11 @@
       2026
      ],
      "snow_days": 119.3,
-     "max_cm": 165.10000000000002
+     "max_cm": 165.10000000000002,
+     "ghcn_id": "USS0017D07S"
     },
     {
-     "id": "USS0017D08S",
+     "id": "736:OR:SNTL",
      "elev_m": 1645.9,
      "years": [
       2015,
@@ -2997,10 +3532,11 @@
       2026
      ],
      "snow_days": 146.9,
-     "max_cm": 204.45
+     "max_cm": 204.45,
+     "ghcn_id": "USS0017D08S"
     },
     {
-     "id": "USS0017D18S",
+     "id": "653:OR:SNTL",
      "elev_m": 2411.0,
      "years": [
       2015,
@@ -3015,7 +3551,8 @@
       2025
      ],
      "snow_days": 132.6,
-     "max_cm": 137.14999999999998
+     "max_cm": 137.14999999999998,
+     "ghcn_id": "USS0017D18S"
     }
    ],
    "n": 5,
@@ -3024,7 +3561,8 @@
    "r2": 0.038643085874757475,
    "floor_m": null,
    "se_m": null,
-   "observed_m": null
+   "observed_m": null,
+   "basis": "station"
   },
   "Ruby": {
    "stations": [
@@ -3246,148 +3784,194 @@
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421051",
+   "plot_mesh_cm": 248,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "SR-OSA-B01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421051",
+   "plot_mesh_cm": 248,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-U11": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "T07": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64390713",
+   "plot_mesh_cm": 363,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O07": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O07",
+   "floor_m": 2296.204190834066,
+   "se_m": 72.19633356101413,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O08": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O08",
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O09": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O10": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U04": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "W1-05": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64417794",
+   "plot_mesh_cm": 116,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "W7-01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64423628",
+   "plot_mesh_cm": 126,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O13": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U05": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O14": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O08",
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U03": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-U09": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "MT-O16": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U18": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O17": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O19": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O20": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "HR1-08": {
    "region": null,
@@ -3397,536 +3981,702 @@
    "base_basis": "dem_min"
   },
   "MT-U25": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "PF-021": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64400389",
+   "plot_mesh_cm": 163,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O22": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O23": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U08": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "MT-U15": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O25": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O26": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O27": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O28": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U28": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O31": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O07",
+   "floor_m": 2296.204190834066,
+   "se_m": 72.19633356101413,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U02": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "MT-O33": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "PF-233": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "marginal",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65427121",
+   "plot_mesh_cm": 151,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "MT-U27": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O35": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O37": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O38": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O39": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O40": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O45": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O46": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O48": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O49": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O50": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O58": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U17": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O62": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O08",
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O64": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "PF-002": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64401741",
+   "plot_mesh_cm": 139,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "PF-236": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "marginal",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65410738",
+   "plot_mesh_cm": 147,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O69": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O70": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O71": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "W1-03": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65410764",
+   "plot_mesh_cm": 105,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O72": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "W1-01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64415762",
+   "plot_mesh_cm": 133,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "PF-221": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65427088",
+   "plot_mesh_cm": 179,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "MT-O73": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "W1-08": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64417786",
+   "plot_mesh_cm": 119,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O78": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "PF-234": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "mesh",
+   "mesh_code": null,
+   "plot_mesh_cm": null,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "MT-O79": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O80": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U14": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "B02": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "marginal",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64405546",
+   "plot_mesh_cm": 158,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O84": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "PF-193": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64415777",
+   "plot_mesh_cm": 126,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-U12": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "E01-02": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64401442",
+   "plot_mesh_cm": 137,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O86": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "PF-195": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65423063",
+   "plot_mesh_cm": 288,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "SR-OG058": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64414231",
+   "plot_mesh_cm": 141,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O87": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U19": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "HR-N7": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64401442",
+   "plot_mesh_cm": 137,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O90": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O100": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O101": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O103": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O107": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O91": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O08",
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U06": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "MT-U29": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-U21": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "B3-06": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "63407792",
+   "plot_mesh_cm": 220,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O109": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O112": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U26": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "W1-10": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64425491",
+   "plot_mesh_cm": 79,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O118": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U20": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O120": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O122": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "HR-N1": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400377",
+   "plot_mesh_cm": 164,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "W5-07": {
    "region": null,
@@ -3940,98 +4690,132 @@
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "mesh",
+   "mesh_code": null,
+   "plot_mesh_cm": null,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "W7-03": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64423677",
+   "plot_mesh_cm": 114,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O129": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O130": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O133": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O08",
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "PF-241": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "mesh",
+   "mesh_code": null,
+   "plot_mesh_cm": null,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "MT-O136": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U16": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O137": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O139": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U24": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "MT-O141": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "W1-02": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64415754",
+   "plot_mesh_cm": 131,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O144": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O08",
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "HR1-16": {
    "region": null,
@@ -4041,25 +4825,28 @@
    "base_basis": "dem_min"
   },
   "MT-O150": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O151": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-U23": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": null
+   "base_basis": null,
+   "basis": "station"
   },
   "W4-01": {
    "region": null,
@@ -4072,85 +4859,107 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400789",
+   "plot_mesh_cm": 137,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O152": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O08",
+   "floor_m": 2131.275427925931,
+   "se_m": 114.5424657680247,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "B03": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64401436",
+   "plot_mesh_cm": 128,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O153": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O154": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O156": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O157": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O158": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O159": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O160": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O162": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O07",
+   "floor_m": 2296.204190834066,
+   "se_m": 72.19633356101413,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O163": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "HR1-01": {
    "region": null,
@@ -4163,8 +4972,14 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64401352",
+   "plot_mesh_cm": 256,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "NT2-05v": {
    "region": "Iwate",
@@ -4175,46 +4990,52 @@
    "route_m": 513
   },
   "MT-U10": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "basis": "station"
   },
   "MT-O169": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O170": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O171": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O173": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O174": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "NT3-08": {
    "region": "Iwate",
@@ -4227,15 +5048,27 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64407415",
+   "plot_mesh_cm": 181,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "HR-N6": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64407415",
+   "plot_mesh_cm": 181,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "HR1-04": {
    "region": null,
@@ -4248,22 +5081,35 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64413234",
+   "plot_mesh_cm": 134,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "E14-04": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421060",
+   "plot_mesh_cm": 193,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O176": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "HR4-06": {
    "region": null,
@@ -4273,130 +5119,188 @@
    "base_basis": "dem_min"
   },
   "MT-O177": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "W1-07": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65410703",
+   "plot_mesh_cm": 104,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "B3-01": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64400475",
+   "plot_mesh_cm": 179,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O178": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "SR-OG063": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64413241",
+   "plot_mesh_cm": 130,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O181": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O182": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "SR-OG055": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64414273",
+   "plot_mesh_cm": 145,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "SR-OG082": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400792",
+   "plot_mesh_cm": 183,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O184": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "W7-05": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64424666",
+   "plot_mesh_cm": 80,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "PF-215": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65410794",
+   "plot_mesh_cm": 104,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "PF-012": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "pass",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "63407043",
+   "plot_mesh_cm": 243,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O195": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O196": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O199": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O200": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O201": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "HR1-15": {
    "region": null,
@@ -4409,57 +5313,75 @@
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65415450",
+   "plot_mesh_cm": 260,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "IB1-02": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64421173",
+   "plot_mesh_cm": 57,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O203": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O204": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O206": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O208": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O211": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O212": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "NT1-12": {
    "region": "Iwate",
@@ -4469,67 +5391,96 @@
    "base_basis": "dem_min"
   },
   "MT-O213": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O214": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "E18-10": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64426414",
+   "plot_mesh_cm": 73,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MT-O215": {
-   "region": "Montana",
+   "region": "Montana MT-O09",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "PF-003": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64401724",
+   "plot_mesh_cm": 133,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MT-O216": {
-   "region": "Montana",
-   "floor_m": null,
-   "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "region": "Montana MT-O07",
+   "floor_m": 2296.204190834066,
+   "se_m": 72.19633356101413,
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "MT-O217": {
-   "region": "Montana",
+   "region": "Montana MT-O10",
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "SR-OG035": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64417785",
+   "plot_mesh_cm": 117,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "W1-04": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65410773",
+   "plot_mesh_cm": 106,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "HR4-02": {
    "region": null,
@@ -4542,120 +5493,222 @@
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64424648",
+   "plot_mesh_cm": 80,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "N44-02": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66420171",
+   "plot_mesh_cm": 213,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-03": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66427492",
+   "plot_mesh_cm": 177,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-04": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66421173",
+   "plot_mesh_cm": 188,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-06": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66421414",
+   "plot_mesh_cm": 101,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-07": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66420193",
+   "plot_mesh_cm": 196,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-08": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66424524",
+   "plot_mesh_cm": 110,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-09": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66424388",
+   "plot_mesh_cm": 119,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-10": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "67421390",
+   "plot_mesh_cm": 161,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-11": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "67420429",
+   "plot_mesh_cm": 122,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-12": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "67420406",
+   "plot_mesh_cm": 140,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-14": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66423207",
+   "plot_mesh_cm": 137,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-18": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "marginal",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "67424383",
+   "plot_mesh_cm": 150,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-19": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66431087",
+   "plot_mesh_cm": 86,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-24": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66431152",
+   "plot_mesh_cm": 85,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "N44-28": {
    "region": "North44",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "66432120",
+   "plot_mesh_cm": 86,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 147.4141897457574,
+   "mesh_se_cm": 4.323501234822441
   },
   "MP-01": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63405715",
+   "plot_mesh_cm": 294,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-02": {
    "region": null,
@@ -4668,50 +5721,92 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64401456",
+   "plot_mesh_cm": 131,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-04": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64402783",
+   "plot_mesh_cm": 250,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-05": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63417021",
+   "plot_mesh_cm": 238,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-06": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63407718",
+   "plot_mesh_cm": 237,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-07": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64402331",
+   "plot_mesh_cm": 103,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-08": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63406777",
+   "plot_mesh_cm": 192,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-09": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421340",
+   "plot_mesh_cm": 74,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MP-10": {
    "region": null,
@@ -4724,36 +5819,66 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64401452",
+   "plot_mesh_cm": 135,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-13": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64401427",
+   "plot_mesh_cm": 129,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-14": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "marginal",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65424017",
+   "plot_mesh_cm": 141,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MP-15": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64401382",
+   "plot_mesh_cm": 115,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-16": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64423668",
+   "plot_mesh_cm": 117,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "MP-17": {
    "region": null,
@@ -4766,22 +5891,40 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64411007",
+   "plot_mesh_cm": 132,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-19": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400006",
+   "plot_mesh_cm": 249,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-20": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400001",
+   "plot_mesh_cm": 247,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "MP-21": {
    "region": null,
@@ -4794,533 +5937,989 @@
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400455",
+   "plot_mesh_cm": 228,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-02": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64401464",
+   "plot_mesh_cm": 137,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-03": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "63407356",
+   "plot_mesh_cm": 122,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-04": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64403556",
+   "plot_mesh_cm": 171,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-05": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "v2_low"
+   "verdict": "fail",
+   "base_basis": "v2_low",
+   "basis": "mesh",
+   "mesh_code": "64400588",
+   "plot_mesh_cm": 134,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-06": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64402330",
+   "plot_mesh_cm": 101,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-07": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64403545",
+   "plot_mesh_cm": 190,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-08": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63407292",
+   "plot_mesh_cm": 126,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-09": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400226",
+   "plot_mesh_cm": 120,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-10": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64401547",
+   "plot_mesh_cm": 144,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-11": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64401456",
+   "plot_mesh_cm": 131,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-12": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63406693",
+   "plot_mesh_cm": 94,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-13": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64403643",
+   "plot_mesh_cm": 164,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-14": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "marginal",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64403582",
+   "plot_mesh_cm": 154,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-15": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "pass",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400435",
+   "plot_mesh_cm": 260,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-16": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400638",
+   "plot_mesh_cm": 114,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-17": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63407611",
+   "plot_mesh_cm": 97,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-18": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "63407568",
+   "plot_mesh_cm": 126,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-19": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64402780",
+   "plot_mesh_cm": 152,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "RN-20": {
    "region": "Shiribeshi",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64400396",
+   "plot_mesh_cm": 123,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 155.81192122590664,
+   "mesh_se_cm": 3.5979615879503415
   },
   "FN-01": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65422428",
+   "plot_mesh_cm": 107,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-02": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421330",
+   "plot_mesh_cm": 75,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-03": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65420299",
+   "plot_mesh_cm": 77,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-04": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65422428",
+   "plot_mesh_cm": 107,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-05": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421333",
+   "plot_mesh_cm": 73,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-06": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65420299",
+   "plot_mesh_cm": 77,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-07": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "64425486",
+   "plot_mesh_cm": 72,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-08": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65420347",
+   "plot_mesh_cm": 76,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-09": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421310",
+   "plot_mesh_cm": 76,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-10": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421484",
+   "plot_mesh_cm": 85,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-11": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65420358",
+   "plot_mesh_cm": 79,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-12": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421302",
+   "plot_mesh_cm": 74,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-13": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421493",
+   "plot_mesh_cm": 83,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-14": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65420360",
+   "plot_mesh_cm": 78,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-15": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421312",
+   "plot_mesh_cm": 74,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-16": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421495",
+   "plot_mesh_cm": 85,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-17": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65420379",
+   "plot_mesh_cm": 82,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-18": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65421495",
+   "plot_mesh_cm": 85,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-19": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65420368",
+   "plot_mesh_cm": 80,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "FN-20": {
    "region": "Kamikawa",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "dem_min"
+   "verdict": "fail",
+   "base_basis": "dem_min",
+   "basis": "mesh",
+   "mesh_code": "65422438",
+   "plot_mesh_cm": 103,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 142.00655445898838,
+   "mesh_se_cm": 5.201084085152574
   },
   "HON-010": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "54370558",
+   "plot_mesh_cm": 76,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-030": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55381402",
+   "plot_mesh_cm": 177,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-012": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "54381127",
+   "plot_mesh_cm": 30,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-009": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "54371438",
+   "plot_mesh_cm": 75,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-017": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55381338",
+   "plot_mesh_cm": 146,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-032": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55382112",
+   "plot_mesh_cm": 198,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-008": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55381652",
+   "plot_mesh_cm": 220,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-013": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "54381145",
+   "plot_mesh_cm": 29,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-001": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55382681",
+   "plot_mesh_cm": 189,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-011": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "54381210",
+   "plot_mesh_cm": 33,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-004": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55382529",
+   "plot_mesh_cm": 220,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-023": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55380369",
+   "plot_mesh_cm": 133,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-015": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55381183",
+   "plot_mesh_cm": 150,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-014": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55382172",
+   "plot_mesh_cm": 223,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-007": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "56403246",
+   "plot_mesh_cm": 52,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-005": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "59407799",
+   "plot_mesh_cm": 99,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-006": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55383307",
+   "plot_mesh_cm": 213,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-027": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55381356",
+   "plot_mesh_cm": 148,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-036": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55381293",
+   "plot_mesh_cm": 84,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-020": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "54384511",
+   "plot_mesh_cm": 26,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-021": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55383239",
+   "plot_mesh_cm": 196,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-002": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55383617",
+   "plot_mesh_cm": 196,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-035": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55382179",
+   "plot_mesh_cm": 162,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-018": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "57402461",
+   "plot_mesh_cm": 46,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-016": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55381372",
+   "plot_mesh_cm": 83,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-025": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55384696",
+   "plot_mesh_cm": 200,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-022": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55384624",
+   "plot_mesh_cm": 187,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-029": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55383664",
+   "plot_mesh_cm": 195,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-028": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "59407769",
+   "plot_mesh_cm": 89,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-024": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55384636",
+   "plot_mesh_cm": 198,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-026": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "57390560",
+   "plot_mesh_cm": 147,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-003": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "58406100",
+   "plot_mesh_cm": 157,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-031": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "55383624",
+   "plot_mesh_cm": 188,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-034": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "pass",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "58401005",
+   "plot_mesh_cm": 261,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-019": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "57390588",
+   "plot_mesh_cm": 165,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "HON-033": {
    "region": "Tohoku",
    "floor_m": null,
    "se_m": null,
-   "verdict": null,
-   "base_basis": "row_base"
+   "verdict": "fail",
+   "base_basis": "row_base",
+   "basis": "mesh",
+   "mesh_code": "60401330",
+   "plot_mesh_cm": 82,
+   "mesh_src": "G02-12",
+   "mesh_cm_star": 229.4035636938206,
+   "mesh_se_cm": 5.2230260467952885
   },
   "ORID-001": {
    "region": "McCall",
@@ -5509,7 +7108,8 @@
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "ORID-028": {
    "region": "Baker / Elkhorns",
@@ -5530,7 +7130,8 @@
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "ORID-031": {
    "region": "Baker / Elkhorns",
@@ -5600,7 +7201,8 @@
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "basis": "station"
   },
   "RUBY-001": {
    "region": "Ruby",

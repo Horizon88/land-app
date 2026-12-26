@@ -2094,7 +2094,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       match:r=>!!r.user_added },
     price_watch: { label:'📈 Price watch', desc:'Listings whose asking price is being tracked (docs/price_watch.json)',
       match:r=>!!PRICE_WATCH[r.u] },
-    snowrecon: { label:'🎿 SnowRecon', desc:'Japan ski-terrain plots from SnowRecon: Hokkaido (11 Dec east-facing rescreen) and Iwate. Those Hokkaido cards lead with the terrain picture. No asking price. Best score first. Montana is not in this deck.',
+    snowrecon: { label:'🎿 SnowRecon', desc:'Japan ski-terrain plots from SnowRecon: Hokkaido (11 Dec east-facing rescreen) and Iwate. Those Hokkaido cards lead with the terrain picture. No asking price. Best score first. Montana is not in this deck. 道有林 source © Hokkaido, Hokkaido Open Data (R3 code table and district boundaries, clipped and simplified when available).',
       match:r=>(r.rb||'')==='src:snowrecon' && r.cf==='Japan' },
     snowrecon_us: { label:'🎿 SnowRecon US', desc:'Montana, Eastern Oregon / Idaho Border and Ruby Mountains, NV. Open Swipe to browse by region.',
       match:r=>(r.rb||'')==='src:snowrecon-us' && r.cf==='USA' },
@@ -2586,8 +2586,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
 
   const snowFlag=value=>typeof value==='boolean'?value:null;
+  const snowFloorCheck=v=>v.floor_verdict==='pass'?true:v.floor_verdict==='fail'?false:null;
   const SNOW_CHECKS=[
-    ['floor','Base floor',v=>v.floor_verdict==='pass'?true:v.floor_verdict==='fail'?false:null],
+    ['floor','Base floor',snowFloorCheck],
     // Avoid sustained >35° terrain (100 m or longer).
     ['steep','No sustained >35°',v=>snowFlag(v.steep_sustained)===null?null:!v.steep_sustained],
     // Intermediate return: V2 minimum vertical of 150 m.
@@ -2679,6 +2680,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!fit) return base+' · Regional floor unavailable';
     const evidence=[escHtml(v.region),fit.n+(v.cf==='USA'?' SNOTEL':' AMeDAS')];
     if(Number.isFinite(fit.r2)) evidence.push('r² '+fit.r2.toFixed(2));
+    if(v.basis==='mesh'){
+      const flag=snowSymbol(snowFloorCheck(v));
+      const depth=Number.isFinite(v.plot_mesh_cm)?metres(v.plot_mesh_cm)+' cm':'unavailable';
+      return base+' · Snow line '+flag+' — mesh normal max depth '+depth+' vs '+
+        metres(v.mesh_cm_star)+' ± '+metres(v.mesh_se_cm)+' cm needed ('+
+        escHtml(v.mesh_src)+' 1 km, 1981–2010, '+evidence.join(', ')+') · '+escHtml(v.floor_verdict||'unknown');
+    }
+    if(v.station_id) return base+' · Snow line ✓ — nearby lower or equal AMeDAS '+escHtml(v.station_id);
     let line=fit.n<6?'Insufficient stations':'Regional fit insufficient';
     if(Number.isFinite(fit.observed_m)) line='Observed station snow line '+metres(fit.observed_m)+' m';
     if(Number.isFinite(v.region_floor_m)){
@@ -7870,6 +7879,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     else if(snowPinDraft && snowPinDraft.plot===snowPlotKey(r)) showSnowPinDraft(r, -1);
   }
+  let doyuStatus;
   async function drawSnow(openTab){
     if(openTab){
       await (snowReady ||= loadSnowPlanner(snowMapPane));
@@ -7882,9 +7892,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const badge=hokkaidoTabs.includes(id)?` <small title="All gates verified">✓ ${rows.filter(verifiedPlot).length}</small>`:'';
       return `<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label} ${rows.length}${badge}</button>`;
     };
-    const tabs=`<span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('hokkaido-screen','Hokkaido · verified')}${tabBtn('honshu','Honshu')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
+    const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${tabBtn('japan','Japan')}${tabBtn('hokkaido-screen','Hokkaido · verified')}${tabBtn('honshu','Honshu')}${tabBtn('montana','Montana')}${tabBtn('orid','Eastern OR / ID')}${tabBtn('ruby','Ruby Mtns, NV')}${tabBtn('elsewhere','Elsewhere')}${tabBtn('clearable','Clearable')}${tabBtn('north44','North 44°N')}${tabBtn('multiparcel','Multi-Parcel')}${tabBtn('rankoshi','Rankoshi · Niseko')}${tabBtn('snowrecon-furano','Furano')}</div>`;
     const bindTabs=()=>{
       bindPlanner(deck,deck[snowIdx]);
+      if(hokkaidoTabs.includes(snowTab) || snowTab==='hokkaido-screen'){
+        const line=triageCard.querySelector('#doyuStatus');
+        doyuStatus ||= fetch('snowrecon_doyu_watch.json').then(r=>r.ok?r.json():null).then(s=>{
+          if(!s) return '';
+          const ready=s.dns_ok && !s.maintenance_notice && Object.values(s.http).includes(200);
+          return `道有林 source: ${ready?'back online':'offline'} · checked ${s.checked_at.slice(0,10)} UTC`;
+        }).catch(()=>'');
+        doyuStatus.then(text=>{ line.textContent=text; });
+      }
       triageCard.querySelector('.snow-tabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
       triageCard.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
         saveSnowTab(b.dataset.tab); snowException=null; snowURL(); snowList=null; tphoto=0; tbad=new Set(); resetSnowZoom(); snowPhotoFull=false; snowPinDraft=null; snowPinFocus=null;
@@ -7917,7 +7936,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!deck.length){
       triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div></div>
         <div class="snow-body">${snowPlanner(deck)}<p>${snowTab==='hokkaido-screen' && !snowBaseDeck(snowTab).length
-          ? 'No below-70 plots passed all six gates. Hokkaido has no verified regional snow line yet. Open a regional tab to browse the original plots.'
+          ? 'No below-70 plots passed all six gates. Open a regional tab to browse the original plots.'
           : 'No plots match. Try resetting the filters or switching tabs.'}</p></div>
         <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
       bindTabs();

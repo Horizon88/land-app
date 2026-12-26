@@ -16,10 +16,13 @@ Sources (plain HTML, enumerated from sitemaps or index pages, checked Dec 2026):
   gd  remax-caribbeanislands.com sitemap.xml /grenada/ and /st-lucia/ paths (one source, two countries)
   lc  realtystlucia.com          property-sitemap.xml          Houzez; data-map pins
   lc  7thheavenproperties.com    /real-estate/<country>/page/N archives (St. Lucia and Grenada)
+  lc  ghgrealestate.com          /wp-json/wp/v2/properties     Houzez REST records (pins, units); page confirms
+  lc  paradisepropertiesstlucia.com /real-estate/properties/index/1?page=N  sale index; USD + EC$, no pins
 Not used: waterfront.com.vu and copalrealestate.com (HTTP 403), remaxgrenada.com (503), terracaribbean.com
 (403 on its sitemap and home page), caribbeanrealestatemls.com (its terms forbid bulk extraction; it
 offers an account-gated feed instead), coralreefstlucia.com (a client-side app whose pages carry no price;
-the data is only behind its keyed database API).
+the data is only behind its keyed database API), realestate.co.nz (its terms forbid automated access by
+listing aggregators; it carries most Cook Islands ads) and chestertonsstlucia.com (HTTP 502).
 
 Politeness: pacific_tax_haven.Fetcher - one UA naming the project, robots.txt honoured, at least 1.5 s
 between requests to a host (or the robots Crawl-delay if longer), retries only on timeouts / 5xx. A 403,
@@ -32,8 +35,8 @@ town / district / island centres, and the row is marked loc_approx. Prices are c
 
 Rows get rb "src:caribpac-<portal>" and an upsert only ever touches rows with its own rb, so the Vanuatu rows
 from pacific_tax_haven.py (First National, LJ Hooker) and realtor_pacific_scrape.py stay as they are. A
-listing that duplicates a row another source already holds (same type, price within 2% and similar size, or
-the same title and price) is not added. Our own rows are dropped only on confirmed removal: the page is
+listing that unambiguously duplicates a row another source already holds (similar price and size, supported
+by town or title) is not added. Our own rows are dropped only on confirmed removal: the page is
 gone (404), sold, rented or commercial, or the URL left a sitemap that was read whole.
 
 Each run fetches at most --max-new detail pages per portal that are not in the cache
@@ -43,7 +46,7 @@ cache and writes nothing.
 """
 import argparse, datetime, html, json, math, os, re, sys, tempfile, time, unicodedata
 from collections import Counter
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit
 
 import requests
 
@@ -52,14 +55,20 @@ if __package__:
     from .scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from .listings_update import edit_listings
     from .pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
-                                    PATH, ROOT, area_m2, blurb, for_sale, jsonld, sitemap, text)
+                                    PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
+                                    GONE, ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone,
+                                    PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                    sitemap, text, withdrawal_evidence)
     from .view_fields import TOWN_PIN
 else:
     import shards
     from scrape_budget import BudgetExpired, interrupt_at, publication, run_budget
     from listings_update import edit_listings
     from pacific_tax_haven import (Blocked, CARRY, COMMERCIAL, COMMERCIAL_TITLE, CutShort, Disallowed, Fetcher,
-                                   PATH, ROOT, area_m2, blurb, for_sale, jsonld, sitemap, text)
+                                   PATH, ROOT, UNITS, area_m2, blurb, detail_matches, for_sale, jsonld,
+                                   GONE, ListingHistory, MIXED_USE, RENT_UNIT, alias_time, commercial_title, gone,
+                                   PRICE_ON_REQUEST, public_images, redact_cached_contacts, redact_title,
+                                   sitemap, text, withdrawal_evidence)
     from view_fields import TOWN_PIN
 
 CACHE = os.path.join(ROOT, "data", "caribbean_pacific_islands_cache.json")
@@ -285,10 +294,13 @@ def _int(v):
 
 
 def _num(v):
-    try:
-        n = float(str(v).replace(",", ""))
-        return n if math.isfinite(n) else None
-    except (TypeError, ValueError): return None
+    # Commas are thousands separators only. Stripping a decimal comma can
+    # turn a perfectly plausible asking price into another one 100 times larger.
+    value = str(v).strip()
+    if not re.fullmatch(r"-?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)", value, re.ASCII):
+        return None
+    n = float(value.replace(",", ""))
+    return n if math.isfinite(n) else None
 
 
 def _slug(url): return urlparse(url).path.rstrip("/").rsplit("/", 1)[-1]
@@ -320,14 +332,6 @@ def ld_nodes(soup):
         for g in (j if isinstance(j, list) else j.get("@graph", [j]) if isinstance(j, dict) else []):
             if isinstance(g, dict): yield g
 
-
-# Status words for_sale() does not know.
-GONE = re.compile(r"\b(sold|under offer|under contract|reserved|let agreed|sale agreed|sale pending|pending|"
-                  r"deposit taken|off market|withdrawn|leased|rented)\b", re.I)
-
-
-def gone(status, titles=()):
-    return not for_sale(status, titles) or any(GONE.search(s or "") for s in status)
 
 # Portal parsers. Each portal has <key>_urls(f) -> [(url, lastmod or None)] and <key>_page(soup, url) -> a raw
 # listing dict (u, id, title, kind, status, price, beds, living_m2, plot_m2, town, region, lat, lon, imgs, desc;
@@ -1028,6 +1032,368 @@ def sevenheaven_page(soup, url):
                 imgs=_imgs(imgs if isinstance(imgs, list) else [imgs], url),
                 desc=soup_text(desc) or html.unescape(prop.get("description") or ""))
 
+
+def strict_area(value, unit):
+    """One complete quantity ('0.35', '.35', '1,500') and an exact unit ('acres', 'Sq Ft') -> m², else None.
+    Ranges ('.2 - 1.25'), 'N/A', a missing unit and anything else ambiguous give no denominator."""
+    n = _num(value)
+    unit = re.sub(r"[,\s]+negotiable$", "", str(unit or "").strip(), flags=re.I)
+    if n is None or n <= 0 or not unit: return None
+    for pat, factor in UNITS + [(r"sf|sq\.?\s*ft\.?|square\s+feet", 0.09290304)]:
+        if re.fullmatch(pat, unit, re.I):
+            m2 = n * factor
+            return round(m2, 1) if m2 < 100 else int(round(m2))
+    return None
+
+
+# ghgrealestate.com (Golden Hour Group, Houzez). Its WordPress REST route lists every property it carries (St.
+# Lucia, the Dominican Republic, Mexico ...) with the Houzez meta: price and its postfix currency, lot and floor
+# size with their units, bedrooms and the map pin; country, status and type are class_list taxonomy slugs. The
+# detail page is still fetched: it confirms the listing is live and carries the description and photo.
+GHG = "https://ghgrealestate.com"
+GHG_API = GHG + "/wp-json/wp/v2/properties?per_page=100&_fields=id,link,modified,title,class_list,property_meta&page="
+GHG_LISTING = re.compile(re.escape(GHG) + r"/property/[^/?#]+/")
+GHG_PAGES = 10
+GHG_RECORDS = {}     # listing URL -> its REST record, filled by ghg_urls() for ghg_page()
+GHG_COMMERCIAL = {"commercial-property", "hotel", "office", "retail", "restaurant", "warehouse", "industrial",
+                  "manufacturing", "religious-commercial-property", "sports-fitness"}
+GHG_RESIDENTIAL = {"residential-land", "agricultural-land", "agricultural", "residential-property", "house-for-sale",
+                   "villa", "apartment-residential-property"}
+
+
+def ghg_meta(rec):
+    meta = rec.get("property_meta")
+    if not isinstance(meta, dict):
+        return {}
+    return {k: (v[0] if isinstance(v, list) and v else v) for k, v in meta.items()}
+
+
+GHG_PRICE_LABELS = ("fave_property_price_prefix", "fave_property_price_postfix")
+
+
+def ghg_total_withdrawn(meta):
+    """Only explicit REST evidence can invalidate an earlier ask. Missing or garbled fields cannot."""
+    if str(meta.get("fave_show_price_placeholder")) == "1":
+        return True
+    if any(PRICE_ON_REQUEST.fullmatch(str(meta.get(k) or "").strip()) for k in ("fave_property_price", *GHG_PRICE_LABELS)):
+        return True
+    for field in GHG_PRICE_LABELS:
+        label = str(meta.get(field) or "").strip()
+        currency, recurring = RENT_UNIT.subn("", label)
+        if recurring and (not currency or any(re.fullmatch(pat, currency, re.I) for pat, _ in CURRENCIES)):
+            return True
+    return False
+
+
+def ghg_price(meta):
+    """Only a total ask, with an optional currency on either side and no conflicting qualifiers."""
+    amount = _num(meta.get("fave_property_price"))
+    if str(meta.get("fave_show_price_placeholder")) == "1" or not amount or amount <= 0:
+        return None
+    currencies = set()
+    for field in GHG_PRICE_LABELS:
+        label = str(meta.get(field) or "").strip()
+        label = re.sub(r"(?:^|[,\s]+)negotiable$", "", label, flags=re.I)
+        if not label:
+            continue
+        currency = next((cur or "USD" for pat, cur in CURRENCIES if re.fullmatch(pat, label, re.I)), None)
+        if not currency:
+            return None
+        currencies.add(currency)
+    if len(currencies) > 1:
+        return None
+    return amount, next(iter(currencies), "USD")
+
+
+def _terms(rec, tax):
+    return [c[len(tax) + 1:] for c in rec.get("class_list") or [] if isinstance(c, str) and c.startswith(tax + "-")]
+
+
+def ghg_offer(rec):
+    """REST can establish a withdrawal even when no detail is due or accessible."""
+    rendered = rec.get("title")
+    rendered = rendered.get("rendered") if isinstance(rendered, dict) else None
+    # An owner field can include a comma and a withdrawal. Check the full title first.
+    title = " ".join(html.unescape(rendered).split()) if isinstance(rendered, str) else ""
+    offers = _terms(rec, "property_status")
+    status = offers + _terms(rec, "property_label")
+    if gone(status, (title,)):
+        return title, status, "not for sale"
+    if "for-sale" not in offers:
+        return title, status, "unknown offer"
+    types = set(_terms(rec, "property_type"))
+    # Commercial land also filed as residential or agricultural can be eligible.
+    if (commercial_title(title) or any(MIXED_USE.search(t) for t in types) or types & GHG_COMMERCIAL
+            or "commercial-land" in types and not types & GHG_RESIDENTIAL):
+        return title, status, "commercial"
+    return title, status, None
+
+
+def ghg_urls(f, withdrawn=None):
+    """Read active St. Lucia records and separately collect verified withdrawals by URL and REST ID.
+    Keep both on a partial enumeration, including when a later page cannot be read."""
+    GHG_RECORDS.clear()
+    partial = False
+    claims = {}
+    eligibility = {}
+    aliases = {}
+    out = {}
+
+    def discard(url):
+        GHG_RECORDS.pop(url, None)
+        out.pop(url, None)
+        if withdrawn is not None:
+            withdrawn.pop(url, None)
+
+    for n in range(1, GHG_PAGES + 1):
+        url = GHG_API + str(n)
+        try:
+            data = f.get_bytes(url)
+        except requests.RequestException as e:
+            if n == 1:
+                raise
+            raise CutShort(list(out.items()), f"page {n}: {type(e).__name__}") from e
+        try: recs = json.loads(data) if data is not None else None
+        except ValueError: recs = None
+        if not isinstance(recs, list):
+            if n == 1: raise ValueError("REST route missing or not JSON")
+            raise CutShort(list(out.items()), f"page {n} unreadable")
+        for rec in recs:
+            u = rec.get("link") if isinstance(rec, dict) else None
+            countries = set(_terms(rec, "property_country")) if isinstance(rec, dict) else set()
+            if not isinstance(u, str) or not GHG_LISTING.fullmatch(u) or len(countries) != 1:
+                partial = True
+                continue
+            if "saint-lucia" not in countries:
+                continue
+            ref = str(rec.get("id"))
+            if not re.fullmatch(r"[1-9]\d*", ref):
+                partial = True
+                continue
+            if claims.setdefault(u, ref) != ref:
+                # Neither ID can be trusted at this URL. Keep it excluded even
+                # if a later REST page repeats the first claim.
+                claims[u] = None
+                partial = True
+                discard(u)
+                continue
+            _, _, reason = ghg_offer(rec)
+            if reason == "unknown offer":
+                partial = True
+                continue
+            hidden = reason is None and ghg_total_withdrawn(ghg_meta(rec))
+            eligible = reason is None and not hidden
+            # A stale alias can disagree with the current sale. Exclude the
+            # entire ID before detail fetches, even if the next page blocks.
+            if eligibility.setdefault(ref, eligible) != eligible:
+                eligibility[ref] = None
+                partial = True
+                for alias in aliases.pop(ref, ()):
+                    discard(alias)
+                continue
+            aliases.setdefault(ref, set()).add(u)
+            if reason == "not for sale" or hidden:
+                if withdrawn is not None:
+                    withdrawn[u] = ref
+                continue
+            GHG_RECORDS[u] = rec
+            out[u] = rec.get("modified")
+        if getattr(f, "final_url", url) != url:
+            raise CutShort(list(out.items()), f"REST page {n} redirected")
+        if len(recs) < 100:
+            if partial: raise CutShort(list(out.items()), "incomplete REST records")
+            return list(out.items())
+    raise CutShort(list(out.items()), f"more than {GHG_PAGES} REST pages")
+
+
+def ghg_page(soup, url, final_url=None):
+    rec = GHG_RECORDS.get(url)
+    body = soup.find("body")
+    if not rec or not body or "single-property" not in (body.get("class") or []): return "not a listing"
+    post = re.search(r"\bpostid-(\d+)\b", " ".join(body["class"]))
+    if post and rec.get("id") is not None and post[1] != str(rec["id"]):
+        return "not a listing"
+    # Only a matching WordPress post ID can establish identity across slugs.
+    if not post and ((final_url and final_url != url) or not detail_matches(soup, url, None, ())):
+        return "conflicting identity"
+    countries = set(_terms(rec, "property_country"))
+    if len(countries) > 1: return "conflicting country"
+    if "saint-lucia" not in countries: return "other country"
+    meta = ghg_meta(rec)
+    title, status, reason = ghg_offer(rec)
+    if reason: return reason
+    title = redact_title(title)
+    types = set(_terms(rec, "property_type"))
+    price = ghg_price(meta)
+    if not price: return "no price"
+    og = soup.select_one('meta[property="og:image"]')
+    desc = soup.select_one("#property-description-wrap")
+    if desc:
+        for h in desc.select("h2, h3, .block-title-wrap"): h.decompose()
+    areas = [t.replace("-", " ") for t in _terms(rec, "property_area")]
+    return dict(u=url, id=str(rec.get("id") or _slug(url)), title=title, kind=" ".join(sorted(types)).replace("-", " "),
+                status=" ".join(status), price=price, beds=_int(meta.get("fave_property_bedrooms")),
+                living_m2=strict_area(meta.get("fave_property_size"), meta.get("fave_property_size_prefix")),
+                plot_m2=strict_area(meta.get("fave_property_land"), meta.get("fave_property_land_postfix")),
+                town=None, region=", ".join(areas) or None,
+                lat=_num(meta.get("houzez_geolocation_lat")), lon=_num(meta.get("houzez_geolocation_long")),
+                imgs=_imgs([og and og.get("content")], url), desc=soup_text(desc))
+
+
+# paradisepropertiesstlucia.com (custom CMS). /real-estate/properties/index/1 is "All Properties for Sale", 12
+# cards a page (?page=N); its sitemap is stale (old /property/ slugs redirect to the index). Detail pages carry a
+# label/value list (Status, Offer Type, Type, sizes in Sq Ft) and both the USD and the EC$ figure; no map pin.
+PP = "https://paradisepropertiesstlucia.com"
+PP_INDEX = PP + "/real-estate/properties/index/1"
+PP_LISTING = re.compile(re.escape(PP) + r"/property/[a-z0-9-]+")
+PP_PAGE = re.compile(re.escape(PP_INDEX) + r"(?:\?page=([1-9]\d*))?")
+PP_PAGES = 30
+
+
+def paradise_cards(soup):
+    """Keep a placeholder for every unresolved card so a partial index cannot authorize pruning."""
+    cards = []
+    for card in soup.select(".property-card") if soup else ():
+        urls = set()
+        for a in [card] if card.name == "a" else card.select("a[href]"):
+            try:
+                target = urlsplit(urljoin(PP_INDEX, (a.get("href") or "").strip()))
+                url = target._replace(query="", fragment="").geturl().removesuffix("/")
+            except ValueError:
+                continue
+            if PP_LISTING.fullmatch(url):
+                urls.add(url)
+        cards.append(urls.pop() if len(urls) == 1 else None)
+    return cards
+
+
+def paradise_urls(f):
+    seen = {}
+    last = 1
+    for n in range(1, PP_PAGES + 1):
+        url = PP_INDEX if n == 1 else f"{PP_INDEX}?page={n}"
+        try:
+            page = f.get(url)
+        except requests.RequestException as e:
+            if not seen:
+                raise
+            raise CutShort(list(seen.items()), f"page {n}: {type(e).__name__}") from e
+        cards = paradise_cards(page)
+        if None in cards:
+            seen.update(dict.fromkeys(u for u in cards if u))
+            raise CutShort(list(seen.items()), "unrecognized listing card")
+        if n == 1 and not cards: raise ValueError(f"{url} has no listing cards")
+        if not cards or not set(cards).difference(seen):
+            raise CutShort(list(seen.items()), f"{url} has no new listing cards")
+        seen.update(dict.fromkeys(cards))
+        if getattr(f, "final_url", url) != url:
+            raise CutShort(list(seen.items()), f"index page {n} redirected")
+        # The pager can expose more pages as we advance. Only follow this index's numbered links.
+        for a in page.select('.pag, a[rel~="next"], a[href*="?page="]:not(.property-card)'):
+            href = (a.get("href") or "").strip()
+            m = PP_PAGE.fullmatch(urljoin(url, href))
+            if not m or not href or href.startswith("#"):
+                raise CutShort(list(seen.items()), "unrecognized pagination")
+            number = int(m[1] or 1)
+            label = text(a)
+            if (label.isdecimal() and int(label) != number) or ("next" in a.get("rel", []) and number <= n):
+                raise CutShort(list(seen.items()), "inconsistent page number")
+            last = max(last, number)
+        if n >= last:
+            return list(seen.items())
+    raise CutShort(list(seen.items()), f"{last} index pages, only {PP_PAGES} read")
+
+
+def paradise_fields(soup):
+    fields = {}
+    for k in soup.select(".detail-list-grid .fea-title"):
+        v = k.find_next_sibling(class_=["fea-title", "pro-data"])
+        if v and "pro-data" in v["class"]:
+            fields.setdefault(soup_text(k).rstrip(":").strip(), soup_text(v))
+    return fields
+
+
+RENT_PERIODS = {"monthly": "month", "weekly": "week", "nightly": "night", "daily": "day",
+                "yearly": "year", "annual": "year", "annually": "year", "annum": "year"}
+
+
+def paradise_price(soup):
+    """Distinguish a verified total or withdrawal from conflicting price fields."""
+    prices = soup.select(".detail-list-grid .currency_change, .detail-list-grid .currency_change_xcd")
+    if prices and all(PRICE_ON_REQUEST.fullmatch(soup_text(node)) for node in prices):
+        for node in prices:
+            value = node.get("data-og-value", "").strip()
+            if value and _num(value) != 0 and not PRICE_ON_REQUEST.fullmatch(value):
+                return "no price"
+        return "not for sale"
+
+    displayed, amounts, periods = {}, {}, set()
+    for node in prices:
+        prefix = "EC" if "currency_change_xcd" in node["class"] else "US"
+        label = soup_text(node)
+        unit = RENT_UNIT.search(label)
+        if unit:
+            period = unit[0].lower().strip(" /").removeprefix("per ")
+            periods.add(RENT_PERIODS.get(period, period))
+            label = label[:unit.start()]
+        else:
+            periods.add(None)
+        total = re.fullmatch(prefix + r"\s*\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?)", label)
+        if not total: return "no price"
+        value = _num(total[1])
+        if value is None or displayed.setdefault(prefix, value) != value: return "no price"
+        raw = node.get("data-og-value", "").strip()
+        amount = _num(raw)
+        if unit and not amount: return "no price"
+        if raw and amount is None: return "no price"
+        if amount:
+            if amount != value: return "no price"
+            amounts[prefix] = amount
+    # The portal's conversions vary around the XCD peg (about 2.67–2.73).
+    # Check even a display without a usable attribute before choosing the round ask.
+    if all(displayed.get(k) for k in ("US", "EC")):
+        if not math.isclose(displayed["US"], displayed["EC"] * FX["XCD"], rel_tol=0.02):
+            return "no price"
+    usd, xcd = amounts.get("US"), amounts.get("EC")
+    # Only matching, independently backed rates can retire a verified sale.
+    if len(periods) != 1: return "no price"
+    if None not in periods: return "not for sale" if usd and xcd else "no price"
+    if usd and (usd % 1000 == 0 or not xcd or xcd % 1000): return usd, "USD"
+    if xcd: return xcd, "XCD"
+    return "no price"
+
+
+def paradise_page(soup, url, expected=(), fields=None, final_url=None):
+    if fields is None: fields = paradise_fields(soup)
+    if not re.fullmatch(r"[1-9]\d*", fields.get("Property ID", "")): return "not a listing"
+    if not detail_matches(soup, url, fields["Property ID"], expected, final_url): return "conflicting identity"
+    og = soup.select_one('meta[property="og:title"]')
+    title = (og.get("content") if og else "") or soup_text(soup.select_one("h1"))
+    status, kind = fields.get("Status", ""), "; ".join(filter(None, (fields.get("Type"), fields.get("Pro. Style"))))
+    offer = fields.get("Offer Type", "").lower()
+    if gone((status, offer), (title,)): return "not for sale"
+    if offer != "sale": return "unknown offer"
+    if re.search(r"commercial", fields.get("Type", ""), re.I) or commercial_title(title): return "commercial"
+    title = redact_title(title)
+    price = paradise_price(soup)
+    if isinstance(price, str): return price
+    imgs = []
+    for s in soup.select("script.w-json"):
+        try: imgs += [i.get("url") for i in json.loads(s.string or "").get("items", []) if isinstance(i, dict)]
+        except (ValueError, AttributeError): continue
+    head = soup.find(["h3", "h4"], string=re.compile(r"^\s*Property Description\s*$"))
+    body = head.find_parent(class_="w-richtext") if head else None
+    if body: head.decompose()
+    desc = soup_text(body)
+    meta_desc = soup.select_one('meta[property="og:description"]')
+    split = lambda s: re.fullmatch(r"([\d,.]+)\s*(.+)", s or "")
+    living, plot = split(fields.get("Property Size")), split(fields.get("Lot Size"))
+    return dict(u=url, id=fields["Property ID"], title=title, kind=kind, status=status, price=price,
+                beds=_int(fields.get("Bedrooms")), living_m2=strict_area(*living.groups()) if living else None,
+                plot_m2=strict_area(*plot.groups()) if plot else None, town=fields.get("Location"), region=None,
+                lat=None, lon=None, imgs=_imgs(imgs, url),
+                desc=desc or (meta_desc.get("content") if meta_desc else ""))
+
 # ---------------------------------------------------------------- registry
 # key: (countries, display name, enumerate, parse detail page). Order is priority: when two portals carry the
 # same listing the earlier one keeps it, so agencies come before the aggregators that copy their feeds.
@@ -1043,6 +1409,8 @@ SOURCES = {
     "remax-caribbean": (("Grenada", "St. Lucia"), "RE/MAX Caribbean Islands", remax_caribbean_urls, remax_caribbean_page),
     "realtystlucia": (("St. Lucia",), "Realty St. Lucia", realtystlucia_urls, realtystlucia_page),
     "7thheaven": (("St. Lucia", "Grenada"), "7th Heaven Properties", sevenheaven_urls, sevenheaven_page),
+    "ghg-lc": (("St. Lucia",), "Golden Hour Group Real Estate", ghg_urls, ghg_page),
+    "paradise-lc": (("St. Lucia",), "Paradise Properties St. Lucia", paradise_urls, paradise_page),
 }
 
 
@@ -1077,7 +1445,7 @@ ESTATE_M2 = 20_234          # 5 acres
 def classify(kind, title, desc=""):
     """-> (tp, label) or a skip reason. The raw kind field decides, then the title, then the description."""
     kind, title = kind or "", title or ""
-    if COMMERCIAL_TITLE.search(title): return "commercial"
+    if MIXED_USE.search(kind) or commercial_title(title): return "commercial"
     if COMMERCIAL.search(kind) and not re.search(r"land|\blots?\b|residential|house|home|villa|farm|condo|apartment",
                                                  kind, re.I):
         return "commercial"
@@ -1139,13 +1507,15 @@ def finalize(cf, raw):
 def to_row(key, c, today):
     """Candidate -> listing row (pacific_tax_haven.py's layout)."""
     cf, price = c["cf"], c["price"]
-    row = {"cf": cf, "rg": (c.get("region") or "")[:40], "a": (c.get("town") or "")[:40], "tp": c["tp"], "t": c["t"],
+    row = {"cf": cf, "rg": redact_title(c.get("region") or "")[:40], "a": redact_title(c.get("town") or "")[:40],
+           "tp": c["tp"], "t": c["t"],
            "beds": c.get("beds"), "usd": c["usd"], "cur": price[1], "lp": str(int(round(price[0]))),
-           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": c["title"][:140],
-           "desc": blurb(c.get("desc")), "imgs": list(c.get("imgs") or [])[:10],
+           "lat": round(c["lat"], 5), "lon": round(c["lon"], 5), "u": c["u"], "name": redact_title(c["title"])[:140],
+           "desc": blurb(c.get("desc")), "imgs": public_images(c.get("imgs"))[:10],
            "perks": ["🏖 beachfront"] if c["t"].startswith("beachfront") else [], "r": 50, "rb": rb_of(key),
            "source": SOURCES[key][1], "foreign_note": FOREIGN[cf], "foreign_friction": FRICTION[cf],
            "first_seen": today, "last_seen": today, "loc_approx": bool(c.get("approx"))}
+    if key in ("paradise-lc", "ghg-lc") and c.get("id"): row["source_id"] = str(c["id"])
     if c.get("approx"): row["loc_src"] = TOWN_PIN
     living, plot = c.get("living_m2"), c.get("plot_m2")
     m2 = plot if c["tp"] == "land" else living or plot
@@ -1166,75 +1536,251 @@ def _close(a, b, tol): return bool(a and b) and abs(a - b) <= tol * max(a, b)
 
 
 def same_listing(a, b):
-    """Two rows (or candidates) for one property: same country and land / building group, prices within 2%, and
-    sizes within 5% - or, when a size is missing, the same title or the same town at a price within 0.5%. The
-    same title at a price within 0.5% matches even when the portals disagree on land vs building."""
+    """Require corroborating town or title evidence. Different known towns rule out a match."""
     if a.get("cf") != b.get("cf") or not _close(a.get("usd"), b.get("usd"), 0.02): return False
-    ta, tb = norm(a.get("name") or a.get("title")), norm(b.get("name") or b.get("title"))
-    if _group(a.get("tp")) != _group(b.get("tp")):
-        return bool(ta) and ta == tb and _close(a.get("usd"), b.get("usd"), 0.005)
-    sa, sb = _size(a), _size(b)
-    if sa and sb: return _close(sa, sb, 0.05)
-    if ta and ta == tb: return True
     town_a, town_b = norm(a.get("a") or a.get("town")), norm(b.get("a") or b.get("town"))
-    return bool(town_a) and town_a == town_b and _close(a.get("usd"), b.get("usd"), 0.005)
+    if town_a and town_b and town_a != town_b: return False
+    ta, tb = norm(a.get("name") or a.get("title")), norm(b.get("name") or b.get("title"))
+    same_title = bool(ta) and ta == tb
+    same_town = bool(town_a) and town_a == town_b
+    if _group(a.get("tp")) != _group(b.get("tp")):
+        return same_title and _close(a.get("usd"), b.get("usd"), 0.005)
+    sa, sb = _size(a), _size(b)
+    if sa and sb: return (same_town or same_title) and _close(sa, sb, 0.05)
+    return same_title or (same_town and _close(a.get("usd"), b.get("usd"), 0.005))
+
+
+def unique_listings(rows):
+    """Collapse repeated IDs within a portal before comparing distinct properties."""
+    unique, repeated, seen = [], [], set()
+    for key, ref, r in rows:
+        ident = (key, r["cf"], str(ref or r["u"]))
+        (repeated if ident in seen else unique).append((key, r))
+        seen.add(ident)
+    return unique, repeated
+
+
+def cross_duplicates(items):
+    """Items are in priority order. Preserve a whole group if a portal has multiple possible matches."""
+    matches, buckets = {}, {}
+    for i, (key, r) in enumerate(items):
+        bucket = buckets.setdefault(r["cf"], [])
+        for j in bucket:
+            other, row = items[j]
+            if key != other and same_listing(r, row):
+                matches.setdefault(i, set()).add(j)
+                matches.setdefault(j, set()).add(i)
+        bucket.append(i)
+
+    dropped, pending = {}, set(matches)
+    while pending:
+        group, todo = set(), [pending.pop()]
+        while todo:
+            i = todo.pop()
+            group.add(i)
+            neighbours = matches[i] & pending
+            pending.difference_update(neighbours)
+            todo.extend(neighbours)
+        if len({items[i][0] for i in group}) != len(group):
+            continue
+        # Price/size tolerances aren't transitive. Only suppress direct matches to a winner.
+        for i in sorted(group):
+            if i not in dropped:
+                for j in matches[i]:
+                    if j > i: dropped.setdefault(j, i)
+    refs = [(key, r["u"]) for key, r in items]
+    return {refs[j]: refs[i] for j, i in dropped.items()}
 
 
 def dedupe(rows):
-    """[(key, listing id, row)] in priority order -> (kept, dropped) [(key, row)]: within a portal by listing id,
-    across portals by same_listing. Same-priced identical lots of one development at one agency stay separate."""
-    kept, dropped, seen_id, buckets = [], [], set(), {}
-    for key, ref, r in rows:
-        ref = (key, r["cf"], str(ref or r["u"]))
-        bucket = buckets.setdefault(r["cf"], [])
-        if ref in seen_id or any(k != key and same_listing(r, o) for k, o in bucket):
-            dropped.append((key, r)); continue
-        seen_id.add(ref)
-        bucket.append((key, r))
-        kept.append((key, r))
+    """[(key, listing id, row)] in priority order -> (kept, dropped) [(key, row)]."""
+    unique, dropped = unique_listings(rows)
+    duplicates = cross_duplicates(unique)
+    kept = []
+    for key, r in unique:
+        (dropped if (key, r["u"]) in duplicates else kept).append((key, r))
     return kept, dropped
 
 # ---------------------------------------------------------------- crawl
-REMOVALS = {"gone (404)", "not for sale", "commercial", "other country"}
+DETAIL_REMOVALS = {"not for sale", "commercial", "other country"}
+REMOVALS = DETAIL_REMOVALS | {"gone (404)"}
 
 
 def due(entry, lastmod, today):
     """Refetch rank of a cached URL: 0 not due, 1 changed or due a refresh, 2 only a retry of an ambiguous skip
     (no price, unknown type ...) whose page has not changed - those go last so they can't starve changed pages."""
-    if lastmod and entry.get("lm") != lastmod: return 1
+    if "at" not in entry or (lastmod and entry.get("lm") != lastmod): return 1
     if not lastmod and (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(entry["at"])).days > REFRESH_DAYS:
         return 1
+    if entry.get("why") == "superseded":
+        return 0
     return 2 if "c" not in entry and entry.get("why") not in REMOVALS else 0
 
 
 def entry(lastmod, today, c): return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c})}
 
 
-def scrape(key, f, cache, want, limit, max_new, today):
+def reconcile_paradise(urls, cache, status):
+    """Choose the latest verified detail per property before URL-order deduplication."""
+    def verified_ref(e):
+        # Legacy skips may still carry a source_id from an earlier withdrawal.
+        return e.get("source_id") if e.get("why") in DETAIL_REMOVALS else e.get("c", {}).get("id")
+
+    aliases = {}
+    listed = {u for u, _ in urls}
+    # Cards carry no ID. Any unresolved detail could be a renamed property, so
+    # only explicit withdrawals can retire old inventory until we resolve it.
+    resolved = {verified_ref(cache.get(u, {})) for u in listed} - {None}
+    for u in listed:
+        e = cache.get(u, {})
+        if e.get("why") == "superseded" and e.get("source_id") in resolved:
+            continue
+        if not verified_ref(e):
+            status["listed"] = None
+            break
+    for u, e in cache.items():
+        if status["listed"] is not None and u not in listed:
+            continue
+        ref = verified_ref(e)
+        if ref:
+            aliases.setdefault(str(ref), []).append(u)
+    superseded = set()
+    for ref, group in aliases.items():
+        if listed.isdisjoint(group):
+            continue
+        # One crawl shares a timestamp. A confirmed withdrawal wins a tie.
+        latest = max(group, key=lambda u: (alias_time(cache[u]), cache[u].get("why") in DETAIL_REMOVALS, u))
+        withdrawn = cache[latest].get("why") in DETAIL_REMOVALS
+        if withdrawn:
+            status.setdefault("withdrawn_ids", {})[ref] = alias_time(cache[latest])
+        else:
+            superseded.update(u for u in group if u != latest)
+        # Invalidate contradictory evidence permanently, even if the winning
+        # URL later disappears. Keep each alias's own identity and fetch times.
+        for u in group:
+            if ("why" in cache[u]) != withdrawn:
+                local = {k: v for k, v in cache[u].items() if k in ("lm", "at", "attempt")}
+                if not withdrawn:
+                    # Keep the start of this URL's negative status, never a live
+                    # withdrawal that could be revived by a miss on the new URL.
+                    local["withdrawn_since"] = alias_time(cache[u])
+                cache[u] = dict(local, source_id=ref, why="superseded", superseded_ns=time.time_ns())
+                superseded.add(u)
+    if status["listed"] is not None:
+        status["removed"].update(listed & superseded)
+    return [(u, lm) for u, lm in urls if u not in superseded]
+
+
+def reconcile_ghg(urls, withdrawn, saved_ids, cache, status, today):
+    """REST IDs survive slug edits. Keep the previous detail until the new one validates."""
+    partial_index = status["listed"] is None
+    known = {u: str(e["c"]["id"]) for u, e in cache.items() if e.get("c", {}).get("id")}
+    conflicts = set()
+    for u, ref in (saved_ids or {}).items():
+        if u in known and known[u] != str(ref):
+            conflicts.add(u)
+            status["listed"] = None
+        # The shard still owns the history even if the cache has the next occupant.
+        known[u] = str(ref)
+    active = {str(GHG_RECORDS[u]["id"]): u for u, _ in urls}
+    rest_ids = {str(rec["id"]) for rec in GHG_RECORDS.values()}
+    sold = set(withdrawn.values()) - rest_ids
+    for u, ref in withdrawn.items():
+        # A reused slug is not evidence against its previous owner.
+        if ref not in sold or u in GHG_RECORDS or u in conflicts or known.get(u, ref) != ref:
+            status["listed"] = None
+            continue
+        status["removed"].add(u)
+    # Explicit REST use follows the ID even if the detail failed, moved or was never cached.
+    # Invalidate only a matching candidate. A reused URL may still hold a different sale.
+    for u, lm in urls:
+        rec = GHG_RECORDS[u]
+        ref = str(rec["id"])
+        if ghg_offer(rec)[2] == "commercial":
+            sold.add(ref)
+            if cache.get(u, {}).get("c", {}).get("id") == ref:
+                cache[u] = dict(entry(lm, today, "commercial"), source_id=ref)
+        elif cache.get(u, {}).get("source_id") == ref:
+            sold.add(ref)
+    status["withdrawn_ids"] = dict.fromkeys(sold)
+    for old, ref in known.items():
+        new = active.get(ref)
+        if new == old:
+            continue
+        replacement = cache.get(new, {})
+        # REST may lead the detail page. Retry even if the old URL was reused.
+        if replacement.get("why") == "gone (404)":
+            replacement["why"] = "missing replacement"
+        if old in conflicts or (old in GHG_RECORDS and str(GHG_RECORDS[old]["id"]) != ref):
+            continue
+        if ref in sold:
+            status["removed"].add(old)
+            continue
+        if not new:
+            continue
+        if replacement.get("c", {}).get("id") == ref:
+            cache.pop(old, None)
+        elif status["listed"] is not None:
+            status["listed"].add(old)
+    for u in status["removed"]:
+        cache.pop(u, None)
+    # If the new occupant was fetched first, keep it cached until the previous
+    # occupant can move. Publishing it now would overwrite the only stored history.
+    resolved = sold | {ref for ref, u in active.items() if cache.get(u, {}).get("c", {}).get("id") == ref}
+    displaced = {str(ref): u for u, ref in (saved_ids or {}).items()
+                 if u in GHG_RECORDS and str(ref) != str(GHG_RECORDS[u]["id"])}
+    pending = set()
+    for ref, u in displaced.items():
+        # Only a complete index can establish that a displaced ID disappeared.
+        if ref in resolved or (not partial_index and ref not in rest_ids):
+            continue
+        # If B cannot move into A's URL, C must also wait to take B's URL.
+        while u and u not in pending:
+            pending.add(u)
+            u = displaced.get(str(GHG_RECORDS[u]["id"]))
+    # The old ID can lose its page even while the URL remains listed. Back it
+    # up before publication, leaving pending moves with their original rows.
+    status["displaced"] = set(displaced.values()) - pending
+    return [(u, lm) for u, lm in urls if u not in pending]
+
+
+def scrape(key, f, cache, want, limit, max_new, today, saved_ids=None, pruned_withdrawals=None):
     """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why"} is updated in place.
     status: listed - every listing URL (of the wanted countries) when the enumeration was whole and not cut by
     --limit, else None; removed - URLs confirmed gone, sold, rented, commercial or in another country."""
+    if pruned_withdrawals is None:
+        pruned_withdrawals = {}
     countries, name, urls_fn, page_fn = SOURCES[key]
     rep = {"source": name, "countries": [c for c in countries if c in want], "enumerated": 0, "fetched": 0,
            "parsed": 0, "from_cache": 0, "skipped": Counter(), "examples": {}, "errors": 0, "blocked": None}
     status = {"listed": None, "removed": set()}
+    withdrawn = {}
     cut = None
+    if key == "ghg-lc":
+        # The deadline can interrupt enumeration before ghg_urls even starts.
+        GHG_RECORDS.clear()
     try:
         try:
             with interrupt_at(getattr(f, "deadline", None)):
-                urls = urls_fn(f)
+                urls = urls_fn(f, withdrawn) if key == "ghg-lc" else urls_fn(f)
         except CutShort as e:
             urls, cut = e.urls, str(e)
-        if not urls: raise ValueError(cut or "no listing URLs")
+        if not urls and not withdrawn: raise ValueError(cut or "no listing URLs")
     except BudgetExpired:
         rep["blocked"] = "crawl budget exhausted"
         log(f"  {name}: stopped, crawl budget exhausted")
-        return [], rep, status
     except Blocked as e:
         rep["blocked"] = str(e); log(f"  {name}: skipped, {e}")
-        return [], rep, status
     except (requests.RequestException, ValueError, TypeError, AttributeError, KeyError) as e:
         rep["blocked"] = f"enumeration failed: {e.__class__.__name__}: {e}"; log(f"  {name}: {rep['blocked']}")
+    if rep["blocked"] is not None:
+        if key == "ghg-lc":
+            # Only apply explicit withdrawals from completed records. A partial
+            # index cannot authorize moves or pruning of unrelated sales.
+            commercial = [(u, rec.get("modified")) for u, rec in GHG_RECORDS.items()
+                          if ghg_offer(rec)[2] == "commercial"]
+            if withdrawn or commercial:
+                reconcile_ghg(commercial, withdrawn, saved_ids, cache, status, today)
         return [], rep, status
     urls = [(u, lm) for u, lm in dict(urls).items() if url_country(key, u) in want]
     urls.sort(key=lambda p: p[1] or "", reverse=True)       # newest first (stable: index order without lastmod)
@@ -1246,7 +1792,40 @@ def scrape(key, f, cache, want, limit, max_new, today):
         status["listed"] = {u for u, _ in urls}
     rep["enumerated"] = len(urls)
     rank = {u: due(cache[u], lm, today) if u in cache else -1 for u, lm in urls}    # new URLs first
-    todo = set(sorted((u for u in rank if rank[u]), key=rank.get)[:max_new])
+    if key == "ghg-lc":
+        for u, lm in urls:
+            e = cache.get(u, {})
+            rec = GHG_RECORDS[u]
+            ref = str(rec["id"])
+            if e.get("why") in ("gone (404)", "missing replacement"):
+                # A miss belongs to one REST record, but is not a verified withdrawal.
+                # Retry active records the next day even if REST modified never changes.
+                if e.get("rest_id") != ref:
+                    del cache[u]
+                    rank[u] = -1
+                elif e.get("at") != today:
+                    rank[u] = 1
+            elif e.get("why") in DETAIL_REMOVALS and (
+                    e.get("source_id") != ref or e.get("lm") != lm
+                    or e["why"] == "commercial" and ghg_offer(rec)[2] != "commercial"):
+                # REST can correct a use classification without advancing modified.
+                del cache[u]
+                rank[u] = -1
+            elif "c" in e:
+                if str(e["c"].get("id")) != ref:
+                    rank[u] = -1  # A different property can reuse an unchanged URL and lastmod.
+                elif (price := ghg_price(ghg_meta(rec))) and price != tuple(e["c"].get("price") or ()):
+                    # WordPress can change just the ask or currency without advancing modified.
+                    rank[u] = 1
+    # Move an invalidated alias behind its replacement once. Subsequent
+    # attempts, successful or not, rotate normally under a one-page budget.
+    def priority(u):
+        e = cache.get(u, {})
+        return max(e.get("attempt", 0), e.get("superseded_ns", 0)), rank[u]
+
+    order = sorted((u for u in rank if rank[u]), key=priority)
+    todo = set(order[:max_new])
+    verified_ns = time.time_ns()
     for u, lm in urls:
         if u not in todo: continue
         try:
@@ -1257,38 +1836,87 @@ def scrape(key, f, cache, want, limit, max_new, today):
             log(f"  {name}: stopped, crawl budget exhausted")
             break
         except Disallowed:
+            cache.setdefault(u, {})["attempt"] = time.time_ns()
             rep["skipped"]["robots.txt disallows"] += 1; continue
         except Blocked as e:
             rep["blocked"] = str(e); log(f"  {name}: stopped, {e}")
             break
         except requests.RequestException as e:
+            cache.setdefault(u, {})["attempt"] = time.time_ns()
             rep["errors"] += 1; log(f"  {name}: {u}: {e.__class__.__name__}")
             continue
+        cache.setdefault(u, {})["attempt"] = time.time_ns()
         rep["fetched"] += 1
         try:
-            raw = "gone (404)" if soup is None else page_fn(soup, u)
+            if soup is None:
+                redirected = key in ("ghg-lc", "paradise-lc") and getattr(f, "final_url", u) != u
+                raw = "conflicting identity" if redirected else "gone (404)"
+            elif key == "paradise-lc":
+                expected = (cache[u].get("c", {}).get("id"), cache[u].get("source_id"), (saved_ids or {}).get(u))
+                fields = paradise_fields(soup)
+                raw = page_fn(soup, u, expected=expected, fields=fields, final_url=getattr(f, "final_url", u))
+            elif key == "ghg-lc":
+                raw = page_fn(soup, u, final_url=getattr(f, "final_url", u))
+            else:
+                raw = page_fn(soup, u)
             c = finalize(raw.get("cf") or url_country(key, u), raw) if isinstance(raw, dict) else raw
         except (ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
             rep["errors"] += 1; log(f"  {name}: {u}: parse error {e.__class__.__name__}: {e}")
             continue
         if isinstance(c, dict) and c["cf"] not in want: c = "other country"
-        if not isinstance(c, dict) and c not in REMOVALS and u in cache and "c" in cache[u]:
-            rep["skipped"][c] += 1    # keep the last good detail over a transient miss (no price this time ...)
+        if not isinstance(c, dict) and c not in REMOVALS:
+            if "c" in cache[u] or (key == "paradise-lc" and cache[u].get("why") in DETAIL_REMOVALS | {"superseded"}):
+                # Only the attempt time advances. Keep the last verified sale or withdrawal.
+                rep["skipped"][c] += 1
+            else:
+                cache[u].update(entry(lm, today, c))
             continue
-        cache[u] = entry(lm, today, c)
+        result = entry(lm, today, c)
+        if key == "paradise-lc":
+            result["attempt"] = cache[u]["attempt"]
+            evidence = pruned_withdrawals.pop(u, None) or withdrawal_evidence(cache[u])
+            if soup is None:
+                result.update(evidence)
+            else:
+                result["verified_ns"] = verified_ns
+                if isinstance(c, str):
+                    result["source_id"] = fields["Property ID"]
+                    if evidence.get("superseded_ref") == result["source_id"]:
+                        result["withdrawn_since"] = evidence["withdrawn_since"]
+        if key == "ghg-lc" and isinstance(c, str):
+            ref = str(GHG_RECORDS[u]["id"])
+            if c == "gone (404)":
+                result.update(rest_id=ref, attempt=cache[u]["attempt"])
+            else:
+                result["source_id"] = ref
+        cache[u] = result
     if rep["blocked"]:
         status["listed"] = None  # partial refresh cannot establish that old listings disappeared
+    # Capture direct misses before reconciliation filters pending occupants or
+    # marks a missing replacement for retry. Neither makes the old URL usable.
+    if key in ("ghg-lc", "paradise-lc"):
+        status["missing"] = {u for u, _ in urls if cache.get(u, {}).get("why") in ("gone (404)", "missing replacement")}
+    if key == "ghg-lc":
+        urls = reconcile_ghg(urls, withdrawn, saved_ids, cache, status, today)
+    elif key == "paradise-lc":
+        urls = reconcile_paradise(urls, cache, status)
+    status["removed"].update(status.get("missing", ()))
     if status["listed"] is not None:          # listings that left a checked, whole enumeration
         for u in set(cache) - status["listed"]:
-            if url_country(key, u) in want: del cache[u]
+            if url_country(key, u) not in want: continue
+            old = cache.pop(u)
+            if key == "paradise-lc" and (evidence := withdrawal_evidence(old)):
+                pruned_withdrawals[u] = evidence
     out = []
     for u, _ in urls:
         e = cache.get(u)
         if e is None: continue
         if "c" in e:
+            if key == "ghg-lc" and str(e["c"].get("id")) != str(GHG_RECORDS[u]["id"]):
+                continue
             out.append(e["c"])
             if u not in todo: rep["from_cache"] += 1
-        else:
+        elif "why" in e:
             rep["skipped"][e["why"]] += 1
             rep["examples"].setdefault(e["why"], u)
             if e["why"] in REMOVALS: status["removed"].add(u)
@@ -1305,39 +1933,82 @@ def merge(rows, fresh, today):
     fresh[key] = {"rows", "listed", "removed"}. Rows of other sources are never changed or removed; a new row
     that duplicates one of theirs (or another portal's) is not added. Returns {key: Counter(added, updated,
     removed, duplicate)}."""
-    ours = {rb_of(k) for k in SOURCES}
-    out = {}
+    # Remove confirmed withdrawals first. A sold row cannot win a duplicate comparison.
+    out = {key: Counter() for key in fresh}
     for key, st in fresh.items():
-        rb, n = rb_of(key), Counter()
+        rb = rb_of(key)
+        held = {r["u"]: r for r in rows if rb0(r) == rb}
+        listed, removed = st.get("listed"), set(st.get("removed") or ())
+        if listed is not None and len(listed) < KEEP_SHARE * len(held): listed = None
+        incoming = {r["u"]: r.get("source_id") for r in st["rows"]}
+        by_id = {str(ref): u for u, ref in incoming.items() if ref}
+        withdrawn = st.get("withdrawn_ids", set())
+        # Plan moves against the original rows so a reused slug (even a swap) cannot
+        # give one property's score, dates or enrichment to a different property.
+        moves, drop = {}, set()
+        counts = Counter(str(row["source_id"]) for row in held.values() if row.get("source_id"))
+        for u, row in held.items():
+            ref = str(row.get("source_id") or "")
+            target = by_id.get(ref)
+            if target and counts[ref] == 1:
+                if target != u:
+                    moves[u] = target
+            elif ref in withdrawn or (ref and incoming.get(u) and str(incoming[u]) != ref):
+                drop.add(u)
+            elif u not in incoming and (u in removed or (listed is not None and u not in listed)):
+                drop.add(u)
+        # A legacy row at the destination may lack an ID. Prefer the known match.
+        drop.update(target for target in moves.values() if target in held and target not in moves)
+        if drop:
+            rows[:] = [r for r in rows if not (rb0(r) == rb and r["u"] in drop)]
+            out[key]["removed"] += len(drop)
+        for old, target in moves.items():
+            held[old]["u"] = target
+
+    # Include inventory from partial or single-portal runs when deciding whether a match is unique.
+    current = {(rb_of(k), r["u"]): r for k, st in fresh.items() for r in st["rows"]}
+    if not current: return out
+    compare = {(rb0(r), r["u"]): r for r in rows}
+    compare.update(current)
+    ordered = sorted(((rb, r) for (rb, _), r in compare.items()), key=lambda pair: SOURCES_ORDER.get(pair[0], -1))
+    duplicates = cross_duplicates(ordered)
+    for key, st in fresh.items():
+        rb, n = rb_of(key), out[key]
         held = {r["u"]: r for r in rows if rb0(r) == rb}
         taken = {r["u"] for r in rows if rb0(r) != rb}
-        others = [r for r in rows if rb0(r) != rb]
-        listed, removed = st.get("listed"), st.get("removed") or set()
-        if listed is not None and len(listed) < KEEP_SHARE * len(held): listed = None
+        drop = set()
         for item in st["rows"]:
             old = held.get(item["u"])
+            winner = duplicates.get((rb, item["u"]))
+            # A stored match can prevent an insert, but only a current winner can remove an existing row.
+            if winner and (old is None or winner in current):
+                if old is not None: drop.add(item["u"])
+                n["duplicate"] += 1
+                continue
             if old is None:
-                if item["u"] in taken or any(same_listing(item, o) for o in others
-                                             if rb0(o) not in ours or SOURCES_ORDER[rb0(o)] < SOURCES_ORDER[rb]):
+                if item["u"] in taken:
                     n["duplicate"] += 1; continue
                 rows.append(item); held[item["u"]] = item; n["added"] += 1
                 continue
             new = dict(item, first_seen=old.get("first_seen") or today)
             moved = (old.get("lat"), old.get("lon")) != (new["lat"], new["lon"])
             # Keep scores and enrichment from other jobs; drop location-derived fields when the pin moved.
-            new.update({k: v for k, v in old.items() if k not in new and not (moved and k in CARRY)})
+            excluded = set()
+            if key in ("paradise-lc", "ghg-lc"):
+                excluded.update(("m2", "living_m2", "plot_m2", "ac"))
+                if not new.get("m2") or new["m2"] != old.get("m2") or new["usd"] != old.get("usd"):
+                    excluded.add("upm")
+            new.update({k: v for k, v in old.items()
+                        if k not in new and k not in excluded and not (moved and k in CARRY)})
             for k in ("rb", "r"):
                 if k in old: new[k] = old[k]
             new["perks"] = list(dict.fromkeys((old.get("perks") or []) + item["perks"]))
             if {k: v for k, v in new.items() if k != "last_seen"} != {k: v for k, v in old.items() if k != "last_seen"}:
                 n["updated"] += 1
             old.clear(); old.update(new)
-        seen = {item["u"] for item in st["rows"]}
-        drop = {u for u in held if u not in seen and (u in removed or (listed is not None and u not in listed))}
         if drop:
             rows[:] = [r for r in rows if not (rb0(r) == rb and r["u"] in drop)]
             n["removed"] += len(drop)
-        out[key] = n
     return out
 
 
@@ -1401,22 +2072,40 @@ def run(a, want, portals, deadline):
             log(f"  {SOURCES[key][1]}: not reached, crawl budget exhausted"); continue
         f = Fetcher()
         f.deadline = deadline
-        got, reports[key], status[key] = scrape(key, f, cache.setdefault(key, {}), want, a.limit,
-                                                a.max_new, today)
-        cands += [(key, c.get("id"), to_row(key, c, today)) for c in got]
+        pages = cache.setdefault(key, {})
+        prior = None
+        if not a.dry_run and key in ("ghg-lc", "paradise-lc"):
+            prior = ListingHistory(a.listings, "St. Lucia", rb_of(key), cache, key)
+        pruned = cache.setdefault("_paradise_withdrawals", {}) if prior and key == "paradise-lc" else None
+        got, reports[key], status[key] = scrape(key, f, pages, want, a.limit, a.max_new, today,
+                                                prior.ids if prior else None, pruned_withdrawals=pruned)
+        history = {}
+        if prior:
+            st = status[key]
+            retired = st.get("missing", set()) | st.get("displaced", set())
+            history = prior.reconcile(retired, st.get("withdrawn_ids", {}), listed=st["listed"])
+        if pruned and status[key]["listed"] is not None:
+            # A replacement can be missing from both the index and page cache.
+            # Keep the original withdrawal date until its history is resolved.
+            live = {e["c"].get("id") for e in pages.values() if "c" in e}
+            for url, evidence in list(pruned.items()):
+                ref = evidence["superseded_ref"]
+                if ref not in live and ref not in history:
+                    del pruned[url]
+        for candidate in got:
+            row = to_row(key, candidate, today)
+            row.update(history.get(row.get("source_id"), {}))
+            cands.append((key, candidate.get("id"), row))
     kept, dropped = dedupe(cands)
     if dropped: log(f"  dropped {len(dropped)} cross-portal duplicates")
-    for key, r in dropped: status[key]["removed"].add(r["u"])    # listed by an earlier portal (or twice)
-    fresh = {k: {**status[k], "rows": []} for k in reports}
-    for key, r in kept: fresh[key]["rows"].append(r)
-    for key, st in fresh.items():
-        reports[key]["rows"] = len(st["rows"])
-        reports[key]["by_country"] = dict(Counter(r["cf"] for r in st["rows"]))
+    for key, report in reports.items():
+        counts = Counter(r["cf"] for k, r in kept if k == key)
+        report["rows"] = sum(counts.values())
+        report["by_country"] = dict(counts)
     if a.out:
-        write_json(a.out, {"generated": today, "report": reports,
-                           "rows": [r for st in fresh.values() for r in st["rows"]]}, indent=1)
-    ok = [k for k, rep in reports.items() if not rep["blocked"] or rep["fetched"] or rep["rows"]]
-    by_cf = Counter(r["cf"] for st in fresh.values() for r in st["rows"])
+        write_json(a.out, {"generated": today, "report": reports, "rows": [r for _, r in kept]}, indent=1)
+    ok = [k for k, rep in reports.items() if not rep["blocked"] or rep["fetched"] or rep["parsed"]]
+    by_cf = Counter(r["cf"] for _, r in kept)
     log("caribbean-pacific-islands: " + ", ".join(f"{cf} {n}" for cf, n in sorted(by_cf.items())) +
         f" rows from {len(ok)}/{len(reports)} portals")
     if a.dry_run:
@@ -1425,11 +2114,17 @@ def run(a, want, portals, deadline):
                                                        "lat", "lon", "loc_approx", "u")}, ensure_ascii=False))
         log("caribbean-pacific-islands: dry run, nothing merged")
         return 0 if ok else 1
-    if not ok:
+    # A host block stops further requests, but does not invalidate earlier explicit withdrawals.
+    fresh = {k: {**st, "rows": []} for k, st in status.items() if k in ok or st["removed"] or st.get("withdrawn_ids")}
+    if not fresh:
         return 1
+    # Recheck cross-portal ambiguity with stored rows before applying any duplicate removals.
+    unique, repeated = unique_listings(cands)
+    for key, r in unique: fresh[key]["rows"].append(r)
+    for key, r in repeated: fresh[key]["removed"].add(r["u"])
     try:
+        redact_cached_contacts(cache)
         write_json(a.cache, cache, separators=(",", ":"))
-        fresh = {k: fresh[k] for k in ok}
         touched = {cf for k in fresh for cf in SOURCES[k][0] if cf in want}
         with publication(shards.store_for(a.listings)):
             merged = upsert(a.listings, fresh, touched, today)
