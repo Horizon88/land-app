@@ -141,9 +141,8 @@ def recent_cut(entries, watch, row, start, today):
         return base if last == current else None
 
     base = baseline(entries, False)
-    # A watch can predate our first snapshot. Use only a matching active
-    # native ask, never splice unknown watch currencies into the snapshot.
-    if (not base or len(entries) < 2) and watch.get("cur") == cur:
+    # Older USD watches omit the currency. Never apply them to a non-USD ask.
+    if (not base or len(entries) < 2) and (watch.get("cur") or "USD") == cur:
         base = baseline(watch.get("history") or [], True)
     if base and base > current >= base * .3:  # larger changes are likely corrections
         return round(100 * (1 - current / base), 1)

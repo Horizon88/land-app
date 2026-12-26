@@ -31,6 +31,9 @@ WEIGHTS = {
 }
 MIN_COMPS = 8
 MIN_LOCAL_PEERS = 5
+MIN_DEEP_DISCOUNT_PEERS = 10
+MAX_LOCAL_RATIO = 6  # Withhold estimates above a 500% premium.
+MIN_AREA_M2 = {"land": 50, "villa": 15, "house": 15, "apartment": 15}
 MIN_CANDIDATE, MIN_STRONG = 40, 60
 # Aim to fit the current markets in the 600-row table while retaining small markets.
 TOP_SHARE, COUNTRY_FLOOR, REGION_CAP = 0.005, 10, 25
@@ -69,18 +72,39 @@ def standout_view(r):
     return r.get("v") in WATER or score >= 60 or outlook
 
 
+THAI_PROVINCES = {
+    "phangnga": "Phang Nga", "พังงา": "Phang Nga",
+    "krabi/andaman": "Krabi", "กระบี่": "Krabi",
+    "suratthani": "Surat Thani", "สุราษฎร์ธานี": "Surat Thani", "ตราด": "Trat",
+    "buriram": "Buri Ram", "sisaket": "Si Sa Ket", "prachinburi": "Prachin Buri",
+}
+
+
+def thai_island(label):
+    # Portals append a province either in parentheses or directly after the island.
+    compact = re.sub(r"\s*\(.*\)$", "", label).replace(" ", "")
+    for name, pattern in (
+        ("Koh Samui", r"(?:(?:koh?)?samui|เกาะสมุย)(?:suratthani|สุราษฎร์ธานี)?"),
+        ("Koh Phangan", r"(?:(?:koh?)?phangan|เกาะพะงัน)(?:suratthani|สุราษฎร์ธานี)?"),
+        ("Koh Chang", r"(?:koh?chang|เกาะช้าง)(?:trat|ตราด)?"),
+    ):
+        if re.fullmatch(pattern, compact):
+            return name
+
+
 def market_area(r):
     def clean(text):
         return re.sub(r"[-_\s]+", " ", str(text or "").casefold()).strip()
     region, district = clean(r.get("rg")), clean(r.get("a"))
     if r.get("cf") == "Thailand":
         # Some portals put the island in the province field, others in the district.
-        for island, pattern in (("koh phangan", r"(?:koh? )?pha ?ngan"), ("koh samui", r"(?:koh? )?samui"),
-                                ("koh chang", r"koh? chang")):
-            if re.fullmatch(pattern, district):
-                return island, ""
-            if re.fullmatch(pattern + r"(?: \(.*\))?", region):
-                return island, district
+        island = thai_island(district)
+        if island:
+            return island, ""
+        region = thai_island(region) or THAI_PROVINCES.get(region.replace(" ", ""), region.title())
+        if THAI_PROVINCES.get(district.replace(" ", ""), district.title()) == region:
+            district = ""
+        return region, district
     return region.title(), district if district != region else ""
 
 
@@ -92,11 +116,18 @@ def market_ask(r):
                      or r.get("deal") or r.get("restricted_foreign")))
 
 
+def suspect_area(tp, size, usd):
+    # A missing area (zero) can still use the bedroom fallback.
+    return (size < 0 or 0 < size < MIN_AREA_M2.get(tp, 0) or
+            (tp == "land" and size > 100_000 and 1000 <= usd <= 500_000_000
+             and usd * 4046.86 / size < 400))
+
+
 def comparison(r):
     """Ordered cohorts. Only local keys with a size band can yield a fair value."""
     cf, tp = r.get("cf"), r.get("tp") or "land"
     usd, size = number(r.get("usd")), area(r)
-    if not market_ask(r):
+    if not market_ask(r) or suspect_area(tp, size, usd):
         return 0, []
     rg, district = market_area(r)
     if size <= 0:
@@ -105,7 +136,7 @@ def comparison(r):
             return 0, []
         return usd, [(cf, tp, region, "beds", beds) for region in ((rg, None) if rg else (None,))]
     unit = usd / size
-    if not math.isfinite(unit) or unit <= 0 or (tp == "land" and size > 100_000 and unit * 4046.86 < 400):
+    if not math.isfinite(unit) or unit <= 0:
         return 0, []
     # Villa listings sometimes give only lot area. Never pool those with floor areas.
     if (tp in ("villa", "house") and not r.get("living_m2")
@@ -147,6 +178,15 @@ def peer_stats(values, unit):
     return (peer((n - 1) // 2) + peer(n // 2)) / 2, (len(values) - end) / n
 
 
+def needs_discount_verification(ratio, n):
+    return ratio < .5 and n < MIN_DEEP_DISCOUNT_PEERS
+
+
+def has_photo(r):
+    images = r.get("imgs")
+    return isinstance(images, list) and any(isinstance(src, str) and src.strip() for src in images)
+
+
 def local_comp(r, key, n, mid, ratio):
     discount = round(100 * (1 - ratio), 1)
     # At parity the price component is 30/60. Full credit at 30% below.
@@ -159,14 +199,15 @@ def local_comp(r, key, n, mid, ratio):
         comp["usd_rai"] = round(mid * 1600, 2)
     if len(key) == 6:
         comp["view"] = True
-    if ratio <= 1 and not r.get("loc_approx") and (standout_view(r) or confirmed_open_view(r)):
+    if (.2 <= ratio <= 1 and not needs_discount_verification(ratio, n)
+            and not r.get("loc_approx") and (standout_view(r) or confirmed_open_view(r)) and has_photo(r)):
         comp["priority"] = True
     return comp
 
 
 def acquisition(r):
-    """Only promote supported, at-or-below-market views with usable pins."""
-    return bool((r.get("comp") or {}).get("priority"))
+    """Require a photo even when reading a previously annotated listing."""
+    return bool((r.get("comp") or {}).get("priority") and has_photo(r))
 
 
 def setting(r):
@@ -227,8 +268,8 @@ def score(r, groups, duplicate=False):
     points = w["quality"]
     strong = 0
     unit, keys = (0, []) if duplicate else comparison(r)
-    if tp == "land" and size > 100_000 and valid_price and usd * 4046.86 / size < 400:
-        warnings.append("⚠ verify land area")
+    if suspect_area(tp, size, usd):
+        warnings.append(f"⚠ verify {tp} area")
         points -= w["outlier"]
         blocked = True
         keys = []
@@ -243,13 +284,20 @@ def score(r, groups, duplicate=False):
             points -= w["outlier"]
             blocked = True
             break
-        if local_key(key) and not blocked:
-            r["comp"] = local_comp(r, key, len(values) - 1, mid, ratio)
+        if local_key(key) and not blocked and ratio <= MAX_LOCAL_RATIO:
+            n = len(values) - 1
+            r["comp"] = local_comp(r, key, n, mid, ratio)
+            if needs_discount_verification(ratio, n):
+                warnings.append("⚠ verify price and area")
+                points -= w["outlier"]
+                blocked = True
+                break
         points += w["percentile"] * cheaper + w["discount"] * min(1, max(0, (1 - ratio) * 2))
         strong += cheaper >= .70 and ratio < 1
         if cheaper >= .6:
             basis = f"{key[4]:g}-bed homes" if key[3] == "beds" else ("plots" if tp == "land" else "homes") + " per m²"
-            place = str(r.get("rg") if key[2] else key[0])[:28]
+            region = key[2] if key[0] == "Thailand" else r.get("rg")
+            place = str(region if key[2] else key[0])[:28]
             reasons.append(f"💰 cheaper than {cheaper:.0%} of similar {basis} in {place}")
         break
 
@@ -274,7 +322,7 @@ def score(r, groups, duplicate=False):
         (r.get("area_est"), "estimated", "estimated area"),
         (size <= 0, "no_area", "no area"),
         (r.get("loc_approx"), "approx", "approximate pin"),
-        (not r.get("imgs"), "no_photo", "no photos"),
+        (not has_photo(r), "no_photo", "no photos"),
         (r.get("warn"), "warning", "listing warning"),
     ):
         if condition:
@@ -323,7 +371,7 @@ def rank_listings(rows):
         limit = max(COUNTRY_FLOOR, math.ceil(TOP_SHARE * countries[cf]))
         regions, seen = Counter(), set()
         for r in sorted(market, key=priority):
-            region = r.get("rg")
+            region = market_area(r)[0] if cf == "Thailand" else r.get("rg")
             spot = (r["usd"], round(r["lat"], 3), round(r["lon"], 3))
             if regions[region] >= REGION_CAP or spot in seen:
                 continue

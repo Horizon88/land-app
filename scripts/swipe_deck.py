@@ -62,21 +62,25 @@ def fetch(url):
         return None
 
 def main(out, n_cards):
+    def read_docs(name):
+        with open(os.path.join(ROOT, "docs", name), encoding="utf-8") as f:
+            return json.load(f)
+
     d = shards.read_json(os.path.join(ROOT, "docs", "listings.json"))
     # Build against the entire market before quotas, skips or personal saves.
     rank_listings.rank_listings(d)
-    for saved in json.load(open(os.path.join(ROOT, "docs", "saved_plots.json"))):
+    for saved in read_docs("saved_plots.json"):
         saved.pop("comp", None)  # local copies can have stale asks or annotations
         d.append(saved)
     tier = shards.STORE.tiers()
-    arch = set(json.load(open(os.path.join(ROOT, "docs", "archived.json"))).get("archives", {}))
-    arch |= set((json.load(open(os.path.join(ROOT, "docs", "decisions.json"))).get("skip") or {}))   # skipped in the app or a swipe
-    hidden = set(json.load(open(os.path.join(ROOT, "docs", "prefs.json"))).get("hidden_countries", []))
+    arch = set(read_docs("archived.json").get("archives", {}))
+    arch |= set(read_docs("decisions.json").get("skip") or {})   # skipped in the app or a swipe
+    hidden = set(read_docs("prefs.json").get("hidden_countries", []))
     pool = defaultdict(list)
     # your own picks (Instagram finds, the scout, the inbox) and cards someone already swiped come first / stay
     must = set(filter(None, os.environ.get("KEEP_CODES", "").split(",")))
     first = []
-    villas = []
+    featured, villas = [], []
     for r in d:
         if r.get("cf") in hidden or not r.get("code") or r.get("u") in arch or r.get("deal") or r.get("lat") is None: continue
         if r.get("user_added") or r.get("owner_pick") or r.get("code") in must:
@@ -87,7 +91,11 @@ def main(out, n_cards):
         # so the whole collection survives a refresh without displacing land.
         if (r.get("cf") == "Thailand" and r.get("tp") == "villa" and r.get("company_owned")
                 and r.get("view_verified") and r.get("v") in ("sea_view", "beachfront")):
-            villas.append(r)
+            # Only photo-backed, supported deals can join the opening cards.
+            if rank_listings.acquisition(r):
+                featured.append(r)
+            else:
+                villas.append(r)
             continue
         if special(r): pool["Alaska" if r.get("state") == "AK" else "Okinawa" if r.get("rg") == "Okinawa" else r["cf"]].append(r)
     # guaranteed quota per country, then interleave so countries alternate (best first)
@@ -114,9 +122,8 @@ def main(out, n_cards):
         cf = max((c for c in queues if queues[c]), key=lambda c: score(queues[c][0]) + BOOST.get(c, 0) - 6 * taken[c] * 75 / QUOTA.get(c, OTHER * 4))
         picks.append(queues[cf].pop(0)); taken[cf] += 1
     # Verified Thai villas are still supplemental, even when promoted.
-    featured = sorted((r for r in villas if rank_listings.acquisition(r)), key=score, reverse=True)
-    picks[len(first):len(first)] = featured
-    write_cards(out, picks + [r for r in villas if not rank_listings.acquisition(r)])
+    picks[len(first):len(first)] = sorted(featured, key=score, reverse=True)
+    write_cards(out, picks + villas)
 
 
 def write_cards(out, picks):
@@ -129,7 +136,8 @@ def write_cards(out, picks):
         if not jpg:
             jpg = fetch(aerial(r["lat"], r["lon"])); sat = True
         if not jpg: return None
-        open(os.path.join(out, "img", f"{r['code']}.jpg"), "wb").write(jpg)
+        with open(os.path.join(out, "img", f"{r['code']}.jpg"), "wb") as f:
+            f.write(jpg)
         c, s = r.get("coast_km"), r.get("ski_km")
         return {"code": r["code"], "u": r["u"], "cf": r["cf"], "rg": r.get("rg") or "", "a": r.get("a") or "",
                 "tp": r.get("tp") or "land", "name": (r.get("name") or "")[:140], "usd": r.get("usd"),
@@ -152,8 +160,9 @@ def write_cards(out, picks):
 
     with ThreadPoolExecutor(max_workers=10) as ex:
         cards = [c for c in ex.map(card, picks) if c]
-    json.dump({"built": __import__("time").strftime("%Y-%m-%d"), "cards": cards},
-              open(os.path.join(out, "deck.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(out, "deck.json"), "w", encoding="utf-8") as f:
+        json.dump({"built": __import__("time").strftime("%Y-%m-%d"), "cards": cards},
+                  f, ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
     size = sum(os.path.getsize(os.path.join(out, "img", f)) for f in os.listdir(os.path.join(out, "img")))
     print(f"{len(cards)} cards · {size/1e6:.1f} MB images · satellite {sum(c['sat'] for c in cards)} · "

@@ -62,12 +62,78 @@ class Pricing(unittest.TestCase):
         self.assertNotIn("comp", r)
 
     def test_thai_island_aliases_do_not_pull_in_the_mainland(self):
-        for label, district, province in [("Koh Samui", "Koh-samui", "Surat Thani"),
-                                           ("Koh Chang", "Ko Chang", "Trat")]:
+        for label, province, aliases in [
+            ("Koh Samui", "Surat Thani", ["Koh-samui", "Ko Samui", "KohSamui", "เกาะสมุย", "เกาะสมุย สุราษฎร์ธานี"]),
+            ("Koh Phangan", "Surat Thani", ["Koh Phangan", "Ko Pha Ngan", "Phangan", "เกาะพะงัน", "เกาะพะงัน สุราษฎร์ธานี"]),
+            ("Koh Chang", "Trat", ["Ko Chang", "Koh Chang", "KohChang", "เกาะช้าง", "เกาะช้าง ตราด"]),
+        ]:
             r = plot(0, 80, rg=f"{label} ({province})")
-            rank.rank_listings([r] + peers(rg=province, a=district) + peers(10, 10, rg=province, price=50))
+            island = [plot(i, rg=province, a=a) for i, a in enumerate(aliases, 1)]
+            for row in island:
+                self.assertEqual(rank.market_area(row), (label, ""))
+                self.assertEqual(rank.market_area(plot(0, rg=row["a"])), (label, "kata"))
+            rank.rank_listings([r] + island + peers(10, 10, rg=province, price=50))
             self.assertEqual((r["comp"]["scope"], r["comp"]["n"]), ("region", 5))
             self.assertEqual(r["comp"]["discount_pct"], 20)
+
+    def test_thai_province_spellings_share_one_market(self):
+        for canonical, aliases in [
+            ("Phang Nga", ["Phangnga", " Phang  Nga ", "Phang-Nga", "พังงา", "PHANG_NGA"]),
+            ("Krabi", ["Krabi/Andaman", " Krabi / Andaman ", "กระบี่", "Krabi", "KRABI"]),
+        ]:
+            rows = [plot(0, 80, rg=canonical, a="")] + [
+                plot(i, rg=rg, a=canonical) for i, rg in enumerate(aliases, 1)]
+            self.assertEqual({rank.market_area(r) for r in rows}, {(canonical, "")})
+            rank.rank_listings(rows)
+            self.assertEqual(rows[0]["comp"]["n"], 5)
+        self.assertEqual(rank.market_area(plot(0, cf="USA", rg="Phangnga"))[0], "Phangnga")
+
+    def test_tiny_area_cannot_supply_a_peer_or_qualify_even_by_beds_or_view(self):
+        for tp, minimum in [("land", 50), ("villa", 15), ("house", 15), ("apartment", 15)]:
+            with self.subTest(tp=tp):
+                rows = peers(5, tp=tp, m2=minimum, beds=2)
+                tiny = plot(0, tp=tp, m2=minimum - .1, beds=2, view_verified=True, distress=100)
+                if tp == "villa":
+                    tiny.update(living_m2=.1, m2=500, usd=3950000)
+                self.assertEqual(rank.comparison(tiny), (0, []))
+                self.assertEqual(rank.comparison(dict(tiny, m2=-1, living_m2=-1)), (0, []))
+                rank.rank_listings(rows + [tiny])
+                self.assertFalse(any("comp" in r for r in rows + [tiny]))
+                self.assertEqual(tiny["rank_tier"], "weak")
+                rank.rank_listings(rows + [plot(6, tp=tp, m2=minimum), tiny])
+                self.assertEqual(rows[0]["comp"]["n"], 5)
+                self.assertNotIn("comp", tiny)
+
+    def test_premiums_above_500_percent_are_withheld_from_display_and_sort(self):
+        r = plot(0, 600, view_verified=True)
+        rank.rank_listings([r] + peers())
+        self.assertEqual(r["comp"]["discount_pct"], -500)
+        r["usd"] += 1
+        preview = rank.prepare_feeds([r] + peers())
+        self.assertNotIn("comp", r)
+        self.assertNotIn("comp", next(x for x in preview["rows"] if x["u"] == r["u"]))
+
+    def test_discount_beyond_half_price_needs_ten_other_asks(self):
+        for price, n, promoted in [(50, 5, True), (49.99, 9, False), (20, 5, False), (30, 10, True)]:
+            with self.subTest(price=price, n=n):
+                r = plot(0, price, view_verified=True, distress=100)
+                rank.rank_listings([r] + peers(n))
+                self.assertEqual(r["comp"].get("priority", False), promoted)
+                self.assertEqual(rank.acquisition(r), promoted)
+                self.assertEqual(r["rank_tier"], "top" if promoted else "weak")
+                if not promoted:
+                    self.assertIn("⚠ verify price and area", r["rank_reasons"])
+                    self.assertEqual(swipe_deck.score(r), swipe_deck.score(dict(r, comp=None)))
+
+    def test_photo_required_for_promotion_even_on_saved_annotations(self):
+        r = plot(0, 75)
+        rank.rank_listings([r] + peers())
+        self.assertTrue(rank.acquisition(r))
+        for images in (None, [], [None, " "]):
+            missing = dict(r, imgs=images)
+            self.assertFalse(rank.acquisition(missing))
+            rank.rank_listings([missing] + peers())
+            self.assertNotIn("priority", missing["comp"])
 
     def test_lot_and_living_areas_never_mix(self):
         r = plot(0, tp="villa", living_m2=500, plot_m2=1000, usd=250000)
@@ -168,21 +234,47 @@ class PriceHistory(unittest.TestCase):
             self.enrich(dict(watch, **change))
             self.assertNotIn("drop_30d_pct", self.r)
 
+    def test_watch_without_currency_only_supplies_usd_history(self):
+        watch = dict(history=[dict(date="2026-04-02", price=1000000),
+                              dict(date="2026-04-10", price=900000)])
+        self.enrich(watch)
+        self.assertNotIn("drop_30d_pct", self.r)
+        self.r.update(cur="USD", usd=900000, lp=None)
+        self.enrich(watch)
+        self.assertEqual(self.r["drop_30d_pct"], 10)
+
 
 class SwipePricing(unittest.TestCase):
+    def select(self, rows, skip=None):
+        with patch.object(swipe_deck.shards, "read_json", return_value=rows), \
+             patch.object(swipe_deck.shards.STORE, "tiers", return_value=lambda cf: 1), \
+             patch.object(swipe_deck, "write_cards") as write, \
+             patch.object(swipe_deck.json, "load", side_effect=[[], {}, {"skip": skip}, {}]), \
+             patch.dict("os.environ", KEEP_CODES=""):
+            swipe_deck.main("unused", len(rows))
+        return write.call_args.args[1]
+
+    def test_only_supported_deals_with_photos_open_before_fixed_blocks(self):
+        fixed = plot(0, cf="Cyprus")
+        deal = plot(1, 70)
+        for tp in ("land", "villa"):
+            with self.subTest(tp=tp):
+                fields = dict(tp=tp, company_owned=tp == "villa", view_verified=True)
+                deep = plot(2, 30, distress=100, **fields)
+                no_photo = plot(3, 70, imgs=[], distress=100, **fields)
+                rows = [fixed, dict(deal, **fields), deep, no_photo] + peers(5, 10, imgs=[], **fields)
+                picks = self.select(rows)
+                self.assertEqual(picks[:2], [rows[1], fixed])
+                self.assertIn(deep, picks)
+                self.assertIn(no_photo, picks)
+
     def test_promote_before_fixed_blocks_and_preserve_manual_priority(self):
         manual = plot(0, user_added=True, rg="Other")
         deal = plot(1, 70, view_verified=True, distress=60)
         fixed = plot(2, cf="Cyprus", view_score=100)
         skipped = plot(3, 60, view_verified=True)
         rows = [fixed, skipped, deal, manual] + peers(8, 10)
-        with patch.object(swipe_deck.shards, "read_json", return_value=rows), \
-             patch.object(swipe_deck.shards.STORE, "tiers", return_value=lambda cf: 1), \
-             patch.object(swipe_deck, "write_cards") as write, \
-             patch.object(swipe_deck.json, "load", side_effect=[[], {}, {"skip": {skipped["u"]: {}}}, {}]), \
-             patch.dict("os.environ", KEEP_CODES=""):
-            swipe_deck.main("unused", 8)
-        picks = write.call_args.args[1]
+        picks = self.select(rows, {skipped["u"]: {}})
         self.assertEqual(picks[:2], [manual, deal])
         self.assertIn(fixed, picks)
         self.assertNotIn(skipped, picks)
