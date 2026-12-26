@@ -94,8 +94,10 @@ def test_freshness(tmp_path, capsys):
     assert check(tmp_path)
     del data["_inputs"]
     terminal.write_text(json.dumps(data))
-    assert not check(tmp_path)
-    assert "::warning::" in capsys.readouterr().out
+    # The opportunity grid consumes this public file byte for byte.
+    assert check(tmp_path)
+    messages = capsys.readouterr().out
+    assert "::warning::" in messages and "opportunity.py" in messages
 
 
 @pytest.fixture

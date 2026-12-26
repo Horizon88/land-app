@@ -236,6 +236,10 @@
   #snowLayerPanel fieldset{margin:14px 0 0;padding:0;border:none;min-width:0}
   #snowLayerPanel fieldset:not(.base){flex-direction:column;align-items:stretch}
   #snowLayerPanel legend{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#a5bdcf;margin-bottom:5px}
+  #snowGridMode{background:#102132;color:#def6ff;border:1px solid #456377;border-radius:7px;padding:8px;font:inherit}
+  #snow-section-opportunity tbody td{display:table-cell;text-align:center;font-variant-numeric:tabular-nums}
+  #snow-section-opportunity th{text-align:center}
+  #snow-section-opportunity th:first-child{text-align:left}
   #snowLayerPanel label,.snow-layer{display:flex;align-items:center;gap:8px;border:1px solid #354658;border-radius:8px;cursor:pointer;white-space:normal;text-align:left}
   #snowLayerPanel input{accent-color:#22d3ee}
   #snowLayerPanel [aria-pressed=true],#snowLayerPanel label:has(:checked){border-color:#22d3ee;background:#113947;color:#e0faff}
@@ -2617,16 +2621,21 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 
   const snowFlag=value=>typeof value==='boolean'?value:null;
   const SNOWRECON_FLOOR_POLICY = 'v1';
+  const floorRegions={};
+  const floorPolicy=region=>floorRegions[region]??SNOWRECON_FLOOR_POLICY;
   const floorPreviewKey='snowrecon_floor_preview_v2';
   let floorPreview=snowRead(floorPreviewKey)==='1';
-  const useFloorV2=()=>floorPreview || SNOWRECON_FLOOR_POLICY==='v2';
+  let gridMode=floorPreview?'v2':'active';
+  const useFloorV2=region=>gridMode==='v2'||(gridMode==='active' && floorPolicy(region)==='v2');
   function setFloorPreview(enabled){
     floorPreview=enabled;
+    gridMode=enabled?'v2':'active';
     snowWrite(floorPreviewKey,enabled?'1':'0');
   }
   const floorFlag=value=>value==='pass'?true:value==='fail'?false:null;
   const secondFloor=v=>'floor_verdict_v2' in v?v.floor_verdict_v2:v.floor_verdict;
-  const snowFloorCheck=v=>floorFlag(useFloorV2()?secondFloor(v):v.floor_verdict);
+  const floorFields=v=>({v1:v.floor_verdict,v2:secondFloor(v)});
+  const snowFloorCheck=v=>floorFlag(floorFields(v)[useFloorV2(v.region)?'v2':'v1']);
   function floorPair(v){
     const mark=value=>value==='marginal'?'± marginal':snowSymbol(floorFlag(value));
     return 'Floor v1 '+mark(v.floor_verdict)+' (D* Idaho) · v2 '+mark(secondFloor(v));
@@ -3028,12 +3037,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       openSnowDeck(tab).then(()=>document.getElementById('snowMap')?.scrollIntoView({block:'center'}));
     });
   }
+  let snowGrid={}, snowSales={};
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
-      readJSON('snowrecon_floor_check.json').catch(()=>({}))]);
+      readJSON('snowrecon_floor_check.json').catch(()=>({})),
+      readJSON('snowrecon_opportunity.json').catch(()=>({})),
+      readJSON('snowrecon_landsale.json').catch(()=>({}))]);
     for(const r of DATA.filter(row=>row.deck==='resort-belt')){
       const id=r.snowrecon_id;
       snowTerrainRows[id]=r.pod.terrain;
@@ -3071,7 +3083,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(failed.key==='public') return 'Blocked: PAD-US WA/IRA';
     if(failed.key==='floor'){
       const op=snowLines.regions?.[v.region]?.floor_v2;
-      if(useFloorV2() && op?.eligible) return 'Floor v2: below '+op.threshold+(op.basis==='mesh_cm'?' cm':' m');
+      if(useFloorV2(v.region) && op?.eligible) return 'Floor v2: below '+op.threshold+(op.basis==='mesh_cm'?' cm':' m');
       if(v.plot_mesh_cm!=null && v.mesh_cm_star!=null) return 'Floor: mesh '+Math.round(v.plot_mesh_cm)+' vs '+Math.round(v.mesh_cm_star)+' cm';
       if(v.region_floor_m!=null) return 'Floor: below '+Math.round(v.region_floor_m)+' m';
     }
@@ -3100,7 +3112,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
         ${rowNotes(r)}`;
   }
+  function opportunityTable(grid,sales){
+    const counts=Object.entries(grid.counts).sort((a,b)=>b[1][gridMode]-a[1][gridMode]);
+    const badges=(sales.leads||[]).filter(l=>l.location_basis==='municipality' &&
+      /^[一-龯ぁ-んァ-ヶー々]{1,12}[市町村]$/.test(l.municipality) && Number.isFinite(l.area_m2) && l.area_m2>0)
+      .map(l=>'<div>Public land lead · '+escHtml(l.municipality)+' · '+(l.area_m2/10000).toFixed(2)+' ha</div>').join('');
+    return '<p>Open 1 km cells by municipality · G02 '+grid.covered+' / '+grid.total+
+      '. Unknown and unscreened cells excluded. Parcel coverage does not establish ownership or access.</p>'+
+      badges+'<div style="max-height:16rem;overflow:auto"><table style="width:100%"><thead><tr><th>Municipality</th>'+
+      ['v1','v2','active'].map(k=>'<th>'+(k===gridMode?'✓ ':'')+k+'</th>').join('')+
+      '</tr></thead><tbody>'+counts.map(([town,c])=>'<tr><th scope="row">'+escHtml(town)+'</th><td>'+
+      c.v1+'</td><td>'+c.v2+'</td><td>'+c.active+'</td></tr>').join('')+'</tbody></table></div>';
+  }
   const SNOW_SECTIONS=[
+    {key:'opportunity',title:'Where candidates can exist',order:25,
+      available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!snowGrid.counts,
+      summary:()=>Object.values(snowGrid.counts).reduce((n,row)=>n+row[gridMode],0)+' open · '+gridMode,
+      render:()=>opportunityTable(snowGrid,snowSales)},
     {key:'checklist',title:'Checklist',order:10,available:()=>true,
       render:(r,deck)=>snowPlanner(deck,r),
       summary:r=>{
@@ -6394,6 +6422,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(document.getElementById('snowMap')){
       // Reuse the planner's loaded summaries when available.
       SnowReconMap.mount(r, DATA, {
+        grid:snowGrid, gridMode, changeGrid:mode=>{
+          setFloorPreview(mode==='v2');
+          gridMode=mode;
+          snowIdx=Math.max(0,snowDeck(snowTab).indexOf(r));
+          drawTriage();
+        },
         nextId: SnowReconMap.plotId(deck[snowFirstOpen(snowIdx+1)]),
         terrain: typeof snowTerrainRows==='undefined' ? terrainSummary?.catch(()=>({})) : snowTerrainRows,
         routes: typeof snowTerrainRows==='undefined' ? undefined : snowRoutes

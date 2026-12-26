@@ -2157,3 +2157,16 @@ test('legend uses the exact map style objects including dashes and slope thresho
   assert.equal(STYLE.violet.min,23);
   assert.equal(STYLE.pink.min,35);
 });
+
+test('opportunity grid is opt-in and decodes third-order JIS bounds',()=>{
+  const {LAYERS,meshBounds,readLayers}=client().api;
+  const layer=LAYERS.find(l=>l.key==='opportunity');
+  assert.ok(layer.available({cf:'Japan',hasGrid:true}));
+  assert.ok(!layer.available({cf:'Japan',deck:'honshu',hasGrid:true}));
+  assert.ok(!readLayers().layers.includes('opportunity'));
+  assert.ok(readLayers('#snowrecon?layers=opportunity').layers.includes('opportunity'));
+  const [[s,w],[n,e]]=meshBounds('64403545');
+  assert.equal(s,(64*80+34)/120);
+  assert.equal(w,140+55/80);
+  assert.ok(Math.abs(n-s-1/120)<1e-12 && Math.abs(e-w-1/80)<1e-12);
+});

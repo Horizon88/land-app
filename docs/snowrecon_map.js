@@ -1055,6 +1055,50 @@
     };
   }
 
+  function meshBounds(code) {
+    const y=Number(code.slice(0,2))*80+Number(code[4])*10+Number(code[6]);
+    const x=Number(code.slice(2,4))*80+Number(code[5])*10+Number(code[7]);
+    return [[y/120,100+x/80],[(y+1)/120,100+(x+1)/80]];
+  }
+  function bindOpportunity(target,id,{options,button}) {
+    const select=document.createElement('select');
+    select.id='snowGridMode';
+    select.setAttribute('aria-label','Opportunity grid floor policy');
+    for (const key of ['active','v1','v2']) select.add(new Option(key,key));
+    select.value=options.gridMode;
+    select.onchange=()=>options.changeGrid(select.value);
+    button.after(select);
+    const layer=L.layerGroup();
+    const renderer=L.canvas({padding:0.2});
+    function draw() {
+      layer.clearLayers();
+      const bounds=target.getBounds().pad(.1);
+      for (const group of options.grid.cells) {
+        const pass=group[select.value]==='pass';
+        const open=pass && group.screen==='open';
+        const unknown=pass && ['unknown','limit'].includes(group.screen);
+        if (!open && target.getZoom()<10) continue;
+        const color=open?'#21d59b':unknown?'#f3b546':'#8793a2';
+        for (const code of group.codes) {
+          const box=meshBounds(code);
+          if (!bounds.intersects(box)) continue;
+          L.rectangle(box,{renderer,interactive:false,color,weight:1,opacity:.55,
+            fillOpacity:open?.32:unknown?.16:.06}).addTo(layer);
+        }
+      }
+    }
+    return on=>{
+      if (on) {
+        layer.addTo(target);
+        target.on('moveend',draw);
+        draw();
+      } else {
+        target.off('moveend',draw);
+        target.removeLayer(layer);
+      }
+    };
+  }
+
   const LAYER_KEY = 'snowrecon_layers_v1';
   const presets = {planner:['slope','lines','route','tbar'], clean:[]};
   const always = () => true;
@@ -1068,6 +1112,11 @@
       legend:[{swatch:STYLE.violet, text:STYLE.violet.min+'–'+STYLE.pink.min+'°'},
               {swatch:STYLE.pink, text:'≥'+STYLE.pink.min+'°'}],
       bind:target => on => on ? slopeLayer.addTo(target) : target.removeLayer(slopeLayer)},
+    {key:'opportunity', label:'Opportunity grid', group:'terrain',
+      available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!r.hasGrid,
+      legend:[{swatch:{rgb:'33,213,155'},text:'Open'},
+              {swatch:{rgb:'243,181,70'},text:'Needs checks'},
+              {swatch:{rgb:'135,147,162'},text:'Other'}], bind:bindOpportunity},
     {key:'lines', label:'Lines', group:'terrain', available:r => !!r.terrain?.has_lines,
       legend:[{swatch:STYLE.steep, text:'>35° for ≥100 m'}, {swatch:STYLE.returnLine, text:'15–25° return'}],
       bind:(target,id,ctx) => bindLines(target,id,ctx.button,ctx.rows,ctx.nextId,terrainState,ctx.failed)},
@@ -1128,7 +1177,7 @@
       options.terrain, options.routes || overlay('snowrecon_routes.json').catch(()=>({}))
     ]);
     if (map !== target || !panel.isConnected) return;
-    const row = {...target._snowRow, terrain:rows?.[id], routes:routes?.[id]};
+    const row = {...target._snowRow, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
     const opener = document.getElementById('snowLayers');
     const groups = document.getElementById('snowLayerGroups');
     const legend = document.getElementById('snowLegend');
@@ -1201,7 +1250,7 @@
         unavailable.add(key);
         render();
       };
-      const toggle = layer.bind(target,id,{button, rows, nextId:options.nextId, vehicle, failed});
+      const toggle = layer.bind(target,id,{button, options, rows, nextId:options.nextId, vehicle, failed});
       // The base and slope are installed synchronously before the initial fit.
       const on = isBase ? selection.base === key : key === 'slope' && selection.layers.includes(key);
       controls.push({layer, button, routeButton, toggle, on});
@@ -1499,7 +1548,7 @@
   }
 
   global.SnowReconMap = {
-    STYLE, LAYERS, readLayers, saveLayers, withPreset,
+    STYLE, LAYERS, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,

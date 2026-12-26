@@ -215,3 +215,15 @@ def test_local_inversion():
     assert snow.invert([(50, h) for _, h in samples], 70) is None
     assert snow.invert(samples, 200) is None
     assert snow.invert([], 70) is None
+
+
+def test_regional_policy(monkeypatch):
+    rules = {"SNOWRECON_FLOOR_POLICY": "v1", "regions": {"Tohoku": "v2"}}
+    monkeypatch.setattr(snow, "POLICY", rules)
+    assert snow.floor_policy("Tohoku") == "v2"
+    assert snow.floor_policy("North44") == "v1"
+    with pytest.raises(ValueError):
+        snow.validate_policy({"Tohoku": {"floor_v2": {"eligible": False}}})
+    snow.validate_policy({"Tohoku": {"floor_v2": {"eligible": True}}})
+    rules.pop("regions")
+    assert snow.floor_policy("Tohoku") == "v1"

@@ -682,6 +682,19 @@ async function check() {
     await page.locator('#triSkip').click();
     await page.getByText('Passed 1',{exact:true}).waitFor();
     console.log('Verified RB-001 marker, planner default, overlays, verified exclusion, notes, pins, Keep and Pass');
+    await page.goto('https://land.test/index.html?plot=RN-07#snowrecon-rankoshi?layers=opportunity',{waitUntil:'domcontentloaded'});
+    await page.locator('#snowLayers').click();
+    await page.locator('#snowOpportunity[aria-pressed="true"]').waitFor();
+    const gridShots=process.env.SNOW_GRID_EVIDENCE;
+    if(gridShots) await page.locator('#snowLayerPanel').screenshot({path:path.join(gridShots,'layers.png')});
+    await page.locator('#snowGridMode').selectOption('v2');
+    await page.locator('#floorPreview:checked').waitFor({state:'attached'});
+    await page.locator('#snow-section-opportunity > summary').click();
+    await page.locator('#snow-section-opportunity[open] table').waitFor();
+    assert.match(await page.locator('#snow-section-opportunity summary').innerText(),/open · v2/);
+    assert.ok(await page.locator('#snow-section-opportunity td:last-child').first().isVisible());
+    if(gridShots) await page.locator('#snow-section-opportunity').screenshot({path:path.join(gridShots,'summary.png')});
+    console.log('Verified opportunity overlay, v2 preview and municipality summary');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }
