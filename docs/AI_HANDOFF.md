@@ -1151,6 +1151,14 @@ The one active acquisition. Saved in `docs/saved_plots.json`.
   coords+price, but expect churn in its row count.
 - Lazudi is captcha-walled → use the browser extension capture flow, not the relay.
   BAM's NPA list is the public JSON API above, not the SPA HTML.
+- **Coastal forced-sale feed:** `scripts/th_auction_scrape.py` (Krungsri Property NPA,
+  `src:krungsri-npa`) scans Phuket, Surat Thani, Krabi, Trat, Phang Nga, Prachuap and
+  Chonburi by default (`--provinces coastal` adds nine more). It is manual / not on cron.
+  Krungsri's crossed-out price is the bank's own normal price, not an appraisal: it goes to
+  `promo_cut_pct`, never `discount_pct`. Probed 2026-12-26 and walled (do not bypass): LED
+  `asset.led.go.th` (typed verification code on every result page), GSB `npa-assets`,
+  Bangkok Bank, KBank, SCB, TTB, KKP, CIMB, LH, TISCO, SME D, Thai Credit — the module
+  docstring has the details.
 
 ## 9. Rules that must not be broken
 

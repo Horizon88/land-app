@@ -1,0 +1,387 @@
+"""Offline tests for scripts/th_auction_scrape.py (Krungsri Property NPA, coastal provinces).
+
+Fixtures are trimmed copies of live pages (2026-12-26). The detail fixture's sales officer, phone,
+deed number and house number were replaced by obvious fakes, so a leak would show up here."""
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import th_auction_scrape as ta
+import th_npa_scrape as npa
+
+FIX = SCRIPTS / "fixtures" / "th_auction"
+P1 = (FIX / "ks_list_phuket_p1.html").read_text()
+P3 = (FIX / "ks_list_phuket_p3.html").read_text()
+EMPTY = (FIX / "ks_list_empty.html").read_text()
+DETAIL = (FIX / "ks_detail_land.html").read_text()
+PII = ("คุณทดสอบ", "02-000-0000", "99999", "12/3", "ถนนทดสอบ", "โฉนด", "saleName", "_deed", "saleTelephone")
+TODAY = "2026-12-26"
+
+
+def list_page(total, cards):
+    """A synthetic search page in the live markup: total + cards (code, type, price, area)."""
+    out = [f'<span id="x_totalResult" class="ks-search-results-number">&nbsp;{total:,}</span>']
+    for code, kind, price, area in cards:
+        out.append(
+            f'<a id=x_card_{code} onclick="_open(\'{code}\');" class="result-card">'
+            f'<img class="result-card-image" src="/images/{code.lower()}/00/01" id="x_card_{code}_coverImage" />'
+            f'<span id="x_card_{code}_name">ทรัพย์ {code}</span>'
+            f'<span class="result-card-code-value" id="x_card_{code}_code">{code}</span>'
+            f'<span id="x_card_{code}_location">เกาะสมุย, สุราษฎร์ธานี</span>'
+            f'<span class="ks-card-property-type-Name" id="x_card_{code}_type">{kind}</span>'
+            f'<div class="result-card-propertysize"><img/><span class="ks-thongterm14-des">{area}</span></div>'
+            f'<span id="x_card_{code}_salePrice"> {price:,} บาท</span></a>')
+    return "<html>" + "\n".join(out) + "</html>"
+
+
+def detail_page(lat, lon):
+    return ("<html><span id=\"1_location\">ตำบลบ่อผุด อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี</span>"
+            f"<script>var mapUrl = `https://www.google.com/maps?q=${{{lat}}},${{{lon}}}`;</script></html>")
+
+
+class FakeHttp:
+    """Stands in for th_npa_scrape.Http: url -> body (str) or exception."""
+    def __init__(self, pages):
+        self.pages, self.requests, self.codes, self.seen = pages, 0, {}, []
+
+    def fetch(self, url, data=None, json_body=None, tries=3):
+        self.requests += 1
+        self.seen.append(url)
+        body = self.pages.get(url)
+        if isinstance(body, Exception):
+            raise body
+        if body is None:
+            raise RuntimeError(f"HTTP 404 {url}")
+        self.codes[200] = self.codes.get(200, 0) + 1
+        return body
+
+
+SURAT = ta.KS_PROVINCE["Surat Thani"]
+
+
+def surat_site(n_land=12, total=None, detail=True):
+    """Surat Thani with n_land land plots across pages of 10, each with a detail page."""
+    total = n_land if total is None else total
+    cards = [(f"SY{i:03d}", "ที่ดินเปล่า", 1_000_000 + i, "1 ไร่ 0 งาน 0 ตร.ว.") for i in range(n_land)]
+    pages = {}
+    for p in range(max(1, -(-len(cards) // 10))):
+        pages[ta.KS_LIST.format(SURAT, p + 1)] = list_page(total, cards[p * 10:(p + 1) * 10])
+    if detail:
+        for code, *_ in cards:
+            pages[ta.KS_DETAIL.format(code)] = detail_page(9.5, 100.0)
+    return pages
+
+
+def held_row(code, rg="Surat Thani", tp="land", **kw):
+    row = {"u": ta.KS_DETAIL.format(code), "rg": rg, "tp": tp, "lat": 9.5, "lon": 100.0, "lp": "1000000",
+           "cur": "THB", "rb": "src:krungsri-npa+acc+16", "npa": True, "npa_bank": "Krungsri",
+           "first_seen": "2026-01-01"}
+    row.update(kw)
+    return row
+
+
+class ParseList(unittest.TestCase):
+    def test_page_cards_and_total(self):
+        res = ta.parse_list(P3)
+        self.assertEqual(res["total"], 24)
+        self.assertFalse(res["blocked"])
+        by = {r["code"]: r for r in res["rows"]}
+        self.assertEqual(set(by), {"SZ364", "PF21215857", "SX909", "SZ337"})
+        condo = by["SZ337"]
+        self.assertEqual((condo["tp"], condo["rg"], condo["district"]), ("apartment", "Phuket", "เมืองภูเก็ต"))
+        self.assertEqual(condo["price_thb"], 3_450_000)          # the special price is what is asked
+        self.assertEqual((condo["normal_thb"], condo["special_thb"]), (5_676_000, 3_450_000))
+        self.assertAlmostEqual(condo["m2"], 78.45)
+        self.assertEqual(condo["url"], "https://www.krungsriproperty.com/detail?code=SZ337")
+        self.assertTrue(condo["img"].startswith("https://www.krungsriproperty.com/images/"))
+        self.assertIsNone(by["SX909"]["tp"])                      # shophouse: not wanted
+
+    def test_single_price_card_has_no_cut(self):
+        res = ta.parse_list(P1)
+        self.assertEqual(len(res["rows"]), 10)
+        sz370 = next(r for r in res["rows"] if r["code"] == "SZ370")
+        self.assertEqual(sz370["price_thb"], 10_245_000)
+        self.assertNotIn("normal_thb", sz370)
+        self.assertEqual(next(r for r in res["rows"] if r["code"] == "SX948")["sub"], "townhouse")
+
+    def test_empty_province_ignores_recommended_block(self):
+        res = ta.parse_list(EMPTY)
+        self.assertEqual((res["total"], res["rows"]), (0, []))
+
+    def test_bot_wall(self):
+        res = ta.parse_list("<html><script>_Incapsula_Resource</script></html>")
+        self.assertTrue(res["blocked"])
+
+    def test_land_area_units(self):
+        res = ta.parse_list(list_page(1, [("SY1", "ที่ดินเปล่า", 5_000_000, "2 ไร่ 1 งาน 50 ตร.ว.")]))
+        self.assertEqual(res["rows"][0]["m2"], 2 * 1600 + 400 + 200)
+
+
+    def test_admin_prefixes_stripped(self):
+        page = list_page(1, [("SX1", "บ้านเดี่ยว", 5_000_000, "0 ไร่ 1 งาน 0 ตร.ว.")]).replace(
+            "เกาะสมุย, สุราษฎร์ธานี", "อำเภอเกาะสมุย, สุราษฎร์ธานี")
+        self.assertEqual(ta.parse_list(page)["rows"][0]["district"], "เกาะสมุย")
+        self.assertEqual(ta.admin_name("กิ่งอำเภอวิภาวดี"), "วิภาวดี")
+        self.assertEqual(ta.admin_name("ตำบลตำบลบ่อผุด"), "บ่อผุด")
+
+
+class ParseDetail(unittest.TestCase):
+    def test_fields_and_no_pii(self):
+        d = ta.parse_detail(DETAIL)
+        self.assertEqual((d["lat"], d["lon"]), (9.533984, 99.935517))
+        self.assertEqual(d["m2"], 35.2 * 4)
+        self.assertEqual((d["tambon"], d["district"], d["rg"]), ("อ่างทอง", "เกาะสมุย", "Surat Thani"))
+        self.assertEqual(d["nearby"][0], ["ท่าเรือหน้าทอน", 0.4])
+        self.assertNotIn("appraised_thb", d)
+        blob = json.dumps(d, ensure_ascii=False)
+        for marker in PII:
+            self.assertNotIn(marker, blob)
+
+    def test_entity_encoded_page(self):
+        enc = "".join(f"&#x{ord(c):X};" if ord(c) > 127 else c for c in DETAIL)
+        self.assertEqual(ta.parse_detail(enc)["tambon"], "อ่างทอง")
+
+    def test_point_outside_thailand_dropped(self):
+        self.assertNotIn("lat", ta.parse_detail(detail_page(0, 0)))
+        self.assertNotIn("lat", ta.parse_detail(detail_page(35.0, 139.0)))
+
+    def test_explicit_appraisal_only(self):
+        page = DETAIL.replace("ขนาดที่ดิน", '<div class="x">ราคาประเมิน</div><div>1,500,000 บาท</div><div>ขนาดที่ดิน', 1)
+        self.assertEqual(ta.parse_detail(page)["appraised_thb"], 1_500_000)
+
+
+class BuildRow(unittest.TestCase):
+    def rec(self, **kw):
+        r = {"code": "SY9", "url": ta.KS_DETAIL.format("SY9"), "tp": "land", "sub": "land", "kind": "ที่ดินเปล่า",
+             "name": "ที่ดินเปล่า วิวทะเล", "m2": 1600.0, "price_thb": 3_600_000, "rg": "Surat Thani",
+             "district": "เกาะสมุย", "lat": 9.5, "lon": 100.0, "img": ""}
+        r.update(kw)
+        return r
+
+    def test_bank_promo_is_not_an_appraisal_discount(self):
+        row = ta.build_row(self.rec(normal_thb=6_000_000, special_thb=3_600_000), TODAY)
+        self.assertEqual(row["promo_cut_pct"], 40.0)
+        self.assertEqual((row["normal_thb"], row["special_thb"]), (6_000_000, 3_600_000))
+        self.assertNotIn("discount_pct", row)
+        self.assertNotIn("appraised_thb", row)
+
+    def test_explicit_appraisal_discount(self):
+        row = ta.build_row(self.rec(appraised_thb=4_800_000), TODAY)
+        self.assertEqual(row["appraised_thb"], 4_800_000)
+        self.assertEqual(row["discount_pct"], 25.0)
+
+    def test_schema(self):
+        row = ta.build_row(self.rec(nearby=[["หาดเฉวง", 0.8], ["โรงพยาบาล", 3.0]]), TODAY)
+        self.assertEqual(row["usd"], round(3_600_000 / 36))
+        self.assertEqual((row["rai"], row["baht_rai"], row["baht_wah"]), (1.0, 3_600_000, 9000))
+        self.assertEqual((row["cf"], row["cur"], row["lp"], row["npa"], row["distress_type"], row["npa_bank"]),
+                         ("Thailand", "THB", "3600000", True, "bank_npa", "Krungsri"))
+        self.assertTrue(row["rb"].startswith("src:krungsri-npa+"))
+        self.assertIn("forced-sale+30", row["rb"])
+        self.assertEqual(row["view_kw"], ["sea", "beach", "island", "view"])
+        self.assertNotIn("owner_pick", row)
+        self.assertNotIn("user_added", row)
+        self.assertEqual(ta.source_of(row), "krungsri")
+
+    def test_rejects(self):
+        self.assertIsNone(ta.build_row(self.rec(m2=150.0), TODAY))             # land < 200 m²
+        self.assertIsNone(ta.build_row(self.rec(tp="apartment", m2=15.0), TODAY))
+        self.assertIsNone(ta.build_row(self.rec(price_thb=0), TODAY))
+        self.assertIsNone(ta.build_row(self.rec(tp=None), TODAY))
+
+    def test_house_plot(self):
+        row = ta.build_row(self.rec(tp="house", sub="house", kind="บ้านเดี่ยว", m2=400.0), TODAY)
+        self.assertEqual(row["plot_m2"], 400)
+
+    def test_far_landmarks_do_not_tag(self):
+        row = ta.build_row(self.rec(name="ที่ดินเปล่า", district="เมือง", nearby=[["หาดไกล", 6.0]]), TODAY)
+        self.assertNotIn("view_kw", row)
+
+    def test_fixture_pipeline_has_no_pii(self):
+        rec = dict(ta.parse_list(P3)["rows"][3])
+        rec.update(ta.parse_detail(DETAIL))
+        blob = json.dumps(ta.build_row(rec, TODAY), ensure_ascii=False)
+        for marker in PII:
+            self.assertNotIn(marker, blob)
+
+
+class ScrapeProvince(unittest.TestCase):
+    def test_complete_two_pages(self):
+        http = FakeHttp(surat_site(12))
+        recs, h = ta.scrape_province(http, "Surat Thani", SURAT, {})
+        self.assertEqual((len(recs), h["listed"], h["pages"], h["observed"]), (12, 12, 2, 12))
+        self.assertTrue(h["inventory_complete"])
+        self.assertEqual(h["no_coord"], 0)
+        self.assertTrue(all(r["lat"] == 9.5 and r["tambon"] == "บ่อผุด" for r in recs))
+
+    def test_held_point_skips_detail(self):
+        site = surat_site(3)
+        held = {ta.KS_DETAIL.format("SY000"): (9.1, 99.1)}
+        http = FakeHttp(site)
+        recs, h = ta.scrape_province(http, "Surat Thani", SURAT, held)
+        self.assertNotIn(ta.KS_DETAIL.format("SY000"), http.seen)
+        self.assertEqual((recs[0]["lat"], h["details_fetched"]), (9.1, 2))
+
+    def test_short_page_is_incomplete(self):
+        site = surat_site(12, total=15)     # page 2 lists 2 cards, total says 5 remain
+        recs, h = ta.scrape_province(FakeHttp(site), "Surat Thani", SURAT, {})
+        self.assertFalse(h["inventory_complete"])
+        self.assertIn("distinct codes", h["note"])
+
+    def test_wall_raises(self):
+        site = surat_site(3)
+        site[ta.KS_LIST.format(SURAT, 1)] = "<html>Attention Required! | Cloudflare</html>"
+        with self.assertRaises(npa.Blocked):
+            ta.scrape_province(FakeHttp(site), "Surat Thani", SURAT, {})
+
+    def test_townhouses_opt_in(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [("SX1", "ทาวน์เฮาส์", 2_000_000, "0 ไร่ 0 งาน 60 ตร.ว."),
+                                                          ("SX2", "บ้านเดี่ยว", 5_000_000, "0 ไร่ 1 งาน 0 ตร.ว.")]),
+                ta.KS_DETAIL.format("SX1"): detail_page(9.5, 100.0), ta.KS_DETAIL.format("SX2"): detail_page(9.5, 100.0)}
+        recs, _ = ta.scrape_province(FakeHttp(site), "Surat Thani", SURAT, {})
+        self.assertEqual([r["code"] for r in recs], ["SX2"])
+        recs, _ = ta.scrape_province(FakeHttp(site), "Surat Thani", SURAT, {}, townhouses=True)
+        self.assertEqual([r["code"] for r in recs], ["SX1", "SX2"])
+
+
+def run_with(site, listings, provinces=("Surat Thani",), **kw):
+    with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)):
+        return ta.run(list(provinces), listings, today=TODAY, log=lambda *a: None, **kw)
+
+
+class RunAndMerge(unittest.TestCase):
+    def test_complete_province_adds_updates_and_removes(self):
+        other = {"u": "https://elsewhere.test/1", "rg": "Surat Thani", "tp": "land", "lat": 1, "lon": 1}
+        listings = [held_row("SY000", lp="2000000"), held_row("GONE1"), held_row("KEEPKRABI", rg="Krabi"), other]
+        scraped, health = run_with(surat_site(12), listings)
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "ok")
+        failed = ta.merge(listings, scraped, health, TODAY)
+        self.assertEqual(failed, set())
+        urls = {r["u"] for r in listings}
+        self.assertNotIn(ta.KS_DETAIL.format("GONE1"), urls)            # delisted in a verified province
+        self.assertIn(ta.KS_DETAIL.format("KEEPKRABI"), urls)           # province not scraped this run
+        self.assertIn(other["u"], urls)                                   # another source's row
+        self.assertEqual(health["krungsri"]["added"], 11)
+        self.assertEqual(health["krungsri"]["removed"], 1)
+        kept = next(r for r in listings if r["u"] == ta.KS_DETAIL.format("SY000"))
+        self.assertEqual(kept["first_seen"], "2026-01-01")
+        self.assertEqual(kept["price_drops"][0]["pct"], 50.0)            # 2.0M -> 1.0M
+        self.assertTrue(all(not r.get("owner_pick") and not r.get("user_added") for r in listings))
+
+    def test_partial_province_never_removes(self):
+        site = surat_site(12)
+        del site[ta.KS_DETAIL.format("SY011")]                           # one row cannot be placed
+        listings = [held_row("GONE1")]
+        scraped, health = run_with(site, listings)
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "partial")
+        ta.merge(listings, scraped, health, TODAY)
+        self.assertIn(ta.KS_DETAIL.format("GONE1"), {r["u"] for r in listings})
+        self.assertEqual(health["krungsri"]["removed"], 0)
+
+    def test_limit_never_removes(self):
+        listings = [held_row("GONE1")]
+        scraped, health = run_with(surat_site(12), listings, limit=3)
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "partial")
+        ta.merge(listings, scraped, health, TODAY)
+        self.assertEqual(len(listings), 4)
+
+    def test_blocked_province_keeps_held_rows_and_stops(self):
+        site = surat_site(3)
+        site[ta.KS_LIST.format(SURAT, 1)] = npa.Blocked("HTTP 403 from www.krungsriproperty.com")
+        listings = [held_row("H1"), held_row("H2")]
+        scraped, health = run_with(site, listings, provinces=("Surat Thani", "Krabi"))
+        h = health["krungsri"]
+        self.assertEqual(h["provinces"]["Surat Thani"]["status"], "blocked")
+        self.assertNotIn("Krabi", h["provinces"])                         # no further requests to a wall
+        self.assertEqual(ta.merge(listings, scraped, health, TODAY), {"krungsri"})
+        self.assertEqual(len(listings), 2)
+
+    def test_too_few_guard(self):
+        site = surat_site(2)
+        listings = [held_row(f"H{i}") for i in range(10)]
+        scraped, health = run_with(site, listings)
+        failed = ta.merge(listings, scraped, health, TODAY)
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "too few")
+        self.assertEqual(failed, {"krungsri"})
+        self.assertEqual(len(listings), 10)
+
+    def test_observed_but_unwanted_rows_are_preserved(self):
+        # a townhouse held from a --townhouses run survives a run without the flag
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [("SX1", "ทาวน์เฮาส์", 2_000_000, "0 ไร่ 0 งาน 60 ตร.ว."),
+                                                          ("SX2", "บ้านเดี่ยว", 5_000_000, "0 ไร่ 1 งาน 0 ตร.ว.")]),
+                ta.KS_DETAIL.format("SX2"): detail_page(9.5, 100.0)}
+        listings = [held_row("SX1", tp="house")]
+        scraped, health = run_with(site, listings)
+        ta.merge(listings, scraped, health, TODAY)
+        self.assertEqual({r["u"] for r in listings}, {ta.KS_DETAIL.format("SX1"), ta.KS_DETAIL.format("SX2")})
+
+    def test_empty_province_is_ok(self):
+        site = {ta.KS_LIST.format(ta.KS_PROVINCE["Trat"], 1): EMPTY}
+        scraped, health = run_with(site, [], provinces=("Trat",))
+        self.assertEqual(health["krungsri"]["provinces"]["Trat"]["status"], "ok")
+        self.assertEqual(scraped["krungsri"], [])
+
+    def test_promo_fields_cleared_when_cut_ends(self):
+        listings = [held_row("SY000", normal_thb=2_000_000, special_thb=1_000_000, promo_cut_pct=50.0)]
+        scraped, health = run_with(surat_site(1), listings)
+        ta.merge(listings, scraped, health, TODAY)
+        row = next(r for r in listings if r["u"] == ta.KS_DETAIL.format("SY000"))
+        self.assertNotIn("promo_cut_pct", row)
+        self.assertNotIn("normal_thb", row)
+
+
+class Main(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.tmp.name, "staging.json")
+        self.health = os.path.join(self.tmp.name, "health.json")
+        with open(self.path, "w") as f:
+            json.dump([held_row("H1")], f)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def main(self, site, *args):
+        err = io.StringIO()
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), \
+                contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = ta.main(["--listings", self.path, "--health", self.health, "--provinces", "Surat Thani", *args])
+        with open(self.path) as f:
+            return code, json.load(f)
+
+    def test_write(self):
+        code, rows = self.main(surat_site(3))
+        self.assertEqual(code, 0)
+        self.assertEqual(sorted(r["u"].rsplit("=", 1)[1] for r in rows), ["SY000", "SY001", "SY002"])
+        with open(self.health) as f:
+            self.assertEqual(json.load(f)["sources"]["krungsri"]["removed"], 1)
+
+    def test_dry_run_writes_nothing(self):
+        code, rows = self.main(surat_site(3), "--dry-run")
+        self.assertEqual((code, len(rows)), (0, 1))
+
+    def test_blocked_exit_code_and_no_write(self):
+        site = {ta.KS_LIST.format(SURAT, 1): npa.Blocked("HTTP 403")}
+        code, rows = self.main(site)
+        self.assertEqual((code, len(rows)), (1, 1))
+
+    def test_bad_province(self):
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            ta.main(["--provinces", "Atlantis", "--listings", self.path])
+
+    def test_province_sets(self):
+        self.assertEqual(ta.resolve_provinces("priority"), list(ta.PRIORITY))
+        self.assertIn("Rayong", ta.resolve_provinces("coastal"))
+        self.assertEqual(ta.resolve_provinces("phuket,KRABI"), ["Phuket", "Krabi"])
+
+
+if __name__ == "__main__":
+    unittest.main()
