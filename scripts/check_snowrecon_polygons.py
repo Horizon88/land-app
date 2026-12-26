@@ -28,16 +28,178 @@ def fail(msg):
     return 1
 
 
+def check_tbars(plots):
+    folder = ASSETS / "snowrecon_tbar"
+    rows = json.loads(folder.with_suffix(".json").read_bytes())
+    rows.pop("_inputs", None)
+    if rows.keys() != {f["properties"]["id"] for f in plots}:
+        return fail("T-bar coverage")
+    expected = {folder/(pid+".geojson") for pid, row in rows.items() if row["tbar_ok"] is True}
+    if set(folder.iterdir()) != expected:
+        return fail("T-bar shard mismatch")
+    for ft in plots:
+        pid = ft["properties"]["id"]
+        r = rows[pid]
+        if not r["tbar_ok"]:
+            continue
+        path = folder/(pid+".geojson")
+        line = json.loads(path.read_bytes())
+        if path.stat().st_size > 5000 or line["properties"] != {"id": pid, "kind": "tbar"}:
+            return fail("invalid T-bar shard " + pid)
+        lot = shape(ft["geometry"]).buffer(0)
+        sx = 111320 * math.cos(math.radians(lot.centroid.y))
+        segment = shape(line["geometry"])
+        metric = scale(segment, sx, 111320, origin=(0, 0))
+        if (segment.geom_type != "LineString" or len(segment.coords) != 2 or not segment.has_z
+                or not lot.covers(segment)
+                or scale(lot.boundary, sx, 111320, origin=(0, 0)).distance(metric) < 9.98):
+            return fail("invalid T-bar corridor " + pid)
+        gain = segment.coords[1][2] - segment.coords[0][2]
+        avg = math.degrees(math.atan2(gain, metric.length))
+        if not (300 <= r["tbar_len_m"] <= 1200 and 80 <= r["tbar_gain_m"]
+                and 8 <= r["tbar_avg_deg"] <= 27 and r["tbar_max_deg"] <= 30
+                and r["tbar_cross_deg"] <= 8 and abs(gain-r["tbar_gain_m"]) <= .01
+                and abs(avg-r["tbar_avg_deg"]) <= .03
+                and abs(metric.length/r["tbar_len_m"]-1) <= .02):
+            return fail("invalid T-bar metrics " + pid)
+    print("ok", len(expected), "T-bar corridors, lengths and grades")
+
+
+def check_roads(routes, lots):
+    from snowrecon_polygons import listings
+
+    context = json.loads((Path(ROOT) / "data/snowrecon_context.json").read_bytes())
+    context.pop("_inputs", None)
+    cards = listings()
+    for pid, ctx in context.items():
+        card = cards.get(pid, {})
+        if ctx.get("osm_road_m") is not None and (
+                card.get("road_basis") != "context" or
+                any(card.get(k) != ctx[k] for k in ("osm_road_m", "osm_road_class"))):
+            return fail(f"changed context road for {pid}")
+    for pid, row in routes.items():
+        road = (row or {}).get("road") or {}
+        if road == {"reason": "no_eligible_road"}:
+            continue
+        if road.get("distance_m") is None or not road.get("point") or road.get("road_class") == "track":
+            return fail(f"missing or invalid road for {pid}")
+        lot = lots[pid]
+        sx = 111320 * math.cos(math.radians(lot.centroid.y))
+        point = Point(road["point"])
+        gap = scale(lot.boundary, sx, 110540, origin=point).distance(point)
+        if abs(gap - road["distance_m"]) > 5:
+            return fail(f"road distance mismatch for {pid}")
+        ctx = context.get(pid, {})
+        if road["basis"] == "context" and (road["point"] != ctx.get("road_pt") or
+                                          road["road_class"] != ctx.get("osm_road_class")):
+            return fail(f"road start differs from context for {pid}")
+        # V2-only cards join the summary in snowFacts in the browser.
+        if cards[pid].get("deck") not in ("orid", "ruby") and ctx.get("osm_road_m") is None:
+            card = cards[pid]
+            if (card.get("osm_road_m"), card.get("osm_road_class"), card.get("road_basis")) != (
+                    road["distance_m"], road["road_class"], road["basis"]):
+                return fail(f"route road missing from card for {pid}")
+    print("ok", len(routes), "route starts and", len(context), "context roads")
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
     ids = {ft["properties"]["id"] for ft in plots["features"]}
+    evidence = Path(ROOT) / "data/snowrecon_snowline.json"
+    if evidence.exists() or (ASSETS / "snowrecon_snowline.json").exists():
+        lines = json.loads(evidence.read_bytes())
+        winners = json.loads((Path(ROOT) / "data/snowrecon_winners.json").read_bytes())
+        # Some published legacy cards have no verified polygon.
+        if set(lines["plots"]) != ids | {r["id"] for r in winners["plots"] if r["status"] == "live"}:
+            return fail("snow-line IDs differ from published plots")
+        for name, region in lines["regions"].items():
+            if region["n"] != len(region["stations"]) or (region["floor_m"] is not None and
+                    (region["n"] < 6 or region["r2"] < .4 or region["slope"] <= 0)):
+                return fail(f"invalid snow-line fit for {name}")
     for needed in ("RN-17", "FN-02", "MT-O08", "E01-04", "MP-01", "N44-02"):
         if needed not in ids:
             return fail(f"missing plot {needed}")
 
+    if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        from snowrecon_japan import (CACHE, LISTED, N03, TABLE, fingerprint, inventory,
+                                      japan_lots, municipalities, screen_towns)
+        from snowrecon_screen import allowed, checked_results, failed_gates
+        pool, results = checked_results()
+        promoted = {pid for pid, r in results.items() if r["promoted"]}
+        screened = {f["properties"]["id"]: shape(f["geometry"]) for f in plots["features"]
+                    if f["properties"]["deck"] == "hokkaido-screen"}
+        if screened.keys() != promoted:
+            return fail("screened outlines differ from promotions")
+        if N03.exists():
+            points = {r["id"]: (Point(r["lon"], r["lat"]), False) for r in pool["plots"]}
+            points.update({pid: (g, False) for pid, g in screened.items()})
+            if any(not allowed(town) for town, _ in screen_towns(points).values()):
+                return fail("excluded or unresolved screen municipality")
+        elif promoted:
+            return fail("promoted outlines require N03")
+        if promoted:
+            from shards import read_json
+            cards = {r["snowrecon_id"]: r for r in read_json(str(ASSETS / "listings.json"))
+                     if r.get("deck") == "hokkaido-screen"}
+            terrain_rows = json.loads((ASSETS / "snowrecon_terrain.json").read_bytes())
+            routes = json.loads((ASSETS / "snowrecon_routes.json").read_bytes())
+            for pid in promoted:
+                card = cards[pid]
+                facts = dict(terrain_rows[pid], base_clear=card["jp_bonus"]["base_clear"],
+                             floor_verdict=lines["plots"][pid]["verdict"],
+                             cat_ok=routes[pid]["cat"]["feasible"], osm_road_m=card["osm_road_m"])
+                if failed_gates(facts) or not card["screen"] or card["screen_score"] != results[pid]["score"]:
+                    return fail("unverified screen promotion")
+        records = inventory(plots)
+        honshu = {ft["properties"]["id"] for ft in plots["features"]
+                  if ft["properties"]["deck"] == "honshu"}
+        for name, expected in (("forest", records.keys() | honshu),
+                               ("resorts", records.keys() | {"_sources"})):
+            rows = json.loads((Path(ROOT)/f"data/snowrecon_{name}.json").read_bytes())
+            if rows.keys() - {"_inputs"} != expected:
+                return fail(f"{name} IDs differ from Japan outlines")
+            if name == "forest":
+                forest = rows
+        evidence = {pid: (r["doyu_muni"], r["doyu_basis"])
+                    for pid, r in forest.items() if "doyu_basis" in r}
+        listed_names = {name for _, name in LISTED}
+        for pid, (label, basis) in evidence.items():
+            row = forest[pid]
+            reason = row.get("block_basis")
+            if row["base_clear"] is False:
+                if reason not in ("kokuyu", "hoan", "kokuyu+hoan"):
+                    return fail(f"{pid}: missing or invalid forest block basis")
+            elif "block_basis" in row:
+                return fail(f"{pid}: unexpected forest block basis")
+            for kind in ("kokuyu", "hoan"):
+                if row[kind + "_pct"] > 0 and kind not in (reason or ""):
+                    return fail(f"{pid}: {kind} overlap must block clearance")
+            if basis == "municipality-absent" and (not label or " / " in label or label in listed_names):
+                return fail(f"{pid}: invalid municipal absence")
+        # Offline CI can replay only the exact overlay checked with the pinned N03.
+        proof = fingerprint([records, TABLE, evidence])
+        if N03.exists():
+            towns = screen_towns(japan_lots())
+            if towns.keys() != evidence.keys():
+                return fail("Hokkaido evidence IDs differ from N03 inventory")
+            for pid, (town, label) in towns.items():
+                name, basis = evidence[pid]
+                absent = town is not None and town not in LISTED
+                if name != label or (basis != "polygon" and (basis == "municipality-absent") != absent):
+                    return fail(f"{pid}: N03 municipality mismatch")
+        elif proof != "633c01cadb22e5651ddbe5f3f4520db4bf7b24ca0bac382b712a7f949dad3d90":
+            return fail(f"changed municipality evidence requires {N03}")
+        # Offline proof for this exact inventory. Changed rings require a fresh N03 overlay.
+        verified = "8f01294627f7d874ec187c0e9f14e366fc81c93b403e9686574d93665be9cba1"
+        if (CACHE/"n03.zip").exists() or fingerprint(records) != verified:
+            if not (CACHE/"n03.zip").exists():
+                return fail("changed Japan outlines require N03-20250101_01_GML.zip as A13_DIR/n03.zip")
+            municipalities(japan_lots())
+
     if (ASSETS / "snowrecon_terrain.geojson").exists():
         return fail("obsolete terrain monolith")
+    metrics = json.loads((ASSETS / "snowrecon_terrain.json").read_bytes())
     terrain = []
     for file in terrain_files(ASSETS, ids):
         features = read_terrain(file)["features"]
@@ -46,7 +208,38 @@ def check_bundle():
         terrain.extend(features)
     clips, lots = {}, {}
     for ft in plots["features"]:
-        poly = shape(ft["geometry"]).buffer(0)
+        raw = shape(ft["geometry"])
+        pid = ft["properties"]["id"]
+        if pid.startswith("HON-"):
+            if (not raw.is_valid or raw.is_empty or raw.geom_type not in ("Polygon", "MultiPolygon")
+                    or raw.bounds[3] > 41.4 or ft["properties"]["deck"] != "honshu"):
+                return fail(f"invalid Honshu outline {pid}")
+            lines = json.loads((ASSETS / f"snowrecon_lifts/{pid}.geojson").read_bytes())["features"]
+            if len(lines) != 1 or lines[0]["properties"] != {"id": pid}:
+                return fail(f"missing lift footprint {pid}")
+            lift = shape(lines[0]["geometry"])
+            if (not lift.is_valid or lift.geom_type != "MultiLineString"
+                    or lift.bounds[3] > 41.4 or not raw.intersects(lift)):
+                return fail(f"disjoint Honshu outline {pid}")
+            nearby = json.loads((ASSETS / f"snowrecon_neighbors/{pid}.geojson").read_bytes())
+            # Confirmed AMX gaps. An empty response elsewhere is a regression.
+            empty = {4, 6, 7, 8, 12, 13, 17, 21, 23, 25, 28, 30, 35, 36}
+            if (not nearby["features"]) != (int(pid[4:]) in empty):
+                return fail(f"neighbor coverage changed for {pid}")
+            for edge in nearby["features"]:
+                g = shape(edge["geometry"])
+                if not g.is_valid or g.geom_type != "MultiLineString" or g.bounds[3] > 41.4:
+                    return fail(f"invalid neighbors {pid}")
+        poly = raw.buffer(0)
+        row = metrics.get(pid)
+        if not row or not all(type(row.get(k)) is int for k in ("base_m", "top_m", "relief_m")):
+            return fail(f"missing terrain elevations for {pid}")
+        span = row["top_m"] - row["base_m"]
+        if span < 0 or abs(span - row["relief_m"]) > 1:
+            return fail(f"inconsistent terrain relief for {pid}")
+        pt = row.get("base_pt")
+        if not isinstance(pt, list) or len(pt) != 2 or not poly.contains(Point(pt)):
+            return fail(f"invalid terrain base point for {pid}")
         lots[ft["properties"]["id"]] = poly.buffer(0.000001)
         # Local equirectangular metres, matching the plot's latitude.
         sx = 111320 * math.cos(math.radians(poly.centroid.y))
@@ -66,11 +259,15 @@ def check_bundle():
         if any(s in label for s in ("Eagles Roost", "Bourne Ridge", " Rd,", " Ln,")):
             return fail(f"address-like parcel label: {label}")
 
+    if check_tbars(plots["features"]):
+        return 1
     routes = read_routes(ASSETS)
     if set(routes) != ids:
         return fail("route IDs differ from plotted IDs")
+    if check_roads(routes, lots):
+        return 1
     for pid, row in routes.items():
-        for route in (row or {}).values():
+        for route in (row["cat"], row["tracked"]):
             if route and route["feasible"] and not lots[pid].covers(Point(route["path"][-1])):
                 return fail(f"route ends outside {pid}")
     print("ok", len(ids), "plots", len(parcels["features"]), "parcels")

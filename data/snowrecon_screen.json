@@ -1,0 +1,610 @@
+{
+ "_inputs": {
+  "data/snowrecon_screen_pool.json": "9f321becad6a62fbf8f14a92cd9be8471d767f92beece72423228e76ced3479a",
+  "data/snowrecon_snowline.json": "fdba879b94e27e9409a3fe465e16baf4da1a2140ed5ab4d578bdd64edc95ae98"
+ },
+ "PF-214": {
+  "score": 67.7,
+  "base_clear": "unverified",
+  "doyu_basis": "unverified",
+  "base_m": 93.58,
+  "steep_sustained": false,
+  "return_15_25_m": 431,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 1.331,
+  "region": "North44",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ]
+ },
+ "W7-13": {
+  "score": 67.0,
+  "base_clear": true,
+  "doyu_basis": "municipality-absent",
+  "base_m": 405.02,
+  "steep_sustained": false,
+  "return_15_25_m": 242,
+  "osm_road_m": 13,
+  "cat_ok": true,
+  "cat_km": 1.207,
+  "region": "Kamikawa",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "floor"
+  ]
+ },
+ "W5v-C01": {
+  "score": 66.0,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "W4-04": {
+  "score": 65.8,
+  "base_clear": true,
+  "doyu_basis": "municipality-absent",
+  "base_m": 89.98,
+  "steep_sustained": true,
+  "return_15_25_m": 344,
+  "osm_road_m": 1649,
+  "cat_ok": true,
+  "cat_km": 2.583,
+  "region": null,
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "floor",
+   "steep",
+   "road"
+  ]
+ },
+ "Badj16-C04": {
+  "score": 65.6,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "B7-C01": {
+  "score": 65.5,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "SR-OG050": {
+  "score": 65.5,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "HRB-015": {
+  "score": 65.4,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 158.98,
+  "steep_sustained": false,
+  "return_15_25_m": 175,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 1.04,
+  "region": null,
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ],
+  "block_basis": "hoan"
+ },
+ "H03": {
+  "score": 65.3,
+  "base_clear": false,
+  "doyu_basis": "municipality-absent",
+  "base_m": 199.26000000000002,
+  "steep_sustained": true,
+  "return_15_25_m": 196,
+  "osm_road_m": 144,
+  "cat_ok": true,
+  "cat_km": 0.367,
+  "region": "Shiribeshi",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep"
+  ],
+  "block_basis": "kokuyu"
+ },
+ "W7-06-ski": {
+  "score": 65.2,
+  "base_clear": false,
+  "doyu_basis": "municipality-absent",
+  "base_m": 188.77,
+  "steep_sustained": false,
+  "return_15_25_m": 248,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 2.672,
+  "region": "Kamikawa",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ],
+  "block_basis": "kokuyu+hoan"
+ },
+ "HR1-02": {
+  "score": 64.9,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 284.67,
+  "steep_sustained": true,
+  "return_15_25_m": 124,
+  "osm_road_m": 155,
+  "cat_ok": true,
+  "cat_km": 1.801,
+  "region": null,
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep",
+   "return"
+  ],
+  "block_basis": "hoan"
+ },
+ "HRB-004": {
+  "score": 64.9,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 284.67,
+  "steep_sustained": true,
+  "return_15_25_m": 124,
+  "osm_road_m": 155,
+  "cat_ok": true,
+  "cat_km": 1.801,
+  "region": null,
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep",
+   "return"
+  ],
+  "block_basis": "hoan"
+ },
+ "HRB-033": {
+  "score": 64.8,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 134.33,
+  "steep_sustained": false,
+  "return_15_25_m": 155,
+  "osm_road_m": 7,
+  "cat_ok": true,
+  "cat_km": 0.641,
+  "region": "North44",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ],
+  "block_basis": "hoan"
+ },
+ "SR-OG056": {
+  "score": 64.8,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "SR-OG044": {
+  "score": 64.4,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "W8-03-ski": {
+  "score": 64.3,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 364.17437499999994,
+  "steep_sustained": false,
+  "return_15_25_m": 215,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 0.728,
+  "region": "Kamikawa",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ],
+  "block_basis": "kokuyu"
+ },
+ "W5-11-ski": {
+  "score": 63.8,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 397.99,
+  "steep_sustained": true,
+  "return_15_25_m": 171,
+  "osm_road_m": 7,
+  "cat_ok": true,
+  "cat_km": 1.288,
+  "region": "Kamikawa",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep"
+  ],
+  "block_basis": "kokuyu+hoan"
+ },
+ "N1": {
+  "score": 63.4,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 203.79,
+  "steep_sustained": false,
+  "return_15_25_m": 67,
+  "osm_road_m": 124,
+  "cat_ok": true,
+  "cat_km": 0.731,
+  "region": "Shiribeshi",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "return"
+  ],
+  "block_basis": "hoan"
+ },
+ "N1#2": {
+  "score": 63.4,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 232.13,
+  "steep_sustained": false,
+  "return_15_25_m": 89,
+  "osm_road_m": 100,
+  "cat_ok": true,
+  "cat_km": 1.362,
+  "region": "Shiribeshi",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "return"
+  ],
+  "block_basis": "hoan"
+ },
+ "B5-07": {
+  "score": 62.9,
+  "base_clear": "unverified",
+  "doyu_basis": "unverified",
+  "base_m": 202.3025,
+  "steep_sustained": true,
+  "return_15_25_m": 200,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 0.632,
+  "region": "Shiribeshi",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep"
+  ]
+ },
+ "Badj18-C01": {
+  "score": 62.7,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "HR-N4": {
+  "score": 62.7,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "B3-02": {
+  "score": 62.5,
+  "base_clear": "unverified",
+  "doyu_basis": "unverified",
+  "base_m": 110.3,
+  "steep_sustained": false,
+  "return_15_25_m": 72,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 0.802,
+  "region": "Shiribeshi",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "return"
+  ]
+ },
+ "W7-12": {
+  "score": 62.5,
+  "base_clear": "unverified",
+  "doyu_basis": "unverified",
+  "base_m": 43.31,
+  "steep_sustained": false,
+  "return_15_25_m": 219,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 3.755,
+  "region": "Kamikawa",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ]
+ },
+ "W8v-C04": {
+  "score": 62.4,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "B4-04": {
+  "score": 62.3,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 109.45,
+  "steep_sustained": false,
+  "return_15_25_m": 276,
+  "osm_road_m": 114,
+  "cat_ok": true,
+  "cat_km": 1.498,
+  "region": "Shiribeshi",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ],
+  "block_basis": "hoan"
+ },
+ "T11": {
+  "score": 62.0,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "W5-02": {
+  "score": 62.0,
+  "base_clear": false,
+  "doyu_basis": "municipality-absent",
+  "base_m": 142.47,
+  "steep_sustained": true,
+  "return_15_25_m": 93,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 1.023,
+  "region": null,
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep",
+   "return"
+  ],
+  "block_basis": "hoan"
+ },
+ "OSA-A06": {
+  "score": 61.8,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "T04": {
+  "score": 61.7,
+  "base_clear": false,
+  "doyu_basis": "municipality-absent",
+  "base_m": 171.18750000000003,
+  "steep_sustained": true,
+  "return_15_25_m": 361,
+  "osm_road_m": 64,
+  "cat_ok": true,
+  "cat_km": 2.445,
+  "region": "Shiribeshi",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep"
+  ],
+  "block_basis": "kokuyu+hoan"
+ },
+ "OS-A13": {
+  "score": 61.2,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "OSA-A13": {
+  "score": 61.2,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "W8-06": {
+  "score": 61.2,
+  "base_clear": "unverified",
+  "doyu_basis": "unverified",
+  "base_m": 349.09562500000004,
+  "steep_sustained": false,
+  "return_15_25_m": 215,
+  "osm_road_m": 59,
+  "cat_ok": true,
+  "cat_km": 0.312,
+  "region": "North44",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ]
+ },
+ "HR4-01": {
+  "score": 61.0,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 39.87,
+  "steep_sustained": true,
+  "return_15_25_m": 167,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 3.704,
+  "region": null,
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep"
+  ],
+  "block_basis": "hoan"
+ },
+ "HRB-002": {
+  "score": 61.0,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 39.87,
+  "steep_sustained": true,
+  "return_15_25_m": 167,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 3.704,
+  "region": null,
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep"
+  ],
+  "block_basis": "hoan"
+ },
+ "W2-11": {
+  "score": 61.0,
+  "base_clear": "unverified",
+  "doyu_basis": "unverified",
+  "base_m": 161.19,
+  "steep_sustained": false,
+  "return_15_25_m": 278,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 1.927,
+  "region": "North44",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ]
+ },
+ "W2u-C01": {
+  "score": 60.8,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "W8v-C03": {
+  "score": 60.5,
+  "promoted": false,
+  "failed_gates": [
+   "outline"
+  ],
+  "skipped": "area"
+ },
+ "W6-02": {
+  "score": 60.3,
+  "base_clear": false,
+  "doyu_basis": "unverified",
+  "base_m": 358.11,
+  "steep_sustained": true,
+  "return_15_25_m": 86,
+  "osm_road_m": 0,
+  "cat_ok": true,
+  "cat_km": 1.157,
+  "region": "Kamikawa",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor",
+   "steep",
+   "return"
+  ],
+  "block_basis": "kokuyu+hoan"
+ },
+ "W8-10": {
+  "score": 60.1,
+  "base_clear": false,
+  "doyu_basis": "municipality-absent",
+  "base_m": 183.809375,
+  "steep_sustained": false,
+  "return_15_25_m": 205,
+  "osm_road_m": 3,
+  "cat_ok": true,
+  "cat_km": 1.266,
+  "region": "North44",
+  "floor_verdict": null,
+  "promoted": false,
+  "failed_gates": [
+   "clear",
+   "floor"
+  ],
+  "block_basis": "hoan"
+ }
+}

@@ -7,11 +7,12 @@ product spec 3.2. Hokkaido is A13-15_01 and Iwate is A13-15_03:
     https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_03_GML.zip
 
 Layer 08 is 国有林 and layer 10 is 保安林. The zips are not committed.
-Lot outlines are the ones drawn on the cards (data/snowrecon_outlines.geojson).
-docs/jp_parcels.geojson is an older 300-parcel set and does not contain these
-61 lots, so it is not the geometry used here.
+Use the published plot unions, falling back to original source outlines.
+Preserve original A13 results. FY2021 prefecture coverage is opt-in by
+district archive and N03 municipality. Use Table 1 only for confirmed municipal absence.
 
     python3 scripts/snowrecon_forest.py
+    python3 scripts/snowrecon_resorts.py
     python3 scripts/snowrecon_merge.py
 """
 import io, json, math, os, zipfile
@@ -20,14 +21,16 @@ import urllib.request
 import fiona
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
-from shapely.geometry import Point, box, shape
+from shapely.geometry import Point, Polygon, box, shape
 from shapely.ops import transform, unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 
+from snowrecon_inputs import FOREST, cached_payload, stamped
+from snowrecon_japan import LISTED, TABLE_SOURCE, japan_lots, municipalities, screen_towns
 from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, save_jpeg, tile_xy
 from snowrecon_context import paint_road
-from snowrecon_outlines import draw_geom, load_outlines
+from snowrecon_outlines import draw_geom
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FOREST_PATH = os.path.join(ROOT, "data", "snowrecon_forest.json")
@@ -62,23 +65,14 @@ def layer_kind(name):
 
 
 def load_kind(zip_path, kind, bounds):
-    zf = zipfile.ZipFile(zip_path)
-    names = [n for n in zf.namelist() if n.lower().endswith(".shp") and layer_kind(n) == kind]
+    with zipfile.ZipFile(zip_path) as zf:
+        names = [n for n in zf.namelist() if n.lower().endswith(".shp") and layer_kind(n) == kind]
     if not names:
         raise SystemExit(f"no {kind} shapefile in {zip_path}")
-    import tempfile
-    out = tempfile.mkdtemp(prefix="a13-")
     geoms = []
     for shp_name in names:
-        stem = os.path.splitext(shp_name)[0]
-        for n in zf.namelist():
-            if n.startswith(stem + "."):
-                dest = os.path.join(out, os.path.basename(n))
-                with zf.open(n) as src, open(dest, "wb") as dst:
-                    dst.write(src.read())
-        shp = os.path.join(out, os.path.basename(shp_name))
-        with fiona.open(shp) as src:
-            for feat in src:
+        with fiona.open(f"zip://{zip_path}!{shp_name}") as src:
+            for feat in src.filter(bbox=bounds.bounds) if bounds is not None else src:
                 if not feat.get("geometry"):
                     continue
                 g = shape(feat["geometry"])
@@ -333,55 +327,136 @@ def paint(plot, lot, kokuyu, ctx):
         save_jpeg(im, path)
 
 
+# FY2021 DOP district downloads, in the zones listed on the prefecture page.
+ZONES = {"1991200": 30171, "1991300": 30172, "1991600": 30172,
+         "1991800": 30172, "1991900": 30172, "1992100": 30172}
+
+
+def datum_transform(zone):
+    from pyproj.transformer import TransformerGroup
+    group = TransformerGroup(zone, 6668, always_xy=True)
+    for tr in group.transformers:
+        if "tky2jgd" in tr.definition.lower():
+            return tr, "TKY2JGD"
+    from pyproj import Transformer
+    return Transformer.from_crs(zone, 6668, always_xy=True), "helmert"
+
+
+def load_doyu(code):
+    path = os.path.join(A13_DIR, code + ".zip")
+    if not os.path.isfile(path):
+        return None
+    tr, shift = datum_transform(ZONES[code])
+    polygons = []
+    with zipfile.ZipFile(path) as archive:
+        for name in archive.namelist():
+            if not name.lower().endswith(".shp"):
+                continue
+            with fiona.open(f"zip://{path}!{name}") as src:
+                for feature in src:
+                    if not feature.geometry:
+                        continue
+                    g = shape(feature.geometry)
+                    if g.geom_type in ("Polygon", "MultiPolygon") and not g.is_empty:
+                        polygons.append(transform(tr.transform, g).buffer(0))
+    if not polygons or not any(not g.is_empty for g in polygons):
+        return None
+    return index_of(polygons), shift
+
+
+def gate(lot, national, protection, doyu=None, source=None, shift=None, *, a13=None):
+    """All inputs are dissolved local metre geometries. None means unknown coverage."""
+    row = dict(doyu_pct=None, doyu_touch=None, doyu_src=source, doyu_shift=shift,
+               base_clear="unverified", skithru="unverified", skithru_ha=None, skithru_edge_m=None)
+    # A positive A13 intersection settles clearance even when the prefectural
+    # boundary is missing or uncertain. Ski-through still needs that boundary.
+    # Frozen winner percentages use the original card outline. For unknown
+    # coverage, screen those cards at their recorded whole-percent precision.
+    # Keep exact intersections for verified coverage and raw screen lots.
+    basis = []
+    for name, layer in (("kokuyu", national), ("hoan", protection)):
+        recorded = a13 is not None and a13[name + "_pct"] > 0
+        if recorded or ((a13 is None or doyu is not None) and lot.intersection(layer).area > 0):
+            basis.append(name)
+    if basis:
+        row.update(base_clear=False, block_basis="+".join(basis))
+    if doyu is None:
+        return row
+    share = lot.intersection(doyu).area / lot.area * 100
+    row.update(doyu_pct=round(share, 4), doyu_touch=bool(not doyu.is_empty and lot.distance(doyu) <= 20))
+    tolerance = 2 if shift == "TKY2JGD" else 15
+    if not doyu.is_empty and lot.boundary.distance(doyu.boundary) <= tolerance:
+        return row
+    private = protection.intersection(lot.buffer(500)).difference(national).difference(doyu).difference(lot)
+    private = private.buffer(0)  # discard any isolated line contacts
+    edge = 0 if private.is_empty else private.boundary.intersection(lot.boundary).length
+    row.update(base_clear=not basis and share == 0,
+               skithru=bool(edge >= 100), skithru_edge_m=round(edge, 2),
+               skithru_ha=round(private.area / 10000, 4))
+    return row
+
+
+def screened_gate(lot, national, protection, town, polygons=None, source=None, shift=None, *, a13=None):
+    absent = town is not None and town not in LISTED
+    if polygons is not None:
+        if absent and polygons.intersects(lot):
+            raise ValueError("道有林 polygon contradicts code table")
+        basis = "polygon"
+    elif absent:
+        polygons, source, basis = Polygon(), TABLE_SOURCE, "municipality-absent"
+    else:
+        basis = "unverified"
+    return dict(gate(lot, national, protection, polygons, source, shift, a13=a13), doyu_basis=basis)
+
+
 def main():
-    plots = [p for p in json.load(open(SNAPSHOT, encoding="utf-8"))["plots"] if p.get("country") == "Japan"]
-    outlines = load_outlines()
-    ctxs = {}
-    if os.path.isfile(CONTEXT_PATH):
-        ctxs = json.load(open(CONTEXT_PATH, encoding="utf-8"))
-    layers = {}
+    lots = japan_lots()
+    # Preserve the five frozen A13 metrics on the original winners.
+    offline = os.environ.get("SNOWRECON_GATE_ONLY") == "1"
+    old = cached_payload(FOREST) if offline else (
+        json.load(open(FOREST_PATH)) if os.path.exists(FOREST_PATH) else {})
+    legacy = ("hoan_pct", "kokuyu_pct", "kokuyu_touch", "kokuyu_above", "kokuyu_above_ha")
+    winners = {p["id"] for p in json.load(open(SNAPSHOT))["plots"] if p["country"] == "Japan"}
+    # Gate-only refreshes preserve all DEM-dependent metrics without tile requests.
+    out = {pid: {k: old[pid][k] for k in legacy} for pid in lots if offline or pid in winners and pid in old}
+    districts = {code: load_doyu(code) for code in ZONES}
+    towns = screen_towns(lots, districts)
+    coverage_codes = municipalities(lots) if any(districts.values()) else {}
     for region, name in ZIPS.items():
+        iwate = region == "Iwate"
+        group = {pid: g for pid, (g, flag) in lots.items() if flag == iwate}
+        bounds = unary_union([lot.envelope for lot in group.values()]).envelope.buffer(.04)
         path = os.path.join(A13_DIR, name)
-        if not os.path.isfile(path):
-            raise SystemExit(f"missing {path}")
-        group = [p for p in plots if (p["region"] == "Iwate") == (region == "Iwate")]
-        pad = 0.04
-        minx = min(p["lon"] for p in group) - pad
-        maxx = max(p["lon"] for p in group) + pad
-        miny = min(p["lat"] for p in group) - pad
-        maxy = max(p["lat"] for p in group) + pad
-        bounds = box(minx, miny, maxx, maxy)
-        layers[region] = {
-            "hoan": index_of(load_kind(path, "hoan", bounds)),
-            "kokuyu": index_of(load_kind(path, "kokuyu", bounds)),
-        }
-    out = {}
-    for i, plot in enumerate(plots, 1):
-        lot = outlines.get(plot["id"])
-        if lot is None or lot.is_empty:
-            print("no outline", plot["id"], flush=True)
-            continue
-        if not lot.is_valid:
-            lot = lot.buffer(0)
-        pack = layers["Iwate" if plot["region"] == "Iwate" else "Hokkaido"]
-        row, _koku = measure(plot, lot, pack["hoan"], pack["kokuyu"])
-        out[plot["id"]] = row
-        print(
-            f"{i}/{len(plots)} {plot['id']} hoan {row['hoan_pct']} kokuyu {row['kokuyu_pct']} "
-            f"touch {row['kokuyu_touch']} above {row['kokuyu_above']} {row['kokuyu_above_ha']}",
-            flush=True,
-        )
-    text = json.dumps(out, ensure_ascii=False)
-    for banned in ("登記", "地番", "所有者", "owner", "Owner", "lien"):
-        if banned in text:
-            raise SystemExit(f"refusing to write forest file: found {banned}")
-    json.dump(out, open(FOREST_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    open(FOREST_PATH, "a").write("\n")
-    for plot in plots:
-        pack = layers["Iwate" if plot["region"] == "Iwate" else "Hokkaido"]
-        paint(plot, outlines.get(plot["id"]), pack["kokuyu"], ctxs.get(plot["id"]))
-        print("paint", plot["id"], flush=True)
-    print("forest", len(out), flush=True)
+        hoan, kokuyu = (index_of(load_kind(path, kind, bounds)) for kind in ("hoan", "kokuyu"))
+        for pid, lot in group.items():
+            c = lot.centroid
+            row = out.get(pid)
+            if row is None:
+                row, _ = measure(dict(lat=c.y, lon=c.x), lot, hoan, kokuyu)
+            if not iwate:
+                code = coverage_codes.get(pid)
+                coverage = districts.get(code)
+                near = lot.buffer(.01)
+
+                def local(layer):
+                    return to_m(unary_union([g.intersection(near) for g in hits(*layer, near)]), c.y, c.x)
+
+                if coverage is None and (old.get(pid, {}).get("doyu_src") or "").endswith("/2021"):
+                    raise ValueError(f"{pid}: restore district archive before rebuilding polygon evidence")
+                polygon_args = (local(coverage[0]), f"{code}/2021", coverage[1]) if coverage else ()
+                town, label = towns[pid]
+                row.update(screened_gate(to_m(lot, c.y, c.x), local(kokuyu), local(hoan),
+                                         town, *polygon_args, a13=row))
+                row["doyu_muni"] = label
+                for kind in ("kokuyu", "hoan"):
+                    assert not row[kind + "_pct"] or kind in row.get("block_basis", ""), pid
+            out[pid] = row
+            print(pid, row, flush=True)
+    # Honshu uses separate A13 inputs and is regenerated by snowrecon_honshu.py.
+    out.update({pid: row for pid, row in old.items() if pid.startswith("HON-")})
+    with open(FOREST_PATH, "w", encoding="utf-8") as file:
+        json.dump(stamped(FOREST, out), file, ensure_ascii=False, indent=1)
+        file.write("\n")
 
 
 if __name__ == "__main__":

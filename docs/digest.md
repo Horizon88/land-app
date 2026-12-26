@@ -1,119 +1,92 @@
-# Land digest 2026-12-24
+# Land digest 2026-12-25
 
-Changes since 2026-12-22: **7,354 new listings**, **147 price cuts** across all sources. Below: the ones that match your hunts (top 8 each). Open the app → 🆕 / 📉 chips for everything: https://raw.githack.com/Horizon88/land-app/main/docs/index.html
+Changes since 2026-12-24: **700 new listings**, **16 price cuts** across all sources. Below: the ones that match your hunts (top 8 each). Open the app → 🆕 / 📉 chips for everything: https://raw.githack.com/Horizon88/land-app/main/docs/index.html
 
 ## New / improved Top Picks
-- [`US-APZNHC`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-APZNHC) Lahaina, Maui west+south HI, USA — $329,000 · 1bd · 75 m² · 1.76 ac lot · view 57 · 290 m to sea · [listing](https://www.redfin.com/HI/Lahaina/3875-Lower-Honoapiilani-Rd-96761/unit-B106/home/71720724) · **88/100** (entered Top Picks, +15 points)
-- [`US-46GR2C`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-46GR2C) Wailuku, Maui west+south HI, USA — $499,900 · 2bd · 88 m² · 2.59 ac lot · view 51 · 180 m to sea · [listing](https://www.redfin.com/HI/Wailuku/250-Hauoli-St-96793/unit-118/home/71720780) · **88/100** (entered Top Picks, +15 points)
-- [`US-ZP5C1W`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-ZP5C1W) Hilton Head Island, Hilton Head SC, USA — $3,595,000 · 4bd · 680 m² · 0.5 ac lot · view 31 · 170 m to sea · 198 days listed · [listing](https://www.redfin.com/SC/Hilton-Head-Island/34-Sparwheel-Ln-29926/home/117318758) · **87/100** (entered Top Picks)
-- [`XX-KRBVNP`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#XX-KRBVNP) Kilmore, Co. Wexford, Ireland — $750,600 · 6bd · 536.0 m² · view 53 · 140 m to sea · [listing](https://www.daft.ie/for-sale/sandy-lane-kilmore-quay-kilmore-co-wexford/6643683) · **85/100** (entered Top Picks (new listing))
-- [`US-E8F6TY`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-E8F6TY) Teton Village, Jackson Hole WY, USA — $300,000 · 2bd · 159 m² · view 10 · 0.1 km to lift · 304 days listed · [listing](https://www.redfin.com/WY/Teton-Village/7680-Granite-Loop-Rd-83025/unit-751/home/187937603) · **84/100** (up from below 30)
-- [`US-TEAX7A`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-TEAX7A) Aspen, Aspen-Snowmass CO, USA — $7,900,000 · 13.5 ac · view 56 · 3.3 km to lift · 413 days listed · [listing](https://www.redfin.com/CO/Aspen/TBD-Trentaz-Dr-81611/home/177220710) · **83/100** (+34 points)
-- [`XX-NN7Q68`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#XX-NN7Q68) Rosario, La Union, Philippines — $122,500 · 4bd · 500.0 m² · view 14 · [listing](https://www.fazwaz.ph/property-sales/4-bedroom-house-for-sale-in-rosario-ilocos-u6800987) · **82/100** (+13 points)
-- [`XX-F5ZZ72`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#XX-F5ZZ72) Cap Estate, Gros Islet, St. Lucia — $425,000 ·  · view 47 · 460 m to sea · [listing](https://www.7thheavenproperties.com/real-estate/st-lucia/cap-estate-villa-for-sale-21472/) · **80/100** (entered Top Picks, +10 points)
-- …and 110 more
+- [`CA-4XGHA7`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CA-4XGHA7) Malagash Centre, Nova Scotia, Canada — $31,879 · 3.27 ac · view 45 · 110 m to sea · [listing](https://www.realtor.ca/real-estate/29127028/lot-2-malagash-road-malagash-centre) · **87/100** (entered Top Picks)
+- [`US-Q7833D`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-Q7833D) Key Largo, Florida Keys, USA — $955,000 · 4bd · 232 m² · view 35 · 710 m to sea · 321 days listed · [listing](https://www.redfin.com/FL/Key-Largo/97501-Overseas-Hwy-33037/unit-906/home/139570562) · **87/100** (entered Top Picks)
+- [`TH-Y7G375`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-Y7G375) เกาะสมุย สุราษฎร์ธานี, Surat Thani, Thailand — $2,222,222 · 16.435 ac · view 73 · 410 m to sea · 846 days listed · [listing](https://www.propertyhub.in.th/en/listings/ขายเกาะ-66512-ตารางเมตร-ใน-เกาะทะลุ-id-1234642---4638243) · **83/100** (entered Top Picks (new listing))
+- [`TH-8JGV8E`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-8JGV8E) Hat, Koh Chang (Trat), Thailand — $457,000 · 2.77 ac · view 62 · 130 m to sea · [listing](https://www.fazwaz.com/property-sales/land-for-sale-in-hat-lek-trat-u1914582) · **79/100** (entered Top Picks)
+- [`TH-394QYY`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-394QYY) Phuket, Thailand — $1,100,000 · 3.558 ac · view 35 · 950 m to sea · [listing](https://www.fazwaz.com/property-sales/land-for-sale-in-ko-kaeo-phuket-u5732934) · **79/100** (entered Top Picks)
+- [`TH-89XQHS`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-89XQHS) Ko Lanta, Koh Lanta, Thailand — $362,222 · 1.289 ac · view 42 · 250 m to sea · [listing](https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u1631816) · **79/100** (entered Top Picks)
+- [`TH-TFH7M9`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-TFH7M9) หัวหิน ประจวบคีรีขันธ์, Prachuap Khiri Khan, Thailand — $550,000 · 3.479 ac · view 39 · 301 days listed · [listing](https://www.propertyhub.in.th/en/listings/9-rai-of-prime-development-land---5838449) · **79/100** (entered Top Picks)
+- [`TH-256Z90`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#TH-256Z90) สุราษฎร์ธานี, Surat Thani, Thailand — $250,000 · 0.712 ac · view 83 · 10 m to sea · 464 days listed · [listing](https://www.propertyhub.in.th/en/listings/several-sea-view-land-plots-available-peaceful-location---5416073) · **79/100** (entered Top Picks)
+- …and 21 more
 
-## 🇨🇾 Cyprus by the sea (top priority): 53 new, 2 cut
+## 🇨🇾 Cyprus by the sea (top priority): 13 new, 0 cut
+**🆕 New**
+- [`CY-CADYSX`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-CADYSX) Peyia, Paphos, Cyprus — $2,700,000 ·  · view 60 · 360 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap3973540/villa-in-sea-caves?position=6)
+- [`CY-4MRH58`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-4MRH58) Chlorakas, Paphos, Cyprus — $4,201,200 ·  · view 60 · 560 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4025529/villa-in-chloraka?position=6)
+- [`CY-GYQ9NX`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-GYQ9NX) Chlorakas, Paphos, Cyprus — $701,784 ·  · view 60 · 260 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4339848/villa-in-chloraka)
+- [`CY-1T3WTH`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-1T3WTH) Polis Chrysochous, Paphos, Cyprus — $313,200 · 3bd · view 60 · 40 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4281263/3-bed-house-for-sale-in-polis-chrysochous-paphos-cyprus?position=7)
+- [`CY-AVPTAE`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-AVPTAE) Pervolia, Larnaca, Cyprus — $1,890,000 · 5bd · view 58 · 210 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4252939/modern-five-bedroom-seafront-house-in-pervolia?position=6)
+- [`CY-DHSZ3M`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-DHSZ3M) Paphos, Paphos, Cyprus — $1,058,400 ·  · view 56 · 670 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4383669/villa-in-paphos)
+- [`CY-7R0GSN`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-7R0GSN) Emba, Paphos, Cyprus — $637,200 ·  · view 48 · [listing](https://www.aplaceinthesun.com/property/details/ap4383654/villa-in-emba)
+- [`CY-H0ZV97`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-H0ZV97) Pernera, Famagusta, Cyprus — $810,000 ·  · view 48 · [listing](https://www.aplaceinthesun.com/property/details/ap4177825/three-bedroom-villa-in-pernera?position=7)
+- …and 5 more
+
+## 🇮🇹 Italy: 566 new, 0 cut
+**🆕 New**
+- [`IT-E8ZW2G`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-E8ZW2G) Bisacquino, Sicily, Italy — $7,560 · 1bd · 95.0 m² · [listing](https://www.gate-away.com/properties/sicily/palermo/bisacquino/id/720215)
+- [`IT-CE2E6B`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-CE2E6B) Caltagirone, Sicily, Italy — $10,800 · 1bd · 50.0 m² · [listing](https://www.gate-away.com/properties/sicily/catania/caltagirone/id/763496)
+- [`IT-X6FTJ2`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-X6FTJ2) Riposto, Sicily, Italy — $11,880 · 2bd · 84.0 m² · view 55 · [listing](https://www.gate-away.com/properties/sicily/catania/riposto/id/817595)
+- [`IT-XZG9HP`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-XZG9HP) Bisacquino, Sicily, Italy — $12,960 · 3bd · 104.0 m² · [listing](https://www.gate-away.com/properties/sicily/palermo/bisacquino/id/669552)
+- [`IT-ZR28K1`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-ZR28K1) Caltagirone, Sicily, Italy — $12,960 · 2bd · 60.0 m² · [listing](https://www.gate-away.com/properties/sicily/catania/caltagirone/id/763818)
+- [`IT-531AKE`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-531AKE) Acireale, Sicily, Italy — $14,040 · 2bd · 95.0 m² · view 43 · [listing](https://www.gate-away.com/properties/sicily/catania/acireale/id/765753)
+- [`IT-BVB3XX`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-BVB3XX) San Cono, Sicily, Italy — $14,040 · 2bd · 60.0 m² · [listing](https://www.gate-away.com/properties/sicily/catania/san-cono/id/852593)
+- [`IT-CFPXDG`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-CFPXDG) Bisacquino, Sicily, Italy — $16,200 · 1bd · 109.0 m² · [listing](https://www.gate-away.com/properties/sicily/palermo/bisacquino/id/822392)
+- …and 558 more
+
+## 🇺🇸 USA ocean & ski homes: 19 new, 4 cut
 **📉 Price cuts**
-- [`CY-KEJSCX`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-KEJSCX) Alaminos, Larnaca, Cyprus — ~~$367,200~~ → **$286,200** (−22.1%) ·  · view 53 · 790 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap3758124/land-for-sale-in-alaminos-larnaca-cyprus)
-- [`CY-WEXW5H`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-WEXW5H) Kapparis, Famagusta, Cyprus — ~~$453,600~~ → **$431,946** (−4.8%) ·  · view 54 · 910 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4289142/8-)
+- [`US-J4799X`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-J4799X) Dillon, Breckenridge-Keystone CO, USA — ~~$2,400,000~~ → **$2,199,000** (−8.4%) · 2bd · 108 m² · view 10 · 0.0 km to lift · [listing](https://www.redfin.com/CO/Dillon/75-Hunki-Dori-Ct-80435/unit-W203/home/181350846)
+- [`US-JV6Q95`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-JV6Q95) Park City, Park City UT, USA — ~~$2,295,000~~ → **$2,195,000** (−4.4%) · 2bd · 149 m² · 0.09 ac lot · view 10 · 0.8 km to lift · [listing](https://www.redfin.com/UT/Park-City/180-Daly-Ave-84060/home/86378180)
+- [`US-W1A2W6`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-W1A2W6) Killington, Killington-Okemo VT, USA — ~~$3,750,000~~ → **$3,650,000** (−2.7%) · 4bd · 377 m² · view 6 · 0.1 km to lift · [listing](https://www.redfin.com/VT/Killington/970-Bear-Mountain-Rd-05751/home/200715327)
+- [`US-W6HKB7`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-W6HKB7) Corolla, Outer Banks NC, USA — ~~$1,424,999~~ → **$1,395,000** (−2.1%) · 5bd · 351 m² · 0.474 ac lot · view 60 · 160 m to sea · [listing](https://www.redfin.com/NC/Corolla/508-Night-Heron-Ct-27927/home/128439431)
 **🆕 New**
-- [`CY-Z9RHYA`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-Z9RHYA) Peyia, Paphos, Cyprus — $1,080,000 · 3bd · view 73 · [listing](https://www.aplaceinthesun.com/property/details/ap4107436/3-bedroom-villa-for-sale-in-pegeia-paphos)
-- [`CY-H0Q12D`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-H0Q12D) Ayia Napa, Famagusta, Cyprus — $3,456,000 ·  · view 60 · 70 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap3917535/villa-in-ayia-napa)
-- [`CY-T5WK98`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-T5WK98) Ayia Napa, Famagusta, Cyprus — $3,942,000 ·  · view 58 · 180 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap3950155/villa-in-ayia-napa)
-- [`CY-2PBGR7`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-2PBGR7) Ayia Napa, Famagusta, Cyprus — $3,564,000 ·  · view 58 · 180 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap3917533/villa-in-ayia-napa)
-- [`CY-YMDHVB`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-YMDHVB) Paphos, Paphos, Cyprus — $1,188,000 ·  · view 57 · [listing](https://www.aplaceinthesun.com/property/details/ap4382342/tala-paphos-detached-villa-for-sale-dt5706)
-- [`CY-KK1BEX`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-KK1BEX) Zygi, Larnaca, Cyprus — $534,600 · 6bd · view 57 · 450 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4376000/6-bed-house-for-sale-in-zygi-larnaca-cyprus)
-- [`CY-NDRGE1`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-NDRGE1) Kissonerga, Paphos, Cyprus — $3,669,840 · 5bd · view 57 · 130 m to sea · [listing](https://www.aplaceinthesun.com/property/details/ap4375653/5-bed-house-for-sale-in-kissonerga-paphos-cyprus)
-- [`CY-30K8CT`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CY-30K8CT) Paphos, Paphos, Cyprus — $675,000 ·  · view 55 · [listing](https://www.aplaceinthesun.com/property/details/ap4382333/tsada-paphos-detached-villa-for-sale-dt6311)
-- …and 45 more
-
-## 🇮🇹 Italy: 934 new, 0 cut
-**🆕 New**
-- [`IT-QB2ECF`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-QB2ECF) Favara, Sicily, Italy — $14,040 · 4bd · 127.0 m² · [listing](https://www.gate-away.com/properties/sicily/agrigento/favara/id/847887)
-- [`IT-1GDB9Y`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-1GDB9Y) Armungia, Sardinia, Italy — $19,440 · 2bd · 10.0 m² · [listing](https://www.gate-away.com/properties/sardinia/cagliari/armungia/id/848793)
-- [`IT-S56R5P`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-S56R5P) Santu Lussurgiu, Sardinia, Italy — $21,600 · 3bd · 127.0 m² · [listing](https://www.gate-away.com/properties/sardinia/oristano/santu-lussurgiu/id/723122)
-- [`IT-7AVT24`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-7AVT24) Sambuca di Sicilia, Sicily, Italy — $24,840 · 2bd · 85.0 m² · [listing](https://www.gate-away.com/properties/sicily/agrigento/sambuca-di-sicilia/id/763487)
-- [`IT-NECTH0`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-NECTH0) Bonorva, Sardinia, Italy — $24,840 · 7bd · 220.0 m² · [listing](https://www.gate-away.com/properties/sardinia/sassari/bonorva/id/809820)
-- [`IT-5WNFB0`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-5WNFB0) Padria, Sardinia, Italy — $30,240 · 2bd · 70.0 m² · [listing](https://www.gate-away.com/properties/sardinia/sassari/padria/id/427555)
-- [`IT-8BFMMG`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-8BFMMG) Padria, Sardinia, Italy — $30,240 · 2bd · 96.0 m² · 0.494 ac lot · [listing](https://www.gate-away.com/properties/sardinia/sassari/padria/id/768913)
-- [`IT-PRJG08`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-PRJG08) Sambuca di Sicilia, Sicily, Italy — $31,320 · 2bd · 100.0 m² · [listing](https://www.gate-away.com/properties/sicily/agrigento/sambuca-di-sicilia/id/772098)
-- …and 926 more
-
-## 🇺🇸 USA ocean & ski homes: 99 new, 47 cut
-**📉 Price cuts**
-- [`US-APZNHC`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-APZNHC) Lahaina, Maui west+south HI, USA — ~~$399,000~~ → **$329,000** (−17.5%) · 1bd · 75 m² · 1.76 ac lot · view 57 · 290 m to sea · [listing](https://www.redfin.com/HI/Lahaina/3875-Lower-Honoapiilani-Rd-96761/unit-B106/home/71720724)
-- [`US-QFZEK1`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-QFZEK1) Key West, Florida Keys, USA — ~~$59,900~~ → **$49,900** (−16.7%) · 2bd · 104 m² · 0.169 ac lot · view 60 · 250 m to sea · 258 days listed · [listing](https://www.redfin.com/FL/Key-West/617-Front-St-33040/unit-C54-Penthaus-Wk36/home/201259590)
-- [`US-46GR2C`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-46GR2C) Wailuku, Maui west+south HI, USA — ~~$599,900~~ → **$499,900** (−16.7%) · 2bd · 88 m² · 2.59 ac lot · view 51 · 180 m to sea · [listing](https://www.redfin.com/HI/Wailuku/250-Hauoli-St-96793/unit-118/home/71720780)
-- [`US-CEZ8VW`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-CEZ8VW) Key West, Florida Keys, USA — ~~$59,900~~ → **$49,900** (−16.7%) · 2bd · 104 m² · view 60 · 250 m to sea · [listing](https://www.redfin.com/FL/Key-West/617-Front-St-33040/unit-C54-Penthouse-Week-36/home/206031302)
-- [`US-DMXS14`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-DMXS14) Aspen, Aspen-Snowmass CO, USA — ~~$195,000~~ → **$165,000** (−15.4%) · 2bd · 162 m² · view 10 · 0.1 km to lift · [listing](https://www.redfin.com/CO/Aspen/415-E-Dean-Unit-20-Week-12-81611/home/189770465)
-- [`US-B75M39`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-B75M39) Ketchum, Sun Valley-Ketchum ID, USA — ~~$3,498,000~~ → **$3,000,000** (−14.2%) · 4bd · 341 m² · 0.52 ac lot · view 10 · 1.6 km to lift · [listing](https://www.redfin.com/ID/Ketchum/200-E-Canyon-Run-Blvd-83340/home/104939664)
-- [`US-9VSENK`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-9VSENK) Park City, Park City UT, USA — ~~$14,900,000~~ → **$12,995,000** (−12.8%) · 4bd · 489 m² · 5.48 ac lot · view 25 · 0.4 km to lift · [listing](https://www.redfin.com/UT/Park-City/56-White-Pine-Canyon-Rd-84060/home/71404527)
-- [`US-115QH9`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-115QH9) Jamestown, Narragansett Bay RI, USA — ~~$9,995,000~~ → **$8,950,000** (−10.5%) · 4bd · 600 m² · 14.42 ac lot · view 52 · 230 m to sea · [listing](https://www.redfin.com/RI/Jamestown/1003-Fort-Getty-Rd-02835/home/51935729)
-**🆕 New**
-- [`US-F47AGP`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-F47AGP) Steamboat Springs, Steamboat Springs CO, USA — $659,000 · 4bd · 238 m² · 1.885 ac lot · view 19 · 0.2 km to lift · [listing](https://www.redfin.com/CO/Steamboat-Springs/2300-Mount-Werner-Cir-80487/unit-644-645-QI/home/194887493)
-- [`US-B27SPD`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-B27SPD) Park City, Park City UT, USA — $1,500,000 · 4bd · 234 m² · 0.07 ac lot · view 10 · 0.9 km to lift · [listing](https://www.redfin.com/UT/Park-City/5625-Polar-Way-84098/home/91875988)
-- [`US-WR72XK`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-WR72XK) Jackson, Jackson Hole WY, USA — $849,000 · 3bd · 290 m² · view 10 · 1.0 km to lift · [listing](https://www.redfin.com/WY/Jackson/185-N-Glenwood-St-83001/unit-3/home/186012258)
-- [`US-KXJFQ6`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-KXJFQ6) Edwards, Vail-Beaver Creek CO, USA — $2,595,000 · 4bd · 408 m² · 0.37 ac lot · view 30 · 2.7 km to lift · [listing](https://www.redfin.com/CO/Edwards/21-Honda-Dr-81632/home/35381825)
-- [`US-ZCDRP1`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-ZCDRP1) Aspen, Aspen-Snowmass CO, USA — $950,000 · 3bd · 159 m² · view 10 · 0.1 km to lift · [listing](https://www.redfin.com/CO/Aspen/415-E-Dean-St-81611/unit-46abc/home/207469852)
-- [`US-2F79A9`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-2F79A9) Aspen, Aspen-Snowmass CO, USA — $240,000 · 3bd · 190 m² · view 10 · 0.1 km to lift · [listing](https://www.redfin.com/CO/Aspen/415-E-Dean-Unit-3-Weeks-33-34-81611/home/192318921)
-- [`US-RBDT9Q`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-RBDT9Q) Aspen, Aspen-Snowmass CO, USA — $145,000 · 2bd · 159 m² · view 10 · 0.1 km to lift · [listing](https://www.redfin.com/CO/Aspen/415-E-Dean-St-81611/unit-49/home/177233741)
-- [`US-AGSV67`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-AGSV67) Snowmass Village, Aspen-Snowmass CO, USA — $475,000 · 3bd · 202 m² · view 10 · 1.0 km to lift · [listing](https://www.redfin.com/CO/Snowmass-Village/239-Snowmass-Club-Cir-81615/unit-119/home/187641723)
-- …and 91 more
-
-## 🏔 Alaska & Montana: 17 new, 2 cut
-**📉 Price cuts**
-- [`US-ARW1QR`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-ARW1QR) Big Sky, Big Sky-Gallatin Canyon MT, USA — ~~$1,995,000~~ → **$1,895,000** (−5.0%) · 20 ac · view 60 · [listing](https://www.redfin.com/MT/Big-Sky/TBD-Doolittle-Dr-59730/home/207436790)
-- [`US-B8RZY6`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-B8RZY6) Seeley Lake, Swan-Seeley Valley MT, USA — ~~$1,950,000~~ → **$1,875,000** (−3.8%) · 3bd · 603 m² · 6.22 ac lot · 238 days listed · [listing](https://www.redfin.com/MT/Seeley-Lake/180-Elkhorn-Rd-59868/home/135457250)
-**🆕 New**
-- [`US-4P5156`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-4P5156) Big Sky, Big Sky MT, USA — $1,200,000 · 20.04 ac · view 59 · 0.4 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/Lot-7-Trout-Pond-Ln-59730/home/207458466)
-- [`US-73Q8C7`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-73Q8C7) Big Sky, Big Sky MT, USA — $4,995,000 · 48.55 ac · view 33 · 1.8 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/NHN-Beehive-Basin-Rd-59730/home/198200930)
-- [`US-ZM9J68`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-ZM9J68) Big Sky, Big Sky MT, USA — $27,950,000 · 4bd · 904 m² · 2.48 ac lot · view 65 · 0.1 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/370-Andesite-Ridge-Rd-59716/unit-108/home/207474067)
-- [`US-BZJRP0`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-BZJRP0) Big Sky, Big Sky MT, USA — $4,250,000 · 7bd · 878 m² · 5.3 ac lot · view 36 · 0.7 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/149-Beehive-Basin-Rd-59716/home/105083435)
-- [`US-T7GE9Z`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-T7GE9Z) Wrangell, Petersburg-Wrangell AK, USA — $460,000 · 4bd · 230 m² · 0.159 ac lot · view 50 · 470 m to sea · [listing](https://www.redfin.com/AK/Wrangell/120-Reid-St-99929/home/104753967)
-- [`US-W8KCKW`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-W8KCKW) Sitka, Sitka AK, USA — $519,000 · 4bd · 122 m² · 0.17 ac lot · view 45 · 360 m to sea · [listing](https://www.redfin.com/AK/Sitka/201-Brady-St-99835/home/104710314)
-- [`US-0NG3Y9`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-0NG3Y9) Talkeetna, Willow-Talkeetna AK, USA — $362,500 · 145.47 ac · [listing](https://www.redfin.com/AK/Talkeetna/BALDY-LK-Arpk-99676/unit-57/home/207470832)
-- [`US-JE4NNY`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-JE4NNY) Wrangell, Petersburg-Wrangell AK, USA — $75,000 · 0.245 ac · view 56 · 860 m to sea · [listing](https://www.redfin.com/AK/Wrangell/4B-1-Evergreen-Ave-99929/home/207470826)
-- …and 9 more
-
-## 🎿 Japan ski homes: 0 new, 1 cut
-**📉 Price cuts**
-- [`JP-JEGD46`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-JEGD46) Karuizawa, Nagano, Japan — ~~$894,720~~ → **$864,000** (−3.4%) · 118.8 m² · 0.047 ac lot · 3.8 km to lift · [listing](https://www.royal-resort.co.jp/karuizawa/estate_list_karuizawa/sell/estate_detail_2105565966390000022199/)
-
-## 🌊💧 Central America 2 of 3: 19 new, 0 cut
-**🆕 New**
-- [`CR-FH59DD`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-FH59DD) Uvita, Puntarenas, Costa Rica — $1,200,000 · 37.07 ac · view 77 · [listing](https://bluezonerealty.com/properties/jungle-ocean-view-sanctuary-uvita)
-- [`CR-Z061D7`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-Z061D7) Dominical, Puntarenas, Costa Rica — $1,295,000 · 238.012 ac · view 55 · 920 m to sea · [listing](https://osatropicalproperties.com/property/238-acre-ocean-view-farm-with-waterfall-in-portalon-costa-rica-613)
-- [`CR-4PQ66Q`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-4PQ66Q) Dominical, Puntarenas, Costa Rica — $675,000 · 17.594 ac · view 55 · 920 m to sea · [listing](https://osatropicalproperties.com/property/secluded-17-acre-estate-with-ocean-views-in-costa-verde-599)
-- [`CR-4T07AG`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-4T07AG) Uvita, Puntarenas, Costa Rica — $800,000 · 14.579 ac · view 16 · [listing](https://osatropicalproperties.com/property/ocean-view-development-property-with-waterfall-vista-14-83-acres-in-san-luis-de-morete-near-uvita-894)
-- [`CR-GB331R`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-GB331R) Ojochal, Puntarenas, Costa Rica — $3,150,000 · 177.001 ac · view 10 · [listing](https://osatropicalproperties.com/property/expansive-177-acre-ocean-view-property-with-multiple-building-sites-pristine-mountains-jungle-river-and-waterfall-areas-510)
-- [`CR-R8C6BS`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-R8C6BS) Dominical, Puntarenas, Costa Rica — $9,900,000 · 15.192 ac · view 89 · 640 m to sea · [listing](https://bluezonerealty.com/properties/whales-tail-ocean-views-luxury-hilltop-estate)
-- [`CR-MJHRBH`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-MJHRBH) Uvita, Puntarenas, Costa Rica — $535,000 · 2.476 ac lot · view 89 · [listing](https://bluezonerealty.com/properties/ocean-view-jungle-villa-in-uvita-with-whales-tail-and-waterfall-views)
-- [`CR-GJTDNK`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-GJTDNK) Dominical, Puntarenas, Costa Rica — $1,435,000 · 44.06 ac · view 67 · [listing](https://bluezonerealty.com/properties/a-unique-ocean-view-estate-designed-for-visionary-investors)
+- [`US-H7CT3C`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-H7CT3C) Big Sky, Big Sky MT, USA — $2,675,000 · 3bd · 363 m² · 0.63 ac lot · view 15 · 2.0 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/441-Antler-Ridge-Rd-59716/home/133357660)
+- [`US-G6PMN4`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-G6PMN4) Snowmass Village, Aspen-Snowmass CO, USA — $7,250,000 · 5bd · 352 m² · 0.69 ac lot · view 18 · 0.8 km to lift · [listing](https://www.redfin.com/CO/Snowmass-Village/38-Valley-View-Ln-81615/home/131985752)
+- [`US-2VNZJA`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-2VNZJA) Destin, Emerald Coast-30A FL, USA — $405,716 · 3bd · 135 m² · view 53 · 240 m to sea · [listing](https://www.redfin.com/FL/Destin/106-Bottle-Palm-Way-32541/unit-28/home/188589557)
+- [`US-YZ1M7E`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-YZ1M7E) Destin, Emerald Coast-30A FL, USA — $405,716 · 3bd · 135 m² · view 53 · 230 m to sea · [listing](https://www.redfin.com/FL/Destin/106-Bottle-Palm-Way-32541/unit-26/home/188589555)
+- [`US-YJ8ZQE`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-YJ8ZQE) Destin, Emerald Coast-30A FL, USA — $405,716 · 3bd · 135 m² · view 53 · 230 m to sea · [listing](https://www.redfin.com/FL/Destin/106-Bottle-Palm-Way-32541/unit-24/home/188589553)
+- [`US-ECP53P`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-ECP53P) Park City, Park City UT, USA — $2,199,000 · 3bd · 166 m² · view 19 · 0.3 km to lift · [listing](https://www.redfin.com/UT/Park-City/4264-Willow-Draw-Dr-84098/unit-905/home/91879650)
+- [`US-YGGSJ2`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-YGGSJ2) Whitefish, Whitefish MT, USA — $3,600,000 · 4bd · 249 m² · view 11 · 0.1 km to lift · [listing](https://www.redfin.com/MT/Whitefish/3900-Big-Mountain-Rd-59937/unit-B105/home/196955204)
+- [`US-P5NPYA`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-P5NPYA) Santa Rosa Beach, Emerald Coast-30A FL, USA — $2,650,000 · 4bd · 309 m² · 0.12 ac lot · view 53 · 30 m to sea · [listing](https://www.redfin.com/FL/Santa-Rosa-Beach/113-Bartons-Way-32459/home/162550289)
 - …and 11 more
 
-## ⛰ Montana for sale + vertical: 1 new, 0 cut
-**🆕 New**
-- [`US-73Q8C7`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-73Q8C7) Big Sky, Big Sky MT, USA — $4,995,000 · 48.55 ac · view 33 · 1.8 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/NHN-Beehive-Basin-Rd-59730/home/198200930)
-
-## 🌅 Best views (anywhere): 89 new, 14 cut
+## 🏔 Alaska & Montana: 3 new, 1 cut
 **📉 Price cuts**
-- [`US-QFZEK1`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-QFZEK1) Key West, Florida Keys, USA — ~~$59,900~~ → **$49,900** (−16.7%) · 2bd · 104 m² · 0.169 ac lot · view 60 · 250 m to sea · 258 days listed · [listing](https://www.redfin.com/FL/Key-West/617-Front-St-33040/unit-C54-Penthaus-Wk36/home/201259590)
-- [`US-CEZ8VW`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-CEZ8VW) Key West, Florida Keys, USA — ~~$59,900~~ → **$49,900** (−16.7%) · 2bd · 104 m² · view 60 · 250 m to sea · [listing](https://www.redfin.com/FL/Key-West/617-Front-St-33040/unit-C54-Penthouse-Week-36/home/206031302)
-- [`US-9EHGY8`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-9EHGY8) Lincoln City, Oregon North Coast, USA — ~~$398,000~~ → **$348,000** (−12.6%) · 0.28 ac · view 62 · 140 m to sea · [listing](https://www.redfin.com/OR/Lincoln-City/SW-8th-St-97367/home/206391297)
-- [`US-WDXEYD`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-WDXEYD) Neskowin, Oregon North Coast, USA — ~~$99,900~~ → **$89,900** (−10.0%) · 1.82 ac · view 69 · 370 m to sea · 297 days listed · [listing](https://www.redfin.com/OR/Neskowin/5500-Tyee-Loop-97149/home/167714472)
-- [`US-JVPPGC`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-JVPPGC) Lahaina, Maui west+south HI, USA — ~~$1,234,567~~ → **$1,111,111** (−10.0%) · 2bd · 167 m² · 30 ac lot · view 66 · 120 m to sea · [listing](https://www.redfin.com/HI/Lahaina/5-Puakukui-Pl-96761/unit-5-2/home/194391973)
-- [`US-NMRSFS`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-NMRSFS) Key West, Florida Keys, USA — ~~$4,400,000~~ → **$3,995,000** (−9.2%) · 4bd · 241 m² · 0.129 ac lot · view 60 · 170 m to sea · [listing](https://www.redfin.com/FL/Key-West/1618-South-St-33040/home/139502588)
-- [`US-ARW1QR`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-ARW1QR) Big Sky, Big Sky-Gallatin Canyon MT, USA — ~~$1,995,000~~ → **$1,895,000** (−5.0%) · 20 ac · view 60 · [listing](https://www.redfin.com/MT/Big-Sky/TBD-Doolittle-Dr-59730/home/207436790)
-- [`US-V95TZX`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-V95TZX) Key Colony Beach, Florida Keys, USA — ~~$2,350,000~~ → **$2,250,000** (−4.3%) · 3bd · 159 m² · 0.192 ac lot · view 66 · 30 m to sea · [listing](https://www.redfin.com/FL/Key-Colony-Beach/280-14th-St-33051/home/139211232)
+- [`US-ZG5B6J`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-ZG5B6J) Talkeetna, Willow-Talkeetna AK, USA — ~~$435,000~~ → **$434,000** (−0.2%) · 4bd · 237 m² · 5 ac lot · [listing](https://www.redfin.com/AK/Talkeetna/34417-S-Walsted-Ln-99676/home/134321449)
 **🆕 New**
-- [`CR-VYFD29`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-VYFD29) Garza, Guanacaste, Costa Rica — $2,695,000 · 7bd · 2.93 ac lot · view 95 · 250 m to sea · [listing](https://www.coldwellbankercostarica.com/property/7-bed-single-family-homes-for-sale-in-garza/16040)
-- [`XX-JAWYTY`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#XX-JAWYTY) Cap Estate, Gros Islet, St. Lucia — $3,250,000 · 2.785 ac · view 90 · 590 m to sea · [listing](https://www.remax-caribbeanislands.com/st-lucia/cap-estate/morne-du-v-002452275039)
-- [`CR-R8C6BS`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-R8C6BS) Dominical, Puntarenas, Costa Rica — $9,900,000 · 15.192 ac · view 89 · 640 m to sea · [listing](https://bluezonerealty.com/properties/whales-tail-ocean-views-luxury-hilltop-estate)
-- [`CR-MJHRBH`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-MJHRBH) Uvita, Puntarenas, Costa Rica — $535,000 · 2.476 ac lot · view 89 · [listing](https://bluezonerealty.com/properties/ocean-view-jungle-villa-in-uvita-with-whales-tail-and-waterfall-views)
-- [`XX-BB9SQB`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#XX-BB9SQB) Cap Estate, Gros Islet, St. Lucia — $542,940 · 0.623 ac · view 89 · 870 m to sea · [listing](https://www.remax-caribbeanislands.com/st-lucia/cap-estate/seabreeze--500012017070)
-- [`CR-8X0WV6`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#CR-8X0WV6) Dominical, Puntarenas, Costa Rica — $1,749,000 · 3bd · 1.5 ac lot · view 88 · [listing](https://www.coldwellbankercostarica.com/property/3-bed-single-family-homes-for-sale-in-dominical/16041)
-- [`XX-HJTK6R`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#XX-HJTK6R) Castries, Castries, St. Lucia — $575,000 · 0.342 ac · view 84 · [listing](https://www.remax-caribbeanislands.com/st-lucia/castries/coubaril-h-002452275011)
-- [`IT-MWCBHJ`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-MWCBHJ) Arzachena, Sardinia, Italy — $1,998,000 · 5bd · 250.0 m² · view 77 · [listing](https://www.gate-away.com/properties/sardinia/gallura-north-east-sardinia/arzachena/id/814432)
-- …and 81 more
+- [`US-AGDCQD`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-AGDCQD) Big Sky, Big Sky MT, USA — $18,900,000 · 5bd · 871 m² · 1.05 ac lot · view 33 · 0.9 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/329-Mountain-Valley-Trail-TRL-59716/home/200420824)
+- [`US-H7CT3C`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-H7CT3C) Big Sky, Big Sky MT, USA — $2,675,000 · 3bd · 363 m² · 0.63 ac lot · view 15 · 2.0 km to lift · [listing](https://www.redfin.com/MT/Big-Sky/441-Antler-Ridge-Rd-59716/home/133357660)
+- [`US-YGGSJ2`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-YGGSJ2) Whitefish, Whitefish MT, USA — $3,600,000 · 4bd · 249 m² · view 11 · 0.1 km to lift · [listing](https://www.redfin.com/MT/Whitefish/3900-Big-Mountain-Rd-59937/unit-B105/home/196955204)
+
+## 🎿 Japan ski land: 29 new, 0 cut
+**🆕 New**
+- [`JP-AM7RKW`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-AM7RKW) HON-009, Honshu, Japan — ? ·  · view 47 · 0.2 km to lift · [listing](https://www.google.com/maps?q=36.11107,137.59548#HON-009)
+- [`JP-BGBY7Q`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-BGBY7Q) HON-022, Honshu, Japan — ? ·  · view 51 · 0.1 km to lift · [listing](https://www.google.com/maps?q=37.02894,138.78702#HON-022)
+- [`JP-EG2NE2`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-EG2NE2) HON-011, Honshu, Japan — ? ·  · view 46 · 0.2 km to lift · [listing](https://www.google.com/maps?q=36.09437,138.26019#HON-011)
+- [`JP-N3D0YH`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-N3D0YH) HON-008, Honshu, Japan — ? ·  · view 80 · 0.1 km to lift · [listing](https://www.google.com/maps?q=36.78864,138.75792#HON-008)
+- [`JP-XC677P`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-XC677P) HON-016, Honshu, Japan — ? ·  · view 55 · 0.2 km to lift · [listing](https://www.google.com/maps?q=36.80982,138.40222#HON-016)
+- [`JP-6N8GHN`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-6N8GHN) HON-023, Honshu, Japan — ? ·  · view 14 · 0.3 km to lift · [listing](https://www.google.com/maps?q=36.72726,138.50664#HON-023)
+- [`JP-CWDJ2D`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-CWDJ2D) HON-007, Honshu, Japan — ? ·  · view 53 · 0.6 km to lift · [listing](https://www.google.com/maps?q=37.61989,140.30921#HON-007)
+- [`JP-CM9KB6`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-CM9KB6) HON-012, Honshu, Japan — ? ·  · view 73 · 0.0 km to lift · [listing](https://www.google.com/maps?q=36.10317,138.19937#HON-012)
+- …and 21 more
+
+## 🌅 Best views (anywhere): 37 new, 3 cut
+**📉 Price cuts**
+- [`US-1G5NKT`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-1G5NKT) Lincoln City, Oregon North Coast, USA — ~~$79,000~~ → **$60,000** (−24.1%) · 0.2 ac · view 65 · 40 m to sea · 821 days listed · [listing](https://www.redfin.com/OR/Lincoln-City/1500-SW-Anchor-Ave-97367/home/206603099)
+- [`US-X38Y61`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-X38Y61) Lahaina, Maui west+south HI, USA — ~~$780,000~~ → **$750,000** (−3.8%) · 3bd · 129 m² · 5.08 ac lot · view 64 · 830 m to sea · [listing](https://www.redfin.com/HI/Lahaina/25-Heather-Ln-96761/unit-134/home/71729591)
+- [`US-W6HKB7`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-W6HKB7) Corolla, Outer Banks NC, USA — ~~$1,424,999~~ → **$1,395,000** (−2.1%) · 5bd · 351 m² · 0.474 ac lot · view 60 · 160 m to sea · [listing](https://www.redfin.com/NC/Corolla/508-Night-Heron-Ct-27927/home/128439431)
+**🆕 New**
+- [`JP-N3D0YH`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-N3D0YH) HON-008, Honshu, Japan — ? ·  · view 80 · 0.1 km to lift · [listing](https://www.google.com/maps?q=36.78864,138.75792#HON-008)
+- [`IT-2TS8M2`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-2TS8M2) Forza d'Agrò, Sicily, Italy — $484,920 · 3bd · 120.0 m² · view 80 · 840 m to sea · [listing](https://www.gate-away.com/properties/sicily/messina/forza-d-agro/id/847936)
+- [`IT-EM5BCY`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-EM5BCY) Forza d'Agrò, Sicily, Italy — $1,512,000 · 18bd · 800.0 m² · 0.272 ac lot · view 80 · 520 m to sea · [listing](https://www.gate-away.com/properties/sicily/messina/forza-d-agro/id/856156)
+- [`JP-GBJ8MM`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-GBJ8MM) HON-005, Honshu, Japan — ? ·  · view 77 · 1.5 km to lift · [listing](https://www.google.com/maps?q=39.97750,140.94141#HON-005)
+- [`IT-6BCY2V`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#IT-6BCY2V) Capo d'Orlando, Sicily, Italy — $529,200 · 4bd · 203.0 m² · 0.202 ac lot · view 77 · [listing](https://www.gate-away.com/properties/sicily/messina/capo-d-orlando/id/811637)
+- [`JP-6PGYSM`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-6PGYSM) HON-030, Honshu, Japan — ? ·  · view 76 · 0.1 km to lift · [listing](https://www.google.com/maps?q=36.76039,138.51161#HON-030)
+- [`JP-D7H5EY`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-D7H5EY) HON-015, Honshu, Japan — ? ·  · view 75 · 0.7 km to lift · [listing](https://www.google.com/maps?q=36.82378,138.13820#HON-015)
+- [`JP-0TF778`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#JP-0TF778) HON-025, Honshu, Japan — ? ·  · view 74 · 0.0 km to lift · [listing](https://www.google.com/maps?q=37.07807,138.82995#HON-025)
+- …and 29 more
 

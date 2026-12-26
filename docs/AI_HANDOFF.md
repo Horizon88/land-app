@@ -39,12 +39,12 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
-- **SnowRecon Run 5, Backup A (December 24, 2026).** Hokkaido remains on hold.
+- **SnowRecon Run 5, Backup A (December 24, 2026).** Run 10 supersedes this hold.
   The Japan bonus run stopped at its OSM gate. Overpass and the Geofabrik
   Hokkaido extract had no matching `leisure=ski_resort` anchors. Niseko United
   (relation 14756845), Furano (way 598421263) and Rusutsu (way 1081650975)
   use `landuse=winter_sports`. Yōtei (node 204683948) is `natural=volcano`.
-  These are rejected candidates. No view or clearing flags were inferred.
+  Run 5 rejected these candidates. Run 10 checks the IDs and tags above.
   [A13 v3.2](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-A13-v3_2.pdf)
   has no distinct prefectural category. The existing forest inputs are
   [Hokkaido](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/A13-15_01_GML.zip)
@@ -61,7 +61,22 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   [Geofabrik](https://download.geofabrik.de/) extracts as `<region>.osm.pbf`
   for asia/japan/{hokkaido,tohoku} and north-america/us/{montana,idaho,oregon,nevada}.
   Run `python3 scripts/snowrecon_routes.py`, then the polygon, privacy and browser
-  checks. Keep extracts and DEM tiles local. No merge or score rebuild is needed.
+  checks. Keep extracts and DEM tiles local.
+
+  **Run 26 road distances.** With current outlines, context and vehicle
+  summaries, run `python3 scripts/snowrecon_routes.py --roads-only` then
+  `python3 scripts/snowrecon_merge.py`. The first command reads cached OSM
+  extracts and leaves DEM routing and path shards alone. If route inputs
+  changed, run the full route builder instead. If the route summary changes,
+  rebuild T-bars before merging and run `python3 scripts/check_snowrecon_fresh.py`.
+
+  Each summary's `road` records the start [longitude, latitude], highway
+  class, rounded metres to the outline and basis. The gate keeps context
+  distances, including labelled tracks. Only missing distances use the
+  route start. New OSM starts exclude tracks and show “route start” on
+  the card. OR/ID and Ruby join these fields in `snowFacts` because they
+  load directly from V2. Mapped proximity does not establish legal access
+  or winter maintenance. No scores or ranks are recalculated.
 
   For gaps and track starts, use the closest eligible OSM road to the outline
   within 12 km under the context access filter. Snap to a GSI DEM10B z14
@@ -136,9 +151,36 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   measurement. US plots use AWS Terrarium z15. Japan uses GSI DEM5A z15 with
   bilinear DEM10B z14 gap fill, so the Terrarium shading can differ in Japan.
   Missing elevations after fallback give a null row and no shapes. Commit
-  `data/snowrecon_terrain.json`, the card copy in `docs/` (adds only the
-  boolean `has_lines` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
+  `data/snowrecon_terrain.json`, the card copy in `docs/` (adds
+  `has_lines` and `has_tbar` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
   including 65 with sustained runs. Marker-only cards say “terrain unverified”.
+
+- **SnowRecon Run 14 · T-bar alignment.** After rebuilding plots, terrain,
+  context, routes and v2, run `python3 scripts/snowrecon_tbar.py` then
+  `python3 scripts/snowrecon_merge.py`. The first uses the terrain DEM loader
+  above and writes `data/snowrecon_tbar.json` plus one GeoJSON Feature in
+  `docs/snowrecon_tbar/` per passing plot. The merge publishes planner rows
+  by ID in `docs/snowrecon_tbar.json` (including western cards) and updates
+  the terrain flags. Keep DEM caches local. Run the polygon, privacy and
+  freshness checks. Route shard contents affect access distance and tie breaks.
+  Changes to v2, decks, terrain or context require refreshing regional snow lines and the screen before merge.
+
+  The planner checks pairs on a centred 20 m grid inside a 10 m inset,
+  coarsening to at most 400 points. An entire straight 10 m radius corridor
+  must fit inside the outline. Require 300–1,200 horizontal metres, at least
+  80 m rise and 8–27° mean grade. Sample at equal intervals of at most 30 m
+  including both ends. Reject descents, pitches above 30° and cross-slopes
+  above 8° measured between the two corridor edges. Bilinear DEM samples
+  supply the heights. Choose greatest rise, then shortest distance from the
+  bottom to the cat-route endpoint or, failing that, the lot-side road point.
+  GeoJSON endpoints include elevation so offline checks can verify mean grade.
+
+  The solid white T-bar with end ticks and dashed Honshu OSM lifts toggle
+  independently. No shard means no passing pair or missing DEM coverage.
+  Only an unknown result falls back to the original lift flag in the checklist.
+  This discrete terrain screen cannot establish engineering feasibility,
+  ownership or access. Some Honshu outlines are OSM footprints. Keep these
+  results separate from model scores and ranks.
 
   Each card fetches one simplified MultiLineString collection from
   `docs/snowrecon_neighbors/<plot>.geojson`. The December 2026 build used MOJ
@@ -288,11 +330,216 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 
 ### 6b. SnowRecon winners (ski-terrain plots)
 
+**Run 13 regional snow lines.** Base floor is a display and checklist
+criterion. The McCall-last sort still uses the original Idaho V2 rule.
+The merger publishes a compact sidecar for all cards, including the legacy
+winners without mapped polygons and western rows loaded outside the listing
+shards. No scoring inputs change.
+
+* Assign the named decks to their regions, keeping the three OR/ID ranges
+  separate. For mixed Hokkaido cards use the closest Rankoshi, Furano or
+  north44 deck point within 60 km, otherwise leave the region unknown.
+  Include every eligible station within 60 km of any card in that group.
+  Distance and deck membership are proxies for range membership. There is
+  no ridgeline mask. Tohoku covers the full Honshu scan including Nagano.
+* US observations are SNOTEL daily SNWD. The December 2026 build used
+  [NOAA GHCN-Daily](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt)
+  USS stations because NRCS AWDB timed out. Use depths with blank QFLAG in mm,
+  converted to cm, for stations reporting in the season ending June 2026.
+  Average counts of days at or above 50 cm over each station's latest ten
+  complete July–June seasons. Years are ending years. Skip incomplete
+  seasons without filling gaps. The optional [AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/)
+  path reads the scan's cache/snotel first and converts inches to cm.
+* Match [JMA AMeDAS](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
+  snow stations by name and coordinates to [JMA normals](https://www.data.jma.go.jp/stats/etrn/).
+  Use the annual count under 最深積雪 ≧50cm and its published period, which
+  may be shorter than 1991–2020. Omit missing day counts. These normals and
+  recent US observations describe different periods.
+* Fit days against elevation by ordinary least squares. Require six stations,
+  positive slope and r² ≥ 0.4. McCall predicts D* = 113.239 days at
+  score.cfg["floor_m"]["ID"] = 1,700 m. Solve (D* − intercept) / slope.
+  Treat D* as fixed. Divide the fitted mean's standard error at that crossing
+  by the slope to get metres. This band excludes anchor uncertainty and
+  variation among individual plots. Iwate's crossing exceeds the highest
+  station, so it is an extrapolation. If McCall fails, show only the lowest
+  station with median seasonal maximum ≥100 cm (JMA normal maximum in Japan).
+* Run 25 chooses the v2 route low (`v2_low`, including direct western rows),
+  then the card's `base_m` (`row_base`), then terrain `base_m` (`dem_min`).
+  Terrain base and top are the minimum and maximum pixel-centre samples
+  inside the published outline, rounded independently to metres. Their
+  difference can differ from rounded relief by 1 m. Reuse `base_pt` for
+  mesh sampling. It gives the minimum cell centre as [longitude, latitude]
+  at five decimals. If rounding crosses the boundary, use the closest
+  interior five-decimal point in that cell.
+* For a missing base in a region with a qualifying floor, sample the route
+  DEM at the existing context `lot_pt` if available. This is an unverified
+  access-point proxy (`route_point`, `route_m`), never an outline minimum.
+  NT2-05v has no verified outline. Its legacy point is about 2.4 km from the
+  listing marker. Treat its verdict as provisional. Other marker-only plots
+  currently lack qualifying floors and keep null bases and verdicts.
+* Compare the selected elevation with the unrounded floor ± one SE. At or above the
+  upper bound passes, below the lower bound fails. Marginal and missing
+  results are unknown for filtering. No plot base is inferred from relief.
+  The current snapshot has no passes, so Required returns an empty deck.
+
+Rebuild with Python 3.9+ and curl. Raw downloads stay in
+`~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. Set
+`SNOWRECON_SCAN` to the western scan directory for the AWDB path or
+`SNOWLINE_SOURCE=ghcn` to reproduce this source selection.
+
+```bash
+# For unchanged outlines, preserve overlay shards and refresh metrics only.
+# SNOWRECON_DEM_CACHE can point at layer-z-x-y.png files (empty for 404).
+# The access-point fallback uses the route builder's SNOWRECON_ROUTE_CACHE.
+python3 scripts/snowrecon_terrain.py --metrics-only
+python3 scripts/snowrecon_snowline.py
+python3 scripts/snowrecon_screen.py
+python3 scripts/snowrecon_merge.py
+```
+
+Then recheck Honshu inclusion with `snowrecon_honshu.candidates()` before
+rebuilding the Honshu deck. A qualifying Tohoku floor overrides the planner
+parameter. Otherwise the existing JP model value (100 m offline) precedes
+the 800 m fallback. Repeat snowline and merge if the candidate set changes.
+
+**Run 21 Hokkaido re-screen (25 December 2026).** The private input is
+`east-rescreen-11dec` at the winners' pinned revision. The December 23 V2
+`score.cfg` reads `config.json` and has no shortlist score floor, so
+`SCREEN_MIN = 60` is the reported fallback. The upper bound of 70 is exclusive.
+Exclude winners, audited, ruled-out, rejected and unresolved entries, the
+Iwanai exclusions and N03 points in 渡島, 檜山 or 岩内町. Export only candidate
+IDs, numeric locations, area, drop and original scores. No source labels.
+
+Use the same A13, N03 and route caches as the Japan builders, with Python
+`osmium` and the Hokkaido OSM extract under `$SNOWRECON_ROUTE_CACHE/osm`.
+Set `SNOWRECON_MODEL` to the trusted V2 directory. Rebuild in this order.
+
+```sh
+REF=e1c3715888d81bcb775dba46fe92f610941113e1
+python3 scripts/snowrecon_snapshot.py --screen --repo "$REPO" --ref "$REF"
+python3 scripts/snowrecon_screen.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_fresh.py
+```
+
+Require a single stitched MOJ face containing the pin within 1% of the
+source area. Use the municipal forest screen, the nearest named Hokkaido
+deck within 60 km and the unrounded minimum GSI elevation inside the lot.
+Require verified base clearance, a passing regional floor, no sustained
+>35° run, ≥150 m of 15–25° return, a feasible ≤25° cat route and a mapped
+road within 1 km. Unknowns never pass. Promotion establishes neither
+ownership nor availability.
+
+Of 40 candidates, 25 matched outlines. None passed the snow-line gate.
+All three Hokkaido fits fell below the existing R² ≥0.4 threshold. Seven
+plots also lacked a nearby named deck. W7-13 passed the other five gates.
+No geometry or overlay was added. The `#snowrecon-hokkaido-screen` tab
+explains the empty result. On existing Japan and Hokkaido tabs, ✓ counts
+all six verified gates. **All gates verified** applies the six required
+filters and sorts resort views first. Reset restores the original deck.
+A future nonempty run requires publishing and checking the new outlines,
+neighbors and overlay shards before releasing the cards.
+
+**Run 10 Japan checks (25 December 2026).** Honshu’s separate generator
+owns the `HON-*` forest records. The Hokkaido/Iwate refresh preserves them.
+Honshu has no resort rows. Its planner uses the original base and ski-through
+statuses with a null resort view. These fields only affect the
+card and planner. Run the following from the repository root with Shapely 2,
+Fiona, pyproj, NumPy, Pillow and the existing SnowRecon dependencies.
+
+```sh
+python3 scripts/snowrecon_forest.py
+python3 scripts/snowrecon_resorts.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+```
+
+Keep source material outside Git in `A13_DIR` (default `/tmp/a13`).
+Use MLIT [A13](https://nlftp.mlit.go.jp/ksj/gml/data/A13/A13-15/)
+`A13-15_01_GML.zip` and `A13-15_03_GML.zip` (2015 layers 08 and 10).
+Cache [N03](https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/N03-20250101_01_GML.zip)
+as `n03.zip` for district assignment and to recheck changed outlines against
+渡島, 檜山 and 岩内町. Use the published unions, including assemblies,
+and the original outlines for four Japan cards missing from the map bundle.
+
+**Run 12 municipal screen (2026-12-25).** Three DNS retries for
+`www.fics.pref.hokkaido.lg.jp` failed. The [道有林課 download page](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html)
+directs users to the [森林資源コード表](https://www.pref.hokkaido.lg.jp/fs/9/4/1/4/8/0/4/_/森林資源コード表.pdf)
+for districts and municipalities. Table 1 (令和3年度末) has 76 entries,
+including (苫小牧市) and (千歳市). Keep the PDF as `A13_DIR/codes.pdf`
+and [MLIT N03](https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_01_GML.zip)
+as `A13_DIR/N03-20260101_01_GML.zip`. Both SHA-256 digests are in
+`data/snowrecon_doyu_municipalities.json`. The requirements pin pypdf for the
+cached source test. Keep both downloads out of Git.
+
+Match N03_002 and N03_004 to the table's region and municipality (網走
+is now オホーツク). Dissolve fragments by that pair. A whole lot more
+than 50 m inside one unlisted municipality gets 道有林 0% with
+`doyu_basis=municipality-absent`. The local projection is azimuthal
+equidistant. Listed, ambiguous and unknown locations remain unverified
+without polygons. Names separated by / identify nearby municipalities.
+Known 国有林 or 保安林 overlap blocks base clearance regardless of 道有林 status. Ski-through still needs 道有林 evidence.
+The 50 m test certifies the lot only. Ski-through uses the existing
+500 m A13 calculation assuming empty 道有林, so recheck off-lot area
+near boundaries. Rounded 0% A13 values can hide small overlaps.
+The polygon checker repeats containment with the cached archive. Offline
+CI pins the exact outlines, table and assignments. Refresh its fingerprint
+only after checking a new overlay. Refresh the deck and v2 input stamps
+when the forest hash changes.
+
+The [ほっかいどう森まっぷ](https://hokkaido-forest.geocloud.jp/webgis/)
+viewer was under maintenance. Retry FN-02, N44-10 and RN-10 when it
+returns. [General private forest](https://www.pref.hokkaido.lg.jp/sr/srk/252373.html)
+cannot establish 道有林 absence. The older percentages from PR #31 in
+`data/snowrecon_decks.json` never determine the current gate.
+
+Retry FICS before rebuilding. Replace the screen with polygon evidence
+where coverage is restored and stop on a conflict with Table 1.
+Retry 1991200 (Tokyo XI), 1991300, 1991600,
+1991800, 1991900 and 1992100 (Tokyo XII) using the linked ZIP names.
+Tokyo XI–XIII use EPSG 30171–30173. Transform to 6668 with TKY2JGD
+when available, otherwise Helmert. Before publishing restored coverage,
+verify three identifiable boundaries against GSI seamless photos at z17.
+Without municipal proof, missing or uncertain district coverage leaves both
+checks unverified. With polygons, an edge within
+2 m (grid) or 15 m (Helmert) of a 道有林 boundary leaves both checks
+unverified. Never infer absence from general private forest. Base clear
+requires zero overlap with all three forests. Ski-through requires ≥100 m
+of shared edge with private 保安林 in the outer 500 m after subtracting
+national and prefectural forest. Neither check grants legal rights.
+
+© OpenStreetMap contributors. Refresh the cached JSON in `A13_DIR/resorts`
+by removing the four ID files before running the resort step. Niseko
+relation 14756845, Furano way 598421263 and Rusutsu way 1081650975 must
+retain `landuse=winter_sports`. Yōtei node 204683948 must retain
+`natural=volcano`. Distances run from the centroid to the nearest resort
+edge. GSI DEM5A with DEM10B fallback supplies the high points. Sight lines
+use a 1.7 m observer, 30 m samples and refraction 0.13. Use the Yōtei node
+for the 40 km cutoff. It lies in the crater, so aim at the highest GSI DEM
+cell within 1 km of the node (1,893.8 m in this run). A view bonus needs a visible target and resort distance ≤25 km.
+Null means missing evidence. Iwate gets only A13. Never feed these results
+into scores or ranks.
+
 **Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
 required and required or unknown. Required accepts only ✓. Allow unknown
 also keeps ?, which never earns a pass. The checklist counts passes among
-known results and lists unknowns separately. Refill availability (finite
-storm interval or scan refill) is display only. V2 scores are unchanged.
+known results and lists unknowns separately. The Lasts to refill check compares V2 terrain capacity with the mean storm
+interval. It stays out of the filter bar. Missing values remain unknown.
+The scan median refill is separate. V2 scores are unchanged.
+
+**Run 9 terrain capacity.** In the December 23 model, `score.capacity(t, st)`
+returns a dictionary. `capacity` stores its `ac_per_day`, the daily track
+footprint in acres (riders × laps_per_day × track_width_m × ski_m / 4046.856).
+`capacity_days` stores `days_without_refill`, connected_ac × usable_share
+divided by the unrounded daily footprint. Both outputs use the model's own
+two-decimal rounding. The model also estimates three- and five-day refill
+probabilities separately from the mean interval comparison.
+A check passes when days without refill ≥ mean days between storms.
+This comparison estimates how long fresh terrain lasts for the modeled group.
+Regenerate with the western
+`--metrics-only` command below and the original cached station observations.
+Matches with missing series or a changed interval receive null capacity.
 
 - Base floor uses the western V2 screen. McCall below 1,700 m fails and
   stays last in every sort. Oregon and Nevada have no configured minimum.
@@ -384,6 +631,83 @@ The snapshot reads `data/candidates.geojson` and keeps pins on the shortlist,
 ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
+
+### SnowRecon CI
+
+`snowrecon-checks` runs on relevant PRs and pushes to main, including edits to
+`docs/index.html`. Python 3.11 runs the offline SnowRecon tests, privacy, polygon
+and freshness checks. Node 20 runs the map and shard UI tests. The Chrome check
+uses checkout fixtures and live tiles. It becomes blocking on 2027-01-01 UTC
+after the first week. The workflow has read-only access and needs no secrets.
+
+Run `python scripts/check_snowrecon_fresh.py` to identify stale products.
+Follow the printed rebuild commands upstream first, then check again. The
+`_inputs` hashes cover committed files only. Overlay summaries represent their
+shard families, with coverage checked by the privacy and polygon checks.
+Register a new product, its inputs and rebuild command in `PRODUCTS` in
+`scripts/snowrecon_inputs.py`. Call `stamped` in its writer and `payload` before
+iterating IDs. Missing stamps warn during migration. Invalid or stale hashes
+fail. Rebuild from source instead of editing hashes by hand.
+
+Daily refresh saves SnowRecon listings in `$RUNNER_TEMP` before merging.
+It checks IDs, explicit deck retirements, required fields and privacy after
+the merge and again before committing. A failed merge or check restores the
+saved rows through the shard writer and logs a warning. Other refreshes stay
+intact. A failed save or restore stops publication. Keep the merge, guard and
+their local dependencies standard-library only. The isolated merge test
+disables site packages and exercises a forbidden import in a temporary copy.
+
+### SnowRecon Honshu
+
+Open `#snowrecon-honshu`. The December 25 inventory contains 36 sites, including
+three within 80 km of Morioka. A disused lift can be part of an operating resort.
+These leads establish neither closure nor permission to enter, clear or ski.
+
+* © OpenStreetMap contributors (ODbL). Query both Overpass mirrors for
+  disused/abandoned aerialways and winter sports areas in the two boxes in
+  `snowrecon_honshu.py`. Keep ways in JP-02/03/04/05/06/07/15/20, excluding
+  station buildings and pylons. Group transitively within 1 km. Prefer the area
+  name, then the first named way. Morioka distances are great-circle distances
+  from station node 3647437876 (盛岡) to the highest lift endpoint.
+* Use GSI DEM5A with DEM10B fallback. Base/top span the lift endpoints. The
+  footprint maximum is reported separately. The trusted December 23 V2
+  `score.cfg["floor_m"]["JP"]` is 100 m. Apply it to the top for this screen
+  only. Prefer a Honshu override, then Japan/JP, otherwise use the 800 m
+  planner fallback. No V2 scores. Order by descending top then ascending km.
+* Assign HON numbers in ascending minimum OSM way ID order, independent of
+  display rank. Reuse published IDs by way overlap. Review splits, merges and
+  removals before changing any saved identity.
+* Use the MOJ AMX April 2024 z14 fude tiles. Publish a union only where the
+  complete lift network is covered inside the fetched tile window. Otherwise
+  the marker and diagnostic outline use the lift top and OSM area or 150 m
+  line buffer. Empty neighbor collections indicate no nearby linework in the
+  clipped window. Only geometry leaves the parcel decoder.
+* Use MLIT A13-15 layers 08/10 for national and protection forest. Any area
+  overlap blocks the screen. Without prefectural data, no site clears and
+  private ski-through stays unverified. The [JMA station table](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
+  supplies the nearest snow station. Match its name and coordinates to the
+  JMA normals block and take 年 / 最深積雪 in cm, display only, null if missing.
+
+Run from the repository root with `SNOWRECON_MODEL` pointing to the V2 directory
+containing config.json. Without it the publisher uses the dated JP snapshot.
+Place the eight A13-15_NN_GML.zip files under `A13_DIR` (default /tmp/a13).
+Use a fresh `SNOWRECON_HONSHU_CACHE` (default /tmp/sr-honshu) when refreshing
+sources. Roads can use Overpass or local Geofabrik extracts with pyosmium,
+`$SNOWRECON_ROUTE_CACHE/osm/tohoku.osm.pbf` (default /tmp/sr5-routes) and
+`$SNOWRECON_HONSHU_CACHE/chubu.osm.pbf`.
+
+```sh
+python3 scripts/snowrecon_honshu.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+```
+
+The first command runs only Honshu through seeds → polygons → forest →
+terrain → nearest public road → cat/SxS routes → road context and JMA.
+Road starts are needed before routing. Use these scoped helpers, since the
+standalone forest and context entry points rebuild other inventories.
+Lift shards are fetched on demand, separately from Lines and routes.
 
 ### SnowRecon western public land
 

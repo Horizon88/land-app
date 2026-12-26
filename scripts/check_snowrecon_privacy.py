@@ -6,13 +6,15 @@ from pathlib import Path
 import re
 
 if __package__:
+    from .snowrecon_inputs import payload
     from .snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 else:
+    from snowrecon_inputs import payload
     from snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ID = re.compile(r"[A-Z0-9-]+v?")
-METRICS = set("score low high drop intermediate return_m lift storm track".split())
+METRICS = set("score low high drop intermediate return_m lift storm track capacity".split())
 FIELDS = set("snowrecon_id deck deck_rank lat lon m2 area scan scan_drop scan_return scan_lift refill".split())
 
 
@@ -28,11 +30,11 @@ def coordinates(a, depth):
     return isinstance(a, list) and a and all(coordinates(v, depth-1) for v in a)
 
 
-def features(path, data=None):
+def features(path, data=None, *, allow_empty=False):
     if data is None:
         data = json.loads(path.read_bytes())
     require(set(data) == {"type", "features"} and data["type"] == "FeatureCollection"
-            and data["features"], path)
+            and isinstance(data["features"], list) and (allow_empty or data["features"]), path)
     for ft in data["features"]:
         require(set(ft) == {"type", "properties", "geometry"} and ft["type"] == "Feature", path)
         g = ft["geometry"]
@@ -48,12 +50,38 @@ UNITS = {"Boise National Forest", "Payette National Forest", "Humboldt National 
 TRACKS = {"private-only", "private-base+usfs-sup", "private-base+blocked"}
 
 
+ROAD_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential"}
+
+
+def check_card_roads():
+    if __package__:
+        from .shards import Store
+    else:
+        from shards import Store
+    store = Store(DOCS)
+    with store.locked():
+        cards = store.read_parts(store.manifest(), want={"Japan", "USA"})
+    for card in cards:
+        if not card.get("snowrecon_id") or "road_basis" not in card:
+            continue
+        kind = card.get("osm_road_class")
+        basis = card["road_basis"]
+        require(basis in ("context", "routes_osm") and
+                (kind in ROAD_CLASSES or (kind == "track" and basis == "context")) and
+                type(card.get("osm_road_m")) is int and card["osm_road_m"] >= 0, "card road")
+
+
 def check_routes(rows, plots):
     require(set(rows) == set(plots), "route coverage")
     for entry in rows.values():
-        if entry is None:
-            continue
-        require(set(entry) == {"cat", "tracked"}, "vehicle types")
+        require(isinstance(entry, dict) and set(entry) == {"cat", "tracked", "road"}, "route fields")
+        road = entry["road"]
+        if road != {"reason": "no_eligible_road"}:
+            require(isinstance(road, dict) and set(road) == {"point", "road_class", "distance_m", "basis"}
+                    and road["basis"] in ("context", "routes_osm")
+                    and road["road_class"] in ROAD_CLASSES
+                    and type(road["distance_m"]) is int and road["distance_m"] >= 0
+                    and isinstance(road["point"], list) and coordinates(road["point"], 0), "road")
         for vehicle, limit in (("cat", 25), ("tracked", 15)):
             route = entry[vehicle]
             if route is None:
@@ -74,6 +102,7 @@ def check_routes(rows, plots):
 
 
 def check_public(data):
+    data = payload("data/snowrecon_publicland.json", data)
     require(set(data) == {"version", "sha256", "plots"} and data["version"] == "4.0", "PAD-US")
     require(set(data["sha256"]) <= {"OR", "ID", "NV"} and all(
         re.fullmatch("[a-f0-9]{64}", v) for v in data["sha256"].values()), "PAD-US hashes")
@@ -105,21 +134,70 @@ def check_inventory(rows):
                 f'{row["deck"].upper()}-{row["deck_rank"]:03}', "western ID")
 
 
+def check_tbar(plots):
+    source = "data/snowrecon_tbar.json"
+    rows = payload(source, json.loads((DOCS.parent/source).read_bytes()))
+    public = "docs/snowrecon_tbar.json"
+    require(rows == payload(public, json.loads((DOCS.parent/public).read_bytes()))
+            and rows.keys() == plots.keys(), "T-bar coverage")
+    numbers = set("tbar_len_m tbar_gain_m tbar_avg_deg tbar_max_deg tbar_cross_deg tbar_access_m".split())
+    flags = {"tbar_ok", "tbar_model", "tbar_agree"}
+    folder = DOCS/"snowrecon_tbar"
+    expected = set()
+    for pid, row in rows.items():
+        require(set(row) == numbers | flags | {"dem", "tbar_reason"}, pid)
+        require(all(row[k] is None or type(row[k]) is bool for k in flags), pid)
+        ok, model = row["tbar_ok"], row["tbar_model"]
+        require(row["tbar_agree"] is (None if ok is None or model is None else ok == model), pid)
+        require(row["tbar_reason"] == ("DEM unavailable" if ok is None else None), pid)
+        if not ok:
+            require(row["dem"] is None and all(row[k] is None for k in numbers), pid)
+            continue
+        require(row["dem"] in {"Terrarium", "DEM5A", "DEM10B", "DEM5A+DEM10B"}, pid)
+        require(all((k == "tbar_access_m" and row[k] is None) or
+                    (type(row[k]) in (int, float) and math.isfinite(row[k]) and row[k] >= 0)
+                    for k in numbers), pid)
+        file = folder/(pid+".geojson")
+        expected.add(file)
+        ft = json.loads(file.read_bytes())
+        require(set(ft) == {"type", "properties", "geometry"} and ft["type"] == "Feature"
+                and ft["properties"] == {"id": pid, "kind": "tbar"}, file)
+        g = ft["geometry"]
+        require(set(g) == {"type", "coordinates"} and g["type"] == "LineString"
+                and len(g["coordinates"]) == 2 and all(isinstance(p, list) and len(p) == 3
+                and coordinates(p[:2], 0) and type(p[2]) in (int, float) and -500 < p[2] < 9000
+                for p in g["coordinates"]), file)
+    require(set(folder.iterdir()) == expected, "T-bar shards")
+    return rows
+
+
 def check_terrain(plots):
     raw = (DOCS / "snowrecon_terrain.json").read_bytes()
-    rows = json.loads(raw)
+    rows = payload("docs/snowrecon_terrain.json", json.loads(raw))
     files = terrain_files(DOCS, plots)
-    for row in rows.values():
+    tbar = check_tbar(plots)
+    for pid, row in rows.items():
         if row is not None:
+            require(row.pop("has_tbar") is (tbar[pid]["tbar_ok"] is True), pid)
             del row["has_lines"]
-    require(encode(rows) == (DOCS.parent / "data/snowrecon_terrain.json").read_bytes(), "terrain snapshot")
+    raw_source = (DOCS.parent / "data/snowrecon_terrain.json").read_bytes()
+    source = json.loads(raw_source)
+    payload("data/snowrecon_terrain.json", source)
+    if "_inputs" in source:
+        rows_with_inputs = {"_inputs": source["_inputs"], **rows}
+    else:
+        rows_with_inputs = rows
+    require(encode(rows_with_inputs) == raw_source, "terrain snapshot")
     require(rows.keys() == plots.keys(), "terrain coverage")
     bands = {"pct_15_25", "pct_25_35", "pct_35p"}
     lengths = {"steep_max_run_m", "return_15_25_m", "relief_m"}
     for pid, row in rows.items():
         if row is None:
             continue
-        require(set(row) == bands | lengths | {"dem", "steep_sustained"}, pid)
+        require(set(row) == bands | lengths | {"dem", "steep_sustained", "base_m", "top_m", "base_pt"}, pid)
+        require(type(row["base_m"]) is int and type(row["top_m"]) is int, pid)
+        require(isinstance(row["base_pt"], list) and coordinates(row["base_pt"], 0)
+                and all(round(v, 5) == v for v in row["base_pt"]), pid)
         require(row["dem"] in {"Terrarium", "DEM5A", "DEM10B", "DEM5A+DEM10B"}, pid)
         require(all(type(row[k]) in (int, float) and 0 <= row[k] <= 100 for k in bands), pid)
         require(all(type(row[k]) is int and row[k] >= 0 for k in lengths), pid)
@@ -138,18 +216,197 @@ def check_terrain(plots):
             require(not row["return_15_25_m"] or (pid, "return") in seen, pid)
 
 
+def check_japan(forest, resorts):
+    forest = payload("data/snowrecon_forest.json", forest)
+    resorts = payload("data/snowrecon_resorts.json", resorts)
+    from datetime import date
+    anchors = {"niseko": ("relation", 14756845), "furano": ("way", 598421263),
+               "rusutsu": ("way", 1081650975), "yotei": ("node", 204683948)}
+    sources = resorts.get("_sources", {})
+    require(sources.keys() == anchors.keys(), "OSM anchors")
+    for key, (kind, ref) in anchors.items():
+        src = sources[key]
+        require(src == dict(type=kind, id=ref, date=date.fromisoformat(src["date"]).isoformat()), "OSM source")
+    honshu = {pid for pid in forest if re.fullmatch(r"HON-\d{3}", pid)}
+    require(forest.keys() - honshu == resorts.keys() - {"_sources"}, "Japan coverage")
+
+    def number(v):
+        return type(v) in (int, float) and math.isfinite(v)
+
+    a13 = set("hoan_pct kokuyu_pct kokuyu_touch kokuyu_above kokuyu_above_ha".split())
+    # Exact public N03 names for this inventory, never arbitrary address text.
+    towns = (
+        "むかわ町 ニセコ町 上富良野町 上砂川町 下川町 中富良野町 京極町 仁木町 伊達市 "
+        "倶知安町 共和町 南富良野町 名寄市 喜茂別町 増毛町 士別市 壮瞥町 夕張市 "
+        "奈井江町 富良野市 寿都町 岩見沢市 島牧村 幌加内町 斜里町 新ひだか町 新得町 "
+        "札幌市 枝幸町 栗山町 様似町 歌志内市 沼田町 洞爺湖町 浜頓別町 浦河町 "
+        "深川市 清水町 滝上町 滝川市 留寿都村 真狩村 石狩市 積丹町 紋別市 "
+        "美唄市 美瑛町 芦別市 蘭越町 豊浦町 赤平市 黒松内町 "
+    ).split()
+    gate = set("doyu_basis doyu_muni doyu_pct doyu_touch doyu_src doyu_shift base_clear skithru skithru_ha skithru_edge_m".split())
+    for pid, f in forest.items():
+        require(ID.fullmatch(pid), "Japan plot ID")
+        require(a13 <= f.keys(), "A13 fields")
+        for k in a13:
+            require(type(f[k]) is (bool if k in ("kokuyu_touch", "kokuyu_above") else int), k)
+        if pid in honshu:
+            require(set(f) == a13 | {"base_clear", "skithru"}, "Honshu forest fields")
+            require((f["base_clear"] is False or f["base_clear"] == "unverified")
+                    and f["skithru"] == "unverified", "Honshu forest status")
+            continue
+        r = resorts[pid]
+        blocked = f.get("base_clear") is False
+        fields = a13 if r is None else a13 | gate
+        if blocked:
+            require(f.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan"), "forest block basis")
+            fields = fields | {"block_basis"}
+        require(set(f) == fields, "forest fields")
+        if r is None:
+            continue
+        label, src = f["doyu_muni"], f["doyu_src"]
+        require(label is None or isinstance(label, str) and
+                all(name in towns for name in label.split(" / ")), "municipality")
+        if f["doyu_basis"] == "municipality-absent":
+            require(label in towns and src == "code-table:ad163632" and f["doyu_shift"] is None
+                    and f["doyu_pct"] == 0 and f["doyu_touch"] is False, "municipal absence")
+        elif f["doyu_basis"] == "polygon":
+            require(isinstance(src, str) and re.fullmatch(r"199(?:12|13|16|18|19|21)00/2021", src), "district")
+        else:
+            require(f["doyu_basis"] == "unverified" and src is None and f["doyu_pct"] is None
+                    and f["doyu_touch"] is None and f["doyu_shift"] is None, "unknown coverage")
+        require(f["doyu_shift"] in (None, "helmert", "TKY2JGD"), "datum")
+        require(f["doyu_touch"] is None or type(f["doyu_touch"]) is bool, "touch")
+        for k in ("doyu_pct", "skithru_ha", "skithru_edge_m"):
+            require(f[k] is None or number(f[k]) and f[k] >= 0, k)
+        for k in ("base_clear", "skithru"):
+            require(f[k] == "unverified" or type(f[k]) is bool, k)
+            if f["doyu_src"] is None or f["doyu_pct"] is None:
+                require(f[k] == "unverified" or (k == "base_clear" and blocked), "unverified forest")
+        require(set(r) == {"resort", "resort_km", "resort_drive_km", "view_targets", "view_clear_m", "dem"}, "resort fields")
+        require(r["resort"] in anchors.keys() - {"yotei"} and number(r["resort_km"]), "resort")
+        require(r["resort_drive_km"] is None or number(r["resort_drive_km"]), "drive")
+        require(r["dem"] in (None, ["DEM5A"], ["DEM10B"], ["DEM10B", "DEM5A"]), "DEM")
+        margins = r["view_clear_m"]
+        require(set(margins) in ({r["resort"]}, {r["resort"], "yotei"}), "targets")
+        require(all(v is None or number(v) for v in margins.values()), "margins")
+        views = r["view_targets"]
+        require(views is None or type(views) is list and set(views) <= margins.keys(), "views")
+
+
+def check_honshu(plots):
+    ids = {pid for pid, deck in plots.items() if deck == "honshu"}
+    data = DOCS.parent / "data"
+    cards = payload("data/snowrecon_decks.json", json.loads((data / "snowrecon_decks.json").read_bytes()))["cards"]
+    forest = json.loads((data / "snowrecon_forest.json").read_bytes())
+    roads = json.loads((data / "snowrecon_context.json").read_bytes())
+    payload("data/snowrecon_context.json", roads)
+    rows = [r for r in cards if r["deck"] == "honshu"]
+    require(ids == {pid for pid in forest if pid.startswith("HON-")}, "Honshu forest coverage")
+    require(len(ids) == len(rows) and ids == {r["snowrecon_id"] for r in rows}, "Honshu cards")
+    require({p.name for p in (DOCS / "snowrecon_lifts").iterdir()} ==
+            {pid+".geojson" for pid in ids}, "Honshu lifts")
+    fields = set("snowrecon_id deck deck_rank cf rg tp rb a u t lift osm_road_m jp_base jp_skithru desc "
+                 "lat lon osm_ids name top_m base_m morioka_km amedas_id amedas_max_cm".split())
+    used = set()
+    for r in rows:
+        pid = r["snowrecon_id"]
+        require(set(r) == fields and re.fullmatch(r"HON-\d{3}", pid), pid)
+        require(r["a"] == pid and r["cf"] == "Japan" and r["rg"] == "Honshu" and
+                r["tp"] == "land" and r["rb"] == "src:snowrecon" and
+                r["t"] in ("MOJ assembly", "OSM footprint, not a parcel"), pid)
+        require(r["u"] == f"https://www.google.com/maps?q={r['lat']:.5f},{r['lon']:.5f}#{pid}", pid)
+        require(r["name"] is None or re.fullmatch(r"[一-龥ぁ-んァ-ヶー０-９0-9Ａ-ＺA-Za-z ・]{1,64}", r["name"]), pid)
+        require(not re.search(r"owner|chiban|地番|所在|所有|登記|地目", json.dumps(r, ensure_ascii=False), re.I), pid)
+        require(re.fullmatch(r"\d+ disused lifts · footprint high \d+ m · planner floor \d+ m · "
+                             r"AMeDAS [一-龥ぁ-んァ-ヶー]+ · A13 国有林 \d+% · 保安林 \d+%", r["desc"]), pid)
+        require(re.fullmatch(r"\d{5}", r["amedas_id"]) and type(r["lift"]) is bool, pid)
+        for key in ("deck_rank", "lat", "lon", "base_m", "top_m", "morioka_km", "amedas_max_cm", "osm_road_m"):
+            n = r[key]
+            require((key in ("amedas_max_cm", "osm_road_m") and n is None) or
+                    (type(n) in (int, float) and math.isfinite(n) and n >= 0), pid)
+        require(r["lat"] <= 41.4 and r["osm_ids"] and all(type(k) is int and k > 0 for k in r["osm_ids"])
+                and sorted(set(r["osm_ids"])) == r["osm_ids"] and used.isdisjoint(r["osm_ids"]), pid)
+        used.update(r["osm_ids"])
+        road = roads[pid]
+        require(set(road) == {"osm_road_m", "osm_road_class", "road", "lot_pt", "road_pt"}
+                and road["osm_road_m"] == r["osm_road_m"] and
+                road["osm_road_class"] in {"motorway", "trunk", "primary", "secondary", "tertiary",
+                                           "unclassified", "residential"}
+                and coordinates(road["road"], 2) and coordinates(road["road_pt"], 0)
+                and coordinates(road["lot_pt"], 0), pid)
+        require(r["jp_base"] == forest[pid]["base_clear"] and
+                (r["jp_base"] is False or r["jp_base"] == "unverified") and
+                r["jp_skithru"] == forest[pid]["skithru"] == "unverified", pid)
+        for props in features(DOCS / f"snowrecon_lifts/{pid}.geojson"):
+            require(props == {"id": pid}, pid)
+
+
+def check_snowline():
+    if __package__:
+        from . import snowrecon_snowline as model
+        from .snowrecon_merge import snowline_rows
+    else:
+        import snowrecon_snowline as model
+        from snowrecon_merge import snowline_rows
+    data = json.loads((DOCS.parent / "data/snowrecon_snowline.json").read_bytes())
+    public = json.loads((DOCS / "snowrecon_snowline.json").read_bytes())
+    data = payload("data/snowrecon_snowline.json", data)
+    public = payload("docs/snowrecon_snowline.json", public)
+    require(set(data) == {"regions", "plots", "calibration"}, "snow-line keys")
+    expected = model.plots()
+    require(set(data["regions"]) == {r["region"] for r in expected.values() if r["region"]},
+            "snow-line regions")
+    fits = {}
+    for name, region in data["regions"].items():
+        stations = region["stations"]
+        require(len({s["id"] for s in stations}) == len(stations), "duplicate station")
+        for s in stations:
+            require(set(s) == {"id", "elev_m", "years", "snow_days", "max_cm"}, "station fields")
+            years = s["years"]
+            if re.fullmatch(r"[0-9]{5}", s["id"]):
+                require(re.fullmatch(r"[0-9]{4}-[0-9]{4}", years), "normal period")
+            else:
+                require(re.fullmatch(r"USS[A-Za-z0-9]{8}|[0-9]+:[A-Z]{2}:SNTL", s["id"])
+                        and len(years) == model.SEASONS and all(type(y) is int and 1900 <= y <= model.END
+                                                              for y in years), "SNOTEL series")
+            for key in ("elev_m", "snow_days", "max_cm"):
+                value = s[key]
+                require((value is None and key == "max_cm") or
+                        (type(value) in (float, int) and math.isfinite(value)), key)
+        fits[name] = model.fit(stations)
+    target = model.calibrate(fits)
+    require(data["regions"] == fits, "snow-line fits")
+    require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
+                                    for src in ("ghcn", "awdb")], "calibration")
+    require(data["plots"] == model.plot_results(
+                expected, fits, lambda pid, point: data["plots"][pid].get("route_m")),
+            "snow-line verdicts")
+    summary = {name: {k: fit[k] for k in ("n", "r2", "observed_m")} for name, fit in fits.items()}
+    require(public == dict(regions=summary, rows=snowline_rows(data)), "published snow lines")
+
+
 def main():
+    check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
+                  for name in ("forest", "resorts")))
+    check_snowline()
+    if __package__:
+        from .snowrecon_screen import checked_results
+    else:
+        from snowrecon_screen import checked_results
+    _, screen = checked_results()
+    print(f"Checked {len(screen)} screen candidates and gate records.")
     data = json.loads((DOCS / "snowrecon_v2.json").read_bytes())
+    data = payload("docs/snowrecon_v2.json", data)
     require(set(data) == {"rows", "matches"}, "v2")
     rows = data["rows"]
     check_inventory(rows)
     for pid, v in data["matches"].items():
-        require(ID.fullmatch(pid) and set(v) == METRICS, "matches")
+        require(ID.fullmatch(pid) and set(v) - {"capacity_days"} == METRICS, "matches")
     source = json.loads((DOCS.parent / "data/snowrecon_publicland.json").read_bytes())
     check_public(source)
     require(set(source["plots"]) == {r["snowrecon_id"] for r in rows}, "PAD-US coverage")
     for v in rows:
-        require(set(v) == METRICS | FIELDS | {"public_land"}, "new row")
+        require(set(v) - {"capacity_days"} == METRICS | FIELDS | {"public_land"}, "new row")
         expected = source["plots"][v["snowrecon_id"]]
         if expected is None:
             require(v["track"] is None and v["public_land"] is None, "unverified")
@@ -159,11 +416,14 @@ def main():
     for v in data["matches"].values():
         require(v["track"] in {"private-only", "private-base+usfs-sup"}, "track")
     for v in rows + list(data["matches"].values()):
+        for key in ("capacity", "capacity_days"):
+            n = v.get(key)
+            require(n is None or type(n) in (float, int) and math.isfinite(n) and n >= 0, key)
         for k in v.keys() - {"area", "deck", "snowrecon_id", "track", "public_land"}:
             require(v[k] is None or isinstance(v[k], (float, int)) and math.isfinite(v[k]), k)
 
     legacy = json.loads((DOCS.parent / "data/snowrecon_legacy.json").read_bytes())
-    for pid, record in legacy.items():
+    for pid, record in payload("data/snowrecon_legacy.json", legacy).items():
         require(ID.fullmatch(pid) and type(record["count"]) is int and record["count"] >= 0, "lookup")
         if record["count"] == 1:
             g = record["geometry"]
@@ -177,8 +437,9 @@ def main():
             require(p.pop("verifiedParcel") is True and legacy[p["id"]]["count"] == 1, "lookup")
         require(set(p) == {"id", "label", "deck"} and ID.fullmatch(p["id"])
                 and p["label"] == p["id"] and p["id"] not in plots and p["deck"] in
-                {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby"}, "plot")
+                {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby", "honshu"}, "plot")
         plots[p["id"]] = p["deck"]
+    check_honshu(plots)
     check_terrain(plots)
     for v in rows:
         require(plots.get(v["snowrecon_id"]) == v["deck"], "plot coverage")
@@ -199,13 +460,14 @@ def main():
                     (p["kind"] == "parcel" and p["id"] in plots and
                      p["label"] == p["id"] + " " + p["chiban"]), "lot label")
     check_routes(read_routes(DOCS), plots)
+    check_card_roads()
     neighbors = list((DOCS / "snowrecon_neighbors").glob("*.geojson"))
     require(set(plots) <= {f.stem for f in neighbors}, "neighbor coverage")
     for path in neighbors:
         require(ID.fullmatch(path.stem), path)
-        for p in features(path):
+        for p in features(path, allow_empty=plots.get(path.stem) == "honshu"):
             require(set(p) == {"forest"} and type(p["forest"]) is bool, path)
-    print(f"Zero PII detected. Checked {len(plots)} plots, terrain, parcel labels, "
+    print(f"Zero PII detected. Checked {len(plots)} plots, terrain, T-bars, parcel labels, "
           f"{len(neighbors)} neighbor files and {len(rows)+len(data['matches'])} metric records.")
 
 

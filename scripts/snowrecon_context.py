@@ -18,6 +18,7 @@ from shapely.geometry import LineString, Point, box
 from shapely.ops import nearest_points, transform, unary_union
 
 from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, gsi_frame, naip_frame, save_jpeg
+from snowrecon_inputs import stamped
 from snowrecon_outlines import draw_geom, load_outlines, project
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -553,7 +554,7 @@ def save_context(ctxs):
     for banned in ("登記", "地番", "所有者", "owner", "Owner", "lien"):
         if banned in text:
             raise SystemExit(f"refusing to write context: found {banned}")
-    json.dump(ctxs, open(CONTEXT, "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(stamped("data/snowrecon_context.json", ctxs), open(CONTEXT, "w", encoding="utf-8"), ensure_ascii=False)
     open(CONTEXT, "a").write("\n")
 
 

@@ -489,11 +489,14 @@ if (hasBundle) test('each plot has only public boundary coordinates and forest s
   const source = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/snowrecon_outlines.geojson')));
   const outlines = new Set(source.features.map(f => f.properties.id + '.geojson'));
   for (const file of expected) assert.ok(ids.has(file) || outlines.has(file), file);
+  // The December 2026 AMX query returned no nearby edges for these footprints.
+  const unmapped = new Set([4,6,7,8,12,13,17,21,23,25,28,30,35,36]
+    .map(n=>'HON-'+String(n).padStart(3,'0')+'.geojson'));
   for (const file of expected) {
     const data = JSON.parse(fs.readFileSync(path.join(dir, file)));
     assert.deepEqual(Object.keys(data).sort(), ['features', 'type']);
     assert.equal(data.type, 'FeatureCollection');
-    assert.ok(data.features.length > 0);
+    assert.equal(data.features.length === 0, unmapped.has(file), file);
     for (const f of data.features) {
       assert.deepEqual(Object.keys(f).sort(), ['geometry', 'properties', 'type']);
       assert.equal(f.type, 'Feature');
@@ -2053,4 +2056,34 @@ test('Lines persists on swipe, skips empty plots and prefetches only while enabl
   await second.onclick();
   await second.onclick();
   assert.equal(requests.length, 1, 'missing shard cached as empty');
+});
+
+test('T-bar uses its own on-state, skips failures and cancels next-card prefetch', async () => {
+  const {api, sandbox} = client();
+  let idle;
+  const requests = [];
+  sandbox.setTimeout = fn => { idle = fn; return 1; };
+  sandbox.clearTimeout = () => { idle = null; };
+  sandbox.fetch = async url => { requests.push(url); return {status:404}; };
+  const button = () => ({isConnected:true, classList:{toggle(){}}, setAttribute(k,v){this[k]=v;}});
+  const rows = {a:{has_tbar:false,has_lines:true}, b:{has_tbar:true,has_lines:false}};
+  const first = button();
+  api.bindTbar({}, 'a', first, rows, 'b');
+  assert.equal(idle, undefined);
+  await first.onclick();
+  assert.deepEqual(requests, []);
+  await first.onclick();
+  assert.equal(idle, null);
+  await first.onclick();
+  idle();
+  await tick();
+  first.isConnected = false;
+  const second = button();
+  api.bindTbar({}, 'b', second, rows, 'a');
+  api.bindLines({}, 'a', button(), rows, 'b');
+  await tick();
+  assert.equal(second['aria-pressed'], 'true');
+  await second.onclick();
+  assert.equal(second['aria-pressed'], 'false');
+  assert.deepEqual(requests, ['snowrecon_tbar/b.geojson']);
 });

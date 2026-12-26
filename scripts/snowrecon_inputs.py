@@ -1,0 +1,76 @@
+"""Committed inputs of each SnowRecon product. Never record local cache paths."""
+import hashlib
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+PLOTS = "docs/snowrecon_plots.geojson"
+WINNERS = "data/snowrecon_winners.json"
+OUTLINES = "data/snowrecon_outlines.geojson"
+ROUTES = "docs/snowrecon_routes.json"
+CONTEXT = "data/snowrecon_context.json"
+DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
+FOREST = "data/snowrecon_forest.json"
+TERRAIN = "data/snowrecon_terrain.json"
+PUBLIC = "data/snowrecon_publicland.json"
+
+# Ordered upstream first. Terrain and route summaries cover their overlay shards.
+PRODUCTS = {
+    "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
+    CONTEXT: ((WINNERS, OUTLINES), "context.py"),
+    FOREST: ((WINNERS, OUTLINES, PLOTS, DOYU_TABLE), "forest.py"),
+    "data/snowrecon_resorts.json": ((WINNERS, OUTLINES, PLOTS), "resorts.py"),
+    "data/snowrecon_decks.json": ((FOREST, CONTEXT, PLOTS), "honshu.py"),
+    TERRAIN: ((PLOTS,), "terrain.py"),
+    ROUTES: ((PLOTS, CONTEXT), "routes.py"),
+    PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
+    "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
+    "data/snowrecon_snowline.json": ((WINNERS, "data/snowrecon_decks.json",
+                                      "docs/snowrecon_v2.json", TERRAIN, CONTEXT), "snowline.py"),
+    "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
+    "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
+    "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),
+    "data/snowrecon_tbar.json": ((PLOTS, CONTEXT, ROUTES,
+                                  "docs/snowrecon_routes", "docs/snowrecon_v2.json",
+                                  "data/snowrecon_decks.json"), "tbar.py"),
+    "docs/snowrecon_tbar.json": (("data/snowrecon_tbar.json",), "merge.py"),
+    "docs/snowrecon_terrain.json": ((TERRAIN, "data/snowrecon_tbar.json"), "merge.py"),
+}
+
+
+def cached_payload(product, root=ROOT):
+    """Reuse cached metrics only if the product still matches its inputs."""
+    import json
+    data = json.loads((root / product).read_bytes())
+    if data.get("_inputs") != stamp(PRODUCTS[product][0], root):
+        raise ValueError(f"gate-only refresh requires current inputs for {product}")
+    return payload(product, data)
+
+
+def stamp(paths, root=ROOT):
+    def digest(path):
+        if not path.is_dir():
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+        # Cat-route endpoints live in the shards, outside the route summary.
+        result = hashlib.sha256()
+        for file in sorted(path.glob("*.json")):
+            result.update(file.name.encode() + b"\0" + hashlib.sha256(file.read_bytes()).digest())
+        return result.hexdigest()
+
+    return {path: digest(root / path) for path in paths}
+
+
+def stamped(product, data, root=ROOT):
+    return {"_inputs": stamp(PRODUCTS[product][0], root), **payload(product, data)}
+
+
+def payload(product, data):
+    """Keep metadata out of plot iteration, without opening a free-text field."""
+    if "_inputs" not in data:
+        return data
+    inputs = data["_inputs"]
+    if (not isinstance(inputs, dict) or inputs.keys() != set(PRODUCTS[product][0])
+            or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v)
+                       for v in inputs.values())):
+        raise ValueError(f"invalid _inputs for {product}")
+    return {k: v for k, v in data.items() if k != "_inputs"}

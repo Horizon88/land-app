@@ -18,6 +18,10 @@ Then commit data/snowrecon_winners.json and run scripts/snowrecon_merge.py.
 """
 import argparse, csv, json, math, os, re, sys
 from datetime import date
+from pathlib import Path
+import subprocess
+
+SCREEN_MIN = 60  # No shortlist score floor in the December V2 configuration.
 
 LISTS = ("shortlist", "ski_resort", "old_ski_area", "protection_forest")
 MIN_SCORE = 70.0
@@ -245,6 +249,55 @@ def enrich(plots, resort):
             p["snow_cm"] = round(extra["snow_cm"], 1)
 
 
+def screen_pool(features, winners, towns, minimum=SCREEN_MIN):
+    """Copy numeric whitelist fields only. Never copy free-text source labels."""
+    rows = []
+    for f in features:
+        p = f["properties"]
+        pid, score = p.get("id"), num(p.get("score"))
+        if not pid or pid in winners or score is None or not minimum <= score < MIN_SCORE:
+            continue
+        if place(p.get("region"))[:2] != ("Japan", "Hokkaido") or str(p.get("audit") or "").strip():
+            continue
+        blob = " ".join(str(p.get(k) or "") for k in ("region", "name", "verdict", "status", "id")).lower()
+        if pid == "SR-OG064" or any(word in blob for word in (*DEAD, "iwanai", "岩内町")):
+            continue
+        if f.get("geometry") and f["geometry"]["type"] == "Point":
+            lon, lat = f["geometry"]["coordinates"][:2]
+            rows.append(dict(id=pid, lat=lat, lon=lon, score=score, area_ha=num(p.get("area_ha")),
+                             drop_m=num(p.get("drop_m"))))
+    if len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("ambiguous candidate IDs")
+    return sorted(towns(rows), key=lambda r: (-r["score"], r["id"]))
+
+
+def snapshot_screen(args):
+    from shapely.geometry import Point
+    from snowrecon_inputs import ROOT, WINNERS, stamped
+    from snowrecon_japan import screen_towns
+    from snowrecon_screen import POOL, allowed, validate_pool
+
+    if not args.repo or not re.fullmatch("[a-f0-9]{40}", args.ref) or args.candidates:
+        sys.exit("--screen requires --repo and a pinned --ref")
+    raw = subprocess.check_output(["git", "-C", args.repo, "show", args.ref + ":data/candidates.geojson"])
+    winners = {r["id"] for r in json.loads((ROOT / WINNERS).read_bytes())["plots"]}
+
+    def towns(rows):
+        hits = screen_towns({r["id"]: (Point(r["lon"], r["lat"]), False) for r in rows})
+        return [r for r in rows if allowed(hits[r["id"]][0])]
+
+    model = os.environ.get("SNOWRECON_MODEL")
+    cfg = json.loads((Path(model) / "config.json").read_bytes()) if model else {}
+    minimum = cfg.get("shortlist_min", SCREEN_MIN)
+    source = "score.cfg.shortlist_min" if "shortlist_min" in cfg else "fallback"
+    rows = screen_pool(json.loads(raw)["features"], winners, towns, minimum)
+    data = dict(source_ref=args.ref, screen_min=minimum, screen_min_source=source, plots=rows)
+    validate_pool(data)
+    out = Path(args.o) if args.o else ROOT / POOL
+    out.write_text(json.dumps(stamped(POOL, data), indent=1, allow_nan=False) + "\n")
+    print(f"{len(rows)} candidates, SCREEN_MIN={minimum} ({source})")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", help="SnowRecon checkout (reads data/candidates.geojson)")
@@ -254,11 +307,12 @@ def main():
         "--resort-csv",
         help="optional resort-ranking.csv; only the English name, snow and road distance are read",
     )
-    ap.add_argument(
-        "-o",
-        default=os.path.join(os.path.dirname(__file__), "..", "data", "snowrecon_winners.json"),
-    )
+    ap.add_argument("-o")
+    ap.add_argument("--screen", action="store_true")
     args = ap.parse_args()
+    if args.screen:
+        return snapshot_screen(args)
+    args.o = args.o or os.path.join(os.path.dirname(__file__), "..", "data", "snowrecon_winners.json")
     path = args.candidates
     if not path:
         if not args.repo:

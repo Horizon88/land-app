@@ -287,14 +287,42 @@ function plannerFixture(query=''){
     'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowJumpToPlot(', '  function loadSnowTab(')+
-    `const snowTab='orid'; let snowIdx=0;
-     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,
+    `const snowTab='orid', escHtml=String; let snowIdx=0;
+     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )([...v2.rows].reverse(),values,{hash:'#snowrecon-or-id?'+query});
 }
 
+test('all western V2 cards use the published road start for the road gate',()=>{
+  const api=plannerFixture('req=road');
+  Object.assign(api.snowRoutes,require('../docs/snowrecon_routes.json'));
+  for(const row of v2.rows){
+    const road=api.snowRoutes[row.snowrecon_id].road;
+    assert.ok(Number.isFinite(road.distance_m));
+    assert.equal(api.snowMatches(api.snowFacts(row)),road.distance_m<=1000);
+    assert.match(api.snowRoadLine(row),/route start/);
+  }
+});
+
+test('route starts fill road gaps and preserve context for the verified preset',()=>{
+  const api=plannerFixture('req=road');
+  const row={snowrecon_id:'X',cf:'Japan',jp_bonus:{base_clear:true}};
+  api.snowRoutes.X={cat:{feasible:true},floor_verdict:'pass',steep_sustained:false,
+    return_15_25_m:150,road:{distance_m:340,road_class:'secondary',basis:'routes_osm'}};
+  assert.match(api.snowRoadLine(row),/Road 340 m \(secondary, route start\)/);
+  assert.ok(api.verifiedPlot(row));
+  const existing={...row,osm_road_m:1001,osm_road_class:'track',road_basis:'context'};
+  assert.equal(api.verifiedPlot(existing),false);
+  assert.equal(api.snowMatches(api.snowFacts(existing)),false);
+  assert.match(api.snowRoadLine(existing),/Road 1001 m \(track\)/);
+});
+
 test('planner preserves unknowns, excludes storm from filters and reads both vehicle results',()=>{
   const api=plannerFixture('req=storm');
+  const lift=plannerFixture("req=lift");
+  assert.equal(lift.snowMatches({tbar_ok:false,lift:true}),false);
+  assert.ok(lift.snowMatches({tbar_ok:true,lift:false}));
+  assert.ok(lift.snowMatches({tbar_ok:null,lift:true}));
   assert.equal(api.snowChecks({}).unknown,12);
   assert.equal(api.snowChecks({}).met,0);
   assert.equal(api.snowChecklist({}).match(/\? /g).length,12);
@@ -321,7 +349,12 @@ test('OR/ID defers only McCall bases below 1,700 m and retains scan order and ID
   const low=orid.filter(v=>v.area==='McCall' && v.low<1700);
   assert.equal(low.length,21);
   const filtered=plannerFixture('req=floor');
-  assert.deepEqual(filtered.snowDeck('orid'),orid.filter(v=>!low.includes(v)));
+  assert.deepEqual(filtered.snowDeck('orid'),[]); // absent station evidence
+  for(const verdict of ['pass','fail','marginal',null]){
+    const facts={floor_verdict:verdict};
+    assert.equal(filtered.snowMatches(facts),verdict==='pass');
+    assert.equal(plannerFixture('allow=floor').snowMatches(facts),verdict!=='fail');
+  }
   assert.equal(filtered.jump('ORID-001').snowrecon_id,'ORID-001');
   for(const sort of ['score','met']){
     assert.ok(plannerFixture('sort='+sort).snowDeck('orid').slice(-21).every(belowMcCallFloor));
@@ -330,6 +363,30 @@ test('OR/ID defers only McCall bases below 1,700 m and retains scan order and ID
   assert.deepEqual(snowDeck('ruby'),v2.rows.filter(v=>v.deck==='ruby'));
   for(const base of [null,1700,1701]) assert.equal(belowMcCallFloor({...low[0],low:base}),false);
   assert.equal(belowMcCallFloor({...low[0],area:'Wallowas'}),false);
+});
+
+test('capacity compares model days with the mean storm interval and preserves unknowns',()=>{
+  const values=new Map(), plot={snowrecon_id:'MT-O214'};
+  const render=new Function('snowValues',section('  function snowMetrics(', '  function rowNotes(')+'return snowMetrics;')(values);
+  const api=plannerFixture();
+  for(const [v,symbol,label] of [
+    [{storm:5,capacity_days:5},true,/5 days ✓ lasts to refill/],
+    [{storm:9.83,capacity_days:3.11},false,/✗ tracked out 6.72 days before refill/],
+    [{storm:4,capacity:null},null,/Terrain capacity —/],
+    [{capacity:10,storm:3},null,/Terrain capacity 10 acres\/day/],
+    [{capacity_days:5,refill:4},null,/Terrain capacity 5 days<\/div>/]
+  ]){
+    values.set(plot.snowrecon_id,v);
+    const card=render(plot);
+    assert.match(card,label);
+    assert.equal(card.includes('snow-assumptions'),v.capacity!=null||v.capacity_days!=null);
+    if(card.includes('snow-assumptions')){
+      for(const text of ['12 riders','6 laps per rider per day','8 m track width','50% usable terrain']){
+        assert.ok(card.includes(text),text);
+      }
+    }
+    assert.equal(api.snowChecks(v).results.at(-1)[1],symbol);
+  }
 });
 
 test('intermediate return above drop on MT-O214 omits the percentage', ()=>{
@@ -407,4 +464,16 @@ test('confirmed open views precede higher market scores without bypassing exclus
   const open={rank_tier:'top',rank_score:34,cf:'USA',u:'open',view_verified:true,v:'sea_view'};
   assert.deepEqual(topFeed([high,open,{...open,u:'rejected'},{...open,v:'no_view'},
     {...open,deal:['blocked']}]),[open,high]);
+});
+
+test('Honshu uses lift evidence and elevation without fabricating a score or clearance',()=>{
+  const api=plannerFixture('req=lift');
+  const row={deck:'honshu',cf:'Japan',snowrecon_id:'HON-001',lift:true,
+    base_m:500,top_m:900,jp_base:'unverified'};
+  const facts=api.snowFacts(row);
+  assert.equal(facts.drop,400);
+  assert.equal(facts.score,undefined);
+  assert.ok(api.snowMatches(facts));
+  assert.equal(plannerFixture('req=jp_base').snowMatches(facts),false);
+  assert.equal(plannerFixture('allow=jp_base').snowMatches(facts),true);
 });

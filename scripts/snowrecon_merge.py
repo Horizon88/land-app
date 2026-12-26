@@ -258,6 +258,9 @@ def load_decks(published_ids):
             sys.exit("snowrecon_decks.json has a card that is not an object")
         row = dict(raw)
         row.pop("decks", None)
+        if row.get("deck") == "honshu":
+            row["name"] = row["name"] or row["snowrecon_id"]
+            row["imgs"] = []
         rows.append(row)
     blob = json.dumps(rows, ensure_ascii=False)
     for banned in ("登記", "根抵当", "owner", "Owner", "lien", "所有者"):
@@ -265,11 +268,12 @@ def load_decks(published_ids):
             sys.exit(f"refusing deck rows: output contains {banned!r}")
     seen = set()
     for r in rows:
-        missing = [k for k in _DECK_FIELDS if r.get(k) in (None, "")]
+        missing = [k for k in _DECK_FIELDS if r.get(k) in (None, "")
+                   and not (k == "r" and r.get("deck") == "honshu")]
         pid = r.get("snowrecon_id") or "?"
         if missing:
             sys.exit(f"refusing deck row: {pid} missing {', '.join(missing)}")
-        if not isinstance(r.get("r"), (int, float)) or isinstance(r.get("r"), bool):
+        if r["deck"] != "honshu" and (not isinstance(r.get("r"), (int, float)) or isinstance(r.get("r"), bool)):
             sys.exit(f"refusing deck row: {pid} score is not a number")
         if not isinstance(r.get("name"), str) or not isinstance(r.get("cf"), str):
             sys.exit(f"refusing deck row: {pid} name and country must be text")
@@ -277,7 +281,7 @@ def load_decks(published_ids):
             sys.exit(f"refusing deck row: {pid} has a price")
         if r.get("rb") != SRC:
             sys.exit(f"refusing deck row: {pid} must use {SRC}")
-        if r.get("deck") not in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano"):
+        if r.get("deck") not in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu"):
             sys.exit(f"refusing deck row: {pid} has deck {r.get('deck')!r}")
         if r.get("cf") != "Japan":
             sys.exit(f"refusing deck row: {pid} is not a Japan card")
@@ -285,7 +289,7 @@ def load_decks(published_ids):
             sys.exit(f"refusing deck row: duplicate id {pid}")
         seen.add(pid)
         imgs = r.get("imgs") or []
-        if not isinstance(imgs, list) or not imgs:
+        if not isinstance(imgs, list) or (not imgs and r["deck"] != "honshu"):
             sys.exit(f"refusing deck row: {pid} has no images")
         for rel in imgs:
             if not os.path.isfile(os.path.join(ROOT, "docs", rel)):
@@ -299,9 +303,125 @@ def load_decks(published_ids):
             "snowrecon_decks.json and not listed in retire: "
             + ", ".join(sorted(dropped))
         )
-    order = {"north44": 0, "multiparcel": 1, "snowrecon-rankoshi": 2, "snowrecon-furano": 3}
+    order = {"north44": 0, "multiparcel": 1, "snowrecon-rankoshi": 2, "snowrecon-furano": 3, "honshu": 4}
     rows.sort(key=lambda r: (order[r["deck"]], r.get("deck_rank") or 0))
     return rows
+
+
+def snowline_rows(evidence):
+    """Compact planner rows keyed by plot, including western plots outside the shards."""
+    return {pid: dict(region=p["region"], region_floor_m=p["floor_m"], floor_se_m=p["se_m"],
+                      floor_verdict=p["verdict"], base_basis=p["base_basis"],
+                      **({"route_m": p["route_m"]} if "route_m" in p else {})) for pid, p in evidence["plots"].items()}
+
+
+def publish_snowline():
+    path = os.path.join(ROOT, "data", "snowrecon_snowline.json")
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        evidence = json.load(f)
+    regions = {name: {k: fit[k] for k in ("n", "r2", "observed_m")}
+               for name, fit in evidence["regions"].items()}
+    with open(os.path.join(ROOT, "docs", "snowrecon_snowline.json"), "w", encoding="utf-8") as f:
+        if __package__:
+            from .snowrecon_inputs import stamped
+        else:
+            from snowrecon_inputs import stamped
+        summary = dict(regions=regions, rows=snowline_rows(evidence))
+        json.dump(stamped("docs/snowrecon_snowline.json", summary), f, separators=(",", ":"))
+        f.write("\n")
+
+
+# Daily listing jobs add these fields after the SnowRecon merge. Ski and
+# coordinate fields can also be present in the original deck snapshot.
+DAILY_FIELDS = set("""
+    first_seen days_on_market price_drops total_drop_pct rank_score rank_tier
+    coast_km ski_km ski_r ski_lifts perks mt_score mt_north mt_vert mt_ski
+    mt_relief3 mt_parcel relief_m view_v pano_deg elev_m view_deg prom_m
+    view_near_km view_score
+""".split())
+
+
+def merge_card(previous, row, source_keys):
+    evidence = row.keys() - source_keys
+    # The daily cleaner rounds coordinates to five decimal places. Only
+    # accept that exact rounding, so an actual relocation still resets ranks.
+    source = {k: v for k, v in previous.items() if k not in evidence and k not in DAILY_FIELDS}
+    expected = {k: row[k] for k in source_keys - DAILY_FIELDS}
+    for key in ("lat", "lon"):
+        if key in expected and source.get(key) == round(expected[key], 5):
+            expected[key] = source[key]
+    if source != expected:
+        return row
+    return {**previous, **{k: v for k, v in row.items()
+                           if k not in previous or k not in DAILY_FIELDS | {"lat", "lon"}}}
+
+
+def add_road_evidence(rows, context, routes):
+    for row in rows:
+        pid = row["snowrecon_id"]
+        ctx = context.get(pid, {})
+        road = (routes.get(pid) or {}).get("road") or {}
+        if ctx.get("osm_road_m") is not None:
+            row.update(osm_road_m=ctx["osm_road_m"], osm_road_class=ctx["osm_road_class"],
+                       road_basis="context")
+        elif row.get("osm_road_m") is None and road.get("distance_m") is not None:
+            row.update(osm_road_m=road["distance_m"], osm_road_class=road["road_class"],
+                       road_basis=road["basis"])
+
+
+def add_japan_evidence(rows):
+    path = os.path.join(ROOT, "data", "snowrecon_resorts.json")
+    resorts = json.load(open(path)) if os.path.isfile(path) else {}
+    if resorts:
+        if __package__:
+            from .check_snowrecon_privacy import check_japan
+        else:
+            from check_snowrecon_privacy import check_japan
+        check_japan(FOREST, resorts)
+    for row in rows:
+        if row["cf"] != "Japan":
+            continue
+        pid = row["snowrecon_id"]
+        forest = FOREST.get(pid) or {}
+        if row.get("deck") == "honshu":
+            if (not pid.startswith("HON-") or row["jp_base"] != forest.get("base_clear")
+                    or row["jp_skithru"] != forest.get("skithru")):
+                sys.exit(f"Honshu forest status mismatch for {pid}")
+            row["jp_bonus"] = dict(base_clear=forest["base_clear"],
+                                   skithru=forest["skithru"], resort_view=None)
+            continue
+        resort = resorts.get(pid) or {}
+        row.update(forest)
+        row.update(resort)
+        view = None
+        if resort.get("view_targets") is not None:
+            view = resort["resort_km"] <= 25 and bool(resort["view_targets"])
+        row["jp_bonus"] = dict(base_clear=forest.get("base_clear"),
+                               skithru=forest.get("skithru"), resort_view=view)
+
+
+def screen_cards():
+    if not os.path.isfile(os.path.join(ROOT, "data/snowrecon_screen.json")):
+        return []
+    if __package__:
+        from .snowrecon_screen import checked_results
+    else:
+        from snowrecon_screen import checked_results
+    pool, results = checked_results()
+    cards = []
+    for p in pool["plots"]:
+        pid = p["id"]
+        evidence = results[pid]
+        if not evidence["promoted"]:
+            continue
+        plot = dict(p, country="Japan", region="Hokkaido", name=pid)
+        row = row_from(plot, maps_url(p["lat"], p["lon"], pid))
+        row.update(deck="hokkaido-screen", screen=True, screen_min=pool["screen_min"],
+                   screen_score=p["score"], osm_road_m=evidence["osm_road_m"])
+        cards.append(row)
+    return cards
 
 
 def main():
@@ -333,7 +453,7 @@ def main():
     published = [
         (raw, obj)
         for raw, obj in objs
-        if is_snow(obj) and obj.get("deck") in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano")
+        if is_snow(obj) and obj.get("deck") in ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu")
     ]
     published_ids = {obj.get("snowrecon_id") for _, obj in published if obj.get("snowrecon_id")}
     decks = load_decks(published_ids)
@@ -348,22 +468,37 @@ def main():
         rows.extend(decks)
         preserved = []
 
+    existing = {r["snowrecon_id"] for r in rows}
+    for card in screen_cards():
+        if card["snowrecon_id"] in existing:
+            sys.exit("screen ID collides with an existing deck")
+        rows.append(card)
+
+    # Compare source fields separately from display-only evidence so a new
+    # forest or sight-line result never invalidates daily ranks and history.
+    source_keys = {r["snowrecon_id"]: set(r) for r in rows}
+    add_japan_evidence(rows)
+    route_path = os.path.join(ROOT, "docs", "snowrecon_routes.json")
+    routes = json.load(open(route_path)) if os.path.isfile(route_path) else {}
+    add_road_evidence(rows, CONTEXT, routes)
     kept = [(raw, obj) for raw, obj in objs if not is_snow(obj)]
     removed = len(objs) - len(kept)
-    parts = ["["]
-    for i, (raw, _) in enumerate(kept):
-        if i:
-            parts.append(",")
-        parts.append(raw)
-    written = list(rows)
-    for raw in preserved:
-        parts.append(",")
-        parts.append(raw)
-    for r in rows:
-        parts.append(",")
-        parts.append(json.dumps(r, ensure_ascii=False, separators=(",", ":")))
-    parts.append("]")
-    new = "".join(parts)
+    # Keep the daily pipeline's ordering and enrichment when source data
+    # is identical. A changed source row must still be rebuilt from scratch.
+    pending = {r["snowrecon_id"]: r for r in rows}
+    parts = []
+    for raw, obj in objs:
+        if not is_snow(obj) or raw in preserved:
+            parts.append(raw)
+            continue
+        row = pending.pop(obj.get("snowrecon_id"), None)
+        if row is None:
+            continue
+        record = merge_card(obj, row, source_keys[row["snowrecon_id"]])
+        parts.append(raw if record == obj else shards.row_line(record))
+    parts.extend(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in pending.values())
+    written = rows
+    new = "[" + ",".join(parts) + "]"
     # The previous non-snowrecon objects must survive unchanged.
     rebuilt_old = "[" + ",".join(raw for raw, _ in kept) + "]"
     old_only = "[" + ",".join(raw for raw, obj in objs if not is_snow(obj)) + "]"
@@ -374,12 +509,18 @@ def main():
     summary = []
     for r in written:
         summary.append(
-            f"  {float(r['r']):5.1f}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}"
+            f"  {str(r.get('r', '—')):>5}  {r['cf']:6}  {r['snowrecon_id']:16}  {r['name']}"
         )
     if shards.store_for(LISTINGS) is not None:
         shards.write_json(LISTINGS, json.loads(new))
     else:
         open(LISTINGS, "w", encoding="utf-8").write(new)
+    publish_snowline()
+    if __package__:
+        from .snowrecon_shard import publish_tbar
+    else:
+        from snowrecon_shard import publish_tbar
+    publish_tbar()
     extra = len(preserved)
     print(
         f"snowrecon: removed {removed}, wrote {len(written) + extra}, total {len(kept) + len(written) + extra}",

@@ -1,4 +1,7 @@
 {
+  "_inputs": {
+    "docs/snowrecon_plots.geojson": "e22507dd13a043cde743fc693e702e3428529eaa6c0a1bff8d7cb1e6e5413d5a"
+  },
   "version": "4.0",
   "sha256": {
     "ID": "3599f4fba193da49fefdc3e18f7979a7af9a329204fb0cee3b157115bb5e8240",

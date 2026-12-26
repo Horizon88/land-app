@@ -14,9 +14,10 @@ async function check() {
       if(msg.type()==='error' && !msg.text().startsWith('Failed to load resource')) errors.push(msg.text());
     });
     let terrainLoads = 0;
-    const terrain = [], routes = [], geo = new Map(), errors = [];
+    const terrain = [], routes = [], tbars = [], geo = new Map(), errors = [];
     page.on('request', r => {
       if (r.url().endsWith('/snowrecon_terrain.geojson')) terrainLoads++;
+      if (r.url().includes('/snowrecon_tbar/')) tbars.push(new URL(r.url()).pathname);
       if (r.url().includes('/snowrecon_routes/')) routes.push(new URL(r.url()).pathname);
     });
     page.on('pageerror', e => errors.push(e.message));
@@ -39,6 +40,18 @@ async function check() {
     await page.goto('https://land.test/index.html#snowrecon-rankoshi', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('#snowMap.leaflet-container', {timeout:120000});
     assert.equal(await page.locator('.snow-tabs .on').getAttribute('data-tab'), 'rankoshi');
+    const tbar = page.locator('#snowTbar');
+    await tbar.waitFor();
+    assert.deepEqual(tbars, []);
+    await tbar.click();
+    const alignment = page.locator('#snowMap .leaflet-snowTbar-pane path[stroke="#ffffff"]');
+    await alignment.waitFor();
+    assert.equal(await alignment.evaluate(el => el.closest('.leaflet-snowTbar-pane').style.zIndex), '420');
+    await tbar.click();
+    await alignment.waitFor({state:'detached'});
+    assert.deepEqual(tbars, ['/snowrecon_tbar/RN-01.geojson']);
+    assert.match(await page.locator('.snow-tbar').innerText(), /T-bar line .*avg .*cross/);
+    console.log('First T-bar tap, 1 shard, pane 420, removed on toggle');
     const route = page.locator('#snowRoutes button').first();
     await route.waitFor();
     assert.deepEqual(routes, []);
@@ -123,6 +136,9 @@ async function check() {
         await waitZoom(before,1);
       }
       assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
+      if (tab==='orid' || tab==='ruby') {
+        assert.match(await page.locator('.snow-capacity').innerText(), /Terrain capacity [0-9.]+ days [✓✗]/);
+      }
       if (tab==='orid') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate 82\.49/);
       if (tab==='ruby') assert.match(await page.locator('.snow-metrics').innerText(), /V2 estimate/);
       assert.equal(await page.locator('#snowNotes').inputValue(),'');
@@ -175,6 +191,7 @@ async function check() {
     assert.match(await page.locator('.snow-progress').innerText(), /20 of 40/);
     assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
+    assert.match(await page.locator('.snow-floor').innerText(), /Region floor 1,700 ± 40 m .*McCall.*fail/);
     console.log('Verified direct access to deferred McCall plot ORID-001');
     await page.goto('https://land.test/index.html#snowrecon-furano', {waitUntil:'domcontentloaded'});
     await page.waitForSelector('.snow-tabs .on[data-tab="snowrecon-furano"]', {timeout:120000});
@@ -208,29 +225,39 @@ async function check() {
     await page.setViewportSize({width:375,height:850});
     await page.goto('https://land.test/index.html?plot=ORID-001#snowrecon-or-id?req=floor',{waitUntil:'domcontentloaded'});
     await page.getByText('Linked plot outside filters').waitFor();
-    assert.match(await page.locator('#snowFilters summary').innerText(),/19 of 40/);
+    assert.match(await page.locator('#snowFilters summary').innerText(),/· 0 of 40/);
     await page.locator('#snowFilters summary').click();
     await page.locator('[data-check="jp_view"]').click();
     await page.getByText(/No plots match/).waitFor();
     await page.locator('#snowReset').click();
     await page.locator('[data-check="floor"]').click();
-    assert.match(await page.locator('#snowFilters summary').innerText(),/19 of 40/);
+    assert.match(await page.locator('#snowFilters summary').innerText(),/· 0 of 40/);
     await page.goto('https://land.test/index.html?deck=stored#snowrecon-or-id',{waitUntil:'domcontentloaded'});
-    await page.getByText(/19 of 40 plots/).waitFor();
-    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano']){
+    await page.getByText(/· 0 of 40 plots/).waitFor();
+    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
       await page.evaluate(()=>{
         localStorage.setItem('snowrecon_tab_v1','japan');
         localStorage.removeItem('snowrecon_compare_v1');
       });
       await page.goto('https://land.test/index.html?deck='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
       await page.locator('#snowFilters summary').click();
-      for(const key of ['road','jp_view']){
+      if(['snowrecon','snowrecon-us'].includes(hash)){
+        const floor=page.locator('[data-check="floor"]');
+        await floor.click();
+        await page.getByText(/No plots match/).waitFor();
+        await floor.click();
+        await page.locator('.snow-floor').waitFor();
+        assert.equal(await floor.getAttribute('data-mode'),'2');
+        await floor.click();
+      }
+      const checkKey=hash==='snowrecon-honshu'?'lift':'road';
+      for(const key of [checkKey,'jp_view']){
         const chip=page.locator('[data-check="'+key+'"]');
         await chip.click();
         await chip.click();
         assert.equal(await chip.getAttribute('data-mode'),'2');
       }
-      assert.match(page.url(),/allow=road,jp_view/);
+      assert.ok(page.url().includes('allow='+checkKey+',jp_view'));
       assert.ok(await page.locator('.snow-chips').evaluate(el=>el.lastElementChild.offsetTop>el.firstElementChild.offsetTop));
       await page.locator('#snowAdd').click();
       await page.locator('#snowNext').click();
@@ -248,6 +275,20 @@ async function check() {
         await page.locator('#snowCompare summary').click();
         assert.equal(await page.locator('[data-map]').count(),3);
         assert.equal(await page.locator('[data-check="road"]').getAttribute('data-mode'),'2');
+        for(const width of [1280,375]){
+          await page.setViewportSize({width,height:850});
+          for(const parent of ['.snow-metrics','#snowCompare']){
+            const assumptions=page.locator(parent+' .snow-assumptions');
+            await assumptions.waitFor();
+            assert.deepEqual(await assumptions.locator('span').allTextContents(),
+              ['Assumes 12 riders','6 laps per rider per day','8 m track width','50% usable terrain']);
+            assert.ok(await assumptions.evaluate(el=>{
+              const body=el.closest('.snow-body');
+              return el.scrollWidth<=el.clientWidth && body.scrollWidth<=body.clientWidth &&
+                Array.from(el.children).every(item=>item.offsetWidth<=el.clientWidth);
+            }),parent+' assumptions overflow at '+width);
+          }
+        }
         if(process.env.SNOW_SCREENSHOTS){
           await page.setViewportSize({width:900,height:1500});
           await page.locator('#snowFilters summary').click();
@@ -266,6 +307,34 @@ async function check() {
       }
       await page.locator('[data-map="0"]').click();
       await page.waitForFunction(id=>window.testMap._snowRow.snowrecon_id===id,first);
+      if(hash==='snowrecon-honshu'){
+        const hon=await page.evaluate(()=>window.testMap._snowRow);
+        assert.equal(hon.top_m,2036);
+        assert.deepEqual(hon.jp_bonus,{base_clear:hon.jp_base,skithru:hon.jp_skithru,resort_view:null});
+        assert.equal(await page.locator('.snow-japan').count(),0);
+        assert.match(await page.locator('.snow-metrics').first().innerText(),/Prefectural forest unverified/);
+        assert.equal(geo.has('/snowrecon_lifts/'+first+'.geojson'),false);
+        await page.locator('#snowLifts').click();
+        const lift=page.locator('#snowMap path[stroke="#ffffff"][stroke-dasharray="6 5"]');
+        await lift.first().waitFor();
+        assert.equal(geo.get('/snowrecon_lifts/'+first+'.geojson'),200);
+        await page.locator('#snowLifts').click();
+        await lift.first().waitFor({state:'detached'});
+        await page.locator('#snowLines').click();
+        await page.waitForSelector('#snowMap path[fill="#16d766"]',{state:'attached'});
+        await page.locator('#snowRoutes button').first().click();
+        await trace.waitFor();
+        await page.locator('#snowNotes').fill('Honshu trial');
+        await page.locator('#snowPinBtn').click();
+        await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
+        await page.locator('.snow-pin-input').fill('Honshu pin');
+        await page.locator('.snow-pin-save').click();
+        await page.locator('#snowNext').click();
+        await page.locator('#snowCompare summary').click();
+        await page.locator('[data-map="0"]').click();
+        await page.waitForSelector('#snowMap .snow-pin');
+        await page.waitForFunction(()=>document.querySelector('#snowNotes')?.value==='Honshu trial');
+      }
       await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
         const d=c.getContext('2d').getImageData(0,0,256,256).data;
@@ -274,6 +343,84 @@ async function check() {
       }),null,{polling:400});
       console.log('Verified 375px filters, compare and map',hash);
     }
+    // The bare #snowrecon route restores the previous tab, here Honshu.
+    await page.evaluate(()=>localStorage.setItem('snowrecon_tab_v1','japan'));
+    for(const hash of ['snowrecon','snowrecon-rankoshi','snowrecon-furano','snowrecon-north44','snowrecon-multiparcel']){
+      await page.goto('https://land.test/index.html?gate='+hash+'#'+hash+'?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
+        const d=c.getContext('2d').getImageData(0,0,256,256).data;
+        for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
+        return false;
+      }),null,{polling:400});
+      assert.match(await page.locator('.snow-japan').innerText(), /国有 .*保安|Base clear ✗ .*道有林 not needed/);
+      await page.locator('.snow-floor').waitFor();
+      console.log('Verified Japan evidence, snow line, outlines and steepness',hash);
+    }
+    for(const [id,pct] of [['E01-04',23],['W1-05',4],['HR1-08',3]]){
+      await page.goto(`https://land.test/index.html?plot=${id}#snowrecon-japan?sort=rank`,{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      assert.ok((await page.locator('.snow-japan').innerText()).includes(`Base clear ✗ (保安 ${pct}%) · 道有林 not needed`));
+      assert.match(await page.locator('.snow-checks').innerText(),/✗ Base clear/);
+      console.log('Verified forest block and checklist',id);
+    }
+    for(const [id,expected] of [
+      ['NT3-08',/Base 296 m \(DEM minimum in outline\).*903 ± 162 m .*Iwate.*fail/],
+      ['NT1-12',/Base 694 m \(DEM minimum in outline\).*903 ± 162 m .*Iwate.*fail/],
+      ['NT2-05v',/Base 513 m \(route point, unverified proxy\).*Iwate.*fail/],
+    ]){
+      await page.evaluate(()=>localStorage.setItem('snowrecon_tab_v1','japan'));
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      assert.match(await page.locator('.snow-floor').innerText(),expected);
+      console.log('Verified Iwate base source and verdict',id);
+    }
+    for(const [id,tab,visible] of [['RN-04','rankoshi',true],['RN-13','rankoshi',false],
+                                    ['RN-19','rankoshi',false],['MP-04','multiparcel',true]]){
+      await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-'+tab+'?sort=rank',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      const evidence=await page.locator('.snow-japan').innerText();
+      assert.equal(evidence.includes('Yōtei'),visible,id);
+      if(id==='RN-04') assert.match(evidence,/Base clear ✗ .*code table R3.*共和町/);
+      else assert.match(evidence,/道有林 unverified · .+/);
+      assert.match(evidence,/Legacy 道有林 %.*PR #31/);
+      console.log('Verified Yōtei and legacy evidence',id);
+    }
+    await page.setViewportSize({width:1280,height:850});
+    await page.goto('https://land.test/index.html?plot=RUBY-001#snowrecon-ruby?sort=rank',{waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    assert.match(await page.locator('.snow-floor').innerText(), /Ruby, 11 SNOTEL/);
+    assert.ok(await page.locator('.snow-floor').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
+      const pixels=c.getContext('2d').getImageData(0,0,256,256).data;
+      for(let i=0;i<pixels.length;i+=4) if(pixels[i]===158 && pixels[i+2]===255 && pixels[i+3]) return true;
+      return false;
+    }));
+    console.log('Verified desktop snow line, white outline and purple steepness');
+    await page.goto('https://land.test/index.html?screen=1#snowrecon-hokkaido-screen?sort=rank',{waitUntil:'domcontentloaded'});
+    await page.getByText(/No below-70 plots/).waitFor();
+    const capture=async name=>{
+      if(process.env.SCREEN_EVIDENCE) await page.locator('#triageCard').screenshot({
+        path:path.join(process.env.SCREEN_EVIDENCE,name+'.png')});
+    };
+    await capture('screen');
+    console.log('Verified gate counts', await page.locator('[data-tab] small[title="All gates verified"]')
+      .evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.tab+' '+n.textContent).join(', ')));
+    await page.locator('[data-tab="rankoshi"]').click();
+    await page.locator('#snowFilters summary').click();
+    await page.locator('#snowVerified').click();
+    await page.getByText(/No plots match/).waitFor();
+    assert.equal(await page.locator('[data-check][data-mode="1"]').count(),6);
+    assert.equal(await page.locator('#snowSort').inputValue(),'view');
+    await capture('preset');
+    await page.setViewportSize({width:375,height:850});
+    await capture('mobile');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.getByText(/No plots match/).waitFor();
+    await page.locator('#snowFilters summary').click();
+    await page.locator('#snowReset').click();
+    await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+    console.log('Verified Hokkaido empty state, six required gates, sort, reload and map reset');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

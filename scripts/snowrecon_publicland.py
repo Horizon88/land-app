@@ -10,8 +10,10 @@ from pyproj import Transformer
 from shapely.geometry import shape
 
 if __package__:
+    from .snowrecon_inputs import stamped
     from .check_snowrecon_privacy import check_public
 else:
+    from snowrecon_inputs import stamped
     from check_snowrecon_privacy import check_public
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,7 +137,7 @@ def build(folder, convert_gdb=False):
              if f["properties"]["deck"] in ("orid", "ruby")}
     result = screen(folder, rows, plots, convert_gdb=convert_gdb)
     check_public(result)
-    OUTPUT.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    OUTPUT.write_text(json.dumps(stamped("data/snowrecon_publicland.json", result), indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

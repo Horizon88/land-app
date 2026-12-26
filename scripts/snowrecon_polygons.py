@@ -48,7 +48,10 @@ DEFAULT_SCANS = {
 
 def load(path):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    if Path(path).name == "snowrecon_legacy.json":
+        data.pop("_inputs", None)
+    return data
 
 
 def round_coords(obj, nd=6):
@@ -337,7 +340,10 @@ def validate_coverage(plots, parcels, listed):
     for pid, ft in plots.items():
         scan = ft["properties"]["deck"] not in ("montana", "japan")
         validate_geometry(ft, scan=scan)
-        if scan:
+        if ft["properties"]["deck"] == "honshu":
+            if shape(ft["geometry"]).bounds[3] > 41.4:
+                raise ValueError(f"outside Honshu: {pid}")
+        elif scan:
             validate_scan(pid, shape(ft["geometry"]), listed[pid])
     for ft in parcels:
         props = ft["properties"]
@@ -374,7 +380,19 @@ def matches_unit(geom, row):
             and geom.covers(Point(row["lon"], row["lat"])))
 
 
-def resolve_japan_lots(plots, parcels, listed):
+def resolve_japan_lots(plots, parcels, listed, *, faces_by_id=None):
+    # Fresh AMX lookups already stitch the unique containing face across tiles.
+    if faces_by_id is not None:
+        for pid in list(plots):
+            faces = faces_by_id[pid]
+            if len(faces) == 1:
+                geometry = clean_geom(mapping(faces[0]))
+                if matches_unit(shape(geometry), listed[pid]):
+                    plots[pid]["geometry"] = geometry
+                    continue
+            del plots[pid]
+        return
+
     # The legacy outlines for these single lots are displaced. Require
     # an unambiguous cadastral match, including the district and lot number.
     named = {
@@ -514,13 +532,13 @@ def main(argv):
 
     scan_jp_parcels(os.path.join(DOCS, "jp_parcels.geojson"), parcels)
 
-    # Western plots are generated separately from the December 23 scans.
+    # The western and Honshu publishers generate their own geometry.
     # Preserve their full precision and verify them against the published rows.
-    west = {pid for pid, row in listed.items() if row.get("deck") in ("orid", "ruby")}
-    if west:
+    separate = {pid for pid, row in listed.items() if row.get("deck") in ("orid", "ruby", "honshu")}
+    if separate:
         for ft in load(Path(DOCS) / "snowrecon_plots.geojson")["features"]:
             pid = ft["properties"]["id"]
-            if pid in west:
+            if pid in separate:
                 plots[pid] = dict(type="Feature", geometry=ft["geometry"],
                                   properties=dict(id=pid, label=pid, deck=listed[pid]["deck"]))
     plots = {pid: ft for pid, ft in plots.items() if pid in listed}
