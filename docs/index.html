@@ -422,6 +422,8 @@
   .detail-go{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
   .detail-go .detail-open{flex:1 1 auto;text-align:center;font-weight:700;padding:11px 14px;font-size:15px}
 </style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="thairecon.css">
 </head>
 <body>
 <button id="topToggle" type="button" aria-pressed="false" title="Hide or show the top of the page (title, chips, filters, winners)">▴ Hide top</button>
@@ -449,6 +451,7 @@
     <button id="mCountries" aria-pressed="false">🌍 Countries</button>
     <button id="mHunts" aria-pressed="false">🎯 Hunts</button>
     <button id="mMore" aria-pressed="false">🧰 Tools</button>
+    <a class="chip tr-entry" href="#thairecon">Thai Recon</a>
     <button id="mMap" aria-pressed="false">🗺 Map</button>
   </div>
   <a href="countries.html" class="chip" style="text-decoration:none;color:var(--txt)" title="Countries ranked by price per acre, quality of life, weather and tax">🌍 Country ranking</a>
@@ -503,7 +506,7 @@
 </div>
 <div id="winnersStrip" style="display:none"></div>
 <main>
-  <div id="map"></div>
+  <div id="map"><a class="chip tr-entry" href="#thairecon">Thai Recon</a></div>
   <div class="panel">
     <table id="tbl"><thead><tr><th data-k="rank_score" class="sorted">Rank</th><th data-k="cf">country</th><th data-k="rg">region</th><th data-k="a">area</th><th data-k="ac">size</th><th data-k="upa">$/ac · ฿/rai</th><th data-k="upm">$/m²</th><th data-k="usd">price USD</th><th data-k="v">view</th><th data-k="ski_km">⛷ km</th><th data-k="coast_km">🌊 km</th><th data-k="distress">🔥</th><th data-k="days_on_market">⏳</th><th>link</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
     <div class="insights" id="insights">
@@ -900,12 +903,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="tax_tiers.js"></script>
 <script src="decision_buttons.js"></script>
 <script src="snowrecon_map.js"></script>
+<script src="thairecon_map.js"></script>
 <!-- Firebase (optional cross-device sync for the deal book). Loads from gstatic;
      if blocked, the app runs fine local-only (sync silently stays off). -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (async function(){
+  if (window.ThaiRecon?.direct) return;
   const loadingEl = document.createElement('div');
   loadingEl.id = '_loadmsg';
   loadingEl.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:14px system-ui;color:#9aa3b2;z-index:9999';

@@ -1,0 +1,58 @@
+.mbar .tr-entry {display:none}
+#map .tr-entry {position:absolute; bottom:14px; left:12px; z-index:800}
+#map .tr-entry, .mbar .tr-entry {color:#99f6e4; text-decoration:none; white-space:nowrap; font-weight:600; padding:8px 12px}
+@media(max-width:700px) {
+  .mbar .tr-entry {display:inline-block}
+  #map .tr-entry {display:none}
+}
+#thaiRecon {
+  margin:0; padding:0; border:0; width:100%; max-width:none; height:100dvh; max-height:none;
+  background:var(--bg); color:var(--txt); overflow:hidden;
+}
+#thaiRecon[open] {display:flex; flex-direction:column}
+#thaiRecon a:not(.leaflet-container a) {color:#80bfff; text-decoration:none; font-weight:600}
+.tr-bar, .tr-nav, .tr-filter {display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--panel)}
+.tr-bar {flex-wrap:wrap; border-bottom:1px solid var(--border)}
+.tr-bar strong {font-size:18px; margin-right:auto; padding-left:12px}
+#thaiRecon .btn {font-size:13px; font-weight:600; min-height:40px}
+.tr-layout {flex:1; min-height:0; display:grid; grid-template-columns:1fr clamp(360px,31vw,480px)}
+#trMap {min-width:0; background:#13242f}
+#trMap .leaflet-control-layers {color:#16232d; font-weight:600}
+#trMap .leaflet-control-layers label {cursor:pointer; padding:3px}
+#trMap .tr-pin {border:2px solid white; border-radius:50%; background:#138aca; box-shadow:0 1px 5px #001122}
+#trMap .tr-active {background:#ffbf32; box-shadow:0 0 0 5px #ffbf3277,0 1px 7px #000}
+#trMap .tr-label {background:#101b26; color:white; border:0; border-radius:7px; text-align:center; font-weight:700; padding:6px 10px; opacity:1!important}
+#trMap .tr-label:before {border-top-color:#101b26}
+#thaiRecon .road_setback, #thaiRecon .road_or_buffer_setback {color:#ffbb77}
+#thaiRecon .tr-layout > section {min-height:0; overflow:auto; background:var(--panel); display:flex; flex-direction:column}
+.tr-nav {position:sticky; top:0; z-index:1; border-bottom:1px solid var(--border)}
+.tr-nav .btn {flex:1}
+#trCount {font-variant-numeric:tabular-nums; padding:0 8px}
+#thaiRecon article {padding:14px 18px; font-size:13px; color:#c2cedb}
+#thaiRecon small, #trList h3 {color:#93cdff; font-size:11px; text-transform:uppercase; letter-spacing:1px; font-weight:700}
+#thaiRecon h2 {font-size:20px; line-height:1.25; color:white; margin:5px 0}
+#thaiRecon article strong {display:block; margin-top:12px; font-size:14px}
+#thaiRecon article p {margin:4px 0 8px}
+#thaiRecon dl {display:grid; grid-template-columns:auto 1fr; gap:4px; padding:10px 12px; background:var(--bg); border-radius:8px; margin:12px 0}
+#thaiRecon dd {font-weight:600; color:white; text-align:right}
+#thaiRecon .tr-pin-note {color:#87e3d1; font-weight:600}
+.tr-filter {justify-content:space-between; border-block:1px solid var(--border)}
+.tr-filter select {background:var(--panel2); color:white; padding:7px; border:1px solid #455465; border-radius:6px}
+#trList {flex:1; min-height:190px; overflow:auto; position:relative; background:var(--bg)}
+#trList h3 {padding:10px 16px 5px}
+#trList button {width:100%; text-align:left; padding:8px 16px; color:var(--txt); border:0; background:none; cursor:pointer}
+#trList button:hover {background:var(--panel2)}
+#trList button[aria-current] {background:#173754; box-shadow:inset 3px 0 var(--accent)}
+#trList span {display:block; color:#aabacd; font-size:11px; margin-top:3px}
+@media(max-width:760px) {
+  .tr-bar {gap:6px; padding:7px 10px}
+  .tr-bar strong {text-align:right; width:calc(100% - 100px)}
+  .tr-bar .btn {flex:1 0 auto}
+  .tr-layout {grid-template-columns:100%; grid-template-rows:40% 1fr}
+  .tr-nav {padding:7px 12px}
+  #thaiRecon article {padding:10px 14px}
+  #thaiRecon h2 {font-size:18px}
+  #trList {min-height:290px}
+}
+#thaiRecon.tr-full .tr-layout > section {display:none}
+.tr-full .tr-layout {grid-template-columns:100%; grid-template-rows:100%}
