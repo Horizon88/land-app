@@ -416,9 +416,10 @@ def ktb_id(x):
         return str(int(x))
     return None
 
-def parse_ktb_item(item):
+def parse_ktb_item(item, year=None):
     """One KTB searchAll item -> record. Only public asset fields are read: the item's contact name / phone
-    and street address (addr, road, shrAddrline*) are never copied."""
+    and street address (addr, road, shrAddrline*) are never copied. With `year`, a published cut also needs
+    that (current) year to be the latest priced one; build_row applies the same rule with its `today`."""
     if isinstance(item, str):
         item = json.loads(item)
     gid = ktb_id(item.get("collGrpId"))
@@ -443,9 +444,11 @@ def parse_ktb_item(item):
             history.append([int(y), v])
     history.sort()
     # a cut only when the latest listed year has a price equal to today's and the year right before it was
-    # higher (a gap year, or a latest year listed without a price, leaves only a stale pair: no cut)
+    # higher (a gap year, a latest year listed without a price, or a current year left out entirely leaves
+    # only a stale pair: no cut)
     cut = None
     if (price and len(history) >= 2 and history[-1][0] == max(years) and history[-1][1] == price
+            and (year is None or history[-1][0] == year)
             and history[-2][0] == history[-1][0] - 1 and history[-2][1] > price):
         cut = round((history[-2][1] - price) / history[-2][1] * 100, 1)
     img = item.get("fileName") or ""
@@ -498,6 +501,14 @@ def size_bonus(ac):
         if ac < t:
             return b
     return 92
+
+def current_cut(history, today):
+    """A yearly cut is current only while its latest priced year is today's year: a 2024 -> 2025 cut with
+    2026 omitted, or carried past a year rollover, is stale."""
+    try:
+        return bool(history) and int(history[-1][0]) == int(str(today)[:4])
+    except (TypeError, ValueError, IndexError):
+        return False
 
 def build_row(src, rec, today=None):
     """A parsed record -> a docs/listings.json row, or None when it isn't a wanted / sane listing."""
@@ -561,7 +572,7 @@ def build_row(src, rec, today=None):
         row["normal_thb"] = normal
     if rec.get("price_history"):
         row["price_history_thb"] = rec["price_history"]
-    if rec.get("published_cut_pct"):
+    if rec.get("published_cut_pct") and current_cut(rec.get("price_history"), today):
         row["published_cut_pct"] = rec["published_cut_pct"]
     for k in ("appraised_thb", "special_thb", "discount_pct", "npa_code"):
         if row[k] is None:
@@ -948,6 +959,9 @@ def scrape_ktb(http, held, limit=None, houses=False, log=print):
         if h.get("timed_out") or (limit and len(rows) >= limit):
             complete = False
             break
+    if overall.get("invalid"):
+        complete = False
+        h["note"] = f"unfiltered search returned {overall['invalid']} assets without a valid ID"
     if complete and h["listed"] != overall["total"]:
         complete = False
         h["note"] = f"province slices list {h['listed']} of {overall['total']} assets"

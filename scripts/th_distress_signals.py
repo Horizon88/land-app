@@ -10,7 +10,8 @@ Signals
   origin      bank NPA / AMC / court auction (npa, distress_type, or a src:*-npa / src:bam row)  +40,
               and +10 / +15 when the published discount vs appraisal is >= 20% / >= 35%
   price cuts  total_drop_pct >= 5 / 10 / 20  +8 / +15 / +25;  2 or 3+ separate cuts  +5 / +8
-              (a bank's own published cut vs its previous yearly price, published_cut_pct, counts the same)
+              (a bank's own published cut vs its previous yearly price, published_cut_pct, counts the same
+              while its latest priced year in price_history_thb is the current year)
   stale       days on market >= 180 / 365 / 730  +5 / +10 / +15: the longer of days_on_market (since we first
               saw it) and the days since the portal's public listing date (nominee.listed, "Dec 23, 2025")
   seller      public listing data from the nominee scan (nominee.hits): a company-held seller offering a
@@ -165,6 +166,13 @@ def keyword_hits(r):
     skip = ORIGIN_WORDS if is_npa(r) else ()
     return [label for label, rx in KEYWORDS if label not in skip and rx.search(text)]
 
+def published_cut_current(r, today=None):
+    """A bank's yearly cut counts only while its latest priced year (price_history_thb) is this year."""
+    try:
+        return int((r.get("price_history_thb") or [])[-1][0]) == (today or date.today()).year
+    except (TypeError, ValueError, IndexError):
+        return False
+
 def score_row(r, comps, today=None):
     reasons = []
     if is_npa(r):
@@ -181,7 +189,8 @@ def score_row(r, comps, today=None):
     # price. Only observed price history establishes a separate cut.
     bam = r.get("npa_bank") == "BAM" or source(r) == "src:bam"
     tdp = (r.get("total_drop_pct") or 0) if n or not bam else 0
-    tdp = max(tdp, r.get("published_cut_pct") or 0)
+    if published_cut_current(r, today):
+        tdp = max(tdp, r.get("published_cut_pct") or 0)
     if tdp >= 20:
         reasons.append([f"price cut {tdp:g}%", 25])
     elif tdp >= 10:

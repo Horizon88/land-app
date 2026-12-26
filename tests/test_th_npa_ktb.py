@@ -28,8 +28,9 @@ def items():
 class FakeHttp:
     """Answers the KTB province list and searchAll from fixtures; `slices` maps province code -> items."""
 
-    def __init__(self, slices, overall_total, totals=None):
+    def __init__(self, slices, overall_total, totals=None, overall_items=()):
         self.slices, self.overall_total, self.requests = slices, overall_total, 0
+        self.overall_items = list(overall_items)    # dataResponse of the unfiltered (no province) search
         self.totals = totals or {}      # province code -> reported totalRows (default: the slice length)
         self.codes = {}                 # Http's status counters, read by npa.run
 
@@ -40,7 +41,8 @@ class FakeHttp:
         assert url == npa.KTB_API
         code = json_body.get("shrProvince")
         if code is None:
-            return json.dumps({"paging": {"totalRows": self.overall_total}, "dataResponse": []})
+            return json.dumps({"paging": {"totalRows": self.overall_total}, "dataResponse": self.overall_items},
+                              ensure_ascii=False)
         rows = self.slices.get(code, [])
         page, size = json_body["paging"]["currentPage"], json_body["paging"]["rowsPerPage"]
         return json.dumps({"paging": {"totalRows": self.totals.get(code, len(rows))},
@@ -212,6 +214,38 @@ class KtbScrapeAndMerge(unittest.TestCase):
         npa.merge(listings, scraped, health, "2026-12-26")
         self.assertNotIn(gone["u"], [r["u"] for r in listings])
 
+    def test_invalid_id_in_unfiltered_search_never_removes_held_rows(self):
+        """The unfiltered total matches the province slices, but its own item has a missing / bool ID."""
+        valid = [items()[0], items()[1]]
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in valid]
+        gone = dict(held[0], u=npa.KTB_DETAIL.format(999999))
+        missing = {k: v for k, v in items()[2].items() if k != "collGrpId"}
+        for bad in (missing, dict(items()[2], collGrpId=True), dict(items()[2], collGrpId=False)):
+            listings = copy.deepcopy(held) + [copy.deepcopy(gone)]
+            fake = FakeHttp({"81": valid}, overall_total=2, overall_items=[bad])
+            real, npa.Http = npa.Http, lambda deadline: fake
+            try:
+                scraped, health = npa.run(["ktb"], listings, today="2026-12-26", log=lambda *a: None)
+            finally:
+                npa.Http = real
+            h = health["ktb"]
+            self.assertEqual(h["status"], "partial")
+            self.assertFalse(h["inventory_complete"])
+            self.assertIn("unfiltered search", h["note"])
+            self.assertEqual(npa.merge(listings, scraped, health, "2026-12-26"), set())
+            self.assertIn(gone["u"], [r["u"] for r in listings])
+        # control: a valid item in the unfiltered response still allows the complete run
+        listings = copy.deepcopy(held) + [copy.deepcopy(gone)]
+        fake = FakeHttp({"81": valid}, overall_total=2, overall_items=[valid[0]])
+        real, npa.Http = npa.Http, lambda deadline: fake
+        try:
+            scraped, health = npa.run(["ktb"], listings, today="2026-12-26", log=lambda *a: None)
+        finally:
+            npa.Http = real
+        self.assertEqual(health["ktb"]["status"], "ok")
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertNotIn(gone["u"], [r["u"] for r in listings])
+
     def test_slice_total_mismatch_is_incomplete(self):
         http = FakeHttp(self.slices(), overall_total=len(items()) + 3)
         _, h, complete = npa.scrape_ktb(http, {})
@@ -356,6 +390,35 @@ class PublicDistressSignals(unittest.TestCase):
         score, why = sig.score_row(row, {}, self.TODAY)
         self.assertIn(["price cut 10.9%", 15], why)
         self.assertEqual(score, 55)
+
+    def test_stale_yearly_cut_with_current_year_omitted_scores_nothing(self):
+        """2024 -> 2025 cut, 2026 left out of the list entirely: still a stale pair, no price-cut points."""
+        item = dict(items()[0], priceNumber=1114000.0,
+                    shrPriceVos=[{"price": 1250000.0, "year": "2024"}, {"price": 1114000.0, "year": "2025"}])
+        self.assertIsNone(npa.parse_ktb_item(item, year=2026)["published_cut_pct"])
+        row = npa.build_row("ktb", npa.parse_ktb_item(item), "2026-12-26")
+        self.assertNotIn("published_cut_pct", row)
+        row.pop("price_drops", None); row.pop("total_drop_pct", None)
+        score, why = sig.score_row(row, {}, self.TODAY)
+        self.assertEqual(score, 40)
+        self.assertEqual(sig.tags_of(why), ["npa"])
+        # the same list in 2025 was the current cut
+        row = npa.build_row("ktb", npa.parse_ktb_item(item, year=2025), "2025-12-26")
+        self.assertEqual(row["published_cut_pct"], 10.9)
+        self.assertIn(["price cut 10.9%", 15], sig.score_row(row, {}, date(2025, 12, 26))[1])
+
+    def test_held_yearly_cut_stops_scoring_after_year_rollover(self):
+        row = npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-12-26")
+        self.assertEqual(row["published_cut_pct"], 10.1)
+        row.pop("price_drops", None); row.pop("total_drop_pct", None)
+        self.assertIn(["price cut 10.1%", 15], sig.score_row(row, {}, self.TODAY)[1])
+        score, why = sig.score_row(row, {}, date(2027, 1, 2))
+        self.assertFalse([w for w in why if w[0].startswith("price cut")], why)
+        self.assertEqual(score, 40)
+        self.assertNotIn("price-cut", sig.tags_of(why))
+        rows = [row]
+        sig.apply(rows, today=date(2027, 1, 2))
+        self.assertNotIn("price-cut", rows[0].get("th_distress_tags") or [])
 
     def test_keyword_npa_is_wording_not_origin(self):
         self.assertEqual(sig.tags_of([["keywords: NPA", 15]]), ["urgent-wording"])
