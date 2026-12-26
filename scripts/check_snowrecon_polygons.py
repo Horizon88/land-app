@@ -117,7 +117,7 @@ def cached_scan_lots(rows):
 
     def cached_tile(key):
         # Never let a missing expansion tile trigger a network fetch in CI.
-        return parcels.cached(honshu.CACHE, key)
+        return parcels.cached(honshu.CACHE, key, source="amx2024")
 
     try:
         return {pid: fetch_lot(LineString(row["run"]), load_tile=cached_tile)[0]
@@ -148,7 +148,7 @@ def check_assembly(row, feature):
                 or not (routes.CACHE / "osm/hokkaido.osm.pbf").exists()
                 or not (japan.CACHE / forest.ZIPS["Hokkaido"]).exists()):
             raise FileNotFoundError
-        tiles = cached_assembly(lot)
+        tiles = cached_assembly(lot, source="amx2024")
         sampled = island_terrain(lot, stitch=partial(mosaic, offline=True))
     except FileNotFoundError:
         if japan.fingerprint([row, feature]) not in VERIFIED_ASSEMBLIES:
@@ -402,7 +402,7 @@ def check_bundle():
                     or lift.bounds[3] > 41.4 or not raw.intersects(lift)):
                 return fail(f"disjoint Honshu outline {pid}")
             nearby = json.loads((ASSETS / f"snowrecon_neighbors/{pid}.geojson").read_bytes())
-            # Confirmed parcel source gaps. An empty response elsewhere is a regression.
+            # Only these AMX 2024 plots have empty neighbour files. Other gaps are regressions.
             empty = {4, 6, 7, 8, 12, 13, 17, 21, 23, 25, 28, 30, 35, 36}
             if (not nearby["features"]) != (int(pid[4:]) in empty):
                 return fail(f"neighbor coverage changed for {pid}")

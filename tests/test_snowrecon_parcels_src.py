@@ -97,6 +97,22 @@ def test_dry_run_never_publishes(monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out.splitlines()[-1])["source"]["name"] == "mojxml"
 
 
+@pytest.mark.parametrize("cached", [False, True])
+def test_screen_refuses_xml_publication(monkeypatch, tmp_path, cached):
+    monkeypatch.setenv("SNOWRECON_PARCEL_SOURCE", "mojxml")
+    monkeypatch.setattr(scan.screen, "ROOT", tmp_path)
+    if cached:
+        monkeypatch.setenv("SNOWRECON_SCREEN_LOTS", str(tmp_path / "lots.json"))
+    else:
+        monkeypatch.delenv("SNOWRECON_SCREEN_LOTS", raising=False)
+    output = tmp_path / scan.screen.SCREEN
+    output.parent.mkdir()
+    output.write_bytes(b"existing screen")
+    with pytest.raises(ValueError, match="pinned to amx2024"):
+        scan.screen.main()
+    assert output.read_bytes() == b"existing screen"
+
+
 def test_index_keeps_whole_geometry_and_distinguishes_empty(monkeypatch, tmp_path):
     monkeypatch.setenv("SNOWRECON_PARCEL_SOURCE", "mojxml")
     a, b, empty = (14600, 6000), (14601, 6000), (14602, 6000)

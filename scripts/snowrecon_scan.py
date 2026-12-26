@@ -788,10 +788,10 @@ def diagnostics(p, lot, anchors):
     return {"lines": masks, "tbar": line, "paths": paths}
 
 
-def cached_assembly(lot):
+def cached_assembly(lot, *, source=None):
     # Publication and offline verification must never request additional tiles.
     return {
-        key: parcels.cached(honshu.CACHE, key)
+        key: parcels.cached(honshu.CACHE, key, source=source)
         for key in sorted(honshu.tiles(lot.buffer(0.00001)))
     }
 
@@ -891,6 +891,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("region", choices=REGIONS)
     parser.add_argument("--mode", choices=("pod_first", "parcel_first"), default="pod_first")
+    # Dry runs skip publish() but still fetch and cache tiles as usual.
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     source = parcel_source()

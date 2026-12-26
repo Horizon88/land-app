@@ -158,7 +158,7 @@ def main():
     for key in sorted(keys):
         path = parcels.tile_path(cache, key)
         digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
-    print("AMX", len(keys), digest.hexdigest())
+    print("amx2024", len(keys), digest.hexdigest())
 
 
 if __name__ == "__main__":
