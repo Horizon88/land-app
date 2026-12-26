@@ -59,6 +59,15 @@ def test_published_routes_match_outlines():
     docs = Path(__file__).resolve().parents[1] / "docs"
     plots = json.loads((docs / "snowrecon_plots.geojson").read_bytes())["features"]
     routes = read_routes(docs)
+    # RB paths use the scoped belt shard, outside the legacy route summary.
+    belt = json.loads((docs.parent / "data/snowrecon_resort_belt.json").read_bytes())
+    for pid, row in belt["plots"].items():
+        if row["marker"]:
+            continue
+        overlay = json.loads((docs / f"snowrecon_belt/{pid}.json").read_bytes())
+        routes[pid] = dict(row["routes"], road=row["road"])
+        for kind, path in overlay["paths"].items():
+            routes[pid][kind]["path"] = path
     check_routes(routes, [f["properties"]["id"] for f in plots])
     for feature in plots:
         row = routes[feature["properties"]["id"]]

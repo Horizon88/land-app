@@ -59,7 +59,7 @@ def roads(lots):
     return result
 
 
-def forests(lots):
+def forests(lots, *, adjacency=False):
     import snowrecon_forest as forest
     from shapely.ops import unary_union
 
@@ -89,6 +89,8 @@ def forests(lots):
         gate = forest.screened_gate(forest.to_m(lot, c.y, c.x), local(national),
                                     local(protection), town, *extra)
         result[pid] = {k: gate[k] for k in ("base_clear", "doyu_basis", "block_basis") if k in gate}
+        if adjacency:
+            result[pid]["skithru"] = gate["skithru"]
     return result
 
 

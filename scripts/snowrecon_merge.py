@@ -443,6 +443,8 @@ def belt_cards(data):
         road = p["road"]
         parcel = {"resolution": p["resolution"]} if not p["marker"] else (
             {"parcel_clear": False} if p["parcel_clear"] is False else {})
+        if p.get("origin") == "parcel_first":
+            parcel.update(origin=p["origin"], parcel_count=p["parcel_count"], area_m2=p["area_m2"])
         yield dict(snowrecon_id=pid, cf="Japan", rg="Hokkaido", rb=SRC, deck="resort-belt",
                    name=pid, a=p["town"] + " · " + pid, tp="land", code=plot_code(url, "Japan"),
                    u=url, lat=lat, lon=lon, desc="Terrain pod, not a parcel. Parcel outline pending." if p["marker"] else "Cadastral outline from terrain scan.",
@@ -450,7 +452,7 @@ def belt_cards(data):
                    osm_road_m=road["distance_m"], osm_road_class=road["road_class"], road_basis=road["basis"],
                    resort=p["resort"], resort_km=p["resort_km"], view_targets=p["view_targets"],
                    view_clear_m=p["view_clear_m"],
-                   jp_bonus=dict(base_clear=None, skithru=None,
+                   jp_bonus=dict(base_clear=True if "origin" in parcel else None, skithru=p.get("skithru"),
                                  resort_view=None if p["view_targets"] is None else bool(p["view_targets"])),
                    pod={k: p[k] for k in ("base_m", "top_m", "drop", "region", "plot_mesh_cm",
                                           "mesh_cm_star", "mesh_se_cm", "terrain", "routes", "lift")})

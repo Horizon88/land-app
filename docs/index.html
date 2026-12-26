@@ -2583,7 +2583,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ...snowValues.get(id),...snowTbars[id],...snowTerrainRows[id],...snowRoutes[id],...snowLines.rows?.[id],cf:r.cf};
     if(r.deck==='resort-belt') Object.assign(v,{low:r.pod.base_m,high:r.pod.top_m,drop:r.pod.drop,
       region:r.pod.region,basis:'mesh',mesh_src:'G02-12',floor_verdict:'pass',plot_mesh_cm:r.pod.plot_mesh_cm,
-      mesh_cm_star:r.pod.mesh_cm_star,mesh_se_cm:r.pod.mesh_se_cm,jp_base:null});
+      mesh_cm_star:r.pod.mesh_cm_star,mesh_se_cm:r.pod.mesh_se_cm,jp_base:r.origin==='parcel_first'?v.jp_base:null});
     if(r.deck==='honshu') Object.assign(v,{low:r.base_m,high:r.top_m,drop:r.top_m-r.base_m,lift:r.lift});
     // Western cards are built directly from V2, outside the listings merge.
     v.osm_road_m ??= v.road?.distance_m;
@@ -2873,7 +2873,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const gap=r.resolution;
       const note=gap?.gap_m>0?` · outline excludes ${gap.gap_m} m of ${gap.gap_basis.includes('short')?'unmapped strips':'road or creek strips'}`:'';
       return `<div class="snow-metrics"><strong>Land-app terrain scan · unscored by model</strong>
-        <div>${gap?'Cadastral outline'+note:'Terrain pod, not a parcel · parcel outline pending'}</div>
+        <div>${r.origin==='parcel_first'?`Clear private parcel assembly, ${r.parcel_count} parcels · ${(r.area_m2/10000).toFixed(1)} ha`:gap?'Cadastral outline'+note:'Terrain pod, not a parcel · parcel outline pending'}</div>
+        ${r.origin==='parcel_first'?'<div>Forest screen only · ownership, water boundaries and clearing rights unverified.</div>':''}
         <div>道有林 absent (code table R3) · ${names[r.resort]} ${r.resort_km.toFixed(1)} km · ${view}</div>
         <div>${Math.round(r.pod.drop)} m drop · ${gap?'Diagnostics cover the mapped parcels.':r.parcel_clear===false?'Only the 30 m corridor cleared. The full parcel failed forest screening.':'Diagnostics cover 30 m either side of the run. Parcel clearance unknown.'} Views are terrain-only and exclude trees.</div></div>`;
     }

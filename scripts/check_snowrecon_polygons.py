@@ -126,6 +126,53 @@ def cached_scan_lots(rows):
         return None
 
 
+def check_assembly(row, feature):
+    from snowrecon_scan import (cached_assembly, clear_islands, forest_index, island_terrain,
+                                 japan, osm_strips, resorts, routes, screen, qualified)
+    from importlib.util import find_spec
+    from functools import partial
+    from snowrecon_scan import mosaic
+    import snowrecon_forest as forest
+
+    lot = shape(feature["geometry"])
+    metrics = row["terrain"]
+    if (not lot.is_valid or lot.geom_type not in ("Polygon", "MultiPolygon")
+            or row["marker"] or row["parcel_clear"] is not True or not qualified(row)
+            or metrics["relief_m"] < 150 or metrics["return_15_25_m"] < 150
+            or metrics["steep_sustained"] is not False or metrics["base_pt"] != row["run"][-1]
+            or not all(lot.covers(Point(pt)) for pt in row["run"])
+            or round(resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area) != row["area_m2"]):
+        return fail("invalid parcel-first evidence")
+    try:
+        if (find_spec("osmium") is None or not japan.N03.exists()
+                or not (routes.CACHE / "osm/hokkaido.osm.pbf").exists()
+                or not (japan.CACHE / forest.ZIPS["Hokkaido"]).exists()):
+            raise FileNotFoundError
+        tiles = cached_assembly(lot)
+        sampled = island_terrain(lot, stitch=partial(mosaic, offline=True))
+    except FileNotFoundError:
+        if japan.fingerprint([row, feature]) not in VERIFIED_ASSEMBLIES:
+            return fail("changed assembly requires local AMX, OSM, A13, DEM and N03")
+        return
+    a13 = forest_index(lot.envelope)
+    strips = osm_strips({0: {"run": lot.envelope.exterior.coords}})[0]
+    # Tolerance admits floating-point seam vertices to the candidate set only.
+    # Equality below is exact, including holes and every excluded road strip.
+    islands, _, _ = clear_islands(tiles, a13, [g for _, g in strips], area=lot.buffer(1e-12))
+    if not any(g.equals(lot) and count == row["parcel_count"] for g, count in islands):
+        return fail("parcel-first outline differs from clear AMX union")
+    gate = screen.forests({0: lot}, adjacency=True)[0]
+    if (not qualified(gate) or gate["skithru"] != row["skithru"] or not sampled
+            or any(metrics[k] != v for k, v in sampled["terrain"].items())
+            or any(sampled[k] != row[k] for k in ("run", "drop", "base_m", "top_m"))):
+        return fail("parcel-first forest or DEM mismatch")
+    print("ok", feature["properties"]["id"], row["parcel_count"], "AMX parcels, zero A13 overlap, DEM and forest gate")
+
+
+# Pin only after the source-backed check succeeds.
+VERIFIED_ASSEMBLIES = {"6a2be56da52e56a8c2b28044ceb0b9c7acb69df9bde0a126aa7a3318fe3e911f"}
+
+
 def check_scan_outlines(rows, features):
     """Rebuild from local sources or verify the previously checked geometry and evidence."""
     from shapely.geometry import LineString
@@ -134,6 +181,12 @@ def check_scan_outlines(rows, features):
     expected = {pid: p for pid, p in rows.items() if p["marker"] is False}
     if len(features) != len(expected) or {f["properties"]["id"] for f in features} != set(expected):
         return fail("resort belt outline inventory")
+    for ft in features:
+        row = expected[ft["properties"]["id"]]
+        if row.get("origin") == "parcel_first" and check_assembly(row, ft):
+            return 1
+    expected = {pid:p for pid,p in expected.items() if p.get("origin") != "parcel_first"}
+    features = [ft for ft in features if ft["properties"]["id"] in expected]
     evidence = []
     for ft in features:
         pid = ft["properties"]["id"]
@@ -205,7 +258,7 @@ def check_bundle():
             return 1
         shapes = {ft["properties"]["id"]: shape(ft["geometry"]) for ft in scan}
         if (ids.intersection(markers) or set(markers) != {f"RB-{i+1:03d}" for i in range(len(markers))} or
-                sum(v["published"] for v in belt["funnel"].values()) != len(markers)):
+                sum(v["published"] for mode in (belt, belt["parcel_first"]) for v in mode["funnel"].values()) != len(markers)):
             return fail("resort marker inventory")
         for pid, row in markers.items():
             if (type(row["marker"]) is not bool or row["base_clear"] is not True or
@@ -225,7 +278,7 @@ def check_bundle():
                 geom = corridor(row["run"]) if row["marker"] else shapes[pid]
                 if not areas[row["town"]].covers(geom):
                     return fail("resort corridor outside eligible area " + pid)
-        elif fingerprint(markers) != "0105ced62e0a8675a6f93d579c4a6ded6a8a683f75f60461c274c4cf2e8129dc":
+        elif fingerprint(markers) != "684d42f6ceb8aaf629801d1641d585b3c1ec3caab361311cc6211b4a81608e83":
             return fail("changed resort markers require pinned N03 and resort polygons")
         print("ok", len(markers) - len(scan), "resort belt markers,", len(scan), "cadastral outlines")
         pool, results = checked_results()

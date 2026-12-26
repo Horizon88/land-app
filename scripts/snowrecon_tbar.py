@@ -124,6 +124,8 @@ def main():
     folder.mkdir(exist_ok=True)
     rows = {}
     for ft in json.loads((DOCS/"snowrecon_plots.geojson").read_bytes())["features"]:
+        if ft["properties"]["deck"] == "resort-belt":
+            continue  # Scoped diagnostics are published by snowrecon_scan.
         pid = ft["properties"]["id"]
         cat = (routes.get(pid) or {}).get("cat") or {}
         point = cat["path"][-1] if cat.get("path") else (context.get(pid) or {}).get("lot_pt")

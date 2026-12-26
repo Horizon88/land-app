@@ -55,7 +55,9 @@ def zone(g, radius):
 
 
 def search_area(config, anchors, features):
-    belt = sh.union_all([zone(anchors[k], config["radius"]) for k in config["anchors"] if k in anchors])
+    belt = sh.union_all(
+        [zone(anchors[k], config["radius"]) for k in config["anchors"] if k in anchors]
+    )
     parts = {}
     excluded = set()
     for f in features:
@@ -78,13 +80,15 @@ def boundaries():
         return json.loads(archive.read("N03-20260101_01.geojson"))["features"]
 
 
-def mosaic(url, left, top, right, bottom, decode):
+def mosaic(url, left, top, right, bottom, decode, *, offline=False):
     # Use the bounded resort cache instead of holding the entire belt in RAM.
     z = int(url(left, top).split("/")[-3])
     grid = np.full(((bottom - top + 1) * 256, (right - left + 1) * 256), np.nan, dtype=np.float32)
 
     def load(key):
         x, y = key
+        if offline and not (resorts.CACHE / f"{z}-{x}-{y}.png").exists():
+            raise FileNotFoundError("missing GSI tile")
         tile = resorts.tile(z, x, y)
         if tile is None and not (resorts.CACHE / f"{z}-{x}-{y}.png").exists():
             raise ValueError(f"GSI download failed {key}")
@@ -93,7 +97,9 @@ def mosaic(url, left, top, right, bottom, decode):
             grid[i : i + 256, j : j + 256] = tile
 
     with ThreadPoolExecutor(6) as pool:
-        list(pool.map(load, ((x, y) for x in range(left, right + 1) for y in range(top, bottom + 1))))
+        list(
+            pool.map(load, ((x, y) for x in range(left, right + 1) for y in range(top, bottom + 1)))
+        )
     return grid
 
 
@@ -358,11 +364,18 @@ def assign_ids(rows, prefix, previous=None):
     return result
 
 
-def funnel(areas, rows):
+def snow_roads(areas, rows):
     regions = json.loads((japan.ROOT / "data/snowrecon_snowline.json").read_bytes())["regions"]
     counts = {
         name: dict(
-            searched=1, pods=0, snow=0, road=0, fude=0, clear=0, published=0, **dict.fromkeys(REASONS, 0)
+            searched=1,
+            pods=0,
+            snow=0,
+            road=0,
+            fude=0,
+            clear=0,
+            published=0,
+            **dict.fromkeys(REASONS, 0),
         )
         for name in areas
     }
@@ -392,6 +405,11 @@ def funnel(areas, rows):
     )
     near = {i: p for i, p in snow.items() if i in starts and starts[i]["distance_m"] <= 2000}
     print("Road candidates", len(near), flush=True)
+    return counts, near, starts
+
+
+def funnel(areas, rows):
+    counts, near, starts = snow_roads(areas, rows)
     lots = {}
     strips = osm_strips(near)
     with ThreadPoolExecutor(5) as pool:
@@ -411,7 +429,9 @@ def funnel(areas, rows):
     saved = json.loads(existing.read_bytes())["plots"] if existing.exists() else {}
     tops = {tuple(p["run"][0]) for p in saved.values() if p["marker"]}
     fallback = {
-        i: corridor(p["run"]) for i, p in near.items() if not p["marker"] and tuple(p["run"][0]) in tops
+        i: corridor(p["run"])
+        for i, p in near.items()
+        if not p["marker"] and tuple(p["run"][0]) in tops
     }
     gates = screen.forests(lots) if lots else {}
     marker_gates = screen.forests(fallback) if fallback else {}
@@ -431,9 +451,291 @@ def funnel(areas, rows):
             lot = fallback[i]
             p["marker"] = True
         counts[p["town"]]["clear"] += 1
-        p.update(area_m2=round(resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area), base_clear=True)
+        p.update(
+            area_m2=round(resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area), base_clear=True
+        )
         results.append((p, lot))
     return counts, results
+
+
+def road_index():
+    import osmium
+
+    ways = (
+        osmium.FileProcessor(routes.CACHE / "osm/hokkaido.osm.pbf")
+        .with_locations()
+        .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
+        .with_filter(osmium.filter.TagFilter(*[("highway", k) for k in routes.ROADS]))
+    )
+    return sh.STRtree(
+        [
+            sh.LineString([(n.lon, n.lat) for n in way.nodes])
+            for way in ways
+            if routes.eligible(way.tags) and len(way.nodes) >= 2
+        ]
+    )
+
+
+def slope_tiles(area, roads):
+    """Test steep cell centres against the public road network in DEM metres."""
+    z, inside, m, _, _, inverse, project = terrain.elevation_grid(
+        area, stitch=mosaic, allow_voids=True
+    )
+    dy, dx = np.gradient(z, m)
+    steep = inside & (np.hypot(dx, dy) >= np.tan(np.radians(15)))
+    del dy, dx
+    lines = roads.geometries.take(roads.query(area.envelope.buffer(0.03)))
+    index = sh.STRtree(sh.transform(lines, project))
+    # z14 tiles span 512 z15 pixels, aligned to the global grid.
+    offset = np.rint(project(np.array([[-180.0, 0.0]]))[0]).astype(int) % 512
+    keys = set()
+    for y in range(offset[1] - 512, len(z), 512):
+        for x in range(offset[0] - 512, z.shape[1], 512):
+            j, i = max(y, 0), max(x, 0)
+            r, c = np.nonzero(steep[j : y + 512, i : x + 512])
+            if not len(r):
+                continue
+            window = sh.box(i, j, x + 512, y + 512)
+            if not len(index.query(window, predicate="dwithin", distance=2000 / m)):
+                continue
+            xy = np.column_stack((c + i + 0.5, r + j + 0.5))
+            # A sparse witness usually suffices. Exhaust the remainder on a miss.
+            for samples in (xy[::256], xy):
+                if len(
+                    index.query(sh.multipoints(samples), predicate="dwithin", distance=2000 / m)
+                ):
+                    keys.update(honshu.tiles(sh.Point(inverse(xy[:1])[0])))
+                    break
+
+    return keys
+
+
+def tile_budget(candidates, adjacent=None):
+    keys = set.union(*candidates.values())
+    print("Eligible tiles", len(keys), "overflow", max(0, len(keys) - 400), flush=True)
+    if len(keys) > 400:
+        if adjacent is None:
+            raise ValueError("partial pod windows required")
+        candidates = {n: ks & adjacent.get(n, set()) for n, ks in candidates.items()}
+        keys = set.union(*candidates.values())
+        print("Pod-adjacent tiles", len(keys), "overflow", max(0, len(keys) - 400), flush=True)
+    selected = set(sorted(keys)[:400])
+    return {name: tiles & selected for name, tiles in candidates.items()}
+
+
+def components(geoms, edges):
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    n = len(geoms)
+    graph = (
+        coo_matrix((np.ones(len(edges)), tuple(zip(*edges))), shape=(n, n))
+        if edges
+        else coo_matrix((n, n))
+    )
+    groups = {}
+    for i, label in enumerate(connected_components(graph, directed=False)[1]):
+        groups.setdefault(label, []).append(geoms[i])
+    return list(groups.values())
+
+
+def clear_islands(tiles, a13, strips, *, area=None, window=None, units=None):
+    """Join buffered seam duplicates before screening. Never add gap geometry."""
+    pieces = [(k, g) for k, features in tiles.items() for g in features if not g.is_empty]
+    geoms = [g for k, g in pieces]
+    i, j = sh.STRtree(geoms).query(geoms, predicate="intersects") if geoms else ([], [])
+    seams = [
+        (a, b)
+        for a, b in zip(i, j)
+        if a < b and pieces[a][0] != pieces[b][0] and substantial_overlap(geoms[a], geoms[b])
+    ]
+    clear = []
+    count = 0
+    for group in components(geoms, seams):
+        g = sh.union_all(group)
+        if area is not None and (
+            not area.covers(g) or not honshu.tiles(g.buffer(0.00001)) <= tiles.keys()
+        ):
+            continue
+        if window is not None and not window.intersects(g):
+            continue
+        count += 1
+        if not any(
+            g.intersection(a13.geometries[j]).area > 0 for j in a13.query(g, predicate="intersects")
+        ):
+            clear.append(g)
+    if not clear:
+        return [], count, 0
+    centre = sh.total_bounds(clear)
+    factors = units or np.array([111320 * np.cos(np.radians((centre[1] + centre[3]) / 2)), 110540])
+    local = sh.transform(np.array(clear), lambda xy: xy * factors)
+    lines = sh.STRtree([sh.transform(g, lambda xy: xy * factors) for g in strips])
+    edges = []
+    for i, j in zip(*sh.STRtree(local).query(local, predicate="dwithin", distance=30)):
+        if i >= j:
+            continue
+        gap = sh.shortest_line(local[i], local[j])
+        if gap.length:
+            nearby = lines.geometries.take(lines.query(gap, predicate="dwithin", distance=10))
+            if not len(nearby) or not sh.union_all(sh.buffer(nearby, 10)).covers(gap):
+                continue
+        edges.append((i, j))
+    return (
+        [(sh.union_all(group), len(group)) for group in components(clear, edges)],
+        count,
+        len(clear),
+    )
+
+
+def island_terrain(island, *, stitch=mosaic):
+    samples = terrain.elevation_grid(island, stitch=stitch)
+    if samples is None or not samples[1].any():
+        return None
+    z, inside = samples[:2]
+    if np.ptp(z[inside]) < 150:
+        return None
+    metrics, _ = terrain.diagnose(*samples[:4])
+    base, point = terrain.minimum(island, samples)
+    y, x = np.unravel_index(np.argmax(np.where(inside, z, -np.inf)), z.shape)
+    top = float(z[y, x])
+    summit = samples[5](np.array([[x + 0.5, y + 0.5]]))[0].tolist()
+    return dict(
+        run=[summit, point],
+        base_m=round(base, 2),
+        top_m=round(top, 2),
+        drop=round(top - base, 2),
+        terrain=metrics,
+    )
+
+
+def forest_index(bounds):
+    import snowrecon_forest as forest
+
+    path = japan.CACHE / forest.ZIPS["Hokkaido"]
+    return sh.STRtree(
+        [
+            g
+            for kind in ("kokuyu", "hoan")
+            for g in forest.load_kind(path, kind, bounds, simplify=False)
+        ]
+    )
+
+
+def island_rows(areas, selected, windows, counts):
+    keys = sorted(set.union(*selected.values()))
+    if not keys:
+        return
+    with ThreadPoolExecutor(5) as pool:
+        tiles = dict(zip(keys, pool.map(honshu.fude, keys)))
+    bounds = {
+        n: sh.box(*sh.total_bounds([g for key in ks for g in tiles[key]]))
+        for n, ks in selected.items()
+        if any(tiles[k] for k in ks)
+    }
+    if not bounds:
+        return
+    a13 = forest_index(sh.union_all(list(bounds.values())))
+    strips = osm_strips({n: dict(run=g.exterior.coords) for n, g in bounds.items()})
+    for name in bounds:
+        stats = counts[name]
+        islands, stats["parcels"], stats["clear"] = clear_islands(
+            {k: tiles[k] for k in sorted(selected[name])},
+            a13,
+            [g for _, g in strips[name]],
+            area=areas[name],
+            window=windows.get(name),
+        )
+        stats["islands"] = len(islands)
+        for lot, size in islands:
+            p = island_terrain(lot)
+            if p is None:
+                continue
+            stats["relief"] += 1
+            metrics = p.pop("terrain")
+            if metrics["steep_sustained"] or metrics["return_15_25_m"] < 150:
+                continue
+            stats["terrain"] += 1
+            yield dict(p, town=name, parcel_count=size, origin="parcel_first"), lot
+        print(name, stats, flush=True)
+
+
+def partial_windows(areas):
+    """Replay Run 36 from cached geometry only. Never expand the AMX download budget."""
+
+    def cached(key):
+        path = honshu.CACHE / ("amx-%s-%s.json" % key)
+        if not path.exists():
+            raise FileNotFoundError("Run the pod scan first to cache Run 36 geometry")
+        return honshu.fude(key)
+
+    _, near, _ = snow_roads(areas, discover(areas))
+    strips = osm_strips(near)
+    windows = {}
+    for i, p in near.items():
+        line = sh.LineString(p["run"])
+        lot, reason = fetch_lot(line, load_tile=cached)
+        if lot is not None:
+            reason = assess(line, lot, strips[i])["reason"]
+        if reason == "partial":
+            # Run 36 also says partial when nearby tiles have fude but none touch.
+            seed = lot if lot is not None else line
+            windows.setdefault(p["town"], []).append(zone(seed, 1000))
+    print("Partial pods", sum(map(len, windows.values())), flush=True)
+    return {name: sh.union_all(gs) for name, gs in windows.items()}
+
+
+def parcel_first(areas):
+    roads = road_index()
+    candidates = {name: slope_tiles(g, roads) for name, g in areas.items()}
+    del roads
+    eligible = len(set.union(*candidates.values()))
+    windows = partial_windows(areas) if eligible > 400 else {}
+    adjacent = {
+        n: {key for g in sh.get_parts(w) for key in honshu.tiles(g)} for n, w in windows.items()
+    }
+    selected = tile_budget(candidates, adjacent)
+    counts = {
+        n: dict(
+            eligible=len(candidates[n]),
+            tiles=len(ks),
+            parcels=0,
+            clear=0,
+            islands=0,
+            relief=0,
+            terrain=0,
+            snow=0,
+            road=0,
+            gate=0,
+            published=0,
+        )
+        for n, ks in selected.items()
+    }
+    rows = list(island_rows(areas, selected, windows, counts))
+    snow_counts, near, starts = snow_roads(areas, [p for p, g in rows])
+    for name in areas:
+        counts[name]["snow"] = snow_counts[name]["snow"]
+    lots = {i: rows[i][1] for i in near}
+    gates = screen.forests(lots, adjacency=True) if lots else {}
+    results = []
+    for i, p in near.items():
+        stats = counts[p["town"]]
+        stats["road"] += 1
+        if not qualified(gates[i]):
+            continue
+        stats["gate"] += 1
+        g = lots[i]
+        p.update(
+            road=starts[i],
+            marker=False,
+            base_clear=True,
+            parcel_clear=True,
+            resolution={"reason": "ok"},
+            doyu_basis=gates[i]["doyu_basis"],
+            skithru=gates[i]["skithru"],
+            area_m2=round(resorts.to_m(g, g.centroid.y, g.centroid.x).area),
+        )
+        results.append((p, g))
+    return dict(eligible=eligible, tiles=len(set.union(*selected.values())), funnel=counts), results
 
 
 def diagnostics(p, lot, anchors):
@@ -462,7 +764,9 @@ def diagnostics(p, lot, anchors):
     margins = {}
     for key in targets:
         peak = (
-            resorts.yotei_peak(summit, used) if key == "yotei" else resorts.highest(anchors[key], used)
+            resorts.yotei_peak(summit, used)
+            if key == "yotei"
+            else resorts.highest(anchors[key], used)
         )
         value = (
             resorts.clearance(observer, peak, lambda x, y: resorts.elevation(x, y, used))
@@ -483,18 +787,56 @@ def diagnostics(p, lot, anchors):
     return {"lines": masks, "tbar": line, "paths": paths}
 
 
-def publish(config, anchors, excluded, counts, results):
+def cached_assembly(lot):
+    # Publication and offline verification must never request additional tiles.
+    return {
+        key: [
+            sh.geometry.shape(g)
+            for g in json.loads((honshu.CACHE / ("amx-%s-%s.json" % key)).read_bytes())
+        ]
+        for key in sorted(honshu.tiles(lot.buffer(0.00001)))
+    }
+
+
+def neighbors(lot):
+    clip = lot.buffer(0.002)
+    edges = [
+        g.boundary.intersection(clip)
+        for features in cached_assembly(lot).values()
+        for g in features
+        if g.intersects(clip)
+    ]
+    lines = sh.MultiLineString(
+        [g for g in sh.get_parts(sh.union_all(edges)) if g.geom_type == "LineString"]
+    )
+    return dict(
+        type="FeatureCollection",
+        features=[
+            dict(type="Feature", properties={"forest": False}, geometry=sh.geometry.mapping(lines))
+        ],
+    )
+
+
+def publish(config, anchors, excluded, counts, results, *, islands=False):
     from snowrecon_shard import encode
 
     folder = japan.ROOT / "docs/snowrecon_belt"
     folder.mkdir(exist_ok=True)
     existing = japan.ROOT / PRODUCT
-    previous = json.loads(existing.read_bytes())["plots"] if existing.exists() else {}
+    old = json.loads(existing.read_bytes()) if existing.exists() else {}
+    previous = old.get("plots", {})
+    preserved = {
+        pid: p for pid, p in previous.items() if (p.get("origin") == "parcel_first") != islands
+    }
+    results = results + [(p, None) for p in preserved.values()]
     rows = assign_ids([p for p, g in results], config["prefix"], previous)
     shapes = {tuple(p["run"][0]): g for p, g in results}
     outlines = []
     shards = {}
+    linework = {}
     for pid, p in rows.items():
+        if pid in preserved:
+            continue
         geom = shapes[tuple(p["run"][0])]
         if not p["marker"]:
             outlines.append(
@@ -504,23 +846,43 @@ def publish(config, anchors, excluded, counts, results):
                     "geometry": sh.geometry.mapping(geom),
                 }
             )
+        if islands:
+            linework[pid] = encode(neighbors(geom))
         overlay = diagnostics(p, geom, anchors)
         if p["resort_km"] > config["radius"] / 1000:
             raise ValueError("outside resort belt")
         shards[pid] = encode(overlay)
         p["overlay_sha256"] = hashlib.sha256(shards[pid]).hexdigest()
-        counts[p["town"]]["published"] += 1
+        (counts["funnel"] if islands else counts)[p["town"]]["published"] += 1
     refs = {k: v[1] for k, v in resorts.ANCHORS.items()}
     if "kiroro" in anchors:
         refs["kiroro"] = 1081650641
-    product = stamped(PRODUCT, {"anchors": refs, "excluded": excluded, "funnel": counts, "plots": rows})
+    product = stamped(
+        PRODUCT,
+        {
+            "anchors": refs,
+            "excluded": excluded,
+            "funnel": old["funnel"] if islands else counts,
+            "plots": rows,
+        },
+    )
+    if islands or "parcel_first" in old:
+        product["parcel_first"] = counts if islands else old["parcel_first"]
     raw = json.dumps(product, ensure_ascii=False, allow_nan=False, indent=1) + "\n"
     plots = japan.ROOT / "docs/snowrecon_plots.geojson"
     bundle = json.loads(plots.read_bytes())
-    others = [f for f in bundle["features"] if f["properties"]["deck"] != "resort-belt"]
+    others = [
+        f
+        for f in bundle["features"]
+        if f["properties"]["deck"] != "resort-belt" or f["properties"]["id"] in preserved
+    ]
     if outlines or len(others) != len(bundle["features"]):
         bundle["features"] = others + outlines
-        plots.write_text(json.dumps(bundle, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+        plots.write_text(
+            json.dumps(bundle, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        )
+    for pid, data in linework.items():
+        (folder.parent / "snowrecon_neighbors" / f"{pid}.geojson").write_bytes(data)
     for pid, data in shards.items():
         (folder / f"{pid}.json").write_bytes(data)
     (japan.ROOT / PRODUCT).write_text(raw)
@@ -530,13 +892,18 @@ def publish(config, anchors, excluded, counts, results):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("region", choices=REGIONS)
-    config = REGIONS[parser.parse_args().region]
+    parser.add_argument("--mode", choices=("pod_first", "parcel_first"), default="pod_first")
+    args = parser.parse_args()
+    config = REGIONS[args.region]
     resorts.CACHE.mkdir(parents=True, exist_ok=True)
     honshu.CACHE.mkdir(parents=True, exist_ok=True)
     anchors = resolve()
     areas, excluded = search_area(config, anchors, boundaries())
     print("Excluded", excluded, flush=True)
-    publish(config, anchors, excluded, *funnel(areas, discover(areas)))
+    if args.mode == "parcel_first":
+        publish(config, anchors, excluded, *parcel_first(areas), islands=True)
+    else:
+        publish(config, anchors, excluded, *funnel(areas, discover(areas)))
 
 
 if __name__ == "__main__":

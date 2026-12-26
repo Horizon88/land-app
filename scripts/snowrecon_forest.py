@@ -74,7 +74,7 @@ def layer_kind(name):
     return None
 
 
-def load_kind(zip_path, kind, bounds):
+def load_kind(zip_path, kind, bounds, *, simplify=True):
     with zipfile.ZipFile(zip_path) as zf:
         names = [n for n in zf.namelist() if n.lower().endswith(".shp") and layer_kind(n) == kind]
     if not names:
@@ -92,7 +92,8 @@ def load_kind(zip_path, kind, bounds):
                     g = g.buffer(0)
                 if bounds is not None and not g.intersects(bounds):
                     continue
-                g = g.simplify(0.00012, preserve_topology=True)
+                if simplify:
+                    g = g.simplify(0.00012, preserve_topology=True)
                 if not g.is_empty:
                     geoms.append(g)
     print(f"loaded {kind} {os.path.basename(zip_path)} {len(geoms)} from {len(names)} files", flush=True)

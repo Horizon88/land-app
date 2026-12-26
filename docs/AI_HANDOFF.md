@@ -535,6 +535,47 @@ python3 scripts/check_snowrecon_privacy.py
 python3 scripts/check_snowrecon_fresh.py
 ```
 
+**Run 38 parcel-first discovery (26 December 2026).** Run the pod scan
+first to populate the geometry cache. Then run
+`python3 scripts/snowrecon_scan.py resort_belt --mode parcel_first`
+before merge and validation above. Each mode preserves the other's IDs,
+outlines and overlays. Run 28 can opt into the same mode when its region
+and snow fits are configured.
+
+The belt had 1,239 distinct z14 tiles with a ≥15° DEM cell within 2 km of
+an eligible OSM road, above the 400-tile budget. Replay Run 36 from cache.
+All 13 partial runs missed the fude entirely, so use each run as the seed
+for its 1 km neighbourhood. Limit AMX reads for discovery to eligible
+tiles there. The municipal counts in `parcel_first.funnel` include zeroes
+outside that sample. The eligible column can count shared tiles twice.
+
+| Selected tiles | Complete parcels | A13 clear | Islands | ≥150 m relief | Terrain | Snow | Road | Forest gate | Published |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|64|309|259|20|2|1|1|1|1|1|
+
+Join substantial overlaps across buffered tile seams before rejecting
+incomplete, out-of-area or A13-intersecting parcels. Use unsimplified
+national and protection layers and reject any positive area. Only link
+gaps ≤30 m entirely within 10 m of mapped road or waterway lines. Keep
+the exact union, including holes. The two points in an assembly's `run`
+are the DEM high and low cells. They do not describe a ski path. Measure
+connected return and sustained steepness inside the union. Use the low
+cell for snow and road access. The second qualifying island by relief
+had only 100 m of connected return.
+
+RB-002 in 赤井川村 joins 82 mapped parcels (115.77 ha). It passes all
+six planner checks, with 199 m relief, 183 m return and a 5 m road
+approach. Kiroro is 7.69 km away. Only Yōtei clears the terrain profile,
+by 1.62 m. GSI imagery shows woods and a reservoir edge. Confirm the
+water boundary, tenure, access and permission to clear separately.
+The Hokkaido forest viewer returned HTTP 403. The A13 screen and
+prefectural code table cannot establish ownership.
+
+Keep RB diagnostics in the belt product and its overlay shards. The
+legacy dependency hashes cover the other outlines only. Run the polygon
+checker locally with cached AMX, OSM, DEM, A13, N03 and resort sources
+before updating the offline assembly and inventory fingerprints.
+
 **Run 21 Hokkaido re-screen (25 December 2026).** The private input is
 `east-rescreen-11dec` at the winners' pinned revision. The December 23 V2
 `score.cfg` reads `config.json` and has no shortlist score floor, so
