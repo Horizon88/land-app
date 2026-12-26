@@ -1,5 +1,6 @@
 """Snapshot and recover just the SnowRecon rows in a daily listings refresh."""
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -72,6 +73,27 @@ def verify():
 def consistent():
     """Verify listings and the two planner datasets stored outside the shards."""
     count = snowrecon_merge.consistent(LISTINGS)
+    store = shards.Store(LISTINGS.parent)
+    with store.locked():
+        manifest = store.manifest()
+        if manifest:
+            lines, sources = [], []
+            for entry in manifest["shards"]:
+                if entry["cf"] not in ("Japan", "USA"):
+                    continue
+                rows = json.loads(store._part_bytes(entry))
+                matches = [shards.row_line(row) for row in rows if selected(row)]
+                if matches:
+                    sources.append(entry["path"])
+                    lines.extend(matches)
+            expected = shards.encode_part(lines)
+            digest = hashlib.sha256(expected).hexdigest()
+            view = manifest.get("views", {}).get("snowrecon", {})
+            if (len(lines) != count or view.get("rows") != count or view.get("sources") != sources
+                    or view.get("path") != f"shards/snowrecon.{digest}.json"
+                    or view.get("sha256") != digest or view.get("bytes") != len(expected)
+                    or len(expected) > shards.MAX_VIEW_BYTES or store._part_bytes(view) != expected):
+                raise SystemExit("Stale SnowRecon listing view or manifest")
     errors = []
     snow = ROOT / "data/snowrecon_snowline.json"
     if snow.exists() or (ROOT / "docs/snowrecon_snowline.json").exists():

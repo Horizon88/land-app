@@ -942,9 +942,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   loadingEl.textContent = 'Loading listings…';
   document.body.appendChild(loadingEl);
   let DATA, slim=null, fullRequest=null;
-  async function readJSON(path){
+  async function readJSON(path,sha256){
     const response=await fetch(path,{cache:'no-cache'});
     if(!response.ok) throw Object.assign(new Error(path+' '+response.status), {status:response.status});
+    if(sha256 && globalThis.crypto?.subtle){
+      const bytes=await response.arrayBuffer();
+      const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      if(Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==sha256)
+        throw new Error('Listing digest mismatch: '+path);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
     return response.json();
   }
   // ---- per-country shards (docs/shards/, written by scripts/shards.py) ----
@@ -1099,8 +1106,25 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     '#snowrecon-furano': 'snowrecon-furano',
     '#snowrecon-honshu': 'honshu'
   };
-  // Only these two country shards contain SnowRecon cards. Defer the
-  // remainder of the catalogue until the user leaves a direct Swipe link.
+  // A view is a subset, so it never marks a country loaded. Hydration
+  // rebuilds DATA from country rows and reapplies saved overrides by URL.
+  async function initialListings(direct){
+    if(!MANIFEST) return readLegacy();
+    if(direct){
+      const rows=await withSnapshot(async ()=>{
+        const view=MANIFEST.views?.snowrecon;
+        if(!view) return null;
+        const cards=await readJSON(view.path,view.sha256);
+        if(!Array.isArray(cards) || cards.length!==view.rows ||
+           cards.some(r=>!r?.rb?.startsWith('src:snowrecon')))
+          throw new Error('Invalid SnowRecon view');
+        return cards;
+      });
+      if(rows) return rows;
+    }
+    await loadCountries(direct?['Japan','USA']:null);
+    return loadedRows();
+  }
   let snowDirect=location.hash.split('?')[0] in snowHashes;
   // A code or import link can point to any row in the catalogue.
   if(!location.hash && !location.search){
@@ -1113,8 +1137,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   try {
     if(slim) DATA=slim.rows;
-    else if(MANIFEST){ await loadCountries(snowDirect?['Japan','USA']:null); DATA=await loadedRows(); }
-    else DATA=await readLegacy();
+    else DATA=await initialListings(snowDirect);
   } catch(e){
     loadingEl.textContent='Failed to load listings: '+e.message;
     return;
@@ -2255,14 +2278,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // `extra`, e.g. a row's own country); without them the whole listings.json.
   async function ensureFull(extra){
     if(MANIFEST){
-      if(!Array.isArray(extra)) extra=[];   // also an event handler (map pointerdown)
+      if(extra!==null && !Array.isArray(extra)) extra=[];   // also an event handler (map pointerdown)
       if(fullRequest){ await fullRequest.catch(()=>{}); }
-      const want=missingCountries(extra);
+      const want=extra===null ? Object.keys(MANIFEST.countries).filter(cf=>!loadedCountries.has(cf)) : missingCountries(extra);
       if(!slim && !want.length) return true;
       const n=want.reduce((a,cf)=>a+MANIFEST.countries[cf].rows,0);
       loadingEl.textContent=`Loading ${n.toLocaleString()} listings (${want.slice(0,3).join(', ')}${want.length>3?` +${want.length-3} more`:''})…`;
       document.body.appendChild(loadingEl);
-      fullRequest=loadCountries(want).then(hydrate).then(()=>{
+      fullRequest=loadCountries(extra===null?null:want).then(hydrate).then(()=>{
         loadingEl.remove();
         fullRequest=null;
         render();
@@ -5966,7 +5989,15 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowIdx=at>=0?at:h.idx; snowList=null; tphoto=0; tbad=new Set();
     drawTriage();
   }
-  function closeTriage(){ snowDirect=false; snowMode=false; try{ SnowReconMap.unmount(); }catch(e){} triageBg.classList.remove('show','snow'); render(); }
+  function closeTriage(){
+    const deferred=snowDirect && MANIFEST;
+    snowDirect=false;
+    snowMode=false;
+    try{ SnowReconMap.unmount(); }catch(e){}
+    triageBg.classList.remove('show','snow');
+    if(deferred) ensureFull(null); // Include every country even under a tier filter.
+    render();
+  }
   function openSnowDeck(tab){
     return drawSnow(tab || loadSnowTab());
   }
