@@ -167,9 +167,18 @@ def keyword_hits(r):
     return [label for label, rx in KEYWORDS if label not in skip and rx.search(text)]
 
 def published_cut_current(r, today=None):
-    """A bank's yearly cut counts only while its latest priced year (price_history_thb) is this year."""
+    """A bank's yearly cut counts only while its latest priced year (price_history_thb) is this year and
+    that year and the one before it each list a single price (a row stored before the conflict guard may
+    carry a cut taken from one of two prices)."""
     try:
-        return int((r.get("price_history_thb") or [])[-1][0]) == (today or date.today()).year
+        history = r.get("price_history_thb") or []
+        last = int(history[-1][0])
+        if last != (today or date.today()).year:
+            return False
+        by = {}
+        for y, v in history:
+            by.setdefault(int(y), set()).add(v)
+        return len(by.get(last, ())) == 1 and len(by.get(last - 1, ())) == 1
     except (TypeError, ValueError, IndexError):
         return False
 

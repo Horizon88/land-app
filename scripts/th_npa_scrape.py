@@ -130,6 +130,20 @@ KEEP_ON_UPDATE = ("first_seen", "days_on_market", "distress", "distress_breakdow
 
 # ---------------------------------------------------------------- parsing helpers
 
+# contact details agents put in a free-text name: everything from a contact marker on is dropped, and any
+# phone number, e-mail or @handle left is cut out
+CONTACT_MARK = re.compile(r"(?:ติดต่อ|โทร|ไลน์|สนใจ|คุณ(?!ภาพ|ค่า|สมบัติ)\s*\S|\b(?:contact|call|tel|phone|mobile|mob|line|e-?mail|whatsapp|wechat)\b)",
+                          re.I)
+CONTACT_BITS = re.compile(r"(?:\+?66[\s.-]?|0)\d(?:[\s.-]?\d){7,8}|\d(?:[\s.-]?\d){8,}|\S+@\S+|@\w[\w.-]*")
+
+def public_name(s):
+    """A listing's free-text name with any contact details removed (the asset name before them is kept)."""
+    s = clean_text(s)
+    m = CONTACT_MARK.search(s)
+    if m:
+        s = s[:m.start()]
+    return re.sub(r"\s+", " ", CONTACT_BITS.sub(" ", s)).strip(" -:,;/|()")
+
 def clean_text(s):
     s = re.sub(r"<[^>]+>", " ", s or "")
     return re.sub(r"\s+", " ", htmlmod.unescape(s)).strip()
@@ -448,7 +462,7 @@ def parse_ktb_item(item, year=None):
     prov = clean_text(item.get("shrProvinceName"))
     district = re.sub(r"^(?:อำเภอ|เขต)\s*", "", clean_text(item.get("shrAmphurName")))
     tambon = re.sub(r"^(?:ตำบล|แขวง)\s*", "", clean_text(item.get("shrTambonName")))
-    history, years, by_year = [], set(), {}
+    years, by_year = set(), {}
     for p in item.get("shrPriceVos") or []:
         y = str((p or {}).get("year") or "").strip()
         if not y.isdigit():
@@ -456,19 +470,18 @@ def parse_ktb_item(item, year=None):
         years.add(int(y))
         v = _int_price((p or {}).get("price"))
         if v:
-            history.append([int(y), v])
             by_year.setdefault(int(y), set()).add(v)
-    history.sort()
+    # a repeated identical price is one entry; two different prices for one year both stay on record
+    history = sorted([y, v] for y, vs in by_year.items() for v in vs)
     # a cut only when the latest listed year has a price equal to today's and the year right before it was
     # higher (a gap year, a latest year listed without a price, or a current year left out entirely leaves
     # only a stale pair: no cut)
     cut = None
-    if (price and len(history) >= 2 and history[-1][0] == max(years) and history[-1][1] == price
-            and (year is None or history[-1][0] == year)
-            and history[-2][0] == history[-1][0] - 1 and history[-2][1] > price
-            # two different prices listed for either year: which one held is unknown, so no cut
-            and len(by_year[history[-1][0]]) == 1 and len(by_year[history[-2][0]]) == 1):
-        cut = round((history[-2][1] - price) / history[-2][1] * 100, 1)
+    last = max(by_year) if by_year else None
+    if (price and last is not None and last == max(years) and (year is None or last == year)
+            and consistent_years(history, last) and by_year[last] == {price}):
+        prev = next(iter(by_year[last - 1]))
+        cut = round((prev - price) / prev * 100, 1) if prev > price else None
     img = item.get("fileName") or ""
     return {
         "id": gid, "url": KTB_DETAIL.format(gid),
@@ -476,7 +489,7 @@ def parse_ktb_item(item, year=None):
         "kind": kind, "tp": tp_of(kind),
         "m2": ktb_area_m2(item),
         "rg": province_en(prov), "district": district,
-        "name": " ".join(x for x in (kind, clean_text(item.get("propertyName")), tambon, district, prov) if x),
+        "name": " ".join(x for x in (kind, public_name(item.get("propertyName")), tambon, district, prov) if x),
         "lat": la if ok else None, "lon": lo if ok else None,
         "code": clean_text(item.get("collCode")),
         "img": f"{KTB}/image/product/{img}" if img and not img.startswith("http") else img,
@@ -510,6 +523,7 @@ def parse_ktb_page(text):
     out["items_ok"] = isinstance(items, list)     # a missing / null / non-list payload lists nothing
     # ...but a nonempty non-list payload (an object, a JSON string) may hold assets we cannot read
     out["malformed"] = not out["items_ok"] and bool(items)
+    out["raw"] = len(items) if out["items_ok"] else 0
     for item in items if out["items_ok"] else []:
         if isinstance(item, str):
             item = json.loads(item)
@@ -536,11 +550,22 @@ def size_bonus(ac):
             return b
     return 92
 
+def consistent_years(history, last):
+    """True when `last` and the year before it each carry exactly one distinct price in `history`
+    ([[year, price], ...]); two prices for either year leave the cut unknown."""
+    try:
+        by = {}
+        for y, v in history:
+            by.setdefault(int(y), set()).add(v)
+        return len(by.get(int(last), ())) == 1 and len(by.get(int(last) - 1, ())) == 1
+    except (TypeError, ValueError):
+        return False
+
 def current_cut(history, today):
     """A yearly cut is current only while its latest priced year is today's year: a 2024 -> 2025 cut with
-    2026 omitted, or carried past a year rollover, is stale."""
+    2026 omitted, or carried past a year rollover, is stale. Conflicting prices in either year: no cut."""
     try:
-        return bool(history) and int(history[-1][0]) == int(str(today)[:4])
+        return bool(history) and int(history[-1][0]) == int(str(today)[:4]) and consistent_years(history, history[-1][0])
     except (TypeError, ValueError, IndexError):
         return False
 
@@ -703,7 +728,9 @@ def merge(listings, scraped, health, today=None):
         if status == "ok" and src not in NO_REMOVE:
             # only the kinds this run scraped (a run without --houses leaves held houses alone)
             tps = set(h.get("verified_types", [])) & {r.get("tp") for r in placed}
-            gone = {i for i in held_idx if listings[i].get("u") not in seen and listings[i].get("tp") in tps}
+            # a listing the owner added or picked is theirs to remove, never the scraper's
+            gone = {i for i in held_idx if listings[i].get("u") not in seen and listings[i].get("tp") in tps
+                    and not listings[i].get("user_added") and not listings[i].get("owner_pick")}
             if gone:
                 listings[:] = [r for j, r in enumerate(listings) if j not in gone]
                 removed = len(gone)
@@ -844,6 +871,11 @@ def page_inventory(fetch_page, size, kind, rows, h, limit, houses):
                 h["note"] = f"{kind}: missing or inconsistent total on page {page}"
                 return False
             expected = min(size, total - (page - 1) * size)
+            # a page that counts its raw items (KTB) must hold as many as its total implies before duplicates
+            # are dropped: a province reporting 0 that returns another province's asset proves nothing
+            if "raw" in result and result["raw"] != max(expected, 0):
+                h["note"] = f"{kind}: page {page} returned {result['raw']} item(s) for a total of {total}"
+                return False
             if len(observed) - previous != expected:
                 h["note"] = f"{kind}: saw {len(observed) - start} of {total} distinct IDs through page {page}"
                 return False

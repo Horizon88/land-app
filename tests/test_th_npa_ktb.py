@@ -167,6 +167,56 @@ class KtbParser(unittest.TestCase):
                 {"price": 1002000.0, "year": "2026"}]
         self.assertEqual(npa.parse_ktb_item(dict(items()[0], shrPriceVos=same))["published_cut_pct"], 10.1)
 
+    def test_repeated_current_year_price_keeps_the_cut(self):
+        """The same 2026 price listed twice is one price: the 2025 -> 2026 cut of 33.2% stands."""
+        vos = [{"price": 1500000.0, "year": "2025"}, {"price": 1002000.0, "year": "2026"},
+               {"price": 1002000.0, "year": "2026"}]
+        for order in (vos, vos[::-1]):
+            r = npa.parse_ktb_item(dict(items()[0], shrPriceVos=order))
+            self.assertEqual(r["published_cut_pct"], 33.2, order)
+            self.assertEqual(r["price_history"], [[2025, 1500000], [2026, 1002000]])
+            self.assertEqual(npa.build_row("ktb", r, "2026-12-26")["published_cut_pct"], 33.2)
+
+    def test_stored_cut_from_conflicting_prices_is_not_scored(self):
+        """A row written before the conflict guard keeps its 33.2% cut on file: rescoring must not count it."""
+        row = npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-12-26")
+        row.update(price_history_thb=[[2025, 1500000], [2025, 900000], [2026, 1002000]], published_cut_pct=33.2)
+        score, why = sig.score_row(row, {}, date(2026, 12, 26))
+        self.assertFalse([w for w in why if w[0].startswith("price cut")], why)
+        self.assertEqual(score, 40)
+        rows = [row]
+        sig.apply(rows, today=date(2026, 12, 26))
+        self.assertNotIn("published_cut_pct", rows[0])
+        self.assertNotIn("price-cut", rows[0].get("th_distress_tags") or [])
+        self.assertFalse(npa.current_cut(row["price_history_thb"], "2026-12-26"))
+        # conflicting current-year prices likewise; a consistent history still scores the cut
+        row.update(price_history_thb=[[2025, 1500000], [2026, 1002000], [2026, 1100000]], published_cut_pct=33.2)
+        self.assertEqual(sig.score_row(row, {}, date(2026, 12, 26))[0], 40)
+        row.update(price_history_thb=[[2025, 1500000], [2026, 1002000]], published_cut_pct=33.2)
+        self.assertEqual(sig.score_row(row, {}, date(2026, 12, 26))[0], 65)
+
+    def test_contact_details_in_property_name_are_dropped(self):
+        """Synthetic contact name / phone / LINE ID / e-mail typed into propertyName never reach a row."""
+        cases = {
+            "บ้านสวนทดสอบ ติดต่อ คุณทดสอบ ตัวอย่าง 081-234-5678 LINE ID: @fakeline99": "บ้านสวนทดสอบ",
+            "Garden Plot Contact TESTPERSON 0812345678 line: fakeline99": "Garden Plot",
+            "แปลงสวยทดสอบ 02-123-4567 test.person@example.com @fakeline99": "แปลงสวยทดสอบ",
+            "บ้านคุณภาพดี โทร +66 81 234 5678": "บ้านคุณภาพดี",
+            "Coastline Villa": "Coastline Villa",
+        }
+        needles = ("คุณทดสอบ", "ตัวอย่าง", "TESTPERSON", "fakeline99", "081-234-5678", "0812345678",
+                   "02-123-4567", "234 5678", "example.com")
+        for raw, kept in cases.items():
+            self.assertEqual(npa.public_name(raw), kept, raw)
+            rec = npa.parse_ktb_item(dict(items()[0], propertyName=raw))
+            row = npa.build_row("ktb", rec, "2026-12-26")
+            rows = [row]
+            sig.apply(rows, today=date(2026, 12, 26))
+            blob = json.dumps([rec, rows[0]], ensure_ascii=False)
+            self.assertIn(kept, rec["name"])
+            for needle in needles:
+                self.assertNotIn(needle, blob, raw)
+
     def test_provinces_focus_first(self):
         order = [name for _, name in npa.parse_ktb_provinces(fixture("ktb_provinces.json"))]
         self.assertEqual(order[:4], ["Phuket", "Surat Thani", "Krabi", "Trat"])
@@ -363,6 +413,46 @@ class KtbScrapeAndMerge(unittest.TestCase):
             self.assertEqual(health["ktb"]["status"], "ok", payload)
             npa.merge(listings, scraped, health, "2026-12-26")
             self.assertNotIn(held[1]["u"], [r["u"] for r in listings], payload)
+
+    def test_owner_flagged_rows_are_never_removed(self):
+        """A complete inventory that no longer lists a user_added / owner_pick row leaves that row alone."""
+        land, other_land = items()[0], items()[1]
+        base = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (land, other_land)]
+        for flags in ({"user_added": True}, {"owner_pick": True}, {"user_added": True, "owner_pick": True}):
+            listings = [copy.deepcopy(base[0]), dict(base[1], **flags)]
+            scraped, health = self.run_ktb(FakeHttp({"81": [land]}, overall_total=1), listings)
+            self.assertEqual(health["ktb"]["status"], "ok", flags)
+            npa.merge(listings, scraped, health, "2026-12-26")
+            self.assertIn(base[1]["u"], [r["u"] for r in listings], flags)
+            self.assertEqual(health["ktb"]["removed"], 0)
+        # control: the unflagged row is removed
+        listings = copy.deepcopy(base)
+        scraped, health = self.run_ktb(FakeHttp({"81": [land]}, overall_total=1), listings)
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertNotIn(base[1]["u"], [r["u"] for r in listings])
+
+    def test_province_returning_more_items_than_its_total_never_removes_held_rows(self):
+        """Province 83 lists B (total 1); province 81 reports 0 yet returns [B]. The duplicate must not hide that
+        81's page disagrees with its total, so held A (never returned) stays."""
+        a, b = items()[0], items()[1]
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (a, b)]
+        listings = copy.deepcopy(held)
+        fake = FakeHttp({"83": [b], "81": [b]}, overall_total=1, totals={"81": 0}, overall_items=[b])
+        scraped, health = self.run_ktb(fake, listings)
+        h = health["ktb"]
+        self.assertEqual(h["status"], "partial")
+        self.assertFalse(h["inventory_complete"])
+        self.assertIn("returned 1 item(s) for a total of 0", h["note"])
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertIn(held[0]["u"], [r["u"] for r in listings])
+        self.assertEqual(health["ktb"].get("removed", 0), 0)
+        # fewer raw items than the total is refused the same way
+        listings = copy.deepcopy(held)
+        fake = FakeHttp({"81": [a]}, overall_total=2, totals={"81": 2}, overall_items=[a])
+        scraped, health = self.run_ktb(fake, listings)
+        self.assertEqual(health["ktb"]["status"], "partial")
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertIn(held[1]["u"], [r["u"] for r in listings])
 
     BAD_POINTS = ((0, 0), (0.0, 0.0), ("0", "0"), (51.5, -0.1), (99.2, 7.7), ("abc", "x"), (True, True))
 
