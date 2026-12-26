@@ -30,8 +30,7 @@ class SnowReconViewTest(unittest.TestCase):
         self.assertEqual(view["rows"], len(expected))
         path = self.docs / view["path"]
         self.assertEqual(path.read_bytes(), data)
-        self.assertEqual(view["sources"], [e["path"] for e in manifest["shards"]
-                         if json.loads((self.docs / e["path"]).read_bytes())[0] in expected])
+        self.assertEqual(view["sources"], list(dict.fromkeys(r["cf"] for r in expected)))
         return path
 
     def test_split_and_partial_save(self):
@@ -55,3 +54,31 @@ class SnowReconViewTest(unittest.TestCase):
             self.store.save([self.jp])
         self.check_view([])
         self.assertEqual(self.store.load(), [self.other])
+
+    def test_churn_and_rebuild(self):
+        self.store.save([self.jp, self.other, self.jp])
+        path = self.check_view([self.jp, self.jp])
+        original = self.store.manifest()["views"]
+        self.store.save([self.jp, dict(self.other, updated=True), self.jp])
+        self.assertEqual(original, self.store.manifest()["views"])
+        self.assertEqual(path, self.check_view([self.jp, self.jp]))
+
+        changed = dict(self.jp, label="updated")
+        self.store.save([changed])
+        new = self.check_view([changed])
+        path.write_bytes(shards.encode_part([shards.row_line(self.jp)] * 2))
+        new.unlink()
+        manifest = self.store.manifest()
+        manifest["views"] = original
+        self.store.manifest_path.write_text(json.dumps(manifest))
+        self.store.rebuild_view()
+        self.assertFalse(path.exists())
+        self.check_view([changed])
+        with patch.object(shards, "_atomic_write") as write:
+            self.store.rebuild_view()
+            write.assert_not_called()
+
+    def test_canonical_view_bytes(self):
+        raw = json.dumps([self.jp], indent=2).encode()
+        _, data = shards.snowrecon_view([({"cf": "Japan"}, raw)])
+        self.assertEqual(data, shards.encode_part([shards.row_line(self.jp)]))

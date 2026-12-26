@@ -136,6 +136,7 @@ jobs:
             for attempt in 1 2; do
               git pull --rebase origin "$REF"
               python3 scripts/snowrecon_merge.py
+              python3 scripts/shards.py rebuild-view
               python3 scripts/snowrecon_guard.py verify
               python3 scripts/snowrecon_guard.py consistent
               git add docs/ data/ ':!docs/.listings-*/**' ':!docs/*.tmp' ':!data/*.tmp'
