@@ -153,15 +153,19 @@
     map = L.map($('#trMap'), {maxZoom:21, keyboard:false});
     const base = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     const tiles = '/MapServer/tile/{z}/{y}/{x}';
+    // Esri can return a grey placeholder with HTTP 200 at z19 in Thailand.
     const imagery = () => L.tileLayer(base + 'World_Imagery' + tiles, {
-      attribution:'Esri World Imagery', maxNativeZoom:19, maxZoom:21
+      attribution:'Esri World Imagery', maxNativeZoom:18, maxZoom:21
     });
     const satellite = imagery().addTo(map);
     const hybridImage = imagery();
     const labels = L.tileLayer(base + 'Reference/World_Boundaries_and_Places' + tiles, {
-      attribution:'Esri Reference', maxNativeZoom:16, maxZoom:21, zIndex:2
+      attribution:'Esri Reference', maxNativeZoom:18, maxZoom:21, zIndex:3
     });
-    const hybrid = L.layerGroup([hybridImage, labels]);
+    const transportation = L.tileLayer(base + 'Reference/World_Transportation' + tiles, {
+      attribution:'Esri Transportation', maxNativeZoom:18, maxZoom:21, zIndex:2
+    });
+    const hybrid = L.layerGroup([hybridImage, transportation, labels]);
     const roads = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxNativeZoom:19, maxZoom:21
     });
@@ -170,7 +174,8 @@
     let fallbackUsed = false;
     for (const [layer, active, fallback] of [
       [satellite, satellite, roads], [roads, roads, satellite],
-      [hybridImage, hybrid, roads], [labels, hybrid, satellite]
+      [hybridImage, hybrid, roads], [labels, hybrid, satellite],
+      [transportation, hybrid, satellite]
     ]) {
       let errors = 0;
       layer.on('tileload', () => errors = 0);
