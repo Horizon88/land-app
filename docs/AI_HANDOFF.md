@@ -546,10 +546,30 @@ returns. [General private forest](https://www.pref.hokkaido.lg.jp/sr/srk/252373.
 cannot establish 道有林 absence. The older percentages from PR #31 in
 `data/snowrecon_decks.json` never determine the current gate.
 
-Retry FICS before rebuilding. Replace the screen with polygon evidence
-where coverage is restored and stop on a conflict with Table 1.
-Retry 1991200 (Tokyo XI), 1991300, 1991600,
-1991800, 1991900 and 1992100 (Tokyo XII) using the linked ZIP names.
+**Run 33 — 道有林 recovery.** Source © Hokkaido, Hokkaido Open Data,
+[道有林課 R3 district boundaries and code table](https://www.pref.hokkaido.lg.jp/sr/dyr/DOP.html).
+Run `python3 scripts/snowrecon_doyu_watch.py` locally or see
+`data/snowrecon_doyu_watch.json`. HTTP 0 means no response. An unreadable
+DOP page conservatively keeps the maintenance flag on. Daily refresh opens
+one recovery issue after DNS, a ZIP 200 and a confirmed end to maintenance.
+During an Actions outage, run the watcher manually and publish both the
+data file and its identical docs mirror. The Hokkaido tab shows the last
+check date and recovery status from the mirror.
+
+With the pinned N03 and A13 caches in A13_DIR, run
+`python3 scripts/snowrecon_forest.py --doyu-polygons [--cache DIR]`.
+The optional directory holds only the raw district ZIPs. Keep them outside
+the repo. Check the printed layer schemas and SHA-256s. The committed
+GeoJSON uses all 13 R3 districts, dissolved by district, clipped to 2 km
+from Japan plots and screen centres, simplified at 2 m in UTM 54N.
+A null geometry means no intersection with the clip. Only the district
+code, vintage, source URL and archive hash accompany each geometry.
+The collection records the datum method and clip input hashes. Move stale
+copies aside before rebuilding. Reuse the copy offline for forest and
+Run 21 gates. Refresh downstream products in dependency order, run merge,
+replay the screen and run `python3 scripts/snowrecon_guard.py consistent`.
+Stop on any conflict with Table 1.
+
 Tokyo XI–XIII use EPSG 30171–30173. Transform to 6668 with TKY2JGD
 when available, otherwise Helmert. Before publishing restored coverage,
 verify three identifiable boundaries against GSI seamless photos at z17.
