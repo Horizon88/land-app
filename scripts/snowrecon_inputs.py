@@ -12,6 +12,7 @@ CONTEXT = "data/snowrecon_context.json"
 DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
 FOREST = "data/snowrecon_forest.json"
 TERRAIN = "data/snowrecon_terrain.json"
+MESH = "data/snowrecon_mesh.json"
 PUBLIC = "data/snowrecon_publicland.json"
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
@@ -26,7 +27,7 @@ PRODUCTS = {
     PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
     "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
     "data/snowrecon_snowline.json": ((WINNERS, "data/snowrecon_decks.json",
-                                      "docs/snowrecon_v2.json", TERRAIN, CONTEXT), "snowline.py"),
+                                      "docs/snowrecon_v2.json", TERRAIN, CONTEXT, MESH), "snowline.py"),
     "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
     "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
     "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),

@@ -312,7 +312,9 @@ def snowline_rows(evidence):
     """Compact planner rows keyed by plot, including western plots outside the shards."""
     return {pid: dict(region=p["region"], region_floor_m=p["floor_m"], floor_se_m=p["se_m"],
                       floor_verdict=p["verdict"], base_basis=p["base_basis"],
-                      **({"route_m": p["route_m"]} if "route_m" in p else {})) for pid, p in evidence["plots"].items()}
+                      **{k: p[k] for k in ("route_m", "basis", "mesh_cm_star", "mesh_se_cm",
+                                           "mesh_src", "plot_mesh_cm", "station_id") if k in p})
+            for pid, p in evidence["plots"].items()}
 
 
 def publish_snowline():

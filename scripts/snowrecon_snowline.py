@@ -1,14 +1,17 @@
 """Rebuild public SnowRecon snow-line evidence. Raw downloads stay outside git."""
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date
+import hashlib
 import json
+from functools import lru_cache
 from math import asin, cos, fsum, isfinite, radians, sin, sqrt
 import os
 from pathlib import Path
 import re
 from statistics import mean, median
 import subprocess
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.environ.get("SNOWLINE_CACHE", Path.home() / ".cache/snowrecon/snowline"))
@@ -17,6 +20,63 @@ END = 2026  # last complete July-June season
 SEASONS = 10
 RADIUS = 60
 JMA = "https://www.data.jma.go.jp/stats/etrn/"
+MESH_REGIONS = {"Shiribeshi", "Kamikawa", "North44", "Tohoku"}
+MESH_SRC = "G02-12"
+MESH_URL = "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/"
+
+
+def mesh_code(lat, lon):
+    """JIS X 0410 third-order cell, 30 by 45 arcseconds, SW inclusive."""
+    # AMeDAS minutes converted to degrees can land a few ulps below a boundary.
+    y, x = int(lat * 120 + 1e-9), int((lon - 100) * 80 + 1e-9)
+    return f"{y//80:02}{x//80:02}{y//10%8}{x//10%8}{y%10}{x%10}"
+
+
+@lru_cache(None)
+def mesh():
+    return json.loads((ROOT / "data/snowrecon_mesh.json").read_bytes())
+
+
+def load_mesh(codes, hashes):
+    """Extract annual maximum normals from pinned MLIT tiles, never the monthly fields."""
+    import pyogrio
+    CACHE.mkdir(parents=True, exist_ok=True)
+    depths = {}
+    for tile in sorted({c[:4] for c in codes}):
+        name = f"G02-12_{tile}-jgd_GML.zip"
+        path = CACHE / name
+        raw = path.read_bytes() if path.exists() else subprocess.check_output(
+            ["curl", "-fsSL", "--retry", "2", "--max-time", "90", MESH_URL + name])
+        if hashlib.sha256(raw).hexdigest() != hashes[tile]:
+            raise ValueError(f"changed mesh tile {tile}")
+        if not path.exists():
+            path.write_bytes(raw)
+        with zipfile.ZipFile(path) as archive:
+            shp, = [n for n in archive.namelist() if n.endswith(".shp")]
+        ids, values = pyogrio.raw.read(f"/vsizip/{path.resolve()}/{shp}",
+                                       columns=["G02_001", "G02_058"], read_geometry=False)[3]
+        depths.update({c: int(v) for c, v in zip(ids, values) if c in codes and 0 <= v < 1000})
+    return depths
+
+
+def montana_clusters(points):
+    """Connected components of the 60 km graph, named by least plot ID."""
+    remaining = set(points)
+    groups = {}
+    while remaining:
+        seed = min(remaining)
+        remaining.remove(seed)
+        queue = [seed]
+        for pid in queue:
+            groups[pid] = "Montana " + seed
+            neighbors = {q for q in remaining if distance(points[pid], points[q]) <= RADIUS}
+            remaining -= neighbors
+            queue.extend(sorted(neighbors))
+    return groups
+
+
+def regional_us(name):
+    return name == "Wallowas" or (name or "").startswith("Montana ")
 
 
 def fetch(name, url):
@@ -74,6 +134,14 @@ def plots():
             km, name = min((distance(p["point"], q["point"]), q["region"]) for q in seeds)
             if km <= RADIUS:
                 p["region"] = name
+    for pid, name in montana_clusters({k: r["point"] for k, r in result.items()
+                                       if r["region"] == "Montana"}).items():
+        result[pid]["region"] = name
+    for pid, row in result.items():
+        if row["region"] in MESH_REGIONS:
+            pt = terrain.get(pid, {}).get("base_pt")
+            row["local_ids"] = mesh()["within_15km"].get(pid, [])
+            row["mesh_code"] = mesh_code(*pt[::-1]) if pt else None
     return result
 
 
@@ -127,14 +195,22 @@ def japan(rows):
                 yield regions, (key, st, prec, page)
 
 
-def noaa(rows):
+def noaa(rows, sites):
     lines = fetch("stations", "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt")
     for line in lines.splitlines():
         if line.startswith("USS"):
             key, lat, lon, elev, *_ = line.split()
-            regions = nearby((float(lat), float(lon)), rows)
-            if regions:
-                yield regions, (key, float(elev))
+            point = float(lat), float(lon)
+            regions = nearby(point, rows)
+            legacy = {n for n in regions if not regional_us(n)}
+            if legacy:
+                yield legacy, (key, float(elev), None)
+            if sites and regions - legacy:
+                # USS positions are rounded to hundredths of a degree. Reject ambiguous matches.
+                matches = [st["stationTriplet"] for st in sites if st["stateCode"] == line[38:40]
+                           and distance(point, (st["latitude"], st["longitude"])) <= 1.5]
+                if len(matches) == 1:
+                    yield regions - legacy, (key, float(elev), matches[0])
 
 
 def ghcn(item):
@@ -170,13 +246,13 @@ def metric(item):
                 max_cm=median(max(winters[y]) for y in years))
 
 
-def fit(stations):
+def fit(stations, predictor="elev_m"):
     n = len(stations)
     result = dict(stations=stations, n=n, slope=None, intercept=None, r2=None,
                   floor_m=None, se_m=None, observed_m=None)
     if n < 2:
         return result
-    x = [s["elev_m"] for s in stations]
+    x = [s[predictor] for s in stations]
     y = [s["snow_days"] for s in stations]
     a, b = mean(x), mean(y)
     xx = fsum((v-a)**2 for v in x)
@@ -202,16 +278,72 @@ def calibrate(regions):
     for f in regions.values():
         if not qualifies(f):
             continue
-        slope, intercept = f["slope"], f["intercept"]
-        floor = ANCHOR if f is anchor else (target-intercept)/slope
-        stations = f["stations"]
-        x = mean(s["elev_m"] for s in stations)
-        xx = fsum((s["elev_m"]-x)**2 for s in stations)
-        rss = fsum((s["snow_days"]-intercept-slope*s["elev_m"])**2 for s in stations)
-        # Standard error of fitted mean response at the crossing, converted to metres.
-        se = sqrt(rss/(f["n"]-2)*(1/f["n"]+(floor-x)**2/xx))/slope
-        f.update(floor_m=floor, se_m=se)
+        f["floor_m"], f["se_m"] = crossing(f, target, "elev_m", f is anchor)
     return target
+
+
+def crossing(f, target, predictor, anchor=False):
+    if target is None or not qualifies(f):
+        return None, None
+    slope, intercept = f["slope"], f["intercept"]
+    floor = ANCHOR if anchor else (target-intercept)/slope
+    stations = f["stations"]
+    x = mean(s[predictor] for s in stations)
+    xx = fsum((s[predictor]-x)**2 for s in stations)
+    rss = fsum((s["snow_days"]-intercept-slope*s[predictor])**2 for s in stations)
+    # Standard error of the fitted mean at the crossing in predictor units.
+    return floor, sqrt(rss/(f["n"]-2)*(1/f["n"]+(floor-x)**2/xx))/slope
+
+
+def fit_mesh(stations, target):
+    f = fit([s for s in stations if s.get("mesh_max_cm") is not None], "mesh_max_cm")
+    star, se = crossing(f, target, "mesh_max_cm")
+    f.update(basis="mesh" if star is not None else "station", mesh_src=MESH_SRC,
+             mesh_cm_star=star, mesh_se_cm=se)
+    if star is None:
+        f["local_stations"] = stations
+    return f
+
+
+def region_fits(groups):
+    regions = {name: fit(stations) for name, stations in groups.items() if name not in MESH_REGIONS}
+    target = calibrate(regions)
+    for name, stations in groups.items():
+        if name in MESH_REGIONS:
+            regions[name] = fit_mesh(stations, target)
+        elif regional_us(name):
+            regions[name]["basis"] = "station"
+    return {name: regions[name] for name in groups}, target
+
+
+@lru_cache(None)
+def mesh_sites():
+    stations = json.loads(fetch("amedas", "https://www.jma.go.jp/bosai/amedas/const/amedastable.json"))
+    return {k: stations[k] for k in mesh()["stations"]}
+
+
+def verify_base(pid, pt, code):
+    if not pt:
+        return
+    if mesh_code(*pt[::-1]) != code or code not in mesh()["cm"]:
+        raise ValueError(f"Update mesh sample for {pid}")
+    if local_ids(pt, mesh_sites()) != mesh()["within_15km"].get(pid, []):
+        raise ValueError(f"Update nearby stations for {pid}")
+
+
+def local_ids(base_pt, sites):
+    """Snapshot only candidate IDs so the fallback can be replayed offline."""
+    if not base_pt:
+        return []
+    return sorted(key for key, site in sites.items()
+                  if distance(base_pt[::-1], [site[k][0]+site[k][1]/60 for k in ("lat", "lon")]) <= 15)
+
+
+def local_station(row, stations, target):
+    if row["base"] is None or target is None:
+        return None
+    return next((st["id"] for st in stations if st["id"] in row.get("local_ids", ())
+                 and st["snow_days"] >= target and st["elev_m"] <= row["base"]), None)
 
 
 def verdict(base, floor, se):
@@ -225,8 +357,24 @@ def verdict(base, floor, se):
 def plot_result(row, regions):
     f = regions.get(row["region"], {})
     floor, se = f.get("floor_m"), f.get("se_m")
-    return dict(region=row["region"], floor_m=floor, se_m=se,
-                verdict=verdict(row["base"], floor, se), base_basis=row.get("base_basis"))
+    result = dict(region=row["region"], floor_m=floor, se_m=se,
+                  verdict=verdict(row["base"], floor, se), base_basis=row.get("base_basis"))
+
+    if "basis" in f:
+        result["basis"] = f["basis"]
+    if "mesh_src" in f:
+        code = row.get("mesh_code")
+        value = mesh()["cm"].get(code)
+        result.update(mesh_code=code, plot_mesh_cm=value, mesh_src=f["mesh_src"],
+                      mesh_cm_star=f["mesh_cm_star"], mesh_se_cm=f["mesh_se_cm"],
+                      verdict=verdict(value, f["mesh_cm_star"], f["mesh_se_cm"]))
+        if f["basis"] == "station":
+            anchor = regions["McCall"]
+            target = anchor["intercept"] + ANCHOR*anchor["slope"] if qualifies(anchor) else None
+            station = local_station(row, f["local_stations"], target)
+            if station:
+                result.update(station_id=station, verdict="pass")
+    return result
 
 
 def route_sample(pid, point):
@@ -261,13 +409,20 @@ def plot_results(rows, regions, sample):
     return results
 
 
-def awdb(rows):
-    root = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/"
-    meta = json.loads(fetch("awdb-stations", root+"stations?stationTriplets=*:*:SNTL"))
-    for st in meta:
-        regions = nearby((st["latitude"], st["longitude"]), rows)
+AWDB = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/"
+
+
+def snotel_sites():
+    meta = json.loads(fetch("awdb-stations", AWDB+"stations?stationTriplets=*:*:SNTL"))
+    return [st for st in meta if st.get("networkCode") == "SNTL"
+            and st["stationTriplet"].endswith(":SNTL")]
+
+
+def awdb(rows, sites):
+    for st in sites:
+        regions = {n for n in nearby((st["latitude"], st["longitude"]), rows) if regional_us(n)}
         if regions:
-            yield regions, (st["stationTriplet"], st["elevation"] * .3048, root)
+            yield regions, (st["stationTriplet"], st["elevation"] * .3048, AWDB)
 
 
 def snwd(item):
@@ -294,31 +449,52 @@ def snwd(item):
     return key, elev, daily
 
 
-def build(rows, source):
+def build(rows, source="ghcn"):
+    if source not in ("ghcn", "awdb"):
+        raise ValueError(source)
     groups = {p["region"]: {} for p in rows.values() if p["region"]}
-    inventory, load = (noaa, ghcn) if source == "ghcn" else (awdb, snwd)
+    sites = snotel_sites()
+    # Always reproduce the Run 13 anchor from GHCN. AWDB daily is optional for new US fits.
+    readers = [(list(noaa(rows, sites if source == "ghcn" else [])), lambda item: metric(ghcn(item[:2]))),
+               (list(japan(rows)), jma_station)]
+    if source == "awdb":
+        readers.append((list(awdb(rows, sites)), lambda item: metric(snwd(item))))
     with ThreadPoolExecutor(4) as pool:
-        for items, reader in [(list(inventory(rows)), lambda item: metric(load(item))),
-                              (list(japan(rows)), jma_station)]:
-            for (names, _), station in zip(items, pool.map(reader, (x[1] for x in items))):
-                if station:
-                    for name in names:
-                        groups[name][station["id"]] = station
-    regions = {name: fit(list(group.values())) for name, group in groups.items()}
-    target = calibrate(regions)
+        for items, reader in readers:
+            for (names, item), station in zip(items, pool.map(reader, (x[1] for x in items))):
+                if not station:
+                    continue
+                for name in names:
+                    key = station["id"]
+                    record = station
+                    if regional_us(name) and source == "ghcn":
+                        record = dict(station, id=item[2], ghcn_id=key)
+                    if name in MESH_REGIONS:
+                        site = item[1]
+                        code = mesh_code(*(site[k][0]+site[k][1]/60 for k in ("lat", "lon")))
+                        if code != mesh()["stations"][key]:
+                            raise ValueError(f"Station moved: {key}")
+                        record = dict(station, mesh_code=code, mesh_max_cm=mesh()["cm"].get(code))
+                    groups[name][record["id"]] = record
+    regions, target = region_fits({name: list(group.values()) for name, group in groups.items()})
     return dict(regions=regions, calibration=dict(D_star=target, anchor="score.cfg floor_m ID 1700",
                                                  snotel=source),
                 plots=plot_results(rows, regions, route_sample))
 
 
 if __name__ == "__main__":
-    source = os.environ.get("SNOWLINE_SOURCE", "awdb" if "SNOWRECON_SCAN" in os.environ else "ghcn")
-    if source not in ("ghcn", "awdb"):
-        raise ValueError(source)
+    if os.environ.get("SNOWRECON_VERIFY_MESH"):
+        terrain = json.loads((ROOT / "data/snowrecon_terrain.json").read_bytes())
+        for pid, row in plots().items():
+            if row["region"] in MESH_REGIONS:
+                verify_base(pid, terrain.get(pid, {}).get("base_pt"), row["mesh_code"])
+        if load_mesh(mesh()["cm"], mesh()["sha256"]) != mesh()["cm"]:
+            raise ValueError("mesh sample mismatch")
     if __package__:
         from .snowrecon_inputs import stamped
     else:
         from snowrecon_inputs import stamped
+    source = os.environ.get("SNOWLINE_SOURCE", "ghcn")
     result = stamped("data/snowrecon_snowline.json", build(plots(), source))
     (ROOT / "data/snowrecon_snowline.json").write_text(
         json.dumps(result, indent=1, allow_nan=False) + "\n")

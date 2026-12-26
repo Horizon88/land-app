@@ -330,7 +330,7 @@ git add docs/ && git commit -m "Refresh Thai inventory" && git push origin main
 
 ### 6b. SnowRecon winners (ski-terrain plots)
 
-**Run 13 regional snow lines.** Base floor is a display and checklist
+**Runs 13, 23 and 25 regional snow lines.** Base floor is a display and checklist
 criterion. The McCall-last sort still uses the original Idaho V2 rule.
 The merger publishes a compact sidecar for all cards, including the legacy
 winners without mapped polygons and western rows loaded outside the listing
@@ -349,20 +349,51 @@ shards. No scoring inputs change.
   Average counts of days at or above 50 cm over each station's latest ten
   complete July–June seasons. Years are ending years. Skip incomplete
   seasons without filling gaps. The optional [AWDB](https://wcc.sc.egov.usda.gov/awdbRestApi/)
-  path reads the scan's cache/snotel first and converts inches to cm.
+  daily path reads the scan's cache/snotel first and converts inches to cm.
+  Run 23 verifies every Montana and Wallowas USS series against NRCS AWDB
+  `networkCode=SNTL` and a `:SNTL` triplet. Require a unique same-state
+  site within 1.5 km because the NOAA coordinates are rounded. No COOP.
+  Montana groups are connected components of plots linked at ≤60 km,
+  labeled by least plot ID. The 60 km station radius applies within each
+  group. MT-O07 and MT-O08 qualify. MT-O09 and MT-O10 fall below r² 0.4,
+  and Wallowas has five stations. All three retain null station floors.
+  McCall, Baker / Elkhorns, Ruby and Iwate retain the Run 25 records.
 * Match [JMA AMeDAS](https://www.jma.go.jp/bosai/amedas/const/amedastable.json)
   snow stations by name and coordinates to [JMA normals](https://www.data.jma.go.jp/stats/etrn/).
   Use the annual count under 最深積雪 ≧50cm and its published period, which
   may be shorter than 1991–2020. Omit missing day counts. These normals and
   recent US observations describe different periods.
-* Fit days against elevation by ordinary least squares. Require six stations,
+* Fit days against elevation (or mesh depth below) by ordinary least squares. Require six stations,
   positive slope and r² ≥ 0.4. McCall predicts D* = 113.239 days at
   score.cfg["floor_m"]["ID"] = 1,700 m. Solve (D* − intercept) / slope.
   Treat D* as fixed. Divide the fitted mean's standard error at that crossing
-  by the slope to get metres. This band excludes anchor uncertainty and
+  by the slope to get metres or centimetres. This band excludes anchor uncertainty and
   variation among individual plots. Iwate's crossing exceeds the highest
   station, so it is an extrapolation. If McCall fails, show only the lowest
   station with median seasonal maximum ≥100 cm (JMA normal maximum in Japan).
+* Run 23 uses [MLIT G02-12 平年値メッシュ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-G02.html),
+  JMA 1981–2010 normals, field G02_058 (annual 最深積雪, cm). The free
+  fallback predates the usual station period by ten years. Sample the
+  JIS X 0410 third-order cell at each AMeDAS site and at the lowest
+  in-outline DEM point, never the pin. Regress station days on mesh cm.
+  Compare the plot cell with the unrounded crossing ± one SE. The mesh
+  says nothing about elevation in metres, so leave floor_m and se_m null.
+  Shiribeshi needs 155.81 ± 3.60 cm, Kamikawa 142.01 ± 5.20,
+  North44 147.41 ± 4.32 and Tohoku 229.40 ± 5.22. No base cell means
+  unknown. If a grid fit fails or has no samples, only a station within
+  15 km at or below base with ≥D* observed days can establish a pass.
+  No qualifying local station leaves the result unknown.
+* The stamped input `data/snowrecon_mesh.json` holds sampled depths,
+  station and screen cells, nearby station IDs and per-tile SHA-256.
+  Fetch `G02-12_{tile}-jgd_GML.zip` under
+  [G02-12](https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/) using
+  the first four digits of the cell. Never commit archives. On a refresh,
+  compute codes with `mesh_code(lat, lon)` from AMeDAS degrees/minutes
+  and Run 25 base_pt or the screen's terrain.minimum. Update `within_15km`
+  with `local_ids` on those bases and the station inventory. Pin archive
+  hashes and use `load_mesh` to extract the union of sampled cells.
+  Set `SNOWRECON_VERIFY_MESH=1` for both builders to replay raw extraction,
+  validate checksums and verify the base samples and nearby IDs.
 * Run 25 chooses the v2 route low (`v2_low`, including direct western rows),
   then the card's `base_m` (`row_base`), then terrain `base_m` (`dem_min`).
   Terrain base and top are the minimum and maximum pixel-centre samples
@@ -380,12 +411,12 @@ shards. No scoring inputs change.
 * Compare the selected elevation with the unrounded floor ± one SE. At or above the
   upper bound passes, below the lower bound fails. Marginal and missing
   results are unknown for filtering. No plot base is inferred from relief.
-  The current snapshot has no passes, so Required returns an empty deck.
+  Run 23 has 34 passes, 178 failures, 10 marginal and 133 unknowns.
 
 Rebuild with Python 3.9+ and curl. Raw downloads stay in
-`~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. Set
-`SNOWRECON_SCAN` to the western scan directory for the AWDB path or
-`SNOWLINE_SOURCE=ghcn` to reproduce this source selection.
+`~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. The default uses NOAA daily depths and the AWDB station inventory
+(cache key `awdb-stations`). Set `SNOWLINE_SOURCE=awdb` and
+`SNOWRECON_SCAN` for AWDB daily data in Montana and Wallowas only.
 
 ```bash
 # For unchanged outlines, preserve overlay shards and refresh metrics only.
@@ -430,9 +461,12 @@ Require verified base clearance, a passing regional floor, no sustained
 road within 1 km. Unknowns never pass. Promotion establishes neither
 ownership nor availability.
 
-Of 40 candidates, 25 matched outlines. None passed the snow-line gate.
-All three Hokkaido fits fell below the existing R² ≥0.4 threshold. Seven
-plots also lacked a nearby named deck. W7-13 passed the other five gates.
+Run 23 rechecked 40 candidates. Of 25 matched outlines, five passed
+the floor, 13 failed and seven lacked a named deck within 60 km. Each
+floor pass lacked verified forest clearance. W7-13 passed the other five
+gates but its lowest cell 65422428 has 107 cm, below Kamikawa's 136.81 cm
+lower bound. No promotions. Five existing plots pass all six gates
+(B3-06, MP-01, MP-08, N44-10 and RN-07).
 No geometry or overlay was added. The `#snowrecon-hokkaido-screen` tab
 explains the empty result. On existing Japan and Hokkaido tabs, ✓ counts
 all six verified gates. **All gates verified** applies the six required
