@@ -35,13 +35,13 @@ class ForeignNotesTest(unittest.TestCase):
         subprocess.run([sys.executable, str(self.script)], check=True, capture_output=True)
         return json.loads(self.notes.read_text())
 
-    def test_keeps_existing_and_updates_computed(self):
+    def test_keeps_existing_and_adds_missing_countries(self):
         self.notes.write_text(json.dumps({"Cyprus": "Cyprus: old", "Georgia": "Georgia: old",
                                           "Thailand": "Thailand: old note"}, indent=1))
         notes = self.run_clean()
         self.assertEqual(notes["Cyprus"], "Cyprus: old")
         self.assertEqual(notes["Georgia"], "Georgia: old")
-        self.assertEqual(notes["Thailand"], "Thailand: new note")
+        self.assertEqual(notes["Thailand"], "Thailand: old note")
         self.assertEqual(notes["Italy"], "Italy: note")
         self.assertEqual(list(notes)[:3], ["Cyprus", "Georgia", "Thailand"])   # existing order kept
         self.assertFalse(any("foreign_note" in r for r in json.loads(self.listings.read_text())))
@@ -50,6 +50,11 @@ class ForeignNotesTest(unittest.TestCase):
 
     def test_missing_file(self):
         self.assertEqual(self.run_clean(), {"Thailand": "Thailand: new note", "Italy": "Italy: note"})
+
+    def test_npa_cannot_seed_country_note(self):
+        bam = dict(ROWS[0], rb="src:bam", npa=True, foreign_note="BAM NPA property")
+        self.listings.write_text(json.dumps([bam, ROWS[1]]))
+        self.assertEqual(self.run_clean(), {"Italy": "Italy: note"})
 
     def test_cleanup_tolerates_malformed_rank_inputs(self):
         self.listings.write_text(json.dumps([dict(ROWS[0], rb=42, price_drops=[None]), *ROWS[1:]]))

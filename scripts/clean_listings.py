@@ -342,37 +342,38 @@ if quarantine:
     json.dump(list(prev.values()), open(qpath, 'w'), indent=1)
 
 # ── 6. payload slimming ──────────────────────────────────────────────
-# foreign_note: identical country boilerplate repeated per row (1.3 MB) and
-# never read by the app — keep one copy per country in a sidecar map.
+# Strip repeated notes from rows. NPA notes describe individual properties
+# and must never seed a country note, even on the first import.
 # img: legacy single-thumb duplicating imgs[0] — fold into imgs and drop.
 notes = {}
 for r in d:
     fn = r.pop('foreign_note', None)
-    if fn and r.get('cf') not in notes:
-        notes[r['cf']] = fn
+    if fn and r.get('cf') and not r.get('npa'):
+        notes.setdefault(r['cf'], fn)
     img = r.pop('img', None)
     if img and not r.get('imgs'):
         r['imgs'] = [img]
-def merge_foreign_notes(path, notes):
-    """Merge `notes` into the sidecar at `path`, keeping every other country.
 
-    Rows lose foreign_note once cleaned, so a run only sees notes on freshly
-    merged rows: writing just those would drop every other country."""
+def merge_foreign_notes(path, notes):
+    """Add missing countries only. Existing sidecar notes are canonical."""
     try:
-        with open(path) as f:
+        with open(path, encoding='utf-8') as f:
             merged = json.load(f)
         if not isinstance(merged, dict):
             merged = {}
-    except Exception:
+    except (FileNotFoundError, json.JSONDecodeError):
         merged = {}
-    merged.update(notes)
-    with open(path, 'w') as f:
-        json.dump(merged, f, indent=1)
-    return merged
+    additions = {cf: note for cf, note in notes.items() if cf not in merged}
+    if additions:
+        merged.update(additions)
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(merged, f, indent=1)
+    return len(additions)
 
 if notes:
-    merge_foreign_notes(PATH.replace('listings.json', 'foreign_notes.json'), notes)
-    fixed['foreign_note_moved_to_sidecar'] = len(notes)
+    added = merge_foreign_notes(PATH.replace('listings.json', 'foreign_notes.json'), notes)
+    if added:
+        fixed['foreign_note_moved_to_sidecar'] = added
 
 # ── 6b. value flag: bottom-quartile $/m² within region ───────────────
 # `distressed` (the 💎 "cheap for area" flag) was never being set on any
