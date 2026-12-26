@@ -288,7 +288,7 @@ function plannerFixture(query=''){
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowJumpToPlot(', '  function loadSnowTab(')+
     `const snowTab='orid', escHtml=String; let snowIdx=0;
-     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {snowPermitChip,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )([...v2.rows].reverse(),values,{hash:'#snowrecon-or-id?'+query});
 }
@@ -547,4 +547,23 @@ test('Japan land use gates the dedicated filter independently of verified gates'
   }
   const result=require('../data/snowrecon_landuse.json').plots['RB-002'];
   assert.match(required.snowChecklist({cf:'Japan',jp_landuse:result}),/m² water inside outline.*blocked ✗/);
+});
+
+test('Japan permit check and farmland filter treat boundary slivers consistently',()=>{
+  const api=plannerFixture('req=no_farmland');
+  for(const [level,pct,ha,expected] of [
+    ['heavy',6,1.2,false],['standard',5,1.2,null],['standard',1,0,null],
+    ['standard',0.006,1.2,null],['standard',0,1.2,null],['light',0.05,1,true],['light',0,0,true]
+  ]){
+    const row={cf:'Japan',permit_profile:{permit_profile:level,nouyouchi_pct:pct,farmland_ha:0,forestplan_ha:ha,rinchi_permit:ha>1}};
+    const v=api.snowFacts(row);
+    assert.equal(api.snowMatches(v),pct<=0.05);
+    assert.equal(api.snowChecks(v).results.find(([label])=>label.startsWith('Permits'))[1],expected);
+    const chip=api.snowPermitChip(row);
+    assert.equal(chip.includes('林地開発許可'),ha>1);
+    assert.equal(chip.includes('農振除外'),pct>0.05);
+    assert.equal(chip.includes('boundary sliver'),pct>0&&pct<=0.05);
+    assert.match(chip,/5% heavy threshold is for screening only.*Not legal advice/);
+  }
+  assert.equal(api.snowMatches({cf:'Japan'}),false);
 });

@@ -1256,3 +1256,28 @@ edit `docs/index.html` (plain JS, no build). Always run `scripts/clean_listings.
 before committing data, keep work on the one branch, and respect §9. When you finish a
 change, commit + push and hand back the commit-pinned githack URL so the owner can open
 the exact version.
+
+### Run 42 — Japan development permits
+
+The card and compare tray show a separate planning screen. It never changes forest gates, scores, sort order or the six verified requirements. This is not legal advice. Confirm current designations and the proposed development footprint with 北海道 or the relevant prefecture and municipality.
+
+* **Heavy** means more than 5% of the outline intersects 農用地区域. The 5% threshold is for screening only. It has no legal effect. Even a smaller overlap can require 農振除外 under [農振法 art. 13](https://laws.e-gov.go.jp/law/344AC0000000058) and farmland conversion under [農地法 arts. 4–5](https://laws.e-gov.go.jp/law/327AC0000000229). Check exemptions and notification rules locally.
+* **Standard** applies below or at 5% when either 農用地区域 exceeds 0.05% or 地域森林計画対象民有林 exceeds 1 ha. **Light** requires both at most 0.05% and at most 1 ha. The independent 林地開発許可 flag always uses forest-plan overlap >1 ha. [森林法 art. 10-2](https://laws.e-gov.go.jp/law/326AC1000000249) and the [Forestry Agency thresholds](https://www.rinya.maff.go.jp/j/tisan/tisan/con_4.html) concern actual development area. Solar and road rules differ. Overlap alone cannot establish permission or ownership.
+* The permit check returns true / unknown (permit) / false for light / standard / heavy. “No farmland-zone base” accepts up to 0.05% overlap to tolerate small boundary slivers in the reference map. Keep the raw percentage and label positive slivers on the card. The tolerance never suppresses a forest flag. MAFF field area can differ from the legal designation. Neither absence establishes buildability.
+
+Use [MLIT 国土数値情報](https://nlftp.mlit.go.jp/ksj/) archives for 01–07, 15 and 20. [A12-15 v3.2](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A12.html) layer 06 and [A13-15 v3.2](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A13.html) layer 09 are 2015 reference maps with variable survey dates and positional accuracy. [A09-18 v4.0](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A09.html) is the 2018 urban planning area proxy. Any positive overlap sets toshi. [A29-19 v2.1](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A29-v2_1.html) gives all intersecting 2019 use classes (A29_005). Null means no mapped class. [MAFF 筆ポリゴン](https://open.fude.maff.go.jp/) 2026 ArcGIS Online field boundaries are generalized. Use geometry only. The screen unions overlaps within each layer in a local equal-area projection, using published unions before source outlines. JGD2000 and JGD2011 geographic coordinates are treated as coincident at screening precision. RB-001 uses the existing 30 m run buffer only. Never infer a lot from a point.
+
+Cache the ZIP names listed in `data/snowrecon_permits.json` under `A13_DIR` (default `/tmp/a13`). Download from `https://nlftp.mlit.go.jp/ksj/gml/data/{code}/{version}/{filename}` with e.g. code A12 and version A12-15. Keep all caches outside Git. Set `SNOWRECON_SCREEN_LOTS` to the screen replay directory of resolved geometry-only faces. After outlines, screen and resort-belt generation, run:
+
+```sh
+python3 scripts/snowrecon_permits.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+python3 scripts/check_snowrecon_fresh.py
+python3 scripts/snowrecon_guard.py consistent
+```
+
+The first build queries MAFF by outline bounds and caches geometry under `maff2026/v2`. This cache excludes earlier responses that lacked checks for nested ArcGIS transfer limits. Compare `_sources` SHA-256 values on refresh. MAFF hashes the concatenation of bounds keys and binary geometry-file digests in sorted plot order. The 25 resolved screen candidates are included even though none is promoted. The other 15 have no resolved outline. Without the screen cache, the offline checker uses the pool area with a 2% allowance for face matching and projection differences. There is no north-scan inventory in this revision.
+
+Spot checks use GSI seamless photography, MLIT A12 in amber and MAFF field geometry in cyan within the query bounds. [RB-002](img/snowrecon-permits/RB-002.jpg) has overlap along its southern edge, [FN-14](img/snowrecon-permits/FN-14.jpg) includes valley fields, and [N44-03](img/snowrecon-permits/N44-03.jpg) appears wooded with no mapped field overlap. Confirm boundaries locally.

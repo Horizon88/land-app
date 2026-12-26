@@ -266,6 +266,20 @@ def check_bundle():
         from snowrecon_scan import corridor, REGIONS, search_area, boundaries
         from snowrecon_resorts import anchors
         belt = json.loads((Path(ROOT) / "data/snowrecon_resort_belt.json").read_bytes())
+        from snowrecon_permits import outlines, projector, screen_lots
+        from snowrecon_permit_rules import check_permits
+        from shapely.ops import transform as project
+        permits = check_permits(json.loads((Path(ROOT) / "data/snowrecon_permits.json").read_bytes()))
+        lots = outlines()
+        pool = json.loads((Path(ROOT) / "data/snowrecon_screen_pool.json").read_bytes())
+        areas = {p["id"]: p["area_ha"] * 1.02 for p in pool["plots"]}
+        if os.environ.get("SNOWRECON_SCREEN_LOTS"):
+            lots.update(screen_lots())
+        areas.update({pid: project(projector(g), g).area / 10000 for pid, g in lots.items()})
+        for pid, row in permits.items():
+            if pid not in areas or max(row["forestplan_ha"], row["farmland_ha"]) > areas[pid] + 1e-8:
+                return fail("permit outline mismatch " + pid)
+        print("ok", len(permits), "Japan permit profiles")
         markers = belt["plots"]
         if check_scan_outlines(markers, scan):
             return 1

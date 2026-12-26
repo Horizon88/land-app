@@ -8,9 +8,11 @@ import re
 
 if __package__:
     from .snowrecon_inputs import payload
+    from .snowrecon_permit_rules import check_permits
     from .snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 else:
     from snowrecon_inputs import payload
+    from snowrecon_permit_rules import check_permits
     from snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
@@ -93,9 +95,13 @@ def check_card_roads():
     with store.locked():
         cards = store.read_parts(store.manifest(), want={"Japan", "USA"})
     landuse = check_landuse()
+    permits = check_permits(json.loads((DOCS.parent / "data/snowrecon_permits.json").read_bytes()))
     for card in cards:
         if card.get("snowrecon_id") and card.get("cf") == "Japan":
             require(card.get("jp_landuse") == landuse[card["snowrecon_id"]], "Japan land use")
+            require(card.get("permit_profile") == permits[card["snowrecon_id"]], "Japan permits")
+        elif "permit_profile" in card:
+            raise ValueError("Unexpected permits outside Japan cards")
         elif "jp_landuse" in card:
             raise ValueError("Unexpected land use outside Japan cards")
         if not card.get("snowrecon_id") or "road_basis" not in card:

@@ -345,8 +345,10 @@ class PublicationTests(unittest.TestCase):
         for name in ("snowrecon_terrain", "snowrecon_routes", "snowrecon_tbar"):
             (root / "docs" / name).symlink_to(ASSETS / name)
             shutil.copy(ASSETS / (name + ".json"), root / "docs")
+        env = self.scans(root, point=True, omit_parcels=True)
+        env.pop("PYTHONPATH", None)  # Never borrow modules from the parent checkout.
         result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],
-                                env=self.scans(root, point=True, omit_parcels=True),
+                                env=env,
                                 capture_output=True, text=True)
         self.assert_unchanged(root)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

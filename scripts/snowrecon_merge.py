@@ -484,6 +484,15 @@ def load_landuse():
     return cached_payload(LANDUSE, root)["plots"]
 
 
+def load_permits():
+    if __package__:
+        from .snowrecon_permit_rules import check_permits
+    else:
+        from snowrecon_permit_rules import check_permits
+    path = Path(ROOT) / "data/snowrecon_permits.json"
+    return check_permits(json.loads(path.read_bytes())) if path.exists() else None
+
+
 def load_inputs(previous):
     published = [r for r in previous if r.get("deck") in
                  ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu")]
@@ -493,7 +502,7 @@ def load_inputs(previous):
     return dict(snapshot=json.loads(Path(SNAPSHOT).read_bytes()), context=optional(CONTEXT_PATH, {}),
                 forest=forest, resorts=resorts, images=images, screen=load_screen(),
                 belt=load_belt(previous),
-                landuse=load_landuse(),
+                landuse=load_landuse(), permits=load_permits(),
                 routes=optional(docs / "snowrecon_routes.json", {}),
                 decks=load_decks({r["snowrecon_id"] for r in published}),
                 published=published, previous=previous)
@@ -550,6 +559,8 @@ def build_rows(inputs):
         pid = row["snowrecon_id"]
         if row.get("cf") == "Japan" and inputs.get("landuse"):
             row["jp_landuse"] = inputs["landuse"][pid]
+        if row["cf"] == "Japan" and inputs.get("permits") is not None:
+            row["permit_profile"] = inputs["permits"][pid]
         if pid in previous:
             row = merge_card(previous[pid], row, source_keys[pid])
         result.append(row)
