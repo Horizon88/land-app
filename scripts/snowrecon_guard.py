@@ -7,9 +7,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import shards, check_snowrecon_privacy
+    from . import shards, check_snowrecon_privacy, snowrecon_merge
 else:
-    import shards, check_snowrecon_privacy
+    import shards, check_snowrecon_privacy, snowrecon_merge
 
 ROOT = Path(__file__).resolve().parents[1]
 LISTINGS = ROOT / "docs/listings.json"
@@ -69,6 +69,30 @@ def verify():
     print(f"Verified {len(current)} SnowRecon rows")
 
 
+def consistent():
+    """Verify listings and the two planner datasets stored outside the shards."""
+    count = snowrecon_merge.consistent(LISTINGS)
+    errors = []
+    snow = ROOT / "data/snowrecon_snowline.json"
+    if snow.exists() or (ROOT / "docs/snowrecon_snowline.json").exists():
+        expected = snowrecon_merge.snowline_rows(json.loads(snow.read_bytes()))
+        actual = json.loads((ROOT / "docs/snowrecon_snowline.json").read_bytes())["rows"]
+        errors.extend(snowrecon_merge.differences(actual, expected))
+    public = ROOT / "data/snowrecon_publicland.json"
+    if public.exists() or (ROOT / "docs/snowrecon_v2.json").exists():
+        expected = {}
+        for pid, evidence in json.loads(public.read_bytes())["plots"].items():
+            fields = dict(evidence or {})
+            expected[pid] = dict(track=fields.pop("track", None), public_land=fields or None)
+        rows = json.loads((ROOT / "docs/snowrecon_v2.json").read_bytes())["rows"]
+        actual = {r["snowrecon_id"]: {k: r[k] for k in ("track", "public_land") if k in r}
+                  for r in rows}
+        errors.extend(snowrecon_merge.differences(actual, expected))
+    if errors:
+        raise SystemExit("Stale SnowRecon planner evidence:\n" + "\n".join(errors))
+    print(f"Consistent: {count} SnowRecon rows and planner evidence")
+
+
 def restore():
     saved = json.loads(snapshot().read_bytes())
     inventory(row for _, row in saved)
@@ -83,7 +107,7 @@ def restore():
 
 
 if __name__ == "__main__":
-    actions = {"save": save, "verify": verify, "restore": restore}
+    actions = {"save": save, "verify": verify, "restore": restore, "consistent": consistent}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=actions)
     actions[parser.parse_args().action]()
