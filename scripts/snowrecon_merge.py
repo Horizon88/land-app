@@ -436,15 +436,17 @@ def screen_cards(inputs):
 
 def belt_cards(data):
     for pid, p in data.get("plots", {}).items():
-        if p["base_clear"] is not True or p["marker"] is not True or not 0 <= p["resort_km"] <= 25:
+        if p["base_clear"] is not True or (not p["marker"] and p["parcel_clear"] is not True) or not 0 <= p["resort_km"] <= 25:
             raise ValueError("invalid resort-belt marker")
         lon, lat = p["run"][0]
         url = maps_url(lat, lon, pid)
         road = p["road"]
-        # Clearance is for a diagnostic corridor only. No verified parcel gate.
+        parcel = {"resolution": p["resolution"]} if not p["marker"] else (
+            {"parcel_clear": False} if p["parcel_clear"] is False else {})
         yield dict(snowrecon_id=pid, cf="Japan", rg="Hokkaido", rb=SRC, deck="resort-belt",
                    name=pid, a=p["town"] + " · " + pid, tp="land", code=plot_code(url, "Japan"),
-                   u=url, lat=lat, lon=lon, desc="Terrain pod, not a parcel. Parcel outline pending.",
+                   u=url, lat=lat, lon=lon, desc="Terrain pod, not a parcel. Parcel outline pending." if p["marker"] else "Cadastral outline from terrain scan.",
+                   **parcel,
                    osm_road_m=road["distance_m"], osm_road_class=road["road_class"], road_basis=road["basis"],
                    resort=p["resort"], resort_km=p["resort_km"], view_targets=p["view_targets"],
                    view_clear_m=p["view_clear_m"],
