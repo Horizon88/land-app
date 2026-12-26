@@ -949,7 +949,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const bytes=await response.arrayBuffer();
       const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       if(Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==sha256)
-        throw new Error('Listing digest mismatch: '+path);
+        throw Object.assign(new Error('Listing digest mismatch: '+path), {code:'DIGEST_MISMATCH'});
       return JSON.parse(new TextDecoder().decode(bytes));
     }
     return response.json();
@@ -1114,7 +1114,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const rows=await withSnapshot(async ()=>{
         const view=MANIFEST.views?.snowrecon;
         if(!view) return null;
-        const cards=await readJSON(view.path,view.sha256);
+        let cards;
+        try { cards=await readJSON(view.path,view.sha256); }
+        catch(e){
+          if(e.code==='DIGEST_MISMATCH') return null; // Discard the view and load the countries.
+          throw e;
+        }
         if(!Array.isArray(cards) || cards.length!==view.rows ||
            cards.some(r=>!r?.rb?.startsWith('src:snowrecon')))
           throw new Error('Invalid SnowRecon view');

@@ -42,7 +42,7 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   is excluded from inventory totals and the legacy copy. Run
   `python3 scripts/snowrecon_guard.py consistent` to verify the rows and hash.
   Direct Plot Swipe links load only this listing view, falling back to Japan
-  and USA for older manifests. Leaving Swipe replaces it with country rows.
+  and USA for older manifests or a view digest mismatch. Leaving Swipe replaces it with country rows.
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.

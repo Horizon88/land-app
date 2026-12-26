@@ -612,3 +612,25 @@ for(const withView of [true,false]){
     assert.deepEqual(calls.filter(p=>p!=='view.json'),['Japan.json','USA.json','Canada.json']);
   });
 }
+
+test('direct #snowrecon discards a view with the wrong digest and loads both countries', async ()=>{
+  const files={
+    'Japan.json':[{cf:'Japan',u:'jp'}],
+    'USA.json':[{cf:'USA',u:'us'}],
+    'Canada.json':[{cf:'Canada',u:'ca'}]
+  };
+  const manifest=manifestFor(files);
+  manifest.views={snowrecon:{path:'view.json',rows:1,sha256:'0'.repeat(64)}};
+  files['shards/manifest.json']=manifest;
+  files['view.json']=[{cf:'Japan',u:'untrusted',rb:'src:snowrecon'}];
+  const calls=[];
+  const readJSON=new Function('fetch',
+    section('  async function readJSON(', '  // ---- per-country shards')+'return readJSON;'
+  )(async path=>{
+    calls.push(path);
+    return Response.json(files[path]);
+  });
+  const api=await directLink(readJSON,{hash:'#snowrecon'});
+  assert.deepEqual(calls,['shards/manifest.json','view.json','Japan.json','USA.json']);
+  assert.deepEqual(api.DATA.map(r=>r.u),['jp','us']);
+});

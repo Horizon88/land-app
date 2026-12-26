@@ -83,6 +83,10 @@ def encode_part(lines):
     return ("[\n" + ",\n".join(lines) + "\n]\n" if lines else "[]\n").encode()
 
 
+def is_snowrecon(row):
+    return str(row.get("rb", "")).startswith("src:snowrecon")
+
+
 def snowrecon_view(parts):
     """Copy matching lines verbatim in manifest order, including retained parts."""
     lines, sources = [], []
@@ -93,7 +97,7 @@ def snowrecon_view(parts):
         for raw in data.splitlines():
             if b'src:snowrecon' in raw:
                 line = raw.removesuffix(b',').decode()
-                if str(json.loads(line).get("rb", "")).startswith("src:snowrecon"):
+                if is_snowrecon(json.loads(line)):
                     lines.append(line)
         if len(lines) > start:
             sources.append(entry["path"])
