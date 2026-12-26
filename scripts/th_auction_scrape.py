@@ -35,7 +35,9 @@ Probed on 2026-12-26 and NOT implemented (do not re-probe without a reason; neve
 Rows get npa: true, distress_type "bank_npa", npa_bank "Krungsri", amphoe / tambon, view_kw (sea /
 beach / island / hill / view words in the name or the nearby landmarks), nearby ([[landmark, km]]).
 
-Merge (by URL https://www.krungsriproperty.com/detail?code=<code>), per province:
+Merge (by URL https://www.krungsriproperty.com/detail?code=<code>, and only rows this scraper owns:
+tagged src:krungsri-npa and neither user_added nor owner_pick; a card whose URL is on another row is
+not merged), per province:
   * a province whose pages were blocked or failed, or which kept < 50% of the rows held for it,
     is not merged at all (held rows stay);
   * a province whose distinct codes add up to its total and whose rows all have a point is
@@ -176,12 +178,13 @@ ADMIN_PREFIX = re.compile(r"^(?:กิ่งอำเภอ|อำเภอ|อ\
 # "ถนนเลียบหาดต.1" or "ในเขตเทศบาล" in the street part is not read as one; full forms win over "ต." / "อ."
 TAMBON_RX = (re.compile(r"(?:^|[\s,])(?:ตำบล|แขวง)\s*([^\s,]+)"), re.compile(r"(?:^|[\s,])ต\.\s*([^\s,]+)"))
 AMPHOE_RX = (re.compile(r"(?:^|[\s,])(?:กิ่งอำเภอ|อำเภอ|เขต)\s*([^\s,]+)"), re.compile(r"(?:^|[\s,])อ\.\s*([^\s,]+)"))
-# the detail page's own map: `var mapUrl = \`https://www.google.com/maps?q=${lat},${lon}\`` (in _openMap()).
-# Other Maps links on the page (branches, offices) are not this listing's; a number must end at its
-# delimiter, so "100.xxx" is no longitude
+# the detail page's own map: `var mapUrl = \`https://www.google.com/maps?q=${lat},${lon}\`` inside its
+# _openMap() function. Other Maps links and functions on the page (branches, offices, office_mapUrl)
+# are not this listing's; a number must end at its delimiter, so "100.xxx" is no longitude
 _NUM = r"(-?\d{1,3}(?:\.\d+)?)"
 _MAP_NUM = rf"(?:\$\{{\s*{_NUM}\s*\}}|{_NUM}(?=[,`'\"&]))"
-MAP_RX = re.compile(rf"mapUrl\s*=\s*[`'\"]https?://(?:www\.)?google\.com/maps\?q={_MAP_NUM},\s*{_MAP_NUM}(?=[`'\"&])")
+OPEN_MAP_RX = re.compile(r"function\s+_openMap\s*\(\s*\)\s*\{(.*?)(?=\bfunction\b|</script>)", re.S)
+MAP_RX = re.compile(rf"(?<![\w$.])mapUrl\s*=\s*[`'\"]https?://(?:www\.)?google\.com/maps\?q={_MAP_NUM},\s*{_MAP_NUM}(?=[`'\"&])")
 
 def valid_point(lat, lon, prov=None):
     """A real point: two finite, non-zero numbers inside Thailand and, with prov, inside that province's
@@ -210,8 +213,8 @@ _TAIL = rf"(?:[689](?:{_S}\d){{8}}|[2-7](?:{_S}\d){{7}})"
 # "+66 (2) 555-0100"
 _PTAIL = (rf"(?:\(\s*[689]\d\s*\)(?:{_S}\d){{7}}|\(\s*[2-7]\d\s*\)(?:{_S}\d){{6}}|\(\s*[689]\s*\)(?:{_S}\d){{8}}"
           rf"|\(\s*[2-7]\s*\)(?:{_S}\d){{7}})")
-_CC = rf"(?:\+{_S}66|\(\s*\+\s*66\s*\))"
-PHONE = (rf"(?<!\d)(?:{_CC}{_S}(?:\(\s*0\s*\){_S})?(?:{_TAIL}|{_PTAIL})|(?<![\w+])66{_S}{_TAIL}|0{_TAIL}"
+_CC = rf"(?:\+{_S}66|\(\s*\+?\s*66\s*\)|(?<![\w+])66)"
+PHONE = (rf"(?<!\d)(?:{_CC}{_S}(?:\(\s*0\s*\){_S})?(?:{_TAIL}|{_PTAIL})|0{_TAIL}"
          rf"|\(\s*0[689]\d\s*\)(?:{_S}\d){{7}}|\(\s*0[689]\s*\)(?:{_S}\d){{8}}|\(\s*0[2-7]\s*\)(?:{_S}\d){{7}}"
          rf"|\(\s*0[2-7]\d\s*\)(?:{_S}\d){{6}})"
          rf"(?:\s*(?:ต่อ|ext\.?|x)\s*\d{{1,5}})?(?!\d)")
@@ -234,7 +237,8 @@ _DEED_KW = (r"(?:เลข\s*(?:ที่\s*)?)?(?:โฉนด(?:ที่ด�
 _DEED_LABEL = r"(?:\s*(?:เลขที่|เลข|ที่|no\.?|number|nr\.?|#|[:：=]))*"
 _DEED_NUM = r"(?:\s*\d(?:[\d/,.:：\-–\s]*\d)?(?:\s*[IVX]+\b)?)?"
 # words that introduce a contact / owner / officer: the (untitled) name after them goes too
-_NAME_KW = (r"(?:สนใจ)?(?:ผู้)?ติดต่อ(?:สอบถาม|เจ้าหน้าที่)?|สอบถาม(?:เพิ่มเติม)?|เจ้าหน้าที่(?:ขาย|ดูแล)?|"
+_NAME_KW = (r"(?:สนใจ)?(?:ผู้)?ติดต่อ(?:สอบถาม|เจ้าหน้าที่)?|สอบถาม(?:เพิ่มเติม)?|"
+            r"เจ้าหน้าที่(?:ธนาคาร|ฝ่ายขาย|ขาย|ดูแล|สินเชื่อ|การตลาด|สาขา)?|พนักงาน(?:ธนาคาร|ฝ่ายขาย|ขาย)?|"
             r"ผู้ดูแล(?:ทรัพย์)?|ผู้ประสานงาน|ผู้รับผิดชอบ|ผู้ขาย|ผู้แทน|ตัวแทน|นายหน้า|เจ้าของ(?:ที่ดิน|ทรัพย์(?:สิน)?|กรรมสิทธิ์|ห้อง(?:ชุด)?|บ้าน|โครงการ)?|"
             r"ผู้(?:ถือ|มี)?กรรมสิทธิ์|ผู้ถือ(?:สิทธิ์|โฉนด)?|ผู้จัดการ|กรรมการ(?:ผู้จัดการ|บริษัท)?|"
             r"\bdirector|\btitle\s*holder|\bmanager|"
@@ -250,12 +254,22 @@ PII_RX = [(re.compile(rx, re.I), repl) for rx, repl in (
      r"|น\.ส\.(?!\s*[34])|ดร\.|ว่าที่\s*ร\.?\s*ต\.?)\s*"
      rf"[^\s,;:()]+(?:\s+(?!{_PLACE})[^\s,;:()\d]+)?", " "),                                             # Thai titled name
     (r"\b(?:Mr|Mrs|Ms|Miss|Khun|Dr)\.?\s+[A-Za-z]+(?:\s+[A-Za-z]+)?", " "),                 # English titled name
-    (r"\bline\s*(?:id)?\s*:?\s*@?[\w.-]+|ไลน์\s*:?\s*@?[\w.-]*", " "),                      # LINE id
+    # LINE id: "LINE ID: x", "ID Line: x", "ไลน์ไอดี x", "ไอดีไลน์ : x", "แอดไลน์ @x" (ids are Latin / digits)
+    (r"(?:\bid\s*line|\bline\s*(?:id)?|(?:แอด|เพิ่มเพื่อน\s*)?(?:ไอดี\s*)?ไลน์(?:\s*ไอดี|\s*id)?)"
+     r"\s*[:：]?\s*(?:@?[A-Za-z0-9_.~-]+)?", " "),
+    # a labelled value ("<keyword>...: name") is a name whatever its first word looks like
+    (rf"(?:{_NAME_KW})[^\s:：\d]*\s*[:：]\s*(?:{_WORD}(?:\s+(?!{_NAME_KW}){_NAME_WORD})?)?", " "),
     (rf"(?:{_NAME_KW})\s*[:：\-]?\s*(?:(?!{_PLACE}|{_NAME_KW}){_WORD}(?:\s+(?!{_NAME_KW}){_NAME_WORD})?)?",
      " "),                                                                                  # untitled name
     (rf"{_PHONE_LABEL}|\bline\b", " "),                                                    # bare labels
 )]
 THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
+# Unicode dashes / minus / full-width forms read as "-" and odd spaces as " " before matching, so
+# "081–234–5678" or "081－234－5678" is a phone too
+TEXT_NORM = str.maketrans({**{c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d"},
+                           **{c: " " for c in "\u00a0\u2007\u202f\u200b\u3000"},
+                           **{chr(0xff10 + i): str(i) for i in range(10)},
+                           "\uff08": "(", "\uff09": ")", "\uff0b": "+", "\uff1a": ":"})
 # structured fields: identifiers, codes and URLs that are checked on their own, not as free text
 NOT_TEXT = {"u", "img", "imgs", "lp", "rb", "cur", "first_seen", "npa_code", "source_platform", "cf", "tp",
             "distress_type", "npa_bank", "t", "foreign_note", "distress_breakdown"}
@@ -265,7 +279,7 @@ def scrub_text(s):
     """Free text with any personal / deed detail removed (whitespace and stray separators tidied)."""
     if not isinstance(s, str) or not s:
         return s
-    s = s.translate(THAI_DIGITS)          # ๐๘๑... is a phone number too
+    s = s.translate(THAI_DIGITS).translate(TEXT_NORM)      # ๐๘๑... is a phone number too
     for rx, repl in PII_RX:
         s = rx.sub(repl, s)
     s = re.sub(r"\s+", " ", s)
@@ -319,11 +333,13 @@ def admin_name(s):
     return s[:40]
 
 def type_of(kind):
+    """(tp, sub) of a card type, or (None, None) when it names an excluded type anywhere
+    ("ที่ดินพร้อมโรงงาน" is a factory, not land) or two different wanted ones ("บ้านเดี่ยวพร้อมที่ดิน")."""
     k = (kind or "").strip()
-    for key, v in TYPE_TP:
-        if key in k:
-            return v
-    return (None, None)
+    if excluded_type(k):
+        return (None, None)
+    found = {v for key, v in TYPE_TP if key in k}
+    return found.pop() if len(found) == 1 else (None, None)
 
 def view_keywords(*texts):
     s = " ".join(t for t in texts if t)
@@ -332,22 +348,23 @@ def view_keywords(*texts):
 def parse_list(text):
     """Krungsri search page -> {"total": int|None, "blocked": bool, "rows": [...]}."""
     if npa.is_blocked(text):
-        return {"total": None, "blocked": True, "rows": [], "bad_ids": []}
-    m = re.search(r'_totalResult"[^>]*>([^<]*)<', text)
+        return {"total": None, "blocked": True, "rows": [], "bad_ids": [], "seen_codes": []}
+    m = re.search(r'_totalResult"[^>]*>(.*?)</span>', text, re.S)
     total = None
-    if m:
-        # an exact whole number only: "1,xxx", "1+" or "1.5" is no total (never read as 1)
+    if m and "<" not in m.group(1):
+        # the whole element is an exact whole number: "1,xxx", "1+", "1.5", "1<sup>+</sup>" or
+        # "1<!-- -->,234" (markup inside the element) is no total (never read as 1)
         s = htmlmod.unescape(m.group(1)).replace("\xa0", " ").strip()
         if TOTAL_RX.fullmatch(s):
             total = int(s.replace(",", ""))
     if total == 0:         # 0 results: the cards shown are the "recommended" block
-        return {"total": total, "blocked": False, "rows": [], "bad_ids": []}
+        return {"total": total, "blocked": False, "rows": [], "bad_ids": [], "seen_codes": []}
     # without a readable total the cards are still read: they are sightings (cross-province
     # protection), never a complete inventory
     rec = text.find('id="divRecommendProperties"')
     if rec >= 0:
         text = text[:rec]
-    rows, seen, bad = [], set(), []
+    rows, seen, bad, codes = [], set(), [], []
     starts = [(m.start(), m.group(1)) for m in re.finditer(r"<a id=\S+?_card_([A-Z0-9]+) onclick=\"_open\('\1'\);\"", text)]
     for n, (at, code) in enumerate(starts):
         end = starts[n + 1][0] if n + 1 < len(starts) else len(text)
@@ -355,6 +372,10 @@ def parse_list(text):
         # every card's visible code is checked before duplicates are skipped: a second card whose
         # (truncated) anchor collides with a code already seen is another listing, not a repeat
         shown = re.search(r'result-card-code-value"[^>]*>\s*([^<]*?)\s*<', block)
+        # both identifiers are sightings: a card whose anchor is cut ("PK00") still shows PK001
+        codes.append(code)
+        if shown and re.fullmatch(r"[A-Z0-9]+", npa.clean_text(shown.group(1))):
+            codes.append(npa.clean_text(shown.group(1)))
         if not shown or npa.clean_text(shown.group(1)) != code:
             bad.append(code)      # anchor / onclick id disagrees with the visible code: not this listing
             continue
@@ -391,7 +412,7 @@ def parse_list(text):
         if price_ok and special and normal and normal > special:
             row["normal_thb"], row["special_thb"] = normal, special
         rows.append(row)
-    return {"total": total, "blocked": False, "rows": rows, "bad_ids": bad}
+    return {"total": total, "blocked": False, "rows": rows, "bad_ids": bad, "seen_codes": codes}
 
 def _label_value(text, label):
     m = re.search(r">\s*" + label + r"\s*</div>\s*<div[^>]*>(.*?)</div>", text, re.S)
@@ -414,7 +435,8 @@ def parse_detail(text):
         d["code"] = own.pop()
     # the page's own map point only, and only when the page names one point (the caller checks it is
     # inside the listing's province)
-    points = {(float(a or b), float(c or e)) for a, b, c, e in MAP_RX.findall(text)}
+    own_map = OPEN_MAP_RX.findall(text)
+    points = {(float(a or b), float(c or e)) for a, b, c, e in MAP_RX.findall(own_map[0])} if len(own_map) == 1 else set()
     if len(points) == 1:
         lat, lon = points.pop()
         if valid_point(lat, lon):
@@ -533,8 +555,20 @@ def build_row(rec, today=None):
 
 # ---------------------------------------------------------------- merge
 
+def is_ks_url(row):
+    return bool(KS_URL.fullmatch(row.get("u") or ""))
+
 def source_of(row):
-    return "krungsri" if KS_URL.fullmatch(row.get("u") or "") else None
+    """"krungsri" for a row this scraper owns: a Krungsri detail URL, tagged src:krungsri-npa, and never
+    a user_added / owner_pick row. Only owned rows are updated, sanitized or removed; a URL match alone
+    claims nothing."""
+    if not is_ks_url(row) or row.get("owner_pick") or row.get("user_added"):
+        return None
+    return "krungsri" if SRC_TAG in str(row.get("rb") or "").split("+") else None
+
+# kept across a property-type change (a land row re-listed as a condo is otherwise a new row: its
+# point, sizes, appraisal, landmarks and every field derived from them are the old property's)
+TYPE_CHANGE_KEEP = ("u", "first_seen", "lp", "cur", "price_drops", "total_drop_pct", "days_on_market")
 
 def merge(listings, scraped, health, today=None):
     """Merge {"krungsri": [rows]} into the listings list in place, province by province.
@@ -552,6 +586,9 @@ def merge(listings, scraped, health, today=None):
         held_idx = [i for i, r in enumerate(listings) if source_of(r) == src]
         h["held"] = len(held_idx)
         by_url = {listings[i].get("u"): i for i in held_idx}
+        # Krungsri URLs on rows this scraper does not own (user_added, owner_pick, another source):
+        # a fresh card never updates them nor adds a second row of the same URL
+        not_owned = {r.get("u") for r in listings if is_ks_url(r) and source_of(r) != src}
         added = updated = 0
         gone = set()
         protected = set(h.get("contested", []))
@@ -574,6 +611,10 @@ def merge(listings, scraped, health, today=None):
                 ph["province_conflict"] = len(conflicts)
                 protected |= {r["u"] for r in conflicts}
                 placed = [r for r in placed if r not in conflicts]
+            claimed = [r for r in placed if r["u"] in not_owned]
+            if claimed:
+                ph["not_owned"] = len(claimed)
+                placed = [r for r in placed if r["u"] not in not_owned]
             if len(placed) != len(mine):
                 ph["status"] = status = "partial"
             seen = set(ph.get("preserve", []))
@@ -584,6 +625,9 @@ def merge(listings, scraped, health, today=None):
                     listings.append(row); by_url[row["u"]] = len(listings) - 1; added += 1
                 else:
                     previous = listings[i].copy()
+                    if listings[i].get("tp") != row.get("tp"):
+                        for k in [k for k in listings[i] if k not in TYPE_CHANGE_KEEP]:
+                            del listings[i][k]
                     if not valid_point(listings[i].get("lat"), listings[i].get("lon"), prov):
                         # a held (0, 0), swapped or empty point is not kept over a real one
                         listings[i].pop("lat", None); listings[i].pop("lon", None)
@@ -659,7 +703,7 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
             res = parse_list(http.fetch(KS_LIST.format(code, page)))
             h["pages"] += 1
             sightings.update(r["url"] for r in res["rows"])
-            sightings.update(KS_DETAIL.format(c) for c in res.get("bad_ids", []))
+            sightings.update(KS_DETAIL.format(c) for c in res.get("bad_ids", []) + res.get("seen_codes", []))
             if res["blocked"]:
                 raise npa.Blocked(f"wall on {prov} page {page}")
             if page == 1:
