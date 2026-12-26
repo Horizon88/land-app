@@ -192,9 +192,10 @@ class PublicationTests(unittest.TestCase):
         docs = root / "docs"
         (docs / "shards").mkdir(parents=True)
         (root / "scripts").mkdir()
-        for name in ["snowrecon_polygons.py", "check_snowrecon_polygons.py", "snowrecon_shard.py", "snowrecon_inputs.py", "snowrecon_japan.py",
-                     "snowrecon_screen.py", "snowrecon_snowline.py", "shards.py"]:
-            shutil.copy(ROOT / "scripts" / name, root / "scripts")
+        scripts = ROOT / "scripts"
+        for script in [scripts / "check_snowrecon_polygons.py", scripts / "shards.py",
+                       *scripts.glob("snowrecon_*.py")]:
+            shutil.copy(script, root / "scripts")
         (root / "data").symlink_to(ROOT / "data")
         for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:
             (docs / name).symlink_to(DOCS / name)
@@ -344,8 +345,10 @@ class PublicationTests(unittest.TestCase):
         for name in ("snowrecon_terrain", "snowrecon_routes", "snowrecon_tbar"):
             (root / "docs" / name).symlink_to(ASSETS / name)
             shutil.copy(ASSETS / (name + ".json"), root / "docs")
+        env = self.scans(root, point=True, omit_parcels=True)
+        env.pop("PYTHONPATH", None)  # Never borrow modules from the parent checkout.
         result = subprocess.run([sys.executable, root / "scripts/check_snowrecon_polygons.py"],
-                                env=self.scans(root, point=True, omit_parcels=True),
+                                env=env,
                                 capture_output=True, text=True)
         self.assert_unchanged(root)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

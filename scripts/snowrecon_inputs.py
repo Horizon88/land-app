@@ -12,12 +12,18 @@ CONTEXT = "data/snowrecon_context.json"
 DOYU_POLYGONS = "data/snowrecon_doyu_polygons.geojson"
 DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
 FOREST = "data/snowrecon_forest.json"
+PERMITS = "data/snowrecon_permits.json"
 TERRAIN = "data/snowrecon_terrain.json"
 MESH = "data/snowrecon_mesh.json"
+LANDUSE = "data/snowrecon_landuse.json"
+# Pin the complete external source manifest (version and SHA-256 for every file).
+LANDUSE_SOURCES = "821724e1fe4a8e3d0c064ad9a9754cddc24b1bd63a66d7e4ca70ab6d17a30527"
 PUBLIC = "data/snowrecon_publicland.json"
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
 PRODUCTS = {
+    LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
+               "data/snowrecon_resort_belt.json"), "landuse.py"),
     "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
     CONTEXT: ((WINNERS, OUTLINES), "context.py"),
     FOREST: ((WINNERS, OUTLINES, PLOTS, DOYU_TABLE), "forest.py"),
@@ -29,9 +35,12 @@ PRODUCTS = {
     "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
     "data/snowrecon_snowline.json": ((WINNERS, "data/snowrecon_decks.json",
                                       "docs/snowrecon_v2.json", TERRAIN, CONTEXT, MESH), "snowline.py"),
+    "data/snowrecon_resort_belt.json": ((DOYU_TABLE, MESH, "data/snowrecon_snowline.json"), "scan.py resort_belt"),
     "docs/snowrecon_snowline.json": (("data/snowrecon_snowline.json",), "merge.py"),
     "data/snowrecon_screen_pool.json": ((WINNERS, DOYU_TABLE), 'snapshot.py --screen --repo "$REPO" --ref "$REF"'),
     "data/snowrecon_screen.json": (("data/snowrecon_screen_pool.json", "data/snowrecon_snowline.json"), "screen.py"),
+    PERMITS: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_resort_belt.json",
+               "data/snowrecon_screen_pool.json", "data/snowrecon_screen.json"), "permits.py"),
     "data/snowrecon_tbar.json": ((PLOTS, CONTEXT, ROUTES,
                                   "docs/snowrecon_routes", "docs/snowrecon_v2.json",
                                   "data/snowrecon_decks.json"), "tbar.py"),
@@ -59,7 +68,17 @@ def cached_payload(product, root=ROOT):
 def stamp(paths, root=ROOT):
     def digest(path):
         if not path.is_dir():
-            return hashlib.sha256(path.read_bytes()).hexdigest()
+            raw = path.read_bytes()
+            # RB diagnostics live in the belt product and its own shards. Keep
+            # the original byte digest for every other deck and its dependencies.
+            if (path.name == Path(PLOTS).name and b'"resort-belt"' in raw
+                    and "data/snowrecon_resort_belt.json" not in paths):
+                import json
+                bundle = json.loads(raw)
+                bundle["features"] = [f for f in bundle["features"]
+                                      if f["properties"]["deck"] != "resort-belt"]
+                raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
+            return hashlib.sha256(raw).hexdigest()
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
         for file in sorted(path.glob("*.json")):
@@ -75,6 +94,11 @@ def stamped(product, data, root=ROOT):
 
 def payload(product, data, root=ROOT):
     """Keep metadata out of plot iteration, without opening a free-text field."""
+    if product == LANDUSE:
+        import json
+        manifest = json.dumps(data.get("sources"), sort_keys=True).encode()
+        if hashlib.sha256(manifest).hexdigest() != LANDUSE_SOURCES:
+            raise ValueError("unreviewed land-use source versions or hashes")
     if "_inputs" not in data:
         return data
     inputs = data["_inputs"]
@@ -83,3 +107,23 @@ def payload(product, data, root=ROOT):
                        for v in inputs.values())):
         raise ValueError(f"invalid _inputs for {product}")
     return {k: v for k, v in data.items() if k != "_inputs"}
+
+
+PARCEL_SOURCES = {
+    "amx2024": {
+        "url": "https://data.source.coop/smartmaps/amx-2024-04/MojMap_amx_2024.pmtiles",
+        "release": "2024-04-18",
+    },
+    "mojxml": {
+        "url": "https://www.geospatial.jp/ckan/dataset/houmusyouchizu-2026-1-72",
+        "release": "2026-04-15",
+    },
+}
+
+
+def parcel_source():
+    import os
+    name = os.environ.get("SNOWRECON_PARCEL_SOURCE", "amx2024")
+    if name not in PARCEL_SOURCES:
+        raise ValueError("unknown SNOWRECON_PARCEL_SOURCE")
+    return dict(name=name, **PARCEL_SOURCES[name])

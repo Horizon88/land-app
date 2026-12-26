@@ -137,7 +137,7 @@ class Checks(unittest.TestCase):
             self.assertIn(country, country_stats.EXTRA)
             cost = country_stats.TAX[country]
             self.assertEqual(c["tax"], dict(cost, total10=round(cost["purchase"] + cost["foreign"] + 10*cost["annual"], 1)))
-            expensive = ("Bermuda", "Singapore", "Dominican Republic")
+            expensive = ("Singapore", "Dominican Republic")
             self.assertEqual(tax_tiers.tier_for(country), 2 if country in expensive or country in tax_tiers.OWNER_TIER2 else 1)
         for country in ("Austria", "Canada", "Hungary", "Portugal", "Switzerland"):
             self.assertEqual(tax_tiers.tier_for(country), 2)

@@ -104,7 +104,7 @@ def refresh(tmp_path, monkeypatch):
     scripts = tmp_path / "scripts"
     scripts.mkdir()
     for module in ("shards", "snowrecon_merge", "snowrecon_guard", "snowrecon_shard",
-                   "snowrecon_inputs", "check_snowrecon_privacy"):
+                   "snowrecon_inputs", "snowrecon_permit_rules", "check_snowrecon_privacy"):
         shutil.copy(ROOT / f"scripts/{module}.py", scripts)
     data = tmp_path / "data"
     data.mkdir()

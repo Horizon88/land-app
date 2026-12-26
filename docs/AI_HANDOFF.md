@@ -155,6 +155,22 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   `has_lines` and `has_tbar` to measured rows) and the shards, without tile caches. The December 24 build measured all 298 outlines,
   including 65 with sustained runs. Marker-only cards say “terrain unverified”.
 
+- **SnowRecon Run 37 · Map layers.** The Layers sheet and live key use
+  `LAYERS` in `docs/snowrecon_map.js`. Add a stable key, label, group
+  (`base`, `terrain`, `access`, `lifts` or `context`), an `available(row)` check
+  against the plot and its terrain/route summaries, and a `legend` array of
+  `{swatch:STYLE.example, text}`. Use that same style for drawing. The
+  `bind(target,id,ctx)` factory returns a function taking an on/off boolean.
+  Load shards lazily with `overlay()`, discard late results after unmount or
+  switch-off, and call `ctx.failed()` on failure. Add the key to
+  `presets.planner` only if it belongs in Planner view.
+  The device-only `snowrecon_layers_v1` holds the base, preset, overlays and
+  last custom selection. Defaults are Satellite and Steepness. Clean keeps
+  boundaries. Unavailable layers stay selected for later cards. A link like
+  `#snowrecon-rankoshi?layers=lines,route,tbar` replaces the overlay list
+  until an explicit edit. It leaves notes, pins and Sync alone. Set
+  `SNOW_SCREENSHOTS` to an existing directory to capture mobile evidence
+  with `node scripts/check_snowrecon_browser.cjs`.
 - **SnowRecon Run 14 · T-bar alignment.** After rebuilding plots, terrain,
   context, routes and v2, run `python3 scripts/snowrecon_tbar.py` then
   `python3 scripts/snowrecon_merge.py`. The first uses the terrain DEM loader
@@ -451,6 +467,262 @@ rebuilding the Honshu deck. A qualifying Tohoku floor overrides the planner
 parameter. Otherwise the existing JP model value (100 m offline) precedes
 the 800 m fallback. Repeat snowline and merge if the candidate set changes.
 
+**Run 32 resort belt (26 December 2026).** Open `#snowrecon-resort-belt`.
+Run 28 had no scanner on the starting revision. The region configuration
+in `scripts/snowrecon_scan.py` clips N03-2026 municipalities to the union
+of 25 km buffers around Niseko United (OSM relation 14756845), Rusutsu
+(way 1081650975), Furano (way 598421263) and Kiroro (way 1081650641).
+Kiroro is conditional on a unique named winter-sports match in the Hokkaido
+extract. The legacy resort rebuild keeps its original anchors. Exclude the
+R3 code-table municipalities by region and name, 渡島, 檜山 and 岩内町.
+
+The scan uses GSI DEM5A with bilinear DEM10B fallback. Skip voids. Each
+edge-connected 15–35° pod must contain a connected 15–25° return spanning
+150 vertical metres. Follow steepest D8 descent until leaving the band,
+retaining the largest drop of at least 150 m per pod. Test its bottom
+cell against the Run 23 mesh threshold plus one standard error (Kamikawa
+in the Furano buffer, Shiribeshi elsewhere), then require an eligible
+non-track OSM road within 2 km. The planner's road gate remains 1 km.
+
+**Run 36 parcel resolution (26 December 2026).** Run 28 inherits this
+resolver. Read April 2024 AMX geometry only. The municipal funnel classifies
+each road pass once, before the forest and area gates.
+
+- `no_tiles` means every fetched tile had zero features. `partial` includes
+  populated tiles with no run intersection, a missing top, disconnected
+  lots and groups over 500 ha.
+- Start with the Run 32 ±0.004° window. Expand to the matched extent up to
+  three times, at most 36 distinct z14 tiles total. Follow overlapping
+  fragments across tiles using geometry alone. Reject seam slivers whose
+  area divided by perimeter is at most one MVT grid step. An unresolved
+  edge yields `window_truncated` and can never become an outline.
+- `gap` means less than 95% length covered or an uncovered stretch over
+  30 m that is not entirely within 10 m of OSM road or waterway linework.
+  Record total uncovered metres and bases (short, road, waterway or
+  unexplained). Every component must touch the run. Only mapped crossings
+  may link disconnected components. Keep the top covered and publish only
+  the original polygon union. Gaps stay empty, with a card note only.
+- `ok` counts a geometric match. Require separate in-area and forest
+  clearance for publication. A saved marker can survive a failed lot
+  only when its 30 m buffer on each side independently clears both gates.
+  `base_clear` describes the displayed geometry and `parcel_clear` the
+  matched lot. Keep old IDs by top coordinate, then append new IDs in
+  top-cell JIS, area and coordinate order. Stop on a lost published top.
+
+For new scan outlines, run the polygon checker with osmium, the Hokkaido
+OSM extract and all required AMX tiles. After verifying the source unions,
+pin `SCAN_OUTLINE_SHA256` to `fingerprint(evidence)` in the checker. The
+offline check binds each feature to its run and gap evidence.
+
+Run 32 and Run 36 both found 84 pods, 35 snow passes and 22 road passes.
+Matches rose from one to four. One window remains truncated, four had no
+features, 13 had no intersection and zero failed the gap test alone.
+Three local GSI checks covered 小樽市 (47), 洞爺湖町 (69) and 赤井川村 (81). The first two have full coverage. The
+last has a 0.202 m gap below aerial resolution without OSM support. No
+road or creek crossing was inferred. Keep withheld outlines and aerial
+checks outside the published site. 小樽市 and 赤井川村 failed national
+and protection forest screening. 洞爺湖町 and the original 泊村 match
+failed containment. No new outline cleared. RB-001 remains a marker in
+赤井川村 with the same overlay, no score and no verified badge. Its 69 m
+corridor return differs from the wider pod's qualifying return.
+
+Planner order defaults on this tab and is optional on other Hokkaido
+tabs. Sort by count of the six verified gates descending, resort view
+first, nearest edge distance ascending and drop descending. A view needs
+a resort within 25 km and a positive terrain sight line from the high
+cell to its summit or to the Yōtei rim (node 204683948 within 40 km).
+The 30 m profile gives just 1.51 m minimum clearance to Yōtei. Terrain
+models omit trees, weather and structures. See the three
+`docs/snowrecon_belt_profile_*.png` checks sampled every 10 m from 30 m.
+
+Use the Run 21 N03, A13 and Hokkaido OSM caches, osmium 4.4.0, pinned
+Run 23 G02 archives and the Honshu geometry cache. Keep raw files outside
+git. Refresh shared snowline inputs first. The belt builder runs its own
+scoped view, route and lift checks. Verify the unchanged inventory before
+publishing. Repeat the scan and compare the product including shard hashes.
+
+```sh
+python3 scripts/snowrecon_scan.py resort_belt
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+python3 scripts/snowrecon_merge.py --check
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+python3 scripts/check_snowrecon_fresh.py
+```
+
+**Run 38 parcel-first discovery (26 December 2026).** Run the pod scan
+first to populate the geometry cache. Then run
+`python3 scripts/snowrecon_scan.py resort_belt --mode parcel_first`
+before merge and validation above. Each mode preserves the other's IDs,
+outlines and overlays. Run 28 can opt into the same mode when its region
+and snow fits are configured.
+
+The belt had 1,239 distinct z14 tiles with a ≥15° DEM cell within 2 km of
+an eligible OSM road, above the 400-tile budget. Replay Run 36 from cache.
+All 13 partial runs missed the fude entirely, so use each run as the seed
+for its 1 km neighbourhood. Limit AMX reads for discovery to eligible
+tiles there. The municipal counts in `parcel_first.funnel` include zeroes
+outside that sample. The eligible column can count shared tiles twice.
+
+| Selected tiles | Complete parcels | A13 clear | Islands | ≥150 m relief | Terrain | Snow | Road | Forest gate | Published |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|64|309|259|20|2|1|1|1|1|1|
+
+Join substantial overlaps across buffered tile seams before rejecting
+incomplete, out-of-area or A13-intersecting parcels. Use unsimplified
+national and protection layers and reject any positive area. Only link
+gaps ≤30 m entirely within 10 m of mapped road or waterway lines. Keep
+the exact union, including holes. The two points in an assembly's `run`
+are the DEM high and low cells. They do not describe a ski path. Measure
+connected return and sustained steepness inside the union. Use the low
+cell for snow and road access. The second qualifying island by relief
+had only 100 m of connected return.
+
+RB-002 in 赤井川村 joins 82 mapped parcels (115.77 ha). It passes all
+six planner checks, with 199 m relief, 183 m return and a 5 m road
+approach. Kiroro is 7.69 km away. Only Yōtei clears the terrain profile,
+by 1.62 m. Run 41 measured 47,876.85 m² of OSM water (4.111583% of the
+projected outline) at 落合ダム. This independently blocks land use.
+Confirm tenure, access and permission to clear separately.
+The Hokkaido forest viewer returned HTTP 403. The A13 screen and
+prefectural code table cannot establish ownership.
+
+Keep RB diagnostics in the belt product and its overlay shards. The
+legacy dependency hashes cover the other outlines only. Run the polygon
+checker locally with cached AMX, OSM, DEM, A13, N03 and resort sources
+before updating the offline assembly and inventory fingerprints.
+
+**Run 39 parcel sources (26 December 2026).** Leave
+`SNOWRECON_PARCEL_SOURCE` unset for publication. The default `amx2024`
+is the [SmartMaps PMTiles object](https://data.source.coop/smartmaps/amx-2024-04/MojMap_amx_2024.pmtiles)
+dated 18 April 2024. Its geometry-only z14 cache keeps the existing
+`amx-X-Y.json` names. The [MOJ 2026 release](https://www.geospatial.jp/ckan/dataset/houmusyouchizu-2026-1-72)
+was published on G空間情報センター on 15 April 2026. See
+`scripts/snowrecon_moj2026.json` for the 94 municipal ZIP URLs, byte
+counts and SHA-256 digests. Select the 2026 resource in each package,
+which also lists the previous vintage. 幌加内町 uses archive code 01439
+and N03 code 01472.
+
+Use the Run 36 environment, including the OSM extract, pinned N03,
+DEMs and forest layers. Use an external `SNOWRECON_HONSHU_CACHE` with
+several GB free. The preparation command downloads about 2.8 GB, verifies
+the ZIPs in memory and indexes only referenced public-plane polygons.
+The parser handles plane X as northing and Y as easting, including zones
+XI–XIII in Hokkaido and the Honshu zones needed by published plots.
+Arbitrary-coordinate sheets are excluded. The Digital Agency converter
+requires GDAL bindings and writes attributes, so use the geometry-only
+reader here. No ZIP, XML or parcel attributes go to disk. Each
+`mojxml-2026-X-Y.json` contains whole geometries intersecting that tile.
+An empty array means a checked tile with no geometry. A missing file
+stops the comparison. The municipal selection limits what can be seen
+across the outer boundary.
+
+```sh
+SNOWRECON_PARCEL_SOURCE=mojxml python3 scripts/snowrecon_parcel_compare.py --prepare
+SNOWRECON_PARCEL_SOURCE=amx2024 python3 scripts/snowrecon_parcel_compare.py
+SNOWRECON_PARCEL_SOURCE=amx2024 python3 scripts/snowrecon_scan.py resort_belt --dry-run
+SNOWRECON_PARCEL_SOURCE=mojxml python3 scripts/snowrecon_scan.py resort_belt --dry-run
+```
+
+The paired report can populate missing 2024 tiles. Coverage columns give
+2024 hits, 2026 hits and total sample points on a 16 × 16 grid per z14
+tile inside each N03 mask. Use the clipped resort belt and, pending a
+Run 28 definition, the eight full municipalities intersecting North44.
+Outline columns give symmetric differences as percentages of published
+area for the two reconstructions, then each reconstruction against the
+published shape. Select features with more than half their area inside
+the plot and union them. This spatial check can flag tile clipping,
+quantization or OSM fallback footprints as well as actual survey changes.
+It cannot certify lot identity. Review empty reconstructions separately.
+
+Both vintages matched 4 of 22 road passes. 洞爺湖町 lost its match and
+赤井川村 went from one to two. Keep XML for discovery with `--dry-run`
+(including `--mode parcel_first`). Keep deck publication pinned to 2024.
+Never switch unless every municipality retains at least as many road
+matches and every outline difference above 1% has explicit review approval.
+Then rerun both modes in order, preserve RB IDs, merge and check consistency.
+
+For the annual refresh, check the SmartMaps listing, then the MOJ CKAN
+prefectural organizations. Intersect current N03 with the scan masks and
+published Japan plots, check ward and historical code changes, and update
+the manifest from the newest resource of each municipality. Verify the
+release and new digests independently. Update the source settings and
+cache prefix together, rebuild in a fresh cache and repeat the comparisons
+before changing any publication guard.
+
+**Run 41 Japan land use (26 December 2026).** This is a historical map
+screen, not legal advice. Confirm current boundaries, designation, clearing
+rights and required filings with the Ministry of the Environment and
+Hokkaido or the relevant prefecture before relying on it. No mapped overlap
+does not establish development rights.
+
+`jp_landuse` is independent of the A13 forest gate, scores, deck order
+and the six All gates verified checks. Use the published base union (holes
+preserved), then the source outline for four legacy cards. The Hokkaido
+pool's 40 centres and RB-001 have no outline. Their point hits are hints
+only and their verdict stays unknown. This revision has North-of-44 but
+no separate north-scan inventory. Never buffer a point into a parcel.
+
+- Block any positive area of 特別保護地区, 第1種特別地域, conservation special
+  or wilderness protection, or wildlife special protection. Also block
+  dissolved water above 0.1% **or** 500 m², before rounding. W01 dam
+  points are reported separately and have no assumed lake area.
+- 第2種 or 第3種特別地域 needs a permit. Ordinary park and wildlife zones
+  are notice only. Subtract nested special zones from parent coverage.
+  A block wins over all other evidence. Permit and unresolved zones show
+  ?, blocked ✗, notice and none ✓. The dedicated filter uses those symbols.
+- MLIT A10-15 layer 11 is the entire park, 12 special without class,
+  13 special protection. No usable class layer was found in the Ministry's
+  [public GIS](https://pl-moej.gisservice.jp/arcgis/apps/experiencebuilder/experience/?id=8ba29c091ba04870a8c7e5265fb9fb6c).
+  Keep layer 12 unknown and continue measuring water. A10-10 national
+  geometry supplies historical park names only. T07, MP-02 and MP-05 have
+  no matching name there. A11-15 layers 14/15/16 are conservation,
+  wilderness and special. A15-15 uses A15_004 codes 1 and 2 only.
+  Treating wildlife special protection (`A15_004='2'`) as blocked is
+  a deliberate conservative screening choice. It does not establish a
+  legal prohibition. Older designations may have expired or changed.
+  Ignore ordinary park remainders below 1 m² after subtracting special
+  zones. All positive special-zone overlaps still count.
+
+Source versions and SHA-256 digests are under `sources` in
+`data/snowrecon_landuse.json`. The full manifest is pinned by
+`LANDUSE_SOURCES` in `scripts/snowrecon_inputs.py`. Keep all downloads
+outside the checkout. Use `SNOWRECON_LANDUSE_CACHE` or `--cache` (default
+`/tmp/sr41`). For a refresh, review hashes and designation allowlists
+before replacing the pin. The pin is SHA-256 of Python
+`json.dumps(sources, sort_keys=True).encode()`.
+
+Credit the processed overlays to MLIT 国土数値情報 and retain the
+[MLIT terms](https://nlftp.mlit.go.jp/ksj/other/agreement.html) and each
+edition's use conditions. [A15](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A15.html)
+and [W01](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W01.html)
+are marked non-commercial. Confirm rights before commercial use.
+Retain OpenStreetMap attribution and check ODbL share-alike obligations
+when redistributing derived databases.
+
+- [MLIT 国土数値情報](https://nlftp.mlit.go.jp/ksj/) archives use
+  `https://nlftp.mlit.go.jp/ksj/gml/data/{code}/{edition}/{version}_GML.zip`.
+  For prefectures 01, 03–07, 10, 15 and 20 cache A10, A11 and A15
+  (2015) as e.g. `A10-15_01.zip`, edition A10-15. Cache N03-20260101
+  (edition N03-2026) as `N03_01.zip` etc. for coverage checks.
+  National W01-14 (2014) and W09-05 (2005) use `W01-14.zip` and
+  `W09-05.zip`. Save A10-10 (2010) as `parks.zip` and the
+  [v3 name list](https://nlftp.mlit.go.jp/ksj/gml/codelist/NaturalParkNameCd-v3_0.html)
+  as `names.html`.
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+  ODbL. [Geofabrik](https://download.geofabrik.de/asia/japan.html) 25 Dec
+  2026 extracts saved as `hokkaido.pbf`, `tohoku.pbf`, `chubu.pbf` and
+  `kanto.pbf`. Assemble water, reservoir and riverbank polygons including
+  multipolygons with `osmium==4.4.0` (builder only). Measure clipped
+  intersections in the outline centroid's UTM zone.
+
+After any source outline, screen pool or belt refresh, run
+`python3 scripts/snowrecon_landuse.py`, `python3 scripts/snowrecon_merge.py`,
+then `python3 scripts/snowrecon_guard.py consistent` and the polygon,
+privacy and freshness checks. The scan command also accepts
+`--landuse-cache DIR` to run the measurement after publishing its outlines.
+
 **Run 21 Hokkaido re-screen (25 December 2026).** The private input is
 `east-rescreen-11dec` at the winners' pinned revision. The December 23 V2
 `score.cfg` reads `config.json` and has no shortlist score floor, so
@@ -593,6 +865,35 @@ cell within 1 km of the node (1,893.8 m in this run). A view bonus needs a visib
 Null means missing evidence. Iwate gets only A13. Never feed these results
 into scores or ranks.
 
+**Run 47. How a run adds a card section**
+
+Runs 43–46, 35, 40, 22 and 30 should add an entry to `SNOW_SECTIONS`
+in `docs/index.html`. The card already places the verdict and map or slides
+above the registry, then the editable notes and decision buttons below it.
+Leave the template, deck filters and six verified gates alone.
+
+```js
+{key:'example', title:'Example', order:70,
+  available:r=>r.example!=null,
+  summary:r=>r.example.status || 'Unverified',
+  render:r=>'<p>'+escHtml(r.example.detail)+'</p>'},
+```
+
+Choose a stable, unique key and a numeric order before deck notes (100).
+Use a short plain-text summary. The registry escapes it, sorts available
+entries and wraps each renderer's HTML in a native `<details>`. Escape
+dynamic text inside the renderer. Keep IDs unique, preserve unknowns and
+test both a supported deck and a deck without the evidence. For example,
+Run 41 land use and Run 42 permits share `forest`. Both checks remain in
+`checklist`. Heavy permits also appear in the verdict without changing the six gates.
+
+On phones all sections start closed. Above 700 CSS pixels only the
+checklist starts open. A toggle saves that key on the device in
+`snowrecon_sections_v1`. Open `#snowrecon?open=terrain,access` to show
+only those sections or use `open=` to collapse all. Linked views leave
+saved section preferences intact and update the link as sections change.
+Tap the verdict to open and scroll to Checklist.
+
 **Run 7 Plot Swipe planner.** Open Filters to cycle each chip through off,
 required and required or unknown. Required accepts only ✓. Allow unknown
 also keeps ?, which never earns a pass. The checklist counts passes among
@@ -628,7 +929,7 @@ Matches with missing series or a changed interval receive null capacity.
   Japan plot. Missing route, road and Japan fields stay unknown.
 
 Example: `#snowrecon-or-id?req=floor,steep&allow=cat,sxs&sort=met`.
-Sort accepts `rank` (original deck order), `met` or `score`. Remaining
+Sort accepts `rank` (original deck order), `met`, `score`, `view` or Hokkaido `planner`. Remaining
 chip keys are `return,road,lift,public,jp_base,jp_skithru,jp_view`.
 The hash overrides `snowrecon_filters_v1`. A link such as
 `?plot=ORID-001#snowrecon-or-id?req=floor` opens the excluded card
@@ -984,3 +1285,28 @@ edit `docs/index.html` (plain JS, no build). Always run `scripts/clean_listings.
 before committing data, keep work on the one branch, and respect §9. When you finish a
 change, commit + push and hand back the commit-pinned githack URL so the owner can open
 the exact version.
+
+### Run 42 — Japan development permits
+
+The card and compare tray show a separate planning screen. It never changes forest gates, scores, sort order or the six verified requirements. This is not legal advice. Confirm current designations and the proposed development footprint with 北海道 or the relevant prefecture and municipality.
+
+* **Heavy** means more than 5% of the outline intersects 農用地区域. The 5% threshold is for screening only. It has no legal effect. Even a smaller overlap can require 農振除外 under [農振法 art. 13](https://laws.e-gov.go.jp/law/344AC0000000058) and farmland conversion under [農地法 arts. 4–5](https://laws.e-gov.go.jp/law/327AC0000000229). Check exemptions and notification rules locally.
+* **Standard** applies below or at 5% when either 農用地区域 exceeds 0.05% or 地域森林計画対象民有林 exceeds 1 ha. **Light** requires both at most 0.05% and at most 1 ha. The independent 林地開発許可 flag always uses forest-plan overlap >1 ha. [森林法 art. 10-2](https://laws.e-gov.go.jp/law/326AC1000000249) and the [Forestry Agency thresholds](https://www.rinya.maff.go.jp/j/tisan/tisan/con_4.html) concern actual development area. Solar and road rules differ. Overlap alone cannot establish permission or ownership.
+* The permit check returns true / unknown (permit) / false for light / standard / heavy. “No farmland-zone base” accepts up to 0.05% overlap to tolerate small boundary slivers in the reference map. Keep the raw percentage and label positive slivers on the card. The tolerance never suppresses a forest flag. MAFF field area can differ from the legal designation. Neither absence establishes buildability.
+
+Use [MLIT 国土数値情報](https://nlftp.mlit.go.jp/ksj/) archives for 01–07, 15 and 20. [A12-15 v3.2](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A12.html) layer 06 and [A13-15 v3.2](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A13.html) layer 09 are 2015 reference maps with variable survey dates and positional accuracy. [A09-18 v4.0](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A09.html) is the 2018 urban planning area proxy. Any positive overlap sets toshi. [A29-19 v2.1](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A29-v2_1.html) gives all intersecting 2019 use classes (A29_005). Null means no mapped class. [MAFF 筆ポリゴン](https://open.fude.maff.go.jp/) 2026 ArcGIS Online field boundaries are generalized. Use geometry only. The screen unions overlaps within each layer in a local equal-area projection, using published unions before source outlines. JGD2000 and JGD2011 geographic coordinates are treated as coincident at screening precision. RB-001 uses the existing 30 m run buffer only. Never infer a lot from a point.
+
+Cache the ZIP names listed in `data/snowrecon_permits.json` under `A13_DIR` (default `/tmp/a13`). Download from `https://nlftp.mlit.go.jp/ksj/gml/data/{code}/{version}/{filename}` with e.g. code A12 and version A12-15. Keep all caches outside Git. Set `SNOWRECON_SCREEN_LOTS` to the screen replay directory of resolved geometry-only faces. After outlines, screen and resort-belt generation, run:
+
+```sh
+python3 scripts/snowrecon_permits.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+python3 scripts/check_snowrecon_fresh.py
+python3 scripts/snowrecon_guard.py consistent
+```
+
+The first build queries MAFF by outline bounds and caches geometry under `maff2026/v2`. This cache excludes earlier responses that lacked checks for nested ArcGIS transfer limits. Compare `_sources` SHA-256 values on refresh. MAFF hashes the concatenation of bounds keys and binary geometry-file digests in sorted plot order. The 25 resolved screen candidates are included even though none is promoted. The other 15 have no resolved outline. Without the screen cache, the offline checker uses the pool area with a 2% allowance for face matching and projection differences. There is no north-scan inventory in this revision.
+
+Spot checks use GSI seamless photography, MLIT A12 in amber and MAFF field geometry in cyan within the query bounds. [RB-002](img/snowrecon-permits/RB-002.jpg) has overlap along its southern edge, [FN-14](img/snowrecon-permits/FN-14.jpg) includes valley fields, and [N44-03](img/snowrecon-permits/N44-03.jpg) appears wooded with no mapped field overlap. Confirm boundaries locally.

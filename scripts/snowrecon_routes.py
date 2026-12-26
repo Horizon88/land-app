@@ -22,7 +22,8 @@ CACHE = Path(os.environ.get("SNOWRECON_ROUTE_CACHE", "/tmp/sr5-routes"))
 
 def plots():
     features = json.loads((ROOT / "docs/snowrecon_plots.geojson").read_bytes())["features"]
-    return {f["properties"]["id"]: shape(f["geometry"]).buffer(0) for f in features}
+    return {f["properties"]["id"]: shape(f["geometry"]).buffer(0) for f in features
+            if f["properties"]["deck"] != "resort-belt"}
 
 
 def road_record(lot, point, kind, basis):

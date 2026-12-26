@@ -102,9 +102,137 @@ def check_roads(routes, lots):
     print("ok", len(routes), "route starts and", len(context), "context roads")
 
 
+# Update only after checking the new inventory against complete local sources.
+SCAN_OUTLINE_SHA256 = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+
+
+def cached_scan_lots(rows):
+    from importlib.util import find_spec
+    from shapely.geometry import LineString
+    import snowrecon_parcels_src as parcels
+    from snowrecon_scan import fetch_lot, honshu, routes
+
+    if find_spec("osmium") is None or not (routes.CACHE / "osm/hokkaido.osm.pbf").is_file():
+        return None
+
+    def cached_tile(key):
+        # Never let a missing expansion tile trigger a network fetch in CI.
+        return parcels.cached(honshu.CACHE, key, source="amx2024")
+
+    try:
+        return {pid: fetch_lot(LineString(row["run"]), load_tile=cached_tile)[0]
+                for pid, row in rows.items()}
+    except FileNotFoundError:
+        return None
+
+
+def check_assembly(row, feature):
+    from snowrecon_scan import (cached_assembly, clear_islands, forest_index, island_terrain,
+                                 japan, osm_strips, resorts, routes, screen, qualified)
+    from importlib.util import find_spec
+    from functools import partial
+    from snowrecon_scan import mosaic
+    import snowrecon_forest as forest
+
+    lot = shape(feature["geometry"])
+    metrics = row["terrain"]
+    if (not lot.is_valid or lot.geom_type not in ("Polygon", "MultiPolygon")
+            or row["marker"] or row["parcel_clear"] is not True or not qualified(row)
+            or metrics["relief_m"] < 150 or metrics["return_15_25_m"] < 150
+            or metrics["steep_sustained"] is not False or metrics["base_pt"] != row["run"][-1]
+            or not all(lot.covers(Point(pt)) for pt in row["run"])
+            or round(resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area) != row["area_m2"]):
+        return fail("invalid parcel-first evidence")
+    try:
+        if (find_spec("osmium") is None or not japan.N03.exists()
+                or not (routes.CACHE / "osm/hokkaido.osm.pbf").exists()
+                or not (japan.CACHE / forest.ZIPS["Hokkaido"]).exists()):
+            raise FileNotFoundError
+        tiles = cached_assembly(lot, source="amx2024")
+        sampled = island_terrain(lot, stitch=partial(mosaic, offline=True))
+    except FileNotFoundError:
+        if japan.fingerprint([row, feature]) not in VERIFIED_ASSEMBLIES:
+            return fail("changed assembly requires local parcel source, OSM, A13, DEM and N03")
+        return
+    a13 = forest_index(lot.envelope)
+    strips = osm_strips({0: {"run": lot.envelope.exterior.coords}})[0]
+    # Tolerance admits floating-point seam vertices to the candidate set only.
+    # Equality below is exact, including holes and every excluded road strip.
+    islands, _, _ = clear_islands(tiles, a13, [g for _, g in strips], area=lot.buffer(1e-12))
+    if not any(g.equals(lot) and count == row["parcel_count"] for g, count in islands):
+        return fail("parcel-first outline differs from clear parcel source union")
+    gate = screen.forests({0: lot}, adjacency=True)[0]
+    if (not qualified(gate) or gate["skithru"] != row["skithru"] or not sampled
+            or any(metrics[k] != v for k, v in sampled["terrain"].items())
+            or any(sampled[k] != row[k] for k in ("run", "drop", "base_m", "top_m"))):
+        return fail("parcel-first forest or DEM mismatch")
+    print("ok", feature["properties"]["id"], row["parcel_count"], "parcels, zero A13 overlap, DEM and forest gate")
+
+
+# Pin only after the source-backed check succeeds.
+VERIFIED_ASSEMBLIES = {"6a2be56da52e56a8c2b28044ceb0b9c7acb69df9bde0a126aa7a3318fe3e911f"}
+
+
+def check_scan_outlines(rows, features):
+    """Rebuild from local sources or verify the previously checked geometry and evidence."""
+    from shapely.geometry import LineString
+    from snowrecon_scan import assess, japan, osm_strips, resorts
+
+    expected = {pid: p for pid, p in rows.items() if p["marker"] is False}
+    if len(features) != len(expected) or {f["properties"]["id"] for f in features} != set(expected):
+        return fail("resort belt outline inventory")
+    for ft in features:
+        row = expected[ft["properties"]["id"]]
+        if row.get("origin") == "parcel_first" and check_assembly(row, ft):
+            return 1
+    expected = {pid:p for pid,p in expected.items() if p.get("origin") != "parcel_first"}
+    features = [ft for ft in features if ft["properties"]["id"] in expected]
+    evidence = []
+    for ft in features:
+        pid = ft["properties"]["id"]
+        row = expected[pid]
+        lot = shape(ft["geometry"])
+        if (lot.geom_type not in ("Polygon", "MultiPolygon") or not lot.is_valid
+                or not lot.covers(Point(row["run"][0])) or row["parcel_clear"] is not True
+                or resorts.to_m(lot, lot.centroid.y, lot.centroid.x).area > 5_000_000
+                or "gap_m" not in row["resolution"] or row["resolution"]["reason"] != "ok"):
+            return fail("invalid cadastral scan outline " + pid)
+        evidence.append([ft, row["run"], row["resolution"]])
+
+    originals = cached_scan_lots(expected) if expected else None
+    if originals is None:
+        if japan.fingerprint(evidence) != SCAN_OUTLINE_SHA256:
+            return fail("changed scan outlines require osmium and local Hokkaido OSM and parcel source tiles")
+        return
+    strips = osm_strips(expected)
+    for ft in features:
+        pid = ft["properties"]["id"]
+        row, original = expected[pid], originals[pid]
+        if (original is None or not shape(ft["geometry"]).equals(original)
+                or assess(LineString(row["run"]), original, strips[pid]) != row["resolution"]):
+            return fail("invalid cadastral scan outline " + pid)
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
+    if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        from snowrecon_landuse import inventory
+        land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
+        lots = inventory()
+        if land.keys() != lots.keys():
+            return fail("Japan land-use coverage")
+        for pid, lot in lots.items():
+            row = land[pid]
+            if lot.geom_type == "Point":
+                if row.get("reason") != "no_outline" or row.get("status") != "unknown":
+                    return fail("missing point-only reason " + pid)
+            elif not {"zones", "water_m2", "status"} <= row.keys() or "reason" in row:
+                return fail("unmeasured Japan outline " + pid)
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
+    scan = [ft for ft in plots["features"] if ft["properties"]["deck"] == "resort-belt"]
+    if scan and ASSETS.resolve() != (Path(ROOT) / "docs").resolve():
+        return fail("scan outlines require the resort belt inventory")
+    plots["features"] = [ft for ft in plots["features"] if ft["properties"]["deck"] != "resort-belt"]
     ids = {ft["properties"]["id"] for ft in plots["features"]}
     evidence = Path(ROOT) / "data/snowrecon_snowline.json"
     if evidence.exists() or (ASSETS / "snowrecon_snowline.json").exists():
@@ -135,6 +263,51 @@ def check_bundle():
         from snowrecon_japan import (CACHE, LISTED, N03, TABLE, fingerprint, inventory,
                                       japan_lots, municipalities, screen_towns)
         from snowrecon_screen import allowed, checked_results, failed_gates
+        from snowrecon_scan import corridor, REGIONS, search_area, boundaries
+        from snowrecon_resorts import anchors
+        belt = json.loads((Path(ROOT) / "data/snowrecon_resort_belt.json").read_bytes())
+        from snowrecon_permits import outlines, projector, screen_lots
+        from snowrecon_permit_rules import check_permits
+        from shapely.ops import transform as project
+        permits = check_permits(json.loads((Path(ROOT) / "data/snowrecon_permits.json").read_bytes()))
+        lots = outlines()
+        pool = json.loads((Path(ROOT) / "data/snowrecon_screen_pool.json").read_bytes())
+        areas = {p["id"]: p["area_ha"] * 1.02 for p in pool["plots"]}
+        if os.environ.get("SNOWRECON_SCREEN_LOTS"):
+            lots.update(screen_lots())
+        areas.update({pid: project(projector(g), g).area / 10000 for pid, g in lots.items()})
+        for pid, row in permits.items():
+            if pid not in areas or max(row["forestplan_ha"], row["farmland_ha"]) > areas[pid] + 1e-8:
+                return fail("permit outline mismatch " + pid)
+        print("ok", len(permits), "Japan permit profiles")
+        markers = belt["plots"]
+        if check_scan_outlines(markers, scan):
+            return 1
+        shapes = {ft["properties"]["id"]: shape(ft["geometry"]) for ft in scan}
+        if (ids.intersection(markers) or set(markers) != {f"RB-{i+1:03d}" for i in range(len(markers))} or
+                sum(v["published"] for mode in (belt, belt["parcel_first"]) for v in mode["funnel"].values()) != len(markers)):
+            return fail("resort marker inventory")
+        for pid, row in markers.items():
+            if (type(row["marker"]) is not bool or row["base_clear"] is not True or
+                    row["town"] in {name for _, name in LISTED} | {"岩内町"} or
+                    not 0 <= row["resort_km"] <= 25 or row["drop"] < 150 or
+                    row["road"]["distance_m"] > 2000 or
+                    verdict(row["plot_mesh_cm"], row["mesh_cm_star"], row["mesh_se_cm"]) != "pass" or
+                    mesh_code(*row["run"][-1][::-1]) != row["mesh_code"]):
+                return fail("ineligible terrain marker " + pid)
+        if N03.exists() and all((CACHE / "resorts" / f"{ref}.json").exists()
+                                for ref in belt["anchors"].values()):
+            extra = {"kiroro": ("way", belt["anchors"]["kiroro"])} if "kiroro" in belt["anchors"] else {}
+            areas, excluded = search_area(REGIONS["resort_belt"], anchors(extra)[0], boundaries())
+            if set(areas) != set(belt["funnel"]) or excluded != belt["excluded"]:
+                return fail("resort belt municipality inventory")
+            for pid, row in markers.items():
+                geom = corridor(row["run"]) if row["marker"] else shapes[pid]
+                if not areas[row["town"]].covers(geom):
+                    return fail("resort corridor outside eligible area " + pid)
+        elif fingerprint(markers) != "684d42f6ceb8aaf629801d1641d585b3c1ec3caab361311cc6211b4a81608e83":
+            return fail("changed resort markers require pinned N03 and resort polygons")
+        print("ok", len(markers) - len(scan), "resort belt markers,", len(scan), "cadastral outlines")
         pool, results = checked_results()
         promoted = {pid for pid, r in results.items() if r["promoted"]}
         screened = {f["properties"]["id"]: shape(f["geometry"]) for f in plots["features"]
@@ -256,7 +429,7 @@ def check_bundle():
                     or lift.bounds[3] > 41.4 or not raw.intersects(lift)):
                 return fail(f"disjoint Honshu outline {pid}")
             nearby = json.loads((ASSETS / f"snowrecon_neighbors/{pid}.geojson").read_bytes())
-            # Confirmed AMX gaps. An empty response elsewhere is a regression.
+            # Only these AMX 2024 plots have empty neighbour files. Other gaps are regressions.
             empty = {4, 6, 7, 8, 12, 13, 17, 21, 23, 25, 28, 30, 35, 36}
             if (not nearby["features"]) != (int(pid[4:]) in empty):
                 return fail(f"neighbor coverage changed for {pid}")

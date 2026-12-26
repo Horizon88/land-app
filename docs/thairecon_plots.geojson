@@ -1,0 +1,5599 @@
+{
+ "type": "FeatureCollection",
+ "name": "thairecon_plots",
+ "note": "Public listing data plus public DOL LandsMaps figures. Append one feature per newly checked parcel. geometry is the parcel polygon when digitized, otherwise a point.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "TH-CPK3PM",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.94658103,
+     9.42177141
+    ]
+   },
+   "properties": {
+    "code": "TH-CPK3PM",
+    "title": "Marina Bay Sunset Land, Taling Ngam",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Taling Ngam",
+    "lat": 9.42177141,
+    "lon": 99.94658103,
+    "coord_precision": "dol_landsmaps_parcel",
+    "rai": 8.0,
+    "area_sqm": 12800,
+    "area_note": null,
+    "ask_thb": 96000000,
+    "ask_usd": 2666667,
+    "price_per_sqm_thb": 7500,
+    "treasury_thb_per_sq_wah": 1250,
+    "treasury_total_thb": 4000000,
+    "ask_to_treasury_multiple": 24.0,
+    "waterfront_status": "NOT direct beachfront: the parcel boundary stops at the public road on the west and south sides, with a separate coastal strip between the road and the sea. Temple grounds border the east side.",
+    "waterfront_verdict": "road_setback",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized as coordinates; pin is the DOL LandsMaps parcel location. The road-setback verdict comes from the live DOL LandsMaps boundary view.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-taling-ngam-surat-thani-u1626874",
+    "group": "featured",
+    "area_rai_text": "8-0-0.0",
+    "dol_verified": true,
+    "seq": 1
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-6WCQH7",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.02096,
+     9.43391
+    ]
+   },
+   "properties": {
+    "code": "TH-6WCQH7",
+    "title": "Martinee Land, Hua Thanon / Maret",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Maret (Hua Thanon, south of Lamai)",
+    "lat": 9.43391,
+    "lon": 100.02096,
+    "coord_precision": "listing_pin",
+    "rai": 8.83,
+    "area_sqm": 14128,
+    "area_note": null,
+    "ask_thb": 145000000,
+    "ask_usd": 4027778,
+    "price_per_sqm_thb": 10263,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-maret-surat-thani-u7132880",
+    "group": "featured",
+    "competing_price_thb": 135000000,
+    "competing_price_note": "A Thai Facebook property ad offers what appears to be the same land at 135,000,000 THB, 10M below the 145M FazWaz ask.",
+    "competing_price_url": "https://www.facebook.com/groups/1552786094960625/posts/4483451531894052/",
+    "seq": 2
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-S6CE6F",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.31651,
+     11.97454
+    ]
+   },
+   "properties": {
+    "code": "TH-S6CE6F",
+    "title": "Tranquility Bay Residence, Ko Chang Tai",
+    "kind": "land",
+    "region": "Trat (Ko Chang)",
+    "area": "Ko Chang Tai (Tranquility Bay Residence)",
+    "lat": 11.97454,
+    "lon": 102.31651,
+    "coord_precision": "listing_pin",
+    "rai": 7.5,
+    "area_sqm": 12000,
+    "area_note": null,
+    "ask_thb": 200000000,
+    "ask_usd": 5555556,
+    "price_per_sqm_thb": 16667,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-at-tranquility-bay-residence-in-ko-chang-tai-trat-u5941470",
+    "group": "featured",
+    "seq": 3
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U1703586",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.263457,
+     7.9274
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U1703586",
+    "title": "Waterfall Cove 5BR Oceanfront Villa",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala (Waterfall Cove, Kamala Headland)",
+    "lat": 7.9274,
+    "lon": 98.263457,
+    "coord_precision": "listing_exact",
+    "rai": 2.13,
+    "area_sqm": 3404,
+    "area_note": null,
+    "ask_thb": 529657817,
+    "ask_usd": 14712717,
+    "price_per_sqm_thb": 155599,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-waterfall-cove-in-kamala-phuket-u1703586",
+    "group": "millionaires_mile",
+    "seq": 4
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U1946970",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.262287,
+     7.928568
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U1946970",
+    "title": "Cape Amarin 6BR Villa (2,200 sqm plot)",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala (Cape Amarin)",
+    "lat": 7.928568,
+    "lon": 98.262287,
+    "coord_precision": "estate_exact",
+    "rai": 1.38,
+    "area_sqm": 2200,
+    "area_note": null,
+    "ask_thb": 171000000,
+    "ask_usd": 4750000,
+    "price_per_sqm_thb": 77727,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-cape-amarin-in-kamala-phuket-u1946970",
+    "group": "millionaires_mile",
+    "seq": 5
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5635944",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.262287,
+     7.928568
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5635944",
+    "title": "Cape Amarin 6BR Villa (3,680 sqm plot)",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.928568,
+    "lon": 98.262287,
+    "coord_precision": "estate_exact",
+    "rai": 2.3,
+    "area_sqm": 3680,
+    "area_note": null,
+    "ask_thb": 210000000,
+    "ask_usd": 5833333,
+    "price_per_sqm_thb": 57065,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-cape-amarin-in-kamala-phuket-u5635944",
+    "group": "millionaires_mile",
+    "seq": 6
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5721428",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.265098,
+     7.92715
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5721428",
+    "title": "Jomchang 6BR Oceanfront Villa",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.92715,
+    "lon": 98.265098,
+    "coord_precision": "listing_exact",
+    "rai": null,
+    "area_sqm": null,
+    "area_note": null,
+    "ask_thb": 360000000,
+    "ask_usd": 10000000,
+    "price_per_sqm_thb": null,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-jomchang-in-kamala-phuket-u5721428",
+    "group": "millionaires_mile",
+    "seq": 7
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5726411",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.262287,
+     7.928568
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5726411",
+    "title": "Villa Silver Moon — Cape Amarin 6BR",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.928568,
+    "lon": 98.262287,
+    "coord_precision": "estate_exact",
+    "rai": 1.26,
+    "area_sqm": 2011,
+    "area_note": null,
+    "ask_thb": 150000000,
+    "ask_usd": 4166667,
+    "price_per_sqm_thb": 74590,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-cape-amarin-in-kamala-phuket-u5726411",
+    "group": "millionaires_mile",
+    "seq": 8
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "U1741644",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.2635,
+     7.9274
+    ]
+   },
+   "properties": {
+    "code": "U1741644",
+    "title": "Waterfall Cove 6BR Oceanfront Villa",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Millionaire's Mile (Waterfall Cove)",
+    "lat": 7.9274,
+    "lon": 98.2635,
+    "coord_precision": "estate_headland",
+    "rai": 3.08,
+    "area_sqm": 4920,
+    "area_note": null,
+    "ask_thb": 479000000,
+    "ask_usd": 13305556,
+    "price_per_sqm_thb": 97358,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the estate/listing location.",
+    "screening_note": "Price drop recorded: −฿104,372,499 (−18%) on Dec 29, 2025 from ฿583.4M",
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-waterfall-cove-in-kamala-phuket-u1741644",
+    "group": "millionaires_mile",
+    "seq": 9
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "U6383943",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.263,
+     7.9275
+    ]
+   },
+   "properties": {
+    "code": "U6383943",
+    "title": "Waterfall Bay 6BR Oceanfront Villa",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Millionaire's Mile (Waterfall Bay)",
+    "lat": 7.9275,
+    "lon": 98.263,
+    "coord_precision": "estate_headland",
+    "rai": 1.18,
+    "area_sqm": 1892,
+    "area_note": null,
+    "ask_thb": 475000000,
+    "ask_usd": 13194444,
+    "price_per_sqm_thb": 251057,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the estate/listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-waterfall-bay-in-kamala-phuket-u6383943",
+    "group": "millionaires_mile",
+    "seq": 10
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "U5951017",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.263,
+     7.9275
+    ]
+   },
+   "properties": {
+    "code": "U5951017",
+    "title": "Waterfall Bay 4BR Oceanfront Villa",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Millionaire's Mile (Waterfall Bay)",
+    "lat": 7.9275,
+    "lon": 98.263,
+    "coord_precision": "estate_headland",
+    "rai": 1.94,
+    "area_sqm": 3100,
+    "area_note": null,
+    "ask_thb": 619000000,
+    "ask_usd": 17194444,
+    "price_per_sqm_thb": 199677,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the estate/listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-waterfall-bay-in-kamala-phuket-u5951017",
+    "group": "millionaires_mile",
+    "seq": 11
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "U1182430",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.2699,
+     7.9238
+    ]
+   },
+   "properties": {
+    "code": "U1182430",
+    "title": "Villa Sunflyer 8BR Standalone Villa",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Millionaire's Mile (Standalone (Villa Sunflyer))",
+    "lat": 7.9238,
+    "lon": 98.2699,
+    "coord_precision": "nearby_approx",
+    "rai": 0.88,
+    "area_sqm": 1400,
+    "area_note": null,
+    "ask_thb": 276202500,
+    "ask_usd": 7672292,
+    "price_per_sqm_thb": 197288,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the estate/listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/8-bedroom-villa-for-sale-at-villa-sunflyer-in-kamala-phuket-u1182430",
+    "group": "millionaires_mile",
+    "seq": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "RICHMONT-AMANZI",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.2623,
+     7.9286
+    ]
+   },
+   "properties": {
+    "code": "RICHMONT-AMANZI",
+    "title": "Villa Amanzi (Cape Sol / Cape Amarin)",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Millionaire's Mile (Cape Amarin / Cape Sol)",
+    "lat": 7.9286,
+    "lon": 98.2623,
+    "coord_precision": "estate_exact",
+    "rai": 1.65,
+    "area_sqm": 2644,
+    "area_note": null,
+    "ask_thb": 488590000,
+    "ask_usd": 13571944,
+    "price_per_sqm_thb": 184792,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the estate/listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.richmonts.com/our-properties/thailand/for-sale/villa-amanzi-kamala-phuket",
+    "group": "millionaires_mile",
+    "seq": 13
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "RICHMONT-AMARISA",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.2623,
+     7.9286
+    ]
+   },
+   "properties": {
+    "code": "RICHMONT-AMARISA",
+    "title": "Villa Amarisa (Cape Amarin)",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Millionaire's Mile (Cape Amarin)",
+    "lat": 7.9286,
+    "lon": 98.2623,
+    "coord_precision": "estate_exact",
+    "rai": 3.0,
+    "area_sqm": 4800,
+    "area_note": null,
+    "ask_thb": 755458000,
+    "ask_usd": 22000000,
+    "price_per_sqm_thb": 157387,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the estate/listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.richmonts.com/our-properties/thailand/for-sale/villa-amarisa-cape-amarin-phuket",
+    "group": "millionaires_mile",
+    "seq": 14
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "U1655786",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.2735,
+     7.9315
+    ]
+   },
+   "properties": {
+    "code": "U1655786",
+    "title": "Nakatani Village 7BR (3-Villa Sea-View Estate)",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Millionaire's Mile (Nakatani Village)",
+    "lat": 7.9315,
+    "lon": 98.2735,
+    "coord_precision": "estate_approx",
+    "rai": 1.5,
+    "area_sqm": 2400,
+    "area_note": null,
+    "ask_thb": 80000000,
+    "ask_usd": 2222222,
+    "price_per_sqm_thb": 33333,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Millionaire's Mile cliff-frontage candidate; DOL check pending (caution: may be hillside across the road)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the estate/listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/7-bedroom-villa-for-sale-at-nakatani-village-in-kamala-phuket-u1655786",
+    "group": "millionaires_mile",
+    "seq": 15
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-4VQ056",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.31203,
+     12.2392
+    ]
+   },
+   "properties": {
+    "code": "TH-4VQ056",
+    "title": "Land for Sale in Bang Pit, Trat for $2,930,000",
+    "kind": "land",
+    "region": "Trat",
+    "area": "Bang Pit",
+    "lat": 12.2392,
+    "lon": 102.31203,
+    "coord_precision": "listing_pin",
+    "rai": 37.0,
+    "area_sqm": 59200,
+    "area_note": null,
+    "ask_thb": 98227800,
+    "ask_usd": 2728550,
+    "price_per_sqm_thb": 1659,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bang-pit-trat-u5356259",
+    "group": "other",
+    "seq": 16
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-V7FMZR",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.93995,
+     9.45944
+    ]
+   },
+   "properties": {
+    "code": "TH-V7FMZR",
+    "title": "Land for Sale – 60 Rai with 360° Panoramic Views",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Taling Ngam",
+    "lat": 9.45944,
+    "lon": 99.93995,
+    "coord_precision": "listing_pin",
+    "rai": 60.0,
+    "area_sqm": 96000,
+    "area_note": null,
+    "ask_thb": 360000000,
+    "ask_usd": 10000000,
+    "price_per_sqm_thb": 3750,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-taling-ngam-surat-thani-u5810446",
+    "group": "other",
+    "seq": 17
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-F4YAG3",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.98584,
+     9.72263
+    ]
+   },
+   "properties": {
+    "code": "TH-F4YAG3",
+    "title": "Exclusive Hillside Seaview Land for Sale in Koh Phangan",
+    "kind": "land",
+    "region": "Koh Phangan",
+    "area": "Koh Phangan",
+    "lat": 9.72263,
+    "lon": 99.98584,
+    "coord_precision": "listing_pin",
+    "rai": 19.73,
+    "area_sqm": 31568,
+    "area_note": null,
+    "ask_thb": 150000000,
+    "ask_usd": 4166667,
+    "price_per_sqm_thb": 4752,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-koh-phangan-surat-thani-u5889991",
+    "group": "other",
+    "seq": 18
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-MW8FPW",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.03181,
+     9.71826
+    ]
+   },
+   "properties": {
+    "code": "TH-MW8FPW",
+    "title": "Land for sale in Ban Tai, Surat Thani",
+    "kind": "land",
+    "region": "Koh Phangan",
+    "area": "Ban Tai",
+    "lat": 9.71826,
+    "lon": 100.03181,
+    "coord_precision": "listing_pin",
+    "rai": 9.0,
+    "area_sqm": 14400,
+    "area_note": null,
+    "ask_thb": 25200000,
+    "ask_usd": 700000,
+    "price_per_sqm_thb": 1750,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ban-tai-surat-thani-u5698450",
+    "group": "other",
+    "seq": 19
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-YEZNTW",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.3021,
+     7.89658
+    ]
+   },
+   "properties": {
+    "code": "TH-YEZNTW",
+    "title": "Land for sale in Patong, Phuket",
+    "kind": "land",
+    "region": "Phuket",
+    "area": "Patong",
+    "lat": 7.89658,
+    "lon": 98.3021,
+    "coord_precision": "listing_pin",
+    "rai": 18.0,
+    "area_sqm": 28800,
+    "area_note": null,
+    "ask_thb": 400000000,
+    "ask_usd": 11111111,
+    "price_per_sqm_thb": 13889,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-patong-phuket-u5780137",
+    "group": "other",
+    "seq": 20
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-9VD5SS",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.92633,
+     9.56851
+    ]
+   },
+   "properties": {
+    "code": "TH-9VD5SS",
+    "title": "Exceptional Sea View Land in Ban Makham",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Ban Makham (Ang Thong)",
+    "lat": 9.56851,
+    "lon": 99.92633,
+    "coord_precision": "listing_pin",
+    "rai": 7.01,
+    "area_sqm": 11216,
+    "area_note": null,
+    "ask_thb": 57000000,
+    "ask_usd": 1583333,
+    "price_per_sqm_thb": 5082,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ang-thong-surat-thani-u5803816",
+    "group": "other",
+    "seq": 21
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-C4YNWZ",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.92203,
+     9.5652
+    ]
+   },
+   "properties": {
+    "code": "TH-C4YNWZ",
+    "title": "Rare Beachfront Opportunity on Bang Makham",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bang Makham (Ang Thong)",
+    "lat": 9.5652,
+    "lon": 99.92203,
+    "coord_precision": "listing_pin",
+    "rai": 6.5,
+    "area_sqm": 10400,
+    "area_note": null,
+    "ask_thb": 163000000,
+    "ask_usd": 4527778,
+    "price_per_sqm_thb": 15673,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ang-thong-surat-thani-u5564712",
+    "group": "other",
+    "seq": 22
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-D5X6ST",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.94177,
+     9.5779
+    ]
+   },
+   "properties": {
+    "code": "TH-D5X6ST",
+    "title": "7,6 Rai Astonishing 180 Degrees Sea View Land in Bang Por",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bang Por (Maenam)",
+    "lat": 9.5779,
+    "lon": 99.94177,
+    "coord_precision": "listing_pin",
+    "rai": 7.64,
+    "area_sqm": 12224,
+    "area_note": null,
+    "ask_thb": 80000000,
+    "ask_usd": 2222222,
+    "price_per_sqm_thb": 6545,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-maenam-surat-thani-u1621358",
+    "group": "other",
+    "seq": 23
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-NPQ9MH",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.9047,
+     11.67347
+    ]
+   },
+   "properties": {
+    "code": "TH-NPQ9MH",
+    "title": "Land Next to the Sea 18 Rai for Sale in Khlong Yai Distict",
+    "kind": "land",
+    "region": "Trat",
+    "area": "Hat Lek (Khlong Yai)",
+    "lat": 11.67347,
+    "lon": 102.9047,
+    "coord_precision": "listing_pin",
+    "rai": 17.93,
+    "area_sqm": 28688,
+    "area_note": null,
+    "ask_thb": 87225000,
+    "ask_usd": 2422917,
+    "price_per_sqm_thb": 3040,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-hat-lek-trat-u1173778",
+    "group": "other",
+    "seq": 24
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-7C2PTW",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.1894,
+     12.6699
+    ]
+   },
+   "properties": {
+    "code": "TH-7C2PTW",
+    "title": "Beach Front Land 5 Rai For Sale In Mueang Rayong",
+    "kind": "land",
+    "region": "Rayong",
+    "area": "Noen Phra (Mueang Rayong)",
+    "lat": 12.6699,
+    "lon": 101.1894,
+    "coord_precision": "listing_pin",
+    "rai": 5.49,
+    "area_sqm": 8784,
+    "area_note": null,
+    "ask_thb": 70900000,
+    "ask_usd": 1969444,
+    "price_per_sqm_thb": 8071,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-noen-phra-rayong-u169903",
+    "group": "other",
+    "seq": 25
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-5GXC1W",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.67364,
+     12.68548
+    ]
+   },
+   "properties": {
+    "code": "TH-5GXC1W",
+    "title": "Located on the beach, Laem Mae Phim, Klaeng, Rayong, 200 meters from the beach.",
+    "kind": "land",
+    "region": "Rayong",
+    "area": "Laem Mae Phim (Noen Kho, Klaeng)",
+    "lat": 12.68548,
+    "lon": 101.67364,
+    "coord_precision": "listing_pin",
+    "rai": 32.0,
+    "area_sqm": 51200,
+    "area_note": null,
+    "ask_thb": 98355000,
+    "ask_usd": 2732083,
+    "price_per_sqm_thb": 1921,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-noen-kho-rayong-u5802787",
+    "group": "other",
+    "seq": 26
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-N9B7K7",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.76224,
+     11.72148
+    ]
+   },
+   "properties": {
+    "code": "TH-N9B7K7",
+    "title": "Beachfront Land for Sale 8,000 Sqm at Prachuap Khiri Khan",
+    "kind": "land",
+    "region": "Prachuap Khiri Khan",
+    "area": "Khlong Wan",
+    "lat": 11.72148,
+    "lon": 99.76224,
+    "coord_precision": "listing_pin",
+    "rai": 5.236,
+    "area_sqm": 8378,
+    "area_note": null,
+    "ask_thb": 53425000,
+    "ask_usd": 1484028,
+    "price_per_sqm_thb": 6377,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-khlong-wan-hua-hin-u5781247",
+    "group": "other",
+    "seq": 27
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-SSKY0K",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.06073,
+     9.48208
+    ]
+   },
+   "properties": {
+    "code": "TH-SSKY0K",
+    "title": "Land for sale in Bo Phut, Surat Thani",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bo Phut (Plai Laem hills)",
+    "lat": 9.48208,
+    "lon": 100.06073,
+    "coord_precision": "listing_pin",
+    "rai": 14.0,
+    "area_sqm": 22400,
+    "area_note": null,
+    "ask_thb": 150000000,
+    "ask_usd": 4166667,
+    "price_per_sqm_thb": 6696,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u5661911",
+    "group": "other",
+    "seq": 28
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-TF1CMD",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.97948,
+     9.56472
+    ]
+   },
+   "properties": {
+    "code": "TH-TF1CMD",
+    "title": "Land for sale in Maenam, Surat Thani",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.56472,
+    "lon": 99.97948,
+    "coord_precision": "listing_pin",
+    "rai": 7.0,
+    "area_sqm": 11200,
+    "area_note": null,
+    "ask_thb": 30000000,
+    "ask_usd": 833333,
+    "price_per_sqm_thb": 2679,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-maenam-surat-thani-u6496198",
+    "group": "other",
+    "seq": 29
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-4KK8KC",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.05791,
+     9.59292
+    ]
+   },
+   "properties": {
+    "code": "TH-4KK8KC",
+    "title": "Land for sale in Bo Phut, Surat Thani",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Koh Som (off Bo Phut)",
+    "lat": 9.59292,
+    "lon": 100.05791,
+    "coord_precision": "listing_pin",
+    "rai": 8.0,
+    "area_sqm": 12800,
+    "area_note": null,
+    "ask_thb": 130000000,
+    "ask_usd": 3611111,
+    "price_per_sqm_thb": 10156,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1646212",
+    "group": "other",
+    "seq": 30
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-KYY3F3",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     102.30595,
+     11.97724
+    ]
+   },
+   "properties": {
+    "code": "TH-KYY3F3",
+    "title": "Land for Sale in Ko Chang Tai, Trat for $3,880,000",
+    "kind": "land",
+    "region": "Trat / Koh Chang",
+    "area": "Ko Chang Tai (west coast)",
+    "lat": 11.97724,
+    "lon": 102.30595,
+    "coord_precision": "listing_pin",
+    "rai": 22.0,
+    "area_sqm": 35200,
+    "area_note": null,
+    "ask_thb": 130000000,
+    "ask_usd": 3611111,
+    "price_per_sqm_thb": 3693,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-chang-tai-trat-u1401278",
+    "group": "other",
+    "seq": 31
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-F1T4MA",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.32288,
+     8.13018
+    ]
+   },
+   "properties": {
+    "code": "TH-F1T4MA",
+    "title": "Land for sale in Mai Khao, Phuket",
+    "kind": "land",
+    "region": "Phuket",
+    "area": "Mai Khao",
+    "lat": 8.13018,
+    "lon": 98.32288,
+    "coord_precision": "listing_pin",
+    "rai": 6.0,
+    "area_sqm": 9600,
+    "area_note": null,
+    "ask_thb": 45000000,
+    "ask_usd": 1250000,
+    "price_per_sqm_thb": 4688,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-mai-khao-phuket-u81964",
+    "group": "other",
+    "seq": 32
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-QCXESM",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.20348,
+     12.66948
+    ]
+   },
+   "properties": {
+    "code": "TH-QCXESM",
+    "title": "38 rai of beachfront land for sale in Rayong, located on Saeng Chan Beach.",
+    "kind": "land",
+    "region": "Rayong",
+    "area": "Noen Phra (Saeng Chan Beach)",
+    "lat": 12.66948,
+    "lon": 101.20348,
+    "coord_precision": "listing_pin",
+    "rai": 37.99,
+    "area_sqm": 60784,
+    "area_note": null,
+    "ask_thb": 9000000,
+    "ask_usd": 250000,
+    "price_per_sqm_thb": 148,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-noen-phra-rayong-u6051048",
+    "group": "other",
+    "seq": 33,
+    "price_note": "Asking price as published on the listing; unusually low per sqm, confirm with the seller."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-YMVRMF",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.06828,
+     9.57841
+    ]
+   },
+   "properties": {
+    "code": "TH-YMVRMF",
+    "title": "14 Rai Beachfront Land in Plai Laem",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Plai Laem (Bo Phut)",
+    "lat": 9.57841,
+    "lon": 100.06828,
+    "coord_precision": "listing_pin",
+    "rai": 14.01,
+    "area_sqm": 22416,
+    "area_note": null,
+    "ask_thb": 560000000,
+    "ask_usd": 15555556,
+    "price_per_sqm_thb": 24982,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u2012274",
+    "group": "other",
+    "seq": 34
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-GPYKFR",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.94172,
+     9.55653
+    ]
+   },
+   "properties": {
+    "code": "TH-GPYKFR",
+    "title": "Land for Sale in Ang Thong, Surat Thani for $764,000",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bang Makham (Ang Thong)",
+    "lat": 9.55653,
+    "lon": 99.94172,
+    "coord_precision": "listing_pin",
+    "rai": 5.0,
+    "area_sqm": 8000,
+    "area_note": null,
+    "ask_thb": 25000000,
+    "ask_usd": 694444,
+    "price_per_sqm_thb": 3125,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ang-thong-surat-thani-u123521",
+    "group": "other",
+    "seq": 35
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-25B0D8",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.63585,
+     8.36233
+    ]
+   },
+   "properties": {
+    "code": "TH-25B0D8",
+    "title": "Land for sale in Laem Sak, Krabi",
+    "kind": "land",
+    "region": "Krabi",
+    "area": "Laem Sak (Ao Luek)",
+    "lat": 8.36233,
+    "lon": 98.63585,
+    "coord_precision": "listing_pin",
+    "rai": 6.25,
+    "area_sqm": 10000,
+    "area_note": null,
+    "ask_thb": 6900000,
+    "ask_usd": 191667,
+    "price_per_sqm_thb": 690,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-laem-sak-krabi-u984030",
+    "group": "other",
+    "seq": 36
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-DERV6X",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.93713,
+     9.56237
+    ]
+   },
+   "properties": {
+    "code": "TH-DERV6X",
+    "title": "Land for Sale in Ang Thong, Surat Thani for $749,000",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bang Makham (Ang Thong)",
+    "lat": 9.56237,
+    "lon": 99.93713,
+    "coord_precision": "listing_pin",
+    "rai": 4.38,
+    "area_sqm": 7008,
+    "area_note": null,
+    "ask_thb": 24500000,
+    "ask_usd": 680556,
+    "price_per_sqm_thb": 3496,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ang-thong-surat-thani-u1819192",
+    "group": "other",
+    "seq": 37
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-RK6CYR",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.01798,
+     9.54599
+    ]
+   },
+   "properties": {
+    "code": "TH-RK6CYR",
+    "title": "Land for sale in Bo Phut, Surat Thani",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bo Phut (Bophut Hills)",
+    "lat": 9.54599,
+    "lon": 100.01798,
+    "coord_precision": "listing_pin",
+    "rai": 4.0,
+    "area_sqm": 6400,
+    "area_note": null,
+    "ask_thb": 21900000,
+    "ask_usd": 608333,
+    "price_per_sqm_thb": 3422,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u6588309",
+    "group": "other",
+    "seq": 38
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-VTFWC1",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.08178,
+     9.57018
+    ]
+   },
+   "properties": {
+    "code": "TH-VTFWC1",
+    "title": "Land for Sale in Bo Phut, Surat Thani for $18,200,000",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bo Phut (near Choeng Mon Beach)",
+    "lat": 9.57018,
+    "lon": 100.08178,
+    "coord_precision": "listing_pin",
+    "rai": 7.0,
+    "area_sqm": 11200,
+    "area_note": null,
+    "ask_thb": 595000000,
+    "ask_usd": 16527778,
+    "price_per_sqm_thb": 53125,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1169034",
+    "group": "other",
+    "seq": 39
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-2QTXJT",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.93181,
+     9.4715
+    ]
+   },
+   "properties": {
+    "code": "TH-2QTXJT",
+    "title": "Land for Sale in Taling Ngam, Surat Thani for $5,040,000",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Taling Ngam (west coast)",
+    "lat": 9.4715,
+    "lon": 99.93181,
+    "coord_precision": "listing_pin",
+    "rai": 5.99,
+    "area_sqm": 9584,
+    "area_note": null,
+    "ask_thb": 164900000,
+    "ask_usd": 4580556,
+    "price_per_sqm_thb": 17206,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-taling-ngam-surat-thani-u1175718",
+    "group": "other",
+    "seq": 40
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-RXGAKS",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.99653,
+     9.57008
+    ]
+   },
+   "properties": {
+    "code": "TH-RXGAKS",
+    "title": "Land for sale in Maenam, Surat Thani",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.57008,
+    "lon": 99.99653,
+    "coord_precision": "listing_pin",
+    "rai": 6.0,
+    "area_sqm": 9600,
+    "area_note": null,
+    "ask_thb": 150000000,
+    "ask_usd": 4166667,
+    "price_per_sqm_thb": 15625,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-maenam-surat-thani-u1982772",
+    "group": "other",
+    "seq": 41
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-1XXP7B",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.02952,
+     9.54415
+    ]
+   },
+   "properties": {
+    "code": "TH-1XXP7B",
+    "title": "Land for sale in Bo Phut, Surat Thani",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bo Phut (Bophut Hills)",
+    "lat": 9.54415,
+    "lon": 100.02952,
+    "coord_precision": "listing_pin",
+    "rai": 4.75,
+    "area_sqm": 7600,
+    "area_note": null,
+    "ask_thb": 64500000,
+    "ask_usd": 1791667,
+    "price_per_sqm_thb": 8487,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1936960",
+    "group": "other",
+    "seq": 42
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-JPVT5H",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.97188,
+     9.57472
+    ]
+   },
+   "properties": {
+    "code": "TH-JPVT5H",
+    "title": "Land for Sale in Maenam, Surat Thani for $4,890,000",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Maenam (Ban Tai)",
+    "lat": 9.57472,
+    "lon": 99.97188,
+    "coord_precision": "listing_pin",
+    "rai": 15.0,
+    "area_sqm": 24000,
+    "area_note": null,
+    "ask_thb": 160000000,
+    "ask_usd": 4444444,
+    "price_per_sqm_thb": 6667,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-maenam-surat-thani-u6062713",
+    "group": "other",
+    "seq": 43
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-CNQXG5",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.06498,
+     9.57028
+    ]
+   },
+   "properties": {
+    "code": "TH-CNQXG5",
+    "title": "Seaview Land Looking Over the Bangrak Bay for Sale",
+    "kind": "land",
+    "region": "Koh Samui",
+    "area": "Bo Phut (Plai Laem, Bangrak Bay)",
+    "lat": 9.57028,
+    "lon": 100.06498,
+    "coord_precision": "listing_pin",
+    "rai": 3.87,
+    "area_sqm": 6192,
+    "area_note": null,
+    "ask_thb": 55000000,
+    "ask_usd": 1527778,
+    "price_per_sqm_thb": 8882,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-bo-phut-surat-thani-u1426780",
+    "group": "other",
+    "seq": 44
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-96CTB1",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     101.1915,
+     12.67032
+    ]
+   },
+   "properties": {
+    "code": "TH-96CTB1",
+    "title": "Beach Front Land For Sale In Mueang Rayong 3 Rai 3 Ngan",
+    "kind": "land",
+    "region": "Rayong",
+    "area": "Noen Phra (Mueang Rayong)",
+    "lat": 12.67032,
+    "lon": 101.1915,
+    "coord_precision": "listing_pin",
+    "rai": 3.75,
+    "area_sqm": 6000,
+    "area_note": null,
+    "ask_thb": 52700000,
+    "ask_usd": 1463889,
+    "price_per_sqm_thb": 8783,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-noen-phra-rayong-u169898",
+    "group": "other",
+    "seq": 45
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-HCRHDM",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.06793,
+     7.49834
+    ]
+   },
+   "properties": {
+    "code": "TH-HCRHDM",
+    "title": "Land for Sale in Ko Lanta Yai, Krabi for $18,700,000",
+    "kind": "land",
+    "region": "Krabi / Koh Lanta",
+    "area": "Ko Lanta Yai (Khlong Hin–Kantiang headland)",
+    "lat": 7.49834,
+    "lon": 99.06793,
+    "coord_precision": "listing_pin",
+    "rai": 35.0,
+    "area_sqm": 56000,
+    "area_note": null,
+    "ask_thb": 612500000,
+    "ask_usd": 17013889,
+    "price_per_sqm_thb": 10938,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u1064742",
+    "group": "other",
+    "seq": 46
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-6JQQ37",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.03231,
+     7.57812
+    ]
+   },
+   "properties": {
+    "code": "TH-6JQQ37",
+    "title": "Land for Sale in Sala Dan, Krabi for $1,410,000",
+    "kind": "land",
+    "region": "Krabi / Koh Lanta",
+    "area": "Sala Dan (west coast)",
+    "lat": 7.57812,
+    "lon": 99.03231,
+    "coord_precision": "listing_pin",
+    "rai": 4.2,
+    "area_sqm": 6720,
+    "area_note": null,
+    "ask_thb": 46200000,
+    "ask_usd": 1283333,
+    "price_per_sqm_thb": 6875,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-sala-dan-krabi-u1064730",
+    "group": "other",
+    "seq": 47
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-7EP07D",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.07923,
+     7.62437
+    ]
+   },
+   "properties": {
+    "code": "TH-7EP07D",
+    "title": "Land for sale in Ko Lanta Noi, Krabi",
+    "kind": "land",
+    "region": "Krabi / Koh Lanta",
+    "area": "Ko Lanta (Kantiang Bay)",
+    "lat": 7.62437,
+    "lon": 99.07923,
+    "coord_precision": "listing_pin",
+    "rai": 31.0,
+    "area_sqm": 49600,
+    "area_note": null,
+    "ask_thb": 560000000,
+    "ask_usd": 15555556,
+    "price_per_sqm_thb": 11290,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-noi-krabi-u5355276",
+    "group": "other",
+    "seq": 48
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-43F4Z5",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.96362,
+     7.95317
+    ]
+   },
+   "properties": {
+    "code": "TH-43F4Z5",
+    "title": "Land for sale in Taling Chan, Krabi",
+    "kind": "land",
+    "region": "Krabi",
+    "area": "Taling Chan (Nuea Khlong)",
+    "lat": 7.95317,
+    "lon": 98.96362,
+    "coord_precision": "listing_pin",
+    "rai": 6.62,
+    "area_sqm": 10592,
+    "area_note": null,
+    "ask_thb": 85200000,
+    "ask_usd": 2366667,
+    "price_per_sqm_thb": 8044,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-taling-chan-krabi-u5646352",
+    "group": "other",
+    "seq": 49
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-X36PJ5",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.07782,
+     7.52566
+    ]
+   },
+   "properties": {
+    "code": "TH-X36PJ5",
+    "title": "Land for sale in Ko Lanta Yai, Krabi",
+    "kind": "land",
+    "region": "Krabi / Koh Lanta",
+    "area": "Ko Lanta Yai (Klong Khong Beach)",
+    "lat": 7.52566,
+    "lon": 99.07782,
+    "coord_precision": "listing_pin",
+    "rai": 23.0,
+    "area_sqm": 36800,
+    "area_note": null,
+    "ask_thb": 460000000,
+    "ask_usd": 12777778,
+    "price_per_sqm_thb": 12500,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-ko-lanta-yai-krabi-u6090588",
+    "group": "other",
+    "seq": 50
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-FDPAY2",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.56796,
+     7.9648
+    ]
+   },
+   "properties": {
+    "code": "TH-FDPAY2",
+    "title": "Land for sale in Phru Nai, Phangnga",
+    "kind": "land",
+    "region": "Phang Nga / Koh Yao",
+    "area": "Phru Nai (Koh Yao Yai)",
+    "lat": 7.9648,
+    "lon": 98.56796,
+    "coord_precision": "listing_pin",
+    "rai": 10.0,
+    "area_sqm": 16000,
+    "area_note": null,
+    "ask_thb": 65130000,
+    "ask_usd": 1809167,
+    "price_per_sqm_thb": 4071,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-phru-nai-phangnga-u1962366",
+    "group": "other",
+    "seq": 51
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-S4G85X",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.28293,
+     8.22162
+    ]
+   },
+   "properties": {
+    "code": "TH-S4G85X",
+    "title": "Land for sale in Khok Kloi, Phangnga",
+    "kind": "land",
+    "region": "Phang Nga",
+    "area": "Khok Kloi (Natai beach)",
+    "lat": 8.22162,
+    "lon": 98.28293,
+    "coord_precision": "listing_pin",
+    "rai": 50.0,
+    "area_sqm": 80000,
+    "area_note": null,
+    "ask_thb": 1500000000,
+    "ask_usd": 41666667,
+    "price_per_sqm_thb": 18750,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-khok-kloi-phangnga-u6242267",
+    "group": "other",
+    "seq": 52
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-95HJ11",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.33037,
+     7.78998
+    ]
+   },
+   "properties": {
+    "code": "TH-95HJ11",
+    "title": "Land for Sale in Rawai, Phuket for $20,700,000",
+    "kind": "land",
+    "region": "Phuket",
+    "area": "Rawai",
+    "lat": 7.78998,
+    "lon": 98.33037,
+    "coord_precision": "listing_pin",
+    "rai": 15.0,
+    "area_sqm": 24000,
+    "area_note": null,
+    "ask_thb": 678262500,
+    "ask_usd": 18840625,
+    "price_per_sqm_thb": 28261,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-rawai-phuket-u1410362",
+    "group": "other",
+    "seq": 53
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-BSGEVP",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.30043,
+     8.02677
+    ]
+   },
+   "properties": {
+    "code": "TH-BSGEVP",
+    "title": "Land for sale in Choeng Thale, Phuket",
+    "kind": "land",
+    "region": "Phuket",
+    "area": "Choeng Thale (Layan)",
+    "lat": 8.02677,
+    "lon": 98.30043,
+    "coord_precision": "listing_pin",
+    "rai": 25.0,
+    "area_sqm": 40000,
+    "area_note": null,
+    "ask_thb": 875000000,
+    "ask_usd": 24305556,
+    "price_per_sqm_thb": 21875,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/land-for-sale-in-choeng-thale-phuket-u5660805",
+    "group": "other",
+    "seq": 54
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U659624",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.939194,
+     9.44432
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U659624",
+    "title": "Ultimate Luxury Villa with the Sea View in Taling Ngam",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Taling Ngam",
+    "lat": 9.44432,
+    "lon": 99.939194,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 1.9,
+    "area_sqm": 3040,
+    "area_note": null,
+    "ask_thb": 171000000,
+    "ask_usd": 4750000,
+    "price_per_sqm_thb": 56250,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-taling-ngam-surat-thani-u659624",
+    "group": "other",
+    "seq": 55
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U7055806",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.270123,
+     7.923617
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U7055806",
+    "title": "Luxury Villa for sale near Kalim Beach",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala / Kalim Beach",
+    "lat": 7.923617,
+    "lon": 98.270123,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 1.56,
+    "area_sqm": 2496,
+    "area_note": null,
+    "ask_thb": 160000000,
+    "ask_usd": 4444444,
+    "price_per_sqm_thb": 64103,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Eliminated: sits behind a shared estate cliff parcel (not direct cliff-edge); leasehold structure",
+    "waterfront_verdict": "road_or_buffer_setback",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-in-kamala-phuket-u7055806",
+    "group": "other",
+    "seq": 56
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U81498",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.279502,
+     7.973001
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U81498",
+    "title": "11 Bedroom Villa for sale at Surin Heights",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Choeng Thale (Surin Heights)",
+    "lat": 7.973001,
+    "lon": 98.279502,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.65,
+    "area_sqm": 1040,
+    "area_note": null,
+    "ask_thb": 300000000,
+    "ask_usd": 8333333,
+    "price_per_sqm_thb": 288462,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/11-bedroom-villa-for-sale-at-surin-heights-in-choeng-thale-phuket-u81498",
+    "group": "other",
+    "seq": 57
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U638002",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.925002,
+     9.569087
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U638002",
+    "title": "Akira",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Ang Thong",
+    "lat": 9.569087,
+    "lon": 99.925002,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.66,
+    "area_sqm": 1056,
+    "area_note": null,
+    "ask_thb": 37600000,
+    "ask_usd": 1044444,
+    "price_per_sqm_thb": 35606,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-ang-thong-surat-thani-u638002",
+    "group": "other",
+    "seq": 58
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U5587039",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.279502,
+     7.973001
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U5587039",
+    "title": "4 Bedroom Villa for sale at Surin Heights",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Choeng Thale (Surin Heights)",
+    "lat": 7.973001,
+    "lon": 98.279502,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.3,
+    "area_sqm": 480,
+    "area_note": null,
+    "ask_thb": 109000000,
+    "ask_usd": 3027778,
+    "price_per_sqm_thb": 227083,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-surin-heights-in-choeng-thale-phuket-u5587039",
+    "group": "other",
+    "seq": 59
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U5950519",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.282449,
+     7.974341
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U5950519",
+    "title": "5 Bedroom Villa for sale at Ayara Surin",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Choeng Thale (Ayara Surin)",
+    "lat": 7.974341,
+    "lon": 98.282449,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.64,
+    "area_sqm": 1024,
+    "area_note": null,
+    "ask_thb": 80000000,
+    "ask_usd": 2222222,
+    "price_per_sqm_thb": 78125,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-ayara-surin-in-choeng-thale-phuket-u5950519",
+    "group": "other",
+    "seq": 60
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U669684",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.279502,
+     7.973001
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U669684",
+    "title": "11 Bedroom Villa for sale at Surin Heights",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Choeng Thale (Surin Heights)",
+    "lat": 7.973001,
+    "lon": 98.279502,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.95,
+    "area_sqm": 1520,
+    "area_note": null,
+    "ask_thb": 400000000,
+    "ask_usd": 11111111,
+    "price_per_sqm_thb": 263158,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/11-bedroom-villa-for-sale-at-surin-heights-in-choeng-thale-phuket-u669684",
+    "group": "other",
+    "seq": 61
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U6100453",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.421019,
+     7.984771
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U6100453",
+    "title": "6 Bedroom Villa for sale at Como Point Yamu",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Pa Khlok (Como Point Yamu)",
+    "lat": 7.984771,
+    "lon": 98.421019,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 4.15,
+    "area_sqm": 6640,
+    "area_note": null,
+    "ask_thb": 243675000,
+    "ask_usd": 6768750,
+    "price_per_sqm_thb": 36698,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Not DOL-verified",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-como-point-yamu-in-pa-khlok-phuket-u6100453",
+    "group": "other",
+    "seq": 62
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U1378104",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.037861,
+     9.560626
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U1378104",
+    "title": "Beautiful Modern 4 Bedrooms Beachfront Villa for Sale in Koh Samui",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.560626,
+    "lon": 100.037861,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.38,
+    "area_sqm": 608,
+    "area_note": null,
+    "ask_thb": 50000000,
+    "ask_usd": 1388889,
+    "price_per_sqm_thb": 82237,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1378104",
+    "group": "other",
+    "seq": 63
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U659732",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.050688,
+     9.499434
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U659732",
+    "title": "Amazing 7 Bedroom Sea View Villa in Bo Phut",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.499434,
+    "lon": 100.050688,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 2.5,
+    "area_sqm": 4000,
+    "area_note": null,
+    "ask_thb": 290000000,
+    "ask_usd": 8055556,
+    "price_per_sqm_thb": 72500,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Advertised beachfront (not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/7-bedroom-villa-for-sale-in-bo-phut-surat-thani-u659732",
+    "group": "other",
+    "seq": 64
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U5606081",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.042742,
+     9.502764
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U5606081",
+    "title": "Panoramic Sea View Villa Overlooking Chaweng Beach",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut (overlooking Chaweng)",
+    "lat": 9.502764,
+    "lon": 100.042742,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.5,
+    "area_sqm": 800,
+    "area_note": null,
+    "ask_thb": 29500000,
+    "ask_usd": 819444,
+    "price_per_sqm_thb": 36875,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-bo-phut-surat-thani-u5606081",
+    "group": "other",
+    "seq": 65
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U1034180",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.926984,
+     9.564612
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U1034180",
+    "title": "Gorgeous 3-Bed Sunset Seaview Pool Villa with Solar System in Koh Samui",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Ang Thong",
+    "lat": 9.564612,
+    "lon": 99.926984,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.44,
+    "area_sqm": 704,
+    "area_note": null,
+    "ask_thb": 18900000,
+    "ask_usd": 525000,
+    "price_per_sqm_thb": 26847,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-ang-thong-surat-thani-u1034180",
+    "group": "other",
+    "seq": 66
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U1982053",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.94357,
+     9.566996
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U1982053",
+    "title": "4 Bedroom House for sale at Pacific Palisade",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam (Pacific Palisade)",
+    "lat": 9.566996,
+    "lon": 99.94357,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.44,
+    "area_sqm": 704,
+    "area_note": null,
+    "ask_thb": 30900000,
+    "ask_usd": 858333,
+    "price_per_sqm_thb": 43892,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-house-for-sale-at-pacific-palisade-in-maenam-surat-thani-u1982053",
+    "group": "other",
+    "seq": 67
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U1953648",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.078009,
+     9.574769
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U1953648",
+    "title": "3 Bedroom Villa for sale at Horizon Villas",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut (Horizon Villas)",
+    "lat": 9.574769,
+    "lon": 100.078009,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.93,
+    "area_sqm": 1488,
+    "area_note": null,
+    "ask_thb": 45000000,
+    "ask_usd": 1250000,
+    "price_per_sqm_thb": 30242,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Not DOL-verified",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-horizon-villas-in-bo-phut-surat-thani-u1953648",
+    "group": "other",
+    "seq": 68
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U1984508",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.064991,
+     9.565416
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U1984508",
+    "title": "3 Bedroom Villa for sale at Unique Residences",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut (Unique Residences)",
+    "lat": 9.565416,
+    "lon": 100.064991,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": null,
+    "area_sqm": null,
+    "area_note": null,
+    "ask_thb": 22900000,
+    "ask_usd": 636111,
+    "price_per_sqm_thb": null,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-unique-residences-in-bo-phut-surat-thani-u1984508",
+    "group": "other",
+    "seq": 69
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U6762647",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.057419,
+     9.492866
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U6762647",
+    "title": "Panoramic Sea Views Infinity Pool Jacuzzi 4 King Bedroom",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.492866,
+    "lon": 100.057419,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.54,
+    "area_sqm": 864,
+    "area_note": null,
+    "ask_thb": 32000000,
+    "ask_usd": 888889,
+    "price_per_sqm_thb": 37037,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6762647",
+    "group": "other",
+    "seq": 70
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U6052637",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.94357,
+     9.566996
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U6052637",
+    "title": "4 Bedroom Villa for sale at Pacific Palisade",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam (Pacific Palisade)",
+    "lat": 9.566996,
+    "lon": 99.94357,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.63,
+    "area_sqm": 1008,
+    "area_note": null,
+    "ask_thb": 36000000,
+    "ask_usd": 1000000,
+    "price_per_sqm_thb": 35714,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-pacific-palisade-in-maenam-surat-thani-u6052637",
+    "group": "other",
+    "seq": 71
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "VILLA-U5999710",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.049965,
+     9.493938
+    ]
+   },
+   "properties": {
+    "code": "VILLA-U5999710",
+    "title": "5 Bedroom Villa for sale at Verano Residence",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut (Verano Residence)",
+    "lat": 9.493938,
+    "lon": 100.049965,
+    "coord_precision": "listing_or_estate_pin",
+    "rai": 0.63,
+    "area_sqm": 1008,
+    "area_note": null,
+    "ask_thb": 39900000,
+    "ask_usd": 1108333,
+    "price_per_sqm_thb": 39583,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-verano-residence-in-bo-phut-surat-thani-u5999710",
+    "group": "other",
+    "seq": 72
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1396532",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.417917,
+     7.990414
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1396532",
+    "title": "5 Bedroom Villa for Sale at The Bay At Cape Yamu",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.990414,
+    "lon": 98.417917,
+    "coord_precision": "listing_pin",
+    "rai": 1.14,
+    "area_sqm": 1824,
+    "area_note": null,
+    "ask_thb": 120000000,
+    "ask_usd": 3333333,
+    "price_per_sqm_thb": 65789,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-the-bay-at-cape-yamu-in-pa-khlok-phuket-u1396532",
+    "group": "other",
+    "seq": 73
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1938041",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.302104,
+     7.896576
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1938041",
+    "title": "6 Bedroom Villa for Sale in Patong, Phuket",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Patong",
+    "lat": 7.896576,
+    "lon": 98.302104,
+    "coord_precision": "listing_pin",
+    "rai": 0.97,
+    "area_sqm": 1552,
+    "area_note": null,
+    "ask_thb": 150000000,
+    "ask_usd": 4166667,
+    "price_per_sqm_thb": 96649,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-in-patong-phuket-u1938041",
+    "group": "other",
+    "seq": 74
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-391131",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.406663,
+     8.000861
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-391131",
+    "title": "5 Bedroom Villa for Sale in Pa Khlok, Phuket",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Pa Khlok",
+    "lat": 8.000861,
+    "lon": 98.406663,
+    "coord_precision": "listing_pin",
+    "rai": 0.25,
+    "area_sqm": 400,
+    "area_note": null,
+    "ask_thb": 99000000,
+    "ask_usd": 2750000,
+    "price_per_sqm_thb": 247500,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-pa-khlok-phuket-u391131",
+    "group": "other",
+    "seq": 75
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5379503",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.298955,
+     8.086453
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5379503",
+    "title": "3 Bedroom Villa for Sale in Sakhu, Phuket",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Sakhu",
+    "lat": 8.086453,
+    "lon": 98.298955,
+    "coord_precision": "listing_pin",
+    "rai": 0.56,
+    "area_sqm": 896,
+    "area_note": null,
+    "ask_thb": 98000000,
+    "ask_usd": 2722222,
+    "price_per_sqm_thb": 109375,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-sakhu-phuket-u5379503",
+    "group": "other",
+    "seq": 76
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5697090",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.41068,
+     7.802477
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5697090",
+    "title": "6 Bedroom Villa for Sale at Sri Panwa",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.802477,
+    "lon": 98.41068,
+    "coord_precision": "listing_pin",
+    "rai": 0.62,
+    "area_sqm": 992,
+    "area_note": null,
+    "ask_thb": 199000000,
+    "ask_usd": 5527778,
+    "price_per_sqm_thb": 200605,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-sri-panwa-in-wichit-phuket-u5697090",
+    "group": "other",
+    "seq": 77
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5935013",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.403683,
+     7.835408
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5935013",
+    "title": "4 Bedroom Villa for Sale in Wichit, Phuket",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Wichit",
+    "lat": 7.835408,
+    "lon": 98.403683,
+    "coord_precision": "listing_pin",
+    "rai": 0.5,
+    "area_sqm": 800,
+    "area_note": null,
+    "ask_thb": 14900000,
+    "ask_usd": 413889,
+    "price_per_sqm_thb": 18625,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-wichit-phuket-u5935013",
+    "group": "other",
+    "seq": 78
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5943312",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.296542,
+     7.9161
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5943312",
+    "title": "6 Bedroom Villa for Sale in Patong, Phuket",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Patong",
+    "lat": 7.9161,
+    "lon": 98.296542,
+    "coord_precision": "listing_pin",
+    "rai": 1.0,
+    "area_sqm": 1600,
+    "area_note": null,
+    "ask_thb": 69000000,
+    "ask_usd": 1916667,
+    "price_per_sqm_thb": 43125,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-in-patong-phuket-u5943312",
+    "group": "other",
+    "seq": 79
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6417637",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.282449,
+     7.974341
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6417637",
+    "title": "7 Bedroom Villa for Sale at Ayara Surin",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.974341,
+    "lon": 98.282449,
+    "coord_precision": "listing_pin",
+    "rai": 0.88,
+    "area_sqm": 1408,
+    "area_note": null,
+    "ask_thb": 85000000,
+    "ask_usd": 2361111,
+    "price_per_sqm_thb": 60369,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/7-bedroom-villa-for-sale-at-ayara-surin-in-choeng-thale-phuket-u6417637",
+    "group": "other",
+    "seq": 80
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6576735",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.298963,
+     7.907312
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6576735",
+    "title": "3 Bedroom Villa for Sale at L Orchidee Residences",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.907312,
+    "lon": 98.298963,
+    "coord_precision": "listing_pin",
+    "rai": 0.31,
+    "area_sqm": 496,
+    "area_note": null,
+    "ask_thb": 55000000,
+    "ask_usd": 1527778,
+    "price_per_sqm_thb": 110887,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-l-orchidee-residences-in-patong-phuket-u6576735",
+    "group": "other",
+    "seq": 81
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1033006",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.064335,
+     9.571933
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1033006",
+    "title": "3 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.571933,
+    "lon": 100.064335,
+    "coord_precision": "listing_pin",
+    "rai": 0.17,
+    "area_sqm": 272,
+    "area_note": null,
+    "ask_thb": 45000000,
+    "ask_usd": 1250000,
+    "price_per_sqm_thb": 165441,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1033006",
+    "group": "other",
+    "seq": 82
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1061500",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.970522,
+     9.42273
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1061500",
+    "title": "5 Bedroom Villa for Sale at Sanh Kiri Kham",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.42273,
+    "lon": 99.970522,
+    "coord_precision": "listing_pin",
+    "rai": 1.06,
+    "area_sqm": 1696,
+    "area_note": null,
+    "ask_thb": 65000000,
+    "ask_usd": 1805556,
+    "price_per_sqm_thb": 38325,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-sanh-kiri-kham-in-na-mueang-surat-thani-u1061500",
+    "group": "other",
+    "seq": 83
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1078338",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.064506,
+     9.48462
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1078338",
+    "title": "10 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.48462,
+    "lon": 100.064506,
+    "coord_precision": "listing_pin",
+    "rai": 1.25,
+    "area_sqm": 2000,
+    "area_note": null,
+    "ask_thb": 84900000,
+    "ask_usd": 2358333,
+    "price_per_sqm_thb": 42450,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/10-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1078338",
+    "group": "other",
+    "seq": 84
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1097136",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.030899,
+     9.538457
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1097136",
+    "title": "3 Bedroom Villa for Sale at Luxana Villas",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.538457,
+    "lon": 100.030899,
+    "coord_precision": "listing_pin",
+    "rai": 0.12,
+    "area_sqm": 192,
+    "area_note": null,
+    "ask_thb": 11500000,
+    "ask_usd": 319444,
+    "price_per_sqm_thb": 59896,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-luxana-villas-in-bo-phut-surat-thani-u1097136",
+    "group": "other",
+    "seq": 85
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1153584",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.928207,
+     9.565035
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1153584",
+    "title": "4 Bedroom Villa for Sale in Ang Thong, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Ang Thong",
+    "lat": 9.565035,
+    "lon": 99.928207,
+    "coord_precision": "listing_pin",
+    "rai": 0.59,
+    "area_sqm": 944,
+    "area_note": null,
+    "ask_thb": 34900000,
+    "ask_usd": 969444,
+    "price_per_sqm_thb": 36970,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-ang-thong-surat-thani-u1153584",
+    "group": "other",
+    "seq": 86
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1383026",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.067489,
+     9.565401
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1383026",
+    "title": "5 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.565401,
+    "lon": 100.067489,
+    "coord_precision": "listing_pin",
+    "rai": 0.25,
+    "area_sqm": 400,
+    "area_note": null,
+    "ask_thb": 50000000,
+    "ask_usd": 1388889,
+    "price_per_sqm_thb": 125000,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1383026",
+    "group": "other",
+    "seq": 87
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1431004",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.000322,
+     9.548303
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1431004",
+    "title": "4 Bedroom Villa for Sale at Azur Samui",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.548303,
+    "lon": 100.000322,
+    "coord_precision": "listing_pin",
+    "rai": null,
+    "area_sqm": null,
+    "area_note": null,
+    "ask_thb": 25000000,
+    "ask_usd": 694444,
+    "price_per_sqm_thb": null,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-azur-samui-in-maenam-surat-thani-u1431004",
+    "group": "other",
+    "seq": 88
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1679932",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.946864,
+     9.515575
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1679932",
+    "title": "5 Bedroom Villa for Sale in Ang Thong, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Ang Thong",
+    "lat": 9.515575,
+    "lon": 99.946864,
+    "coord_precision": "listing_pin",
+    "rai": 1.38,
+    "area_sqm": 2208,
+    "area_note": null,
+    "ask_thb": 32000000,
+    "ask_usd": 888889,
+    "price_per_sqm_thb": 14493,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-ang-thong-surat-thani-u1679932",
+    "group": "other",
+    "seq": 89
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1739416",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.067471,
+     9.564236
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1739416",
+    "title": "3 Bedroom Villa for Sale at The Ridge",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.564236,
+    "lon": 100.067471,
+    "coord_precision": "listing_pin",
+    "rai": 0.25,
+    "area_sqm": 400,
+    "area_note": null,
+    "ask_thb": 25000000,
+    "ask_usd": 694444,
+    "price_per_sqm_thb": 62500,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-the-ridge-in-bo-phut-surat-thani-u1739416",
+    "group": "other",
+    "seq": 90
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1748492",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.075866,
+     9.553494
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1748492",
+    "title": "5 Bedroom Villa for Sale at Narayan Height",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.553494,
+    "lon": 100.075866,
+    "coord_precision": "listing_pin",
+    "rai": 0.38,
+    "area_sqm": 608,
+    "area_note": null,
+    "ask_thb": 70000000,
+    "ask_usd": 1944444,
+    "price_per_sqm_thb": 115132,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-narayan-height-in-bo-phut-surat-thani-u1748492",
+    "group": "other",
+    "seq": 91
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1851530",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.061932,
+     9.567442
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1851530",
+    "title": "7 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.567442,
+    "lon": 100.061932,
+    "coord_precision": "listing_pin",
+    "rai": 0.29,
+    "area_sqm": 464,
+    "area_note": null,
+    "ask_thb": 29590000,
+    "ask_usd": 821944,
+    "price_per_sqm_thb": 63772,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/7-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1851530",
+    "group": "other",
+    "seq": 92
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1877440",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.94503,
+     9.427725
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1877440",
+    "title": "4 Bedroom Villa for Sale in Taling Ngam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Taling Ngam",
+    "lat": 9.427725,
+    "lon": 99.94503,
+    "coord_precision": "listing_pin",
+    "rai": 1.0,
+    "area_sqm": 1600,
+    "area_note": null,
+    "ask_thb": 26900000,
+    "ask_usd": 747222,
+    "price_per_sqm_thb": 16812,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-taling-ngam-surat-thani-u1877440",
+    "group": "other",
+    "seq": 93
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1888906",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.996817,
+     9.46311
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1888906",
+    "title": "5 Bedroom Villa for Sale in Na Mueang, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Na Mueang",
+    "lat": 9.46311,
+    "lon": 99.996817,
+    "coord_precision": "listing_pin",
+    "rai": 1.88,
+    "area_sqm": 3008,
+    "area_note": null,
+    "ask_thb": 85000000,
+    "ask_usd": 2361111,
+    "price_per_sqm_thb": 28258,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-na-mueang-surat-thani-u1888906",
+    "group": "other",
+    "seq": 94
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1890986",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.933701,
+     9.559703
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1890986",
+    "title": "7 Bedroom Villa for Sale in Ang Thong, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Ang Thong",
+    "lat": 9.559703,
+    "lon": 99.933701,
+    "coord_precision": "listing_pin",
+    "rai": 0.87,
+    "area_sqm": 1392,
+    "area_note": null,
+    "ask_thb": 31900000,
+    "ask_usd": 886111,
+    "price_per_sqm_thb": 22917,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/7-bedroom-villa-for-sale-in-ang-thong-surat-thani-u1890986",
+    "group": "other",
+    "seq": 95
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1912996",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.031419,
+     9.538881
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1912996",
+    "title": "3 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.538881,
+    "lon": 100.031419,
+    "coord_precision": "listing_pin",
+    "rai": 0.35,
+    "area_sqm": 560,
+    "area_note": null,
+    "ask_thb": 17890000,
+    "ask_usd": 496944,
+    "price_per_sqm_thb": 31946,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1912996",
+    "group": "other",
+    "seq": 96
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1941509",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.049965,
+     9.493938
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1941509",
+    "title": "5 Bedroom Villa for Sale at Verano Residence",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.493938,
+    "lon": 100.049965,
+    "coord_precision": "listing_pin",
+    "rai": 0.62,
+    "area_sqm": 992,
+    "area_note": null,
+    "ask_thb": 39900000,
+    "ask_usd": 1108333,
+    "price_per_sqm_thb": 40222,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-verano-residence-in-bo-phut-surat-thani-u1941509",
+    "group": "other",
+    "seq": 97
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1963116",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.043379,
+     9.512582
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1963116",
+    "title": "3 Bedroom Villa for Sale at Aqua Samui Duo",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.512582,
+    "lon": 100.043379,
+    "coord_precision": "listing_pin",
+    "rai": 0.12,
+    "area_sqm": 192,
+    "area_note": null,
+    "ask_thb": 16900000,
+    "ask_usd": 469444,
+    "price_per_sqm_thb": 88021,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-aqua-samui-duo-in-bo-phut-surat-thani-u1963116",
+    "group": "other",
+    "seq": 98
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-30009",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.07184,
+     9.588083
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-30009",
+    "title": "3 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.588083,
+    "lon": 100.07184,
+    "coord_precision": "listing_pin",
+    "rai": 0.34,
+    "area_sqm": 544,
+    "area_note": null,
+    "ask_thb": 21525000,
+    "ask_usd": 597917,
+    "price_per_sqm_thb": 39568,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-bo-phut-surat-thani-u30009",
+    "group": "other",
+    "seq": 99
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5343746",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.950661,
+     9.561954
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5343746",
+    "title": "5 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.561954,
+    "lon": 99.950661,
+    "coord_precision": "listing_pin",
+    "rai": 0.81,
+    "area_sqm": 1296,
+    "area_note": null,
+    "ask_thb": 34900000,
+    "ask_usd": 969444,
+    "price_per_sqm_thb": 26929,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-maenam-surat-thani-u5343746",
+    "group": "other",
+    "seq": 100
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5551174",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.935975,
+     9.570552
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5551174",
+    "title": "5 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.570552,
+    "lon": 99.935975,
+    "coord_precision": "listing_pin",
+    "rai": 1.0,
+    "area_sqm": 1600,
+    "area_note": null,
+    "ask_thb": 74000000,
+    "ask_usd": 2055556,
+    "price_per_sqm_thb": 46250,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-maenam-surat-thani-u5551174",
+    "group": "other",
+    "seq": 101
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5754920",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.065317,
+     9.568062
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5754920",
+    "title": "3 Bedroom Villa for Sale at The Bay Ridge",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.568062,
+    "lon": 100.065317,
+    "coord_precision": "listing_pin",
+    "rai": 0.27,
+    "area_sqm": 432,
+    "area_note": null,
+    "ask_thb": 36500000,
+    "ask_usd": 1013889,
+    "price_per_sqm_thb": 84491,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-the-bay-ridge-in-bo-phut-surat-thani-u5754920",
+    "group": "other",
+    "seq": 102
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6015395",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.94357,
+     9.566996
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6015395",
+    "title": "4 Bedroom Villa for Sale at Pacific Palisade",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.566996,
+    "lon": 99.94357,
+    "coord_precision": "listing_pin",
+    "rai": 0.44,
+    "area_sqm": 704,
+    "area_note": null,
+    "ask_thb": 28000000,
+    "ask_usd": 777778,
+    "price_per_sqm_thb": 39773,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-pacific-palisade-in-maenam-surat-thani-u6015395",
+    "group": "other",
+    "seq": 103
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6052298",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.019444,
+     9.432564
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6052298",
+    "title": "3 Bedroom Villa for Sale at Samui Beach Village",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.432564,
+    "lon": 100.019444,
+    "coord_precision": "listing_pin",
+    "rai": 0.39,
+    "area_sqm": 624,
+    "area_note": null,
+    "ask_thb": 56500000,
+    "ask_usd": 1569444,
+    "price_per_sqm_thb": 90545,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-samui-beach-village-in-maret-surat-thani-u6052298",
+    "group": "other",
+    "seq": 104
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6151114",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.026123,
+     9.541386
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6151114",
+    "title": "3 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.541386,
+    "lon": 100.026123,
+    "coord_precision": "listing_pin",
+    "rai": 0.45,
+    "area_sqm": 720,
+    "area_note": null,
+    "ask_thb": 24900000,
+    "ask_usd": 691667,
+    "price_per_sqm_thb": 34583,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6151114",
+    "group": "other",
+    "seq": 105
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6156348",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.066517,
+     9.564851
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6156348",
+    "title": "3 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.564851,
+    "lon": 100.066517,
+    "coord_precision": "listing_pin",
+    "rai": 0.2,
+    "area_sqm": 320,
+    "area_note": null,
+    "ask_thb": 30000000,
+    "ask_usd": 833333,
+    "price_per_sqm_thb": 93750,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6156348",
+    "group": "other",
+    "seq": 106
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6189689",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.962849,
+     9.563308
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6189689",
+    "title": "4 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.563308,
+    "lon": 99.962849,
+    "coord_precision": "listing_pin",
+    "rai": 0.38,
+    "area_sqm": 608,
+    "area_note": null,
+    "ask_thb": 23000000,
+    "ask_usd": 638889,
+    "price_per_sqm_thb": 37829,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-maenam-surat-thani-u6189689",
+    "group": "other",
+    "seq": 107
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6233361",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.961134,
+     9.580481
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6233361",
+    "title": "5 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.580481,
+    "lon": 99.961134,
+    "coord_precision": "listing_pin",
+    "rai": 1.22,
+    "area_sqm": 1952,
+    "area_note": null,
+    "ask_thb": 149000000,
+    "ask_usd": 4138889,
+    "price_per_sqm_thb": 76332,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-maenam-surat-thani-u6233361",
+    "group": "other",
+    "seq": 108
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6270458",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.025711,
+     9.548643
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6270458",
+    "title": "4 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.548643,
+    "lon": 100.025711,
+    "coord_precision": "listing_pin",
+    "rai": 0.62,
+    "area_sqm": 992,
+    "area_note": null,
+    "ask_thb": 24000000,
+    "ask_usd": 666667,
+    "price_per_sqm_thb": 24194,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6270458",
+    "group": "other",
+    "seq": 109
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6379278",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.000322,
+     9.548303
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6379278",
+    "title": "5 Bedroom Villa for Sale at Azur Samui",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.548303,
+    "lon": 100.000322,
+    "coord_precision": "listing_pin",
+    "rai": 0.53,
+    "area_sqm": 848,
+    "area_note": null,
+    "ask_thb": 36000000,
+    "ask_usd": 1000000,
+    "price_per_sqm_thb": 42453,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-at-azur-samui-in-maenam-surat-thani-u6379278",
+    "group": "other",
+    "seq": 110
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-637996",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.962638,
+     9.412434
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-637996",
+    "title": "7 Bedroom Villa for Sale in Taling Ngam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Taling Ngam",
+    "lat": 9.412434,
+    "lon": 99.962638,
+    "coord_precision": "listing_pin",
+    "rai": 1.04,
+    "area_sqm": 1664,
+    "area_note": null,
+    "ask_thb": 113000000,
+    "ask_usd": 3138889,
+    "price_per_sqm_thb": 67909,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/7-bedroom-villa-for-sale-in-taling-ngam-surat-thani-u637996",
+    "group": "other",
+    "seq": 111
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6572696",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.05208,
+     9.491252
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6572696",
+    "title": "5 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.491252,
+    "lon": 100.05208,
+    "coord_precision": "listing_pin",
+    "rai": 0.32,
+    "area_sqm": 512,
+    "area_note": null,
+    "ask_thb": 26000000,
+    "ask_usd": 722222,
+    "price_per_sqm_thb": 50781,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6572696",
+    "group": "other",
+    "seq": 112
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6639375",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.04751,
+     9.503119
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6639375",
+    "title": "4 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.503119,
+    "lon": 100.04751,
+    "coord_precision": "listing_pin",
+    "rai": 0.26,
+    "area_sqm": 416,
+    "area_note": null,
+    "ask_thb": 17900000,
+    "ask_usd": 497222,
+    "price_per_sqm_thb": 43029,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6639375",
+    "group": "other",
+    "seq": 113
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6734694",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.928667,
+     9.571738
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6734694",
+    "title": "3 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.571738,
+    "lon": 99.928667,
+    "coord_precision": "listing_pin",
+    "rai": 0.97,
+    "area_sqm": 1552,
+    "area_note": null,
+    "ask_thb": 25900000,
+    "ask_usd": 719444,
+    "price_per_sqm_thb": 16688,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-maenam-surat-thani-u6734694",
+    "group": "other",
+    "seq": 114
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6872076",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.033277,
+     9.472457
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6872076",
+    "title": "3 Bedroom Villa for Sale in Maret, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maret",
+    "lat": 9.472457,
+    "lon": 100.033277,
+    "coord_precision": "listing_pin",
+    "rai": 0.16,
+    "area_sqm": 256,
+    "area_note": null,
+    "ask_thb": 32980000,
+    "ask_usd": 916111,
+    "price_per_sqm_thb": 128828,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-maret-surat-thani-u6872076",
+    "group": "other",
+    "seq": 115
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6995928",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.071116,
+     9.589029
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6995928",
+    "title": "4 Bedroom Villa for Sale at Samui Bayside Luxury Villas",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.589029,
+    "lon": 100.071116,
+    "coord_precision": "listing_pin",
+    "rai": 0.2,
+    "area_sqm": 320,
+    "area_note": null,
+    "ask_thb": 24000000,
+    "ask_usd": 666667,
+    "price_per_sqm_thb": 75000,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-samui-bayside-luxury-villas-in-bo-phut-surat-thani-u6995928",
+    "group": "other",
+    "seq": 116
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-83161",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.075866,
+     9.553494
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-83161",
+    "title": "6 Bedroom Villa for Sale at Narayan Height",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.553494,
+    "lon": 100.075866,
+    "coord_precision": "listing_pin",
+    "rai": 0.62,
+    "area_sqm": 992,
+    "area_note": null,
+    "ask_thb": 55000000,
+    "ask_usd": 1527778,
+    "price_per_sqm_thb": 55444,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-narayan-height-in-bo-phut-surat-thani-u83161",
+    "group": "other",
+    "seq": 117
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1740270",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.280947,
+     7.963562
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1740270",
+    "title": "6 Bedroom Villa for Sale in Kamala, Phuket",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Kamala",
+    "lat": 7.963562,
+    "lon": 98.280947,
+    "coord_precision": "listing_pin",
+    "rai": null,
+    "area_sqm": null,
+    "area_note": null,
+    "ask_thb": 110000000,
+    "ask_usd": 3055556,
+    "price_per_sqm_thb": null,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-in-kamala-phuket-u1740270",
+    "group": "other",
+    "seq": 118
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1971458",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.417917,
+     7.990414
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1971458",
+    "title": "6 Bedroom Villa for Sale at The Bay At Cape Yamu",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.990414,
+    "lon": 98.417917,
+    "coord_precision": "listing_pin",
+    "rai": 1.09,
+    "area_sqm": 1744,
+    "area_note": null,
+    "ask_thb": 170000000,
+    "ask_usd": 4722222,
+    "price_per_sqm_thb": 97477,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-at-the-bay-at-cape-yamu-in-pa-khlok-phuket-u1971458",
+    "group": "other",
+    "seq": 119
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5868340",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.297582,
+     7.813211
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5868340",
+    "title": "3 Bedroom Villa for Sale at Kata Rocks",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Phuket",
+    "lat": 7.813211,
+    "lon": 98.297582,
+    "coord_precision": "listing_pin",
+    "rai": 0.2,
+    "area_sqm": 320,
+    "area_note": null,
+    "ask_thb": 79100000,
+    "ask_usd": 2197222,
+    "price_per_sqm_thb": 247188,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-kata-rocks-in-karon-phuket-u5868340",
+    "group": "other",
+    "seq": 120
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1097854",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.077231,
+     9.555428
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1097854",
+    "title": "5 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.555428,
+    "lon": 100.077231,
+    "coord_precision": "listing_pin",
+    "rai": 0.62,
+    "area_sqm": 992,
+    "area_note": null,
+    "ask_thb": 82000000,
+    "ask_usd": 2277778,
+    "price_per_sqm_thb": 82661,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1097854",
+    "group": "other",
+    "seq": 121
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1403164",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.050168,
+     9.493256
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1403164",
+    "title": "9 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.493256,
+    "lon": 100.050168,
+    "coord_precision": "listing_pin",
+    "rai": 7.0,
+    "area_sqm": 11200,
+    "area_note": null,
+    "ask_thb": 290000000,
+    "ask_usd": 8055556,
+    "price_per_sqm_thb": 25893,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/9-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1403164",
+    "group": "other",
+    "seq": 122
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1411190",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.935703,
+     9.570536
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1411190",
+    "title": "5 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.570536,
+    "lon": 99.935703,
+    "coord_precision": "listing_pin",
+    "rai": 1.0,
+    "area_sqm": 1600,
+    "area_note": null,
+    "ask_thb": 84000000,
+    "ask_usd": 2333333,
+    "price_per_sqm_thb": 52500,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-maenam-surat-thani-u1411190",
+    "group": "other",
+    "seq": 123
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1644942",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.02046,
+     9.557417
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1644942",
+    "title": "5 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.557417,
+    "lon": 100.02046,
+    "coord_precision": "listing_pin",
+    "rai": 0.5,
+    "area_sqm": 800,
+    "area_note": null,
+    "ask_thb": 29600000,
+    "ask_usd": 822222,
+    "price_per_sqm_thb": 37000,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1644942",
+    "group": "other",
+    "seq": 124
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1645450",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.050342,
+     9.49219
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1645450",
+    "title": "5 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.49219,
+    "lon": 100.050342,
+    "coord_precision": "listing_pin",
+    "rai": 1.0,
+    "area_sqm": 1600,
+    "area_note": null,
+    "ask_thb": 205000000,
+    "ask_usd": 5694444,
+    "price_per_sqm_thb": 128125,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1645450",
+    "group": "other",
+    "seq": 125
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1747168",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.950309,
+     9.42201
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1747168",
+    "title": "5 Bedroom Villa for Sale in Taling Ngam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Taling Ngam",
+    "lat": 9.42201,
+    "lon": 99.950309,
+    "coord_precision": "listing_pin",
+    "rai": 1.56,
+    "area_sqm": 2496,
+    "area_note": null,
+    "ask_thb": 85000000,
+    "ask_usd": 2361111,
+    "price_per_sqm_thb": 34054,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-taling-ngam-surat-thani-u1747168",
+    "group": "other",
+    "seq": 126
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1752852",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.049304,
+     9.500859
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1752852",
+    "title": "6 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.500859,
+    "lon": 100.049304,
+    "coord_precision": "listing_pin",
+    "rai": 0.94,
+    "area_sqm": 1504,
+    "area_note": null,
+    "ask_thb": 110000000,
+    "ask_usd": 3055556,
+    "price_per_sqm_thb": 73138,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-in-bo-phut-surat-thani-u1752852",
+    "group": "other",
+    "seq": 127
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1859572",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.930868,
+     9.569732
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1859572",
+    "title": "9 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.569732,
+    "lon": 99.930868,
+    "coord_precision": "listing_pin",
+    "rai": 1.25,
+    "area_sqm": 2000,
+    "area_note": null,
+    "ask_thb": 150000000,
+    "ask_usd": 4166667,
+    "price_per_sqm_thb": 75000,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/9-bedroom-villa-for-sale-in-maenam-surat-thani-u1859572",
+    "group": "other",
+    "seq": 128
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1986807",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.967003,
+     9.56385
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1986807",
+    "title": "4 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.56385,
+    "lon": 99.967003,
+    "coord_precision": "listing_pin",
+    "rai": 0.89,
+    "area_sqm": 1424,
+    "area_note": null,
+    "ask_thb": 35000000,
+    "ask_usd": 972222,
+    "price_per_sqm_thb": 24579,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-maenam-surat-thani-u1986807",
+    "group": "other",
+    "seq": 129
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-2001611",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.9589,
+     9.562563
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-2001611",
+    "title": "3 Bedroom Villa for Sale in Maenam, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maenam",
+    "lat": 9.562563,
+    "lon": 99.9589,
+    "coord_precision": "listing_pin",
+    "rai": 0.33,
+    "area_sqm": 528,
+    "area_note": null,
+    "ask_thb": 17400000,
+    "ask_usd": 483333,
+    "price_per_sqm_thb": 32955,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-maenam-surat-thani-u2001611",
+    "group": "other",
+    "seq": 130
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5365736",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.935863,
+     9.571848
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5365736",
+    "title": "4 Bedroom Villa for Sale at Darika Residence",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.571848,
+    "lon": 99.935863,
+    "coord_precision": "listing_pin",
+    "rai": 0.34,
+    "area_sqm": 544,
+    "area_note": null,
+    "ask_thb": 22000000,
+    "ask_usd": 611111,
+    "price_per_sqm_thb": 40441,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-darika-residence-in-maenam-surat-thani-u5365736",
+    "group": "other",
+    "seq": 131
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5587670",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.078715,
+     9.554452
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5587670",
+    "title": "4 Bedroom Villa for Sale at Kanda Residence",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.554452,
+    "lon": 100.078715,
+    "coord_precision": "listing_pin",
+    "rai": 0.33,
+    "area_sqm": 528,
+    "area_note": null,
+    "ask_thb": 36000000,
+    "ask_usd": 1000000,
+    "price_per_sqm_thb": 68182,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-kanda-residence-in-bo-phut-surat-thani-u5587670",
+    "group": "other",
+    "seq": 132
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5610955",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.051741,
+     9.504853
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5610955",
+    "title": "8 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.504853,
+    "lon": 100.051741,
+    "coord_precision": "listing_pin",
+    "rai": 3.35,
+    "area_sqm": 5360,
+    "area_note": null,
+    "ask_thb": 128000000,
+    "ask_usd": 3555556,
+    "price_per_sqm_thb": 23881,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/8-bedroom-villa-for-sale-in-bo-phut-surat-thani-u5610955",
+    "group": "other",
+    "seq": 133
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5778006",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.078715,
+     9.554452
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5778006",
+    "title": "3 Bedroom Villa for Sale at Kanda Residence",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.554452,
+    "lon": 100.078715,
+    "coord_precision": "listing_pin",
+    "rai": 0.31,
+    "area_sqm": 496,
+    "area_note": null,
+    "ask_thb": 60000000,
+    "ask_usd": 1666667,
+    "price_per_sqm_thb": 120968,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-at-kanda-residence-in-bo-phut-surat-thani-u5778006",
+    "group": "other",
+    "seq": 134
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5932634",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.033277,
+     9.472457
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5932634",
+    "title": "3 Bedroom Villa for Sale in Maret, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maret",
+    "lat": 9.472457,
+    "lon": 100.033277,
+    "coord_precision": "listing_pin",
+    "rai": 1.31,
+    "area_sqm": 2096,
+    "area_note": null,
+    "ask_thb": 68000000,
+    "ask_usd": 1888889,
+    "price_per_sqm_thb": 32443,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-maret-surat-thani-u5932634",
+    "group": "other",
+    "seq": 135
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6793356",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.072891,
+     9.560202
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6793356",
+    "title": "5 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.560202,
+    "lon": 100.072891,
+    "coord_precision": "listing_pin",
+    "rai": 0.44,
+    "area_sqm": 704,
+    "area_note": null,
+    "ask_thb": 49900000,
+    "ask_usd": 1386111,
+    "price_per_sqm_thb": 70881,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/5-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6793356",
+    "group": "other",
+    "seq": 136
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6867867",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.019236,
+     9.448751
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6867867",
+    "title": "3 Bedroom Villa for Sale in Maret, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Maret",
+    "lat": 9.448751,
+    "lon": 100.019236,
+    "coord_precision": "listing_pin",
+    "rai": 0.25,
+    "area_sqm": 400,
+    "area_note": null,
+    "ask_thb": 33700000,
+    "ask_usd": 936111,
+    "price_per_sqm_thb": 84250,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-maret-surat-thani-u6867867",
+    "group": "other",
+    "seq": 137
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6996127",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.056822,
+     9.49243
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6996127",
+    "title": "4 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.49243,
+    "lon": 100.056822,
+    "coord_precision": "listing_pin",
+    "rai": 0.28,
+    "area_sqm": 448,
+    "area_note": null,
+    "ask_thb": 23000000,
+    "ask_usd": 638889,
+    "price_per_sqm_thb": 51339,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6996127",
+    "group": "other",
+    "seq": 138
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1928796",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.070359,
+     9.56359
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1928796",
+    "title": "4 Bedroom House for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.56359,
+    "lon": 100.070359,
+    "coord_precision": "listing_pin",
+    "rai": 1.12,
+    "area_sqm": 1792,
+    "area_note": null,
+    "ask_thb": 80000000,
+    "ask_usd": 2222222,
+    "price_per_sqm_thb": 44643,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-house-for-sale-in-bo-phut-surat-thani-u1928796",
+    "group": "other",
+    "seq": 139
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-34579",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.057594,
+     9.490942
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-34579",
+    "title": "6 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.490942,
+    "lon": 100.057594,
+    "coord_precision": "listing_pin",
+    "rai": 0.62,
+    "area_sqm": 992,
+    "area_note": null,
+    "ask_thb": 65000000,
+    "ask_usd": 1805556,
+    "price_per_sqm_thb": 65524,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-in-bo-phut-surat-thani-u34579",
+    "group": "other",
+    "seq": 140
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5819973",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.044505,
+     9.509033
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5819973",
+    "title": "4 Bedroom Villa for Sale at Rockwater Residences",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Koh Samui",
+    "lat": 9.509033,
+    "lon": 100.044505,
+    "coord_precision": "listing_pin",
+    "rai": 0.54,
+    "area_sqm": 864,
+    "area_note": null,
+    "ask_thb": 29000000,
+    "ask_usd": 805556,
+    "price_per_sqm_thb": 33565,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-at-rockwater-residences-in-bo-phut-surat-thani-u5819973",
+    "group": "other",
+    "seq": 141
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6687522",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.034333,
+     9.540603
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6687522",
+    "title": "4 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.540603,
+    "lon": 100.034333,
+    "coord_precision": "listing_pin",
+    "rai": 0.25,
+    "area_sqm": 400,
+    "area_note": null,
+    "ask_thb": 33900000,
+    "ask_usd": 941667,
+    "price_per_sqm_thb": 84750,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-bo-phut-surat-thani-u6687522",
+    "group": "other",
+    "seq": 142
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-6433316",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     98.276153,
+     7.984902
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-6433316",
+    "title": "10 Bedroom Villa for Sale in Choeng Thale, Phuket",
+    "kind": "villa",
+    "region": "Phuket",
+    "area": "Choeng Thale",
+    "lat": 7.984902,
+    "lon": 98.276153,
+    "coord_precision": "listing_pin",
+    "rai": 5.89,
+    "area_sqm": 9424,
+    "area_note": null,
+    "ask_thb": 837000000,
+    "ask_usd": 23250000,
+    "price_per_sqm_thb": 88816,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/10-bedroom-villa-for-sale-in-choeng-thale-phuket-u6433316",
+    "group": "other",
+    "seq": 143
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1859564",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.916878,
+     9.569013
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1859564",
+    "title": "3 Bedroom Villa for Sale in Ang Thong, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Ang Thong",
+    "lat": 9.569013,
+    "lon": 99.916878,
+    "coord_precision": "listing_pin",
+    "rai": 0.27,
+    "area_sqm": 432,
+    "area_note": null,
+    "ask_thb": 49000000,
+    "ask_usd": 1361111,
+    "price_per_sqm_thb": 113426,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-ang-thong-surat-thani-u1859564",
+    "group": "other",
+    "seq": 144
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-1859588",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     99.917221,
+     9.568251
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-1859588",
+    "title": "3 Bedroom Villa for Sale in Ang Thong, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Ang Thong",
+    "lat": 9.568251,
+    "lon": 99.917221,
+    "coord_precision": "listing_pin",
+    "rai": 0.23,
+    "area_sqm": 368,
+    "area_note": null,
+    "ask_thb": 49000000,
+    "ask_usd": 1361111,
+    "price_per_sqm_thb": 133152,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/3-bedroom-villa-for-sale-in-ang-thong-surat-thani-u1859588",
+    "group": "other",
+    "seq": 145
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5569380",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.048242,
+     9.495498
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5569380",
+    "title": "4 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.495498,
+    "lon": 100.048242,
+    "coord_precision": "listing_pin",
+    "rai": 2.66,
+    "area_sqm": 4256,
+    "area_note": null,
+    "ask_thb": 78000000,
+    "ask_usd": 2166667,
+    "price_per_sqm_thb": 18327,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/4-bedroom-villa-for-sale-in-bo-phut-surat-thani-u5569380",
+    "group": "other",
+    "seq": 146
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "TH-W2-5730470",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.051804,
+     9.546202
+    ]
+   },
+   "properties": {
+    "code": "TH-W2-5730470",
+    "title": "6 Bedroom Villa for Sale in Bo Phut, Surat Thani",
+    "kind": "villa",
+    "region": "Koh Samui",
+    "area": "Bo Phut",
+    "lat": 9.546202,
+    "lon": 100.051804,
+    "coord_precision": "listing_pin",
+    "rai": 0.75,
+    "area_sqm": 1200,
+    "area_note": null,
+    "ask_thb": 39500000,
+    "ask_usd": 1097222,
+    "price_per_sqm_thb": 32917,
+    "treasury_thb_per_sq_wah": null,
+    "treasury_total_thb": null,
+    "ask_to_treasury_multiple": null,
+    "waterfront_status": "Sea view advertised (waterfront status not DOL-verified)",
+    "waterfront_verdict": "unverified",
+    "boundary": "not_digitized",
+    "boundary_note": "Parcel outline not yet digitized from DOL LandsMaps; pin marks the listing location.",
+    "screening_note": null,
+    "listing_url": "https://www.fazwaz.com/property-sales/6-bedroom-villa-for-sale-in-bo-phut-surat-thani-u5730470",
+    "group": "other",
+    "seq": 147
+   }
+  }
+ ]
+}

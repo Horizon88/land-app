@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_merge_stdlib(tmp_path):
     scripts = tmp_path / "scripts"
     scripts.mkdir()
-    for name in ("shards", "snowrecon_merge", "check_snowrecon_privacy",
+    for name in ("shards", "snowrecon_merge", "snowrecon_permit_rules", "check_snowrecon_privacy",
                  "snowrecon_shard", "snowrecon_inputs"):
         shutil.copy(ROOT / f"scripts/{name}.py", scripts)
     (tmp_path / "data").mkdir()

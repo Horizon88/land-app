@@ -28,6 +28,9 @@ Overrides (the owner's situation):
     Alien Landholding Licence and worldwide income tax), so the tax reality is
     never hidden. A featured island missing from countries.json is rated from the
     TAX / INCOME / RES tables in country_stats.py until country_stats.py next runs.
+  - Bermuda: Tier 1 by request, retaining the foreign licence and holding
+    cost warnings. Barbados passes the normal thresholds on the stated
+    non-domiciled assumption.
   - British Virgin Islands: Tier 1 despite the 8% non-belonger surcharge.
     Keep the cost warning without adding a featured-island chip.
   - HOME_BASE (Thailand): always Tier 1, even if its tax metadata is missing or
@@ -86,6 +89,7 @@ OWNER_FEATURED_ISLANDS = {
 }
 TIER1_ISLANDS = {
     **OWNER_FEATURED_ISLANDS,
+    "Bermuda": "owner: Tier 1 island (restricted inventory and non-Bermudian licence fees)",
     "British Virgin Islands": "Tier 1 island: zero personal income tax, non-belongers need a landholding licence",
 }
 CAVEAT = "⚠ "
@@ -109,6 +113,7 @@ RULES = [
     "home base (Tier 1 always, foreign income only taxed if remitted): " + ", ".join(sorted(HOME_BASE)),
     "owner featured islands (Tier 1 always; numbers that would fail stay in the reasons with ⚠): "
     + ", ".join(OWNER_FEATURED_ISLANDS),
+    "Bermuda: Tier 1 with foreign licence and holding cost warnings",
     "British Virgin Islands: Tier 1 with the foreign-buyer surcharge shown as a caveat",
     "manual Tier 1, rough (territorial, not in countries.json): " + ", ".join(sorted(MANUAL)),
     "any other country missing from countries.json: Tier 2, unrated - needs review",
@@ -142,7 +147,7 @@ def _stats_entry(name):
 
 def classify(name, c):
     """Tier entry for one country. c is its countries.json entry, or None."""
-    if c is None and name in TIER1_ISLANDS:
+    if c is None and (name in TIER1_ISLANDS or name == "Barbados"):
         c = _stats_entry(name)
     if c is None:
         abroad = None

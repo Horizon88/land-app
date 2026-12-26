@@ -369,7 +369,7 @@ class Pinning(unittest.TestCase):
 
 def response(status, body="", **headers):
     result = requests.Response()
-    result.status_code, result._content = status, body.encode()
+    result.status_code, result.raw = status, io.BytesIO(body.encode())
     result.headers.update(headers)
     return result
 
@@ -393,7 +393,7 @@ class RateLimits(unittest.TestCase):
             stack.enter_context(patch.object(a.time, name, lambda: self.now))
         stack.enter_context(patch.object(a.time, "sleep", self.sleep))
         stack.enter_context(patch.object(a.random, "random", return_value=0.5))
-        self.get = stack.enter_context(patch.object(requests.Session, "get"))
+        self.send = stack.enter_context(patch.object(requests.Session, "send"))
 
     def sleep(self, delay):
         self.waits.append(delay)
@@ -402,7 +402,7 @@ class RateLimits(unittest.TestCase):
     def test_retry_after_and_limit(self):
         # HTTP dates are relative to the time the response arrived.
         date = formatdate(self.now + 60, usegmt=True)
-        self.get.side_effect = [response(200, "User-agent: *\nCrawl-delay: 5"),
+        self.send.side_effect = [response(200, "User-agent: *\nCrawl-delay: 5"),
                                 response(429, **{"Retry-After": "15"}),
                                 response(429, **{"Retry-After": date}),
                                 response(200, full_page("land", 1, 100))]
@@ -410,15 +410,15 @@ class RateLimits(unittest.TestCase):
         found, failed = quiet(a.crawl, ["land", "villa"], ["c21"], 2, fetch)
         self.assertEqual((len(found), failed), (2, []))
         self.assertEqual(self.waits, [5, 15, 40])
-        self.assertEqual([c.args[0] for c in self.get.call_args_list],
+        self.assertEqual([c.args[0].url for c in self.send.call_args_list],
                          [C21 + "/robots.txt"] + [a.search_url("land")] * 3)
-        self.assertEqual(self.get.call_args.kwargs["timeout"], 5)
+        self.assertEqual(self.send.call_args.kwargs["timeout"], 5)
         self.assertEqual(fetch.stats, {429: 2, 200: 1})
 
     def assert_partial_upsert(self, *replies, minutes=30, with_old=True, expected_exit=0):
-        self.get.reset_mock()
+        self.send.reset_mock()
         self.waits.clear()
-        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)), *replies,
+        self.send.side_effect = [response(404), response(200, full_page("land", 1, 100)), *replies,
                                 response(200, search_page("land", 2, [card()]))]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "rows.json"
@@ -433,7 +433,7 @@ class RateLimits(unittest.TestCase):
         self.assertEqual(rows[:len(old)], old)
         self.assertCountEqual([a.ad_key(row) for row in rows[len(old):]],
                               [("c21", str(100 + i)) for i in range(a.PER_PAGE)])
-        self.assertEqual(self.get.call_count, 2 + len(replies))
+        self.assertEqual(self.send.call_count, 2 + len(replies))
 
     def test_backoff_and_partial_upsert(self):
         self.assert_partial_upsert(response(429), response(429, **{"Retry-After": "invalid"}), response(429), minutes=1)
@@ -442,6 +442,11 @@ class RateLimits(unittest.TestCase):
     def test_rejected_429_markup_stops_and_saves_prior_rows(self):
         body = "<!doctype html><title>Too Many Requests</title><![error]>"
         self.assert_partial_upsert(response(429, body), expected_exit=1)
+        self.assertEqual(self.waits, [3.5, 3.5])
+
+    def test_incomplete_429_body_prevents_retry(self):
+        limited = adapter_response(429, "Content-Length", "500", body=b"<title>")
+        self.assert_partial_upsert(limited, expected_exit=1)
         self.assertEqual(self.waits, [3.5, 3.5])
 
     def test_repeated_long_cooldown_keeps_prior_rows_without_retry(self):
@@ -461,14 +466,14 @@ class RateLimits(unittest.TestCase):
         for stamp in (date, "Friday, 15-Jan-27 08:00:40 GMT"):
             with self.subTest(stamp=stamp):
                 self.assertEqual(a.retry_delay(response(429, **{"Retry-After": f"15, {stamp}, 30"})), 40)
-        self.get.side_effect = [response(404), adapter_response(429, "Retry-After", "15", date, "invalid"),
+        self.send.side_effect = [response(404), adapter_response(429, "Retry-After", "15", date, "invalid"),
                                 response(429, **{"Retry-After": date + ", 30"}), response(404)]
         fetch = a.AlbaniaFetcher(self.now + 90)
         self.assertIsNone(quiet(fetch.get_bytes, a.search_url("land")))
         self.assertEqual(self.waits, [3.5, 36.5, 30])
 
     def test_malformed_retry_dates_keep_prior_rows_and_back_off(self):
-        self.get.side_effect = [response(404), response(200, full_page("land", 1, 100)),
+        self.send.side_effect = [response(404), response(200, full_page("land", 1, 100)),
                                 response(429, **{"Retry-After": "1 Jan , 12:34:56 GMT"}),
                                 response(429, **{"Retry-After": "1 Jan 2027 12.34.56.78 GMT"}),
                                 response(429)]
@@ -480,18 +485,18 @@ class RateLimits(unittest.TestCase):
     def test_robots_gap_prevents_retry_but_only_independent_failures_are_fatal(self):
         for sources, expected in (("c21", 0), ("realestate,c21", 1)):
             with self.subTest(sources=sources):
-                self.get.reset_mock()
+                self.send.reset_mock()
                 self.waits.clear()
                 before = [] if sources == "c21" else [response(404), response(403)]
-                self.get.side_effect = before + [response(200, "User-agent: *\nCrawl-delay: 30"), response(429)]
+                self.send.side_effect = before + [response(200, "User-agent: *\nCrawl-delay: 30"), response(429)]
                 # 48s crawl budget. The 10s backoff fits, but another 30s gap does not.
                 with patch("sys.argv", ["x", "--sources", sources, "--max-minutes", "1", "--dry-run"]):
                     self.assertEqual(quiet(a.main), expected)
                 self.assertEqual(self.waits, ([1.5] if before else []) + [30])
-                self.assertEqual(self.get.call_count, len(before) + 2)
+                self.assertEqual(self.send.call_count, len(before) + 2)
 
     def test_deadline_during_backoff_is_still_a_soft_stop(self):
-        self.get.side_effect = [response(404), response(429)]
+        self.send.side_effect = [response(404), response(429)]
 
         def oversleep(delay):
             self.sleep(delay + 2 if delay == 10 else delay)
@@ -500,18 +505,18 @@ class RateLimits(unittest.TestCase):
         argv = ["x", "--sources", "c21", "--max-minutes", "0.25", "--geocode", "0", "--dry-run"]
         with patch("sys.argv", argv), patch.object(a.time, "sleep", oversleep):
             self.assertEqual(quiet(a.main), 0)
-        self.assertEqual(self.get.call_count, 2)
+        self.assertEqual(self.send.call_count, 2)
 
     def test_retry_counts_time_spent_receiving_the_429_towards_robots_gap(self):
-        def reply(url, **kwargs):
-            if url.endswith("/robots.txt"):
+        def reply(request, **kwargs):
+            if request.url.endswith("/robots.txt"):
                 return response(200, "User-agent: *\nCrawl-delay: 30")
-            if self.get.call_count == 2:
+            if self.send.call_count == 2:
                 self.now += 15
                 return response(429)
             return response(200, search_page(cards=[card()]))
 
-        self.get.side_effect = reply
+        self.send.side_effect = reply
         fetch = a.AlbaniaFetcher(self.now + 65)
         found, failed = quiet(a.crawl, ["land"], ["c21"], None, fetch)
         self.assertEqual((len(found), failed), (1, []))
@@ -520,13 +525,13 @@ class RateLimits(unittest.TestCase):
     def test_soft_stop_keeps_later_map_types_in_order_up_to_unique_limit(self):
         body = map_page(marker(1), marker(2, category="apartment-sale"), marker(3, category="villa-sale"),
                         marker(3, category="villa-sale"), marker(4, category="apartment-sale"))
-        self.get.side_effect = [response(404), response(200, body), response(404),
+        self.send.side_effect = [response(404), response(200, body), response(404),
                                 response(429, **{"Retry-After": "600"})]
         fetch = a.AlbaniaFetcher(self.now + 120)
         found, failed = quiet(a.crawl, ["land", "house", "villa", "apartment"], a.SRCS, 3, fetch)
         self.assertEqual(failed, [])
         self.assertEqual([url.rsplit(".", 1)[1] for url in found], ["1", "3", "2"])
-        self.assertEqual([call.args[0] for call in self.get.call_args_list],
+        self.assertEqual([call.args[0].url for call in self.send.call_args_list],
                          [REAL + "/robots.txt", a.MAP, C21 + "/robots.txt", a.search_url("land")])
 
     def test_cooldown_cannot_fit_leaves_inventory_untouched(self):
@@ -535,7 +540,7 @@ class RateLimits(unittest.TestCase):
             original = json.dumps([dict(land(), lat=DURRES[0], lon=DURRES[1])])
             path.write_text(original)
             for minutes, delay in [(1, "50"), (30, "600")]:  # geocode reserve, then per-wait cap
-                self.get.side_effect = [response(404), response(429, **{"Retry-After": delay})]
+                self.send.side_effect = [response(404), response(429, **{"Retry-After": delay})]
                 argv = ["x", "--sources", "c21", "--out", str(path), "--max-minutes", str(minutes)]
                 with patch("sys.argv", argv), patch.object(a, "upsert") as save:
                     self.assertEqual(quiet(a.main), 0)
@@ -547,23 +552,23 @@ class RateLimits(unittest.TestCase):
         for replies in ([response(429)], [response(404), response(403)],
                         [response(404), response(429, "<title>Just a moment...</title>")],
                         [response(404), response(429, **{"cf-mitigated": "challenge"})]):
-            self.get.reset_mock()
-            self.get.side_effect = replies
+            self.send.reset_mock()
+            self.send.side_effect = replies
             with patch("sys.argv", ["x", "--sources", "c21", "--dry-run"]):
                 self.assertEqual(quiet(a.main), 1)
-            self.assertEqual(self.get.call_count, len(replies))
+            self.assertEqual(self.send.call_count, len(replies))
 
     def assert_challenge_stops(self, challenge):
-        self.get.reset_mock()
+        self.send.reset_mock()
         self.waits.clear()
         robots = challenge.status_code == 200
         replies = [challenge] if robots else [response(404), challenge]
-        self.get.side_effect = replies + [response(200, search_page(cards=[card()]))]
+        self.send.side_effect = replies + [response(200, search_page(cards=[card()]))]
         argv = ["x", "--types", "land", "--sources", "c21", "--geocode", "0", "--dry-run"]
         with patch("sys.argv", argv):
             self.assertEqual(quiet(a.main), 1)
         expected = [C21 + "/robots.txt"] if robots else [C21 + "/robots.txt", a.search_url("land")]
-        self.assertEqual([call.args[0] for call in self.get.call_args_list], expected)
+        self.assertEqual([call.args[0].url for call in self.send.call_args_list], expected)
         self.assertEqual(self.waits, [] if robots else [3.5])
 
     def test_late_challenge_marker_stops_before_retry(self):
@@ -637,12 +642,12 @@ class RateLimits(unittest.TestCase):
         self.assert_challenge_stops(adapter_response(429, "Content-Type", "text/html", body=body))
 
     def test_ordinary_rate_limit_title_allows_backoff(self):
-        self.get.side_effect = [response(404), response(429, '<title lang="en">Too Many Requests</title>'),
+        self.send.side_effect = [response(404), response(429, '<title lang="en">Too Many Requests</title>'),
                                 response(200, search_page(cards=[card()]))]
         argv = ["x", "--types", "land", "--sources", "c21", "--geocode", "0", "--dry-run"]
         with patch("sys.argv", argv):
             self.assertEqual(quiet(a.main), 0)
-        self.assertEqual([call.args[0] for call in self.get.call_args_list],
+        self.assertEqual([call.args[0].url for call in self.send.call_args_list],
                          [C21 + "/robots.txt"] + [a.search_url("land")] * 2)
         self.assertEqual(self.waits, [3.5, 10])
 
@@ -655,12 +660,12 @@ class RateLimits(unittest.TestCase):
                     self.assert_challenge_stops(challenge)
 
     def test_rate_limit_does_not_hide_another_source_failure(self):
-        self.get.side_effect = [response(404), response(403),  # map
+        self.send.side_effect = [response(404), response(403),  # map
                                 response(404), response(429), response(429)]  # search
         with patch("sys.argv", ["x", "--max-minutes", "0.5", "--dry-run"]):
             self.assertEqual(quiet(a.main), 1)
         self.assertEqual(self.waits, [1.5, 3.5, 10])  # second backoff exceeds remaining time
-        self.assertEqual(self.get.call_count, 5)
+        self.assertEqual(self.send.call_count, 5)
 
 
 class Crawling(unittest.TestCase):

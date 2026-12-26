@@ -59,7 +59,7 @@ def roads(lots):
     return result
 
 
-def forests(lots):
+def forests(lots, *, adjacency=False):
     import snowrecon_forest as forest
     from shapely.ops import unary_union
 
@@ -89,6 +89,8 @@ def forests(lots):
         gate = forest.screened_gate(forest.to_m(lot, c.y, c.x), local(national),
                                     local(protection), town, *extra)
         result[pid] = {k: gate[k] for k in ("base_clear", "doyu_basis", "block_basis") if k in gate}
+        if adjacency:
+            result[pid]["skithru"] = gate["skithru"]
     return result
 
 
@@ -247,11 +249,18 @@ def checked_results(root=ROOT):
     return pool, results
 
 
-if __name__ == "__main__":
-    from snowrecon_inputs import payload, stamped
+def main():
+    from snowrecon_inputs import parcel_source, payload, stamped
+
+    if parcel_source()["name"] != "amx2024":
+        raise ValueError("published screen outlines are pinned to amx2024")
     data = payload(POOL, json.loads((ROOT / POOL).read_bytes()))
     validate_pool(data)
     cache = os.environ.get("SNOWRECON_SCREEN_LOTS")
     result = refresh_forest(data["plots"], Path(cache)) if cache else build(data["plots"])
     (ROOT / SCREEN).write_text(json.dumps(stamped(SCREEN, result), indent=1, allow_nan=False) + "\n")
     print(sum(r["promoted"] for r in result.values()), "promoted")
+
+
+if __name__ == "__main__":
+    main()

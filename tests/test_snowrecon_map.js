@@ -24,7 +24,7 @@ const pin = { id: 'p1', n: 1, lat: 42, lon: 141, text: 'original', ts: 1 };
 function client(storage = memoryStorage()) {
   const field = {}, button = {}, warning = {}, copied = [];
   const sandbox = {
-    localStorage: storage, setTimeout, clearTimeout, console,
+    localStorage: storage, URLSearchParams, setTimeout, clearTimeout, console,
     navigator: {clipboard: {writeText: async text => copied.push(text)}},
     document: {getElementById: id => ({snowNotes: field, snowExport: button, snowSaveWarning: warning})[id]}
   };
@@ -2086,4 +2086,74 @@ test('T-bar uses its own on-state, skips failures and cancels next-card prefetch
   await second.onclick();
   assert.equal(second['aria-pressed'], 'false');
   assert.deepEqual(requests, ['snowrecon_tbar/b.geojson']);
+});
+
+test('map layers follow plot summaries and Honshu lift availability', () => {
+  const {LAYERS} = client().api;
+  const keys = row => Array.from(LAYERS.filter(l => l.available(row)), l => l.key);
+  const row = {deck:'ruby', lift:true, terrain:{has_lines:true,has_tbar:false},
+    routes:{cat:{feasible:true,cat_route_km:0}, tracked:{feasible:false}}};
+  assert.deepEqual(keys(row), ['sat','topo','slope','lines']);
+  assert.deepEqual(keys({...row, deck:'honshu'}), ['sat','topo','slope','lines','lifts']);
+  assert.deepEqual(keys({deck:'honshu'}), ['sat','topo','slope']);
+  row.terrain.has_tbar = true;
+  row.routes.cat.cat_route_km = 1;
+  assert.deepEqual(keys(row), ['sat','topo','slope','lines','route','tbar']);
+});
+
+test('Planner, Clean and Custom preserve base and round-trip on this device', () => {
+  const storage = memoryStorage();
+  const {readLayers, saveLayers, withPreset} = client(storage).api;
+  const initial = readLayers();
+  assert.equal(initial.base, 'sat');
+  assert.deepEqual([...initial.layers], ['slope']);
+  const planner = withPreset({...initial,base:'topo',layers:['lines','lifts']},'planner');
+  assert.deepEqual([...planner.layers], ['slope','lines','route','tbar']);
+  saveLayers(planner);
+  const restored = client(storage).api.readLayers();
+  assert.equal(restored.base, 'topo');
+  assert.equal(restored.preset, 'planner');
+  assert.deepEqual([...restored.layers], [...planner.layers]);
+  const clean = withPreset(restored,'clean');
+  assert.deepEqual([...clean.layers], []);
+  assert.deepEqual([...withPreset(clean,'custom').layers], ['lines','lifts']);
+  assert.equal(storage.length, 1);
+  assert.equal(storage.key(0), 'snowrecon_layers_v1');
+});
+
+test('layer links override only overlays without changing storage, including empty lists', () => {
+  const {readLayers, saveLayers} = client().api;
+  saveLayers({...readLayers(), base:'topo'});
+  const link = readLayers('#snowrecon?sort=rank&layers=lines%2Croute,tbar,unknown');
+  assert.equal(link.base,'topo');
+  assert.deepEqual([...link.layers], ['lines','route','tbar']);
+  assert.deepEqual([...readLayers('#snowrecon?layers=').layers], []);
+  assert.deepEqual([...readLayers().layers], ['slope']);
+});
+
+test('blocked and corrupt layer storage use safe defaults', () => {
+  const blocked = () => { throw Error('storage unavailable'); };
+  const {readLayers,saveLayers} = client({getItem:blocked,setItem:blocked}).api;
+  assert.deepEqual([...readLayers().layers], ['slope']);
+  saveLayers({...readLayers(),base:'topo',layers:['route']});
+  assert.equal(readLayers().base,'topo');
+  assert.deepEqual([...readLayers().layers], ['route']);
+  const storage = memoryStorage();
+  storage.setItem('snowrecon_layers_v1', '{broken');
+  assert.deepEqual([...client(storage).api.readLayers().layers], ['slope']);
+});
+
+test('legend uses the exact map style objects including dashes and slope thresholds', () => {
+  const {STYLE,LAYERS} = client().api;
+  const expected = {slope:['violet','pink'], lines:['steep','returnLine'], route:['route'],
+    tracked:['route'], tbar:['tbar'], lifts:['lifts']};
+  for (const [key,names] of Object.entries(expected)) {
+    const {legend} = LAYERS.find(l=>l.key===key);
+    assert.equal(legend.length, names.length);
+    names.forEach((name,i)=>assert.equal(legend[i].swatch, STYLE[name]));
+  }
+  assert.equal(STYLE.route.dashArray,'7 5');
+  assert.equal(STYLE.lifts.dashArray,'6 5');
+  assert.equal(STYLE.violet.min,23);
+  assert.equal(STYLE.pink.min,35);
 });

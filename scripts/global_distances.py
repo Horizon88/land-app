@@ -13,7 +13,8 @@ Usage: python3 scripts/global_distances.py [files...]   (defaults to listings + 
 Downloads are cached in $GEO_CACHE (default /tmp/geo_cache).
 """
 import subprocess
-import json, math, os, sys, urllib.request
+import tempfile
+import json, math, os, sys
 from collections import Counter, defaultdict
 import numpy as np
 from scipy.spatial import cKDTree
@@ -24,6 +25,7 @@ else:
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.environ.get("GEO_CACHE", "/tmp/geo_cache")
+DOWNLOAD_TIMEOUT = 180
 COAST_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_coastline.geojson"
 LIFTS_URL = "https://tiles.openskimap.org/geojson/lifts.geojson"
 SKI_LIFTS = {"chair_lift", "gondola", "t-bar", "platter", "drag_lift", "j-bar", "mixed_lift", "cable_car"}
@@ -34,7 +36,13 @@ def fetch(url, name):
     p = os.path.join(CACHE, name)
     if not os.path.exists(p):
         print("downloading", url, file=sys.stderr)
-        subprocess.run(["curl", "-sSL", "--fail", "-A", "Mozilla/5.0 (land-app)", "-o", p, url], check=True)
+        # A failed transfer must never turn the next run into a cache hit.
+        with tempfile.TemporaryDirectory(dir=CACHE) as scratch:
+            partial = os.path.join(scratch, name)
+            subprocess.run(["curl", "-sSL", "--fail", "--connect-timeout", "15",
+                            "--max-time", str(DOWNLOAD_TIMEOUT), "-A", "Mozilla/5.0 (land-app)",
+                            "-o", partial, url], check=True, timeout=DOWNLOAD_TIMEOUT + 5)
+            os.replace(partial, p)
     return p
 
 def xyz(lat, lon):

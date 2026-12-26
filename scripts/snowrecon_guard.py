@@ -37,7 +37,7 @@ def inventory(rows):
         if (not row["rb"].startswith("src:snowrecon")
                 or any(type(row.get(k)) not in (int, float) or not abs(row[k]) <= limit
                        for k, limit in (("lat", 90), ("lon", 180)))
-                or (row.get("deck") != "honshu" and
+                or (row.get("deck") not in ("honshu", "resort-belt") and
                     (type(row.get("r")) not in (float, int) or not math.isfinite(row["r"])))
                 or any(row.get(k) is not None for k in ("usd", "upm", "lp"))
                 or re.search("owner|lien|登記|所有者|根抵当", json.dumps(row, ensure_ascii=False), re.I)):

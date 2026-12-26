@@ -1,4 +1,6 @@
-"""Unified fetch helper with a four-stage fallback chain.
+"""HTTP helpers. Use robots_fetcher() for direct, rate-limited public crawls.
+
+The older fetch() uses a four-stage fallback chain.
 
 Every scraper that wants to be unblockable should import `fetch()` from here
 instead of calling curl directly. The chain tries the cheapest option first
@@ -51,6 +53,18 @@ BOT_SIGS = [
     "you have been blocked",
     "enable javascript and cookies to continue",
 ]
+
+
+def robots_fetcher(deadline=None):
+    """Shared direct-only client. Never enter fetch()'s fallback chain on a block."""
+    if __package__:
+        from .pacific_tax_haven import Fetcher
+    else:
+        from pacific_tax_haven import Fetcher
+    client = Fetcher(deadline=deadline)
+    # Ignore netrc credentials and environment proxies, including for robots.txt.
+    client.s.trust_env = False
+    return client
 
 
 def _curl(url: str, timeout: int = 18, proxy: str | None = None) -> tuple[int, str]:

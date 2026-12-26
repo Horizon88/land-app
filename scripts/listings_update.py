@@ -12,6 +12,9 @@ try:
 except ImportError:
     import shards
 
+# Allow two cold-cache transfers plus time to build the distance indexes.
+ENRICH_TIMEOUT = 600
+
 
 def enrich(rows, scratch):
     """Run global_distances.py over `rows` in a staged file and return the enriched rows."""
@@ -20,7 +23,7 @@ def enrich(rows, scratch):
     with staged.open("w") as f:
         json.dump(rows, f, ensure_ascii=False, separators=(",", ":"))
     helper = Path(__file__).with_name("global_distances.py")
-    subprocess.run([sys.executable, str(helper), str(staged)], check=True)
+    subprocess.run([sys.executable, str(helper), str(staged)], check=True, timeout=ENRICH_TIMEOUT)
     return staged
 
 

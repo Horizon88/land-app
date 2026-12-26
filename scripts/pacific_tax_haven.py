@@ -13,9 +13,9 @@ Sources (plain HTML, enumerated from their sitemaps or index pages, checked Dec 
                                                    timing out, the /search/ result cards instead
 Not used: realtor.com (robots.txt disallows generic crawlers) and the landrelay worker.
 
-Politeness: one UA naming the project, robots.txt honoured (urllib.robotparser), at least 1.5 s
+Politeness: one UA naming the project, robots.txt honoured, at least 1.5 s
 between requests to a host (or the robots Crawl-delay if longer), 30 s timeouts, at most 2
-retries on timeouts / 5xx. A 403, 429 or challenge page, or robots.txt that can't be read (5xx,
+retries on timeouts / 5xx. A 401, 403, 429 or challenge page, or robots.txt that can't be read (5xx,
 401/403/429, unreachable, a challenge), stops that source: the fetcher refuses further requests to the host.
 
 Only for-sale listings: rentals, sold and under-contract listings are skipped, as are commercial
@@ -48,16 +48,20 @@ Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-
                                             [--max-new N] [--dry-run] [--out PATH]
 """
 import math
+import signal
+import zlib
 import argparse, html, json, os, re, subprocess, sys, tempfile, time, unicodedata
 import urllib.parse
-import urllib.robotparser
 import xml.etree.ElementTree as ET
 from collections import Counter
+from contextlib import contextmanager
 from email.message import Message
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit
 
 import requests
 from bs4 import BeautifulSoup, ParserRejectedMarkup, UnicodeDammit
+from urllib3.exceptions import HTTPError as Urllib3Error
+from urllib3.util import Retry
 
 if __package__:
     from .view_fields import VIEW_CARRY
@@ -73,7 +77,8 @@ else:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PATH = os.path.join(ROOT, "docs", "listings.json")
 CACHE = os.path.join(ROOT, "data", "pacific_tax_haven_cache.json")
-UA = "Mozilla/5.0 (compatible; land-app research; +https://horizon88.github.io/land-app)"
+ROBOTS_PRODUCT = "land-app"
+UA = f"Mozilla/5.0 (compatible; {ROBOTS_PRODUCT} research; +https://horizon88.github.io/land-app)"
 TIMEOUT, RETRIES, MIN_GAP, REFRESH_DAYS, MAX_NEW, KEEP_SHARE = 30, 2, 1.5, 14, 60, 0.5
 # USD per unit, mid-market mid-December 2026 (VUV ~120/USD, FJD ~2.3/USD), rounded.
 FX = {"USD": 1.0, "VUV": 1 / 120, "FJD": 0.43, "AUD": 0.64, "NZD": 0.57, "EUR": 1.08}
@@ -291,49 +296,51 @@ def detail_matches(soup, url, ref, expected, final_url=None):
 # An explicit phone label allows arbitrary groupings (7–15 digits). Keep
 # unlabeled patterns narrow so bare property IDs, prices and years survive.
 # Allow short contact instructions, but don't scan past an ID or price label.
-CONTACT_WORD = r"(?!(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b)[^\W\d_]+(?:['’\-][^\W\d_]+)*"
+PROPERTY_FIELD = r"(?:id|ref|reference|price|priced|usd|rs|mur|vuv)\b"
+CONTACT_WORD = rf"(?!{PROPERTY_FIELD})[^\W\d_]+(?:['’\-][^\W\d_]+)*"
 CONTACT_SEP = r"[\s:#,;|/\u2010-\u2015\u2212-]+"
 PHONE_PREFIX = (r"\b(?:call|whatsapp|phone|tel(?:ephone)?|mobile|cell|contact)\b"
                 r"(?:\s+(?:number|no)\b)?[\s:#.\u2010-\u2015-]*")
 PHONE_LABEL = (rf"{PHONE_PREFIX}(?:(?:{CONTACT_WORD}\s+){{0,4}}(?:on|at)\b[\s:,-]+|"
                r"(?:(?:me|us|our|the|sales|team|agent|office|directly|today|now|anytime)\b[\s:,-]+){0,4})")
-EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+TITLE_EMAIL = r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
 # Match periods inside honorifics and initials before blurb() splits sentences.
 # Initials can run directly into a surname. Keep ordinary word-final stops intact.
 OWNER_DETAIL = r"(?:contact(?:\s+name)?|name|phone(?:\s+number)?|mobile|tel(?:ephone)?|e-?mail)\b"
 OWNER_INSTRUCTION = rf"(?:{PHONE_PREFIX}|\be-?mail{CONTACT_SEP})"
-OWNER_ROLE = r"\b(?:the\s+)?(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?"
-OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{OWNER_ROLE}|\bowned\s+by\b)"
+PUBLIC_OWNER = r"the (?:crown|state|(?:local |national )?(?:government|council)|municipality|city|public|same family)\b"
+TITLE_OWNER_ROLE = r"\b(?:the\s+)?(?:registered\s+)?(?:owner|proprietor)(?:s|['’]s)?\b(?:\(s\))?"
+OWNER_PREFIX = (rf"{OWNER_INSTRUCTION}?(?:{TITLE_OWNER_ROLE}|\bowned\s+by\b(?!\s+{PUBLIC_OWNER}))"
                 rf"(?:(?:\s+|\s*/\s*){OWNER_DETAIL}(?:\s*(?:and|[&/])\s*{OWNER_DETAIL})*)?")
 NAME_ABBREVIATION = r"(?:mr|mrs|ms|mx|dr|prof|rev|hon|[^\W\d_])\."
 # Leave the next contact intact for OWNER_VALUES, even after a long name.
-OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
-OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
+OWNER_WORD = rf"(?!listing\b|{PHONE_PREFIX}|{TITLE_EMAIL})(?:(?:{NAME_ABBREVIATION})+(?:{CONTACT_WORD})?|{CONTACT_WORD})"
+TITLE_OWNER_LABEL = rf"{OWNER_PREFIX}{CONTACT_SEP}(?:{OWNER_WORD}{CONTACT_SEP}){{0,4}}"
 OWNER_NAME_JOIN = r"(?:,?\s+|\s*[&/+]\s*)"
 OWNER_NAMES = rf"(?!(?:asking|about|for)\b){OWNER_WORD}(?:{OWNER_NAME_JOIN}{OWNER_WORD})*"
 # Predicates can introduce a name without punctuation. Keep ordinary sale terms.
 OWNER_PREDICATE = (r"\s+(?:is|are)(?:\s*:\s*|\s+)(?!(?:offering|selling|willing|open|available|seeking|looking|"
                    r"accepting|financing|motivated|ready|negotiable)\b)")
-OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
+TITLE_OWNER_FIELD = rf"{OWNER_PREFIX}(?:(?<=by)\s+|{OWNER_PREDICATE}|\s*[:,\u2010-\u2015\u2212]\s*|\s+-\s+){OWNER_NAMES}"
 # A contact instruction identifies the person even without a colon or commas.
-OWNER_DIRECT = rf"{OWNER_INSTRUCTION}{OWNER_ROLE}\s+{OWNER_NAMES}"
+OWNER_DIRECT = rf"{OWNER_INSTRUCTION}{TITLE_OWNER_ROLE}\s+{OWNER_NAMES}"
 # Anchor a trailing role to a contact instruction so a title before the name survives.
-OWNER_AFTER_NAME = (rf"{OWNER_INSTRUCTION}{OWNER_NAMES}\s*(?:\(\s*{OWNER_ROLE}\s*\)|[,\u2010-\u2015-]\s*{OWNER_ROLE})"
+OWNER_AFTER_NAME = (rf"{OWNER_INSTRUCTION}{OWNER_NAMES}\s*(?:\(\s*{TITLE_OWNER_ROLE}\s*\)|[,\u2010-\u2015-]\s*{TITLE_OWNER_ROLE})"
                     r"(?:,?\s+for\s+(?:(?:a|more)\s+)?(?:viewing|details|information)\b)?")
 # A dot between digits is a separator. A full stop before a space ends the sentence.
 PHONE_NUMBER = r"\(?\d(?:[\s()\u2010-\u2015-]*\.?\d){6,14}\b"
 CONTACT_JOIN = r"\s*(?:or|and|[/,&;|])\s*"
 PHONE_LIST = rf"{PHONE_NUMBER}(?:{CONTACT_JOIN}(?:\+\s*)?{PHONE_NUMBER})*"
-OWNER_VALUE = rf"(?:\(?{EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
+OWNER_VALUE = rf"(?:\(?{TITLE_EMAIL}\)?|(?:{PHONE_PREFIX})?(?:\+\s*)?{PHONE_NUMBER})"
 OWNER_VALUES = rf"{OWNER_VALUE}(?:{CONTACT_JOIN}{OWNER_VALUE})*"
 # Joint owners may share a number, including one given before the last name.
-OWNER_CONTACT = (rf"(?:{OWNER_LABEL}|{OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
+OWNER_CONTACT = (rf"(?:{TITLE_OWNER_LABEL}|{TITLE_OWNER_FIELD}{CONTACT_SEP}){OWNER_VALUES}"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES}{CONTACT_SEP}{OWNER_VALUES})*"
                  rf"(?:{CONTACT_JOIN}{OWNER_NAMES})?")
-CONTACT = re.compile(
-    rf"{OWNER_CONTACT}|{OWNER_FIELD}|{OWNER_DIRECT}|{OWNER_AFTER_NAME}|"
+TITLE_CONTACT = re.compile(
+    rf"{OWNER_CONTACT}|{TITLE_OWNER_FIELD}|{OWNER_DIRECT}|{OWNER_AFTER_NAME}|"
     rf"(?:{PHONE_LABEL}(?:\+\s*)?|\+\s*){PHONE_LIST}|"
-    rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{EMAIL}|"
+    rf"(?:\b(?:contact|e-?mail)\b[\s:.-]*)?{TITLE_EMAIL}|"
     r"\(\s*\d{2,4}\s*\)[\s.-]*\d{3,4}[\s.-]*\d{4}\b|"
     r"\b(?:\d{3}|\d)[\s.-]\d{3}[\s.-]\d{4}\b|"
     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{3,4}[.-]\d{4}\b", re.I)
@@ -343,19 +350,96 @@ def redact_title(value):
     """Remove just the contact from a heading or place, preserving the listing name."""
     if not value:
         return value
-    cleaned, count = CONTACT.subn(" ", " ".join(html.unescape(value).split()))
+    cleaned, count = TITLE_CONTACT.subn(" ", " ".join(html.unescape(value).split()))
     if not count:
         return value
     return " ".join(cleaned.removesuffix(" .").split()).strip(" |,:;–—-")
 
 
-def blurb(s, n=600):
-    """Drop contact sentences, matching before splitting so 'Tel. 12345678' stays together."""
-    s = " ".join(html.unescape(s or "").split())
-    # A final initial can also end the contact sentence.
-    masked = CONTACT.sub(lambda m: "\0." if m[0].endswith(".") else "\0", s)
-    return " ".join(x for x in re.split(r"(?<=[.!?])\s+", masked) if "\0" not in x)[:n]
+# Emails, international numbers (+000 000 0000) and local ones (0000-0000), but not year ranges.
+DASHES = re.compile(r"[\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
+HONORIFIC = r"(?:mr|mrs|ms|dr|prof|sr|jr)\."
+# Older copy may include spaces inserted around inline @ signs and domain dots.
+EMAIL = r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w-]+(?:\.[\w-]+)*"
+REGIONAL_PREFIX = r"(?:\+?1[\s./-]*)?(?:\((?:441|246)\)|441|246)[\s./-]*"
+# Count seven digits regardless of grouping only after a region or contact
+# cue. A date following a cue ("call by 12/3/2026") isn't a phone number.
+CONTACT_DATE = r"(?:(?:\d{1,2}[/.-]){2}(?:19|20)\d\d|(?:19|20)\d\d(?:[/.-]\d{1,2}){2})\b"
+LOCAL_NUMBER = r"\(?\s*\d(?:\)?[\s./-]*\d){6}"
+PHONE_CUE = (r"(?:\b(?:call|text|sms|whatsapp|phone|tel(?:ephone)?|cell|mobile|contact|agent)\b|"
+             r"[📞☎📱]\ufe0f?)[\s:.-]*(?:\(\s*(?:mobile|cell|home|office|work|whatsapp)\s*\)[\s:.-]*)?")
+# Explicit prices take precedence over the bare seven-digit phone pattern.
+CURRENCY = r"(?:[$€£]|\b(?:USD|BMD|BBD|BDS|FJD|VUV|VT|AUD|NZD|EUR|GBP|CAD)\b)"
+SEVEN_DIGIT_PRICE = re.compile(rf"{CURRENCY}\s*\d{{7}}\b|\b\d{{7}}\s*{CURRENCY}(?!\s*\d)", re.I)
+# Keep initials and honorifics with a labelled owner or contact.
+NAME_WORD = rf"(?:{HONORIFIC}|(?:[^\W\d_]\.)+|[^\W\d_]+)"
+CONTACT_ROLE = r"contact(?:[ -]persons?)?"
+CO_ROLE = rf"(?:agent|broker|seller|{CONTACT_ROLE})"
+OWNER_ROLE = (r"(?:registered )?(?:property |(?:home|land)[ -]?)?(?:owner|proprietor)(?:s|\(s\))?(?:['’]s?)?"
+              rf"(?:\s*(?:/|&|and\b)\s*{CO_ROLE})?")
+OWNER_FIELD = rf"{OWNER_ROLE}(?: {CONTACT_ROLE})?(?:(?: full)? names?| details)?"
+# Older blurbs flattened adjacent label/value nodes to a single space.
+FLAT_OWNER = (rf"{OWNER_FIELD}\s+(?!(?:asking|about|for|financing|finance|occupied|occupancy|is|are|will|can|has|offers?)\b)"
+              rf"(?={NAME_WORD}\s+{NAME_WORD})")
+# Dash separators can touch both words. Keep ordinary owner-occupied copy.
+OWNER_DASH = r"\s*-(?!(?:occupied|occupancy|financed|financing|managed|built|operated)\b)"
+# A flattened owner field can introduce sale terms or a listing reference.
+# Exclude those values only from the name rule. Still scan the rest for contacts.
+OWNER_TERMS = (rf"{OWNER_PREFIX}[\s:,-]+(?:is\s+|are\s+)?"
+               rf"(?:(?:about|for|asking)\s+)?(?:(?:listing\s+)?{PROPERTY_FIELD}|offering\s+financing\b)")
+OWNER_LABEL = (rf"\b(?!{OWNER_TERMS})(?:owned by\b|for sale by {OWNER_ROLE}(?=\s+{NAME_WORD})|"
+               rf"{FLAT_OWNER}|{OWNER_FIELD}(?: directly)?"
+               rf"(?:\s*[:,=(\[|]|{OWNER_DASH}|\s+(?:is|are)\b(?!\s+(?:willing|able|prepared|open)\s+to\b)))"
+               rf"(?!\s+{PUBLIC_OWNER})")
+# In "Name - Owner: phone" the role identifies the preceding name. In
+# "Bay - Owner: Name" the name follows the label and Bay can be retained.
+TRAILING_OWNER = re.compile(
+    rf"(?:the )?{OWNER_ROLE}(?=\s*(?:of\b|at\b|[,.!?|]|/(?!\s*{CO_ROLE}\b)|:?$|(?:[:,/–—-]\s*)*"
+    rf"(?:[(\[]\s*{PHONE_CUE}|(?:{PHONE_CUE})?(?:[+\d]|\(\s*\d|{EMAIL}|\[contact\]))))", re.I)
+# Scan through initials in either label order, before splitting sentences.
+OWNER = (rf"{OWNER_LABEL}\s*(?:{NAME_WORD}[\s'’-]+){{0,8}}|"
+         rf"\b{NAME_WORD}(?:[\s'’-]+{NAME_WORD}){{0,7}}\s*"
+         rf"(?:[(\[]\s*(?:the )?{OWNER_ROLE}\s*[)\]]|"
+         rf"(?:[,|-]\s*|\b(?:is|are) ){TRAILING_OWNER.pattern})")
+# Descriptions can contain both labelled contacts and unlabelled local numbers.
+CONTACT = re.compile(rf"{TITLE_CONTACT.pattern}|{EMAIL}|{OWNER}|\[(?:phone|contact)\]|"
+                     r"\+\s?\d[\d\s().-]{6,}\d|"
+                     rf"(?:(?<!\d){REGIONAL_PREFIX}{LOCAL_NUMBER}|"
+                     # Previously flattened phone links can lack both a cue and an area code.
+                     r"(?<![\w$])(?:(?:\(\d{3}\)|\d{3})(?:[\s/.-]*\d{4}|\s\d{2}\s\d{2})|\d{2}\s\d{2}\s\d{3})|"
+                     rf"{PHONE_CUE}"
+                     r"(?:(?:number|no)\b[\s:.-]*)?"
+                     # Names, roles and prepositions between the cue and a local number.
+                     rf"(?:(?!{PROPERTY_FIELD}){NAME_WORD}[\s:'’,-]+){{0,8}}"
+                     rf"(?:[#@]\s*)?(?!\s*{CONTACT_DATE})(?:{REGIONAL_PREFIX})?"
+                     rf"(?:{LOCAL_NUMBER}|\(?\s*\d{{4}}\)?[\s.-]?\d{{4}})|"
+                     r"\b(?!(?:19|20)\d\d[.-](?:19|20)\d\d\b)\d{4}[.-]\d{4})"
+                     r"(?:\)?\s*(?:x|ext\.?)\s*\d+)?\b", re.I)
+# Visible URLs can carry private query values just like image links. Drop
+# the sentence before truncation, without relying on a list of token names.
+PRIVATE_URL = r"(?:(?:https?:)?//|www\.)\S*[?#@]\S+|(?<!\S)\S+\?\S*=\S+"
+BLURB_TOKEN = re.compile(rf"(?P<contact>{PRIVATE_URL}|{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
+                         r"(?P<boundary>(?<=[.!?])\s+)", re.I)
 
+def blurb(s, n=600):
+    """Omit sentences carrying contact details or explicitly labelled owner names."""
+    s = " ".join(html.unescape(s or "").split())
+    # Consume whole contacts before considering sentence breaks inside
+    # titles, phone labels and extensions. Keep the original punctuation.
+    kept, start, private = [], 0, False
+    # Mask prices only for the scan. Keep offsets and word characters so
+    # nearby contacts (including numeric email addresses) are still found.
+    scan = SEVEN_DIGIT_PRICE.sub(lambda m: "x" * len(m[0]), DASHES.sub("-", s))
+    for match in BLURB_TOKEN.finditer(scan):
+        if match.lastgroup == "contact":
+            private = True
+        elif match.lastgroup == "boundary":
+            if not private:
+                kept.append(s[start:match.start()])
+            start, private = match.end(), False
+    if not private:
+        kept.append(s[start:])
+    return " ".join(kept)[:n]
 
 # Only forward simple public resize, quality and version parameters. Media
 # providers use many different names for signatures and access tokens.
@@ -396,10 +480,10 @@ def redact_cached_contacts(cache, *, before_redact=None):
             if candidate.get("imgs"):
                 candidate["imgs"] = public_images(candidate["imgs"])
             desc = candidate.get("desc")
-            if desc and CONTACT.search(" ".join(html.unescape(desc).split())):
+            if desc and (cleaned := blurb(desc, n=None)) != " ".join(html.unescape(desc).split()):
                 if before_redact:
                     before_redact(candidate)
-                candidate["desc"] = blurb(desc, n=None)
+                candidate["desc"] = cleaned
             for field in ("title", "town", "region", "kind", "status"):
                 if candidate.get(field):
                     candidate[field] = redact_title(candidate[field])
@@ -548,7 +632,7 @@ NEARBY = re.compile(r"\b(?:near(?:by)?|beside|opposite|across (?:the (?:street|r
 def commercial_title(title, keywords=COMMERCIAL_TITLE):
     """Check property use before owner redaction can consume an adjacent label."""
     # Ignore email addresses and office instructions, keeping a separate "Office Building".
-    title = re.sub(EMAIL, " ", title or "")
+    title = re.sub(TITLE_EMAIL, " ", title or "")
     return MIXED_USE.search(title) or keywords.search(NEARBY.sub(" ", OFFICE_CONTACT.sub(" ", title)))
 
 
@@ -640,13 +724,41 @@ def candidate(cf, **c):
     return c
 
 # ---------------------------------------------------------------- HTTP
-class Blocked(Exception): pass
+def request_target(url):
+    """Only log the origin and path, including after a redirect."""
+    parts = urlsplit(url)
+    return parts._replace(netloc=parts.netloc.rsplit("@", 1)[-1], query="", fragment="").geturl()
+
+
+class Blocked(Exception):
+    def __init__(self, reason="", *, url=None, status=None):
+        self.target = request_target(url) if url else None
+        self.status = status
+        super().__init__(f"{reason} on {self.target}" if self.target else reason)
+
+
 class Disallowed(Blocked): pass     # robots.txt: skip that URL; during enumeration it skips the source
+
+class _RequestDeadline(Exception):
+    """Interrupt urllib3 without its OSError handling wrapping requests.Timeout as a protocol error."""
+    response = None
+
+class _CallerAlarm(BaseException):
+    """Carry cancellation through HTTP error translation and retry handling."""
+
+@contextmanager
+def _defer_alarm():
+    """Keep SIGALRM pending while exchanging the request and caller handlers."""
+    mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGALRM})
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, mask)
 
 class RateLimited(Blocked):
     """A non-challenge 429. Hosts remain blocked unless a source handles it inside _get."""
     def __init__(self, url, response):
-        super().__init__(f"HTTP 429 on {url}")
+        super().__init__("HTTP 429", url=url, status=429)
         self.response = response
 
 class CutShort(Exception):
@@ -656,16 +768,95 @@ class CutShort(Exception):
 
 # A challenge or block interstitial. Ordinary pages can load /cdn-cgi/challenge-platform scripts or carry a
 # reCAPTCHA form, so neither counts on its own.
-CHALLENGE_TITLE = re.compile(r"just a moment|captcha|attention required|access denied|verify you are human", re.I)
+WEB_TARGET = r"(?:(?:this|the|that)\s+)?(?:requested\s+)?(?:(?:web\s*)?(?:page|site)|url|resource|server)"
+WEB_DENIAL = (rf"access\s+to\s+{WEB_TARGET}\s+(?:has\s+been\s+|is\s+)?denied|"
+              rf"you\s+(?:do\s+not|don['’]t)\s+have\s+permission\s+to\s+access\s+{WEB_TARGET}")
+# Read the rest of the sentence before treating a bare denial as a block.
+# The next chunk may say who is barred from the property.
+BODY_DENIAL = (r"\baccess\s+(?:has\s+been\s+|is\s+)?denied\b"
+               r"(?!\s+(?:to|for)\s+(?:non[-\s]?)?(?:residents?|owners?|tenants?|guests?|visitors?|the public)\b)")
+VERIFICATION = (
+    rf"\b(?:{WEB_DENIAL}|you(?:\s+have|['’]ve)\s+been\s+blocked|(?:re|h)?captcha\s+(?:is\s+)?required|"
+    r"complete\s+the\s+challenge\s+to\s+continue|"
+    r"human\s+verification|(?:verify(?:ing)?|confirm(?:ing)?|prov(?:e|ing))\s+(?:that\s+)?you(?:\s+are|['’]re)\s+"
+    r"(?:(?:a\s+)?human|not\s+(?:a\s+)?(?:robot|bot))|complete\s+the\s+security\s+check|"
+    r"(?:complete|solve|pass)\s+(?:(?:the|a|this)\s+)?(?:re|h)?captcha|"
+    r"(?:checking|verifying)\s+your\s+browser)\b")
+CHALLENGE_TITLE = re.compile(rf"just\s+a\s+moment|captcha|attention\s+required|access\s+denied|"
+                             rf"\b403\s+forbidden\b|\bsecurity\s+check\b|{VERIFICATION}", re.I)
 CHALLENGE_ID_PREFIX = re.compile(r"challenge-(?:form|running|error-text)", re.I)
 # Quoted IDs can follow a script's dot or an adjacent attribute's closing quote.
 # Keep the leading boundary for unquoted IDs.
-CHALLENGE = re.compile(rf"cf[-_]chl|<title>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
+CHALLENGE = re.compile(rf"cf[-_]chl|<title(?:\s[^<>]*)?>[^<]*(?:{CHALLENGE_TITLE.pattern})|"
                        r"attention required! \| cloudflare|"
                        rf"(?:id\s*=\s*[\"']|(?:^|\s)id\s*=\s*){CHALLENGE_ID_PREFIX.pattern}", re.I)
+HEADING = re.compile(r"<(title|h[12])\b[^<>]*>(.*?)(?:</\1\s*>|$)", re.I | re.S)
+HIDDEN_STYLE = re.compile(r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.I)
+VERIFICATION_TEXT = re.compile(VERIFICATION, re.I)
+FULL_PAGE_PROMPT = re.compile(rf"{VERIFICATION}|{BODY_DENIAL}", re.I)
+CONTACT_FORM = re.compile(r"contact|enquir|inquir|send[-_ ]?message", re.I)
+
+def _contact_form(form):
+    """Exempt embedded enquiry widgets, not a verification form on its own."""
+    # CAPTCHA providers may themselves insert a response textarea.
+    if (any(CONTACT_FORM.search(str(form.get(key, ""))) for key in ("id", "class", "action", "name"))
+            or form.select_one('textarea[name*="message" i]')):
+        return True
+    # A verification page may ask for an email or phone itself. Require
+    # listing or enquiry context for generic fields and CAPTCHA placeholders.
+    heading = form.find_previous(["h1", "h2"])
+    return bool(heading and re.search(r"\b(?:for sale|contact|enquir\w*|inquir\w*)\b", text(heading), re.I)
+                and form.select_one('input[type="email" i], input[type="tel" i], .g-recaptcha, .h-captcha, .cf-turnstile'))
+
+def _visible_prompt(markup, pattern):
+    try:
+        fragment = BeautifulSoup(markup, "html.parser")
+    except ParserRejectedMarkup as exc:
+        raise Blocked("Cannot check markup for a challenge") from exc
+    for tag in fragment.find_all(True):
+        if (tag.name in ("script", "style", "template") or tag.has_attr("hidden")
+                or HIDDEN_STYLE.search(tag.get("style", ""))):
+            tag.extract()
+        elif tag.name == "br":
+            tag.replace_with(" ")
+    for form in fragment.find_all("form"):
+        if _contact_form(form):
+            form.extract()
+        elif VERIFICATION_TEXT.search(form.get_text(" ")) or VERIFICATION_TEXT.search(form.get_text()):
+            return True
+    for heading in fragment.find_all(["h1", "h2"]):
+        if CHALLENGE_TITLE.search(heading.get_text()) or CHALLENGE_TITLE.search(heading.get_text(" ")):
+            return True
+    return pattern.search(fragment.get_text()) or pattern.search(fragment.get_text(" "))
+
+def _challenge_marker(body, *, from_start=True, complete=True):
+    if CHALLENGE.search(body):
+        return True
+    if "&" in body:
+        body = html.unescape(body)
+        if CHALLENGE.search(body):
+            return True
+    # Inline tags can split words. Confirm heading hits in context so hidden
+    # text and CAPTCHA headings inside enquiry forms don't stop a listing.
+    prompt = FULL_PAGE_PROMPT if complete else VERIFICATION_TEXT
+    for heading in HEADING.finditer(body):
+        if "<" in heading[2]:
+            if not _visible_prompt(heading[2], CHALLENGE_TITLE):
+                continue
+        elif not CHALLENGE_TITLE.search(heading[2]):
+            continue
+        if heading[1].lower() == "title":
+            return True
+        return bool(_visible_prompt(body, prompt))
+    # A prompt can be ordinary paragraph text. A sliding window might have
+    # lost the opening contact form, so check those only on the full pass.
+    if from_start and re.search(r"\b(?:human|robot|bot|security|verify|confirm|prove|verification|browser|"
+                                r"denied|permission|blocked|required(?=\s*[.!<]|$)|complete|solve|pass|(?:re|h)?captcha)\b", body, re.I):
+        return bool(_visible_prompt(body, prompt))
+    return False
 
 def _has_challenge_body(body):
-    if CHALLENGE.search(body):
+    if _challenge_marker(body):
         return True
     if "<" not in body:
         return False
@@ -675,89 +866,344 @@ def _has_challenge_body(body):
             return True
     return any(CHALLENGE_ID_PREFIX.match(tag["id"]) for tag in page.find_all(id=True))
 
-def is_challenge(response):
+def _header_block(response, *, inspect_429=False):
     # Requests joins repeated fields with commas.
     if any(value.strip().lower() == "challenge" for value in response.headers.get("CF-Mitigated", "").split(",")):
-        return True
-    # A 429 must be clear of challenge markers before it can be retried.
-    body = response.text
-    if response.status_code != 429:
-        return CHALLENGE.search(body[:10000]) is not None
-    if not body:
+        return f"challenge page (HTTP {response.status_code})"
+    if response.status_code in (401, 403) or (response.status_code == 429 and not inspect_429):
+        return f"HTTP {response.status_code}"
+
+def _body_challenge(response):
+    if not response.content:
         return False
+    # Keep the extra DOM check for retryable 429s without parsing every sitemap
+    # and listing twice. Check all encodings before accepting or retrying a page.
+    check = _has_challenge_body if response.status_code == 429 else _challenge_marker
     try:
-        if _has_challenge_body(body):
+        body = response.text
+        if check(body):
             return True
-        # Requests defaults HTML to Latin-1. Check the BOM or document encoding
-        # independently, then the HTTP charset or UTF-8 in case detection was misled.
+        # Requests defaults HTML to Latin-1 even when the document has a BOM.
         detected = UnicodeDammit(response.content, is_html=True).unicode_markup
         if detected is None:
-            raise Blocked("Cannot decode HTTP 429 markup for a challenge")
-        if detected != body and _has_challenge_body(detected):
+            raise Blocked(f"Cannot decode HTTP {response.status_code} markup for a challenge")
+        if detected != body and check(detected):
             return True
         headers = Message()
         headers["Content-Type"] = response.headers.get("Content-Type", "")
-        fallback = response.content.decode(headers.get_content_charset() or "utf-8", errors="replace")
-        return fallback not in (body, detected) and _has_challenge_body(fallback)
+        for encoding in dict.fromkeys(("utf-8", headers.get_content_charset() or "utf-8")):
+            fallback = response.content.decode(encoding, errors="replace")
+            if fallback not in (body, detected) and check(fallback):
+                return True
+        return False
     except (ParserRejectedMarkup, LookupError, ValueError) as exc:
-        raise Blocked("Cannot check HTTP 429 markup for a challenge") from exc
+        raise Blocked(f"Cannot check HTTP {response.status_code} markup for a challenge") from exc
+
+def _body_chunks(response):
+    """Decode the wire stream ourselves. urllib3 can accept an unfinished gzip member."""
+    encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
+    if encoding not in ("identity", "gzip"):
+        raise requests.exceptions.ContentDecodingError("unsupported content encoding")
+    raw = response.raw
+    raw.decode_content = False
+    # read1 returns available bytes without waiting for a slow challenge body.
+    read, amount = (raw.read1, 65536) if hasattr(raw, "read1") else (raw.read, 1)
+    decoder = None
+    while chunk := read(amount):
+        if encoding == "identity":
+            yield chunk
+            continue
+        # Each concatenated member must end with a valid checksum and size.
+        while chunk:
+            if decoder is None or decoder.eof:
+                decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            decoded = decoder.decompress(chunk)
+            if decoded:
+                yield decoded
+            chunk = decoder.unused_data
+    if encoding == "gzip" and (decoder is None or not decoder.eof):
+        raise requests.exceptions.ContentDecodingError("incomplete gzip response")
+    if getattr(raw, "length_remaining", None):
+        raise requests.exceptions.ContentDecodingError("incomplete HTTP response")
+
+def _read_body(response, *, policy=False):
+    if response.status_code in (202, 206) or "Content-Range" in response.headers:
+        what = "robots.txt policy" if policy else "response"
+        raise Blocked(f"incomplete {what} (HTTP {response.status_code})")
+    if response._content is not False:
+        if response.headers.get("Content-Encoding", "identity").strip().lower() != "identity":
+            raise Blocked("Cannot verify predecoded response")
+        return
+    body = bytearray()
+    for chunk in _body_chunks(response):
+        # Scan every read with overlap for split markers. The final full scan
+        # handles arbitrarily long tags without quadratic rescanning on trickles.
+        start = max(0, len(body) - 512)
+        body.extend(chunk)
+        if _challenge_marker(body[start:].decode("utf-8", "replace"), from_start=start == 0, complete=False):
+            # Never expose a truncated response for a second decoding pass.
+            # The response context closes the unread stream as we unwind.
+            if policy:
+                raise Blocked(f"robots.txt HTTP {response.status_code} challenge")
+            raise Blocked(f"challenge page (HTTP {response.status_code})")
+    response._content_consumed = True
+    response._content = bytes(body)
+
+def _robots_path(value):
+    # requote_uri keeps brackets for IPv6 hosts, but request preparation
+    # escapes them in paths and queries (e.g. filter[]=1).
+    value = requests.utils.requote_uri(value).replace("[", "%5B").replace("]", "%5D")
+    # Compare percent escapes by octet, without decoding reserved characters like /.
+    return re.sub(r"%[0-9a-fA-F]{2}", lambda m: m[0].upper(), value)
+
+def _robots_policy(body):
+    """Combine matching groups. Python 3.9's robotparser stops at the first rule."""
+    groups = []
+    agents, directives = [], []
+    for line in body.lstrip("\ufeff").splitlines():
+        key, sep, value = line.partition("#")[0].partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if not sep:
+            continue
+        if key == "user-agent":
+            if directives:
+                agents, directives = [], []
+            if value:
+                agents.append(value.lower())
+        elif agents and key in ("allow", "disallow", "crawl-delay"):
+            if not directives:
+                groups.append((agents, directives))
+            directives.append((key, value))
+
+    # Mozilla is a compatibility token, not this crawler's product name.
+    selected = [rules for names, rules in groups if ROBOTS_PRODUCT in names]
+    if not selected:
+        selected = [rules for names, rules in groups if "*" in names]
+    rules, gap = [], MIN_GAP
+    for group in selected:
+        for key, value in group:
+            if key == "crawl-delay":
+                if re.fullmatch(r"\d+(?:\.\d+)?", value):
+                    gap = max(gap, float(value))
+            elif value:
+                rules.append((_robots_path(value), key == "allow"))
+    # Longest match wins, with Allow winning ties. Match against the same
+    # escaped path and query that requests prepares for each hop.
+    rules.sort(key=lambda rule: (len(rule[0]), rule[1]), reverse=True)
+    return rules, gap
+
+def _robots_match(pattern, target):
+    # Only '*' and a terminal '$' are special. Search literal segments in
+    # order so many wildcards cannot cause regex backtracking.
+    anchored = pattern.endswith("$")
+    first, *rest = pattern.removesuffix("$").split("*")
+    if not rest:
+        return target == first if anchored else target.startswith(first)
+    if not target.startswith(first):
+        return False
+    pos = len(first)
+    if anchored:
+        suffix = rest.pop()
+        if not target.endswith(suffix):
+            return False
+        target = target.removesuffix(suffix)
+    for part in rest:
+        index = target.find(part, pos)
+        if index < 0:
+            return False
+        pos = index + len(part)
+    return pos <= len(target)
+
+class _CrawlSession(requests.Session):
+    def resolve_redirects(self, resp, req, **kwargs):
+        # Even with allow_redirects=False Requests drains a redirect to build
+        # Response.next. Fetcher inspects the live response and follows hops itself.
+        return iter(())
 
 class Fetcher:
     """requests with robots.txt, a per-host gap, retries and block detection. stats counts HTTP statuses.
     Once a host blocks (or its robots.txt can't be read) every later request to it raises Blocked unsent."""
-    def __init__(self, timeout=TIMEOUT):
-        self.s = requests.Session()
-        self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
-        self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
+    # Only sources with explicit backoff may inspect a 429 for a possible retry.
+    rate_limit_prefix = None
 
-    deadline = None
+    def __init__(self, timeout=TIMEOUT, *, deadline=None):
+        self.s = _CrawlSession()
+        self.s.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9",
+                               "Accept-Encoding": "identity, gzip"})
+        self.timeout, self.robots, self.last, self.stats, self.blocked = timeout, {}, {}, Counter(), {}
+        self.retry_at = {}
+        self.deadline = deadline
+
+    def _retry_delay(self, host):
+        if host not in self.retry_at:
+            return 0
+        now = time.monotonic()
+        retry = self.retry_at[host] - now
+        budget = self.timeout if self.deadline is None else self.deadline - now
+        if retry >= budget:
+            raise Blocked("Retry-After exceeds wait budget")
+        return max(0, retry)
 
     def _wait(self, host, gap):
-        dt = self.last.get(host, 0) + gap - time.time()
+        dt = max(self.last.get(host, 0) + gap - time.time(), self._retry_delay(host))
         if self.deadline is not None:
             remaining = self.deadline - time.monotonic() - max(0, dt)
             if remaining <= 0: raise Blocked("crawl budget exhausted")
-            self.timeout = min(self.timeout, remaining)
         if dt > 0: time.sleep(dt)
         self.last[host] = time.time()
 
-    def _request(self, url, *, robots=False):
-        """Check HTML titles on every hop, including error pages and robots.txt."""
-        response = self.s.get(url, timeout=self.timeout, allow_redirects=False)
-        # The short raw-body scan misses attributes, entities and split words.
-        # Check just title text without parsing every listing or sitemap as HTML.
-        # HTTP 429 already gets a full markup and encoding check in is_challenge.
-        if response.status_code not in (403, 429):
-            for title in re.finditer(r"<title(?:\s[^<>]*)?>([^<]*)", response.text, re.I):
-                if CHALLENGE_TITLE.search(" ".join(html.unescape(title[1]).split())):
-                    if robots:
-                        raise Blocked(f"robots.txt HTTP {response.status_code} challenge")
+    def _prepare(self, url):
+        return self.s.prepare_request(requests.Request("GET", url))
+
+    def _listing_block(self, response, url):
+        inspect = self.rate_limit_prefix is not None and url.startswith(self.rate_limit_prefix)
+        return _header_block(response, inspect_429=inspect)
+
+    def _read(self, request, timeout):
+        # Return block headers immediately. Waiting for a denial body can
+        # turn it into a retryable timeout, sending more traffic to that host.
+        settings = self.s.merge_environment_settings(request.url, {}, True, None, None)
+        with self.s.send(request, timeout=timeout, allow_redirects=False, **settings) as response:
+            if self._listing_block(response, request.url):
+                return response
+            # Record the delay at header receipt, even if the body times out
+            # or this was the last attempt before moving to a sibling URL.
+            if (response.status_code >= 500 or response.is_redirect) and "Retry-After" in response.headers:
+                # Retry-After is a single field. The date parser tolerates trailing
+                # values, so reject duplicates and proxy-combined lists up front.
+                headers = getattr(response.raw, "headers", None)
+                value = response.headers["Retry-After"].strip()
+                if ((hasattr(headers, "getlist") and len(headers.getlist("Retry-After")) > 1)
+                        or "," in re.sub(r"^[A-Za-z]+,", "", value)):
+                    raise Blocked("invalid Retry-After")
+                try:
+                    delay = Retry().get_retry_after(response)
+                except (Urllib3Error, ValueError, TypeError, OverflowError, OSError,
+                        IndexError, UnboundLocalError) as exc:
+                    # Python 3.9's email date parser can raise the last two on malformed dates.
+                    raise Blocked("invalid Retry-After") from exc
+                self.retry_at[urlsplit(request.url).netloc] = time.monotonic() + delay
+            policy = request.path_url == "/robots.txt"
+            try:
+                _read_body(response, policy=policy)
+            except Blocked:
+                if not policy:
                     self.stats[response.status_code] += 1
-                    raise Blocked(f"challenge page (HTTP {response.status_code}) on {url}")
-        return response
+                raise
+            except _RequestDeadline as exc:
+                exc.response = response
+                raise
+            except (Urllib3Error, OSError, zlib.error) as exc:
+                # An unreadable body may hide a challenge or a listing status.
+                what = "robots.txt" if policy else f"HTTP {response.status_code}"
+                raise Blocked(f"Cannot check {what} body for a challenge") from exc
+            return response
+
+    def _request(self, request):
+        """Bound the entire eager GET, including headers and body, in the CLI's main thread."""
+        if self.deadline is None:
+            return self._read(request, self.timeout)
+        start = time.monotonic()
+        remaining = self.deadline - start
+        if remaining <= 0:
+            raise Blocked("crawl budget exhausted")
+
+        # Requests resets its socket timeout whenever more bytes arrive. An
+        # interval timer also interrupts a trickle inside a single buffered read.
+        timeout = min(remaining, self.timeout)
+        deadline = start + timeout
+        saved = None
+        previous = signal.getsignal(signal.SIGALRM)
+
+        def arm_deadline():
+            nonlocal saved
+            now = time.monotonic()
+            if now >= deadline:
+                raise _RequestDeadline
+            # A pending caller tick may already have armed the deadline
+            # as soon as the handler was installed. Keep its saved timer.
+            if saved is not None:
+                return
+            # Leave an earlier caller timer running, including its repeat cycle.
+            delay, interval = signal.getitimer(signal.ITIMER_REAL)
+            # A zero delay with a positive interval is a due repeat, not
+            # a disabled timer. Let its handler run and recheck the deadline.
+            if not (delay or interval) or now + delay >= deadline:
+                saved = (now + delay if delay else None, interval)
+                signal.setitimer(signal.ITIMER_REAL, max(1e-6, deadline - now))
+
+        def alarm(signum, frame):
+            nonlocal previous
+            if saved is not None:
+                raise _RequestDeadline
+            if previous == signal.SIG_DFL:
+                signal.signal(signum, previous)
+                signal.raise_signal(signum)
+            elif callable(previous):
+                try:
+                    previous(signum, frame)
+                except BaseException as exc:
+                    raise _CallerAlarm from exc
+                finally:
+                    # A caller can replace or ignore its own handler. Keep
+                    # that disposition for later alarms and for restoration.
+                    handler = signal.signal(signum, alarm)
+                    if handler is not alarm:
+                        previous = handler
+            # The caller may have rearmed or cancelled its own timer.
+            arm_deadline()
+
+        response = None
+        try:
+            with _defer_alarm():
+                signal.signal(signal.SIGALRM, alarm)
+            arm_deadline()
+            response = self._read(request, timeout)
+            if time.monotonic() >= deadline:
+                raise _RequestDeadline
+            return response
+        except _RequestDeadline as exc:
+            if remaining <= self.timeout:
+                raise Blocked("crawl budget exhausted") from None
+            received = response if response is not None else exc.response
+            raise requests.Timeout("request deadline exceeded", response=received) from None
+        finally:
+            with _defer_alarm():
+                if saved is not None:
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.signal(signal.SIGALRM, previous)
+                if saved is not None and saved[0] is not None:
+                    due, interval = saved
+                    signal.setitimer(signal.ITIMER_REAL, max(1e-6, due - time.monotonic()), interval)
 
     def _robots(self, url):
         p = urlparse(url)
         host = p.netloc
         origin = (p.scheme, host)
         if origin not in self.robots:
-            rp = urllib.robotparser.RobotFileParser()
             self._wait(host, MIN_GAP)
             try:
-                r = self._request(f"{p.scheme}://{host}/robots.txt", robots=True)
+                request = self._prepare(f"{p.scheme}://{host}/robots.txt")
+                r = self._request(request)
             except requests.RequestException as e:
                 self.blocked[host] = f"robots.txt unreachable: {e.__class__.__name__}"
                 raise Blocked(self.blocked[host])
             # Rules that can't be read mean no access (RFC 9309: 5xx is a full disallow); other 4xx mean none.
-            if (300 <= r.status_code < 400 or r.status_code in (401, 403, 429) or r.status_code >= 500
-                    or is_challenge(r)):
-                self.blocked[host] = f"robots.txt HTTP {r.status_code}" + (" challenge" if r.status_code < 300 else "")
+            reason = _header_block(r)
+            if not reason and _body_challenge(r):
+                reason = f"HTTP {r.status_code} challenge"
+            success = 200 <= r.status_code < 300
+            missing = 400 <= r.status_code < 500 and r.status_code != 401
+            # An interstitial with unfamiliar wording must not become an
+            # empty allow-all policy. Some servers omit or mislabel the MIME type.
+            policy = r.content.decode("utf-8-sig", "replace") if success else ""
+            if not reason and policy.lstrip().startswith("<"):
+                reason = "unexpected HTML policy"
+            if reason or not (success or missing):
+                reason = reason or f"HTTP {r.status_code}"
+                self.blocked[host] = f"robots.txt {reason}"
                 raise Blocked(self.blocked[host])
-            # Blank lines would end a group early (firstnationalvanuatu.com has one right after
-            # "User-agent: *", which makes robotparser drop its Disallow and Crawl-delay lines).
-            rp.parse([l for l in r.text.splitlines() if l.strip()] if r.status_code == 200 else [])
-            delay = rp.crawl_delay(UA) if r.status_code == 200 else None
-            self.robots[origin] = (rp, max(MIN_GAP, float(delay or 0)))
+            self.robots[origin] = _robots_policy(policy)
         return self.robots[origin]
 
     def get(self, url):
@@ -776,6 +1222,8 @@ class Fetcher:
             if host in self.blocked: raise Blocked(f"{host} blocked earlier: {self.blocked[host]}")
             try:
                 r = self._get(url, host)
+            except _CallerAlarm as alarm:
+                raise alarm.__cause__ from None
             except Disallowed:
                 raise
             except Blocked as e:
@@ -785,27 +1233,48 @@ class Fetcher:
                 self.final_url = url  # Preserve the target even for a redirected 404/410.
                 return None if r is None else r.content
             if not r.is_redirect: raise requests.HTTPError("invalid redirect")
-            url = urljoin(url, r.headers["Location"])
+            url = urljoin(r.url or url, r.headers["Location"])
         raise requests.TooManyRedirects("redirect limit exceeded")
 
     def _get(self, url, host):
-        rp, gap = self._robots(url)
-        if not rp.can_fetch(UA, url): raise Disallowed(f"robots.txt disallows {urlparse(url).path}")
+        rules, gap = self._robots(url)
         for i in range(RETRIES + 1):
+            # Preparing after robots.txt also picks up session cookies. Check
+            # and send this exact request, including normalized dot segments.
+            request = self._prepare(url)
+            # HTTPAdapter can collapse leading slashes after preparation.
+            # Refuse ambiguous paths regardless of proxy or transport.
+            if request.path_url.startswith("//"):
+                raise Disallowed("robots.txt disallows ambiguous leading slashes")
+            target = _robots_path(request.path_url)
+            allowed = next((allow for pattern, allow in rules if _robots_match(pattern, target)), True)
+            if not allowed:
+                raise Disallowed(f"robots.txt disallows {urlsplit(request.url).path}")
             self._wait(host, gap if i == 0 else gap + 5 * i)
             try:
-                r = self._request(url)
+                r = self._request(request)
             except (requests.Timeout, requests.ConnectionError) as e:
                 self.stats[e.__class__.__name__] += 1
+                if e.response is not None:
+                    raise Blocked("Cannot check incomplete response for a challenge") from e
                 if i == RETRIES: raise
                 continue
             self.stats[r.status_code] += 1
-            if r.status_code == 403: raise Blocked(f"HTTP 403 on {url}")
-            if is_challenge(r): raise Blocked(f"challenge page (HTTP {r.status_code}) on {url}")
+            reason = self._listing_block(r, request.url)
+            if not reason and _body_challenge(r):
+                reason = f"challenge page (HTTP {r.status_code})"
+            if reason:
+                raise Blocked(reason, url=request.url, status=r.status_code)
             if r.status_code == 429: raise RateLimited(url, r)
             if r.status_code in (404, 410): return None
             if r.status_code >= 500 and i < RETRIES: continue
             r.raise_for_status()
+            # Same-host hops combine Retry-After with the usual crawl gap.
+            # Across hosts, wait before even requesting the new robots.txt.
+            if r.is_redirect and urlsplit(urljoin(url, r.headers["Location"])).netloc != host:
+                delay = self._retry_delay(host)
+                if delay:
+                    time.sleep(delay)
             return r
 
 def sitemap(data, index=False):

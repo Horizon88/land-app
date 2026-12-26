@@ -280,17 +280,20 @@ test('a v2 outage prevents false delisting, permits regular lookups and retries 
   assert.match((await shortlistView(api,{[u]:{}})).innerHTML,/1 picked/);
 });
 
-function plannerFixture(query=''){
+function plannerFixture(query='',storage,wide=false){
   const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
-  return new Function('DATA','snowValues','location',
-    section('  function belowMcCallFloor(', '  function rowNotes(')+
+  const location=new URL('https://land.test/?plot=ORID-043#snowrecon-or-id?'+query);
+  return new Function('DATA','snowValues','location','localStorage','matchMedia','history',
+    section('  function publicLandLine(', '  const snowFlag=')+
+    section('  const compareMetrics=', '  function rowNotes(')+
     'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
-    section('  function snowJumpToPlot(', '  function loadSnowTab(')+
-    `const snowTab='orid', escHtml=String; let snowIdx=0;
-     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+    section('  function snowWantedPlot(', '  function loadSnowTab(')+
+    `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
+     return {location,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
-  )([...v2.rows].reverse(),values,{hash:'#snowrecon-or-id?'+query});
+  )([...v2.rows].reverse(),values,location,storage,()=>({matches:wide}),
+    {replaceState:(_,title,url)=>{location.href=url.href;}});
 }
 
 test('all western V2 cards use the published road start for the road gate',()=>{
@@ -476,4 +479,171 @@ test('Honshu uses lift evidence and elevation without fabricating a score or cle
   assert.ok(api.snowMatches(facts));
   assert.equal(plannerFixture('req=jp_base').snowMatches(facts),false);
   assert.equal(plannerFixture('allow=jp_base').snowMatches(facts),true);
+});
+
+test('local pricing is consistent across Top Picks, swipe notes, sorts and bid guidance', ()=>{
+  const state={sortKey:'discount_pct',sortAsc:false};
+  const api=new Function('ranked','REVIEWS','state',
+    section('  const viewLabels','  prepareRanks();') +
+    section('  function gemFeed(rows)','  const topButton=') +
+    section('  function sortRows(rows)', '  function ratingClass') +
+    section('  function compLabel(c)', '  function rowNotes') +
+    section('  function fairValue(r)', '  // ---- offer-message') +
+    'return {topFeed,sortRows,compNote,fairValue};'
+  )(true, {}, state);
+  const basic={rank_tier:'top',u:'other',cf:'Thailand',rank_score:90,v:'sea_view'};
+  const comp={scope:'area',n:7,usd_m2:100,usd_rai:160000,fair_usd:160000,discount_pct:25,value:82,priority:true};
+  const deal={...basic,rank_score:60,u:'deal',comp,m2:1600,usd:120000,days_on_market:160,drop_30d_pct:5};
+  const premium={...basic,u:'premium',comp:{...comp,priority:false,discount_pct:-12,value:20}};
+  assert.equal(api.topFeed([basic,premium,deal])[0],deal);
+  for(const key of ['discount_pct','value']){
+    state.sortKey=key;
+    assert.deepEqual(api.sortRows([basic,premium,deal]),[deal,premium,basic]);
+  }
+  assert.equal(api.compNote(basic),'');
+  assert.match(api.compNote(deal),/25% below local median/);
+  assert.match(api.compNote(deal),/5% in 30 days/);
+  assert.match(api.compNote(premium),/12% above local median/);
+  assert.match(api.compNote(deal,true),/7 asking prices · area/);
+  assert.match(api.compNote(deal,true),/\/rai/);
+  const fv=api.fairValue(deal);
+  assert.equal(fv.fair,comp.fair_usd);
+  assert.equal(fv.n,comp.n);
+  assert.ok(fv.opening<deal.usd);
+  assert.equal(api.fairValue({...deal,area_est:true}),null);
+});
+
+test('family swipe filter and card show supported deals and tolerate legacy rows', ()=>{
+  const family=fs.readFileSync(path.join(__dirname,'../docs/family/index.html'),'utf8');
+  const card={code:'1',cf:'Thailand',usd:120000,img:'x',perks:[],warn:[],view_verified:true,
+    comp:{scope:'area',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
+  const old={...card,code:'2',comp:undefined};
+  const filters={};
+  const {queue,cardHtml}=new Function('deck','$','fmt','esc',`
+    const mine={},FOCUS=null;
+    let country='Views at or below comps';
+    ${family.slice(family.indexOf('  const counts={}; deck'),family.indexOf('  function showPhoto'))}
+    return {queue,cardHtml};
+  `)([old,card],()=>filters,String,String);
+  assert.match(filters.innerHTML,/Views at or below comps · 1/);
+  assert.deepEqual(queue(),[card]);
+  assert.match(cardHtml(card),/25% below local median/);
+  assert.match(cardHtml(card),/7 area asks/);
+  assert.doesNotMatch(cardHtml(old),/local median/);
+});
+
+test('Japan land use gates the dedicated filter independently of verified gates',()=>{
+  const required=plannerFixture('req=jp_landuse'), allow=plannerFixture('allow=jp_landuse');
+  required.snowRoutes.X={cat:{feasible:true},floor_verdict:'pass',steep_sustained:false,
+    return_15_25_m:150,road:{distance_m:340}};
+  for(const [status,symbol] of [['blocked','✗'],['permit','?'],['unknown','?'],['notice','✓'],['none','✓']]){
+    const row={snowrecon_id:'X',cf:'Japan',jp_bonus:{base_clear:true},jp_landuse:{
+      status,parks:['支笏洞爺'],reserves:[],zones:{park_special:10},water_sources:[]}};
+    const v=required.snowFacts(row);
+    const html=required.snowChecklist(v)+required.snowLanduse(v);
+    assert.ok(html.includes(symbol+' No park or water block'));
+    assert.match(html,/Land use: Park 支笏洞爺/);
+    assert.match(html,/MLIT 2015.*OpenStreetMap contributors.*Dec 2026.*not legal advice/);
+    assert.equal(required.snowMatches(v),symbol==='✓');
+    assert.equal(allow.snowMatches(v),symbol!=='✗');
+    assert.ok(required.verifiedPlot(row));
+  }
+  const result=require('../data/snowrecon_landuse.json').plots['RB-002'];
+  assert.match(required.snowLanduse({cf:'Japan',jp_landuse:result}),/m² water inside outline.*blocked ✗/);
+});
+
+test('verdict uses the six country gates, keeps unknowns and names the first blocker',()=>{
+  const api=plannerFixture();
+  const row={cf:'Japan',snowrecon_id:'X',jp_bonus:{base_clear:true},resort:'niseko',view_targets:['yotei']};
+  const pass={floor_verdict:'pass',steep_sustained:false,return_15_25_m:150,cat:{feasible:true},osm_road_m:1000};
+  const strip=r=>{
+    const html=api.snowVerdict(r);
+    assert.equal(html.match(/data-result=/g).length,6);
+    return html.replace(/<[^>]+>/g,'');
+  };
+  assert.match(strip(row),/Forest ✓Floor \?Steep \?Return \?Cat \?Road \?.*Unverified.*unscored/s);
+  api.snowValues.set('X',{...pass,score:86});
+  assert.match(strip(row),/Forest ✓Floor ✓Steep ✓Return ✓Cat ✓Road ✓.*6 gates verified.*V2 86 · Niseko · views Yōtei/s);
+  assert.match(strip({...row,permit_profile:{permit_profile:'heavy'}}),/6 gates verified · permits heavy/);
+  assert.match(strip({...row,jp_landuse:require('../data/snowrecon_landuse.json').plots['RB-002']}),/Blocked: OSM water/);
+  api.snowValues.set('X',{...pass,floor_verdict:'fail',plot_mesh_cm:116,mesh_cm_star:142});
+  assert.match(strip(row),/Floor ✗.*Floor: mesh 116 vs 142 cm/s);
+  assert.match(strip({...row,jp_bonus:{base_clear:false},hoan_pct:23}),/Forest ✗.*Blocked: 保安林 23%/s);
+  assert.match(strip({cf:'USA',snowrecon_id:'ORID-043'}),/PAD-US ✗.*Blocked: PAD-US WA\/IRA.*V2 estimate 79.46/s);
+});
+
+test('registry orders available sections, summarizes evidence and keeps each renderer reachable',()=>{
+  const api=plannerFixture();
+  const row={cf:'Japan',snowrecon_id:'X',rg:'Sample deck',hoan_pct:23,kokuyu_pct:0,
+    jp_landuse:require('../data/snowrecon_landuse.json').plots['RB-002']};
+  api.snowValues.set('X',{floor_verdict:'pass',capacity_days:2,osm_road_m:340,return_15_25_m:180});
+  const render=r=>api.snowSections(r,[r]);
+  api.SNOW_SECTIONS.reverse();
+  const card=render(row);
+  assert.deepEqual([...card.matchAll(/data-section="(\w+)"/g)].map(m=>m[1]),
+    ['checklist','snow','terrain','access','lift','forest','notes']);
+  for(const text of ['known ·','Floor ✓ · 2 days capacity','15–25° return 180 m','Road 340 m · Cat ?',
+    'T-bar ?','Base ? · blocked','Sample deck']){
+    assert.ok([...card.matchAll(/<summary>(.*?)<\/summary>/g)].some(m=>m[1].includes(text)),text);
+  }
+  for(const text of ['snow-checks','snowAdd','snowNext','snow-floor','Terrain capacity','snowTerrain',
+    'Road 340 m','snowRoutes','snow-tbar','保安 23%','snow-landuse','47876.85 m²','Row notes']) assert.ok(card.includes(text),text);
+  assert.doesNotMatch(card,/snowFilters|snow-public-land/);
+  assert.match(api.snowFilterBar([row],row),/id="snowFilters"/);
+  assert.doesNotMatch(render({cf:'Japan',snowrecon_id:'Y'}),/data-section="forest"/);
+  const us=render({cf:'USA',snowrecon_id:'ORID-043'});
+  assert.match(us,/snow-public-land.*PAD-US 4.0/);
+  assert.doesNotMatch(us,/snow-landuse|snow-japan/);
+});
+
+test('section state survives redraws, defaults by width and respects temporary hash overrides',()=>{
+  const data=new Map([['snowrecon_filters_v1','req=road']]);
+  const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  const opened=api=>api.SNOW_SECTIONS.map(s=>s.key).filter(api.sectionOpen);
+  const phone=plannerFixture('',storage);
+  assert.deepEqual(opened(phone),[]);
+  assert.deepEqual(opened(plannerFixture('',storage,true)),['checklist']);
+  phone.saveSection('checklist',false);
+  phone.saveSection('lift',true);
+  assert.deepEqual(opened(plannerFixture('',storage,true)),['lift']);
+  storage.setItem('snowrecon_filters_v1','req=road');
+  const linked=plannerFixture('open=terrain,access&layers=lines',storage,true);
+  assert.deepEqual(opened(linked),['terrain','access']);
+  assert.equal(data.get('snowrecon_filters_v1'),'req=road');
+  linked.saveSection('access',false);
+  assert.deepEqual(opened(linked),['terrain']);
+  assert.equal(linked.location.searchParams.get('plot'),'ORID-043');
+  assert.match(linked.location.hash,/layers=lines&open=terrain$/);
+  assert.deepEqual(opened(plannerFixture('open=',storage,true)),[]);
+  assert.deepEqual(opened(plannerFixture('',storage)),['lift']);
+  storage.setItem('snowrecon_sections_v1','{');
+  assert.deepEqual(opened(plannerFixture('',storage)),[]);
+  const denied=()=>{throw Error('storage disabled')};
+  const offline=plannerFixture('',{getItem:denied,setItem:denied});
+  offline.saveSection('snow',true);
+  assert.deepEqual(opened(offline),['snow']);
+});
+
+test('Japan permit check and farmland filter treat boundary slivers consistently',()=>{
+  const api=plannerFixture('req=no_farmland');
+  for(const [level,pct,ha,expected] of [
+    ['heavy',6,1.2,false],['standard',5,1.2,null],['standard',1,0,null],
+    ['standard',0.006,1.2,null],['standard',0,1.2,null],['light',0.05,1,true],['light',0,0,true]
+  ]){
+    const row={cf:'Japan',permit_profile:{permit_profile:level,nouyouchi_pct:pct,farmland_ha:0,forestplan_ha:ha,rinchi_permit:ha>1}};
+    const v=api.snowFacts(row);
+    assert.equal(api.snowMatches(v),pct<=0.05);
+    assert.equal(api.snowChecks(v).results.find(([label])=>label.startsWith('Permits'))[1],expected);
+    const chip=api.snowPermitChip(row);
+    const forest=api.SNOW_SECTIONS.find(s=>s.key==='forest');
+    assert.ok(forest.available(row));
+    assert.equal(forest.render(row),chip);
+    assert.ok(forest.summary(row).endsWith(' · permits '+level));
+    assert.equal(api.snowVerdict(row).includes('permits heavy'),level==='heavy');
+    assert.equal(chip.includes('林地開発許可'),ha>1);
+    assert.equal(chip.includes('農振除外'),pct>0.05);
+    assert.equal(chip.includes('boundary sliver'),pct>0&&pct<=0.05);
+    assert.match(chip,/5% heavy threshold is for screening only.*Not legal advice/);
+  }
+  assert.equal(api.snowMatches({cf:'Japan'}),false);
 });

@@ -1,40 +1,40 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-26",
  "counts": {
-  "thai_rows": 16411,
-  "npa_rows": 4963,
-  "score_ge_30": 5052,
-  "score_ge_50": 3701,
-  "score_ge_70": 535,
+  "thai_rows": 16509,
+  "npa_rows": 4975,
+  "score_ge_30": 5067,
+  "score_ge_50": 3703,
+  "score_ge_70": 542,
   "by_province": {
    "Nakhon Ratchasima": 690,
-   "Bangkok": 649,
-   "Samut Prakan": 368,
+   "Bangkok": 651,
+   "Samut Prakan": 369,
    "Songkhla": 366,
    "Lamphun": 194,
-   "Chiang Mai": 188,
-   "Pathum Thani": 181,
-   "Phitsanulok": 158,
+   "Chiang Mai": 189,
+   "Pathum Thani": 182,
+   "Phitsanulok": 159,
    "Lampang": 148,
    "Rayong": 148,
    "Ayutthaya": 126,
-   "Phetchabun": 118,
+   "Phetchabun": 119,
    "Prachuap Khiri Khan": 110,
    "Chonburi": 100,
-   "Khon Kaen": 84,
+   "Khon Kaen": 85,
    "Nonthaburi": 83,
+   "Narathiwat": 78,
    "Phetchaburi": 77,
-   "Narathiwat": 74,
    "Chaiyaphum": 68,
    "Lopburi": 68,
    "Kanchanaburi": 60,
    "Saraburi": 59,
-   "Nakhon Pathom": 51,
+   "Nakhon Pathom": 52,
    "Ubon Ratchathani": 50,
    "Nakhon Nayok": 49,
    "Udon Thani": 47,
    "Nong Khai": 44,
-   "Surat Thani": 40,
+   "Surat Thani": 41,
    "Phuket": 37,
    "Suphan Buri": 35,
    "Nakhon Si Thammarat": 35,
@@ -57,8 +57,8 @@
    "Kamphaeng Phet": 12,
    "Tak": 11,
    "Phayao": 11,
+   "Phang Nga": 10,
    "Yasothon": 10,
-   "Phang Nga": 9,
    "Satun": 9,
    "Bueng Kan": 9,
    "Surin": 9,
@@ -88,28 +88,28 @@
    "Mae Hong Son": 1
   },
   "by_source": {
-   "src:bam": 3235,
-   "src:sam-npa": 1475,
-   "src:ghb-npa": 253,
-   "src:propertyhub-th": 74,
+   "src:bam": 3241,
+   "src:sam-npa": 1476,
+   "src:ghb-npa": 258,
+   "src:propertyhub-th": 77,
    "src:bkk-rooftop": 6,
    "src:fazwaz-southth": 4,
    "src:dotproperty": 3,
    "src:fazwaz-cent-east": 2
   },
   "by_reason": {
-   "NPA / AMC origin": 4964,
-   "stale on market": 3300,
-   "below province median": 1913,
-   "below appraisal": 557,
+   "NPA / AMC origin": 4976,
+   "stale on market": 3304,
+   "below province median": 1918,
+   "below appraisal": 558,
    "urgent-sale keywords": 24,
-   "price cut": 6,
+   "price cut": 8,
    "repeated price cuts": 3
   },
   "by_distress_type": {
-   "amc_npa": 4710,
-   "bank_npa": 253,
-   "listing": 89
+   "amc_npa": 4717,
+   "bank_npa": 258,
+   "listing": 92
   }
  },
  "top": [
@@ -134,7 +134,7 @@
    "appraised_thb": 185000,
    "discount_pct": 41.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 90,
    "th_distress_score": 90,
    "th_distress_reasons": [
@@ -147,11 +147,11 @@
      15
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "14% of Chiang Mai median THB/rai (681 comps)",
+     "14% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -177,7 +177,7 @@
    "appraised_thb": 2821000,
    "discount_pct": 39.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 90,
    "th_distress_score": 90,
    "th_distress_reasons": [
@@ -190,11 +190,11 @@
      15
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "36% of Chiang Mai median THB/rai (681 comps)",
+     "36% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -220,7 +220,7 @@
    "appraised_thb": 3080000,
    "discount_pct": 39.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 90,
    "th_distress_score": 90,
    "th_distress_reasons": [
@@ -233,11 +233,11 @@
      15
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "36% of Chiang Mai median THB/rai (681 comps)",
+     "36% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -263,7 +263,7 @@
    "appraised_thb": 223000,
    "discount_pct": 23.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -276,11 +276,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (681 comps)",
+     "6% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -306,7 +306,7 @@
    "appraised_thb": 237000,
    "discount_pct": 28.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -319,7 +319,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -349,7 +349,7 @@
    "appraised_thb": 228000,
    "discount_pct": 23.7,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -362,7 +362,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -392,7 +392,7 @@
    "appraised_thb": 238000,
    "discount_pct": 24.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -405,11 +405,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (681 comps)",
+     "6% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -435,7 +435,7 @@
    "appraised_thb": 267000,
    "discount_pct": 25.1,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -448,11 +448,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (681 comps)",
+     "6% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -478,7 +478,7 @@
    "appraised_thb": 291000,
    "discount_pct": 28.2,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -491,7 +491,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -521,7 +521,7 @@
    "appraised_thb": 503000,
    "discount_pct": 29.2,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -534,11 +534,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "10% of Chiang Mai median THB/rai (681 comps)",
+     "10% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -564,7 +564,7 @@
    "appraised_thb": 528000,
    "discount_pct": 28.0,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -577,7 +577,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -607,7 +607,7 @@
    "appraised_thb": 509000,
    "discount_pct": 21.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -620,11 +620,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "14% of Chiang Rai median THB/rai (303 comps)",
+     "14% of Chiang Rai median THB/rai (306 comps)",
      20
     ]
    ]
@@ -650,7 +650,7 @@
    "appraised_thb": 510000,
    "discount_pct": 21.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -663,11 +663,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "14% of Chiang Rai median THB/rai (303 comps)",
+     "14% of Chiang Rai median THB/rai (306 comps)",
      20
     ]
    ]
@@ -693,7 +693,7 @@
    "appraised_thb": 649000,
    "discount_pct": 27.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -706,11 +706,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "20% of Chiang Mai median THB/rai (681 comps)",
+     "20% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -736,7 +736,7 @@
    "appraised_thb": 676000,
    "discount_pct": 30.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -749,11 +749,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (681 comps)",
+     "9% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -779,7 +779,7 @@
    "appraised_thb": 672000,
    "discount_pct": 28.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -792,11 +792,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "13% of Chiang Rai median THB/rai (303 comps)",
+     "13% of Chiang Rai median THB/rai (306 comps)",
      20
     ]
    ]
@@ -822,7 +822,7 @@
    "appraised_thb": 689000,
    "discount_pct": 27.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -835,11 +835,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "20% of Chiang Mai median THB/rai (681 comps)",
+     "20% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -865,7 +865,7 @@
    "appraised_thb": 679000,
    "discount_pct": 23.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -878,11 +878,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "27% of Chiang Rai median THB/rai (303 comps)",
+     "27% of Chiang Rai median THB/rai (306 comps)",
      20
     ]
    ]
@@ -908,7 +908,7 @@
    "appraised_thb": 762000,
    "discount_pct": 30.7,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -921,11 +921,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (681 comps)",
+     "9% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -951,7 +951,7 @@
    "appraised_thb": 744000,
    "discount_pct": 28.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -964,11 +964,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "20% of Chiang Mai median THB/rai (681 comps)",
+     "20% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -994,7 +994,7 @@
    "appraised_thb": 756000,
    "discount_pct": 25.9,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1007,11 +1007,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "23% of Chiang Rai median THB/rai (303 comps)",
+     "24% of Chiang Rai median THB/rai (306 comps)",
      20
     ]
    ]
@@ -1037,7 +1037,7 @@
    "appraised_thb": 846000,
    "discount_pct": 31.0,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1050,11 +1050,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "8% of Chiang Mai median THB/rai (681 comps)",
+     "8% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1080,7 +1080,7 @@
    "appraised_thb": 859000,
    "discount_pct": 25.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1093,11 +1093,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "24% of Chiang Rai median THB/rai (303 comps)",
+     "24% of Chiang Rai median THB/rai (306 comps)",
      20
     ]
    ]
@@ -1123,7 +1123,7 @@
    "appraised_thb": 929000,
    "discount_pct": 31.1,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1136,11 +1136,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "19% of Chiang Mai median THB/rai (681 comps)",
+     "19% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1166,7 +1166,7 @@
    "appraised_thb": 932000,
    "discount_pct": 30.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1179,11 +1179,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (681 comps)",
+     "9% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1209,7 +1209,7 @@
    "appraised_thb": 918000,
    "discount_pct": 28.1,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1222,11 +1222,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "20% of Chiang Mai median THB/rai (681 comps)",
+     "20% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1252,7 +1252,7 @@
    "appraised_thb": 913000,
    "discount_pct": 27.7,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1265,11 +1265,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "20% of Nonthaburi median THB/rai (49 comps)",
+     "18% of Nonthaburi median THB/rai (55 comps)",
      20
     ]
    ]
@@ -1295,7 +1295,7 @@
    "appraised_thb": 1035000,
    "discount_pct": 31.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1308,11 +1308,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "24% of Chiang Mai median THB/rai (681 comps)",
+     "24% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1338,7 +1338,7 @@
    "appraised_thb": 1067000,
    "discount_pct": 31.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1351,11 +1351,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "19% of Chiang Mai median THB/rai (681 comps)",
+     "19% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1381,7 +1381,7 @@
    "appraised_thb": 1008000,
    "discount_pct": 25.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1394,11 +1394,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "23% of Chiang Rai median THB/rai (303 comps)",
+     "24% of Chiang Rai median THB/rai (306 comps)",
      20
     ]
    ]
@@ -1424,7 +1424,7 @@
    "appraised_thb": 956000,
    "discount_pct": 21.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1437,11 +1437,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "26% of Songkhla median THB/rai (443 comps)",
+     "26% of Songkhla median THB/rai (442 comps)",
      20
     ]
    ]
@@ -1467,7 +1467,7 @@
    "appraised_thb": 1103000,
    "discount_pct": 31.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1480,11 +1480,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (681 comps)",
+     "9% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1510,7 +1510,7 @@
    "appraised_thb": 1113000,
    "discount_pct": 30.8,
    "total_drop_pct": 0,
-   "days_on_market": 1460,
+   "days_on_market": 1461,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1523,11 +1523,11 @@
      10
     ],
     [
-     "1460 days on market",
+     "1461 days on market",
      15
     ],
     [
-     "37% of Songkhla median THB/rai (443 comps)",
+     "37% of Songkhla median THB/rai (442 comps)",
      20
     ]
    ]
@@ -1553,7 +1553,7 @@
    "appraised_thb": 1229000,
    "discount_pct": 28.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1566,11 +1566,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "25% of Chiang Mai median THB/rai (681 comps)",
+     "25% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1596,7 +1596,7 @@
    "appraised_thb": 1552000,
    "discount_pct": 26.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1609,11 +1609,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "8% of Chiang Mai median THB/rai (681 comps)",
+     "8% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1639,7 +1639,7 @@
    "appraised_thb": 1571000,
    "discount_pct": 26.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1652,11 +1652,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "9% of Chiang Mai median THB/rai (681 comps)",
+     "9% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1682,7 +1682,7 @@
    "appraised_thb": 1595000,
    "discount_pct": 26.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1695,11 +1695,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "7% of Chiang Mai median THB/rai (681 comps)",
+     "7% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -1725,7 +1725,7 @@
    "appraised_thb": 1554000,
    "discount_pct": 22.1,
    "total_drop_pct": 0,
-   "days_on_market": 1076,
+   "days_on_market": 1077,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1738,7 +1738,7 @@
      10
     ],
     [
-     "1076 days on market",
+     "1077 days on market",
      15
     ],
     [
@@ -1768,7 +1768,7 @@
    "appraised_thb": 1860000,
    "discount_pct": 32.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1781,11 +1781,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "33% of Bangkok median THB/rai (133 comps)",
+     "33% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -1811,7 +1811,7 @@
    "appraised_thb": 2011000,
    "discount_pct": 32.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1824,11 +1824,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "33% of Bangkok median THB/rai (133 comps)",
+     "33% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -1854,7 +1854,7 @@
    "appraised_thb": 1948000,
    "discount_pct": 24.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1867,11 +1867,54 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "39% of Bangkok median THB/rai (133 comps)",
+     "38% of Bangkok median THB/rai (136 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/11068",
+   "name": "ที่ดินเปล่า โครงการทองธัชการ นครปฐม",
+   "rg": "Nakhon Pathom",
+   "a": "เมืองนครปฐม",
+   "tp": "land",
+   "usd": 41639,
+   "lp": "1499000",
+   "cur": "THB",
+   "m2": 3300,
+   "rai": 2.06,
+   "baht_rai": 726788,
+   "lat": 13.78189,
+   "lon": 100.09855,
+   "code": "TH-V86XR9",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 1906000,
+   "discount_pct": 21.4,
+   "total_drop_pct": 0,
+   "days_on_market": 1711,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "21.4% below appraisal",
+     10
+    ],
+    [
+     "1711 days on market",
+     15
+    ],
+    [
+     "39% of Nakhon Pathom median THB/rai (58 comps)",
      20
     ]
    ]
@@ -1897,7 +1940,7 @@
    "appraised_thb": 1928000,
    "discount_pct": 20.1,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1910,11 +1953,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Samut Prakan median THB/rai (329 comps)",
+     "40% of Samut Prakan median THB/rai (330 comps)",
      20
     ]
    ]
@@ -1940,7 +1983,7 @@
    "appraised_thb": 2279000,
    "discount_pct": 32.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1953,11 +1996,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "35% of Bangkok median THB/rai (133 comps)",
+     "34% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -1983,7 +2026,7 @@
    "appraised_thb": 2197000,
    "discount_pct": 26.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -1996,11 +2039,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "7% of Chiang Mai median THB/rai (681 comps)",
+     "7% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -2026,7 +2069,7 @@
    "appraised_thb": 2520000,
    "discount_pct": 32.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2039,7 +2082,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -2069,7 +2112,7 @@
    "appraised_thb": 2323000,
    "discount_pct": 26.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2082,11 +2125,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "8% of Chiang Mai median THB/rai (681 comps)",
+     "8% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -2112,7 +2155,7 @@
    "appraised_thb": 2226000,
    "discount_pct": 21.4,
    "total_drop_pct": 0,
-   "days_on_market": 1041,
+   "days_on_market": 1042,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2125,7 +2168,7 @@
      10
     ],
     [
-     "1041 days on market",
+     "1042 days on market",
      15
     ],
     [
@@ -2155,7 +2198,7 @@
    "appraised_thb": 2485000,
    "discount_pct": 24.7,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2168,7 +2211,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -2198,7 +2241,7 @@
    "appraised_thb": 2721000,
    "discount_pct": 26.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2211,11 +2254,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "7% of Chiang Mai median THB/rai (681 comps)",
+     "7% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -2241,7 +2284,7 @@
    "appraised_thb": 2800000,
    "discount_pct": 28.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2254,11 +2297,54 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
      "18% of Udon Thani median THB/rai (52 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/10642",
+   "name": "ที่ดินเปล่า โครงการทองธัชการ นครปฐม",
+   "rg": "Nakhon Pathom",
+   "a": "นครชัยศรี",
+   "tp": "land",
+   "usd": 59361,
+   "lp": "2137000",
+   "cur": "THB",
+   "m2": 4708,
+   "rai": 2.94,
+   "baht_rai": 726253,
+   "lat": 13.78549,
+   "lon": 100.10029,
+   "code": "TH-1NJYMP",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 2719000,
+   "discount_pct": 21.4,
+   "total_drop_pct": 0,
+   "days_on_market": 1711,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "21.4% below appraisal",
+     10
+    ],
+    [
+     "1711 days on market",
+     15
+    ],
+    [
+     "39% of Nakhon Pathom median THB/rai (58 comps)",
      20
     ]
    ]
@@ -2284,7 +2370,7 @@
    "appraised_thb": 3387000,
    "discount_pct": 32.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2297,11 +2383,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "33% of Bangkok median THB/rai (133 comps)",
+     "33% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -2327,7 +2413,7 @@
    "appraised_thb": 3206000,
    "discount_pct": 26.0,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2340,11 +2426,54 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "37% of Bangkok median THB/rai (133 comps)",
+     "36% of Bangkok median THB/rai (136 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/11179",
+   "name": "ที่ดินเปล่า โครงการทองธัชการ นครปฐม",
+   "rg": "Nakhon Pathom",
+   "a": "เมืองนครปฐม",
+   "tp": "land",
+   "usd": 66111,
+   "lp": "2380000",
+   "cur": "THB",
+   "m2": 5244,
+   "rai": 3.28,
+   "baht_rai": 726163,
+   "lat": 13.78549,
+   "lon": 100.10029,
+   "code": "TH-FTCQ3Q",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 3029000,
+   "discount_pct": 21.4,
+   "total_drop_pct": 0,
+   "days_on_market": 1711,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "21.4% below appraisal",
+     10
+    ],
+    [
+     "1711 days on market",
+     15
+    ],
+    [
+     "39% of Nakhon Pathom median THB/rai (58 comps)",
      20
     ]
    ]
@@ -2370,7 +2499,7 @@
    "appraised_thb": 3806000,
    "discount_pct": 33.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2383,11 +2512,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "37% of Bangkok median THB/rai (133 comps)",
+     "36% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -2413,7 +2542,7 @@
    "appraised_thb": 3962000,
    "discount_pct": 32.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2426,11 +2555,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "33% of Bangkok median THB/rai (133 comps)",
+     "32% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -2456,7 +2585,7 @@
    "appraised_thb": 4189000,
    "discount_pct": 32.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2469,11 +2598,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "33% of Bangkok median THB/rai (133 comps)",
+     "32% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -2499,7 +2628,7 @@
    "appraised_thb": 4249000,
    "discount_pct": 32.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2512,11 +2641,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "33% of Bangkok median THB/rai (133 comps)",
+     "32% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -2542,7 +2671,7 @@
    "appraised_thb": 4645000,
    "discount_pct": 26.7,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2555,11 +2684,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "7% of Chiang Mai median THB/rai (681 comps)",
+     "7% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -2585,7 +2714,7 @@
    "appraised_thb": 4914000,
    "discount_pct": 28.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2598,11 +2727,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "39% of Bangkok median THB/rai (133 comps)",
+     "38% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -2628,7 +2757,7 @@
    "appraised_thb": 5473000,
    "discount_pct": 32.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2641,7 +2770,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -2671,7 +2800,7 @@
    "appraised_thb": 6216000,
    "discount_pct": 22.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2684,11 +2813,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "13% of Pathum Thani median THB/rai (149 comps)",
+     "12% of Pathum Thani median THB/rai (152 comps)",
      20
     ]
    ]
@@ -2714,7 +2843,7 @@
    "appraised_thb": 7261000,
    "discount_pct": 32.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2727,7 +2856,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -2757,7 +2886,7 @@
    "appraised_thb": 6734000,
    "discount_pct": 24.3,
    "total_drop_pct": 0,
-   "days_on_market": 1099,
+   "days_on_market": 1100,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2770,11 +2899,11 @@
      10
     ],
     [
-     "1099 days on market",
+     "1100 days on market",
      15
     ],
     [
-     "12% of Nakhon Pathom median THB/rai (53 comps)",
+     "10% of Nakhon Pathom median THB/rai (58 comps)",
      20
     ]
    ]
@@ -2800,7 +2929,7 @@
    "appraised_thb": 7935000,
    "discount_pct": 24.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2813,11 +2942,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "18% of Nonthaburi median THB/rai (49 comps)",
+     "16% of Nonthaburi median THB/rai (55 comps)",
      20
     ]
    ]
@@ -2843,7 +2972,7 @@
    "appraised_thb": 8600000,
    "discount_pct": 20.9,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2856,11 +2985,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "33% of Bangkok median THB/rai (133 comps)",
+     "32% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -2886,7 +3015,7 @@
    "appraised_thb": 9002000,
    "discount_pct": 23.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2899,11 +3028,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "13% of Chiang Mai median THB/rai (681 comps)",
+     "13% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -2929,7 +3058,7 @@
    "appraised_thb": 9422000,
    "discount_pct": 20.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2942,11 +3071,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Saraburi median THB/rai (61 comps)",
+     "38% of Saraburi median THB/rai (62 comps)",
      20
     ]
    ]
@@ -2972,7 +3101,7 @@
    "appraised_thb": 12370000,
    "discount_pct": 31.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -2985,11 +3114,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "34% of Saraburi median THB/rai (61 comps)",
+     "32% of Saraburi median THB/rai (62 comps)",
      20
     ]
    ]
@@ -3015,7 +3144,7 @@
    "appraised_thb": 12680000,
    "discount_pct": 25.1,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3028,11 +3157,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "15% of Pathum Thani median THB/rai (149 comps)",
+     "14% of Pathum Thani median THB/rai (152 comps)",
      20
     ]
    ]
@@ -3058,7 +3187,7 @@
    "appraised_thb": 14251000,
    "discount_pct": 30.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3071,11 +3200,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "26% of Bangkok median THB/rai (133 comps)",
+     "26% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -3101,7 +3230,7 @@
    "appraised_thb": 12698000,
    "discount_pct": 21.2,
    "total_drop_pct": 0,
-   "days_on_market": 1012,
+   "days_on_market": 1013,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3114,11 +3243,11 @@
      10
     ],
     [
-     "1012 days on market",
+     "1013 days on market",
      15
     ],
     [
-     "39% of Chiang Mai median THB/rai (681 comps)",
+     "39% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -3144,7 +3273,7 @@
    "appraised_thb": 14157000,
    "discount_pct": 27.2,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3157,11 +3286,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "27% of Surat Thani median THB/rai (965 comps)",
+     "27% of Surat Thani median THB/rai (962 comps)",
      20
     ]
    ]
@@ -3187,7 +3316,7 @@
    "appraised_thb": 13201000,
    "discount_pct": 20.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3200,11 +3329,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "8% of Nonthaburi median THB/rai (49 comps)",
+     "7% of Nonthaburi median THB/rai (55 comps)",
      20
     ]
    ]
@@ -3230,7 +3359,7 @@
    "appraised_thb": 14514000,
    "discount_pct": 24.2,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3243,11 +3372,54 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "25% of Nakhon Si Thammarat median THB/rai (165 comps)",
+     "25% of Nakhon Si Thammarat median THB/rai (167 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/132717",
+   "name": "ที่ดินเปล่า ทุ่งครุ",
+   "rg": "Bangkok",
+   "a": "ทุ่งครุ",
+   "tp": "land",
+   "usd": 319444,
+   "lp": "11500000",
+   "cur": "THB",
+   "m2": 7484,
+   "rai": 4.68,
+   "baht_rai": 2458578,
+   "lat": 13.61783,
+   "lon": 100.48271,
+   "code": "TH-F0MGZJ",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 14735000,
+   "discount_pct": 22.0,
+   "total_drop_pct": 0,
+   "days_on_market": 1639,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "22% below appraisal",
+     10
+    ],
+    [
+     "1639 days on market",
+     15
+    ],
+    [
+     "39% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -3273,7 +3445,7 @@
    "appraised_thb": 16321000,
    "discount_pct": 26.5,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3286,11 +3458,54 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "36% of Chiang Mai median THB/rai (681 comps)",
+     "36% of Chiang Mai median THB/rai (691 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/146005",
+   "name": "ที่ดินเปล่า 2 แปลง นครชัยศรี นครปฐม",
+   "rg": "Nakhon Pathom",
+   "a": "นครชัยศรี",
+   "tp": "land",
+   "usd": 338889,
+   "lp": "12200000",
+   "cur": "THB",
+   "m2": 30640,
+   "rai": 19.15,
+   "baht_rai": 637076,
+   "lat": 13.7602,
+   "lon": 100.13308,
+   "code": "TH-4NXDWG",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 16086000,
+   "discount_pct": 24.2,
+   "total_drop_pct": 0,
+   "days_on_market": 813,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "24.2% below appraisal",
+     10
+    ],
+    [
+     "813 days on market",
+     15
+    ],
+    [
+     "35% of Nakhon Pathom median THB/rai (58 comps)",
      20
     ]
    ]
@@ -3316,7 +3531,7 @@
    "appraised_thb": 16321000,
    "discount_pct": 23.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3329,7 +3544,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -3359,7 +3574,7 @@
    "appraised_thb": 18195000,
    "discount_pct": 31.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3372,7 +3587,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -3402,7 +3617,7 @@
    "appraised_thb": 20522000,
    "discount_pct": 31.8,
    "total_drop_pct": 0,
-   "days_on_market": 959,
+   "days_on_market": 960,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3415,11 +3630,54 @@
      10
     ],
     [
-     "959 days on market",
+     "960 days on market",
      15
     ],
     [
      "36% of Ayutthaya median THB/rai (126 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/50149",
+   "name": "ที่ดินเปล่า สระบุรี",
+   "rg": "Saraburi",
+   "a": "พระพุทธบาท",
+   "tp": "land",
+   "usd": 444444,
+   "lp": "16000000",
+   "cur": "THB",
+   "m2": 82824,
+   "rai": 51.77,
+   "baht_rai": 309089,
+   "lat": 14.67401,
+   "lon": 100.77699,
+   "code": "TH-FX0AJ4",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 21742000,
+   "discount_pct": 26.4,
+   "total_drop_pct": 0,
+   "days_on_market": 1711,
+   "distress": 85,
+   "th_distress_score": 85,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "26.4% below appraisal",
+     10
+    ],
+    [
+     "1711 days on market",
+     15
+    ],
+    [
+     "39% of Saraburi median THB/rai (62 comps)",
      20
     ]
    ]
@@ -3445,7 +3703,7 @@
    "appraised_thb": 20181000,
    "discount_pct": 20.7,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3458,11 +3716,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "23% of Bangkok median THB/rai (133 comps)",
+     "22% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -3488,7 +3746,7 @@
    "appraised_thb": 29082000,
    "discount_pct": 32.9,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3501,11 +3759,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "37% of Samut Sakhon median THB/rai (97 comps)",
+     "37% of Samut Sakhon median THB/rai (98 comps)",
      20
     ]
    ]
@@ -3531,7 +3789,7 @@
    "appraised_thb": 39898000,
    "discount_pct": 22.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3544,11 +3802,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "18% of Chachoengsao median THB/rai (37 comps)",
+     "18% of Chachoengsao median THB/rai (39 comps)",
      20
     ]
    ]
@@ -3574,7 +3832,7 @@
    "appraised_thb": 57801000,
    "discount_pct": 34.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3587,11 +3845,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "16% of Bangkok median THB/rai (133 comps)",
+     "15% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -3617,7 +3875,7 @@
    "appraised_thb": 67571000,
    "discount_pct": 27.5,
    "total_drop_pct": 0,
-   "days_on_market": 1097,
+   "days_on_market": 1098,
    "distress": 85,
    "th_distress_score": 85,
    "th_distress_reasons": [
@@ -3630,7 +3888,7 @@
      10
     ],
     [
-     "1097 days on market",
+     "1098 days on market",
      15
     ],
     [
@@ -3660,7 +3918,7 @@
    "appraised_thb": 307000,
    "discount_pct": 51.1,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 82,
    "th_distress_score": 82,
    "th_distress_reasons": [
@@ -3673,11 +3931,11 @@
      15
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "44% of Pathum Thani median THB/rai (149 comps)",
+     "43% of Pathum Thani median THB/rai (152 comps)",
      12
     ]
    ]
@@ -3703,7 +3961,7 @@
    "appraised_thb": 4609000,
    "discount_pct": 44.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 82,
    "th_distress_score": 82,
    "th_distress_reasons": [
@@ -3716,11 +3974,11 @@
      15
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "42% of Bangkok median THB/rai (133 comps)",
+     "41% of Bangkok median THB/rai (136 comps)",
      12
     ]
    ]
@@ -3744,8 +4002,8 @@
    "npa_bank": "BAM",
    "distress_type": "amc_npa",
    "appraised_thb": 504000,
-   "total_drop_pct": 21.3,
-   "days_on_market": 1710,
+   "total_drop_pct": 21.2,
+   "days_on_market": 1711,
    "distress": 80,
    "th_distress_score": 80,
    "th_distress_reasons": [
@@ -3754,11 +4012,11 @@
      40
     ],
     [
-     "price cut 21.3%",
+     "price cut 21.2%",
      25
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ]
    ]
@@ -3783,7 +4041,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 1332000,
    "total_drop_pct": 20.0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 80,
    "th_distress_score": 80,
    "th_distress_reasons": [
@@ -3796,7 +4054,7 @@
      25
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ]
    ]
@@ -3822,7 +4080,7 @@
    "appraised_thb": 217000,
    "discount_pct": 30.9,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -3835,11 +4093,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "44% of Pathum Thani median THB/rai (149 comps)",
+     "43% of Pathum Thani median THB/rai (152 comps)",
      12
     ]
    ]
@@ -3865,7 +4123,7 @@
    "appraised_thb": 224000,
    "discount_pct": 33.0,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -3878,11 +4136,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "44% of Pathum Thani median THB/rai (149 comps)",
+     "43% of Pathum Thani median THB/rai (152 comps)",
      12
     ]
    ]
@@ -3925,7 +4183,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -3968,7 +4226,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4011,7 +4269,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4054,7 +4312,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4097,7 +4355,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4140,7 +4398,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4183,7 +4441,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4226,7 +4484,7 @@
      15
     ],
     [
-     "55% of Khon Kaen median THB/rai (87 comps)",
+     "54% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4252,7 +4510,7 @@
    "appraised_thb": 293000,
    "discount_pct": 26.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4265,7 +4523,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -4312,7 +4570,7 @@
      15
     ],
     [
-     "53% of Khon Kaen median THB/rai (87 comps)",
+     "52% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4338,7 +4596,7 @@
    "appraised_thb": 389000,
    "discount_pct": 25.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4351,11 +4609,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "53% of Lamphun median THB/rai (196 comps)",
+     "52% of Lamphun median THB/rai (198 comps)",
      12
     ]
    ]
@@ -4381,7 +4639,7 @@
    "appraised_thb": 731000,
    "discount_pct": 28.9,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4394,11 +4652,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "59% of Lopburi median THB/rai (69 comps)",
+     "57% of Lopburi median THB/rai (70 comps)",
      12
     ]
    ]
@@ -4424,7 +4682,7 @@
    "appraised_thb": 807000,
    "discount_pct": 31.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4437,7 +4695,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -4467,7 +4725,7 @@
    "appraised_thb": 1221000,
    "discount_pct": 26.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4480,54 +4738,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
      "55% of Roi Et median THB/rai (25 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/11068",
-   "name": "ที่ดินเปล่า โครงการทองธัชการ นครปฐม",
-   "rg": "Nakhon Pathom",
-   "a": "เมืองนครปฐม",
-   "tp": "land",
-   "usd": 41639,
-   "lp": "1499000",
-   "cur": "THB",
-   "m2": 3300,
-   "rai": 2.06,
-   "baht_rai": 726788,
-   "lat": 13.78189,
-   "lon": 100.09855,
-   "code": "TH-V86XR9",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 1906000,
-   "discount_pct": 21.4,
-   "total_drop_pct": 0,
-   "days_on_market": 1710,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "21.4% below appraisal",
-     10
-    ],
-    [
-     "1710 days on market",
-     15
-    ],
-    [
-     "48% of Nakhon Pathom median THB/rai (53 comps)",
      12
     ]
    ]
@@ -4553,7 +4768,7 @@
    "appraised_thb": 2522000,
    "discount_pct": 32.6,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4566,97 +4781,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
      "56% of Loei median THB/rai (8 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/10642",
-   "name": "ที่ดินเปล่า โครงการทองธัชการ นครปฐม",
-   "rg": "Nakhon Pathom",
-   "a": "นครชัยศรี",
-   "tp": "land",
-   "usd": 59361,
-   "lp": "2137000",
-   "cur": "THB",
-   "m2": 4708,
-   "rai": 2.94,
-   "baht_rai": 726253,
-   "lat": 13.78549,
-   "lon": 100.10029,
-   "code": "TH-1NJYMP",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 2719000,
-   "discount_pct": 21.4,
-   "total_drop_pct": 0,
-   "days_on_market": 1710,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "21.4% below appraisal",
-     10
-    ],
-    [
-     "1710 days on market",
-     15
-    ],
-    [
-     "48% of Nakhon Pathom median THB/rai (53 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/11179",
-   "name": "ที่ดินเปล่า โครงการทองธัชการ นครปฐม",
-   "rg": "Nakhon Pathom",
-   "a": "เมืองนครปฐม",
-   "tp": "land",
-   "usd": 66111,
-   "lp": "2380000",
-   "cur": "THB",
-   "m2": 5244,
-   "rai": 3.28,
-   "baht_rai": 726163,
-   "lat": 13.78549,
-   "lon": 100.10029,
-   "code": "TH-FTCQ3Q",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 3029000,
-   "discount_pct": 21.4,
-   "total_drop_pct": 0,
-   "days_on_market": 1710,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "21.4% below appraisal",
-     10
-    ],
-    [
-     "1710 days on market",
-     15
-    ],
-    [
-     "48% of Nakhon Pathom median THB/rai (53 comps)",
      12
     ]
    ]
@@ -4682,7 +4811,7 @@
    "appraised_thb": 3876000,
    "discount_pct": 22.0,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4695,11 +4824,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "58% of Pathum Thani median THB/rai (149 comps)",
+     "57% of Pathum Thani median THB/rai (152 comps)",
      12
     ]
    ]
@@ -4725,7 +4854,7 @@
    "appraised_thb": 4616000,
    "discount_pct": 21.4,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4738,11 +4867,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "57% of Pathum Thani median THB/rai (149 comps)",
+     "56% of Pathum Thani median THB/rai (152 comps)",
      12
     ]
    ]
@@ -4768,7 +4897,7 @@
    "appraised_thb": 4785000,
    "discount_pct": 21.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4781,11 +4910,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "45% of Khon Kaen median THB/rai (87 comps)",
+     "44% of Khon Kaen median THB/rai (88 comps)",
      12
     ]
    ]
@@ -4811,7 +4940,7 @@
    "appraised_thb": 6445000,
    "discount_pct": 24.0,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4824,11 +4953,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "46% of Samut Prakan median THB/rai (329 comps)",
+     "46% of Samut Prakan median THB/rai (330 comps)",
      12
     ]
    ]
@@ -4854,7 +4983,7 @@
    "appraised_thb": 7527000,
    "discount_pct": 28.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4867,11 +4996,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Chiang Mai median THB/rai (681 comps)",
+     "40% of Chiang Mai median THB/rai (691 comps)",
      12
     ]
    ]
@@ -4897,7 +5026,7 @@
    "appraised_thb": 9185000,
    "discount_pct": 27.1,
    "total_drop_pct": 0,
-   "days_on_market": 925,
+   "days_on_market": 926,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4910,7 +5039,7 @@
      10
     ],
     [
-     "925 days on market",
+     "926 days on market",
      15
     ],
     [
@@ -4940,7 +5069,7 @@
    "appraised_thb": 10411000,
    "discount_pct": 24.1,
    "total_drop_pct": 0,
-   "days_on_market": 1518,
+   "days_on_market": 1519,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -4953,97 +5082,11 @@
      10
     ],
     [
-     "1518 days on market",
+     "1519 days on market",
      15
     ],
     [
      "57% of Roi Et median THB/rai (25 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/132717",
-   "name": "ที่ดินเปล่า ทุ่งครุ",
-   "rg": "Bangkok",
-   "a": "ทุ่งครุ",
-   "tp": "land",
-   "usd": 319444,
-   "lp": "11500000",
-   "cur": "THB",
-   "m2": 7484,
-   "rai": 4.68,
-   "baht_rai": 2458578,
-   "lat": 13.61783,
-   "lon": 100.48271,
-   "code": "TH-F0MGZJ",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 14735000,
-   "discount_pct": 22.0,
-   "total_drop_pct": 0,
-   "days_on_market": 1638,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "22% below appraisal",
-     10
-    ],
-    [
-     "1638 days on market",
-     15
-    ],
-    [
-     "40% of Bangkok median THB/rai (133 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/146005",
-   "name": "ที่ดินเปล่า 2 แปลง นครชัยศรี นครปฐม",
-   "rg": "Nakhon Pathom",
-   "a": "นครชัยศรี",
-   "tp": "land",
-   "usd": 338889,
-   "lp": "12200000",
-   "cur": "THB",
-   "m2": 30640,
-   "rai": 19.15,
-   "baht_rai": 637076,
-   "lat": 13.7602,
-   "lon": 100.13308,
-   "code": "TH-4NXDWG",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 16086000,
-   "discount_pct": 24.2,
-   "total_drop_pct": 0,
-   "days_on_market": 812,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "24.2% below appraisal",
-     10
-    ],
-    [
-     "812 days on market",
-     15
-    ],
-    [
-     "42% of Nakhon Pathom median THB/rai (53 comps)",
      12
     ]
    ]
@@ -5069,7 +5112,7 @@
    "appraised_thb": 22064000,
    "discount_pct": 32.9,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -5082,54 +5125,11 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "44% of Prachuap Khiri Khan median THB/rai (1366 comps)",
-     12
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/50149",
-   "name": "ที่ดินเปล่า สระบุรี",
-   "rg": "Saraburi",
-   "a": "พระพุทธบาท",
-   "tp": "land",
-   "usd": 444444,
-   "lp": "16000000",
-   "cur": "THB",
-   "m2": 82824,
-   "rai": 51.77,
-   "baht_rai": 309089,
-   "lat": 14.67401,
-   "lon": 100.77699,
-   "code": "TH-FX0AJ4",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 21742000,
-   "discount_pct": 26.4,
-   "total_drop_pct": 0,
-   "days_on_market": 1710,
-   "distress": 77,
-   "th_distress_score": 77,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "26.4% below appraisal",
-     10
-    ],
-    [
-     "1710 days on market",
-     15
-    ],
-    [
-     "41% of Saraburi median THB/rai (61 comps)",
+     "44% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      12
     ]
    ]
@@ -5155,7 +5155,7 @@
    "appraised_thb": 43886000,
    "discount_pct": 32.8,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 77,
    "th_distress_score": 77,
    "th_distress_reasons": [
@@ -5168,7 +5168,7 @@
      10
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -5197,7 +5197,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 42000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5206,11 +5206,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -5235,7 +5235,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 57000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5244,11 +5244,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5273,7 +5273,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 68000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5282,11 +5282,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5311,7 +5311,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 69000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5320,11 +5320,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5349,7 +5349,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5358,11 +5358,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5387,7 +5387,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5396,11 +5396,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5425,7 +5425,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5434,11 +5434,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5463,7 +5463,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5472,11 +5472,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5501,7 +5501,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5510,11 +5510,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5539,7 +5539,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5548,11 +5548,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5577,7 +5577,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5586,11 +5586,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5615,7 +5615,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5624,11 +5624,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5653,7 +5653,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5662,11 +5662,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5691,7 +5691,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5700,11 +5700,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5729,7 +5729,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5738,11 +5738,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5767,7 +5767,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5776,11 +5776,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5805,7 +5805,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5814,11 +5814,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5843,7 +5843,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5852,11 +5852,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5881,7 +5881,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5890,11 +5890,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5919,7 +5919,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 75000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5928,11 +5928,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -5957,7 +5957,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -5966,11 +5966,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -5995,7 +5995,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6004,11 +6004,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6033,7 +6033,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6042,11 +6042,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6071,7 +6071,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6080,11 +6080,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6109,7 +6109,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6118,11 +6118,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6147,7 +6147,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6156,11 +6156,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6185,7 +6185,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6194,11 +6194,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6223,7 +6223,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6232,11 +6232,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6261,7 +6261,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6270,11 +6270,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6299,7 +6299,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6308,11 +6308,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6337,7 +6337,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6346,11 +6346,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6375,7 +6375,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6384,11 +6384,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6413,7 +6413,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6422,11 +6422,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6451,7 +6451,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6460,11 +6460,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6489,7 +6489,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6498,11 +6498,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6527,7 +6527,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6536,11 +6536,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6565,7 +6565,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6574,11 +6574,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6603,7 +6603,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6612,11 +6612,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6641,7 +6641,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6650,11 +6650,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6679,7 +6679,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6688,11 +6688,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6717,7 +6717,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6726,11 +6726,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6755,7 +6755,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6764,11 +6764,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6793,7 +6793,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6802,11 +6802,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6831,7 +6831,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6840,11 +6840,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6869,7 +6869,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6878,11 +6878,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6907,7 +6907,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 84000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6916,11 +6916,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -6945,7 +6945,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 88000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6954,11 +6954,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -6983,7 +6983,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 90000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -6992,11 +6992,87 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "12% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "12% of Prachuap Khiri Khan median THB/rai (1365 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/54940",
+   "name": "ที่ดินเปล่า โครงการหาดเพชรเมืองใหม่ เพชรบุรี",
+   "rg": "Phetchaburi",
+   "a": "ท่ายาง",
+   "tp": "land",
+   "usd": 2611,
+   "lp": "94000",
+   "cur": "THB",
+   "m2": 356,
+   "rai": 0.22,
+   "baht_rai": 422472,
+   "lat": 12.94216,
+   "lon": 100.00478,
+   "code": "TH-4E11YY",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 94000,
+   "total_drop_pct": 0,
+   "days_on_market": 1711,
+   "distress": 75,
+   "th_distress_score": 75,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "1711 days on market",
+     15
+    ],
+    [
+     "40% of Phetchaburi median THB/rai (74 comps)",
+     20
+    ]
+   ]
+  },
+  {
+   "u": "https://www.bam.co.th/th/npa/property/67279",
+   "name": "ที่ดินเปล่า โครงการหาดเพชรเมืองใหม่ เพชรบุรี",
+   "rg": "Phetchaburi",
+   "a": "ท่ายาง",
+   "tp": "land",
+   "usd": 2639,
+   "lp": "95000",
+   "cur": "THB",
+   "m2": 360,
+   "rai": 0.23,
+   "baht_rai": 422222,
+   "lat": 12.94216,
+   "lon": 100.00478,
+   "code": "TH-0KE7B5",
+   "npa": true,
+   "npa_bank": "BAM",
+   "distress_type": "amc_npa",
+   "appraised_thb": 95000,
+   "total_drop_pct": 0,
+   "days_on_market": 1711,
+   "distress": 75,
+   "th_distress_score": 75,
+   "th_distress_reasons": [
+    [
+     "AMC NPA (BAM)",
+     40
+    ],
+    [
+     "1711 days on market",
+     15
+    ],
+    [
+     "40% of Phetchaburi median THB/rai (74 comps)",
      20
     ]
    ]
@@ -7021,7 +7097,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 98000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7030,11 +7106,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -7059,7 +7135,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 101000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7068,7 +7144,7 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -7097,7 +7173,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 105000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7106,11 +7182,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -7135,7 +7211,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 105000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7144,11 +7220,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "40% of Nakhon Ratchasima median THB/rai (973 comps)",
+     "40% of Nakhon Ratchasima median THB/rai (975 comps)",
      20
     ]
    ]
@@ -7173,7 +7249,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 105000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7182,11 +7258,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "7% of Bangkok median THB/rai (133 comps)",
+     "7% of Bangkok median THB/rai (136 comps)",
      20
     ]
    ]
@@ -7212,7 +7288,7 @@
    "appraised_thb": 126000,
    "discount_pct": 14.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7221,11 +7297,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "14% of Chiang Mai median THB/rai (681 comps)",
+     "14% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7251,7 +7327,7 @@
    "appraised_thb": 126000,
    "discount_pct": 14.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7260,11 +7336,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "14% of Chiang Mai median THB/rai (681 comps)",
+     "14% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7290,7 +7366,7 @@
    "appraised_thb": 126000,
    "discount_pct": 14.3,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7299,11 +7375,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "14% of Chiang Mai median THB/rai (681 comps)",
+     "14% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7328,7 +7404,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 132000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7337,11 +7413,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -7366,7 +7442,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 133000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7375,11 +7451,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "17% of Chiang Mai median THB/rai (681 comps)",
+     "17% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7404,7 +7480,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 144000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7413,11 +7489,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "8% of Chiang Mai median THB/rai (681 comps)",
+     "8% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7442,7 +7518,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 145000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7451,11 +7527,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "15% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "15% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -7480,7 +7556,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 147000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7489,7 +7565,7 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -7518,7 +7594,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 148000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7527,11 +7603,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (681 comps)",
+     "6% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7556,7 +7632,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 158000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7565,11 +7641,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (681 comps)",
+     "6% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7594,7 +7670,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 158000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7603,11 +7679,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "21% of Chiang Mai median THB/rai (681 comps)",
+     "21% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7632,7 +7708,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 165000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7641,11 +7717,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -7670,7 +7746,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 168000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7679,11 +7755,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (681 comps)",
+     "6% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7708,7 +7784,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 168000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7717,11 +7793,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "22% of Chiang Mai median THB/rai (681 comps)",
+     "22% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7746,7 +7822,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 174000,
    "total_drop_pct": 0,
-   "days_on_market": 1460,
+   "days_on_market": 1461,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7755,11 +7831,11 @@
      40
     ],
     [
-     "1460 days on market",
+     "1461 days on market",
      15
     ],
     [
-     "19% of Surat Thani median THB/rai (965 comps)",
+     "19% of Surat Thani median THB/rai (962 comps)",
      20
     ]
    ]
@@ -7784,7 +7860,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 176000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7793,11 +7869,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Chiang Mai median THB/rai (681 comps)",
+     "6% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7822,7 +7898,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 176000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7831,11 +7907,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -7860,7 +7936,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 193000,
    "total_drop_pct": 0,
-   "days_on_market": 1460,
+   "days_on_market": 1461,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7869,11 +7945,11 @@
      40
     ],
     [
-     "1460 days on market",
+     "1461 days on market",
      15
     ],
     [
-     "19% of Surat Thani median THB/rai (965 comps)",
+     "19% of Surat Thani median THB/rai (962 comps)",
      20
     ]
    ]
@@ -7898,7 +7974,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 194000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7907,11 +7983,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "21% of Chiang Mai median THB/rai (681 comps)",
+     "21% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7936,7 +8012,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 202000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7945,11 +8021,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "21% of Chiang Mai median THB/rai (681 comps)",
+     "21% of Chiang Mai median THB/rai (691 comps)",
      20
     ]
    ]
@@ -7974,7 +8050,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 202000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -7983,11 +8059,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "26% of Chachoengsao median THB/rai (37 comps)",
+     "26% of Chachoengsao median THB/rai (39 comps)",
      20
     ]
    ]
@@ -8012,7 +8088,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 205000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -8021,11 +8097,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "29% of Nakhon Si Thammarat median THB/rai (165 comps)",
+     "29% of Nakhon Si Thammarat median THB/rai (167 comps)",
      20
     ]
    ]
@@ -8050,7 +8126,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 210000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -8059,7 +8135,7 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
@@ -8088,7 +8164,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 210000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -8097,11 +8173,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "12% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "12% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -8126,7 +8202,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 210000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -8135,11 +8211,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "12% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "12% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -8164,7 +8240,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 210000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -8173,11 +8249,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "12% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "12% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]
@@ -8202,7 +8278,7 @@
    "distress_type": "amc_npa",
    "appraised_thb": 210000,
    "total_drop_pct": 0,
-   "days_on_market": 1710,
+   "days_on_market": 1711,
    "distress": 75,
    "th_distress_score": 75,
    "th_distress_reasons": [
@@ -8211,87 +8287,11 @@
      40
     ],
     [
-     "1710 days on market",
+     "1711 days on market",
      15
     ],
     [
-     "12% of Prachuap Khiri Khan median THB/rai (1366 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/55243",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 5833,
-   "lp": "210000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 420000,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-MRRMKM",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 210000,
-   "total_drop_pct": 0,
-   "days_on_market": 1710,
-   "distress": 75,
-   "th_distress_score": 75,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "1710 days on market",
-     15
-    ],
-    [
-     "12% of Prachuap Khiri Khan median THB/rai (1366 comps)",
-     20
-    ]
-   ]
-  },
-  {
-   "u": "https://www.bam.co.th/th/npa/property/55413",
-   "name": "ที่ดินเปล่า โครงการบ้านสวนสามร้อยยอด ประจวบคีรีขันธ์",
-   "rg": "Prachuap Khiri Khan",
-   "a": "สามร้อยยอด",
-   "tp": "land",
-   "usd": 5833,
-   "lp": "210000",
-   "cur": "THB",
-   "m2": 800,
-   "rai": 0.5,
-   "baht_rai": 420000,
-   "lat": 12.25962,
-   "lon": 99.79885,
-   "code": "TH-MPMHRX",
-   "npa": true,
-   "npa_bank": "BAM",
-   "distress_type": "amc_npa",
-   "appraised_thb": 210000,
-   "total_drop_pct": 0,
-   "days_on_market": 1710,
-   "distress": 75,
-   "th_distress_score": 75,
-   "th_distress_reasons": [
-    [
-     "AMC NPA (BAM)",
-     40
-    ],
-    [
-     "1710 days on market",
-     15
-    ],
-    [
-     "12% of Prachuap Khiri Khan median THB/rai (1366 comps)",
+     "12% of Prachuap Khiri Khan median THB/rai (1365 comps)",
      20
     ]
    ]

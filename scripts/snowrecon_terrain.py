@@ -97,7 +97,7 @@ def diagnose(elev, inside, metres, source):
                     "steep": sustained, "return": gentle}
 
 
-def elevation_grid(poly):
+def elevation_grid(poly, *, stitch=dem.stitch, allow_voids=False):
     """Work in global z15 pixel coordinates, retaining a gradient halo."""
     west, south, east, north = poly.bounds
     left, top = dem.tile_xy(north, west, dem.Z)
@@ -107,11 +107,11 @@ def elevation_grid(poly):
     bounds = x0//256, y0//256, (x1-1)//256, (y1-1)//256
     if west < 0:
         source = "Terrarium"
-        raw = dem.stitch(lambda x, y: dem.TERRARIUM.format(z=dem.Z, x=x, y=y),
+        raw = stitch(lambda x, y: dem.TERRARIUM.format(z=dem.Z, x=x, y=y),
                          *bounds, dem.decode_terrarium)
     else:
         source = "DEM5A"
-        raw = dem.stitch(lambda x, y: dem.GSI.format(layer="dem5a_png", z=dem.Z, x=x, y=y),
+        raw = stitch(lambda x, y: dem.GSI.format(layer="dem5a_png", z=dem.Z, x=x, y=y),
                          *bounds, dem.decode_gsi)
     x, y = x0 % 256, y0 % 256
     elev = raw[y:y+y1-y0, x:x+x1-x0]
@@ -134,13 +134,13 @@ def elevation_grid(poly):
         # Interpolate at pixel centres across tile seams, avoiding artificial
         # cliffs from nearest-neighbour expansion of the coarser mesh.
         a, b = (x0-2)//512, (y0-2)//512
-        coarse = dem.stitch(lambda x, y: dem.GSI.format(layer="dem_png", z=dem.Z-1, x=x, y=y),
+        coarse = stitch(lambda x, y: dem.GSI.format(layer="dem_png", z=dem.Z-1, x=x, y=y),
                             a, b, (x1+1)//512, (y1+1)//512, dem.decode_gsi)
         rows, cols = np.nonzero(missing)
         elev[missing] = ndimage.map_coordinates(coarse, [
             (rows+y0)/2 - .25 - b*256, (cols+x0)/2 - .25 - a*256], order=1)
         source = "DEM5A+DEM10B" if (inside & ~missing).any() else "DEM10B"
-    if not np.isfinite(elev[needed]).all():
+    if not allow_voids and not np.isfinite(elev[needed]).all():
         return None
     metres = 40075016.686 * math.cos(math.radians((south+north)/2)) / WORLD
     return elev, inside, metres, source, pixels, inverse, project
@@ -200,6 +200,8 @@ def main():
     plots = json.loads((DOCS / "snowrecon_plots.geojson").read_bytes())["features"]
     metrics, features = {}, []
     for ft in plots:
+        if ft["properties"]["deck"] == "resort-belt":
+            continue  # Scoped diagnostics are published by snowrecon_scan.
         pid = ft["properties"]["id"]
         record, overlays = grid(sh.make_valid(shape(ft["geometry"])), metrics_only=args.metrics_only)
         metrics[pid] = record

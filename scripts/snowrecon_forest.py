@@ -69,17 +69,35 @@ def layer_kind(name):
     # A13 names end in 07 forest, 08 national forest, 09 private plan, 10 protection.
     if base.endswith("08.shp"):
         return "kokuyu"
+    if base.endswith("09.shp"):
+        return "private_plan"
     if base.endswith("10.shp"):
         return "hoan"
     return None
 
 
-def load_kind(zip_path, kind, bounds):
+def load_kind(zip_path, kind, bounds, *, simplify=True):
     with zipfile.ZipFile(zip_path) as zf:
         names = [n for n in zf.namelist() if n.lower().endswith(".shp") and layer_kind(n) == kind]
     if not names:
         raise SystemExit(f"no {kind} shapefile in {zip_path}")
     geoms = []
+    if kind == "private_plan" and bounds is not None and not simplify:
+        # Individual A13 shapes can contain millions of vertices. Window them
+        # before topology repair, retaining a margin around every measurement.
+        import pyogrio.raw
+        import shapely as sh
+        windows = STRtree(sh.get_parts(bounds))
+        for name in names:
+            path = f"/vsizip/{Path(zip_path).resolve()}/{name}"
+            raw = pyogrio.raw.read(path, columns=[], bbox=bounds.bounds)[2]
+            for g in sh.from_wkb(raw):
+                for i in windows.query(g):
+                    piece = sh.clip_by_rect(g, *windows.geometries[i].bounds)
+                    if not piece.is_empty:
+                        geoms.append(piece if piece.is_valid else piece.buffer(0))
+        print("loaded private_plan", os.path.basename(zip_path), len(geoms), flush=True)
+        return geoms
     for shp_name in names:
         with fiona.open(f"zip://{zip_path}!{shp_name}") as src:
             for feat in src.filter(bbox=bounds.bounds) if bounds is not None else src:
@@ -92,7 +110,8 @@ def load_kind(zip_path, kind, bounds):
                     g = g.buffer(0)
                 if bounds is not None and not g.intersects(bounds):
                     continue
-                g = g.simplify(0.00012, preserve_topology=True)
+                if simplify:
+                    g = g.simplify(0.00012, preserve_topology=True)
                 if not g.is_empty:
                     geoms.append(g)
     print(f"loaded {kind} {os.path.basename(zip_path)} {len(geoms)} from {len(names)} files", flush=True)

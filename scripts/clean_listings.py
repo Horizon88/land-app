@@ -15,7 +15,7 @@ Fixes the error classes found in the Aug-2026 audit:
      land size) — produces garbage $/m² (e.g. villa price ÷ 607 m² default).
      Marked area_est=true and upm nulled so they can't pollute comps/sorts.
   5. upm recomputed from usd/m2 everywhere else (293 rows were inconsistent)
-  6. ac recomputed from plot_m2 for houses and villas, m2 otherwise
+  6. ac uses plot_m2 for houses, villas and supported island apartments, m2 otherwise
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
@@ -81,6 +81,8 @@ BOUNDS = {
     'Grenada':          (11.95, 12.56, -61.85, -61.35),   # with Carriacou and Petite Martinique
     'Cook Islands':     (-22.0, -8.9, -166.0, -157.3),
     'Albania':          (39.6, 42.7, 19.2, 21.1),     # Konispol to Vermosh, Sazan to Lake Prespa
+    'Bermuda':          (32.23, 32.40, -64.90, -64.63),
+    'Barbados':         (13.03, 13.35, -59.66, -59.40),
     'Andorra':          (42.42, 42.66, 1.40, 1.80),
     'Malta':            (35.79, 36.10, 14.17, 14.59),  # includes Gozo and Comino
     'Mauritius':        (-20.6, -19.6, 57.2, 63.6),      # Mauritius island to Rodrigues
@@ -244,8 +246,9 @@ for r in d:
             fixed['upm_recomputed'] += 1
         # Houses and villas can report living area in m2. Only the lot gives acreage.
         # These portals also report apartments in floor m², with no individual lot.
-        apartment = r.get('tp') == 'apartment' and src(r).startswith((
-            'src:ky-tc-vg-', 'src:caribpac-', 'src:seeff-mu', 'src:pamgolding-mu'))
+        apartment = r.get('tp') == 'apartment' and (
+            r.get('cf') in ('Bermuda', 'Barbados') or
+            src(r).startswith(('src:ky-tc-vg-', 'src:caribpac-', 'src:seeff-mu', 'src:pamgolding-mu')))
         building = r.get('tp') in ('house', 'villa') or apartment
         lot = r.get('plot_m2') if building else m2
         new_ac = round(lot / 4046.86, 3) if lot else (None if apartment else r.get('ac'))
@@ -342,37 +345,38 @@ if quarantine:
     json.dump(list(prev.values()), open(qpath, 'w'), indent=1)
 
 # ── 6. payload slimming ──────────────────────────────────────────────
-# foreign_note: identical country boilerplate repeated per row (1.3 MB) and
-# never read by the app — keep one copy per country in a sidecar map.
+# Strip repeated notes from rows. NPA notes describe individual properties
+# and must never seed a country note, even on the first import.
 # img: legacy single-thumb duplicating imgs[0] — fold into imgs and drop.
 notes = {}
 for r in d:
     fn = r.pop('foreign_note', None)
-    if fn and r.get('cf') not in notes:
-        notes[r['cf']] = fn
+    if fn and r.get('cf') and not r.get('npa'):
+        notes.setdefault(r['cf'], fn)
     img = r.pop('img', None)
     if img and not r.get('imgs'):
         r['imgs'] = [img]
-def merge_foreign_notes(path, notes):
-    """Merge `notes` into the sidecar at `path`, keeping every other country.
 
-    Rows lose foreign_note once cleaned, so a run only sees notes on freshly
-    merged rows: writing just those would drop every other country."""
+def merge_foreign_notes(path, notes):
+    """Add missing countries only. Existing sidecar notes are canonical."""
     try:
-        with open(path) as f:
+        with open(path, encoding='utf-8') as f:
             merged = json.load(f)
         if not isinstance(merged, dict):
             merged = {}
-    except Exception:
+    except (FileNotFoundError, json.JSONDecodeError):
         merged = {}
-    merged.update(notes)
-    with open(path, 'w') as f:
-        json.dump(merged, f, indent=1)
-    return merged
+    additions = {cf: note for cf, note in notes.items() if cf not in merged}
+    if additions:
+        merged.update(additions)
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(merged, f, indent=1)
+    return len(additions)
 
 if notes:
-    merge_foreign_notes(PATH.replace('listings.json', 'foreign_notes.json'), notes)
-    fixed['foreign_note_moved_to_sidecar'] = len(notes)
+    added = merge_foreign_notes(PATH.replace('listings.json', 'foreign_notes.json'), notes)
+    if added:
+        fixed['foreign_note_moved_to_sidecar'] = added
 
 # ── 6b. value flag: bottom-quartile $/m² within region ───────────────
 # `distressed` (the 💎 "cheap for area" flag) was never being set on any
@@ -409,7 +413,7 @@ if _flagged:
 import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO','Albania':'AL',
-       'Andorra':'AD','Malta':'MT',
+       'Andorra':'AD','Malta':'MT','Bermuda':'BM','Barbados':'BB',
        'Cayman Islands':'KY','Turks and Caicos':'TC','British Virgin Islands':'VG',
        'St. Lucia':'LC',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',
