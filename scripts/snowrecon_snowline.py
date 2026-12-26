@@ -14,9 +14,9 @@ import subprocess
 import zipfile
 
 if __package__:
-    from .snowrecon_core import hav_km as distance
+    from .snowrecon_core import elev_at, hav_km as distance
 else:
-    from snowrecon_core import hav_km as distance
+    from snowrecon_core import elev_at, hav_km as distance
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.environ.get("SNOWLINE_CACHE", Path.home() / ".cache/snowrecon/snowline"))
@@ -62,6 +62,121 @@ def load_mesh(codes, hashes):
                                        columns=["G02_001", "G02_058"], read_geometry=False)[3]
         depths.update({c: int(v) for c, v in zip(ids, values) if c in codes and 0 <= v < 1000})
     return depths
+
+
+def neighborhood(code):
+    """JIS third-order centres, allowing a 5x5 window across tile boundaries."""
+    y = int(code[:2])*80 + int(code[4])*10 + int(code[6])
+    x = int(code[2:4])*80 + int(code[5])*10 + int(code[7])
+    for i in range(y-2, y+3):
+        for j in range(x-2, x+3):
+            lat, lon = (i+.5)/120, 100+(j+.5)/80
+            yield mesh_code(lat, lon), (lon, lat)
+
+
+def ski_pods():
+    """Replay #77's largest vertical connected intermediate return."""
+    if __package__:
+        from . import snowrecon_terrain as terrain
+    else:
+        import snowrecon_terrain as terrain
+    metrics = json.loads((ROOT / "data/snowrecon_terrain.json").read_bytes())
+    pods = {}
+    for ft in json.loads((ROOT / "docs/snowrecon_plots.geojson").read_bytes())["features"]:
+        pid = ft["properties"]["id"]
+        if not (metrics.get(pid) or {}).get("return_15_25_m"):
+            continue
+        poly = terrain.sh.make_valid(terrain.shape(ft["geometry"]))
+        grid = terrain.elevation_grid(poly)
+        if grid is None:
+            raise ValueError(f"Missing terrain for {pid}")
+        record, masks = terrain.diagnose(*grid[:4])
+        if record["return_15_25_m"] != metrics[pid]["return_15_25_m"]:
+            raise ValueError(f"Changed terrain for {pid}")
+        heights = grid[0][masks["return"]]
+        pods[pid] = [round(float(heights.min()), 2), round(float(heights.max()), 2)]
+    return pods
+
+
+def major(area):
+    return area["lifts"] >= 3 and area["top_m"] - area["base_m"] >= 300
+
+
+def operator_fit(audit):
+    import numpy as np
+    key = "base_mesh_cm" if audit["basis"] == "mesh_cm" else "base_m"
+    values = sorted(a[key] for a in audit["areas"] if major(a))
+    eligible = len(values) >= 6 and audit["floor_suspect"]
+    threshold, se = audit["threshold"], audit["se"]
+    band = None
+    if eligible:
+        draws = np.random.default_rng(56).choice(values, size=(10000, len(values)))
+        threshold = median(values)
+        se = float(np.std(np.median(draws, axis=1), ddof=1))
+        band = np.percentile(values, [25, 75]).tolist()
+    return dict(n_major=len(values), eligible=eligible, basis=audit["basis"],
+                method="v2" if eligible else "v1 (insufficient operator reference)",
+                threshold=threshold, se=se, band=band)
+
+
+def invert(samples, threshold):
+    """Invert local OLS depth on elevation. Never invert flat/decreasing fits."""
+    if threshold is None or len(samples) < 3:
+        return None
+    depths, heights = zip(*samples)
+    x, y = mean(heights), mean(depths)
+    xx = fsum((h-x)**2 for h in heights)
+    xy = fsum((h-x)*(d-y) for d, h in samples)
+    if xy <= 0:
+        return None
+    line = x + (threshold-y)*xx/xy
+    # A nearly flat slope can put the crossing kilometres outside the sample.
+    low, high = min(heights), max(heights)
+    span = high - low
+    return round(line) if max(0, low-span) <= line <= high+span else None
+
+
+def enrich(rows, regions, results):
+    audit = json.loads((ROOT / "data/snowrecon_floor_check.json").read_bytes())["regions"]
+    local = json.loads((ROOT / "data/snowrecon_local.json").read_bytes())
+    for name, fit in regions.items():
+        ref = audit[name]
+        if (ref["threshold"], ref["se"]) != (fit.get("mesh_cm_star", fit["floor_m"]),
+                                            fit.get("mesh_se_cm", fit["se_m"])):
+            raise ValueError(f"Stale floor check for {name}")
+        fit["floor_v2"] = operator_fit(ref)
+    for pid, p in results.items():
+        op = regions.get(p["region"], {}).get("floor_v2")
+        p["verdict_v2"] = p["verdict"]
+        first = second = p["floor_m"]
+        if op:
+            second = op["threshold"]
+            if op["eligible"]:
+                value = p.get("plot_mesh_cm", p.get("route_m", rows[pid]["base"]))
+                p["verdict_v2"] = verdict(value, second, op["se"])
+            if op["basis"] == "mesh_cm":
+                samples = [local["cells"][code] for code, _ in neighborhood(p["mesh_code"])
+                           if code in local["cells"]] if p["mesh_code"] else []
+                first, second = (invert(samples, t) for t in (p["mesh_cm_star"], second))
+        base, top = local["pods"].get(pid, (None, None))
+        p["ski_base_m"] = base
+        for version, line in (("v1", first), ("v2", second)):
+            p["snowline_m_"+version] = round(line) if line is not None else None
+            p["vert_above_snowline_m_"+version] = (
+                round(max(0, top-max(base, line))) if base is not None and line is not None else None)
+    return results
+
+
+def local_snapshot(rows):
+    centres = dict(item for row in rows.values() if row.get("mesh_code")
+                   for item in neighborhood(row["mesh_code"]))
+    depths = load_mesh(centres, mesh()["sha256"])
+    cells = {}
+    for code in sorted(depths):
+        height = elev_at(*centres[code], zoom=12)
+        if height is not None:
+            cells[code] = [depths[code], round(height, 2)]
+    return dict(cells=cells, pods=ski_pods())
 
 
 def montana_clusters(points):
@@ -478,7 +593,7 @@ def build(rows, source="ghcn"):
     regions, target = region_fits({name: list(group.values()) for name, group in groups.items()})
     return dict(regions=regions, calibration=dict(D_star=target, anchor="score.cfg floor_m ID 1700",
                                                  snotel=source),
-                plots=plot_results(rows, regions, route_sample))
+                plots=enrich(rows, regions, plot_results(rows, regions, route_sample)))
 
 
 if __name__ == "__main__":
@@ -493,6 +608,10 @@ if __name__ == "__main__":
         from .snowrecon_inputs import stamped
     else:
         from snowrecon_inputs import stamped
+    if os.environ.get("SNOWRECON_REFRESH_LOCAL"):
+        path = "data/snowrecon_local.json"
+        (ROOT / path).write_text(json.dumps(stamped(path, local_snapshot(plots())),
+                                           separators=(",", ":"), allow_nan=False) + "\n")
     source = os.environ.get("SNOWLINE_SOURCE", "ghcn")
     result = stamped("data/snowrecon_snowline.json", build(plots(), source))
     (ROOT / "data/snowrecon_snowline.json").write_text(

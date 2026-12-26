@@ -505,6 +505,53 @@ Differences use unrounded elevations and 0.3048 m/ft. Discovery's lowest elevati
   results are unknown for filtering. No plot base is inferred from relief.
   Run 23 has 34 passes, 178 failures, 10 marginal and 133 unknowns.
 
+#### Floor v1 vs v2
+
+Runs 56 and 35 keep the Idaho D* verdict in `floor_verdict`. The planner
+also reads `floor_verdict_v2`. Both appear in the verdict strip and Snow
+section. The checklist, filters, sort by checks and six-gate badges share
+one active floor check. Scores, deck ranks, screen promotions and the
+McCall deferral stay unchanged.
+
+* Use #112's active lift inventory. A major ski area needs ≥3 active lifts
+  and ≥300 m between its lowest and highest lift endpoints. Count each
+  qualifying area once per region. Only `floor_suspect` regions with
+  `n_major >= 6` qualify. Kamikawa (6) and Tohoku (92) qualify. North44
+  (3), Iwate (5) and unflagged Shiribeshi (8) keep v1. The fallback label
+  is “v1 (insufficient operator reference)”. Reference-only areas stay
+  unknown. Iwate's experimental mesh is excluded.
+* Take the median major base in the original units, G02 cm in mesh regions
+  and DEM metres elsewhere. A cat operation cannot assume snowmaking, so
+  the lower quartile is only a sensitivity check. Report linear 25th and
+  75th percentiles and the sample SD of 10,000 resampled medians (NumPy
+  seed 56 per region). Compare unrounded values using the same ±1 SE
+  bands as v1. The estimates reflect the mapped sample, including biases
+  from snowmaking, overlapping regions and incomplete OSM coverage.
+* For Run 35 fit G02 depth against GSI DEM elevation (z12 cell-centre
+  samples) across the 5×5 window centred on the outline minimum's mesh
+  cell. Invert the slope separately for each threshold. Require ≥3 valid
+  pairs and positive slope. Suppress crossings below sea level or more
+  than one local elevation range beyond the sample. Crossings outside
+  the sampled heights are extrapolations. Elevation regions use the
+  crossing directly. A missing estimate is unknown, never zero vertical.
+* Replay #77's edge-connected 15–25° return component with the largest
+  vertical span. Its actual minimum is `ski_base_m`. Vertical is the
+  positive part of pod top minus the higher of pod bottom and snowline.
+  These diagnostics never feed the floor check. Set
+  `SNOWRECON_REFRESH_LOCAL=1` on the snowline command to regenerate
+  `data/snowrecon_local.json` from pinned G02, DEM and terrain inputs.
+  Regular rebuilds replay those numeric samples offline. The audit, screen
+  and belt hash the v1 projection to avoid a feedback loop. Snowline
+  hashes the full audit and local sample, and merge hashes all evidence.
+* Default `SNOWRECON_FLOOR_POLICY` is `v1`. “Floor policy preview: v2”
+  saves only `snowrecon_floor_preview_v2` on this device. FN-01 adds one
+  Furano badge under v2. To adopt v2, set the value in both
+  `scripts/snowrecon_policy.json` and `docs/index.html`, update the policy
+  expectations in the UI and browser tests, then rerun the checks. Revert
+  both values to restore v1. No score rebuild is needed.
+* Run 34 two-anchor comparison is **GO** for follow-up. Run 18 remains
+  **DEFER**. Neither changes the active policy in this release.
+
 Rebuild with Python 3.9+ and curl. Raw downloads stay in
 `~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. The default uses NOAA daily depths and the AWDB station inventory
 (cache key `awdb-stations`). Set `SNOWLINE_SOURCE=awdb` and

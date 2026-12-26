@@ -2616,7 +2616,35 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
 
   const snowFlag=value=>typeof value==='boolean'?value:null;
-  const snowFloorCheck=v=>v.floor_verdict==='pass'?true:v.floor_verdict==='fail'?false:null;
+  const SNOWRECON_FLOOR_POLICY = 'v1';
+  const floorPreviewKey='snowrecon_floor_preview_v2';
+  let floorPreview=snowRead(floorPreviewKey)==='1';
+  const useFloorV2=()=>floorPreview || SNOWRECON_FLOOR_POLICY==='v2';
+  function setFloorPreview(enabled){
+    floorPreview=enabled;
+    snowWrite(floorPreviewKey,enabled?'1':'0');
+  }
+  const floorFlag=value=>value==='pass'?true:value==='fail'?false:null;
+  const secondFloor=v=>'floor_verdict_v2' in v?v.floor_verdict_v2:v.floor_verdict;
+  const snowFloorCheck=v=>floorFlag(useFloorV2()?secondFloor(v):v.floor_verdict);
+  function floorPair(v){
+    const mark=value=>value==='marginal'?'± marginal':snowSymbol(floorFlag(value));
+    return 'Floor v1 '+mark(v.floor_verdict)+' (D* Idaho) · v2 '+mark(secondFloor(v));
+  }
+  function floorDetail(v){
+    const op=snowLines.regions?.[v.region]?.floor_v2;
+    const m=x=>Number.isFinite(x)?Math.round(x)+' m':'?';
+    const pair=key=>m(v[key+'_v1'])+' / '+m(v[key+'_v2']);
+    let note='';
+    if(op?.eligible){
+      const unit=op.basis==='mesh_cm'?'cm':'m';
+      note='median of '+op.n_major+' major '+v.region+' bases, '+op.threshold+' ± '+op.se.toFixed(1)+
+        ' '+unit+' · 25–75% '+op.band.join('–')+' '+unit;
+    }else if(op) note=op.method+' · '+op.n_major+' major bases';
+    return '<div>'+escHtml(floorPair(v)+(note?' · '+note:''))+'</div>'+
+      '<div>Ski base '+m(v.ski_base_m)+' · Local snowline v1 / v2 '+pair('snowline_m')+
+      ' · Skiable vertical v1 / v2 '+pair('vert_above_snowline_m')+'</div>';
+  }
   const SNOW_CHECKS=[
     ['floor','Base floor',snowFloorCheck],
     // Avoid sustained >35° terrain (100 m or longer).
@@ -2751,7 +2779,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const evidence=[escHtml(v.region),fit.n+(v.cf==='USA'?' SNOTEL':' AMeDAS')];
     if(Number.isFinite(fit.r2)) evidence.push('r² '+fit.r2.toFixed(2));
     if(v.basis==='mesh'){
-      const flag=snowSymbol(snowFloorCheck(v));
+      const flag=snowSymbol(floorFlag(v.floor_verdict));
       const depth=Number.isFinite(v.plot_mesh_cm)?metres(v.plot_mesh_cm)+' cm':'unavailable';
       return base+' · Snow line '+flag+' — mesh normal max depth '+depth+' vs '+
         metres(v.mesh_cm_star)+' ± '+metres(v.mesh_se_cm)+' cm needed ('+
@@ -2926,6 +2954,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function snowFilterBar(deck,r){
     const outside=snowException && deck.includes(snowException) && !snowMatches(snowFacts(snowException));
     return `<section class="snow-planner">
+      ${SNOWRECON_FLOOR_POLICY==='v1'?'<label><input type="checkbox" id="floorPreview" '+(floorPreview?'checked':'')+'> Floor policy preview: v2</label>':'<small>Floor policy v2</small>'}
       <details id="snowFilters" ${filtersOpen?'open':''}><summary>Filters · ${deck.length-Number(!!outside)} of ${snowBaseDeck(snowTab).length} plots</summary>
       ${hokkaidoTabs.includes(snowTab)?'<button class="btn" id="snowVerified">All gates verified</button>':''}
       <small>Tap to cycle · Off → ✓ Required → ✓? Allow unknown</small>
@@ -2950,6 +2979,12 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const refresh=()=>{
       snowException=null; snowIdx=0; tphoto=0; tbad=new Set();
       snowURL(); drawTriage();
+    };
+    const preview=panel.querySelector('#floorPreview');
+    if(preview) preview.onchange=()=>{
+      setFloorPreview(preview.checked);
+      snowIdx=Math.max(0,snowDeck(snowTab).indexOf(r));
+      drawTriage();
     };
     panel.querySelector('#snowFilters').ontoggle=e=>{ if(e.target.isConnected) filtersOpen=e.target.open; };
     panel.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
@@ -3035,6 +3070,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!failed) return gates.every(g=>g.value===true)?'6 gates verified':'Unverified';
     if(failed.key==='public') return 'Blocked: PAD-US WA/IRA';
     if(failed.key==='floor'){
+      const op=snowLines.regions?.[v.region]?.floor_v2;
+      if(useFloorV2() && op?.eligible) return 'Floor v2: below '+op.threshold+(op.basis==='mesh_cm'?' cm':' m');
       if(v.plot_mesh_cm!=null && v.mesh_cm_star!=null) return 'Floor: mesh '+Math.round(v.plot_mesh_cm)+' vs '+Math.round(v.mesh_cm_star)+' cm';
       if(v.region_floor_m!=null) return 'Floor: below '+Math.round(v.region_floor_m)+' m';
     }
@@ -3052,6 +3089,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       r.view_targets==null?'view unverified':'view blocked']:[];
     return `<button type="button" id="snowVerdict" aria-controls="snow-section-checklist">
       <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${g.label} ${snowSymbol(g.value)}</span>`).join('')}</span>
+      <span>${escHtml(floorPair(v))}</span>
       <strong>${escHtml(snowBlocker(r,v,gates))}${v.cf==='Japan' && v.permits?.permit_profile==='heavy'?' · permits heavy':''}</strong>
       <span>${escHtml([score,...resort].join(' · '))}</span></button>`;
   }
@@ -3072,11 +3110,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     {key:'snow',title:'Snow',order:20,available:()=>true,
       render:r=>{
         const v=snowFacts(r);
-        return '<div class="snow-floor">'+snowFloorChip(v)+snowFloorReference(v)+'</div>'+snowMetrics(r);
+        return '<div class="snow-floor">'+floorDetail(v)+snowFloorChip(v)+snowFloorReference(v)+'</div>'+snowMetrics(r);
       },
       summary:r=>{
         const v=snowFacts(r);
-        return 'Floor '+snowSymbol(snowFloorCheck(v))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
+        return ('floor_verdict_v2' in v?floorPair(v):'Floor '+snowSymbol(snowFloorCheck(v)))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
       }},
     {key:'terrain',title:'Terrain',order:30,available:()=>true,
       render:r=>'<div id="snowTerrain">'+escHtml(snowTerrain(r.snowrecon_id||r.code))+'</div>',

@@ -455,13 +455,29 @@ def check_snowline():
                         (type(value) in (float, int) and math.isfinite(value)), key)
         groups[name] = stations
     fits, target = model.region_fits(groups)
+    local_path = "data/snowrecon_local.json"
+    local = payload(local_path, json.loads((DOCS.parent / local_path).read_bytes()))
+    codes = {code for row in expected.values() if row.get("mesh_code")
+             for code, _ in model.neighborhood(row["mesh_code"])}
+    terrain = json.loads((DOCS.parent / "data/snowrecon_terrain.json").read_bytes())
+    require(set(local) == {"cells", "pods"} and local["cells"].keys() <= codes
+            and set(local["pods"]) == {k for k, t in terrain.items() if (t or {}).get("return_15_25_m")},
+            "local snow-line inventory")
+    for depth, height in local["cells"].values():
+        require(type(depth) is int and 0 <= depth < 1000 and type(height) in (int, float)
+                and -500 <= height <= 9000, "local G02 sample")
+    for pid, (base, top) in local["pods"].items():
+        t = terrain[pid]
+        require(all(type(x) in (float, int) for x in (base, top))
+                and t["base_m"]-1 <= base <= top <= t["top_m"]+1
+                and abs(top-base-t["return_15_25_m"]) <= .51, "return pod")
+    results = model.plot_results(expected, fits, lambda pid, point: data["plots"][pid].get("route_m"))
+    model.enrich(expected, fits, results)
     require(data["regions"] == fits, "snow-line fits")
     require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
                                     for src in ("ghcn", "awdb")], "calibration")
-    require(data["plots"] == model.plot_results(
-                expected, fits, lambda pid, point: data["plots"][pid].get("route_m")),
-            "snow-line verdicts")
-    summary = {name: {k: fit[k] for k in ("n", "r2", "observed_m")} for name, fit in fits.items()}
+    require(data["plots"] == results, "snow-line verdicts")
+    summary = {name: {k: fit[k] for k in ("n", "r2", "observed_m", "floor_v2")} for name, fit in fits.items()}
     require(public == dict(regions=summary, rows=snowline_rows(data)), "published snow lines")
 
 

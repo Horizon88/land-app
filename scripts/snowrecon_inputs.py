@@ -1,5 +1,6 @@
 """Committed inputs of each SnowRecon product. Never record local cache paths."""
 import hashlib
+import json
 from pathlib import Path
 import re
 
@@ -18,6 +19,10 @@ MESH = "data/snowrecon_mesh.json"
 LANDUSE = "data/snowrecon_landuse.json"
 # Pin the complete external source manifest (version and SHA-256 for every file).
 LANDUSE_SOURCES = "821724e1fe4a8e3d0c064ad9a9754cddc24b1bd63a66d7e4ca70ab6d17a30527"
+LOCAL = "data/snowrecon_local.json"
+AUDIT = "data/snowrecon_floor_check.json"
+V2_FIELDS = ("verdict_v2", "ski_base_m", "snowline_m_v1", "snowline_m_v2",
+             "vert_above_snowline_m_v1", "vert_above_snowline_m_v2")
 PUBLIC = "data/snowrecon_publicland.json"
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
@@ -33,8 +38,10 @@ PRODUCTS = {
     ROUTES: ((PLOTS, CONTEXT), "routes.py"),
     PUBLIC: ((PLOTS,), 'publicland.py --padus "$PADUS" --convert'),
     "docs/snowrecon_v2.json": ((PUBLIC, WINNERS, "data/snowrecon_decks.json"), 'west.py "$SCAN" "$MODEL" --metrics-only'),
+    LOCAL: ((TERRAIN, MESH, WINNERS, "data/snowrecon_decks.json", "docs/snowrecon_v2.json"),
+            "snowline.py (SNOWRECON_REFRESH_LOCAL=1)"),
     "data/snowrecon_snowline.json": ((WINNERS, "data/snowrecon_decks.json",
-                                      "docs/snowrecon_v2.json", TERRAIN, CONTEXT, MESH), "snowline.py"),
+                                      "docs/snowrecon_v2.json", TERRAIN, CONTEXT, MESH, LOCAL, AUDIT), "snowline.py"),
     "data/snowrecon_resort_belt.json": ((DOYU_TABLE, MESH, "data/snowrecon_snowline.json"), "scan.py resort_belt"),
     "data/snowrecon_floor_check.json": (("data/snowrecon_snowline.json", MESH, WINNERS,
                                        "data/snowrecon_decks.json", "docs/snowrecon_v2.json", TERRAIN), "floor_check.py"),
@@ -68,15 +75,29 @@ def cached_payload(product, root=ROOT):
     return payload(product, data, root)
 
 
+def v1_projection(data):
+    """#112, screen and belt consume only v1. Exclude the feedback edge."""
+    for path in (LOCAL, AUDIT):
+        data["_inputs"].pop(path, None)
+    for fit in data["regions"].values():
+        fit.pop("floor_v2", None)
+    for row in data["plots"].values():
+        for key in V2_FIELDS:
+            row.pop(key, None)
+    return data
+
+
 def stamp(paths, root=ROOT):
     def digest(path):
         if not path.is_dir():
             raw = path.read_bytes()
+            if path.name == "snowrecon_snowline.json" and any(
+                    key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
+                raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
             # RB diagnostics live in the belt product and its own shards. Keep
             # the original byte digest for every other deck and its dependencies.
             if (path.name == Path(PLOTS).name and b'"resort-belt"' in raw
                     and "data/snowrecon_resort_belt.json" not in paths):
-                import json
                 bundle = json.loads(raw)
                 bundle["features"] = [f for f in bundle["features"]
                                       if f["properties"]["deck"] != "resort-belt"]
