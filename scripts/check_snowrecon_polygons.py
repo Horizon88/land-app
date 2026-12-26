@@ -109,6 +109,7 @@ SCAN_OUTLINE_SHA256 = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161
 def cached_scan_lots(rows):
     from importlib.util import find_spec
     from shapely.geometry import LineString
+    import snowrecon_parcels_src as parcels
     from snowrecon_scan import fetch_lot, honshu, routes
 
     if find_spec("osmium") is None or not (routes.CACHE / "osm/hokkaido.osm.pbf").is_file():
@@ -116,8 +117,7 @@ def cached_scan_lots(rows):
 
     def cached_tile(key):
         # Never let a missing expansion tile trigger a network fetch in CI.
-        path = honshu.CACHE / ("amx-%s-%s.json" % key)
-        return [shape(g) for g in json.loads(path.read_bytes())]
+        return parcels.cached(honshu.CACHE, key)
 
     try:
         return {pid: fetch_lot(LineString(row["run"]), load_tile=cached_tile)[0]
@@ -152,7 +152,7 @@ def check_assembly(row, feature):
         sampled = island_terrain(lot, stitch=partial(mosaic, offline=True))
     except FileNotFoundError:
         if japan.fingerprint([row, feature]) not in VERIFIED_ASSEMBLIES:
-            return fail("changed assembly requires local AMX, OSM, A13, DEM and N03")
+            return fail("changed assembly requires local parcel source, OSM, A13, DEM and N03")
         return
     a13 = forest_index(lot.envelope)
     strips = osm_strips({0: {"run": lot.envelope.exterior.coords}})[0]
@@ -160,13 +160,13 @@ def check_assembly(row, feature):
     # Equality below is exact, including holes and every excluded road strip.
     islands, _, _ = clear_islands(tiles, a13, [g for _, g in strips], area=lot.buffer(1e-12))
     if not any(g.equals(lot) and count == row["parcel_count"] for g, count in islands):
-        return fail("parcel-first outline differs from clear AMX union")
+        return fail("parcel-first outline differs from clear parcel source union")
     gate = screen.forests({0: lot}, adjacency=True)[0]
     if (not qualified(gate) or gate["skithru"] != row["skithru"] or not sampled
             or any(metrics[k] != v for k, v in sampled["terrain"].items())
             or any(sampled[k] != row[k] for k in ("run", "drop", "base_m", "top_m"))):
         return fail("parcel-first forest or DEM mismatch")
-    print("ok", feature["properties"]["id"], row["parcel_count"], "AMX parcels, zero A13 overlap, DEM and forest gate")
+    print("ok", feature["properties"]["id"], row["parcel_count"], "parcels, zero A13 overlap, DEM and forest gate")
 
 
 # Pin only after the source-backed check succeeds.
@@ -202,7 +202,7 @@ def check_scan_outlines(rows, features):
     originals = cached_scan_lots(expected) if expected else None
     if originals is None:
         if japan.fingerprint(evidence) != SCAN_OUTLINE_SHA256:
-            return fail("changed scan outlines require osmium and local Hokkaido OSM and AMX tiles")
+            return fail("changed scan outlines require osmium and local Hokkaido OSM and parcel source tiles")
         return
     strips = osm_strips(expected)
     for ft in features:
@@ -402,7 +402,7 @@ def check_bundle():
                     or lift.bounds[3] > 41.4 or not raw.intersects(lift)):
                 return fail(f"disjoint Honshu outline {pid}")
             nearby = json.loads((ASSETS / f"snowrecon_neighbors/{pid}.geojson").read_bytes())
-            # Confirmed AMX gaps. An empty response elsewhere is a regression.
+            # Confirmed parcel source gaps. An empty response elsewhere is a regression.
             empty = {4, 6, 7, 8, 12, 13, 17, 21, 23, 25, 28, 30, 35, 36}
             if (not nearby["features"]) != (int(pid[4:]) in empty):
                 return fail(f"neighbor coverage changed for {pid}")

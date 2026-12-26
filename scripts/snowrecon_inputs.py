@@ -93,3 +93,23 @@ def payload(product, data, root=ROOT):
                        for v in inputs.values())):
         raise ValueError(f"invalid _inputs for {product}")
     return {k: v for k, v in data.items() if k != "_inputs"}
+
+
+PARCEL_SOURCES = {
+    "amx2024": {
+        "url": "https://data.source.coop/smartmaps/amx-2024-04/MojMap_amx_2024.pmtiles",
+        "release": "2024-04-18",
+    },
+    "mojxml": {
+        "url": "https://www.geospatial.jp/ckan/dataset/houmusyouchizu-2026-1-72",
+        "release": "2026-04-15",
+    },
+}
+
+
+def parcel_source():
+    import os
+    name = os.environ.get("SNOWRECON_PARCEL_SOURCE", "amx2024")
+    if name not in PARCEL_SOURCES:
+        raise ValueError("unknown SNOWRECON_PARCEL_SOURCE")
+    return dict(name=name, **PARCEL_SOURCES[name])

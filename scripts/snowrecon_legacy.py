@@ -1,17 +1,16 @@
 """Refresh the 27 legacy point lookups. Run from the repo root before polygon generation."""
-import gzip
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import mapbox_vector_tile
+import snowrecon_parcels_src as parcels
 import requests
 from pmtiles.reader import Reader
 from shapely.geometry import Point, mapping, shape
 from shapely.ops import unary_union
 
-from snowrecon_inputs import stamped
-from snowrecon_outlines import MT_QUERY, PMTILES, mvt_shape, xyz
+from snowrecon_inputs import parcel_source, stamped
+from snowrecon_outlines import MT_QUERY, xyz
 from snowrecon_polygons import listings
 
 OUTPUT = Path("data/snowrecon_legacy.json")
@@ -20,35 +19,17 @@ MT-U20 MT-U21 MT-U23 MT-U24 MT-U25 MT-U27 MT-U28 MT-U29 NT1-12 NT2-05v
 PF-012 PF-221 PF-234 PF-241 PF-243 W1-03 W5-07 W7-02""".split()
 
 
-def read_range(offset, size):
-    response = requests.get(PMTILES, timeout=45, headers={
-        "Range": f"bytes={offset}-{offset + size - 1}"})
-    response.raise_for_status()
-    if response.status_code != 206 or len(response.content) != size:
-        raise ValueError("incomplete AMX response")
-    return response.content
-
-
 def tile(reader, x, y):
-    raw = reader.get(14, x, y)
-    if raw is None:
-        return
-    if raw.startswith(b"\x1f\x8b"):
-        raw = gzip.decompress(raw)
-    # ring_ll expects screen coordinates, with y increasing southward.
-    layer = mapbox_vector_tile.decode(raw, default_options={"y_coord_down": True})["fude"]
-    if layer["extent"] != 4096:
-        raise ValueError("unexpected AMX scale")
-    for ft in layer["features"]:
-        yield ft["properties"], mvt_shape(ft["geometry"], 14, x, y)
+    from snowrecon_honshu import CACHE
+    return parcels.tile(reader, x, y, CACHE)
 
 
 def japan(point):
-    reader = Reader(read_range)
+    reader = Reader(parcels.read_range)
     x, y = xyz(point.y, point.x, 14)
     center = list(tile(reader, x, y))
     hits = [(key, g) for key, g in center if g.contains(point)]
-    if len(hits) != 1:
+    if len(hits) != 1 or parcel_source()["name"] == "mojxml":
         return [g for _, g in hits]
     key, _ = hits[0]
     if not key.get("地番") or not key.get("地番区域"):
@@ -92,6 +73,8 @@ def lookup(pid, row):
 
 
 if __name__ == "__main__":
+    if parcel_source()["name"] != "amx2024":
+        raise ValueError("published legacy outlines are pinned to amx2024")
     rows = listings()
     with ThreadPoolExecutor(5) as pool:
         results = dict(zip(UNITS, pool.map(lambda pid: lookup(pid, rows[pid]), UNITS)))

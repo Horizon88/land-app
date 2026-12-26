@@ -145,17 +145,13 @@ def tiles(g):
 
 
 def fude(key):
-    from snowrecon_legacy import Reader, read_range, tile
-    path = CACHE / ("amx-%s-%s.json" % key)
-    if not path.exists():
-        geometries = [mapping(g.buffer(0)) for _, g in tile(Reader(read_range), *key) if g]
-        path.write_bytes(encode(geometries))
-    return [shape(g) for g in json.loads(path.read_bytes())]
+    from snowrecon_parcels_src import fude as load
+    return load(CACHE, key)
 
 
 def fetch_tiles(sites):
     keys = sorted(set.union(*(tiles(shape(s["footprint"]).buffer(.004)) for s in sites)))
-    print(len(keys), "AMX tiles", flush=True)
+    print(len(keys), "parcel tiles", flush=True)
     with ThreadPoolExecutor(6) as pool:
         for key, result in zip(keys, pool.map(fude, keys)):
             print(key, len(result), flush=True)
@@ -329,6 +325,9 @@ def card(site, complete, forest, road):
 
 
 def build():
+    from snowrecon_inputs import parcel_source
+    if parcel_source()["name"] != "amx2024":
+        raise ValueError("published Honshu outlines are pinned to amx2024")
     from snowrecon_polygons import feature
     from snowrecon_shard import read_routes, read_terrain, terrain_files, write_routes, write_terrain
     CACHE.mkdir(parents=True, exist_ok=True)
