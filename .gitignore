@@ -13,6 +13,9 @@ venv/
 /docs/shards/.*
 /docs/.listings_migration.sha256
 
+# Grok Build publish-app uploads this folder separately from the site pack.
+/grok-docs/__cursor/assets/
+
 # Local Nominatim responses, including negative lookups
 /data/geocode_cache.json
 
