@@ -40,7 +40,13 @@ Merge (by URL https://www.krungsriproperty.com/detail?code=<code>), per province
     is not merged at all (held rows stay);
   * a province whose distinct codes add up to its total and whose rows all have a point is
     "complete": held rows of that province and of the scraped kinds that it no longer lists are removed;
-  * anything else (budget, --limit, pagination gap, unplaced rows) only adds and updates.
+  * anything else (budget, --limit, pagination gap, unplaced rows, a failed or point-less detail page,
+    a candidate dropped for a missing size / price, a card or detail page of another province, a card
+    whose anchor id disagrees with its visible code) only adds and updates; a province whose pages
+    hold no card of that province with a consistent id is not merged at all.
+Every published row (new or held) goes through sanitize_row(): staff names, phones, emails, LINE ids,
+deed / chanote and house numbers are scrubbed from every free-text field, image URLs lose their query.
+Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
 marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1.
 
@@ -111,6 +117,79 @@ def _span(block, code, field):
     return npa.clean_text(m.group(1)) if m else ""
 
 ADMIN_PREFIX = re.compile(r"^(?:กิ่งอำเภอ|อำเภอ|อ\.|เขต|ตำบล|ต\.|แขวง)\s*")
+# tambon / amphoe labels in a detail address: a label starts the text or follows a space / comma, so
+# "ถนนเลียบหาดต.1" or "ในเขตเทศบาล" in the street part is not read as one; full forms win over "ต." / "อ."
+TAMBON_RX = (re.compile(r"(?:^|[\s,])(?:ตำบล|แขวง)\s*([^\s,]+)"), re.compile(r"(?:^|[\s,])ต\.\s*([^\s,]+)"))
+AMPHOE_RX = (re.compile(r"(?:^|[\s,])(?:กิ่งอำเภอ|อำเภอ|เขต)\s*([^\s,]+)"), re.compile(r"(?:^|[\s,])อ\.\s*([^\s,]+)"))
+LAND_UNITS = re.compile(r"ไร่|งาน|ตร\.?\s*ว|ตารางวา|วา")
+
+# ---------------------------------------------------------------- privacy
+# Published rows never carry staff names, phone numbers, emails, LINE ids, deed / chanote numbers,
+# house numbers or image URL query strings, whatever field the site puts them in.
+PII_RX = [re.compile(rx, re.I) for rx in (
+    r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+",                                                   # email
+    r"(?<!\d)(?:\+?66|0)[\s-]?\d{1,2}[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)",                   # phone
+    r"(?:เลขที่\s*)?(?:โฉนด(?:ที่ดิน)?|น\.?\s*ส\.?\s*[34]\s*ก?\.?|ส\.\s*ป\.\s*ก\.?|\bchanote|"
+    r"\btitle\s*deed|\bdeed)\s*(?:เลขที่|no\.?|number|#|:)?\s*[\d/,.\- ]*",                # deed / chanote
+    r"เลขที่\s*\d[\d/\-]*", r"(?<![\d.])\d+/\d+(?![\d.])",                               # house number
+    r"(?:คุณ(?!ภาพ|ค่า|สมบัติ)|นางสาว|นาง(?!ฟ้า)|นาย(?!หน้า|ทุน|จ้าง)|น\.ส\.(?!\s*[34]))\s*"
+    r"[^\s,;:()]+(?:\s+[^\s,;:()\d]+)?",                                                 # Thai staff name
+    r"\b(?:Mr|Mrs|Ms|Miss|Khun)\.?\s+[A-Za-z]+(?:\s+[A-Za-z]+)?",                         # English staff name
+    r"\bline\s*(?:id)?\s*:?\s*@?[\w.-]+|ไลน์\s*:?\s*@?[\w.-]*",                           # LINE id
+    r"(?:สนใจ)?ติดต่อ(?:สอบถาม|เจ้าหน้าที่)?|เจ้าหน้าที่(?:ขาย)?|โทร(?!ทัศน์)\.?|\btel\b\.?|\bcontact\b",
+)]
+# structured fields: identifiers, codes and URLs that are checked on their own, not as free text
+NOT_TEXT = {"u", "img", "imgs", "lp", "rb", "cur", "first_seen", "npa_code", "source_platform", "cf", "tp",
+            "distress_type", "npa_bank", "t", "foreign_note", "distress_breakdown"}
+IMG_RX = re.compile(re.escape(KS) + r"/images/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*")
+
+def scrub_text(s):
+    """Free text with any personal / deed detail removed (whitespace and stray separators tidied)."""
+    if not isinstance(s, str) or not s:
+        return s
+    for rx in PII_RX:
+        s = rx.sub(" ", s)
+    s = re.sub(r"\s+", " ", s)
+    return re.sub(r"^[\s,;:/\-]+|[\s,;:/\-]+$", "", s)
+
+def clean_img(u):
+    """A Krungsri /images/ URL without query string or fragment (tokens), else ''."""
+    u = re.split(r"[?#]", (u or "").strip(), 1)[0]
+    return u if IMG_RX.fullmatch(u) else ""
+
+def scrub(v, key=None):
+    if key in NOT_TEXT:
+        return v
+    if isinstance(v, str):
+        return scrub_text(v)
+    if isinstance(v, list):
+        return [scrub(x) for x in v]
+    if isinstance(v, dict):
+        return {k: scrub(x, k) for k, x in v.items()}
+    return v
+
+def sanitize_row(row):
+    """The last step before a row is published: scrub every free-text field (nearby included) and
+    reduce image URLs to clean Krungsri paths. Returns None for a row whose URL is not a detail URL."""
+    if not KS_URL.fullmatch(row.get("u") or ""):
+        return None
+    out = scrub(row)
+    if "img" in row:
+        out["img"] = clean_img(row["img"])
+    if "imgs" in row or out.get("img"):
+        out["imgs"] = [u for u in (clean_img(x) for x in row.get("imgs") or []) if u]
+        if out.get("img") and out["img"] not in out["imgs"]:
+            out["imgs"].insert(0, out["img"])
+    if out.get("nearby") is not None:
+        near = [[n, km] for n, km in out["nearby"] if isinstance(n, str) and n]
+        if near:
+            out["nearby"] = near
+        else:
+            out.pop("nearby")
+    name = out.get("name")
+    if isinstance(name, str) and not name:
+        out["name"] = " ".join(x for x in ("Krungsri NPA", row.get("npa_code")) if x)
+    return out
 
 def admin_name(s):
     """'อำเภอเกาะสมุย' / 'ตำบลบ่อผุด' -> 'เกาะสมุย' / 'บ่อผุด' (cards and details mix both forms)."""
@@ -134,18 +213,18 @@ def view_keywords(*texts):
 def parse_list(text):
     """Krungsri search page -> {"total": int|None, "blocked": bool, "rows": [...]}."""
     if npa.is_blocked(text):
-        return {"total": None, "blocked": True, "rows": []}
+        return {"total": None, "blocked": True, "rows": [], "bad_ids": []}
     m = re.search(r'_totalResult"[^>]*>([^<]*)<', text)
     total = None
     if m:
         digits = re.sub(r"[^\d]", "", htmlmod.unescape(m.group(1)))
         total = int(digits) if digits else None
     if not total:          # 0 results: the cards shown are the "recommended" block
-        return {"total": total, "blocked": False, "rows": []}
+        return {"total": total, "blocked": False, "rows": [], "bad_ids": []}
     rec = text.find('id="divRecommendProperties"')
     if rec >= 0:
         text = text[:rec]
-    rows, seen = [], set()
+    rows, seen, bad = [], set(), []
     starts = [(m.start(), m.group(1)) for m in re.finditer(r"<a id=\S+?_card_([A-Z0-9]+) onclick=\"_open\('\1'\);\"", text)]
     for n, (at, code) in enumerate(starts):
         if code in seen:
@@ -153,6 +232,10 @@ def parse_list(text):
         seen.add(code)
         end = starts[n + 1][0] if n + 1 < len(starts) else len(text)
         block = text[at:end]
+        shown = re.search(r'result-card-code-value"[^>]*>\s*([^<]*?)\s*<', block)
+        if not shown or npa.clean_text(shown.group(1)) != code:
+            bad.append(code)      # anchor / onclick id disagrees with the visible code: not this listing
+            continue
         kind = _span(block, code, "type")
         tp, sub = type_of(kind)
         normal = npa.parse_price(_span(block, code, "originalPrice"))
@@ -164,19 +247,22 @@ def parse_list(text):
         parts = [p.strip() for p in loc.split(",") if p.strip()]
         img = re.search(r'_card_' + re.escape(code) + r'_coverImage"', block)
         src = re.search(r'<img class="result-card-image" src="([^"]+)"', block)
+        size = npa.clean_text(size.group(1)) if size else ""
+        if tp in ("land", "house") and not LAND_UNITS.search(size):
+            size = ""             # a bare m² on a land / house card is floor area, not the plot
         row = {
             "id": code, "code": code, "url": KS_DETAIL.format(code), "kind": kind, "tp": tp, "sub": sub,
             "name": _span(block, code, "name"), "location": loc,
             "district": admin_name(parts[0]) if len(parts) >= 2 else "",
             "rg": npa.province_en(parts[-1] if parts else loc),
-            "m2": npa.thai_area_m2(size.group(1)) if size else 0.0,
+            "m2": npa.thai_area_m2(size) if size else 0.0,
             "price_thb": price,
-            "img": (KS + src.group(1)) if (img and src and src.group(1).startswith("/images/")) else "",
+            "img": clean_img(KS + src.group(1)) if (img and src and src.group(1).startswith("/images/")) else "",
         }
         if special and normal and normal > special:
             row["normal_thb"], row["special_thb"] = normal, special
         rows.append(row)
-    return {"total": total, "blocked": False, "rows": rows}
+    return {"total": total, "blocked": False, "rows": rows, "bad_ids": bad}
 
 def _label_value(text, label):
     m = re.search(r">\s*" + label + r"\s*</div>\s*<div[^>]*>(.*?)</div>", text, re.S)
@@ -195,14 +281,19 @@ def parse_detail(text):
         lat, lon = npa._coord(m.group(1)), npa._coord(m.group(2))
         if npa.in_thailand(lat, lon):
             d["lat"], d["lon"] = round(lat, 6), round(lon, 6)
-    size = _label_value(text, "ขนาดที่ดิน") or _label_value(text, "ขนาดพื้นที่ห้องชุด") or _label_value(text, "พื้นที่ใช้สอย")
-    if size:
-        d["m2"] = npa.thai_area_m2(size)
+    # land size and condo unit size only; usable floor area (พื้นที่ใช้สอย) is kept apart and never
+    # stands in for the plot
+    for key, label in (("land_m2", "ขนาดที่ดิน"), ("unit_m2", "ขนาดพื้นที่ห้องชุด"), ("floor_m2", "พื้นที่ใช้สอย")):
+        v = npa.thai_area_m2(_label_value(text, label))
+        if v:
+            d[key] = v
+    if d.get("land_m2") or d.get("unit_m2"):
+        d["m2"] = d.get("land_m2") or d["unit_m2"]
     loc = re.search(r'_location">(.*?)</span>', text, re.S)
     if loc:
         s = npa.clean_text(loc.group(1))
-        t = re.search(r"(?:ตำบล|ต\.|แขวง)\s*([^\s,]+)", s)
-        a = re.search(r"(?:อำเภอ|อ\.|เขต)\s*([^\s,]+)", s)
+        t = TAMBON_RX[0].search(s) or TAMBON_RX[1].search(s)
+        a = AMPHOE_RX[0].search(s) or AMPHOE_RX[1].search(s)
         if t and admin_name(t.group(1)):
             d["tambon"] = admin_name(t.group(1))
         if a and admin_name(a.group(1)):
@@ -280,7 +371,9 @@ def build_row(rec, today=None):
         "distress": 30, "distress_breakdown": [[f"bank NPA feed ({BANK})", 30]],
     }
     if tp == "house":
-        row["plot_m2"] = row["m2"]
+        row["plot_m2"] = row["m2"]        # land area only (cards in rai / ngan / wah, ขนาดที่ดิน)
+        if rec.get("floor_m2"):
+            row["floor_m2"] = round(rec["floor_m2"], 1)
     if rec.get("tambon"):
         row["tambon"] = rec["tambon"]
     normal, special = rec.get("normal_thb"), rec.get("special_thb")
@@ -297,7 +390,7 @@ def build_row(rec, today=None):
         row["view_kw"] = kw
     if rec.get("nearby"):
         row["nearby"] = rec["nearby"]
-    return row
+    return sanitize_row(row)
 
 
 # ---------------------------------------------------------------- merge
@@ -355,6 +448,11 @@ def merge(listings, scraped, health, today=None):
                 gone |= {i for i in held_here if listings[i].get("u") not in seen and listings[i].get("tp") in tps}
         if gone:
             listings[:] = [r for j, r in enumerate(listings) if j not in gone]
+        for i, r in enumerate(listings):       # rows held from before the privacy pass are published too
+            if source_of(r) == src:
+                clean = sanitize_row(r)
+                if clean != r:
+                    listings[i] = clean; updated += 1
         h.update(added=added, updated=updated, removed=len(gone))
         if h.get("status") == "failed":
             failed.add(src)
@@ -392,13 +490,18 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
                     complete = True; break
             if total is None or res["total"] != total:
                 h["note"] = f"missing or inconsistent total on page {page}"; break
+            if res.get("bad_ids"):
+                h["bad_ids"] = h.get("bad_ids", []) + res["bad_ids"]
             before = len(observed)
             for r in res["rows"]:
                 if r["url"] in observed:
                     continue
+                if r.get("rg") != prov:
+                    # a card of another (or no readable) province: not this province's inventory
+                    h["province_mismatch"] = h.get("province_mismatch", 0) + 1
+                    continue
                 observed.add(r["url"])
                 if keepable(r, townhouses):
-                    r["rg"] = prov
                     recs.append(r)
             expected = min(PAGE_SIZE, total - (page - 1) * PAGE_SIZE)
             if len(observed) - before != expected:
@@ -411,6 +514,12 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
     except npa.OutOfTime:
         h["timed_out"] = True
         h["note"] = "time budget reached while paging"
+    if h.get("province_mismatch") or h.get("bad_ids"):
+        complete = False
+        h.setdefault("note", f"{h.get('province_mismatch', 0)} cards of another province, "
+                             f"{len(h.get('bad_ids', []))} inconsistent ids")
+        if not observed:
+            raise ValueError(f"no card on the {prov} pages is a {prov} listing with a consistent id")
     if limit:
         recs = recs[:limit]
         complete = False
@@ -420,7 +529,7 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
     h["inventory_complete"] = complete and not h.get("timed_out", False)
     return recs, h
 
-DETAIL_KEYS = ("m2", "district", "tambon", "nearby", "appraised_thb")
+DETAIL_KEYS = ("district", "tambon", "nearby", "appraised_thb", "floor_m2")
 
 def fill_details(http, recs, held, h):
     """Place each row: a held point first, else its detail page. A wall aborts the province,
@@ -432,6 +541,7 @@ def fill_details(http, recs, held, h):
             r["lat"], r["lon"] = pt
             continue
         if h.get("timed_out"):
+            r["_failed"] = "time budget"
             no_pt += 1
             continue
         try:
@@ -444,18 +554,27 @@ def fill_details(http, recs, held, h):
         except npa.OutOfTime:
             h["timed_out"] = True
             h["note"] = "time budget reached fetching details"
+            r["_failed"] = "time budget"
             no_pt += 1
             continue
         except Exception as e:
             h["detail_errors"] = h.get("detail_errors", 0) + 1
             h.setdefault("note", f"detail failed: {type(e).__name__}")
             d = None
-        if d and d.get("lat") is not None:
+        if d and d.get("rg") and d["rg"] != r.get("rg"):
+            h["province_mismatch"] = h.get("province_mismatch", 0) + 1
+            r["_failed"] = f"detail page is in {d['rg']}"
+            no_pt += 1
+        elif d and d.get("lat") is not None:
             r["lat"], r["lon"] = d["lat"], d["lon"]
+            area = d.get("unit_m2") if r.get("tp") == "apartment" else d.get("land_m2")
+            if area and not r.get("m2"):
+                r["m2"] = area
             for k in DETAIL_KEYS:
-                if d.get(k) and (k not in ("m2", "district") or not r.get(k)):
+                if d.get(k) and (k != "district" or not r.get(k)):
                     r[k] = d[k]
         else:
+            r["_failed"] = "detail failed" if d is None else "no coordinates"
             no_pt += 1
     h["details_fetched"] = h.get("details_fetched", 0) + fetched
     h["no_coord"] = h.get("no_coord", 0) + no_pt
@@ -482,9 +601,20 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
                 for k in ("tambon", "nearby", "appraised_thb"):
                     if k in ex and k not in r:
                         r[k] = ex[k]
-            built = [x for x in (build_row(r, today) for r in recs) if x]
+            built, dropped = [], 0
+            for r in recs:
+                x = build_row(r, today)
+                if x:
+                    built.append(x)
+                elif r.get("_failed") or not r.get("m2") or not r.get("price_thb"):
+                    dropped += 1    # unknown, not unwanted: its detail failed or its size / price is missing
             ph["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in built)
-            complete = ph.get("inventory_complete") and limit is None and ph["kept"] == len(built)
+            ph["dropped"] = dropped
+            failures = (ph.get("no_coord", 0) + ph.get("detail_errors", 0) + dropped
+                        + ph.get("province_mismatch", 0) + len(ph.get("bad_ids", []))
+                        + sum(1 for r in recs if r.get("_failed")))
+            complete = (ph.get("inventory_complete") and limit is None and ph["kept"] == len(built)
+                        and not failures)
             ph["status"] = "ok" if complete else "partial"
             if complete:
                 ph["verified_types"] = kinds
