@@ -281,6 +281,24 @@ Common fields:
 
 ## 6. Refresh — how to pull new listings
 
+### Daily refresh and SnowRecon
+
+A rebased manifest can still select a shard built before a SnowRecon change.
+After each successful rebase, the daily job rebuilds the rows, verifies the
+saved inventory and privacy checks, then runs `python3 scripts/snowrecon_guard.py consistent`.
+Every plot must match the committed inputs, allowing daily enrichment and
+coordinate rounding. The guard also checks the snowline and public-land
+planner rows. The job amends changed outputs and retries a rejected push
+once from the latest branch tip. A rebase or validation failure stops publication.
+
+If main fails, start a repair branch from current main. Run the guard to
+identify stale IDs and fields, run `python3 scripts/snowrecon_merge.py`, then
+rerun `consistent` and `python3 scripts/check_snowrecon_privacy.py`. For stale
+public-land planner data, regenerate the western metrics first (see below).
+Review and commit the regenerated shard files, manifest and changed summaries
+together in a repair PR.
+
+
 Pipeline per Thai source is **scrape → merge**, then global **nominee scan → nominee
 merge → clean**. The daily run is `python3 scripts/th_daily.py` (see `scripts/th_daily_task.md`).
 Known limit: the row-loss guard is source-wide only (no merge below 80% of held rows), so a province

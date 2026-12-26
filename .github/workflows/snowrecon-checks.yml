@@ -6,6 +6,7 @@ on:
       - 'scripts/snowrecon_*'
       - 'scripts/check_snowrecon_*'
       - 'scripts/shards.py'
+      - 'docs/shards/**'
       - 'docs/snowrecon*/**'
       - 'docs/snowrecon_*'
       - 'data/snowrecon_*'
@@ -25,6 +26,7 @@ on:
       - 'scripts/snowrecon_*'
       - 'scripts/check_snowrecon_*'
       - 'scripts/shards.py'
+      - 'docs/shards/**'
       - 'docs/snowrecon*/**'
       - 'docs/snowrecon_*'
       - 'data/snowrecon_*'
@@ -54,6 +56,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
       - run: python -m pytest tests/test_snowrecon_*.py
+      - run: python3 scripts/snowrecon_guard.py consistent
       - run: python scripts/check_snowrecon_privacy.py
       - run: python scripts/check_snowrecon_polygons.py
       - run: python scripts/check_snowrecon_fresh.py
