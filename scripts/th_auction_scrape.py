@@ -1,0 +1,584 @@
+"""Thai forced-sale inventory for the coastal / island markets, merged into docs/listings.json.
+
+A standalone sibling of scripts/th_npa_scrape.py (GHB / SAM / BAM / KTB): it reuses that module's
+parsing helpers, HTTP client, row update and atomic shard write, but owns its own sources, rows
+(src:krungsri-npa) and health file, so the two never edit each other's rows.
+
+Sources (plain HTTP, no browser, no relay, no bypass):
+  krungsri  Krungsri Property (Bank of Ayudhya NPA), server-rendered HTML; robots.txt allows both pages.
+            List:   https://www.krungsriproperty.com/search-result?keyWord=&province=<code>&page=N
+                    10 cards a page: code / name / type / "amphoe, province" / area / prices, plus
+                    "ค้นหาทรัพย์: N รายการ" (the province total). A province with no stock answers
+                    total 0 and a "recommended" block, which is not its inventory.
+            Detail: https://www.krungsriproperty.com/detail?code=<code>  (only for rows not yet
+                    placed): coordinates from _openMap(), land size, tambon / amphoe, nearby
+                    landmarks. The page also names the bank's sales officer and phone, the deed
+                    number and the street address: none of that is read.
+            Prices: originalPrice = the bank's normal asking price, promoPrice = its special price,
+                    salePrice = the only price. Neither is an appraisal, so these rows carry
+                    normal_thb / special_thb / promo_cut_pct and never appraised_thb / discount_pct.
+
+Probed on 2026-12-26 and NOT implemented (do not re-probe without a reason; never bypass):
+  LED (asset.led.go.th/newbidreg)  every result path (search, map, "today's sales" asset_day.asp)
+                                   requires a typed "รหัสยืนยัน" verification code: a captcha.
+                                   data.go.th LED datasets are case statistics, not lots.
+  GSB  npa-assets.gsb.or.th        connection dropped / timeout; gsb.or.th NPA page only links it.
+  Bangkok Bank bangkokbank.com     HTTP/2 stream reset (Akamai) on every request.
+  Kasikornbank kasikornbank.com    HTTP 403 "Access Denied" (Akamai), list and detail pages.
+  SCB  scb.co.th / asset.scb.co.th Incapsula; asset host unreachable.
+  TTB  ttbbank.com/th/npa          Incapsula 403 "Request unsuccessful".
+  Krungsri bank site krungsri.com  Incapsula (krungsriproperty.com, the bank's NPA portal, is open).
+  KKP kkpfg.com/th/npa             HTTP 403.     CIMB Thai cimbthai.com   Cloudflare 403.
+  LH Bank / TISCO / SME D Bank     Incapsula.    Thai Credit Bank          Radware captcha page.
+  UOB / BAAC / EXIM / iBank        no public NPA list at the known paths (404).
+
+Rows get npa: true, distress_type "bank_npa", npa_bank "Krungsri", amphoe / tambon, view_kw (sea /
+beach / island / hill / view words in the name or the nearby landmarks), nearby ([[landmark, km]]).
+
+Merge (by URL https://www.krungsriproperty.com/detail?code=<code>), per province:
+  * a province whose pages were blocked or failed, or which kept < 50% of the rows held for it,
+    is not merged at all (held rows stay);
+  * a province whose distinct codes add up to its total and whose rows all have a point is
+    "complete": held rows of that province and of the scraped kinds that it no longer lists are removed;
+  * anything else (budget, --limit, pagination gap, unplaced rows) only adds and updates.
+listings.json is written atomically and not at all if it changed during the scrape. Rows are never
+marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1.
+
+Usage: python3 scripts/th_auction_scrape.py [--provinces priority|coastal|Phuket,Krabi,...]
+                                             [--townhouses] [--limit N] [--budget MIN]
+                                             [--dry-run] [--listings FILE]
+"""
+import argparse, html as htmlmod, json, os, re, sys, time
+from datetime import date
+
+try:
+    from . import shards
+    from . import th_npa_scrape as npa
+except ImportError:
+    import shards
+    import th_npa_scrape as npa
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+LISTINGS = os.path.join(ROOT, "docs", "listings.json")
+HEALTH = "/tmp/th_auction_health.json"
+USD_PER_THB = npa.USD_PER_THB
+KS = "https://www.krungsriproperty.com"
+KS_LIST = KS + "/search-result?keyWord=&province={}&page={}"
+KS_DETAIL = KS + "/detail?code={}"
+KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + r"[A-Z0-9]+")
+PAGE_SIZE = 10
+SOURCES = ("krungsri",)
+SRC_TAG = "src:krungsri-npa"
+BANK = "Krungsri"
+HOST = "krungsriproperty.com"
+
+# Krungsri Property province codes (its own numbering, from the search page's province list)
+KS_PROVINCE = {
+    "Phuket": "42", "Surat Thani": "66", "Krabi": "2", "Trat": "16", "Phang Nga": "35",
+    "Prachuap Khiri Khan": "30", "Chonburi": "9",
+    "Rayong": "49", "Chanthaburi": "7", "Ranong": "48", "Satun": "58", "Trang": "15",
+    "Chumphon": "12", "Songkhla": "57", "Phetchaburi": "39", "Nakhon Si Thammarat": "22",
+}
+PRIORITY = ("Phuket", "Surat Thani", "Krabi", "Trat", "Phang Nga", "Prachuap Khiri Khan", "Chonburi")
+COASTAL = tuple(KS_PROVINCE)
+
+# card type -> (tp, kind); shophouses, offices, factories, warehouses and sheds are not wanted
+TYPE_TP = [
+    ("ที่ดินเปล่า", ("land", "land")), ("ที่ดิน", ("land", "land")),
+    ("ห้องชุด", ("apartment", "condo")), ("คอนโด", ("apartment", "condo")),
+    ("บ้านเดี่ยว", ("house", "house")), ("บ้านแฝด", ("house", "house")), ("พูลวิลล่า", ("house", "house")),
+    ("ทาวน์เฮาส์", ("house", "townhouse")), ("ทาวน์โฮม", ("house", "townhouse")),
+]
+
+# sea / beach / island / hill / view words (Thai and English) in public listing text
+VIEW_WORDS = [
+    ("sea", r"วิวทะเล|ติดทะเล|ริมทะเล|ทะเล|sea\s*view|seaview|ocean|seafront|sea\b"),
+    ("beach", r"ชายหาด|หาด|beach"),
+    ("island", r"เกาะ|island|koh\b|ko\s"),
+    ("pier", r"ท่าเรือ|pier|marina"),
+    ("bay", r"อ่าว|\bbay\b"),
+    ("hill", r"เนินเขา|บนเขา|ภูเขา|ดอย|\bhill|mountain"),
+    ("view", r"วิว|\bview"),
+]
+VIEW_RX = [(k, re.compile(rx, re.I)) for k, rx in VIEW_WORDS]
+
+
+# ---------------------------------------------------------------- parsing
+
+def _span(block, code, field):
+    m = re.search(r'_card_' + re.escape(code) + '_' + field + r'"[^>]*>([^<]*)<', block)
+    return npa.clean_text(m.group(1)) if m else ""
+
+ADMIN_PREFIX = re.compile(r"^(?:กิ่งอำเภอ|อำเภอ|อ\.|เขต|ตำบล|ต\.|แขวง)\s*")
+
+def admin_name(s):
+    """'อำเภอเกาะสมุย' / 'ตำบลบ่อผุด' -> 'เกาะสมุย' / 'บ่อผุด' (cards and details mix both forms)."""
+    prev = None
+    s = (s or "").strip()
+    while prev != s:
+        prev, s = s, ADMIN_PREFIX.sub("", s).strip()
+    return s[:40]
+
+def type_of(kind):
+    k = (kind or "").strip()
+    for key, v in TYPE_TP:
+        if key in k:
+            return v
+    return (None, None)
+
+def view_keywords(*texts):
+    s = " ".join(t for t in texts if t)
+    return [k for k, rx in VIEW_RX if rx.search(s)]
+
+def parse_list(text):
+    """Krungsri search page -> {"total": int|None, "blocked": bool, "rows": [...]}."""
+    if npa.is_blocked(text):
+        return {"total": None, "blocked": True, "rows": []}
+    m = re.search(r'_totalResult"[^>]*>([^<]*)<', text)
+    total = None
+    if m:
+        digits = re.sub(r"[^\d]", "", htmlmod.unescape(m.group(1)))
+        total = int(digits) if digits else None
+    if not total:          # 0 results: the cards shown are the "recommended" block
+        return {"total": total, "blocked": False, "rows": []}
+    rec = text.find('id="divRecommendProperties"')
+    if rec >= 0:
+        text = text[:rec]
+    rows, seen = [], set()
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r"<a id=\S+?_card_([A-Z0-9]+) onclick=\"_open\('\1'\);\"", text)]
+    for n, (at, code) in enumerate(starts):
+        if code in seen:
+            continue
+        seen.add(code)
+        end = starts[n + 1][0] if n + 1 < len(starts) else len(text)
+        block = text[at:end]
+        kind = _span(block, code, "type")
+        tp, sub = type_of(kind)
+        normal = npa.parse_price(_span(block, code, "originalPrice"))
+        special = npa.parse_price(_span(block, code, "promoPrice"))
+        sale = npa.parse_price(_span(block, code, "salePrice"))
+        price = special or sale or normal
+        size = re.search(r'result-card-propertysize.*?<span[^>]*>([^<]*)<', block, re.S)
+        loc = _span(block, code, "location")
+        parts = [p.strip() for p in loc.split(",") if p.strip()]
+        img = re.search(r'_card_' + re.escape(code) + r'_coverImage"', block)
+        src = re.search(r'<img class="result-card-image" src="([^"]+)"', block)
+        row = {
+            "id": code, "code": code, "url": KS_DETAIL.format(code), "kind": kind, "tp": tp, "sub": sub,
+            "name": _span(block, code, "name"), "location": loc,
+            "district": admin_name(parts[0]) if len(parts) >= 2 else "",
+            "rg": npa.province_en(parts[-1] if parts else loc),
+            "m2": npa.thai_area_m2(size.group(1)) if size else 0.0,
+            "price_thb": price,
+            "img": (KS + src.group(1)) if (img and src and src.group(1).startswith("/images/")) else "",
+        }
+        if special and normal and normal > special:
+            row["normal_thb"], row["special_thb"] = normal, special
+        rows.append(row)
+    return {"total": total, "blocked": False, "rows": rows}
+
+def _label_value(text, label):
+    m = re.search(r">\s*" + label + r"\s*</div>\s*<div[^>]*>(.*?)</div>", text, re.S)
+    return npa.clean_text(m.group(1)) if m else ""
+
+def parse_detail(text):
+    """Detail page -> coordinates, land size, tambon / amphoe, nearby landmarks, an explicit
+    appraisal if one is ever published. Deed number, address line and staff contact are skipped."""
+    if npa.is_blocked(text):
+        return None
+    text = htmlmod.unescape(text)      # the site entity-encodes its Thai text
+    d = {}
+    m = re.search(r"google\.com/maps\?q=\$\{\s*(-?[\d.]+)\s*\},\s*\$\{\s*(-?[\d.]+)\s*\}", text) or \
+        re.search(r"google\.com/maps\?q=(-?[\d.]+),\s*(-?[\d.]+)", text)
+    if m:
+        lat, lon = npa._coord(m.group(1)), npa._coord(m.group(2))
+        if npa.in_thailand(lat, lon):
+            d["lat"], d["lon"] = round(lat, 6), round(lon, 6)
+    size = _label_value(text, "ขนาดที่ดิน") or _label_value(text, "ขนาดพื้นที่ห้องชุด") or _label_value(text, "พื้นที่ใช้สอย")
+    if size:
+        d["m2"] = npa.thai_area_m2(size)
+    loc = re.search(r'_location">(.*?)</span>', text, re.S)
+    if loc:
+        s = npa.clean_text(loc.group(1))
+        t = re.search(r"(?:ตำบล|ต\.|แขวง)\s*([^\s,]+)", s)
+        a = re.search(r"(?:อำเภอ|อ\.|เขต)\s*([^\s,]+)", s)
+        if t and admin_name(t.group(1)):
+            d["tambon"] = admin_name(t.group(1))
+        if a and admin_name(a.group(1)):
+            d["district"] = admin_name(a.group(1))
+        rg = npa.province_en(s)
+        if rg:
+            d["rg"] = rg
+    near = []
+    for nm, km in re.findall(r'<div class="left ks-overflow">\s*(?:<img[^>]*>)?\s*([^<]+?)\s*</div>\s*'
+                             r'<div class="right">\s*<span[^>]*>\s*([\d.,]+)\s*กม', text):
+        try:
+            near.append([npa.clean_text(nm)[:60], float(km.replace(",", ""))])
+        except ValueError:
+            pass
+    if near:
+        d["nearby"] = near[:8]
+    # an explicit appraisal / reserve label only (Krungsri publishes none today)
+    for label in ("ราคาประเมิน", "ราคาประเมินของธนาคาร", "ราคาประเมินกรมธนารักษ์"):
+        v = npa.parse_price(_label_value(text, label))
+        if v:
+            d["appraised_thb"] = v
+            break
+    return d
+
+
+# ---------------------------------------------------------------- rows
+
+def build_row(rec, today=None):
+    """A parsed record -> a docs/listings.json row, or None when it isn't a wanted / sane listing."""
+    today = today or date.today().isoformat()
+    tp, price, m2 = rec.get("tp"), int(rec.get("price_thb") or 0), float(rec.get("m2") or 0)
+    if tp not in ("land", "apartment", "house") or price <= 0 or m2 <= 0:
+        return None
+    if tp == "land" and m2 < 200:
+        return None
+    if tp == "apartment" and m2 < 18:
+        return None
+    usd = round(price * USD_PER_THB)
+    ac = round(m2 / 4046.86, 3) if tp != "apartment" else 0
+    rb = [SRC_TAG, "acc+16"]
+    score = 16
+    if tp == "land":
+        b = npa.size_bonus(ac); score += b; rb.append(f"size{'+' if b >= 0 else ''}{b}")
+    score += 30; rb.append("forced-sale+30")
+    ff = -25 if tp in ("land", "house") else -5
+    score += ff; rb.append(f"foreign_th_{'condo' if tp == 'apartment' else 'land'}{ff}")
+    kw = view_keywords(rec.get("name"), rec.get("district"), rec.get("tambon"),
+                       " ".join(n for n, km in rec.get("nearby") or [] if km <= 2))
+    if kw:
+        rb.append("kw:" + ",".join(kw))
+    rai = m2 / 1600.0
+    img = rec.get("img") or ""
+    name = rec.get("name") or " ".join(x for x in (rec.get("kind"), rec.get("code")) if x)
+    if rec.get("kind") and rec["kind"] not in name:
+        name = f"{rec['kind']} {name}"
+    row = {
+        "tp": tp, "cf": "Thailand", "r": round(score, 1),
+        "rg": rec.get("rg") or "", "a": (rec.get("district") or "")[:40],
+        "ac": ac, "m2": int(round(m2)) if m2 >= 100 else round(m2, 1),
+        "usd": usd, "upm": round(usd / m2, 2 if usd / m2 < 10 else 1),
+        "v": "", "el": "", "t": "Bank-repossessed (verify deed type)",
+        "lat": rec.get("lat"), "lon": rec.get("lon"),
+        "cur": "THB", "lp": str(price), "rb": "+".join(rb),
+        "img": img, "imgs": [img] if img else [], "u": rec["url"],
+        "apt": "", "apt_km": None, "coast_km": None,
+        "name": name[:200],
+        "npa": True, "distress_type": "bank_npa", "npa_bank": BANK,
+        "npa_code": rec.get("code"),
+        "foreign_friction": ff,
+        "foreign_note": f"{BANK} NPA (repossessed) Thai property" + (
+            " (49% foreign quota for condos)" if tp == "apartment" else " (foreigners need a company structure for land)"),
+        "source_platform": HOST,
+        "rai": round(rai, 2), "baht": price, "baht_rai": int(round(price / rai)), "baht_wah": int(round(price / (m2 / 4))),
+        "first_seen": today,
+        "distress": 30, "distress_breakdown": [[f"bank NPA feed ({BANK})", 30]],
+    }
+    if tp == "house":
+        row["plot_m2"] = row["m2"]
+    if rec.get("tambon"):
+        row["tambon"] = rec["tambon"]
+    normal, special = rec.get("normal_thb"), rec.get("special_thb")
+    if normal and special and normal > special:
+        # the bank's own normal vs special asking price: a published cut, not an appraisal discount
+        row["normal_thb"], row["special_thb"] = normal, special
+        row["promo_cut_pct"] = round((1 - special / normal) * 100, 1)
+    appraised = rec.get("appraised_thb")
+    if appraised:
+        row["appraised_thb"] = appraised
+        if appraised > price:
+            row["discount_pct"] = round((1 - price / appraised) * 100, 1)
+    if kw:
+        row["view_kw"] = kw
+    if rec.get("nearby"):
+        row["nearby"] = rec["nearby"]
+    return row
+
+
+# ---------------------------------------------------------------- merge
+
+def source_of(row):
+    return "krungsri" if KS_URL.fullmatch(row.get("u") or "") else None
+
+def merge(listings, scraped, health, today=None):
+    """Merge {"krungsri": [rows]} into the listings list in place, province by province.
+
+    health["krungsri"]["provinces"][name] = {"status": ok|partial|blocked|failed, ...}
+      ok       -> upsert, and drop held rows of that province (and the scraped kinds) it no longer lists
+      partial  -> upsert only
+      other, or < 50% of the rows held for the province -> untouched
+    Returns the set of sources that failed (any province not merged)."""
+    today = today or date.today().isoformat()
+    failed = set()
+    for src, rows in scraped.items():
+        h = health.setdefault(src, {})
+        provs = h.setdefault("provinces", {})
+        held_idx = [i for i, r in enumerate(listings) if source_of(r) == src]
+        h["held"] = len(held_idx)
+        by_url = {listings[i].get("u"): i for i in held_idx}
+        added = updated = 0
+        gone = set()
+        for prov, ph in provs.items():
+            status = ph.get("status", "failed")
+            mine = [r for r in rows if r.get("rg") == prov]
+            placed = [r for r in mine if r.get("lat") is not None and r.get("lon") is not None]
+            held_here = [i for i in held_idx if listings[i].get("rg") == prov]
+            ph["held"] = len(held_here)
+            if status not in ("ok", "partial"):
+                failed.add(src); continue
+            if held_here and len(placed) < 0.5 * len(held_here) and (status == "ok" or ph.get("inventory_complete")):
+                ph["status"] = "too few"
+                ph["error"] = f"kept {len(placed)} rows vs {len(held_here)} held (< 50%): not merged"
+                failed.add(src); continue
+            if len(placed) != len(mine):
+                ph["status"] = status = "partial"
+            seen = set(ph.get("preserve", []))
+            for row in placed:
+                seen.add(row["u"])
+                i = by_url.get(row["u"])
+                if i is None:
+                    listings.append(row); by_url[row["u"]] = len(listings) - 1; added += 1
+                else:
+                    previous = listings[i].copy()
+                    npa.update_row(listings[i], row, today)
+                    for k in ("normal_thb", "special_thb", "promo_cut_pct"):
+                        if k not in row:
+                            listings[i].pop(k, None)
+                    updated += listings[i] != previous
+            if status == "ok":
+                tps = set(ph.get("verified_types", []))
+                gone |= {i for i in held_here if listings[i].get("u") not in seen and listings[i].get("tp") in tps}
+        if gone:
+            listings[:] = [r for j, r in enumerate(listings) if j not in gone]
+        h.update(added=added, updated=updated, removed=len(gone))
+        if h.get("status") == "failed":
+            failed.add(src)
+    return failed
+
+
+# ---------------------------------------------------------------- scrape
+
+def wanted(rec, townhouses):
+    if rec.get("tp") not in ("land", "apartment", "house"):
+        return False
+    return townhouses or rec.get("sub") != "townhouse"
+
+def keepable(rec, townhouses):
+    if not wanted(rec, townhouses) or not rec.get("price_thb"):
+        return False
+    m2 = rec.get("m2") or 0
+    return not m2 or not ((rec["tp"] == "land" and m2 < 200) or (rec["tp"] == "apartment" and m2 < 18))
+
+def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=print):
+    """Page one province; place new rows from their detail pages. Returns (recs, health)."""
+    h = {"listed": 0, "pages": 0, "observed": 0}
+    recs, observed, total, page = [], set(), None, 1
+    complete = False
+    try:
+        while True:
+            res = parse_list(http.fetch(KS_LIST.format(code, page)))
+            h["pages"] += 1
+            if res["blocked"]:
+                raise npa.Blocked(f"wall on {prov} page {page}")
+            if page == 1:
+                total = res["total"]
+                h["listed"] = total or 0
+                if total == 0:
+                    complete = True; break
+            if total is None or res["total"] != total:
+                h["note"] = f"missing or inconsistent total on page {page}"; break
+            before = len(observed)
+            for r in res["rows"]:
+                if r["url"] in observed:
+                    continue
+                observed.add(r["url"])
+                if keepable(r, townhouses):
+                    r["rg"] = prov
+                    recs.append(r)
+            expected = min(PAGE_SIZE, total - (page - 1) * PAGE_SIZE)
+            if len(observed) - before != expected:
+                h["note"] = f"saw {len(observed)} of {total} distinct codes through page {page}"; break
+            if len(observed) >= total:
+                complete = True; break
+            if limit and len(recs) >= limit:
+                h["note"] = "--limit reached"; break
+            page += 1
+    except npa.OutOfTime:
+        h["timed_out"] = True
+        h["note"] = "time budget reached while paging"
+    if limit:
+        recs = recs[:limit]
+        complete = False
+    h["observed"] = len(observed)
+    h["_observed"] = observed
+    fill_details(http, recs, held, h)
+    h["inventory_complete"] = complete and not h.get("timed_out", False)
+    return recs, h
+
+DETAIL_KEYS = ("m2", "district", "tambon", "nearby", "appraised_thb")
+
+def fill_details(http, recs, held, h):
+    """Place each row: a held point first, else its detail page. A wall aborts the province,
+    the deadline ends the detail requests (the province is then partial)."""
+    no_pt = fetched = 0
+    for r in recs:
+        pt = held.get(r["url"])
+        if pt:
+            r["lat"], r["lon"] = pt
+            continue
+        if h.get("timed_out"):
+            no_pt += 1
+            continue
+        try:
+            d = parse_detail(http.fetch(r["url"]))
+            if d is None:
+                raise npa.Blocked("wall on detail page")
+            fetched += 1
+        except npa.Blocked:
+            raise
+        except npa.OutOfTime:
+            h["timed_out"] = True
+            h["note"] = "time budget reached fetching details"
+            no_pt += 1
+            continue
+        except Exception as e:
+            h["detail_errors"] = h.get("detail_errors", 0) + 1
+            h.setdefault("note", f"detail failed: {type(e).__name__}")
+            d = None
+        if d and d.get("lat") is not None:
+            r["lat"], r["lon"] = d["lat"], d["lon"]
+            for k in DETAIL_KEYS:
+                if d.get(k) and (k not in ("m2", "district") or not r.get(k)):
+                    r[k] = d[k]
+        else:
+            no_pt += 1
+    h["details_fetched"] = h.get("details_fetched", 0) + fetched
+    h["no_coord"] = h.get("no_coord", 0) + no_pt
+
+def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, today=None, log=None):
+    """Scrape the provinces inside the time budget. Returns ({"krungsri": rows}, health)."""
+    log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
+    today = today or date.today().isoformat()
+    held_rows = {r["u"]: r for r in listings if source_of(r)}
+    held = {u: (r["lat"], r["lon"]) if r.get("lat") is not None and r.get("lon") is not None else None
+            for u, r in held_rows.items()}
+    http = npa.Http(time.monotonic() + budget_min * 60)
+    t0 = time.monotonic()
+    rows, h = [], {"provinces": {}}
+    kinds = ["land", "apartment", "house"]
+    for prov in provinces:
+        ph = {}
+        try:
+            recs, ph = scrape_province(http, prov, KS_PROVINCE[prov], held, limit=limit,
+                                       townhouses=townhouses, log=log)
+            observed = ph.pop("_observed", set())
+            for r in recs:     # a held row's detail fields (its detail page is not re-read)
+                ex = held_rows.get(r["url"]) or {}
+                for k in ("tambon", "nearby", "appraised_thb"):
+                    if k in ex and k not in r:
+                        r[k] = ex[k]
+            built = [x for x in (build_row(r, today) for r in recs) if x]
+            ph["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in built)
+            complete = ph.get("inventory_complete") and limit is None and ph["kept"] == len(built)
+            ph["status"] = "ok" if complete else "partial"
+            if complete:
+                ph["verified_types"] = kinds
+                ph["preserve"] = sorted(observed - {r["u"] for r in built})
+            rows += built
+        except npa.Blocked as e:
+            ph.update(status="blocked", error=str(e)[:200])
+        except npa.OutOfTime:
+            ph.update(status="failed", error="time budget spent before the first page")
+        except Exception as e:
+            ph.update(status="failed", error=f"{type(e).__name__}: {str(e)[:200]}")
+        h["provinces"][prov] = ph
+        log(f"  krungsri {prov}: {json.dumps({k: v for k, v in ph.items() if k != 'preserve'}, ensure_ascii=False)}")
+        if ph.get("status") == "blocked":
+            break       # a wall on one page means the host is walling us: stop, do not retry
+    h["kept"] = sum(r["lat"] is not None and r["lon"] is not None for r in rows)
+    h["status"] = ("ok" if all(p.get("status") == "ok" for p in h["provinces"].values()) else
+                   "blocked" if any(p.get("status") == "blocked" for p in h["provinces"].values()) else "partial")
+    if not h["kept"] and any(p.get("listed") for p in h["provinces"].values()):
+        h["status"] = "failed"; h.setdefault("error", "0 placed rows")
+    h["seconds"] = round(time.monotonic() - t0)
+    h["requests"] = http.requests
+    h["http"] = {str(k): v for k, v in sorted(http.codes.items())}
+    return {"krungsri": rows}, {"krungsri": h}
+
+
+def resolve_provinces(spec):
+    if spec in ("priority", ""):
+        return list(PRIORITY)
+    if spec == "coastal":
+        return list(COASTAL)
+    out = []
+    for p in spec.split(","):
+        p = p.strip()
+        match = next((k for k in KS_PROVINCE if k.lower() == p.lower()), None)
+        if not match:
+            raise ValueError(f"unknown province {p!r} (known: {', '.join(KS_PROVINCE)})")
+        out.append(match)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--provinces", default="priority", help="priority (default), coastal, or a comma list")
+    ap.add_argument("--townhouses", action="store_true", help="also townhouses")
+    ap.add_argument("--limit", type=int, default=None, help="at most N rows per province (no removals)")
+    ap.add_argument("--budget", type=float, default=20.0, help="minutes for the whole run (default 20)")
+    ap.add_argument("--dry-run", action="store_true", help="no write; print a sample")
+    ap.add_argument("--listings", default=LISTINGS)
+    ap.add_argument("--health", default=HEALTH)
+    a = ap.parse_args(argv)
+    try:
+        provinces = resolve_provinces(a.provinces)
+    except ValueError as e:
+        ap.error(str(e))
+    if a.limit is not None and a.limit <= 0:
+        ap.error("--limit must be positive")
+    store = shards.store_for(a.listings)
+    if store is not None:
+        with store.locked():
+            version = store.fingerprint()
+            listings = store.load()
+    else:
+        with open(a.listings) as f:
+            version = npa.file_version(os.fstat(f.fileno()))
+            listings = json.load(f)
+    today = date.today().isoformat()
+    scraped, health = run(provinces, listings, limit=a.limit, budget_min=a.budget,
+                          townhouses=a.townhouses, today=today)
+    n_before = len(listings)
+    failed = merge(listings, scraped, health, today)
+    h = health["krungsri"]
+    for prov, ph in h["provinces"].items():
+        print(f"{prov:>20}: {ph.get('status'):<8} listed {ph.get('listed', 0):>4} kept {ph.get('kept', 0):>4} "
+              f"held {ph.get('held', 0):>4}  {ph.get('error') or ph.get('note') or ''}", file=sys.stderr)
+    print(f"krungsri: {h.get('status')} +{h.get('added', 0)} ~{h.get('updated', 0)} -{h.get('removed', 0)} "
+          f"http {h.get('http')} {h.get('requests')} requests", file=sys.stderr)
+    report = {"date": today, "dry_run": a.dry_run, "sources": health}
+    if a.dry_run:
+        rows = scraped["krungsri"]
+        print(json.dumps(rows[:3], ensure_ascii=False, indent=1)[:6000])
+        print(f"dry run: {n_before} -> {len(listings)} rows (not written)", file=sys.stderr)
+    elif any(h.get(k) for k in ("added", "updated", "removed")):
+        listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
+        try:
+            npa.write_atomic(a.listings, listings, expected_version=version)
+            print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
+        except npa.ListingsChanged as e:
+            report["error"] = str(e)
+            print(e, file=sys.stderr)
+    with open(a.health, "w") as f:
+        json.dump(report, f, indent=1, ensure_ascii=False)
+    return 1 if failed or "error" in report else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
