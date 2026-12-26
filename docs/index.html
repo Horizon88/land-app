@@ -461,6 +461,8 @@
     <label class="msort" title="Sort the list (works inside a hunt too)">↕
       <select id="mSort" aria-label="Sort by">
         <option value="rank_score|0">⭐ Rank</option>
+        <option value="value|0">Local value</option>
+        <option value="discount_pct|0">Discount vs comps</option>
         <option value="r|0">Source rating</option>
         <option value="view_score|0">🌅 Best view</option>
         <option value="usd|1">$ Cheapest</option>
@@ -524,7 +526,7 @@
   <div class="control"><label><input type="checkbox" id="watchedOnly"> 👁 Watched only</label></div>
   <div class="control"><label><input type="checkbox" id="hideForest"> 🚫 Hide forest-encroaching (Thai)</label></div>
   <button class="btn" id="openWeights" title="Adjust rating weights">⚖ Weights</button>
-  <div class="control"><label>Sort</label><select id="sort"><option value="rank_score">⭐ rank</option><option value="r">source rating</option><option value="view_score">🌅 view</option><option value="upa">$/acre</option><option value="upm">$/m²</option><option value="ac">acres</option><option value="usd">price USD</option><option value="days_on_market">days listed</option><option value="total_drop_pct">price drop %</option><option value="distress">🔥 distress</option><option value="leverage">🎯 leverage</option></select></div>
+  <div class="control"><label>Sort</label><select id="sort"><option value="rank_score">⭐ rank</option><option value="value">Local value</option><option value="discount_pct">Discount vs comps</option><option value="r">source rating</option><option value="view_score">🌅 view</option><option value="upa">$/acre</option><option value="upm">$/m²</option><option value="ac">acres</option><option value="usd">price USD</option><option value="days_on_market">days listed</option><option value="total_drop_pct">price drop %</option><option value="distress">🔥 distress</option><option value="leverage">🎯 leverage</option></select></div>
   <div class="control" title="Top List = countries with low tax for a foreign buyer who becomes resident (docs/tax_tiers.json)"><label>Tax</label><select id="taxTier" disabled><option value="top">⭐ Top List (tax-advantaged)</option><option value="secondary">Secondary (higher-tax)</option><option value="all">All listings</option></select></div>
 </div>
 <div id="winnersStrip" style="display:none"></div>
@@ -1919,7 +1921,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function topFeed(rows){
     // Preserve country interleaving within each group.
-    return gemFeed(rows.filter(isPick)).sort((a,b)=>confirmedOpenView(b)-confirmedOpenView(a));
+    return gemFeed(rows.filter(isPick)).sort((a,b)=>confirmedOpenView(b)-confirmedOpenView(a)
+      || Number(!!b.comp?.priority)-Number(!!a.comp?.priority));
   }
   prepareRanks();
   function rankOf(r){ return r.rank_score ?? r._gem ?? r.r; }
@@ -2022,6 +2025,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const RECON='https://raw.githack.com/Horizon88/snowrecon-public/main/index.html';
   const SOUTHCOAST=/\/MA\/(?:north-|south-)?(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|(?:east-)?wareham|onset|fall-river|swansea|somerset|(?:east-)?freetown)\/|-(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|wareham|fall-river|swansea|somerset|freetown)-ma-/i;
   const HUNTS = {
+    view_deals: { label:'🌅 Views at or below comps', desc:'View listings at or below the median asking price per m² of at least five other similar local listings. Value combines discount and seller motivation.',
+      match:r=>r.comp?.priority===true && REVIEWS[r.u]?.thumb!=='down' },
     cyprus: { label:'🇨🇾 Cyprus by the sea', desc:'TOP PRIORITY. Cyprus houses and villas within 1 km of the sea or with a measured sea view (view score 40+): Paphos, Limassol, Larnaca, Famagusta / Protaras. EU buyers buy freely; non-EU buyers need a routine District Officer permit for one home. Best view first.',
       match:r=>r.cf==='Cyprus' && r.tp!=='apartment' && (le(r.coast_km,1) || (r.view_score||0)>=40) },
     georgia_ski: { label:'🏔 Georgia ski chalets', desc:'Georgia (the country): houses, cottages, villas and plots within 15 km of a ski lift (Svaneti 20 km): Gudauri (Kudebi, Sadzele, Kobi), Bakuriani (Didveli, Kokhta), Mestia (Hatsvali, Tetnuldi), Goderdzi. Foreigners can buy houses and non-agricultural land; agricultural land is not allowed (agricultural plots are left out, houses on agricultural land carry a warning). A residence permit comes with property worth USD 150k+. Cheapest first.',
@@ -2102,7 +2107,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     search.value=state.query='';
     if(state.region){ const t=document.querySelector(`#stats .chip[data-rt="${state.region}"]`); if(t) t.click(); }
     if(!state.hunt) _preHunt={countries:[...state.countries], filters:snapshotFilters(), sortKey:state.sortKey, sortAsc:state.sortAsc};
-    resetFilters(); state.hunt=key; state.sortKey=(key==='view_land'||key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':(key==='georgia_ski'||key==='italy')?'usd':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'rank_score'); state.sortAsc=(key==='bkk_rooftop'||key==='georgia_ski'||key==='italy');
+    resetFilters(); state.hunt=key; state.sortKey=(key==='view_deals'?'value':key==='view_land'||key==='best_view'||key==='southcoast'||key==='okinawa'?'view_score':key==='your_picks'?'added':key==='central_america'?'ca_rank':key==='motivated'?'distress':key==='catski_ak'?'cat_score':key==='cyprus'?'view_score':(key==='georgia_ski'||key==='italy')?'usd':key==='southcoast_baller'?'total_drop_pct':key==='mt_vertical'?'mt_score':key==='bkk_rooftop'?'upm':(key==='snowrecon'||key==='snowrecon_us')?'r':(key==='th_pressure'||key==='samui_pressure')?'pressure':'rank_score'); state.sortAsc=(key==='bkk_rooftop'||key==='georgia_ski'||key==='italy');
     state.countries.clear(); ALL_COUNTRIES.forEach(c=>state.countries.add(c));
     document.querySelectorAll('#stats .chip[data-cf]').forEach(ch=>ch.classList.add('on'));
     huntRow.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.hunt===key));
@@ -2326,7 +2331,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   document.getElementById('verifiedOnly').onchange=e=>{state.verifiedOnly=e.target.checked;render();};
   // The compact preview carries only these sort fields. Any other key would
   // compare missing values, so load the full rows before sorting by it.
-  const PREVIEW_SORT_KEYS=new Set(['rank_score','view_score','upa','upm','ac','usd','days_on_market','total_drop_pct','first_seen']);
+  const PREVIEW_SORT_KEYS=new Set(['rank_score','value','discount_pct','view_score','upa','upm','ac','usd','days_on_market','total_drop_pct','first_seen']);
   async function setSort(k, asc){
     if(slim && !PREVIEW_SORT_KEYS.has(k) && !await ensureFull()){ syncSortControls(); return; }
     state.sortKey=k; state.sortAsc=asc; render();
@@ -2427,7 +2432,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function srcRating(r){ return r._r_base ?? r.r; }
   function sortRows(rows){
     const k=state.sortKey, dir=state.sortAsc?1:-1;
-    const getV = (r) => k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
+    const getV = (r) => (k==='value'||k==='discount_pct') ? r.comp?.[k] : k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
     return rows.slice().sort((a,b)=>{
       if(state.hunt==='view_land' && k==='view_score' && !state.sortAsc){
         const priority=confirmedOpenView(b)-confirmedOpenView(a);
@@ -2960,11 +2965,29 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function belowMcCallFloor(v){
     return v?.deck==='orid' && v.area==='McCall' && Number.isFinite(v.low) && v.low<1700;
   }
+  function compLabel(c){
+    const d=c.discount_pct;
+    return d===0?'At local median':Math.abs(d)+'% '+(d>0?'below':'above')+' local median';
+  }
+  function compBasis(c){
+    return (c.scope==='area'?'area':'region')+' · '+(c.view?'similar views':'mixed views');
+  }
+  function compNote(r, detail=false){
+    const c=r.comp;
+    if(!Number.isFinite(c?.discount_pct)) return '';
+    const units=fmtUsd(c.usd_m2)+(c.usd_rai!=null && r.tp && r.tp!=='land'?'/m² of plot':'/m²')+(c.usd_rai!=null?' · '+fmtUsd(c.usd_rai)+'/rai':'');
+    const history=[r.days_on_market!=null?Number(r.days_on_market)+' days listed':'',r.drop_30d_pct?'↓ '+Number(r.drop_30d_pct)+'% in 30 days':''].filter(Boolean);
+    const evidence=Number(c.n)+' asking prices · '+compBasis(c)+' · '+units;
+    return `<div class="${detail?'detail-flag':'gem-why'}" title="${evidence}" style="color:${c.discount_pct>=0?'#7ce38b':'#ffb86c'}">
+      ${r.view_verified===true?'✓ Verified view · ':''}<b>${compLabel(c)}</b> · est. ${fmtUsd(c.fair_usd)} · value ${Number(c.value)}/100${history.length?' · '+history.join(' · '):''}
+      ${detail?`<br>${evidence}<br>Value combines price (60 points) and the strongest seller signal (40). Estimates use asking prices. Verify against closed sales.`:''}</div>`;
+  }
   function rowNotes(r){
     let h='';
     if(r.tp==='villa' && r.company_owned){
       h+='<div class="gem-why">'+escHtml(r.view_notes)+'</div>';
     }
+    h+=compNote(r);
     const pws=pwSummary(r.u);
     if(pws) h+=`<div class="gem-why" style="color:#9fd4ff">📈 price watch: ${pws.first.price!==pws.last.price?`${fmtM(pws.first.price,pws.cur)} → `:''}<b>${fmtM(pws.last.price,pws.cur)}</b>${pws.pct?` (${pws.pct>0?'+':''}${pws.pct.toFixed(1)}%)`:''}${pws.cuts?` · ${pws.cuts} cut${pws.cuts>1?'s':''}`:''}${pws.off?' · <b>off market</b>':''}</div>`;
     if(r.pressure>=15) h+=`<div class="gem-why" style="color:#ff9f6b">🔥 seller pressure ${r.pressure}/100: ${(r.pressure_why||[]).join(' · ')}</div>`;
@@ -3087,13 +3110,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // Fair = local comp median $/m² × parcel size, adjusted for title quality.
   // Opening = fair minus a negotiation discount that widens with the seller's
   // weakness (leverage / distress / time on market).
-  // Returns undefined until loadComps has fetched the subject's whole country.
+  // Older feeds and saved rows without an estimate still need the country pool.
   function fairValue(r){
     if(!r || r.tp==='abandoned_ski' || r.tp==='penthouse' || r.tp==='villa' || r.tp==='house' || r.price_is_official || !r.m2 || !r.usd) return null;
+    if(r.rank_tier==='weak' || r.area_est || r.deal?.length || r.restricted_foreign) return null;
+    if(r.comp) return bidGuidance(r, r.comp.usd_m2, r.comp.n, compBasis(r.comp));
     const rows = compsFor(r.cf);
     if(!rows) return undefined;
     // Saved rows are copies, so the subject is excluded by URL, not identity.
-    const pool = rows.filter(x => x.u!==r.u && x.upm && x.m2 && !x.area_est && !x.nominee && x.tp!=='abandoned_ski');
+    const pool = rows.filter(x => x.u!==r.u && x.upm && x.m2 && !x.area_est && !x.nominee
+      && !x.price_is_official && !x.deal?.length && !x.restricted_foreign && (x.tp||'land')===(r.tp||'land'));
     // size-similar only — big parcels trade at far lower $/m² than small lots,
     // so comparing like-for-like size is essential (0.25×–4× the subject).
     const sizeOK = x => x.m2 >= r.m2/4 && x.m2 <= r.m2*4;
@@ -3115,13 +3141,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       [pool.filter(x=>x.rg===r.rg&&sizeOK(x)), 'same-size in '+r.rg],
       [pool.filter(x=>sizeOK(x)), 'same-size, '+r.cf+'-wide'],
     ];
+    // Preserve three-peer guidance for saved packages and older feeds.
+    // This fallback never sets a listing's comp badge or ranking.
     for(const [c,bs] of tries){ if(c.length>=3){ comps=c; basis=bs; break; } }
     if(comps.length < 3) return null;
     const ups = comps.map(x=>x.upm).sort((a,b)=>a-b);
-    const medUpm = ups[Math.floor(ups.length/2)];
+    const medUpm = (ups[Math.floor((ups.length-1)/2)] + ups[Math.floor(ups.length/2)]) / 2;
+    return bidGuidance(r,medUpm,comps.length,basis);
+  }
+  function bidGuidance(r,medUpm,n,basis){
     const tq = r.nominee ? r.nominee.title_q : 'chanote';
     const titleMult = (tq==='ns3g'||tq==='ns3') ? 0.85 : ((tq==='lease'||tq==='other') ? 0.7 : 1);
-    const fair = medUpm * r.m2 * titleMult;
+    const fair = (r.comp?.fair_usd ?? medUpm * r.m2) * titleMult;
     let disc = 0.10;
     const lev = r.leverage||0, dist = r.distress||0, dom = r.days_on_market || (r.nominee&&r.nominee.dom) || 0;
     disc += Math.min(0.15, lev/100*0.15);
@@ -3131,7 +3162,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // never open at or above the ask — cap below the listing, deeper when the seller is weak
     const openFloor = Math.min(0.17, 0.05 + lev/100*0.10 + dist/100*0.04);
     const opening = Math.max(0, Math.min(fair*(1-disc), r.usd*(1-openFloor)));
-    return { fair, opening, belowAsk: 1-opening/r.usd, medUpm, n:comps.length, basis, disc, overFair: r.usd/fair-1, titleMult, tq, dom };
+    return { fair, opening, belowAsk: 1-opening/r.usd, medUpm, n, basis, disc, overFair: r.usd/fair-1, titleMult, tq, dom };
   }
 
   // ---- offer-message drafter (you send it yourself; comps-backed) ----
@@ -3150,7 +3181,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const perRaiThb = fv ? Math.round(fv.medUpm*1600*36) : null;
     const yrs = (r.days_on_market || (r.nominee&&r.nominee.dom) || 0)/365;
     const bits = [];
-    if(fv) bits.push(`comparable same-size land nearby trades around ${_usd(fv.medUpm)}/m²${perRaiThb?` (≈฿${perRaiThb.toLocaleString()}/rai)`:''}`);
+    if(fv) bits.push(`similar land is listed around ${_usd(fv.medUpm)}/m²${perRaiThb?` (≈฿${perRaiThb.toLocaleString()}/rai)`:''}`);
     if(yrs>=1) bits.push(`this parcel has been listed ~${yrs.toFixed(1)} years`);
     if(r.nominee) bits.push(`it is held in a Thai company, which a compliant buyer has to unwind at the Land Office`);
     const reason = bits.length ? ('Reflecting that '+bits.join(', and ')+',') : 'Based on current market comparables,';
@@ -3237,6 +3268,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${r.perks&&r.perks.length?`<div class="detail-flag" style="background:#0f2a1a;color:#7ce8a8;border-color:#1e6a40">✓ ${r.perks.join(' · ')}</div>`:''}
       ${(r.rb||'').startsWith('src:snowrecon')&&r.desc?`<div class="detail-flag" style="background:#10202a;color:#9fd4ff;border-color:#2a5a70">🎿 ${(r.desc||'').replace(/</g,'&lt;')}</div>`:''}
       ${(r.zoning||r.land_cat||r.road||r.tenure||r.lake_km!=null||r.view_score!=null)?`<div class="sub" style="margin:-4px 0 10px">${[r.zoning&&('zoning: '+r.zoning), r.land_cat&&r.land_cat!=='-'&&('land category: '+r.land_cat), r.tenure&&('tenure: '+r.tenure), r.road&&('road: '+r.road), r.lake_km!=null&&(`🏞 ${r.lake_km} km to ${r.lake}`), r.cf==='Japan'&&r.coast_km!=null&&(`🌊 ${r.coast_km} km to the sea`), r.view_score!=null&&(`🌅 view ${r.view_score}/100: water visible across ${r.view_deg}°${r.view_near_km!=null?`, nearest ${r.view_near_km} km`:''}${r.prom_m!=null?`, ${r.prom_m>0?'+':''}${r.prom_m} m vs surroundings`:''}`)].filter(Boolean).join(' · ')}${r.detail_checked?' · <span style="color:#7ce38b">detail page checked ✓</span>':''}</div>`:''}
+      ${compNote(r,true)}
       ${r.rank_score!=null?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">⭐ <b>${r.rank_tier==='top'?'Top Pick':'Rank'} · ${r.rank_score}/100</b> <span style="opacity:.75">(${r.rank_tier}, vs similar listings in ${r.cf})</span>${rankPills(r)}</div>`:''}
       ${r.rank_score==null&&r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
       ${r.tp==='apartment'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏢 <b>${r.layout||(r.beds?r.beds+' rooms':'apartment')}</b> · ${r.living_m2||r.m2} m²${r.floor?` · floor ${r.floor}`:''}${r.year_built?` · built ${r.year_built}`:''}${r.upm?` · <b>$${Math.round(r.upm).toLocaleString()}/m²</b>`:''}${r.station?` · 🚉 ${r.station}${r.walk_min!=null?` ${r.walk_min} min walk`:''}`:''}${r.district?` · ${r.district}`:''}</div>`:''}
@@ -5915,7 +5947,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function currentViewRows(){
     let all=filt(DATA);
     if(state.topPicks) all=topFeed(all);
-    else all=sortRows(all);
+    if(!state.topPicks || state.sortKey!=='rank_score' || state.sortAsc) all=sortRows(all);
     return all;
   }
   function openTriage(){

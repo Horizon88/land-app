@@ -329,17 +329,26 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
 
   // ---------- filters ----------
   const counts={}; deck.forEach(c=>counts[c.cf]=(counts[c.cf]||0)+1);
-  const countries=['All',...Object.keys(counts).sort((a,b)=>counts[b]-counts[a])];
+  const deals='Views at or below comps';
+  counts[deals]=deck.filter(c=>c.comp?.priority).length;
+  const countries=['All',...(counts[deals]?[deals]:[]),...Object.keys(counts).filter(k=>k!==deals).sort((a,b)=>counts[b]-counts[a])];
   $('filters').innerHTML=countries.map(c=>`<button data-c="${c}" aria-pressed="${c===country}">${c}${c==='All'?'':' · '+counts[c]}</button>`).join('');
   $('filters').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; country=b.dataset.c;
     [...$('filters').children].forEach(x=>x.setAttribute('aria-pressed', x.dataset.c===country)); render(); };
 
   // ---------- views ----------
   const keptBy=code=>Object.keys(others).filter(u=>u!==me && others[u][code]==='keep');
-  const queue=()=>{ const q=deck.filter(c=>!mine[c.code] && (country==='All'||c.cf===country||c.code===FOCUS));
+  const queue=()=>{ const q=deck.filter(c=>!mine[c.code] && (country==='All'||c.cf===country||(country===deals && c.comp?.priority)||c.code===FOCUS));
     const rank=c=>c.code===FOCUS?-1:c.pick?0:1; return q.map((c,i)=>[rank(c),i,c]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); };
   function cardHtml(c, behind){
     const facts=[];
+    if(c.view_verified) facts.push('✓ Verified view');
+    const d=c.comp?.discount_pct;
+    if(Number.isFinite(d)){
+      facts.push(d===0?'At local median':Math.abs(d)+'% '+(d>0?'below':'above')+' local median');
+      facts.push('Value '+Number(c.comp.value)+'/100');
+    }
+    if(c.drop_30d_pct) facts.push('↓ '+Number(c.drop_30d_pct)+'% in 30 days');
     if(c.coast_km!=null && c.coast_km<=3) facts.push('🌊 '+km(c.coast_km)+' to sea');
     if(c.ski_km!=null && c.ski_km<=5) facts.push('⛷ '+km(c.ski_km)+' to lift');
     if(c.view!=null && c.view>=50) facts.push('🌅 view '+c.view);
@@ -363,7 +372,10 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
         <div class="price">${c.lead?esc(c.stage||'Lead')+(c.ask?' · '+esc(c.ask):''):c.usd?fmt(c.usd):'Auction / price on request'}</div>
         <div class="place">${esc(c.a||c.rg)}${c.a&&c.rg&&c.a!==c.rg?', '+esc(c.rg):''} · ${esc(c.cf)}</div>
         <div class="facts">${facts.map(f=>`<span>${f}</span>`).join('')}</div>
-        <div class="more">${esc(c.name)}<br>
+        <div class="more">
+          ${c.comp?`Est. ${fmt(c.comp.fair_usd)} · ${Number(c.comp.n)} ${c.comp.scope==='area'?'area':'regional'} asks · ${c.comp.view?'similar views':'mixed views'}<br>`:''}
+          ${c.days_on_market!=null?Number(c.days_on_market)+' days listed<br>':''}
+          ${esc(c.name)}<br>
           ${c.price_thb?'฿'+Number(c.price_thb).toLocaleString()+' · $'+Number(c.usd).toLocaleString()+'<br>':''}
           ${c.view_notes?esc(c.view_notes)+'<br>':''}
           ${(c.distress_signals||[]).map(s=>esc(s)+'<br>').join('')}
