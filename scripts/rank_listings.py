@@ -3,10 +3,10 @@ import argparse
 import json
 import logging
 import math
+import re
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
-from statistics import median
 from tempfile import TemporaryDirectory
 
 if __package__:
@@ -30,6 +30,7 @@ WEIGHTS = {
     "deal": 35,         # deal-killer found on the listing page
 }
 MIN_COMPS = 8
+MIN_LOCAL_PEERS = 5
 MIN_CANDIDATE, MIN_STRONG = 40, 60
 # Aim to fit the current markets in the 600-row table while retaining small markets.
 TOP_SHARE, COUNTRY_FLOOR, REGION_CAP = 0.005, 10, 25
@@ -40,12 +41,12 @@ LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
     view_score walk_min loc_approx days_on_market total_drop_pct first_seen
-    rank_score rank_tier rank_reasons
+    rank_score rank_tier rank_reasons comp drop_30d_pct
 """.split()
 
 
 def number(x, default=0):
-    return x if isinstance(x, (int, float)) and math.isfinite(x) else default
+    return x if type(x) in (int, float) and math.isfinite(x) else default
 
 
 def area(r):
@@ -54,30 +55,118 @@ def area(r):
     return number(r.get("living_m2")) or number(r.get("m2"))
 
 
+WATER = {"waterfront", "beachfront", "sea_view", "sea_visible", "ocean", "ocean_view", "water_view"}
+
+
+def standout_view(r):
+    # A short distance to shore alone does not establish a view.
+    if r.get("v") in ("no_view", "none") or r.get("view_verified") is False:
+        return False
+    # Headlands may have measured open water but no listing view tag.
+    score = number(r.get("view_score"))
+    outlook = (score >= 40 and number(r.get("view_deg")) >= 90 and number(r.get("elev_m")) >= 20
+               and 0 <= number(r.get("coast_km"), -1) <= 2 and not r.get("loc_approx"))
+    return r.get("v") in WATER or score >= 60 or outlook
+
+
+def market_area(r):
+    def clean(text):
+        return re.sub(r"[-_\s]+", " ", str(text or "").casefold()).strip()
+    region, district = clean(r.get("rg")), clean(r.get("a"))
+    if r.get("cf") == "Thailand":
+        # Some portals put the island in the province field, others in the district.
+        for island, pattern in (("koh phangan", r"(?:koh? )?pha ?ngan"), ("koh samui", r"(?:koh? )?samui"),
+                                ("koh chang", r"koh? chang")):
+            if re.fullmatch(pattern, district):
+                return island, ""
+            if re.fullmatch(pattern + r"(?: \(.*\))?", region):
+                return island, district
+    return region.title(), district if district != region else ""
+
+
+def market_ask(r):
+    """Share the ranker's eligibility blocks with the peer pool."""
+    return (r.get("cf") and r.get("u") and 1000 <= number(r.get("usd")) <= 500_000_000
+            and r.get("tp") != "abandoned_ski" and not str(r.get("rb") or "").startswith("src:snowrecon")
+            and not (r.get("area_est") or r.get("price_is_official") or r.get("poa")
+                     or r.get("deal") or r.get("restricted_foreign")))
+
+
 def comparison(r):
-    """Return price basis and ordered cohorts. Never mix unit and asking prices."""
-    cf, rg, tp = r.get("cf"), r.get("rg"), r.get("tp") or "land"
+    """Ordered cohorts. Only local keys with a size band can yield a fair value."""
+    cf, tp = r.get("cf"), r.get("tp") or "land"
     usd, size = number(r.get("usd")), area(r)
-    if not cf or not 1000 <= usd <= 500_000_000 or r.get("area_est") or tp == "abandoned_ski":
+    if not market_ask(r):
         return 0, []
+    rg, district = market_area(r)
     if size <= 0:
-        # Some feeds (notably Cyprus) publish beds but no floor area.
         beds = number(r.get("beds"))
         if tp not in ("villa", "house", "apartment") or beds <= 0:
             return 0, []
         return usd, [(cf, tp, region, "beds", beds) for region in ((rg, None) if rg else (None,))]
-    # Stored upm can use the lot area even when size is the living area.
     unit = usd / size
-    limits = (1012, 4047, 20234, 101172) if tp == "land" else (
-        (40, 70, 120) if tp == "apartment" else (80, 150, 300))
+    if not math.isfinite(unit) or unit <= 0 or (tp == "land" and size > 100_000 and unit * 4046.86 < 400):
+        return 0, []
+    # Villa listings sometimes give only lot area. Never pool those with floor areas.
+    if (tp in ("villa", "house") and not r.get("living_m2")
+            and number(r.get("plot_m2")) > 0 and abs(size - r["plot_m2"]) <= 1):
+        tp += "_plot"
+    if tp == "land":
+        limits = (250, 1012, 4047, 20234, 101172, 400000)
+    elif tp.endswith("_plot"):
+        limits = (400, 1600, 6400)
+    elif tp == "apartment":
+        limits = (40, 70, 120, 300)
+    else:
+        limits = (80, 150, 300, 900)
     band = bisect_right(limits, size)
     keys = []
-    if tp == "apartment" and rg and r.get("a"):
-        keys.append((cf, tp, rg, band, r["a"]))
     if rg:
-        keys += [(cf, tp, rg, band), (cf, tp, rg, None)]
+        local = (cf, tp, rg, band)
+        if standout_view(r):
+            if district:
+                keys.append((*local, district, "view"))
+            keys.append((*local, None, "view"))
+        if district:
+            keys.append((*local, district))
+        keys += [local, (cf, tp, rg, None)]
     keys += [(cf, tp, None, band), (cf, tp, None, None)]
     return unit, keys
+
+
+def local_key(key):
+    return bool(key[2]) and isinstance(key[3], int)
+
+
+def peer_stats(values, unit):
+    """Median and fraction strictly above the subject, skipping one sorted occurrence."""
+    end = bisect_right(values, unit)
+    n = len(values) - 1
+    def peer(i):
+        return values[i + (i >= end - 1)]
+    return (peer((n - 1) // 2) + peer(n // 2)) / 2, (len(values) - end) / n
+
+
+def local_comp(r, key, n, mid, ratio):
+    discount = round(100 * (1 - ratio), 1)
+    # At parity the price component is 30/60. Full credit at 30% below.
+    # Count only the strongest motivation signal, even if it also feeds distress.
+    price = min(60, max(0, 30 + discount))
+    comp = dict(scope="area" if len(key) > 4 and key[4] else "region", n=n,
+                usd_m2=round(mid, 5), fair_usd=round(mid * area(r)), discount_pct=discount,
+                value=round(price + 40 * motivation(r)[0]))
+    if key[1] == "land" or key[1].endswith("_plot"):
+        comp["usd_rai"] = round(mid * 1600, 2)
+    if len(key) == 6:
+        comp["view"] = True
+    if ratio <= 1 and not r.get("loc_approx") and (standout_view(r) or confirmed_open_view(r)):
+        comp["priority"] = True
+    return comp
+
+
+def acquisition(r):
+    """Only promote supported, at-or-below-market views with usable pins."""
+    return bool((r.get("comp") or {}).get("priority"))
 
 
 def setting(r):
@@ -94,7 +183,7 @@ def setting(r):
     if view > 0:
         signals.append((min(1, view / 80), f"🌅 view {view:g}/100"))
     v = r.get("v")
-    if v in ("beachfront", "waterfront", "sea_view", "sea_visible", "coastal", "mountain"):
+    if v in ("beachfront", "waterfront", "sea_view", "sea_visible", "ocean", "ocean_view", "coastal", "mountain"):
         strength = {"coastal": .4, "mountain": .4, "sea_view": .8, "sea_visible": .75}.get(v, 1)
         signals.append((strength, "🌅 " + v.replace("_", " ")))
     walk = number(r.get("walk_min"), -1)
@@ -106,12 +195,14 @@ def setting(r):
 def motivation(r):
     drops = r.get("price_drops")
     latest = drops[-1] if isinstance(drops, list) and drops else None
-    cut = number(r.get("total_drop_pct")) or (number(latest.get("pct")) if isinstance(latest, dict) else 0)
-    days = number(r.get("days_on_market"))
-    pressure = max(number(r.get("distress")), number(r.get("leverage")))
+    cut = number(r.get("total_drop_pct"), number(latest.get("pct")) if isinstance(latest, dict) else 0)
+    recent = number(r.get("drop_30d_pct"))
+    days = max(number(r.get("days_on_market")), number(r.get("dom_src")))
+    pressure = max(number(r.get("distress")), number(r.get("leverage")), number(r.get("pressure")))
     # History enrichment also incorporates cuts and age into distress. Use
     # the strongest signal to avoid counting that evidence twice.
-    return max((0, ""), (min(1, cut / 15), f"📉 price cut {cut:g}%"),
+    return max((0, ""), (min(1, recent / 10), f"📉 {recent:g}% cut in 30 days"),
+               (min(1, cut / 15), f"📉 price cut {cut:g}%"),
                (min(1, days / 365), f"⏳ {days:g} days listed"),
                (min(1, pressure / 60), "🎯 seller pressure"))
 
@@ -124,43 +215,41 @@ def confirmed_open_view(r):
         "panoramic", "lake_view", "water_view", "mountain_view")
 
 
-def score(r, groups):
+def score(r, groups, duplicate=False):
+    r.pop("comp", None)
     w = WEIGHTS
     tp = r.get("tp") or "land"
     size, usd = area(r), number(r.get("usd"))
     valid_price = 1000 <= usd <= 500_000_000
     valid_pin = abs(number(r.get("lat"), 91)) <= 90 and abs(number(r.get("lon"), 181)) <= 180
-    blocked = (not valid_price or not valid_pin or not r.get("cf") or not r.get("u")
-               or tp == "abandoned_ski" or r.get("deal") or r.get("restricted_foreign")
-               or r.get("area_est") or str(r.get("rb") or "").startswith("src:snowrecon"))
+    blocked = not valid_pin or not market_ask(r)
     warnings, reasons = [], []
     points = w["quality"]
     strong = 0
-    unit, keys = comparison(r)
+    unit, keys = (0, []) if duplicate else comparison(r)
     if tp == "land" and size > 100_000 and valid_price and usd * 4046.86 / size < 400:
         warnings.append("⚠ verify land area")
         points -= w["outlier"]
         blocked = True
         keys = []
     for key in keys:
-        group = groups.get(key)
-        if not group:
+        values = groups.get(key)
+        if not values:
             continue
-        values, mid = group
+        mid, cheaper = peer_stats(values, unit)
         ratio = unit / mid
-        # Strictly more expensive peers only. A flat price feed earns no
-        # bargain claims, even when the entire cohort ties for cheapest.
-        cheaper = (len(values) - bisect_right(values, unit)) / (len(values) - 1)
         if ratio < .2:
             warnings.append("⚠ suspiciously cheap")
             points -= w["outlier"]
             blocked = True
             break
+        if local_key(key) and not blocked:
+            r["comp"] = local_comp(r, key, len(values) - 1, mid, ratio)
         points += w["percentile"] * cheaper + w["discount"] * min(1, max(0, (1 - ratio) * 2))
         strong += cheaper >= .70 and ratio < 1
         if cheaper >= .6:
             basis = f"{key[4]:g}-bed homes" if key[3] == "beds" else ("plots" if tp == "land" else "homes") + " per m²"
-            place = str(key[2] or key[0])[:28]
+            place = str(r.get("rg") if key[2] else key[0])[:28]
             reasons.append(f"💰 cheaper than {cheaper:.0%} of similar {basis} in {place}")
         break
 
@@ -195,7 +284,8 @@ def score(r, groups):
         blocked = True
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
-    eligible = not blocked and (confirmed_open_view(r) or (strong >= 2 and result >= MIN_CANDIDATE))
+    eligible = not blocked and (confirmed_open_view(r) or
+                                (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r))))
     r["rank_tier"] = ("weak" if blocked or result < 25 else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
@@ -203,29 +293,36 @@ def score(r, groups):
     return eligible
 
 
+def priority(r):
+    return (not confirmed_open_view(r), not acquisition(r), -r["rank_score"], r.get("u") or "")
+
+
 def rank_listings(rows):
     """Annotate in place, preserving source ratings and input order."""
     buckets = defaultdict(list)
     countries = Counter()
+    # Cleanup normally deduplicates URLs. Exclude ambiguous duplicates on
+    # independent re-ranks too, without deleting or reordering any rows.
+    urls = Counter(r.get("u") for r in rows)
     for r in rows:
-        unit, keys = comparison(r)
+        unit, keys = comparison(r) if urls[r.get("u")] == 1 else (0, [])
         if unit > 0:
             for key in keys:
                 buckets[key].append(unit)
         countries[r.get("cf")] += 1
     groups = {}
     for key, values in buckets.items():
-        if len(values) >= MIN_COMPS:
+        if len(values) >= (MIN_LOCAL_PEERS + 1 if local_key(key) else MIN_COMPS):
             values.sort()
-            groups[key] = values, median(values)
+            groups[key] = values
     candidates = defaultdict(list)
     for r in rows:
-        if score(r, groups):
+        if score(r, groups, duplicate=urls[r.get("u")] > 1):
             candidates[r["cf"]].append(r)
     for cf, market in candidates.items():
         limit = max(COUNTRY_FLOOR, math.ceil(TOP_SHARE * countries[cf]))
         regions, seen = Counter(), set()
-        for r in sorted(market, key=lambda r: (not confirmed_open_view(r), -r["rank_score"], r["u"])):
+        for r in sorted(market, key=priority):
             region = r.get("rg")
             spot = (r["usd"], round(r["lat"], 3), round(r["lon"], 3))
             if regions[region] >= REGION_CAP or spot in seen:
@@ -244,20 +341,19 @@ def preview_rows(rows, limit=PREVIEW_MAX):
     Top rows go first (if they alone pass the limit, each country keeps its
     COUNTRY_FLOOR best, then the best overall). Strong rows fill what is left
     one country at a time, best first, so small markets keep a share."""
-    best = lambda r: (not confirmed_open_view(r), -r["rank_score"], r.get("u") or "")
     top = [r for r in rows if r["rank_tier"] == "top"]
     if len(top) > limit:
         by_cf = defaultdict(list)
-        for r in sorted(top, key=best):
+        for r in sorted(top, key=priority):
             by_cf[r.get("cf")].append(r)
         floor = [r for market in by_cf.values() for r in market[:COUNTRY_FLOOR]]
-        picked = {id(r) for r in sorted(floor, key=best)[:limit]}
-        rest = [r for r in sorted(top, key=best) if id(r) not in picked]
+        picked = {id(r) for r in sorted(floor, key=priority)[:limit]}
+        rest = [r for r in sorted(top, key=priority) if id(r) not in picked]
         picked |= {id(r) for r in rest[:limit - len(picked)]}
     else:
         picked = {id(r) for r in top}
         queues = defaultdict(list)
-        for r in sorted((r for r in rows if r["rank_tier"] == "strong"), key=best):
+        for r in sorted((r for r in rows if r["rank_tier"] == "strong"), key=priority):
             queues[r.get("cf")].append(r)
         queues = [q[::-1] for _, q in sorted(queues.items(), key=lambda kv: str(kv[0]))]
         while queues and len(picked) < limit:
@@ -287,6 +383,10 @@ def prepare_feeds(rows):
         # view there, and for both tiers in the preview.
         if row["rank_tier"] != "top":
             row.pop("rank_reasons", None)
+            # Keep the full inventory light. Publish estimates on view and
+            # motivated listings as well as every Top Pick.
+            if not (standout_view(row) or confirmed_open_view(row) or motivation(row)[0] >= .4):
+                row.pop("comp", None)
     return {"counts": Counter(r.get("cf") or "" for r in rows), "total": len(rows), "rows": slim}
 
 
@@ -312,7 +412,7 @@ def write_ranked(rows, path=LISTINGS, expect=None):
         logging.exception("Ranking failed, writing unranked listings")
         # Both previous runs and a partly completed pass can leave rank fields.
         for row in rows:
-            for key in ("rank_score", "rank_tier", "rank_reasons"):
+            for key in ("rank_score", "rank_tier", "rank_reasons", "comp"):
                 row.pop(key, None)
         preview = {"counts": {}, "rows": []}
 

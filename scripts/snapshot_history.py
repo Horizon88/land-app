@@ -15,6 +15,7 @@ Then enriches listings.json with derived fields:
     MLS days on market) and the days since we first saw it
   - price_drops: list of {date, from, to, pct}
   - total_drop_pct (cumulative drop from the first price we saw)
+  - drop_30d_pct (net asking-price cut in the last 30 days, if positive)
 
 Distress (forced-sale) points from time on market and price drops, replacing the
 points this script added on its previous run, so re-running never double-counts:
@@ -30,7 +31,7 @@ Usage: python3 scripts/snapshot_history.py [--date YYYY-MM-DD] [--listings FILE]
   docs/shards checked out next to it), which is read from those shards.
 """
 import json, os, sys
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import urlparse
 
 if __package__:
@@ -107,10 +108,54 @@ def update(hist, listings, today):
             h["delisted"] = today
     return new_urls, changes
 
-def enrich(hist, listings, today):
+def recent_cut(entries, watch, row, start, today):
+    """Net cut since the ask in effect 30 days ago (or first observation).
+    Never annualize short histories, add individual drops or compare currencies.
+    """
+    cur = row.get("cur") or "USD"
+    current = num(row.get("lp")) or (num(row.get("usd")) if cur == "USD" else None)
+    if not current or current <= 0:
+        return 0
+
+    def native_price(event):
+        if (event.get("cur") or "USD") != cur:
+            return None
+        return num(event.get("lp")) or (num(event.get("usd")) if cur == "USD" else None)
+
+    def baseline(events, watched):
+        base = None
+        last = None
+        for event in events:
+            if not isinstance(event, dict):
+                continue
+            day = event.get("date")
+            if not isinstance(day, str) or day > today:
+                continue
+            price = num(event.get("price")) if watched else native_price(event)
+            if event.get("event") == "Off market" or not price or price <= 0:
+                base = last = None
+                continue
+            if day <= start or base is None:
+                base = price
+            last = price
+        return base if last == current else None
+
+    base = baseline(entries, False)
+    # A watch can predate our first snapshot. Use only a matching active
+    # native ask, never splice unknown watch currencies into the snapshot.
+    if (not base or len(entries) < 2) and watch.get("cur") == cur:
+        base = baseline(watch.get("history") or [], True)
+    if base and base > current >= base * .3:  # larger changes are likely corrections
+        return round(100 * (1 - current / base), 1)
+    return 0
+
+
+def enrich(hist, listings, today, watches=None):
     t = date.fromisoformat(today)
+    start = (t - timedelta(days=30)).isoformat()
     changed = 0
     for r in listings:
+        r.pop("drop_30d_pct", None)
         h = hist.get(r.get("u"))
         if not h: continue
         r["first_seen"] = h["first_seen"]
@@ -118,6 +163,11 @@ def enrich(hist, listings, today):
         dom = max(ours, int(r.get("dom_src") or 0))
         r["days_on_market"] = dom
         e = h["history"]
+        watch = (watches or {}).get(r.get("u")) or {}
+        if len(e) > 1 or watch:
+            cut = recent_cut(e, watch, r, start, today)
+            if cut:
+                r["drop_30d_pct"] = cut
         drops = []
         for a, b in zip(e, e[1:]):
             pct = native_drop(a, b)
@@ -154,7 +204,8 @@ def main():
     json.dump(hist, open(HIST, "w"), ensure_ascii=False, separators=(",", ":"))
     print(f"history {today}: {len(hist)} URLs tracked, +{n} new, {c} price changes", file=sys.stderr)
     if path == LIST:
-        ch = enrich(hist, listings, today)
+        watches = load_json(os.path.join(ROOT, "docs", "price_watch.json"), {}).get("watches")
+        ch = enrich(hist, listings, today, watches)
         # Cuts, age and distress changed since cleanup. Refresh both feeds together.
         from rank_listings import write_ranked
         write_ranked(listings, LIST)

@@ -20,6 +20,7 @@ class SwipeDeckTest(unittest.TestCase):
             listing("unverified", view_verified=False),
         ]
         with patch.object(swipe_deck.shards, "read_json", return_value=rows), \
+             patch.object(swipe_deck.shards.STORE, "tiers", return_value=lambda cf: 1), \
              patch.object(swipe_deck, "write_cards") as write, \
              patch.dict("os.environ", KEEP_CODES="1"), \
              patch("builtins.open", mock_open()), \

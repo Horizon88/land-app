@@ -477,3 +477,54 @@ test('Honshu uses lift evidence and elevation without fabricating a score or cle
   assert.equal(plannerFixture('req=jp_base').snowMatches(facts),false);
   assert.equal(plannerFixture('allow=jp_base').snowMatches(facts),true);
 });
+
+test('local pricing is consistent across Top Picks, swipe notes, sorts and bid guidance', ()=>{
+  const state={sortKey:'discount_pct',sortAsc:false};
+  const api=new Function('ranked','REVIEWS','state',
+    section('  const viewLabels','  prepareRanks();') +
+    section('  function gemFeed(rows)','  const topButton=') +
+    section('  function sortRows(rows)', '  function ratingClass') +
+    section('  function compLabel(c)', '  function rowNotes') +
+    section('  function fairValue(r)', '  // ---- offer-message') +
+    'return {topFeed,sortRows,compNote,fairValue};'
+  )(true, {}, state);
+  const basic={rank_tier:'top',u:'other',cf:'Thailand',rank_score:90,v:'sea_view'};
+  const comp={scope:'area',n:7,usd_m2:100,usd_rai:160000,fair_usd:160000,discount_pct:25,value:82,priority:true};
+  const deal={...basic,rank_score:60,u:'deal',comp,m2:1600,usd:120000,days_on_market:160,drop_30d_pct:5};
+  const premium={...basic,u:'premium',comp:{...comp,priority:false,discount_pct:-12,value:20}};
+  assert.equal(api.topFeed([basic,premium,deal])[0],deal);
+  for(const key of ['discount_pct','value']){
+    state.sortKey=key;
+    assert.deepEqual(api.sortRows([basic,premium,deal]),[deal,premium,basic]);
+  }
+  assert.equal(api.compNote(basic),'');
+  assert.match(api.compNote(deal),/25% below local median/);
+  assert.match(api.compNote(deal),/5% in 30 days/);
+  assert.match(api.compNote(premium),/12% above local median/);
+  assert.match(api.compNote(deal,true),/7 asking prices · area/);
+  assert.match(api.compNote(deal,true),/\/rai/);
+  const fv=api.fairValue(deal);
+  assert.equal(fv.fair,comp.fair_usd);
+  assert.equal(fv.n,comp.n);
+  assert.ok(fv.opening<deal.usd);
+  assert.equal(api.fairValue({...deal,area_est:true}),null);
+});
+
+test('family swipe filter and card show supported deals and tolerate legacy rows', ()=>{
+  const family=fs.readFileSync(path.join(__dirname,'../docs/family/index.html'),'utf8');
+  const card={code:'1',cf:'Thailand',usd:120000,img:'x',perks:[],warn:[],view_verified:true,
+    comp:{scope:'area',n:7,discount_pct:25,value:82,priority:true,fair_usd:160000}};
+  const old={...card,code:'2',comp:undefined};
+  const filters={};
+  const {queue,cardHtml}=new Function('deck','$','fmt','esc',`
+    const mine={},FOCUS=null;
+    let country='Views at or below comps';
+    ${family.slice(family.indexOf('  const counts={}; deck'),family.indexOf('  function showPhoto'))}
+    return {queue,cardHtml};
+  `)([old,card],()=>filters,String,String);
+  assert.match(filters.innerHTML,/Views at or below comps · 1/);
+  assert.deepEqual(queue(),[card]);
+  assert.match(cardHtml(card),/25% below local median/);
+  assert.match(cardHtml(card),/7 area asks/);
+  assert.doesNotMatch(cardHtml(old),/local median/);
+});
