@@ -10,6 +10,10 @@ on:
       - 'docs/snowrecon_*'
       - 'data/snowrecon_*'
       - 'docs/index.html'
+      - 'docs/family/index.html'
+      - 'docs/decision_buttons.js'
+      - 'scripts/check_mobile_decisions.cjs'
+      - 'tests/test_mobile_decisions.js'
       - 'tests/test_snowrecon_*'
       - 'tests/test_shard_ui.js'
       - 'requirements.txt'
@@ -25,6 +29,10 @@ on:
       - 'docs/snowrecon_*'
       - 'data/snowrecon_*'
       - 'docs/index.html'
+      - 'docs/family/index.html'
+      - 'docs/decision_buttons.js'
+      - 'scripts/check_mobile_decisions.cjs'
+      - 'tests/test_mobile_decisions.js'
       - 'tests/test_snowrecon_*'
       - 'tests/test_shard_ui.js'
       - 'requirements.txt'
@@ -63,6 +71,7 @@ jobs:
           node-version: 20
       - run: node tests/test_snowrecon_map.js
       - run: node tests/test_shard_ui.js
+      - run: node --test tests/test_mobile_decisions.js
       - id: window
         run: |
           if [[ $(date -u +%F) < 2027-01-01 ]]; then echo 'rollout=true' >> "$GITHUB_OUTPUT"; fi
@@ -80,5 +89,6 @@ jobs:
         with:
           node-version: 20
       - run: npm install --prefix "$RUNNER_TEMP" --no-save playwright@1.56.1
-      - run: npx playwright@1.56.1 install --with-deps chrome
+      - run: npx playwright@1.56.1 install --with-deps chrome webkit
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_mobile_decisions.cjs
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/check_snowrecon_browser.cjs

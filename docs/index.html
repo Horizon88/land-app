@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coastal Land — 5-Country Comparison</title>
 <link rel="stylesheet" href="vendor/leaflet.css"/>
 <link rel="stylesheet" href="vendor/MarkerCluster.css"/>
@@ -154,6 +154,8 @@
   #lightbox .lb-prev{left:2vw} #lightbox .lb-next{right:2vw}
   #lightbox .lb-close{position:absolute;top:14px;right:18px;font-size:28px;color:#fff;background:none;border:0;cursor:pointer}
   #lightbox .lb-count{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#ccc;font-size:13px}
+  #triageBg{z-index:1300}
+  #triageBg:not(.snow) .triage-card{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
   #triageBg .triage-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;width:min(760px,96vw);max-height:94vh;overflow:auto;padding:16px}
   .triage-photo{width:100%;height:min(48vh,420px);object-fit:cover;border-radius:8px;background:#111;display:block}
   .triage-photo.fit-contain{object-fit:contain;background:#0c1218}
@@ -161,6 +163,7 @@
   .triage-btns .btn{flex:1;font-size:14px;padding:10px}
   #triageBg.snow .triage-card{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:94vh;height:94vh}
   #triageBg.snow .snow-top,#triageBg.snow .snow-actions{flex:0 0 auto;padding:10px 12px;background:var(--panel)}
+  #triageBg.snow .snow-top{padding-top:calc(10px + env(safe-area-inset-top))}
   #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
   .snow-planner{font-size:13px;margin-bottom:12px;line-height:1.5}
@@ -895,6 +898,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/leaflet.markercluster.js"></script>
 <script src="tax_tiers.js"></script>
+<script src="decision_buttons.js"></script>
 <script src="snowrecon_map.js"></script>
 <!-- Firebase (optional cross-device sync for the deal book). Loads from gstatic;
      if blocked, the app runs fine local-only (sync silently stays off). -->
@@ -5515,12 +5519,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(prior.tri) triaged[u] = prior.tri; else delete triaged[u];
     saveDecision();
   }
-  // Each operation owns one storage key. A stale tab can neither replace
-  // another plot's queued work nor retire a newer operation on this plot.
-  function swipeKey(d){ return 'sync_swipe_v2:'+d.scope+':'+d.token; }
+  // A sequence of decisions for one plot shares a durable queue key.
+  // Each transaction still has a distinct token for its receipt.
+  function swipeKey(d){ return 'sync_swipe_v2:'+d.scope+':'+(d.queueToken || d.token); }
   function saveSwipe(d){
     try { localStorage.setItem(swipeKey(d), JSON.stringify(d)); }
-    catch(e){ setSyncStatus('Could not save pending decision on this device.','#ff8080'); }
+    catch(e){
+      queueMicrotask(()=>snowWarning('Could not save pending decision on this device. Keep this page open.'));
+      return false;
+    }
+    return true;
   }
   function loadSwipes(scope){
     const legacy = bookKey('sync_swipes_v1');
@@ -5541,6 +5549,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return queue;
   }
   function finishSwipe(k, d){
+    // Persist the handoff in one storage write. A later choice is conditional
+    // on the previous one succeeding, never on a newly arrived peer edit.
+    if(!d.conflict && d.following?.length){
+      const [next, ...following] = d.following;
+      delete d.following;
+      next.queueToken = d.queueToken || d.token;
+      const entry = snowHist.find(h=>h.decision.token === next.token);
+      if(entry) entry.decision = next;
+      next.following = following;
+      queueSwipe(next);
+      return;
+    }
     delete swipes[k];
     try { localStorage.removeItem(swipeKey(d)); } catch(e){}
     // Snapshot callbacks defer this URL while its conditional writes run.
@@ -5550,15 +5570,16 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     saveDecision();
     try { render(); } catch(e){}
     if(d.conflict){
-      setSyncStatus('Decision changed on another device. Kept the room version.','#ffb86c');
-      const warning = document.getElementById('snowSyncWarning');
-      if(warning) warning.textContent = 'Decision changed on another device. Kept the room version.';
+      snowWarning('Decision changed on another device. Kept the room version.');
     }
   }
   async function sendSwipe(k, d){
-    if(bookWrites.has(d.token)) return;
     const gen = syncGeneration;
-    bookWrites.add(d.token);
+    // Reconnecting must be able to retry even if the old connection never
+    // resolves. A repeated transaction still checks the same before/after.
+    const write = gen + ':' + d.token;
+    if(bookWrites.has(write)) return;
+    bookWrites.add(write);
     try {
       // Back must first conditionally revert the decision we wrote.
       // Only then may it restore the opposite record that we removed.
@@ -5616,6 +5637,18 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         const snapshot = result?.snapshot.val();
         const actual = result ? (guard ? snapshot?.[kind]?.[k] : snapshot) ?? null : room[k] ?? null;
         const active = gen === syncGeneration;
+        if(!active && bookWrites.has(syncGeneration + ':' + d.token)) return;
+        // A different tab can advance this queue while the write is in flight.
+        // Never replace its new head with an old receipt or drop appended votes.
+        const stored = pendingBook(swipeKey(d));
+        if(stored.token && stored.token !== d.token){
+          if(active && swipes[k]?.token === d.token) swipes[k] = stored;
+          return;
+        }
+        if(stored.token && active){
+          d.undo ||= stored.undo;
+          if(stored.following) d.following = stored.following;
+        }
         if(active){
           // A listener may already have delivered a still newer value.
           const current = kind === 'picks' ? roomPicks : roomArchives;
@@ -5628,10 +5661,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         } else {
           // Record the receipt in its originating room, even if disconnected.
           // A rejoined client may already have asked to undo this operation.
-          const pending = pendingBook(swipeKey(d));
-          if(pending.token !== d.token || pending.done !== d.done ||
-             (pending.reverted || 0) !== d.reverted) return;
-          d.undo ||= pending.undo;
+          if(stored.token !== d.token || stored.done !== d.done ||
+             (stored.reverted || 0) !== d.reverted) return;
+          d.undo ||= stored.undo;
+          d.following = stored.following;
         }
         // A second tab may already have committed this same decision.
         const opposite = guard && snapshot?.[guard.kind]?.[k];
@@ -5648,7 +5681,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           if(undo) d.reverted = d.done;
           else {
             d.undo = true;
-            if(active) restoreDecision(d);
+            if(active){
+              for(const later of (d.following || []).slice().reverse()) restoreDecision(later);
+              restoreDecision(d);
+            }
           }
         }
         saveSwipe(d);
@@ -5659,9 +5695,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }
       finishSwipe(k, d);
     } catch(e){
-      if(gen === syncGeneration) setSyncStatus('Decision pending. Reconnect to retry.','#ff8080');
+      if(gen === syncGeneration) snowWarning('Decision pending. Reconnect to retry.');
     } finally {
-      bookWrites.delete(d.token);
+      bookWrites.delete(write);
       if(gen !== syncGeneration && swipes[k]?.token === d.token) retrySwipes();
     }
   }
@@ -5674,6 +5710,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       sendSwipe(k, d);
     }
   }
+  function snowWarning(message){
+    setSyncStatus(message,'#ffb86c');
+    const warning = document.getElementById('snowSyncWarning');
+    if(warning) warning.textContent = message;
+  }
   function queueSwipe(d){
     if(!bookScope || !d.changes.length) return;
     const k = dealKey(d.u);
@@ -5684,9 +5725,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function snowDecide(r, keep){
     if(!canEditBook('archives') || !canEditBook('picks')) return false;
     const u = r.u, k = dealKey(u), ts = Date.now();
-    if(swipes[k]){
-      setSyncStatus('Decision pending. Wait for Sync or reconnect to retry.','#ffb86c');
-      return false;
+    const pending = swipes[k];
+    // Predict only the fields touched by our own queued writes. The actual
+    // transaction still compares these baselines against both room books.
+    const baseline = {picks:roomPicks[k], archives:bookScope ? roomArchives[k] : null};
+    if(pending){
+      for(const op of [pending, ...(pending.following || [])]){
+        for(const change of op.changes) baseline[change.kind] = op.undo ? change.before : change.after;
+      }
     }
     const short = shortlist[u], arch = archives[u];
     const d = {scope:bookScope, u, token:ts.toString(36)+Math.random().toString(36),
@@ -5700,20 +5746,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       const tags = short?.tags?.length ? short.tags : ['triage-keep'], reason = short?.reason || '';
       shortlist[u] = {...short, cf:short?.cf || r.cf, tags, reason, ts};
       unstarred.delete(u);
-      change('picks', roomPicks[k], {u, tags, reason, ts});
+      change('picks', baseline.picks, {u, tags, reason, ts});
       if(d.archive){
         if(arch.repo) unarchOverrides.add(u);
         delete archives[u];
-        if(isSwipeSkip(roomArchives[k])) change('archives', roomArchives[k], null);
+        if(isSwipeSkip(baseline.archives)) change('archives', baseline.archives, null);
       }
     } else {
       archives[u] = {code:r.code || '', tags:['triage-skip'], reason:'', ts};
       unarchOverrides.delete(u);
-      change('archives', roomArchives[k], {...archives[u], u});
+      change('archives', baseline.archives, {...archives[u], u});
       if(d.pick){
         if(short?.repo || DECISIONS.keep?.[u]) unstarred.add(u);
         delete shortlist[u];
-        change('picks', roomPicks[k], null);
+        change('picks', baseline.picks, null);
       }
     }
     // Older queued decisions may already be halfway through two writes.
@@ -5721,7 +5767,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     triaged[u] = {k:keep ? 'keep' : 'skip', ts};
     saveDecision();
     snowHist.push({u, tab:snowTab, idx:snowIdx, decision:d});
-    queueSwipe(d);
+    if(pending && d.changes.length){
+      (pending.following ||= []).push(d);
+      const saved = saveSwipe(pending);
+      sendSwipe(k, pending);
+      // The caller redraws the card/list synchronously.
+      if(saved) queueMicrotask(()=>snowWarning('Saved locally. Previous decision pending. Reconnect to retry Sync.'));
+    } else queueSwipe(d);
     return true;
   }
   function snowApplyKeep(r){ return snowDecide(r, true); }
@@ -5731,7 +5783,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const h=snowHist.pop(); if(!h) return;
     const d = h.decision;
     const pending = swipes[dealKey(h.u)];
-    if(d.scope === bookScope && !d.undo && (!pending || pending.token === d.token)){
+    if(pending?.following?.at(-1)?.token === d.token){
+      pending.following.pop();
+      restoreDecision(d);
+      saveSwipe(pending);
+    } else if(d.scope === bookScope && !d.undo && (!pending || pending.token === d.token)){
       d.undo = true;
       restoreDecision(d);
       queueSwipe(d);
@@ -5815,11 +5871,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         const at=deck.findIndex(r=>r.u===u);
         if(at>=0){ snowIdx=at; snowList=null; tphoto=0; drawTriage(); }
       });
-      triageCard.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{
+      triageCard.querySelectorAll('[data-move]').forEach(b=>bindDecision(b, ()=>{
         const r=DATA.find(x=>x.u===decodeURIComponent(b.dataset.move)); if(!r) return;
         if(!(snowList==='kept' ? snowApplyPass(r) : snowApplyKeep(r))) return;
         drawTriage();
-      });
+      }));
       return;
     }
     if(!deck.length){
@@ -5953,8 +6009,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     document.getElementById('snowBack').onclick=snowBack;
     document.getElementById('snowKept').onclick=()=>{ snowList='kept'; drawTriage(); };
     document.getElementById('snowPassed').onclick=()=>{ snowList='passed'; drawTriage(); };
-    document.getElementById('triKeep').onclick=()=>{ if(!snowApplyKeep(r)) return; snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); };
-    document.getElementById('triSkip').onclick=()=>{ if(!snowApplyPass(r)) return; snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); };
+    bindDecision(document.getElementById('triKeep'), ()=>{ if(!snowApplyKeep(r)) return; snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); });
+    bindDecision(document.getElementById('triSkip'), ()=>{ if(!snowApplyPass(r)) return; snowIdx=snowFirstOpen(snowIdx+1); tphoto=0; tbad=new Set(); drawTriage(); });
   }
   function drawTriage(){
     if(snowMode){ drawSnow(); return; }
@@ -5998,9 +6054,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         drawTriage();
       };
     }
-    document.getElementById('triKeep').onclick=()=>triageAct('keep');
-    document.getElementById('triMaybe').onclick=()=>triageAct('maybe');
-    document.getElementById('triSkip').onclick=()=>triageAct('skip');
+    bindDecision(document.getElementById('triKeep'), ()=>triageAct('keep'));
+    bindDecision(document.getElementById('triMaybe'), ()=>triageAct('maybe'));
+    bindDecision(document.getElementById('triSkip'), ()=>triageAct('skip'));
   }
   function triageAct(kind){
     const r=tq[ti]; if(!r) return;
