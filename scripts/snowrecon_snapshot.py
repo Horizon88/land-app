@@ -16,10 +16,15 @@ Usage (from a machine that can read the private repo):
 
 Then commit data/snowrecon_winners.json and run scripts/snowrecon_merge.py.
 """
-import argparse, csv, json, math, os, re, sys
+import argparse, csv, json, os, re, sys
 from datetime import date
 from pathlib import Path
 import subprocess
+
+if __package__:
+    from .snowrecon_core import hav_km
+else:
+    from snowrecon_core import hav_km
 
 SCREEN_MIN = 60  # No shortlist score floor in the December V2 configuration.
 
@@ -39,12 +44,9 @@ def num(v):
         return None
 
 
+# Deprecated four-argument adapter for one release.
 def hav(lat1, lon1, lat2, lon2):
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
-    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(min(1.0, h)))
+    return hav_km((lat1, lon1), (lat2, lon2))
 
 
 def place(region):

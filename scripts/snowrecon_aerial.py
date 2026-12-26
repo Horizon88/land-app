@@ -22,6 +22,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from PIL import Image
 
+if __package__:
+    from .snowrecon_core import tile_xy
+else:
+    from snowrecon_core import tile_xy
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
 OUT_DIR = os.path.join(ROOT, "docs", "img", "snowrecon")
@@ -40,14 +45,6 @@ def bbox(lat, lon, w_km, h_km):
     dx = (w_km / 2) / (111.32 * math.cos(math.radians(lat)))
     dy = (h_km / 2) / 110.57
     return lon - dx, lat - dy, lon + dx, lat + dy
-
-
-def tile_xy(lat, lon, z):
-    n = 2 ** z
-    x = (lon + 180.0) / 360.0 * n
-    s = math.sin(math.radians(lat))
-    y = (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n
-    return x, y
 
 
 def fetch(url, tries=4):
