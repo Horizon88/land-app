@@ -451,6 +451,62 @@ rebuilding the Honshu deck. A qualifying Tohoku floor overrides the planner
 parameter. Otherwise the existing JP model value (100 m offline) precedes
 the 800 m fallback. Repeat snowline and merge if the candidate set changes.
 
+**Run 32 resort belt (26 December 2026).** Open `#snowrecon-resort-belt`.
+Run 28 had no scanner on the starting revision. The region configuration
+in `scripts/snowrecon_scan.py` clips N03-2026 municipalities to the union
+of 25 km buffers around Niseko United (OSM relation 14756845), Rusutsu
+(way 1081650975), Furano (way 598421263) and Kiroro (way 1081650641).
+Kiroro is conditional on a unique named winter-sports match in the Hokkaido
+extract. The legacy resort rebuild keeps its original anchors. Exclude the
+R3 code-table municipalities by region and name, 渡島, 檜山 and 岩内町.
+
+The scan uses GSI DEM5A with bilinear DEM10B fallback. Skip voids. Each
+edge-connected 15–35° pod must contain a connected 15–25° return spanning
+150 vertical metres. Follow steepest D8 descent until leaving the band,
+retaining the largest drop of at least 150 m per pod. Test its bottom
+cell against the Run 23 mesh threshold plus one standard error (Kamikawa
+in the Furano buffer, Shiribeshi elsewhere), then require an eligible
+non-track OSM road within 2 km. The planner's road gate remains 1 km.
+Only geometry from AMX is used. Require a complete union over the run,
+including its top, with no unresolved tile edges.
+
+Of 84 pods, 35 passed snow and 22 passed road. Only one had complete
+fude coverage and it failed the forest screen. For incomplete coverage
+the marker fallback applies the same forest screen to a 30 m buffer on
+each side of the run. Only RB-001 in 赤井川村 cleared that screen. Its
+69 m corridor return differs from the wider pod's qualifying return.
+The marker has no parcel clearance, score, outline or verified badge.
+Its separate overlay shard stores terrain masks, vehicle paths and the
+T-bar. A future clear parcel requires a parcel inventory rebuild before
+publication. Never promote the corridor to a lot. IDs use ascending
+top-cell JIS code, area then top coordinates. A changed published top
+stops the rebuild to protect saved notes and pins.
+
+Planner order defaults on this tab and is optional on other Hokkaido
+tabs. Sort by count of the six verified gates descending, resort view
+first, nearest edge distance ascending and drop descending. A view needs
+a resort within 25 km and a positive terrain sight line from the high
+cell to its summit or to the Yōtei rim (node 204683948 within 40 km).
+The 30 m profile gives just 1.51 m minimum clearance to Yōtei. Terrain
+models omit trees, weather and structures. See the three
+`docs/snowrecon_belt_profile_*.png` checks sampled every 10 m from 30 m.
+
+Use the Run 21 N03, A13 and Hokkaido OSM caches, osmium 4.4.0, pinned
+Run 23 G02 archives and the Honshu geometry cache. Keep raw files outside
+git. Refresh shared snowline inputs first. The belt builder runs its own
+scoped view, route and lift checks. Verify the unchanged inventory before
+publishing. Repeat the scan and compare the product including shard hashes.
+
+```sh
+python3 scripts/snowrecon_scan.py resort_belt
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+python3 scripts/snowrecon_merge.py --check
+python3 scripts/check_snowrecon_polygons.py
+python3 scripts/check_snowrecon_privacy.py
+python3 scripts/check_snowrecon_fresh.py
+```
+
 **Run 21 Hokkaido re-screen (25 December 2026).** The private input is
 `east-rescreen-11dec` at the winners' pinned revision. The December 23 V2
 `score.cfg` reads `config.json` and has no shortlist score floor, so
@@ -628,7 +684,7 @@ Matches with missing series or a changed interval receive null capacity.
   Japan plot. Missing route, road and Japan fields stay unknown.
 
 Example: `#snowrecon-or-id?req=floor,steep&allow=cat,sxs&sort=met`.
-Sort accepts `rank` (original deck order), `met` or `score`. Remaining
+Sort accepts `rank` (original deck order), `met`, `score`, `view` or Hokkaido `planner`. Remaining
 chip keys are `return,road,lift,public,jp_base,jp_skithru,jp_view`.
 The hash overrides `snowrecon_filters_v1`. A link such as
 `?plot=ORID-001#snowrecon-or-id?req=floor` opens the excluded card

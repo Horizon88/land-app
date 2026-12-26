@@ -425,6 +425,34 @@ async function check() {
     await page.locator('#snowReset').click();
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
+    await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-001');
+    assert.match(await page.locator('.snow-metrics').innerText(),/unscored by model.*parcel outline pending.*Kiroro.*Yōtei/s);
+    assert.match(await page.locator('.snow-tabs .on').innerText(),/✓ 0/);
+    await page.locator('#snowFilters summary').click();
+    assert.equal(await page.locator('#snowSort').inputValue(),'planner');
+    await page.locator('#snowLines').click();
+    await page.waitForSelector('#snowMap path[fill="#16d766"]',{state:'attached'});
+    await page.locator('#snowTbar').click();
+    await page.waitForSelector('#snowMap .leaflet-snowTbar-pane path');
+    await page.locator('#snowRoutes button').first().click();
+    await page.waitForSelector('#snowMap path[stroke="#facc15"]');
+    await page.locator('#snowNotes').fill('belt note');
+    await page.locator('#snowPinBtn').click();
+    await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
+    await page.locator('.snow-pin-input').fill('belt pin');
+    await page.locator('.snow-pin-save').click();
+    await page.locator('#snowVerified').click();
+    await page.getByText(/No plots match/).waitFor();
+    await page.locator('#snowReset').click();
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#snowMap .snow-pin');
+    assert.equal(await page.locator('#snowNotes').inputValue(),'belt note');
+    await page.locator('#triKeep').click();
+    await page.locator('#snowBack').click();
+    await page.locator('#triSkip').click();
+    await page.getByText('Passed 1',{exact:true}).waitFor();
+    console.log('Verified RB-001 marker, planner default, overlays, verified exclusion, notes, pins, Keep and Pass');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

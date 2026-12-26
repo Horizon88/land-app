@@ -135,6 +135,33 @@ def check_bundle():
         from snowrecon_japan import (CACHE, LISTED, N03, TABLE, fingerprint, inventory,
                                       japan_lots, municipalities, screen_towns)
         from snowrecon_screen import allowed, checked_results, failed_gates
+        from snowrecon_scan import corridor, assign_ids, REGIONS, search_area, boundaries
+        from snowrecon_resorts import anchors
+        belt = json.loads((Path(ROOT) / "data/snowrecon_resort_belt.json").read_bytes())
+        markers = belt["plots"]
+        if (ids.intersection(markers) or assign_ids(markers.values(), "RB") != markers or
+                sum(v["published"] for v in belt["funnel"].values()) != len(markers)):
+            return fail("resort marker inventory")
+        for pid, row in markers.items():
+            if (row["marker"] is not True or row["base_clear"] is not True or
+                    row["town"] in {name for _, name in LISTED} | {"岩内町"} or
+                    not 0 <= row["resort_km"] <= 25 or row["drop"] < 150 or
+                    row["road"]["distance_m"] > 2000 or
+                    verdict(row["plot_mesh_cm"], row["mesh_cm_star"], row["mesh_se_cm"]) != "pass" or
+                    mesh_code(*row["run"][-1][::-1]) != row["mesh_code"]):
+                return fail("ineligible terrain marker " + pid)
+        if N03.exists() and all((CACHE / "resorts" / f"{ref}.json").exists()
+                                for ref in belt["anchors"].values()):
+            extra = {"kiroro": ("way", belt["anchors"]["kiroro"])} if "kiroro" in belt["anchors"] else {}
+            areas, excluded = search_area(REGIONS["resort_belt"], anchors(extra)[0], boundaries())
+            if set(areas) != set(belt["funnel"]) or excluded != belt["excluded"]:
+                return fail("resort belt municipality inventory")
+            for pid, row in markers.items():
+                if not areas[row["town"]].covers(corridor(row["run"])):
+                    return fail("resort corridor outside eligible area " + pid)
+        elif fingerprint(markers) != "8cbd74b75eca7f70d8d7193a4570d547e4f6bcc5e61b1239f4e1b0ae552fb1ae":
+            return fail("changed resort markers require pinned N03 and resort polygons")
+        print("ok", len(markers), "resort belt markers outside parcel inventory")
         pool, results = checked_results()
         promoted = {pid for pid, r in results.items() if r["promoted"]}
         screened = {f["properties"]["id"]: shape(f["geometry"]) for f in plots["features"]
