@@ -166,6 +166,17 @@
   #triageBg.snow .snow-top{padding-top:calc(10px + env(safe-area-inset-top))}
   #triageBg.snow .snow-actions{border-top:1px solid var(--border);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #triageBg.snow .snow-body{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+  .snow-top:has(#snowFilters[open]){max-height:50vh;overflow:auto}
+  .snow-top .snow-planner{margin:0}
+  #snowVerdict{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;width:100%;text-align:left;color:#d7e3f4;background:#132336;border:1px solid var(--border);border-radius:8px;padding:7px;margin-bottom:8px;font:inherit;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+  #snowVerdict .snow-checks{margin:0;gap:3px;font-size:12px}
+  #snowVerdict .snow-checks span{white-space:nowrap;padding:0}
+  .snow-section{border-top:1px solid var(--border);font-size:13px;line-height:1.5}
+  .snow-section>summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;color:#9fd4ff}
+  .snow-section>summary::-webkit-details-marker{display:none}
+  .snow-section>summary::before{content:'▸'}
+  .snow-section[open]>summary::before{content:'▾'}
+  .snow-section>summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b6c2d4}
   .snow-planner{font-size:13px;margin-bottom:12px;line-height:1.5}
   .snow-planner summary{cursor:pointer;font-weight:700;padding:8px 0;color:#9fd4ff}
   .snow-planner .btn,.snow-planner select{min-height:36px;font-size:13px;padding:5px 9px}
@@ -2604,7 +2615,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   snowFilters.push(['no_farmland','No farmland-zone base',v=>
     v.cf==='Japan' && Number.isFinite(v.permits?.nouyouchi_pct)?v.permits.nouyouchi_pct<=snowZoneSliverPct:null]);
   const verifiedKeys=['jp_base','floor','steep','return','cat','road'];
-  const verifiedChecks=snowFilters.filter(([key])=>verifiedKeys.includes(key));
+  const verifiedKeysFor=r=>r.cf==='USA'?['public',...verifiedKeys.slice(1)]:verifiedKeys;
+  const verifiedChecksFor=r=>verifiedKeysFor(r).map(key=>SNOW_CHECKS.find(([k])=>k===key));
+  // Planner order and tab counts are specific to Hokkaido.
+  const verifiedChecks=verifiedChecksFor({cf:'Japan'});
   const verifiedPlot=r=>{ const facts=snowFacts(r); return verifiedChecks.every(([,,check])=>check(facts)===true); };
   const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
@@ -2727,7 +2741,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
   function snowChecklist(v){
     const {results,met,unknown}=snowChecks(v);
-    return `<div class="snow-floor">${snowFloorChip(v)}</div>${snowLanduse(v)}<div class="snow-checks"><strong>${met}/${results.length-unknown} known · ${unknown} unknown</strong>
+    return `<div class="snow-checks"><strong>${met}/${results.length-unknown} known · ${unknown} unknown</strong>
       ${results.map(([label,value])=>`<span data-result="${value}">${snowSymbol(value)} ${label}</span>`).join('')}</div>`;
   }
   const filterKey='snowrecon_filters_v1', compareKey='snowrecon_compare_v1';
@@ -2749,9 +2763,34 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return {modes,sort:['rank','score','met','view','planner'].includes(sort)?sort:null};
   }
   let snowQuery=snowDirect?location.hash.split('?')[1]:undefined;
-  // A layer-only link must not clear or become part of the saved planner filters.
+  // A layer- or section-only link must not clear or become part of the saved planner filters.
   const snowParams=new URLSearchParams(snowQuery);
-  if(snowParams.has('layers')){
+  const sectionKey='snowrecon_sections_v1';
+  const openOverride=snowParams.get('open');
+  const sectionState={};
+  try{
+    const saved=JSON.parse(snowRead(sectionKey));
+    for(const [key,value] of Object.entries(saved||{})){
+      if(typeof value==='boolean') sectionState[key]=value;
+    }
+  }catch(e){}
+  const linkedSections=openOverride===null?null:new Set(openOverride.split(','));
+  function sectionOpen(key){
+    if(linkedSections) return linkedSections.has(key);
+    return sectionState[key]??(key==='checklist' && matchMedia('(min-width: 701px)').matches);
+  }
+  function saveSection(key,open){
+    if(linkedSections){
+      if(open) linkedSections.add(key);
+      else linkedSections.delete(key);
+      snowURL(snowWantedPlot());
+      return;
+    }
+    sectionState[key]=open;
+    snowWrite(sectionKey,JSON.stringify(sectionState));
+  }
+  if(snowParams.has('layers') || snowParams.has('open')){
+    snowParams.delete('open');
     snowParams.delete('layers');
     snowQuery=snowParams.toString()||undefined;
   }
@@ -2773,6 +2812,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const hash=Object.keys(snowHashes).find(h=>snowHashes[h]===snowTab)||'#snowrecon';
     const layers=new URLSearchParams(location.hash.split('?')[1]).get('layers');
     url.hash=hash+'?'+query+(layers===null?'':'&layers='+encodeURIComponent(layers));
+    if(linkedSections) url.hash+='&open='+[...linkedSections].map(encodeURIComponent).join(',');
     history.replaceState(history.state,'',url);
   }
   function snowMatches(v){
@@ -2841,8 +2881,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${compareMetrics.map(([key,label])=>line(label,v=>Number.isFinite(v[key])?v[key]:'?')).join('')}
       </tbody></table></div></details>`;
   }
-  function snowPlanner(deck,r){
-    const id=r?.snowrecon_id, added=comparisons.includes(id);
+  function snowFilterBar(deck,r){
     const outside=snowException && deck.includes(snowException) && !snowMatches(snowFacts(snowException));
     return `<section class="snow-planner">
       <details id="snowFilters" ${filtersOpen?'open':''}><summary>Filters · ${deck.length-Number(!!outside)} of ${snowBaseDeck(snowTab).length} plots</summary>
@@ -2853,19 +2892,24 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${snowSortFor(snowTab)==='planner'?'<small>Planner order: verified gates → resort view → distance → drop</small>':''}
       <button class="btn" id="snowReset">Reset filters</button></details>
       ${outside && r===snowException?'<p>Linked plot outside filters</p>':''}
+      </section>`;
+  }
+  function snowPlanner(deck,r){
+    const id=r?.snowrecon_id, added=comparisons.includes(id);
+    return `<section class="snow-planner" id="snowPlanner">
       ${r?snowChecklist(snowFacts(r)):''}
       ${id?`<button class="btn" id="snowAdd" ${!added && comparisons.length===3?'disabled':''}>${added?'Remove from compare':comparisons.length===3?'Compare full':'+ Compare'}</button>
         <button class="btn" id="snowNext" ${deck.length<2?'disabled':''}>Next →</button>`:''}
       ${comparisons.length?snowComparison():''}</section>`;
   }
   function bindPlanner(deck,r){
-    const panel=triageCard.querySelector('.snow-planner');
-    if(!panel) return;
+    const panel=triageCard;
+    if(!panel.querySelector('#snowFilters')) return;
     const refresh=()=>{
       snowException=null; snowIdx=0; tphoto=0; tbad=new Set();
       snowURL(); drawTriage();
     };
-    panel.querySelector('#snowFilters').ontoggle=e=>{ if(panel.isConnected) filtersOpen=e.target.open; };
+    panel.querySelector('#snowFilters').ontoggle=e=>{ if(e.target.isConnected) filtersOpen=e.target.open; };
     panel.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
       filtersOpen=true;
       planner.modes[b.dataset.check]=(+b.dataset.mode+1)%3;
@@ -2879,13 +2923,13 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     panel.querySelector('#snowSort').onchange=e=>{ planner.sort=e.target.value; refresh(); };
     panel.querySelector('#snowReset').onclick=()=>{ planner=parseSnowFilters(''); refresh(); };
     const tray=panel.querySelector('#snowCompare');
-    if(tray) tray.ontoggle=()=>{ if(panel.isConnected) compareOpen=tray.open; };
+    if(tray) tray.ontoggle=()=>{ if(tray.isConnected) compareOpen=tray.open; };
     function toggle(id){
       if(comparisons.includes(id)) comparisons=comparisons.filter(key=>key!==id);
       else if(comparisons.length<3) comparisons.push(id);
       snowWrite(compareKey,JSON.stringify(comparisons));
       compareOpen=comparisons.length>=2;
-      panel.outerHTML=snowPlanner(deck,r);
+      panel.querySelector('#snowPlanner').outerHTML=snowPlanner(deck,r);
       bindPlanner(deck,r);
     }
     const add=panel.querySelector('#snowAdd');
@@ -2907,12 +2951,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       openSnowDeck(tab).then(()=>document.getElementById('snowMap')?.scrollIntoView({block:'center'}));
     });
   }
-  async function loadSnowPlanner(snowMapPane){
-    // The route panel and its optional JSON ship together. Older decks have neither.
-    const routes=snowMapPane({},[]).includes('id="snowRoutes"')
-      ? fetch('snowrecon_routes.json').then(r=>r.ok?r.json():{}).catch(()=>({})) : {};
+  async function loadSnowPlanner(){
     [snowTerrainRows,snowRoutes,snowLines,snowTbars]=await Promise.all([
-      readJSON('snowrecon_terrain.json').catch(()=>({})),routes,
+      readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({}))]);
     for(const r of DATA.filter(row=>row.deck==='resort-belt')){
@@ -2923,9 +2964,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     comparisons=comparisons.filter(id=>DATA.some(r=>r.snowrecon_id===id));
   }
-  function showTerrain(id, chip){
+  function snowTerrain(id){
     const v=snowTerrainRows[id];
-    if(v && typeof v.steep_sustained==='boolean') chip.textContent=`Lines · 15–25°: ${v.pct_15_25}% · return ${v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
+    if(!v || typeof v.steep_sustained!=='boolean') return 'terrain unverified';
+    return `Lines · 15–25°: ${v.pct_15_25}% · return ${v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
   }
   function snowTbarLine(r){
     const v=snowFacts(r);
@@ -2936,6 +2978,111 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       `T-bar line ${Math.round(v.tbar_len_m)} m · +${Math.round(v.tbar_gain_m)} m · avg ${Math.round(v.tbar_avg_deg)}° (max ${Math.round(v.tbar_max_deg)}°, cross ${Math.round(v.tbar_cross_deg)}°)${access}`:
       'No straight surface-lift line inside the '+(r.deck==='resort-belt'&&!r.resolution?'run corridor':r.deck==='honshu'?'outline':'lot');
     return `<div class="snow-tbar">${result}${model}</div>`;
+  }
+  function snowBlocker(r,v,gates){
+    if(r.cf==='Japan' && v.jp_base===false){
+      const kind=['hoan','kokuyu','doyu'].find(k=>r[k+'_pct']>0);
+      return 'Blocked: '+(kind?({hoan:'保安林',kokuyu:'国有林',doyu:'道有林'})[kind]+' '+r[kind+'_pct']+'%':'forest overlap');
+    }
+    if(v.jp_landuse?.status==='blocked'){
+      const water=v.jp_landuse.water_block===false?[]:v.jp_landuse.water_sources;
+      return 'Blocked: '+(water?.length?water.join(' + ')+' water':v.jp_landuse.dam_point?'dam':'protected area');
+    }
+    const failed=gates.find(g=>g.value===false);
+    if(!failed) return gates.every(g=>g.value===true)?'6 gates verified':'Unverified';
+    if(failed.key==='public') return 'Blocked: PAD-US WA/IRA';
+    if(failed.key==='floor'){
+      if(v.plot_mesh_cm!=null && v.mesh_cm_star!=null) return 'Floor: mesh '+Math.round(v.plot_mesh_cm)+' vs '+Math.round(v.mesh_cm_star)+' cm';
+      if(v.region_floor_m!=null) return 'Floor: below '+Math.round(v.region_floor_m)+' m';
+    }
+    return 'Blocked: '+failed.label;
+  }
+  function snowVerdict(r){
+    const v=snowFacts(r);
+    const labels={jp_base:'Forest',public:'PAD-US',floor:'Floor',steep:'Steep',return:'Return',cat:'Cat',road:'Road'};
+    const gates=verifiedChecksFor(r).map(([key,,check])=>{
+      return {key,label:labels[key],value:check(v)};
+    });
+    const score=v.score==null?'unscored':(v.scan!=null?'V2 estimate ':'V2 ')+v.score;
+    const name=k=>k==='yotei'?'Yōtei':k[0].toUpperCase()+k.slice(1);
+    const resort=r.resort?[name(r.resort),r.view_targets?.length?'views '+r.view_targets.map(name).join(' + '):
+      r.view_targets==null?'view unverified':'view blocked']:[];
+    return `<button type="button" id="snowVerdict" aria-controls="snow-section-checklist">
+      <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${g.label} ${snowSymbol(g.value)}</span>`).join('')}</span>
+      <strong>${escHtml(snowBlocker(r,v,gates))}${v.cf==='Japan' && v.permits?.permit_profile==='heavy'?' · permits heavy':''}</strong>
+      <span>${escHtml([score,...resort].join(' · '))}</span></button>`;
+  }
+  function snowDeckNotes(r){
+    return `<h3 style="margin:10px 0 4px">${escHtml(r.rg)}${r.a?' · '+escHtml(r.a):''}</h3>
+        ${r.screen?`<div class="snow-clear">Below the 70-point shortlist (model score ${r.screen_score}) · passes all verified gates: forest clear, snow line, no sustained &gt;35°, 15–25° return ${snowFacts(r).return_15_25_m} m, cat route, road ${r.osm_road_m} m</div>`:''}
+        ${snowTab==='clearable'?clearableNote(r):''}
+        ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
+        ${rowNotes(r)}`;
+  }
+  const SNOW_SECTIONS=[
+    {key:'checklist',title:'Checklist',order:10,available:()=>true,
+      render:(r,deck)=>snowPlanner(deck,r),
+      summary:r=>{
+        const {met,unknown,results}=snowChecks(snowFacts(r));
+        return met+'/'+(results.length-unknown)+' known · '+unknown+' unknown';
+      }},
+    {key:'snow',title:'Snow',order:20,available:()=>true,
+      render:r=>'<div class="snow-floor">'+snowFloorChip(snowFacts(r))+'</div>'+snowMetrics(r),
+      summary:r=>{
+        const v=snowFacts(r);
+        return 'Floor '+snowSymbol(snowFloorCheck(v))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
+      }},
+    {key:'terrain',title:'Terrain',order:30,available:()=>true,
+      render:r=>'<div id="snowTerrain">'+escHtml(snowTerrain(r.snowrecon_id||r.code))+'</div>',
+      summary:r=>{
+        const v=snowFacts(r);
+        return v.return_15_25_m==null?'Return unverified':'15–25° return '+v.return_15_25_m+' m';
+      }},
+    {key:'access',title:'Access',order:40,available:()=>true,
+      render:r=>snowRoadLine(r)+`<div id="snowRoutes">Route estimates unverified</div>
+        <small>Road to high point · Select a vehicle to trace the dashed yellow route. Terrain only. Access and winter conditions unverified. Roads © OpenStreetMap contributors.</small>`,
+      summary:r=>{
+        const v=snowFacts(r);
+        return (v.osm_road_m==null?'Road unverified':'Road '+v.osm_road_m+' m')+' · Cat '+snowSymbol(v.cat?.feasible);
+      }},
+    {key:'lift',title:'Lift',order:50,available:()=>true,render:snowTbarLine,
+      summary:r=>{
+        const v=snowFacts(r);
+        return 'T-bar '+snowSymbol(v.tbar_ok??v.lift)+(v.tbar_len_m==null?'':' · '+Math.round(v.tbar_len_m)+' m');
+      }},
+    {key:'forest',title:'Forest & land use',order:60,
+      available:r=>r.cf==='USA' || (r.cf==='Japan' && (r.permit_profile!=null || r.jp_landuse!=null || (r.deck!=='honshu' && r.hoan_pct!=null))),
+      render:r=>r.cf==='USA'?'<div class="snow-public-land">'+publicLandLine(snowFacts(r))+'</div>':snowJapanEvidence(r)+snowLanduse(snowFacts(r))+snowPermitChip(r),
+      summary:r=>{
+        const v=snowFacts(r);
+        if(r.cf==='USA') return 'PAD-US · '+(v.public_land && v.track?v.track:'unverified');
+        return 'Base '+snowSymbol(v.jp_base)+(v.jp_landuse?' · '+v.jp_landuse.status:'')+
+          (v.permits?' · permits '+v.permits.permit_profile:'');
+      }},
+    {key:'notes',title:'Deck notes',order:100,available:()=>true,render:snowDeckNotes,
+      summary:r=>[r.rg,r.a].filter(Boolean).join(' · ')||r.snowrecon_id}
+  ];
+  function snowSections(r,deck){
+    return SNOW_SECTIONS.filter(s=>s.available(r)).sort((a,b)=>a.order-b.order).map(s=>
+      `<details class="snow-section" id="snow-section-${s.key}" data-section="${s.key}"${sectionOpen(s.key)?' open':''}>
+        <summary><strong>${s.title}</strong><span>${escHtml(s.summary(r))}</span></summary>
+        ${s.render(r,deck)}</details>`).join('');
+  }
+  function bindSnowSections(){
+    for(const el of triageCard.querySelectorAll('.snow-section')){
+      let previous=el.open;
+      el.ontoggle=()=>{
+        if(el.isConnected && el.open!==previous){
+          previous=el.open;
+          saveSection(el.dataset.section,el.open);
+        }
+      };
+    }
+    document.getElementById('snowVerdict').onclick=()=>{
+      const checklist=document.getElementById('snow-section-checklist');
+      checklist.open=true;
+      checklist.scrollIntoView({block:'start'});
+    };
   }
   function snowMetrics(r){
     if(r.deck==='resort-belt'){
@@ -2988,7 +3135,6 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div class="snow-capacity">Terrain capacity ${capacity}${verdict}</div>
       ${snowCapacityAssumptions([v])}
       ${v.scan!=null?`<details><summary>Original scan</summary>${v.scan_drop} m drop · 15°–25° return terrain ${v.scan_return}% of pod · T-bar ${v.scan_lift?'yes':'no'} · SNOTEL median refill ${num(v.refill,' days')}<br>V2 points use estimated north-facing area. PAD-US checks exact shared edges within a 1.3 km search. Overlap or proximity alone does not confirm access or permit eligibility.</details>`:''}
-      ${v.scan!=null?'<div class="snow-public-land">'+publicLandLine(v)+'</div>':''}
       <div>${v.track||''}${v.scan!=null?' · '+r.ac+' acres':''}</div>
       ${flags.length?`<div class="snow-flag">${flags.join(' · ')}</div>`:''}
     </div>`;
@@ -6003,7 +6149,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   let doyuStatus;
   async function drawSnow(openTab){
     if(openTab){
-      await (snowReady ||= loadSnowPlanner(snowMapPane));
+      await (snowReady ||= loadSnowPlanner());
       startSnowDeck(openTab);
     }
     try{ SnowReconMap.unmount(); }catch(e){}
@@ -6055,7 +6201,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       return;
     }
     if(!deck.length){
-      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div></div>
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div>${snowFilterBar(deck)}</div>
         <div class="snow-body">${snowPlanner(deck)}<p>${snowTab==='hokkaido-screen' && !snowBaseDeck(snowTab).length
           ? 'No below-70 plots passed all six gates. Open a regional tab to browse the original plots.'
           : 'No plots match. Try resetting the filters or switching tabs.'}</p></div>
@@ -6066,7 +6212,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     }
     if(snowIdx>=deck.length){
       const kept=deck.filter(r=>snowMark(r)==='keep').length, passed=deck.filter(r=>snowMark(r)==='pass').length;
-      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">All ${deck.length} reviewed</div></div>
+      triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">All ${deck.length} reviewed</div>${snowFilterBar(deck)}</div>
         <div class="snow-body">${snowPlanner(deck)}<p>Every plot in this tab has a Keep or a Pass.</p></div>
         <div class="snow-actions">
           <div class="snow-side"><button type="button" class="btn" id="snowBack"${snowHist.length?'':' disabled'}>Back</button><button type="button" class="btn" id="snowKept">Kept ${kept}</button><button type="button" class="btn" id="snowPassed">Passed ${passed}</button></div>
@@ -6114,35 +6260,24 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         </dialog>
         <small id="snowLegend" aria-live="polite"></small>
         <small>${r.deck==='resort-belt'&&!r.resolution?'Terrain marker · parcel outline pending. ':r.deck==='honshu'?escHtml(r.t)+' · ':''}Boundaries do not confirm ownership or clearing rights.</small>
-        </div>
-        <div id="snowRoutes">Route estimates unverified</div>
-        <small>Road to high point · Select a vehicle to trace the dashed yellow route. Terrain only. Access and winter conditions unverified. Roads © OpenStreetMap contributors.</small>
-        <div class="snow-notes">
-          <label for="snowNotes">Notes for this plot</label>
-          <textarea id="snowNotes" placeholder="e.g. FN-02: skip the narrow bottom plot, just want the two up top"></textarea>
-          <div id="snowSaveWarning" role="alert" style="color:#ff9292" hidden></div>
-          <div class="row"><button type="button" class="btn" id="snowExport">Copy / Export Notes &amp; Pins JSON</button></div>
         </div>`;
     }
     const slidesPane=`<div class="snow-view"><button type="button" class="btn${snowView==='map'?' on':''}" id="snowViewMap">Map</button><button type="button" class="btn${snowView==='slides'?' on':''}" id="snowViewSlides">Slides</button></div>
         <div class="snow-photo">${img?`<img id="triPhoto" src="${img}" alt="Plot photo ${tphoto+1} of ${imgs.length}">`:''}
           ${img?`<button type="button" class="snow-full" id="snowFull">Full screen</button>`:''}</div>
         ${imgs.length?`<div style="text-align:center;margin-top:6px;font-size:14px">Photo ${tphoto+1} of ${imgs.length} · swipe sideways</div>`:''}`;
-    triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''}${badgeHtml}</div></div>
+    triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">${snowIdx+1} of ${deck.length}${mark?` · ${mark==='keep'?'Kept':'Passed'}`:''} · ${escHtml(pid)}${badgeHtml}</div>
+        ${snowFilterBar(deck,r)}</div>
       <div class="snow-body">
-        ${snowPlanner(deck,r)}
-        ${snowMetrics(r)}
-        ${snowRoadLine(r)}
-        ${snowTbarLine(r)}
-        ${snowJapanEvidence(r)}
-        ${snowPermitChip(r)}
-        <div id="snowTerrain">terrain unverified</div>
+        ${snowVerdict(r)}
         ${slides?slidesPane:mapPane}
-        <h3 style="margin:10px 0 4px">${r.rg||''}${r.a?' · '+r.a:''}</h3>
-        ${r.screen?`<div class="snow-clear">Below the 70-point shortlist (model score ${r.screen_score}) · passes all verified gates: forest clear, snow line, no sustained &gt;35°, 15–25° return ${snowFacts(r).return_15_25_m} m, cat route, road ${r.osm_road_m} m</div>`:''}
-        ${snowTab==='clearable'?clearableNote(r):''}
-        ${(r.deck==='north44'||r.deck==='multiparcel'||r.deck==='snowrecon-rankoshi'||r.deck==='snowrecon-furano')?newDeckNote(r):''}
-        ${rowNotes(r)}
+        ${snowSections(r,deck)}
+        <div class="snow-notes">
+          <label for="snowNotes">Notes for this plot</label>
+          <textarea id="snowNotes" placeholder="e.g. FN-02: skip the narrow bottom plot, just want the two up top"></textarea>
+          <div id="snowSaveWarning" role="alert" style="color:#ff9292" hidden></div>
+          <div class="row"><button type="button" class="btn" id="snowExport">Copy / Export Notes &amp; Pins JSON</button></div>
+        </div>
         ${hint}
       </div>
       <div class="snow-actions">
@@ -6157,7 +6292,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         </div>
       </div>`;
     bindTabs();
-    showTerrain(pid, document.getElementById('snowTerrain'));
+    bindSnowSections();
     const viewMap=document.getElementById('snowViewMap');
     const viewSlides=document.getElementById('snowViewSlides');
     if(viewMap) viewMap.onclick=()=>{ saveSnowView('map'); drawTriage(); };
