@@ -35,9 +35,14 @@ Probed on 2026-12-26 and NOT implemented (do not re-probe without a reason; neve
 Rows get npa: true, distress_type "bank_npa", npa_bank "Krungsri", amphoe / tambon, view_kw (sea /
 beach / island / hill / view words in the name or the nearby landmarks), nearby ([[landmark, km]]).
 
-Merge (by URL https://www.krungsriproperty.com/detail?code=<code>, and only rows this scraper owns:
-tagged src:krungsri-npa and neither user_added nor owner_pick; a card whose URL is on another row is
-not merged), per province:
+Cards are read with an HTML parser (not patterns): a card is listed only when its anchor id, onclick
+code, visible code and field ids all name one code, compared by code_key() (ASY0414_1 = ASY0414/1);
+every identifier of every card is still a sighting. The map point is read only from the top level of
+the detail page's one _openMap() function (braces matched past strings and template literals).
+
+Merge (by code_key of https://www.krungsriproperty.com/detail?code=<code>, and only rows this scraper
+owns: tagged src:krungsri-npa and neither user_added nor owner_pick; a card whose listing is on another
+row is not merged and fails the run), per province:
   * a province whose pages were blocked or failed, or which kept < 50% of the rows held for it,
     is not merged at all (held rows stay);
   * a province whose distinct codes add up to its total and whose rows all have a point is
@@ -59,17 +64,19 @@ not merged), per province:
     area) come with it, so a price change still applies. A type change re-reads the detail page and
     drops the held plot / floor area.
 Every published row (new or held) goes through sanitize_row(): staff / contact / owner / titleholder / director
-names (titled or not), phones in every format, emails, LINE ids, deed / chanote and house numbers are scrubbed from every
+names (titled or not), phones in every format (any separated run of 9+ digits), HTML tags first, emails, LINE ids, deed / chanote and house numbers are scrubbed from every
 free-text field, image URLs lose their query.
 Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
-marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1.
+marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1; a
+--health path that is the listings file (or inside its shard store) is refused.
 
 Usage: python3 scripts/th_auction_scrape.py [--provinces priority|coastal|Phuket,Krabi,...]
                                              [--townhouses] [--limit N] [--budget MIN]
                                              [--dry-run] [--listings FILE]
 """
 import argparse, html as htmlmod, json, math, os, re, sys, time
+from html.parser import HTMLParser
 from datetime import date
 
 try:
@@ -87,7 +94,20 @@ USD_PER_THB = npa.USD_PER_THB
 KS = "https://www.krungsriproperty.com"
 KS_LIST = KS + "/search-result?keyWord=&province={}&page={}"
 KS_DETAIL = KS + "/detail?code={}"
-KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + r"[A-Z0-9]+")
+# a property code: "SY000", "ASY0414_1", "ASY0414/1" (the site writes the same code with "_" in ids and
+# "/" on screen); code_key() is the one form codes are compared and reconciled by
+CODE_RX = re.compile(r"[A-Z0-9]+(?:[_/\-][A-Z0-9]+)*")
+KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + "(" + CODE_RX.pattern + ")")
+
+def code_key(code):
+    """'ASY0414/1' / 'asy0414_1' / ' ASY0414-1 ' -> 'ASY0414_1'; '' for anything that is not a code."""
+    c = re.sub(r"\s+", "", str(code or "")).upper()
+    return re.sub(r"[_/\-]", "_", c) if CODE_RX.fullmatch(c) else ""
+
+def url_key(u):
+    """The code_key of a Krungsri detail URL ('' for any other URL)."""
+    m = KS_URL.fullmatch(u or "")
+    return code_key(m.group(1)) if m else ""
 PAGE_SIZE = 10
 SOURCES = ("krungsri",)
 SRC_TAG = "src:krungsri-npa"
@@ -144,27 +164,95 @@ VIEW_RX = [(k, re.compile(rx, re.I)) for k, rx in VIEW_WORDS]
 
 # ---------------------------------------------------------------- parsing
 
-def _span(block, code, field):
-    m = re.search(r'_card_' + re.escape(code) + '_' + field + r'"[^>]*>([^<]*)<', block)
-    return npa.clean_text(m.group(1)) if m else ""
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+CARD_FIELDS = ("name", "code", "location", "type", "originalPrice", "promoPrice", "salePrice", "coverImage")
+FIELD_ID_RX = re.compile(r"_card_(.+)_(" + "|".join(CARD_FIELDS) + r")$")
+
+class CardParser(HTMLParser):
+    """The result cards of a search page, read as HTML (not by pattern): every <a> whose id holds
+    "_card_" or whose onclick calls _open() is a card, up to its </a>. For each card: the anchor id's
+    code, the onclick code, and every element's id, classes, full text (nested markup included, entities
+    decoded), whether it holds markup and whether it was closed."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.cards, self.card, self.stack = [], None, []
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: v or "" for k, v in attrs}
+        if tag == "a" and self.card is None and ("_card_" in a.get("id", "") or "_open(" in a.get("onclick", "")):
+            m = re.search(r"_card_(.+)$", a.get("id", ""))
+            o = re.search(r"_open\(\s*['\"]([^'\"]*)['\"]\s*\)", a.get("onclick", ""))
+            self.card = {"anchor": m.group(1) if m else "", "onclick": o.group(1) if o else "", "els": [], "imgs": []}
+            self.cards.append(self.card)
+            self.stack = []
+            return
+        if self.card is None:
+            return
+        for el in self.stack:
+            el["markup"] = True
+        if tag == "img":
+            self.card["imgs"].append(a)
+        if tag in VOID_TAGS:
+            return
+        el = {"tag": tag, "id": a.get("id", ""), "cls": a.get("class", "").split(), "text": [], "markup": False,
+              "closed": False}
+        self.card["els"].append(el)
+        self.stack.append(el)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID_TAGS and self.card is not None and self.stack and self.stack[-1]["tag"] == tag:
+            self.stack.pop()["closed"] = True
+
+    def handle_endtag(self, tag):
+        if self.card is None:
+            return
+        if tag == "a" and not any(el["tag"] == "a" for el in self.stack):
+            self.card = None; self.stack = []       # the card's own </a>; unclosed elements stay unclosed
+            return
+        if any(el["tag"] == tag for el in self.stack):
+            while self.stack:
+                el = self.stack.pop()
+                if el["tag"] == tag:
+                    el["closed"] = True
+                    break
+
+    def handle_data(self, data):
+        for el in self.stack:
+            el["text"].append(data)
+
+    def handle_comment(self, data):
+        for el in self.stack:
+            el["markup"] = True
+
+def card_fields(card):
+    """{field: element} and the codes in the field ids of one parsed card."""
+    fields, codes = {}, []
+    for el in card["els"]:
+        m = FIELD_ID_RX.search(el["id"])
+        if m:
+            codes.append(m.group(1))
+            fields.setdefault(m.group(2), el)
+    return fields, codes
+
+def el_text(el):
+    return npa.clean_text("".join(el["text"])) if el else ""
 
 # a card price is a whole amount and nothing else: "3,450,000 บาท", "฿ 400,000", "1,690,000.00"
 # ("3.450 บาท" or "3,450,000.50" is not a whole amount); anything under MIN_PRICE is not a property price
 PRICE_RX = re.compile(r"(?:฿\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.0{1,2})?\s*(?:บาท|baht|thb)?\.?", re.I)
 MIN_PRICE = 10_000
 
-def card_price(block, code, field):
-    """(baht, readable, present) for one price span: (0, True, False) when the card has no such span,
-    (0, False, True) when the span is empty, blank, cut off (no closing tag) or holds anything that is
-    not a whole amount ("ติดต่อสอบถาม", "3,xxx,xxx บาท", "-", "3.450 บาท"): a missing or corrupted price
-    is never read as a partial number."""
-    opened = re.search(r'_card_' + re.escape(code) + '_' + field + r'"[^>]*>', block)
-    if not opened:
+def card_price(el):
+    """(baht, readable, present) for one price element: (0, True, False) when the card has no such
+    element, (0, False, True) when it is empty, blank, cut off (not closed), holds markup or holds anything
+    that is not a whole amount ("ติดต่อสอบถาม", "3,xxx,xxx บาท", "-", "3.450 บาท"): a missing or corrupted
+    price is never read as a partial number."""
+    if el is None:
         return 0, True, False
-    m = re.match(r"([^<]*)</span", block[opened.end():])
-    if not m:
+    if not el["closed"] or el["markup"]:
         return 0, False, True
-    s = npa.clean_text(m.group(1)).replace("\xa0", " ").strip()
+    s = el_text(el).replace("\xa0", " ").strip()
     full = PRICE_RX.fullmatch(s) if s else None
     if not full:
         return 0, False, True
@@ -183,7 +271,52 @@ AMPHOE_RX = (re.compile(r"(?:^|[\s,])(?:กิ่งอำเภอ|อำเภ
 # are not this listing's; a number must end at its delimiter, so "100.xxx" is no longitude
 _NUM = r"(-?\d{1,3}(?:\.\d+)?)"
 _MAP_NUM = rf"(?:\$\{{\s*{_NUM}\s*\}}|{_NUM}(?=[,`'\"&]))"
-OPEN_MAP_RX = re.compile(r"function\s+_openMap\s*\(\s*\)\s*\{(.*?)(?=\bfunction\b|</script>)", re.S)
+OPEN_MAP_RX = re.compile(r"(?<![\w$.])function\s+_openMap\s*\([^)]*\)\s*\{")
+
+def js_block(s, i, top_level=False):
+    """The body of the JavaScript block whose "{" is at s[i], braces matched past strings, template
+    literals (with ${...}) and comments; None when it never closes. top_level: the body without its
+    nested blocks (inner functions, arrow functions, if / loop bodies), strings and ${...} kept."""
+    stack, j, out = ["{"], i + 1, []
+    while j < len(s):
+        c, top = s[j], stack[-1]
+        if top_level and stack.count("{") == 1 and not (c == "}" and top == "{"):
+            out.append(c)
+        if top in ("'", '"', "`"):
+            if c == "\\":
+                j += 2; continue
+            if c == top:
+                stack.pop()
+            elif top == "`" and s.startswith("${", j):
+                if top_level and stack.count("{") == 1:
+                    out.append("{")
+                stack.append("${"); j += 1
+            elif top != "`" and c == "\n":
+                return None
+        elif s.startswith("//", j):
+            j = s.find("\n", j)
+            if j < 0:
+                return None
+        elif s.startswith("/*", j):
+            j = s.find("*/", j)
+            if j < 0:
+                return None
+            j += 1
+        elif c in "'\"`":
+            stack.append(c)
+        elif c == "{":
+            stack.append("{")
+        elif c == "}":
+            stack.pop()
+            if not stack:
+                return "".join(out) if top_level else s[i + 1:j]
+        j += 1
+    return None
+
+def own_map_body(text):
+    """The body of the page's one _openMap() function (None when there is none, two, or it never closes)."""
+    found = list(OPEN_MAP_RX.finditer(text))
+    return js_block(text, found[0].end() - 1, top_level=True) if len(found) == 1 else None
 MAP_RX = re.compile(rf"(?<![\w$.])mapUrl\s*=\s*[`'\"]https?://(?:www\.)?google\.com/maps\?q={_MAP_NUM},\s*{_MAP_NUM}(?=[`'\"&])")
 
 def valid_point(lat, lon, prov=None):
@@ -218,7 +351,20 @@ PHONE = (rf"(?<!\d)(?:{_CC}{_S}(?:\(\s*0\s*\){_S})?(?:{_TAIL}|{_PTAIL})|0{_TAIL}
          rf"|\(\s*0[689]\d\s*\)(?:{_S}\d){{7}}|\(\s*0[689]\s*\)(?:{_S}\d){{8}}|\(\s*0[2-7]\s*\)(?:{_S}\d){{7}}"
          rf"|\(\s*0[2-7]\d\s*\)(?:{_S}\d){{6}})"
          rf"(?:\s*(?:ต่อ|ext\.?|x)\s*\d{{1,5}})?(?!\d)")
-_WORD = r"[^\s\d,;:()\[\]]+"
+# any run of 9+ digits joined only by spaces, dots, dashes, parentheses or "+" ("0 81 234 5678",
+# "081 234 5678 089 111 2222", "8 1 2 3 4 5 6 7 8 9") is a phone number, whatever its grouping: it is
+# replaced by PHONE_MARK first, so the name / label / extension rules below see one token. Prices
+# ("1,690,000": commas end a run) and decimals ("99.93551744") are not runs
+PHONE_MARK = "\ue000"
+DIGIT_RUN = re.compile(r"(?<![\d,.])[+(]*\d(?:[\s.\-()+]{0,3}\d)*\)?(?![\d,])")
+
+def _mark_phone(m):
+    run = m.group(0)
+    if len(re.sub(r"\D", "", run)) < 9 or re.fullmatch(r"\d+\.\d+", run.strip("()+ ")):
+        return run
+    return f" {PHONE_MARK} "
+
+_WORD = r"[^\s\d,;:()\[\]\ue000]+"
 # Thai marks that cannot begin a syllable (above / below vowels, tone marks, thanthakhat): a keyword
 # followed by one is only the first letters of another word ("วิว" in the name "วิวัฒน์")
 _MID = r"[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]"
@@ -238,14 +384,15 @@ _DEED_LABEL = r"(?:\s*(?:เลขที่|เลข|ที่|no\.?|number|nr\
 _DEED_NUM = r"(?:\s*\d(?:[\d/,.:：\-–\s]*\d)?(?:\s*[IVX]+\b)?)?"
 # words that introduce a contact / owner / officer: the (untitled) name after them goes too
 _NAME_KW = (r"(?:สนใจ)?(?:ผู้)?ติดต่อ(?:สอบถาม|เจ้าหน้าที่)?|สอบถาม(?:เพิ่มเติม)?|"
-            r"เจ้าหน้าที่(?:ธนาคาร|ฝ่ายขาย|ขาย|ดูแล|สินเชื่อ|การตลาด|สาขา)?|พนักงาน(?:ธนาคาร|ฝ่ายขาย|ขาย)?|"
+            r"เจ้าหน้าที่(?:\s*(?:ธนาคาร|ฝ่ายขาย|ขาย|ดูแล|สินเชื่อ|การตลาด|สาขา))?|พนักงาน(?:\s*(?:ธนาคาร|ฝ่ายขาย|ขาย))?|"
             r"ผู้ดูแล(?:ทรัพย์)?|ผู้ประสานงาน|ผู้รับผิดชอบ|ผู้ขาย|ผู้แทน|ตัวแทน|นายหน้า|เจ้าของ(?:ที่ดิน|ทรัพย์(?:สิน)?|กรรมสิทธิ์|ห้อง(?:ชุด)?|บ้าน|โครงการ)?|"
             r"ผู้(?:ถือ|มี)?กรรมสิทธิ์|ผู้ถือ(?:สิทธิ์|โฉนด)?|ผู้จัดการ|กรรมการ(?:ผู้จัดการ|บริษัท)?|"
             r"\bdirector|\btitle\s*holder|\bmanager|"
             r"ชื่อ(?:ผู้ติดต่อ)?(?=\s*[:：])|\bcontact(?:\s*person)?|\bowner|\bagent|\bsales(?:\s*officer)?|\bofficer")
 PII_RX = [(re.compile(rx, re.I), repl) for rx, repl in (
     (r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", " "),                                                # email
-    (rf"(?:{_NAME_WORD}\s+){{0,2}}(?:{_PHONE_LABEL})?{PHONE}", " "),                       # phone (+ name)
+    (rf"(?:{_NAME_WORD}\s+){{0,2}}(?:{_PHONE_LABEL})?(?:{PHONE}|{PHONE_MARK})"
+     r"(?:\s*(?:ต่อ|ext\.?|x)\s*\d{1,5})?", " "),                                            # phone (+ name)
     (rf"{_DEED_KW}{_DEED_LABEL}{_DEED_NUM}", " "),                                         # deed / chanote
     (r"เลขที่\s*[:：]?\s*\d[\d/\-]*", " "), (r"(?<![\d.])\d+/\d+(?![\d.])", " "),          # house number
     # a title starts a word and is followed by a space, a consonant or a leading vowel, as a name
@@ -254,11 +401,15 @@ PII_RX = [(re.compile(rx, re.I), repl) for rx, repl in (
      r"|น\.ส\.(?!\s*[34])|ดร\.|ว่าที่\s*ร\.?\s*ต\.?)\s*"
      rf"[^\s,;:()]+(?:\s+(?!{_PLACE})[^\s,;:()\d]+)?", " "),                                             # Thai titled name
     (r"\b(?:Mr|Mrs|Ms|Miss|Khun|Dr)\.?\s+[A-Za-z]+(?:\s+[A-Za-z]+)?", " "),                 # English titled name
-    # LINE id: "LINE ID: x", "ID Line: x", "ไลน์ไอดี x", "ไอดีไลน์ : x", "แอดไลน์ @x" (ids are Latin / digits)
-    (r"(?:\bid\s*line|\bline\s*(?:id)?|(?:แอด|เพิ่มเพื่อน\s*)?(?:ไอดี\s*)?ไลน์(?:\s*ไอดี|\s*id)?)"
-     r"\s*[:：]?\s*(?:@?[A-Za-z0-9_.~-]+)?", " "),
+    # LINE id: "LINE ID: x", "LINE ID = x", "ID Line: x", "ไลน์ไอดี x", "ไอดีไลน์ : x", "แอดไลน์ @x", and
+    # a bare "Line" only with a separator ("Line = x", "LINE: @x"); the id is the next token, any script
+    (r"(?:\bid\s*line|\bline\s*id|(?:แอด|เพิ่มเพื่อน\s*)?(?:ไอดี\s*)?ไลน์(?:\s*(?:ไอดี|id))?)"
+     r"\s*[:：=\-]?\s*@?[^\s,;()]*", " "),
+    (r"\bline\s*(?:[:：=]\s*@?|@)[^\s,;()]+", " "),
     # a labelled value ("<keyword>...: name") is a name whatever its first word looks like
-    (rf"(?:{_NAME_KW})[^\s:：\d]*\s*[:：]\s*(?:{_WORD}(?:\s+(?!{_NAME_KW}){_NAME_WORD})?)?", " "),
+    # ("เจ้าหน้าที่ ธนาคาร: x", "ผู้ติดต่อฝ่ายขาย = x": up to two more label words before the separator)
+    (rf"(?:{_NAME_KW})[^\s:：=\d]*(?:\s+[^\s:：=\d\ue000]+){{0,2}}?\s*[:：=]\s*"
+     rf"(?:{_WORD}(?:\s+(?!{_NAME_KW}){_NAME_WORD})?)?", " "),
     (rf"(?:{_NAME_KW})\s*[:：\-]?\s*(?:(?!{_PLACE}|{_NAME_KW}){_WORD}(?:\s+(?!{_NAME_KW}){_NAME_WORD})?)?",
      " "),                                                                                  # untitled name
     (rf"{_PHONE_LABEL}|\bline\b", " "),                                                    # bare labels
@@ -279,9 +430,13 @@ def scrub_text(s):
     """Free text with any personal / deed detail removed (whitespace and stray separators tidied)."""
     if not isinstance(s, str) or not s:
         return s
+    # tags go first (a "<b>081</b>-234-5678" or "สมปอง<br>081..." is matched as the text a reader sees)
+    s = htmlmod.unescape(re.sub(r"<[^<>]*>", " ", s))
     s = s.translate(THAI_DIGITS).translate(TEXT_NORM)      # ๐๘๑... is a phone number too
+    s = DIGIT_RUN.sub(_mark_phone, s)
     for rx, repl in PII_RX:
         s = rx.sub(repl, s)
+    s = s.replace(PHONE_MARK, " ")
     s = re.sub(r"\s+", " ", s)
     return re.sub(r"^[\s,;:/\-]+|[\s,;:/\-]+$", "", s)
 
@@ -364,50 +519,53 @@ def parse_list(text):
     rec = text.find('id="divRecommendProperties"')
     if rec >= 0:
         text = text[:rec]
+    parser = CardParser()
+    parser.feed(text)
+    parser.close()
     rows, seen, bad, codes = [], set(), [], []
-    starts = [(m.start(), m.group(1)) for m in re.finditer(r"<a id=\S+?_card_([A-Z0-9]+) onclick=\"_open\('\1'\);\"", text)]
-    for n, (at, code) in enumerate(starts):
-        end = starts[n + 1][0] if n + 1 < len(starts) else len(text)
-        block = text[at:end]
-        # every card's visible code is checked before duplicates are skipped: a second card whose
-        # (truncated) anchor collides with a code already seen is another listing, not a repeat
-        shown = re.search(r'result-card-code-value"[^>]*>\s*([^<]*?)\s*<', block)
-        # both identifiers are sightings: a card whose anchor is cut ("PK00") still shows PK001
-        codes.append(code)
-        if shown and re.fullmatch(r"[A-Z0-9]+", npa.clean_text(shown.group(1))):
-            codes.append(npa.clean_text(shown.group(1)))
-        if not shown or npa.clean_text(shown.group(1)) != code:
-            bad.append(code)      # anchor / onclick id disagrees with the visible code: not this listing
+    for c in parser.cards:
+        fields, field_codes = card_fields(c)
+        shown_el = next((el for el in c["els"] if "result-card-code-value" in el["cls"]), None) or fields.get("code")
+        shown = el_text(shown_el)
+        # every identifier the card carries is a sighting (a card whose anchor is cut to "PK00" still
+        # opens and shows PK001), and the card is this listing only when all of them name one code
+        ids = [x for x in (c["anchor"], c["onclick"], shown, *field_codes) if x]
+        codes += ids
+        keys = {code_key(x) for x in ids}
+        code = c["onclick"] if CODE_RX.fullmatch(c["onclick"]) else ""
+        label = code or c["anchor"] or shown or "?"
+        if not (code and c["anchor"] and shown) or len(keys) != 1 or "" in keys:
+            bad.append(label)     # the ids disagree (or one is missing): not this listing
             continue
-        if code in seen:
+        key = keys.pop()
+        if key in seen:
             bad.append(code)      # the same code twice on one page: the page is not a clean inventory
             continue
-        seen.add(code)
-        kind = _span(block, code, "type")
+        seen.add(key)
+        kind = el_text(fields.get("type"))
         tp, sub = type_of(kind)
-        prices = [card_price(block, code, f) for f in ("originalPrice", "promoPrice", "salePrice")]
+        prices = [card_price(fields.get(f)) for f in ("originalPrice", "promoPrice", "salePrice")]
         (normal, _, _), (special, _, has_special), (sale, _, has_sale) = prices
         # one unreadable price makes the whole card unreadable, and the asking price is the special or
         # the sale price only: a missing, blank or masked special price never falls back to the
         # crossed-out normal one
         price_ok = all(ok for _, ok, _ in prices) and (has_special or has_sale)
         price = (special or sale) if price_ok else 0
-        size = re.search(r'result-card-propertysize.*?<span[^>]*>([^<]*)<', block, re.S)
-        loc = _span(block, code, "location")
+        size = el_text(next((el for el in c["els"] if "result-card-propertysize" in el["cls"]), None))
+        loc = el_text(fields.get("location"))
         parts = [p.strip() for p in loc.split(",") if p.strip()]
-        img = re.search(r'_card_' + re.escape(code) + r'_coverImage"', block)
-        src = re.search(r'<img class="result-card-image" src="([^"]+)"', block)
-        size = npa.clean_text(size.group(1)) if size else ""
+        cover = next((i.get("src", "") for i in c["imgs"]
+                      if "result-card-image" in i.get("class", "").split() and i.get("id", "").endswith("_coverImage")), "")
         if tp in ("land", "house") and not LAND_UNITS.search(size):
             size = ""             # a bare m² on a land / house card is floor area, not the plot
         row = {
-            "id": code, "code": code, "url": KS_DETAIL.format(code), "kind": kind, "tp": tp, "sub": sub,
-            "name": _span(block, code, "name"), "location": loc,
+            "id": code, "code": code, "key": key, "url": KS_DETAIL.format(code), "kind": kind, "tp": tp, "sub": sub,
+            "name": el_text(fields.get("name")), "location": loc,
             "district": admin_name(parts[0]) if len(parts) >= 2 else "",
             "rg": npa.province_en(parts[-1] if parts else loc),
             "m2": npa.thai_area_m2(size) if size else 0.0,
             "price_thb": price, "price_unreadable": not price_ok,
-            "img": clean_img(KS + src.group(1)) if (img and src and src.group(1).startswith("/images/")) else "",
+            "img": clean_img(KS + cover) if cover.startswith("/images/") else "",
         }
         if price_ok and special and normal and normal > special:
             row["normal_thb"], row["special_thb"] = normal, special
@@ -431,12 +589,15 @@ def parse_detail(text):
     # own-code values mean the page is not one listing's
     own = {npa.clean_text(c) for c in re.findall(r'<span id="\d+_code"(?![^>]*result-card)[^>]*>\s*([^<]*?)\s*</span>', text)}
     own.discard("")
-    if len(own) == 1:
-        d["code"] = own.pop()
+    if len({code_key(c) for c in own}) == 1 and code_key(next(iter(own))):
+        d["code"] = sorted(own)[0]
     # the page's own map point only, and only when the page names one point (the caller checks it is
     # inside the listing's province)
-    own_map = OPEN_MAP_RX.findall(text)
-    points = {(float(a or b), float(c or e)) for a, b, c, e in MAP_RX.findall(own_map[0])} if len(own_map) == 1 else set()
+    body = own_map_body(text)
+    points = {(float(a or b), float(c or e)) for a, b, c, e in MAP_RX.findall(body)} if body else set()
+    # (nested functions / blocks inside _openMap() are not read: their mapUrl is not the page's point)
+    if body and len(re.findall(r"(?<![\w$.])mapUrl\s*=(?!=)", body)) != len(MAP_RX.findall(body)):
+        points = set()      # mapUrl is also set to something that is not a readable point
     if len(points) == 1:
         lat, lon = points.pop()
         if valid_point(lat, lon):
@@ -585,13 +746,14 @@ def merge(listings, scraped, health, today=None):
         provs = h.setdefault("provinces", {})
         held_idx = [i for i, r in enumerate(listings) if source_of(r) == src]
         h["held"] = len(held_idx)
-        by_url = {listings[i].get("u"): i for i in held_idx}
-        # Krungsri URLs on rows this scraper does not own (user_added, owner_pick, another source):
-        # a fresh card never updates them nor adds a second row of the same URL
-        not_owned = {r.get("u") for r in listings if is_ks_url(r) and source_of(r) != src}
+        # rows are matched by code_key (detail?code=ASY0414_1 and detail?code=ASY0414/1 are one listing)
+        by_key = {url_key(listings[i].get("u")): i for i in held_idx}
+        # Krungsri codes on rows this scraper does not own (user_added, owner_pick, another source):
+        # a fresh card never updates them nor adds a second row of the same listing
+        not_owned = {url_key(r.get("u")) for r in listings if is_ks_url(r) and source_of(r) != src}
         added = updated = 0
         gone = set()
-        protected = set(h.get("contested", []))
+        protected = {url_key(u) for u in h.get("contested", [])}
         for prov, ph in provs.items():
             status = ph.get("status", "failed")
             mine = [r for r in rows if r.get("rg") == prov]
@@ -605,24 +767,29 @@ def merge(listings, scraped, health, today=None):
                 ph["error"] = f"kept {len(placed)} rows vs {len(held_here)} held (< 50%): not merged"
                 failed.add(src); continue
             # a row whose URL is held (or already merged) in another province is not moved there
-            conflicts = [r for r in placed if by_url.get(r["u"]) is not None
-                         and listings[by_url[r["u"]]].get("rg") != prov]
+            conflicts = [r for r in placed if by_key.get(url_key(r["u"])) is not None
+                         and listings[by_key[url_key(r["u"])]].get("rg") != prov]
             if conflicts:
                 ph["province_conflict"] = len(conflicts)
-                protected |= {r["u"] for r in conflicts}
+                protected |= {url_key(r["u"]) for r in conflicts}
                 placed = [r for r in placed if r not in conflicts]
-            claimed = [r for r in placed if r["u"] in not_owned]
+            claimed = [r for r in placed if url_key(r["u"]) in not_owned]
             if claimed:
+                # a person's row (or another source's) shares this listing: a conflict for a person to
+                # resolve, so the run fails (exit 1) while the rest of the province still merges
                 ph["not_owned"] = len(claimed)
-                placed = [r for r in placed if r["u"] not in not_owned]
+                ph["error"] = f"{len(claimed)} listings share their URL with a row this scraper does not own"
+                placed = [r for r in placed if url_key(r["u"]) not in not_owned]
+                failed.add(src)
             if len(placed) != len(mine):
                 ph["status"] = status = "partial"
-            seen = set(ph.get("preserve", []))
+            seen = {url_key(u) for u in ph.get("preserve", [])}
             for row in placed:
-                seen.add(row["u"])
-                i = by_url.get(row["u"])
+                key = url_key(row["u"])
+                seen.add(key)
+                i = by_key.get(key)
                 if i is None:
-                    listings.append(row); by_url[row["u"]] = len(listings) - 1; added += 1
+                    listings.append(row); by_key[key] = len(listings) - 1; added += 1
                 else:
                     previous = listings[i].copy()
                     if listings[i].get("tp") != row.get("tp"):
@@ -640,8 +807,8 @@ def merge(listings, scraped, health, today=None):
                     updated += listings[i] != previous
             if status == "ok":
                 tps = set(ph.get("verified_types", []))
-                gone |= {i for i in held_here if listings[i].get("u") not in seen and listings[i].get("tp") in tps}
-        kept_back = {i for i in gone if listings[i].get("u") in protected}
+                gone |= {i for i in held_here if url_key(listings[i].get("u")) not in seen and listings[i].get("tp") in tps}
+        kept_back = {i for i in gone if url_key(listings[i].get("u")) in protected}
         if kept_back:
             h["protected"] = len(kept_back)
             gone -= kept_back
@@ -653,6 +820,9 @@ def merge(listings, scraped, health, today=None):
                 if clean != r:
                     listings[i] = clean; updated += 1
         h.update(added=added, updated=updated, removed=len(gone))
+        # the source's status follows its provinces as merged (a province merge downgraded is not ok)
+        if h.get("status") == "ok" and any(ph.get("status") != "ok" for ph in provs.values()):
+            h["status"] = "partial"
         if h.get("status") == "failed":
             failed.add(src)
     return failed
@@ -675,14 +845,16 @@ def excluded_type(kind):
     return any(x in k for x in EXCLUDED_TYPES)
 
 def card_verdict(rec, townhouses):
-    """"keep", "unwanted" (a recognized type or a size we never publish) or "unreadable" (the card
+    """"keep", "excluded" (a type we never publish: shophouse, factory, land with a factory, ...),
+    "unwanted" (a wanted type left out by this run's options or for its size) or "unreadable" (the card
     could not be read: no type or an unrecognized one, or a wanted listing without a price). Unreadable
     cards are dropped candidates: they keep the province from being complete, so they never authorize
-    deleting a held row."""
+    deleting a held row. An excluded card's held row is not preserved: it is no longer a listing we
+    publish, so a complete province removes it."""
     if not (rec.get("kind") or "").strip():
         return "unreadable"
-    if rec.get("tp") is None and not excluded_type(rec["kind"]):
-        return "unreadable"
+    if rec.get("tp") is None:
+        return "excluded" if excluded_type(rec["kind"]) else "unreadable"
     if not wanted(rec, townhouses):
         return "unwanted"
     if rec.get("price_unreadable") or not rec.get("price_thb") or rec["price_thb"] <= 0:
@@ -691,19 +863,20 @@ def card_verdict(rec, townhouses):
 
 def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=print, sightings=None):
     """Page one province; place new rows from their detail pages. Returns (recs, health).
-    sightings (a set) gets the URL of every card on every page read, this province's or another's, as
-    soon as the page is parsed: before any check and even when the scan then fails or raises, so a
-    listing seen here keeps its cross-province protection."""
+    sightings (a set) gets the code_key of every identifier of every card on every page read (anchor,
+    onclick, visible code, field ids), this province's or another's, as soon as the page is parsed:
+    before any check and even when the scan then fails or raises, so a listing seen here keeps its
+    cross-province protection."""
     sightings = set() if sightings is None else sightings
     h = {"listed": 0, "pages": 0, "observed": 0}
-    recs, observed, total, page = [], set(), None, 1
+    recs, observed, excluded, total, page = [], set(), set(), None, 1
     complete = False
     try:
         while True:
             res = parse_list(http.fetch(KS_LIST.format(code, page)))
             h["pages"] += 1
-            sightings.update(r["url"] for r in res["rows"])
-            sightings.update(KS_DETAIL.format(c) for c in res.get("bad_ids", []) + res.get("seen_codes", []))
+            sightings.update(k for k in (code_key(c) for c in res.get("seen_codes", []) + res.get("bad_ids", [])) if k)
+            sightings.update(r["key"] for r in res["rows"])
             if res["blocked"]:
                 raise npa.Blocked(f"wall on {prov} page {page}")
             if page == 1:
@@ -717,7 +890,7 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
                 h["bad_ids"] = h.get("bad_ids", []) + res["bad_ids"]
             before = len(observed)
             for r in res["rows"]:
-                if r["url"] in observed:
+                if r["key"] in observed:
                     # a card repeated from an earlier page: the pages shifted under us, so a listing
                     # may have been skipped; the province is not a clean inventory
                     h["bad_ids"] = h.get("bad_ids", []) + [r["code"]]
@@ -728,10 +901,12 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
                     # not deletable from the province it names either
                     h["province_mismatch"] = h.get("province_mismatch", 0) + 1
                     continue
-                observed.add(r["url"])
+                observed.add(r["key"])
                 verdict = card_verdict(r, townhouses)
                 if verdict == "keep":
                     recs.append(r)
+                elif verdict == "excluded":
+                    excluded.add(r["key"])
                 elif verdict == "unreadable":
                     h["unreadable_cards"] = h.get("unreadable_cards", 0) + 1
             expected = min(PAGE_SIZE, total - (page - 1) * PAGE_SIZE)
@@ -758,7 +933,8 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
         recs = recs[:limit]
         complete = False
     h["observed"] = len(observed)
-    h["_observed"] = observed
+    h["_observed"] = observed           # code_keys of this province's cards
+    h["_excluded"] = excluded           # ... of those whose type we never publish
     fill_details(http, recs, held, h)
     h["inventory_complete"] = complete and not h.get("timed_out", False)
     return recs, h
@@ -772,11 +948,13 @@ def fill_details(http, recs, held, h):
     a held point is reused only when it is a real point of the card's province and, when the held type
     is known, of the card's type (a land row now listed as a condo re-reads its detail page)."""
     no_pt = fetched = 0
+    by_key = {url_key(u): v for u, v in held.items()}
     for r in recs:
-        entry = held.get(r["url"]) or (None, None)
+        key = r.get("key") or url_key(r["url"])
+        entry = by_key.get(key) or (None, None)
         pt, held_rg = entry[0], entry[1]
         held_tp = entry[2] if len(entry) > 2 else None
-        if r["url"] in held and held_rg != r.get("rg"):
+        if key in by_key and held_rg != r.get("rg"):
             # the held row of this URL is in another province: neither its point nor this card is
             # trusted until the two agree (the held row stays as it is)
             h["held_province_conflict"] = h.get("held_province_conflict", 0) + 1
@@ -843,6 +1021,7 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
     held_rows = {r["u"]: r for r in listings if source_of(r)}
+    held_by_key = {url_key(u): r for u, r in held_rows.items()}
     held = {u: ((r["lat"], r["lon"]) if valid_point(r.get("lat"), r.get("lon"), r.get("rg")) else None,
                 r.get("rg"), r.get("tp"))
             for u, r in held_rows.items()}
@@ -850,15 +1029,15 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     t0 = time.monotonic()
     rows, h = [], {"provinces": {}}
     kinds = ["land", "apartment", "house"]
-    seen_in = {}        # url -> provinces whose pages showed it (as theirs or as another's)
+    seen_in = {}        # code_key -> provinces whose pages showed it (as theirs or as another's)
     for prov in provinces:
         ph, sightings = {}, set()
         try:
             recs, ph = scrape_province(http, prov, KS_PROVINCE[prov], held, limit=limit,
                                        townhouses=townhouses, log=log, sightings=sightings)
-            observed = ph.pop("_observed", set())
+            observed, excluded = ph.pop("_observed", set()), ph.pop("_excluded", set())
             for r in recs:     # a held row's detail fields (its detail page is not re-read)
-                ex = held_rows.get(r["url"]) or {}
+                ex = held_by_key.get(r["key"]) or {}
                 if (not r.get("_held_point") or not ex.get("rg") or ex["rg"] != r.get("rg")
                         or ex.get("tp") != r.get("tp")):
                     continue
@@ -889,7 +1068,8 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
             ph["status"] = "ok" if complete else "partial"
             if complete:
                 ph["verified_types"] = kinds
-                ph["preserve"] = sorted(observed - {r["u"] for r in built})
+                # cards seen but not published keep their held rows, except an excluded type's
+                ph["preserve"] = sorted(KS_DETAIL.format(k) for k in observed - excluded - {url_key(r["u"]) for r in built})
             rows += built
         except npa.Blocked as e:
             ph.update(status="blocked", error=str(e)[:200])
@@ -905,8 +1085,8 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
             break       # a wall on one page means the host is walling us: stop, do not retry
     # a URL that this run saw in a province other than its held row's, or in two provinces, is never
     # deleted, whichever province is scanned first and however complete that scan was
-    h["contested"] = sorted(u for u, ps in seen_in.items()
-                            if len(ps) > 1 or (u in held and any(p != held[u][1] for p in ps)))
+    h["contested"] = sorted(KS_DETAIL.format(k) for k, ps in seen_in.items()
+                            if len(ps) > 1 or (k in held_by_key and any(p != held_by_key[k].get("rg") for p in ps)))
     h["kept"] = sum(valid_point(r.get("lat"), r.get("lon"), r.get("rg")) for r in rows)
     h["status"] = ("ok" if all(p.get("status") == "ok" for p in h["provinces"].values()) else
                    "blocked" if any(p.get("status") == "blocked" for p in h["provinces"].values()) else "partial")
@@ -933,6 +1113,20 @@ def resolve_provinces(spec):
     return out
 
 
+def health_clobbers(health, listings, store=None):
+    """True when writing the health report to `health` would replace inventory: the listings file
+    itself (however spelled: symlink, relative, "./"), or a file inside the shard store behind it."""
+    hp = os.path.realpath(health)
+    if hp == os.path.realpath(listings):
+        return True
+    if store is not None:
+        shard_dir = os.path.realpath(store.dir)
+        if hp in (os.path.realpath(store.legacy), os.path.realpath(store.state_path)) or \
+                hp == shard_dir or hp.startswith(shard_dir + os.sep):
+            return True
+    return False
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--provinces", default="priority", help="priority (default), coastal, or a comma list")
@@ -950,6 +1144,8 @@ def main(argv=None):
     if a.limit is not None and a.limit <= 0:
         ap.error("--limit must be positive")
     store = shards.store_for(a.listings)
+    if health_clobbers(a.health, a.listings, store):
+        ap.error(f"--health {a.health} would overwrite the listings ({a.listings}): pick another file")
     if store is not None:
         with store.locked():
             version = store.fingerprint()

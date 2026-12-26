@@ -28,19 +28,20 @@ TODAY = "2026-12-26"
 
 
 def card(code, kind, price, area, anchor=None, shown=None, name=None, location="เกาะสมุย, สุราษฎร์ธานี",
-         img=None):
-    """One result card in the live markup. anchor: the id in the anchor / onclick / span ids;
-    shown: the visible property code (both default to code)."""
+         img=None, onclick=None, spans=None):
+    """One result card in the live markup. anchor: the id of the <a>; onclick: the code it opens; spans:
+    the code in the field span ids (all default to anchor); shown: the visible property code (default code)."""
     anchor, shown = anchor or code, shown or code
+    onclick, spans = onclick or anchor, spans or anchor
     img = img if img is not None else f"/images/{code.lower()}/00/01"
-    return (f'<a id=x_card_{anchor} onclick="_open(\'{anchor}\');" class="result-card">'
-            f'<img class="result-card-image" src="{img}" id="x_card_{anchor}_coverImage" />'
-            f'<span id="x_card_{anchor}_name">{name if name is not None else "ทรัพย์ " + code}</span>'
-            f'<span class="result-card-code-value" id="x_card_{anchor}_code">{shown}</span>'
-            f'<span id="x_card_{anchor}_location">{location}</span>'
-            f'<span class="ks-card-property-type-Name" id="x_card_{anchor}_type">{kind}</span>'
+    return (f'<a id=x_card_{anchor} onclick="_open(\'{onclick}\');" class="result-card">'
+            f'<img class="result-card-image" src="{img}" id="x_card_{spans}_coverImage" />'
+            f'<span id="x_card_{spans}_name">{name if name is not None else "ทรัพย์ " + code}</span>'
+            f'<span class="result-card-code-value" id="x_card_{spans}_code">{shown}</span>'
+            f'<span id="x_card_{spans}_location">{location}</span>'
+            f'<span class="ks-card-property-type-Name" id="x_card_{spans}_type">{kind}</span>'
             f'<div class="result-card-propertysize"><img/><span class="ks-thongterm14-des">{area}</span></div>'
-            f'<span id="x_card_{anchor}_salePrice"> {price:,} บาท</span></a>')
+            f'<span id="x_card_{spans}_salePrice"> {price:,} บาท</span></a>')
 
 
 def list_page(total, cards):
@@ -1499,6 +1500,232 @@ class MixedIndustrialTypesAreNotLand(unittest.TestCase):
                 ta.KS_DETAIL.format("SY001"): detail_page("SY001", 9.5, 100.0)}
         scraped, _ = run_with(site, [])
         self.assertEqual([r["npa_code"] for r in scraped["krungsri"]], ["SY000"])
+
+
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 6)
+
+class PrivacyRoundSix(unittest.TestCase):
+    """P1: "โทร. 0 81 234 5678", "เจ้าหน้าที่ ธนาคาร: x", "LINE ID = x" and a Thai-script LINE id survived;
+    sanitizing now runs on tag-free text and scrubs any separated run of 9+ digits."""
+    TEXTS = ("โทร. 0 81 234 5678", "สมปอง โทร. 0 81 234 5678", "0 8 1 2 3 4 5 6 7 8", "81 234 5678",
+             "081 234 5678 089 111 2222", "<b>081</b>-234-<i>5678</i>", "สมปอง<br>081-234-5678",
+             "081 234 5678 ต่อ 12", "เจ้าหน้าที่ ธนาคาร: สมปอง มีสุข", "เจ้าหน้าที่ ธนาคาร สมปอง มีสุข",
+             "เจ้าหน้าที่<b>ธนาคาร</b>: สมปอง มีสุข", "LINE ID = somp0ng.test", "Line = somp0ng.test",
+             "ไลน์ไอดี: สมปองมีสุข", "ไลน์ไอดี = สมปองมีสุข", "ไลน์ สมปองมีสุข", "LINE: @สมปอง")
+    LEAK = ("สมปอง", "มีสุข", "somp0ng", "081", "234", "5678", "089", "2222", "ไลน์", "เจ้าหน้าที่", "โทร", "ต่อ 12",
+            "<b>", "<br>")
+
+    def test_scrubbed(self):
+        for text in self.TEXTS:
+            with self.subTest(text=text):
+                self.assertEqual(ta.scrub_text(f"ที่ดินเปล่า วิวทะเล {text}"), "ที่ดินเปล่า วิวทะเล")
+
+    def check(self, row):
+        blob = json.dumps({k: v for k, v in row.items() if k not in ("u", "lp", "npa_code", "t")}, ensure_ascii=False)
+        for leak in self.LEAK:
+            self.assertNotIn(leak, blob)
+
+    def test_saved_json_fresh_and_retained(self):
+        name = "ที่ดินเปล่า วิวทะเล " + " ".join(self.TEXTS)
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+            with open(path, "w") as f:
+                json.dump([held_row("SY001", name=name, nearby=[[t, 0.5] for t in self.TEXTS], tambon=self.TEXTS[0])], f)
+            site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND, name=name), card("SY001", *LAND)]),
+                    ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani"])
+            with open(path) as f:
+                rows = json.load(f)
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.check(row)
+
+    def test_listing_text_survives(self):
+        for text in ("ราคา 1,690,000 บาท", "ห้องชุด 66 ตร.ม. ชั้น 8", "ที่ดิน 2 ไร่ (3200 ตร.ม.)", "ใกล้ธนาคาร กรุงศรี",
+                     "หาดเฉวง 1.5 กม.", "ที่ดิน 1-2-34 ไร่", "ราคา 1,000,000 - 2,000,000 บาท", "ปี 2026"):
+            with self.subTest(text=text):
+                self.assertEqual(ta.scrub_text(text), text)
+
+
+class AnchorOnlyTruncation(unittest.TestCase):
+    """P1: only the <a> id cut to PK00 (onclick, spans and visible code PK001): the card was skipped
+    whole, so a complete Phuket scan deleted the held PK001."""
+    BAD = staticmethod(lambda: card("PK001", *LAND, anchor="PK00", onclick="PK001", spans="PK001"))
+
+    def test_parse_list(self):
+        res = ta.parse_list(list_page(1, [self.BAD()]))
+        self.assertEqual(res["rows"], [])
+        self.assertTrue(res["bad_ids"])
+        self.assertIn("PK001", res["seen_codes"])
+
+    def test_both_orders(self):
+        for order in (("Phuket", "Surat Thani"), ("Surat Thani", "Phuket")):
+            with self.subTest(order=order):
+                site = phuket_site({ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND), self.BAD()]),
+                                    ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)})
+                listings = [held_row("PK001", rg="Phuket", lat=7.9, lon=98.3)]
+                scraped, health = run_with(site, listings, provinces=order)
+                self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "partial")
+                self.assertIn(ta.KS_DETAIL.format("PK001"), health["krungsri"]["contested"])
+                ta.merge(listings, scraped, health, TODAY)
+                self.assertIn(ta.KS_DETAIL.format("PK001"), {r["u"] for r in listings})
+                self.assertEqual(health["krungsri"]["removed"], 0)
+
+
+class MapFunctionScope(unittest.TestCase):
+    """P1: an empty _openMap() followed by an arrow function assigning mapUrl supplied the branch point."""
+    OWN = "var mapUrl = `https://www.google.com/maps?q=${9.5},${100.0}`;"
+    BRANCH = "var mapUrl='https://www.google.com/maps?q=9.14,99.33';"
+
+    def scripts(self):
+        return {
+            "empty own, arrow branch": (f"function _openMap() {{}} const openBranchMap = () => {{{self.BRANCH}}}", None),
+            "empty own, later assignment": (f"function _openMap() {{ }}\n{self.BRANCH}", None),
+            "own then reassigned": (f"function _openMap() {{ {self.OWN} mapUrl = 'https://www.google.com/maps?q=9.14,99.33'; }}", None),
+            "nested arrow inside": (f"function _openMap() {{ const b = () => {{ {self.BRANCH} }}; }}", None),
+            "two _openMap": (f"function _openMap() {{ {self.OWN} }} function _openMap() {{ {self.BRANCH} }}", None),
+            "unbalanced": (f"function _openMap() {{ {self.OWN} ", None),
+            "own, branch after": (f"function _openMap() {{ {self.OWN} window.open(mapUrl); }} const b = () => {{{self.BRANCH}}}", 9.5),
+            "brace in a string": (f"function _openMap() {{ var s = '}}'; {self.OWN} }} {self.BRANCH}", 9.5),
+        }
+
+    def test_parse_detail(self):
+        for name, (js, want) in self.scripts().items():
+            with self.subTest(name):
+                d = ta.parse_detail(detail_page("SY000", None, None, extra=f"<script>{js}</script>"))
+                self.assertEqual(d.get("lat"), want)
+        self.assertEqual(ta.parse_detail(DETAIL)["lat"], 9.533984)
+
+    def test_branch_point_never_completes(self):
+        js = self.scripts()["empty own, arrow branch"][0]
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [card("SY000", *LAND)]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", None, None, extra=f"<script>{js}</script>")}
+        listings = [held_row("GONE1")]
+        scraped, health = run_with(site, listings)
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "partial")
+        ta.merge(listings, scraped, health, TODAY)
+        self.assertIn(ta.KS_DETAIL.format("GONE1"), {r["u"] for r in listings})
+
+
+class CodeNormalization(unittest.TestCase):
+    """P2: Phetchaburi cards with anchor ASY0414_1 and visible code ASY0414/1 stopped the scan."""
+    def site(self, onclick="ASY0414_1", detail_code="ASY0414/1"):
+        url = ta.KS_DETAIL.format(onclick)
+        return {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND),
+                                                           card("ASY0414/1", *LAND, anchor="ASY0414_1", onclick=onclick)]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0),
+                url: detail_page(detail_code, 9.5, 100.0)}
+
+    def test_parse_list(self):
+        rows = ta.parse_list(self.site()[ta.KS_LIST.format(SURAT, 1)])["rows"]
+        self.assertEqual([(r["code"], r["url"]) for r in rows],
+                         [("SY000", ta.KS_DETAIL.format("SY000")), ("ASY0414_1", ta.KS_DETAIL.format("ASY0414_1"))])
+
+    def test_complete_scan(self):
+        for onclick in ("ASY0414_1", "ASY0414/1"):
+            with self.subTest(onclick=onclick):
+                listings = [held_row("GONE1"), held_row("ASY0414_1", lp="2000000")]
+                scraped, health = run_with(self.site(onclick=onclick), listings)
+                self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["status"], "ok")
+                ta.merge(listings, scraped, health, TODAY)
+                urls = sorted(r["u"] for r in listings)
+                self.assertNotIn(ta.KS_DETAIL.format("GONE1"), urls)
+                self.assertEqual(len(urls), 2)                     # the held row is updated, not duplicated
+                self.assertEqual(sum(ta.source_of(r) == "krungsri" for r in listings), 2)
+                held = next(r for r in listings if ta.url_key(r["u"]) == "ASY0414_1")
+                self.assertEqual((held["first_seen"], held["lp"]), ("2026-01-01", "1000000"))   # not deleted and re-added
+                self.assertEqual(held["price_drops"][0]["pct"], 50.0)
+                self.assertEqual(health["krungsri"]["removed"], 1)
+
+    def test_different_codes_still_disagree(self):
+        res = ta.parse_list(list_page(1, [card("ASY0414/2", *LAND, anchor="ASY0414_1")]))
+        self.assertEqual(res["rows"], [])
+        self.assertTrue(res["bad_ids"])
+
+
+class MarkupAndRetainedIndustrialTypes(unittest.TestCase):
+    """P2: "ที่ดินพร้อม<b>โรงงาน</b>" published as land, and a held land row whose card became
+    "ที่ดินพร้อมโรงงาน" survived forever through preserve."""
+    def test_markup_type_not_published(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND), card("SY001", "ที่ดินพร้อม<b>โรงงาน</b>", 9_000_000, "5 ไร่")]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0),
+                ta.KS_DETAIL.format("SY001"): detail_page("SY001", 9.5, 100.0)}
+        rec = ta.parse_list(site[ta.KS_LIST.format(SURAT, 1)])["rows"][1]
+        self.assertEqual((rec["kind"], rec["tp"]), ("ที่ดินพร้อมโรงงาน", None))
+        scraped, _ = run_with(site, [])
+        self.assertEqual([r["npa_code"] for r in scraped["krungsri"]], ["SY000"])
+
+    def test_held_land_now_industrial_is_removed(self):
+        for kind in ("ที่ดินพร้อมโรงงาน", "ที่ดินพร้อม<b>โกดัง</b>"):
+            with self.subTest(kind=kind):
+                site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND), card("SY001", kind, 9_000_000, "5 ไร่")]),
+                        ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+                listings = [held_row("SY001")]
+                scraped, health = run_with(site, listings)
+                ph = health["krungsri"]["provinces"]["Surat Thani"]
+                self.assertEqual(ph["status"], "ok")
+                self.assertNotIn(ta.KS_DETAIL.format("SY001"), ph.get("preserve", []))
+                ta.merge(listings, scraped, health, TODAY)
+                self.assertEqual([r["u"] for r in listings], [ta.KS_DETAIL.format("SY000")])
+
+
+class HealthPathNeverReplacesListings(unittest.TestCase):
+    """P2: --health pointing at the --listings file (even with --dry-run) replaced the inventory."""
+    def test_same_file_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "staging.json")
+            rows = [held_row("H1"), held_row("U1", user_added=True), held_row("O1", owner_pick=True)]
+            with open(path, "w") as f:
+                json.dump(rows, f)
+            link = os.path.join(tmp, "link.json")
+            os.symlink(path, link)
+            for health in (path, link, os.path.join(tmp, ".", "staging.json")):
+                for extra in ([], ["--dry-run"]):
+                    with self.subTest(health=health, extra=extra):
+                        http = FakeHttp(surat_site(1))
+                        with patch.object(ta.npa, "Http", lambda deadline: http), self.assertRaises(SystemExit), \
+                                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                            ta.main(["--listings", path, "--health", health, "--provinces", "Surat Thani", *extra])
+                        self.assertEqual(http.requests, 0)
+                        with open(path) as f:
+                            self.assertEqual(json.load(f), rows)
+
+
+    def test_shard_store_files_refused(self):
+        store = ta.shards.Store(Path("/nonexistent/docs"))
+        for hp in ("/nonexistent/docs/listings.json", "/nonexistent/docs/shards/manifest.json",
+                   "/nonexistent/docs/shards/0001.json", "/nonexistent/docs/.listings_mirror.json"):
+            with self.subTest(hp=hp):
+                self.assertTrue(ta.health_clobbers(hp, "/nonexistent/docs/listings.json", store))
+        self.assertFalse(ta.health_clobbers("/tmp/th_auction_health.json", "/nonexistent/docs/listings.json", store))
+
+
+class NotOwnedConflictFailsTheRun(unittest.TestCase):
+    """P2: a card whose URL is on an owner-pick / user-added row made its province partial during merge,
+    but the source stayed ok and the process exited 0."""
+    def test_merge_and_exit_code(self):
+        for flag in ("user_added", "owner_pick"):
+            with self.subTest(flag=flag):
+                listings = [held_row("SY000", **{flag: True})]
+                scraped, health = run_with(surat_site(1), listings)
+                self.assertEqual(health["krungsri"]["status"], "ok")
+                failed = ta.merge(listings, scraped, health, TODAY)
+                h = health["krungsri"]
+                self.assertEqual((h["provinces"]["Surat Thani"]["status"], h["status"]), ("partial", "partial"))
+                self.assertEqual(failed, {"krungsri"})
+                with tempfile.TemporaryDirectory() as tmp:
+                    path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+                    with open(path, "w") as f:
+                        json.dump([held_row("SY000", **{flag: True})], f)
+                    with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                            contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                        code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani"])
+                    self.assertEqual(code, 1)
+                    with open(hp) as f:
+                        self.assertEqual(json.load(f)["sources"]["krungsri"]["status"], "partial")
 
 
 if __name__ == "__main__":
