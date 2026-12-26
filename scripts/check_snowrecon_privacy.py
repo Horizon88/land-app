@@ -383,6 +383,20 @@ def check_honshu(plots):
             require(props == {"id": pid}, pid)
 
 
+def check_floor_reference():
+    path = "docs/snowrecon_floor_check.json"
+    public = payload(path, json.loads((DOCS.parent / path).read_bytes()))
+    audit = json.loads((DOCS.parent / "data/snowrecon_floor_check.json").read_bytes())["regions"]
+    names = json.loads((DOCS / "snowrecon_snowline.json").read_bytes())["regions"]
+    require(set(public) == {"regions"} and public["regions"].keys() == names.keys(), path)
+    keys = {"count", "pass", "fail", "floor_suspect", "lowest_pass_m", "radius_km", "reference_only"}
+    for name, row in public["regions"].items():
+        require(row == {k: audit[name][k] for k in keys}, path)
+        require(all(type(row[k]) is int for k in ("count", "pass", "fail", "radius_km"))
+                and all(type(row[k]) is bool for k in ("floor_suspect", "reference_only"))
+                and (row["lowest_pass_m"] is None or type(row["lowest_pass_m"]) in (int, float)), path)
+
+
 def check_snowline():
     if __package__:
         from . import snowrecon_snowline as model
@@ -606,6 +620,7 @@ def main():
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
                   for name in ("forest", "resorts")))
     check_snowline()
+    check_floor_reference()
     if __package__:
         from .snowrecon_screen import checked_results
     else:

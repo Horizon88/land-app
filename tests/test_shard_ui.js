@@ -290,7 +290,7 @@ function plannerFixture(query='',storage,wide=false){
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {location,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {location,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )([...v2.rows].reverse(),values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -713,4 +713,25 @@ test('direct #snowrecon discards a view with the wrong digest and loads both cou
   const api=await directLink(readJSON,{hash:'#snowrecon'});
   assert.deepEqual(calls,['shards/manifest.json','view.json','Japan.json','USA.json']);
   assert.deepEqual(api.DATA.map(r=>r.u),['jp','us']);
+});
+
+test('regional lift references render inside Snow without changing planner gates',()=>{
+  const api=plannerFixture();
+  const row={cf:'Japan',snowrecon_id:'X'};
+  const render=()=>api.SNOW_SECTIONS.find(s=>s.key==='snow').render(row);
+  api.snowValues.set('X',{region:'Shiribeshi',floor_verdict:'pass'});
+  const before=api.snowVerdict(row);
+  assert.doesNotMatch(render(),/snow-floor-ref/);
+  api.snowFloorRefs.regions={...require('../docs/snowrecon_floor_check.json').regions};
+  assert.match(render(),/Regional check: Shiribeshi .*lowest passing base [0-9]+ m/);
+  assert.equal(api.snowVerdict(row),before);
+  row.cf='USA';
+  api.snowValues.set('X',{region:'McCall',floor_verdict:'fail'});
+  assert.match(render(),/⚠ Floor suspect: McCall .*mapped lift bases/);
+  assert.equal(api.snowFacts(row).floor_verdict,'fail');
+  api.snowValues.set('X',{region:'Wallowas'});
+  assert.match(render(),/Wallowas .*reference only \(no floor\)/);
+  api.snowFloorRefs.regions.Wallowas={count:0,radius_km:60};
+  assert.match(render(),/No mapped operating ski area within 60 km/);
+  assert.doesNotMatch(render(),/undefined|NaN|null/);
 });

@@ -2650,7 +2650,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   const verifiedPlot=r=>{ const facts=snowFacts(r); return verifiedChecks.every(([,,check])=>check(facts)===true); };
   const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
-  let snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowReady;
+  let snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
   function snowFacts(r){
     const id=r.snowrecon_id||r.code;
     const v={jp_landuse:r.jp_landuse,permits:r.permit_profile,osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
@@ -2724,6 +2724,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const met=results.filter(([,value])=>value===true).length;
     const unknown=results.filter(([,value])=>value===null).length;
     return {results,met,unknown};
+  }
+  function snowFloorReference(v){
+    const ref=snowFloorRefs.regions?.[v.region];
+    if(!ref || !['Japan','USA'].includes(v.cf)) return '';
+    const region=v.region, bases=ref.count===1?'lift base':'lift bases';
+    let line;
+    if(!ref.count) line=`No mapped operating ski area within ${ref.radius_km} km`;
+    else if(ref.reference_only) line=`${region} · ${ref.count} mapped ${bases} · reference only (no floor)`;
+    else {
+      const label=ref.floor_suspect?'⚠ Floor suspect':'Regional check';
+      const lowest=Number.isFinite(ref.lowest_pass_m)?` · lowest passing base ${Math.round(ref.lowest_pass_m)} m`:'';
+      line=`${label}: ${region} · ${ref.count} mapped ${bases} · ${ref.pass} pass · ${ref.fail} fail${lowest}`;
+    }
+    return '<div class="snow-floor-ref">'+escHtml(line)+'</div>';
   }
   function snowFloorChip(v){
     const fit=snowLines.regions?.[v.region];
@@ -2980,10 +2994,11 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     });
   }
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
-      readJSON('snowrecon_tbar.json').catch(()=>({}))]);
+      readJSON('snowrecon_tbar.json').catch(()=>({})),
+      readJSON('snowrecon_floor_check.json').catch(()=>({}))]);
     for(const r of DATA.filter(row=>row.deck==='resort-belt')){
       const id=r.snowrecon_id;
       snowTerrainRows[id]=r.pod.terrain;
@@ -3055,7 +3070,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         return met+'/'+(results.length-unknown)+' known · '+unknown+' unknown';
       }},
     {key:'snow',title:'Snow',order:20,available:()=>true,
-      render:r=>'<div class="snow-floor">'+snowFloorChip(snowFacts(r))+'</div>'+snowMetrics(r),
+      render:r=>{
+        const v=snowFacts(r);
+        return '<div class="snow-floor">'+snowFloorChip(v)+snowFloorReference(v)+'</div>'+snowMetrics(r);
+      },
       summary:r=>{
         const v=snowFacts(r);
         return 'Floor '+snowSymbol(snowFloorCheck(v))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
