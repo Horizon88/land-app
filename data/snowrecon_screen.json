@@ -1,7 +1,7 @@
 {
  "_inputs": {
   "data/snowrecon_screen_pool.json": "9f321becad6a62fbf8f14a92cd9be8471d767f92beece72423228e76ced3479a",
-  "data/snowrecon_snowline.json": "fdba879b94e27e9409a3fe465e16baf4da1a2140ed5ab4d578bdd64edc95ae98"
+  "data/snowrecon_snowline.json": "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9"
  },
  "PF-214": {
   "score": 67.7,
@@ -14,7 +14,7 @@
   "cat_ok": true,
   "cat_km": 1.331,
   "region": "North44",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
@@ -32,7 +32,7 @@
   "cat_ok": true,
   "cat_km": 1.207,
   "region": "Kamikawa",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "floor"
@@ -93,6 +93,7 @@
   "score": 65.4,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 158.98,
   "steep_sustained": false,
   "return_15_25_m": 175,
@@ -105,13 +106,13 @@
   "failed_gates": [
    "clear",
    "floor"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "H03": {
   "score": 65.3,
   "base_clear": false,
   "doyu_basis": "municipality-absent",
+  "block_basis": "kokuyu",
   "base_m": 199.26000000000002,
   "steep_sustained": true,
   "return_15_25_m": 196,
@@ -119,19 +120,18 @@
   "cat_ok": true,
   "cat_km": 0.367,
   "region": "Shiribeshi",
-  "floor_verdict": null,
+  "floor_verdict": "pass",
   "promoted": false,
   "failed_gates": [
    "clear",
-   "floor",
    "steep"
-  ],
-  "block_basis": "kokuyu"
+  ]
  },
  "W7-06-ski": {
   "score": 65.2,
   "base_clear": false,
   "doyu_basis": "municipality-absent",
+  "block_basis": "kokuyu+hoan",
   "base_m": 188.77,
   "steep_sustained": false,
   "return_15_25_m": 248,
@@ -139,18 +139,18 @@
   "cat_ok": true,
   "cat_km": 2.672,
   "region": "Kamikawa",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
    "floor"
-  ],
-  "block_basis": "kokuyu+hoan"
+  ]
  },
  "HR1-02": {
   "score": 64.9,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 284.67,
   "steep_sustained": true,
   "return_15_25_m": 124,
@@ -165,13 +165,13 @@
    "floor",
    "steep",
    "return"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "HRB-004": {
   "score": 64.9,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 284.67,
   "steep_sustained": true,
   "return_15_25_m": 124,
@@ -186,13 +186,13 @@
    "floor",
    "steep",
    "return"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "HRB-033": {
   "score": 64.8,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 134.33,
   "steep_sustained": false,
   "return_15_25_m": 155,
@@ -200,13 +200,11 @@
   "cat_ok": true,
   "cat_km": 0.641,
   "region": "North44",
-  "floor_verdict": null,
+  "floor_verdict": "pass",
   "promoted": false,
   "failed_gates": [
-   "clear",
-   "floor"
-  ],
-  "block_basis": "hoan"
+   "clear"
+  ]
  },
  "SR-OG056": {
   "score": 64.8,
@@ -228,6 +226,7 @@
   "score": 64.3,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "kokuyu",
   "base_m": 364.17437499999994,
   "steep_sustained": false,
   "return_15_25_m": 215,
@@ -235,18 +234,18 @@
   "cat_ok": true,
   "cat_km": 0.728,
   "region": "Kamikawa",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
    "floor"
-  ],
-  "block_basis": "kokuyu"
+  ]
  },
  "W5-11-ski": {
   "score": 63.8,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "kokuyu+hoan",
   "base_m": 397.99,
   "steep_sustained": true,
   "return_15_25_m": 171,
@@ -254,19 +253,19 @@
   "cat_ok": true,
   "cat_km": 1.288,
   "region": "Kamikawa",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
    "floor",
    "steep"
-  ],
-  "block_basis": "kokuyu+hoan"
+  ]
  },
  "N1": {
   "score": 63.4,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 203.79,
   "steep_sustained": false,
   "return_15_25_m": 67,
@@ -274,19 +273,18 @@
   "cat_ok": true,
   "cat_km": 0.731,
   "region": "Shiribeshi",
-  "floor_verdict": null,
+  "floor_verdict": "pass",
   "promoted": false,
   "failed_gates": [
    "clear",
-   "floor",
    "return"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "N1#2": {
   "score": 63.4,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 232.13,
   "steep_sustained": false,
   "return_15_25_m": 89,
@@ -294,14 +292,12 @@
   "cat_ok": true,
   "cat_km": 1.362,
   "region": "Shiribeshi",
-  "floor_verdict": null,
+  "floor_verdict": "pass",
   "promoted": false,
   "failed_gates": [
    "clear",
-   "floor",
    "return"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "B5-07": {
   "score": 62.9,
@@ -314,7 +310,7 @@
   "cat_ok": true,
   "cat_km": 0.632,
   "region": "Shiribeshi",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
@@ -349,11 +345,10 @@
   "cat_ok": true,
   "cat_km": 0.802,
   "region": "Shiribeshi",
-  "floor_verdict": null,
+  "floor_verdict": "pass",
   "promoted": false,
   "failed_gates": [
    "clear",
-   "floor",
    "return"
   ]
  },
@@ -368,7 +363,7 @@
   "cat_ok": true,
   "cat_km": 3.755,
   "region": "Kamikawa",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
@@ -387,6 +382,7 @@
   "score": 62.3,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 109.45,
   "steep_sustained": false,
   "return_15_25_m": 276,
@@ -394,13 +390,12 @@
   "cat_ok": true,
   "cat_km": 1.498,
   "region": "Shiribeshi",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
    "floor"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "T11": {
   "score": 62.0,
@@ -414,6 +409,7 @@
   "score": 62.0,
   "base_clear": false,
   "doyu_basis": "municipality-absent",
+  "block_basis": "hoan",
   "base_m": 142.47,
   "steep_sustained": true,
   "return_15_25_m": 93,
@@ -428,8 +424,7 @@
    "floor",
    "steep",
    "return"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "OSA-A06": {
   "score": 61.8,
@@ -443,6 +438,7 @@
   "score": 61.7,
   "base_clear": false,
   "doyu_basis": "municipality-absent",
+  "block_basis": "kokuyu+hoan",
   "base_m": 171.18750000000003,
   "steep_sustained": true,
   "return_15_25_m": 361,
@@ -450,14 +446,13 @@
   "cat_ok": true,
   "cat_km": 2.445,
   "region": "Shiribeshi",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
    "floor",
    "steep"
-  ],
-  "block_basis": "kokuyu+hoan"
+  ]
  },
  "OS-A13": {
   "score": 61.2,
@@ -486,7 +481,7 @@
   "cat_ok": true,
   "cat_km": 0.312,
   "region": "North44",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
@@ -497,6 +492,7 @@
   "score": 61.0,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 39.87,
   "steep_sustained": true,
   "return_15_25_m": 167,
@@ -510,13 +506,13 @@
    "clear",
    "floor",
    "steep"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "HRB-002": {
   "score": 61.0,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "hoan",
   "base_m": 39.87,
   "steep_sustained": true,
   "return_15_25_m": 167,
@@ -530,8 +526,7 @@
    "clear",
    "floor",
    "steep"
-  ],
-  "block_basis": "hoan"
+  ]
  },
  "W2-11": {
   "score": 61.0,
@@ -544,7 +539,7 @@
   "cat_ok": true,
   "cat_km": 1.927,
   "region": "North44",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
@@ -571,6 +566,7 @@
   "score": 60.3,
   "base_clear": false,
   "doyu_basis": "unverified",
+  "block_basis": "kokuyu+hoan",
   "base_m": 358.11,
   "steep_sustained": true,
   "return_15_25_m": 86,
@@ -578,20 +574,20 @@
   "cat_ok": true,
   "cat_km": 1.157,
   "region": "Kamikawa",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
    "floor",
    "steep",
    "return"
-  ],
-  "block_basis": "kokuyu+hoan"
+  ]
  },
  "W8-10": {
   "score": 60.1,
   "base_clear": false,
   "doyu_basis": "municipality-absent",
+  "block_basis": "hoan",
   "base_m": 183.809375,
   "steep_sustained": false,
   "return_15_25_m": 205,
@@ -599,12 +595,11 @@
   "cat_ok": true,
   "cat_km": 1.266,
   "region": "North44",
-  "floor_verdict": null,
+  "floor_verdict": "fail",
   "promoted": false,
   "failed_gates": [
    "clear",
    "floor"
-  ],
-  "block_basis": "hoan"
+  ]
  }
 }

@@ -101,3 +101,83 @@ def test_iwate_dem_base():
     assert result["base_basis"] == "dem_min"
     assert result["verdict"] == "fail"
     assert json.dumps(regions) == before
+
+
+def test_mesh_code():
+    # Tokyo Station and a point exactly on two cell boundaries.
+    assert snow.mesh_code(35.681236, 139.767125) == "53394611"
+    assert snow.mesh_code(43 + 30/60, 142 + 36/60) == "65422408"
+    assert snow.mesh_code(43.52221, 142.60612) == "65422428"
+
+
+def test_mesh_inverse_and_gates():
+    stations = [dict(mesh_max_cm=x, snow_days=.75*x-10) for x in range(100, 220, 20)]
+    f = snow.fit_mesh(stations, 110)
+    assert f["basis"] == "mesh" and f["floor_m"] is None
+    assert f["mesh_cm_star"] == pytest.approx(160, rel=.01)
+    assert f["mesh_se_cm"] == pytest.approx(0)
+    weak = [dict(s, snow_days=i % 2) for i, s in enumerate(stations)]
+    for sample in (weak, stations[:5], [], [dict(s, snow_days=-s["snow_days"]) for s in stations]):
+        assert snow.fit_mesh(sample, 110)["mesh_cm_star"] is None
+
+
+def test_mesh_bands(monkeypatch):
+    f = dict(mesh_src=snow.MESH_SRC, basis="mesh", mesh_cm_star=150, mesh_se_cm=10)
+    monkeypatch.setattr(snow, "mesh", lambda: {"cm": {"a": 139, "b": 140, "c": 159, "d": 160}})
+    assert [snow.plot_result(dict(base=9999, region="Kamikawa", mesh_code=k),
+                             {"Kamikawa": f})["verdict"] for k in "abcde"] == [
+        "fail", "marginal", "marginal", "pass", None]
+
+
+def test_one_sided_station():
+    sites = {"1": {"lat": [43, 0], "lon": [142, 0]}}
+    st = dict(id="1", snow_days=114, elev_m=200)
+    row = dict(local_ids=snow.local_ids([142, 43.1], sites), base=200)
+    assert snow.local_station(row, [st], 114) == "1"
+    assert snow.local_station(row, [st], 115) is None
+    assert snow.local_station(dict(row, base=199), [st], 114) is None
+    assert snow.local_station(dict(row, local_ids=snow.local_ids([142, 43.2], sites)), [st], 114) is None
+
+
+def test_montana_components():
+    points = {"C": (46, -110), "B": (45.5, -110), "A": (45, -110), "D": (47, -110)}
+    expected = {"A": "Montana A", "B": "Montana A", "C": "Montana A", "D": "Montana D"}
+    assert snow.montana_clusters(points) == expected
+    assert snow.montana_clusters(dict(reversed(list(points.items())))) == expected
+
+
+def test_run25_fits_and_plots_unchanged():
+    import hashlib
+    data = json.loads((snow.ROOT / "data/snowrecon_snowline.json").read_bytes())
+    assert data["calibration"]["D_star"] == pytest.approx(113.239, abs=.0005)
+    # SHA-256 of each fit and its plot records on c7e9f1e, including field order.
+    for name, digest in {
+        "McCall": "ceebe5a08cd8caa3703681b9d5b9162b8f1d49f173a05fdb0d88caad4286edc8",
+        "Baker / Elkhorns": "1d46fe120eb23e2352f32ae7ecd29ec4d26fa51ba611ae282c56b873f929b591",
+        "Iwate": "aea319720b8576dc1b87d6bd62400ad91e2eabc524be63e138c061343f5edf4c",
+        "Ruby": "4a9474695aebdc4490a1c54f0dc69e16b53f4486f75ea2d7e14a0c7dfa14f0a4",
+    }.items():
+        plots = {k: r for k, r in data["plots"].items() if r["region"] == name}
+        assert hashlib.sha256(json.dumps([data["regions"][name], plots]).encode()).hexdigest() == digest
+    for name, f in data["regions"].items():
+        if snow.regional_us(name):
+            assert f["basis"] == "station"
+            assert all(st["id"].endswith(":SNTL") for st in f["stations"])
+
+
+def test_awdb_requires_both_network_and_triplet(monkeypatch):
+    valid = dict(networkCode="SNTL", stationTriplet="123:MT:SNTL")
+    mixed = [valid, dict(valid, networkCode="COOP"), dict(valid, stationTriplet="123:MT:COOP")]
+    monkeypatch.setattr(snow, "fetch", lambda *args: json.dumps(mixed))
+    assert snow.snotel_sites() == [valid]
+
+
+def test_screen_base_cell_and_funnel():
+    from scripts import snowrecon_screen as screen
+    _, rows = screen.checked_results()
+    assert snow.mesh()["screen"]["W7-13"] == "65422428"
+    assert snow.mesh()["cm"]["65422428"] == 107
+    assert rows["W7-13"]["floor_verdict"] == "fail"
+    assert rows["W7-13"]["failed_gates"] == ["floor"]
+    assert sum(r.get("floor_verdict") == "pass" for r in rows.values()) == 5
+    assert not any(r["promoted"] for r in rows.values())

@@ -35,7 +35,8 @@ def terrain(lot):
     metrics, _ = model.diagnose(*grid[:4])
     if not metrics:
         return {}
-    return dict(base_m=float(grid[0][grid[1]].min()),
+    height, point = model.minimum(lot, grid)
+    return dict(base_m=height, base_pt=point,
                 steep_sustained=bool(metrics["steep_sustained"]),
                 return_15_25_m=metrics["return_15_25_m"])
 
@@ -127,7 +128,7 @@ def resolve(rows):
     return {pid: shape(ft["geometry"]) for pid, ft in plots.items()}, skipped
 
 
-def floor_for(row, base, seeds, regions):
+def floor_for(row, base, seeds, regions, base_pt=None):
     if __package__:
         from . import snowrecon_snowline as snow
     else:
@@ -135,7 +136,14 @@ def floor_for(row, base, seeds, regions):
     point = row["lat"], row["lon"]
     km, region = min((snow.distance(point, q["point"]), q["region"]) for q in seeds.values()
                      if q["deck"] in ("rankoshi", "furano", "north44"))
-    return snow.plot_result(dict(region=region if km <= snow.RADIUS else None, base=base), regions)
+    code = snow.mesh()["screen"].get(row["id"]) if base is not None else None
+    if os.environ.get("SNOWRECON_VERIFY_MESH"):
+        snow.verify_base(row["id"], base_pt, code)
+    elif base_pt and snow.mesh_code(*base_pt[::-1]) != code:
+        raise ValueError(f"Update screen mesh cell for {row['id']}")
+    nearby = snow.mesh()["within_15km"].get(row["id"], [])
+    return snow.plot_result(dict(region=region if km <= snow.RADIUS else None, base=base,
+                                 mesh_code=code, local_ids=nearby), regions)
 
 
 def refresh_forest(rows, directory):
@@ -186,7 +194,7 @@ def build(rows):
                                skipped=skipped[pid])
             continue
         info = forest[pid] or dict(base_clear="unverified", doyu_basis="unverified")
-        line = floor_for(row, grids[pid].get("base_m"), seeds, regions)
+        line = floor_for(row, grids[pid].get("base_m"), seeds, regions, grids[pid].pop("base_pt", None))
         record = dict(score=row["score"], **info, **grids[pid], **road[pid],
                       region=line["region"], floor_verdict=line["verdict"])
         failures = failed_gates(record)

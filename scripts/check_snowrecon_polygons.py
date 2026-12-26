@@ -114,9 +114,19 @@ def check_bundle():
         if set(lines["plots"]) != ids | {r["id"] for r in winners["plots"] if r["status"] == "live"}:
             return fail("snow-line IDs differ from published plots")
         for name, region in lines["regions"].items():
-            if region["n"] != len(region["stations"]) or (region["floor_m"] is not None and
+            crossing = region["floor_m"] is not None or region.get("mesh_cm_star") is not None
+            if region["n"] != len(region["stations"]) or (crossing and
                     (region["n"] < 6 or region["r2"] < .4 or region["slope"] <= 0)):
                 return fail(f"invalid snow-line fit for {name}")
+        from snowrecon_snowline import mesh_code, verdict
+        terrain = json.loads((Path(ROOT) / "data/snowrecon_terrain.json").read_bytes())
+        for pid, row in lines["plots"].items():
+            if row.get("basis") != "mesh":
+                continue
+            pt = terrain.get(pid, {}).get("base_pt")
+            if (row["mesh_code"] != (mesh_code(*pt[::-1]) if pt else None)
+                    or row["verdict"] != verdict(row["plot_mesh_cm"], row["mesh_cm_star"], row["mesh_se_cm"])):
+                return fail(f"invalid mesh verdict for {pid}")
     for needed in ("RN-17", "FN-02", "MT-O08", "E01-04", "MP-01", "N44-02"):
         if needed not in ids:
             return fail(f"missing plot {needed}")

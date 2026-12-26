@@ -244,7 +244,9 @@ async function check() {
       if(['snowrecon','snowrecon-us'].includes(hash)){
         const floor=page.locator('[data-check="floor"]');
         await floor.click();
-        await page.getByText(/No plots match/).waitFor();
+        if(hash==='snowrecon'){
+          await page.locator('.snow-floor').filter({hasText:/Snow line ✓ .*mesh normal max depth.*G02-12.*pass/}).waitFor();
+        } else await page.getByText(/No plots match/).waitFor();
         await floor.click();
         await page.locator('.snow-floor').waitFor();
         assert.equal(await floor.getAttribute('data-mode'),'2');
@@ -409,18 +411,20 @@ async function check() {
     await page.locator('[data-tab="rankoshi"]').click();
     await page.locator('#snowFilters summary').click();
     await page.locator('#snowVerified').click();
-    await page.getByText(/No plots match/).waitFor();
+    await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RN-07');
+    assert.match(await page.locator('.snow-floor').innerText(),/Snow line ✓ .*mesh normal max depth.*pass/);
     assert.equal(await page.locator('[data-check][data-mode="1"]').count(),6);
     assert.equal(await page.locator('#snowSort').inputValue(),'view');
     await capture('preset');
     await page.setViewportSize({width:375,height:850});
     await capture('mobile');
     await page.reload({waitUntil:'domcontentloaded'});
-    await page.getByText(/No plots match/).waitFor();
+    await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RN-07');
+    assert.match(await page.locator('.snow-floor').innerText(),/Snow line ✓ .*mesh normal max depth.*pass/);
     await page.locator('#snowFilters summary').click();
     await page.locator('#snowReset').click();
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
-    console.log('Verified Hokkaido empty state, six required gates, sort, reload and map reset');
+    console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

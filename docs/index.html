@@ -2543,8 +2543,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   }
 
   const snowFlag=value=>typeof value==='boolean'?value:null;
+  const snowFloorCheck=v=>v.floor_verdict==='pass'?true:v.floor_verdict==='fail'?false:null;
   const SNOW_CHECKS=[
-    ['floor','Base floor',v=>v.floor_verdict==='pass'?true:v.floor_verdict==='fail'?false:null],
+    ['floor','Base floor',snowFloorCheck],
     // Avoid sustained >35° terrain (100 m or longer).
     ['steep','No sustained >35°',v=>snowFlag(v.steep_sustained)===null?null:!v.steep_sustained],
     // Intermediate return: V2 minimum vertical of 150 m.
@@ -2636,6 +2637,14 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!fit) return base+' · Regional floor unavailable';
     const evidence=[escHtml(v.region),fit.n+(v.cf==='USA'?' SNOTEL':' AMeDAS')];
     if(Number.isFinite(fit.r2)) evidence.push('r² '+fit.r2.toFixed(2));
+    if(v.basis==='mesh'){
+      const flag=snowSymbol(snowFloorCheck(v));
+      const depth=Number.isFinite(v.plot_mesh_cm)?metres(v.plot_mesh_cm)+' cm':'unavailable';
+      return base+' · Snow line '+flag+' — mesh normal max depth '+depth+' vs '+
+        metres(v.mesh_cm_star)+' ± '+metres(v.mesh_se_cm)+' cm needed ('+
+        escHtml(v.mesh_src)+' 1 km, 1981–2010, '+evidence.join(', ')+') · '+escHtml(v.floor_verdict||'unknown');
+    }
+    if(v.station_id) return base+' · Snow line ✓ — nearby lower or equal AMeDAS '+escHtml(v.station_id);
     let line=fit.n<6?'Insufficient stations':'Regional fit insufficient';
     if(Number.isFinite(fit.observed_m)) line='Observed station snow line '+metres(fit.observed_m)+' m';
     if(Number.isFinite(v.region_floor_m)){
@@ -5891,7 +5900,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(!deck.length){
       triageCard.innerHTML=`<div class="snow-top">${tabs}<div class="snow-progress">0 of 0</div></div>
         <div class="snow-body">${snowPlanner(deck)}<p>${snowTab==='hokkaido-screen' && !snowBaseDeck(snowTab).length
-          ? 'No below-70 plots passed all six gates. Hokkaido has no verified regional snow line yet. Open a regional tab to browse the original plots.'
+          ? 'No below-70 plots passed all six gates. Open a regional tab to browse the original plots.'
           : 'No plots match. Try resetting the filters or switching tabs.'}</p></div>
         <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
       bindTabs();

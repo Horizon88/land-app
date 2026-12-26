@@ -356,12 +356,36 @@ def check_snowline():
     expected = model.plots()
     require(set(data["regions"]) == {r["region"] for r in expected.values() if r["region"]},
             "snow-line regions")
-    fits = {}
+    mesh = model.mesh()
+    screen = json.loads((DOCS.parent / "data/snowrecon_screen_pool.json").read_bytes())
+    require(set(mesh) == {"sha256", "cm", "screen", "stations", "within_15km"}
+            and set(mesh["within_15km"]) <= set(expected) | set(mesh["screen"])
+            and all(isinstance(ids, list) and ids == sorted(set(ids)) and set(ids) <= set(mesh["stations"])
+                    for ids in mesh["within_15km"].values())
+            and set(mesh["screen"]) <= {p["id"] for p in screen["plots"]}
+            and all(re.fullmatch(r"[0-9]{5}", k) for k in mesh["stations"])
+            and all(re.fullmatch(r"[0-9]{4}", k) and re.fullmatch(r"[a-f0-9]{64}", h)
+                    for k, h in mesh["sha256"].items())
+            and all(re.fullmatch(r"[0-9]{4}[0-7]{2}[0-9]{2}", k) and k[:4] in mesh["sha256"]
+                    and type(v) is int and 0 <= v < 1000 for k, v in mesh["cm"].items())
+            and all(re.fullmatch(r"[0-9]{4}[0-7]{2}[0-9]{2}", code) for group in ("screen", "stations")
+                    for code in mesh[group].values()), "mesh evidence")
+    groups = {}
     for name, region in data["regions"].items():
-        stations = region["stations"]
+        stations = region.get("local_stations", region["stations"])
         require(len({s["id"] for s in stations}) == len(stations), "duplicate station")
         for s in stations:
-            require(set(s) == {"id", "elev_m", "years", "snow_days", "max_cm"}, "station fields")
+            fields = {"id", "elev_m", "years", "snow_days", "max_cm"}
+            if name in model.MESH_REGIONS:
+                fields.update(("mesh_code", "mesh_max_cm"))
+                require(s["mesh_code"] == mesh["stations"][s["id"]]
+                        and s["mesh_max_cm"] == mesh["cm"].get(s["mesh_code"]), "station mesh")
+            if model.regional_us(name):
+                require(re.fullmatch(r"[0-9]+:[A-Z]{2}:SNTL", s["id"]), "AWDB network")
+                if "ghcn_id" in s:
+                    fields.add("ghcn_id")
+                    require(re.fullmatch(r"USS[A-Za-z0-9]{8}", s["ghcn_id"]), "SNOTEL crosswalk")
+            require(set(s) == fields, "station fields")
             years = s["years"]
             if re.fullmatch(r"[0-9]{5}", s["id"]):
                 require(re.fullmatch(r"[0-9]{4}-[0-9]{4}", years), "normal period")
@@ -373,8 +397,8 @@ def check_snowline():
                 value = s[key]
                 require((value is None and key == "max_cm") or
                         (type(value) in (float, int) and math.isfinite(value)), key)
-        fits[name] = model.fit(stations)
-    target = model.calibrate(fits)
+        groups[name] = stations
+    fits, target = model.region_fits(groups)
     require(data["regions"] == fits, "snow-line fits")
     require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
                                     for src in ("ghcn", "awdb")], "calibration")
