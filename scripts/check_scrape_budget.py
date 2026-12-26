@@ -49,8 +49,9 @@ class BudgetTest(unittest.TestCase):
             path.write_text('[{"u":"held"}]')
             run = listings_update.subprocess.run
 
-            def stall(cmd, check):
-                run([sys.executable, "-c", "import time; time.sleep(5)"], check=check)
+            def stall(cmd, *, check, timeout):
+                self.assertEqual(timeout, listings_update.ENRICH_TIMEOUT)
+                run([sys.executable, "-c", "import time; time.sleep(5)"], check=check, timeout=timeout)
 
             with patch.object(listings_update.subprocess, "run", side_effect=stall), \
                     self.assertRaisesRegex(SystemExit, "deadline reached"):

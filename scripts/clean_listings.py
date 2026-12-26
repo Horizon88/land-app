@@ -15,7 +15,7 @@ Fixes the error classes found in the Aug-2026 audit:
      land size) — produces garbage $/m² (e.g. villa price ÷ 607 m² default).
      Marked area_est=true and upm nulled so they can't pollute comps/sorts.
   5. upm recomputed from usd/m2 everywhere else (293 rows were inconsistent)
-  6. ac recomputed from plot_m2 for houses and villas, m2 otherwise
+  6. ac uses plot_m2 for houses, villas and supported island apartments, m2 otherwise
   7. Price sanity: drop rows with no price, < $1,000, or > $500M (the $10.7B
      fazwaz misparse), and rows with no coordinates (map app is coord-centric).
      SnowRecon terrain candidates (src:snowrecon) are exempt: they are unscored
@@ -81,6 +81,8 @@ BOUNDS = {
     'Grenada':          (11.95, 12.56, -61.85, -61.35),   # with Carriacou and Petite Martinique
     'Cook Islands':     (-22.0, -8.9, -166.0, -157.3),
     'Albania':          (39.6, 42.7, 19.2, 21.1),     # Konispol to Vermosh, Sazan to Lake Prespa
+    'Bermuda':          (32.23, 32.40, -64.90, -64.63),
+    'Barbados':         (13.03, 13.35, -59.66, -59.40),
     'Andorra':          (42.42, 42.66, 1.40, 1.80),
     'Malta':            (35.79, 36.10, 14.17, 14.59),  # includes Gozo and Comino
     'Mauritius':        (-20.6, -19.6, 57.2, 63.6),      # Mauritius island to Rodrigues
@@ -244,8 +246,9 @@ for r in d:
             fixed['upm_recomputed'] += 1
         # Houses and villas can report living area in m2. Only the lot gives acreage.
         # These portals also report apartments in floor m², with no individual lot.
-        apartment = r.get('tp') == 'apartment' and src(r).startswith((
-            'src:ky-tc-vg-', 'src:caribpac-', 'src:seeff-mu', 'src:pamgolding-mu'))
+        apartment = r.get('tp') == 'apartment' and (
+            r.get('cf') in ('Bermuda', 'Barbados') or
+            src(r).startswith(('src:ky-tc-vg-', 'src:caribpac-', 'src:seeff-mu', 'src:pamgolding-mu')))
         building = r.get('tp') in ('house', 'villa') or apartment
         lot = r.get('plot_m2') if building else m2
         new_ac = round(lot / 4046.86, 3) if lot else (None if apartment else r.get('ac'))
@@ -410,7 +413,7 @@ if _flagged:
 import hashlib as _hl
 _CC = {'Thailand':'TH','Japan':'JP','Canada':'CA','USA':'US','Portugal':'PT',
        'Chile':'CL','Poland':'PL','Romania':'RO','Indonesia':'ID','Dominican Republic':'DO','Albania':'AL',
-       'Andorra':'AD','Malta':'MT',
+       'Andorra':'AD','Malta':'MT','Bermuda':'BM','Barbados':'BB',
        'Cayman Islands':'KY','Turks and Caicos':'TC','British Virgin Islands':'VG',
        'St. Lucia':'LC',
        'New Zealand':'NZ','Argentina':'AR','Turkey':'TR','Austria':'AT',

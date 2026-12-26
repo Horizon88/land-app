@@ -179,16 +179,16 @@ class Crawling(unittest.TestCase):
     def test_real_fetcher_stops_on_blocks_without_retry(self):
         def response(status, text):
             r = requests.Response()
-            r.status_code, r._content = status, text.encode()
+            r.status_code, r.raw = status, io.BytesIO(text.encode())
             return r
 
         for status in (403, 429, 200):
             fetch = ph.TimedFetcher(time.monotonic() + 60)
             answers = [response(200, "User-agent: *\nAllow: /"), response(status, "<title>Just a moment</title>")]
-            with patch.object(fetch.s, "get", side_effect=answers) as get, patch("time.sleep") as sleep:
+            with patch.object(fetch.s, "send", side_effect=answers) as get, patch("time.sleep") as sleep:
                 self.assertEqual(quiet(ph.crawl, ph.TYPES, 10, fetch), ({}, [LAND]))
                 self.assertEqual(get.call_count, 2)
-                self.assertEqual(get.call_args_list[0].args[0], ph.SITE + "/robots.txt")
+                self.assertEqual(get.call_args_list[0].args[0].url, ph.SITE + "/robots.txt")
                 self.assertGreater(sleep.call_args.args[0], 1)
 
     def test_cli_validation(self):

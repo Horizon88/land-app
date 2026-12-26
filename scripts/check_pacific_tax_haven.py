@@ -1,5 +1,5 @@
 """Offline checks with synthetic agency HTML (no network). Run python3 scripts/check_pacific_tax_haven.py."""
-import json, os, subprocess, tempfile, unittest
+import io, json, os, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -161,6 +161,30 @@ class ParseTest(unittest.TestCase):
         c = pt.pf_page(pros(), "https://www.professionalsfiji.com/real-estate/property/1439182/savusavu-fiji-0/")
         self.assertEqual((c["id"], c["usd"], c["plot_m2"], c["lon"], c["approx"], c["region"]),
                          ("1439182", 161250, 12000, 179.400779, False, "Northern"))
+
+    def test_seven_digit_prices_are_not_local_contacts(self):
+        for price in ("USD 1200000", "$ 1200000", "BBD 1360000", "1200000 BMD", "FJD 1200000"):
+            with self.subTest(price=price):
+                copy = f"Views. Asking {price}."
+                self.assertEqual(pt.blurb(copy + " 5550100. 555 0100."), copy)
+                self.assertEqual(pt.blurb(copy + " Call 555 01 00."), copy)
+                self.assertEqual(pt.blurb(f"Views. Asking {price}, call 5550100."), "Views.")
+
+        self.assertEqual(pt.blurb("Call for price USD 1200000."), "Call for price USD 1200000.")
+        for contact in ("USD 1200000@example.org", "Phone 5550100 USD 1200000", "USD 1200000, 5550100"):
+            self.assertEqual(pt.blurb(f"Views. {contact}."), "Views.")
+
+    def test_public_tenure_is_not_an_owner_identity(self):
+        for disclosure in ("The land is owned by the Crown and offered on a 99-year lease.",
+                           "This parcel is owned by the government of Barbados.",
+                           "The land is owned by the local council.",
+                           "The property has been owned by the same family for generations.",
+                           "The site is owned by the state. Leasehold only.",
+                           "Owner financing available. The owner is willing to finance 50%."):
+            with self.subTest(disclosure=disclosure):
+                self.assertEqual(pt.blurb(disclosure), disclosure)
+                self.assertEqual(pt.blurb(disclosure + " Owned by Example Person."), disclosure)
+        self.assertEqual(pt.blurb("Owned by the Crown. Owner contact: Example Person."), "Owned by the Crown.")
 
     def test_contacts_scrubbed(self):
         d = pt.blurb("Flat land near town. PRICE: $375,000 FJD. To book a tour, contact the agent at +000 000 0000 "
@@ -405,7 +429,7 @@ class EstateTest(HeldRows):
         f = pt.Fetcher()
         f.deadline = pt.time.monotonic() + 1
         f.last["example.test"] = pt.time.time()
-        with patch.object(f.s, "get") as get, self.assertRaisesRegex(pt.Blocked, "budget"):
+        with patch.object(f.s, "send") as get, self.assertRaisesRegex(pt.Blocked, "budget"):
             f.get("https://example.test/property/farm")
         get.assert_not_called()
 
@@ -587,12 +611,10 @@ class LJHPaginationTest(unittest.TestCase):
             pt.ljh_urls(pages)
         self.assertEqual(len(e.exception.urls), pt.LJH_PAGES)
 
-class Resp:
+class Resp(pt.requests.Response):
     def __init__(self, code, body=""):
-        self.status_code, self.text, self.content = code, body, body.encode()
-        self.headers = {}
-    def raise_for_status(self):
-        if self.status_code >= 400: raise pt.requests.HTTPError(str(self.status_code))
+        super().__init__()
+        self.status_code, self.raw = code, io.BytesIO(body.encode())
 
 RX = "https://www.remax-nicaragua.com"
 RX_URLS = [f"{RX}/nicaragua/tola/lot-{i:06d}" for i in range(4)]
@@ -691,7 +713,7 @@ class FetcherBlockTest(unittest.TestCase):
             code, body = routes[request.url]
             r = pt.requests.Response()
             r.status_code, r.url, r.request = code, request.url, request
-            r._content = body.encode()
+            r.raw = io.BytesIO(body.encode())
             if code == 302: r.headers["Location"] = body
             return r
         adapter = patch.object(f.s.get_adapter(RX), "send", send)
@@ -738,11 +760,13 @@ class FetcherBlockTest(unittest.TestCase):
 
     def run_remax(self, responses):
         f, seen = pt.Fetcher(), []
-        def get(url, timeout, allow_redirects):
+        def send(request, timeout, allow_redirects, stream, **kwargs):
+            url = request.url
             self.assertFalse(allow_redirects)
+            self.assertTrue(stream)
             seen.append(url)
-            return responses.get(url) or Resp(200, "<p>ok</p>")
-        with patch.object(f.s, "get", get), patch.object(pt.time, "sleep"):
+            return responses.get(url, Resp(200, "<p>ok</p>"))
+        with patch.object(f.s, "send", send), patch.object(pt.time, "sleep"):
             got, rep, st = pt.scrape("remax-ni", f, {}, 0, 10, TODAY)
             with self.assertRaises(pt.Blocked):       # and the fetcher refuses the host from now on
                 f.get(RX_URLS[-1])
@@ -770,7 +794,7 @@ class FetcherBlockTest(unittest.TestCase):
         f = pt.Fetcher()
         page = ('<html><head><title>Lot in Tola</title><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js">'
                 '</script></head><body><div class="g-recaptcha"></div>captcha</body></html>')
-        with patch.object(f.s, "get", lambda url, timeout, allow_redirects: Resp(404) if url.endswith("robots.txt") else Resp(200, page)), \
+        with patch.object(f.s, "send", lambda req, **kwargs: Resp(404) if req.url.endswith("robots.txt") else Resp(200, page)), \
                 patch.object(pt.time, "sleep"):
             self.assertEqual(pt.text(f.get(RX_URLS[0]).title), "Lot in Tola")
 

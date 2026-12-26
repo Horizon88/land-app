@@ -292,13 +292,13 @@ class Store:
             with (self.docs / "tax_tiers.json").open(encoding="utf-8") as f:
                 snapshot = json.load(f)
             countries = snapshot.get("countries") or {}
-            if snapshot.get("schema") == "tax_tiers_v1" and "tier1_islands" not in snapshot:
+            if snapshot.get("schema") == "tax_tiers_v1":
                 # Apply new island overrides until the next generated tax tier snapshot.
                 if __package__:
                     from .tax_tiers import TIER1_ISLANDS
                 else:
                     from tax_tiers import TIER1_ISLANDS
-                for cf in TIER1_ISLANDS:
+                for cf in TIER1_ISLANDS.keys() - set(snapshot.get("tier1_islands", [])):
                     if cf not in snapshot.get("owner_tier2", []):
                         countries[cf] = {"tier": 1}
         except (FileNotFoundError, ValueError):

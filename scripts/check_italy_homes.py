@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 from urllib3.exceptions import ReadTimeoutError
 
 import italy_homes as it
+import listings_update
 import viewshed
 
 PROV = "properties/veneto/belluno"
@@ -767,7 +768,8 @@ class ItalyTest(unittest.TestCase):
         store.save([other, dict(self.other, cf="Italy")])
         site = Site({TOWN_A: (chalets(TOWN_A, [1]), 1)})
 
-        def enrich(cmd, check):
+        def enrich(cmd, *, check, timeout):
+            self.assertEqual(timeout, listings_update.ENRICH_TIMEOUT)
             rows = json.loads(Path(cmd[-1]).read_text())
             self.assertEqual([r["cf"] for r in rows], ["Italy", "Italy"])
 

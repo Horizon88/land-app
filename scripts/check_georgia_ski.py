@@ -85,7 +85,8 @@ class PublicationTest(unittest.TestCase):
 
     def test_alarm_cannot_split_manifest_and_mirror(self):
         write = gs.shards.Store._write_mirror
-        def enrich(cmd, check):
+        def enrich(cmd, check, timeout):
+            self.assertGreater(timeout, 0)
             self.assertGreater(signal.getitimer(signal.ITIMER_REAL)[0], 0)
 
         def slow_mirror(store, rows=None):
@@ -332,7 +333,8 @@ class GeorgiaTest(unittest.TestCase):
         other = {"cf": "Italy", "rb": "src:other", "u": "other"}
         store.save([self.je, other])
         site = Site(*self.standard(1))
-        def enrich(cmd, check):
+        def enrich(cmd, check, timeout):
+            self.assertGreater(timeout, 0)
             staged = json.loads(Path(cmd[-1]).read_text())
             self.assertEqual({r["cf"] for r in staged}, {"Georgia"})
             self.assertIn(self.je, staged)

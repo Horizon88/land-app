@@ -1345,16 +1345,16 @@ class StLuciaCrawl(unittest.TestCase):
 
 class RealFetcher(unittest.TestCase):
     """pacific_tax_haven.Fetcher on mocked HTTP: 403 / 429 stop the host, the deadline stops everything."""
-    def response(self, code, body=b"", url=""):
-        r = Mock(status_code=code, content=body, text=body.decode(), is_redirect=False, headers={})
-        r.raise_for_status = Mock()
+    def response(self, code, body=b""):
+        r = c.requests.Response()
+        r.status_code, r.raw = code, io.BytesIO(body)
         return r
 
     def fetcher(self, codes):
         f = Fetcher()
         f.last = {}
         seq = iter(codes)
-        f.s.get = Mock(side_effect=lambda url, **kw: self.response(*next(seq)))
+        f.s.send = Mock(side_effect=lambda request, **kw: self.response(*next(seq)))
         return f
 
     def test_ghg_missing_post_id_cannot_mix_details_across_urls(self):
@@ -1366,10 +1366,10 @@ class RealFetcher(unittest.TestCase):
                              self.response(200, json.dumps([records()[1]]).encode())]
                 if redirect:
                     hop = self.response(302)
-                    hop.is_redirect, hop.headers = True, {"Location": GHG_HOUSE}
+                    hop.headers["Location"] = GHG_HOUSE
                     responses.append(hop)
                 responses.append(self.response(200, house.replace(GHG_HOUSE.encode(), og_url.encode())))
-                f.s.get = Mock(side_effect=responses)
+                f.s.send = Mock(side_effect=responses)
                 _, rows, cache = refresh("ghg-lc", f, [])
                 self.assertEqual(f.final_url, GHG_HOUSE if redirect else GHG_LOT)
                 if redirect or og_url != GHG_LOT:
@@ -1386,8 +1386,8 @@ class RealFetcher(unittest.TestCase):
             with self.subTest(key=key), patch("time.sleep"):
                 f = Fetcher()
                 hop = self.response(302)
-                hop.is_redirect, hop.headers = True, {"Location": target}
-                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"), hop, self.response(200, body)])
+                hop.headers["Location"] = target
+                f.s.send = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"), hop, self.response(200, body)])
                 result, rows, cache = refresh(key, f, held, 0)
                 self.assertEqual((result, f.final_url), (0, target))
                 self.assertEqual({r["u"] for r in rows}, {r["u"] for r in held})
@@ -1405,8 +1405,8 @@ class RealFetcher(unittest.TestCase):
                 page.select_one('meta[property="og:url"]').decompose()
                 f = TimedFetcher(time.monotonic() + 60) if key == "seeff" else Fetcher()
                 hop = self.response(302)
-                hop.is_redirect, hop.headers = True, {"Location": target}
-                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+                hop.headers["Location"] = target
+                f.s.send = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
                                             *(self.response(200, body) for body in index),
                                             hop, self.response(200, page.encode())])
                 _, rows, cache = refresh(key, f, held)
@@ -1440,9 +1440,9 @@ class RealFetcher(unittest.TestCase):
                         responses.extend(self.response(200, data) for u, data in index.pages.items() if u != url)
                         if redirect:
                             hop = self.response(302)
-                            hop.is_redirect, hop.headers = True, {"Location": target}
+                            hop.headers["Location"] = target
                             responses.append(hop)
-                        f.s.get = Mock(side_effect=responses + [self.response(code)])
+                        f.s.send = Mock(side_effect=responses + [self.response(code)])
                         _, rows, cache = refresh(key, f, [listing])
                         self.assertEqual(f.final_url, target if redirect else url)
                         self.assertEqual([r["u"] for r in rows], [url] if redirect else [])
@@ -1461,8 +1461,8 @@ class RealFetcher(unittest.TestCase):
                         xml = f"<urlset><url><loc>{a}</loc></url><url><loc>{b}</loc></url></urlset>".encode()
                         pages = {io_.PG_MAP: (200, xml), PG_LAND: (code,), new: (200, raw("pg_land.html"))}
                         f = TimedFetcher(time.monotonic() + 60)
-                        f.s.get = Mock(side_effect=lambda url, **kw: self.response(*pages.get(
-                            url, (200, b"User-agent: *\\nAllow: /\\n"))))
+                        f.s.send = Mock(side_effect=lambda request, **kw: self.response(*pages.get(
+                            request.url, (200, b"User-agent: *\nAllow: /\n"))))
                         rows = [dict(io_.to_row(key, io_.finish(land), "2025-12-01"), r=88)]
                         cache = {key: {PG_LAND: c.entry(None, "2026-01-01", land)}}
                         _, rows, cache = run_refresh(io_, key, f, rows, cache, budget, runs=2)
@@ -1477,8 +1477,8 @@ class RealFetcher(unittest.TestCase):
         with patch("time.sleep"):
             f = TimedFetcher(time.monotonic() + 60)
             hop = self.response(302)
-            hop.is_redirect, hop.headers = True, {"Location": target}
-            f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+            hop.headers["Location"] = target
+            f.s.send = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
                                         self.response(200, xml), self.response(200, raw("pg_villa.html")),
                                         hop, self.response(404)])
             _, rows, cache = refresh("pamgolding", f, [land], budget=2)
@@ -1496,8 +1496,8 @@ class RealFetcher(unittest.TestCase):
             with self.subTest(code=code), patch("time.sleep"):
                 f = TimedFetcher(time.monotonic() + 60)
                 hop = self.response(302)
-                hop.is_redirect, hop.headers = True, {"Location": target}
-                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+                hop.headers["Location"] = target
+                f.s.send = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
                                             self.response(200, xml), hop, self.response(200, raw("pg_land.html")),
                                             self.response(200, xml), hop, self.response(code)])
                 _, rows, cache = run_refresh(io_, key, f, [], {}, 1)
@@ -1521,11 +1521,11 @@ class RealFetcher(unittest.TestCase):
             with self.subTest(target=target, code=code), patch("time.sleep"):
                 f = TimedFetcher(time.monotonic() + 60)
                 redirect = self.response(302)
-                redirect.is_redirect, redirect.headers = True, {"Location": target}
-                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"), self.response(200, xml),
+                redirect.headers["Location"] = target
+                f.s.send = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"), self.response(200, xml),
                                             redirect, self.response(code, body)])
                 result, rows, cache = refresh("pamgolding", f, [land])
-                self.assertEqual([call.args[0] for call in f.s.get.call_args_list][1:], [io_.PG_MAP, PG_LAND, target])
+                self.assertEqual([call.args[0].url for call in f.s.send.call_args_list][1:], [io_.PG_MAP, PG_LAND, target])
                 self.assertEqual(result, 0)
                 price = 7500000 if target == renamed else 6900000
                 self.assertEqual([(r["source_id"], r["tp"], r["lp"]) for r in rows], [("133681", "land", str(price))])
@@ -1543,16 +1543,16 @@ class RealFetcher(unittest.TestCase):
                 challenge = self.response(code, body)
                 if not body:
                     challenge.headers = {"CF-Mitigated": "challenge"}
-                f.s.get = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
+                f.s.send = Mock(side_effect=[self.response(200, b"User-agent: *\nAllow: /\n"),
                                             self.response(200, paradise_index(PP_LAND, PP_HOUSE)),
                                             challenge, self.response(200, raw("pp_house.html"))])
                 _, rows, cache = refresh("paradise-lc", f, held, 2)
                 self.assertEqual({r["u"] for r in rows}, {PP_LAND, PP_HOUSE})
                 self.assertEqual(cache[PP_LAND]["c"]["id"], "956")
                 self.assertEqual(f.stats[code], 2 if code == 200 else 1)
-                self.assertEqual([call.args[0] for call in f.s.get.call_args_list][1:], [c.PP_INDEX, PP_LAND])
+                self.assertEqual([call.args[0].url for call in f.s.send.call_args_list][1:], [c.PP_INDEX, PP_LAND])
                 self.assertRaises(Blocked, f.get, PP_HOUSE)
-                self.assertEqual(f.s.get.call_count, 3)
+                self.assertEqual(f.s.send.call_count, 3)
 
     def test_403_and_429_block_the_host(self):
         for code in (403, 429):
@@ -1560,14 +1560,14 @@ class RealFetcher(unittest.TestCase):
             with patch("time.sleep"):
                 self.assertRaises(Blocked, f.get, c.PP_INDEX)
                 self.assertRaises(Blocked, f.get, PP_LAND)                   # unsent: the host stays blocked
-            self.assertEqual(f.s.get.call_count, 2)
+            self.assertEqual(f.s.send.call_count, 2)
 
     def test_robots_disallow_and_challenge(self):
         f = self.fetcher([(404, b'<title lang="en">Just a moment...</title>')])
         with patch("time.sleep"):
             self.assertRaises(Blocked, f.get, c.PP_INDEX)
             self.assertRaises(Blocked, f.get, PP_LAND)
-        self.assertEqual(f.s.get.call_count, 1)
+        self.assertEqual(f.s.send.call_count, 1)
         f = self.fetcher([(200, b"User-agent: *\nDisallow: /real-estate/\n")])
         with patch("time.sleep"):
             self.assertRaises(Blocked, f.get, c.PP_INDEX)                    # Disallowed is a Blocked
@@ -1595,17 +1595,19 @@ class RealFetcher(unittest.TestCase):
                         response = c.requests.Response()
                         response.status_code, response.url = 200, request.url
                         if request.url == slow:
-                            response.raw = Mock(stream=stream)
+                            parts = stream()
+                            response.raw = Mock(spec=io.BytesIO)
+                            response.raw.read1.side_effect = lambda size: next(parts, b"")
                         elif request.url.endswith("/robots.txt"):
-                            response._content = b"User-agent: *\nAllow: /\n"
+                            response.raw = io.BytesIO(b"User-agent: *\nAllow: /\n")
                         else:
-                            response._content = pages[request.url]
+                            response.raw = io.BytesIO(pages[request.url])
                         return response
 
                     # Keep system proxy discovery and local credentials out of the 300 ms budget.
-                    session = c.requests.Session()
+                    session = Fetcher().s
                     session.trust_env = False
-                    with session, patch.object(c.requests, "Session", return_value=session), \
+                    with session, patch("pacific_tax_haven._CrawlSession", return_value=session), \
                             patch("pacific_tax_haven.MIN_GAP", 0), \
                             patch.object(c.requests.adapters.HTTPAdapter, "send", side_effect=send):
                         result = quiet(io_.main, ["--portals", key, "--dry-run", "--limit", "1",
@@ -1616,13 +1618,13 @@ class RealFetcher(unittest.TestCase):
     def test_deadline(self):
         f = Fetcher()
         f.deadline = time.monotonic() - 1
-        f.s.get = Mock()
+        f.s.send = Mock()
         self.assertRaises(Blocked, f.get, c.PP_INDEX)
-        self.assertFalse(f.s.get.called)
+        self.assertFalse(f.s.send.called)
         t = TimedFetcher(time.monotonic() - 1)
-        t.s.get = Mock()
+        t.s.send = Mock()
         self.assertRaises((TimeoutError, Blocked), t.get, SEEFF)
-        self.assertFalse(t.s.get.called)
+        self.assertFalse(t.s.send.called)
 
 
 # ---------------------------------------------------------------- Mauritius
