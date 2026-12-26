@@ -30,6 +30,39 @@ MESH_SRC = "G02-12"
 MESH_URL = "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/"
 
 
+POLICY = json.loads(Path(__file__).with_name("snowrecon_policy.json").read_bytes())
+
+
+def floor_policy(region):
+    return POLICY.get("regions", {}).get(region, POLICY["SNOWRECON_FLOOR_POLICY"])
+
+
+def validate_policy(regions):
+    overrides = POLICY.get("regions", {})
+    if (POLICY["SNOWRECON_FLOOR_POLICY"] not in ("v1", "v2")
+            or not isinstance(overrides, dict) or overrides.keys() - regions.keys()):
+        raise ValueError("invalid floor policy")
+    for name, fit in regions.items():
+        policy = floor_policy(name)
+        if policy != "v1" and not (policy == "v2" and fit.get("floor_v2", {}).get("eligible") is True):
+            raise ValueError(f"invalid floor policy for {name}")
+
+
+def floor_fields(region_row):
+    """Normalize #115 to (basis, threshold, standard error) for each version."""
+    r = region_row
+    first = (("mesh_cm", r["mesh_cm_star"], r["mesh_se_cm"]) if "mesh_src" in r
+             else ("elevation_m", r.get("floor_m"), r.get("se_m")))
+    op = r.get("floor_v2", {})
+    second = (op["basis"], op["threshold"], op["se"]) if op.get("eligible") else first
+    return {"v1": first, "v2": second}
+
+
+def nearest_region(point, seeds):
+    km, name = min((distance(point, q["point"]), q["region"]) for q in seeds)
+    return name if km <= RADIUS else None
+
+
 def mesh_code(lat, lon):
     """JIS X 0410 third-order cell, 30 by 45 arcseconds, SW inclusive."""
     # AMeDAS minutes converted to degrees can land a few ulps below a boundary.
@@ -62,6 +95,13 @@ def load_mesh(codes, hashes):
                                        columns=["G02_001", "G02_058"], read_geometry=False)[3]
         depths.update({c: int(v) for c, v in zip(ids, values) if c in codes and 0 <= v < 1000})
     return depths
+
+
+def mesh_cell(code):
+    from shapely.geometry import box
+    y = int(code[:2])*80 + int(code[4])*10 + int(code[6])
+    x = int(code[2:4])*80 + int(code[5])*10 + int(code[7])
+    return box(100+x/80, y/120, 100+(x+1)/80, (y+1)/120)
 
 
 def neighborhood(code):
@@ -245,9 +285,7 @@ def plots():
     seeds = [p for p in result.values() if p["deck"] in ("rankoshi", "furano", "north44")]
     for p in result.values():
         if not p["region"]:
-            km, name = min((distance(p["point"], q["point"]), q["region"]) for q in seeds)
-            if km <= RADIUS:
-                p["region"] = name
+            p["region"] = nearest_region(p["point"], seeds)
     for pid, name in montana_clusters({k: r["point"] for k, r in result.items()
                                        if r["region"] == "Montana"}).items():
         result[pid]["region"] = name
