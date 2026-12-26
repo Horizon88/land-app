@@ -50,12 +50,38 @@ UNITS = {"Boise National Forest", "Payette National Forest", "Humboldt National 
 TRACKS = {"private-only", "private-base+usfs-sup", "private-base+blocked"}
 
 
+ROAD_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential"}
+
+
+def check_card_roads():
+    if __package__:
+        from .shards import Store
+    else:
+        from shards import Store
+    store = Store(DOCS)
+    with store.locked():
+        cards = store.read_parts(store.manifest(), want={"Japan", "USA"})
+    for card in cards:
+        if not card.get("snowrecon_id") or "road_basis" not in card:
+            continue
+        kind = card.get("osm_road_class")
+        basis = card["road_basis"]
+        require(basis in ("context", "routes_osm") and
+                (kind in ROAD_CLASSES or (kind == "track" and basis == "context")) and
+                type(card.get("osm_road_m")) is int and card["osm_road_m"] >= 0, "card road")
+
+
 def check_routes(rows, plots):
     require(set(rows) == set(plots), "route coverage")
     for entry in rows.values():
-        if entry is None:
-            continue
-        require(set(entry) == {"cat", "tracked"}, "vehicle types")
+        require(isinstance(entry, dict) and set(entry) == {"cat", "tracked", "road"}, "route fields")
+        road = entry["road"]
+        if road != {"reason": "no_eligible_road"}:
+            require(isinstance(road, dict) and set(road) == {"point", "road_class", "distance_m", "basis"}
+                    and road["basis"] in ("context", "routes_osm")
+                    and road["road_class"] in ROAD_CLASSES
+                    and type(road["distance_m"]) is int and road["distance_m"] >= 0
+                    and isinstance(road["point"], list) and coordinates(road["point"], 0), "road")
         for vehicle, limit in (("cat", 25), ("tracked", 15)):
             route = entry[vehicle]
             if route is None:
@@ -434,6 +460,7 @@ def main():
                     (p["kind"] == "parcel" and p["id"] in plots and
                      p["label"] == p["id"] + " " + p["chiban"]), "lot label")
     check_routes(read_routes(DOCS), plots)
+    check_card_roads()
     neighbors = list((DOCS / "snowrecon_neighbors").glob("*.geojson"))
     require(set(plots) <= {f.stem for f in neighbors}, "neighbor coverage")
     for path in neighbors:

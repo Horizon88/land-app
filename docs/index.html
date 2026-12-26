@@ -2571,9 +2571,19 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       jp_skithru:snowFlag(r.jp_bonus?.skithru),jp_view:snowFlag(r.jp_bonus?.resort_view),
       ...snowValues.get(id),...snowTbars[id],...snowTerrainRows[id],...snowRoutes[id],...snowLines.rows?.[id],cf:r.cf};
     if(r.deck==='honshu') Object.assign(v,{low:r.base_m,high:r.top_m,drop:r.top_m-r.base_m,lift:r.lift});
+    // Western cards are built directly from V2, outside the listings merge.
+    v.osm_road_m ??= v.road?.distance_m;
+    v.osm_road_class=r.osm_road_class??v.road?.road_class;
+    v.road_basis=r.road_basis??(r.osm_road_m==null?v.road?.basis:null);
     v.cat_km=v.cat?.cat_route_km;
     v.lap_per_km=v.cat?.round_trip_m_per_km;
     return v;
+  }
+  function snowRoadLine(r){
+    const v=snowFacts(r);
+    if(!Number.isFinite(v.osm_road_m)) return '';
+    const details=[v.osm_road_class,v.road_basis==='routes_osm'?'route start':''].filter(Boolean);
+    return '<div>Road '+v.osm_road_m+' m'+(details.length?' ('+escHtml(details.join(', '))+')':'')+'</div>';
   }
   function snowJapanEvidence(r){
     if(r.cf!=='Japan' || r.deck==='honshu' || r.hoan_pct==null) return '';
@@ -5895,6 +5905,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div class="snow-body">
         ${snowPlanner(deck,r)}
         ${snowMetrics(r)}
+        ${snowRoadLine(r)}
         ${snowTbarLine(r)}
         ${snowJapanEvidence(r)}
         <div id="snowTerrain">terrain unverified</div>

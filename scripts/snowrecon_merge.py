@@ -333,6 +333,44 @@ def publish_snowline():
         f.write("\n")
 
 
+# Daily listing jobs add these fields after the SnowRecon merge. Ski and
+# coordinate fields can also be present in the original deck snapshot.
+DAILY_FIELDS = set("""
+    first_seen days_on_market price_drops total_drop_pct rank_score rank_tier
+    coast_km ski_km ski_r ski_lifts perks mt_score mt_north mt_vert mt_ski
+    mt_relief3 mt_parcel relief_m view_v pano_deg elev_m view_deg prom_m
+    view_near_km view_score
+""".split())
+
+
+def merge_card(previous, row, source_keys):
+    evidence = row.keys() - source_keys
+    # The daily cleaner rounds coordinates to five decimal places. Only
+    # accept that exact rounding, so an actual relocation still resets ranks.
+    source = {k: v for k, v in previous.items() if k not in evidence and k not in DAILY_FIELDS}
+    expected = {k: row[k] for k in source_keys - DAILY_FIELDS}
+    for key in ("lat", "lon"):
+        if key in expected and source.get(key) == round(expected[key], 5):
+            expected[key] = source[key]
+    if source != expected:
+        return row
+    return {**previous, **{k: v for k, v in row.items()
+                           if k not in previous or k not in DAILY_FIELDS | {"lat", "lon"}}}
+
+
+def add_road_evidence(rows, context, routes):
+    for row in rows:
+        pid = row["snowrecon_id"]
+        ctx = context.get(pid, {})
+        road = (routes.get(pid) or {}).get("road") or {}
+        if ctx.get("osm_road_m") is not None:
+            row.update(osm_road_m=ctx["osm_road_m"], osm_road_class=ctx["osm_road_class"],
+                       road_basis="context")
+        elif row.get("osm_road_m") is None and road.get("distance_m") is not None:
+            row.update(osm_road_m=road["distance_m"], osm_road_class=road["road_class"],
+                       road_basis=road["basis"])
+
+
 def add_japan_evidence(rows):
     path = os.path.join(ROOT, "data", "snowrecon_resorts.json")
     resorts = json.load(open(path)) if os.path.isfile(path) else {}
@@ -440,13 +478,14 @@ def main():
     # forest or sight-line result never invalidates daily ranks and history.
     source_keys = {r["snowrecon_id"]: set(r) for r in rows}
     add_japan_evidence(rows)
+    route_path = os.path.join(ROOT, "docs", "snowrecon_routes.json")
+    routes = json.load(open(route_path)) if os.path.isfile(route_path) else {}
+    add_road_evidence(rows, CONTEXT, routes)
     kept = [(raw, obj) for raw, obj in objs if not is_snow(obj)]
     removed = len(objs) - len(kept)
     # Keep the daily pipeline's ordering and enrichment when source data
     # is identical. A changed source row must still be rebuilt from scratch.
     pending = {r["snowrecon_id"]: r for r in rows}
-    enrichment = {"first_seen", "days_on_market", "price_drops", "total_drop_pct",
-                  "rank_score", "rank_tier"}
     parts = []
     for raw, obj in objs:
         if not is_snow(obj) or raw in preserved:
@@ -455,13 +494,8 @@ def main():
         row = pending.pop(obj.get("snowrecon_id"), None)
         if row is None:
             continue
-        evidence = row.keys() - source_keys[row["snowrecon_id"]]
-        source = {k: v for k, v in obj.items() if k not in evidence and (k not in enrichment or k in row)}
-        if source == {k: v for k, v in row.items() if k not in evidence}:
-            record = {**obj, **row}
-            parts.append(raw if record == obj else shards.row_line(record))
-        else:
-            parts.append(shards.row_line(row))
+        record = merge_card(obj, row, source_keys[row["snowrecon_id"]])
+        parts.append(raw if record == obj else shards.row_line(record))
     parts.extend(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in pending.values())
     written = rows
     new = "[" + ",".join(parts) + "]"

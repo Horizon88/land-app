@@ -2,17 +2,19 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import argparse
 import json
 import math
 import os
 
 import numpy as np
 from PIL import Image
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 from snowrecon_aerial import tile_xy
 from snowrecon_context import ROADS, road_ok, to_metres
 from snowrecon_dem import GSI, TERRARIUM, decode_gsi, decode_terrarium, fetch
-from snowrecon_shard import write_routes
+from snowrecon_inputs import ROUTES, cached_payload, stamped
+from snowrecon_shard import encode, write_routes
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.environ.get("SNOWRECON_ROUTE_CACHE", "/tmp/sr5-routes"))
@@ -23,9 +25,19 @@ def plots():
     return {f["properties"]["id"]: shape(f["geometry"]).buffer(0) for f in features}
 
 
+def road_record(lot, point, kind, basis):
+    c = lot.centroid
+    edge = to_metres(lot.boundary, c.y, c.x)
+    distance = edge.distance(to_metres(Point(point), c.y, c.x))
+    return dict(point=point, road_class=kind, distance_m=round(distance), basis=basis)
+
+
+def eligible(tags):
+    return tags.get("highway") in ROADS and road_ok(tags)
+
+
 def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "oregon", "nevada"), context=None):
     """Reuse road starts, filling gaps and replacing tracks from OSM ways."""
-    import osmium
     import shapely
     from shapely import STRtree
     from shapely.geometry import LineString
@@ -38,9 +50,13 @@ def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "ore
     for pid, lot in lots.items():
         row = context.get(pid, {})
         if row.get("osm_road_class") in ROADS and row.get("road_pt"):
-            points[pid] = row["road_pt"]
+            points[pid] = road_record(lot, row["road_pt"], row["osm_road_class"], "context")
         else:
             missing[pid] = lot
+
+    if not missing:
+        return points
+    import osmium
 
     index = STRtree([lot.envelope.buffer(0.2) for lot in missing.values()])
     ids = list(missing)
@@ -53,10 +69,13 @@ def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "ore
             .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
             .with_filter(osmium.filter.TagFilter(*[("highway", k) for k in ROADS]))
         )
-        lines = []
+        lines, classes = [], []
         for way in ways:
-            if road_ok(way.tags) and len(way.nodes) >= 2:
+            if eligible(way.tags) and len(way.nodes) >= 2:
+                classes.append(way.tags["highway"])
                 lines.append(LineString([(n.lon, n.lat) for n in way.nodes]))
+        if not lines:
+            continue
         lines = np.asarray(lines)
         plot_idx, line_idx = index.query(lines)[::-1]
         for i in np.unique(plot_idx):
@@ -64,8 +83,9 @@ def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "ore
             lot = missing[pid]
             c = lot.centroid
             scale = np.array([111320 * math.cos(math.radians(c.y)), 110540])
+            indices = line_idx[plot_idx == i]
             local = shapely.transform(
-                lines[line_idx[plot_idx == i]], lambda xy: (xy - [c.x, c.y]) * scale
+                lines[indices], lambda xy: (xy - [c.x, c.y]) * scale
             )
             edge = to_metres(lot.boundary, c.y, c.x)
             distances = shapely.distance(edge, local)
@@ -73,7 +93,8 @@ def road_points(lots, *, regions=("hokkaido", "tohoku", "montana", "idaho", "ore
             if distances[j] < best.get(pid, 12000):
                 best[pid] = distances[j]
                 pt = nearest_points(edge, local[j])[1]
-                points[pid] = ([c.x, c.y] + np.array([pt.x, pt.y]) / scale).tolist()
+                point = ([c.x, c.y] + np.array([pt.x, pt.y]) / scale).tolist()
+                points[pid] = road_record(lot, point, classes[indices[j]], "routes_osm")
         print(region, len(points), flush=True)
     return points
 
@@ -202,11 +223,27 @@ def calculate(lot, start):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--roads-only", action="store_true", help="keep current vehicle metrics and paths")
+    args = parser.parse_args()
     lots = plots()
-    starts = road_points(lots)
-    prefetch(lots, starts)
-    rows = {pid: calculate(lot, starts.get(pid)) for pid, lot in lots.items()}
-    write_routes(ROOT / "docs", rows)
+    if args.roads_only:
+        rows = cached_payload(ROUTES)
+        if rows.keys() != lots.keys():
+            raise ValueError("route inventory differs from outlines")
+    roads = road_points(lots)
+    if not args.roads_only:
+        starts = {pid: road["point"] for pid, road in roads.items()}
+        prefetch(lots, starts)
+        rows = {pid: calculate(lot, starts.get(pid)) for pid, lot in lots.items()}
+    for pid, row in rows.items():
+        if row is None:
+            rows[pid] = row = dict(cat=None, tracked=None)
+        row["road"] = roads.get(pid, {"reason": "no_eligible_road"})
+    if args.roads_only:
+        (ROOT / ROUTES).write_bytes(encode(stamped(ROUTES, rows)))
+    else:
+        write_routes(ROOT / "docs", rows)
 
 
 if __name__ == "__main__":

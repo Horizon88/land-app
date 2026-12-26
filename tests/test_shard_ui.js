@@ -287,11 +287,35 @@ function plannerFixture(query=''){
     'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowJumpToPlot(', '  function loadSnowTab(')+
-    `const snowTab='orid'; let snowIdx=0;
-     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,
+    `const snowTab='orid', escHtml=String; let snowIdx=0;
+     return {snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )([...v2.rows].reverse(),values,{hash:'#snowrecon-or-id?'+query});
 }
+
+test('all western V2 cards use the published road start for the road gate',()=>{
+  const api=plannerFixture('req=road');
+  Object.assign(api.snowRoutes,require('../docs/snowrecon_routes.json'));
+  for(const row of v2.rows){
+    const road=api.snowRoutes[row.snowrecon_id].road;
+    assert.ok(Number.isFinite(road.distance_m));
+    assert.equal(api.snowMatches(api.snowFacts(row)),road.distance_m<=1000);
+    assert.match(api.snowRoadLine(row),/route start/);
+  }
+});
+
+test('route starts fill road gaps and preserve context for the verified preset',()=>{
+  const api=plannerFixture('req=road');
+  const row={snowrecon_id:'X',cf:'Japan',jp_bonus:{base_clear:true}};
+  api.snowRoutes.X={cat:{feasible:true},floor_verdict:'pass',steep_sustained:false,
+    return_15_25_m:150,road:{distance_m:340,road_class:'secondary',basis:'routes_osm'}};
+  assert.match(api.snowRoadLine(row),/Road 340 m \(secondary, route start\)/);
+  assert.ok(api.verifiedPlot(row));
+  const existing={...row,osm_road_m:1001,osm_road_class:'track',road_basis:'context'};
+  assert.equal(api.verifiedPlot(existing),false);
+  assert.equal(api.snowMatches(api.snowFacts(existing)),false);
+  assert.match(api.snowRoadLine(existing),/Road 1001 m \(track\)/);
+});
 
 test('planner preserves unknowns, excludes storm from filters and reads both vehicle results',()=>{
   const api=plannerFixture('req=storm');

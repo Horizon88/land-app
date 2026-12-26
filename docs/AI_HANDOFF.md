@@ -61,7 +61,22 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   [Geofabrik](https://download.geofabrik.de/) extracts as `<region>.osm.pbf`
   for asia/japan/{hokkaido,tohoku} and north-america/us/{montana,idaho,oregon,nevada}.
   Run `python3 scripts/snowrecon_routes.py`, then the polygon, privacy and browser
-  checks. Keep extracts and DEM tiles local. No merge or score rebuild is needed.
+  checks. Keep extracts and DEM tiles local.
+
+  **Run 26 road distances.** With current outlines, context and vehicle
+  summaries, run `python3 scripts/snowrecon_routes.py --roads-only` then
+  `python3 scripts/snowrecon_merge.py`. The first command reads cached OSM
+  extracts and leaves DEM routing and path shards alone. If route inputs
+  changed, run the full route builder instead. If the route summary changes,
+  rebuild T-bars before merging and run `python3 scripts/check_snowrecon_fresh.py`.
+
+  Each summary's `road` records the start [longitude, latitude], highway
+  class, rounded metres to the outline and basis. The gate keeps context
+  distances, including labelled tracks. Only missing distances use the
+  route start. New OSM starts exclude tracks and show “route start” on
+  the card. OR/ID and Ruby join these fields in `snowFacts` because they
+  load directly from V2. Mapped proximity does not establish legal access
+  or winter maintenance. No scores or ranks are recalculated.
 
   For gaps and track starts, use the closest eligible OSM road to the outline
   within 12 km under the context access filter. Snap to a GSI DEM10B z14
@@ -455,8 +470,8 @@ for districts and municipalities. Table 1 (令和3年度末) has 76 entries,
 including (苫小牧市) and (千歳市). Keep the PDF as `A13_DIR/codes.pdf`
 and [MLIT N03](https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2026/N03-20260101_01_GML.zip)
 as `A13_DIR/N03-20260101_01_GML.zip`. Both SHA-256 digests are in
-`data/snowrecon_doyu_municipalities.json`. Install pypdf for the cached
-source test. Keep both downloads out of Git.
+`data/snowrecon_doyu_municipalities.json`. The requirements pin pypdf for the
+cached source test. Keep both downloads out of Git.
 
 Match N03_002 and N03_004 to the table's region and municipality (網走
 is now オホーツク). Dissolve fragments by that pair. A whole lot more
