@@ -2,10 +2,10 @@
  "schema": "listings_shards_v1",
  "max_rows": 25000,
  "max_bytes": 26214400,
- "total": 195421,
- "bytes": 198227582,
+ "total": 195422,
+ "bytes": 198228314,
  "tiers": {
-  "1": 180423,
+  "1": 180424,
   "2": 14998
  },
  "countries": {
@@ -31,7 +31,7 @@
    "bytes": 18131987,
    "tier": 1,
    "shards": [
-    "shards/usa.462637f0e5b612d3762e1cfeb6989a38452ccc783631926448427fbf76382503.json"
+    "shards/usa.9fa2f6484ff5e5eed08d19e12bf6139cb0bde5d4fcc0ec1f63927374d82c15ca.json"
    ]
   },
   "Japan": {
@@ -39,7 +39,7 @@
    "bytes": 16716960,
    "tier": 1,
    "shards": [
-    "shards/japan.5cd8c2bdcf001834d62eb3449d1fd0626582a99435b5223a1c50079008882772.json"
+    "shards/japan.45cc4d17b60d0135cc95b43a3a04927fe2e60a35d5fc7bc6ed0c0724cee0ab4a.json"
    ]
   },
   "Philippines": {
@@ -75,11 +75,11 @@
    ]
   },
   "Italy": {
-   "rows": 5616,
-   "bytes": 7742444,
+   "rows": 5617,
+   "bytes": 7743176,
    "tier": 1,
    "shards": [
-    "shards/italy.691b54526b364faeb308b2f9b6f0a8feaca81f0658b9cc4c22a2f6ca1371c6be.json"
+    "shards/italy.3c821c70546d2c3c01d54f9537f9b6365cbe98b6801e07492c6bbefc088e9a35.json"
    ]
   },
   "Canada": {
@@ -573,7 +573,7 @@
    "tier": 1
   },
   {
-   "path": "shards/usa.462637f0e5b612d3762e1cfeb6989a38452ccc783631926448427fbf76382503.json",
+   "path": "shards/usa.9fa2f6484ff5e5eed08d19e12bf6139cb0bde5d4fcc0ec1f63927374d82c15ca.json",
    "cf": "USA",
    "slug": "usa",
    "rows": 21267,
@@ -581,7 +581,7 @@
    "tier": 1
   },
   {
-   "path": "shards/japan.5cd8c2bdcf001834d62eb3449d1fd0626582a99435b5223a1c50079008882772.json",
+   "path": "shards/japan.45cc4d17b60d0135cc95b43a3a04927fe2e60a35d5fc7bc6ed0c0724cee0ab4a.json",
    "cf": "Japan",
    "slug": "japan",
    "rows": 21199,
@@ -621,11 +621,11 @@
    "tier": 1
   },
   {
-   "path": "shards/italy.691b54526b364faeb308b2f9b6f0a8feaca81f0658b9cc4c22a2f6ca1371c6be.json",
+   "path": "shards/italy.3c821c70546d2c3c01d54f9537f9b6365cbe98b6801e07492c6bbefc088e9a35.json",
    "cf": "Italy",
    "slug": "italy",
-   "rows": 5616,
-   "bytes": 7742444,
+   "rows": 5617,
+   "bytes": 7743176,
    "tier": 1
   },
   {
