@@ -54,8 +54,9 @@ TOP_N = 200
 MIN_COMPS = 8
 
 NPA_SOURCES = ("src:ghb-npa", "src:sam-npa", "src:bam", "src:ktb-npa", "src:led")
-# nominee.hits that say the seller is a company offering its land through a company / share transfer
-COMPANY_HITS = {"company-only-transfer", "offers-company-transfer", "share-transfer", "company-held"}
+# nominee.hits that say the seller is offering its land through a company / share transfer. A bare
+# "company-held" (who holds it) is not an offer and scores nothing.
+COMPANY_HITS = {"company-only-transfer", "offers-company-transfer", "share-transfer"}
 NPA_TYPES = {"bank_npa": "bank NPA", "amc_npa": "AMC NPA", "court_auction": "court auction"}
 
 # (label, regex). Thai has no spaces between words, so Thai phrases match as substrings; they are

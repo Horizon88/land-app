@@ -101,7 +101,41 @@ class KtbParser(unittest.TestCase):
         self.assertEqual(row["usd"], round(1002000 / 36))
         self.assertEqual(npa.source_of(row), "ktb")
         condo = npa.build_row("ktb", self.recs["169662"], "2026-12-26")
-        self.assertEqual(condo["discount_pct"], round((1 - 3408000 / 6247000) * 100, 1))
+        self.assertEqual(condo["normal_thb"], 6247000)
+
+    def test_normal_price_is_not_an_appraisal(self):
+        condo = npa.build_row("ktb", self.recs["169662"], "2026-12-26")
+        self.assertEqual(condo["normal_thb"], 6247000)
+        self.assertNotIn("appraised_thb", condo)
+        self.assertNotIn("discount_pct", condo)
+        score, why = sig.score_row(condo, {}, date(2026, 12, 26))
+        self.assertFalse(any("below appraisal" in w for w, _ in why), why)
+        self.assertNotIn("below-appraisal", sig.tags_of(why))
+        # a held row from the earlier build loses the normal-price "appraisal" on its next refresh
+        old = dict(condo, appraised_thb=6247000, discount_pct=45.4)
+        npa.update_row(old, condo, "2026-12-27")
+        self.assertNotIn("appraised_thb", old)
+        self.assertNotIn("discount_pct", old)
+        self.assertEqual(old["normal_thb"], 6247000)
+
+    def test_ids_are_validated_and_canonical(self):
+        for bad in (169662.5, 169662.0, "169662.5", "1.6e5", "-5", 0, -3, True, "", None, "abc", [1]):
+            self.assertIsNone(npa.parse_ktb_item(dict(items()[2], collGrpId=bad)), bad)
+        for good, want in ((169662, "169662"), ("169662", "169662"), (" 0169662 ", "169662")):
+            r = npa.parse_ktb_item(dict(items()[2], collGrpId=good))
+            self.assertEqual(r["id"], want)
+            self.assertEqual(r["url"], npa.KTB_DETAIL.format(want))
+            self.assertEqual(npa.source_of({"u": r["url"]}), "ktb")
+
+    def test_cut_needs_consecutive_years(self):
+        gap = dict(items()[0], shrPriceVos=[{"price": 1132000.0, "year": "2024"}, {"price": None, "year": "2025"},
+                                            {"price": 1002000.0, "year": "2026"}])
+        r = npa.parse_ktb_item(gap)
+        self.assertEqual(r["price_history"], [[2024, 1132000], [2026, 1002000]])
+        self.assertIsNone(r["published_cut_pct"])
+        self.assertNotIn("published_cut_pct", npa.build_row("ktb", r, "2026-12-26"))
+        skipped = dict(items()[0], shrPriceVos=[{"price": 1132000.0, "year": "2024"}, {"price": 1002000.0, "year": "2026"}])
+        self.assertIsNone(npa.parse_ktb_item(skipped)["published_cut_pct"])
 
     def test_provinces_focus_first(self):
         order = [name for _, name in npa.parse_ktb_provinces(fixture("ktb_provinces.json"))]
@@ -125,6 +159,22 @@ class KtbScrapeAndMerge(unittest.TestCase):
         self.assertEqual(len(rows), 4)
         self.assertEqual(h["no_coord"], 1)
         self.assertFalse(complete)
+
+    def test_decimal_ids_never_remove_held_rows(self):
+        bad = [dict(i, collGrpId=i["collGrpId"] + 0.5) for i in items()]
+        by = {"81": [], "10": []}
+        for i in bad:
+            by["10" if "กรุงเทพ" in i["shrProvinceName"] else "81"].append(i)
+        rows, h, complete = npa.scrape_ktb(FakeHttp(by, overall_total=len(bad)), {})
+        self.assertEqual(rows, [])
+        self.assertFalse(complete)
+        self.assertFalse(h["inventory_complete"])
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in items()]
+        held = [r for r in held if r and r["lat"] is not None]
+        before = copy.deepcopy(held)
+        health = {"ktb": {"status": "ok" if complete else "partial", "inventory_complete": h["inventory_complete"]}}
+        npa.merge(held, {"ktb": rows}, health, "2026-12-26")
+        self.assertEqual(held, before)
 
     def test_slice_total_mismatch_is_incomplete(self):
         http = FakeHttp(self.slices(), overall_total=len(items()) + 3)
@@ -218,6 +268,17 @@ class PublicDistressSignals(unittest.TestCase):
         self.assertEqual(sig.market_days(public_row(days_on_market=900), self.TODAY), (900, None))
         self.assertEqual(sig.market_days(public_row(nominee={"listed": "8 months ago"}), self.TODAY), (177, None))
         self.assertEqual(sig.market_days({"cf": "Thailand"}, self.TODAY), (0, None))
+
+    def test_company_held_alone_is_not_a_transfer_offer(self):
+        rows = [public_row(nominee={"hits": ["company-held"], "own": "Company", "listed": "Dec 23, 2025"})]
+        sig.apply(rows, today=self.TODAY)
+        self.assertNotIn("company-seller", rows[0]["th_distress_tags"])
+        self.assertFalse(any("company-held seller" in w for w, _ in rows[0]["th_distress_reasons"]))
+        self.assertEqual(rows[0]["th_distress_score"], 10)
+        for hit in ("company-only-transfer", "offers-company-transfer", "share-transfer"):
+            rows = [public_row(nominee={"hits": ["company-held", hit]})]
+            sig.apply(rows, today=self.TODAY)
+            self.assertIn("company-seller", rows[0]["th_distress_tags"], hit)
 
     def test_no_signal_means_no_tags(self):
         rows = [public_row(nominee=None, days_on_market=10, th_distress_tags=["stale-365d"])]

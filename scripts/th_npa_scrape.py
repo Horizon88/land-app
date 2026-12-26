@@ -19,8 +19,9 @@ Sources (plain HTTP, no browser, no relay):
        provinces first, so every slice fits one or two pages and its total can be verified; the slice totals
        must add up to the unfiltered total of the same types. Items carry coordinates, the normal and current
        price and the bank's yearly published prices; a current price below last year's is kept as
-       published_cut_pct, a current price below the normal price as discount_pct. The items also name a bank
-       contact person and phone and a street address: none of those are ever copied.
+       published_cut_pct (only between consecutive years); the normal price is an asking price, not an
+       appraisal, so it is kept as normal_thb and never becomes appraised_thb / discount_pct. The items
+       also name a bank contact person and phone and a street address: none of those are ever copied.
 
 Every row gets npa: true, distress_type ("bank_npa" / "amc_npa"), npa_bank, appraised_thb (BAM centre
 price), special_thb, discount_pct ((1 - price / appraised) x 100) when both are published.
@@ -403,13 +404,25 @@ def _int_price(x):
         return 0
     return int(v) if v > 0 else 0
 
+def ktb_id(x):
+    """collGrpId -> canonical decimal string, or None. Only whole positive numbers are IDs: anything else
+    (decimals, signs, text, bools) would make a detail URL LISTING_URLS does not own, so the item is dropped
+    and the page's distinct-ID count no longer adds up (the inventory is then partial, never removing rows)."""
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, int):
+        return str(x) if x > 0 else None
+    if isinstance(x, str) and re.fullmatch(r"[0-9]+", x.strip()) and int(x) > 0:
+        return str(int(x))
+    return None
+
 def parse_ktb_item(item):
     """One KTB searchAll item -> record. Only public asset fields are read: the item's contact name / phone
     and street address (addr, road, shrAddrline*) are never copied."""
     if isinstance(item, str):
         item = json.loads(item)
-    gid = item.get("collGrpId")
-    if not gid:
+    gid = ktb_id(item.get("collGrpId"))
+    if gid is None:
         return None
     kind = item.get("collCateName") or ""
     price = _int_price(item.get("priceNumber"))      # "ติดต่อธนาคาร" (ask the bank) -> 0
@@ -425,13 +438,15 @@ def parse_ktb_item(item):
         if v and str((p or {}).get("year") or "").isdigit():
             history.append([int(p["year"]), v])
     history.sort()
-    # a cut only when the latest published year is today's price and the year before was higher
+    # a cut only when the latest published year is today's price and the year right before it was higher
+    # (a gap year means the two prices are not one yearly step apart)
     cut = None
-    if price and len(history) >= 2 and history[-1][1] == price and history[-2][1] > price:
+    if (price and len(history) >= 2 and history[-1][1] == price and history[-2][0] == history[-1][0] - 1
+            and history[-2][1] > price):
         cut = round((history[-2][1] - price) / history[-2][1] * 100, 1)
     img = item.get("fileName") or ""
     return {
-        "id": str(gid), "url": KTB_DETAIL.format(gid),
+        "id": gid, "url": KTB_DETAIL.format(gid),
         "price_thb": price, "normal_thb": normal if normal > price else None,
         "kind": kind, "tp": tp_of(kind),
         "m2": ktb_area_m2(item),
@@ -495,7 +510,9 @@ def build_row(src, rec, today=None):
     score += 30; rb.append("forced-sale+30")
     ff = -25 if tp in ("land", "house") else -5
     score += ff; rb.append(f"foreign_th_{'condo' if tp == 'apartment' else 'land'}{ff}")
-    appraised = rec.get("appraised_thb") or rec.get("normal_thb") or None
+    # KTB's normal price (nmlPrice) is its regular asking price, not an appraisal: kept as normal_thb only
+    normal = rec.get("normal_thb") if src == "ktb" else None
+    appraised = rec.get("appraised_thb") or (None if src == "ktb" else rec.get("normal_thb")) or None
     special = rec.get("special_thb")
     disc = round((1 - price / appraised) * 100, 1) if appraised and appraised > price else None
     rai = m2 / 1600.0
@@ -532,6 +549,8 @@ def build_row(src, rec, today=None):
         row["floor"] = rec["floor"]
     if rec.get("dom_src"):
         row["dom_src"] = rec["dom_src"]
+    if normal:
+        row["normal_thb"] = normal
     if rec.get("price_history"):
         row["price_history_thb"] = rec["price_history"]
     if rec.get("published_cut_pct"):
