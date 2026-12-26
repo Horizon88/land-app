@@ -1478,9 +1478,27 @@ class Parse(unittest.TestCase):
         self.assertIsNotNone(bb(desc="The neighbouring villa is for lease only."))
 
     def test_deposit_subject(self):
+        for desc, valid in (("$1,200,000 is the deposit only.", False),
+                            ("US$1,200,000 is the deposit only.", False),
+                            ("US$120,000 is the deposit only.", True)):
+            with self.subTest(desc=desc):
+                page = bm_page(kind="House", desc=desc)
+                row = b.detail("bm", BM, soup(bm_card()).div, site({BM: soup(page)}))
+                if valid:
+                    self.assertEqual((row["cur"], row["usd"]), ("BMD", 1200000))
+                else:
+                    self.assertIsNone(row)
+
         for desc, valid in (
                 ("US$680,000 is the 10% deposit only. The full purchase price is US$6,800,000.", False),
                 ("$680,000.00 US represents the deposit.", False),
+                ("BBD$1,360,000 is the deposit.", False),
+                ("The deposit is US$680,000.", False),
+                ("US$680K is the deposit.", False),
+                ("The deposit is BBD$1.36 million.", False),
+                ("The deposit is US$68K.", True),
+                ("The deposit is 10% of US$680,000.", True),
+                ("BBD$1,359,999.99 is the deposit.", True),
                 ("10% of the purchase price is the deposit due at signing.", True),
                 ("Ten percent of the asking price is the deposit.", True),
                 ("10% of US$680,000 is the deposit due at signing.", True),
@@ -1496,6 +1514,13 @@ class Parse(unittest.TestCase):
                     self.assertEqual((row["usd"], row["m2"]), (680000, 200))
                 else:
                     self.assertIsNone(row)
+
+    def test_deposit_uses_exact_ask_before_usd_rounding(self):
+        ask = b.price("bb", "BBD$1,360,000.50")
+        self.assertTrue(b.partial_ask("US$680,000.25 is the deposit.", ask))
+        self.assertFalse(b.partial_ask("US$680,000 is the deposit.", ask))
+        self.assertTrue(b.partial_ask("$1,360,000.50 is the deposit.", ask))
+        self.assertFalse(b.partial_ask("$680,000.25 is the deposit.", ask))
 
     def test_deposit_amount_in_titles_and_retained_descriptions(self):
         statement = "US$680,000 is the 10% deposit only."

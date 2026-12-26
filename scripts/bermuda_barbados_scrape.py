@@ -68,8 +68,9 @@ EXCLUDE = re.compile(r"\b(?:under offer|offer (?:(?:has been|was|is) )?accepted|
                      rf"unavailable|inactive|expired|(?:not|no longer) (?:currently )?(?:available|{SALE_LISTING}|on the market)|"
                      rf"lease only|fractional|time ?share|{PRICE_RESTRICTION})\b", re.I)
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
-PRICE = re.compile(rf"(?:(?P<prefix>USD?|BMD?|BBD|BDS)\s*)?\$?\s*(?P<amount>{NUMBER})"
-                   r"\s*(?P<suffix>USD?|BMD|BBD|BDS)?", re.I)
+PRICE_AMOUNT = rf"(?:(?P<prefix>USD?|BMD?|BBD|BDS)\s*)?\$?\s*(?P<amount>{NUMBER})"
+PRICE_SUFFIX = r"(?:\s*(?P<suffix>USD?|BMD|BBD|BDS))?"
+PRICE = re.compile(PRICE_AMOUNT + PRICE_SUFFIX, re.I)
 CUR = {"US": "USD", "USD": "USD", "BBD": "BBD", "BDS": "BBD", "BMD": "BMD", "BM": "BMD"}
 SQUARE_UNITS = (r"(?:sq\.?\s*(?:ft|feet|m(?:t|tr|eters?|etres?)?)\.?|"
                 r"square\s+(?:feet|foot|met(?:er|re)s?)|ft[²2]|m\s*[²2])")
@@ -229,12 +230,14 @@ SHARE_NOUN = rf"{SHARE}\b"
 SIZED_PARCEL = rf"({MEASUREMENT})\s+{PARCEL_NOUN}"
 # The price must denote the deposit itself. Ordinary terms such as
 # "10% of the price is the deposit" qualify only a portion of that price.
+DEPOSIT_AMOUNT = PRICE_AMOUNT + r"(?:\s*(?P<scale>million|k|m)\b)?" + PRICE_SUFFIX
 DEPOSIT_ASK = re.compile(
     rf"(?P<portion>{FRACTION} {OF_SUBJECT})?"
     r"(?:\bprice(?: (?:shown|listed|quoted|advertised|given))?"
-    rf"|(?<![\w.,])(?=\S){PRICE.pattern})"
+    rf"|(?<![\w.,])(?=\S){DEPOSIT_AMOUNT})"
     r"(?:\s*:\s*| (?:is|represents|covers) (?:for )?)(?:only |just )?(?:the |an? )?"
     rf"(?:(?:{FRACTION}|{MONEY})[ -]+)?deposit\b", re.I)
+DEPOSIT_FIRST = re.compile(rf"\bdeposit(?: is |:\s*){DEPOSIT_AMOUNT}\b(?![.,]\d|\s*(?:%|per\s*cent\b))", re.I)
 # A unit price remains unsafe even if the advertised lot happens to
 # match the structured acreage. Before a measured lot, require a price cue
 # or a large amount so "1/2-acre lot" isn't read as a price per two acres.
@@ -379,6 +382,10 @@ def lot_agrees(lot, desc, *, headline=False):
     return all(agrees(m) for m in pattern.finditer(desc))
 
 
+def exact_usd(amount, cur):
+    return amount / 2 if cur == "BBD" else amount
+
+
 def price(code, raw):
     """Whole USD asks. Only propertyskipper specifies a default for bare dollars."""
     match = PRICE.fullmatch((raw or "").strip().upper())
@@ -390,8 +397,7 @@ def price(code, raw):
     if cur not in ("USD", "BMD" if code == "bm" else "BBD"):
         return None
     local = match["amount"].replace(",", "")
-    amount = Decimal(local)
-    usd = amount / 2 if cur == "BBD" else amount
+    usd = exact_usd(Decimal(local), cur)
     if 10_000 <= usd <= 500_000_000:
         return dict(cur=cur, lp=local, usd=round(usd))
 
@@ -432,22 +438,27 @@ def available_status(key, value):
     return status in {"available", "for sale", "available for sale", "active"}
 
 
+def deposit_matches(claim, ask):
+    if not claim["amount"] or not ask:
+        return True
+    amount = Decimal(claim["amount"].replace(",", ""))
+    if claim["scale"]:
+        amount *= 1000 if claim["scale"].lower() == "k" else 1_000_000
+    currency = claim["prefix"] or claim["suffix"]
+    local = Decimal(ask["lp"])
+    if not currency:
+        return amount == local
+    return exact_usd(amount, CUR[currency.upper()]) == exact_usd(local, ask["cur"])
+
+
 def partial_ask(raw, ask=None):
     offer = normalize_square_units(DASHES.sub("-", raw))
     if UNIT_ASK.search(offer):
         return True
     for claim in DEPOSIT_ASK.finditer(offer):
-        if claim["portion"]:
-            continue
-        if not claim["amount"] or not ask:
+        if not claim["portion"] and deposit_matches(claim, ask):
             return True
-        # A separate, smaller deposit is an ordinary payment term.
-        currency = claim["prefix"] or claim["suffix"]
-        if currency and CUR[currency.upper()] != ask["cur"]:
-            continue
-        if Decimal(claim["amount"].replace(",", "")) == Decimal(ask["lp"]):
-            return True
-    return False
+    return any(deposit_matches(claim, ask) for claim in DEPOSIT_FIRST.finditer(offer))
 
 
 def sale_title(title, ask=None):
