@@ -209,6 +209,7 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
 <button class="top-toggle" id="topToggle" type="button" aria-pressed="false">▴ Hide top</button>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="../decision_buttons.js"></script>
 <script>
 (async function(){
   const $=id=>document.getElementById(id);
@@ -401,10 +402,12 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
     $('stage').hidden=!swipe; $('actions').hidden=!swipe; $('filters').hidden=!swipe; $('list').hidden=swipe;
     if(swipe){
       const q=queue();
-      const top=$('stage').querySelector('.card:not(.behind)');
-      if(top && q[0] && top.dataset.code===q[0].code && !$('stage').querySelector('.gone')) return;   // already showing
-      $('stage').innerHTML = q.length ? (q[1]?cardHtml(q[1],true):'')+cardHtml(q[0],false)
-        : `<div class="empty"><b>${country==='All'?'All swiped':'Done with '+esc(country)}</b>Your picks are under Kept and Maybe${partners.length?', and Both kept shows what you and your partner agree on':''}.</div>`;
+      const top=$('stage').querySelector('.card:not(.behind):not(.gone)');
+      if(top && q[0] && top.dataset.code===q[0].code) return;   // already showing
+      // Leave exiting cards mounted until their CSS transition finishes.
+      $('stage').querySelectorAll(':scope > :not(.gone)').forEach(el=>el.remove());
+      $('stage').insertAdjacentHTML('afterbegin', q.length ? (q[1]?cardHtml(q[1],true):'')+cardHtml(q[0],false)
+        : `<div class="empty"><b>${country==='All'?'All swiped':'Done with '+esc(country)}</b>Your picks are under Kept and Maybe${partners.length?', and Both kept shows what you and your partner agree on':''}.</div>`);
       wire();
     } else {
       const rows = tab==='keep'?kept : tab==='maybe'?maybe : matches;
@@ -486,7 +489,7 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
 
   // ---------- swiping ----------
   function decide(d){
-    const card=$('stage').querySelector('.card:not(.behind)'); if(!card) return;
+    const card=$('stage').querySelector('.card:not(.behind):not(.gone)'); if(!card) return;
     const code=card.dataset.code;
     const dx = d==='keep'?1 : d==='skip'?-1 : 0, dy = d==='maybe'?-1:0;
     card.classList.add('gone');
@@ -495,11 +498,15 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
     mine[code]={d, ts:Date.now()}; history.push(code); save(code, d);
     const both=d==='keep'?keptBy(code):[];
     toast(both.length?`💞 It's a match with ${both.map(partnerName).join(' & ')}!`:d==='keep'?'★ Kept':d==='skip'?'Skipped':'Saved to Maybe');
-    setTimeout(render, 220);
+    // Advance now. Only the outgoing visual survives the transition.
+    card.style.pointerEvents='none';
+    card.style.zIndex='1';
+    render();
+    setTimeout(()=>card.remove(), 300);
   }
   function undo(){ const code=history.pop(); if(!code) return; delete mine[code]; save(code, null); render(); toast('Undone'); }
   function wire(){
-    const card=$('stage').querySelector('.card:not(.behind)'); if(!card) return;
+    const card=$('stage').querySelector('.card:not(.behind):not(.gone)'); if(!card) return;
     let sx=0, sy=0, dx=0, dy=0, drag=false, moved=false;
     const stamp=k=>card.querySelector('.stamp.'+k);
     card.addEventListener('pointerdown',e=>{ drag=true; moved=false; sx=e.clientX; sy=e.clientY; card.setPointerCapture(e.pointerId); card.style.transition='none'; });
@@ -507,7 +514,9 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
       card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
       stamp('keep').style.opacity=Math.max(0,Math.min(1,dx/100)); stamp('skip').style.opacity=Math.max(0,Math.min(1,-dx/100));
       stamp('maybe').style.opacity=Math.max(0,Math.min(1,(-dy-Math.abs(dx))/100)); });
-    const end=()=>{ if(!drag) return; drag=false;
+    const end=e=>{ if(!drag) return; drag=false;
+      if(card.classList.contains('gone')) return;
+      if(e.type==='pointercancel'){ dx=dy=0; moved=true; }
       if(dx>110) decide('keep'); else if(dx<-110) decide('skip'); else if(-dy>120 && Math.abs(dx)<90) decide('maybe');
       else { card.style.transition='transform .2s'; card.style.transform=''; card.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0);
         if(!moved){
@@ -518,8 +527,10 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
     card.addEventListener('pointerup',end); card.addEventListener('pointercancel',end);
     card.querySelector('.more a')?.addEventListener('pointerdown',e=>e.stopPropagation());
   }
-  $('bKeep').onclick=()=>decide('keep'); $('bSkip').onclick=()=>decide('skip'); $('bMaybe').onclick=()=>decide('maybe');
-  $('bUndo').onclick=undo; $('bInfo').onclick=()=>$('stage').querySelector('.card:not(.behind)')?.classList.toggle('open');
+  bindDecision($('bKeep'), ()=>decide('keep'));
+  bindDecision($('bSkip'), ()=>decide('skip'));
+  bindDecision($('bMaybe'), ()=>decide('maybe'));
+  $('bUndo').onclick=undo; $('bInfo').onclick=()=>$('stage').querySelector('.card:not(.behind):not(.gone)')?.classList.toggle('open');
   document.addEventListener('keydown',e=>{ if(tab!=='swipe'||e.target.closest('select')) return;
     if(e.key==='ArrowRight') decide('keep'); else if(e.key==='ArrowLeft') decide('skip'); else if(e.key==='ArrowUp') decide('maybe');
     else if(e.key==='z'||e.key==='Z') undo(); else if(e.key===' '){ e.preventDefault(); $('bInfo').click(); } });
