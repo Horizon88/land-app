@@ -473,6 +473,17 @@ def load_belt(previous):
     return data
 
 
+def load_landuse():
+    if __package__:
+        from .snowrecon_inputs import LANDUSE, cached_payload
+    else:
+        from snowrecon_inputs import LANDUSE, cached_payload
+    root = Path(ROOT)
+    if not (root / LANDUSE).exists() and not (root / "data/snowrecon_resort_belt.json").exists():
+        return {}  # Older snapshots predate scan and land-use products.
+    return cached_payload(LANDUSE, root)["plots"]
+
+
 def load_inputs(previous):
     published = [r for r in previous if r.get("deck") in
                  ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu")]
@@ -482,6 +493,7 @@ def load_inputs(previous):
     return dict(snapshot=json.loads(Path(SNAPSHOT).read_bytes()), context=optional(CONTEXT_PATH, {}),
                 forest=forest, resorts=resorts, images=images, screen=load_screen(),
                 belt=load_belt(previous),
+                landuse=load_landuse(),
                 routes=optional(docs / "snowrecon_routes.json", {}),
                 decks=load_decks({r["snowrecon_id"] for r in published}),
                 published=published, previous=previous)
@@ -536,6 +548,8 @@ def build_rows(inputs):
     result = []
     for row in rows:
         pid = row["snowrecon_id"]
+        if row.get("cf") == "Japan" and inputs.get("landuse"):
+            row["jp_landuse"] = inputs["landuse"][pid]
         if pid in previous:
             row = merge_card(previous[pid], row, source_keys[pid])
         result.append(row)

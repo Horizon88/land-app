@@ -582,8 +582,9 @@ had only 100 m of connected return.
 RB-002 in 赤井川村 joins 82 mapped parcels (115.77 ha). It passes all
 six planner checks, with 199 m relief, 183 m return and a 5 m road
 approach. Kiroro is 7.69 km away. Only Yōtei clears the terrain profile,
-by 1.62 m. GSI imagery shows woods and a reservoir edge. Confirm the
-water boundary, tenure, access and permission to clear separately.
+by 1.62 m. Run 41 measured 47,876.85 m² of OSM water (4.111583% of the
+projected outline) at 落合ダム. This independently blocks land use.
+Confirm tenure, access and permission to clear separately.
 The Hokkaido forest viewer returned HTTP 403. The A13 screen and
 prefectural code table cannot establish ownership.
 
@@ -649,6 +650,78 @@ the manifest from the newest resource of each municipality. Verify the
 release and new digests independently. Update the source settings and
 cache prefix together, rebuild in a fresh cache and repeat the comparisons
 before changing any publication guard.
+
+**Run 41 Japan land use (26 December 2026).** This is a historical map
+screen, not legal advice. Confirm current boundaries, designation, clearing
+rights and required filings with the Ministry of the Environment and
+Hokkaido or the relevant prefecture before relying on it. No mapped overlap
+does not establish development rights.
+
+`jp_landuse` is independent of the A13 forest gate, scores, deck order
+and the six All gates verified checks. Use the published base union (holes
+preserved), then the source outline for four legacy cards. The Hokkaido
+pool's 40 centres and RB-001 have no outline. Their point hits are hints
+only and their verdict stays unknown. This revision has North-of-44 but
+no separate north-scan inventory. Never buffer a point into a parcel.
+
+- Block any positive area of 特別保護地区, 第1種特別地域, conservation special
+  or wilderness protection, or wildlife special protection. Also block
+  dissolved water above 0.1% **or** 500 m², before rounding. W01 dam
+  points are reported separately and have no assumed lake area.
+- 第2種 or 第3種特別地域 needs a permit. Ordinary park and wildlife zones
+  are notice only. Subtract nested special zones from parent coverage.
+  A block wins over all other evidence. Permit and unresolved zones show
+  ?, blocked ✗, notice and none ✓. The dedicated filter uses those symbols.
+- MLIT A10-15 layer 11 is the entire park, 12 special without class,
+  13 special protection. No usable class layer was found in the Ministry's
+  [public GIS](https://pl-moej.gisservice.jp/arcgis/apps/experiencebuilder/experience/?id=8ba29c091ba04870a8c7e5265fb9fb6c).
+  Keep layer 12 unknown and continue measuring water. A10-10 national
+  geometry supplies historical park names only. T07, MP-02 and MP-05 have
+  no matching name there. A11-15 layers 14/15/16 are conservation,
+  wilderness and special. A15-15 uses A15_004 codes 1 and 2 only.
+  Treating wildlife special protection (`A15_004='2'`) as blocked is
+  a deliberate conservative screening choice. It does not establish a
+  legal prohibition. Older designations may have expired or changed.
+  Ignore ordinary park remainders below 1 m² after subtracting special
+  zones. All positive special-zone overlaps still count.
+
+Source versions and SHA-256 digests are under `sources` in
+`data/snowrecon_landuse.json`. The full manifest is pinned by
+`LANDUSE_SOURCES` in `scripts/snowrecon_inputs.py`. Keep all downloads
+outside the checkout. Use `SNOWRECON_LANDUSE_CACHE` or `--cache` (default
+`/tmp/sr41`). For a refresh, review hashes and designation allowlists
+before replacing the pin. The pin is SHA-256 of Python
+`json.dumps(sources, sort_keys=True).encode()`.
+
+Credit the processed overlays to MLIT 国土数値情報 and retain the
+[MLIT terms](https://nlftp.mlit.go.jp/ksj/other/agreement.html) and each
+edition's use conditions. [A15](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A15.html)
+and [W01](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W01.html)
+are marked non-commercial. Confirm rights before commercial use.
+Retain OpenStreetMap attribution and check ODbL share-alike obligations
+when redistributing derived databases.
+
+- [MLIT 国土数値情報](https://nlftp.mlit.go.jp/ksj/) archives use
+  `https://nlftp.mlit.go.jp/ksj/gml/data/{code}/{edition}/{version}_GML.zip`.
+  For prefectures 01, 03–07, 10, 15 and 20 cache A10, A11 and A15
+  (2015) as e.g. `A10-15_01.zip`, edition A10-15. Cache N03-20260101
+  (edition N03-2026) as `N03_01.zip` etc. for coverage checks.
+  National W01-14 (2014) and W09-05 (2005) use `W01-14.zip` and
+  `W09-05.zip`. Save A10-10 (2010) as `parks.zip` and the
+  [v3 name list](https://nlftp.mlit.go.jp/ksj/gml/codelist/NaturalParkNameCd-v3_0.html)
+  as `names.html`.
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+  ODbL. [Geofabrik](https://download.geofabrik.de/asia/japan.html) 25 Dec
+  2026 extracts saved as `hokkaido.pbf`, `tohoku.pbf`, `chubu.pbf` and
+  `kanto.pbf`. Assemble water, reservoir and riverbank polygons including
+  multipolygons with `osmium==4.4.0` (builder only). Measure clipped
+  intersections in the outline centroid's UTM zone.
+
+After any source outline, screen pool or belt refresh, run
+`python3 scripts/snowrecon_landuse.py`, `python3 scripts/snowrecon_merge.py`,
+then `python3 scripts/snowrecon_guard.py consistent` and the polygon,
+privacy and freshness checks. The scan command also accepts
+`--landuse-cache DIR` to run the measurement after publishing its outlines.
 
 **Run 21 Hokkaido re-screen (25 December 2026).** The private input is
 `east-rescreen-11dec` at the winners' pinned revision. The December 23 V2

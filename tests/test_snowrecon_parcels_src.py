@@ -87,7 +87,7 @@ def test_dry_run_never_publishes(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["scan", "resort_belt"])
     with pytest.raises(SystemExit):
         scan.main()
-    sys.argv.append("--dry-run")
+    sys.argv.extend(["--dry-run", "--landuse-cache", "unused"])
     with patch.object(scan, "resolve", return_value={}), patch.object(scan, "boundaries"), \
             patch.object(scan, "search_area", return_value=({}, [])), \
             patch.object(scan, "discover"), patch.object(scan, "funnel", return_value=({}, [])), \

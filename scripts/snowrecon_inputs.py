@@ -14,10 +14,15 @@ DOYU_TABLE = "data/snowrecon_doyu_municipalities.json"
 FOREST = "data/snowrecon_forest.json"
 TERRAIN = "data/snowrecon_terrain.json"
 MESH = "data/snowrecon_mesh.json"
+LANDUSE = "data/snowrecon_landuse.json"
+# Pin the complete external source manifest (version and SHA-256 for every file).
+LANDUSE_SOURCES = "821724e1fe4a8e3d0c064ad9a9754cddc24b1bd63a66d7e4ca70ab6d17a30527"
 PUBLIC = "data/snowrecon_publicland.json"
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
 PRODUCTS = {
+    LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
+               "data/snowrecon_resort_belt.json"), "landuse.py"),
     "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
     CONTEXT: ((WINNERS, OUTLINES), "context.py"),
     FOREST: ((WINNERS, OUTLINES, PLOTS, DOYU_TABLE), "forest.py"),
@@ -63,7 +68,8 @@ def stamp(paths, root=ROOT):
             raw = path.read_bytes()
             # RB diagnostics live in the belt product and its own shards. Keep
             # the original byte digest for every other deck and its dependencies.
-            if path.name == Path(PLOTS).name and b'"resort-belt"' in raw:
+            if (path.name == Path(PLOTS).name and b'"resort-belt"' in raw
+                    and "data/snowrecon_resort_belt.json" not in paths):
                 import json
                 bundle = json.loads(raw)
                 bundle["features"] = [f for f in bundle["features"]
@@ -85,6 +91,11 @@ def stamped(product, data, root=ROOT):
 
 def payload(product, data, root=ROOT):
     """Keep metadata out of plot iteration, without opening a free-text field."""
+    if product == LANDUSE:
+        import json
+        manifest = json.dumps(data.get("sources"), sort_keys=True).encode()
+        if hashlib.sha256(manifest).hexdigest() != LANDUSE_SOURCES:
+            raise ValueError("unreviewed land-use source versions or hashes")
     if "_inputs" not in data:
         return data
     inputs = data["_inputs"]

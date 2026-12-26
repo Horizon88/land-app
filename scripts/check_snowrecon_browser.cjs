@@ -498,13 +498,15 @@ async function check() {
     console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
-    assert.match(await page.locator('.snow-metrics').innerText(),/Clear private parcel assembly, \d+ parcels/);
+    assert.match(await page.locator('.snow-metrics').innerText(),/Mapped parcel assembly, \d+ parcels/);
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
       const pixels=c.getContext('2d').getImageData(0,0,256,256).data;
       for(let i=0;i<pixels.length;i+=4) if(pixels[i]===158 && pixels[i+2]===255 && pixels[i+3]) return true;
       return false;
     }));
+    assert.match(await page.locator('.snow-landuse').innerText(),/47876.85 m² water inside outline .*blocked ✗/);
+    assert.match(await page.locator('.snow-checks').innerText(),/✗ No park or water block/);
     console.log('Verified RB-002 assembly, planner first, white boundaries and purple steepness');
     await page.goto('https://land.test/index.html?plot=RB-001#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-001');
@@ -521,7 +523,17 @@ async function check() {
     await page.waitForSelector('#snowMap path[stroke="#facc15"]');
     await page.locator('#snowNotes').fill('belt note');
     await page.locator('#snowPinBtn').click();
-    await page.locator('#snowMap').click({position:{x:171,y:120},force:true});
+    await page.locator('#snowPinBtn[aria-pressed=true]').waitFor();
+    await page.locator('#snowMap').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    // Pin on open map background, away from interactive route and plot markers.
+    const mapPoint=await page.locator('#snowMap').evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      for(let y=80;y<rect.height-35;y+=25) for(let x=70;x<rect.width-35;x+=25){
+        if(document.elementFromPoint(rect.left+x,rect.top+y)===el) return {x,y};
+      }
+    });
+    assert.ok(mapPoint,'visible map background for pin');
+    await page.locator('#snowMap').click({position:mapPoint});
     await page.locator('.snow-pin-input').fill('belt pin');
     await page.locator('.snow-pin-save').click();
     await page.locator('#snowVerified').click();

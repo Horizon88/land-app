@@ -528,3 +528,23 @@ test('family swipe filter and card show supported deals and tolerate legacy rows
   assert.match(cardHtml(card),/7 area asks/);
   assert.doesNotMatch(cardHtml(old),/local median/);
 });
+
+test('Japan land use gates the dedicated filter independently of verified gates',()=>{
+  const required=plannerFixture('req=jp_landuse'), allow=plannerFixture('allow=jp_landuse');
+  required.snowRoutes.X={cat:{feasible:true},floor_verdict:'pass',steep_sustained:false,
+    return_15_25_m:150,road:{distance_m:340}};
+  for(const [status,symbol] of [['blocked','✗'],['permit','?'],['unknown','?'],['notice','✓'],['none','✓']]){
+    const row={snowrecon_id:'X',cf:'Japan',jp_bonus:{base_clear:true},jp_landuse:{
+      status,parks:['支笏洞爺'],reserves:[],zones:{park_special:10},water_sources:[]}};
+    const v=required.snowFacts(row);
+    const html=required.snowChecklist(v);
+    assert.ok(html.includes(symbol+' No park or water block'));
+    assert.match(html,/Land use: Park 支笏洞爺/);
+    assert.match(html,/MLIT 2015.*OpenStreetMap contributors.*Dec 2026.*not legal advice/);
+    assert.equal(required.snowMatches(v),symbol==='✓');
+    assert.equal(allow.snowMatches(v),symbol!=='✗');
+    assert.ok(required.verifiedPlot(row));
+  }
+  const result=require('../data/snowrecon_landuse.json').plots['RB-002'];
+  assert.match(required.snowChecklist({cf:'Japan',jp_landuse:result}),/m² water inside outline.*blocked ✗/);
+});
