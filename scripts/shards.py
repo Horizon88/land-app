@@ -26,6 +26,7 @@ manifest) and uses it; the next save folds it back into the shards. Set
 LAND_LISTINGS_MIRROR=0 to stop writing the copy.
 
 CLI:
+  python3 scripts/shards.py rebuild-view  refresh only the SnowRecon listing view
   python3 scripts/shards.py status        manifest summary
   python3 scripts/shards.py materialize   write the legacy copy from the shards
   python3 scripts/shards.py sync          fold a directly edited legacy copy back into the shards
@@ -88,19 +89,14 @@ def is_snowrecon(row):
 
 
 def snowrecon_view(parts):
-    """Copy matching lines verbatim in manifest order, including retained parts."""
-    lines, sources = [], []
-    for entry, data in parts:
-        if b'src:snowrecon' not in data:
-            continue
-        start = len(lines)
-        for raw in data.splitlines():
-            if b'src:snowrecon' in raw:
-                line = raw.removesuffix(b',').decode()
-                if is_snowrecon(json.loads(line)):
-                    lines.append(line)
-        if len(lines) > start:
-            sources.append(entry["path"])
+    """Select in manifest order, including retained parts."""
+    return encode_view([row for _, data in parts for row in json.loads(data)
+                        if is_snowrecon(row)])
+
+
+def encode_view(cards):
+    lines = [row_line(row) for row in cards]
+    sources = list(dict.fromkeys(row["cf"] for row in cards))
     data = encode_part(lines)
     if len(data) > MAX_VIEW_BYTES:
         raise ValueError("SnowRecon view exceeds 2 MB")
@@ -422,6 +418,35 @@ class Store:
             self._write_mirror([r for cf in order for r in groups[cf]] if not keep else None)
         return manifest
 
+    def snowrecon_rows(self, manifest, select=is_snowrecon):
+        """Read one verified country part at a time under the caller's lock."""
+        return [row for entry in manifest["shards"]
+                for row in self.read_parts({"shards": [entry]}) if select(row)]
+
+    def rebuild_view(self):
+        """Publish only the derived view, without consulting the legacy mirror."""
+        with self.locked():
+            manifest = self.manifest()
+            if not manifest:
+                raise ValueError("missing shard manifest")
+            view, data = encode_view(self.snowrecon_rows(manifest))
+            views = manifest.setdefault("views", {})
+            old = views.get("snowrecon")
+            path = self.docs / view["path"]
+            if any(e["path"] == view["path"] for e in manifest["shards"]):
+                raise ValueError("view path conflicts with country shard")
+            if not path.exists() or path.read_bytes() != data:
+                _atomic_write(path, data)
+            if old != view:
+                views["snowrecon"] = view
+                _atomic_write(self.manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=1) + "\n").encode())
+                previous = old.get("path") if isinstance(old, dict) else None
+                if (isinstance(previous, str) and re.fullmatch(r"shards/snowrecon\.[0-9a-f]{64}\.json", previous)
+                        and all(e["path"] != previous for e in manifest["shards"])
+                        and all(v.get("path") != previous for v in views.values() if isinstance(v, dict))):
+                    (self.docs / previous).unlink(missing_ok=True)
+            return view
+
     def materialize(self):
         """Write the legacy listings.json copy from the shards and remember its stamp."""
         with self.locked():
@@ -546,6 +571,9 @@ def main(argv):
     if cmd == "materialize":
         n = STORE.materialize()
         print(f"wrote {STORE.legacy} ({n} rows)" if n is not None else "no shards yet, nothing to write")
+    elif cmd == "rebuild-view":
+        view = STORE.rebuild_view()
+        print(f"SnowRecon view: {view['rows']} rows, {view['bytes']} bytes")
     elif cmd == "sync":
         print("folded docs/listings.json into the shards" if STORE.sync() else "shards already current")
     elif cmd == "status":

@@ -122,3 +122,48 @@ def test_publicland_keeps_zone_11_for_arrays():
     assert west.x == pytest.approx(500000)
     assert east.x > 1000000  # Same zone even across a UTM boundary.
     assert west.equals(snowrecon_publicland.project(points[0], 4326))
+
+
+@pytest.mark.parametrize("error", [ConnectionResetError, "incomplete"])
+def test_interrupted_post(monkeypatch, tmp_path, error):
+    from http.client import IncompleteRead
+    from io import BytesIO
+    from unittest.mock import Mock
+
+    failure = IncompleteRead(b"{") if error == "incomplete" else error()
+    response = BytesIO()
+    response.read = Mock(side_effect=failure)
+    open_url = Mock(side_effect=[response, BytesIO(b'{"elements":[]}')])
+    monkeypatch.setattr(core.urllib.request, "urlopen", open_url)
+    monkeypatch.setattr(core.time, "sleep", lambda _: None)
+    assert core.overpass("out;", cache=tmp_path) == {"elements": []}
+    assert open_url.call_count == 2
+
+
+def test_cache_age(monkeypatch, tmp_path):
+    from unittest.mock import Mock
+
+    now = 100
+    monkeypatch.setattr(core.time, "time", lambda: now)
+    post = Mock(return_value={"elements": []})
+    monkeypatch.setattr(core, "post", post)
+    core.overpass("out;", cache=tmp_path)
+    now += 6 * 86400
+    core.overpass("out;", cache=tmp_path)
+    now += 2 * 86400
+    core.overpass("out;", cache=tmp_path, max_age=None)
+    assert post.call_count == 1
+    core.overpass("out;", cache=tmp_path)
+    assert post.call_count == 2
+    now += 11
+    core.overpass("out;", cache=tmp_path, max_age=10)
+    assert post.call_count == 3
+
+
+@pytest.mark.parametrize("url", ["https://example.org", "http://example.org/api/interpreter",
+                                 "https:///api/interpreter", "https://example.org/api/other"])
+def test_invalid_mirror(url, monkeypatch, tmp_path):
+    monkeypatch.setattr(core, "OVERPASS", [url])
+    monkeypatch.setattr(core.urllib.request, "urlopen", lambda *a, **kw: pytest.fail("network"))
+    with pytest.raises(ValueError, match="mirror"):
+        core.overpass("out;", cache=tmp_path)

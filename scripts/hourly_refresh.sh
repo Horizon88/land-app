@@ -68,6 +68,7 @@ log "net-new Thai listings this run (excl. dotproperty churn): $NEW"
 
 # commit + push ONLY if there is a real change AND net-new listings
 if [ "${NEW:-0}" -gt 0 ] && ! git diff --quiet -- docs/; then
+  python3 scripts/shards.py rebuild-view || { log "view rebuild failed — skipping commit"; exit 0; }
   git add docs/
   git commit -q -m "Hourly refresh: +$NEW new Thai listings
 
