@@ -11,23 +11,33 @@ Use the published plot unions, falling back to original source outlines.
 Preserve original A13 results. FY2021 prefecture coverage is opt-in by
 district archive and N03 municipality. Use Table 1 only for confirmed municipal absence.
 
-    python3 scripts/snowrecon_forest.py
+    python3 scripts/snowrecon_forest.py [--doyu-polygons] [--cache DIR]
     python3 scripts/snowrecon_resorts.py
     python3 scripts/snowrecon_merge.py
 """
+import argparse
+from contextlib import contextmanager
+from functools import lru_cache
+import hashlib
+from pathlib import Path
+import re
 import io, json, math, os, zipfile
+from tempfile import TemporaryDirectory
 import urllib.request
 
 import fiona
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
-from shapely.geometry import Point, Polygon, box, shape
+from pyproj import Transformer
+from shapely import set_precision
+from shapely.geometry import Point, Polygon, box, mapping, shape
 from shapely.ops import transform, unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 
-from snowrecon_inputs import FOREST, cached_payload, stamped
-from snowrecon_japan import LISTED, TABLE_SOURCE, japan_lots, municipalities, screen_towns
+from snowrecon_inputs import DOYU_POLYGONS, FOREST, WINNERS, OUTLINES, PLOTS, cached_payload, stamp, stamped
+from snowrecon_doyu_watch import ZONES, url
+from snowrecon_japan import LISTED, TABLE_SOURCE, japan_lots, screen_towns
 from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, save_jpeg, tile_xy
 from snowrecon_context import paint_road
 from snowrecon_outlines import draw_geom
@@ -327,41 +337,159 @@ def paint(plot, lot, kokuyu, ctx):
         save_jpeg(im, path)
 
 
-# FY2021 DOP district downloads, in the zones listed on the prefecture page.
-ZONES = {"1991200": 30171, "1991300": 30172, "1991600": 30172,
-         "1991800": 30172, "1991900": 30172, "1992100": 30172}
+COPY = Path(ROOT) / DOYU_POLYGONS
+POOL = "data/snowrecon_screen_pool.json"
+METRIC = Transformer.from_crs(6668, 6691, always_xy=True).transform  # JGD2011 UTM 54N
+GEOGRAPHIC = Transformer.from_crs(6691, 6668, always_xy=True).transform
 
 
+@lru_cache(None)
 def datum_transform(zone):
     from pyproj.transformer import TransformerGroup
-    group = TransformerGroup(zone, 6668, always_xy=True)
-    for tr in group.transformers:
-        if "tky2jgd" in tr.definition.lower():
-            return tr, "TKY2JGD"
-    from pyproj import Transformer
-    return Transformer.from_crs(zone, 6668, always_xy=True), "helmert"
+    # PROJ can offer only a ballpark (zero shift) operation directly to
+    # JGD2011. Tokyo -> JGD2000 has the published Japanese Helmert fallback.
+    fallback = None
+    for target in (6668, 4612):
+        group = TransformerGroup(zone, target, always_xy=True, allow_ballpark=False)
+        for tr in group.transformers:
+            if "tky2jgd" in tr.definition.lower():
+                return tr, "TKY2JGD"
+            if "helmert" in tr.definition.lower() and fallback is None:
+                fallback = tr
+    # EPSG JGD2000 to JGD2011 (2) is an identity in Hokkaido.
+    if fallback is not None:
+        return fallback, "helmert"
+    raise ValueError("no Tokyo datum operation available")
 
 
-def load_doyu(code):
-    path = os.path.join(A13_DIR, code + ".zip")
-    if not os.path.isfile(path):
-        return None
-    tr, shift = datum_transform(ZONES[code])
-    polygons = []
-    with zipfile.ZipFile(path) as archive:
-        for name in archive.namelist():
+def download(code, cache):
+    path = cache / (code + ".zip")
+    if not path.exists():
+        try:
+            request = urllib.request.Request(url(code), headers={"User-Agent": UA})
+            with urllib.request.urlopen(request, timeout=90) as response:
+                raw = response.read()
+        except OSError as exc:
+            raise SystemExit(f"道有林 server unreachable ({code}): {exc}") from None
+        if not zipfile.is_zipfile(io.BytesIO(raw)):
+            raise SystemExit(f"道有林 server unreachable ({code}): expected ZIP")
+        cache.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    return path
+
+
+@contextmanager
+def district_layer(code, path):
+    """Unpack only the selected layer, including legacy Japanese ZIP names."""
+    with zipfile.ZipFile(path) as archive, TemporaryDirectory() as folder:
+        layers = []
+        for member in archive.infolist():
+            name = member.filename
             if not name.lower().endswith(".shp"):
                 continue
-            with fiona.open(f"zip://{path}!{name}") as src:
-                for feature in src:
-                    if not feature.geometry:
-                        continue
-                    g = shape(feature.geometry)
-                    if g.geom_type in ("Polygon", "MultiPolygon") and not g.is_empty:
-                        polygons.append(transform(tr.transform, g).buffer(0))
-    if not polygons or not any(not g.is_empty for g in polygons):
-        return None
-    return index_of(polygons), shift
+            if not member.flag_bits & 0x800:
+                name = name.encode("cp437").decode("cp932", errors="replace")
+            stem = Path(name).stem.lower()
+            if not re.search("小班|shohan|syohan|shouhan|syouhan", stem) and (
+                    re.search("管理区|kanri", stem) or stem == code):
+                layers.append((member.filename, name))
+        if len(layers) != 1:
+            raise ValueError(f"{code}: ambiguous or missing 管理区 layer")
+        original, name = layers[0]
+        for member in archive.infolist():
+            base, ext = os.path.splitext(member.filename)
+            if base == original[:-4] and ext.lower() in (".shp", ".shx", ".prj", ".dbf", ".cpg"):
+                (Path(folder) / ("district" + ext.lower())).write_bytes(archive.read(member))
+        yield Path(folder) / "district.shp", name
+
+
+def district_feature(code, path, mask):
+    """Read only the management boundary. Never iterate DBF attributes."""
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    tr, shift = datum_transform(ZONES[code])
+    parts = []
+    with district_layer(code, path) as (layer, name):
+        with fiona.open(layer) as src:
+            print(code, digest, shift, name, src.schema, flush=True)
+            if src.crs and src.crs.to_epsg() != ZONES[code]:
+                raise ValueError(f"{code}: unexpected district CRS")
+        with fiona.open(layer, include_fields=[]) as src:
+            if not len(src):
+                raise ValueError(f"{code}: empty district")
+            for ft in src:
+                g = shape(ft.geometry)
+                if g.geom_type not in ("Polygon", "MultiPolygon") or g.is_empty:
+                    raise ValueError(f"{code}: expected polygon")
+                geographic = transform(tr.transform, g)
+                if not box(138, 40, 147, 47).covers(geographic):
+                    raise ValueError(f"{code}: outside Hokkaido")
+                clipped = transform(METRIC, geographic).buffer(0).intersection(mask)
+                if clipped.area:
+                    parts.append(clipped)
+    # A null geometry records a checked archive with no forest in the mask.
+    geometry = None
+    if parts:
+        dissolved = unary_union(parts).simplify(2).intersection(mask).buffer(0)
+        # Centimetre precision keeps serialized vertices compact.
+        geographic = set_precision(transform(GEOGRAPHIC, dissolved), 1e-7)
+        if geographic.is_empty:
+            raise ValueError(f"{code}: lost geometry during clipping")
+        geometry = mapping(geographic)
+    props = dict(kanriku_code=code, vintage="R3", source_url=url(code), sha256=digest)
+    return dict(type="Feature", properties=props, geometry=geometry), shift
+
+
+def clip_inputs():
+    return stamp((WINNERS, OUTLINES, PLOTS, POOL))
+
+
+def clip_mask():
+    plots = json.loads((Path(ROOT)/PLOTS).read_bytes())["features"]
+    targets = [lot for lot, _ in japan_lots().values()]
+    targets.extend(shape(ft["geometry"]) for ft in plots
+                   if ft["properties"]["deck"] in ("honshu", "hokkaido-screen"))
+    targets.extend(Point(p["lon"], p["lat"])
+                   for p in json.loads((Path(ROOT)/POOL).read_bytes())["plots"])
+    return unary_union([transform(METRIC, g).buffer(2000) for g in targets])
+
+
+def build_copy(cache):
+    archives = {code: download(code, cache) for code in ZONES}
+    mask = clip_mask()
+    features, shifts = zip(*(district_feature(code, path, mask) for code, path in archives.items()))
+    if len(set(shifts)) != 1:
+        raise ValueError("inconsistent district datum operations")
+    data = dict(type="FeatureCollection", features=features, shift=shifts[0], inputs=clip_inputs())
+    raw = json.dumps(data, separators=(",", ":"), allow_nan=False) + "\n"
+    if len(raw.encode()) > 2_000_000:
+        raise ValueError("道有林 copy exceeds 2 MB")
+    return raw
+
+
+def load_doyu(raw=None):
+    if raw is None:
+        if not COPY.exists():
+            return None
+        raw = COPY.read_bytes()
+    data = json.loads(raw)
+    if data["inputs"] != clip_inputs():
+        raise ValueError("stale 道有林 clip, rebuild from district archives")
+    codes = [f["properties"]["kanriku_code"] for f in data["features"]]
+    if sorted(codes) != sorted(ZONES) or data["shift"] not in ("helmert", "TKY2JGD"):
+        raise ValueError("incomplete 道有林 coverage")
+    polygons = [shape(f["geometry"]) for f in data["features"] if f["geometry"] is not None]
+    if not polygons or any(g.geom_type not in ("Polygon", "MultiPolygon") or g.is_empty
+                           or not g.is_valid for g in polygons):
+        raise ValueError("empty or invalid 道有林 coverage")
+    return index_of(polygons), data["shift"]
+
+
+def polygon_args(coverage, town, local):
+    # All districts are present, so lots straddling towns can use the union.
+    # screen_towns checks even the absent municipalities against every polygon.
+    if coverage and (town is None or town in LISTED):
+        return local(coverage[0]), "DOP/2021", coverage[1]
+    return ()
 
 
 def gate(lot, national, protection, doyu=None, source=None, shift=None, *, a13=None):
@@ -387,6 +515,8 @@ def gate(lot, national, protection, doyu=None, source=None, shift=None, *, a13=N
     tolerance = 2 if shift == "TKY2JGD" else 15
     if not doyu.is_empty and lot.boundary.distance(doyu.boundary) <= tolerance:
         return row
+    if share and not basis:
+        row["block_basis"] = "doyu"
     private = protection.intersection(lot.buffer(500)).difference(national).difference(doyu).difference(lot)
     private = private.buffer(0)  # discard any isolated line contacts
     edge = 0 if private.is_empty else private.boundary.intersection(lot.boundary).length
@@ -410,18 +540,22 @@ def screened_gate(lot, national, protection, town, polygons=None, source=None, s
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--doyu-polygons", action="store_true", help="fetch missing R3 coverage")
+    parser.add_argument("--cache", type=Path, default=Path(A13_DIR), help="district ZIP directory")
+    args = parser.parse_args()
+    raw = build_copy(args.cache) if args.doyu_polygons and not COPY.exists() else None
+    coverage = load_doyu(raw)
     lots = japan_lots()
     # Preserve the five frozen A13 metrics on the original winners.
-    offline = os.environ.get("SNOWRECON_GATE_ONLY") == "1"
+    offline = args.doyu_polygons or os.environ.get("SNOWRECON_GATE_ONLY") == "1"
     old = cached_payload(FOREST) if offline else (
         json.load(open(FOREST_PATH)) if os.path.exists(FOREST_PATH) else {})
     legacy = ("hoan_pct", "kokuyu_pct", "kokuyu_touch", "kokuyu_above", "kokuyu_above_ha")
     winners = {p["id"] for p in json.load(open(SNAPSHOT))["plots"] if p["country"] == "Japan"}
     # Gate-only refreshes preserve all DEM-dependent metrics without tile requests.
     out = {pid: {k: old[pid][k] for k in legacy} for pid in lots if offline or pid in winners and pid in old}
-    districts = {code: load_doyu(code) for code in ZONES}
-    towns = screen_towns(lots, districts)
-    coverage_codes = municipalities(lots) if any(districts.values()) else {}
+    towns = screen_towns(lots, {"DOP": coverage})
     for region, name in ZIPS.items():
         iwate = region == "Iwate"
         group = {pid: g for pid, (g, flag) in lots.items() if flag == iwate}
@@ -434,8 +568,6 @@ def main():
             if row is None:
                 row, _ = measure(dict(lat=c.y, lon=c.x), lot, hoan, kokuyu)
             if not iwate:
-                code = coverage_codes.get(pid)
-                coverage = districts.get(code)
                 near = lot.buffer(.01)
 
                 def local(layer):
@@ -443,10 +575,9 @@ def main():
 
                 if coverage is None and (old.get(pid, {}).get("doyu_src") or "").endswith("/2021"):
                     raise ValueError(f"{pid}: restore district archive before rebuilding polygon evidence")
-                polygon_args = (local(coverage[0]), f"{code}/2021", coverage[1]) if coverage else ()
                 town, label = towns[pid]
                 row.update(screened_gate(to_m(lot, c.y, c.x), local(kokuyu), local(hoan),
-                                         town, *polygon_args, a13=row))
+                                         town, *polygon_args(coverage, town, local), a13=row))
                 row["doyu_muni"] = label
                 for kind in ("kokuyu", "hoan"):
                     assert not row[kind + "_pct"] or kind in row.get("block_basis", ""), pid
@@ -454,6 +585,8 @@ def main():
             print(pid, row, flush=True)
     # Honshu uses separate A13 inputs and is regenerated by snowrecon_honshu.py.
     out.update({pid: row for pid, row in old.items() if pid.startswith("HON-")})
+    if raw is not None:
+        COPY.write_text(raw)
     with open(FOREST_PATH, "w", encoding="utf-8") as file:
         json.dump(stamped(FOREST, out), file, ensure_ascii=False, indent=1)
         file.write("\n")

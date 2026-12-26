@@ -106,6 +106,12 @@ jobs:
         run: python3 scripts/tax_tiers.py
         continue-on-error: true
 
+      - name: Check SnowRecon 道有林 downloads
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/snowrecon_doyu_watch.py --issue
+
       - name: Digest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

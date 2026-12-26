@@ -64,9 +64,9 @@ def forests(lots):
     from shapely.ops import unary_union
 
     inventory = {pid: (lot, False) for pid, lot in lots.items()}
-    districts = {code: forest.load_doyu(code) for code in forest.ZONES}
-    towns = forest.screen_towns(inventory, districts)
-    codes = forest.municipalities(inventory) if any(districts.values()) else {}
+    coverage = forest.load_doyu()
+    towns = forest.screen_towns(inventory, {"DOP": coverage})
+    mask = forest.clip_mask() if coverage else None
     bounds = unary_union([g.envelope.buffer(.04) for g in lots.values()])
     path = Path(forest.A13_DIR) / forest.ZIPS["Hokkaido"]
     national, protection = (forest.index_of(forest.load_kind(path, kind, bounds))
@@ -83,9 +83,9 @@ def forests(lots):
             clipped = unary_union([g.intersection(near) for g in forest.hits(*layer, near)])
             return forest.to_m(clipped, c.y, c.x)
 
-        code = codes.get(pid)
-        coverage = districts.get(code)
-        extra = (local(coverage[0]), f"{code}/2021", coverage[1]) if coverage else ()
+        extra = ()
+        if coverage and mask.covers(forest.transform(forest.METRIC, lot).buffer(500)):
+            extra = forest.polygon_args(coverage, town, local)
         gate = forest.screened_gate(forest.to_m(lot, c.y, c.x), local(national),
                                     local(protection), town, *extra)
         result[pid] = {k: gate[k] for k in ("base_clear", "doyu_basis", "block_basis") if k in gate}
@@ -236,7 +236,8 @@ def checked_results(root=ROOT):
                      and (type(r["base_clear"]) is bool or r["base_clear"] == "unverified")
                      and r["doyu_basis"] in ("municipality-absent", "polygon", "unverified")
                      and (r["doyu_basis"] != "unverified" or r["base_clear"] is not True)
-                     and (r.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan")
+                     and (r.get("block_basis") != "doyu" or r["doyu_basis"] == "polygon")
+                     and (r.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan", "doyu")
                           if r["base_clear"] is False else "block_basis" not in r)
                      and r["region"] == line["region"] and r["floor_verdict"] == line["verdict"])
             failures = failed_gates(r)

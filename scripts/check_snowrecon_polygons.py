@@ -173,12 +173,34 @@ def check_bundle():
                 forest = rows
         evidence = {pid: (r["doyu_muni"], r["doyu_basis"])
                     for pid, r in forest.items() if "doyu_basis" in r}
+        coverage = None
+        copy = Path(ROOT) / "data/snowrecon_doyu_polygons.geojson"
+        if copy.exists():
+            from shapely.strtree import STRtree
+            data = json.loads(copy.read_bytes())
+            polygons = [shape(f["geometry"]) for f in data["features"] if f["geometry"] is not None]
+            if not polygons or any(g.is_empty or not g.is_valid for g in polygons):
+                return fail("empty or invalid 道有林 coverage")
+            tree, shift = STRtree(polygons), data["shift"]
+            coverage = (tree, polygons), shift
+            for pid, geometry in {**records, **screened}.items():
+                row = forest.get(pid, results.get(pid))
+                if row.get("doyu_basis") == "polygon" and pid in forest and row["doyu_shift"] != shift:
+                    return fail(f"{pid}: inconsistent 道有林 datum")
+                if row.get("base_clear") is True or row.get("doyu_basis") == "municipality-absent":
+                    lot = geometry if pid in screened else shape(geometry)
+                    if len(tree.query(lot, predicate="intersects")):
+                        return fail(f"{pid}: 道有林 intersects cleared or absent lot")
+        elif any(basis == "polygon" for _, basis in evidence.values()):
+            return fail("missing 道有林 polygons")
         listed_names = {name for _, name in LISTED}
         for pid, (label, basis) in evidence.items():
             row = forest[pid]
             reason = row.get("block_basis")
+            if reason == "doyu" and (basis != "polygon" or not row["doyu_touch"]):
+                return fail(f"{pid}: missing 道有林 evidence")
             if row["base_clear"] is False:
-                if reason not in ("kokuyu", "hoan", "kokuyu+hoan"):
+                if reason not in ("kokuyu", "hoan", "kokuyu+hoan", "doyu"):
                     return fail(f"{pid}: missing or invalid forest block basis")
             elif "block_basis" in row:
                 return fail(f"{pid}: unexpected forest block basis")
@@ -188,9 +210,11 @@ def check_bundle():
             if basis == "municipality-absent" and (not label or " / " in label or label in listed_names):
                 return fail(f"{pid}: invalid municipal absence")
         # Offline CI can replay only the exact overlay checked with the pinned N03.
-        proof = fingerprint([records, TABLE, evidence])
+        municipal = {pid: (label, "unverified" if basis == "polygon" else basis)
+                     for pid, (label, basis) in evidence.items()}
+        proof = fingerprint([records, TABLE, municipal])
         if N03.exists():
-            towns = screen_towns(japan_lots())
+            towns = screen_towns(japan_lots(), {"DOP": coverage})
             if towns.keys() != evidence.keys():
                 return fail("Hokkaido evidence IDs differ from N03 inventory")
             for pid, (town, label) in towns.items():

@@ -258,7 +258,7 @@ def check_japan(forest, resorts):
         blocked = f.get("base_clear") is False
         fields = a13 if r is None else a13 | gate
         if blocked:
-            require(f.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan"), "forest block basis")
+            require(f.get("block_basis") in ("kokuyu", "hoan", "kokuyu+hoan", "doyu"), "forest block basis")
             fields = fields | {"block_basis"}
         require(set(f) == fields, "forest fields")
         if r is None:
@@ -270,7 +270,7 @@ def check_japan(forest, resorts):
             require(label in towns and src == "code-table:ad163632" and f["doyu_shift"] is None
                     and f["doyu_pct"] == 0 and f["doyu_touch"] is False, "municipal absence")
         elif f["doyu_basis"] == "polygon":
-            require(isinstance(src, str) and re.fullmatch(r"199(?:12|13|16|18|19|21)00/2021", src), "district")
+            require(isinstance(src, str) and re.fullmatch(r"(?:DOP|199(?:12|13|16|18|19|21)00)/2021", src), "district")
         else:
             require(f["doyu_basis"] == "unverified" and src is None and f["doyu_pct"] is None
                     and f["doyu_touch"] is None and f["doyu_shift"] is None, "unknown coverage")
@@ -409,7 +409,48 @@ def check_snowline():
     require(public == dict(regions=summary, rows=snowline_rows(data)), "published snow lines")
 
 
+def check_doyu(data_dir):
+    if __package__:
+        from .snowrecon_doyu_watch import ZONES, url
+        from .snowrecon_inputs import DOYU_POLYGONS, OUTLINES, PLOTS, WINNERS, stamp
+    else:
+        from snowrecon_doyu_watch import ZONES, url
+        from snowrecon_inputs import DOYU_POLYGONS, OUTLINES, PLOTS, WINNERS, stamp
+    path = data_dir / "snowrecon_doyu_watch.json"
+    watch = json.loads(path.read_bytes())
+    require((data_dir.parent / "docs" / path.name).read_bytes() == path.read_bytes(), "DOP mirror")
+    require(set(watch) == {"checked_at", "dns_ok", "http", "maintenance_notice"}
+            and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00", watch["checked_at"])
+            and type(watch["dns_ok"]) is type(watch["maintenance_notice"]) is bool
+            and watch["http"].keys() == ZONES.keys()
+            and all(type(v) is int and (v == 0 or 100 <= v <= 599)
+                    for v in watch["http"].values()), "DOP watcher")
+    path = data_dir.parent / DOYU_POLYGONS
+    if not path.exists():
+        return
+    require(path.stat().st_size <= 2_000_000, path)
+    data = json.loads(path.read_bytes())
+    require(set(data) == {"type", "features", "shift", "inputs"}
+            and data["type"] == "FeatureCollection" and data["shift"] in ("TKY2JGD", "helmert")
+            and data["inputs"] == stamp((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json"),
+                                        data_dir.parent), path)
+    codes = []
+    for ft in data["features"]:
+        require(set(ft) == {"type", "geometry", "properties"} and ft["type"] == "Feature", path)
+        p, g = ft["properties"], ft["geometry"]
+        require(set(p) == {"kanriku_code", "vintage", "source_url", "sha256"}
+                and p["kanriku_code"] in ZONES and p["vintage"] == "R3"
+                and p["source_url"] == url(p["kanriku_code"])
+                and re.fullmatch("[a-f0-9]{64}", p["sha256"]), path)
+        codes.append(p["kanriku_code"])
+        if g is not None:
+            require(set(g) == {"type", "coordinates"} and g["type"] in ("Polygon", "MultiPolygon")
+                    and coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3), path)
+    require(sorted(codes) == sorted(ZONES), path)
+
+
 def main():
+    check_doyu(DOCS.parent / "data")
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
                   for name in ("forest", "resorts")))
     check_snowline()
