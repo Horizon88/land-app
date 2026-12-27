@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pytest
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+    import shards  # Loaded lazily when verifying the SnowRecon view.
     import snowrecon_opportunity as grid
 
 
@@ -29,7 +30,7 @@ def test_floor_gates_and_active_targets(monkeypatch):
             "65421616": dict(town="A", screen="unknown", **first)}
     out, targets = grid.summarize(rows)
     assert out["counts"]["A"] == dict(v1=0, v2=1, active=1)
-    assert targets == dict(version=2, policy="active", open=["65421614"], unknown=["65421616"],
+    assert targets == dict(version=3, policy="active", open=["65421614"], unknown=["65421616"],
                            open_except_parcels=[], limit=[])
 
 

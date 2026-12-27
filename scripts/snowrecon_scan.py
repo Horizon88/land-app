@@ -33,7 +33,7 @@ REGIONS = {
 }
 PRODUCT = "data/snowrecon_resort_belt.json"
 DEM_TILES = set()
-TARGET_VERSION = 2
+TARGET_VERSION = 3
 TARGET_SCREENS = {
     "open": {"open"},
     "open_except_parcels": {"no_parcel", "parcel_unknown"},
@@ -190,7 +190,7 @@ def target_cells(path, kind):
     kinds = set(kind.split(","))
     if not kinds <= TARGET_SCREENS.keys():
         raise ValueError("invalid target kind")
-    if (set(data) != {"version", "policy", *TARGET_SCREENS} or data["version"] != TARGET_VERSION
+    if (set(data) != {"version", "policy", "v2", *TARGET_SCREENS} or data["version"] != TARGET_VERSION
             or data["policy"] != "active"):
         raise ValueError("invalid scan targets")
     groups = cached_payload(GRID)["cells"]

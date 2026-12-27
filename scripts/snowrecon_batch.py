@@ -35,8 +35,10 @@ def cell(code):
     return sh.box(x - 1 / 160, y - 1 / 240, x + 1 / 160, y + 1 / 240)
 
 
-# Run 59 v2 with the Run 73 northern extension.
-TARGET_SHA = "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9"
+BELT_TOWNS = "留寿都村 赤井川村 共和町 仁木町 壮瞥町 洞爺湖町 上富良野町 美瑛町 富良野市".split()
+
+# Version 3 includes the complete active v2 lists for historical replay.
+TARGET_SHA = "bd5de652359280ca85dbd523ded6df35d473fb4abc898e57d4c88df6654eb2c2"
 
 
 VERIFY_TOWNS = "ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町 黒松内町 寿都町".split()
@@ -54,7 +56,7 @@ def preview_cells(towns, kinds):
     screens = set().union(*(scan.TARGET_SCREENS[k] for k in kinds))
     return [code for row in read("docs/snowrecon_opportunity.json")["cells"]
             if row["town"] in towns and row["region"] == "Kamikawa"
-            and row["screen"] in screens and row["v2"] == "pass"
+            and row.get("resumed_from", row["screen"]) in screens and row["v2"] == "pass"
             for code in row["codes"]]
 
 
@@ -65,20 +67,39 @@ def town_targets(data, kinds, towns):
     return [c for k in kinds for c in data[k] if c in allowed]
 
 
-def windows(path, kinds, verify=None, *, preview=None, northern=None):
+def resumed_cells(towns):
+    """Only newly open screens. Kamikawa remains a separate v2 preview."""
+    from snowrecon_inputs import GRID
+    from snowrecon_bst import PREVIEW
+    screens = set().union(*(scan.TARGET_SCREENS[k] for k in NORTH_KINDS))
+    for group in read(GRID)["cells"]:
+        town = group["town"]
+        if town not in towns or "resumed_from" not in group or group["screen"] not in screens:
+            continue
+        if town in PREVIEW:
+            if group["region"] != "Kamikawa" or group["v2"] != "pass":
+                continue
+        elif group["active"] != "pass":
+            continue
+        yield from group["codes"]
+
+
+def windows(path, kinds, verify=None, *, preview=None, northern=None, resumed=None, current=False):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != TARGET_SHA:
-        raise ValueError("unreviewed Run 59 v2 targets")
+        raise ValueError("unreviewed v3 targets")
     data = json.loads(raw)
-    if data["version"] != 2 or data["policy"] != "active":
-        raise ValueError("require active Run 59 v2 targets")
-    towns = northern or preview or verify or TOWNS
-    if preview:
+    if data["version"] != scan.TARGET_VERSION or data["policy"] != "active":
+        raise ValueError("require active v3 targets")
+    towns = resumed or northern or preview or verify or TOWNS
+    if resumed:
+        targets = list(resumed_cells(resumed))
+    elif preview:
         targets = preview_cells(preview, kinds)
     elif verify:
         targets = verify_cells(verify)
     else:
-        targets = town_targets(data, kinds, towns)
+        targets = town_targets(data if current else data["v2"], kinds, towns)
     cells = {c: cell(c) for c in targets}
     codes = list(cells)
     tree = sh.STRtree([g.centroid for g in cells.values()])
@@ -301,7 +322,7 @@ def access(point, roads, classes=None):
 
 
 def diagnostic(path, kinds):
-    ws = list(windows(path, kinds))
+    ws = list(windows(path, kinds, current=True))
     mask = sh.union_all([g.envelope.buffer(0.05) for _, _, g, _, _ in ws])
     sh.prepare(mask)
     indices = layers(mask)
@@ -498,7 +519,7 @@ def candidates(
 
     lots = [g for g, p, h in rows]
     stats.update(cells=len(ids), parcels=len(lots), amx=sum(h is None for _, _, h in rows))
-    targets = read(TARGET)
+    targets = read(TARGET)["v2"]
     for k in KINDS:
         stats[k] = len(set(ids).intersection(targets[k]))
     print(name, "parcels", len(lots), flush=True)
@@ -1417,10 +1438,14 @@ def main():
     parser.add_argument("--leads", default="HON-003,HON-027")
     parser.add_argument("--scan", choices=["tohoku-resorts"], default="tohoku-resorts")
     parser.add_argument("--doyu-mode", choices=["exclude", "verify"], default="exclude")
-    parser.add_argument("--towns", help="Comma-separated listed municipalities in scan order")
+    parser.add_argument("--towns", help="Comma-separated municipalities in scan order")
+    parser.add_argument("--targets-since", choices=["v2"],
+                        help="Only resumed priority-belt BST targets (automatic for the full nine-town list)")
     args = parser.parse_args()
     from snowrecon_inputs import BATCH, cached_payload
 
+    if args.targets_since and (args.mode != "bst" or not args.towns):
+        parser.error("--targets-since requires --mode bst and --towns")
     if args.terrain_source == "rinya-laser":
         if not args.reverify or args.mode:
             parser.error("use --reverify for the Forestry audit")
@@ -1431,6 +1456,12 @@ def main():
         if args.region != "hokkaido":
             parser.error("--mode bst requires --region hokkaido")
         names = args.towns.split(",") if args.towns else bst.TOWNS
+        belt = set(names) == set(BELT_TOWNS) and len(names) == len(BELT_TOWNS)
+        if args.targets_since and (set(names) - set(BELT_TOWNS) or len(names) != len(set(names))):
+            parser.error("expected unique priority belt towns")
+        if args.targets_since or belt:
+            # Publish only the complete reviewed cohort in canonical order.
+            return bst.run(BELT_TOWNS if belt else names, resumed=True)
         return bst.run(names, northern=bool(args.towns and set(names) <= set(NORTHERN)))
     if args.reverify:
         return reverify(pending=True)

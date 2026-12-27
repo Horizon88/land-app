@@ -129,19 +129,110 @@ def stage_one(rows, cm, fits):
             if "pass" not in (r["v1"], r["v2"]):
                 r["screen"] = "snow"
                 continue
-        # The mesh identifies a base. A 150 m return can start in a neighboring cell.
-        if len(heights) >= 24 and max(heights) - min(heights) < 150:
-            heights += core.sample_polygon(scale(box, 3, 3), 300, sample=sample)
-        if len(heights) < 24:
-            r["screen"] = "unknown"
-        elif max(heights) - min(heights) < 150:
-            r["screen"] = "relief"
-        else:
-            nearby = roads.geometries.take(roads.query(box.buffer(.03)))
-            crs = core.local_crs(box)
-            if not np.any(sh.distance(core.to_metres(nearby, crs), core.to_metres(box, crs)) <= 2000):
-                r["screen"] = "road"
+        terrain_screen(r, box, heights, roads, sample)
     return used
+
+
+def terrain_screen(r, box, heights, roads, sampler):
+    # The mesh identifies a base. A 150 m return can start in a neighboring cell.
+    if len(heights) >= 24 and max(heights) - min(heights) < 150:
+        heights += core.sample_polygon(scale(box, 3, 3), 300, sample=sampler)
+    if len(heights) < 24:
+        r["screen"] = "unknown"
+    elif max(heights) - min(heights) < 150:
+        r["screen"] = "relief"
+    else:
+        nearby = roads.geometries.take(roads.query(box.buffer(.03)))
+        crs = core.local_crs(box)
+        if not np.any(sh.distance(core.to_metres(nearby, crs), core.to_metres(box, crs)) <= 2000):
+            r["screen"] = "road"
+
+
+RESUME_CAP = 4000
+# At most five full stage-two budgets, even if a tile cap splits the queue.
+RESUME_TILES = 5 * LIMITS["tiles"]
+RESUME_BYTES = 5 * LIMITS["bytes"]
+# Canonical individual v2 rows at ab298d7c, before regrouping by screen.
+V2_ROWS = "715a342f84bc646d477256922976652b5dd68fc77ac52d48c4882ed8b36b2269"
+
+
+def resume_tile(z, x, y):
+    tile = scan.resorts.tile(z, x, y)
+    if tile is None and not (scan.resorts.CACHE / f"{z}-{x}-{y}.png").exists():
+        raise ValueError(f"GSI download failed {z}/{x}/{y}")
+    return tile
+
+
+def resample_unknown(code, row, roads):
+    used = set()
+
+    def elevation(x, y):
+        # core.elev_at falls back per void pixel from DEM5A z15 to DEM10B z14.
+        return core.elev_at(x, y, zoom=15, used=used, loader=resume_tile)
+
+    box = snow.mesh_cell(code)
+    terrain_screen(row, box, core.sample_polygon(box, 150, sample=elevation), roads, elevation)
+    row["elev_src"] = "+".join(sorted(used)) or "void"
+
+
+def resume(rows, towns, kinds):
+    """Work on copies. A budget stop cannot leave a partially screened cell."""
+    if any(t in towns for _, t in japan.LISTED):
+        raise ValueError("listed municipality cannot be resumed")
+    if (not towns or len(set(towns)) != len(towns) or not kinds or set(kinds) - {"limit", "unknown"}
+            or set(towns) - {r["town"] for r in rows.values()}):
+        raise ValueError("expected unique grid municipalities and limit or unknown")
+    priority = {name: i for i, name in enumerate(towns)}
+    codes = sorted((k for k, r in rows.items() if r["town"] in priority
+                    and r["screen"] in kinds and "resumed_from" not in r),
+                   key=lambda k: (priority[rows[k]["town"]], k))
+    usage = dict(stage1=0, stage2=0, tiles=0, passes=0, processed_bytes=0)
+    roads = None
+    sampled = {}
+    queue = codes[:RESUME_CAP]
+    stopped = "tiles"
+    while queue and usage["tiles"] < RESUME_TILES:
+        batch = {}
+        size = 0
+        budget = min(LIMITS["bytes"], RESUME_BYTES - usage["processed_bytes"])
+        for code in queue[:LIMITS["stage2"]]:
+            row = rows[code]
+            cost = len(encode([code, row]))
+            if size + cost > budget:
+                break
+            size += cost
+            batch[code] = dict(row, resumed_from=row["screen"], screen="pending")
+        if not batch:
+            stopped = "bytes"
+            break
+        for code, row in batch.items():
+            if code in sampled:
+                row.update(sampled[code])
+            elif row["resumed_from"] == "unknown":
+                if roads is None:
+                    roads = scan.road_index()
+                resample_unknown(code, row, roads)
+                sampled[code] = row.copy()
+                usage["stage1"] += 1
+        second, tiles = stage_two(batch, ordered=True, tile_cap=min(LIMITS["tiles"], RESUME_TILES - usage["tiles"]))
+        usage["passes"] += 1
+        usage["processed_bytes"] += size
+        usage["stage2"] += second
+        usage["tiles"] += tiles
+        deferred = []
+        for code, row in batch.items():
+            if row["screen"] == "limit":
+                deferred.append(code)
+            else:
+                rows[code] = row
+        if len(deferred) == len(batch):
+            break
+        queue = deferred + queue[len(batch):]
+    if len(codes) > RESUME_CAP:
+        print("Resume cell cap", RESUME_CAP, "deferred", len(codes) - RESUME_CAP)
+    if queue:
+        print("Resume budget stopped", stopped, "deferred", len(queue))
+    return usage
 
 
 def exclusions(bounds):
@@ -164,13 +255,17 @@ def exclusions(bounds):
     return trees
 
 
-def stage_two(rows, controls=()):
+def stage_two(rows, controls=(), *, ordered=False, tile_cap=None):
     candidates = [k for k, r in rows.items() if r["screen"] == "pending"]
     # Reserve validation cells, then spread the remaining budget across JIS codes.
     controls = sorted(set(controls).intersection(candidates))
     if len(controls) > LIMITS["stage2"]:
         raise ValueError("too many validation cells")
-    candidates = sorted(set(candidates) - set(controls))
+    if ordered:
+        if controls or len(candidates) > LIMITS["stage2"]:
+            raise ValueError("invalid ordered stage-two batch")
+    else:
+        candidates = sorted(set(candidates) - set(controls))
     selected = np.linspace(0, len(candidates), min(len(candidates), LIMITS["stage2"] - len(controls)),
                            endpoint=False, dtype=int)
     for k in candidates + controls:
@@ -181,10 +276,11 @@ def stage_two(rows, controls=()):
     trees = exclusions(sh.box(*sh.total_bounds([snow.mesh_cell(k) for k in selected])))
     tiles = {}
     used = 0
+    tile_cap = LIMITS["tiles"] if tile_cap is None else min(tile_cap, LIMITS["tiles"])
     for code in selected:
         box = snow.mesh_cell(code)
         keys = scan.honshu.tiles(box)
-        if len(keys | tiles.keys()) > LIMITS["tiles"]:
+        if len(keys | tiles.keys()) > tile_cap:
             continue
         used += 1
         w, s, e, n = box.bounds
@@ -267,7 +363,7 @@ def audit(rows, plots, belt):
                 inconsistencies=sorted(conflicts))
 
 
-def summarize(rows):
+def summarize(rows, *, version=scan.TARGET_VERSION):
     groups = defaultdict(list)
     counts = {}
     targets = {kind: [] for kind in scan.TARGET_SCREENS}
@@ -283,11 +379,51 @@ def summarize(rows):
                     targets[kind].append(code)
         groups[tuple(r.items())].append(code)
     cells = [dict(fields, codes=codes) for fields, codes in groups.items()]
-    return dict(cells=cells, counts=counts), dict(version=scan.TARGET_VERSION, policy="active", **targets)
+    return dict(cells=cells, counts=counts), dict(version=version, policy="active", **targets)
 
 
 def encode(data):
     return (json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)+"\n").encode()
+
+
+def resume_totals(rows):
+    counts = {}
+    for r in rows.values():
+        entry = counts.setdefault(r["town"], dict(resumed=0, remaining=0))
+        entry["resumed"] += "resumed_from" in r
+        entry["remaining"] += r["screen"] == "limit"
+    return counts
+
+
+def original_rows(rows):
+    """Reconstruct the complete v2 inventory, including cells outside this run."""
+    original = {}
+    listed = {town for _, town in japan.LISTED}
+    for code, current in rows.items():
+        row = current.copy()
+        if "resumed_from" in row:
+            if row["screen"] not in {"road", "relief", "unknown", "forest", "park", "open", "no_parcel", "parcel_unknown"}:
+                raise ValueError("invalid resumed screen")
+            prior = row.pop("resumed_from")
+            if prior not in ("limit", "unknown") or row["town"] in listed:
+                raise ValueError("invalid resume origin")
+            if prior == "unknown":
+                if row.pop("elev_src", None) not in ("DEM5A", "DEM10B", "DEM10B+DEM5A", "void"):
+                    raise ValueError("invalid elevation source")
+            elif row["screen"] not in {"forest", "park", "open", "no_parcel", "parcel_unknown"}:
+                raise ValueError("invalid resumed limit result")
+            row["screen"] = prior
+        original[code] = row
+    if hashlib.sha256(encode(sorted(original.items()))).hexdigest() != V2_ROWS:
+        raise ValueError("changed v2 opportunity cell outside resume")
+    return original
+
+
+def usage_limits(usage):
+    if "passes" not in usage:
+        return LIMITS
+    return dict(stage1=RESUME_CAP, stage2=RESUME_CAP, tiles=RESUME_TILES,
+                passes=RESUME_CAP, processed_bytes=RESUME_BYTES, bytes=LIMITS["bytes"])
 
 
 def bounded(data, usage):
@@ -295,7 +431,7 @@ def bounded(data, usage):
     usage["bytes"] = 0
     while usage["bytes"] != len(encode(data)):
         usage["bytes"] = len(encode(data))
-    if any(usage[k] > cap for k, cap in LIMITS.items()):
+    if any(usage[k] > cap for k, cap in usage_limits(usage).items()):
         raise ValueError(f"opportunity limit exceeded: {usage}")
     return encode(data)
 
@@ -315,12 +451,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch-mesh", action="store_true", help="fetch missing SHA-pinned G02 archives")
     parser.add_argument("--municipalities", help="Append N03 municipalities, retaining existing screens")
+    parser.add_argument("--resume", help="Resume limit,unknown within named municipalities")
+    parser.add_argument("--check", action="store_true", help="Validate published cells and target lists offline")
     args = parser.parse_args()
+    if args.check:
+        check_products()
+        print("Validated opportunity grid and v3 targets against v2 cells")
+        return
     names = args.municipalities.split(",") if args.municipalities else []
     if parcel_source()["name"] != "amx2024":
         parser.error("opportunity publication requires amx2024")
     fits = read("data/snowrecon_snowline.json")["regions"]
     snow.validate_policy(fits)
+    if args.resume is not None:
+        from snowrecon_inputs import cached_payload
+        if not names:
+            parser.error("--resume requires --municipalities")
+        existing = cached_payload(GRID)
+        rows = extend({}, existing)
+        usage = resume(rows, names, args.resume.split(","))
+        if not usage["passes"]:
+            check_products()
+            print("No new cells to resume")
+            return
+        for name in names:
+            print(name, Counter(r["screen"] for r in rows.values()
+                                if r["town"] == name and "resumed_from" in r))
+        return publish(rows, existing["covered"], **usage)
     grid = area_grid(names)
     if names and (len(set(names)) != len(names) or set(names) != {v[0] for v in grid.values()}):
         parser.error("expected unique Hokkaido municipalities in scope")
@@ -358,10 +515,12 @@ def main():
     publish(rows, sum(r["v1"] != MISSING for r in rows.values()), first, second, tiles)
 
 
-def publish(rows, covered, first, second, tiles):
+def publish(rows, covered, stage1, stage2, tiles, **extra):
     product, targets = summarize(rows)
     product.update(total=len(rows), covered=covered, **audit(rows, verified(), belt_bases()))
-    usage = dict(stage1=first, stage2=second, tiles=tiles)
+    usage = dict(stage1=stage1, stage2=stage2, tiles=tiles, **extra)
+    product["resume"] = resume_totals(rows)
+    targets["v2"] = summarize(original_rows(rows), version=2)[1]
     raw = bounded(stamped(GRID, product), usage)
     (ROOT / GRID).write_bytes(raw)
     (ROOT / TARGETS).write_bytes(encode(stamped(TARGETS, targets)))
@@ -392,7 +551,10 @@ def check_products():
     for group in grid["cells"]:
         row = dict(group)
         codes = row.pop("codes")
-        if (set(row) != {"town", "region", "screen", *VERSIONS} or row["screen"] not in SCREENS
+        optional = {"resumed_from"} if "resumed_from" in row else set()
+        if row.get("resumed_from") == "unknown":
+            optional.add("elev_src")
+        if (set(row) != {"town", "region", "screen", *VERSIONS, *optional} or row["screen"] not in SCREENS
                 or not isinstance(codes, list) or not codes):
             raise ValueError("invalid opportunity fields")
         region = row["region"]
@@ -409,13 +571,20 @@ def check_products():
     if hashlib.sha256(encode(area)).hexdigest() != AREA_SHA256:
         raise ValueError("unexpected mesh, municipality or region")
     expected, contract = summarize(rows)
+    contract["v2"] = summarize(original_rows(rows), version=2)[1]
     usage = grid["usage"]
-    if (set(usage) != set(LIMITS) or any(type(v) is not int or not 0 <= v <= LIMITS[k]
-                                        for k, v in usage.items())
+    caps = usage_limits(usage)
+    if (set(usage) != set(caps)
+            or any(type(v) is not int or not 0 <= v <= caps[k] for k, v in usage.items())
             or usage["bytes"] != (ROOT / GRID).stat().st_size):
         raise ValueError("invalid opportunity usage")
+    if "passes" in usage and (not usage["passes"]
+                             or usage["processed_bytes"] > usage["passes"] * LIMITS["bytes"]
+                             or any(usage[k] > usage["passes"] * LIMITS[k]
+                                    for k in ("stage1", "stage2", "tiles"))):
+        raise ValueError("invalid resume pass budget")
     expected.update(total=len(rows), covered=len(rows)-sum(r["v1"] == MISSING for r in rows.values()),
-                    **audit(rows, verified(), belt_bases()), usage=usage)
+                    **audit(rows, verified(), belt_bases()), resume=resume_totals(rows), usage=usage)
     if encode(grid) != encode(expected) or encode(targets) != encode(contract):
         raise ValueError("invalid opportunity summary or targets")
 
