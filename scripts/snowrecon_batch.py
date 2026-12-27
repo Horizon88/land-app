@@ -1131,9 +1131,16 @@ def reverify():
         raise ValueError("HB outline mismatch")
     for pid, row in data["plots"].items():
         if row.get("lane") == "base+skithrough":
-            # Construction and access must be replayed along with the surface.
-            raise ValueError("rebuild BST assemblies with --mode bst")
-        verify_terrain(row, outlines[pid])
+            base = sh.union_all([sh.geometry.shape(p) for p in
+                                 row["parcel_geometries"][:len(row["base_parcels"])]])
+            metrics = lidar.verify(outlines[pid], graded=graded_return, graded_within=base)
+            # A changed surface also invalidates the access and lift evidence.
+            if metrics["dem1a_sha256"] != row["dem1a_sha256"]:
+                raise ValueError("rebuild changed BST assemblies with --mode bst")
+            row.update(metrics)
+            row["terrain_failure"] = terrain_failure(row)
+        else:
+            verify_terrain(row, outlines[pid])
         print(pid, row["terrain_failure"] or "terrain pass", flush=True)
     csv = handoff(data["plots"])
     (ROOT / BATCH).write_text(json.dumps(stamped(BATCH, data), ensure_ascii=False, allow_nan=False, indent=1) + "\n")

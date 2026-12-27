@@ -8,9 +8,17 @@
 
 ---
 
-## SnowRecon Run 66 · Clearable base and ski-through forest
+## SnowRecon Run 67 · Multi-grid LiDAR verification
 
-[Base + ski-through](index.html#snowrecon-bst) has **zero published plots**. All six existing lookup sites remain unchanged. Run 67 reviews HB outlines before any further hand-off.
+**HB-003 is demoted.** Its single 3 m return was 183.33 m. Across 16 grids the median is 182.70 m and the lower quartile is 111.99 m, below 135 m. No plots were promoted. [Japan batch](index.html#snowrecon-hokkaido-batch) now has five lookup sites across eight parcels (HB-001, 004, 005, 007 and 008). All 18 HB plots have full DEM1A coverage. The 27 incomplete ski-through candidates remain pending for separate source and policy review. Review the outlines before sending the next hand-off.
+
+Require full native DEM1A coverage and at least 150 m native relief. Area-average the native surface independently in local UTM at 2, 3, 4 and 5 m. For each resolution, the estimates use the aligned origin, half-cell x shift, half-cell y shift and both shifts in that order. The fifth estimate reproduces the former 3 m measurement stored in `return_1a` and `return_single_3m`. The shared terrain diagnostic measures connected 15–25° vertical and longest >35° run. Require natural median ≥150 m, p25 ≥135 m and steep median <100 m. An interquartile range ≤30 m marks a stable estimate and is descriptive only. Compare the CSV's `return_1a` with the next three columns for median, p25 and stability.
+
+Both aligned 3 m and 5 m paths must yield ≥150 m for the graded option. HB-006 yielded 193.76 m on 3 m only. HB-013 yielded 193.99 and 193.56 m respectively. Grading cannot rescue failed natural plots under current policy. Construction remains confined to the clearable base for ski-through. The 3 m map evidence and existing route overlays retain their original geometry. Use the Run 65 rebuild commands below.
+
+## SnowRecon Run 66 · Clearable base and ski-through forest (historical)
+
+[Base + ski-through](index.html#snowrecon-bst) has **zero published plots**. All six existing lookup sites remain unchanged. Outline review remains pending.
 
 > Strict 0 % national, protection and prefectural forest on the clearable base, with a ski-through bonus for adjacent private protection forest.
 
@@ -28,7 +36,7 @@ Of 21 assemblies with enough relief after road and floor checks, none had 150 m 
 
 [Run 66 funnel and GSI comparisons](evidence/run66/README.md)
 
-## SnowRecon Run 65 · Japan terrain verification
+## SnowRecon Run 65 · Japan terrain verification (historical)
 
 [Japan batch](index.html#snowrecon-hokkaido-batch) has **six lookup sites** (HB-001, 003, 004, 005, 007 and 008, nine lots). HB-002, 006, 009 and 011–015 are LiDAR near-misses. All eight fall short on natural return. The four Run 64 tracks pass the terrain screen but remain outside the hand-off under current policy. All 18 published outlines have complete native coverage. Retired IDs remain reserved. Review the outlines before the next hand-off.
 

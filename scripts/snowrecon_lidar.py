@@ -87,22 +87,23 @@ def surface(g):
     return raw, src, count / total if total else 0, relief, digest.hexdigest()
 
 
-def resample(g, raw, src, step):
+def resample(g, raw, src, step, origin_offset=(0, 0)):
     crs = core.local_crs(g)
     local = core.to_metres(g, crs)
     w, s, e, n = local.bounds
     x, y = math.floor(w/step)-1, math.ceil(n/step)+1
-    dst = from_origin(x*step, y*step, step, step)
-    grid = np.full((y-math.floor(s/step)+1, math.ceil(e/step)-x+1), np.nan)
+    dx, dy = origin_offset
+    dst = from_origin((x-dx)*step, (y+dy)*step, step, step)
+    grid = np.full((y-math.floor(s/step)+1+math.ceil(dy), math.ceil(e/step)-x+1+math.ceil(dx)), np.nan)
     reproject(raw, grid, src_transform=src, src_crs=3857, dst_transform=dst, dst_crs=crs,
               src_nodata=np.nan, dst_nodata=np.nan, resampling=Resampling.average)
     inside = rasterize([local], out_shape=grid.shape, transform=dst).astype(bool)
     return grid, dst, inside
 
 
-def dem1a_grid(geom, res_m=3):
+def dem1a_grid(geom, res_m=3, origin_offset=(0, 0)):
     raw, src, ratio, _, _ = surface(geom)
-    grid, transform, _ = resample(geom, raw, src, res_m)
+    grid, transform, _ = resample(geom, raw, src, res_m, origin_offset)
     return grid, transform, ratio
 
 
@@ -116,39 +117,99 @@ def diagnose(grid, inside, step, *, evidence=None):
     return metrics, float(np.ptp(heights)) if heights.size else 0.0
 
 
-def verify(geom, *, graded=None, graded_within=None, evidence=None):
-    raw, src, ratio, relief, digest = surface(geom)
-    result = dict(coverage_ratio=ratio, terrain_basis="dem5a (no lidar)", dem1a_sha256=digest,
-                  relief_1a=relief, return_1a=None, steep_1a=None, sustained_1a=None, graded_1a=None)
-    if ratio != 1:
+# Require a typical 150 m descent and a lower quartile within 10% of it.
+# The 30 m IQR describes sensitivity only. Steepness keeps the 100 m limit.
+RETURN_MIN = 150
+RETURN_P25_MIN = 135
+STABLE_IQR = 30
+STEEP_LIMIT = 100
+OFFSETS = ((0, 0), (.5, 0), (0, .5), (.5, .5))
+
+
+def summary(values):
+    lo, median, hi = map(float, np.percentile(values, [25, 50, 75]))
+    return dict(median=median, p25=lo, p75=hi, min=min(values), max=max(values),
+                stable=hi-lo <= STABLE_IQR, estimates=values)
+
+
+def natural_pass(stats):
+    return stats["median"] >= RETURN_MIN and stats["p25"] >= RETURN_P25_MIN
+
+
+def msr(geom, resolutions=(2, 3, 4, 5), origins=4, *, source=None, evidence=None):
+    source = surface(geom) if source is None else source
+    if source[2] != 1:
+        return None
+    spans, runs = [], []
+    for step in resolutions:
+        for offset in OFFSETS[:origins]:
+            grid, dst, inside = resample(geom, *source[:2], step, offset)
+            original = step == 3 and offset == (0, 0)
+            metrics, span = diagnose(grid, inside, step, evidence=evidence if original else None)
+            if not metrics:
+                return None
+            spans.append(span)
+            runs.append(metrics["steep_max_run_m"])
+            if original and evidence is not None:
+                evidence.update(grid=grid, dst=dst, inside=inside, metrics=metrics,
+                                return_single_3m=span)
+    return dict(return_msr=summary(spans), steep_msr=summary(runs))
+
+
+def graded_multi(geom, graded=None, *, source=None, graded_within=None, evidence=None):
+    if graded is None:
+        from snowrecon_batch import graded_return as graded
+    source = surface(geom) if source is None else source
+    result = dict(graded_3m=None, graded_5m=None, graded_1a=None)
+    if source[2] != 1:
         return result
-    grid, dst, inside = resample(geom, raw, src, 3)
-    metrics, span = diagnose(grid, inside, 3, evidence=evidence)
-    if not metrics:
-        return result
-    result.update(terrain_basis="dem1a", return_1a=span,
-                  steep_1a=metrics["steep_max_run_m"], sustained_1a=bool(metrics["steep_sustained"]))
-    if evidence is not None:
-        evidence.update(grid=grid, dst=dst, inside=inside, metrics=metrics)
-    if graded:
-        def inverse(coords):
-            xy = dst * tuple(coords.T)
-            return np.column_stack(core.transformer(core.local_crs(geom), 4326)(*xy))
-        domain = geom if graded_within is None else graded_within
-        mask = inside
+    domain = geom if graded_within is None else graded_within
+    if graded_within is not None and not geom.covers(domain):
+        raise ValueError("grading outside assembly")
+    crs = core.local_crs(geom)
+    for step in (3, 5):
+        grid, dst, mask = resample(geom, *source[:2], step)
         if graded_within is not None:
-            if not geom.covers(domain):
-                raise ValueError("grading outside assembly")
-            local = core.to_metres(domain, core.local_crs(geom))
-            mask = inside & rasterize([local], out_shape=grid.shape, transform=dst).astype(bool)
-            if evidence is not None:
+            local = core.to_metres(domain, crs)
+            mask &= rasterize([local], out_shape=grid.shape, transform=dst).astype(bool)
+            if evidence is not None and step == 3:
                 evidence["grade_mask"] = mask
-            if not mask.any() or np.ptp(grid[mask]) < 150 or span >= 150:
-                return result
-        track = graded(domain, samples=(grid, mask, 3, "DEM1A", None, inverse))
-        if evidence is not None:
+        if not mask.any() or np.ptp(grid[mask]) < RETURN_MIN:
+            continue
+
+        def inverse(coords):
+            return np.column_stack(core.transformer(crs, 4326)(*(dst * tuple(coords.T))))
+
+        track = graded(domain, samples=(grid, mask, step, "DEM1A", None, inverse))
+        result[f"graded_{step}m"] = track.get("return_graded_m")
+        if evidence is not None and step == 3:
             evidence.update(track)
-        result["graded_1a"] = track.get("return_graded_m")
+    if (result["graded_3m"] is not None and result["graded_5m"] is not None):
+        result["graded_1a"] = min(result["graded_3m"], result["graded_5m"])
+    return result
+
+
+def verify(geom, *, graded=None, graded_within=None, evidence=None):
+    source = surface(geom)
+    _, _, ratio, relief, digest = source
+    result = dict(coverage_ratio=ratio, terrain_basis="dem5a (no lidar)", dem1a_sha256=digest,
+                  relief_1a=relief, return_1a=None, steep_1a=None, sustained_1a=None, graded_1a=None,
+                  return_single_3m=None, return_msr=None, steep_msr=None, graded_3m=None, graded_5m=None)
+    info = {} if evidence is None else evidence
+    stats = msr(geom, source=source, evidence=info)
+    if not stats:
+        return result
+    single = info["return_single_3m"]
+    result.update(stats, terrain_basis="dem1a", return_1a=single, return_single_3m=single,
+                  steep_1a=info["metrics"]["steep_max_run_m"],
+                  sustained_1a=stats["steep_msr"]["median"] >= STEEP_LIMIT)
+    if graded:
+        # A natural BST keeps its original overlay and needs no graded construction.
+        track_info = info if not natural_pass(stats["return_msr"]) else {}
+        result.update(graded_multi(geom, graded, source=source, graded_within=graded_within,
+                                   evidence=track_info))
+        if graded_within is not None:
+            info["grade_mask"] = track_info["grade_mask"]
     return result
 
 

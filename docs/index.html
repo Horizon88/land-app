@@ -2671,6 +2671,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       v.hb && (!(v.relief_1a>=150) || (v.terrain_failure && v.terrain_failure!=='steep'))?false:
       v.return_mode==='graded'?
       v.return_graded===true && v.return_graded_m>=150:
+      v.hb?v.return_msr?.median>=150 && v.return_msr?.p25>=135:
       Number.isFinite(v.return_15_25_m)?v.return_15_25_m>=150:null],
     ['cat','Snowcat',v=>snowFlag(v.cat?.feasible)],
     ['sxs','Tracked SxS',v=>snowFlag(v.tracked?.feasible)],
@@ -2709,8 +2710,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       Object.assign(v,r.batch,{hb:true,jp_landuse:{status:r.batch.land_use},
         permits:{permit_profile:r.batch.permit,nouyouchi_pct:0}});
       if(v.terrain_basis==='dem1a') Object.assign(v,{
-        drop:v.relief_1a,relief_m:v.relief_1a,return_15_25_m:v.return_1a,
-        steep_max_run_m:v.steep_1a,steep_sustained:v.sustained_1a,return_graded_m:v.graded_1a});
+        drop:v.relief_1a,relief_m:v.relief_1a,return_15_25_m:v.return_msr?.median,
+        steep_max_run_m:v.steep_msr?.median,steep_sustained:v.steep_msr?v.steep_msr.median>=100:null,return_graded_m:v.graded_1a});
     }
     if(r.deck==='resort-belt') Object.assign(v,{low:r.pod.base_m,high:r.pod.top_m,drop:r.pod.drop,
       region:r.pod.region,basis:'mesh',mesh_src:'G02-12',floor_verdict:'pass',plot_mesh_cm:r.pod.plot_mesh_cm,
@@ -2976,7 +2977,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       <div class="snow-scroll"><table><thead><tr><th>Live map</th>${rows.map((r,i)=>`<th><button class="btn" data-map="${i}">${escHtml(r.snowrecon_id)}</button>
         <button class="btn" data-remove="${i}">Remove</button></th>`).join('')}</tr></thead><tbody>
       ${SNOW_CHECKS.map(([key,label,check])=>line(label,v=>key==='jp_permits'?escHtml(v.permits?.permit_profile||'?'):snowSymbol(check(v)))).join('')}
-      ${compareMetrics.map(([key,label])=>line(label,v=>Number.isFinite(v[key])?v[key]:'?')).join('')}
+      ${compareMetrics.map(([key,label])=>line(label,v=>
+        key==='return_15_25_m' && v.return_msr?msrReturn(v):
+        key==='steep_max_run_m' && v.steep_msr?msrSteep(v):Number.isFinite(v[key])?v[key]:'?')).join('')}
       </tbody></table></div></details>`;
   }
   function snowFilterBar(deck,r){
@@ -3079,7 +3082,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   function snowTerrain(id){
     const v=snowTerrainRows[id];
     if(!v || typeof v.steep_sustained!=='boolean') return 'terrain unverified';
-    if(v.terrain_basis==='dem1a') return `DEM1A · 15–25° return ${v.return_1a.toFixed(2)} m · longest >35° run ${v.steep_1a} m · map lines from ${v.dem}`;
+    if(v.terrain_basis==='dem1a') return `DEM1A · ${msrReturn(v)} · ${msrSteep(v)} · map lines from ${v.dem}`;
     return `Lines · 15–25°: ${v.pct_15_25}% · return ${v.return_15_25_m} m · >35°: ${v.pct_35p}% (${v.steep_sustained?'sustained':'short'}, ${v.steep_max_run_m} m)`;
   }
   function snowTbarLine(r){
@@ -3171,6 +3174,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       render:r=>'<div id="snowTerrain">'+escHtml(snowTerrain(r.snowrecon_id||r.code))+'</div>',
       summary:r=>{
         const v=snowFacts(r);
+        if(v.return_msr) return msrReturn(v);
         return v.return_15_25_m==null?'Return unverified':'15–25° return '+(v.hb?v.return_15_25_m.toFixed(2):v.return_15_25_m)+' m';
       }},
     {key:'access',title:'Access',order:40,available:()=>true,
@@ -3226,12 +3230,23 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       checklist.scrollIntoView({block:'start'});
     };
   }
+  function msrReturn(b){
+    const s=b.return_msr;
+    if(!s) return 'Multi-grid return pending';
+    return `Return ${s.median.toFixed(2)} m (LiDAR, median of 16 grids, range ${s.min.toFixed(2)}–${s.max.toFixed(2)} m) · p25 ${s.p25.toFixed(2)} m · single 3 m grid ${b.return_single_3m.toFixed(2)} m ${snowSymbol(s.median>=150 && s.p25>=135)}`;
+  }
+  function msrSteep(b){
+    return b.steep_msr?`Steep run ${b.steep_msr.median} m median · single 3 m grid ${b.steep_1a} m`:'Steep run pending';
+  }
   function terrainChip(b){
     if(b.terrain_basis!=='dem1a') return 'LiDAR pending ('+escHtml(b.dem||'DEM5A')+' only)';
     const gate=b.terrain_failure;
-    const value={relief:b.relief_1a,return:b.return_1a,track:b.graded_1a,steep:b.steep_1a}[gate];
+    if(gate==='return') return 'Demoted by LiDAR · '+msrReturn(b)+
+      (b.return_msr.p25<135?' · p25 &lt; 135 m':b.return_msr.median<150?' · median &lt; 150 m':' · prior return veto');
+    if(gate==='steep') return 'Demoted by LiDAR · '+msrSteep(b)+' ≥ 100 m';
+    const value={relief:b.relief_1a,track:b.graded_1a}[gate];
     if(gate) return 'Demoted by LiDAR: '+escHtml(gate)+(value==null?' unavailable':
-      ' '+value.toFixed(2)+' m '+(gate==='steep'?'≥ 100':'&lt; 150'));
+      ' '+value.toFixed(2)+' m '+'&lt; 150');
     return 'Terrain: LiDAR verified (1 m)';
   }
   function bstNotice(b){
@@ -3244,8 +3259,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     if(r.deck==='hokkaido-batch') return `<div class="snow-metrics">${r.batch.terrain_basis==='dem1a'?r.batch.relief_1a:r.batch.drop} m drop · MOJ 2026 · unscored</div>
       ${r.handoff_lane==='bst'?`<div class="snow-flag">${bstNotice(r.batch)}</div>`:''}
       <div class="snow-flag">${terrainChip(r.batch)}</div>
-      ${r.batch.terrain_basis==='dem1a'?`<div class="snow-flag">DEM1A on 3 m grid · natural return ${r.batch.return_1a.toFixed(2)} m · steep run ${r.batch.steep_1a} m${r.batch.graded_1a==null?'':' · graded option '+r.batch.graded_1a.toFixed(2)+' m'}</div>`:''}
-      ${r.handoff_lane==='bst' && r.batch.return_mode==='graded'?`<div class="snow-flag">Graded return within base only · ${r.batch.graded_1a.toFixed(1)} m</div>`:r.batch.return_mode==='graded'?`<div class="snow-flag">Return: graded track ${r.batch.return_track_km.toFixed(2)} km, ${r.batch.return_switchbacks} switchbacks (coarse natural 15–25° = ${r.batch.return_15_25_m} m) · DEM1A ${r.batch.lidar_track_m.toFixed(1)} m, ${r.batch.lidar_min_deg.toFixed(1)}–${r.batch.lidar_max_deg.toFixed(1)}° · ${r.batch.return_graded?'accepted by policy':r.batch.lane==='graded'?'verified except return (graded track available)':'graded policy pending'} · construction unverified</div>`:''}
+      ${r.batch.terrain_basis==='dem1a'?`<div class="snow-flag">${r.batch.terrain_failure==='return'?'':msrReturn(r.batch)+' · '}${msrSteep(r.batch)}${r.batch.graded_1a==null?'':' · graded option '+r.batch.graded_1a.toFixed(2)+' m'}</div>`:''}
+      ${r.handoff_lane==='bst' && r.batch.return_mode==='graded'?`<div class="snow-flag">Graded return within base only · ${r.batch.graded_1a?.toFixed(1)??'unavailable'} m</div>`:r.batch.return_mode==='graded'?`<div class="snow-flag">Return: graded track ${r.batch.return_track_km.toFixed(2)} km, ${r.batch.return_switchbacks} switchbacks (coarse natural 15–25° = ${r.batch.return_15_25_m} m) · DEM1A ${r.batch.lidar_track_m.toFixed(1)} m, ${r.batch.lidar_min_deg.toFixed(1)}–${r.batch.lidar_max_deg.toFixed(1)}° · ${r.batch.return_graded?'accepted by policy':r.batch.lane==='graded'?'verified except return (graded track available)':'graded policy pending'} · construction unverified</div>`:''}
       ${r.batch.grown?'<div class="snow-flag">Expanded assembly · natural return</div>':''}
       ${r.batch.lane==='kamikawa-v2'?`<div class="snow-flag">Floor: v1 ${snowSymbol(floorFlag(r.batch.floor_v1))} · Kamikawa v2 ${snowSymbol(floorFlag(r.batch.floor_v2))} ${r.batch.floor_verdict==='pending'?'(policy pending)':''} · Furano ${r.resort_km.toFixed(1)} km · ${r.view_targets?.includes('furano')?'terrain view':'view unconfirmed'}</div>`:''}
       ${r.handoff_lane==='verify-doyu'?`<div class="snow-flag">道有林: verify via registry · DOP checked ${escHtml(r.batch.doyu_checked_at.slice(0,10))}</div>

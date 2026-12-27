@@ -615,10 +615,10 @@ def test_bst_valley_dem1a_and_policy(monkeypatch):
     def surface(g):
         return None, None, 1, (180 if g == union else 66), "0" * 64
 
-    def grid(g, raw, src, step):
-        height = 181 if g == union else 67
-        z = np.repeat(np.arange(height, dtype=float)[:, None], 66, axis=1)
-        return z, from_origin(0, height * 3, 3, 3), np.ones_like(z, dtype=bool)
+    def grid(g, raw, src, step, origin_offset=(0, 0)):
+        height = (540 if g == union else 198) // step + 1
+        z = np.repeat(np.arange(height, dtype=float)[:, None], 66, axis=1) * step / 3
+        return z, from_origin(0, height * step, step, step), np.ones_like(z, dtype=bool)
 
     monkeypatch.setattr(lidar, "surface", surface)
     monkeypatch.setattr(lidar, "resample", grid)
@@ -729,3 +729,19 @@ def test_bst_adjacent_bases_get_one_growth_outcome(monkeypatch, capsys):
             assert log.strip() == f"Ungrown 美瑛町 base 1 {reason}"
         else:
             assert len(grown) == 1 and not log
+
+
+def test_batch_distance_privacy():
+    import pytest
+    import check_snowrecon_privacy as privacy
+
+    manifest = batch.read("docs/shards/manifest.json")
+    cards = [r for r in batch.read("docs/" + manifest["views"]["snowrecon"]["path"])
+             if r.get("deck") == "hokkaido-batch"]
+    assert privacy.check_batch_distances([]) == {}
+    assert privacy.check_batch_distances(cards)
+    with pytest.raises(ValueError, match="batch distances"):
+        privacy.check_batch_distances(cards + [cards[0]])
+    cards[0]["ski_r"] = "unreviewed text"
+    with pytest.raises(ValueError, match="batch distances"):
+        privacy.check_batch_distances(cards)

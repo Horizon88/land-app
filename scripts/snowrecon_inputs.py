@@ -277,18 +277,19 @@ def lidar_failure(row):
 
 def terrain_failure(row):
     """Never promote a partial surface or override a prior lane veto."""
+    from snowrecon_lidar import natural_pass, STEEP_LIMIT, RETURN_MIN
     if row.get("terrain_basis") != "dem1a" or row.get("coverage_ratio") != 1:
         return "pending"
-    if any(row.get(key) is None for key in ("relief_1a", "return_1a", "steep_1a", "sustained_1a")):
+    if any(row.get(key) is None for key in ("relief_1a", "return_msr", "steep_msr")):
         return "pending"
     if row["relief_1a"] < 150:
         return "relief"
-    if row["sustained_1a"] or row["steep_1a"] >= 100:
+    if row["steep_msr"]["median"] >= STEEP_LIMIT:
         return "steep"
     if row.get("return_mode") == "graded":
-        if (row.get("graded_1a") or 0) < 150:
+        if any((row.get(k) or 0) < RETURN_MIN for k in ("graded_3m", "graded_5m")):
             return "track"
-    elif row["return_1a"] < 150:
+    elif not natural_pass(row["return_msr"]):
         return "return"
     if "lane" in row and row["lane"] != "base+skithrough":
         reason = lidar_failure(row)
@@ -333,14 +334,16 @@ def batch_csv(plots, sent):
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
     policy = json.loads((ROOT / "scripts/snowrecon_policy.json").read_bytes())
-    returns = ["terrain_basis", "coverage_ratio", "relief_1a", "return_1a", "steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]
+    returns = ["terrain_basis", "coverage_ratio", "relief_1a", "return_1a"]
+    stats = ["return_msr_median", "return_msr_p25", "return_stable"]
+    tracks = ["steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]
     extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2", "lidar_coverage",
              "lidar_return_5m", "lidar_return_10m", "park_zone", "special_zone_m"]
     roles = any(r.get("lane") == "base+skithrough" and ready(r, policy) for r in plots.values())
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + (["role"] if roles else [])
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else [])
     )
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
@@ -390,6 +393,8 @@ def batch_csv(plots, sent):
                       else r.get(k, "") for k in extra),
                     *(provenance if verify else ["", "", ""]),
                     *(r.get(k, "") for k in returns),
+                    *(r["return_msr"][k] for k in ("median", "p25", "stable")),
+                    *(r.get(k, "") for k in tracks),
                     *([role] if roles else []),
                 ]
             )

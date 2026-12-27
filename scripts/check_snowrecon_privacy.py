@@ -86,6 +86,24 @@ def check_landuse():
     return data["plots"]
 
 
+def check_batch_distances(cards):
+    """Allow only the reviewed global_distances snapshot from main 4a283f76."""
+    import hashlib
+
+    fields = {"ski_km", "ski_r", "ski_lifts", "coast_km"}
+    distances = {}
+    for card in cards:
+        if card.get("deck") == "hokkaido-batch" and fields.intersection(card):
+            pid = card["snowrecon_id"]
+            require(pid not in distances, "duplicate batch distances")
+            distances[pid] = {k: card[k] for k in fields.intersection(card)}
+    if distances:
+        require(hashlib.sha256(json.dumps(distances, sort_keys=True).encode()).hexdigest() ==
+                "599b42ccd1e792e7a7fbc53d30a938e2f1b4b635599276723925880faa88c386",
+                "batch distances")
+    return distances
+
+
 def check_card_roads():
     if __package__:
         from .shards import Store
@@ -101,8 +119,11 @@ def check_card_roads():
     else:
         from snowrecon_merge import batch_cards as cards_for_batch
     batch_cards = list(cards_for_batch(json.loads((DOCS.parent/"data/snowrecon_batch.json").read_bytes())))
+    distances = check_batch_distances(cards)
     for card in cards:
         if card.get("deck") == "hokkaido-batch":
+            approved = distances.get(card["snowrecon_id"], {})
+            card = {k: v for k, v in card.items() if k not in approved}
             # The hourly ranking refresh assigns the default pair to unscored HB cards.
             require(card in batch_cards or any(card == dict(r, rank_score=0, rank_tier="weak")
                                                 for r in batch_cards), "batch shard")
@@ -861,6 +882,18 @@ def check_batch(data, sent):
         numbers = set("relief_1a return_1a steep_1a graded_1a relief_delta_m return_delta_m steep_delta_m graded_delta_m".split())
         if bst:
             numbers = {"relief_1a", "return_1a", "steep_1a", "graded_1a"}
+        numbers.update(("return_single_3m", "graded_3m", "graded_5m"))
+        for key in ("return_msr", "steep_msr"):
+            stats = row[key]
+            if stats is None and row["terrain_basis"] != "dem1a":
+                continue
+            require(set(stats) == {"median", "p25", "p75", "min", "max", "stable", "estimates"}
+                    and type(stats["stable"]) is bool and type(stats["estimates"]) is list
+                    and len(stats["estimates"]) == 16
+                    and all(type(v) in (float, int) and math.isfinite(v)
+                            for v in stats["estimates"] + [stats[k] for k in ("median", "p25", "p75", "min", "max")]),
+                    "DEM1A grid statistics")
+        summary = summary | {"return_msr", "steep_msr"}
         require(row["terrain_basis"] in {"dem1a", "dem5a (no lidar)"}
                 and row["terrain_failure"] in {None, "pending", "track", "steep", "return", "relief", "incomplete"}
                 and type(row["coverage_ratio"]) in (float, int) and 0 <= row["coverage_ratio"] <= 1

@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "d9c65960bb420f7a3788537d86f47f02940dc1a1e883d0c9376d9f52ba3ee42d"
+VERIFIED_BATCH = "2390185ad1f4878f7bec0fd09131fec9ea577ae5241e63e03a53a237b37afd0a"
 
 
 def check_upgrade(pid, row, g, parts):
@@ -324,10 +324,26 @@ def check_batch(features):
     import csv
     if "reviewed_" + "relief" in (Path(ROOT) / "scripts/snowrecon_batch.py").read_text():
         return fail("selective LiDAR review")
+    import inspect
+    from snowrecon_lidar import summary
+    verdict = inspect.getsource(terrain_failure)
+    if "return_msr" not in verdict or "return_single_3m" in verdict or "return_1a" in verdict:
+        return fail("single-grid verdict")
     for entry in csv.DictReader(handoff(rows).splitlines()):
+        r = rows[entry["id"]]
+        if (r["terrain_basis"] != "dem1a" or r["coverage_ratio"] != 1
+                or r["steep_msr"]["median"] >= 100
+                or (r.get("return_mode") != "graded" and
+                    (r["return_msr"]["median"] < 150 or r["return_msr"]["p25"] < 135))):
+            return fail("MSR handoff " + entry["id"])
         if terrain_failure(rows[entry["id"]]):
             return fail("ineligible handoff " + entry["id"])
     for pid, row in rows.items():
+        if row["terrain_basis"] == "dem1a":
+            for key, single in (("return_msr", "return_single_3m"), ("steep_msr", "steep_1a")):
+                values = row[key]["estimates"]
+                if len(values) != 16 or values[4] != row[single] or summary(values) != row[key]:
+                    return fail("invalid grid statistics " + pid)
         if row["terrain_failure"] != terrain_failure(row):
             return fail("inconsistent DEM1A verdict " + pid)
     manifest = json.loads((Path(ROOT) / "scripts/snowrecon_moj2026.json").read_bytes())
