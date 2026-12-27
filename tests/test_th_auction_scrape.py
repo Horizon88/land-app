@@ -548,8 +548,9 @@ class PublicOutputPrivacy(unittest.TestCase):
         self.assert_clean(row)
         self.assertEqual(row["img"], "https://www.krungsriproperty.com/images/abc123/00/01")
         self.assertEqual(row["imgs"], [row["img"]])
-        self.assertTrue(row["name"].startswith("ที่ดินเปล่า วิวทะเล"))
-        self.assertEqual(row["nearby"], [["หาดเฉวง", 0.5]])
+        # round 7: no bank text is published: a structured name, and landmarks only feed view_kw
+        self.assertTrue(row["name"].startswith("Krungsri NPA Land"))
+        self.assertNotIn("nearby", row)
         self.assertIn("sea", row["view_kw"])
 
     def test_foreign_image_hosts_dropped(self):
@@ -568,7 +569,7 @@ class PublicOutputPrivacy(unittest.TestCase):
         scraped, health = run_with(site, listings)
         ta.merge(listings, scraped, health, TODAY)
         self.assert_clean(listings[0])
-        self.assertEqual(listings[0]["nearby"], [["หาดเฉวง", 0.4]])
+        self.assertNotIn("nearby", listings[0])
 
     def test_ordinary_text_survives(self):
         for text in ("ที่ดินเปล่า วิวทะเล ติดถนนใหญ่", "คอนโด คุณภาพดี ใกล้หาด", "บ้านเดี่ยว 2 ชั้น", "Sea view villa"):
@@ -792,8 +793,9 @@ class PrivacyRoundTwo(unittest.TestCase):
         rec.update(lat=9.5, lon=100.0, nearby=self.NEAR)
         row = ta.build_row(rec, TODAY)
         self.assert_clean(row)
-        self.assertTrue(row["name"].startswith("ที่ดินเปล่า วิวทะเล"))
-        self.assertEqual(row["nearby"], [["หาดเฉวง", 0.4]])
+        # round 7: no bank text is published: a structured name, and landmarks only feed view_kw
+        self.assertTrue(row["name"].startswith("Krungsri NPA Land"))
+        self.assertNotIn("nearby", row)
 
     def test_held_row_on_merge(self):
         listings = [held_row("SY000", name=self.NAME, a="ติดต่อ สมชาย ใจดี", nearby=self.NEAR)]
@@ -801,7 +803,7 @@ class PrivacyRoundTwo(unittest.TestCase):
         scraped, health = run_with(site, listings)
         ta.merge(listings, scraped, health, TODAY)
         self.assert_clean(listings[0])
-        self.assertEqual(listings[0]["nearby"], [["หาดเฉวง", 0.4]])
+        self.assertNotIn("nearby", listings[0])
 
     def test_phone_formats(self):
         for phone in ("(081) 234-5678", "(02) 555-0100", "(08) 1234 5678", "+66 (0) 81 234 5678", "+66-2-555-0100",
@@ -950,8 +952,10 @@ class PrivacyRoundThree(unittest.TestCase):
         blob = json.dumps({k: v for k, v in row.items() if k not in ("u", "lp", "npa_code", "t")}, ensure_ascii=False)
         for leak in ("วิวัฒน์", "ใจดี", "076", "123", "456", "โทร", "ติดต่อ"):
             self.assertNotIn(leak, blob)
-        self.assertEqual(row["name"], "ที่ดินเปล่า ใกล้เกาะนางยวน")
-        self.assertEqual((row["nearby"], row["tambon"]), ([["เกาะนางยวน", 0.5]], "บางนายสี"))
+        # round 7: no bank text is published: a structured name, and landmarks only feed view_kw
+        self.assertEqual(row["name"], "Krungsri NPA Land · เกาะสมุย, Surat Thani (SY000)")
+        self.assertEqual(row["tambon"], "บางนายสี")
+        self.assertNotIn("nearby", row)
 
 
 class DetailIdentityOwnCodeOnly(unittest.TestCase):
@@ -1148,8 +1152,9 @@ class PrivacyRoundFour(unittest.TestCase):
         for leak in ("สมปอง", "มีสุข", "+66", "(76)", "(81)", "123", "456", "234", "5678", "0100", "เจ้าของ",
                      "กรรมการ", "ผู้ถือ"):
             self.assertNotIn(leak, blob)
-        self.assertEqual(row["name"], "ที่ดินเปล่า วิวทะเล")
-        self.assertEqual(row["nearby"], [["หาดเฉวง", 1.0]])
+        # round 7: no bank text is published: a structured name, and landmarks only feed view_kw
+        self.assertEqual(row["name"], "Krungsri NPA Land · เกาะสมุย, Surat Thani (SY000)")
+        self.assertNotIn("nearby", row)
 
     def test_listing_text_survives(self):
         for text in ("ที่ดินเปล่า วิวทะเล หาดนางรำ", "บ้านเดี่ยว 2 ชั้น 3 ห้องนอน", "ห้องชุด 66 ตร.ม. ชั้น 8",
@@ -1348,7 +1353,7 @@ class PrivacyRoundFive(unittest.TestCase):
         health = {"krungsri": {"provinces": {"Surat Thani": {"status": "partial"}}}}
         ta.merge(listings, {"krungsri": []}, health, TODAY)
         self.check(listings[0])
-        self.assertEqual(listings[0]["name"], "ที่ดินเปล่า วิวทะเล")
+        self.assertEqual(listings[0]["name"], "Krungsri NPA Land, Surat Thani")     # structured (round 7)
 
     def test_listing_text_survives(self):
         for text in ("ที่ดินเปล่า วิวทะเล หาดนางรำ", "ห้องชุด 66 ตร.ม. ชั้น 8", "ที่ดิน 2 ไร่ (3200 ตร.ม.)",
@@ -1476,7 +1481,7 @@ class TypeChangeClearsLocationAndAppraisal(unittest.TestCase):
         self.assertNotIn("beach", row.get("view_kw", []))
         self.assertEqual((row["apt"], row["apt_km"], row["v"], row["el"]), ("", None, "", ""))
         self.assertEqual(row["r"], fresh["r"])
-        self.assertEqual(row["first_seen"], "2026-01-01")
+        self.assertEqual(row["first_seen"], TODAY)        # a type change is a new listing (round 7)
 
 
 class MixedIndustrialTypesAreNotLand(unittest.TestCase):
@@ -1726,6 +1731,168 @@ class NotOwnedConflictFailsTheRun(unittest.TestCase):
                     self.assertEqual(code, 1)
                     with open(hp) as f:
                         self.assertEqual(json.load(f)["sources"]["krungsri"]["status"], "partial")
+
+
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 7)
+
+# synthetic contact details, in formats the scrubber has missed before; none may reach saved output
+SYN = ("โทร. 0 97 531 8642, ใกล้ตลาด", "โทร. 097-531-8642 (สมปอง มีสุข)", "LINE zq7lineid", "แอดLINE ID: zq7lineid",
+       "ไลน์ไอดี: สมปองมีสุข", "เจ้าหน้าที่ ธนาคาร: สมปอง มีสุข", "ติดต่อ คุณสมปอง zq7mail@example.test")
+SYN_LEAKS = ("สมปอง", "มีสุข", "zq7", "8642", "531", "097", "example.test", "LINE", "ไลน์", "โทร", "ติดต่อ", "เจ้าหน้าที่")
+
+
+class SerializedInventoryHasNoBankFreeText(unittest.TestCase):
+    """P1 (structural): no bank-supplied free text is published. Contact details injected into every
+    free-text input (card name / type / location, detail location / landmarks / labels, retained rows'
+    name / district / tambon / landmarks / unknown fields) appear nowhere in the saved inventory, the
+    health report or the dry-run output."""
+    def site(self):
+        junk = " ".join(SYN)
+        name_card = card("SY000", f"ที่ดินเปล่า {junk}", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว.", name=f"ที่ดินเปล่า วิวทะเล {junk}",
+                         location=f"เกาะสมุย {junk}, สุราษฎร์ธานี")
+        clean_card = card("SY002", *LAND)
+        near = "".join(f'<div class="left ks-overflow">{t}</div><div class="right"><span>0.5 กม.</span></div>' for t in SYN)
+        near += '<div class="left ks-overflow">หาดเฉวง</div><div class="right"><span>0.4 กม.</span></div>'
+        extra = near + label("ขนาดที่ดิน", "1 ไร่ 0 งาน 0 ตร.ว. " + junk) + label("หมายเหตุ", junk)
+        return {ta.KS_LIST.format(SURAT, 1): list_page(3, [name_card, card("SY001", *LAND), clean_card]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0,
+                                                          location=f"ตำบลบ่อผุด {junk} อำเภอเกาะสมุย จังหวัดสุราษฎร์ธานี", extra=extra),
+                ta.KS_DETAIL.format("SY002"): detail_page("SY002", 9.5, 100.0)}
+
+    def held(self):
+        junk = " ".join(SYN)
+        return [held_row("SY001", name=junk, a=junk, tambon=junk, nearby=[[t, 0.3] for t in SYN], remark=junk,
+                         description=junk, contact={"name": junk}, notes=[junk])]
+
+    def assert_clean(self, text, where):
+        for leak in SYN_LEAKS:
+            self.assertNotIn(leak, text, f"{leak!r} in {where}")
+
+    def test_saved_inventory_health_and_dry_run(self):
+        for extra in ([], ["--dry-run"]):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+                with open(path, "w") as f:
+                    json.dump(self.held(), f)
+                out, err = io.StringIO(), io.StringIO()
+                with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(self.site())), \
+                        contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+                    ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani", *extra])
+                with open(hp) as f:
+                    self.assert_clean(json.dumps(json.load(f), ensure_ascii=False), "health")
+                self.assert_clean(out.getvalue() + err.getvalue(), "output")
+                if extra:
+                    continue
+                with open(path) as f:
+                    rows = json.load(f)
+                self.assert_clean(json.dumps(rows, ensure_ascii=False), "inventory")
+                by = {r["npa_code"]: r for r in rows}
+                self.assertEqual(set(by), {"SY000", "SY001", "SY002"})                # still published
+                self.assertEqual(by["SY002"]["name"], "Krungsri NPA Land · เกาะสมุย, Surat Thani (SY002)")
+                self.assertEqual(by["SY000"]["name"], "Krungsri NPA Land, Surat Thani (SY000)")   # district had junk
+                self.assertEqual((by["SY000"]["a"], by["SY000"]["tambon"]), ("", "บ่อผุด"))
+                self.assertIn("beach", by["SY000"]["view_kw"])          # landmarks still inform keywords
+                for r in rows:
+                    self.assertNotIn("nearby", r)
+                    for k in ("remark", "description", "contact", "notes"):
+                        self.assertNotIn(k, r)
+
+    def test_build_row_and_sanitize_row(self):
+        junk = " ".join(SYN)
+        rec = {"code": "SY000", "url": ta.KS_DETAIL.format("SY000"), "tp": "land", "kind": f"ที่ดินเปล่า {junk}",
+               "name": junk, "m2": 1600.0, "price_thb": 1_000_000, "rg": "Surat Thani", "district": junk,
+               "tambon": junk, "nearby": [[t, 0.2] for t in SYN], "lat": 9.5, "lon": 100.0, "img": ""}
+        for row in (ta.build_row(rec, TODAY), ta.sanitize_row(self.held()[0])):
+            self.assert_clean(json.dumps(row, ensure_ascii=False), "row")
+            self.assertTrue(row["name"].startswith("Krungsri NPA Land"))
+
+    def test_scrubber_defense_in_depth(self):
+        self.assertEqual(ta.scrub_text("ที่ดินเปล่า โทร. 0 81 234 5678, ใกล้ตลาด"), "ที่ดินเปล่า ใกล้ตลาด")
+
+
+class HealthNamesBadCardsByCodeOnly(unittest.TestCase):
+    def test_bad_card_text_not_in_health(self):
+        junk = " ".join(SYN)
+        bad = card("SY001", *LAND, shown=junk)
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND), bad]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+        _, health = run_with(site, [])
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual((ph["status"], ph["bad_ids"]), ("partial", ["SY001"]))
+        text = json.dumps(health, ensure_ascii=False)
+        for leak in SYN_LEAKS:
+            self.assertNotIn(leak, text)
+
+
+class HealthPathCaseAlias(unittest.TestCase):
+    """P2: on a case-insensitive filesystem --health Staging.json (or Shards/manifest.json) replaced the
+    inventory (or a shard manifest) while --listings was staging.json; both exited 0."""
+    def test_aliases_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "listings.json")
+            os.makedirs(os.path.join(tmp, "shards"))
+            manifest = os.path.join(tmp, "shards", "manifest.json")
+            for p, body in ((path, [held_row("H1")]), (manifest, {"version": 1})):
+                with open(p, "w") as f:
+                    json.dump(body, f)
+            store = ta.shards.store_for(path)
+            self.assertIsNotNone(store)
+            aliases = [os.path.join(tmp, "LISTINGS.json"), os.path.join(tmp, "Shards", "manifest.json"),
+                       os.path.join(tmp, "shards", "MANIFEST.JSON"), os.path.join(tmp, "Shards")]
+            for hp in aliases:
+                with self.subTest(hp=hp):
+                    self.assertTrue(ta.health_clobbers(hp, path, store))
+                    with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()), \
+                            patch.object(ta.npa, "Http", lambda deadline: FakeHttp({})):
+                        ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani", "--dry-run"])
+            with open(manifest) as f:
+                self.assertEqual(json.load(f), {"version": 1})
+            self.assertFalse(ta.health_clobbers(os.path.join(tmp, "health.json"), path, store))
+
+    def test_plain_file_case_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "staging.json")
+            with open(path, "w") as f:
+                json.dump([held_row("H1")], f)
+            self.assertTrue(ta.health_clobbers(os.path.join(tmp, "Staging.json"), path))
+            self.assertTrue(ta.health_clobbers(os.path.join(tmp, "STAGING.JSON"), path))
+            self.assertFalse(ta.health_clobbers(os.path.join(tmp, "staging.health.json"), path))
+
+
+class ColdImportNormalizedCode(unittest.TestCase):
+    """P2: with an empty inventory, onclick ASY0414_1 and a detail page showing ASY0414/1 counted as an
+    identity mismatch and dropped the listing."""
+    def test_cold_import(self):
+        site = CodeNormalization().site()
+        scraped, health = run_with(site, [])
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertNotIn("identity_mismatch", ph)
+        self.assertEqual(ph["status"], "ok")
+        self.assertEqual(sorted(r["npa_code"] for r in scraped["krungsri"]), ["ASY0414_1", "SY000"])
+
+    def test_other_code_still_mismatches(self):
+        site = CodeNormalization().site(detail_code="ASY0414/2")
+        _, health = run_with(site, [])
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["identity_mismatch"], 1)
+
+
+class TypeChangeIsANewListing(unittest.TestCase):
+    """P2: an ฿8M held land row re-listed as a ฿2M condo under the same code recorded a 75% price cut."""
+    def test_no_price_cut_carryover(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [card("SY000", "ห้องชุด", 2_000_000, "30 ตร.ม.")]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.45, 99.95, extra=label("ขนาดพื้นที่ห้องชุด", "30 ตร.ม."))}
+        listings = [held_row("SY000", lp="8000000", m2=1600, price_drops=[{"date": "2026-06-01", "from": 250000, "to": 222222, "pct": 11.1}],
+                             total_drop_pct=11.1, days_on_market=200)]
+        scraped, health = run_with(site, listings)
+        ta.merge(listings, scraped, health, TODAY)
+        row = listings[0]
+        self.assertEqual((row["tp"], row["lp"], row["first_seen"]), ("apartment", "2000000", TODAY))
+        for k in ("price_drops", "days_on_market"):
+            self.assertNotIn(k, row)
+        self.assertFalse(row.get("total_drop_pct"))
+        fresh = ta.build_row(dict(scraped["krungsri"][0]), TODAY) or scraped["krungsri"][0]
+        self.assertEqual(row["r"], fresh["r"])
 
 
 if __name__ == "__main__":

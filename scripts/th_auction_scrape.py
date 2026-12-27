@@ -33,7 +33,8 @@ Probed on 2026-12-26 and NOT implemented (do not re-probe without a reason; neve
   UOB / BAAC / EXIM / iBank        no public NPA list at the known paths (404).
 
 Rows get npa: true, distress_type "bank_npa", npa_bank "Krungsri", amphoe / tambon, view_kw (sea /
-beach / island / hill / view words in the name or the nearby landmarks), nearby ([[landmark, km]]).
+beach / island / hill / view words in the name or the nearby landmarks); the bank's text itself (name,
+landmarks, descriptions) is never published.
 
 Cards are read with an HTML parser (not patterns): a card is listed only when its anchor id, onclick
 code, visible code and field ids all name one code, compared by code_key() (ASY0414_1 = ASY0414/1);
@@ -63,9 +64,11 @@ row is not merged and fails the run), per province:
     row's property type is unchanged; its detail-only fields (tambon, nearby, land / unit size, floor
     area) come with it, so a price change still applies. A type change re-reads the detail page and
     drops the held plot / floor area.
-Every published row (new or held) goes through sanitize_row(): staff / contact / owner / titleholder / director
-names (titled or not), phones in every format (any separated run of 9+ digits), HTML tags first, emails, LINE ids, deed / chanote and house numbers are scrubbed from every
-free-text field, image URLs lose their query.
+Every published row (new or held) goes through sanitize_row(): an allowlist of structured fields.
+No bank-supplied free text is published: the name is built from type, district, province and code
+("Krungsri NPA Land · เกาะสมุย, Surat Thani (SY000)"), district / tambon are kept only as one Thai word,
+landmarks only inform view_kw, any other text field is dropped and image URLs lose their query.
+scrub_text() remains as defense in depth for derived text.
 Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
 marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1; a
@@ -356,7 +359,7 @@ PHONE = (rf"(?<!\d)(?:{_CC}{_S}(?:\(\s*0\s*\){_S})?(?:{_TAIL}|{_PTAIL})|0{_TAIL}
 # replaced by PHONE_MARK first, so the name / label / extension rules below see one token. Prices
 # ("1,690,000": commas end a run) and decimals ("99.93551744") are not runs
 PHONE_MARK = "\ue000"
-DIGIT_RUN = re.compile(r"(?<![\d,.])[+(]*\d(?:[\s.\-()+]{0,3}\d)*\)?(?![\d,])")
+DIGIT_RUN = re.compile(r"(?<![\d.])(?<!\d,)[+(]*\d(?:[\s.\-()+]{0,3}\d)*\)?(?!,?\d)")
 
 def _mark_phone(m):
     run = m.group(0)
@@ -437,6 +440,7 @@ def scrub_text(s):
     for rx, repl in PII_RX:
         s = rx.sub(repl, s)
     s = s.replace(PHONE_MARK, " ")
+    s = re.sub(r"\s+[,;](?=\s)", "", s)          # the separator a removed token left behind
     s = re.sub(r"\s+", " ", s)
     return re.sub(r"^[\s,;:/\-]+|[\s,;:/\-]+$", "", s)
 
@@ -456,27 +460,74 @@ def scrub(v, key=None):
         return {k: scrub(x, k) for k, x in v.items()}
     return v
 
+# ---------------------------------------------------------------- published fields
+# No bank-supplied free text is ever published (names, descriptions, remarks, landmarks, contact
+# blocks, raw type labels): a published row holds only structured values. Its name is built from
+# them (type, district, province, code); a district / tambon is kept only when it is one Thai word
+# (a place name, nothing else); landmarks only inform view_kw. Retained rows go through the same
+# allowlist, so free text held from an older run is dropped, not scrubbed.
+TP_LABEL = {"land": "Land", "apartment": "Condo", "house": "House"}
+ADMIN_WORD = re.compile(r"[\u0E01-\u0E4E]{2,30}")
+PROVINCES_EN = set(npa.PROV_EN.values()) | set(npa.PROV_ALIAS.values())
+DATE_RX = re.compile(r"\d{4}-\d{2}-\d{2}")
+VIEW_KEYS = {k for k, _ in VIEW_WORDS}
+# string / list fields other pipelines compute from structured data (ranking, distress, pressure,
+# geography); they pass through unchanged. Any other text field, list or object is dropped.
+DERIVED_TEXT = {"apt", "v", "el", "pressure_why", "rank_reasons", "rank_tier", "ski_r", "sale_mode",
+                "th_distress_reasons", "distress_breakdown"}
+
+def admin_word(s):
+    return s if isinstance(s, str) and ADMIN_WORD.fullmatch(s) else ""
+
+def foreign_note(tp):
+    return f"{BANK} NPA (repossessed) Thai property" + (
+        " (49% foreign quota for condos)" if tp == "apartment" else " (foreigners need a company structure for land)")
+
+def published_name(tp, district, rg, code):
+    """'Krungsri NPA Land · เกาะสมุย, Surat Thani (SY000)': structured fields only."""
+    name = f"{BANK} NPA {TP_LABEL.get(tp, 'property')}"
+    if district:
+        name += f" · {district}"
+    if rg:
+        name += f", {rg}"
+    return name + (f" ({code})" if code else "")
+
+def _structured(v):
+    """A number, bool or None (no text, list or object)."""
+    return v is None or (isinstance(v, (int, float)) and not isinstance(v, str))
+
 def sanitize_row(row):
-    """The last step before a row is published: scrub every free-text field (nearby included) and
-    reduce image URLs to clean Krungsri paths. Returns None for a row whose URL is not a detail URL."""
+    """The last step before a row is published (fresh or retained): an allowlist of structured fields,
+    with every text value rebuilt or validated. Returns None for a row whose URL is not a detail URL."""
     if not KS_URL.fullmatch(row.get("u") or ""):
         return None
-    out = scrub(row)
-    if "img" in row:
-        out["img"] = clean_img(row["img"])
-    if "imgs" in row or out.get("img"):
-        out["imgs"] = [u for u in (clean_img(x) for x in row.get("imgs") or []) if u]
-        if out.get("img") and out["img"] not in out["imgs"]:
-            out["imgs"].insert(0, out["img"])
-    if out.get("nearby") is not None:
-        near = [[n, km] for n, km in out["nearby"] if isinstance(n, str) and n]
-        if near:
-            out["nearby"] = near
-        else:
-            out.pop("nearby")
-    name = out.get("name")
-    if isinstance(name, str) and not name:
-        out["name"] = " ".join(x for x in ("Krungsri NPA", row.get("npa_code")) if x)
+    out = {k: v for k, v in row.items() if _structured(v) or k in DERIVED_TEXT}
+    tp = row.get("tp") if row.get("tp") in TP_LABEL else None
+    code = row.get("npa_code") if CODE_RX.fullmatch(str(row.get("npa_code") or "")) else ""
+    rg = row.get("rg") if row.get("rg") in PROVINCES_EN else ""
+    a = admin_word(row.get("a"))
+    out.update(u=row["u"], tp=tp, cf="Thailand", rg=rg, a=a, cur="THB", t="Bank-repossessed (verify deed type)",
+               name=published_name(tp, a, rg, code), npa_code=code or None, distress_type="bank_npa",
+               npa_bank=BANK, source_platform=HOST, foreign_note=foreign_note(tp))
+    if re.fullmatch(r"\d+", str(row.get("lp") or "")):
+        out["lp"] = str(row["lp"])
+    if isinstance(row.get("rb"), str) and re.fullmatch(r"[\w:+\-.,]+", row["rb"]):
+        out["rb"] = row["rb"]
+    if isinstance(row.get("first_seen"), str) and DATE_RX.fullmatch(row["first_seen"]):
+        out["first_seen"] = row["first_seen"]
+    if admin_word(row.get("tambon")):
+        out["tambon"] = row["tambon"]
+    kw = [k for k in row.get("view_kw") or [] if k in VIEW_KEYS]
+    if kw:
+        out["view_kw"] = kw
+    drops = [d for d in row.get("price_drops") or [] if isinstance(d, dict)
+             and DATE_RX.fullmatch(str(d.get("date") or "")) and all(_structured(d.get(k)) for k in ("from", "to", "pct"))]
+    if drops:
+        out["price_drops"] = [{k: d.get(k) for k in ("date", "from", "to", "pct")} for d in drops]
+    out["img"] = clean_img(row.get("img"))
+    out["imgs"] = [u for u in (clean_img(x) for x in row.get("imgs") or [] if isinstance(x, str)) if u]
+    if out["img"] and out["img"] not in out["imgs"]:
+        out["imgs"].insert(0, out["img"])
     return out
 
 def admin_name(s):
@@ -533,7 +584,8 @@ def parse_list(text):
         codes += ids
         keys = {code_key(x) for x in ids}
         code = c["onclick"] if CODE_RX.fullmatch(c["onclick"]) else ""
-        label = code or c["anchor"] or shown or "?"
+        # the health report names a bad card by a code-shaped identifier only, never by its text
+        label = next((x for x in (code, c["anchor"], shown) if CODE_RX.fullmatch(x)), "?")
         if not (code and c["anchor"] and shown) or len(keys) != 1 or "" in keys:
             bad.append(label)     # the ids disagree (or one is missing): not this listing
             continue
@@ -667,12 +719,11 @@ def build_row(rec, today=None):
         rb.append("kw:" + ",".join(kw))
     rai = m2 / 1600.0
     img = rec.get("img") or ""
-    name = rec.get("name") or " ".join(x for x in (rec.get("kind"), rec.get("code")) if x)
-    if rec.get("kind") and rec["kind"] not in name:
-        name = f"{rec['kind']} {name}"
+    # the bank's own text (name, landmarks) only informs view_kw above; it is never published
+    district = admin_word(admin_name(rec.get("district") or ""))
     row = {
         "tp": tp, "cf": "Thailand", "r": round(score, 1),
-        "rg": rec.get("rg") or "", "a": (rec.get("district") or "")[:40],
+        "rg": rec.get("rg") or "", "a": district,
         "ac": ac, "m2": int(round(m2)) if m2 >= 100 else round(m2, 1),
         "usd": usd, "upm": round(usd / m2, 2 if usd / m2 < 10 else 1),
         "v": "", "el": "", "t": "Bank-repossessed (verify deed type)",
@@ -680,12 +731,11 @@ def build_row(rec, today=None):
         "cur": "THB", "lp": str(price), "rb": "+".join(rb),
         "img": img, "imgs": [img] if img else [], "u": rec["url"],
         "apt": "", "apt_km": None, "coast_km": None,
-        "name": scrub_text(name)[:200],     # scrubbed before the cut: a cut phone would not match
+        "name": published_name(tp, district, rec.get("rg"), rec.get("code")),
         "npa": True, "distress_type": "bank_npa", "npa_bank": BANK,
         "npa_code": rec.get("code"),
         "foreign_friction": ff,
-        "foreign_note": f"{BANK} NPA (repossessed) Thai property" + (
-            " (49% foreign quota for condos)" if tp == "apartment" else " (foreigners need a company structure for land)"),
+        "foreign_note": foreign_note(tp),
         "source_platform": HOST,
         "rai": round(rai, 2), "baht": price, "baht_rai": int(round(price / rai)), "baht_wah": int(round(price / (m2 / 4))),
         "first_seen": today,
@@ -695,7 +745,7 @@ def build_row(rec, today=None):
         row["plot_m2"] = row["m2"]        # land area only (cards in rai / ngan / wah, ขนาดที่ดิน)
         if rec.get("floor_m2"):
             row["floor_m2"] = round(rec["floor_m2"], 1)
-    if rec.get("tambon"):
+    if admin_word(rec.get("tambon")):
         row["tambon"] = rec["tambon"]
     normal, special = rec.get("normal_thb"), rec.get("special_thb")
     if normal and special and normal > special:
@@ -709,8 +759,6 @@ def build_row(rec, today=None):
             row["discount_pct"] = round((1 - price / appraised) * 100, 1)
     if kw:
         row["view_kw"] = kw
-    if rec.get("nearby"):
-        row["nearby"] = rec["nearby"]
     return sanitize_row(row)
 
 
@@ -727,9 +775,9 @@ def source_of(row):
         return None
     return "krungsri" if SRC_TAG in str(row.get("rb") or "").split("+") else None
 
-# kept across a property-type change (a land row re-listed as a condo is otherwise a new row: its
-# point, sizes, appraisal, landmarks and every field derived from them are the old property's)
-TYPE_CHANGE_KEEP = ("u", "first_seen", "lp", "cur", "price_drops", "total_drop_pct", "days_on_market")
+# a property-type change under the same code is a new listing: nothing of the old property is kept
+# (no point, sizes, appraisal, first_seen, days on market, nor a price "cut" from the old price)
+TYPE_CHANGE_KEEP = ("u",)
 
 def merge(listings, scraped, health, today=None):
     """Merge {"krungsri": [rows]} into the listings list in place, province by province.
@@ -986,7 +1034,7 @@ def fill_details(http, recs, held, h):
             h["detail_errors"] = h.get("detail_errors", 0) + 1
             h.setdefault("note", f"detail failed: {type(e).__name__}")
             d = None
-        if d is not None and d.get("code") != r.get("code"):
+        if d is not None and (not d.get("code") or code_key(d["code"]) != code_key(r.get("code"))):
             # not the page that was asked for (or a page without its code): none of it is used
             h["identity_mismatch"] = h.get("identity_mismatch", 0) + 1
             r["_failed"] = f"detail page is for {d.get('code') or 'no code'}"
@@ -1113,17 +1161,35 @@ def resolve_provinces(spec):
     return out
 
 
+def _same_path(a, b):
+    """The same file or directory: by filesystem identity when both exist (catches case aliases on a
+    case-insensitive volume, symlinks, hard links), else by resolved path compared case-insensitively
+    (refusing a possible alias is safe; overwriting inventory is not)."""
+    try:
+        if os.path.exists(a) and os.path.exists(b) and os.path.samefile(a, b):
+            return True
+    except OSError:
+        pass
+    return os.path.normcase(os.path.realpath(a)).casefold() == os.path.normcase(os.path.realpath(b)).casefold()
+
 def health_clobbers(health, listings, store=None):
     """True when writing the health report to `health` would replace inventory: the listings file
-    itself (however spelled: symlink, relative, "./"), or a file inside the shard store behind it."""
-    hp = os.path.realpath(health)
-    if hp == os.path.realpath(listings):
+    itself (however spelled: symlink, relative, "./", another letter case), or the shard store behind
+    it (its directory, any file inside it, its legacy / mirror-state files)."""
+    hp = os.path.abspath(health)
+    if _same_path(hp, listings):
         return True
     if store is not None:
-        shard_dir = os.path.realpath(store.dir)
-        if hp in (os.path.realpath(store.legacy), os.path.realpath(store.state_path)) or \
-                hp == shard_dir or hp.startswith(shard_dir + os.sep):
+        if any(_same_path(hp, p) for p in (store.legacy, store.state_path)):
             return True
+        parent = hp
+        while True:
+            if _same_path(parent, store.dir):
+                return True
+            up = os.path.dirname(parent)
+            if up == parent:
+                return False
+            parent = up
     return False
 
 
