@@ -32,7 +32,8 @@ Probed on 2026-12-26 and NOT implemented (do not re-probe without a reason; neve
   LH Bank / TISCO / SME D Bank     Incapsula.    Thai Credit Bank          Radware captcha page.
   UOB / BAAC / EXIM / iBank        no public NPA list at the known paths (404).
 
-Rows get npa: true, distress_type "bank_npa", npa_bank "Krungsri", amphoe / tambon, view_kw (sea /
+Rows get npa: true, distress_type "bank_npa", npa_bank "Krungsri", the amphoe (from the th_admin
+gazetteer only; tambon are never published), living_m2 = usable area for houses, view_kw (sea /
 beach / island / hill / view words in the name or the nearby landmarks); the bank's text itself (name,
 landmarks, descriptions) is never published.
 
@@ -61,15 +62,18 @@ row is not merged and fails the run), per province:
     and a URL this run saw in a province other than its held row's (or in two) is never removed: every
     card on every page read counts, even when that province's scan then fails.
   * a held point is reused only when it is a real point inside its row's (same, named) province and the
-    row's property type is unchanged; its detail-only fields (tambon, nearby, land / unit size, floor
-    area) come with it, so a price change still applies. A type change re-reads the detail page and
+    row's property type is unchanged; its detail-only fields (land / unit size, floor area, appraisal,
+    landmark view keywords) come with it, so a price change still applies. A type change re-reads the detail page and
     drops the held plot / floor area.
 Every published row (new or held) goes through sanitize_row(): an allowlist of structured fields.
 No bank-supplied free text is published: the name is built from type, district, province and code
-("Krungsri NPA Land · เกาะสมุย, Surat Thani (SY000)"), district / tambon are kept only as one Thai word,
-landmarks only inform view_kw, any other text field is dropped and image URLs lose their query.
+("Krungsri NPA Land · เกาะสมุย, Surat Thani (SY000)"), the district only when the th_admin gazetteer
+lists it for the province, landmarks / tambon only inform view_kw, fields other pipelines compute (plot
+code, comp, rank, distress, history) are kept when they validate, anything else is dropped and image URLs
+lose their query. The held URL is the listing's identity (history is keyed by it): kept when the site
+respells a code, and replaced by a "#<type>-<date>" URL when the property type changes (a new listing).
 scrub_text() remains as defense in depth for derived text.
-Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2, never m2 / plot_m2 / rai.
+Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2 / living_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
 marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1; a
 --health path that is the listings file (or inside its shard store) is refused.
@@ -84,9 +88,11 @@ from datetime import date
 
 try:
     from . import shards
+    from . import th_admin
     from . import th_npa_scrape as npa
 except ImportError:
     import shards
+    import th_admin
     import th_npa_scrape as npa
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -100,7 +106,10 @@ KS_DETAIL = KS + "/detail?code={}"
 # a property code: "SY000", "ASY0414_1", "ASY0414/1" (the site writes the same code with "_" in ids and
 # "/" on screen); code_key() is the one form codes are compared and reconciled by
 CODE_RX = re.compile(r"[A-Z0-9]+(?:[_/\-][A-Z0-9]+)*")
-KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + "(" + CODE_RX.pattern + ")")
+# a listing's URL; a property-type change under the same code starts a new listing (and a new history,
+# which snapshot_history keys by URL) with a "#<type>-<date>" fragment that the site ignores
+KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + "(" + CODE_RX.pattern + ")"
+                    + r"(?:#(?:land|apartment|house)-\d{4}-\d{2}-\d{2})?")
 
 def code_key(code):
     """'ASY0414/1' / 'asy0414_1' / ' ASY0414-1 ' -> 'ASY0414_1'; '' for anything that is not a code."""
@@ -461,23 +470,48 @@ def scrub(v, key=None):
     return v
 
 # ---------------------------------------------------------------- published fields
-# No bank-supplied free text is ever published (names, descriptions, remarks, landmarks, contact
-# blocks, raw type labels): a published row holds only structured values. Its name is built from
-# them (type, district, province, code); a district / tambon is kept only when it is one Thai word
-# (a place name, nothing else); landmarks only inform view_kw. Retained rows go through the same
-# allowlist, so free text held from an older run is dropped, not scrubbed.
+# No bank-supplied free text is ever published (names, descriptions, remarks, landmarks, tambon,
+# contact blocks, raw type labels). A published row (fresh or retained) is an explicit allowlist of
+# fields, each with a validator: anything else (a deed_number, an owner id, a remark) is dropped.
+# Its name is built from structured fields; its district comes only from the th_admin gazetteer.
 TP_LABEL = {"land": "Land", "apartment": "Condo", "house": "House"}
-ADMIN_WORD = re.compile(r"[\u0E01-\u0E4E]{2,30}")
-PROVINCES_EN = set(npa.PROV_EN.values()) | set(npa.PROV_ALIAS.values())
 DATE_RX = re.compile(r"\d{4}-\d{2}-\d{2}")
 VIEW_KEYS = {k for k, _ in VIEW_WORDS}
-# string / list fields other pipelines compute from structured data (ranking, distress, pressure,
-# geography); they pass through unchanged. Any other text field, list or object is dropped.
-DERIVED_TEXT = {"apt", "v", "el", "pressure_why", "rank_reasons", "rank_tier", "ski_r", "sale_mode",
-                "th_distress_reasons", "distress_breakdown"}
+PLOT_CODE_RX = re.compile(r"TH-[0-9A-HJKMNP-TV-Z]{6}")       # clean_listings / snowrecon_merge plot codes
+TOKEN_RX = re.compile(r"[A-Za-z0-9_ .\-]{0,40}")              # short ASCII labels computed downstream
+# numbers: this scraper's own and those other pipelines compute from them (ranking, distress, history,
+# geography, view); bools likewise
+NUM_FIELDS = {"r", "ac", "m2", "usd", "upm", "lat", "lon", "apt_km", "coast_km", "ski_km", "foreign_friction", "rai",
+              "baht", "baht_rai", "baht_wah", "distress", "plot_m2", "floor_m2", "living_m2", "normal_thb",
+              "special_thb", "promo_cut_pct", "appraised_thb", "discount_pct", "total_drop_pct", "days_on_market",
+              "dom_src", "drop_30d_pct", "rank_score", "pressure", "th_distress_score", "th_distress_lift", "elev_m",
+              "pano_deg", "prom_m", "relief_m", "view_deg", "view_near_km", "view_score", "view_v"}
+BOOL_FIELDS = {"npa", "distressed", "area_est", "loc_approx", "view_verified"}
+TOKEN_FIELDS = {"apt", "v", "el", "ski_r", "rank_tier", "sale_mode"}
+REASON_FIELDS = {"rank_reasons", "pressure_why", "th_distress_reasons"}      # lists of computed reasons
+COMP_FIELDS = {"scope": ("area", "region"), "n": int, "usd_m2": float, "fair_usd": float, "discount_pct": float,
+               "value": float, "usd_rai": float, "view": bool, "priority": bool}
 
-def admin_word(s):
-    return s if isinstance(s, str) and ADMIN_WORD.fullmatch(s) else ""
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+def _comp(v):
+    """rank_listings.local_comp() output, or None when any key or value is not one it writes."""
+    if not isinstance(v, dict) or not v:
+        return None
+    for k, x in v.items():
+        want = COMP_FIELDS.get(k)
+        if want is None:
+            return None
+        if isinstance(want, tuple):
+            if x not in want:
+                return None
+        elif want is bool:
+            if not isinstance(x, bool):
+                return None
+        elif not _num(x) or (want is int and not isinstance(x, int)):
+            return None
+    return dict(v)
 
 def foreign_note(tp):
     return f"{BANK} NPA (repossessed) Thai property" + (
@@ -492,36 +526,42 @@ def published_name(tp, district, rg, code):
         name += f", {rg}"
     return name + (f" ({code})" if code else "")
 
-def _structured(v):
-    """A number, bool or None (no text, list or object)."""
-    return v is None or (isinstance(v, (int, float)) and not isinstance(v, str))
-
 def sanitize_row(row):
-    """The last step before a row is published (fresh or retained): an allowlist of structured fields,
-    with every text value rebuilt or validated. Returns None for a row whose URL is not a detail URL."""
+    """The last step before a row is published (fresh or retained): an explicit allowlist of fields,
+    each validated or rebuilt. Returns None for a row whose URL is not a detail URL."""
     if not KS_URL.fullmatch(row.get("u") or ""):
         return None
-    out = {k: v for k, v in row.items() if _structured(v) or k in DERIVED_TEXT}
+    out = {k: v for k, v in row.items() if (k in NUM_FIELDS and (v is None or _num(v)))
+           or (k in BOOL_FIELDS and isinstance(v, bool))
+           or (k in TOKEN_FIELDS and isinstance(v, str) and TOKEN_RX.fullmatch(v))
+           or (k in REASON_FIELDS and isinstance(v, list) and all(isinstance(x, str) and len(x) <= 160 for x in v))}
     tp = row.get("tp") if row.get("tp") in TP_LABEL else None
     code = row.get("npa_code") if CODE_RX.fullmatch(str(row.get("npa_code") or "")) else ""
-    rg = row.get("rg") if row.get("rg") in PROVINCES_EN else ""
-    a = admin_word(row.get("a"))
+    rg = row.get("rg") if row.get("rg") in KS_PROVINCE else ""
+    a = district_of(rg, row.get("a"))
     out.update(u=row["u"], tp=tp, cf="Thailand", rg=rg, a=a, cur="THB", t="Bank-repossessed (verify deed type)",
                name=published_name(tp, a, rg, code), npa_code=code or None, distress_type="bank_npa",
                npa_bank=BANK, source_platform=HOST, foreign_note=foreign_note(tp))
+    if isinstance(row.get("code"), str) and PLOT_CODE_RX.fullmatch(row["code"]):
+        out["code"] = row["code"]
+    comp = _comp(row.get("comp"))
+    if comp:
+        out["comp"] = comp
+    bd = row.get("distress_breakdown")
+    if isinstance(bd, list) and all(isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) and len(x[0]) <= 80
+                                    and _num(x[1]) for x in bd):
+        out["distress_breakdown"] = [list(x) for x in bd]
     if re.fullmatch(r"\d+", str(row.get("lp") or "")):
         out["lp"] = str(row["lp"])
-    if isinstance(row.get("rb"), str) and re.fullmatch(r"[\w:+\-.,]+", row["rb"]):
+    if isinstance(row.get("rb"), str) and re.fullmatch(r"[A-Za-z0-9_:+\-.,]+", row["rb"]):
         out["rb"] = row["rb"]
     if isinstance(row.get("first_seen"), str) and DATE_RX.fullmatch(row["first_seen"]):
         out["first_seen"] = row["first_seen"]
-    if admin_word(row.get("tambon")):
-        out["tambon"] = row["tambon"]
     kw = [k for k in row.get("view_kw") or [] if k in VIEW_KEYS]
     if kw:
         out["view_kw"] = kw
     drops = [d for d in row.get("price_drops") or [] if isinstance(d, dict)
-             and DATE_RX.fullmatch(str(d.get("date") or "")) and all(_structured(d.get(k)) for k in ("from", "to", "pct"))]
+             and DATE_RX.fullmatch(str(d.get("date") or "")) and all(d.get(k) is None or _num(d.get(k)) for k in ("from", "to", "pct"))]
     if drops:
         out["price_drops"] = [{k: d.get(k) for k in ("date", "from", "to", "pct")} for d in drops]
     out["img"] = clean_img(row.get("img"))
@@ -529,6 +569,14 @@ def sanitize_row(row):
     if out["img"] and out["img"] not in out["imgs"]:
         out["imgs"].insert(0, out["img"])
     return out
+
+def district_of(prov, s):
+    """The amphoe named by s ('อำเภอเกาะสมุย', 'อ.กะทู้', 'เมือง') when it is one of prov's in the fixed
+    gazetteer (th_admin.AMPHOE), else ''. Nothing else is ever published as a district."""
+    name = admin_name(s if isinstance(s, str) else "")
+    if name == "เมือง" and prov in th_admin.PROVINCE_TH:
+        name = "เมือง" + th_admin.PROVINCE_TH[prov]
+    return name if name in th_admin.AMPHOE.get(prov, ()) else ""
 
 def admin_name(s):
     """'อำเภอเกาะสมุย' / 'ตำบลบ่อผุด' -> 'เกาะสมุย' / 'บ่อผุด' (cards and details mix both forms)."""
@@ -606,6 +654,10 @@ def parse_list(text):
         size = el_text(next((el for el in c["els"] if "result-card-propertysize" in el["cls"]), None))
         loc = el_text(fields.get("location"))
         parts = [p.strip() for p in loc.split(",") if p.strip()]
+        rg = npa.province_en(parts[-1] if parts else loc)
+        # the district is the part before the province that the gazetteer knows for that province (a
+        # contact name or street in the location is never taken for one)
+        district = next((d for d in (district_of(rg, p) for p in reversed(parts[:-1])) if d), "")
         cover = next((i.get("src", "") for i in c["imgs"]
                       if "result-card-image" in i.get("class", "").split() and i.get("id", "").endswith("_coverImage")), "")
         if tp in ("land", "house") and not LAND_UNITS.search(size):
@@ -613,8 +665,7 @@ def parse_list(text):
         row = {
             "id": code, "code": code, "key": key, "url": KS_DETAIL.format(code), "kind": kind, "tp": tp, "sub": sub,
             "name": el_text(fields.get("name")), "location": loc,
-            "district": admin_name(parts[0]) if len(parts) >= 2 else "",
-            "rg": npa.province_en(parts[-1] if parts else loc),
+            "district": district, "rg": rg,
             "m2": npa.thai_area_m2(size) if size else 0.0,
             "price_thb": price, "price_unreadable": not price_ok,
             "img": clean_img(KS + cover) if cover.startswith("/images/") else "",
@@ -669,11 +720,11 @@ def parse_detail(text):
         a = AMPHOE_RX[0].search(s) or AMPHOE_RX[1].search(s)
         if t and admin_name(t.group(1)):
             d["tambon"] = admin_name(t.group(1))
-        if a and admin_name(a.group(1)):
-            d["district"] = admin_name(a.group(1))
         rg = npa.province_en(s)
         if rg:
             d["rg"] = rg
+        if a and district_of(rg, a.group(1)):
+            d["district"] = district_of(rg, a.group(1))
     near = []
     for nm, km in re.findall(r'<div class="left ks-overflow">\s*(?:<img[^>]*>)?\s*([^<]+?)\s*</div>\s*'
                              r'<div class="right">\s*<span[^>]*>\s*([\d.,]+)\s*กม', text):
@@ -715,12 +766,14 @@ def build_row(rec, today=None):
     score += ff; rb.append(f"foreign_th_{'condo' if tp == 'apartment' else 'land'}{ff}")
     kw = view_keywords(rec.get("name"), rec.get("district"), rec.get("tambon"),
                        " ".join(n for n, km in rec.get("nearby") or [] if km <= 2))
+    # keywords a held row got from its landmarks (its detail page is not re-read on a held point)
+    kw = [k for k, _ in VIEW_WORDS if k in kw or k in (rec.get("held_kw") or [])]
     if kw:
         rb.append("kw:" + ",".join(kw))
     rai = m2 / 1600.0
     img = rec.get("img") or ""
-    # the bank's own text (name, landmarks) only informs view_kw above; it is never published
-    district = admin_word(admin_name(rec.get("district") or ""))
+    # the bank's own text (name, landmarks, tambon) only informs view_kw above; it is never published
+    district = district_of(rec.get("rg"), rec.get("district"))
     row = {
         "tp": tp, "cf": "Thailand", "r": round(score, 1),
         "rg": rec.get("rg") or "", "a": district,
@@ -744,9 +797,8 @@ def build_row(rec, today=None):
     if tp == "house":
         row["plot_m2"] = row["m2"]        # land area only (cards in rai / ngan / wah, ขนาดที่ดิน)
         if rec.get("floor_m2"):
-            row["floor_m2"] = round(rec["floor_m2"], 1)
-    if admin_word(rec.get("tambon")):
-        row["tambon"] = rec["tambon"]
+            # usable area (พื้นที่ใช้สอย) is the living area; m2 / plot_m2 stay the land
+            row["floor_m2"] = row["living_m2"] = round(rec["floor_m2"], 1)
     normal, special = rec.get("normal_thb"), rec.get("special_thb")
     if normal and special and normal > special:
         # the bank's own normal vs special asking price: a published cut, not an appraisal discount
@@ -776,8 +828,9 @@ def source_of(row):
     return "krungsri" if SRC_TAG in str(row.get("rb") or "").split("+") else None
 
 # a property-type change under the same code is a new listing: nothing of the old property is kept
-# (no point, sizes, appraisal, first_seen, days on market, nor a price "cut" from the old price)
-TYPE_CHANGE_KEEP = ("u",)
+# (no point, sizes, appraisal, first_seen, days on market, plot code, nor a price "cut" from the old
+# price) and it gets a new URL (a "#<type>-<date>" fragment), so snapshot_history starts a new history
+TYPE_CHANGE_KEEP = ()
 
 def merge(listings, scraped, health, today=None):
     """Merge {"krungsri": [rows]} into the listings list in place, province by province.
@@ -840,13 +893,18 @@ def merge(listings, scraped, health, today=None):
                     listings.append(row); by_key[key] = len(listings) - 1; added += 1
                 else:
                     previous = listings[i].copy()
+                    # the held URL is the listing's identity (history is keyed by it): kept when the
+                    # site respells the code (ASY0414_1 -> ASY0414/1), replaced on a type change
+                    keep_u = previous["u"]
                     if listings[i].get("tp") != row.get("tp"):
                         for k in [k for k in listings[i] if k not in TYPE_CHANGE_KEEP]:
                             del listings[i][k]
+                        keep_u = f"{previous['u'].split('#', 1)[0]}#{row.get('tp')}-{today}"
                     if not valid_point(listings[i].get("lat"), listings[i].get("lon"), prov):
                         # a held (0, 0), swapped or empty point is not kept over a real one
                         listings[i].pop("lat", None); listings[i].pop("lon", None)
                     npa.update_row(listings[i], row, today)
+                    listings[i]["u"] = keep_u
                     # fields the fresh row no longer has: an ended promotion, and a plot / floor area
                     # that does not belong to its (possibly changed) property type
                     for k in ("normal_thb", "special_thb", "promo_cut_pct", "plot_m2", "floor_m2"):
@@ -1089,9 +1147,11 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
                 if (not r.get("_held_point") or not ex.get("rg") or ex["rg"] != r.get("rg")
                         or ex.get("tp") != r.get("tp")):
                     continue
-                for k in ("tambon", "nearby", "appraised_thb", "floor_m2"):
+                for k in ("appraised_thb", "floor_m2"):
                     if k in ex and k not in r:
                         r[k] = ex[k]
+                if not r.get("nearby"):
+                    r["held_kw"] = ex.get("view_kw") or []
                 if not r.get("m2"):
                     # a size only the detail page gives (a house card's bare m² is floor area): the
                     # held row's land / unit area, so a price change still applies
@@ -1179,17 +1239,29 @@ def health_clobbers(health, listings, store=None):
     hp = os.path.abspath(health)
     if _same_path(hp, listings):
         return True
-    if store is not None:
-        if any(_same_path(hp, p) for p in (store.legacy, store.state_path)):
-            return True
-        parent = hp
+    if store is None:
+        return False
+    if any(_same_path(hp, p) for p in (store.legacy, store.state_path)):
+        return True
+    # the path itself, or (through a symlink anywhere on it) its target, inside the shard directory
+    for start in {hp, os.path.realpath(hp)}:
+        parent = start
         while True:
             if _same_path(parent, store.dir):
                 return True
             up = os.path.dirname(parent)
             if up == parent:
-                return False
+                break
             parent = up
+    # a hard link (or any other alias) of a file in the shard store
+    if os.path.exists(hp) and os.path.isdir(store.dir):
+        for root, _, files in os.walk(store.dir):
+            for f in files:
+                try:
+                    if os.path.samefile(hp, os.path.join(root, f)):
+                        return True
+                except OSError:
+                    pass
     return False
 
 

@@ -52,6 +52,13 @@ def number(x, default=0):
     return x if type(x) in (int, float) and math.isfinite(x) else default
 
 
+def plot_only_home(r):
+    """A house / villa whose only size is its plot (m2 = plot_m2, no living_m2): it has no known living
+    area, so its plot is never scored as living space."""
+    return ((r.get("tp") in ("villa", "house")) and not number(r.get("living_m2"))
+            and number(r.get("plot_m2")) > 0 and abs(number(r.get("m2")) - r["plot_m2"]) <= 1)
+
+
 def area(r):
     if (r.get("tp") or "land") == "land":
         return number(r.get("m2")) or number(r.get("plot_m2")) or number(r.get("ac")) * 4046.86
@@ -301,7 +308,7 @@ def score(r, groups, duplicate=False):
             reasons.append(f"💰 cheaper than {cheaper:.0%} of similar {basis} in {place}")
         break
 
-    if size > 0 and not r.get("area_est"):
+    if size > 0 and not r.get("area_est") and not plot_only_home(r):
         target = 20234 if tp == "land" else 90 if tp == "apartment" else 200
         scale = min(1, math.sqrt(size / target))
         points += w["scale"] * scale
