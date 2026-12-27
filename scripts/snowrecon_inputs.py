@@ -39,7 +39,7 @@ WATCH = "data/snowrecon_doyu_watch.json"
 PARK = "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)"
 RETURN_MAP_REV = "69c12efb2992f3983d529b0c8f7362c6a1df31e7"
 TOYA_PARK = "Shikotsu-Toya National Park, ordinary zone (A10 11)"
-MAP_REV = "4fae2f97e9c2c8dfda74d147a136adf827a8868a"
+MAP_REV = "4d8c7a3b231f89a379d999d1d3718665329ccc75"
 
 
 def watch_fields(root=ROOT):
