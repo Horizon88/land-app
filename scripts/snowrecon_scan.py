@@ -960,7 +960,9 @@ def main():
     if args.targets:
         if not args.dry_run or args.mode != "parcel_first":
             parser.error("target diagnostic requires --dry-run --mode parcel_first")
-        from snowrecon_batch import diagnostic
+        from snowrecon_batch import TARGET, diagnostic
+        if args.targets == Path("data/snowrecon_scan_targets.json") and not args.targets.exists():
+            args.targets = TARGET
         return diagnostic(args.targets, args.open_kind.split(","))
     source = parcel_source()
     if source["name"] != "amx2024" and not args.dry_run:

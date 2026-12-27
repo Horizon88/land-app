@@ -694,7 +694,7 @@ def check_batch(data, sent):
             require(
                 set(row) == summary | {"failed"}
                 and row["failed"]
-                in {"tbar", "road", "snow", "steep", "return", "land_use", "cat", "chiban"},
+                in {"relief", "tbar", "road", "snow", "steep", "return", "land_use", "cat", "chiban"},
                 "near miss",
             )
             continue
@@ -704,12 +704,14 @@ def check_batch(data, sent):
             and set(row)
             == summary
             | set(
-                "permit forestplan_ha parcels chiban_source ski_through_edge_m terrain run parcel_geometries district lift routes overlay_sha256".split()
+                "area_crs forest_office_m permit forestplan_ha parcels chiban_source ski_through_edge_m terrain run parcel_geometries district lift routes overlay_sha256".split()
             ),
             "batch plot",
         )
         require(
             re.fullmatch("MOJ 2026 XML [0-9a-f]{64}", row["chiban_source"])
+            and row["area_crs"] in (32654, 32655)
+            and (row["forest_office_m"] is None or type(row["forest_office_m"]) in (float, int) and 0 <= row["forest_office_m"] <= 5)
             and len(row["parcels"]) == len(row["parcel_geometries"]) == row["parcel_count"] > 0,
             "batch source",
         )

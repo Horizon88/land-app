@@ -1,5 +1,7 @@
 {
  "_inputs": {
+  "scripts/snowrecon_batch_targets.json": "a5df64720c117d9c53bdf93177a54cb114dcad8135637a493a12a8ae7708ca67",
+  "scripts/snowrecon_batch_ids.json": "719afd344dbfd0c264eebbe2d8c9a9773dc3a70c3d3b1bfa39de0c7612cf8804",
   "scripts/snowrecon_moj2026.json": "2ec6124e320a00090e3cf14a7c8ca2ed85f36eeffde0a837cd3154eb3b204c13",
   "scripts/snowrecon_policy.json": "eaca608318eb94970af95e7b95a2f5767e754f4c6149840bf2fb6391d4c7405c",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
@@ -12,398 +14,660 @@
  },
  "funnel": {
   "伊達市": {
-   "cells": 59,
-   "parcels": 17775,
+   "cells": 174,
+   "parcels": 24965,
    "amx": 0,
-   "forest": 490,
-   "farm": 5497,
-   "land_use": 336,
-   "eligible": 11442,
-   "components": 272,
-   "return": 20,
-   "relief": 248,
-   "snow": 1,
-   "no_dem": 3
+   "open": 56,
+   "open_except_parcels": 1,
+   "limit": 117,
+   "forest": 326,
+   "farm": 8558,
+   "land_use": 302,
+   "eligible": 15771,
+   "components": 917,
+   "relief": 809,
+   "no_dem": 80,
+   "return": 24,
+   "passed": 4,
+   "duplicate": 3,
+   "boundary": 1
   },
   "壮瞥町": {
-   "cells": 39,
-   "parcels": 10913,
+   "cells": 96,
+   "parcels": 12297,
    "amx": 0,
-   "forest": 204,
-   "farm": 1915,
-   "land_use": 24,
-   "eligible": 8644,
-   "components": 128,
-   "relief": 114,
-   "passed": 2,
-   "return": 8,
+   "open": 34,
+   "open_except_parcels": 0,
+   "limit": 62,
+   "forest": 146,
+   "farm": 1899,
+   "land_use": 22,
+   "eligible": 10107,
+   "components": 362,
+   "relief": 312,
+   "return": 21,
+   "no_dem": 23,
+   "snow": 1,
+   "passed": 3,
+   "road": 1,
    "steep": 1,
-   "snow": 2,
-   "no_dem": 1,
-   "unnumbered": 1,
-   "published": 1
+   "seam": 1,
+   "published": 1,
+   "duplicate": 1
   },
   "洞爺湖町": {
-   "cells": 11,
-   "parcels": 4990,
+   "cells": 28,
+   "parcels": 4862,
    "amx": 0,
-   "forest": 285,
-   "farm": 38,
-   "land_use": 2,
-   "eligible": 4651,
-   "components": 25,
+   "open": 12,
+   "open_except_parcels": 0,
+   "limit": 16,
+   "forest": 260,
+   "farm": 32,
+   "land_use": 1,
+   "eligible": 4562,
+   "components": 72,
    "return": 3,
-   "relief": 21,
-   "no_dem": 1
+   "relief": 59,
+   "no_dem": 8,
+   "steep": 1,
+   "passed": 1,
+   "published": 1
   },
   "枝幸町": {
-   "cells": 16,
-   "parcels": 2778,
+   "cells": 197,
+   "parcels": 8216,
    "amx": 0,
-   "forest": 135,
-   "farm": 2159,
-   "land_use": 0,
-   "eligible": 471,
-   "components": 67,
-   "relief": 66,
-   "return": 1
+   "open": 34,
+   "open_except_parcels": 26,
+   "limit": 137,
+   "forest": 355,
+   "farm": 6096,
+   "land_use": 1,
+   "eligible": 1729,
+   "components": 348,
+   "relief": 329,
+   "return": 7,
+   "no_dem": 11,
+   "snow": 1
   },
   "共和町": {
-   "cells": 55,
-   "parcels": 14314,
+   "cells": 166,
+   "parcels": 15180,
    "amx": 0,
-   "forest": 1270,
-   "farm": 7375,
+   "open": 45,
+   "open_except_parcels": 4,
+   "limit": 117,
+   "forest": 1020,
+   "farm": 8371,
    "land_use": 32,
-   "eligible": 5625,
-   "components": 345,
-   "relief": 335,
-   "no_dem": 3,
-   "return": 5,
-   "chiban": 1,
-   "steep": 1
+   "eligible": 5746,
+   "components": 632,
+   "relief": 588,
+   "no_dem": 38,
+   "steep": 3,
+   "snow": 1,
+   "return": 2
   },
   "赤井川村": {
-   "cells": 51,
-   "parcels": 12750,
+   "cells": 181,
+   "parcels": 12670,
    "amx": 0,
-   "forest": 902,
-   "farm": 4211,
-   "land_use": 107,
-   "eligible": 7502,
-   "components": 187,
-   "return": 6,
-   "relief": 176,
-   "no_dem": 5
+   "open": 41,
+   "open_except_parcels": 1,
+   "limit": 139,
+   "forest": 622,
+   "farm": 4292,
+   "land_use": 100,
+   "eligible": 7628,
+   "components": 418,
+   "return": 7,
+   "relief": 351,
+   "no_dem": 58,
+   "passed": 2,
+   "duplicate": 1,
+   "published": 1
   },
   "仁木町": {
-   "cells": 28,
-   "parcels": 10467,
+   "cells": 86,
+   "parcels": 10251,
    "amx": 0,
-   "forest": 343,
-   "farm": 6384,
-   "land_use": 32,
-   "eligible": 3708,
-   "components": 247,
-   "relief": 233,
-   "chiban": 2,
-   "steep": 1,
+   "open": 31,
+   "open_except_parcels": 0,
+   "limit": 55,
+   "forest": 171,
+   "farm": 6277,
+   "land_use": 25,
+   "eligible": 3778,
+   "components": 485,
+   "relief": 426,
+   "no_dem": 50,
+   "passed": 2,
    "return": 5,
-   "no_dem": 6
+   "steep": 1,
+   "lidar": 1,
+   "published": 2
   },
   "小樽市": {
-   "cells": 39,
-   "parcels": 43819,
+   "cells": 123,
+   "parcels": 49469,
    "amx": 0,
-   "forest": 924,
-   "farm": 618,
-   "land_use": 127,
-   "eligible": 42150,
-   "components": 128,
-   "snow": 1,
-   "steep": 1,
-   "return": 3,
-   "relief": 123
+   "open": 34,
+   "open_except_parcels": 4,
+   "limit": 85,
+   "forest": 655,
+   "farm": 540,
+   "land_use": 108,
+   "eligible": 48166,
+   "components": 2060,
+   "return": 10,
+   "relief": 1418,
+   "no_dem": 631,
+   "passed": 1,
+   "published": 1
   },
   "留寿都村": {
-   "cells": 31,
-   "parcels": 12508,
+   "cells": 69,
+   "parcels": 12746,
    "amx": 0,
-   "forest": 317,
-   "farm": 2640,
-   "land_use": 39,
-   "eligible": 8977,
-   "components": 181,
-   "relief": 173,
-   "return": 4,
-   "road": 1,
-   "no_dem": 3
+   "open": 27,
+   "open_except_parcels": 0,
+   "limit": 42,
+   "forest": 226,
+   "farm": 2648,
+   "land_use": 35,
+   "eligible": 9315,
+   "components": 368,
+   "relief": 326,
+   "no_dem": 34,
+   "return": 7,
+   "road": 1
   },
   "幌加内町": {
-   "cells": 24,
-   "parcels": 9683,
-   "amx": 9683,
-   "forest": 230,
-   "farm": 8188,
-   "land_use": 34,
-   "eligible": 1139,
-   "components": 68,
-   "relief": 66,
+   "cells": 113,
+   "parcels": 13728,
+   "amx": 13728,
+   "open": 29,
+   "open_except_parcels": 11,
+   "limit": 73,
+   "forest": 309,
+   "farm": 11651,
+   "land_use": 51,
+   "eligible": 1625,
+   "components": 176,
+   "relief": 153,
+   "no_dem": 21,
+   "return": 2
+  },
+  "泊村": {
+   "cells": 21,
+   "parcels": 272,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 3,
+   "limit": 18,
+   "forest": 26,
+   "farm": 0,
+   "land_use": 0,
+   "eligible": 246,
+   "components": 30,
+   "relief": 27,
+   "return": 1,
+   "no_dem": 2
+  },
+  "浜頓別町": {
+   "cells": 55,
+   "parcels": 0,
+   "amx": 0,
+   "open": 7,
+   "open_except_parcels": 7,
+   "limit": 41,
+   "forest": 0,
+   "farm": 0,
+   "land_use": 0,
+   "eligible": 0,
+   "components": 0
+  },
+  "登別市": {
+   "cells": 49,
+   "parcels": 1450,
+   "amx": 0,
+   "open": 2,
+   "open_except_parcels": 1,
+   "limit": 46,
+   "forest": 152,
+   "farm": 37,
+   "land_use": 689,
+   "eligible": 572,
+   "components": 36,
+   "relief": 36
+  },
+  "札幌市": {
+   "cells": 70,
+   "parcels": 11377,
+   "amx": 0,
+   "open": 1,
+   "open_except_parcels": 16,
+   "limit": 53,
+   "forest": 0,
+   "farm": 0,
+   "land_use": 0,
+   "eligible": 11377,
+   "components": 141,
+   "relief": 93,
+   "no_dem": 48
+  },
+  "積丹町": {
+   "cells": 5,
+   "parcels": 355,
+   "amx": 0,
+   "open": 1,
+   "open_except_parcels": 0,
+   "limit": 4,
+   "forest": 11,
+   "farm": 105,
+   "land_use": 6,
+   "eligible": 230,
+   "components": 34,
+   "relief": 32,
    "return": 1,
    "no_dem": 1
   },
-  "泊村": {
-   "cells": 3,
-   "parcels": 346,
-   "amx": 0,
-   "forest": 53,
-   "farm": 0,
-   "land_use": 0,
-   "eligible": 293,
-   "components": 5,
-   "return": 4,
-   "relief": 1
+  "室蘭市": {
+   "cells": 12,
+   "parcels": 3724,
+   "amx": 3724,
+   "open": 5,
+   "open_except_parcels": 0,
+   "limit": 7,
+   "forest": 177,
+   "farm": 549,
+   "land_use": 25,
+   "eligible": 2973,
+   "components": 96,
+   "relief": 76,
+   "no_dem": 19,
+   "return": 1
   },
-  "浜頓別町": {
-   "cells": 3,
-   "parcels": 253,
-   "amx": 0,
-   "forest": 19,
-   "farm": 223,
-   "land_use": 0,
-   "eligible": 10,
-   "components": 7,
+  "神恵内村": {
+   "cells": 20,
+   "parcels": 1111,
+   "amx": 1111,
+   "open": 0,
+   "open_except_parcels": 5,
+   "limit": 15,
+   "forest": 107,
+   "farm": 0,
+   "land_use": 37,
+   "eligible": 967,
+   "components": 67,
    "return": 2,
-   "relief": 5
+   "relief": 42,
+   "no_dem": 22,
+   "chiban": 1
   },
-  "登別市": {
-   "cells": 2,
-   "parcels": 131,
+  "古平町": {
+   "cells": 31,
+   "parcels": 0,
    "amx": 0,
-   "forest": 31,
-   "farm": 0,
-   "land_use": 3,
-   "eligible": 97,
-   "components": 5,
-   "relief": 5
-  },
-  "札幌市": {
-   "cells": 2,
-   "parcels": 6264,
-   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 2,
+   "limit": 29,
    "forest": 0,
-   "farm": 1,
+   "farm": 0,
    "land_use": 0,
-   "eligible": 6263,
-   "components": 3,
-   "relief": 3
+   "eligible": 0,
+   "components": 0
   },
-  "積丹町": {
-   "cells": 1,
-   "parcels": 438,
+  "白老町": {
+   "cells": 7,
+   "parcels": 0,
    "amx": 0,
-   "forest": 27,
-   "farm": 125,
-   "land_use": 10,
-   "eligible": 272,
-   "components": 17,
-   "relief": 14,
-   "no_dem": 1,
-   "return": 2
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 7,
+   "forest": 0,
+   "farm": 0,
+   "land_use": 0,
+   "eligible": 0,
+   "components": 0
+  },
+  "余市町": {
+   "cells": 4,
+   "parcels": 122,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 4,
+   "forest": 11,
+   "farm": 110,
+   "land_use": 0,
+   "eligible": 1,
+   "components": 1,
+   "relief": 1
   }
  },
  "backup": {
   "伊達市": {
-   "cells": 74,
-   "parcels": 25099,
+   "cells": 174,
+   "parcels": 24965,
    "amx": 0,
-   "forest": 503,
-   "farm": 8787,
-   "land_use": 337,
-   "eligible": 15312,
-   "combinations": 221,
-   "return": 180,
-   "passed": 27,
-   "tbar": 10,
-   "steep": 3,
+   "open": 56,
+   "open_except_parcels": 1,
+   "limit": 117,
+   "forest": 326,
+   "farm": 8558,
+   "land_use": 302,
+   "eligible": 15771,
+   "combinations": 71,
+   "return": 53,
+   "passed": 16,
+   "steep": 1,
    "snow": 1,
-   "unnumbered": 12,
    "published": 4,
-   "duplicate": 10,
+   "duplicate": 11,
    "boundary": 1
   },
   "壮瞥町": {
-   "cells": 39,
-   "parcels": 10913,
+   "cells": 96,
+   "parcels": 12297,
    "amx": 0,
-   "forest": 204,
-   "farm": 1915,
-   "land_use": 24,
-   "eligible": 8627,
-   "combinations": 236,
-   "return": 203,
-   "passed": 19,
-   "snow": 13,
+   "open": 34,
+   "open_except_parcels": 0,
+   "limit": 62,
+   "forest": 146,
+   "farm": 1899,
+   "land_use": 22,
+   "eligible": 10107,
+   "combinations": 67,
+   "return": 48,
+   "snow": 6,
+   "passed": 12,
    "road": 1,
-   "unnumbered": 5,
    "published": 3,
-   "duplicate": 11
+   "duplicate": 9
   },
   "洞爺湖町": {
-   "cells": 11,
-   "parcels": 4990,
+   "cells": 28,
+   "parcels": 4862,
    "amx": 0,
-   "forest": 285,
-   "farm": 38,
-   "land_use": 2,
-   "eligible": 4584,
-   "combinations": 115,
-   "return": 112,
+   "open": 12,
+   "open_except_parcels": 0,
+   "limit": 16,
+   "forest": 260,
+   "farm": 32,
+   "land_use": 1,
+   "eligible": 4562,
+   "combinations": 80,
+   "return": 77,
    "steep": 2,
    "tbar": 1
   },
   "枝幸町": {
-   "cells": 391,
-   "parcels": 10376,
+   "cells": 197,
+   "parcels": 8216,
    "amx": 0,
-   "forest": 454,
-   "farm": 7418,
+   "open": 34,
+   "open_except_parcels": 26,
+   "limit": 137,
+   "forest": 355,
+   "farm": 6096,
    "land_use": 1,
-   "eligible": 2490,
-   "combinations": 41,
-   "return": 34,
-   "steep": 3,
-   "snow": 4
+   "eligible": 1729,
+   "combinations": 14,
+   "return": 13,
+   "snow": 1
   },
   "共和町": {
-   "cells": 55,
-   "parcels": 14314,
+   "cells": 166,
+   "parcels": 15180,
    "amx": 0,
-   "forest": 1270,
-   "farm": 7375,
+   "open": 45,
+   "open_except_parcels": 4,
+   "limit": 117,
+   "forest": 1020,
+   "farm": 8371,
    "land_use": 32,
-   "eligible": 5586,
-   "combinations": 54,
-   "passed": 2,
-   "return": 46,
-   "snow": 5,
+   "eligible": 5746,
+   "combinations": 20,
+   "return": 15,
    "steep": 1,
-   "unnumbered": 2
+   "snow": 4
   },
   "赤井川村": {
-   "cells": 51,
-   "parcels": 12750,
+   "cells": 181,
+   "parcels": 12670,
    "amx": 0,
-   "forest": 902,
-   "farm": 4211,
-   "land_use": 107,
-   "eligible": 7419,
-   "combinations": 83,
-   "return": 80,
+   "open": 41,
+   "open_except_parcels": 1,
+   "limit": 139,
+   "forest": 622,
+   "farm": 4292,
+   "land_use": 100,
+   "eligible": 7628,
+   "combinations": 50,
+   "return": 47,
    "passed": 3,
    "published": 1,
    "duplicate": 2
   },
   "仁木町": {
-   "cells": 28,
-   "parcels": 10467,
+   "cells": 86,
+   "parcels": 10251,
    "amx": 0,
-   "forest": 343,
-   "farm": 6384,
-   "land_use": 32,
-   "eligible": 3645,
-   "combinations": 38,
-   "return": 33,
-   "passed": 3,
+   "open": 31,
+   "open_except_parcels": 0,
+   "limit": 55,
+   "forest": 171,
+   "farm": 6277,
+   "land_use": 25,
+   "eligible": 3778,
+   "combinations": 32,
+   "return": 27,
+   "passed": 2,
    "tbar": 2,
-   "published": 3
+   "lidar": 1,
+   "duplicate": 2
   },
   "小樽市": {
-   "cells": 39,
-   "parcels": 43819,
+   "cells": 123,
+   "parcels": 49469,
    "amx": 0,
-   "forest": 924,
-   "farm": 618,
-   "land_use": 127,
-   "eligible": 41985,
-   "combinations": 191,
-   "return": 188,
-   "passed": 2,
+   "open": 34,
+   "open_except_parcels": 4,
+   "limit": 85,
+   "forest": 655,
+   "farm": 540,
+   "land_use": 108,
+   "eligible": 48166,
+   "combinations": 30,
+   "return": 28,
    "steep": 1,
-   "unnumbered": 1,
-   "published": 1
+   "passed": 1,
+   "duplicate": 1
   },
   "留寿都村": {
-   "cells": 31,
-   "parcels": 12508,
+   "cells": 69,
+   "parcels": 12746,
    "amx": 0,
-   "forest": 317,
-   "farm": 2640,
-   "land_use": 39,
-   "eligible": 8868,
-   "combinations": 28,
-   "return": 23,
-   "road": 5
+   "open": 27,
+   "open_except_parcels": 0,
+   "limit": 42,
+   "forest": 226,
+   "farm": 2648,
+   "land_use": 35,
+   "eligible": 9315,
+   "combinations": 12,
+   "return": 8,
+   "road": 4
+  },
+  "幌加内町": {
+   "cells": 113,
+   "parcels": 13728,
+   "amx": 13728,
+   "open": 29,
+   "open_except_parcels": 11,
+   "limit": 73,
+   "forest": 309,
+   "farm": 11651,
+   "land_use": 51,
+   "eligible": 0,
+   "combinations": 0
   },
   "泊村": {
-   "cells": 32,
-   "parcels": 346,
+   "cells": 21,
+   "parcels": 272,
    "amx": 0,
-   "forest": 53,
+   "open": 0,
+   "open_except_parcels": 3,
+   "limit": 18,
+   "forest": 26,
    "farm": 0,
    "land_use": 0,
-   "eligible": 280,
-   "combinations": 12,
-   "return": 12
+   "eligible": 246,
+   "combinations": 3,
+   "return": 3
   },
   "浜頓別町": {
-   "cells": 109,
-   "parcels": 4596,
+   "cells": 55,
+   "parcels": 0,
    "amx": 0,
-   "forest": 121,
-   "farm": 3737,
-   "land_use": 6,
+   "open": 7,
+   "open_except_parcels": 7,
+   "limit": 41,
+   "forest": 0,
+   "farm": 0,
+   "land_use": 0,
    "eligible": 0,
    "combinations": 0
   },
   "登別市": {
-   "cells": 33,
-   "parcels": 812,
+   "cells": 49,
+   "parcels": 1450,
    "amx": 0,
-   "forest": 164,
-   "farm": 42,
-   "land_use": 6,
-   "eligible": 600,
+   "open": 2,
+   "open_except_parcels": 1,
+   "limit": 46,
+   "forest": 152,
+   "farm": 37,
+   "land_use": 689,
+   "eligible": 572,
    "combinations": 5,
    "return": 5
   },
   "札幌市": {
-   "cells": 2,
-   "parcels": 6264,
+   "cells": 70,
+   "parcels": 11377,
    "amx": 0,
+   "open": 1,
+   "open_except_parcels": 16,
+   "limit": 53,
    "forest": 0,
-   "farm": 1,
+   "farm": 0,
    "land_use": 0,
-   "eligible": 6261,
+   "eligible": 11377,
    "combinations": 0
   },
   "積丹町": {
-   "cells": 6,
-   "parcels": 439,
+   "cells": 5,
+   "parcels": 355,
    "amx": 0,
-   "forest": 28,
-   "farm": 125,
-   "land_use": 10,
-   "eligible": 265,
-   "combinations": 6,
-   "return": 6
+   "open": 1,
+   "open_except_parcels": 0,
+   "limit": 4,
+   "forest": 11,
+   "farm": 105,
+   "land_use": 6,
+   "eligible": 230,
+   "combinations": 1,
+   "return": 1
+  },
+  "室蘭市": {
+   "cells": 12,
+   "parcels": 3724,
+   "amx": 3724,
+   "open": 5,
+   "open_except_parcels": 0,
+   "limit": 7,
+   "forest": 177,
+   "farm": 549,
+   "land_use": 25,
+   "eligible": 0,
+   "combinations": 0
+  },
+  "神恵内村": {
+   "cells": 20,
+   "parcels": 1111,
+   "amx": 1111,
+   "open": 0,
+   "open_except_parcels": 5,
+   "limit": 15,
+   "forest": 107,
+   "farm": 0,
+   "land_use": 37,
+   "eligible": 0,
+   "combinations": 0
+  },
+  "古平町": {
+   "cells": 31,
+   "parcels": 0,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 2,
+   "limit": 29,
+   "forest": 0,
+   "farm": 0,
+   "land_use": 0,
+   "eligible": 0,
+   "combinations": 0
+  },
+  "白老町": {
+   "cells": 7,
+   "parcels": 0,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 7,
+   "forest": 0,
+   "farm": 0,
+   "land_use": 0,
+   "eligible": 0,
+   "combinations": 0
+  },
+  "余市町": {
+   "cells": 4,
+   "parcels": 122,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 4,
+   "forest": 11,
+   "farm": 110,
+   "land_use": 0,
+   "eligible": 1,
+   "combinations": 0
   }
  },
  "sources": {
-  "targets": "582507518a206d176cbfb5dfcf216244746999364513087bafd76658f9014049",
+  "targets": "a5df64720c117d9c53bdf93177a54cb114dcad8135637a493a12a8ae7708ca67",
   "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268"
  },
  "near_misses": [
+  {
+   "municipality": "伊達市",
+   "mesh": "63405793",
+   "area_ha": 13.5594,
+   "vertical_m": 176.29,
+   "floor": "pass",
+   "road_m": 4.03,
+   "return_m": 86,
+   "steep_m": 7,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 11,
+   "failed": "return"
+  },
   {
    "municipality": "伊達市",
    "mesh": "63405717",
@@ -417,6 +681,111 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 1,
+   "failed": "return"
+  },
+  {
+   "municipality": "伊達市",
+   "mesh": "63417040",
+   "area_ha": 22.7179,
+   "vertical_m": 182.23,
+   "floor": "pass",
+   "road_m": 457.81,
+   "return_m": 145,
+   "steep_m": 24,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "return"
+  },
+  {
+   "municipality": "伊達市",
+   "mesh": "63417040",
+   "area_ha": 16.157,
+   "vertical_m": 191.9,
+   "floor": "pass",
+   "road_m": 542.61,
+   "return_m": 109,
+   "steep_m": 38,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "return"
+  },
+  {
+   "municipality": "伊達市",
+   "mesh": "63417093",
+   "area_ha": 15.0778,
+   "vertical_m": 156.09,
+   "floor": "pass",
+   "road_m": 220.15,
+   "return_m": 109,
+   "steep_m": 4,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 6,
+   "failed": "return"
+  },
+  {
+   "municipality": "伊達市",
+   "mesh": "63406746",
+   "area_ha": 19.7279,
+   "vertical_m": 182.66,
+   "floor": "pass",
+   "road_m": 851.69,
+   "return_m": 88,
+   "steep_m": 7,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 3,
+   "failed": "return"
+  },
+  {
+   "municipality": "壮瞥町",
+   "mesh": "63407774",
+   "area_ha": 13.3543,
+   "vertical_m": 164.65,
+   "floor": "pass",
+   "road_m": 629.19,
+   "return_m": 134,
+   "steep_m": 24,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "return"
+  },
+  {
+   "municipality": "壮瞥町",
+   "mesh": "63406757",
+   "area_ha": 61.6521,
+   "vertical_m": 231.8,
+   "floor": "pass",
+   "road_m": 1169.68,
+   "return_m": 176,
+   "steep_m": 58,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "road"
+  },
+  {
+   "municipality": "壮瞥町",
+   "mesh": "63416071",
+   "area_ha": 18.5344,
+   "vertical_m": 171.03,
+   "floor": "pass",
+   "road_m": 375.93,
+   "return_m": 60,
+   "steep_m": 33,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
    "failed": "return"
   },
   {
@@ -436,83 +805,83 @@
   },
   {
    "municipality": "壮瞥町",
-   "mesh": "63407765",
-   "area_ha": 62.5808,
-   "vertical_m": 474.22,
-   "floor": "fail",
-   "road_m": 36.22,
-   "return_m": 169,
-   "steep_m": 73,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 6,
-   "failed": "snow"
-  },
-  {
-   "municipality": "共和町",
-   "mesh": "64403578",
-   "area_ha": 50.345,
-   "vertical_m": 273.26,
+   "mesh": "63417002",
+   "area_ha": 29.9144,
+   "vertical_m": 156.4,
    "floor": "pass",
-   "road_m": 768.06,
-   "return_m": 116,
-   "steep_m": 90,
+   "road_m": 209.13,
+   "return_m": 91,
+   "steep_m": 72,
    "cat": true,
    "tbar": true,
-   "land_use": "none",
-   "parcel_count": 3,
+   "land_use": "notice",
+   "parcel_count": 1,
    "failed": "return"
   },
   {
-   "municipality": "共和町",
-   "mesh": "64403514",
-   "area_ha": 138.8824,
-   "vertical_m": 259.0,
+   "municipality": "壮瞥町",
+   "mesh": "63407747",
+   "area_ha": 87.1785,
+   "vertical_m": 276.36,
    "floor": "pass",
-   "road_m": 131.94,
-   "return_m": 205,
-   "steep_m": 34,
+   "road_m": 59.22,
+   "return_m": 123,
+   "steep_m": 18,
    "cat": true,
    "tbar": true,
    "land_use": "none",
-   "parcel_count": 9,
-   "failed": "chiban"
+   "parcel_count": 1,
+   "failed": "return"
   },
   {
-   "municipality": "仁木町",
-   "mesh": "64404599",
-   "area_ha": 86.9476,
-   "vertical_m": 231.8,
+   "municipality": "壮瞥町",
+   "mesh": "63407759",
+   "area_ha": 25.7175,
+   "vertical_m": 208.69,
    "floor": "pass",
-   "road_m": 38.73,
-   "return_m": 159,
-   "steep_m": 47,
+   "road_m": 31.75,
+   "return_m": 147,
+   "steep_m": 15,
    "cat": true,
    "tbar": true,
    "land_use": "none",
-   "parcel_count": 6,
-   "failed": "chiban"
+   "parcel_count": 5,
+   "failed": "return"
   },
   {
-   "municipality": "仁木町",
-   "mesh": "64404633",
-   "area_ha": 70.9025,
-   "vertical_m": 171.59,
-   "floor": "pass",
-   "road_m": 17.58,
-   "return_m": 161,
-   "steep_m": 14,
+   "municipality": "枝幸町",
+   "mesh": "67421349",
+   "area_ha": 145.5358,
+   "vertical_m": 216.77,
+   "floor": "marginal",
+   "road_m": 616.67,
+   "return_m": 197,
+   "steep_m": 76,
    "cat": true,
    "tbar": true,
    "land_use": "none",
-   "parcel_count": 2,
-   "failed": "chiban"
+   "parcel_count": 1,
+   "failed": "snow"
+  },
+  {
+   "municipality": "赤井川村",
+   "mesh": "64405708",
+   "area_ha": 33.1599,
+   "vertical_m": 170.87,
+   "floor": "pass",
+   "road_m": 155.01,
+   "return_m": 57,
+   "steep_m": 24,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 7,
+   "failed": "return"
   },
   {
    "municipality": "仁木町",
    "mesh": "64404661",
-   "area_ha": 28.659,
+   "area_ha": 29.7862,
    "vertical_m": 150.01,
    "floor": "pass",
    "road_m": 6.53,
@@ -521,203 +890,83 @@
    "cat": true,
    "tbar": true,
    "land_use": "none",
-   "parcel_count": 7,
+   "parcel_count": 9,
+   "failed": "return"
+  },
+  {
+   "municipality": "小樽市",
+   "mesh": "64415074",
+   "area_ha": 45.533,
+   "vertical_m": 386.41,
+   "floor": "pass",
+   "road_m": 29.65,
+   "return_m": 145,
+   "steep_m": 42,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 22,
+   "failed": "return"
+  },
+  {
+   "municipality": "小樽市",
+   "mesh": "64415061",
+   "area_ha": 8.9681,
+   "vertical_m": 174.66,
+   "floor": "pass",
+   "road_m": 235.47,
+   "return_m": 86,
+   "steep_m": 3,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 5,
    "failed": "return"
   },
   {
    "municipality": "留寿都村",
    "mesh": "64400725",
-   "area_ha": 38.9314,
-   "vertical_m": 327.61,
+   "area_ha": 32.4856,
+   "vertical_m": 256.33,
    "floor": "pass",
-   "road_m": 1545.92,
+   "road_m": 1819.26,
    "return_m": 192,
    "steep_m": 49,
    "cat": true,
    "tbar": true,
    "land_use": "none",
-   "parcel_count": 7,
+   "parcel_count": 2,
    "failed": "road"
   },
   {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 61.5636,
-   "vertical_m": 215.63,
+   "municipality": "積丹町",
+   "mesh": "64407416",
+   "area_ha": 11.6676,
+   "vertical_m": 189.15,
    "floor": "pass",
-   "road_m": 5.66,
-   "return_m": 202,
-   "steep_m": 49,
+   "road_m": 602.32,
+   "return_m": 69,
+   "steep_m": 24,
    "cat": true,
-   "tbar": false,
+   "tbar": true,
    "land_use": "none",
-   "parcel_count": 1,
-   "failed": "tbar"
+   "parcel_count": 5,
+   "failed": "return"
   },
   {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 61.8364,
-   "vertical_m": 234.62,
+   "municipality": "仁木町",
+   "mesh": "64404599",
+   "area_ha": 27.4244,
    "floor": "pass",
-   "road_m": 149.0,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 61.7286,
-   "vertical_m": 221.75,
-   "floor": "pass",
-   "road_m": 7.57,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 61.6166,
-   "vertical_m": 217.92,
-   "floor": "pass",
-   "road_m": 61.19,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405774",
-   "area_ha": 73.6637,
-   "vertical_m": 354.51,
-   "floor": "pass",
-   "road_m": 6.09,
-   "return_m": 214,
-   "steep_m": 44,
-   "cat": true,
-   "tbar": false,
-   "land_use": "notice",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 62.0272,
-   "vertical_m": 225.39,
-   "floor": "pass",
-   "road_m": 206.35,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 61.6155,
-   "vertical_m": 221.18,
-   "floor": "pass",
-   "road_m": 229.56,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405774",
-   "area_ha": 62.2165,
-   "vertical_m": 321.99,
-   "floor": "pass",
-   "road_m": 5.66,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 61.813,
-   "vertical_m": 225.95,
-   "floor": "pass",
-   "road_m": 245.53,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "伊達市",
-   "mesh": "63405763",
-   "area_ha": 61.6885,
-   "vertical_m": 216.82,
-   "floor": "pass",
-   "road_m": 57.59,
-   "return_m": 202,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": false,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "tbar"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63406756",
-   "area_ha": 51.5393,
-   "vertical_m": 229.3,
-   "floor": "fail",
-   "road_m": 87.36,
-   "return_m": 187,
-   "steep_m": 43,
+   "road_m": 301.71,
+   "return_m": 158,
+   "steep_m": 6,
    "cat": true,
    "tbar": true,
    "land_use": "none",
    "parcel_count": 1,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63406757",
-   "area_ha": 61.6521,
-   "vertical_m": 231.8,
-   "floor": "pass",
-   "road_m": 1169.68,
-   "return_m": 176,
-   "steep_m": 58,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 1,
-   "failed": "road"
+   "failed": "relief",
+   "vertical_m": 147.88
   },
   {
    "municipality": "壮瞥町",
@@ -736,72 +985,12 @@
   },
   {
    "municipality": "壮瞥町",
-   "mesh": "63406757",
-   "area_ha": 61.0111,
-   "vertical_m": 256.75,
-   "floor": "fail",
-   "road_m": 87.36,
-   "return_m": 187,
-   "steep_m": 43,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63406756",
-   "area_ha": 51.5513,
-   "vertical_m": 230.73,
-   "floor": "fail",
-   "road_m": 87.36,
-   "return_m": 187,
-   "steep_m": 43,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63406756",
-   "area_ha": 51.5757,
-   "vertical_m": 232.68,
-   "floor": "fail",
-   "road_m": 87.36,
-   "return_m": 187,
-   "steep_m": 43,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63407764",
-   "area_ha": 43.0234,
-   "vertical_m": 247.62,
-   "floor": "fail",
-   "road_m": 171.52,
-   "return_m": 169,
-   "steep_m": 73,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
    "mesh": "63407754",
-   "area_ha": 34.367,
-   "vertical_m": 182.74,
+   "area_ha": 37.7209,
+   "vertical_m": 198.77,
    "floor": "fail",
    "road_m": 93.03,
-   "return_m": 166,
+   "return_m": 185,
    "steep_m": 49,
    "cat": true,
    "tbar": true,
@@ -812,25 +1001,10 @@
   {
    "municipality": "壮瞥町",
    "mesh": "63407754",
-   "area_ha": 34.1876,
-   "vertical_m": 179.36,
+   "area_ha": 34.2824,
+   "vertical_m": 183.8,
    "floor": "fail",
    "road_m": 93.03,
-   "return_m": 166,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63407754",
-   "area_ha": 38.0762,
-   "vertical_m": 193.03,
-   "floor": "fail",
-   "road_m": 109.26,
    "return_m": 166,
    "steep_m": 49,
    "cat": true,
@@ -857,38 +1031,8 @@
   {
    "municipality": "壮瞥町",
    "mesh": "63407754",
-   "area_ha": 37.7209,
-   "vertical_m": 198.77,
-   "floor": "fail",
-   "road_m": 93.03,
-   "return_m": 185,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63407754",
-   "area_ha": 36.4472,
-   "vertical_m": 209.11,
-   "floor": "fail",
-   "road_m": 93.03,
-   "return_m": 166,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "snow"
-  },
-  {
-   "municipality": "壮瞥町",
-   "mesh": "63407754",
-   "area_ha": 34.2824,
-   "vertical_m": 183.8,
+   "area_ha": 34.1876,
+   "vertical_m": 179.36,
    "floor": "fail",
    "road_m": 93.03,
    "return_m": 166,
@@ -913,21 +1057,6 @@
    "land_use": "none",
    "parcel_count": 2,
    "failed": "tbar"
-  },
-  {
-   "municipality": "枝幸町",
-   "mesh": "67421349",
-   "area_ha": 145.5358,
-   "vertical_m": 216.77,
-   "floor": "marginal",
-   "road_m": 616.67,
-   "return_m": 197,
-   "steep_m": 76,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 1,
-   "failed": "snow"
   },
   {
    "municipality": "共和町",
@@ -1006,21 +1135,6 @@
   },
   {
    "municipality": "留寿都村",
-   "mesh": "64400725",
-   "area_ha": 32.4856,
-   "vertical_m": 256.33,
-   "floor": "pass",
-   "road_m": 1819.26,
-   "return_m": 192,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "road"
-  },
-  {
-   "municipality": "留寿都村",
    "mesh": "64400724",
    "area_ha": 26.3502,
    "vertical_m": 213.8,
@@ -1033,44 +1147,14 @@
    "land_use": "none",
    "parcel_count": 2,
    "failed": "road"
-  },
-  {
-   "municipality": "留寿都村",
-   "mesh": "64400724",
-   "area_ha": 26.1462,
-   "vertical_m": 234.69,
-   "floor": "pass",
-   "road_m": 1588.93,
-   "return_m": 192,
-   "steep_m": 49,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "road"
-  },
-  {
-   "municipality": "赤井川村",
-   "mesh": "64404783",
-   "area_ha": 20.9581,
-   "vertical_m": 188.23,
-   "floor": "pass",
-   "road_m": 568.14,
-   "return_m": 149.995,
-   "steep_m": 6,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 2,
-   "failed": "return"
   }
  ],
  "plots": {
   "HB-001": {
    "municipality": "伊達市",
    "mesh": "63405707",
-   "area_ha": 25.7267,
-   "vertical_m": 199.41,
+   "area_ha": 24.928,
+   "vertical_m": 167.91,
    "floor": "pass",
    "road_m": 350.87,
    "return_m": 164,
@@ -1078,37 +1162,32 @@
    "cat": true,
    "tbar": true,
    "land_use": "none",
-   "parcel_count": 2,
+   "parcel_count": 1,
    "permit": "standard",
-   "forestplan_ha": 21.17742,
+   "forestplan_ha": 20.95801,
    "parcels": [
     {
      "所在": "北黄金町",
      "地番": "123-26",
      "area_m2": 249279.84
-    },
-    {
-     "所在": "北黄金町",
-     "地番": "128-16",
-     "area_m2": 7986.78
     }
    ],
    "chiban_source": "MOJ 2026 XML 669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
    "ski_through_edge_m": 0.0,
    "terrain": {
-    "pct_15_25": 53.19,
-    "pct_25_35": 5.28,
+    "pct_15_25": 54.88,
+    "pct_25_35": 5.45,
     "pct_35p": 0.0,
     "steep_max_run_m": 0,
     "steep_sustained": false,
     "return_15_25_m": 164,
-    "relief_m": 199,
+    "relief_m": 168,
     "dem": "DEM10B"
    },
    "run": [
     [
-     140.96731424331665,
-     42.42416929623519
+     140.96469640731812,
+     42.42334564058603
     ],
     [
      140.95937,
@@ -1230,61 +1309,6 @@
        ]
       ]
      ]
-    },
-    {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        140.96471938193827,
-        42.42336348336423
-       ],
-       [
-        140.96497132232759,
-        42.42400151095921
-       ],
-       [
-        140.9658777880476,
-        42.42413483643723
-       ],
-       [
-        140.96643217461468,
-        42.42409944740457
-       ],
-       [
-        140.96735807601573,
-        42.42418268075587
-       ],
-       [
-        140.96720396193436,
-        42.42391173847585
-       ],
-       [
-        140.9667885488667,
-        42.423761605998145
-       ],
-       [
-        140.96641935771984,
-        42.423740082430704
-       ],
-       [
-        140.96605467463675,
-        42.42377723959856
-       ],
-       [
-        140.96580409761523,
-        42.423781226471064
-       ],
-       [
-        140.9651316196877,
-        42.42363798683394
-       ],
-       [
-        140.96471938193827,
-        42.42336348336423
-       ]
-      ]
-     ]
     }
    ],
    "district": "胆振",
@@ -1294,25 +1318,27 @@
     "tbar_agree": null,
     "dem": "DEM10B",
     "tbar_reason": null,
-    "tbar_len_m": 303.58,
-    "tbar_gain_m": 92.67,
-    "tbar_avg_deg": 16.98,
-    "tbar_max_deg": 23.1,
-    "tbar_cross_deg": 7.71,
-    "tbar_access_m": 1101.6
+    "tbar_len_m": 312.0,
+    "tbar_gain_m": 95.79,
+    "tbar_avg_deg": 17.07,
+    "tbar_max_deg": 23.83,
+    "tbar_cross_deg": 5.9,
+    "tbar_access_m": 897.0
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
-     "cat_route_km": 1.607,
-     "max_grade": 22.0,
-     "round_trip_m_per_km": 74.0
+     "cat_route_km": 1.428,
+     "max_grade": 21.44,
+     "round_trip_m_per_km": 72.5
     },
     "tracked": {
      "feasible": true,
-     "tracked_route_km": 1.67,
-     "max_grade": 15.0,
-     "round_trip_m_per_km": 71.3
+     "tracked_route_km": 1.453,
+     "max_grade": 14.92,
+     "round_trip_m_per_km": 71.2
     },
     "road": {
      "distance_m": 351,
@@ -1324,7 +1350,7 @@
      ]
     }
    },
-   "overlay_sha256": "7510480ff653cc18453e0f5f3326e6367f00071f2857b521b39ac0cdba89c7a5"
+   "overlay_sha256": "782a16681e1b36bb81288224562a51800dd0b598b1fc8f55646fdb33fa854c9b"
   },
   "HB-002": {
    "municipality": "伊達市",
@@ -1344,13 +1370,13 @@
    "parcels": [
     {
      "所在": "北黄金町",
-     "地番": "128-18",
-     "area_m2": 363995.8
+     "地番": "128-1",
+     "area_m2": 255919.54
     },
     {
      "所在": "北黄金町",
-     "地番": "128-1",
-     "area_m2": 255919.54
+     "地番": "128-18",
+     "area_m2": 363995.8
     }
    ],
    "chiban_source": "MOJ 2026 XML 669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
@@ -1376,93 +1402,6 @@
     ]
    ],
    "parcel_geometries": [
-    {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        140.97202286499993,
-        42.42393205781151
-       ],
-       [
-        140.97462675880868,
-        42.42320912529118
-       ],
-       [
-        140.97025271238599,
-        42.41870180676167
-       ],
-       [
-        140.96990127204356,
-        42.41621427572428
-       ],
-       [
-        140.96944874484777,
-        42.41649547005306
-       ],
-       [
-        140.96410443534123,
-        42.41789917193735
-       ],
-       [
-        140.96435685047692,
-        42.41804204724967
-       ],
-       [
-        140.9654300031601,
-        42.41830819784328
-       ],
-       [
-        140.96636503509734,
-        42.41859911421547
-       ],
-       [
-        140.9680274273669,
-        42.418798704966655
-       ],
-       [
-        140.96898448552506,
-        42.41896211111743
-       ],
-       [
-        140.96808732489043,
-        42.41890564839335
-       ],
-       [
-        140.96624407976407,
-        42.418673453529046
-       ],
-       [
-        140.96535882519942,
-        42.418370386285794
-       ],
-       [
-        140.9642599230269,
-        42.41809665268696
-       ],
-       [
-        140.96452176557668,
-        42.4187604774911
-       ],
-       [
-        140.96592115246602,
-        42.420336280487724
-       ],
-       [
-        140.96633176107983,
-        42.422180108212764
-       ],
-       [
-        140.96660077526846,
-        42.422633648396506
-       ],
-       [
-        140.97202286499993,
-        42.42393205781151
-       ]
-      ]
-     ]
-    },
     {
      "type": "Polygon",
      "coordinates": [
@@ -1817,6 +1756,93 @@
        ]
       ]
      ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.97202286499993,
+        42.42393205781151
+       ],
+       [
+        140.97462675880868,
+        42.42320912529118
+       ],
+       [
+        140.97025271238599,
+        42.41870180676167
+       ],
+       [
+        140.96990127204356,
+        42.41621427572428
+       ],
+       [
+        140.96944874484777,
+        42.41649547005306
+       ],
+       [
+        140.96410443534123,
+        42.41789917193735
+       ],
+       [
+        140.96435685047692,
+        42.41804204724967
+       ],
+       [
+        140.9654300031601,
+        42.41830819784328
+       ],
+       [
+        140.96636503509734,
+        42.41859911421547
+       ],
+       [
+        140.9680274273669,
+        42.418798704966655
+       ],
+       [
+        140.96898448552506,
+        42.41896211111743
+       ],
+       [
+        140.96808732489043,
+        42.41890564839335
+       ],
+       [
+        140.96624407976407,
+        42.418673453529046
+       ],
+       [
+        140.96535882519942,
+        42.418370386285794
+       ],
+       [
+        140.9642599230269,
+        42.41809665268696
+       ],
+       [
+        140.96452176557668,
+        42.4187604774911
+       ],
+       [
+        140.96592115246602,
+        42.420336280487724
+       ],
+       [
+        140.96633176107983,
+        42.422180108212764
+       ],
+       [
+        140.96660077526846,
+        42.422633648396506
+       ],
+       [
+        140.97202286499993,
+        42.42393205781151
+       ]
+      ]
+     ]
     }
    ],
    "district": "胆振",
@@ -1833,6 +1859,8 @@
     "tbar_cross_deg": 7.94,
     "tbar_access_m": 1625.2
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -1861,40 +1889,35 @@
   "HB-003": {
    "municipality": "伊達市",
    "mesh": "63405774",
-   "area_ha": 31.6402,
-   "vertical_m": 198.31,
+   "area_ha": 30.7582,
+   "vertical_m": 173.76,
    "floor": "pass",
-   "road_m": 680.63,
+   "road_m": 835.75,
    "return_m": 172,
    "steep_m": 53,
    "cat": true,
    "tbar": true,
    "land_use": "notice",
-   "parcel_count": 2,
+   "parcel_count": 1,
    "permit": "standard",
-   "forestplan_ha": 31.66549,
+   "forestplan_ha": 30.7828,
    "parcels": [
     {
      "所在": "幌美内町",
      "地番": "47-5",
      "area_m2": 307582.14
-    },
-    {
-     "所在": "幌美内町",
-     "地番": "47-8",
-     "area_m2": 8819.77
     }
    ],
    "chiban_source": "MOJ 2026 XML 669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
-   "ski_through_edge_m": 1052.67,
+   "ski_through_edge_m": 933.25,
    "terrain": {
-    "pct_15_25": 47.01,
-    "pct_25_35": 31.51,
-    "pct_35p": 8.45,
+    "pct_15_25": 47.53,
+    "pct_25_35": 30.9,
+    "pct_35p": 8.69,
     "steep_max_run_m": 53,
     "steep_sustained": false,
     "return_15_25_m": 172,
-    "relief_m": 198,
+    "relief_m": 174,
     "dem": "DEM10B"
    },
    "run": [
@@ -1903,8 +1926,8 @@
      42.48138685256114
     ],
     [
-     140.91724,
-     42.48196
+     140.91899,
+     42.48117
     ]
    ],
    "parcel_geometries": [
@@ -1958,33 +1981,6 @@
        ]
       ]
      ]
-    },
-    {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        140.9190179711353,
-        42.48226243679332
-       ],
-       [
-        140.91900512212868,
-        42.48172200762236
-       ],
-       [
-        140.91722843462168,
-        42.48174516723673
-       ],
-       [
-        140.9172374471326,
-        42.48229113788912
-       ],
-       [
-        140.9190179711353,
-        42.48226243679332
-       ]
-      ]
-     ]
     }
    ],
    "district": "胆振",
@@ -1994,13 +1990,15 @@
     "tbar_agree": null,
     "dem": "DEM10B",
     "tbar_reason": null,
-    "tbar_len_m": 376.07,
-    "tbar_gain_m": 136.23,
-    "tbar_avg_deg": 19.91,
-    "tbar_max_deg": 25.22,
-    "tbar_cross_deg": 7.92,
-    "tbar_access_m": 507.7
+    "tbar_len_m": 401.38,
+    "tbar_gain_m": 142.42,
+    "tbar_avg_deg": 19.54,
+    "tbar_max_deg": 26.68,
+    "tbar_cross_deg": 7.91,
+    "tbar_access_m": 531.8
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -2015,7 +2013,7 @@
      "round_trip_m_per_km": 80.3
     },
     "road": {
-     "distance_m": 681,
+     "distance_m": 836,
      "road_class": "residential",
      "basis": "routes_osm",
      "point": [
@@ -2024,45 +2022,45 @@
      ]
     }
    },
-   "overlay_sha256": "73342bf5da4f374810d306ea7d4b261220cfe674c1bbfef2ce332e3b5f27bf4c"
+   "overlay_sha256": "ad87223489503e993ff3083d3222155f95a3213984ca13d803999a2e7492de56"
   },
   "HB-004": {
    "municipality": "伊達市",
    "mesh": "63405774",
-   "area_ha": 59.2182,
-   "vertical_m": 301.65,
+   "area_ha": 82.8789,
+   "vertical_m": 354.51,
    "floor": "pass",
-   "road_m": 45.81,
-   "return_m": 221,
+   "road_m": 6.09,
+   "return_m": 239,
    "steep_m": 44,
    "cat": true,
    "tbar": true,
    "land_use": "notice",
    "parcel_count": 2,
    "permit": "standard",
-   "forestplan_ha": 51.73235,
+   "forestplan_ha": 66.69342,
    "parcels": [
     {
      "所在": "幌美内町",
      "地番": "36-1",
-     "area_m2": 88798.95
+     "area_m2": 322053.07
     },
     {
      "所在": "幌美内町",
      "地番": "37",
-     "area_m2": 503383.22
+     "area_m2": 506735.89
     }
    ],
    "chiban_source": "MOJ 2026 XML 669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
-   "ski_through_edge_m": 100.03,
+   "ski_through_edge_m": 0.0,
    "terrain": {
-    "pct_15_25": 38.61,
-    "pct_25_35": 28.85,
-    "pct_35p": 5.26,
+    "pct_15_25": 29.84,
+    "pct_25_35": 20.95,
+    "pct_35p": 3.76,
     "steep_max_run_m": 44,
     "steep_sustained": false,
-    "return_15_25_m": 221,
-    "relief_m": 302,
+    "return_15_25_m": 239,
+    "relief_m": 355,
     "dem": "DEM10B"
    },
    "run": [
@@ -2071,8 +2069,8 @@
      42.47610109137037
     ],
     [
-     140.9123,
-     42.47294
+     140.90685,
+     42.47471
     ]
    ],
    "parcel_geometries": [
@@ -2080,10 +2078,6 @@
      "type": "Polygon",
      "coordinates": [
       [
-       [
-        140.91672267783326,
-        42.47323304027732
-       ],
        [
         140.91494762139547,
         42.47329462532797
@@ -2101,8 +2095,264 @@
         42.47291019147987
        ],
        [
-        140.9123544976794,
-        42.47893071015276
+        140.91229161074963,
+        42.47291425165564
+       ],
+       [
+        140.91171510140143,
+        42.472906723742085
+       ],
+       [
+        140.9113210876311,
+        42.47300435942192
+       ],
+       [
+        140.91071271698362,
+        42.47315088341063
+       ],
+       [
+        140.91025023498278,
+        42.47326398138716
+       ],
+       [
+        140.90932546152794,
+        42.47326665804374
+       ],
+       [
+        140.9081230180406,
+        42.47326728470775
+       ],
+       [
+        140.90788685701355,
+        42.47316551825818
+       ],
+       [
+        140.90790543721167,
+        42.47347412117707
+       ],
+       [
+        140.90666024553212,
+        42.47314240990296
+       ],
+       [
+        140.90659112890683,
+        42.47314565087596
+       ],
+       [
+        140.90648019301977,
+        42.47328660970268
+       ],
+       [
+        140.9067022638356,
+        42.47411605063632
+       ],
+       [
+        140.90685572463556,
+        42.47476885502771
+       ],
+       [
+        140.90693487733984,
+        42.47495754884502
+       ],
+       [
+        140.90728646090375,
+        42.474953633440606
+       ],
+       [
+        140.90761538232914,
+        42.47495045020067
+       ],
+       [
+        140.9079485793436,
+        42.47494675530142
+       ],
+       [
+        140.90855538500236,
+        42.474941001457516
+       ],
+       [
+        140.9085527508843,
+        42.47526161924489
+       ],
+       [
+        140.9089527789755,
+        42.47523701919152
+       ],
+       [
+        140.90896157535028,
+        42.47513995953296
+       ],
+       [
+        140.90917936904643,
+        42.47510152406482
+       ],
+       [
+        140.90910117715768,
+        42.47487524707954
+       ],
+       [
+        140.91004773408585,
+        42.47489013797558
+       ],
+       [
+        140.90996367952513,
+        42.47526247066022
+       ],
+       [
+        140.90992707541093,
+        42.47542831261617
+       ],
+       [
+        140.90978622655825,
+        42.47604761376264
+       ],
+       [
+        140.9108311722129,
+        42.476015475416396
+       ],
+       [
+        140.91068119729752,
+        42.476937696530136
+       ],
+       [
+        140.91067315884362,
+        42.47699211295225
+       ],
+       [
+        140.91054311824726,
+        42.47786619597375
+       ],
+       [
+        140.9104000447844,
+        42.47784012802528
+       ],
+       [
+        140.910132688645,
+        42.47779141260183
+       ],
+       [
+        140.90980128715728,
+        42.477731271131525
+       ],
+       [
+        140.90838257273955,
+        42.47759747683594
+       ],
+       [
+        140.9075146114184,
+        42.477375228756735
+       ],
+       [
+        140.90741390802208,
+        42.477915590876144
+       ],
+       [
+        140.9062959499689,
+        42.477922889348186
+       ],
+       [
+        140.90642131881341,
+        42.47732925928725
+       ],
+       [
+        140.9060337765223,
+        42.47732332135241
+       ],
+       [
+        140.90595683269163,
+        42.47839299499263
+       ],
+       [
+        140.90633593608118,
+        42.478532318284834
+       ],
+       [
+        140.90629200673217,
+        42.47894915497554
+       ],
+       [
+        140.90658451475383,
+        42.47903369387212
+       ],
+       [
+        140.90659521485293,
+        42.47904270775599
+       ],
+       [
+        140.90665295978795,
+        42.47909588269343
+       ],
+       [
+        140.90682819989007,
+        42.47907379314651
+       ],
+       [
+        140.9075498626952,
+        42.47899150768004
+       ],
+       [
+        140.90811451250678,
+        42.478927468452085
+       ],
+       [
+        140.90818619031816,
+        42.47938385003516
+       ],
+       [
+        140.90821374743007,
+        42.479550601300836
+       ],
+       [
+        140.90824788501018,
+        42.479774232715656
+       ],
+       [
+        140.90827709232784,
+        42.479955658624256
+       ],
+       [
+        140.90831258285053,
+        42.480181839129116
+       ],
+       [
+        140.90834880795833,
+        42.480371327536396
+       ],
+       [
+        140.90878185217926,
+        42.480331431113726
+       ],
+       [
+        140.9087310488871,
+        42.48007414283924
+       ],
+       [
+        140.91019537656257,
+        42.47999104503839
+       ],
+       [
+        140.9096993920711,
+        42.47907452566659
+       ],
+       [
+        140.9097444091595,
+        42.479070179107545
+       ],
+       [
+        140.91069984005148,
+        42.47897801093137
+       ],
+       [
+        140.91076901480722,
+        42.47914847405208
+       ],
+       [
+        140.91235506159254,
+        42.47898417664251
+       ],
+       [
+        140.91235450223215,
+        42.47893068410515
        ],
        [
         140.91240281123117,
@@ -2135,6 +2385,32 @@
        [
         140.91672267783326,
         42.47323304027732
+       ],
+       [
+        140.91494762139547,
+        42.47329462532797
+       ]
+      ],
+      [
+       [
+        140.91234279570284,
+        42.477811169789604
+       ],
+       [
+        140.91233379740578,
+        42.47695064809927
+       ],
+       [
+        140.9122995838777,
+        42.473677313913804
+       ],
+       [
+        140.9122925531174,
+        42.473004408969345
+       ],
+       [
+        140.91234279570284,
+        42.477811169789604
        ]
       ]
      ]
@@ -2143,10 +2419,6 @@
      "type": "Polygon",
      "coordinates": [
       [
-       [
-        140.91826780197863,
-        42.47318149268429
-       ],
        [
         140.9158488108178,
         42.47429666741333
@@ -2172,12 +2444,52 @@
         42.47893071015276
        ],
        [
-        140.9123680289114,
-        42.480223989318425
+        140.91235539984007,
+        42.47901693627167
        ],
        [
-        140.91237745802434,
-        42.48112483544971
+        140.91234371562496,
+        42.47909274825703
+       ],
+       [
+        140.91231641035859,
+        42.479276111284236
+       ],
+       [
+        140.91228732618126,
+        42.47946726330572
+       ],
+       [
+        140.91223735203224,
+        42.47980314470716
+       ],
+       [
+        140.91223146244965,
+        42.47984555659092
+       ],
+       [
+        140.91216015180697,
+        42.480312728183165
+       ],
+       [
+        140.91213175899924,
+        42.480495710276514
+       ],
+       [
+        140.9120651520285,
+        42.480930389211885
+       ],
+       [
+        140.91202990042436,
+        42.4811642967055
+       ],
+       [
+        140.91237756751477,
+        42.48113521545291
+       ],
+       [
+        140.9123774588576,
+        42.48112483539517
        ],
        [
         140.9144890754913,
@@ -2238,6 +2550,10 @@
        [
         140.91826780197863,
         42.47318149268429
+       ],
+       [
+        140.9158488108178,
+        42.47429666741333
        ]
       ]
      ]
@@ -2250,37 +2566,39 @@
     "tbar_agree": null,
     "dem": "DEM10B",
     "tbar_reason": null,
-    "tbar_len_m": 483.66,
-    "tbar_gain_m": 133.14,
-    "tbar_avg_deg": 15.39,
-    "tbar_max_deg": 26.22,
-    "tbar_cross_deg": 6.92,
-    "tbar_access_m": 1219.8
+    "tbar_len_m": 445.48,
+    "tbar_gain_m": 133.39,
+    "tbar_avg_deg": 16.67,
+    "tbar_max_deg": 26.49,
+    "tbar_cross_deg": 7.39,
+    "tbar_access_m": 1168.7
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
-     "cat_route_km": 1.38,
-     "max_grade": 24.82,
-     "round_trip_m_per_km": 107.8
+     "cat_route_km": 1.776,
+     "max_grade": 24.89,
+     "round_trip_m_per_km": 100.4
     },
     "tracked": {
      "feasible": true,
-     "tracked_route_km": 1.878,
+     "tracked_route_km": 2.254,
      "max_grade": 15.0,
-     "round_trip_m_per_km": 79.2
+     "round_trip_m_per_km": 79.1
     },
     "road": {
-     "distance_m": 46,
-     "road_class": "unclassified",
+     "distance_m": 6,
+     "road_class": "secondary",
      "basis": "routes_osm",
      "point": [
-      140.9123010655062,
-      42.47335253742809
+      140.9067772651138,
+      42.47472035995171
      ]
     }
    },
-   "overlay_sha256": "090f5ec4dfc08e257ce406a7605ea70175db049de8544bb0e1e34711b9681117"
+   "overlay_sha256": "a6a70f49220f706e6c63b4bc7b7121f81053c724d1875012b33e0da238ae3beb"
   },
   "HB-005": {
    "municipality": "壮瞥町",
@@ -2425,6 +2743,8 @@
     "tbar_cross_deg": 6.18,
     "tbar_access_m": 634.7
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -2625,6 +2945,8 @@
     "tbar_cross_deg": 7.89,
     "tbar_access_m": 627.6
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -2678,7 +3000,7 @@
     }
    ],
    "chiban_source": "MOJ 2026 XML 69fb2e7ec8c44a14f9db3f8bd4fc7c9d5dcc72274a2f0e0d750de65ffc7c3ad6",
-   "ski_through_edge_m": 489.28,
+   "ski_through_edge_m": 0.0,
    "terrain": {
     "pct_15_25": 49.16,
     "pct_25_35": 8.22,
@@ -2925,6 +3247,8 @@
     "tbar_cross_deg": 7.35,
     "tbar_access_m": 1033.2
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -2953,40 +3277,35 @@
   "HB-008": {
    "municipality": "壮瞥町",
    "mesh": "63407764",
-   "area_ha": 46.7553,
-   "vertical_m": 266.82,
+   "area_ha": 41.9167,
+   "vertical_m": 228.02,
    "floor": "pass",
-   "road_m": 32.32,
+   "road_m": 314.96,
    "return_m": 169,
    "steep_m": 73,
    "cat": true,
    "tbar": true,
    "land_use": "none",
-   "parcel_count": 2,
+   "parcel_count": 1,
    "permit": "standard",
-   "forestplan_ha": 46.7927,
+   "forestplan_ha": 41.95018,
    "parcels": [
     {
      "所在": "字仲洞爺",
      "地番": "210",
      "area_m2": 419166.6
-    },
-    {
-     "所在": "字仲洞爺",
-     "地番": "216-2",
-     "area_m2": 48584.45
     }
    ],
    "chiban_source": "MOJ 2026 XML 69fb2e7ec8c44a14f9db3f8bd4fc7c9d5dcc72274a2f0e0d750de65ffc7c3ad6",
-   "ski_through_edge_m": 1321.59,
+   "ski_through_edge_m": 0.0,
    "terrain": {
-    "pct_15_25": 28.95,
-    "pct_25_35": 21.83,
-    "pct_35p": 6.98,
+    "pct_15_25": 28.22,
+    "pct_25_35": 23.7,
+    "pct_35p": 7.78,
     "steep_max_run_m": 73,
     "steep_sustained": false,
     "return_15_25_m": 169,
-    "relief_m": 267,
+    "relief_m": 228,
     "dem": "DEM10B"
    },
    "run": [
@@ -2995,8 +3314,8 @@
      42.636026696078005
     ],
     [
-     140.92315,
-     42.63347
+     140.92594,
+     42.63508
     ]
    ],
    "parcel_geometries": [
@@ -3154,57 +3473,6 @@
        ]
       ]
      ]
-    },
-    {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        140.9268318455344,
-        42.63368222143493
-       ],
-       [
-        140.92470174269812,
-        42.63299206394323
-       ],
-       [
-        140.92468323074138,
-        42.63347258651359
-       ],
-       [
-        140.92413473689115,
-        42.63348003782444
-       ],
-       [
-        140.9237729737124,
-        42.63330207175298
-       ],
-       [
-        140.92233671796328,
-        42.63366836676887
-       ],
-       [
-        140.92291756619602,
-        42.634451324909165
-       ],
-       [
-        140.92344306762348,
-        42.63514335183661
-       ],
-       [
-        140.92362069905303,
-        42.63536523759401
-       ],
-       [
-        140.92559403868003,
-        42.634520955870094
-       ],
-       [
-        140.9268318455344,
-        42.63368222143493
-       ]
-      ]
-     ]
     }
    ],
    "district": "胆振",
@@ -3214,13 +3482,15 @@
     "tbar_agree": null,
     "dem": "DEM10B",
     "tbar_reason": null,
-    "tbar_len_m": 326.68,
-    "tbar_gain_m": 102.99,
-    "tbar_avg_deg": 17.5,
-    "tbar_max_deg": 26.68,
-    "tbar_cross_deg": 7.55,
-    "tbar_access_m": 686.0
+    "tbar_len_m": 316.78,
+    "tbar_gain_m": 108.45,
+    "tbar_avg_deg": 18.9,
+    "tbar_max_deg": 27.51,
+    "tbar_cross_deg": 7.75,
+    "tbar_access_m": 661.4
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -3235,7 +3505,7 @@
      "round_trip_m_per_km": 83.4
     },
     "road": {
-     "distance_m": 32,
+     "distance_m": 315,
      "road_class": "residential",
      "basis": "routes_osm",
      "point": [
@@ -3244,7 +3514,7 @@
      ]
     }
    },
-   "overlay_sha256": "beeb02104e6efeed67d99d3f9f4c34fde68636dc0654b6ff10f48b97aa1443e6"
+   "overlay_sha256": "8faeee41827017e22c314f2851eab63377c6f268eec42c1b74b633dc8e2709db"
   },
   "HB-009": {
    "municipality": "仁木町",
@@ -3264,17 +3534,17 @@
    "parcels": [
     {
      "所在": "大江２丁目",
-     "地番": "692",
-     "area_m2": 494422.0
+     "地番": "691",
+     "area_m2": 75127.26
     },
     {
      "所在": "大江２丁目",
-     "地番": "691",
-     "area_m2": 75127.26
+     "地番": "692",
+     "area_m2": 494422.0
     }
    ],
    "chiban_source": "MOJ 2026 XML e32700ccf7f1f3b6f39605873c2393200a8b860a97500b23a3023ce53520ee6b",
-   "ski_through_edge_m": 650.12,
+   "ski_through_edge_m": 0.0,
    "terrain": {
     "pct_15_25": 51.27,
     "pct_25_35": 29.29,
@@ -3296,6 +3566,57 @@
     ]
    ],
    "parcel_geometries": [
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.7303260355883,
+        43.077152271979564
+       ],
+       [
+        140.73265394034135,
+        43.07687914362955
+       ],
+       [
+        140.73302990224892,
+        43.07544710935695
+       ],
+       [
+        140.73324973021298,
+        43.07501780029224
+       ],
+       [
+        140.7339676823747,
+        43.07443346402103
+       ],
+       [
+        140.73390265860718,
+        43.0742068823136
+       ],
+       [
+        140.73425857245047,
+        43.0740537068551
+       ],
+       [
+        140.733296272373,
+        43.07386941186847
+       ],
+       [
+        140.73183092626763,
+        43.073585925611205
+       ],
+       [
+        140.73115044738717,
+        43.07349294174715
+       ],
+       [
+        140.7303260355883,
+        43.077152271979564
+       ]
+      ]
+     ]
+    },
     {
      "type": "Polygon",
      "coordinates": [
@@ -3422,57 +3743,6 @@
        ]
       ]
      ]
-    },
-    {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        140.7303260355883,
-        43.077152271979564
-       ],
-       [
-        140.73265394034135,
-        43.07687914362955
-       ],
-       [
-        140.73302990224892,
-        43.07544710935695
-       ],
-       [
-        140.73324973021298,
-        43.07501780029224
-       ],
-       [
-        140.7339676823747,
-        43.07443346402103
-       ],
-       [
-        140.73390265860718,
-        43.0742068823136
-       ],
-       [
-        140.73425857245047,
-        43.0740537068551
-       ],
-       [
-        140.733296272373,
-        43.07386941186847
-       ],
-       [
-        140.73183092626763,
-        43.073585925611205
-       ],
-       [
-        140.73115044738717,
-        43.07349294174715
-       ],
-       [
-        140.7303260355883,
-        43.077152271979564
-       ]
-      ]
-     ]
     }
    ],
    "district": "後志",
@@ -3489,6 +3759,8 @@
     "tbar_cross_deg": 7.4,
     "tbar_access_m": 441.3
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -3514,182 +3786,6 @@
    },
    "overlay_sha256": "60d91bb69e0e70710495457487286ce7371f595e9ddbd092887a1d0934e6bc73"
   },
-  "HB-010": {
-   "municipality": "仁木町",
-   "mesh": "64404599",
-   "area_ha": 27.4244,
-   "vertical_m": 160.87,
-   "floor": "pass",
-   "road_m": 301.71,
-   "return_m": 158,
-   "steep_m": 6,
-   "cat": true,
-   "tbar": true,
-   "land_use": "none",
-   "parcel_count": 1,
-   "permit": "standard",
-   "forestplan_ha": 27.44607,
-   "parcels": [
-    {
-     "所在": "大江２丁目",
-     "地番": "688",
-     "area_m2": 274244.26
-    }
-   ],
-   "chiban_source": "MOJ 2026 XML e32700ccf7f1f3b6f39605873c2393200a8b860a97500b23a3023ce53520ee6b",
-   "ski_through_edge_m": 1232.74,
-   "terrain": {
-    "pct_15_25": 66.71,
-    "pct_25_35": 14.78,
-    "pct_35p": 0.29,
-    "steep_max_run_m": 6,
-    "steep_sustained": false,
-    "return_15_25_m": 158,
-    "relief_m": 161,
-    "dem": "DEM10B"
-   },
-   "run": [
-    [
-     140.73964834213257,
-     43.07511064832294
-    ],
-    [
-     140.73266,
-     43.08012
-    ]
-   ],
-   "parcel_geometries": [
-    {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        140.73512865060152,
-        43.08027079785054
-       ],
-       [
-        140.73536873903024,
-        43.07900067087387
-       ],
-       [
-        140.73866814510183,
-        43.079233443594426
-       ],
-       [
-        140.73886906068068,
-        43.07840422617174
-       ],
-       [
-        140.7391787280132,
-        43.07736062312835
-       ],
-       [
-        140.73949448864886,
-        43.07635101248665
-       ],
-       [
-        140.7396084510523,
-        43.07561554557307
-       ],
-       [
-        140.7396999529796,
-        43.07511938229596
-       ],
-       [
-        140.73450525225934,
-        43.074101058815565
-       ],
-       [
-        140.73409718630285,
-        43.07427291928237
-       ],
-       [
-        140.73415684067604,
-        43.07447404722825
-       ],
-       [
-        140.73337785284843,
-        43.07510296057908
-       ],
-       [
-        140.7331990900524,
-        43.07548227805806
-       ],
-       [
-        140.73285506620655,
-        43.07682899887317
-       ],
-       [
-        140.73309181909914,
-        43.07697611360834
-       ],
-       [
-        140.7329611652307,
-        43.07745569254364
-       ],
-       [
-        140.73337057672634,
-        43.07812216450394
-       ],
-       [
-        140.73302818065682,
-        43.07869407339188
-       ],
-       [
-        140.73316121927067,
-        43.0789350599303
-       ],
-       [
-        140.7326511219746,
-        43.08012807397562
-       ],
-       [
-        140.73512865060152,
-        43.08027079785054
-       ]
-      ]
-     ]
-    }
-   ],
-   "district": "後志",
-   "lift": {
-    "tbar_ok": true,
-    "tbar_model": null,
-    "tbar_agree": null,
-    "dem": "DEM10B",
-    "tbar_reason": null,
-    "tbar_len_m": 494.0,
-    "tbar_gain_m": 112.82,
-    "tbar_avg_deg": 12.86,
-    "tbar_max_deg": 25.68,
-    "tbar_cross_deg": 6.9,
-    "tbar_access_m": 500.6
-   },
-   "routes": {
-    "cat": {
-     "feasible": true,
-     "cat_route_km": 0.789,
-     "max_grade": 24.29,
-     "round_trip_m_per_km": 92.0
-    },
-    "tracked": {
-     "feasible": true,
-     "tracked_route_km": 0.88,
-     "max_grade": 15.0,
-     "round_trip_m_per_km": 82.5
-    },
-    "road": {
-     "distance_m": 302,
-     "road_class": "residential",
-     "basis": "routes_osm",
-     "point": [
-      140.736098,
-      43.081134999999996
-     ]
-    }
-   },
-   "overlay_sha256": "78f981200e65b0a2397057399dc032dc228920bbd0bcce66c388a917e58812b9"
-  },
   "HB-011": {
    "municipality": "仁木町",
    "mesh": "64404633",
@@ -3713,7 +3809,7 @@
     }
    ],
    "chiban_source": "MOJ 2026 XML e32700ccf7f1f3b6f39605873c2393200a8b860a97500b23a3023ce53520ee6b",
-   "ski_through_edge_m": 1432.81,
+   "ski_through_edge_m": 870.91,
    "terrain": {
     "pct_15_25": 44.9,
     "pct_25_35": 6.76,
@@ -3901,6 +3997,8 @@
     "tbar_cross_deg": 7.84,
     "tbar_access_m": 558.2
    },
+   "forest_office_m": 2.23,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -3954,7 +4052,7 @@
     }
    ],
    "chiban_source": "MOJ 2026 XML ebb535a80e5608e99ec232c1ae494f112c0362e6aa1227717bb7a9469a2c1226",
-   "ski_through_edge_m": 326.49,
+   "ski_through_edge_m": 272.86,
    "terrain": {
     "pct_15_25": 43.87,
     "pct_25_35": 7.98,
@@ -4101,6 +4199,8 @@
     "tbar_cross_deg": 7.78,
     "tbar_access_m": 811.6
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -4245,6 +4345,8 @@
     "tbar_cross_deg": 7.06,
     "tbar_access_m": 431.2
    },
+   "forest_office_m": null,
+   "area_crs": 32654,
    "routes": {
     "cat": {
      "feasible": true,
@@ -4269,6 +4371,866 @@
     }
    },
    "overlay_sha256": "0f3037a5a9516e33340b48d92ce211a9a6eff0d7116363ba0ba01087f3548c55"
+  },
+  "HB-014": {
+   "municipality": "洞爺湖町",
+   "mesh": "63407783",
+   "area_ha": 30.7311,
+   "vertical_m": 296.61,
+   "floor": "pass",
+   "road_m": 106.54,
+   "return_m": 152,
+   "steep_m": 34,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 7,
+   "permit": "standard",
+   "forestplan_ha": 25.73461,
+   "parcels": [
+    {
+     "所在": "早月",
+     "地番": "76-2",
+     "area_m2": 37674.77
+    },
+    {
+     "所在": "早月",
+     "地番": "74-2",
+     "area_m2": 31113.47
+    },
+    {
+     "所在": "早月",
+     "地番": "74-1",
+     "area_m2": 37380.86
+    },
+    {
+     "所在": "早月",
+     "地番": "73",
+     "area_m2": 34123.48
+    },
+    {
+     "所在": "早月",
+     "地番": "85",
+     "area_m2": 41553.43
+    },
+    {
+     "所在": "早月",
+     "地番": "83",
+     "area_m2": 77198.98
+    },
+    {
+     "所在": "早月",
+     "地番": "88",
+     "area_m2": 48265.58
+    }
+   ],
+   "chiban_source": "MOJ 2026 XML c0f184f3a970ea534779d3de9454333515afb206871cc97b57df324e4910a510",
+   "ski_through_edge_m": 0.0,
+   "terrain": {
+    "pct_15_25": 42.96,
+    "pct_25_35": 10.9,
+    "pct_35p": 0.98,
+    "steep_max_run_m": 34,
+    "steep_sustained": false,
+    "return_15_25_m": 152,
+    "relief_m": 297,
+    "dem": "DEM10B"
+   },
+   "run": [
+    [
+     140.91706037521362,
+     42.651494851515636
+    ],
+    [
+     140.90637,
+     42.65913
+    ]
+   ],
+   "parcel_geometries": [
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.91575949844008,
+        42.65140005547412
+       ],
+       [
+        140.9167279537938,
+        42.6526494974607
+       ],
+       [
+        140.91939537994975,
+        42.65150887778659
+       ],
+       [
+        140.91880195096624,
+        42.65071690275517
+       ],
+       [
+        140.91823274308004,
+        42.650950005247466
+       ],
+       [
+        140.9179059402509,
+        42.6505218431226
+       ],
+       [
+        140.91847898072535,
+        42.650285856956366
+       ],
+       [
+        140.9184500653722,
+        42.650247259244566
+       ],
+       [
+        140.91575949844008,
+        42.65140005547412
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.91770911704933,
+        42.649263882322465
+       ],
+       [
+        140.91521461145,
+        42.65028565628067
+       ],
+       [
+        140.91575949844008,
+        42.65140005547412
+       ],
+       [
+        140.9184500653722,
+        42.650247259244566
+       ],
+       [
+        140.91770911704933,
+        42.649263882322465
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.91575949844008,
+        42.65140005547412
+       ],
+       [
+        140.91521461145,
+        42.65028565628067
+       ],
+       [
+        140.91303112076585,
+        42.65116812001859
+       ],
+       [
+        140.9120869563661,
+        42.651585679065974
+       ],
+       [
+        140.91288585836793,
+        42.65261918185185
+       ],
+       [
+        140.91568173707097,
+        42.65143223355145
+       ],
+       [
+        140.91575949844008,
+        42.65140005547412
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.91288585836793,
+        42.65261918185185
+       ],
+       [
+        140.9120869563661,
+        42.651585679065974
+       ],
+       [
+        140.90929523851497,
+        42.652827280283255
+       ],
+       [
+        140.9099753165983,
+        42.65379636911823
+       ],
+       [
+        140.91288585836793,
+        42.65261918185185
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.9073178298599,
+        42.65415414549743
+       ],
+       [
+        140.90962440189278,
+        42.65392870704981
+       ],
+       [
+        140.90984460157352,
+        42.65384567468508
+       ],
+       [
+        140.90991781899973,
+        42.653818055205384
+       ],
+       [
+        140.9099753165983,
+        42.65379636911823
+       ],
+       [
+        140.90929523851497,
+        42.652827280283255
+       ],
+       [
+        140.9084212047812,
+        42.65321492995285
+       ],
+       [
+        140.90615759036845,
+        42.65228283099188
+       ],
+       [
+        140.90433626333746,
+        42.65153316197434
+       ],
+       [
+        140.9073178298599,
+        42.65415414549743
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.9110002343159,
+        42.65531715976849
+       ],
+       [
+        140.90984460157352,
+        42.65384567468508
+       ],
+       [
+        140.90962440189278,
+        42.65392870704981
+       ],
+       [
+        140.90693404689267,
+        42.65494328015076
+       ],
+       [
+        140.90814350481892,
+        42.65654644037245
+       ],
+       [
+        140.90920874694527,
+        42.65795965531633
+       ],
+       [
+        140.9110002343159,
+        42.65531715976849
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.90814350481892,
+        42.65654644037245
+       ],
+       [
+        140.9074082714338,
+        42.656867437521186
+       ],
+       [
+        140.9052868699093,
+        42.65777916916965
+       ],
+       [
+        140.9064004409372,
+        42.65917344353095
+       ],
+       [
+        140.90920874694527,
+        42.65795965531633
+       ],
+       [
+        140.90814350481892,
+        42.65654644037245
+       ]
+      ]
+     ]
+    }
+   ],
+   "district": "胆振",
+   "lift": {
+    "tbar_ok": true,
+    "tbar_model": null,
+    "tbar_agree": null,
+    "dem": "DEM10B",
+    "tbar_reason": null,
+    "tbar_len_m": 303.21,
+    "tbar_gain_m": 83.71,
+    "tbar_avg_deg": 15.43,
+    "tbar_max_deg": 19.7,
+    "tbar_cross_deg": 7.44,
+    "tbar_access_m": 1038.6
+   },
+   "forest_office_m": null,
+   "area_crs": 32654,
+   "routes": {
+    "cat": {
+     "feasible": true,
+     "cat_route_km": 1.375,
+     "max_grade": 24.93,
+     "round_trip_m_per_km": 120.7
+    },
+    "tracked": {
+     "feasible": true,
+     "tracked_route_km": 1.729,
+     "max_grade": 14.98,
+     "round_trip_m_per_km": 96.1
+    },
+    "road": {
+     "distance_m": 107,
+     "road_class": "unclassified",
+     "basis": "routes_osm",
+     "point": [
+      140.906067,
+      42.660062999999994
+     ]
+    }
+   },
+   "overlay_sha256": "aab004f3a4113c2cef188f20c5bdc04f4be6c80430b3d02b0b940ef65bf2dc33"
+  },
+  "HB-015": {
+   "municipality": "赤井川村",
+   "mesh": "64404781",
+   "area_ha": 20.1476,
+   "vertical_m": 197.29,
+   "floor": "pass",
+   "road_m": 115.65,
+   "return_m": 158,
+   "steep_m": 3,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 8,
+   "permit": "standard",
+   "forestplan_ha": 18.31938,
+   "parcels": [
+    {
+     "所在": "字落合",
+     "地番": "123",
+     "area_m2": 13343.29
+    },
+    {
+     "所在": "字落合",
+     "地番": "124",
+     "area_m2": 118245.55
+    },
+    {
+     "所在": "字落合",
+     "地番": "124-2",
+     "area_m2": 2041.57
+    },
+    {
+     "所在": "字落合",
+     "地番": "82",
+     "area_m2": 15669.98
+    },
+    {
+     "所在": "字落合",
+     "地番": "81",
+     "area_m2": 21551.25
+    },
+    {
+     "所在": "字落合",
+     "地番": "77",
+     "area_m2": 24814.79
+    },
+    {
+     "所在": "字落合",
+     "地番": "35-2",
+     "area_m2": 527.42
+    },
+    {
+     "所在": "字落合",
+     "地番": "35",
+     "area_m2": 5281.69
+    }
+   ],
+   "chiban_source": "MOJ 2026 XML ebb535a80e5608e99ec232c1ae494f112c0362e6aa1227717bb7a9469a2c1226",
+   "ski_through_edge_m": 990.77,
+   "terrain": {
+    "pct_15_25": 53.18,
+    "pct_25_35": 9.23,
+    "pct_35p": 0.1,
+    "steep_max_run_m": 3,
+    "steep_sustained": false,
+    "return_15_25_m": 158,
+    "relief_m": 197,
+    "dem": "DEM10B"
+   },
+   "run": [
+    [
+     140.89689016342163,
+     43.06683424380225
+    ],
+    [
+     140.88273,
+     43.06903
+    ]
+   ],
+   "parcel_geometries": [
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.8950534983307,
+        43.067531710278665
+       ],
+       [
+        140.89566121460356,
+        43.06765306317813
+       ],
+       [
+        140.89666010052449,
+        43.067575891181335
+       ],
+       [
+        140.8968713827218,
+        43.06727536349596
+       ],
+       [
+        140.8970124583591,
+        43.06683034126129
+       ],
+       [
+        140.8951341586483,
+        43.06672771534707
+       ],
+       [
+        140.8950534983307,
+        43.067531710278665
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.8914069381512,
+        43.07038514927126
+       ],
+       [
+        140.89229818185024,
+        43.070392114390195
+       ],
+       [
+        140.89308245881926,
+        43.07068048954742
+       ],
+       [
+        140.89473998307582,
+        43.07061629426835
+       ],
+       [
+        140.8950534983307,
+        43.067531710278665
+       ],
+       [
+        140.8951341586483,
+        43.06672771534707
+       ],
+       [
+        140.89179561816826,
+        43.06654524244807
+       ],
+       [
+        140.89168265724734,
+        43.06766804160636
+       ],
+       [
+        140.89250607699992,
+        43.06743445840505
+       ],
+       [
+        140.89166614101617,
+        43.06783266820821
+       ],
+       [
+        140.8914069381512,
+        43.07038514927126
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.8913199977029,
+        43.070352841380306
+       ],
+       [
+        140.8914069381512,
+        43.07038514927126
+       ],
+       [
+        140.89166614101617,
+        43.06783266820821
+       ],
+       [
+        140.8915712067284,
+        43.067877671562236
+       ],
+       [
+        140.89150995889318,
+        43.06848963625451
+       ],
+       [
+        140.89150422037747,
+        43.06854690467556
+       ],
+       [
+        140.89137984496244,
+        43.06976637017445
+       ],
+       [
+        140.89137425305344,
+        43.06982123415685
+       ],
+       [
+        140.8913199977029,
+        43.070352841380306
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.8893060074745,
+        43.0696043934586
+       ],
+       [
+        140.8913199977029,
+        43.070352841380306
+       ],
+       [
+        140.89137425305344,
+        43.06982123415685
+       ],
+       [
+        140.89093845882473,
+        43.06956384416067
+       ],
+       [
+        140.89078632377579,
+        43.06921607538757
+       ],
+       [
+        140.89044147594467,
+        43.069015644480274
+       ],
+       [
+        140.8900647953301,
+        43.06900671520794
+       ],
+       [
+        140.8894055283012,
+        43.068628795718205
+       ],
+       [
+        140.8893060074745,
+        43.0696043934586
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.88724070672183,
+        43.06935394760671
+       ],
+       [
+        140.8884191139706,
+        43.069272480891286
+       ],
+       [
+        140.8893060074745,
+        43.0696043934586
+       ],
+       [
+        140.8894055283012,
+        43.068628795718205
+       ],
+       [
+        140.88941122659153,
+        43.06857219379224
+       ],
+       [
+        140.88943499633214,
+        43.06833579713676
+       ],
+       [
+        140.8893013395268,
+        43.06830345165078
+       ],
+       [
+        140.8885244035624,
+        43.06825396498443
+       ],
+       [
+        140.88776897752734,
+        43.068096389269826
+       ],
+       [
+        140.88759367922592,
+        43.06820557305369
+       ],
+       [
+        140.88734867354404,
+        43.0682755169505
+       ],
+       [
+        140.88724070672183,
+        43.06935394760671
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.88513992410122,
+        43.06986447677218
+       ],
+       [
+        140.88614056564418,
+        43.06962936152356
+       ],
+       [
+        140.88629409695082,
+        43.069478314569096
+       ],
+       [
+        140.88724070672183,
+        43.06935394760671
+       ],
+       [
+        140.88734867354404,
+        43.0682755169505
+       ],
+       [
+        140.88735336488784,
+        43.068229390338246
+       ],
+       [
+        140.88593407038655,
+        43.068550726385894
+       ],
+       [
+        140.88568739196947,
+        43.06868487100797
+       ],
+       [
+        140.88552688762888,
+        43.06868149542693
+       ],
+       [
+        140.8853474521942,
+        43.06877346844787
+       ],
+       [
+        140.88490720437287,
+        43.068746420505256
+       ],
+       [
+        140.88476035935665,
+        43.06877928310886
+       ],
+       [
+        140.88469850945435,
+        43.06943117239497
+       ],
+       [
+        140.88467230344162,
+        43.069686729314654
+       ],
+       [
+        140.88513992410122,
+        43.06986447677218
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.88460479038582,
+        43.06946139954789
+       ],
+       [
+        140.88469850945435,
+        43.06943117239497
+       ],
+       [
+        140.88476035935665,
+        43.06877928310886
+       ],
+       [
+        140.8846714883667,
+        43.06879969799027
+       ],
+       [
+        140.88460479038582,
+        43.06946139954789
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.88270273529267,
+        43.06901045868642
+       ],
+       [
+        140.88298987190643,
+        43.06927288852676
+       ],
+       [
+        140.88440670962441,
+        43.06938407931221
+       ],
+       [
+        140.88451359234017,
+        43.06949082044845
+       ],
+       [
+        140.88460479038582,
+        43.06946139954789
+       ],
+       [
+        140.8846714883667,
+        43.06879969799027
+       ],
+       [
+        140.88423194669417,
+        43.06890186171454
+       ],
+       [
+        140.88410456264742,
+        43.06900738073757
+       ],
+       [
+        140.88383781201583,
+        43.069043526158254
+       ],
+       [
+        140.88361727265868,
+        43.06924244569499
+       ],
+       [
+        140.88309792211254,
+        43.06897555891866
+       ],
+       [
+        140.88270273529267,
+        43.06901045868642
+       ]
+      ]
+     ]
+    }
+   ],
+   "district": "後志",
+   "lift": {
+    "tbar_ok": true,
+    "tbar_model": null,
+    "tbar_agree": null,
+    "dem": "DEM10B",
+    "tbar_reason": null,
+    "tbar_len_m": 449.42,
+    "tbar_gain_m": 130.03,
+    "tbar_avg_deg": 16.14,
+    "tbar_max_deg": 27.78,
+    "tbar_cross_deg": 7.82,
+    "tbar_access_m": 580.2
+   },
+   "forest_office_m": null,
+   "area_crs": 32654,
+   "routes": {
+    "cat": {
+     "feasible": true,
+     "cat_route_km": 1.367,
+     "max_grade": 24.56,
+     "round_trip_m_per_km": 75.2
+    },
+    "tracked": {
+     "feasible": true,
+     "tracked_route_km": 1.419,
+     "max_grade": 14.97,
+     "round_trip_m_per_km": 72.5
+    },
+    "road": {
+     "distance_m": 116,
+     "road_class": "trunk",
+     "basis": "routes_osm",
+     "point": [
+      140.8813119006273,
+      43.06908998445038
+     ]
+    }
+   },
+   "overlay_sha256": "2b4bc09969e65a90e03bfb01982d72a149c767da59cd47d4880790d184490e1a"
   }
  }
 }

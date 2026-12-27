@@ -36,7 +36,8 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
 BATCH = "data/snowrecon_batch.json"
 PRODUCTS = {
-    BATCH: (("scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
+    BATCH: (("scripts/snowrecon_batch_targets.json", "scripts/snowrecon_batch_ids.json",
+             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
              DOYU_TABLE, PLOTS, LANDUSE, PERMITS), "batch.py --region hokkaido"),
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
@@ -189,7 +190,7 @@ def batch_csv(plots, sent):
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link".split()
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link".split()
     )
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
@@ -202,6 +203,10 @@ def batch_csv(plots, sent):
                     parcel["所在"],
                     parcel["地番"],
                     parcel["area_m2"],
+                    f"EPSG:{r['area_crs']} WGS84 UTM",
+                    "HB-006 + HB-007 contiguous holding (~61 ha), verify title separately"
+                    if pid in {"HB-006", "HB-007"} else "",
+                    f"Confirm 国有林 boundary ({r['forest_office_m']} m)" if r["forest_office_m"] is not None else "",
                     r["area_ha"],
                     r["vertical_m"],
                     r["floor"],

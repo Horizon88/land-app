@@ -18,8 +18,9 @@ from snowrecon_scan import climate, honshu, japan, routes, terrain
 from snowrecon_inputs import ROOT, DOYU_POLYGONS
 from snowrecon_parcel_compare import bounds
 
-TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町".split()
-TARGET = ROOT / "data/snowrecon_scan_targets.json"
+TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
+TARGET = ROOT / "scripts/snowrecon_batch_targets.json"
+KINDS = ("open", "open_except_parcels", "limit")
 
 
 def read(path):
@@ -32,24 +33,19 @@ def cell(code):
     return sh.box(x - 1 / 160, y - 1 / 240, x + 1 / 160, y + 1 / 240)
 
 
-TARGET_SHA = "582507518a206d176cbfb5dfcf216244746999364513087bafd76658f9014049"
+# PR 117, 248324a871aaeb9176e8dc760b5aac8f6f9bc262. Include the reviewed
+# bytes so even a shallow checkout can run without fetching another branch.
+TARGET_SHA = "a5df64720c117d9c53bdf93177a54cb114dcad8135637a493a12a8ae7708ca67"
 
 
 def windows(path, kinds):
-    import subprocess
-
-    if path.is_file():
-        raw = path.read_bytes()
-    else:
-        raw = subprocess.check_output(
-            ["git", "show", "91b2ddd7:data/snowrecon_scan_targets.json"], cwd=ROOT
-        )
+    raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != TARGET_SHA:
-        raise ValueError("unreviewed target grid, expected Run 59 at 91b2ddd7")
+        raise ValueError("unreviewed Run 59 v2 targets")
     data = json.loads(raw)
-    if data["version"] != 1 or data["policy"] != "active":
-        raise ValueError("require active Run 59 targets")
-    cells = {c: cell(c) for k in kinds for c in data.get(k, [])}
+    if data["version"] != 2 or data["policy"] != "active":
+        raise ValueError("require active Run 59 v2 targets")
+    cells = {c: cell(c) for k in kinds for c in data[k]}
     codes = list(cells)
     tree = sh.STRtree([g.centroid for g in cells.values()])
     groups = defaultdict(list)
@@ -60,13 +56,18 @@ def windows(path, kinds):
             district = (p["N03_002"] or "").removesuffix("振興局").removesuffix("総合")
             if (district, name) not in japan.LISTED:
                 groups[name].append((p["N03_007"], sh.make_valid(sh.geometry.shape(f["geometry"]))))
+    todo = set(codes)
     for name in TOWNS:
         boundary = sh.union_all([g for _, g in groups[name]])
         ids = sorted(codes[i] for i in tree.query(boundary, predicate="contains"))
         if ids:
+            todo.difference_update(ids)
             area = sh.union_all([cells[c] for c in ids])
             region = scan.zone(area, 1000).intersection(boundary)
             yield name, ids, region, boundary, sorted({k for k, g in groups[name] if g.intersects(region)})
+
+    if todo:
+        raise ValueError(f"{len(todo)} targets outside the municipal inventory")
 
 
 def layers(mask):
@@ -123,6 +124,22 @@ def overlap(g, tree):
     return sh.union_all([tree.geometries[i].intersection(g) for i in tree.query(g, predicate="intersects")])
 
 
+MIN_SHARED_M = 10
+
+
+def shared_edge(a, b):
+    # Subtract any double-mapped sheet seam before measuring adjacency.
+    if a.intersection(b).area:
+        b = b.difference(a)
+    # AMX seam differences may include isolated linework. Only polygon
+    # boundaries contribute to a usable shared edge.
+    if a.geom_type == "GeometryCollection":
+        a = a.buffer(0)
+    if b.geom_type == "GeometryCollection":
+        b = b.buffer(0)
+    return a.boundary.intersection(b.boundary).length
+
+
 def graph(geoms, strips):
     if not geoms:
         return []
@@ -138,7 +155,10 @@ def graph(geoms, strips):
         if i >= j:
             continue
         gap = sh.shortest_line(local[i], local[j])
-        if gap.length:
+        if not gap.length:
+            if shared_edge(local[i], local[j]) < MIN_SHARED_M:
+                continue
+        else:
             hits = lines.query(gap, predicate="dwithin", distance=10)
             if not len(hits) or not sh.union_all(sh.buffer(lines.geometries.take(hits), 10)).covers(gap):
                 continue
@@ -269,10 +289,29 @@ def excluded():
     return set(read("data/snowrecon_handoff.json")["sent"]) | {"RB-002", "RN-07"}
 
 
-def number(rows):
-    return {
-        f"HB-{i:03}": row for i, row in enumerate(sorted(rows, key=lambda r: (r["mesh"], r["area_ha"])), 1)
-    }
+ID_BOOK = ROOT / "scripts/snowrecon_batch_ids.json"
+
+
+def lot_key(row):
+    refs = sorted((p["所在"], p["地番"]) for p in row.get("parcels", []))
+    return japan.fingerprint([row.get("municipality"), refs])
+
+
+def number(rows, book=None):
+    """Keep reserved IDs even if their site is absent in a later run."""
+    book = {} if book is None else book
+    assigned = {digest: pid for pid, digest in book.items()}
+    next_id = max((int(pid[3:]) for pid in book), default=0) + 1
+    result = {}
+    for row in sorted(rows, key=lambda r: (r["mesh"], r["area_ha"], lot_key(r))):
+        pid = assigned.get(lot_key(row))
+        if not pid:
+            pid = f"HB-{next_id:03}"
+            next_id += 1
+        if pid in result:
+            raise ValueError("duplicate cadastral assembly")
+        result[pid] = row
+    return dict(sorted(result.items()))
 
 
 def filter_lots(lots, forest, farm):
@@ -321,6 +360,17 @@ def grow(group, links, heights):
         base = heights[nxt][0]
 
 
+def whole_lots(surfaces):
+    """Resolve every numbered lot across all sheets before any spatial filter."""
+    groups = defaultdict(list)
+    for g, p in surfaces:
+        key = p["所在"], p["地番"]
+        if all(key) and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", key[1]):
+            groups[key].append(g)
+    for (place, number), parts in sorted(groups.items()):
+        yield (parts[0] if len(parts) == 1 else sh.union_all(parts)), {"所在": place, "地番": number}
+
+
 def records(codes, area, boundary):
     import subprocess
 
@@ -335,7 +385,7 @@ def records(codes, area, boundary):
         raw = subprocess.check_output(["curl", "-fsSL", "--max-time", "180", "--retry", "2", r["url"]])
         if hashlib.sha256(raw).hexdigest() != r["sha256"]:
             raise ValueError("changed MOJ archive")
-        for g, p in scan.parcels.archive_polygons(raw, labels=True):
+        for g, p in whole_lots(scan.parcels.archive_polygons(raw, labels=True)):
             if area.intersects(g) and boundary.covers(g):
                 yield g, p, r["sha256"]
 
@@ -376,6 +426,9 @@ def candidates(name, ids, area, boundary, codes, indices, stats, rows, backup=Fa
 
     lots = [g for g, p, h in rows]
     stats.update(cells=len(ids), parcels=len(lots), amx=sum(h is None for _, _, h in rows))
+    targets = read(TARGET)
+    for k in KINDS:
+        stats[k] = len(set(ids).intersection(targets[k]))
     print(name, "parcels", len(lots), flush=True)
     clear, blocked = filter_lots(lots, forest, farm)
     stats["forest"] = len(blocked)
@@ -414,7 +467,7 @@ def candidates(name, ids, area, boundary, codes, indices, stats, rows, backup=Fa
                 span = max(hi, high) - min(lo, low)
                 if span < 150 or span <= max(hi - lo, high - low):
                     continue
-                if not gs[i].intersects(gs[j]) and not graph([gs[i], gs[j]], strips):
+                if not graph([gs[i], gs[j]], strips):
                     continue
                 candidates.add((int(i), int(j)))
         stats["combinations"] = len(candidates)
@@ -539,7 +592,8 @@ def screen(name, g, p, parcels, blocked, indices):
     )
 
 
-def run(ws, backup=False):
+def run(ws):
+    """Scan both strategies on the same whole lots and layers."""
     import signal
     from concurrent.futures import ProcessPoolExecutor
 
@@ -547,7 +601,7 @@ def run(ws, backup=False):
         raise TimeoutError("municipality exceeded 45 minutes")
 
     signal.signal(signal.SIGALRM, expire)
-    results, near, funnel = [], [], {}
+    outputs = [dict(funnel={}, near_misses=[], plots={}) for _ in range(2)]
     with ProcessPoolExecutor(3) as pool:
         pending = [pool.submit(load_window, w) for w in ws]
         mask = sh.union_all([w[2].envelope.buffer(0.05) for w in ws])
@@ -555,20 +609,20 @@ def run(ws, backup=False):
         indices = layers(mask)
         for w, future in zip(ws, pending):
             signal.alarm(2700)
-            stats = Counter()
             name = w[0]
-            for g, p, lots, blocked in candidates(*w, indices, stats, future.result(), backup):
-                failures, row = screen(name, g, p, lots, blocked, indices)
-                stats[failures[0] if failures else "passed"] += 1
-                if len(failures) == 1:
-                    near.append(row)
-                elif not failures:
-                    results.append(row)
-                print(name, p["drop"], p["terrain"]["return_15_25_m"], failures, flush=True)
+            for backup, out in enumerate(outputs):
+                stats = Counter()
+                for g, p, lots, blocked in candidates(*w, indices, stats, future.result(), bool(backup)):
+                    failures, row = screen(name, g, p, lots, blocked, indices)
+                    stats[failures[0] if failures else "passed"] += 1
+                    if len(failures) == 1:
+                        out["near_misses"].append(row)
+                    elif not failures:
+                        out["plots"][len(out["plots"])] = row
+                out["funnel"][name] = dict(stats)
+                print(name, json.dumps(stats), flush=True)
             signal.alarm(0)
-            funnel[name] = dict(stats)
-            print(name, json.dumps(stats), flush=True)
-    return dict(funnel=funnel, near_misses=near, plots=number(results))
+    return outputs
 
 
 def measured_return(g):
@@ -577,10 +631,72 @@ def measured_return(g):
     return float(np.ptp(samples[0][masks["return"]]))
 
 
+def lidar_relief(g):
+    """GSI DEM1A at z17. Require coverage of every in-lot pixel centre."""
+    z = 17
+    west, south, east, north = g.bounds
+    left, top = core.tile_xy(north, west, z)
+    right, bottom = core.tile_xy(south, east, z)
+    heights = []
+    sh.prepare(g)
+    offset = (np.arange(256) + 0.5) / 256
+    for x in range(int(left), int(right) + 1):
+        lon = (x + offset) * 360 / 2**z - 180
+        for y in range(int(top), int(bottom) + 1):
+            lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (y + offset) / 2**z))))
+            mask = sh.contains_xy(g, lon[None, :], lat[:, None])
+            if not mask.any():
+                continue
+            tile = core.dem_tile(x, y, z, layer="dem1a_png")
+            if tile is None or not np.isfinite(tile[mask]).all():
+                raise ValueError("incomplete DEM1A coverage")
+            heights.append(tile[mask])
+    return round(float(np.ptp(np.concatenate(heights))), 2)
+
+
+def forest_margins(geoms):
+    """Distance to A13 layer 08 within the five-metre referral band."""
+    import snowrecon_forest as forest
+
+    if not geoms:
+        return {}
+    mask = sh.union_all([g.envelope.buffer(0.001) for g in geoms.values()])
+    tree = sh.STRtree(
+        forest.load_kind(japan.CACHE / forest.ZIPS["Hokkaido"], "kokuyu", mask, simplify=False)
+    )
+    margins = {}
+    for pid, g in geoms.items():
+        roi = g.envelope.buffer(0.001)
+        crs = core.local_crs(g)
+        metric = core.to_metres(g, crs)
+        edges = [sh.clip_by_rect(tree.geometries[i], *roi.bounds) for i in tree.query(roi)]
+        distance = min(
+            (metric.distance(core.to_metres(e, crs)) for e in edges if not e.is_empty), default=float("inf")
+        )
+        margins[pid] = round(distance, 2) if distance <= 5 else None
+    return margins
+
+
+def reviewed_relief(r):
+    # The independent check identified a DEM10B overestimate in Oe.
+    return r["municipality"] == "仁木町" and any(
+        (p["所在"], p["地番"]) == ("大江２丁目", "688") for p in r["parcels"]
+    )
+
+
+def seam_overlap(parts, crs):
+    # Ignore only sub-rounding noise at the reported 0.01 m² precision.
+    return any(
+        core.to_metres(a.intersection(b), crs).area >= 0.005 for i, a in enumerate(parts) for b in parts[:i]
+    )
+
+
 def combine(primary, extra):
     from snowrecon_tbar import calculate
 
     inputs = []
+    book = read(ID_BOOK)
+    reserved = set(book.values())
     for source in (primary, extra):
         for r in source["plots"].values():
             stats = source["funnel"][r["municipality"]]
@@ -592,6 +708,33 @@ def combine(primary, extra):
                 stats["unnumbered"] = stats.get("unnumbered", 0) + 1
                 continue
             g = sh.geometry.shape(r["geometry"])
+            parts = [sh.geometry.shape(p) for p in r["parcel_geometries"]]
+            if seam_overlap(parts, core.local_crs(g)):
+                stats["seam"] = stats.get("seam", 0) + 1
+                continue
+            if reviewed_relief(r):
+                relief = lidar_relief(g)
+                if relief < 150:
+                    stats["passed"] -= 1
+                    stats["lidar"] = stats.get("lidar", 0) + 1
+                    summary = {
+                        k: r[k]
+                        for k in (
+                            "municipality",
+                            "mesh",
+                            "area_ha",
+                            "floor",
+                            "road_m",
+                            "return_m",
+                            "steep_m",
+                            "cat",
+                            "tbar",
+                            "land_use",
+                            "parcel_count",
+                        )
+                    }
+                    source["near_misses"].append(dict(summary, failed="relief", vertical_m=relief))
+                    continue
             # Run 77 rounds to whole metres for display. Resolve marginal
             # passes with the actual vertical of the connected return.
             if r["return_m"] == 150 and measured_return(g) < 150:
@@ -620,10 +763,16 @@ def combine(primary, extra):
             inputs.append((r, g, stats))
     towns = japan.screen_towns({i: (g, False) for i, (_, g, _) in enumerate(inputs)}) if inputs else {}
     rows, used, labels = [], [], set()
-    # Prefer greater vertical, then fewer lots. Do not count variants
+    # Keep eligible reviewed footprints first. Do not count variants
     # sharing a parcel (or a repeated public lot reference) as new sites.
     order = sorted(
-        range(len(inputs)), key=lambda i: (-inputs[i][0]["vertical_m"], inputs[i][0]["parcel_count"])
+        range(len(inputs)),
+        key=lambda i: (
+            lot_key(inputs[i][0]) not in reserved,
+            -inputs[i][0]["vertical_m"],
+            inputs[i][0]["parcel_count"],
+            lot_key(inputs[i][0]),
+        ),
     )
     for i in order:
         row, g, stats = inputs[i]
@@ -644,6 +793,15 @@ def combine(primary, extra):
         used.append(g)
         stats["published"] = stats.get("published", 0) + 1
     near = primary["near_misses"] + extra["near_misses"]
+    plots = number(rows, book)
+    geoms = {key: sh.geometry.shape(row["geometry"]) for key, row in plots.items()}
+    margins = forest_margins(geoms)
+    for key, row in plots.items():
+        row["forest_office_m"] = margins[key]
+        row["area_crs"] = core.local_crs(geoms[key])
+    for key, row in plots.items():
+        book[key] = lot_key(row)
+    ID_BOOK.write_text(json.dumps(dict(sorted(book.items())), indent=2) + "\n")
     return dict(
         funnel=primary["funnel"],
         backup=extra["funnel"],
@@ -651,7 +809,7 @@ def combine(primary, extra):
             targets=TARGET_SHA, osm=read("data/snowrecon_landuse.json")["sources"]["hokkaido.pbf"]["sha256"]
         ),
         near_misses=list({json.dumps(r, sort_keys=True): r for r in near}.values()),
-        plots=number(rows),
+        plots=plots,
     )
 
 
@@ -744,7 +902,7 @@ def verify_archive(task):
         for p, g in zip(row["parcels"], row["parcel_geometries"])
     }
     count = len(needed)
-    for g, p in scan.parcels.archive_polygons(raw, labels=True):
+    for g, p in whole_lots(scan.parcels.archive_polygons(raw, labels=True)):
         needed.discard((p["所在"], p["地番"], g.wkb))
     if needed:
         raise ValueError("unmatched MOJ geometry or cadastral reference")
@@ -780,13 +938,7 @@ def main():
                 sh.union_all([sh.geometry.shape(g) for g in row["parcel_geometries"]])
             )
     else:
-        primary = run(list(windows(TARGET, ["open", "open_except_parcels"])))
-        extra = dict(plots={}, near_misses=[], funnel={})
-        if len(primary["plots"]) < 5:
-            extra = run(
-                [w for w in windows(TARGET, ["open", "unknown"]) if w[0] != "幌加内町"], backup=True
-            )
-        data = combine(primary, extra)
+        data = combine(*run(list(windows(TARGET, KINDS))))
     publish(data)
     print("Published", len(data["plots"]), "verified assemblies")
 

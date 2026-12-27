@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "6171ebf15677973bca1c9425373485c9341b18a995ee5666a3b479d67368c68c"
+VERIFIED_BATCH = "cd27050828ccb6d3238d7e519eef2e1fbd11318904d1ece309b26968033d3801"
 
 
 def check_batch(features):
@@ -233,11 +233,23 @@ def check_batch(features):
         scan,
         status,
         measured_return,
+        ID_BOOK, KINDS, TARGET, TARGET_SHA, forest_margins, lot_key, read, seam_overlap, verify_xml,
     )
     from snowrecon_inputs import BATCH, cached_payload
 
     data = cached_payload(BATCH)
     rows = data["plots"]
+    import hashlib
+    book = read(ID_BOOK)
+    if (hashlib.sha256(TARGET.read_bytes()).hexdigest() != TARGET_SHA
+            or data["sources"]["targets"] != TARGET_SHA
+            or any(book.get(pid) != lot_key(row) for pid, row in rows.items())):
+        return fail("HB target or identity mismatch")
+    targets = read(TARGET)
+    for group in ("funnel", "backup"):
+        if any(sum(town[k] for town in data[group].values()) != len(targets[k]) for k in KINDS):
+            return fail("HB target coverage")
+    seen = set()
     lots = {f["properties"]["id"]: shape(f["geometry"]) for f in features}
     if lots.keys() != rows.keys() or len(features) != len(rows) or excluded() & lots.keys():
         return fail("batch coverage")
@@ -250,6 +262,10 @@ def check_batch(features):
         r = rows[pid]
         parts = [shape(p) for p in r["parcel_geometries"]]
         parcels[pid] = parts
+        refs = {(r["municipality"], p["所在"], p["地番"]) for p in r["parcels"]}
+        if len(refs) != len(parts) or refs & seen or seam_overlap(parts, core.local_crs(g)):
+            return fail("duplicate or overlapping HB lot " + pid)
+        seen.update(refs)
         if (
             not g.is_valid
             or not g.equals(sh.union_all(parts))
@@ -270,7 +286,7 @@ def check_batch(features):
         ):
             return fail("HB evidence " + pid)
         crs = core.local_crs(g)
-        if any(
+        if r["area_crs"] != crs or any(
             round(core.to_metres(p, crs).area, 2) != ref["area_m2"] for p, ref in zip(parts, r["parcels"])
         ):
             return fail("HB parcel area " + pid)
@@ -285,6 +301,11 @@ def check_batch(features):
         if proof != VERIFIED_BATCH:
             return fail("changed HB evidence requires local sources")
         return
+    # The pinned proof covers the complete, grouped XML geometries. A changed
+    # parcel cache must replay every sheet, even if the union still matches.
+    if proof != VERIFIED_BATCH:
+        verify_xml(data)
+    margins = forest_margins(lots)
     mask = sh.union_all([g.envelope.buffer(0.01) for g in lots.values()])
     indices = layers(mask)
     towns = japan.screen_towns({k: (g, False) for k, g in lots.items()})
@@ -293,7 +314,8 @@ def check_batch(features):
         clean, _ = filter_lots(parts, *indices[:2])
         sampled = scan.island_terrain(g)
         if (
-            len(clean) != len(parts)
+            margins[pid] != r["forest_office_m"]
+            or len(clean) != len(parts)
             or towns[pid][0] != (r["district"], r["municipality"])
             or len(scan.components(parts, graph(parts, indices[-1]))) != 1
             or any(status(p, indices) not in ("none", "notice") for p in parts)
