@@ -8,6 +8,29 @@
 
 ---
 
+## SnowRecon Run 73 · Northern Hokkaido
+
+[13-town funnel, lift bases and GSI profiles](evidence/run73/index.html) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**No new HB candidate or hand-off row.** The 5,041 added N03 mesh centres bring the grid to 25,056. All 20,015 prior cells retain their screens. In the 13 requested municipalities, 1,959 of 7,532 cells passed the active snow floor, 541 were marginal, 4,671 failed, 356 lacked a region and five lacked usable normals. The 76 open and 168 open-except-parcels cells produced 24,068 whole MOJ lots and 146 base groups. Eight had a possible ski-through neighbour and four grew uphill. The earlier 566 unknown and 251 limited cells were outside the batch. No additional relief shortcut was applied.
+
+Three remain coverage holds. 幌加内町 base 20 had no native coverage. 枝幸町 bases 18 and 41 had 99.84% and 99.87% coverage and observed drops of 119.79 and 48.67 m. 中頓別町 base 12 had complete coverage, 40.38 m relief, 17.91 m median natural return (17.37 m p25), no qualifying graded option, 1.5 m median steep length and a road 762 m away. Its low point in 67423285 was marginal at 150 cm. The v1 pass threshold including uncertainty is 151.74 cm. Cat and T-bar checks were not reached. The three measurable assemblies passed separate shape and parcel checks. No IDs were assigned.
+
+**North-of-44 floor evidence.** Run 112’s active OSM lift check within 30 km of the N03 centroids of 名寄市, 稚内市, 羽幌町, 幌加内町 and 枝幸町 found two passes and ten failures across 12 polygons. See the linked table for all values and OSM ways. This is evidence for policy review only. All switches remain unchanged.
+
+Use the default AMX baseline and the reviewed Hokkaido source caches. The opportunity command validates old floor and municipality assignments and spends the stage budgets on additions. Its usage records this incremental batch. Warm the GSI dem_png z14 cache for new cells before screening. Use --fetch-mesh to retrieve missing pinned MLIT normals, including the 6841 supplement. The 2026 MOJ manifest retains the earlier municipality codes 01439 and 01488 for 幌加内町 and 幌延町.
+
+```sh
+python3 scripts/snowrecon_opportunity.py --municipalities 中頓別町,猿払村,稚内市,豊富町,幌延町,遠別町,天塩町,羽幌町,和寒町,剣淵町,幌加内町,枝幸町,浜頓別町
+python3 scripts/snowrecon_batch.py --region hokkaido --mode bst --towns 幌加内町,枝幸町,浜頓別町,和寒町,剣淵町,羽幌町,遠別町,天塩町,中頓別町,猿払村,豊富町,幌延町,稚内市
+python3 scripts/snowrecon_handoff_audit.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+SNOWRECON_REPLAY_NORTH=1 python3 -m pytest tests/test_snowrecon_batch.py -k northern_source_replay
+```
+
+The explicit northern order records the complete funnel in the batch product. The historical base-only and Run 68 audit windows still include their original limit cells. Base ordinals can therefore differ between runs. For source replay, use the original municipal archives under SNOWRECON_MOJ_CACHE or allow the pinned downloads. Keep raw archives outside the checkout.
+
 ## SnowRecon Run 70 · Bounded LiDAR gaps
 
 **Keep `accept_bounded_voids` off.** The [gap map and GSI examples](evidence/run70/index.html) cover the 26 assemblies with missing cells. The [27-row audit](evidence/run70/README.md) includes the full-coverage assembly without a usable diagnosis. All 22 partial assemblies at or above 99% failed the return gate on both surfaces. Six were eligible, 16 touched the lowest base decile. Both policy settings leave five HB plots and eight parcels in the hand-off. No new HB IDs or parcel references.

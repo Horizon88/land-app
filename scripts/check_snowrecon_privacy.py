@@ -722,7 +722,7 @@ def check_batch(data, sent):
         "handoff IDs",
     )
     require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"} |
-            (set(data) & {"return_audit", "bounded_audit"}), "batch")
+            (set(data) & {"return_audit", "bounded_audit", "northern"}), "batch")
     targets = json.loads((DOCS.parent / "scripts/snowrecon_forest_dem.json").read_bytes())["pending"]
     keys = {f'{r["town"]}/{r["base_ordinal"]}' for r in targets}
     for key, report in data.get("bounded_audit", {}).items():
@@ -822,12 +822,19 @@ def check_batch(data, sent):
         json.loads((folder / "snowrecon_decks.json").read_bytes())["cards"],
         {pid for pid, row in batch["companion"].items() if row.get("parcels")}),
         "registry companion")
-    for group in ("backup", "funnel"):
-        for town, counts in batch[group].items():
+    north_fields = set((
+        "cells parcels clear protection bases adjacent grown no_contact_height chain_under_3ha "
+        "area_cap no_slope_height no_higher_slope geometry blocked pending partial_coverage "
+        "empty_diagnosis coverage not_uphill road floor relief return steep cat_no_data "
+        "cat_infeasible cat tbar"
+    ).split())
+    for group in ("backup", "funnel", "northern"):
+        for town, counts in batch.get(group, {}).items():
             require(
                 re.fullmatch(r"[一-龯ァ-ヶ]+[市町村]", town)
                 and all(
-                    re.fullmatch("[a-z_]+", k) and type(n) is int and n >= 0 for k, n in counts.items()
+                    (k in north_fields if group == "northern" else re.fullmatch("[a-z_]+", k))
+                    and type(n) is int and n >= 0 for k, n in counts.items()
                 ),
                 group,
             )

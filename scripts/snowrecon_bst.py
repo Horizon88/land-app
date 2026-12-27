@@ -6,6 +6,7 @@ import shapely as sh
 import snowrecon_batch as b
 import snowrecon_forest as forest
 
+TOWN_SECONDS = 45 * 60
 LANE = "base+skithrough"
 PREVIEW = "美瑛町 上富良野町 富良野市 中富良野町".split()
 TOWNS = "留寿都村 洞爺湖町 壮瞥町 伊達市 赤井川村 仁木町 ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町".split() + PREVIEW + "共和町 小樽市 幌加内町 枝幸町".split()
@@ -130,7 +131,11 @@ def public_index(mask):
     return sh.STRtree(parts)
 
 
-def windows(names):
+def windows(names, *, northern=False):
+    if northern:
+        if len(set(names)) != len(names) or set(names) - set(b.NORTHERN):
+            raise ValueError("expected unique northern municipalities")
+        return list(b.windows(b.TARGET, b.NORTH_KINDS, northern=names))
     if len(names) != len(set(names)) or set(names) - set(TOWNS):
         raise ValueError("expected unique BST municipalities")
     selected = {}
@@ -144,7 +149,7 @@ def windows(names):
     return [selected[n] for n in names]
 
 
-def run(names, *, audit=None):
+def run(names, *, audit=None, northern=False):
     import signal
     from concurrent.futures import ProcessPoolExecutor
     from snowrecon_inputs import cached_payload, BATCH
@@ -155,17 +160,26 @@ def run(names, *, audit=None):
     signal.signal(signal.SIGALRM, expire)
     if audit is None:
         data = cached_payload(BATCH)
-    ws = windows(names)
+    ws = windows(names, northern=northern)
+    funnel = {name: Counter(cells=0) for name in names}
+    if not ws:
+        for name in names:
+            print(name, b.json.dumps(funnel[name]))
+        print("BST published", 0)
+        return
     results = []
     with ProcessPoolExecutor(3) as pool:
-        pending = [pool.submit(b.load_window, w) for w in ws]
+        pending = {w[0]: (w, pool.submit(b.load_window, w)) for w in ws}
         mask = sh.union_all([w[2].envelope.buffer(.05) for w in ws])
         sh.prepare(mask)
         indices, public, pistes = b.layers(mask), public_index(mask), b.ski_index()
-        for w, future in zip(ws, pending):
-            name = w[0]
-            signal.alarm(2700)
-            stats = Counter(cells=len(w[1]))
+        for name, stats in funnel.items():
+            if name not in pending:
+                print(name, b.json.dumps(stats))
+                continue
+            w, future = pending.pop(name)
+            signal.alarm(TOWN_SECONDS)
+            stats["cells"] = len(w[1])
             rows = future.result()
             for path, added in assemblies(rows, indices, public, stats, name=name):
                 lower, upper = [rows[i] for i in path], [rows[i] for i in added]
@@ -180,10 +194,19 @@ def run(names, *, audit=None):
             b.lidar.dem._raw.clear()
     if audit is not None:
         return
+    complete_north = northern and names == b.NORTHERN
+    if complete_north:
+        data["northern"] = funnel
     published = 0
     if results:
         from snowrecon_bst_publish import publish
         published = publish(data, results)
+    elif complete_north:
+        # No additions. Keep the other decks and all published outlines intact.
+        from snowrecon_inputs import stamped
+        (b.ROOT / BATCH).write_text(
+            b.json.dumps(stamped(BATCH, data), ensure_ascii=False, allow_nan=False, indent=1) + "\n"
+        )
     print("BST published", published)
 
 
@@ -219,6 +242,10 @@ def evaluate(name, lower, upper, indices, pistes, stats):
             from snowrecon_bst_publish import make_row
             return make_row(name, lower, upper, union, base, ski, low, top, distance,
                             cat, lift, metrics, evidence, indices)
+    if name in b.NORTHERN:
+        print("Terrain", name, stats["bases"], "coverage", metrics["coverage_ratio"],
+              "relief", metrics["relief_1a"], "return", (metrics["return_msr"] or {}).get("median"),
+              "p25", (metrics["return_msr"] or {}).get("p25"), flush=True)
     if metrics["terrain_basis"] != "dem1a":
         stats["pending"] += 1
         ratio = metrics["coverage_ratio"]

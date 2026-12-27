@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "e94cd996d87bd85b56b5cc8243b5f0357bccdeb6a2d1863dff8bc0ba0d0220e8"
+VERIFIED_BATCH = "b4c6190ea39dd9672b4c205cb50c121b35effdee6f49036c1f68d63537e2ce6d"
 
 
 def check_upgrade(pid, row, g, parts):
@@ -294,7 +294,8 @@ def check_batch(features):
         scan,
         status,
         measured_return, lidar_relief, verify_cells, VERIFY_TOWNS, legacy_companion, ski_index, review_gate,
-        ID_BOOK, KINDS, TARGET, TARGET_SHA, forest_margins, lot_key, read, seam_overlap, verify_xml,
+        ID_BOOK, KINDS, TARGET, TARGET_SHA, TOWNS, NORTHERN, NORTH_KINDS, town_targets,
+        forest_margins, lot_key, read, seam_overlap, verify_xml,
     )
     from snowrecon_inputs import BATCH, cached_payload, terrain_failure, parcel_refs
 
@@ -309,8 +310,16 @@ def check_batch(features):
             or any(book.get(pid) != lot_key(row) for pid, row in rows.items())):
         return fail("HB target or identity mismatch")
     targets = read(TARGET)
+    northern = data.get("northern", {})
+    if list(northern) != NORTHERN:
+        return fail("northern municipality order")
+    for name, counts in northern.items():
+        if counts["cells"] != len(town_targets(targets, NORTH_KINDS, [name])):
+            return fail("northern target coverage " + name)
+    # The historical base-only funnels cover their original 20 towns.
+    original = {k: len(town_targets(targets, [k], TOWNS)) for k in KINDS}
     for group in ("funnel", "backup"):
-        if any(sum(town.get(k, 0) for town in data[group].values()) != len(targets[k]) for k in KINDS):
+        if any(sum(town.get(k, 0) for town in data[group].values()) != original[k] for k in KINDS):
             return fail("HB target coverage")
         for name in VERIFY_TOWNS:
             if data[group].get(name, {}).get("cells") != len(verify_cells([name])):

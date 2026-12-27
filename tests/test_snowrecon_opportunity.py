@@ -135,3 +135,21 @@ def test_scan_target_kinds_and_batch_union():
     assert not set(batch).intersection(data["limit"])
     with pytest.raises(ValueError, match="invalid target kind"):
         grid.scan.target_cells(path, "open,invalid")
+
+
+def test_municipality_extension_keeps_existing_cells_and_regionless_verdict(monkeypatch):
+    product = grid.read(grid.GRID)
+    old = next(g for g in product["cells"] if g["town"] == "枝幸町" and g["screen"] == "open")
+    new = next(g for g in product["cells"] if g["town"] == "稚内市" and g["region"] is None)
+    code, added = old["codes"][0], new["codes"][0]
+    monkeypatch.setattr(grid.snow, "plots", lambda: {})
+    monkeypatch.setattr(grid.snow, "nearest_region", lambda point, seeds: None)
+    rows = grid.initial({added: ("稚内市", False)}, {}, {})
+    assert all(rows[added][v] == "n/a" for v in grid.VERSIONS)
+    rows[code] = dict(old, screen="pending")
+    grid.extend(rows, {"cells": [old]})
+    assert len(rows) == len(old["codes"]) + 1
+    assert grid.encode(dict(rows[code], codes=old["codes"])) == grid.encode(old)
+    rows[code] = dict(rows[code], town="稚内市")
+    with pytest.raises(ValueError, match="changed grid"):
+        grid.extend(rows, {"cells": [old]})
