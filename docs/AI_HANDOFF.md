@@ -8,6 +8,18 @@
 
 ---
 
+## SnowRecon Run 70 · Bounded LiDAR gaps
+
+**Keep `accept_bounded_voids` off.** The [gap map and GSI examples](evidence/run70/index.html) cover the 26 assemblies with missing cells. The [27-row audit](evidence/run70/README.md) includes the full-coverage assembly without a usable diagnosis. All 22 partial assemblies at or above 99% failed the return gate on both surfaces. Six were eligible, 16 touched the lowest base decile. Both policy settings leave five HB plots and eight parcels in the hand-off. No new HB IDs or parcel references.
+
+Run `python3 scripts/snowrecon_batch.py --reverify` with the existing pinned MOJ, land-use, OSM and GSI caches. The CLI replays the Run 68 town and base ordinals, checks outlines, areas, coverage and DEM hashes, and writes `bounded_audit` separately from published plots. Review the per-patch areas, contacts, bounds, mask hashes and gate failures. A changed native surface needs a new coverage audit. Run the merge, guard and offline checks before publishing.
+
+Coverage counts finite in-lot z17 pixel centres. Group touching pixels including corners and measure footprints in local UTM. Require `MIN_COVERAGE = 0.99`, a partial surface, `MAX_VOID_M2 = 2500` per patch, and no contact with the lift, graded track or lowest tenth of base elevations on either surface. Fill from the nearest finite native sample and use the larger of `MIN_DELTA_M = 5` and the maximum absolute difference from GSI dem_png z14 in each patch. Bracket the outside gradient collar separately. The z16 parent is diagnostic only. Run 68 approved no Forestry raster. An approved, paired, datum-checked GeoTIFF in `SNOWRECON_FOREST_CACHE/<sha256>.tif` needs the Forestry opt-in and a manifest calibration error in metres. When it covers the gaps and collar, use those samples with the larger of 5 m and calibration error plus 2 m.
+
+Both scenarios repeat 16 grids, grading at 3 and 5 m, base access, snow floor, uphill extension, lift and cat routing. Two failures give a near-miss. One passing scenario gives bounded uncertain. Two passing scenarios qualify for policy review. **This is a two-scenario sensitivity test.** Opposite changes in neighbouring pixels can alter slopes, connected return paths or routing even if uniform low and high fills agree.
+
+For a reviewed activation, set `accept_bounded_voids` to true in `scripts/snowrecon_policy.json`, reverify, then run `python3 scripts/snowrecon_batch.py --region hokkaido --mode bst` to rebuild actual candidate rows from the original MOJ parcels. The separate ski-through, grading and registry restrictions still apply. Recheck parcel hand-off before any release.
+
 ## SnowRecon Run 69 · Parcel hand-off audit
 
 Five verified plots (HB-001, HB-004, HB-005, HB-007 and HB-008) remain ready for lookup across eight lots. The three graded candidates and HB-029 also passed the parcel checks. Their policy gates remain closed. HB-003 remains outside the hand-off.

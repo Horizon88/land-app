@@ -133,3 +133,98 @@ def test_graded_needs_both_grids():
     for key in ("graded_3m", "graded_5m"):
         assert inputs.terrain_failure(dict(row, **{key: 149})) == "track"
     assert not inputs.ready(row, {})
+
+
+def test_gap_bounds_and_calibration():
+    raw = np.tile(np.linspace(0, 160, 481), (150, 1))
+    raw[50:65, 210:230] = np.nan
+    gaps = np.isnan(raw)
+    inside = np.ones_like(gaps)
+    labels, patches = lidar.void_patches(gaps, inside, 1)
+    assert len(patches) == 1 and patches[0]["area_m2"] == 300 and not patches[0]["edge"]
+    coarse = np.full(300, 74.)
+    low, high = lidar.bounded_surfaces(raw, labels, patches, coarse)
+    assert np.all(high[gaps] - low[gaps] >= 10)
+    assert np.array_equal(low[inside & ~gaps], raw[inside & ~gaps])
+    for grid in (low, high):
+        assert lidar.diagnose(grid, inside, 1)[1] >= 150
+    low, high = lidar.bounded_surfaces(raw, labels, patches, coarse, forest=(np.full(300, 80.), 1))
+    assert np.all(low[gaps] == 75) and np.all(high[gaps] == 85)
+
+
+def test_gap_eligibility_and_disagreement():
+    gap = dict(area_m2=2500, touches=[])
+    assert lidar.gap_eligible(.99, [gap])
+    assert not lidar.gap_eligible(.99, [dict(gap, touches=["tbar"])])
+    assert not lidar.gap_eligible(.99, [dict(gap, area_m2=2501)])
+    assert lidar.gap_verdict(["return"], []) == "bounded uncertain"
+    assert lidar.gap_verdict([], []) == "bounded pass"
+    assert lidar.gap_verdict(["return"], ["steep"]) == "near-miss"
+    assert not inputs.ready(dict(terrain_basis="dem1a-bounded"), {})
+
+
+def test_bounded_policy_rechecks_both_surfaces():
+    gates = dict(relief_m=160, median=155, p25=140, steep=99, graded_3m=None, graded_5m=None,
+                 uphill=True, floor="pass", road_m=900, cat=True, tbar=True, failures=[])
+    report = dict(verdict="bounded pass", eligible=True, coverage_ratio=.995, dem1a_sha256="a"*64,
+                  patches=[dict(area_m2=300, touches=[], edge=False, delta_m=5)],
+                  low=gates.copy(), high=gates.copy())
+    row = dict(lane="base+skithrough", terrain_basis="dem1a", bounded=report, coverage_ratio=.995,
+               dem1a_sha256="a"*64, return_mode="natural", floor="pass", road_m=900, tbar=True,
+               cat=True, land_use="none", permit="standard", base_clear=True, base_ha=5, skithru_ha=3,
+               base_parcels=[{}], skithru_parcels=[{}], relief_1a=160, return_msr=gates, steep_msr={"median":99})
+    policy = dict(allow_skithrough=True, accept_bounded_voids=True)
+    assert inputs.ready(row, policy)
+    assert not inputs.ready(row, dict(policy, accept_bounded_voids=False))
+    assert not inputs.ready(row, dict(policy, allow_skithrough=False))
+    assert len(inputs.batch_csv({"candidate": row}, []).splitlines()) == 1
+    for key, value in (("p25", 134), ("median", 149), ("cat", False), ("tbar", False), ("steep", 100)):
+        report["high"] = dict(gates, **{key: value})
+        assert not inputs.ready(row, policy)
+    report["high"] = gates
+    report["patches"][0]["touches"] = ["high/track"]
+    assert not inputs.ready(row, policy)
+
+
+def test_return_band_split_by_low_surface():
+    # A 160 m descent on a narrow 18° corridor. A low transverse strip
+    # splits the 15–25° component, while the upper bound restores the ramp.
+    high = np.tile(np.arange(481)/3, (40, 1))
+    low = high.copy()
+    low[:, 238:243] -= 10
+    failures = []
+    for grid in (low, high):
+        _, span = lidar.diagnose(grid, np.ones_like(grid, bool), 1)
+        failures.append([] if span >= lidar.RETURN_MIN else ["return"])
+    assert failures == [["return"], []]
+    assert lidar.gap_verdict(*failures) == "bounded uncertain"
+
+
+def test_bounded_replays_16_grids_and_excludes_lift(monkeypatch):
+    from rasterio.transform import from_origin
+    import snowrecon_bst as bst
+    # Local synthetic metres only. Base stops short of the summit.
+    geom, base = sh.box(0, 0, 480, 100), sh.box(0, 0, 300, 100)
+    src = from_origin(-20, 120, 1, 1)
+    native = np.tile(np.arange(520, dtype=float)/3, (140, 1))
+    inside = lidar.rasterize([geom], out_shape=native.shape, transform=src).astype(bool)
+    gaps = np.zeros_like(inside)
+    gaps[60:75, 230:250] = True
+    monkeypatch.setattr(lidar, "gap_samples", lambda *args: native[gaps].copy())
+    raw = native.copy()
+    raw[gaps] = np.nan
+    source = raw, src, 1-gaps.sum()/inside.sum(), 160, "a"*64, inside, gaps
+    monkeypatch.setattr(lidar.core, "local_crs", lambda g: 3857)
+    monkeypatch.setattr(lidar.core, "to_metres", lambda g, *args, **kwargs: g)
+    monkeypatch.setattr(lidar.core, "transformer", lambda *args: lambda x, y: (x, y))
+    monkeypatch.setattr(batch, "access", lambda *args: (10, [0, 0]))
+    monkeypatch.setattr(batch, "floor", lambda *args: "pass")
+    monkeypatch.setattr(bst, "cat_route", lambda *a, **kw: dict(feasible=True))
+    for y, verdict in [(20, "bounded pass"), (50, "ineligible")]:
+        lift = sh.LineString([(30, y), (270, y)])
+        monkeypatch.setattr(bst, "lift_line", lambda *args: ({}, lift))
+        evidence = {}
+        r = lidar.verify_bounded(geom, base, None, None, source=source, evidence=evidence)
+        assert r["verdict"] == verdict and r["gap_m2"] == 300
+        for side in ("low", "high"):
+            assert len(evidence[side][0]["return_msr"]["estimates"]) == 16

@@ -2180,3 +2180,11 @@ test('opportunity grid is opt-in and decodes third-order JIS bounds',()=>{
   assert.equal(w,140+55/80);
   assert.ok(Math.abs(n-s-1/120)<1e-12 && Math.abs(e-w-1/80)<1e-12);
 });
+
+test('LiDAR gaps are opt-in on HB maps', () => {
+  const {LAYERS,readLayers} = client().api;
+  const layer = LAYERS.find(l=>l.key==='gaps');
+  assert.equal(layer.available({deck:'hokkaido-batch'}),true);
+  assert.equal(layer.available({deck:'honshu'}),false);
+  assert.equal(readLayers().layers.includes('gaps'),false);
+});

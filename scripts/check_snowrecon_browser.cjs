@@ -628,6 +628,14 @@ async function check() {
       assert.match(bstText, /美瑛町 assembly had 70\.98 m of relief/);
       assert.equal(await page.locator('a[href^="evidence/run66/"]').count(),3);
       assert.equal(await page.locator('a[href="evidence/run68/index.html"]').count(),1);
+      await page.locator('a[href="evidence/run70/index.html"]').click();
+      await page.getByText(/LiDAR 99.5626%/).waitFor();
+      await page.locator('#pick').selectOption('共和町/94');
+      assert.match(await page.locator('#chip').innerText(), /120.22 m², interior/);
+      assert.ok(await page.locator('#map .leaflet-overlay-pane path').count()>0);
+      await page.locator('.leaflet-control-layers-selector').uncheck();
+      assert.equal(await page.locator('#map .leaflet-overlay-pane path').count(),0);
+      console.log('Verified gap map, edge and interior chips and layer toggle');
       console.log('Verified BST deep link, no-clear warning and three rejected examples');
     }
     await page.goto('https://land.test/index.html?screen=1#snowrecon-hokkaido-screen?sort=rank',{waitUntil:'domcontentloaded'});

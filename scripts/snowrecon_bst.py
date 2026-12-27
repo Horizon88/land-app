@@ -144,7 +144,7 @@ def windows(names):
     return [selected[n] for n in names]
 
 
-def run(names):
+def run(names, *, audit=None):
     import signal
     from concurrent.futures import ProcessPoolExecutor
     from snowrecon_inputs import cached_payload, BATCH
@@ -153,7 +153,8 @@ def run(names):
         raise TimeoutError("municipality exceeded 45 minutes")
 
     signal.signal(signal.SIGALRM, expire)
-    data = cached_payload(BATCH)
+    if audit is None:
+        data = cached_payload(BATCH)
     ws = windows(names)
     results = []
     with ProcessPoolExecutor(3) as pool:
@@ -167,12 +168,18 @@ def run(names):
             stats = Counter(cells=len(w[1]))
             rows = future.result()
             for path, added in assemblies(rows, indices, public, stats, name=name):
-                result = evaluate(name, [rows[i] for i in path], [rows[i] for i in added], indices, pistes, stats)
+                lower, upper = [rows[i] for i in path], [rows[i] for i in added]
+                if audit is not None:
+                    audit(name, stats["bases"], lower, upper, indices, pistes)
+                    continue
+                result = evaluate(name, lower, upper, indices, pistes, stats)
                 if result:
                     results.append(result)
             print(name, b.json.dumps(stats), flush=True)
             signal.alarm(0)
             b.lidar.dem._raw.clear()
+    if audit is not None:
+        return
     published = 0
     if results:
         from snowrecon_bst_publish import publish
@@ -198,6 +205,20 @@ def evaluate(name, lower, upper, indices, pistes, stats):
     evidence = {}
     b.lidar.prefetch(union)
     metrics = b.lidar.verify(union, graded=b.graded_return, graded_within=base, evidence=evidence)
+    if (b.lidar.MIN_COVERAGE <= metrics["coverage_ratio"] < 1 and
+            b.read("scripts/snowrecon_policy.json").get("accept_bounded_voids") is True):
+        bounds = {}
+        report = b.lidar.verify_bounded(union, base, name, indices[4], evidence=bounds)
+        if b.lidar.bounded_pass(report):
+            metrics, evidence, low, top, distance, cat, lift = bounds["low"]
+            metrics.update(coverage_ratio=report["coverage_ratio"], bounded=report)
+            mode = "graded" if evidence.get("return_track") else "natural"
+            if (name in b.VERIFY_TOWNS or
+                    b.terrain_failure(dict(metrics, lane=LANE, return_mode=mode))):
+                return
+            from snowrecon_bst_publish import make_row
+            return make_row(name, lower, upper, union, base, ski, low, top, distance,
+                            cat, lift, metrics, evidence, indices)
     if metrics["terrain_basis"] != "dem1a":
         stats["pending"] += 1
         ratio = metrics["coverage_ratio"]
@@ -258,12 +279,18 @@ def evaluate(name, lower, upper, indices, pistes, stats):
     return make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices)
 
 
-def cat_route(road, top, crs):
+def cat_route(road, top, crs, *, fill=None):
     # #78 road/summit window with the original 500 m routing margin.
     line = b.core.to_metres(sh.LineString([road, top]), crs)
     window = b.core.from_metres(line.envelope.buffer(500), crs)
     b.lidar.prefetch(window)
     raw, src, *_ = b.lidar.surface(window)
+    if fill is not None:
+        src_xy, heights = fill
+        x, y = (~src) * src_xy
+        i, j = np.floor(y).astype(int), np.floor(x).astype(int)
+        keep = (i >= 0) & (j >= 0) & (i < len(raw)) & (j < raw.shape[1])
+        raw[i[keep], j[keep]] = heights[keep]
     grid, dst, _ = b.lidar.resample(window, raw, src, 3)
     def coords(i, j):
         return list(b.core.transformer(crs, 4326)(*(dst * (j + .5, i + .5))))

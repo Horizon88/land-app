@@ -682,6 +682,31 @@ def check_handoff_audit(reports, rows):
                         for f in r["fixes"]), "audit evidence")
 
 
+def check_gap_report(report):
+    numbers = {"coverage_ratio", "gap_pixels", "gap_m2", "z16_finite", "halo_delta_m"}
+    hashes = {"mask_sha256", "dem1a_sha256", "reference_sha256", "forest_sha256"}
+    require(set(report) <= numbers | hashes | {"patches", "eligible", "verdict", "low", "high"}
+            and report["verdict"] in {"ineligible", "near-miss", "bounded uncertain", "bounded pass"}
+            and type(report["eligible"]) is bool, "gap report")
+    for k in hashes & report.keys():
+        require(re.fullmatch("[a-f0-9]{64}", report[k]), "gap hash")
+    for k in numbers & report.keys():
+        require(type(report[k]) in (int, float) and math.isfinite(report[k]), "gap metric")
+    for p in report["patches"]:
+        require(set(p) <= {"area_m2", "edge", "touches", "delta_m"}
+                and type(p["edge"]) is bool and type(p["area_m2"]) in (int, float)
+                and type(p.get("delta_m", 0)) in (int, float)
+                and all(re.fullmatch("(low|high)/(base|track|tbar)", t) for t in p["touches"]), "gap patch")
+    for side in {"low", "high"} & report.keys():
+        r = report[side]
+        fields = {"relief_m", "median", "p25", "steep", "graded_3m", "graded_5m", "road_m", "cat_km",
+                  "uphill", "cat", "tbar"}
+        require(set(r) <= fields | {"floor", "failures"} and r.get("floor") in {None, "fail", "marginal", "pass"}
+                and set(r["failures"]) <= {"relief", "return", "steep", "uphill", "floor", "road",
+                                           "cat", "tbar", "no diagnosis"}
+                and all(r[k] is None or type(r[k]) in (int, float, bool) for k in fields & r.keys()), "gap gates")
+
+
 def check_batch(data, sent):
     import hashlib
     from copy import deepcopy
@@ -697,7 +722,12 @@ def check_batch(data, sent):
         "handoff IDs",
     )
     require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"} |
-            ({"return_audit"} if "return_audit" in data else set()), "batch")
+            (set(data) & {"return_audit", "bounded_audit"}), "batch")
+    targets = json.loads((DOCS.parent / "scripts/snowrecon_forest_dem.json").read_bytes())["pending"]
+    keys = {f'{r["town"]}/{r["base_ordinal"]}' for r in targets}
+    for key, report in data.get("bounded_audit", {}).items():
+        require(key in keys, "unknown gap assembly")
+        check_gap_report(report)
     track_fields = {"return_track_km", "return_max_deg", "return_switchbacks", "return_graded_m"}
     lidar_codes = {"lidar_steep", "lidar_return", "lidar_incomplete", "lidar_track"}
     for audit in data.get("return_audit", []):
@@ -925,6 +955,9 @@ def check_batch(data, sent):
         summary = summary | numbers | {"terrain_basis", "terrain_failure", "coverage_ratio", "dem1a_sha256", "sustained_1a"}
         extra = set()
         if bst:
+            if "bounded" in row:
+                check_gap_report(row["bounded"])
+                summary |= {"bounded"}
             extra = set("lane base_clear base_ha skithru_ha skithru_share return_mode resort resort_km view_targets view_clear_m".split())
             if "floor_v2" in row:
                 require(row["floor_v2"] == "pass" and row["floor_v1"] in ("pass", "fail", "marginal"), pid)

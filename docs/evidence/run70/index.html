@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiDAR gaps · SnowRecon</title>
+<link rel="stylesheet" href="../../vendor/leaflet.css">
+<style>
+body{background:#0c1b25;color:#eef7fa;font:16px/1.55 system-ui;max-width:1060px;margin:auto;padding:24px}
+h1{font-size:clamp(26px,5vw,44px);margin:16px 0 0}p{max-width:78ch;color:#bdd1db}
+a{color:#77ebe7}figure{margin:0}img{width:100%;border-radius:10px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px}
+select{max-width:100%;font:inherit;padding:7px;border-radius:6px}#map{height:46vh;border-radius:10px;background:#203543}
+#chip{color:#ffcf74;font-weight:600}small{color:#bdd1db}
+</style>
+<a href="../../index.html#snowrecon-bst">← SnowRecon · Base + ski-through</a>
+<h1>Where the 1 m survey has gaps</h1>
+<p>Six of 27 assemblies qualified for the gap test. All six missed the return requirement on both terrain surfaces. No new plots qualify for hand-off. The policy is off.</p>
+<label for="pick">Municipality / base number</label> <select id="pick"></select>
+<p id="chip" aria-live="polite">Loading survey cells…</p>
+<div id="map"></div>
+<p>Amber shows missing native cells. The two tests lower and raise each patch by at least 5 m. Agreement at these endpoints cannot rule out a different result from mixed heights.</p>
+<section>
+<figure><img src="edge.jpg" alt="An elongated missing patch along the assembly boundary"><figcaption>伊達市 / 83 · edge · 482.99 m²</figcaption></figure>
+<figure><img src="interior.jpg" alt="An isolated strip inside the boundary"><figcaption>共和町 / 94 · interior · 120.22 m²</figcaption></figure>
+</section>
+<p><small>GSI seamlessphoto and DEM1A, processed for SnowRecon. Cyan marks the assembly boundary. Base numbers are local scan ordinals. <a href="tiles.csv">Tile responses</a> · <a href="../run68/index.html">Run 68 coverage</a></small></p>
+<script src="../../vendor/leaflet.js"></script>
+<script>
+const pick=document.querySelector('#pick'), chip=document.querySelector('#chip');
+const map=L.map('map');
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',
+  {maxNativeZoom:18,maxZoom:21,attribution:'GSI seamlessphoto'}).addTo(map);
+const gaps=L.geoJSON(null,{style:{color:'#ffb636',weight:2,fillOpacity:.55}}).addTo(map);
+L.control.layers(null,{'LiDAR gaps':gaps},{collapsed:false}).addTo(map);
+fetch('gaps.geojson').then(r=>r.json()).then(({features})=>{
+  for(const name of new Set(features.map(f=>f.properties.assembly))) pick.add(new Option(name,name));
+  pick.onchange=()=>{
+    const matches=features.filter(f=>f.properties.assembly===pick.value);
+    const rows=matches.map(f=>f.properties), first=rows[0];
+    gaps.clearLayers().addData(matches);
+    map.fitBounds(gaps.getBounds().pad(.4),{maxZoom:20});
+    const area=rows.reduce((sum,p)=>sum+p.area_m2,0).toFixed(2);
+    const location=[...new Set(rows.map(p=>p.edge?'edge':'interior'))].join(' + ');
+    const verdict=first.verdict==='bounded pass'?'gates hold under both bounds (policy pending)':first.verdict;
+    chip.textContent='LiDAR '+(100*first.coverage).toFixed(4)+'% · '+rows.length+
+      (rows.length===1?' gap':' gaps')+' ('+area+' m², '+location+') · '+verdict;
+  };
+  pick.value='伊達市/83';
+  pick.onchange();
+}).catch(()=>{chip.textContent='Gap data unavailable. See the two aerial examples below.'});
+</script>
+</html>

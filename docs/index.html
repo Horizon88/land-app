@@ -2667,7 +2667,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     // Avoid sustained >35° terrain (100 m or longer).
     ['steep','No sustained >35°',v=>snowFlag(v.steep_sustained)===null?null:!v.steep_sustained],
     // Intermediate return: V2 minimum vertical of 150 m.
-    ['return','Return ≥150 m',v=>v.hb && (v.terrain_basis!=='dem1a' || v.coverage_ratio!==1)?null:
+    ['return','Return ≥150 m',v=>v.hb && (v.terrain_basis!=='dem1a' || v.coverage_ratio!==1 && !v.bounded_accepted)?null:
       v.hb && (!(v.relief_1a>=150) || (v.terrain_failure && v.terrain_failure!=='steep'))?false:
       v.return_mode==='graded'?
       v.return_graded===true && v.return_graded_m>=150:
@@ -3243,6 +3243,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return b.steep_msr?`Steep run ${b.steep_msr.median} m median · single 3 m grid ${b.steep_1a} m`:'Steep run pending';
   }
   function terrainChip(b){
+    if(b.gap_count) return 'LiDAR '+(100*b.coverage_ratio).toFixed(3)+'% · '+b.gap_count+' gaps ('+b.gap_m2+' m²) · gates hold under both gap bounds'+(b.bounded_accepted?'':' (policy pending)');
     if(b.terrain_basis!=='dem1a') return 'LiDAR pending ('+escHtml(b.dem||'DEM5A')+' only)';
     const gate=b.terrain_failure;
     if(gate==='return') return 'Demoted by LiDAR · '+msrReturn(b)+
@@ -6508,6 +6509,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           : 'No plots match. Try resetting the filters or switching tabs.'}</p>
           ${snowTab==='bst' && !snowBaseDeck(snowTab).length?`<p>保安林 ski-through requires purchase or lease. No clearing, lifts or buildings. Private and municipal (市町村有) forest require an owner lookup.</p>
           <p><a class="snow-flag" href="evidence/run68/index.html">LiDAR pending · 27 assemblies across 13 towns</a></p>
+          <p><a class="snow-flag" href="evidence/run70/index.html">LiDAR gap review · 6 eligible · 0 pass both bounds</a></p>
           <p>Rejected examples in 洞爺湖町 · GSI aerial and slope<br>
           <a href="evidence/run66/road.jpg">Road distance</a> · <a href="evidence/run66/floor.jpg">Snow floor</a> · <a href="evidence/run66/relief.jpg">Relief</a></p>`:''}</div>
         <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
