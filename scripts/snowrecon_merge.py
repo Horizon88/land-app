@@ -505,7 +505,7 @@ def batch_cards(data):
         yield dict(
             snowrecon_id=pid,
             cf="Japan",
-            rg="Hokkaido",
+            rg=p.get("region", "Hokkaido"),
             rb=SRC,
             deck="hokkaido-batch",
             name=pid,
@@ -516,7 +516,7 @@ def batch_cards(data):
             lat=lat,
             lon=lon,
             desc="MOJ 2026 cadastral assembly. Clearing rights require confirmation.",
-            jp_bonus=dict(base_clear=True),
+            jp_bonus=dict(base_clear=p.get("region") != "Honshu"),
             osm_road_m=p["road_m"],
             parcels=p["parcels"],
             area_m2=round(p["area_ha"] * 10000),
@@ -530,6 +530,7 @@ def batch_cards(data):
                 land_use=p["land_use"],
                 permit=p["permit"],
                 edge=p["ski_through_edge_m"],
+                **{k: p[k] for k in ("pref_forest", "floor_v1", "floor_v2") if k in p},
             ),
         )
 

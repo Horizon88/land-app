@@ -8,6 +8,39 @@
 
 ---
 
+## SnowRecon Run 62 · Honshu
+
+The full Japan rebuild against main `22f1476a` used the merged Run 59 targets and policy. All 14 Hokkaido sites, their 34 lots, 33 near-misses and published files were byte-identical to main. Both Honshu leads and the municipality funnel matched the reviewed run at `65d11a17`. The two leads are diagnostics in `data/snowrecon_batch.json` under `honshu_leads`. Neither is a verified base. The active Tohoku mesh policy is v1 (229.40 ± 5.22 cm). V2 (125.5 ± 8.22 cm) is diagnostic. Run 59 v2 target buckets on the Hokkaido side do not change the Tohoku floor policy.
+
+* [HON-003 aerial](evidence/run62/HON-003.jpg) · A12 excluded two of four numbered whole lots. The two remaining lots (鳥海町猿倉字伐留 64-2 and 鳥海町猿倉字奥山前 5-13) have no A13 08/10 overlap. Land use is `none` and the permit tier is `standard`. Their disconnected 8.7927 ha span 147 m with 72 m of connected return. The two-lot diagnostic passes cat access and fails T-bar. V1 fails and v2 passes. A separate manual check of the connected component containing both lots found 19 lots, 149 m of relief and the same 72 m return under the Run 61 shared-edge and mapped-gap rules.
+* [HON-027 aerial](evidence/run62/HON-027.jpg) · Neither disused OSM lift buffered by 50 m intersects a georeferenced numbered 2026 MOJ lot. The original OSM lead fails v1 and passes v2. There is no parcel verdict. Images use [GSI seamlessphoto](https://maps.gsi.go.jp/development/ichiran.html), with MOJ or [OpenStreetMap](https://www.openstreetmap.org/copyright) overlays added for this check.
+
+The N03-clipped 3 km search around HON-005/028, HON-003 and HON-033 used 54 z14 windows. HON-027 used two more. The deepest G02 observation among 714 JIS cell centres within 15 km of station 3647437876 was 115 cm. No cell in the disk met either threshold. The independent town-wide 雫石町 search covered all 264 of 611 cells reaching the v2 threshold, including all 139 reaching v1. These cells occupied 111 additional tiles. The final floor gate uses the actual base and the policy uncertainty band.
+
+No new sites qualified. The Honshu phase took 492.3 seconds across 167 tiles and covered 20,107 numbered lots. After parcel gates and prior outlines, 9,936 remained. All 37 distinct assemblies reaching 150 m relief are in `near_misses` with `region: Honshu`. The first failed gate is recorded even if multiple gates failed. Null cat or T-bar means the check was not reached.
+
+| Municipality | Tiles | Lots | Eligible | Components + backup attempts | Distinct ≥150 m | Binding gates |
+|---|---:|---:|---:|---:|---:|---|
+| 八幡平市 | 22 | 779 | 212 | 43 + 0 | 0 | 40 short relief, 3 no DEM |
+| 由利本荘市 | 16 | 5,059 | 1,339 | 209 + 5 | 9 | 8 short returns, 1 sustained steep |
+| 北秋田市 | 16 | 13,545 | 8,181 | 534 + 27 | 28 | 28 short returns |
+| 雫石町 | 111 | 724 | 204 | 25 + 0 | 0 | 23 short relief, 2 no DEM |
+| 滝沢市 | 0 | 0 | 0 | 0 | 0 | No qualifying cell in the station disk |
+| 盛岡市 | 0 | 0 | 0 | 0 | 0 | No qualifying cell in the station disk |
+| 山ノ内町 | 2 | 0 | 0 | 0 | 0 | No numbered lot in the corridor |
+
+One Yurihonjo backup repeated a primary union. The 36 first failures on return comprise five primary and 31 backup attempts. The steep assembly also had only 33 m of return. The longest return was 136 m in Kitaakita. All 37 failed the active v1 snow gate. V2 yielded eight passes, one marginal and 28 failures, so changing the policy alone would not qualify a site.
+
+### Replay and freshness
+
+Each regional command validates the batch input stamps before retaining the other region’s evidence. Without `--prepare`, Hokkaido rebuilds routes, lifts, overlays and the CSV from cached whole lots. For stale shared inputs, run `python3 scripts/snowrecon_batch.py --region japan --prepare` to rebuild both regions. Run the merge and guard checks below afterwards.
+
+### Forest evidence and inputs
+
+Use `verify via registry` for all three prefectures. No open polygon layer inspected established prefectural absence. [Iwate’s planning polygons](https://www.geospatial.jp/ckan/dataset/shp_kitakamijoryu) contain management keys, [Akita’s public service](https://ckan.pref.akita.lg.jp/dataset/050008_forest_001) exposes stand attributes for [鳥海町](https://www.arcgis.com/home/item.html?id=e4a4b1a2c8694dc190315fed24dada85) and [鷹巣町](https://www.arcgis.com/home/item.html?id=34c873f0a48949e393ace46fb440eaba), and [Nagano’s 北信 planning polygons](https://www.geospatial.jp/ckan/dataset/shp-2026-9) describe compartments and operations. None supplies a usable public ownership class.
+
+Run `python3 scripts/snowrecon_batch.py --region honshu --leads HON-003,HON-027 --scan tohoku-resorts` for the stamped result. Add `--prepare` to fetch pinned MOJ XML in memory and recompute. Set `SNOWRECON_HONSHU_BATCH_CACHE` (default `/tmp/hon62`) to the MLIT input directory. Use N03-20260101 prefecture archives named N03_XX.zip, A10/11/12/13/15-15, A09-18 and A29-19 archives with their original _XX_GML.zip names, and [Geofabrik 2026-12-26](https://download.geofabrik.de/asia/japan/tohoku/tohoku-261226.osm.pbf) as tohoku.pbf. W01-14 and W09-05 can use the Run 41 land-use cache. The #82 seed cache is separate. No Chubu road extract is read when the Nagano corridor has no lots.
+
 ## 1. TL;DR
 
 A single-page web app for hunting **undervalued land**, with a heavy focus on
