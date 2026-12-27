@@ -194,7 +194,7 @@ class PublicationTests(unittest.TestCase):
         (root / "scripts").mkdir()
         scripts = ROOT / "scripts"
         for script in [scripts / "check_snowrecon_polygons.py", scripts / "shards.py",
-                       *scripts.glob("snowrecon_*.py")]:
+                       *scripts.glob("snowrecon_*.py"), *scripts.glob("snowrecon_*.json")]:
             shutil.copy(script, root / "scripts")
         (root / "data").symlink_to(ROOT / "data")
         for name in ["mt_parcels.geojson", "jp_parcels.geojson"]:

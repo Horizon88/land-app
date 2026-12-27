@@ -513,7 +513,7 @@ def funnel(areas, rows, targets=None):
     return counts, results
 
 
-def road_index():
+def road_index(*, classes=None):
     import osmium
 
     ways = (
@@ -522,13 +522,13 @@ def road_index():
         .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
         .with_filter(osmium.filter.TagFilter(*[("highway", k) for k in routes.ROADS]))
     )
-    return sh.STRtree(
-        [
-            sh.LineString([(n.lon, n.lat) for n in way.nodes])
-            for way in ways
-            if routes.eligible(way.tags) and len(way.nodes) >= 2
-        ]
-    )
+    lines = []
+    for way in ways:
+        if routes.eligible(way.tags) and len(way.nodes) >= 2:
+            lines.append(sh.LineString([(n.lon, n.lat) for n in way.nodes]))
+            if classes is not None:
+                classes.append(way.tags["highway"])
+    return sh.STRtree(lines)
 
 
 def slope_tiles(area, roads):
@@ -946,7 +946,7 @@ def publish(config, anchors, excluded, counts, results, *, islands=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("region", choices=REGIONS)
+    parser.add_argument("region", choices=REGIONS, nargs="?")
     parser.add_argument("--mode", choices=("pod_first", "parcel_first"), default="pod_first")
     # Dry runs skip publish() but still fetch and cache tiles as usual.
     parser.add_argument("--dry-run", action="store_true")
@@ -955,6 +955,11 @@ def main():
                         help="comma-separated target kinds: " + ", ".join(TARGET_SCREENS))
     parser.add_argument("--landuse-cache", type=Path, help="Measure final scan outlines after publication")
     args = parser.parse_args()
+    if args.region is None:
+        if not args.targets or not args.dry_run or args.mode != "parcel_first":
+            parser.error("region required except for a parcel-first target diagnostic")
+        from snowrecon_batch import diagnostic
+        return diagnostic(args.targets, args.open_kind.split(","))
     source = parcel_source()
     if source["name"] != "amx2024" and not args.dry_run:
         parser.error("comparison sources require --dry-run")

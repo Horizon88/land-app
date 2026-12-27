@@ -96,7 +96,15 @@ def check_card_roads():
         cards = store.read_parts(store.manifest(), want={"Japan", "USA"})
     landuse = check_landuse()
     permits = check_permits(json.loads((DOCS.parent / "data/snowrecon_permits.json").read_bytes()))
+    if __package__:
+        from .snowrecon_merge import batch_cards as cards_for_batch
+    else:
+        from snowrecon_merge import batch_cards as cards_for_batch
+    batch_cards = list(cards_for_batch(json.loads((DOCS.parent/"data/snowrecon_batch.json").read_bytes())))
     for card in cards:
+        if card.get("deck") == "hokkaido-batch":
+            require(card in batch_cards, "batch shard")
+            continue
         if card.get("snowrecon_id") and card.get("cf") == "Japan":
             require(card.get("jp_landuse") == landuse[card["snowrecon_id"]], "Japan land use")
             require(card.get("permit_profile") == permits[card["snowrecon_id"]], "Japan permits")
@@ -629,6 +637,160 @@ def check_parcel_cache(cache):
                         path)
 
 
+def check_batch(data, sent):
+    import hashlib
+    from copy import deepcopy
+
+    if __package__:
+        from .snowrecon_inputs import batch_csv
+    else:
+        from snowrecon_inputs import batch_csv
+    require(
+        set(sent) == {"sent"}
+        and isinstance(sent["sent"], list)
+        and all(re.fullmatch(r"[A-Z0-9]+-\d+", k) for k in sent["sent"]),
+        "handoff IDs",
+    )
+    require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources"}, "batch")
+    batch = payload("data/snowrecon_batch.json", data)
+    require(
+        not re.search(
+            r"owner|氏名|所有者|住所|address|登記|recipient", json.dumps(batch, ensure_ascii=False), re.I
+        ),
+        "batch personal fields",
+    )
+    for group in ("backup", "funnel"):
+        for town, counts in batch[group].items():
+            require(
+                re.fullmatch(r"[一-龯]+[市町村]", town)
+                and all(
+                    re.fullmatch("[a-z_]+", k) and type(n) is int and n >= 0 for k, n in counts.items()
+                ),
+                group,
+            )
+    require(
+        all(
+            re.fullmatch(r"[a-z0-9_]+", k) and re.fullmatch("[a-f0-9]{64}", v)
+            for k, v in batch["sources"].items()
+        ),
+        "batch provenance",
+    )
+    summary = set(
+        "municipality mesh area_ha vertical_m floor road_m return_m steep_m cat tbar land_use parcel_count".split()
+    )
+    for pid, row in [*batch["plots"].items(), *((None, r) for r in batch["near_misses"])]:
+        require(
+            row["municipality"] in batch["funnel"]
+            and re.fullmatch(r"\d{8}", row["mesh"])
+            and row["floor"] in ("pass", "fail", "marginal", None)
+            and row["land_use"] in ("none", "notice", "blocked", "permit", "unknown")
+            and all(
+                row[k] is None or type(row[k]) in (float, int, bool)
+                for k in summary - {"mesh", "municipality", "floor", "land_use"}
+            ),
+            "batch metrics",
+        )
+        if pid is None:
+            require(
+                set(row) == summary | {"failed"}
+                and row["failed"]
+                in {"relief", "tbar", "road", "snow", "steep", "return", "land_use", "cat", "chiban"},
+                "near miss",
+            )
+            continue
+        require(
+            re.fullmatch(r"HB-\d{3}", pid)
+            and pid not in sent["sent"]
+            and set(row)
+            == summary
+            | set(
+                "area_crs forest_office_m permit forestplan_ha parcels chiban_source ski_through_edge_m terrain run parcel_geometries district lift routes overlay_sha256".split()
+            ),
+            "batch plot",
+        )
+        require(
+            re.fullmatch("MOJ 2026 XML [0-9a-f]{64}", row["chiban_source"])
+            and row["area_crs"] in (32654, 32655)
+            and (row["forest_office_m"] is None or type(row["forest_office_m"]) in (float, int) and 0 <= row["forest_office_m"] <= 5)
+            and len(row["parcels"]) == len(row["parcel_geometries"]) == row["parcel_count"] > 0,
+            "batch source",
+        )
+        for lot in row["parcels"]:
+            require(
+                set(lot) == {"所在", "地番", "area_m2"}
+                and re.fullmatch(r"[一-龯ぁ-んァ-ヶー々０-９0-9－丁目ヶ字・ノ-]+", lot["所在"])
+                and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", lot["地番"])
+                and type(lot["area_m2"]) in (int, float)
+                and lot["area_m2"] > 0,
+                "public lot",
+            )
+        for g in row["parcel_geometries"]:
+            require(
+                set(g) == {"type", "coordinates"}
+                and coordinates(g["coordinates"], {"Polygon": 2, "MultiPolygon": 3}[g["type"]]),
+                "parcel shape",
+            )
+        require(
+            coordinates(row["run"], 1)
+            and row["permit"] in ("light", "standard")
+            and re.fullmatch("[一-龯]+", row["district"]),
+            "batch evidence",
+        )
+        require(
+            all(type(v) in (int, float, bool) for v in (row["forestplan_ha"], row["ski_through_edge_m"])),
+            pid,
+        )
+        for k in ("lift", "terrain"):
+            require(
+                all(
+                    re.fullmatch("[a-z0-9_]+", name)
+                    and (
+                        v is None
+                        or type(v) in (int, float, bool)
+                        or (name == "dem" and v in ("DEM5A", "DEM10B", "DEM5A+DEM10B"))
+                    )
+                    for name, v in row[k].items()
+                ),
+                pid,
+            )
+        raw = (DOCS / "snowrecon_batch" / (pid + ".json")).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == row["overlay_sha256"], pid)
+        overlay = json.loads(raw)
+        require(
+            set(overlay) == {"tbar", "paths", "lines"}
+            and set(overlay["lines"]) <= {"steep", "return"}
+            and set(overlay["paths"]) <= {"cat", "tracked"},
+            pid,
+        )
+        for g in overlay["lines"].values():
+            require(
+                set(g) == {"type", "coordinates"}
+                and coordinates(g["coordinates"], {"Polygon": 2, "MultiPolygon": 3}[g["type"]]),
+                pid,
+            )
+        line = overlay["tbar"]
+        require(
+            set(line) == {"type", "coordinates"}
+            and line["type"] == "LineString"
+            and len(line["coordinates"]) == 2
+            and all(
+                len(pt) == 3 and all(type(v) in (int, float) and math.isfinite(v) for v in pt)
+                for pt in line["coordinates"]
+            ),
+            pid,
+        )
+        route = deepcopy(row["routes"])
+        for key, path in overlay["paths"].items():
+            route[key]["path"] = path
+        check_routes({pid: route}, {pid})
+    require(
+        (DOCS.parent / "data/snowrecon_handoff_batch.csv").read_text()
+        == batch_csv(batch["plots"], sent["sent"]),
+        "batch CSV",
+    )
+    return set(batch["plots"])
+
+
 def main():
     if __package__:
         from .snowrecon_landsale import check as check_sales
@@ -638,6 +800,10 @@ def main():
     print("Checked public land allowlist and published copy.")
     from snowrecon_opportunity import check_products
     check_products()
+
+    folder = DOCS.parent/"data"
+    batch_ids = check_batch(json.loads((folder/"snowrecon_batch.json").read_bytes()),
+                            json.loads((folder/"snowrecon_handoff.json").read_bytes()))
     check_parcel_cache(Path(os.environ.get("SNOWRECON_HONSHU_CACHE", "/tmp/sr-honshu")))
     check_doyu(DOCS.parent / "data")
     belt = check_belt()
@@ -690,6 +856,11 @@ def main():
     plots = {}
     scan_ids = {pid for pid, row in belt["plots"].items() if not row["marker"]}
     for p in features(DOCS / "snowrecon_plots.geojson"):
+        if p.get("deck") == "hokkaido-batch":
+            pid = p["id"]
+            require(pid in batch_ids and p == dict(id=pid,label=pid,deck="hokkaido-batch"),"batch outline")
+            batch_ids.remove(pid)
+            continue
         if p.get("deck") == "resort-belt":
             pid = p["id"]
             require(pid in scan_ids and p == dict(id=pid, label=pid, deck="resort-belt"), "belt outline")
@@ -701,6 +872,7 @@ def main():
                 and p["label"] == p["id"] and p["id"] not in plots and p["deck"] in
                 {"japan", "montana", "north44", "multiparcel", "rankoshi", "furano", "orid", "ruby", "honshu"}, "plot")
         plots[p["id"]] = p["deck"]
+    require(not batch_ids,"missing HB outline")
     require(not scan_ids, "missing belt outline")
     check_honshu(plots)
     check_terrain(plots)

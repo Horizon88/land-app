@@ -213,6 +213,125 @@ def check_scan_outlines(rows, features):
             return fail("invalid cadastral scan outline " + pid)
 
 
+# Only source-verified batches may use the offline CI path.
+VERIFIED_BATCH = "64d2f7efa50d32bb38c968fdfdd24f6d9f06e95e6189636274dea15d0fe528fc"
+
+
+def check_batch(features):
+    import shapely as sh
+    from snowrecon_batch import (
+        access,
+        core,
+        excluded,
+        filter_lots,
+        floor,
+        graph,
+        handoff,
+        japan,
+        layers,
+        routes,
+        scan,
+        status,
+        measured_return,
+        ID_BOOK, KINDS, TARGET, TARGET_SHA, forest_margins, lot_key, read, seam_overlap, verify_xml,
+    )
+    from snowrecon_inputs import BATCH, cached_payload
+
+    data = cached_payload(BATCH)
+    rows = data["plots"]
+    import hashlib
+    book = read(ID_BOOK)
+    if (hashlib.sha256(TARGET.read_bytes()).hexdigest() != TARGET_SHA
+            or data["sources"]["targets"] != TARGET_SHA
+            or any(book.get(pid) != lot_key(row) for pid, row in rows.items())):
+        return fail("HB target or identity mismatch")
+    targets = read(TARGET)
+    for group in ("funnel", "backup"):
+        if any(sum(town[k] for town in data[group].values()) != len(targets[k]) for k in KINDS):
+            return fail("HB target coverage")
+    seen = set()
+    lots = {f["properties"]["id"]: shape(f["geometry"]) for f in features}
+    if lots.keys() != rows.keys() or len(features) != len(rows) or excluded() & lots.keys():
+        return fail("batch coverage")
+    if (Path(ROOT) / "data/snowrecon_handoff_batch.csv").read_text() != handoff(rows):
+        return fail("batch handoff mismatch")
+    manifest = json.loads((Path(ROOT) / "scripts/snowrecon_moj2026.json").read_bytes())
+    sources = {"MOJ 2026 XML " + r["sha256"] for r in manifest}
+    parcels = {}
+    for pid, g in lots.items():
+        r = rows[pid]
+        parts = [shape(p) for p in r["parcel_geometries"]]
+        parcels[pid] = parts
+        refs = {(r["municipality"], p["所在"], p["地番"]) for p in r["parcels"]}
+        if len(refs) != len(parts) or refs & seen or seam_overlap(parts, core.local_crs(g)):
+            return fail("duplicate or overlapping HB lot " + pid)
+        seen.update(refs)
+        if (
+            not g.is_valid
+            or not g.equals(sh.union_all(parts))
+            or len(parts) != len(r["parcels"])
+            or r["chiban_source"] not in sources
+            or (r["district"], r["municipality"]) in japan.LISTED
+            or r["terrain"]["relief_m"] < 150
+            or r["vertical_m"] < 150
+            or r["return_m"] < 150
+            or r["terrain"]["steep_sustained"]
+            or r["steep_m"] >= 100
+            or r["permit"] not in ("standard", "light")
+            or r["land_use"] not in ("none", "notice")
+            or not r["cat"]
+            or not r["tbar"]
+            or r["road_m"] > 1000
+            or r["floor"] != "pass"
+        ):
+            return fail("HB evidence " + pid)
+        crs = core.local_crs(g)
+        if r["area_crs"] != crs or any(
+            round(core.to_metres(p, crs).area, 2) != ref["area_m2"] for p, ref in zip(parts, r["parcels"])
+        ):
+            return fail("HB parcel area " + pid)
+    if not lots:
+        return
+    proof = japan.fingerprint([data, features])
+    if not (
+        japan.N03.exists()
+        and (routes.CACHE / "osm/hokkaido.osm.pbf").exists()
+        and (japan.CACHE / "A12-15_01_GML.zip").exists()
+    ):
+        if proof != VERIFIED_BATCH:
+            return fail("changed HB evidence requires local sources")
+        return
+    # The pinned proof covers the complete, grouped XML geometries. A changed
+    # parcel cache must replay every sheet, even if the union still matches.
+    if proof != VERIFIED_BATCH:
+        verify_xml(data)
+    margins = forest_margins(lots)
+    mask = sh.union_all([g.envelope.buffer(0.01) for g in lots.values()])
+    indices = layers(mask)
+    towns = japan.screen_towns({k: (g, False) for k, g in lots.items()})
+    for pid, g in lots.items():
+        r, parts = rows[pid], parcels[pid]
+        clean, _ = filter_lots(parts, *indices[:2])
+        sampled = scan.island_terrain(g)
+        if (
+            margins[pid] != r["forest_office_m"]
+            or len(clean) != len(parts)
+            or towns[pid][0] != (r["district"], r["municipality"])
+            or len(scan.components(parts, graph(parts, indices[-1]))) != 1
+            or any(status(p, indices) not in ("none", "notice") for p in parts)
+            or status(g, indices) != r["land_use"]
+            or not sampled
+            or sampled["terrain"] != r["terrain"]
+            or measured_return(g) < 150
+            or sampled["drop"] != r["vertical_m"]
+            or sampled["run"] != r["run"]
+            or floor(r["municipality"], sampled["run"][-1]) != "pass"
+            or round(access(sampled["run"][-1], indices[4])[0], 2) != r["road_m"]
+        ):
+            return fail("HB source mismatch " + pid)
+    print("Verified HB parcels, N03, A13, A12, water, parks, terrain and road", proof)
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     if any(f["properties"].get("deck") == "landsale" or f["properties"].get("id", "").startswith("LS-")
@@ -232,6 +351,10 @@ def check_bundle():
             elif not {"zones", "water_m2", "status"} <= row.keys() or "reason" in row:
                 return fail("unmeasured Japan outline " + pid)
     parcels = json.loads(PARCELS.read_text(encoding="utf-8"))
+    hb = [ft for ft in plots["features"] if ft["properties"]["deck"]=="hokkaido-batch"]
+    if ASSETS.resolve()==(Path(ROOT)/"docs").resolve() and check_batch(hb):
+        return 1
+    plots["features"] = [ft for ft in plots["features"] if ft["properties"]["deck"]!="hokkaido-batch"]
     scan = [ft for ft in plots["features"] if ft["properties"]["deck"] == "resort-belt"]
     if scan and ASSETS.resolve() != (Path(ROOT) / "docs").resolve():
         return fail("scan outlines require the resort belt inventory")

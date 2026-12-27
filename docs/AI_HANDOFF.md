@@ -1553,3 +1553,73 @@ python3 scripts/snowrecon_guard.py consistent
 Review the count changes and official links before committing both snapshot copies. A new open tender round, unrecognized municipality, changed table, or incomplete listing needs manual review. Keep the last successful snapshot when a check fails. No daily network dependency was added. For a future daily integration, use the existing guard save/verify/restore sequence around listing changes and stage the two snapshot files separately until validation passes. The listing guard does not restore these two files.
 
 **Privacy and promotion** — Raw notices remain in memory or under /tmp only. Never persist names, addresses, parcel references or unfiltered text. Only the allowlisted snapshot goes through /tmp/hokkaido_landsale.json. District lookup is transient. For any future promotion, verify the official map or an exact GSI district and unique AMX parcel or adjacent union within 1.5 km and ±3% area. Run the existing parcel gates before adding geometry and replacing the no-marker check. Until then, even an exact district hit requires parcel review. Never substitute a town center.
+
+## SnowRecon Run 61 · Hokkaido batch
+
+Open `#snowrecon-hokkaido-batch` or `?plot=HB-001#snowrecon-hokkaido-batch`.
+The handoff CSV links to main after merge. HB rows are unscored. The parcel
+references come from the public 2026 map XML. No registry lookup is performed.
+The two A13 exclusions are absolute. Municipal absence is the 道有林 test.
+Neither mapped road proximity nor a shared forest edge grants access rights.
+
+Run 61 reads the merged Run 59 v2 targets directly from
+`data/snowrecon_scan_targets.json` at c1be57d3.
+Its SHA-256 is `f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de`.
+Both passes cover 359 open, 81 open_except_parcels and 1,067 limit cells
+in 20 towns. Unknown cells are excluded. The diagnostic counts first failures
+on whole AMX islands across the two open buckets before splitting.
+The diagnostic area share dissolves overlaps within an island. No-sample
+islands are grouped with insufficient relief. The search uses whole public-plane
+MOJ parcels intersecting a 1 km halo, including bases outside the original cell.
+It checks the active floor at the actual base. 幌加内町 (01472) lacks a pinned
+archive. AMX there is screening-only and cannot enter the CSV.
+
+Use the Hokkaido N03, A13, A12, OSM and land-use source snapshots pinned by
+the Japan products. Keep GSI and AMX caches outside the checkout. The full
+search streams municipal archives into memory and can take several minutes.
+The grid input digest excludes downstream HB cards to avoid a circular dependency.
+
+```sh
+python3 scripts/snowrecon_scan.py --targets data/snowrecon_scan_targets.json --open-kind open,open_except_parcels --mode parcel_first --dry-run
+python3 scripts/snowrecon_batch.py --region hokkaido --prepare
+python3 scripts/snowrecon_batch.py --region hokkaido --verify-xml
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Without `--prepare` the batch command replays the committed parcel cache,
+recalculates routes, lift geometry and overlays, and rewrites the CSV.
+Merge rebuilds the SnowRecon view through the shard writer. The polygon
+checker replays the local sources when available. Refresh its offline
+fingerprint only after the source checks and XML verification succeed.
+
+Group all numbered surfaces by 所在 and 地番 within the pinned archive
+before clipping or screening. Reject the entire lot for any A13 or A12
+overlap. Neighbours need at least 10 m of shared edge or a positive gap
+of at most 30 m covered by the mapped road or stream buffer. Screen out
+double-mapped seams at the reported 0.01 m² precision. Parcel area_m2 and
+assembly hectares are projected WGS84 UTM areas (EPSG:32654 for this batch),
+not surveyed areas.
+
+The first pass tests components and the second tests singles and adjacent
+pairs where both contribute relief. Counts overlap. Of 6,243 components,
+119 reached terrain screening and 13 passed the gates before deduplication
+and seam and municipal checks. Six survived. Of 385 combinations, 34 passed
+and eight more survived. The previous run published 1 + 12 on different
+windows with sheet fragments. Prefer eligible reserved footprints, then
+greater vertical and fewer lots. Keep the ID book append-only. It maps IDs
+to hashes of municipal lot references. New identities sort by summit mesh,
+area and hash. Keep retired HB-010 reserved. Only plot IDs go into the sent list.
+
+### Follow-up before handoff
+
+- HB-001, HB-003 and HB-008 are singles. The first two former pairs met at
+  a point. Dropping 216-2 removes the 198 m² seam on HB-008. HB-004 now
+  includes all sheets of both lots, giving 82.8789 ha.
+- Treat HB-006 and HB-007 as one contiguous 61.48 ha holding for follow-up.
+  Confirm title separately.
+- Confirm the 国有林 boundary with the forest office for HB-011 (227-1,
+  2.23 m) and before reconsidering former HB-010 (大江２丁目 688, 0.42 m).
+  GSI DEM1A z17 covers all 360,807 in-lot pixel centres on 688. The range
+  132.57–280.45 m gives 147.88 m relief. It is a near-miss only. The
+  remaining metrics on that row are the initial DEM10B screen.

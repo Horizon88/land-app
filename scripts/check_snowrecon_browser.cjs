@@ -627,6 +627,18 @@ async function check() {
     await page.locator('#snowReset').click();
     await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
     console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
+    const hb = JSON.parse(fs.readFileSync(path.join(__dirname,'../data/snowrecon_batch.json'))).plots;
+    if(hb['HB-001']){
+      await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
+      const lots = await page.locator('#snow-section-parcels').textContent();
+      for(const p of hb['HB-001'].parcels) assert(lots.includes(p.所在) && lots.includes(p.地番));
+      await page.locator('#snowFilters summary').click();
+      await page.locator('#snowVerified').click();
+      await page.waitForFunction(()=>window.testMap?._snowRow?.deck==='hokkaido-batch');
+      await page.locator('#snowReset').click();
+      console.log('Verified HB deep link, parcels and preset');
+    }
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');
     assert.match(await page.locator('.snow-metrics').innerText(),/Mapped parcel assembly, \d+ parcels/);

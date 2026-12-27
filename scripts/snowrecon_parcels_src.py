@@ -21,7 +21,7 @@ def projection(zone):
     return Transformer.from_crs(6668 + zone, 4326, always_xy=True)
 
 
-def polygons(stream):
+def polygons(stream, *, labels=False):
     """Read MOJ GM surfaces referenced by parcels. Plane X is north, Y east."""
     points, curves, surfaces = {}, {}, {}
     project = None
@@ -75,18 +75,23 @@ def polygons(stream):
                 if not g.is_valid:
                     g = g.buffer(0)
                 if not g.is_empty:
-                    yield g
+                    if labels:
+                        place = e.findtext("所在") or "".join(
+                            e.findtext(k) or "" for k in ("大字名", "丁目名", "小字名", "予備名"))
+                        yield g, {"所在": place, "地番": e.findtext("地番") or ""}
+                    else:
+                        yield g
             e.clear()
 
 
-def archive_polygons(raw):
+def archive_polygons(raw, *, labels=False):
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         for entry in archive.infolist():
             if entry.filename.lower().endswith(".zip"):
-                yield from archive_polygons(archive.read(entry))
+                yield from archive_polygons(archive.read(entry), labels=labels)
             elif entry.filename.lower().endswith(".xml"):
                 with archive.open(entry) as stream:
-                    yield from polygons(stream)
+                    yield from polygons(stream, labels=labels)
 
 
 def tile_path(cache, key, source=None):

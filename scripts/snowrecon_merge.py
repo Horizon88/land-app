@@ -498,6 +498,42 @@ def load_permits():
     return check_permits(json.loads(path.read_bytes())) if path.exists() else None
 
 
+def batch_cards(data):
+    for pid, p in data.get("plots", {}).items():
+        lon, lat = p["run"][-1]
+        url = maps_url(lat, lon, pid)
+        yield dict(
+            snowrecon_id=pid,
+            cf="Japan",
+            rg="Hokkaido",
+            rb=SRC,
+            deck="hokkaido-batch",
+            name=pid,
+            a=p["municipality"] + " · " + pid,
+            tp="land",
+            code=plot_code(url, "Japan"),
+            u=url,
+            lat=lat,
+            lon=lon,
+            desc="MOJ 2026 cadastral assembly. Clearing rights require confirmation.",
+            jp_bonus=dict(base_clear=True),
+            osm_road_m=p["road_m"],
+            parcels=p["parcels"],
+            area_m2=round(p["area_ha"] * 10000),
+            batch=dict(
+                p["terrain"] | p["lift"],
+                drop=p["vertical_m"],
+                floor_verdict=p["floor"],
+                **p["routes"],
+                has_lines=True,
+                has_tbar=True,
+                land_use=p["land_use"],
+                permit=p["permit"],
+                edge=p["ski_through_edge_m"],
+            ),
+        )
+
+
 def load_inputs(previous):
     published = [r for r in previous if r.get("deck") in
                  ("north44", "multiparcel", "snowrecon-rankoshi", "snowrecon-furano", "honshu")]
@@ -507,6 +543,7 @@ def load_inputs(previous):
     return dict(snapshot=json.loads(Path(SNAPSHOT).read_bytes()), context=optional(CONTEXT_PATH, {}),
                 forest=forest, resorts=resorts, images=images, screen=load_screen(),
                 belt=load_belt(previous),
+                batch=optional(Path(ROOT) / "data/snowrecon_batch.json", {}),
                 landuse=load_landuse(), permits=load_permits(),
                 routes=optional(docs / "snowrecon_routes.json", {}),
                 decks=load_decks({r["snowrecon_id"] for r in published}),
@@ -557,14 +594,20 @@ def build_rows(inputs):
             raise ValueError("duplicate resort belt ID")
         rows.append(card)
         source_keys[pid] = set(card)
+    for card in batch_cards(inputs.get("batch", {})):
+        pid = card["snowrecon_id"]
+        if pid in source_keys:
+            raise ValueError("duplicate HB ID")
+        rows.append(card)
+        source_keys[pid] = set(card)
     add_road_evidence(rows, inputs["context"], inputs["routes"])
     previous = {r.get("snowrecon_id"): r for r in inputs["previous"]}
     result = []
     for row in rows:
         pid = row["snowrecon_id"]
-        if row.get("cf") == "Japan" and inputs.get("landuse"):
+        if row.get("cf") == "Japan" and row.get("deck") != "hokkaido-batch" and inputs.get("landuse"):
             row["jp_landuse"] = inputs["landuse"][pid]
-        if row["cf"] == "Japan" and inputs.get("permits") is not None:
+        if row["cf"] == "Japan" and row.get("deck") != "hokkaido-batch" and inputs.get("permits") is not None:
             row["permit_profile"] = inputs["permits"][pid]
         if pid in previous:
             row = merge_card(previous[pid], row, source_keys[pid])

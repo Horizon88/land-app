@@ -34,7 +34,12 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
                FOREST, "docs/snowrecon_terrain.json", "data/snowrecon_resort_belt.json")
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
+BATCH = "data/snowrecon_batch.json"
 PRODUCTS = {
+    BATCH: ((TARGETS, "scripts/snowrecon_batch_ids.json",
+             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
+             "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
+             DOYU_TABLE, PLOTS, LANDUSE, PERMITS), "batch.py --region hokkaido"),
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
                "data/snowrecon_resort_belt.json"), "landuse.py"),
     "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
@@ -71,7 +76,7 @@ PRODUCTS = {
 
 def dependencies(product, root=ROOT):
     paths = PRODUCTS[product][0]
-    if product == FOREST and (root / DOYU_POLYGONS).is_file():
+    if product in (FOREST, BATCH) and (root / DOYU_POLYGONS).is_file():
         return paths + (DOYU_POLYGONS,)
     return paths
 
@@ -110,9 +115,24 @@ def stamp(paths, root=ROOT):
                 raw = (root / "docs" / view["path"]).read_bytes()
                 if hashlib.sha256(raw).hexdigest() != sha:
                     raise ValueError("stale SnowRecon view shard")
+                # Run 61 consumes the Run 59 grid. Keep downstream HB cards
+                # out of its inputs after validating the full shard above.
+                if b'"hokkaido-batch"' in raw:
+                    if __package__:
+                        from .shards import encode_view
+                    else:
+                        from shards import encode_view
+                    _, raw = encode_view([r for r in json.loads(raw) if r.get("deck") != "hokkaido-batch"])
             if path.name == "snowrecon_snowline.json" and AUDIT not in paths and any(
                     key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
                 raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
+            # HB owns its independent evidence. Do not invalidate other decks
+            # or create a self-dependency when its outlines are replaced.
+            if path.name == Path(PLOTS).name and b'"hokkaido-batch"' in raw:
+                bundle = json.loads(raw)
+                bundle["features"] = [f for f in bundle["features"]
+                                      if f["properties"]["deck"] != "hokkaido-batch"]
+                raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
             # RB diagnostics live in the belt product and its own shards. Keep
             # the original byte digest for every other deck and its dependencies.
             if (path.name == Path(PLOTS).name and b'"resort-belt"' in raw
@@ -170,3 +190,43 @@ def parcel_source():
     if name not in PARCEL_SOURCES:
         raise ValueError("unknown SNOWRECON_PARCEL_SOURCE")
     return dict(name=name, **PARCEL_SOURCES[name])
+
+
+def batch_csv(plots, sent):
+    import io, csv
+
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link".split()
+    )
+    for pid, r in plots.items():
+        if pid in set(sent) | {"RB-002", "RN-07"}:
+            raise ValueError("excluded handoff")
+        for parcel in r["parcels"]:
+            writer.writerow(
+                [
+                    pid,
+                    r["municipality"],
+                    parcel["所在"],
+                    parcel["地番"],
+                    parcel["area_m2"],
+                    f"EPSG:{r['area_crs']} WGS84 UTM",
+                    "HB-006 + HB-007 contiguous holding (~61 ha), verify title separately"
+                    if pid in {"HB-006", "HB-007"} else "",
+                    f"Confirm 国有林 boundary ({r['forest_office_m']} m)" if r["forest_office_m"] is not None else "",
+                    r["area_ha"],
+                    r["vertical_m"],
+                    r["floor"],
+                    r["return_m"],
+                    r["steep_m"],
+                    r["road_m"],
+                    r["cat"],
+                    r["tbar"],
+                    r["land_use"],
+                    r["permit"],
+                    r["ski_through_edge_m"],
+                    f"https://raw.githack.com/Horizon88/land-app/main/docs/index.html?plot={pid}#snowrecon-hokkaido-batch",
+                ]
+            )
+    return output.getvalue()
