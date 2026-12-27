@@ -179,3 +179,29 @@ def test_planner_evidence_reports_ids_and_fields(refresh, tmp_path):
         '{"rows":[{"snowrecon_id":"B","track":"old","public_land":null}]}')
     error = refresh("guard", "consistent", ok=False)
     assert "A:" in error and "floor_verdict" in error and "B: track" in error
+
+
+def test_missing_source_tag_outside_japan_and_usa(store):
+    rows = store.load()
+    rows[0]["cf"] = "Canada"
+    rows[0].pop("rb")
+    store.save(rows)
+    assert store.manifest()["views"]["snowrecon"]["rows"] == 1
+    with pytest.raises(ValueError, match="missing the src:snowrecon rb tag"):
+        guard.consistent()
+
+
+def test_view_sources_follow_country_refresh(refresh, tmp_path):
+    refresh()
+    store = shards.Store(tmp_path / "docs")
+    old = store.manifest()["views"]["snowrecon"]
+    rows = store.load()
+    rows[0]["updated"] = True
+    manifest = store.save(rows)
+    current = manifest["views"]["snowrecon"]
+    assert current["path"] == old["path"]
+    assert current["sources"] != old["sources"]
+    refresh("guard", "consistent")
+    manifest["views"]["snowrecon"] = old
+    store.manifest_path.write_text(json.dumps(manifest))
+    assert "Stale SnowRecon listing view" in refresh("guard", "consistent", ok=False)

@@ -11,6 +11,7 @@ from shapely.affinity import scale
 from shapely.geometry import LineString, Polygon, mapping, shape
 
 import snowrecon_context as context
+from snowrecon_core import hav_km, overpass
 import snowrecon_terrain as terrain
 from snowrecon_inputs import payload, stamped
 from snowrecon_shard import encode
@@ -43,7 +44,7 @@ def floor():
 def query(key, q):
     path = CACHE / (key + ".json")
     if not path.exists():
-        result = context.overpass(q, timeout=120)
+        result = overpass(q, timeout=120)
         if result.get("remark") or not result["elements"]:
             raise ValueError("Incomplete Overpass query " + key)
         path.write_bytes(encode(result))
@@ -132,7 +133,7 @@ def candidates():
     with ThreadPoolExecutor(5) as pool:
         for site in pool.map(heights, sites):
             if site["top_m"] >= floor():
-                site["morioka_km"] = round(context.hav_km(station, (site["lat"], site["lon"])), 1)
+                site["morioka_km"] = round(hav_km(station, (site["lat"], site["lon"])), 1)
                 yield site
 
 
@@ -258,7 +259,7 @@ def snow(site):
 
     def distance(key):
         ll = [table[key][k][0]+table[key][k][1]/60 for k in ("lat", "lon")]
-        return context.hav_km((site["lat"], site["lon"]), ll)
+        return hav_km((site["lat"], site["lon"]), ll)
 
     key = min((k for k, t in table.items() if t["elems"][5] == "1"), key=distance)
     st = table[key]

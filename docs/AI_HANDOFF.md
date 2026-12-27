@@ -36,6 +36,13 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   checks the published shards after every step and rebuilds Top Picks on recovery.
   Stop before staging if verification fails. Use the manifest for paths.
   Writers publish new content-addressed files before switching the manifest.
+  Every save (including partial country updates) regenerates the ≤2 MB
+  `views.snowrecon` entry and `docs/shards/snowrecon.<sha256>.json` from
+  country rows whose `rb` starts with `src:snowrecon`. This duplicate subset
+  is excluded from inventory totals and the legacy copy. Run
+  `python3 scripts/snowrecon_guard.py consistent` to verify the rows and hash.
+  Direct Plot Swipe links load only this listing view, falling back to Japan
+  and USA for older manifests or a view digest mismatch. Leaving Swipe replaces it with country rows.
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
@@ -417,6 +424,57 @@ shards. No scoring inputs change.
   unknown. If a grid fit fails or has no samples, only a station within
   15 km at or below base with ≥D* observed days can establish a pass.
   No qualifying local station leaves the result unknown.
+* **Runs 52–53, regional lift-base check (26 December 2026).** Run
+  `python3 scripts/snowrecon_floor_check.py` after changes to the snow-line
+  evidence. It writes the detailed `data/snowrecon_floor_check.json` and a
+  numeric/boolean regional summary for Plot Swipe in `docs/snowrecon_floor_check.json`.
+  The Snow section reads the summary only for display. Leave plot verdicts,
+  checks, presets, verified counts, scores and ranks unchanged.
+  * Search within 30 km of any regional plot in Shiribeshi, Kamikawa,
+    North44, Iwate and Tohoku to keep Japan's dense ski networks local.
+    Use 60 km in McCall, Baker / Elkhorns, Wallowas, Ruby and Montana
+    MT-O07 through MT-O10 to cover sparser western areas at the SNOTEL
+    search scale. A polygon can contribute once in each overlapping region.
+  * [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+    (ODbL), via Overpass. Count a winter_sports polygon with an active
+    chair, gondola, drag, T-bar, platter or mixed lift endpoint. Exclude
+    inactive lifecycle tags and inter-area transfer lifts. OSM status is
+    a proxy for operations. Split polygons, stale tags, access gondolas,
+    snowmaking and limited seasons can all affect this comparison. Refresh
+    the Overpass snapshot by moving the JSON cache out of
+    `/tmp/sr-context/floor`. DEM tiles stay there for reuse.
+  * Sample both endpoints with GSI DEM10 or US Terrarium. Use the lowest
+    base and highest summit across qualifying lifts. Apply the existing
+    unrounded ±1 SE bands to G02 depth or elevation, as published.
+    Iwate still uses 903 ± 162 m. Its separate experimental G02 fit on
+    18 stations gives 258.74 ± 17.32 cm and fails 10 of 11 bases as well.
+    MT-O09, MT-O10 and Wallowas are reference only. For Run 34, report
+    snow days at the closest regional SNOTEL at or below the base, null
+    if none qualifies.
+  * Flag `floor_suspect` when at least half of a nonempty sample fails.
+    Kamikawa, North44, Iwate, Tohoku, McCall, Ruby, MT-O07 and MT-O08
+    trigger review. Shiribeshi and Baker / Elkhorns do not. Ruby has just
+    one mapped reference, Elko Snobowl (1,930 m), about 504 m below the
+    crossing. It cannot establish a reliable Ruby Mountains floor.
+  * The alternative uses the regional 25th percentile in metres and its
+    bootstrap SE (10,000 resamples, seed 5253). One observation gives
+    zero bootstrap spread and no evidence about between-area variability.
+    Compare against existing plot elevations, including recorded route
+    proxies. Count any pass/marginal/fail change, omitting unknowns.
+    The scenario changes 153 of 222 comparable labels, including 41 of
+    66 US labels (62 fail and four marginal today). No changes are applied.
+
+| Area and operator source | Operator base | DEM base | Difference |
+|---|---:|---:|---:|
+| [Furano](https://www.princehotels.com/en/ski/furano/) | 235 m | 236 m | +1 m |
+| [Naeba](https://www.princehotels.com/en/ski/naeba/) | 900 m | 880 m | −20 m |
+| [Shiga Kogen Yakebitaiyama](https://www.princehotels.com/en/ski/shiga_kogen/) | 1,555 m | 1,553 m | −2 m |
+| [Turner Mountain](https://www.skiturner.com/) | 3,842 ft (1,171 m) | 1,179 m | +8 m |
+| [Whitefish](https://skiwhitefish.com/mountain-stats/) | 4,464 ft (1,361 m) | 1,367 m | +7 m |
+| [Discovery](https://www.skidiscovery.com/the-mountain/) | 8,158 ft summit − 2,388 ft vertical (1,759 m) | 1,743 m | −15 m |
+
+Differences use unrounded elevations and 0.3048 m/ft. Discovery's lowest elevation is inferred from the operator's summit and vertical drop. All six checks are within 30 m.
+
 * The stamped input `data/snowrecon_mesh.json` holds sampled depths,
   station and screen cells, nearby station IDs and per-tile SHA-256.
   Fetch `G02-12_{tile}-jgd_GML.zip` under
@@ -446,6 +504,53 @@ shards. No scoring inputs change.
   upper bound passes, below the lower bound fails. Marginal and missing
   results are unknown for filtering. No plot base is inferred from relief.
   Run 23 has 34 passes, 178 failures, 10 marginal and 133 unknowns.
+
+#### Floor v1 vs v2
+
+Runs 56 and 35 keep the Idaho D* verdict in `floor_verdict`. The planner
+also reads `floor_verdict_v2`. Both appear in the verdict strip and Snow
+section. The checklist, filters, sort by checks and six-gate badges share
+one active floor check. Scores, deck ranks, screen promotions and the
+McCall deferral stay unchanged.
+
+* Use #112's active lift inventory. A major ski area needs ≥3 active lifts
+  and ≥300 m between its lowest and highest lift endpoints. Count each
+  qualifying area once per region. Only `floor_suspect` regions with
+  `n_major >= 6` qualify. Kamikawa (6) and Tohoku (92) qualify. North44
+  (3), Iwate (5) and unflagged Shiribeshi (8) keep v1. The fallback label
+  is “v1 (insufficient operator reference)”. Reference-only areas stay
+  unknown. Iwate's experimental mesh is excluded.
+* Take the median major base in the original units, G02 cm in mesh regions
+  and DEM metres elsewhere. A cat operation cannot assume snowmaking, so
+  the lower quartile is only a sensitivity check. Report linear 25th and
+  75th percentiles and the sample SD of 10,000 resampled medians (NumPy
+  seed 56 per region). Compare unrounded values using the same ±1 SE
+  bands as v1. The estimates reflect the mapped sample, including biases
+  from snowmaking, overlapping regions and incomplete OSM coverage.
+* For Run 35 fit G02 depth against GSI DEM elevation (z12 cell-centre
+  samples) across the 5×5 window centred on the outline minimum's mesh
+  cell. Invert the slope separately for each threshold. Require ≥3 valid
+  pairs and positive slope. Suppress crossings below sea level or more
+  than one local elevation range beyond the sample. Crossings outside
+  the sampled heights are extrapolations. Elevation regions use the
+  crossing directly. A missing estimate is unknown, never zero vertical.
+* Replay #77's edge-connected 15–25° return component with the largest
+  vertical span. Its actual minimum is `ski_base_m`. Vertical is the
+  positive part of pod top minus the higher of pod bottom and snowline.
+  These diagnostics never feed the floor check. Set
+  `SNOWRECON_REFRESH_LOCAL=1` on the snowline command to regenerate
+  `data/snowrecon_local.json` from pinned G02, DEM and terrain inputs.
+  Regular rebuilds replay those numeric samples offline. The audit, screen
+  and belt hash the v1 projection to avoid a feedback loop. Snowline
+  hashes the full audit and local sample, and merge hashes all evidence.
+* Default `SNOWRECON_FLOOR_POLICY` is `v1`. “Floor policy preview: v2”
+  saves only `snowrecon_floor_preview_v2` on this device. FN-01 adds one
+  Furano badge under v2. To adopt v2, set the value in both
+  `scripts/snowrecon_policy.json` and `docs/index.html`, update the policy
+  expectations in the UI and browser tests, then rerun the checks. Revert
+  both values to restore v1. No score rebuild is needed.
+* Run 34 two-anchor comparison is **GO** for follow-up. Run 18 remains
+  **DEFER**. Neither changes the active policy in this release.
 
 Rebuild with Python 3.9+ and curl. Raw downloads stay in
 `~/.cache/snowrecon/snowline` or `$SNOWLINE_CACHE`. The default uses NOAA daily depths and the AWDB station inventory
@@ -1004,6 +1109,34 @@ The snapshot reads `data/candidates.geojson` and keeps pins on the shortlist,
 ski-resort, old-ski-area and protection-forest lists with score ≥ 70 and a
 passing floor. Commit `data/snowrecon_winners.json` with the merge. In the
 app, open **🎿 SnowRecon** and then **🃏 Triage**.
+
+### SnowRecon core helpers
+
+Import shared helpers from `snowrecon_core` in scripts or `scripts.snowrecon_core`
+in package code. Keep the daily merge independent of geospatial dependencies.
+
+- Use `tile_xy(lat, lon, z)` for fractional XYZ tile coordinates. For heights in
+  metres use `elev_at(lon, lat, zoom=None)`. Japan uses GSI DEM5A z15 then
+  DEM10B z14 at voids. The western US uses Terrarium. Explicit coarse zooms
+  sample the requested level. A missing height is `None`. Keep grid stitching
+  and RGB decoding in `snowrecon_dem`.
+- `sample_line(line, step_m)` includes endpoints and retains voids.
+  `sample_polygon(polygon, step_m)` returns valid interior samples, trying
+  a representative point if the grid gives none.
+- Select `crs = local_crs(lot)` once from the centroid. Use the same UTM zone
+  for `to_metres(geom, crs)` and `from_metres(geom, crs)` across the group.
+  `hav_km(a, b)` takes two (latitude, longitude) pairs. Preserve the existing
+  local offsets, JGD2011 equal-area and UTM 11N screens on replay.
+- `overpass(query)` retries mirrors and caches complete responses by query
+  hash under `/tmp/sr-context/overpass`. Remove the matching entry and any
+  derived caller cache to refresh. Pinned resort objects use `osm_object`
+  for the full OSM member tree.
+
+Run 54 retains the old caller imports and adapters for one release, including
+forest’s z13 `elev_at`, `to_m`, context’s `to_metres`, snapshot’s `hav` and
+snowline’s `distance`. Remove deprecated aliases in the release after Run 54
+once dependent branches have migrated. Run
+`python3 scripts/check_snowrecon_core_usage.py` before submitting changes.
 
 ### SnowRecon CI
 

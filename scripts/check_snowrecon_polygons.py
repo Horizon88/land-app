@@ -246,7 +246,20 @@ def check_bundle():
             if region["n"] != len(region["stations"]) or (crossing and
                     (region["n"] < 6 or region["r2"] < .4 or region["slope"] <= 0)):
                 return fail(f"invalid snow-line fit for {name}")
-        from snowrecon_snowline import mesh_code, verdict
+        from snowrecon_snowline import mesh_code, verdict, plots as snow_plots, plot_results, operator_fit
+        audit = json.loads((Path(ROOT) / "data/snowrecon_floor_check.json").read_bytes())["regions"]
+        published = json.loads((ASSETS / "snowrecon_snowline.json").read_bytes())["rows"]
+        original = plot_results(snow_plots(), lines["regions"], lambda pid, pt: lines["plots"][pid].get("route_m"))
+        for name, fit in lines["regions"].items():
+            op = fit["floor_v2"]
+            if op != operator_fit(audit[name]) or (op["eligible"] and op["n_major"] < 6):
+                return fail(f"invalid operator reference for {name}")
+        for pid, row in lines["plots"].items():
+            op = lines["regions"].get(row["region"], {}).get("floor_v2", {})
+            if not (published[pid]["floor_verdict"] == row["verdict"] == original[pid]["verdict"]
+                    and published[pid]["floor_verdict_v2"] == row["verdict_v2"]
+                    and (op.get("eligible") or row["verdict_v2"] == row["verdict"])):
+                return fail(f"invalid floor policy for {pid}")
         terrain = json.loads((Path(ROOT) / "data/snowrecon_terrain.json").read_bytes())
         for pid, row in lines["plots"].items():
             if row.get("basis") != "mesh":

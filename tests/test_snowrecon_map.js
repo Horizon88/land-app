@@ -41,6 +41,15 @@ function client(storage = memoryStorage()) {
   return { api, sandbox, edit, button, copied, field, warning };
 }
 
+test('Keeps uses plot metrics and omits missing measurements and placeholder ranks', () => {
+  const {api} = client();
+  const row = {metrics:{area_ha:13.24,vertical_m:420,score:78},rank_score:0};
+  assert.deepEqual([...api.plotStats(row,{})],['13.2 ha','420 m vertical','Score 78']);
+  assert.deepEqual([...api.plotStats({rank_score:0},{})],[]);
+  assert.deepEqual([...api.plotStats({m2:25000},{drop:340,score:0,scan:1})],
+    ['2.5 ha','340 m vertical','Estimated score 0']);
+});
+
 function room(name, initial = {}) {
   const data = structuredClone(initial), writes = [], errors = [];
   return {

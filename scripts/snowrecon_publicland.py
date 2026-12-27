@@ -6,13 +6,14 @@ from pathlib import Path
 
 import pyogrio
 import shapely as sh
-from pyproj import Transformer
 from shapely.geometry import shape
 
 if __package__:
+    from .snowrecon_core import to_metres
     from .snowrecon_inputs import stamped
     from .check_snowrecon_privacy import check_public
 else:
+    from snowrecon_core import to_metres
     from snowrecon_inputs import stamped
     from check_snowrecon_privacy import check_public
 
@@ -41,8 +42,7 @@ def convert(folder, state):
 
 
 def project(geom, crs):
-    transform = Transformer.from_crs(crs, 32611, always_xy=True).transform
-    return sh.transform(geom, transform, interleaved=False)
+    return to_metres(geom, 32611, source=crs)
 
 
 def load(path):

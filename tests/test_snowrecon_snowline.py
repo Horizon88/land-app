@@ -58,8 +58,9 @@ def test_missing_day_excludes_season():
 def test_published_rows():
     data = json.loads((snow.ROOT / "data/snowrecon_snowline.json").read_bytes())
     assert set(data["plots"]) == set(snow.plots())
-    assert data["plots"] == snow.plot_results(
-        snow.plots(), data["regions"], lambda pid, point: data["plots"][pid].get("route_m"))
+    rows = snow.plots()
+    results = snow.plot_results(rows, data["regions"], lambda pid, point: data["plots"][pid].get("route_m"))
+    assert data["plots"] == snow.enrich(rows, data["regions"], results)
 
 
 def test_route_proxy_only_for_unresolved_base_with_floor():
@@ -150,6 +151,10 @@ def test_run25_fits_and_plots_unchanged():
     import hashlib
     data = json.loads((snow.ROOT / "data/snowrecon_snowline.json").read_bytes())
     assert data["calibration"]["D_star"] == pytest.approx(113.239, abs=.0005)
+    from scripts.snowrecon_inputs import v1_projection
+    v1_projection(data)
+    assert hashlib.sha256((json.dumps(data, indent=1)+"\n").encode()).hexdigest() == (
+        "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9")
     # SHA-256 of each fit and its plot records on c7e9f1e, including field order.
     for name, digest in {
         "McCall": "ceebe5a08cd8caa3703681b9d5b9162b8f1d49f173a05fdb0d88caad4286edc8",
@@ -181,3 +186,32 @@ def test_screen_base_cell_and_funnel():
     assert rows["W7-13"]["failed_gates"] == ["floor"]
     assert sum(r.get("floor_verdict") == "pass" for r in rows.values()) == 5
     assert not any(r["promoted"] for r in rows.values())
+
+
+def test_operator_guards_and_bootstrap():
+    area = dict(lifts=3, base_m=200, top_m=500)
+    assert snow.major(area)
+    assert not snow.major(dict(area, lifts=2))
+    assert not snow.major(dict(area, top_m=499.99))
+    areas = [dict(area, base_mesh_cm=d) for d in (10, 20, 30, 40, 50, 60)]
+    audit = dict(areas=areas, basis="mesh_cm", floor_suspect=True, threshold=130, se=4)
+    for ref in (dict(audit, areas=areas[:5]), dict(audit, floor_suspect=False)):
+        fit = snow.operator_fit(ref)
+        assert not fit["eligible"] and (fit["threshold"], fit["se"]) == (130, 4)
+    fit = snow.operator_fit(audit)
+    assert fit["eligible"] and fit["n_major"] == 6 and fit["threshold"] == 35
+    assert fit["band"] == [22.5, 47.5] and fit["se"] > 0
+    assert fit == snow.operator_fit(dict(audit, areas=areas[::-1]))
+    assert snow.operator_fit(dict(audit, basis="elevation_m"))["threshold"] == 200
+
+
+def test_local_inversion():
+    code = snow.mesh_code(44, 142)
+    cells = dict(snow.neighborhood(code))
+    assert len(cells) == 25 and list(cells)[12] == code
+    assert len({k[:4] for k in cells}) == 4
+    samples = [(50+i, 10*i) for i in range(len(cells))]
+    assert [snow.invert(samples, t) for t in (70, 55)] == [200, 50]
+    assert snow.invert([(50, h) for _, h in samples], 70) is None
+    assert snow.invert(samples, 200) is None
+    assert snow.invert([], 70) is None

@@ -7,12 +7,12 @@ from tempfile import TemporaryDirectory
 import zipfile
 
 import fiona
-from pyproj import Transformer
 from shapely.geometry import shape
 from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
 import snowrecon_japan as japan
+from snowrecon_core import japan_equal_area as projector
 from snowrecon_forest import load_kind
 from snowrecon_inputs import ROOT, PERMITS, PLOTS, stamped
 from snowrecon_honshu import CODES as HONSHU_CODES
@@ -45,12 +45,6 @@ def screen_lots():
         if not matches_unit(lot, dict(p, m2=p["area_ha"] * 10000)):
             raise ValueError(f"{pid}: cached face mismatch")
         yield pid, lot
-
-
-def projector(lot):
-    c = lot.centroid
-    return Transformer.from_crs(6668, f"+proj=laea +lat_0={c.y} +lon_0={c.x} +ellps=GRS80",
-                                always_xy=True).transform
 
 
 def profile(lot, fields, forests, cities=(), zones=()):

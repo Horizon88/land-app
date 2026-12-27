@@ -341,6 +341,7 @@ class PublicationTests(unittest.TestCase):
     def test_checker_ignores_configured_scans_and_preserves_checkout(self):
         root = self.make_checkout()
         shutil.copy(DOCS / "snowrecon_v2.json", root / "docs")
+        shutil.copy(DOCS / "snowrecon_snowline.json", root / "docs")
         (root / "docs/snowrecon_lifts").symlink_to(ASSETS / "snowrecon_lifts")
         for name in ("snowrecon_terrain", "snowrecon_routes", "snowrecon_tbar"):
             (root / "docs" / name).symlink_to(ASSETS / name)

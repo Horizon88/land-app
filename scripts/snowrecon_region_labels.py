@@ -17,6 +17,11 @@ import urllib.request
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
+if __package__:
+    from .snowrecon_core import tile_xy
+else:
+    from snowrecon_core import tile_xy
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DECKS = os.path.join(ROOT, "data", "snowrecon_decks.json")
 OUT_DIR = os.path.join(ROOT, "docs", "img", "snowrecon")
@@ -68,14 +73,6 @@ ERASE = {
     "N44-04": [(145, 576, 430, 600)],
     "N44-10": [(660, 48, 960, 124)],
 }
-
-
-def tile_xy(lat, lon, z):
-    n = 2 ** z
-    x = (lon + 180.0) / 360.0 * n
-    s = math.sin(math.radians(lat))
-    y = (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n
-    return x, y
 
 
 _tiles = {}

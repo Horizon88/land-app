@@ -5,6 +5,59 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
+async function checkStartup(browser, root) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'shards/manifest.json')));
+  const {views, ...legacy} = manifest;
+  const countries = ['Japan','USA'].flatMap(cf => manifest.countries[cf].shards);
+  for (const hash of ['snowrecon','snowrecon-us','snowrecon-or-id']) {
+    for (const fallback of [true,false]) {
+      const page = await browser.newPage({viewport:{width:412,height:880},hasTouch:true});
+      try {
+        const requests = [];
+        await page.route('https://land.test/**', route => {
+          const name = new URL(route.request().url()).pathname.slice(1);
+          if (name === 'shards/manifest.json' && fallback) return route.fulfill({json:legacy});
+          if ((name.startsWith('shards/') && name !== 'shards/manifest.json') || name === 'listings.json')
+            requests.push(name);
+          const file = path.resolve(root,name);
+          return file.startsWith(root + path.sep) && fs.existsSync(file)
+            ? route.fulfill({path:file}) : route.fulfill({status:404});
+        });
+        await page.addInitScript(() => {
+          localStorage.setItem('snowrecon_view_v1','slides');
+          document.addEventListener('DOMContentLoaded',()=>L.Map.addInitHook(function(){
+            if(this.getContainer().id==='snowMap') window.startMap=this;
+          }));
+          document.addEventListener('load', e => {
+            if (e.target.matches?.('#snowMap img.leaflet-tile')) window.firstTile ??= performance.now();
+          }, true);
+        });
+        await page.goto('https://land.test/index.html#'+hash,{waitUntil:'domcontentloaded',timeout:120000});
+        await page.locator('#snowLayers').waitFor();
+        const expected = fallback ? countries : [views.snowrecon.path];
+        assert.deepEqual(requests.slice().sort(),expected.slice().sort());
+        await page.waitForFunction(()=>window.firstTile);
+        const bytes = requests.reduce((n,p)=>n+fs.statSync(path.join(root,p)).size,0);
+        console.log('#'+hash, fallback?'before':'after', '412px',bytes,'listing bytes',
+          Math.round(await page.evaluate(()=>window.firstTile)),'ms to first tile');
+        if (!fallback) {
+          await page.locator('#snowLayers').tap();
+          await page.locator('#snowLayerDone').tap();
+          await page.locator('#snowNotes').fill('startup check');
+          await page.locator('#snowPinBtn').tap();
+          await page.locator('#snowPinBtn[aria-pressed=true]').waitFor();
+          assert.equal(await page.locator('#snowNotes').inputValue(),'startup check');
+          for (const button of ['#triKeep','#triSkip']) {
+            const id = await page.evaluate(()=>window.startMap._snowRow.snowrecon_id);
+            await page.locator(button).tap();
+            await page.waitForFunction(old=>window.startMap._snowRow.snowrecon_id!==old,id);
+          }
+        }
+      } finally { await page.close(); }
+    }
+  }
+}
+
 async function check() {
   const browser = await chromium.launch({channel:'chrome', headless:true});
   try {
@@ -26,6 +79,7 @@ async function check() {
       if (r.url().endsWith('.geojson')) geo.set(new URL(r.url()).pathname, r.status());
     });
     const root = path.resolve('docs');
+    await checkStartup(browser,root);
     await page.route('https://land.test/**', route => {
       const file = path.resolve(root, '.' + new URL(route.request().url()).pathname);
       return file.startsWith(root + path.sep) && fs.existsSync(file)
@@ -315,6 +369,7 @@ async function check() {
     assert.match(await page.locator('.snow-progress').innerText(), /20 of 40/);
     assert.match(await page.locator('.snow-metrics').innerText(), /V2 unranked/);
     assert.match(await page.locator('.snow-flag').first().innerText(), /1,700 m · Listed last/);
+    assert.match(await page.locator('.snow-floor-ref').innerText(), /Floor suspect: McCall .*mapped lift bases/);
     assert.match(await page.locator('.snow-floor').innerText(), /Region floor 1,700 ± 40 m .*McCall.*fail/);
     console.log('Verified direct access to deferred McCall plot ORID-001');
     await page.goto('https://land.test/index.html#snowrecon-furano', {waitUntil:'domcontentloaded'});
@@ -509,7 +564,8 @@ async function check() {
       await page.goto('https://land.test/index.html?plot='+id+'#snowrecon?sort=rank',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
       assert.match(await page.locator('.snow-floor').innerText(),expected);
-      console.log('Verified Iwate base source and verdict',id);
+      assert.match(await page.locator('.snow-floor-ref').innerText(), /Floor suspect: Iwate .*mapped lift bases/);
+      console.log('Verified Iwate base source, verdict and lift reference',id);
     }
     for(const [id,tab,visible] of [['RN-04','rankoshi',true],['RN-13','rankoshi',false],
                                     ['RN-19','rankoshi',false],['MP-04','multiparcel',true]]){
@@ -542,6 +598,18 @@ async function check() {
     await capture('screen');
     console.log('Verified gate counts', await page.locator('[data-tab] small[title="All gates verified"]')
       .evaluateAll(nodes=>nodes.map(n=>n.parentElement.dataset.tab+' '+n.textContent).join(', ')));
+    const furanoCount=page.locator('[data-tab="snowrecon-furano"] small');
+    const deviceSettings=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)
+      .filter(([k])=>k!=='snowrecon_floor_preview_v2')));
+    const beforePreview=await deviceSettings();
+    assert.equal(await furanoCount.innerText(),'✓ 0');
+    await page.locator('#floorPreview').check();
+    assert.equal(await furanoCount.innerText(),'✓ 1');
+    assert.deepEqual(await deviceSettings(),beforePreview);
+    await page.locator('#floorPreview').uncheck();
+    assert.equal(await furanoCount.innerText(),'✓ 0');
+    assert.deepEqual(await deviceSettings(),beforePreview);
+    console.log('Verified device-only floor preview, Furano 0 → 1 → 0');
     await page.locator('[data-tab="rankoshi"]').click();
     await page.locator('#snowFilters summary').click();
     await page.locator('#snowVerified').click();

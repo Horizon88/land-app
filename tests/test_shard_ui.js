@@ -290,7 +290,7 @@ function plannerFixture(query='',storage,wide=false){
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {location,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {location,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )([...v2.rows].reverse(),values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -646,4 +646,123 @@ test('Japan permit check and farmland filter treat boundary slivers consistently
     assert.match(chip,/5% heavy threshold is for screening only.*Not legal advice/);
   }
   assert.equal(api.snowMatches({cf:'Japan'}),false);
+});
+
+// Run the direct-link startup and close handlers, including the real country
+// replacement in hydrate(). Stub the market controls that follow replacement.
+const directLink = new AsyncFunction('readJSON', 'location', `
+  const history={replaceState(state,title,url){location.href=url.href;}};
+  let DATA, slim=null, fullRequest=null, snowMode=true, COUNTRY_COUNTS_ALL;
+  const loadingEl={remove(){}}, document={body:{appendChild(){}}},
+        triageBg={classList:{remove(){}}}, SnowReconMap={unmount(){}},
+        userListings=[], savedPlots=[], westRows=[], HIDDEN=new Set();
+  function render(){}
+  ${section('  let MANIFEST;', '  // A code or import link')}
+  ${section('  try {\n    if(slim) DATA=', '  // ⭐ Top List')}
+  ${section('  const manifestCounts=', '  const snowValues=')}
+  ${section('  function mergeListings(', '  // ---- cross-references:')}
+  ${section('  async function hydrate()', '    DATA.forEach(applyXref);')}
+  }
+  ${section('  async function ensureFull(', '  // ---- controls wiring')}
+  ${section('  function closeTriage()', '  function openSnowDeck(')}
+  return {DATA, loadedCountries, async leave(){closeTriage(); await fullRequest; return DATA;}};
+`);
+
+for(const withView of [true,false]){
+  test('direct #snowrecon '+(withView?'uses the view':'falls back to Japan and USA')+' then replaces rows on exit', async ()=>{
+    const jp={cf:'Japan',u:'jp',rb:'src:snowrecon'}, us={cf:'USA',u:'us',rb:'src:snowrecon_us'};
+    const files={'Japan.json':[jp,{cf:'Japan',u:'other'}],'USA.json':[us],'Canada.json':[{cf:'Canada',u:'ca'}]};
+    const manifest=manifestFor(files);
+    if(withView){
+      manifest.views={snowrecon:{path:'view.json',rows:2,sha256:'digest'}};
+      files['view.json']=[{...jp},{...us}];
+    }
+    const calls=[];
+    const location=new URL('https://land.test/index.html?other=1&plot=abc#snowrecon?layers=route');
+    const api=await directLink(async (path,hash)=>{
+      if(path==='shards/manifest.json') return manifest;
+      calls.push(path);
+      if(path==='view.json') assert.equal(hash,'digest');
+      return files[path];
+    },location);
+    assert.deepEqual(calls,withView?['view.json']:['Japan.json','USA.json']);
+    assert.equal(api.loadedCountries.size,withView?0:2);
+    if(withView) assert.deepEqual(api.DATA,[jp,us]);
+    const rows=await api.leave();
+    assert.equal(location.href,'https://land.test/index.html?other=1');
+    assert.deepEqual(rows.map(r=>r.u),['jp','other','us','ca']);
+    assert.equal(rows[0],jp);
+    assert.deepEqual(calls.filter(p=>p!=='view.json'),['Japan.json','USA.json','Canada.json']);
+  });
+}
+
+test('direct #snowrecon discards a view with the wrong digest and loads both countries', async ()=>{
+  const files={
+    'Japan.json':[{cf:'Japan',u:'jp'}],
+    'USA.json':[{cf:'USA',u:'us'}],
+    'Canada.json':[{cf:'Canada',u:'ca'}]
+  };
+  const manifest=manifestFor(files);
+  manifest.views={snowrecon:{path:'view.json',rows:1,sha256:'0'.repeat(64)}};
+  files['shards/manifest.json']=manifest;
+  files['view.json']=[{cf:'Japan',u:'untrusted',rb:'src:snowrecon'}];
+  const calls=[];
+  const readJSON=new Function('fetch',
+    section('  async function readJSON(', '  // ---- per-country shards')+'return readJSON;'
+  )(async path=>{
+    calls.push(path);
+    return Response.json(files[path]);
+  });
+  const api=await directLink(readJSON,{hash:'#snowrecon'});
+  assert.deepEqual(calls,['shards/manifest.json','view.json','Japan.json','USA.json']);
+  assert.deepEqual(api.DATA.map(r=>r.u),['jp','us']);
+});
+
+test('regional lift references render inside Snow without changing planner gates',()=>{
+  const api=plannerFixture();
+  const row={cf:'Japan',snowrecon_id:'X'};
+  const render=()=>api.SNOW_SECTIONS.find(s=>s.key==='snow').render(row);
+  api.snowValues.set('X',{region:'Shiribeshi',floor_verdict:'pass'});
+  const before=api.snowVerdict(row);
+  assert.doesNotMatch(render(),/snow-floor-ref/);
+  api.snowFloorRefs.regions={...require('../docs/snowrecon_floor_check.json').regions};
+  assert.match(render(),/Regional check: Shiribeshi .*lowest passing base [0-9]+ m/);
+  assert.equal(api.snowVerdict(row),before);
+  row.cf='USA';
+  api.snowValues.set('X',{region:'McCall',floor_verdict:'fail'});
+  assert.match(render(),/⚠ Floor suspect: McCall .*mapped lift bases/);
+  assert.equal(api.snowFacts(row).floor_verdict,'fail');
+  api.snowValues.set('X',{region:'Wallowas'});
+  assert.match(render(),/Wallowas .*reference only \(no floor\)/);
+  api.snowFloorRefs.regions.Wallowas={count:0,radius_km:60};
+  assert.match(render(),/No mapped operating ski area within 60 km/);
+  assert.doesNotMatch(render(),/undefined|NaN|null/);
+});
+
+test('floor policy v1 and device-only v2 preview share the six gate checks',()=>{
+  const policy=require('../scripts/snowrecon_policy.json');
+  const saved=new Map();
+  const storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const api=plannerFixture('',storage);
+  assert.equal(api.SNOWRECON_FLOOR_POLICY,policy.SNOWRECON_FLOOR_POLICY);
+  assert.equal(api.SNOWRECON_FLOOR_POLICY,'v1');
+  saved.clear();
+  const row={snowrecon_id:'X',cf:'Japan',jp_bonus:{base_clear:true}};
+  const facts=Object.freeze({floor_verdict:'fail',floor_verdict_v2:'pass',steep_sustained:false,
+    return_15_25_m:150,cat:{feasible:true},osm_road_m:1000});
+  api.snowValues.set('X',facts);
+  assert.equal(api.verifiedPlot(row),false);
+  assert.match(api.snowFilterBar([],row),/Floor policy preview: v2/);
+  const snow=api.SNOW_SECTIONS.find(s=>s.key==='snow');
+  for(const render of [snow.render,snow.summary,api.snowVerdict])
+    assert.match(render(row),/Floor v1 ✗ .*v2 ✓/);
+  api.setFloorPreview(true);
+  assert.equal(api.verifiedPlot(row),true);
+  assert.match(api.snowVerdict(row),/6 gates verified/);
+  assert.deepEqual([...saved],[['snowrecon_floor_preview_v2','1']]);
+  assert.equal(plannerFixture('',storage).snowFloorCheck(facts),true);
+  assert.equal(plannerFixture().snowFloorCheck(facts),false);
+  assert.equal(api.snowFloorCheck({...facts,floor_verdict_v2:null}),null);
+  api.setFloorPreview(false);
+  assert.equal(api.verifiedPlot(row),false);
 });

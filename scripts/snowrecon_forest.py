@@ -38,7 +38,9 @@ from shapely.strtree import STRtree
 from snowrecon_inputs import DOYU_POLYGONS, FOREST, WINNERS, OUTLINES, PLOTS, cached_payload, stamp, stamped
 from snowrecon_doyu_watch import ZONES, url
 from snowrecon_japan import LISTED, TABLE_SOURCE, japan_lots, screen_towns
-from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, save_jpeg, tile_xy
+from snowrecon_aerial import OUT_DIR, SNAPSHOT, bbox, save_jpeg
+import snowrecon_core as core
+from snowrecon_core import dem_tile, local_offsets as to_m, tile_xy
 from snowrecon_context import paint_road
 from snowrecon_outlines import draw_geom
 
@@ -51,17 +53,8 @@ ZIPS = {
     "Iwate": "A13-15_03_GML.zip",
 }
 FONT = "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc"
-GSI = "https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png"
 UA = "land-app snowrecon forest"
 FRAMES = {"far": (1.6, 1.0), "region": (20.0, 12.5)}
-
-
-def to_m(geom, lat0, lon0):
-    cos = math.cos(math.radians(lat0))
-    return transform(
-        lambda x, y, z=None: ((x - lon0) * 111320.0 * cos, (y - lat0) * 110540.0),
-        geom,
-    )
 
 
 def layer_kind(name):
@@ -147,66 +140,13 @@ def pct(part, whole):
     return int(round(100.0 * part / whole))
 
 
-_dem = {}
-
-
-def dem_tile(tx, ty, z=13):
-    key = (z, tx, ty)
-    if key in _dem:
-        return _dem[key]
-    url = GSI.format(z=z, x=tx, y=ty)
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            raw = r.read()
-        arr = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"))
-        x = (arr[:, :, 0].astype(np.int32) << 16) + (arr[:, :, 1].astype(np.int32) << 8) + arr[:, :, 2].astype(np.int32)
-        elev = np.where(x >= 8388608, (x - 16777216) * 0.01, x * 0.01).astype(np.float64)
-        nodata = (arr[:, :, 0] == 128) & (arr[:, :, 1] == 0) & (arr[:, :, 2] == 0)
-        elev[nodata] = np.nan
-    except Exception:
-        elev = None
-    _dem[key] = elev
-    return elev
-
-
+# Deprecated for one release. Frozen forest measurements use DEM10B at z13.
 def elev_at(lon, lat, z=13):
-    x, y = tile_xy(lat, lon, z)
-    tx, ty = math.floor(x), math.floor(y)
-    tile = dem_tile(tx, ty, z)
-    if tile is None:
-        return None
-    px = min(255, max(0, int((x - tx) * 256)))
-    py = min(255, max(0, int((y - ty) * 256)))
-    v = float(tile[py, px])
-    if math.isnan(v):
-        return None
-    return v
+    return core.elev_at(lon, lat, z, loader=lambda level, x, y: dem_tile(x, y, level))
 
 
 def sample_elev(geom, step_m, lat):
-    minx, miny, maxx, maxy = geom.bounds
-    cos = math.cos(math.radians(lat))
-    dx = step_m / (111320.0 * cos)
-    dy = step_m / 110540.0
-    vals = []
-    y = miny
-    prepared = prep(geom)
-    while y <= maxy + dy:
-        x = minx
-        while x <= maxx + dx:
-            if prepared.contains(Point(x, y)):
-                v = elev_at(x, y)
-                if v is not None:
-                    vals.append(v)
-            x += dx
-        y += dy
-    if not vals:
-        c = geom.representative_point()
-        v = elev_at(c.x, c.y)
-        if v is not None:
-            vals.append(v)
-    return vals
+    return core.sample_polygon(geom, step_m, lat, elev_at)
 
 
 def above_ha(lot, kokuyu_hits, lat, lon):

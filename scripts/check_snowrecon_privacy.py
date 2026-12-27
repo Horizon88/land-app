@@ -383,6 +383,20 @@ def check_honshu(plots):
             require(props == {"id": pid}, pid)
 
 
+def check_floor_reference():
+    path = "docs/snowrecon_floor_check.json"
+    public = payload(path, json.loads((DOCS.parent / path).read_bytes()))
+    audit = json.loads((DOCS.parent / "data/snowrecon_floor_check.json").read_bytes())["regions"]
+    names = json.loads((DOCS / "snowrecon_snowline.json").read_bytes())["regions"]
+    require(set(public) == {"regions"} and public["regions"].keys() == names.keys(), path)
+    keys = {"count", "pass", "fail", "floor_suspect", "lowest_pass_m", "radius_km", "reference_only"}
+    for name, row in public["regions"].items():
+        require(row == {k: audit[name][k] for k in keys}, path)
+        require(all(type(row[k]) is int for k in ("count", "pass", "fail", "radius_km"))
+                and all(type(row[k]) is bool for k in ("floor_suspect", "reference_only"))
+                and (row["lowest_pass_m"] is None or type(row["lowest_pass_m"]) in (int, float)), path)
+
+
 def check_snowline():
     if __package__:
         from . import snowrecon_snowline as model
@@ -441,13 +455,29 @@ def check_snowline():
                         (type(value) in (float, int) and math.isfinite(value)), key)
         groups[name] = stations
     fits, target = model.region_fits(groups)
+    local_path = "data/snowrecon_local.json"
+    local = payload(local_path, json.loads((DOCS.parent / local_path).read_bytes()))
+    codes = {code for row in expected.values() if row.get("mesh_code")
+             for code, _ in model.neighborhood(row["mesh_code"])}
+    terrain = json.loads((DOCS.parent / "data/snowrecon_terrain.json").read_bytes())
+    require(set(local) == {"cells", "pods"} and local["cells"].keys() <= codes
+            and set(local["pods"]) == {k for k, t in terrain.items() if (t or {}).get("return_15_25_m")},
+            "local snow-line inventory")
+    for depth, height in local["cells"].values():
+        require(type(depth) is int and 0 <= depth < 1000 and type(height) in (int, float)
+                and -500 <= height <= 9000, "local G02 sample")
+    for pid, (base, top) in local["pods"].items():
+        t = terrain[pid]
+        require(all(type(x) in (float, int) for x in (base, top))
+                and t["base_m"]-1 <= base <= top <= t["top_m"]+1
+                and abs(top-base-t["return_15_25_m"]) <= .51, "return pod")
+    results = model.plot_results(expected, fits, lambda pid, point: data["plots"][pid].get("route_m"))
+    model.enrich(expected, fits, results)
     require(data["regions"] == fits, "snow-line fits")
     require(data["calibration"] in [dict(D_star=target, anchor="score.cfg floor_m ID 1700", snotel=src)
                                     for src in ("ghcn", "awdb")], "calibration")
-    require(data["plots"] == model.plot_results(
-                expected, fits, lambda pid, point: data["plots"][pid].get("route_m")),
-            "snow-line verdicts")
-    summary = {name: {k: fit[k] for k in ("n", "r2", "observed_m")} for name, fit in fits.items()}
+    require(data["plots"] == results, "snow-line verdicts")
+    summary = {name: {k: fit[k] for k in ("n", "r2", "observed_m", "floor_v2")} for name, fit in fits.items()}
     require(public == dict(regions=summary, rows=snowline_rows(data)), "published snow lines")
 
 
@@ -606,6 +636,7 @@ def main():
     check_japan(*(json.loads((DOCS.parent/f"data/snowrecon_{name}.json").read_bytes())
                   for name in ("forest", "resorts")))
     check_snowline()
+    check_floor_reference()
     if __package__:
         from .snowrecon_screen import checked_results
     else:

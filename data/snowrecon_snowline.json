@@ -5,7 +5,9 @@
   "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b",
   "data/snowrecon_terrain.json": "3c16b8e098c9c8660dcad3c6510b3b2f2875370560ae35d03fa5f20596e044d3",
   "data/snowrecon_context.json": "054bc6e453551f69e98315de7d388c811e35b97206abc87722e9599f6e570d79",
-  "data/snowrecon_mesh.json": "1a356879487be9e1b3ebccc05dea759266ccb0a25cbec14ac350ad055956fd77"
+  "data/snowrecon_mesh.json": "1a356879487be9e1b3ebccc05dea759266ccb0a25cbec14ac350ad055956fd77",
+  "data/snowrecon_local.json": "ddd107af958f003bbc998dbaaab086eeabb67b0c194bae535ef2c1df6a236732",
+  "data/snowrecon_floor_check.json": "5c948c09f0397ab1cb77a3f81e802c6eca9444842895640975391aa261a4b32d"
  },
  "regions": {
   "Kamikawa": {
@@ -363,7 +365,19 @@
    "basis": "mesh",
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "floor_v2": {
+    "n_major": 6,
+    "eligible": true,
+    "basis": "mesh_cm",
+    "method": "v2",
+    "threshold": 85.0,
+    "se": 13.264692370495004,
+    "band": [
+     73.0,
+     106.0
+    ]
+   }
   },
   "Montana MT-O09": {
    "stations": [
@@ -812,7 +826,16 @@
    "floor_m": null,
    "se_m": null,
    "observed_m": null,
-   "basis": "station"
+   "basis": "station",
+   "floor_v2": {
+    "n_major": 3,
+    "eligible": false,
+    "basis": "reference",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": null,
+    "se": null,
+    "band": null
+   }
   },
   "Shiribeshi": {
    "stations": [
@@ -1115,7 +1138,16 @@
    "basis": "mesh",
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "floor_v2": {
+    "n_major": 8,
+    "eligible": false,
+    "basis": "mesh_cm",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 155.81192122590664,
+    "se": 3.5979615879503415,
+    "band": null
+   }
   },
   "Montana MT-O07": {
    "stations": [
@@ -1241,7 +1273,16 @@
    "floor_m": 2296.204190834066,
    "se_m": 72.19633356101413,
    "observed_m": null,
-   "basis": "station"
+   "basis": "station",
+   "floor_v2": {
+    "n_major": 2,
+    "eligible": false,
+    "basis": "elevation_m",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 2296.204190834066,
+    "se": 72.19633356101413,
+    "band": null
+   }
   },
   "Montana MT-O08": {
    "stations": [
@@ -1367,7 +1408,16 @@
    "floor_m": 2131.275427925931,
    "se_m": 114.5424657680247,
    "observed_m": null,
-   "basis": "station"
+   "basis": "station",
+   "floor_v2": {
+    "n_major": 1,
+    "eligible": false,
+    "basis": "elevation_m",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 2131.275427925931,
+    "se": 114.5424657680247,
+    "band": null
+   }
   },
   "Montana MT-O10": {
    "stations": [
@@ -1664,7 +1714,16 @@
    "floor_m": null,
    "se_m": null,
    "observed_m": null,
-   "basis": "station"
+   "basis": "station",
+   "floor_v2": {
+    "n_major": 4,
+    "eligible": false,
+    "basis": "reference",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": null,
+    "se": null,
+    "band": null
+   }
   },
   "North44": {
    "stations": [
@@ -2003,7 +2062,16 @@
    "basis": "mesh",
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "floor_v2": {
+    "n_major": 3,
+    "eligible": false,
+    "basis": "mesh_cm",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 147.4141897457574,
+    "se": 4.323501234822441,
+    "band": null
+   }
   },
   "Iwate": {
    "stations": [
@@ -2140,7 +2208,16 @@
    "r2": 0.5581716941565475,
    "floor_m": 902.7460693461106,
    "se_m": 161.9250397737726,
-   "observed_m": null
+   "observed_m": null,
+   "floor_v2": {
+    "n_major": 5,
+    "eligible": false,
+    "basis": "elevation_m",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 902.7460693461106,
+    "se": 161.9250397737726,
+    "band": null
+   }
   },
   "Tohoku": {
    "stations": [
@@ -2965,7 +3042,19 @@
    "basis": "mesh",
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "floor_v2": {
+    "n_major": 92,
+    "eligible": true,
+    "basis": "mesh_cm",
+    "method": "v2",
+    "threshold": 125.5,
+    "se": 8.21990591462728,
+    "band": [
+     75.75,
+     192.5
+    ]
+   }
   },
   "McCall": {
    "stations": [
@@ -3210,7 +3299,16 @@
    "r2": 0.8069147247413275,
    "floor_m": 1700,
    "se_m": 39.55722897631604,
-   "observed_m": null
+   "observed_m": null,
+   "floor_v2": {
+    "n_major": 2,
+    "eligible": false,
+    "basis": "elevation_m",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 1700,
+    "se": 39.55722897631604,
+    "band": null
+   }
   },
   "Baker / Elkhorns": {
    "stations": [
@@ -3455,7 +3553,16 @@
    "r2": 0.5636702649496815,
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
-   "observed_m": null
+   "observed_m": null,
+   "floor_v2": {
+    "n_major": 0,
+    "eligible": false,
+    "basis": "elevation_m",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 1755.0145868914503,
+    "se": 49.25006506291437,
+    "band": null
+   }
   },
   "Wallowas": {
    "stations": [
@@ -3562,7 +3669,16 @@
    "floor_m": null,
    "se_m": null,
    "observed_m": null,
-   "basis": "station"
+   "basis": "station",
+   "floor_v2": {
+    "n_major": 0,
+    "eligible": false,
+    "basis": "reference",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": null,
+    "se": null,
+    "band": null
+   }
   },
   "Ruby": {
    "stations": [
@@ -3771,7 +3887,16 @@
    "r2": 0.6036622719436624,
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
-   "observed_m": null
+   "observed_m": null,
+   "floor_v2": {
+    "n_major": 0,
+    "eligible": false,
+    "basis": "elevation_m",
+    "method": "v1 (insufficient operator reference)",
+    "threshold": 2434.4805671378917,
+    "se": 62.17344435024208,
+    "band": null
+   }
   }
  },
  "calibration": {
@@ -3791,7 +3916,13 @@
    "plot_mesh_cm": 248,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 190.93,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "SR-OSA-B01": {
    "region": "Kamikawa",
@@ -3804,7 +3935,13 @@
    "plot_mesh_cm": 248,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 176.71,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U11": {
    "region": "Montana MT-O09",
@@ -3812,7 +3949,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1728.54,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "T07": {
    "region": "Shiribeshi",
@@ -3825,7 +3968,13 @@
    "plot_mesh_cm": 363,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 204.31,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O07": {
    "region": "Montana MT-O07",
@@ -3833,7 +3982,13 @@
    "se_m": 72.19633356101413,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1659.05,
+   "snowline_m_v1": 2296,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2296,
+   "vert_above_snowline_m_v2": 0
   },
   "MT-O08": {
    "region": "Montana MT-O08",
@@ -3841,7 +3996,13 @@
    "se_m": 114.5424657680247,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1894.75,
+   "snowline_m_v1": 2131,
+   "vert_above_snowline_m_v1": 138,
+   "snowline_m_v2": 2131,
+   "vert_above_snowline_m_v2": 138
   },
   "MT-O09": {
    "region": "Montana MT-O09",
@@ -3849,7 +4010,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1585.11,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O10": {
    "region": "Montana MT-O10",
@@ -3857,7 +4024,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1427.66,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U04": {
    "region": "Montana MT-O09",
@@ -3865,7 +4038,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-05": {
    "region": "Kamikawa",
@@ -3878,7 +4057,13 @@
    "plot_mesh_cm": 116,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 208.6,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W7-01": {
    "region": "Kamikawa",
@@ -3891,7 +4076,13 @@
    "plot_mesh_cm": 126,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 431.6,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O13": {
    "region": "Montana MT-O10",
@@ -3899,7 +4090,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1444.36,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U05": {
    "region": "Montana MT-O09",
@@ -3907,7 +4104,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O14": {
    "region": "Montana MT-O08",
@@ -3915,7 +4118,13 @@
    "se_m": 114.5424657680247,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1931.82,
+   "snowline_m_v1": 2131,
+   "vert_above_snowline_m_v1": 4,
+   "snowline_m_v2": 2131,
+   "vert_above_snowline_m_v2": 4
   },
   "MT-U03": {
    "region": "Montana MT-O09",
@@ -3923,7 +4132,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U09": {
    "region": "Montana MT-O09",
@@ -3931,7 +4146,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1439.03,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O16": {
    "region": "Montana MT-O09",
@@ -3939,7 +4160,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1702.02,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U18": {
    "region": "Montana MT-O09",
@@ -3947,7 +4174,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O17": {
    "region": "Montana MT-O09",
@@ -3955,7 +4188,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1550.77,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O19": {
    "region": "Montana MT-O09",
@@ -3963,7 +4202,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1786.84,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O20": {
    "region": "Montana MT-O09",
@@ -3971,14 +4216,26 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1466.86,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR1-08": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 311.84,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U25": {
    "region": "Montana MT-O09",
@@ -3986,7 +4243,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-021": {
    "region": "Shiribeshi",
@@ -3999,7 +4262,13 @@
    "plot_mesh_cm": 163,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 236.69,
+   "snowline_m_v1": 333,
+   "vert_above_snowline_m_v1": 80,
+   "snowline_m_v2": 333,
+   "vert_above_snowline_m_v2": 80
   },
   "MT-O22": {
    "region": "Montana MT-O10",
@@ -4007,7 +4276,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1028.16,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O23": {
    "region": "Montana MT-O10",
@@ -4015,7 +4290,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 909.21,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U08": {
    "region": "Montana MT-O09",
@@ -4023,7 +4304,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1289.39,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U15": {
    "region": "Montana MT-O09",
@@ -4031,7 +4318,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O25": {
    "region": "Montana MT-O09",
@@ -4039,7 +4332,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1338.02,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O26": {
    "region": "Montana MT-O09",
@@ -4047,7 +4346,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1439.03,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O27": {
    "region": "Montana MT-O09",
@@ -4055,7 +4360,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1582.93,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O28": {
    "region": "Montana MT-O10",
@@ -4063,7 +4374,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1495.24,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U28": {
    "region": "Montana MT-O09",
@@ -4071,7 +4388,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O31": {
    "region": "Montana MT-O07",
@@ -4079,7 +4402,13 @@
    "se_m": 72.19633356101413,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1867.6,
+   "snowline_m_v1": 2296,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2296,
+   "vert_above_snowline_m_v2": 0
   },
   "MT-U02": {
    "region": "Montana MT-O09",
@@ -4087,7 +4416,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1643.44,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O33": {
    "region": "Montana MT-O09",
@@ -4095,7 +4430,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1483.4,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-233": {
    "region": "North44",
@@ -4108,7 +4449,13 @@
    "plot_mesh_cm": 151,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "marginal",
+   "ski_base_m": 208.99,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U27": {
    "region": "Montana MT-O09",
@@ -4116,7 +4463,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O35": {
    "region": "Montana MT-O10",
@@ -4124,7 +4477,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1329.98,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O37": {
    "region": "Montana MT-O09",
@@ -4132,7 +4491,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1222.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O38": {
    "region": "Montana MT-O10",
@@ -4140,7 +4505,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 821.83,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O39": {
    "region": "Montana MT-O10",
@@ -4148,7 +4519,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 854.44,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O40": {
    "region": "Montana MT-O10",
@@ -4156,7 +4533,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1144.89,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O45": {
    "region": "Montana MT-O10",
@@ -4164,7 +4547,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1353.9,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O46": {
    "region": "Montana MT-O10",
@@ -4172,7 +4561,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1080.89,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O48": {
    "region": "Montana MT-O10",
@@ -4180,7 +4575,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1146.37,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O49": {
    "region": "Montana MT-O10",
@@ -4188,7 +4589,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1287.85,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O50": {
    "region": "Montana MT-O10",
@@ -4196,7 +4603,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1028.52,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O58": {
    "region": "Montana MT-O10",
@@ -4204,7 +4617,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1232.25,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U17": {
    "region": "Montana MT-O09",
@@ -4212,7 +4631,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O62": {
    "region": "Montana MT-O08",
@@ -4220,7 +4645,13 @@
    "se_m": 114.5424657680247,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1867.61,
+   "snowline_m_v1": 2131,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2131,
+   "vert_above_snowline_m_v2": 0
   },
   "MT-O64": {
    "region": "Montana MT-O09",
@@ -4228,7 +4659,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1183.7,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-002": {
    "region": "Shiribeshi",
@@ -4241,7 +4678,13 @@
    "plot_mesh_cm": 139,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 488.55,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-236": {
    "region": "Kamikawa",
@@ -4254,7 +4697,13 @@
    "plot_mesh_cm": 147,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 278.82,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O69": {
    "region": "Montana MT-O09",
@@ -4262,7 +4711,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1643.44,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O70": {
    "region": "Montana MT-O09",
@@ -4270,7 +4725,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 921.43,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O71": {
    "region": "Montana MT-O10",
@@ -4278,7 +4739,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 879.52,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-03": {
    "region": "Kamikawa",
@@ -4291,7 +4758,13 @@
    "plot_mesh_cm": 105,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 138.41,
+   "snowline_m_v1": 367,
+   "vert_above_snowline_m_v1": 160,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O72": {
    "region": "Montana MT-O10",
@@ -4299,7 +4772,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1165.07,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-01": {
    "region": "Kamikawa",
@@ -4312,7 +4791,13 @@
    "plot_mesh_cm": 133,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 232.85,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-221": {
    "region": "North44",
@@ -4325,7 +4810,13 @@
    "plot_mesh_cm": 179,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "pass",
+   "ski_base_m": 179.68,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O73": {
    "region": "Montana MT-O09",
@@ -4333,7 +4824,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1871.57,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-08": {
    "region": "Kamikawa",
@@ -4346,7 +4843,13 @@
    "plot_mesh_cm": 119,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 182.46,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O78": {
    "region": "Montana MT-O10",
@@ -4354,7 +4857,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 962.14,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-234": {
    "region": "North44",
@@ -4367,7 +4876,13 @@
    "plot_mesh_cm": null,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O79": {
    "region": "Montana MT-O09",
@@ -4375,7 +4890,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1300.38,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O80": {
    "region": "Montana MT-O10",
@@ -4383,7 +4904,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1214.12,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U14": {
    "region": "Montana MT-O09",
@@ -4391,7 +4918,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "B02": {
    "region": "Shiribeshi",
@@ -4404,7 +4937,13 @@
    "plot_mesh_cm": 158,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "marginal",
+   "ski_base_m": 141.0,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O84": {
    "region": "Montana MT-O10",
@@ -4412,7 +4951,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1200.71,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-193": {
    "region": "Kamikawa",
@@ -4425,7 +4970,13 @@
    "plot_mesh_cm": 126,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 311.02,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U12": {
    "region": "Montana MT-O09",
@@ -4433,7 +4984,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "E01-02": {
    "region": "Shiribeshi",
@@ -4446,7 +5003,13 @@
    "plot_mesh_cm": 137,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 278.44,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O86": {
    "region": "Montana MT-O09",
@@ -4454,7 +5017,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1646.34,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-195": {
    "region": "Kamikawa",
@@ -4467,7 +5036,13 @@
    "plot_mesh_cm": 288,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 260.26,
+   "snowline_m_v1": 212,
+   "vert_above_snowline_m_v1": 531,
+   "snowline_m_v2": 95,
+   "vert_above_snowline_m_v2": 531
   },
   "SR-OG058": {
    "region": "Shiribeshi",
@@ -4480,7 +5055,13 @@
    "plot_mesh_cm": 141,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 265.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O87": {
    "region": "Montana MT-O09",
@@ -4488,7 +5069,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1717.37,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U19": {
    "region": "Montana MT-O09",
@@ -4496,7 +5083,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1458.07,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR-N7": {
    "region": "Shiribeshi",
@@ -4509,7 +5102,13 @@
    "plot_mesh_cm": 137,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 336.86,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O90": {
    "region": "Montana MT-O10",
@@ -4517,7 +5116,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1014.01,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O100": {
    "region": "Montana MT-O10",
@@ -4525,7 +5130,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1060.86,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O101": {
    "region": "Montana MT-O10",
@@ -4533,7 +5144,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 965.42,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O103": {
    "region": "Montana MT-O10",
@@ -4541,7 +5158,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1030.45,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O107": {
    "region": "Montana MT-O10",
@@ -4549,7 +5172,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1117.78,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O91": {
    "region": "Montana MT-O08",
@@ -4557,7 +5186,13 @@
    "se_m": 114.5424657680247,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1982.45,
+   "snowline_m_v1": 2131,
+   "vert_above_snowline_m_v1": 168,
+   "snowline_m_v2": 2131,
+   "vert_above_snowline_m_v2": 168
   },
   "MT-U06": {
    "region": "Montana MT-O10",
@@ -4565,7 +5200,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1105.03,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U29": {
    "region": "Montana MT-O09",
@@ -4573,7 +5214,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U21": {
    "region": "Montana MT-O09",
@@ -4581,7 +5228,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "B3-06": {
    "region": "Shiribeshi",
@@ -4594,7 +5247,13 @@
    "plot_mesh_cm": 220,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 317.4,
+   "snowline_m_v1": 301,
+   "vert_above_snowline_m_v1": 294,
+   "snowline_m_v2": 301,
+   "vert_above_snowline_m_v2": 294
   },
   "MT-O109": {
    "region": "Montana MT-O10",
@@ -4602,7 +5261,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1376.77,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O112": {
    "region": "Montana MT-O10",
@@ -4610,7 +5275,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1093.05,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U26": {
    "region": "Montana MT-O09",
@@ -4618,7 +5289,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1340.63,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-10": {
    "region": "Kamikawa",
@@ -4631,7 +5308,13 @@
    "plot_mesh_cm": 79,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 352.85,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O118": {
    "region": "Montana MT-O09",
@@ -4639,7 +5322,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1189.16,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U20": {
    "region": "Montana MT-O09",
@@ -4647,7 +5336,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O120": {
    "region": "Montana MT-O10",
@@ -4655,7 +5350,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1539.01,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O122": {
    "region": "Montana MT-O10",
@@ -4663,7 +5364,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1122.17,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR-N1": {
    "region": "Shiribeshi",
@@ -4676,14 +5383,26 @@
    "plot_mesh_cm": 164,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 357.73,
+   "snowline_m_v1": 252,
+   "vert_above_snowline_m_v1": 89,
+   "snowline_m_v2": 252,
+   "vert_above_snowline_m_v2": 89
   },
   "W5-07": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 98.96,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-243": {
    "region": "North44",
@@ -4696,7 +5415,13 @@
    "plot_mesh_cm": null,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W7-03": {
    "region": "Kamikawa",
@@ -4709,7 +5434,13 @@
    "plot_mesh_cm": 114,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 465.7,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O129": {
    "region": "Montana MT-O10",
@@ -4717,7 +5448,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1085.49,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O130": {
    "region": "Montana MT-O10",
@@ -4725,7 +5462,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1304.25,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O133": {
    "region": "Montana MT-O08",
@@ -4733,7 +5476,13 @@
    "se_m": 114.5424657680247,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1959.75,
+   "snowline_m_v1": 2131,
+   "vert_above_snowline_m_v1": 103,
+   "snowline_m_v2": 2131,
+   "vert_above_snowline_m_v2": 103
   },
   "PF-241": {
    "region": "North44",
@@ -4746,7 +5495,13 @@
    "plot_mesh_cm": null,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O136": {
    "region": "Montana MT-O10",
@@ -4754,7 +5509,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1351.63,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U16": {
    "region": "Montana MT-O09",
@@ -4762,7 +5523,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O137": {
    "region": "Montana MT-O09",
@@ -4770,7 +5537,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1151.2,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O139": {
    "region": "Montana MT-O09",
@@ -4778,7 +5551,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1617.93,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U24": {
    "region": "Montana MT-O09",
@@ -4786,7 +5565,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O141": {
    "region": "Montana MT-O10",
@@ -4794,7 +5579,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1586.14,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-02": {
    "region": "Kamikawa",
@@ -4807,7 +5598,13 @@
    "plot_mesh_cm": 131,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 294.26,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O144": {
    "region": "Montana MT-O08",
@@ -4815,14 +5612,26 @@
    "se_m": 114.5424657680247,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1811.54,
+   "snowline_m_v1": 2131,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2131,
+   "vert_above_snowline_m_v2": 0
   },
   "HR1-16": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 255.28,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O150": {
    "region": "Montana MT-O10",
@@ -4830,7 +5639,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 958.14,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O151": {
    "region": "Montana MT-O10",
@@ -4838,7 +5653,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1100.53,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U23": {
    "region": "Montana MT-O09",
@@ -4846,14 +5667,26 @@
    "se_m": null,
    "verdict": null,
    "base_basis": null,
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": null,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W4-01": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 79.28,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR-N2": {
    "region": "Shiribeshi",
@@ -4866,7 +5699,13 @@
    "plot_mesh_cm": 137,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 330.52,
+   "snowline_m_v1": 454,
+   "vert_above_snowline_m_v1": 77,
+   "snowline_m_v2": 454,
+   "vert_above_snowline_m_v2": 77
   },
   "MT-O152": {
    "region": "Montana MT-O08",
@@ -4874,7 +5713,13 @@
    "se_m": 114.5424657680247,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1929.07,
+   "snowline_m_v1": 2131,
+   "vert_above_snowline_m_v1": 55,
+   "snowline_m_v2": 2131,
+   "vert_above_snowline_m_v2": 55
   },
   "B03": {
    "region": "Shiribeshi",
@@ -4887,7 +5732,13 @@
    "plot_mesh_cm": 128,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 171.0,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O153": {
    "region": "Montana MT-O09",
@@ -4895,7 +5746,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1348.19,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O154": {
    "region": "Montana MT-O10",
@@ -4903,7 +5760,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1134.61,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O156": {
    "region": "Montana MT-O09",
@@ -4911,7 +5774,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1007.87,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O157": {
    "region": "Montana MT-O10",
@@ -4919,7 +5788,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1491.31,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O158": {
    "region": "Montana MT-O09",
@@ -4927,7 +5802,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1323.91,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O159": {
    "region": "Montana MT-O10",
@@ -4935,7 +5816,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1263.59,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O160": {
    "region": "Montana MT-O10",
@@ -4943,7 +5830,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1074.83,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O162": {
    "region": "Montana MT-O07",
@@ -4951,7 +5844,13 @@
    "se_m": 72.19633356101413,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1781.5,
+   "snowline_m_v1": 2296,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2296,
+   "vert_above_snowline_m_v2": 0
   },
   "MT-O163": {
    "region": "Montana MT-O10",
@@ -4959,14 +5858,26 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 992.25,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR1-01": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 430.26,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-022": {
    "region": "Shiribeshi",
@@ -4979,7 +5890,13 @@
    "plot_mesh_cm": 256,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 212.64,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "NT2-05v": {
    "region": "Iwate",
@@ -4987,7 +5904,13 @@
    "se_m": 161.9250397737726,
    "verdict": "fail",
    "base_basis": "route_point",
-   "route_m": 513
+   "route_m": 513,
+   "verdict_v2": "fail",
+   "ski_base_m": null,
+   "snowline_m_v1": 903,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 903,
+   "vert_above_snowline_m_v2": null
   },
   "MT-U10": {
    "region": "Montana MT-O10",
@@ -4995,7 +5918,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "dem_min",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 930.23,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O169": {
    "region": "Montana MT-O10",
@@ -5003,7 +5932,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1280.96,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O170": {
    "region": "Montana MT-O10",
@@ -5011,7 +5946,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1256.24,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O171": {
    "region": "Montana MT-O10",
@@ -5019,7 +5960,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1098.14,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O173": {
    "region": "Montana MT-O10",
@@ -5027,7 +5974,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 932.54,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O174": {
    "region": "Montana MT-O10",
@@ -5035,14 +5988,26 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1164.97,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "NT3-08": {
    "region": "Iwate",
    "floor_m": 902.7460693461106,
    "se_m": 161.9250397737726,
    "verdict": "fail",
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": "fail",
+   "ski_base_m": 455.28,
+   "snowline_m_v1": 903,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 903,
+   "vert_above_snowline_m_v2": 0
   },
   "E06-08": {
    "region": "Shiribeshi",
@@ -5055,7 +6020,13 @@
    "plot_mesh_cm": 181,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 91.64,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR-N6": {
    "region": "Shiribeshi",
@@ -5068,14 +6039,26 @@
    "plot_mesh_cm": 181,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 91.64,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR1-04": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 423.34,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "SR-OSA-A13": {
    "region": "Shiribeshi",
@@ -5088,7 +6071,13 @@
    "plot_mesh_cm": 134,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 278.53,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "E14-04": {
    "region": "Kamikawa",
@@ -5101,7 +6090,13 @@
    "plot_mesh_cm": 193,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 163.79,
+   "snowline_m_v1": 175,
+   "vert_above_snowline_m_v1": 186,
+   "snowline_m_v2": 46,
+   "vert_above_snowline_m_v2": 198
   },
   "MT-O176": {
    "region": "Montana MT-O10",
@@ -5109,14 +6104,26 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 843.96,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR4-06": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 297.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O177": {
    "region": "Montana MT-O10",
@@ -5124,7 +6131,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1087.5,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-07": {
    "region": "Kamikawa",
@@ -5137,7 +6150,13 @@
    "plot_mesh_cm": 104,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 93.85,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "B3-01": {
    "region": "Shiribeshi",
@@ -5150,7 +6169,13 @@
    "plot_mesh_cm": 179,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 140.72,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O178": {
    "region": "Montana MT-O09",
@@ -5158,7 +6183,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1420.74,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "SR-OG063": {
    "region": "Shiribeshi",
@@ -5171,7 +6202,13 @@
    "plot_mesh_cm": 130,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 282.55,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O181": {
    "region": "Montana MT-O10",
@@ -5179,7 +6216,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1098.64,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O182": {
    "region": "Montana MT-O10",
@@ -5187,7 +6230,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1401.27,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "SR-OG055": {
    "region": "Shiribeshi",
@@ -5200,7 +6249,13 @@
    "plot_mesh_cm": 145,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 120.98,
+   "snowline_m_v1": 206,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 206,
+   "vert_above_snowline_m_v2": 0
   },
   "SR-OG082": {
    "region": "Shiribeshi",
@@ -5213,7 +6268,13 @@
    "plot_mesh_cm": 183,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 449.49,
+   "snowline_m_v1": 318,
+   "vert_above_snowline_m_v1": 272,
+   "snowline_m_v2": 318,
+   "vert_above_snowline_m_v2": 272
   },
   "MT-O184": {
    "region": "Montana MT-O09",
@@ -5221,7 +6282,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1551.21,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W7-05": {
    "region": "Kamikawa",
@@ -5234,7 +6301,13 @@
    "plot_mesh_cm": 80,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 247.78,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 301,
+   "vert_above_snowline_m_v2": 175
   },
   "PF-215": {
    "region": "Kamikawa",
@@ -5247,7 +6320,13 @@
    "plot_mesh_cm": 104,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 101.9,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-012": {
    "region": "Shiribeshi",
@@ -5260,7 +6339,13 @@
    "plot_mesh_cm": 243,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 166.51,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O195": {
    "region": "Montana MT-O09",
@@ -5268,7 +6353,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1104.28,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O196": {
    "region": "Montana MT-O09",
@@ -5276,7 +6367,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1330.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O199": {
    "region": "Montana MT-O09",
@@ -5284,7 +6381,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1308.49,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O200": {
    "region": "Montana MT-O09",
@@ -5292,7 +6395,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1126.14,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O201": {
    "region": "Montana MT-O10",
@@ -5300,14 +6409,26 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1140.47,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR1-15": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 189.17,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR1-17": {
    "region": "North44",
@@ -5320,7 +6441,13 @@
    "plot_mesh_cm": 260,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "pass",
+   "ski_base_m": 161.25,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "IB1-02": {
    "region": "Kamikawa",
@@ -5333,7 +6460,13 @@
    "plot_mesh_cm": 57,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "fail",
+   "ski_base_m": 106.15,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O203": {
    "region": "Montana MT-O09",
@@ -5341,7 +6474,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1295.02,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O204": {
    "region": "Montana MT-O10",
@@ -5349,7 +6488,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1190.14,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O206": {
    "region": "Montana MT-O09",
@@ -5357,7 +6502,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1245.17,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O208": {
    "region": "Montana MT-O10",
@@ -5365,7 +6516,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1099.07,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O211": {
    "region": "Montana MT-O09",
@@ -5373,7 +6530,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1890.93,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O212": {
    "region": "Montana MT-O10",
@@ -5381,14 +6544,26 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1520.66,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "NT1-12": {
    "region": "Iwate",
    "floor_m": 902.7460693461106,
    "se_m": 161.9250397737726,
    "verdict": "fail",
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": "fail",
+   "ski_base_m": 697.94,
+   "snowline_m_v1": 903,
+   "vert_above_snowline_m_v1": 97,
+   "snowline_m_v2": 903,
+   "vert_above_snowline_m_v2": 97
   },
   "MT-O213": {
    "region": "Montana MT-O09",
@@ -5396,7 +6571,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1316.99,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O214": {
    "region": "Montana MT-O10",
@@ -5404,7 +6585,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1219.69,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "E18-10": {
    "region": "Kamikawa",
@@ -5417,7 +6604,13 @@
    "plot_mesh_cm": 73,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 385.73,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O215": {
    "region": "Montana MT-O09",
@@ -5425,7 +6618,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1758.59,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "PF-003": {
    "region": "Shiribeshi",
@@ -5438,7 +6637,13 @@
    "plot_mesh_cm": 133,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 454.1,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MT-O216": {
    "region": "Montana MT-O07",
@@ -5446,7 +6651,13 @@
    "se_m": 72.19633356101413,
    "verdict": "fail",
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": "fail",
+   "ski_base_m": 1724.04,
+   "snowline_m_v1": 2296,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2296,
+   "vert_above_snowline_m_v2": 0
   },
   "MT-O217": {
    "region": "Montana MT-O10",
@@ -5454,7 +6665,13 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1026.93,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "SR-OG035": {
    "region": "Kamikawa",
@@ -5467,7 +6684,13 @@
    "plot_mesh_cm": 117,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 136.7,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W1-04": {
    "region": "Kamikawa",
@@ -5480,14 +6703,26 @@
    "plot_mesh_cm": 106,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 88.36,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HR4-02": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 466.22,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "W7-02": {
    "region": "Kamikawa",
@@ -5500,7 +6735,13 @@
    "plot_mesh_cm": 80,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 172.7,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 275,
+   "vert_above_snowline_m_v2": 168
   },
   "N44-02": {
    "region": "North44",
@@ -5513,7 +6754,13 @@
    "plot_mesh_cm": 213,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "pass",
+   "ski_base_m": 197.21,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-03": {
    "region": "North44",
@@ -5526,7 +6773,13 @@
    "plot_mesh_cm": 177,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "pass",
+   "ski_base_m": 247.85,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-04": {
    "region": "North44",
@@ -5539,7 +6792,13 @@
    "plot_mesh_cm": 188,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "pass",
+   "ski_base_m": 231.39,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-06": {
    "region": "North44",
@@ -5552,7 +6811,13 @@
    "plot_mesh_cm": 101,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 270.98,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-07": {
    "region": "North44",
@@ -5565,7 +6830,13 @@
    "plot_mesh_cm": 196,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "pass",
+   "ski_base_m": 252.92,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-08": {
    "region": "North44",
@@ -5578,7 +6849,13 @@
    "plot_mesh_cm": 110,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 192.96,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-09": {
    "region": "North44",
@@ -5591,7 +6868,13 @@
    "plot_mesh_cm": 119,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 178.26,
+   "snowline_m_v1": 635,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 635,
+   "vert_above_snowline_m_v2": 0
   },
   "N44-10": {
    "region": "North44",
@@ -5604,7 +6887,13 @@
    "plot_mesh_cm": 161,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "pass",
+   "ski_base_m": 182.42,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-11": {
    "region": "North44",
@@ -5617,7 +6906,13 @@
    "plot_mesh_cm": 122,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 185.38,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-12": {
    "region": "North44",
@@ -5630,7 +6925,13 @@
    "plot_mesh_cm": 140,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 201.24,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-14": {
    "region": "North44",
@@ -5643,7 +6944,13 @@
    "plot_mesh_cm": 137,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 149.94,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-18": {
    "region": "North44",
@@ -5656,7 +6963,13 @@
    "plot_mesh_cm": 150,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "marginal",
+   "ski_base_m": 68.99,
+   "snowline_m_v1": 235,
+   "vert_above_snowline_m_v1": 65,
+   "snowline_m_v2": 235,
+   "vert_above_snowline_m_v2": 65
   },
   "N44-19": {
    "region": "North44",
@@ -5669,7 +6982,13 @@
    "plot_mesh_cm": 86,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 159.52,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-24": {
    "region": "North44",
@@ -5682,7 +7001,13 @@
    "plot_mesh_cm": 85,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 310.52,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "N44-28": {
    "region": "North44",
@@ -5695,7 +7020,13 @@
    "plot_mesh_cm": 86,
    "mesh_src": "G02-12",
    "mesh_cm_star": 147.4141897457574,
-   "mesh_se_cm": 4.323501234822441
+   "mesh_se_cm": 4.323501234822441,
+   "verdict_v2": "fail",
+   "ski_base_m": 118.28,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-01": {
    "region": "Shiribeshi",
@@ -5708,14 +7039,26 @@
    "plot_mesh_cm": 294,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 333.25,
+   "snowline_m_v1": 110,
+   "vert_above_snowline_m_v1": 354,
+   "snowline_m_v2": 110,
+   "vert_above_snowline_m_v2": 354
   },
   "MP-02": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 81.6,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-03": {
    "region": "Shiribeshi",
@@ -5728,7 +7071,13 @@
    "plot_mesh_cm": 131,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 272.88,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-04": {
    "region": "Shiribeshi",
@@ -5741,7 +7090,13 @@
    "plot_mesh_cm": 250,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 677.1,
+   "snowline_m_v1": 232,
+   "vert_above_snowline_m_v1": 92,
+   "snowline_m_v2": 232,
+   "vert_above_snowline_m_v2": 92
   },
   "MP-05": {
    "region": "Shiribeshi",
@@ -5754,7 +7109,13 @@
    "plot_mesh_cm": 238,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 391.08,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-06": {
    "region": "Shiribeshi",
@@ -5767,7 +7128,13 @@
    "plot_mesh_cm": 237,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 400.22,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-07": {
    "region": "Shiribeshi",
@@ -5780,7 +7147,13 @@
    "plot_mesh_cm": 103,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 39.49,
+   "snowline_m_v1": 55,
+   "vert_above_snowline_m_v1": 113,
+   "snowline_m_v2": 55,
+   "vert_above_snowline_m_v2": 113
   },
   "MP-08": {
    "region": "Shiribeshi",
@@ -5793,7 +7166,13 @@
    "plot_mesh_cm": 192,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 243.63,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-09": {
    "region": "Kamikawa",
@@ -5806,14 +7185,26 @@
    "plot_mesh_cm": 74,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 309.59,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-10": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 99.07,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-12": {
    "region": "Shiribeshi",
@@ -5826,7 +7217,13 @@
    "plot_mesh_cm": 135,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 268.95,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-13": {
    "region": "Shiribeshi",
@@ -5839,7 +7236,13 @@
    "plot_mesh_cm": 129,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 171.0,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-14": {
    "region": "Kamikawa",
@@ -5852,7 +7255,13 @@
    "plot_mesh_cm": 141,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 311.54,
+   "snowline_m_v1": 212,
+   "vert_above_snowline_m_v1": 182,
+   "snowline_m_v2": 42,
+   "vert_above_snowline_m_v2": 182
   },
   "MP-15": {
    "region": "Shiribeshi",
@@ -5865,7 +7274,13 @@
    "plot_mesh_cm": 115,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 385.19,
+   "snowline_m_v1": 126,
+   "vert_above_snowline_m_v1": 93,
+   "snowline_m_v2": 126,
+   "vert_above_snowline_m_v2": 93
   },
   "MP-16": {
    "region": "Kamikawa",
@@ -5878,14 +7293,26 @@
    "plot_mesh_cm": 117,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 465.7,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-17": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 113.25,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-18": {
    "region": "Shiribeshi",
@@ -5898,7 +7325,13 @@
    "plot_mesh_cm": 132,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 479.32,
+   "snowline_m_v1": 469,
+   "vert_above_snowline_m_v1": 152,
+   "snowline_m_v2": 469,
+   "vert_above_snowline_m_v2": 152
   },
   "MP-19": {
    "region": "Shiribeshi",
@@ -5911,7 +7344,13 @@
    "plot_mesh_cm": 249,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 358.68,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-20": {
    "region": "Shiribeshi",
@@ -5924,14 +7363,26 @@
    "plot_mesh_cm": 247,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 105.61,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "MP-21": {
    "region": null,
    "floor_m": null,
    "se_m": null,
    "verdict": null,
-   "base_basis": "dem_min"
+   "base_basis": "dem_min",
+   "verdict_v2": null,
+   "ski_base_m": 297.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-01": {
    "region": "Shiribeshi",
@@ -5944,7 +7395,13 @@
    "plot_mesh_cm": 228,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 310.1,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-02": {
    "region": "Shiribeshi",
@@ -5957,7 +7414,13 @@
    "plot_mesh_cm": 137,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 141.03,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-03": {
    "region": "Shiribeshi",
@@ -5970,7 +7433,13 @@
    "plot_mesh_cm": 122,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 151.23,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-04": {
    "region": "Shiribeshi",
@@ -5983,7 +7452,13 @@
    "plot_mesh_cm": 171,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 252.17,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-05": {
    "region": "Shiribeshi",
@@ -5996,7 +7471,13 @@
    "plot_mesh_cm": 134,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 253.56,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-06": {
    "region": "Shiribeshi",
@@ -6009,7 +7490,13 @@
    "plot_mesh_cm": 101,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 7.84,
+   "snowline_m_v1": 93,
+   "vert_above_snowline_m_v1": 67,
+   "snowline_m_v2": 93,
+   "vert_above_snowline_m_v2": 67
   },
   "RN-07": {
    "region": "Shiribeshi",
@@ -6022,7 +7509,13 @@
    "plot_mesh_cm": 190,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 132.19,
+   "snowline_m_v1": 48,
+   "vert_above_snowline_m_v1": 237,
+   "snowline_m_v2": 48,
+   "vert_above_snowline_m_v2": 237
   },
   "RN-08": {
    "region": "Shiribeshi",
@@ -6035,7 +7528,13 @@
    "plot_mesh_cm": 126,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 115.05,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-09": {
    "region": "Shiribeshi",
@@ -6048,7 +7547,13 @@
    "plot_mesh_cm": 120,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 217.89,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-10": {
    "region": "Shiribeshi",
@@ -6061,7 +7566,13 @@
    "plot_mesh_cm": 144,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 321.74,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-11": {
    "region": "Shiribeshi",
@@ -6074,7 +7585,13 @@
    "plot_mesh_cm": 131,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 118.68,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-12": {
    "region": "Shiribeshi",
@@ -6087,7 +7604,13 @@
    "plot_mesh_cm": 94,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 426.43,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-13": {
    "region": "Shiribeshi",
@@ -6100,7 +7623,13 @@
    "plot_mesh_cm": 164,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 336.47,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-14": {
    "region": "Shiribeshi",
@@ -6113,7 +7642,13 @@
    "plot_mesh_cm": 154,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "marginal",
+   "ski_base_m": 92.72,
+   "snowline_m_v1": 145,
+   "vert_above_snowline_m_v1": 87,
+   "snowline_m_v2": 145,
+   "vert_above_snowline_m_v2": 87
   },
   "RN-15": {
    "region": "Shiribeshi",
@@ -6126,7 +7661,13 @@
    "plot_mesh_cm": 260,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "pass",
+   "ski_base_m": 324.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-16": {
    "region": "Shiribeshi",
@@ -6139,7 +7680,13 @@
    "plot_mesh_cm": 114,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 422.82,
+   "snowline_m_v1": 557,
+   "vert_above_snowline_m_v1": 23,
+   "snowline_m_v2": 557,
+   "vert_above_snowline_m_v2": 23
   },
   "RN-17": {
    "region": "Shiribeshi",
@@ -6152,7 +7699,13 @@
    "plot_mesh_cm": 97,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 442.29,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-18": {
    "region": "Shiribeshi",
@@ -6165,7 +7718,13 @@
    "plot_mesh_cm": 126,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 113.91,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RN-19": {
    "region": "Shiribeshi",
@@ -6178,7 +7737,13 @@
    "plot_mesh_cm": 152,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 348.31,
+   "snowline_m_v1": 303,
+   "vert_above_snowline_m_v1": 71,
+   "snowline_m_v2": 303,
+   "vert_above_snowline_m_v2": 71
   },
   "RN-20": {
    "region": "Shiribeshi",
@@ -6191,7 +7756,13 @@
    "plot_mesh_cm": 123,
    "mesh_src": "G02-12",
    "mesh_cm_star": 155.81192122590664,
-   "mesh_se_cm": 3.5979615879503415
+   "mesh_se_cm": 3.5979615879503415,
+   "verdict_v2": "fail",
+   "ski_base_m": 208.21,
+   "snowline_m_v1": 262,
+   "vert_above_snowline_m_v1": 94,
+   "snowline_m_v2": 262,
+   "vert_above_snowline_m_v2": 94
   },
   "FN-01": {
    "region": "Kamikawa",
@@ -6204,7 +7775,13 @@
    "plot_mesh_cm": 107,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 405.87,
+   "snowline_m_v1": 864,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 292,
+   "vert_above_snowline_m_v2": 242
   },
   "FN-02": {
    "region": "Kamikawa",
@@ -6217,7 +7794,13 @@
    "plot_mesh_cm": 75,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 308.09,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-03": {
    "region": "Kamikawa",
@@ -6230,7 +7813,13 @@
    "plot_mesh_cm": 77,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 252.78,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-04": {
    "region": "Kamikawa",
@@ -6243,7 +7832,13 @@
    "plot_mesh_cm": 107,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 473.53,
+   "snowline_m_v1": 864,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 292,
+   "vert_above_snowline_m_v2": 99
   },
   "FN-05": {
    "region": "Kamikawa",
@@ -6256,7 +7851,13 @@
    "plot_mesh_cm": 73,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 335.91,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-06": {
    "region": "Kamikawa",
@@ -6269,7 +7870,13 @@
    "plot_mesh_cm": 77,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 233.49,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-07": {
    "region": "Kamikawa",
@@ -6282,7 +7889,13 @@
    "plot_mesh_cm": 72,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 430.38,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-08": {
    "region": "Kamikawa",
@@ -6295,7 +7908,13 @@
    "plot_mesh_cm": 76,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 244.31,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 443,
+   "vert_above_snowline_m_v2": 0
   },
   "FN-09": {
    "region": "Kamikawa",
@@ -6308,7 +7927,13 @@
    "plot_mesh_cm": 76,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 250.65,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-10": {
    "region": "Kamikawa",
@@ -6321,7 +7946,13 @@
    "plot_mesh_cm": 85,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 480.56,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 409,
+   "vert_above_snowline_m_v2": 74
   },
   "FN-11": {
    "region": "Kamikawa",
@@ -6334,7 +7965,13 @@
    "plot_mesh_cm": 79,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 205.83,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 416,
+   "vert_above_snowline_m_v2": 0
   },
   "FN-12": {
    "region": "Kamikawa",
@@ -6347,7 +7984,13 @@
    "plot_mesh_cm": 74,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 197.23,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-13": {
    "region": "Kamikawa",
@@ -6360,7 +8003,13 @@
    "plot_mesh_cm": 83,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 391.16,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 456,
+   "vert_above_snowline_m_v2": 0
   },
   "FN-14": {
    "region": "Kamikawa",
@@ -6373,7 +8022,13 @@
    "plot_mesh_cm": 78,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 237.44,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-15": {
    "region": "Kamikawa",
@@ -6386,7 +8041,13 @@
    "plot_mesh_cm": 74,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 217.43,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "FN-16": {
    "region": "Kamikawa",
@@ -6399,7 +8060,13 @@
    "plot_mesh_cm": 85,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 357.61,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 403,
+   "vert_above_snowline_m_v2": 44
   },
   "FN-17": {
    "region": "Kamikawa",
@@ -6412,7 +8079,13 @@
    "plot_mesh_cm": 82,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 306.71,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 371,
+   "vert_above_snowline_m_v2": 0
   },
   "FN-18": {
    "region": "Kamikawa",
@@ -6425,7 +8098,13 @@
    "plot_mesh_cm": 85,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 359.75,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 403,
+   "vert_above_snowline_m_v2": 28
   },
   "FN-19": {
    "region": "Kamikawa",
@@ -6438,7 +8117,13 @@
    "plot_mesh_cm": 80,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "marginal",
+   "ski_base_m": 229.51,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 404,
+   "vert_above_snowline_m_v2": 0
   },
   "FN-20": {
    "region": "Kamikawa",
@@ -6451,7 +8136,13 @@
    "plot_mesh_cm": 103,
    "mesh_src": "G02-12",
    "mesh_cm_star": 142.00655445898838,
-   "mesh_se_cm": 5.201084085152574
+   "mesh_se_cm": 5.201084085152574,
+   "verdict_v2": "pass",
+   "ski_base_m": 415.02,
+   "snowline_m_v1": 889,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 300,
+   "vert_above_snowline_m_v2": 106
   },
   "HON-010": {
    "region": "Tohoku",
@@ -6464,7 +8155,13 @@
    "plot_mesh_cm": 76,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 1846.87,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-030": {
    "region": "Tohoku",
@@ -6477,7 +8174,13 @@
    "plot_mesh_cm": 177,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 1726.77,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-012": {
    "region": "Tohoku",
@@ -6490,7 +8193,13 @@
    "plot_mesh_cm": 30,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 1676.84,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-009": {
    "region": "Tohoku",
@@ -6503,7 +8212,13 @@
    "plot_mesh_cm": 75,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 1800.09,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-017": {
    "region": "Tohoku",
@@ -6516,7 +8231,13 @@
    "plot_mesh_cm": 146,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 1701.56,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 718,
+   "vert_above_snowline_m_v2": 172
   },
   "HON-032": {
    "region": "Tohoku",
@@ -6529,7 +8250,13 @@
    "plot_mesh_cm": 198,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 924.43,
+   "snowline_m_v1": 1749,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-008": {
    "region": "Tohoku",
@@ -6542,7 +8269,13 @@
    "plot_mesh_cm": 220,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 900.97,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-013": {
    "region": "Tohoku",
@@ -6555,7 +8288,13 @@
    "plot_mesh_cm": 29,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 1678.94,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-001": {
    "region": "Tohoku",
@@ -6568,7 +8307,13 @@
    "plot_mesh_cm": 189,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 1341.94,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-011": {
    "region": "Tohoku",
@@ -6581,7 +8326,13 @@
    "plot_mesh_cm": 33,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 1636.95,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-004": {
    "region": "Tohoku",
@@ -6594,7 +8345,13 @@
    "plot_mesh_cm": 220,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 1430.91,
+   "snowline_m_v1": 2109,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-023": {
    "region": "Tohoku",
@@ -6607,7 +8364,13 @@
    "plot_mesh_cm": 133,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "marginal",
+   "ski_base_m": 1443.3,
+   "snowline_m_v1": 2638,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 1336,
+   "vert_above_snowline_m_v2": 121
   },
   "HON-015": {
    "region": "Tohoku",
@@ -6620,7 +8383,13 @@
    "plot_mesh_cm": 150,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 1178.53,
+   "snowline_m_v1": 1713,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 650,
+   "vert_above_snowline_m_v2": 72
   },
   "HON-014": {
    "region": "Tohoku",
@@ -6633,7 +8402,13 @@
    "plot_mesh_cm": 223,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 1197.68,
+   "snowline_m_v1": 1778,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-007": {
    "region": "Tohoku",
@@ -6646,7 +8421,13 @@
    "plot_mesh_cm": 52,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 949.22,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-005": {
    "region": "Tohoku",
@@ -6659,7 +8440,13 @@
    "plot_mesh_cm": 99,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 920.66,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 1365,
+   "vert_above_snowline_m_v2": 0
   },
   "HON-006": {
    "region": "Tohoku",
@@ -6672,7 +8459,13 @@
    "plot_mesh_cm": 213,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 1052.19,
+   "snowline_m_v1": 1352,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-027": {
    "region": "Tohoku",
@@ -6685,7 +8478,13 @@
    "plot_mesh_cm": 148,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 925.73,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 734,
+   "vert_above_snowline_m_v2": 131
   },
   "HON-036": {
    "region": "Tohoku",
@@ -6698,7 +8497,13 @@
    "plot_mesh_cm": 84,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 801.86,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-020": {
    "region": "Tohoku",
@@ -6711,7 +8516,13 @@
    "plot_mesh_cm": 26,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 945.15,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-021": {
    "region": "Tohoku",
@@ -6724,7 +8535,13 @@
    "plot_mesh_cm": 196,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 731.59,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-002": {
    "region": "Tohoku",
@@ -6737,7 +8554,13 @@
    "plot_mesh_cm": 196,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 730.08,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-035": {
    "region": "Tohoku",
@@ -6750,7 +8573,13 @@
    "plot_mesh_cm": 162,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 584.11,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-018": {
    "region": "Tohoku",
@@ -6763,7 +8592,13 @@
    "plot_mesh_cm": 46,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 538.31,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-016": {
    "region": "Tohoku",
@@ -6776,7 +8611,13 @@
    "plot_mesh_cm": 83,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 684.11,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-025": {
    "region": "Tohoku",
@@ -6789,7 +8630,13 @@
    "plot_mesh_cm": 200,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 579.53,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-022": {
    "region": "Tohoku",
@@ -6802,7 +8649,13 @@
    "plot_mesh_cm": 187,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 645.29,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-029": {
    "region": "Tohoku",
@@ -6815,7 +8668,13 @@
    "plot_mesh_cm": 195,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 451.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-028": {
    "region": "Tohoku",
@@ -6828,7 +8687,13 @@
    "plot_mesh_cm": 89,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 577.02,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": 1369,
+   "vert_above_snowline_m_v2": 0
   },
   "HON-024": {
    "region": "Tohoku",
@@ -6841,7 +8706,13 @@
    "plot_mesh_cm": 198,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 214.82,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-026": {
    "region": "Tohoku",
@@ -6854,7 +8725,13 @@
    "plot_mesh_cm": 147,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 307.36,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-003": {
    "region": "Tohoku",
@@ -6867,7 +8744,13 @@
    "plot_mesh_cm": 157,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 383.89,
+   "snowline_m_v1": 702,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 249,
+   "vert_above_snowline_m_v2": 112
   },
   "HON-031": {
    "region": "Tohoku",
@@ -6880,7 +8763,13 @@
    "plot_mesh_cm": 188,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 395.8,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-034": {
    "region": "Tohoku",
@@ -6893,7 +8782,13 @@
    "plot_mesh_cm": 261,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 240.65,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-019": {
    "region": "Tohoku",
@@ -6906,7 +8801,13 @@
    "plot_mesh_cm": 165,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "pass",
+   "ski_base_m": 236.95,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "HON-033": {
    "region": "Tohoku",
@@ -6919,189 +8820,351 @@
    "plot_mesh_cm": 82,
    "mesh_src": "G02-12",
    "mesh_cm_star": 229.4035636938206,
-   "mesh_se_cm": 5.2230260467952885
+   "mesh_se_cm": 5.2230260467952885,
+   "verdict_v2": "fail",
+   "ski_base_m": 64.1,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "ORID-001": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1649.39,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 317,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 317
   },
   "ORID-002": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1598.43,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 459,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 459
   },
   "ORID-003": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1815.94,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 253,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 253
   },
   "ORID-004": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1536.91,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 231,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 231
   },
   "ORID-005": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1440.54,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 232,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 232
   },
   "ORID-006": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1660.3,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 390,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 390
   },
   "ORID-007": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1512.27,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 220,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 220
   },
   "ORID-008": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1866.42,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 286,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 286
   },
   "ORID-009": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1627.79,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 95,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 95
   },
   "ORID-010": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1601.4,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 315,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 315
   },
   "ORID-011": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1489.61,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 159,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 159
   },
   "ORID-012": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1584.97,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 293,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 293
   },
   "ORID-013": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1560.7,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 51,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 51
   },
   "ORID-014": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1622.82,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 278,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 278
   },
   "ORID-015": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1512.02,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 135,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 135
   },
   "ORID-016": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1659.72,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 234,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 234
   },
   "ORID-017": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1341.47,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 0
   },
   "ORID-018": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1780.23,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 222,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 222
   },
   "ORID-019": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1646.36,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 131,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 131
   },
   "ORID-020": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1618.18,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 272,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 272
   },
   "ORID-021": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1232.27,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 124,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 124
   },
   "ORID-022": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1458.85,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 248,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 248
   },
   "ORID-023": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1456.8,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 17,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 17
   },
   "ORID-024": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "marginal",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "marginal",
+   "ski_base_m": 1696.36,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 311,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 311
   },
   "ORID-025": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1474.9,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 184,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 184
   },
   "ORID-026": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1648.14,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 207,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 207
   },
   "ORID-027": {
    "region": "Wallowas",
@@ -7109,21 +9172,39 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1303.1,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "ORID-028": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1148.01,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 15,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 15
   },
   "ORID-029": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1573.6,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 103,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 103
   },
   "ORID-030": {
    "region": "Wallowas",
@@ -7131,70 +9212,130 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1501.62,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "ORID-031": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1419.59,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 0
   },
   "ORID-032": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1655.43,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 217,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 217
   },
   "ORID-033": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1642.03,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 93,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 93
   },
   "ORID-034": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1442.0,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 18,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 18
   },
   "ORID-035": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "marginal",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "marginal",
+   "ski_base_m": 1697.54,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 252,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 252
   },
   "ORID-036": {
    "region": "Baker / Elkhorns",
    "floor_m": 1755.0145868914503,
    "se_m": 49.25006506291437,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1433.43,
+   "snowline_m_v1": 1755,
+   "vert_above_snowline_m_v1": 4,
+   "snowline_m_v2": 1755,
+   "vert_above_snowline_m_v2": 4
   },
   "ORID-037": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1805.92,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 207,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 207
   },
   "ORID-038": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1659.48,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 172,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 172
   },
   "ORID-039": {
    "region": "McCall",
    "floor_m": 1700,
    "se_m": 39.55722897631604,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1656.3,
+   "snowline_m_v1": 1700,
+   "vert_above_snowline_m_v1": 192,
+   "snowline_m_v2": 1700,
+   "vert_above_snowline_m_v2": 192
   },
   "ORID-043": {
    "region": "Wallowas",
@@ -7202,133 +9343,247 @@
    "se_m": null,
    "verdict": null,
    "base_basis": "v2_low",
-   "basis": "station"
+   "basis": "station",
+   "verdict_v2": null,
+   "ski_base_m": 1647.5,
+   "snowline_m_v1": null,
+   "vert_above_snowline_m_v1": null,
+   "snowline_m_v2": null,
+   "vert_above_snowline_m_v2": null
   },
   "RUBY-001": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2123.46,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 65,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 65
   },
   "RUBY-002": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1988.97,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 52,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 52
   },
   "RUBY-003": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2121.62,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 139,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 139
   },
   "RUBY-004": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2184.32,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 202,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 202
   },
   "RUBY-005": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2197.73,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 211,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 211
   },
   "RUBY-006": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2133.56,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 79,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 79
   },
   "RUBY-007": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "marginal",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "marginal",
+   "ski_base_m": 2403.23,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 581,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 581
   },
   "RUBY-008": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2147.11,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 41,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 41
   },
   "RUBY-009": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2240.48,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 201,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 201
   },
   "RUBY-010": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2075.96,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 94,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 94
   },
   "RUBY-011": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 1890.1,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 0
   },
   "RUBY-012": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "marginal",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "marginal",
+   "ski_base_m": 2672.36,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 322,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 322
   },
   "RUBY-013": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2050.66,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 52,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 52
   },
   "RUBY-014": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2072.38,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 140,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 140
   },
   "RUBY-015": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2116.52,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 43,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 43
   },
   "RUBY-016": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2159.91,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 0,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 0
   },
   "RUBY-017": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2171.81,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 156,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 156
   },
   "RUBY-018": {
    "region": "Ruby",
    "floor_m": 2434.4805671378917,
    "se_m": 62.17344435024208,
    "verdict": "fail",
-   "base_basis": "v2_low"
+   "base_basis": "v2_low",
+   "verdict_v2": "fail",
+   "ski_base_m": 2579.56,
+   "snowline_m_v1": 2434,
+   "vert_above_snowline_m_v1": 181,
+   "snowline_m_v2": 2434,
+   "vert_above_snowline_m_v2": 181
   }
  }
 }

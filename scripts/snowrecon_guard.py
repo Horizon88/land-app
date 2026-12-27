@@ -1,5 +1,6 @@
 """Snapshot and recover just the SnowRecon rows in a daily listings refresh."""
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -21,8 +22,10 @@ def snapshot():
 
 
 def selected(row):
-    # Also catch rows whose merge lost the source tag.
-    return str(row.get("rb", "")).startswith("src:snowrecon") or "snowrecon_id" in row
+    tagged = shards.is_snowrecon(row)
+    if not tagged and "snowrecon_id" in row:
+        raise ValueError("SnowRecon row with snowrecon_id is missing the src:snowrecon rb tag")
+    return tagged
 
 
 def inventory(rows):
@@ -71,7 +74,28 @@ def verify():
 
 def consistent():
     """Verify listings and the two planner datasets stored outside the shards."""
-    count = snowrecon_merge.consistent(LISTINGS)
+    store = shards.Store(LISTINGS.parent)
+    with store.locked():
+        manifest = store.manifest()
+        if not manifest:
+            count = snowrecon_merge.check_rows([r for r in store.load() if selected(r)])
+        else:
+            cards, sources = [], []
+            for entry in manifest["shards"]:
+                rows = store.read_parts({"shards": [entry]})
+                matches = [row for row in rows if selected(row)]
+                if matches:
+                    sources.append(entry["path"])
+                    cards.extend(matches)
+            count = snowrecon_merge.check_rows(cards)
+            expected = shards.encode_part([shards.row_line(row) for row in cards])
+            digest = hashlib.sha256(expected).hexdigest()
+            view = manifest.get("views", {}).get("snowrecon", {})
+            if (view.get("rows") != count or view.get("sources") != sources
+                    or view.get("path") != f"shards/snowrecon.{digest}.json"
+                    or view.get("sha256") != digest or view.get("bytes") != len(expected)
+                    or len(expected) > shards.MAX_VIEW_BYTES or store._part_bytes(view) != expected):
+                raise SystemExit("Stale SnowRecon listing view or manifest")
     errors = []
     snow = ROOT / "data/snowrecon_snowline.json"
     if snow.exists() or (ROOT / "docs/snowrecon_snowline.json").exists():
@@ -96,7 +120,9 @@ def consistent():
 def restore():
     saved = json.loads(snapshot().read_bytes())
     inventory(row for _, row in saved)
-    rows = [row for row in shards.read_json(LISTINGS) if not selected(row)]
+    # Recovery must remove damaged copies too, even if they lost their source tag.
+    rows = [row for row in shards.read_json(LISTINGS)
+            if not shards.is_snowrecon(row) and "snowrecon_id" not in row]
     for index, row in saved:
         rows.insert(index, row)
     shards.write_json(LISTINGS, rows)
