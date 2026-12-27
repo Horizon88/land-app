@@ -196,6 +196,8 @@ def run(names, *, audit=None, northern=False, resumed=False):
             print(name, b.json.dumps(funnel[name]))
         print("BST published", 0)
         return
+    from snowrecon_inputs import RDCL
+    tiles = {}
     results = []
     with ProcessPoolExecutor(3) as pool:
         pending = {w[0]: (w, pool.submit(b.load_window, w)) for w in ws}
@@ -215,7 +217,7 @@ def run(names, *, audit=None, northern=False, resumed=False):
                 if audit is not None:
                     audit(name, stats["bases"], lower, upper, indices, pistes)
                     continue
-                result = evaluate(name, lower, upper, indices, pistes, stats)
+                result = evaluate(name, lower, upper, indices, pistes, stats, road_tiles=tiles)
                 if result:
                     results.append(result)
             print(name, b.json.dumps(stats), flush=True)
@@ -235,6 +237,10 @@ def run(names, *, audit=None, northern=False, resumed=False):
     published = 0
     if results:
         from snowrecon_bst_publish import publish
+        if any(row.get("road_src") == "gsi_rdcl" for row in results):
+            manifest = b.read(RDCL)
+            manifest.update(tiles)
+            (b.ROOT / RDCL).write_text(b.json.dumps(dict(sorted(manifest.items())), indent=1)+"\n")
         published = publish(data, results)
     elif complete_north or complete_belt:
         # No additions. Keep the other decks and all published outlines intact.
@@ -245,7 +251,7 @@ def run(names, *, audit=None, northern=False, resumed=False):
     print("BST published", published)
 
 
-def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None):
+def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None):
     # Trim uses the parent's active snow calibration and can retain measurements
     # for registry-only assemblies without issuing them an HB identity.
     registry = name in b.VERIFY_TOWNS if trim is None else trim["lane"] == "verify-doyu"
@@ -325,6 +331,15 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None):
     low = point(np.where(mask, grid, np.inf).argmin())
     top = point(np.where(inside, grid, -np.inf).argmax())
     distance, road = b.access(low, indices[4])
+    # New searches fetch only tiles capable of changing the access gate.
+    # Historical OSM-only checks pass no manifest.
+    rdcl = None
+    if road_tiles is not None:
+        mask = b.scan.zone(sh.Point(low), min(1000, distance) + 5)
+        candidate = b.access(low, b.scan.gsi_road_index(mask, manifest=road_tiles), details=True)
+        if candidate and candidate["distance_m"] < distance:
+            rdcl = candidate
+            distance, road = rdcl["distance_m"], rdcl["point"]
     if trim is not None:
         trim["road_m"] = round(distance, 2)
     if distance > 1000:
@@ -374,7 +389,11 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None):
         stats["registry"] += 1
         return
     from snowrecon_bst_publish import make_row
-    return make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices)
+    row = make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices)
+    if rdcl:
+        row.update(road_src="gsi_rdcl", rdCtg=rdcl["rdCtg"])
+        row["routes"]["road"] = rdcl
+    return row
 
 
 def cat_route(road, top, crs, *, fill=None):

@@ -149,7 +149,14 @@ def check_routes(rows, plots):
     for entry in rows.values():
         require(isinstance(entry, dict) and set(entry) == {"cat", "tracked", "road"}, "route fields")
         road = entry["road"]
-        if road != {"reason": "no_eligible_road"}:
+        if isinstance(road, dict) and road.get("basis") == "gsi_rdcl":
+            require(set(road) == set("point distance_m basis road_src rdCtg rnkWidth state tile sha256".split())
+                    and road["road_src"] == "gsi_rdcl" and road["rdCtg"] in {"市町村道", "国道", "都道府県道"}
+                    and road["state"] in {"通常部", "橋・高架", "トンネル"}
+                    and re.fullmatch(r"[0-9.m未満以上-]+", road["rnkWidth"])
+                    and re.fullmatch(r"16/\d+/\d+", road["tile"]) and re.fullmatch("[a-f0-9]{64}", road["sha256"])
+                    and 0 <= road["distance_m"] <= 1000 and coordinates(road["point"], 0), "GSI road")
+        elif road != {"reason": "no_eligible_road"}:
             require(isinstance(road, dict) and set(road) == {"point", "road_class", "distance_m", "basis"}
                     and road["basis"] in ("context", "routes_osm")
                     and road["road_class"] in ROAD_CLASSES
@@ -740,9 +747,9 @@ def check_batch(data, sent):
     from copy import deepcopy
 
     if __package__:
-        from .snowrecon_inputs import batch_csv, companion, PARK, TOYA_PARK, exclusion_csv
+        from .snowrecon_inputs import batch_csv, companion, PARK, TOYA_PARK, exclusion_csv, require_replay_policy
     else:
-        from snowrecon_inputs import batch_csv, companion, PARK, TOYA_PARK, exclusion_csv
+        from snowrecon_inputs import batch_csv, companion, PARK, TOYA_PARK, exclusion_csv, require_replay_policy
     require(
         set(sent) == {"sent"}
         and isinstance(sent["sent"], list)
@@ -751,6 +758,7 @@ def check_batch(data, sent):
     )
     require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"} |
             (set(data) & {"return_audit", "bounded_audit", "northern", "belt_resume"}), "batch")
+    require_replay_policy(data["plots"].values(), json.loads((DOCS.parent / "scripts/snowrecon_policy.json").read_bytes()))
     targets = json.loads((DOCS.parent / "scripts/snowrecon_forest_dem.json").read_bytes())["pending"]
     keys = {f'{r["town"]}/{r["base_ordinal"]}' for r in targets}
     for key, report in data.get("bounded_audit", {}).items():
@@ -955,6 +963,14 @@ def check_batch(data, sent):
                             "withdrawn track")
                     summary |= track_fields
         if pid is None:
+            if "replayed" in row:
+                result = row["replayed"]
+                require(row["failed"] in {"boundary", "road"} and
+                        (result == {"verdict": "passed", "gate": None} or
+                         result in [dict(verdict="rejected", gate=k) for k in
+                                    "boundary seam shared_edge forest land_use active_resort snow road coverage relief steep return cat tbar duplicate".split()]),
+                        "near-miss replay")
+                summary = summary | {"replayed"}
             if "reserved_id" in row:
                 require(re.fullmatch(r"HB-\d{3}", row["reserved_id"]) and
                         row["reserved_id"] not in batch["plots"], "reserved ID")
@@ -966,6 +982,9 @@ def check_batch(data, sent):
                 "near miss",
             )
             continue
+        if "road_src" in row:
+            require(row["road_src"] == "gsi_rdcl" and row["rdCtg"] == row["routes"]["road"]["rdCtg"], "road source")
+            summary = summary | {"road_src", "rdCtg"}
         if "planner" in row:
             # payload() has already checked the closed planner schema.
             require(type(row["planner_rank"]) is int, "planner rank")
@@ -1010,7 +1029,7 @@ def check_batch(data, sent):
                 extra |= track_fields
         elif "lane" in row:
             extra = {"return_mode", "lane", "seed_mesh", "seed_count", "grown", "floor_v1"}
-            require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2")
+            require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2", "replay-access", "replay-boundary")
                     and row["return_mode"] in ("natural", "graded")
                     and re.fullmatch(r"\d{8}", row["seed_mesh"])
                     and type(row["seed_count"]) is int and type(row["grown"]) is bool
@@ -1027,7 +1046,7 @@ def check_batch(data, sent):
                         and (row["view_clear_m"]["furano"] is None
                              or type(row["view_clear_m"]["furano"]) in (int, float)), pid)
         if row.get("handoff_lane") == "verify-doyu":
-            extra = set("handoff_lane pref_forest base_clear lidar_m resort resort_km view_targets view_clear_m".split())
+            extra |= set("handoff_lane pref_forest base_clear lidar_m resort resort_km view_targets view_clear_m".split())
             targets = {"niseko", "rusutsu", "yotei", "furano"}
             require(row["base_clear"] == "unverified" and row["pref_forest"] == "verify via registry"
                     and row["lidar_coverage"] in {"full", "partial", "absent"}
@@ -1157,6 +1176,9 @@ def main():
     folder = DOCS.parent/"data"
     check_trim(payload("data/snowrecon_trim.json", json.loads((folder/"snowrecon_trim.json").read_bytes())),
                json.loads((folder/"snowrecon_forest.json").read_bytes()))
+    tiles = json.loads((folder / "snowrecon_gsi_rdcl_manifest.json").read_bytes())
+    require(tiles and all(re.fullmatch(r"16/\d+/\d+", key) and
+                          re.fullmatch(r"[a-f0-9]{64}|404", value) for key, value in tiles.items()), "GSI manifest")
     batch_ids = check_batch(json.loads((folder/"snowrecon_batch.json").read_bytes()),
                             json.loads((folder/"snowrecon_handoff.json").read_bytes()))
     check_parcel_cache(Path(os.environ.get("SNOWRECON_HONSHU_CACHE", "/tmp/sr-honshu")))

@@ -8,6 +8,24 @@
 
 ---
 
+## SnowRecon Run 77 · Priority belt replay
+
+**Publication is off by default.** The replay measures the proposed boundary rule for diagnostics. The normal single-town screen remains in effect. Only an explicit `allow_near_miss_replay` value of `true` in the policy file permits `replay-access` or `replay-boundary` publication. A mixed-town plot also requires the boundary lane. The flag does not waive any terrain or registry check.
+
+**15 rows, zero additions.** The archived misses carry summaries only. Rebuild complete numbered lots across all sheets of the SHA-256 checked 2026 MOJ municipality archives, then require one unique assembly matching every historic field. Eight Niseko single/pair variants and one seven-lot assembly all map to ニセコ町. The old 50 m N03 edge exclusion explained their boundary holds. The replay checks each source municipality against the lot centroid, limits the union to two municipalities and keeps any listed town on registry hold. The nine variants overlap and do not represent nine independent sites.
+
+* Six road misses remained beyond 1,000 m. The closest was 壮瞥町 at 1,169.68 m OSM and 1,171.56 m GSI. Its DEM1A return was 160.10 m median and 157.57 m p25.
+* Five Niseko variants lacked complete DEM1A. Four others measured 115.26 m median, below 150 m. Up to three additional clear lots did not recover a qualifying natural return.
+* Four Niseko and three 留寿都村 variants passed both graded grids. Registry clearance or access still blocks each. The 2 km cat proposal is off. None of the six approaches proved continuous coverage by eligible whole lots along the measured route. This is a test of those paths, not proof that all other alignments are impossible.
+
+Use the [GSI road manifest](../data/snowrecon_gsi_rdcl_manifest.json) with the z16 experimental_rdcl GeoJSON layer. Each value is a SHA-256 of the raw response or a 404 marker for a missing tile. The mixed 市区町村道等 category does not establish public status. Exclude it and その他. Accept only in-use 国道, 都道府県道 and 市町村道. Keep the display road layer unchanged.
+
+Run with the Hokkaido source caches and optional SNOWRECON_MOJ_CACHE containing the original named archives. The replay prints the evidence by zero-based near-miss index. After a change, rerun ranking, audit, policy report, merge and consistency checks as below.
+
+```sh
+python3 scripts/snowrecon_batch.py --region hokkaido --replay-near-misses road,boundary --towns 留寿都村,壮瞥町,喜茂別町,ニセコ町,蘭越町,倶知安町,洞爺湖町,仁木町,赤井川村
+```
+
 ## SnowRecon Run 76 · Priority belt
 
 [Municipal funnels and three GSI overlays](evidence/run76/README.md) · [Japan batch](index.html#snowrecon-hokkaido-batch)

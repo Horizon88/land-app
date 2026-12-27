@@ -108,6 +108,12 @@ def test_trim_card_policy_and_csv_require_audit(monkeypatch):
     handoff = list(csv.DictReader(inputs.batch_csv(data, set(), audit).splitlines()))
     assert [r["role"] for r in handoff] == ["base"] * (len(refs)-1) + ["skithru"]
     assert all(r["parent_id"] == row["parent_id"] for r in handoff)
+    row.update(road_src="gsi_rdcl", rdCtg="市町村道")
+    combined = list(csv.DictReader(inputs.batch_csv(data, set(), audit).splitlines()))
+    assert all(r["parent_id"] == row["parent_id"] and r["road_src"] == row["road_src"]
+               and r["rdCtg"] == row["rdCtg"] and r["parcel_municipality"] == row["municipality"]
+               for r in combined)
+    assert [r["role"] for r in combined] == [r["role"] for r in handoff]
     assert all(set(p) == {"所在", "地番", "area_m2"} for p in inputs.parcel_refs(row))
     with pytest.raises(ValueError):
         inputs.batch_csv(data, {row["parent_id"]}, audit)

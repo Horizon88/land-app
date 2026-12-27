@@ -36,6 +36,7 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
                FOREST, "docs/snowrecon_terrain.json", "data/snowrecon_resort_belt.json")
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
+RDCL = "data/snowrecon_gsi_rdcl_manifest.json"
 BATCH = "data/snowrecon_batch.json"
 HANDOFF_AUDIT = "data/snowrecon_handoff_audit.json"
 WATCH = "data/snowrecon_doyu_watch.json"
@@ -65,7 +66,7 @@ PRODUCTS = {
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"), "trim.py"),
     HANDOFF_AUDIT: ((BATCH, PLOTS, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"),
                     "handoff_audit.py"),
-    BATCH: (("scripts/snowrecon_batch_stations.json", TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
+    BATCH: ((RDCL, "scripts/snowrecon_batch_stations.json", TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json", "scripts/snowrecon_forest_dem.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
              DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare && python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return && python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview && python3 scripts/snowrecon_batch_rank.py MODEL && python3 scripts/snowrecon_handoff_audit.py"),
@@ -141,7 +142,8 @@ def stamp(paths, root=ROOT):
             if path == root / "scripts/snowrecon_policy.json" and VIEW_MANIFEST in paths:
                 # The upstream opportunity grid predates and never reads HB terrain policy.
                 policy = json.loads(raw)
-                if "accept_rinya_laser" in policy or "accept_bounded_voids" in policy:
+                if any(k in policy for k in ("accept_rinya_laser", "accept_bounded_voids", "allow_near_miss_replay")):
+                    policy.pop("allow_near_miss_replay", None)
                     policy.pop("accept_rinya_laser", None)
                     policy.pop("accept_bounded_voids", None)
                     raw = (json.dumps(policy) + "\n").encode()
@@ -356,7 +358,25 @@ def parcel_refs(row):
     return row.get("parcels", [])
 
 
+REPLAY_LANES = ("replay-access", "replay-boundary")
+
+
+def replay_allowed(row, policy):
+    """Mixed-town evidence cannot bypass the replay policy by dropping its lane."""
+    lane = row.get("lane")
+    if " / " in row.get("municipality", "") and lane != "replay-boundary":
+        return False
+    return lane not in REPLAY_LANES or policy.get("allow_near_miss_replay") is True
+
+
+def require_replay_policy(rows, policy):
+    if any(not replay_allowed(row, policy) for row in rows):
+        raise ValueError("near-miss publication requires allow_near_miss_replay and the appropriate lane")
+
+
 def ready(row, policy):
+    if not replay_allowed(row, policy):
+        return False
     if row.get("terrain_basis") == "rinya-laser" and policy.get("accept_rinya_laser") is not True:
         return False
     if row.get("lane") == "trim-bst" and (not row.get("parent_id") or row.get("terrain_basis") != "dem1a"):
@@ -467,12 +487,13 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
     if audit is None:
         audit = load_audit()
     ranking = "planner_rank resort resort_km view_method view_targets storm_days capacity_days station station_id station_km observed_pairs lasts_to_refill".split()
+    access = ["road_src", "rdCtg", "parcel_municipality"] if any("road_src" in r for r in plots.values()) else []
     roles = any(r.get("lane") in BST_LANES and ready(r, policy) for r in plots.values())
     trim = any(r.get("lane") == "trim-bst" and ready(r, policy) for r in plots.values())
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + (["parent_id"] if trim else []) + ["audit"] + ranking
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + (["parent_id"] if trim else []) + ["audit"] + ranking + access
     )
     for pid, r in sorted(plots.items(), key=lambda item: item[1].get("planner_rank", 0)):
         plan = r.get("planner", {})
@@ -535,6 +556,8 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
                     report["status"],
                     r.get("planner_rank", ""),
                     *(", ".join(plan.get(k, [])) if k == "view_targets" else plan.get(k) for k in ranking[1:]),
+                    *([r.get("road_src", "osm"), r.get("rdCtg", ""), parcel.get("municipality", r["municipality"])]
+                      if access else []),
                 ]
             )
     return output.getvalue()

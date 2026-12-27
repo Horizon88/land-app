@@ -2644,7 +2644,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const floorRegions={};
   const floorPolicy=region=>floorRegions[region]??SNOWRECON_FLOOR_POLICY;
   const policyKey='snowrecon_policy_preview_v1';
-  const policyFlags=['return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','verify-doyu'];
+  const policyFlags=['return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu'];
   const policyPreview=new Set();
   let policyReport=null, policyOpen=false;
   try{
@@ -2786,7 +2786,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function snowRoadLine(r){
     const v=snowFacts(r);
     if(!Number.isFinite(v.osm_road_m)) return '';
-    const details=[v.osm_road_class,v.road_basis==='routes_osm'?'route start':''].filter(Boolean);
+    const details=[v.road?.basis==='gsi_rdcl'?'GSI 道路中心線 '+v.road.rdCtg:v.osm_road_class,v.road_basis==='routes_osm'?'route start':''].filter(Boolean);
     return '<div>Road '+v.osm_road_m+' m'+(details.length?' ('+escHtml(details.join(', '))+')':'')+'</div>';
   }
   function snowPermitChip(r){
