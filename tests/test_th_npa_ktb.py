@@ -3,6 +3,7 @@ import copy
 import json
 import os
 import sys
+import tempfile
 import unittest
 from datetime import date
 
@@ -194,28 +195,6 @@ class KtbParser(unittest.TestCase):
         self.assertEqual(sig.score_row(row, {}, date(2026, 12, 26))[0], 40)
         row.update(price_history_thb=[[2025, 1500000], [2026, 1002000]], published_cut_pct=33.2)
         self.assertEqual(sig.score_row(row, {}, date(2026, 12, 26))[0], 65)
-
-    def test_contact_details_in_property_name_are_dropped(self):
-        """Synthetic contact name / phone / LINE ID / e-mail typed into propertyName never reach a row."""
-        cases = {
-            "บ้านสวนทดสอบ ติดต่อ คุณทดสอบ ตัวอย่าง 081-234-5678 LINE ID: @fakeline99": "บ้านสวนทดสอบ",
-            "Garden Plot Contact TESTPERSON 0812345678 line: fakeline99": "Garden Plot",
-            "แปลงสวยทดสอบ 02-123-4567 test.person@example.com @fakeline99": "แปลงสวยทดสอบ",
-            "บ้านคุณภาพดี โทร +66 81 234 5678": "บ้านคุณภาพดี",
-            "Coastline Villa": "Coastline Villa",
-        }
-        needles = ("คุณทดสอบ", "ตัวอย่าง", "TESTPERSON", "fakeline99", "081-234-5678", "0812345678",
-                   "02-123-4567", "234 5678", "example.com")
-        for raw, kept in cases.items():
-            self.assertEqual(npa.public_name(raw), kept, raw)
-            rec = npa.parse_ktb_item(dict(items()[0], propertyName=raw))
-            row = npa.build_row("ktb", rec, "2026-12-26")
-            rows = [row]
-            sig.apply(rows, today=date(2026, 12, 26))
-            blob = json.dumps([rec, rows[0]], ensure_ascii=False)
-            self.assertIn(kept, rec["name"])
-            for needle in needles:
-                self.assertNotIn(needle, blob, raw)
 
     def test_provinces_focus_first(self):
         order = [name for _, name in npa.parse_ktb_provinces(fixture("ktb_provinces.json"))]
@@ -431,6 +410,23 @@ class KtbScrapeAndMerge(unittest.TestCase):
         npa.merge(listings, scraped, health, "2026-12-26")
         self.assertNotIn(base[1]["u"], [r["u"] for r in listings])
 
+    def test_unfiltered_one_row_page_listing_a_duplicate_never_removes_held_rows(self):
+        """The unfiltered search reports 1 but returns [B, B]; the slices return [B]. Held A stays."""
+        a, b = items()[0], items()[1]
+        held = [npa.build_row("ktb", npa.parse_ktb_item(i), "2026-01-01") for i in (a, b)]
+        listings = copy.deepcopy(held)
+        scraped, health = self.run_ktb(FakeHttp({"83": [b]}, overall_total=1, overall_items=[b, b]), listings)
+        self.assertEqual(health["ktb"]["status"], "partial")
+        self.assertIn("returned 2 items", health["ktb"]["note"])
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertIn(held[0]["u"], [r["u"] for r in listings])
+        # control: a one-item answer is complete and removes A
+        listings = copy.deepcopy(held)
+        scraped, health = self.run_ktb(FakeHttp({"83": [b]}, overall_total=1, overall_items=[b]), listings)
+        self.assertEqual(health["ktb"]["status"], "ok")
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertNotIn(held[0]["u"], [r["u"] for r in listings])
+
     def test_province_returning_more_items_than_its_total_never_removes_held_rows(self):
         """Province 83 lists B (total 1); province 81 reports 0 yet returns [B]. The duplicate must not hide that
         81's page disagrees with its total, so held A (never returned) stays."""
@@ -453,6 +449,68 @@ class KtbScrapeAndMerge(unittest.TestCase):
         self.assertEqual(health["ktb"]["status"], "partial")
         npa.merge(listings, scraped, health, "2026-12-26")
         self.assertIn(held[1]["u"], [r["u"] for r in listings])
+
+    # synthetic contact details only: a name, phone numbers in three formats, a LINE ID and an e-mail
+    PII = "ติดต่อ คุณทดสอบ TESTPERSON (081) 234-5678 0812345678 LineID: fakeline99 test.person@example.com"
+    NEEDLES = ("คุณทดสอบ", "TESTPERSON", "234-5678", "0812345678", "fakeline99", "example.com")
+    # fields read as structure: IDs, numbers, coordinates, image path and the yearly price list
+    STRUCTURED = {"collGrpId", "priceNumber", "nmlPrice", "lat", "lon", "sumAreaNum", "area",
+                  "calSumAreaCollGrpId", "collCode", "fileName", "shrPriceVos"}
+
+    def test_free_text_never_reaches_saved_json(self):
+        """Contact details in every free-text input, and appended to every place / label field, appear nowhere
+        in the saved listings, the health report or the distress report."""
+        dirty = []
+        for item in items():
+            item = dict(item)
+            for k, v in item.items():
+                if k not in self.STRUCTURED and (v is None or isinstance(v, str)):
+                    item[k] = f"{v} {self.PII}" if v else self.PII
+            for k in ("contactName", "contactTel", "contactLine", "remark", "propertyDesc"):
+                item[k] = self.PII
+            dirty.append(item)
+        land, other = dirty[0], dirty[1]
+        clean_held = npa.build_row("ktb", npa.parse_ktb_item(items()[1]), "2026-01-01")
+        listings = [dict(clean_held, name=f"old name {self.PII}")]      # a row saved by an earlier build
+        scraped, health = self.run_ktb(FakeHttp({"81": [land], "83": [other]}, overall_total=2), listings)
+        npa.merge(listings, scraped, health, "2026-12-26")
+        self.assertEqual(len(listings), 2)
+        thai = sig.apply(listings, today=date(2026, 12, 26))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "listings.json")
+            npa.write_atomic(path, listings)
+            with open(path, encoding="utf-8") as f:
+                saved = f.read()
+        blobs = {"listings": saved, "health": json.dumps(health, ensure_ascii=False),
+                 "report": json.dumps(sig.report(thai), ensure_ascii=False)}
+        for where, blob in blobs.items():
+            for needle in self.NEEDLES:
+                self.assertNotIn(needle, blob, where)
+        rows = {r["u"]: r for r in json.loads(saved)}
+        row = rows[npa.KTB_DETAIL.format(214464)]
+        # the title is built from structure: type word, sub-district, district, province
+        self.assertEqual(row["name"], "ที่ดินพร้อมสิ่งปลูกสร้าง Krabi")   # dirty place fields dropped, type word kept
+        self.assertEqual((row["tp"], row["rg"], row["a"]), ("land", "Krabi", ""))
+        self.assertNotIn("sale_mode", row)
+        clean = npa.build_row("ktb", npa.parse_ktb_item(items()[0]), "2026-12-26")
+        self.assertEqual((clean["name"], clean["a"]), ("ที่ดินพร้อมสิ่งปลูกสร้าง ทรายขาว คลองท่อม Krabi", "คลองท่อม"))
+
+    def test_other_bank_titles_and_locations_are_not_published(self):
+        """GHB / SAM / BAM titles, project names and location text are free text too: the name is structural."""
+        for src, rec in (("ghb", {"title": f"ขาย ที่ดินเปล่า {self.PII}", "kind": "ที่ดินเปล่า",
+                                  "location": f"อ.เมือง จ.ภูเก็ต {self.PII}", "district": "เมือง"}),
+                         ("sam", {"kind": f"ที่ดินเปล่า {self.PII}", "location": self.PII,
+                                  "district": f"เมือง {self.PII}", "sale_mode": self.PII}),
+                         ("bam", {"name": self.PII, "asset_type": "ที่ดินเปล่า", "district": "เมือง"})):
+            rec = dict(rec, id="1", url={"ghb": f"{npa.GHB}/property-1", "sam": npa.SAM_DETAIL.format(1),
+                                         "bam": "https://www.bam.co.th/property/1"}[src],
+                       tp="land", rg="Phuket", m2=800.0, price_thb=900000, lat=7.9, lon=98.3, code="X-1")
+            row = npa.build_row(src, rec, "2026-12-26")
+            blob = json.dumps(row, ensure_ascii=False)
+            for needle in self.NEEDLES:
+                self.assertNotIn(needle, blob, src)
+            self.assertTrue(row["name"].startswith("ที่ดินเปล่า"), row["name"])
+            self.assertTrue(row["name"].endswith("Phuket"), row["name"])
 
     BAD_POINTS = ((0, 0), (0.0, 0.0), ("0", "0"), (51.5, -0.1), (99.2, 7.7), ("abc", "x"), (True, True))
 

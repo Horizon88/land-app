@@ -130,20 +130,6 @@ KEEP_ON_UPDATE = ("first_seen", "days_on_market", "distress", "distress_breakdow
 
 # ---------------------------------------------------------------- parsing helpers
 
-# contact details agents put in a free-text name: everything from a contact marker on is dropped, and any
-# phone number, e-mail or @handle left is cut out
-CONTACT_MARK = re.compile(r"(?:ติดต่อ|โทร|ไลน์|สนใจ|คุณ(?!ภาพ|ค่า|สมบัติ)\s*\S|\b(?:contact|call|tel|phone|mobile|mob|line|e-?mail|whatsapp|wechat)\b)",
-                          re.I)
-CONTACT_BITS = re.compile(r"(?:\+?66[\s.-]?|0)\d(?:[\s.-]?\d){7,8}|\d(?:[\s.-]?\d){8,}|\S+@\S+|@\w[\w.-]*")
-
-def public_name(s):
-    """A listing's free-text name with any contact details removed (the asset name before them is kept)."""
-    s = clean_text(s)
-    m = CONTACT_MARK.search(s)
-    if m:
-        s = s[:m.start()]
-    return re.sub(r"\s+", " ", CONTACT_BITS.sub(" ", s)).strip(" -:,;/|()")
-
 def clean_text(s):
     s = re.sub(r"<[^>]+>", " ", s or "")
     return re.sub(r"\s+", " ", htmlmod.unescape(s)).strip()
@@ -201,6 +187,21 @@ def district_of(s):
         return m.group(1)
     parts = [p.strip() for p in s.split(",") if p.strip()]
     return parts[-2] if len(parts) >= 2 else ""
+
+# Published text is built from structured fields only: a bank's free text (project / property names,
+# descriptions, remarks, contact blocks, listing titles) is never copied, since agents type phone numbers,
+# LINE IDs and names into it. A place or label field is kept only when it is letters alone (Thai / Latin;
+# no digits, '@' or ':'), so a contact detail typed into one is dropped with it.
+PLAIN = re.compile(r"[\u0E01-\u0E4FA-Za-z](?:[\u0E01-\u0E4FA-Za-z .'-]{0,38}[\u0E01-\u0E4FA-Za-z.])?")
+
+def plain(s):
+    s = clean_text(s if isinstance(s, str) else "")
+    return s if PLAIN.fullmatch(s) else ""
+
+def type_label(kind):
+    """The canonical property-type word found in a type field, never the field's own text."""
+    k = (kind or "").lower() if isinstance(kind, str) else ""
+    return next((key for key, _ in TYPE_TP if key in k), "")
 
 def tp_of(kind):
     k = (kind or "").lower()
@@ -489,7 +490,7 @@ def parse_ktb_item(item, year=None):
         "kind": kind, "tp": tp_of(kind),
         "m2": ktb_area_m2(item),
         "rg": province_en(prov), "district": district,
-        "name": " ".join(x for x in (kind, public_name(item.get("propertyName")), tambon, district, prov) if x),
+        "tambon": tambon,
         "lat": la if ok else None, "lon": lo if ok else None,
         "code": clean_text(item.get("collCode")),
         "img": f"{KTB}/image/product/{img}" if img and not img.startswith("http") else img,
@@ -596,10 +597,13 @@ def build_row(src, rec, today=None):
     rai = m2 / 1600.0
     bank = BANK[src]
     img = rec.get("img") or ""
-    name = rec.get("name") or rec.get("title") or " ".join(x for x in (rec.get("kind"), rec.get("code"), rec.get("location")) if x)
+    # structured fields only (see PLAIN): no bank title, project name or location text
+    district = plain(rec.get("district"))
+    name = " ".join(x for x in (type_label(rec.get("kind") or rec.get("asset_type")), plain(rec.get("tambon")),
+                                district, rec.get("rg") or "") if x) or f"{BANK[src]} NPA"
     row = {
         "tp": tp, "cf": "Thailand", "r": round(score, 1),
-        "rg": rec.get("rg") or "", "a": (rec.get("district") or "")[:40],
+        "rg": rec.get("rg") or "", "a": district[:40],
         "ac": ac, "m2": int(round(m2)) if m2 >= 100 else round(m2, 1),
         "usd": usd, "upm": round(usd / m2, 2 if usd / m2 < 10 else 1),
         "v": "", "el": "", "t": "Bank-repossessed (verify deed type)",
@@ -621,8 +625,8 @@ def build_row(src, rec, today=None):
     }
     if tp == "house":
         row["plot_m2"] = row["m2"]
-    if rec.get("sale_mode"):
-        row["sale_mode"] = rec["sale_mode"]
+    if plain(rec.get("sale_mode")):
+        row["sale_mode"] = plain(rec["sale_mode"])
     if rec.get("floor"):
         row["floor"] = rec["floor"]
     if rec.get("dom_src"):
@@ -1036,6 +1040,10 @@ def scrape_ktb(http, held, limit=None, houses=False, log=print):
         # a positive total with no asset list cannot cross-check the slices
         complete = False
         h["note"] = f"unfiltered search reports {overall['total']} assets but returned no asset list"
+    if complete and overall.get("items_ok") and overall["raw"] > min(1, overall["total"]):
+        # a one-row page listing more (e.g. the same asset twice) is not the response the totals describe
+        complete = False
+        h["note"] = f"unfiltered one-row search returned {overall['raw']} items"
     if overall.get("invalid"):
         complete = False
         h["note"] = f"unfiltered search returned {overall['invalid']} assets without a valid ID"
