@@ -4,7 +4,7 @@ Sources (plain HTML, enumerated from their sitemaps or index pages, checked Dec 
   cr  bluezonerealty.com, osatropicalproperties.com (property sitemaps)
   pa  www.panama-real-estate.com (PanamaRE listing sitemaps)
       These three sources target 10+ acres or at least one acre with coastal/mountain features.
-      Blue Zone uses property pins, Osa and PanamaRE use approximate centres.
+      Blue Zone and PanamaRE use property pins (PanamaRE falls back to town centres), Osa approximate centres.
   pa  casasolution.com (Panama; Chiriqui-heavy)  sitemap_index -> aios-listings-sitemap*.xml
   ni  remax-nicaragua.com                          sitemap.xml -> /nicaragua/<town>/<slug>-<id>
   vu  firstnationalvanuatu.com (Port Vila)         googlesitemap.xml + /, /buy links (robots: 10 s crawl delay)
@@ -1591,7 +1591,7 @@ def osa_urls(f):
 def panamare_urls(f):
     return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
 
-ESTATE_AREA_VERSION = 1
+ESTATE_AREA_VERSION = 2  # 2: lot ranges in subdivision/zoning/neighbour asides are ignored
 LOT_TYPES = r"(?:lot|home[ -]?site|parcel|plot)"
 LOT_LABEL = rf"{LOT_TYPES}\s+#?(?:[a-z]\d*|\d+[a-z]?)\b"
 MULTI_LOT = re.compile(rf"\b{LOT_TYPES}s\b|\b{LOT_LABEL}", re.I)
@@ -1603,15 +1603,18 @@ LOT_SIZE = rf"{LOT_NUMBER}\s*{LOT_UNIT}"
 LOT_ROW = re.compile(
     rf"\b(?P<label>{LOT_LABEL}|[a-z]\d+\b)\s*[:(-]?\s*(?P<size>{LOT_SIZE})"
     rf"[\s):,-]*(?:\|[^|$]{{0,60}}\|\s*)?(?:price\s*:?\s*)?"
-    rf"(?P<ask>(?:US\$|\$|USD\s*\$?)\s*{AMOUNT.pattern})?", re.I)
+    rf"(?P<ask>(?:US\$|\$|USD\s*\$?)\s*{AMOUNT.pattern}|{AMOUNT.pattern}\s*(?:USD\b|US\$))?", re.I)
 LOT_RANGE = re.compile(
     rf"\b{LOT_TYPES}s,?\s+(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
     rf"{LOT_NUMBER}\s*(?:{LOT_UNIT})?\s*(?:to|-)\s*({LOT_SIZE})", re.I)
+# Sizes for what the land could become, or what neighbours sold, are not this listing's lots.
+RANGE_ASIDE = re.compile(r"subdivid|\bcould\b|zoning|potential|neighbou?ring", re.I)
 LOT_LIST = re.compile(rf"\b{LOT_TYPES}s\s*[:(]\s*({LOT_SIZE}(?:\s*,?\s*(?:and\s+)?{LOT_SIZE})+)", re.I)
 LOT_PRICING = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?:US)?\$|"
                          rf"\bper\s+{LOT_TYPES}\b|\$\s*[\d,.]+\s+each\b", re.I)
 WHOLE_SALE = re.compile(r"\b(?:sold together|all together|combined price|entire (?:property|farm|development)|"
-                        r"as a whole|as one|single parcel|package (?:price|deal)|owner financing)\b", re.I)
+                        r"as a whole|as one|as a single (?:farm|property|estate)|single parcel|package (?:price|deal)|"
+                        r"owner financing)\b", re.I)
 
 def individual_lot_price(title, desc, usd, plot, price_text=""):
     """Withhold a project total only when the advertised lot is demonstrably smaller."""
@@ -1631,7 +1634,8 @@ def individual_lot_price(title, desc, usd, plot, price_text=""):
     if WHOLE_SALE.search(s) or re.search(rf"\b(?:potential|possible|proposed)\s+{LOT_TYPES}s\b", s, re.I):
         return False
     # Ranges survive in short metadata even when the price table is cut off.
-    ranges = [area_m2(m[1]) for m in LOT_RANGE.finditer(s)]
+    ranges = [area_m2(m[1]) for sentence in re.split(r"(?<=[.!?])\s+", s)
+              if not RANGE_ASIDE.search(sentence) for m in LOT_RANGE.finditer(sentence)]
     if ranges:
         return plot > 1.1 * max(ranges)
 
@@ -1662,7 +1666,7 @@ def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery,
     if tp not in ("land", "house", "villa"): return "outside estate scope"
     price = parse_price(price_text)
     if not plot or not price or price[1] != "USD" or price[0] <= 0: return "missing plot or price"
-    overview = text(soup.select_one(".pd-overview")) or (soup.select_one('meta[name="description"]') or {}).get("content") or ""
+    overview = text(soup.select_one(".pd-overview, .description-body")) or (soup.select_one('meta[name="description"]') or {}).get("content") or ""
     desc = blurb(overview)
     if plot < 4047 or (plot < 40469 and not SCENERY.search(norm(title + " " + desc))):
         return "outside estate scope"
@@ -1677,7 +1681,7 @@ def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery,
     if tp == "land":
         # Blue Zone's meta description can end before its lot price table.
         # Inspect the full listing copy without publishing it or related cards.
-        detail = text(soup.select_one(".property-description__main")) or overview
+        detail = text(soup.select_one(".property-description__main, .description-body")) or overview
         if individual_lot_price(title, detail, price[0], plot, price_text):
             plot = None
     return candidate(cf, u=url, id=url.rstrip("/").split("/")[-1], title=title, town=town, region=region,
@@ -1712,15 +1716,33 @@ def panamare_page(soup, url):
     crumbs = jsonld(soup, "BreadcrumbList").get("itemListElement", [])
     if len(crumbs) < 3 or address.get("addressCountry") != "PA": return "missing property data"
     # Product calls even undeveloped acreage Floor Size. Only use a labelled land area.
-    kind = crumbs[2]["name"]
-    fields = {text(k): text(k.parent.select_one(".lpb-value")) for k in soup.select(".lpb-label")}
+    kind, title = crumbs[2]["name"], text(soup.h1)
+    labels = soup.select(".lx-stat-label, .lx-card-label, .lpb-label")
+    fields = {text(k): text(k.parent.select_one(".lx-stat-value, .lx-card-value, .lpb-value")) for k in labels}
     area = fields.get("Land Area") or fields.get("Lot Size")
-    if not area and re.search(r"land|farm|lot", kind, re.I): area = fields.get("Total Area")
+    tp = classify(kind, title)
+    tp = tp[0] if isinstance(tp, tuple) else None
+    built = area_m2(fields.get("Built Area"))
+    if not area and (tp == "land" or re.search(r"land|farm|lot", kind, re.I)):
+        area = fields.get("Total Area")
+        # Some land is filed under Establishments with its acreage as Built Area.
+        # Use that only when the title states the same size.
+        if not area and built and any(math.isclose(built, area_m2(m[0]), rel_tol=.02) for m in AREA.finditer(title)):
+            area = fields.get("Built Area")
+    elif not area and tp in ("house", "villa") and built:
+        # A house's Total Area is its lot only when the floor area is listed beside it.
+        total = area_m2(fields.get("Total Area"))
+        if total and total > built: area = fields.get("Total Area")
     if area and "(" in area and "m²" in area:
         area = area.split("(", 1)[1]  # exact m² after rounded hectares
+    coords = next((g.get("value") for g in product.get("additionalProperty", [])
+                   if isinstance(g, dict) and g.get("name") == "Coordinates"), "")
+    pin = re.fullmatch(r"\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*", str(coords))
+    # A missing or misplaced pin falls back to the town centre.
+    pin = pin.groups() if pin and in_box("Panama", *map(float, pin.groups())) else None
     return estate(soup, url, "Panama", crumbs[1]["name"], kind, fields.get("Sale Price"),
                   area_m2(area), address.get("addressLocality"), address.get("addressRegion"),
-                  ".carousel-item img")
+                  ".carousel-item img", pin, fields.get("Bedrooms", ""))
 
 SOURCES = {   # key: (country code, country, rb, display name, enumerate, parse detail page)
     "casasolution": ("pa", "Panama", "src:pacific-casasolution", "Casa Solution", casa_urls, casa_page),
