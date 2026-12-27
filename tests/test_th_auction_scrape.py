@@ -2425,5 +2425,176 @@ class DerivedTextAndOddPaths(unittest.TestCase):
                 self.assertEqual(json.load(f), [held_row("H1")])
 
 
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 10)
+
+class HealthNeverAliasesHistory(unittest.TestCase):
+    """P2: --health aliasing --history (same file, symlink, "..", letter case) replaced the history
+    database with the health report, even with --dry-run, and exited 0."""
+    def test_aliases_refused_before_scraping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hist = os.path.join(tmp, "staging.json"), os.path.join(tmp, "data", "history.json")
+            os.makedirs(os.path.dirname(hist))
+            body = {ta.KS_DETAIL.format("SY000"): {"first_seen": "2026-01-01", "last_seen": "2026-02-01", "history": []}}
+            for p_, b in ((path, []), (hist, body)):
+                with open(p_, "w") as f:
+                    json.dump(b, f)
+            link = os.path.join(tmp, "hist_link.json")
+            os.symlink(hist, link)
+            hard = os.path.join(tmp, "hist_hard.json")
+            os.link(hist, hard)
+            dirlink = os.path.join(tmp, "dl")
+            os.symlink(os.path.join(tmp, "data"), dirlink)
+            aliases = (hist, link, hard, os.path.join(dirlink, "history.json"),
+                       os.path.join(tmp, "data", "..", "data", "history.json"), os.path.join(tmp, "data", "HISTORY.json"))
+            for hp in aliases:
+                for extra in ([], ["--dry-run"]):
+                    with self.subTest(hp=hp, extra=extra):
+                        http = FakeHttp(surat_site(1))
+                        with patch.object(ta.npa, "Http", lambda deadline: http), self.assertRaises(SystemExit), \
+                                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                            ta.main(["--listings", path, "--health", hp, "--history", hist, "--provinces", "Surat Thani", *extra])
+                        self.assertEqual(http.requests, 0)
+                        with open(hist) as f:
+                            self.assertEqual(json.load(f), body)
+            # --history aliasing the listings is refused too (it is read, but never the same file)
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                ta.main(["--listings", path, "--health", os.path.join(tmp, "h.json"), "--history", path, "--dry-run"])
+            self.assertTrue(ta.path_clobbers(os.path.join(tmp, "data", "history.json"), [hist]))
+            self.assertFalse(ta.path_clobbers(os.path.join(tmp, "fresh.json"), [hist, path]))
+
+
+COORD_DERIVED_SAMPLE = {"view_score": 94, "view_deg": 210, "view_near_km": 0.4, "elev_m": 30, "prom_m": 12, "pano_deg": 180,
+                        "relief_m": 40, "view_v": 3, "view_retry": False, "view_verified": True, "coast_km": 0.2,
+                        "coast_side": "west", "apt": "USM", "apt_km": 3.1, "ski_km": 40.0, "ski_r": "Example Ski Area",
+                        "ski_lifts": 2, "v": "sea_visible", "el": 20, "viewpoints": [{"name": "Example Point", "km": 0.5}],
+                        "loc_approx": True}
+
+
+class ReplacedPinDropsLocationEnrichment(unittest.TestCase):
+    """P2: correcting an invalid held pin kept the old location's view score 94, coast distance and
+    airport, so the row stayed a standout view and viewshed --missing skipped it."""
+    def test_invalid_pin_replaced(self):
+        for pt in ((0, 0), (None, None), (13.75, 100.5)):
+            with self.subTest(pt=pt):
+                listings = [dict(held_row("SY000", lat=pt[0], lon=pt[1]), **COORD_DERIVED_SAMPLE)]
+                merged_once(surat_site(1), listings)
+                r = listings[0]
+                self.assertEqual((r["lat"], r["lon"]), (9.5, 100.0))
+                for k in COORD_DERIVED_SAMPLE:
+                    self.assertIn(r.get(k), (None, ""), k)       # gone, or the fresh row's empty default
+                self.assertFalse(rl.standout_view(r))
+                try:
+                    import viewshed
+                except ImportError:
+                    continue
+                with patch.object(viewshed, "MISSING", True):
+                    self.assertTrue(viewshed.candidate(dict(r, coast_km=0.5)))   # distances recomputed: re-scored
+
+    def test_valid_pin_keeps_enrichment(self):
+        listings = [dict(held_row("SY000"), **COORD_DERIVED_SAMPLE)]
+        merged_once(surat_site(1), listings)
+        self.assertEqual((listings[0]["view_score"], listings[0]["coast_km"], listings[0]["apt"]), (94, 0.2, "USM"))
+
+
+class SameDayReintroductionGetsUnusedIdentity(unittest.TestCase):
+    """P2: two same-day removal / reintroduction cycles reused one dated URL, so a ฿800,000 listing back
+    at ฿400,000 inherited a false 50% cut and distress 60."""
+    def condo_site(self, price):
+        return {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", "ห้องชุด", price, "30 ตร.ม."), card("SY001", *LAND)]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.45, 99.95, extra=label("ขนาดพื้นที่ห้องชุด", "30 ตร.ม.")),
+                ta.KS_DETAIL.format("SY001"): detail_page("SY001", 9.5, 100.0)}
+
+    def test_unused_identity(self):
+        base = ta.KS_DETAIL.format("SY000")
+        hist = {}
+        for u in (base, f"{base}#apartment-{TODAY}"):          # an earlier life, and one earlier today
+            hist[u] = {"first_seen": "2026-01-01", "last_seen": TODAY, "delisted": TODAY,
+                       "history": [{"date": "2026-01-01", "usd": 22222, "lp": "800000", "cur": "THB"}]}
+        listings = [held_row("SY001")]
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(self.condo_site(400_000))):
+            scraped, health = ta.run(["Surat Thani"], listings, today=TODAY, log=lambda *a: None)
+        ta.merge(listings, scraped, health, TODAY, history=hist)
+        row = next(r for r in listings if ta.url_key(r["u"]) == "SY000")
+        self.assertNotIn(row["u"], hist)
+        self.assertTrue(ta.KS_URL.fullmatch(row["u"]))
+        sh.update(hist, listings, TODAY)
+        sh.enrich(hist, listings, TODAY)
+        self.assertEqual((row["total_drop_pct"], row["price_drops"]), (0, []))
+        self.assertEqual(row["distress"], 30)
+
+    def test_type_change_identity_is_unused(self):
+        base = ta.KS_DETAIL.format("SY000")
+        taken = f"{base}#apartment-{TODAY}"
+        hist = {taken: {"first_seen": TODAY, "last_seen": TODAY, "history": [{"date": TODAY, "usd": 22222, "lp": "800000"}]}}
+        listings = [held_row("SY000", lp="800000"), held_row("SY001")]
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(self.condo_site(400_000))):
+            scraped, health = ta.run(["Surat Thani"], listings, today=TODAY, log=lambda *a: None)
+        ta.merge(listings, scraped, health, TODAY, history=hist)
+        row = next(r for r in listings if ta.url_key(r["u"]) == "SY000")
+        self.assertNotIn(row["u"], (base, taken))
+        self.assertTrue(ta.KS_URL.fullmatch(row["u"]))
+
+
+class MoreContactFormats(unittest.TestCase):
+    """P3: "LINE ID demo_contact", "Contact: Test Person" and "Agent: Test Person" survived in saved
+    reasons and breakdowns; a "TEL-02-000-0000" code reached inventory, dry-run output, health and stderr."""
+    CONTACTS = ("LINE ID demo_contact", "Line id: demo_contact", "Contact: Test Person", "Agent: Test Person",
+                "Owner: Test Person", "Sales: Test Person", "Tel 02 000 0000", "Phone: 020000000", "WhatsApp: demo",
+                "email demo at example dot test", "Call Test Person 02-000-0000")
+
+    def test_contacts_rejected(self):
+        for text in self.CONTACTS:
+            with self.subTest(text=text):
+                self.assertFalse(ta.derived_text(text))
+                out = ta.sanitize_row(dict(held_row("SY000"), rank_reasons=[text], distress_breakdown=[[text, 5]],
+                                           th_distress_reasons=[[text, 5]], pressure_why=[text]))
+                for k in ("rank_reasons", "distress_breakdown", "th_distress_reasons", "pressure_why"):
+                    self.assertNotIn(k, out, k)
+
+    def test_real_computed_reasons_survive(self):
+        rows = ta.shards.STORE.load()
+        bad = []
+        for r in rows:
+            for k in ("rank_reasons", "pressure_why"):
+                bad += [x for x in r.get(k) or [] if isinstance(x, str) and not ta.derived_text(x)]
+            for k in ("th_distress_reasons", "distress_breakdown"):
+                bad += [x[0] for x in r.get(k) or [] if isinstance(x, list) and x and isinstance(x[0], str)
+                        and not ta.derived_text(x[0], 120)]
+        self.assertEqual(bad[:10], [])
+        for text in ("company-held (offers company ownership / share transfer)", "🌅 view 60/100", "motivated owner",
+                     "listed by an agent", "💰 cheaper than 70% of similar plots per m² in Surat Thani"):
+            self.assertTrue(ta.derived_text(text), text)
+
+    def test_phone_shaped_codes(self):
+        for code in ("TEL-02-000-0000", "TEL020000000", "PHONE-081-234-5678", "LINE-0812345678", "A0812345678"):
+            with self.subTest(code=code):
+                self.assertFalse(ta.valid_code(code))
+                self.assertEqual(ta.code_key(code), "")
+        for code in ("SY000", "PF21215857", "ASY0414_1", "ASY0414/1", "SZ337"):
+            self.assertTrue(ta.valid_code(code), code)
+
+    def test_phone_code_never_published_or_reported(self):
+        code = "TEL-02-000-0000"
+        for c in (card(code, *LAND), card("SY001", *LAND, onclick=code)):       # consistent, then inconsistent
+            with self.subTest(card=c[:60]), tempfile.TemporaryDirectory() as tmp:
+                site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND), c]),
+                        ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0),
+                        ta.KS_DETAIL.format(code): detail_page(code, 9.5, 100.0)}
+                path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+                with open(path, "w") as f:
+                    json.dump([], f)
+                out, err = io.StringIO(), io.StringIO()
+                for extra in (["--dry-run"], []):
+                    with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), \
+                            contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                        ta.main(["--listings", path, "--health", hp, "--history", os.path.join(tmp, "none.json"),
+                                 "--provinces", "Surat Thani", *extra])
+                with open(path) as f, open(hp) as g:
+                    text = f.read() + g.read() + out.getvalue() + err.getvalue()
+                for leak in ("000-0000", "0000000", "TEL"):
+                    self.assertNotIn(leak, text)
+
+
 if __name__ == "__main__":
     unittest.main()

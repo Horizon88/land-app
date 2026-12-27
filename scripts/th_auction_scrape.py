@@ -110,12 +110,20 @@ CODE_RX = re.compile(r"[A-Z][A-Z0-9]*(?:[_/\-][A-Z0-9]+)*")
 # a listing's URL; a property-type change under the same code starts a new listing (and a new history,
 # which snapshot_history keys by URL) with a "#<type>-<date>" fragment that the site ignores
 KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + "(" + CODE_RX.pattern + ")"
-                    + r"(?:#(?:land|apartment|house)-\d{4}-\d{2}-\d{2})?")
+                    + r"(?:#(?:land|apartment|house)-\d{4}-\d{2}-\d{2}(?:-\d{1,3})?)?")
+
+# a property code never carries a phone number: Krungsri codes hold at most 8 digits ("PF21215857"),
+# and a code that starts with a phone / contact label ("TEL-02-000-0000") is no code
+PHONEISH_CODE = re.compile(r"(?:TEL|PHONE|MOB|MOBILE|LINE|CALL|FAX|WA)(?![A-Z])", re.I)
+
+def valid_code(code):
+    c = str(code or "")
+    return bool(CODE_RX.fullmatch(c)) and len(re.sub(r"\D", "", c)) <= 8 and not PHONEISH_CODE.match(c)
 
 def code_key(code):
     """'ASY0414/1' / 'asy0414_1' / ' ASY0414-1 ' -> 'ASY0414_1'; '' for anything that is not a code."""
     c = re.sub(r"\s+", "", str(code or "")).upper()
-    return re.sub(r"[_/\-]", "_", c) if CODE_RX.fullmatch(c) else ""
+    return re.sub(r"[_/\-]", "_", c) if valid_code(c) else ""
 
 def url_key(u):
     """The code_key of a Krungsri detail URL ('' for any other URL)."""
@@ -502,7 +510,10 @@ PAIR_FIELDS = {"th_distress_reasons", "distress_breakdown"}         # [[reason, 
 # LINE id, a Thai phone / contact label or a Thai titled name. (The full scrubber is not used here: it
 # also trims listing words such as "60/100" or "ownership", which computed reasons legitimately hold.)
 CONTACT_SIGNALS = [re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), re.compile(PHONE),
-                   re.compile(r"\bline\s*(?:id)?\s*[:：=@]|ไลน์|ไอดี|โทร(?!ทัศน์)|มือถือ|เบอร์|ติดต่อ|เจ้าหน้าที่", re.I),
+                   re.compile(r"\bline\s*(?:id\b|[:：=@])|ไลน์|ไอดี|โทร(?!ทัศน์)|มือถือ|เบอร์|ติดต่อ|เจ้าหน้าที่", re.I),
+                   # an English contact label ("Contact: x", "Agent: x", "Tel 02 ...") or messenger
+                   re.compile(r"\b(?:contact|agent|owner|sales|officer|tel|phone|mobile|call|e-?mail|fax)\b\s*[:：=]"
+                              r"|\b(?:whats\s*app|wechat|e-?mail)\b", re.I),
                    next(rx for rx, _ in PII_RX if "นางสาว" in rx.pattern)]     # Thai titled name
 
 def derived_text(x, limit=160):
@@ -557,7 +568,7 @@ def published_name(tp, district, rg, code):
 def sanitize_row(row):
     """The last step before a row is published (fresh or retained): an explicit allowlist of fields,
     each validated or rebuilt. Returns None for a row whose URL is not a detail URL."""
-    if not KS_URL.fullmatch(row.get("u") or ""):
+    if not KS_URL.fullmatch(row.get("u") or "") or not url_key(row["u"]):
         return None
     out = {k: v for k, v in row.items() if (k in NUM_FIELDS and (v is None or _num(v)))
            or (k in BOOL_FIELDS and isinstance(v, bool))
@@ -567,7 +578,7 @@ def sanitize_row(row):
            or (k in PAIR_FIELDS and _pairs(v))
            or (k == "th_distress_tags" and isinstance(v, list) and all(isinstance(x, str) and SLUG_RX.fullmatch(x) for x in v))}
     tp = row.get("tp") if row.get("tp") in TP_LABEL else None
-    code = row.get("npa_code") if CODE_RX.fullmatch(str(row.get("npa_code") or "")) else ""
+    code = row.get("npa_code") if valid_code(row.get("npa_code")) else ""
     rg = row.get("rg") if row.get("rg") in KS_PROVINCE else ""
     a = district_of(rg, row.get("a"))
     out.update(u=row["u"], tp=tp, cf="Thailand", rg=rg, a=a, cur="THB", t="Bank-repossessed (verify deed type)",
@@ -658,9 +669,9 @@ def parse_list(text):
         ids = [x for x in (c["anchor"], c["onclick"], shown, *field_codes) if x]
         codes += ids
         keys = {code_key(x) for x in ids}
-        code = c["onclick"] if CODE_RX.fullmatch(c["onclick"]) else ""
+        code = c["onclick"] if valid_code(c["onclick"]) else ""
         # the health report names a bad card by a code-shaped identifier only, never by its text
-        label = next((x for x in (code, c["anchor"], shown) if CODE_RX.fullmatch(x)), "?")
+        label = next((x for x in (code, c["anchor"], shown) if valid_code(x)), "?")
         if not (code and c["anchor"] and shown) or len(keys) != 1 or "" in keys:
             bad.append(label)     # the ids disagree (or one is missing): not this listing
             continue
@@ -858,10 +869,27 @@ def source_of(row):
         return None
     return "krungsri" if SRC_TAG in str(row.get("rb") or "").split("+") else None
 
+# fields other pipelines compute from a row's point (view_fields.VIEW_CARRY, global_distances, viewpoint
+# bonus, town geocoding): stale once the point is replaced
+COORD_DERIVED = ("view_deg", "view_near_km", "elev_m", "prom_m", "pano_deg", "relief_m", "view_v", "view_score",
+                 "view_retry", "view_verified", "coast_km", "coast_side", "apt", "apt_km", "ski_km", "ski_r",
+                 "ski_lifts", "v", "el", "viewpoints", "loc_approx", "loc_src")
+
 # a property-type change under the same code is a new listing: nothing of the old property is kept
 # (no point, sizes, appraisal, first_seen, days on market, plot code, nor a price "cut" from the old
 # price) and it gets a new URL (a "#<type>-<date>" fragment), so snapshot_history starts a new history
 TYPE_CHANGE_KEEP = ()
+
+def new_identity(u, tp, today, taken):
+    """A "#<type>-<date>[-n]" URL for a listing that starts a new life, unused by any history or row
+    (a second removal / return on one day gets "-2", ...), so it never inherits another life's prices."""
+    base = u.split("#", 1)[0]
+    cand, n = f"{base}#{tp}-{today}", 1
+    while cand in taken:
+        n += 1
+        cand = f"{base}#{tp}-{today}-{n}"
+    taken.add(cand)
+    return cand
 
 def history_keys(history):
     """code_keys of the Krungsri listings snapshot_history has a history for (data/history.json)."""
@@ -881,6 +909,7 @@ def merge(listings, scraped, health, today=None, history=None):
     today = today or date.today().isoformat()
     failed = set()
     past = history_keys(history)
+    taken = set(history or {}) | {r.get("u") for r in listings}
     for src, rows in scraped.items():
         h = health.setdefault(src, {})
         provs = h.setdefault("provinces", {})
@@ -930,7 +959,7 @@ def merge(listings, scraped, health, today=None, history=None):
                 i = by_key.get(key)
                 if i is None:
                     if key in past:
-                        row = dict(row, u=f"{row['u'].split('#', 1)[0]}#{row.get('tp')}-{today}")
+                        row = dict(row, u=new_identity(row["u"], row.get("tp"), today, taken))
                     listings.append(row); by_key[key] = len(listings) - 1; added += 1
                 else:
                     previous = listings[i].copy()
@@ -940,10 +969,13 @@ def merge(listings, scraped, health, today=None, history=None):
                     if listings[i].get("tp") != row.get("tp"):
                         for k in [k for k in listings[i] if k not in TYPE_CHANGE_KEEP]:
                             del listings[i][k]
-                        keep_u = f"{previous['u'].split('#', 1)[0]}#{row.get('tp')}-{today}"
+                        keep_u = new_identity(previous["u"], row.get("tp"), today, taken)
                     if not valid_point(listings[i].get("lat"), listings[i].get("lon"), prov):
-                        # a held (0, 0), swapped or empty point is not kept over a real one
-                        listings[i].pop("lat", None); listings[i].pop("lon", None)
+                        # a held (0, 0), swapped or empty point is not kept over a real one, and nothing
+                        # computed from it is kept either (view, coast, airport, ski, elevation): the new
+                        # point is enriched afresh (viewshed --missing, global_distances)
+                        for k in ("lat", "lon") + COORD_DERIVED:
+                            listings[i].pop(k, None)
                     npa.update_row(listings[i], row, today)
                     listings[i]["u"] = keep_u
                     # fields the fresh row no longer has: an ended promotion, and a plot / floor area
@@ -1280,11 +1312,17 @@ def health_clobbers(health, listings, store=None):
     """True when writing the health report to `health` would replace inventory: the listings file
     itself (however spelled: symlink, relative, "./", another letter case), or the shard store behind
     it (its directory, any file inside it, its legacy / mirror-state files)."""
+    return path_clobbers(health, [listings], store)
+
+def path_clobbers(path, protected, store=None):
+    """True when writing `path` would replace any of the `protected` files (however spelled: symlink,
+    hard link, relative, "..", another letter case) or the shard store behind the listings."""
+    health = path
     # the path as the OS resolves it (realpath follows a symlink before applying ".."; abspath would
     # collapse "link/../x" lexically to a different file), and as written
     raw = health if os.path.isabs(health) else os.path.join(os.getcwd(), health)
     hp = os.path.realpath(raw)
-    if _same_path(raw, listings) or _same_path(hp, listings):
+    if any(_same_path(x, p) for x in (raw, hp) for p in protected):
         return True
     if store is None:
         return False
@@ -1330,8 +1368,11 @@ def main(argv=None):
     if a.limit is not None and a.limit <= 0:
         ap.error("--limit must be positive")
     store = shards.store_for(a.listings)
-    if health_clobbers(a.health, a.listings, store):
-        ap.error(f"--health {a.health} would overwrite the listings ({a.listings}): pick another file")
+    # checked before anything is fetched or written (dry runs included)
+    if path_clobbers(a.health, [a.listings, a.history], store):
+        ap.error(f"--health {a.health} would overwrite the listings or the history ({a.listings}, {a.history})")
+    if path_clobbers(a.history, [a.listings], store):
+        ap.error(f"--history {a.history} is the listings ({a.listings}): pick the history file")
     if store is not None:
         with store.locked():
             version = store.fingerprint()
