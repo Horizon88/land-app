@@ -5,6 +5,9 @@ the ones still for sale (incl. under contract, flagged), reads each detail page
 for more photos, pins them on the town / county named on the card (approximate)
 and merges them into listings.json with rb 'src:a5'. Re-running replaces them.
 
+A blocked or empty home page (403, bot wall, 0 cards) or a run that keeps far fewer
+ranches than are already stored leaves the existing rows untouched, warns and exits 0.
+
 Usage: python3 scripts/a5_ranches.py
 """
 import html, json, os, re, subprocess, sys, time, urllib.parse
@@ -18,9 +21,33 @@ PATH = os.path.join(ROOT, "docs", "listings.json")
 BASE = "https://www.a5realestate.com"
 SRC = "src:a5"
 STATES = {"UT": "Utah", "ID": "Idaho", "NV": "Nevada", "WY": "Wyoming"}
+# The site's SonicWall answers blocked countries with a "Web Site Blocked" page (HTTP 403).
+BLOCKED_PAGE = re.compile(r"siteBlocked|Web Site Blocked|Network Security Appliance|access(?:\s|&nbsp;)+denied|request\s+blocked|"
+                          r"verify (?:that )?you are human|just a moment\.\.\.|cf-chl-|captcha-delivery|you don't have permission to access", re.I)
+# Keep the stored rows when a run would replace them with under this share of their count.
+MIN_KEEP_SHARE = 0.5
+MIN_STORED_FOR_SHARE = 4
 
 def get(url):
-    return subprocess.run(["curl", "-sL", "--max-time", "40", "-A", "Mozilla/5.0", url], capture_output=True, text=True).stdout
+    """Body of a 200 response, else '' (timeout, 403, other errors) with a note on stderr."""
+    r = subprocess.run(["curl", "-sL", "--max-time", "40", "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True, text=True)
+    body, sep, code = r.stdout.rpartition("\n")
+    if r.returncode == 0 and sep and code == "200":
+        return body
+    print(f"  get failed (HTTP {code if sep else 'n/a'}, curl exit {r.returncode}): {url}", file=sys.stderr)
+    return ""
+
+def blocked(s):
+    return not s.strip() or bool(BLOCKED_PAGE.search(s[:20000]))
+
+def parse_cards(s):
+    return re.findall(r'<div class="gridContentItem ([^"]*)" data-url="([^"]*)".*?background-image:url\(\'([^\']+)\'\).*?'
+                      r'propertyTitle">(.*?)</h3>.*?propertyLocation">(.*?)</span>.*?propertySpecs">(.*?)</div>\s*'
+                      r'<div class="description">(.*?)</div>', s, re.S)
+
+def keep_existing(why):
+    print(f"WARNING a5_ranches: {why}; leaving the existing {SRC} rows untouched", file=sys.stderr)
+    return 0
 
 def text(x):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", x)).split())
@@ -45,9 +72,11 @@ def geocode(loc):
 
 def main():
     s = get(BASE + "/")
-    cards = re.findall(r'<div class="gridContentItem ([^"]*)" data-url="([^"]*)".*?background-image:url\(\'([^\']+)\'\).*?'
-                       r'propertyTitle">(.*?)</h3>.*?propertyLocation">(.*?)</span>.*?propertySpecs">(.*?)</div>\s*'
-                       r'<div class="description">(.*?)</div>', s, re.S)
+    cards = parse_cards(s)
+    if not cards and blocked(s):
+        return keep_existing("0 cards: home page empty, unreachable or blocked (403 / GEO-IP / bot wall)")
+    if not cards:
+        return keep_existing(f"0 property cards on the home page ({len(s)} bytes; markup changed?)")
     rows = []
     for cls, slug, img, name, loc, spec, desc in cards:
         name, loc, spec, desc = text(name), text(loc), text(spec), text(desc)
@@ -78,11 +107,17 @@ def main():
             "warn": warn, "r": 50, "rb": SRC, "source": "A5 Real Estate (a5realestate.com)",
         })
         print(f"  {name}: ${usd:,} · {acres:,.0f} ac · {loc} @ {lat},{lon} · {len(imgs)} photos", file=sys.stderr)
-    d = [r for r in shards.read_json(PATH) if r.get("rb") != SRC]
+    d = shards.read_json(PATH)
+    stored = sum(1 for r in d if r.get("rb") == SRC)
+    if not rows:
+        return keep_existing(f"{len(cards)} cards but 0 usable ranches for sale")
+    if stored >= MIN_STORED_FOR_SHARE and len(rows) < stored * MIN_KEEP_SHARE:
+        return keep_existing(f"only {len(rows)} ranches vs {stored} stored (under {MIN_KEEP_SHARE:.0%})")
+    d = [r for r in d if r.get("rb") != SRC]
     shards.write_json(PATH, d + rows, separators=(",", ":"), ensure_ascii=False)
-    print(f"A5: {len(rows)} ranches for sale", file=sys.stderr)
-    if rows:
-        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
+    print(f"A5: {len(rows)} ranches for sale ({stored} before)", file=sys.stderr)
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "global_distances.py"), PATH], check=True)
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

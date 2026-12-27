@@ -49,7 +49,7 @@ jobs:
         run: python3 scripts/alaska_state_land.py
         continue-on-error: true
 
-      - name: A5 Real Estate ranches (Utah / Idaho)
+      - name: A5 Real Estate ranches (Utah / Idaho; keeps the old rows and exits 0 on a blocked, empty or low scrape)
         run: python3 scripts/a5_ranches.py
         continue-on-error: true
 
