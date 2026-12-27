@@ -16,6 +16,7 @@
     forest:{color:'#ff6e6e', dashArray:'6 4'},
     steep:{color:'#8020dc'}, returnLine:{color:'#16d766'},
     tbar:{color:'#ffffff', lineCap:'butt'}, lifts:{color:'#ffffff', dashArray:'6 5'},
+    returnTrack:{color:'#ff8a00', dashArray:'9 4'},
     route:{color:'#facc15', dashArray:'7 5'},
     violet:{rgb:[158,51,255], min:23}, pink:{rgb:[255,36,187], min:35}
   };
@@ -957,6 +958,7 @@
       type:'Feature', properties:{id,class:kind}, geometry
     }))
   })) : overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
+  const returnState = {flag:'return_track_km', load:id=>beltOverlay(id).then(data=>data.return_track)};
   const terrainState = {flag:'has_lines', load:terrainFor};
   const tbarState = {flag:'has_tbar', load:id => /^(RB|HB)-/.test(id)
     ? beltOverlay(id).then(data=>({properties:{id,kind:'tbar'},geometry:data.tbar}))
@@ -1015,6 +1017,11 @@
         const data = await state.load(id);
         if (!enabled || layer || !button.isConnected) return;
         if (!data) return failed?.();
+        if (state === returnState) {
+          if (data.properties.kind !== 'return_track') throw Error('Unexpected return track');
+          layer = L.geoJSON(data, {interactive:false, style:{...STYLE.returnTrack, weight:4}}).addTo(target);
+          return;
+        }
         if (state === tbarState) {
           if (data.properties.id !== id || data.properties.kind !== 'tbar') throw Error('Unexpected alignment');
           layer = drawTbar(target, data);
@@ -1130,6 +1137,9 @@
     {key:'lines', label:'Lines', group:'terrain', available:r => !!r.terrain?.has_lines,
       legend:[{swatch:STYLE.steep, text:'>35° for ≥100 m'}, {swatch:STYLE.returnLine, text:'15–25° return'}],
       bind:(target,id,ctx) => bindLines(target,id,ctx.button,ctx.rows,ctx.nextId,terrainState,ctx.failed)},
+    {key:'return_track', label:'Graded return', group:'terrain', available:r=>!!r.terrain?.return_track_km,
+      legend:[{swatch:STYLE.returnTrack, text:'Proposed 8–25° track'}],
+      bind:(target,id,ctx)=>bindLines(target,id,ctx.button,ctx.rows,ctx.nextId,returnState,ctx.failed)},
     {key:'route', label:'Cat route', group:'access', vehicle:'cat',
       available:r => r.routes?.cat?.feasible && r.routes.cat.cat_route_km > 0,
       legend:[{swatch:STYLE.route, text:'Cat ≤25°'}], bind:bindRoute},
@@ -1338,6 +1348,7 @@
   function unmountMap() {
     clearTimeout(terrainState.timer);
     clearTimeout(tbarState.timer);
+    clearTimeout(returnState.timer);
     setPinMode(false);
     if (map) {
       try { map.remove(); } catch (e) {}

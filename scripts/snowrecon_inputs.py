@@ -37,6 +37,8 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
 BATCH = "data/snowrecon_batch.json"
 WATCH = "data/snowrecon_doyu_watch.json"
 PARK = "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)"
+RETURN_MAP_REV = "69c12efb2992f3983d529b0c8f7362c6a1df31e7"
+TOYA_PARK = "Shikotsu-Toya National Park, ordinary zone (A10 11)"
 MAP_REV = "4fae2f97e9c2c8dfda74d147a136adf827a8868a"
 
 
@@ -52,7 +54,7 @@ PRODUCTS = {
     BATCH: ((TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
-             DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare"),
+             DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare && python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return && python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview"),
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
                "data/snowrecon_resort_belt.json"), "landuse.py"),
     "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
@@ -234,23 +236,45 @@ def companion(forest, cards, mapped_ids=()):
     return result
 
 
+def lidar_failure(row):
+    """Fail closed on stale policy inputs, even during a stdlib-only merge."""
+    grids = row.get("lidar_grids", [])
+    if [g["step_m"] for g in grids] != [5, 10]:
+        return "lidar_incomplete"
+    if any(g["steep_m"] is not None and g["steep_m"] >= 100 for g in grids):
+        return "lidar_steep"
+    covered = [g for g in grids if g["cells"] and g["covered"] == g["cells"]]
+    if row["return_mode"] == "natural" and any(g["return_m"] < 150 for g in covered):
+        return "lidar_return"
+    if not any(g["valid"] == g["cells"] and g["steep_m"] is not None for g in covered):
+        return "lidar_incomplete"
+    if row["return_mode"] == "graded" and not (
+        8 <= row.get("lidar_min_deg", 0) <= row.get("lidar_max_deg", 90) <= 25
+        and row.get("lidar_track_m", 0) >= 150
+    ):
+        return "lidar_track"
+    return None
+
+
 def batch_csv(plots, sent):
     import io, csv
 
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
+    returns = ["return_mode", "return_track_km", "return_switchbacks"]
     extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2", "lidar_coverage",
              "lidar_return_5m", "lidar_return_10m", "park_zone", "special_zone_m"]
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"]
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns
     )
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
             raise ValueError("excluded handoff")
         verify = r.get("handoff_lane") == "verify-doyu"
-        tab = "verify-doyu" if verify else "hokkaido-batch"
+        tab = "verify-doyu" if verify else "returns" if "lane" in r else "hokkaido-batch"
+        revision = RETURN_MAP_REV if "lane" in r else MAP_REV
         for parcel in r["parcels"]:
             writer.writerow(
                 [
@@ -265,7 +289,7 @@ def batch_csv(plots, sent):
                     f"Confirm 国有林 boundary ({r['forest_office_m']} m)" if r["forest_office_m"] is not None else "",
                     r["area_ha"],
                     r["vertical_m"],
-                    r["floor"],
+                    r["floor_v1"] if r.get("lane") == "kamikawa-v2" else r["floor"],
                     r["return_m"],
                     r["steep_m"],
                     r["road_m"],
@@ -274,12 +298,16 @@ def batch_csv(plots, sent):
                     r["land_use"],
                     r["permit"],
                     r["ski_through_edge_m"],
-                    f"https://raw.githack.com/Horizon88/land-app/{MAP_REV}/docs/index.html?plot={pid}#snowrecon-{tab}",
-                    tab,
-                    "Confirm title is not 北海道 (道有林)" if verify else "",
+                    f"https://raw.githack.com/Horizon88/land-app/{revision}/docs/index.html?plot={pid}#snowrecon-{tab}",
+                    r.get("lane", tab),
+                    "Confirm title is not 北海道 (道有林)" if verify else
+                    "Kamikawa v2 pending" + (" / graded return pending" if r["return_mode"] == "graded" else "")
+                    if r.get("lane") == "kamikawa-v2" else
+                    "Graded return pending" if r.get("return_mode") == "graded" else "",
                     *(round(r[k], 2) if k.startswith("lidar_return") and r.get(k) is not None
                       else r.get(k, "") for k in extra),
                     *(provenance if verify else ["", "", ""]),
+                    *(r.get(k, "") for k in returns),
                 ]
             )
     return output.getvalue()
@@ -293,6 +321,8 @@ def exclusion_csv(misses):
     writer.writerow("reserved_id municipality decision failed return_m lidar_return_5m lidar_return_10m park_zone special_zone_m".split())
     for r in sorted(misses, key=lambda m: m.get("reserved_id", "")):
         if r.get("reserved_id"):
+            for grid in r.get("lidar_grids", []):
+                r = dict(r, **{f"lidar_return_{grid['step_m']}m": grid["return_m"]})
             writer.writerow([r["reserved_id"], r["municipality"], "EXCLUDED - do not pursue",
                              r["failed"], r["return_m"],
                              *(round(r[k], 2) if r.get(k) is not None else "" for k in

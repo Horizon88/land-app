@@ -644,16 +644,31 @@ def check_batch(data, sent):
     from copy import deepcopy
 
     if __package__:
-        from .snowrecon_inputs import batch_csv, companion, PARK, exclusion_csv
+        from .snowrecon_inputs import batch_csv, companion, PARK, TOYA_PARK, exclusion_csv
     else:
-        from snowrecon_inputs import batch_csv, companion, PARK, exclusion_csv
+        from snowrecon_inputs import batch_csv, companion, PARK, TOYA_PARK, exclusion_csv
     require(
         set(sent) == {"sent"}
         and isinstance(sent["sent"], list)
         and all(re.fullmatch(r"[A-Z0-9]+-\d+", k) for k in sent["sent"]),
         "handoff IDs",
     )
-    require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"}, "batch")
+    require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"} |
+            ({"return_audit"} if "return_audit" in data else set()), "batch")
+    track_fields = {"return_track_km", "return_max_deg", "return_switchbacks", "return_graded_m"}
+    lidar_codes = {"lidar_steep", "lidar_return", "lidar_incomplete", "lidar_track"}
+    for audit in data.get("return_audit", []):
+        if audit["status"] in lidar_codes:
+            require(re.fullmatch(r"HB-\d{3}", audit["reserved_id"]) and any(
+                m.get("reserved_id") == audit["reserved_id"] and m["failed"] == audit["status"]
+                for m in data["near_misses"]), "withdrawn upgrade")
+            audit = dict(audit, status="lidar")
+            del audit["reserved_id"]
+        require(set(audit) <= track_fields | {"best_m", "status", "mesh"}
+                and all(type(v) in (int, float) and math.isfinite(v) for k,v in audit.items() if k not in {"status", "mesh"})
+                and re.fullmatch(r"\d{8}", audit["mesh"])
+                and re.fullmatch(r"HB-\d{3}|return|duplicate|boundary|seam|unnumbered|active_resort|lidar|snow|steep|tbar|cat|road|chiban|land_use",
+                                 audit["status"]), "return audit")
     batch = payload("data/snowrecon_batch.json", data)
     require(
         not re.search(
@@ -784,7 +799,7 @@ def check_batch(data, sent):
             "batch metrics",
         )
         if "park_zone" in row:
-            require(row["park_zone"] == PARK and (row["special_zone_m"] is None or
+            require(row["park_zone"] in (PARK, TOYA_PARK) and (row["special_zone_m"] is None or
                     type(row["special_zone_m"]) in (int, float)), "A10 ordinary zone")
             summary = summary | {"park_zone", "special_zone_m"}
         if "lidar_coverage" in row:
@@ -792,6 +807,31 @@ def check_batch(data, sent):
                     and all(row[k] is None or type(row[k]) in (int, float) and row[k] >= 0
                             for k in ("lidar_return_5m", "lidar_return_10m")), "DEM1A samples")
             summary = summary | {"lidar_coverage", "lidar_return_5m", "lidar_return_10m"}
+        if "lane" in row:
+            grids = row["lidar_grids"]
+            require([g["step_m"] for g in grids] == [5, 10] and all(
+                set(g) == {"step_m", "cells", "covered", "valid", "steep_m", "return_m"}
+                and 0 <= g["valid"] <= g["covered"] <= g["cells"]
+                and all(type(v) in (int, float) and math.isfinite(v) and v >= 0
+                        for k,v in g.items() if k != "steep_m" or v is not None)
+                for g in grids), "DEM1A grid evidence")
+            summary = summary | {"lidar_grids"}
+            if "lidar_track_m" in row:
+                fields = {"lidar_min_deg", "lidar_max_deg", "lidar_track_m"}
+                require(all(type(row[k]) in (float, int) and math.isfinite(row[k]) for k in fields), "DEM1A grades")
+                summary |= fields
+            if pid is None:
+                require(row["failed"] in lidar_codes and row["lane"] in {"graded", "natural-grown", "kamikawa-v2"}
+                        and row["floor_v1"] in ("pass", "fail", "marginal")
+                        and row["return_mode"] in {"natural", "graded"}, "DEM1A withdrawal")
+                summary |= {"floor_v1", "lane", "return_mode"}
+                if row["lane"] == "kamikawa-v2":
+                    require(row["floor_v2"] == "pass", "preview withdrawal")
+                    summary |= {"floor_v2"}
+                if row["return_mode"] == "graded":
+                    require(all(type(row[k]) in (int, float) and math.isfinite(row[k]) for k in track_fields),
+                            "withdrawn track")
+                    summary |= track_fields
         if pid is None:
             if "reserved_id" in row:
                 require(re.fullmatch(r"HB-\d{3}", row["reserved_id"]) and
@@ -800,11 +840,29 @@ def check_batch(data, sent):
             require(
                 set(row) == summary | {"failed"}
                 and row["failed"]
-                in {"active_resort", "lidar_return", "relief", "shared_edge", "boundary", "tbar", "road", "snow", "steep", "return", "land_use", "cat", "chiban"},
+                in lidar_codes | {"active_resort", "relief", "shared_edge", "boundary", "tbar", "road", "snow", "steep", "return", "land_use", "cat", "chiban"},
                 "near miss",
             )
             continue
         extra = set()
+        if "lane" in row:
+            extra = {"return_mode", "lane", "seed_mesh", "seed_count", "grown", "floor_v1"}
+            require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2")
+                    and row["return_mode"] in ("natural", "graded")
+                    and re.fullmatch(r"\d{8}", row["seed_mesh"])
+                    and type(row["seed_count"]) is int and type(row["grown"]) is bool
+                    and row["floor_v1"] in ("pass", "fail", "marginal"), "lane")
+            if row["return_mode"] == "graded":
+                extra |= track_fields
+                require(all(type(row[k]) in (int, float) and math.isfinite(row[k]) for k in track_fields), pid)
+            if row["lane"] == "kamikawa-v2":
+                extra |= {"floor_v2", "resort", "resort_km", "view_targets", "view_clear_m"}
+                require(row["floor_v2"] == "pass" and row["resort"] == "furano"
+                        and type(row["resort_km"]) in (int, float)
+                        and row["view_targets"] in (None, [], ["furano"])
+                        and set(row["view_clear_m"]) == {"furano"}
+                        and (row["view_clear_m"]["furano"] is None
+                             or type(row["view_clear_m"]["furano"]) in (int, float)), pid)
         if row.get("handoff_lane") == "verify-doyu":
             extra = set("handoff_lane pref_forest base_clear lidar_m resort resort_km view_targets view_clear_m".split())
             targets = {"niseko", "rusutsu", "yotei", "furano"}
@@ -867,6 +925,14 @@ def check_batch(data, sent):
         raw = (DOCS / "snowrecon_batch" / (pid + ".json")).read_bytes()
         require(hashlib.sha256(raw).hexdigest() == row["overlay_sha256"], pid)
         overlay = json.loads(raw)
+        if row.get("return_mode") == "graded":
+            track = overlay.pop("return_track")
+            line = track["geometry"]
+            require(track == dict(type="Feature", properties=dict(kind="return_track"), geometry=line)
+                    and set(line) == {"type", "coordinates"} and line["type"] == "LineString"
+                    and len(line["coordinates"]) >= 2 and all(
+                        len(pt) == 3 and all(type(v) in (int, float) and math.isfinite(v) for v in pt)
+                        for pt in line["coordinates"]), "return track")
         require(
             set(overlay) == {"tbar", "paths", "lines"}
             and set(overlay["lines"]) <= {"steep", "return"}

@@ -370,7 +370,7 @@ def test_registry_scope_and_gates():
     assert len(cells) == len(set(cells)) == 926
     cards = {r["snowrecon_id"]: r for r in batch_cards(data)}
     verify = {k for k, r in data["plots"].items() if r["municipality"] in batch.VERIFY_TOWNS}
-    assert not verify and len(cards) == 14
+    assert not verify and sum("lane" not in c["batch"] for c in cards.values()) == 14
     assert all(card["jp_bonus"]["base_clear"] is True for card in cards.values())
     lots = [sh.box(0, 0, 1, 1), sh.box(1, 0, 2, 1)]
     assert batch.filter_lots(lots, sh.STRtree([sh.box(0, 0, 0.001, 1)]), sh.STRtree([])) == ([1], [0])
@@ -450,7 +450,8 @@ def test_withdrawals_and_watcher():
 
     data = batch.read(inputs.BATCH)
     withdrawn = {r["reserved_id"]: r for r in data["near_misses"] if "reserved_id" in r}
-    assert set(withdrawn) == {"HB-016", "HB-017", "HB-018", "HB-019", "HB-020"}
+    assert set(withdrawn) == {"HB-016", "HB-017", "HB-018", "HB-019", "HB-020",
+                              "HB-022", "HB-023", "HB-024", "HB-027", "HB-028", "HB-030"}
     assert withdrawn.keys() <= batch.read(batch.ID_BOOK).keys()
     assert not withdrawn.keys() & data["plots"].keys()
     hb16 = withdrawn["HB-016"]
@@ -463,7 +464,8 @@ def test_withdrawals_and_watcher():
     rows = list(csv.DictReader(io.StringIO(batch.handoff(data["plots"]))))
     for row in rows:
         assert row["id"] not in withdrawn
-        assert inputs.MAP_REV in row["map_link"]
+        revision = inputs.RETURN_MAP_REV if "lane" in data["plots"][row["id"]] else inputs.MAP_REV
+        assert revision in row["map_link"]
         assert row["lane"] != "verify-doyu"
     fixture, _ = registry_fixture()
     row = next(csv.DictReader(io.StringIO(batch.handoff(fixture["plots"]))))
@@ -477,3 +479,117 @@ def test_low_margin_view_suppressed():
     site.update(view_targets=["yotei"], view_clear_m={"yotei": 3.15})
     card = next(merge.batch_cards(data))
     assert not card["view_targets"] and not card["jp_bonus"]["resort_view"]
+
+
+def test_graded_switchbacks_and_cliff():
+    import numpy as np
+
+    width = 180 / np.tan(np.radians(30))
+    spacing = width / 63
+    x, y = np.meshgrid(np.linspace(0, width, 64), np.arange(32) * spacing)
+    xy = np.column_stack([x.ravel(), y.ravel()])
+    z = 180 * (1 - x.ravel() / width)
+    metrics, _ = batch.terrain.diagnose(z.reshape(x.shape), np.ones_like(x, bool), spacing, "DEM5A")
+    assert metrics["return_15_25_m"] == 0
+    outline = sh.box(-6, -6, 321, 161)
+    path = batch.shortest_track(xy, z, outline.buffer(-5))
+    assert z[path[0]] - z[path[-1]] == 180
+    assert np.ptp(xy[path, 1]) > 0
+    assert batch.track_metrics(xy[path], z[path], outline)["return_graded_m"] == 180
+    narrow = xy[:, 1] == 0
+    assert batch.shortest_track(xy[narrow], -x.ravel()[narrow] * np.tan(np.radians(40)), outline) is None
+    import pytest
+    with pytest.raises(ValueError):
+        batch.track_metrics(xy[path], z[path], outline.difference(sh.box(150, -10, 160, 170)))
+
+
+def test_return_frontier():
+    lots = [sh.box(0, 0, 100, 100), sh.box(100, 0, 140, 100), sh.box(140, 0, 200, 100)]
+    assert batch.grow_return([0], lots, {0: {1}, 1: {0, 2}, 2: {1}},
+                             lambda g: g.bounds[2] + 10) == ([0, 1], 150)
+
+
+def test_preview_policy():
+    row = batch.read(inputs.BATCH)["plots"]["HB-029"]
+    assert merge.batch_policy(row, {}) == ("pending", False)
+    assert merge.batch_policy(row, {"regions": {"Kamikawa": "v2"}}) == ("pass", False)
+    assert merge.batch_policy(row, {"return_graded": True}) == ("pending", True)
+
+
+def test_return_publication_audit():
+    import json
+    import re
+
+    data = batch.read(inputs.BATCH)
+    baseline = [r for r in data["near_misses"] if r["failed"] == "return"
+                and r["municipality"] not in batch.VERIFY_TOWNS]
+    assert len(data["return_audit"]) == len(baseline) == 53
+    for seed, audit in zip(baseline, data["return_audit"]):
+        assert audit["mesh"] == seed["mesh"]
+        if audit["status"].startswith("HB-"):
+            row = data["plots"][audit["status"]]
+            assert row["seed_mesh"] == seed["mesh"] and row["municipality"] == seed["municipality"]
+            assert row["seed_count"] == seed["parcel_count"]
+            if row["grown"]:
+                assert row["return_m"] >= 150 and row["area_ha"] <= seed["area_ha"] * 1.5
+            else:
+                assert row["return_graded_m"] >= 150 and row["return_m"] == seed["return_m"]
+    assert not re.search(r"owner|address|recipient", json.dumps(data), re.I)
+    assert all(set(lot) == {"所在", "地番", "area_m2"} for r in data["plots"].values() for lot in r["parcels"])
+
+
+def test_subrounding_xml_seam_is_order_independent():
+    a = sh.box(0, 0, 20, 20)
+    b = sh.box(2, 19.9999, 20, 40)
+    assert 0 < a.intersection(b).area < .005
+    assert batch.shared_edge(a, b) == batch.shared_edge(b, a) >= batch.MIN_SHARED_M
+
+
+def test_dem1a_grid_decisions_and_exclusions():
+    data = batch.read(inputs.BATCH)
+    withdrawn = {r["reserved_id"]: r for r in data["near_misses"] if "lane" in r}
+    assert [r["steep_m"] for r in withdrawn["HB-027"]["lidar_grids"]] == [110, 108]
+    assert withdrawn["HB-027"]["failed"] == "lidar_steep"
+    assert withdrawn["HB-024"]["park_zone"] == inputs.TOYA_PARK
+    for pid in ("HB-023", "HB-027", "HB-030"):
+        row = withdrawn[pid]
+        assert row["return_m"] >= 150
+        assert all(g["return_m"] < 150 for g in row["lidar_grids"])
+        assert inputs.lidar_failure(row)
+    assert withdrawn["HB-030"]["failed"] == "lidar_return"
+    for pid in ("HB-022", "HB-024", "HB-028"):
+        assert withdrawn[pid]["failed"] == "lidar_track"
+    for pid, row in data["plots"].items():
+        if "lane" in row:
+            assert row["return_mode"] == "graded" and inputs.lidar_failure(row) is None
+            assert merge.batch_policy(row, {})[1] is False
+
+
+def test_policy_never_overrides_lidar():
+    from copy import deepcopy
+
+    row = deepcopy(batch.read(inputs.BATCH)["plots"]["HB-029"])
+    approved = {"regions": {"Kamikawa": "v2"}, "return_graded": True}
+    for changes in (dict(lidar_min_deg=7.999), dict(lidar_max_deg=25.001),
+                    dict(lidar_track_m=149.99), dict(lidar_grids=[])):
+        assert merge.batch_policy(dict(row, **changes), approved) == ("fail", False)
+    row.update(return_mode="natural", return_m=180)
+    a, b = row["lidar_grids"]
+    a["valid"] -= 1
+    a["covered"] -= 1
+    b["return_m"] = 149.999
+    assert inputs.lidar_failure(row) == "lidar_return"
+    b["return_m"] = 150
+    assert inputs.lidar_failure(row) is None
+    a["steep_m"] = 100
+    assert inputs.lidar_failure(row) == "lidar_steep"
+
+
+def test_bad_native_pitch_eliminates_dem5a_edge():
+    import numpy as np
+
+    xy = np.array([[0., 0.], [30., 0.]])
+    inset = sh.box(-1, -1, 31, 1)
+    z = np.array([10., 0.])
+    assert batch.shortest_track(xy, z, inset) == [0, 1]
+    assert batch.shortest_track(xy, z, inset, (z, z, np.array([15., 0.]))) is None

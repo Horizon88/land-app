@@ -794,3 +794,17 @@ test('regional floors drive verification and sale badges expose only municipalit
   assert.match(table,/鶴居村 · 17.82 ha/);
   assert.doesNotMatch(table,/hidden/);
 });
+
+test('graded and Kamikawa gates require independent policy decisions',()=>{
+  const api=plannerFixture('');
+  const batch={floor_verdict:'pending',steep_sustained:false,return_mode:'graded',
+    return_15_25_m:100,return_graded_m:160,cat:{feasible:true}};
+  const row={deck:'hokkaido-batch',cf:'Japan',jp_bonus:{base_clear:true},osm_road_m:10,batch};
+  assert.equal(api.verifiedPlot(row),false);
+  batch.return_graded=true;
+  assert.equal(api.verifiedPlot(row),false);
+  batch.floor_verdict='pass';
+  assert.equal(api.verifiedPlot(row),true);
+  batch.return_graded=false;
+  assert.equal(api.verifiedPlot(row),false);
+});

@@ -8,6 +8,26 @@
 
 ---
 
+## SnowRecon Run 64 · Return and floor review
+
+Open [Return & floor review](index.html#snowrecon-returns?layers=slope,return_track). The Japan batch retains its 14 verified sites. HB-016–020 remain reserved withdrawals from Run 63. Run 64 adds four graded candidates and zero default verified sites. Graded approval alone admits HB-021, HB-025 and HB-026. Kamikawa v2 alone admits none. Both approvals together admit all four, including HB-029 in 美瑛町, the only surviving site from 28 preview cells. Its Furano view is unconfirmed. The policy file is unchanged.
+
+For the original 53 attempts, filter `near_misses` on `failed == "return"` excluding the Run 63 registry towns and pair in order with `return_audit`. Three published, eight lacked a return, two failed N03 containment, 36 in Akita also failed the v1 snow floor and four failed LiDAR review. Growth compares connected natural vertical on strict whole-lot neighbours, up to three additions and 50% more area. Neither natural upgrade survived.
+
+Review DEM1A coverage inside the outline at 5 and 10 m. HB-023 has no complete grid and both measured natural spans fall short. HB-027 fails steepness and natural return. Kamikawa HB-030 fails natural return. HB-022, HB-024 and HB-028 have no qualifying dual-surface track. Keep all six IDs reserved and out of handoff.
+
+A* joins the highest and lowest eligible DEM centres inside the 5 m inset in nominal 30 m steps (±2.6 m), capped at four times direct distance. Every edge must descend 8–25° on DEM5A and across the range of tied native DEM1A samples. Reversals over 120° count as switchbacks. Inspect [HB-021](evidence/run64/HB-021.jpg), [HB-025](evidence/run64/HB-025.jpg) and [HB-026](evidence/run64/HB-026.jpg) on GSI aerial and slope. Tracks are screening hypotheses. Check access, permissions and construction feasibility separately.
+
+After the base Japan build, replay in this order before merging cards and rebuilding the view. A policy change requires refreshing dependent products. Keep existing handoff links pinned and pin new ones only after the corresponding maps are committed.
+
+```sh
+python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return
+python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
 ## SnowRecon Run 62 · Honshu
 
 The full Japan rebuild against main `22f1476a` used the merged Run 59 targets and policy. All 14 Hokkaido sites, their 34 lots, 33 near-misses and published files were byte-identical to main. Both Honshu leads and the municipality funnel matched the reviewed run at `65d11a17`. The two leads are diagnostics in `data/snowrecon_batch.json` under `honshu_leads`. Neither is a verified base. The active Tohoku mesh policy is v1 (229.40 ± 5.22 cm). V2 (125.5 ± 8.22 cm) is diagnostic. Run 59 v2 target buckets on the Hokkaido side do not change the Tohoku floor policy.

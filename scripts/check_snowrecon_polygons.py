@@ -214,7 +214,36 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "d6299fe0aa439f2620eb32d66091380b02b4ad281e0f573c944a2018f54fef09"
+VERIFIED_BATCH = "24bf08f96bd28039d0842f5babb023de64fcd9e69a8761183bca359c8fde52cf"
+
+
+def check_upgrade(pid, row, g, parts):
+    import numpy as np
+    import shapely as sh
+    from snowrecon_batch import core, track_metrics
+    from snowrecon_upgrade import KAMIKAWA
+
+    from snowrecon_inputs import lidar_failure
+    if lidar_failure(row):
+        return False
+    lane = row["lane"]
+    if lane == "kamikawa-v2" and (row["municipality"] not in KAMIKAWA or row["floor_v2"] != "pass"):
+        return False
+    n = row["seed_count"]
+    metric = core.to_metres(g, core.local_crs(g))
+    if not 0 < n <= len(parts) <= n + 3 or row["grown"] != (len(parts) > n):
+        return False
+    if row["grown"] and metric.area > 1.5 * core.to_metres(sh.union_all(parts[:n]), core.local_crs(g)).area:
+        return False
+    if row["return_mode"] == "natural":
+        return lane in ("natural-grown", "kamikawa-v2") and row["return_m"] >= 150
+    if lane not in ("graded", "kamikawa-v2") or row["return_m"] >= 150 or row["return_graded_m"] < 150:
+        return False
+    feature = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())["return_track"]
+    coords = np.asarray(feature["geometry"]["coordinates"])
+    xy = np.column_stack(core.transformer(4326, core.local_crs(g))(*coords[:, :2].T))
+    values = track_metrics(xy, coords[:, 2], metric)
+    return all(row[k] == v for k, v in values.items())
 
 
 def check_batch(features):
@@ -293,6 +322,8 @@ def check_batch(features):
             return fail("HB prefecture or floor " + pid)
         parts = [shape(p) for p in r["parcel_geometries"]]
         parcels[pid] = parts
+        if "lane" in r and not check_upgrade(pid, r, g, parts):
+            return fail("invalid return or preview evidence " + pid)
         verify = r.get("handoff_lane") == "verify-doyu"
         if verify and (
             r.get("base_clear") != "unverified" or r.get("pref_forest") != "verify via registry"
@@ -315,7 +346,7 @@ def check_batch(features):
             or ((r["district"], r["municipality"]) in japan.LISTED) != verify
             or r["terrain"]["relief_m"] < 150
             or r["vertical_m"] < 150
-            or r["return_m"] < 150
+            or (r["return_m"] < 150 and r.get("return_mode") != "graded")
             or r["terrain"]["steep_sustained"]
             or r["steep_m"] >= 100
             or r["permit"] not in ("standard", "light")
@@ -363,6 +394,17 @@ def check_batch(features):
                     or region.permit(g, pref)["permit_profile"] != lead["permit"]
                 ):
                     return fail("lead A13 or permit " + pid)
+    from snowrecon_batch import lidar_upgrade
+    for pid, g in lots.items():
+        if "lane" not in rows[pid]:
+            continue
+        replay = rows[pid].copy()
+        overlay = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())
+        if "return_track" in overlay:
+            replay["return_track"] = overlay["return_track"]
+        if (lidar_upgrade(replay, g) or replay.pop("return_track", None) != overlay.get("return_track")
+                or replay != rows[pid]):
+            return fail("DEM1A grid or return replay " + pid)
     if hon:
         boundaries = region.towns()
         for pid, g in hon.items():
@@ -383,7 +425,7 @@ def check_batch(features):
                 or region.permit(g, pref)["permit_profile"] != r["permit"]
                 or not sampled
                 or sampled["terrain"] != r["terrain"]
-                or measured_return(g) < 150
+                or (r.get("return_mode") != "graded" and measured_return(g) < 150)
                 or sampled["run"] != r["run"]
                 or sampled["drop"] != r["vertical_m"]
                 or floor(r["municipality"], r["run"][-1], region="Tohoku") != "pass"
@@ -400,6 +442,10 @@ def check_batch(features):
     for pid, g in lots.items():
         r, parts = rows[pid], parcels[pid]
         clean, _ = filter_lots(parts, *indices[:2])
+        preview = r.get("lane") == "kamikawa-v2"
+        if preview and any(r["floor_" + v] != floor(r["municipality"], r["run"][-1],
+                                                    region="Kamikawa", version=v) for v in ("v1", "v2")):
+            return fail("Kamikawa floor " + pid)
         replay = r.copy()
         if review_gate(replay, g, ski) or replay != r:
             return fail("ski overlap, park or DEM1A return mismatch " + pid)
@@ -417,10 +463,10 @@ def check_batch(features):
             or status(g, indices) != r["land_use"]
             or not sampled
             or sampled["terrain"] != r["terrain"]
-            or measured_return(g) < 150
+            or (r.get("return_mode") != "graded" and measured_return(g) < 150)
             or sampled["drop"] != r["vertical_m"]
             or sampled["run"] != r["run"]
-            or floor(r["municipality"], sampled["run"][-1]) != "pass"
+            or (not preview and floor(r["municipality"], sampled["run"][-1]) != "pass")
             or round(access(sampled["run"][-1], indices[4])[0], 2) != r["road_m"]
         ):
             return fail("HB source mismatch " + pid)

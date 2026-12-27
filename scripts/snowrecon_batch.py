@@ -1,4 +1,4 @@
-"""Runs 61–63. Japan parcel-first screen. Keep raw MOJ data in memory."""
+"""Runs 61–64. Japan parcel-first screen. Keep raw MOJ data in memory."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -15,7 +15,7 @@ import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
-from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, exclusion_csv
+from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure
 from snowrecon_parcel_compare import bounds
 
 TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
@@ -47,15 +47,19 @@ def verify_cells(towns):
             for code in row["codes"]]
 
 
-def windows(path, kinds, verify=None):
+def windows(path, kinds, verify=None, *, preview=None):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != TARGET_SHA:
         raise ValueError("unreviewed Run 59 v2 targets")
     data = json.loads(raw)
     if data["version"] != 2 or data["policy"] != "active":
         raise ValueError("require active Run 59 v2 targets")
-    towns = verify or TOWNS
+    towns = preview or verify or TOWNS
     targets = verify_cells(towns) if verify else [c for k in kinds for c in data[k]]
+    if preview:
+        targets = [c for r in read("docs/snowrecon_opportunity.json")["cells"]
+                   if r["town"] in preview and r["region"] == "Kamikawa"
+                   and r["screen"] == "open" and r["v2"] == "pass" for c in r["codes"]]
     cells = {c: cell(c) for c in targets}
     codes = list(cells)
     tree = sh.STRtree([g.centroid for g in cells.values()])
@@ -144,9 +148,14 @@ def overlap(g, tree):
 MIN_SHARED_M = 10
 
 
-def shared_edge(a, b):
+def shared_edge(a, b, *, replay=False):
     # Subtract any double-mapped sheet seam before measuring adjacency.
-    if a.intersection(b).area:
+    area = a.intersection(b).area
+    if not replay and 0 < area < 0.005 and a.geom_type != "GeometryCollection" and b.geom_type != "GeometryCollection":
+        # At sub-rounding seams, clipping one side can lose coincident
+        # segments to floating point noise. Require both boundary traces.
+        return min(a.boundary.intersection(b).length, b.boundary.intersection(a).length)
+    if area:
         b = b.difference(a)
     # AMX seam differences may include isolated linework. Only polygon
     # boundaries contribute to a usable shared edge.
@@ -157,7 +166,7 @@ def shared_edge(a, b):
     return a.boundary.intersection(b.boundary).length
 
 
-def graph(geoms, strips):
+def graph(geoms, strips, *, replay=False):
     if not geoms:
         return []
     crs = core.local_crs(geoms[0])
@@ -178,7 +187,7 @@ def graph(geoms, strips):
     tree = sh.STRtree(local)
     touching = tree.query(local, predicate="intersects").T
     for i, j in touching:
-        if i < j and shared_edge(local[i], local[j]) >= MIN_SHARED_M:
+        if i < j and shared_edge(local[i], local[j], replay=replay) >= MIN_SHARED_M:
             edges.append((int(i), int(j)))
     for i, j in near[sh.STRtree(local[near]).query(local[near], predicate="dwithin", distance=30)].T:
         if i >= j:
@@ -457,6 +466,7 @@ def candidates(
     *,
     leads=(),
     include_short_returns=False,
+    eligible=None,
 ):
     forest, farm, _, _, _, strips = indices
     sh.prepare(area)
@@ -490,6 +500,8 @@ def candidates(
         clear = [i for i in clear if all(rows[i][1].get(k) for k in ("所在", "地番")) and rows[i][2]]
     stats["eligible"] = len(clear)
     print(name, "eligible", len(clear), flush=True)
+    if eligible is not None:
+        eligible.extend(rows[i] for i in clear)
     gs = [lots[i] for i in clear]
     if backup:
         # A second pass over verified lots. Evaluate individual bases and
@@ -506,7 +518,7 @@ def candidates(
                 span = max(hi, high) - min(lo, low)
                 if span < 150 or span <= max(hi - lo, high - low):
                     continue
-                if not graph([gs[i], gs[j]], strips):
+                if not graph([gs[i], gs[j]], strips, replay=True):
                     continue
                 candidates.add((int(i), int(j)))
         stats["combinations"] = len(candidates)
@@ -521,7 +533,8 @@ def candidates(
             else:
                 yield g, result, [rows[clear[i]] for i in pair], [lots[i] for i in blocked]
         return
-    edges = graph(gs, strips)
+    # Replay the historical seed inventory before independent final seam checks.
+    edges = graph(gs, strips, replay=True)
     groups = scan.components(list(range(len(gs))), edges)
     links = defaultdict(set)
     for i, j in edges:
@@ -553,13 +566,13 @@ def candidates(
         yield g, result, [rows[clear[i]] for i in selected], [lots[i] for i in blocked]
 
 
-def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile=None):
+def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile=None, track=None, version=None):
     import snowrecon_tbar as tbar
 
     t = p["terrain"]
     start = p["run"][-1]
     distance, road = access(start, indices[4])
-    verdict = floor(name, start, region=region)
+    verdict = floor(name, start, region=region, version=version)
     use = status(g, indices)
     hashes = {h for _, _, h in parcels}
     verified = (
@@ -568,11 +581,11 @@ def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile
         and all(fields.get("所在") and fields.get("地番") for _, fields, _ in parcels)
     )
     return_m = t["return_15_25_m"]
-    if region == "Tohoku" and return_m == 150:
+    if (region == "Tohoku" or track is not None) and return_m == 150:
         return_m = measured_return(g)
     tests = {
         "steep": not t["steep_sustained"],
-        "return": return_m >= 150,
+        "return": return_m >= 150 or (track or {}).get("return_graded_m", 0) >= 150,
         "snow": verdict == "pass",
         "road": distance <= 1000,
         "land_use": use in {"none", "notice"},
@@ -678,6 +691,132 @@ def run(ws):
     return outputs
 
 
+# A z15 pixel is about 3.5 m here. Snap a 30 m stride to the nearest
+# available centre (within half a pixel diagonal).
+STRIDE_TOLERANCE = 2.6
+
+
+def shortest_track(xy, z, inset, checks=()):
+    """A* over descending DEM centres, with horizontal distance as cost."""
+    import heapq
+    from scipy.spatial import cKDTree
+
+    if len(z) < 2:
+        return None
+    top, base = int(z.argmax()), int(z.argmin())
+    if top == base:
+        return None
+    low, high = np.tan(np.radians([8, 25]))
+    direct = np.linalg.norm(xy - xy[base], axis=1)
+    limit = direct[top] * 4
+    bound = np.maximum(direct, (z - z[base]) / high)
+    tree = cKDTree(xy)
+    sh.prepare(inset)
+    cost = np.full(len(z), np.inf)
+    cost[top] = 0
+    parent = {}
+    queue = [(bound[top], 0, top)]
+    while queue:
+        _, distance, i = heapq.heappop(queue)
+        if distance > cost[i]:
+            continue
+        if i == base:
+            path = [base]
+            while path[-1] != top:
+                path.append(parent[path[-1]])
+            return path[::-1]
+        js = np.array(tree.query_ball_point(xy[i], 30 + STRIDE_TOLERANCE))
+        lengths = np.linalg.norm(xy[js] - xy[i], axis=1)
+        drop = z[i] - z[js]
+        new = distance + lengths
+        viable = ((lengths >= 30 - STRIDE_TOLERANCE) & (drop >= low * lengths)
+                  & (drop <= high * lengths) & (new < cost[js]) & (new + bound[js] <= limit))
+        if checks:
+            _, lower, upper = checks
+            viable &= (lower[i] - upper[js] >= low * lengths) & (upper[i] - lower[js] <= high * lengths)
+        js, new = js[viable], new[viable]
+        if not len(js):
+            continue
+        edges = sh.linestrings(np.stack([np.broadcast_to(xy[i], (len(js), 2)), xy[js]], axis=1))
+        for j, d, inside in zip(js, new, sh.covers(inset, edges)):
+            if inside:
+                cost[j], parent[j] = d, i
+                heapq.heappush(queue, (d + bound[j], d, j))
+    return None
+
+
+def track_metrics(xy, z, outline):
+    delta = np.diff(xy, axis=0)
+    lengths = np.linalg.norm(delta, axis=1)
+    if (not len(lengths) or np.any(abs(lengths - 30) > STRIDE_TOLERANCE)
+            or lengths.sum() > 4 * np.linalg.norm(xy[-1] - xy[0])
+            or not outline.buffer(-5).covers(sh.LineString(xy))):
+        raise ValueError("track extent")
+    grades = np.degrees(np.arctan(-np.diff(z) / lengths))
+    if not np.all((grades >= 8) & (grades <= 25)):
+        raise ValueError("track grade")
+    unit = delta / lengths[:, None]
+    turns = (unit[:-1] * unit[1:]).sum(axis=1) < -0.5
+    return dict(return_graded_m=float(z[0] - z[-1]), return_track_km=round(float(lengths.sum()) / 1000, 4),
+                return_max_deg=round(float(grades.max()), 4), return_switchbacks=int(turns.sum()))
+
+
+def graded_return(g, lidar=None):
+    samples = terrain.elevation_grid(g, stitch=scan.mosaic)
+    if samples is None:
+        return {}
+    elev, mask = samples[:2]
+    crs = core.local_crs(g)
+    outline = core.to_metres(g, crs)
+    inset = outline.buffer(-5)
+    lonlat = samples[5](np.argwhere(mask)[:, ::-1] + .5)
+    if len(lonlat) < 2:
+        return {}
+    xy = np.column_stack(core.transformer(4326, crs)(*lonlat.T))
+    keep = sh.contains_xy(inset, *xy.T)
+    xy, z = xy[keep], elev[mask][keep].astype(float)
+    checks = () if lidar is None else lidar(lonlat[keep])
+    path = shortest_track(xy, z, inset, checks)
+    if not path:
+        return {}
+    metrics = track_metrics(xy[path], z[path], outline)
+    if checks:
+        if checks[1][path[0]] - checks[2][path[-1]] < 150:
+            return {}
+        mean, lower, upper = (surface[path] for surface in checks)
+        metrics["lidar_track_m"] = float(mean[0] - mean[-1])
+        lengths = np.linalg.norm(np.diff(xy[path], axis=0), axis=1)
+        metrics.update(
+            lidar_min_deg=float(np.degrees(np.arctan(((lower[:-1] - upper[1:]) / lengths).min()))),
+            lidar_max_deg=float(np.degrees(np.arctan(((upper[:-1] - lower[1:]) / lengths).max()))),
+        )
+    track = dict(type="Feature", properties=dict(kind="return_track"),
+                 geometry=dict(type="LineString", coordinates=np.column_stack([lonlat[keep][path], z[path]]).tolist()))
+    return dict(metrics, return_track=track)
+
+
+def grow_return(seed, lots, links, measure):
+    """Expand both ends, keeping the best connected band at each depth."""
+    chosen = list(seed)
+    initial = sh.union_all([lots[i] for i in seed])
+    maximum = initial.area * 1.5
+    best = chosen, measure(initial)
+    for _ in range(3):
+        frontier = set().union(*(links[i] for i in chosen)) - set(chosen)
+        options = []
+        for j in sorted(frontier):
+            union = sh.union_all([lots[i] for i in chosen + [j]])
+            if union.area <= maximum:
+                options.append((measure(union), -lots[j].area, j))
+        if not options:
+            break
+        span, _, j = max(options)
+        chosen = chosen + [j]
+        if span > best[1]:
+            best = chosen, span
+    return best
+
+
 def measured_return(g):
     samples = terrain.elevation_grid(g, stitch=scan.mosaic)
     _, masks = terrain.diagnose(*samples[:4])
@@ -765,7 +904,7 @@ def seam_overlap(parts, crs):
     )
 
 
-def lidar_returns(g):
+def lidar_grids(g):
     """Connected 15–25 degree vertical on area-averaged DEM1A, UTM grid origin (0, 0)."""
     import math
     from rasterio.features import rasterize
@@ -790,7 +929,7 @@ def lidar_returns(g):
     crs = core.local_crs(g)
     local = core.to_metres(g, crs)
     w, s, e, n = local.bounds
-    spans = []
+    results = []
     for step in (5, 10):
         x, y = math.floor(w/step)-1, math.ceil(n/step)+1
         dst = from_origin(x*step, y*step, step, step)
@@ -798,13 +937,59 @@ def lidar_returns(g):
         reproject(raw, grid, src_transform=src, src_crs=3857, dst_transform=dst, dst_crs=crs,
                   src_nodata=np.nan, dst_nodata=np.nan, resampling=Resampling.average)
         inside = rasterize([local], out_shape=grid.shape, transform=dst).astype(bool)
-        _, masks = terrain.diagnose(grid, inside, step, "DEM1A")
-        if not masks:
-            spans.append(None)
-        else:
-            heights = grid[masks["return"]]
-            spans.append(float(np.ptp(heights)) if heights.size else 0.0)
-    return spans
+        # Missing pixels outside the outline matter only where needed for
+        # the gradient. Keep partial-grid diagnostics separate from coverage.
+        gy, gx = np.gradient(grid, step)
+        valid = inside & np.isfinite(grid) & np.isfinite(gx) & np.isfinite(gy)
+        metrics, masks = terrain.diagnose(grid, valid, step, "DEM1A")
+        heights = grid[masks["return"]] if masks else np.array([])
+        results.append(dict(step_m=step, cells=int(inside.sum()), valid=int(valid.sum()), covered=int((inside & np.isfinite(grid)).sum()),
+                            return_m=float(np.ptp(heights)) if heights.size else 0.0,
+                            steep_m=metrics["steep_max_run_m"] if metrics else None))
+
+    def sample(lonlat):
+        mx, my = core.transformer(4326, 3857)(*lonlat.T)
+        col, row = (~src) * (mx, my)
+        # DEM5A centres fall at four-way native pixel ties. Bound every
+        # possible nearest sample, including rounding on either axis.
+        i, j = np.rint(row).astype(int), np.rint(col).astype(int)
+        corners = np.stack([raw[i + dy, j + dx] for dy in (-1, 0) for dx in (-1, 0)])
+        return corners.mean(axis=0), corners.min(axis=0), corners.max(axis=0)
+
+    return results, sample
+
+
+def lidar_returns(g):
+    return [r["return_m"] if r["cells"] and r["valid"] == r["cells"] else None
+            for r in lidar_grids(g)[0]]
+
+
+def lidar_upgrade(row, g):
+    """Gate the selected whole assembly before any policy can promote it."""
+    if row["land_use"] == "notice":
+        row.update(park_evidence(g))
+    grids, sample = lidar_grids(g)
+    row["lidar_grids"] = grids
+    reason = lidar_failure(row)
+    if reason and reason != "lidar_track":
+        return reason
+    if row["return_mode"] == "graded":
+        # Keep DEM5A endpoints and require every edge on DEM5A/10B and
+        # across the entire range of tied native DEM1A samples.
+        track = graded_return(g, sample)
+        if not track:
+            # Preserve the rejected DEM5A route's LiDAR diagnostics, not its
+            # geometry or any cadastral reference, in the exclusion ledger.
+            original = np.array(row["return_track"]["geometry"]["coordinates"])[:, :2]
+            xy = np.column_stack(core.transformer(4326, core.local_crs(g))(*original.T))
+            heights = sample(original)[0]
+            if np.isfinite(heights).all():
+                pitch = np.degrees(np.arctan(-np.diff(heights) / np.linalg.norm(np.diff(xy, axis=0), axis=1)))
+                row.update(lidar_min_deg=float(pitch.min()), lidar_max_deg=float(pitch.max()),
+                           lidar_track_m=float(heights[0] - heights[-1]))
+            return "lidar_track"
+        row.update(track)
+    return lidar_failure(row)
 
 
 def ski_index():
@@ -841,13 +1026,14 @@ def park_evidence(g):
     """Identify the A10 ordinary zone and measure its adjoining special zone."""
     path = Path(os.getenv("SNOWRECON_LANDUSE_CACHE", "/tmp/sr41")) / "A10-15_01.zip"
     zones = {p["OBJECTID"]: f for p, f in land.features(path, g.buffer(.005).bounds)
-             if (p["LAYER_NO"], p["OBJECTID"]) in {(11, 32040), (12, 53915)}}
-    if 32040 not in zones or not zones[32040].intersects(g):
-        return {}
+             if (p["LAYER_NO"], p["OBJECTID"]) in {(11, 32040), (12, 53915), (11, 38660), (12, 62927)}}
     crs = core.local_crs(g)
-    return dict(park_zone=PARK,
-                special_zone_m=round(core.to_metres(g, crs).distance(core.to_metres(zones[53915], crs)), 1)
-                if 53915 in zones else None)
+    for ordinary, special, name in ((32040, 53915, PARK), (38660, 62927, TOYA_PARK)):
+        if ordinary in zones and zones[ordinary].intersects(g):
+            distance = (core.to_metres(g, crs).distance(core.to_metres(zones[special], crs))
+                        if special in zones else None)
+            return dict(park_zone=name, special_zone_m=round(distance, 1) if distance is not None else None)
+    return {}
 
 
 def review_gate(row, g, ski):
@@ -879,8 +1065,12 @@ def miss(row, reason, **changes):
     return dict({k: row[k] for k in keys}, failed=reason, **changes)
 
 
-def combine(primary, extra, verify=False):
+def combine(primary, extra, verify=False, *, existing=None, rejected=None):
     from snowrecon_tbar import calculate
+
+    def reject(row, reason):
+        if rejected is not None:
+            rejected[id(row)] = reason
 
     label = registry_mode() if verify else {}
     anchors = scan.resorts.anchors()[0] if verify else {}
@@ -895,11 +1085,13 @@ def combine(primary, extra, verify=False):
             if any(not re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", f["地番"]) for f in r["parcels"]):
                 # Waterways, roads and unidentified strips are mapped objects
                 # but are not numbered cadastral lots for the handoff.
+                reject(r, "unnumbered")
                 stats["unnumbered"] = stats.get("unnumbered", 0) + 1
                 continue
             g = sh.geometry.shape(r["geometry"])
             parts = [sh.geometry.shape(p) for p in r["parcel_geometries"]]
             if seam_overlap(parts, core.local_crs(g)):
+                reject(r, "seam")
                 stats["seam"] = stats.get("seam", 0) + 1
                 continue
             if verify and len(scan.components(parts, graph(parts, sh.STRtree([])))) != 1:
@@ -914,6 +1106,7 @@ def combine(primary, extra, verify=False):
                     relief = lidar_relief(g)
                 if relief is not None and relief < 150:
                     stats["passed"] -= 1
+                    reject(r, "lidar")
                     stats["lidar"] = stats.get("lidar", 0) + 1
                     source["near_misses"].append(miss(r, "relief", vertical_m=relief))
                     continue
@@ -927,12 +1120,16 @@ def combine(primary, extra, verify=False):
             inputs.append((r, g, stats))
     towns = japan.screen_towns({i: (g, False) for i, (_, g, _) in enumerate(inputs)}) if inputs else {}
     rows, used, labels = [], [], set()
+    for r in (existing or {}).values():
+        labels.update((r["municipality"], p["所在"], p["地番"]) for p in r["parcels"])
+        used.extend(sh.geometry.shape(g) for g in r["parcel_geometries"])
     # Keep eligible reviewed footprints first. Do not count variants
     # sharing a parcel (or a repeated public lot reference) as new sites.
     order = sorted(
         range(len(inputs)),
         key=lambda i: (
             lot_key(inputs[i][0]) not in reserved,
+            inputs[i][0].get("return_mode") == "graded",
             -inputs[i][0]["vertical_m"],
             inputs[i][0]["parcel_count"],
             lot_key(inputs[i][0]),
@@ -946,6 +1143,7 @@ def combine(primary, extra, verify=False):
         if not town or (town in japan.LISTED) != verify or town[1] != row["municipality"]:
             if verify:
                 primary["near_misses"].append(miss(row, "boundary"))
+            reject(row, "boundary")
             stats["boundary"] = stats.get("boundary", 0) + 1
             continue
         if lot_key(row) in evaluated or labels & keys or any(g.intersection(other).area > 0 for other in used):
@@ -955,6 +1153,7 @@ def combine(primary, extra, verify=False):
         row.update(label)
         reason = review_gate(row, g, ski)
         if reason:
+            reject(row, reason)
             stats[reason] = stats.get(reason, 0) + 1
             details = {k: row[k] for k in ("lidar_coverage", "lidar_return_5m", "lidar_return_10m",
                                             "park_zone", "special_zone_m") if k in row}
@@ -1045,7 +1244,10 @@ def publish(data, *, regional_roads=None):
         if not r["lift"]["tbar_ok"]:
             raise ValueError("lost T-bar at cat endpoint")
         _, masks = terrain.grid(lot, stitch=scan.mosaic)
-        raw = encode(dict(paths=paths, tbar=line, lines=masks))
+        overlay = dict(paths=paths, tbar=line, lines=masks)
+        if "return_track" in r:
+            overlay["return_track"] = r.pop("return_track")
+        raw = encode(overlay)
         r["overlay_sha256"] = hashlib.sha256(raw).hexdigest()
         (overlay_dir / f"{pid}.json").write_bytes(raw)
         clip = lot.buffer(0.002)
@@ -1159,7 +1361,11 @@ def replace_towns(data, update, towns):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--region", required=True, choices=["hokkaido", "honshu", "japan"])
+    parser.add_argument("--upgrade-near-misses", action="store_true")
+    parser.add_argument("--graded-return", action="store_true")
+    parser.add_argument("--grow-return", action="store_true")
+    parser.add_argument("--floor", choices=["v2-preview"])
+    parser.add_argument("--region", choices=["hokkaido", "honshu", "japan"])
     parser.add_argument("--prepare", action="store_true", help="Rebuild from pinned source archives")
     parser.add_argument(
         "--verify-xml", action="store_true", help="Replay the source archives without publishing"
@@ -1171,6 +1377,11 @@ def main():
     args = parser.parse_args()
     from snowrecon_inputs import BATCH, cached_payload
 
+    if args.upgrade_near_misses or args.floor:
+        from snowrecon_upgrade import upgrade
+        return upgrade(cached_payload(BATCH), args)
+    if not args.region or args.grow_return or args.graded_return:
+        parser.error("specify --region or --upgrade-near-misses")
     if args.verify_xml:
         return verify_xml(cached_payload(BATCH))
     # A regional rebuild retains rows from the other region. Never re-stamp
@@ -1204,7 +1415,7 @@ def main():
         data = replace_towns(data, update, list(update["funnel"]))
     else:
         for row in data["plots"].values():
-            if row.get("region") != "Honshu":
+            if row.get("region") != "Honshu" and "lane" not in row:
                 row["geometry"] = sh.geometry.mapping(
                     sh.union_all([sh.geometry.shape(g) for g in row["parcel_geometries"]])
                 )

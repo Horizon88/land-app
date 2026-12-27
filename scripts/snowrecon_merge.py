@@ -498,7 +498,24 @@ def load_permits():
     return check_permits(json.loads(path.read_bytes())) if path.exists() else None
 
 
+def batch_policy(row, policy):
+    if __package__:
+        from .snowrecon_inputs import lidar_failure
+    else:
+        from snowrecon_inputs import lidar_failure
+    if lidar_failure(row):
+        return "fail", False
+    preview = row["lane"] == "kamikawa-v2"
+    if preview:
+        adopted = policy.get("regions", {}).get("Kamikawa") == "v2"
+        floor = row["floor_v2"] if adopted else "pending"
+    else:
+        floor = row["floor"]
+    return floor, policy.get("return_graded") is True
+
+
 def batch_cards(data):
+    policy = optional(Path(ROOT) / "scripts/snowrecon_policy.json", {})
     for pid, p in data.get("plots", {}).items():
         lon, lat = p["run"][-1]
         url = maps_url(lat, lon, pid)
@@ -533,6 +550,18 @@ def batch_cards(data):
                 **{k: p[k] for k in ("pref_forest", "floor_v1", "floor_v2") if k in p},
             ),
         )
+        if "lane" in p:
+            card["handoff_lane"] = "returns"
+            floor, graded = batch_policy(p, policy)
+            card["batch"].update(floor_verdict=floor, return_graded=graded,
+                                 **{k:p[k] for k in ("lane", "return_mode", "return_graded_m",
+                                     "return_track_km", "return_max_deg", "return_switchbacks", "grown",
+                                     "lidar_min_deg", "lidar_max_deg", "lidar_track_m") if k in p})
+            if p["lane"] == "kamikawa-v2":
+                targets = p["view_targets"]
+                if targets:
+                    targets = [k for k in targets if p["view_clear_m"][k] >= 15]
+                card.update(resort=p["resort"], resort_km=p["resort_km"], view_targets=targets)
         if p.get("handoff_lane") == "verify-doyu":
             # Bare-earth sight lines do not establish a view through trees.
             view = p["view_targets"]

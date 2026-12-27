@@ -657,6 +657,21 @@ async function check() {
       await page.locator('#snowVerified').click();
       await page.waitForSelector('#snowFilters summary:has-text("0 of ")');
       await page.locator('#snowReset').click();
+      const upgrades=Object.keys(hb).filter(id=>hb[id].lane);
+      const natural=upgrades.filter(id=>hb[id].lane==='natural-grown');
+      const graded=upgrades.filter(id=>hb[id].return_mode==='graded');
+      const kami=upgrades.find(id=>hb[id].lane==='kamikawa-v2');
+      for(const id of [...graded.slice(0,3), ...(kami?[kami]:[])]){
+        await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-returns?layers=slope,return_track',{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+        assert.match(await page.locator('[data-tab=returns]').innerText(),new RegExp(upgrades.length+'\\s+✓ '+natural.length+'$'));
+        if(hb[id].return_mode==='graded'){
+          await page.waitForSelector('#snowMap path[stroke="#ff8a00"]');
+          assert.match(await page.locator('.snow-flag').allTextContents().then(a=>a.join(' ')),/graded track/);
+        }
+        if(id===kami) assert.match(await page.locator('.snow-flag').allTextContents().then(a=>a.join(' ')),/Kamikawa v2/);
+      }
+      console.log('Checked proposed tracks and floor preview',graded.slice(0,3),kami);
       console.log('Verified HB deep links, parcels, separate registry tab and preset exclusion');
     }
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
