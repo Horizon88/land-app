@@ -37,7 +37,7 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
 BATCH = "data/snowrecon_batch.json"
 WATCH = "data/snowrecon_doyu_watch.json"
 PARK = "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)"
-MAP_REV = "638a6083846e171df428784e7fc1e0170d111cdb"
+MAP_REV = "4fae2f97e9c2c8dfda74d147a136adf827a8868a"
 
 
 def watch_fields(root=ROOT):
