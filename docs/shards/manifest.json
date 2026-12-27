@@ -1108,8 +1108,8 @@
    "rows": 299,
    "bytes": 589791,
    "sources": [
-    "shards/usa.2c76699e8c14dcb7fdae23445a62af14d0bbd77d24660a8d535b3d6357415e47.json",
-    "shards/japan.2f9f8a3f02bedaa209d039b360dedaffcc580fa6e181701716d0fb29974126a5.json"
+    "USA",
+    "Japan"
    ],
    "sha256": "efb646fb205701f16566a046fbb142de143f2cc04e63c4574850f1a72a8b459a"
   }

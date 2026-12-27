@@ -133,7 +133,7 @@ def test_stale_forest_and_read_only_check(refresh, tmp_path):
         return {p.name: p.read_bytes() for p in (tmp_path / "docs/shards").glob("*.json")}
 
     stale = snapshot()
-    for cmd in (("guard", "consistent"), ("merge", "--check")):
+    for cmd in (("guard", "consistent"), ("guard", "consistent", "--repair"), ("merge", "--check")):
         error = refresh(*cmd, ok=False)
         for pid in ("A", "B"):
             assert f"{pid}: base_clear, block_basis, jp_bonus" in error
@@ -177,7 +177,10 @@ def test_planner_evidence_reports_ids_and_fields(refresh, tmp_path):
     (data / "snowrecon_publicland.json").write_text('{"plots":{"B":null}}')
     (docs / "snowrecon_v2.json").write_text(
         '{"rows":[{"snowrecon_id":"B","track":"old","public_land":null}]}')
-    error = refresh("guard", "consistent", ok=False)
+    view = docs / shards.Store(docs).manifest()["views"]["snowrecon"]["path"]
+    view.unlink()
+    error = refresh("guard", "consistent", "--repair", ok=False)
+    assert not view.exists()
     assert "A:" in error and "floor_verdict" in error and "B: track" in error
 
 
@@ -194,14 +197,33 @@ def test_missing_source_tag_outside_japan_and_usa(store):
 def test_view_sources_follow_country_refresh(refresh, tmp_path):
     refresh()
     store = shards.Store(tmp_path / "docs")
+    legacy = [e["path"] for e in store.manifest()["shards"]]
     old = store.manifest()["views"]["snowrecon"]
     rows = store.load()
     rows[0]["updated"] = True
     manifest = store.save(rows)
     current = manifest["views"]["snowrecon"]
-    assert current["path"] == old["path"]
-    assert current["sources"] != old["sources"]
+    assert current == old
     refresh("guard", "consistent")
-    manifest["views"]["snowrecon"] = old
+    manifest["views"]["snowrecon"]["sources"] = legacy
+    store.manifest_path.write_text(json.dumps(manifest))
+    refresh("guard", "consistent")
+    refresh("guard", "consistent", "--repair")
+
+
+def test_repair_only_view(refresh, tmp_path):
+    store = shards.Store(tmp_path / "docs")
+    stale = store.manifest()["views"]
+    refresh()
+    manifest = store.manifest()
+    correct = manifest["views"]
+    assert stale != correct
+    manifest["views"] = stale
     store.manifest_path.write_text(json.dumps(manifest))
     assert "Stale SnowRecon listing view" in refresh("guard", "consistent", ok=False)
+    refresh("guard", "consistent", "--repair")
+    assert store.manifest()["views"] == correct
+    path = store.docs / correct["snowrecon"]["path"]
+    path.unlink()
+    refresh("guard", "consistent", "--repair")
+    refresh("guard", "consistent")
