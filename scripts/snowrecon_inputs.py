@@ -59,10 +59,10 @@ PRODUCTS = {
                      "scripts/snowrecon_policy.json", "data/snowrecon_handoff_batch.csv"), "policy_report.py"),
     HANDOFF_AUDIT: ((BATCH, PLOTS, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"),
                     "handoff_audit.py"),
-    BATCH: ((TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
+    BATCH: (("scripts/snowrecon_batch_stations.json", TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json", "scripts/snowrecon_forest_dem.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
-             DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare && python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return && python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview"),
+             DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare && python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return && python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview && python3 scripts/snowrecon_batch_rank.py MODEL && python3 scripts/snowrecon_handoff_audit.py"),
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
                "data/snowrecon_resort_belt.json"), "landuse.py"),
     "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
@@ -212,7 +212,6 @@ def stamped(product, data, root=ROOT):
 def payload(product, data, root=ROOT):
     """Keep metadata out of plot iteration, without opening a free-text field."""
     if product == LANDUSE:
-        import json
         manifest = json.dumps(data.get("sources"), sort_keys=True).encode()
         if hashlib.sha256(manifest).hexdigest() != LANDUSE_SOURCES:
             raise ValueError("unreviewed land-use source versions or hashes")
@@ -221,6 +220,10 @@ def payload(product, data, root=ROOT):
     inputs = data["_inputs"]
     if product == BATCH and isinstance(inputs, dict):
         inputs = inputs.copy()
+        stations = json.loads((root / "scripts/snowrecon_batch_stations.json").read_bytes())
+        for row in data["plots"].values():
+            if "planner" in row:
+                validate_planner(row["planner"], stations)
         for key, digest in tile_stamps(data).items():
             if inputs.pop(key, None) != digest:
                 raise ValueError("invalid DEM1A provenance")
@@ -382,6 +385,65 @@ def parcel_digest(row):
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
+MIN_VIEW_CLEARANCE_M = 5
+
+
+def view_flags(name, km, margins):
+    clear = [k for k, m in margins.items() if m is not None and m >= MIN_VIEW_CLEARANCE_M]
+    return dict(view_targets=clear, resort_view=name in clear, yotei_view="yotei" in clear,
+                nearby_view=km <= 25 and bool(clear))
+
+
+def validate_planner(p, manifest):
+    """Closed public schema shared by privacy and offline evidence checks."""
+    import math
+    def number(v):
+        return type(v) in (int, float) and math.isfinite(v)
+
+    fields = """gate resort resort_km observer dem view_clear_m view_method view_targets view_osm
+                resort_view yotei_view nearby_view station_id station station_km series_sha256 observed_pairs storm_days
+                capacity_days lasts_to_refill model_test assumptions"""
+    refs = dict(niseko="relation/14756845", rusutsu="way/1081650975", furano="way/598421263",
+                kiroro="way/1081650641", yotei="node/204683948")
+    if set(p) != set(fields.split()) or p["gate"] not in ("verified", "lane", "pending"):
+        raise ValueError("planner fields")
+    name, km = p["resort"], p["resort_km"]
+    margins = p["view_clear_m"]
+    if (name not in refs or name == "yotei" or not number(km) or km < 0
+            or p["view_method"] != "GSI DEM line of sight"
+            or set(margins) != {name, "yotei"} or p["view_osm"] != {k: refs[k] for k in margins}
+            or not all(v is None or number(v) for v in margins.values())
+            or any(p[k] != v for k, v in view_flags(name, km, margins).items())
+            or any(type(p[k]) is not bool for k in ("resort_view", "yotei_view", "nearby_view"))
+            or set(p["dem"]) - {"DEM1A", "DEM5A", "DEM10B"}
+            or not (len(p["observer"]) == 3 and all(map(number, p["observer"])))):
+        raise ValueError("planner DEM evidence")
+    key = p["station_id"]
+    if key is None:
+        if any(p[k] is not None for k in ("station", "station_km", "series_sha256", "observed_pairs", "storm_days", "capacity_days")):
+            raise ValueError("planner missing station")
+    elif (key not in manifest["series"] or p["series_sha256"] != manifest["series"][key]
+          or p["station"] != manifest["stations"][key]["enName"]
+          or not number(p["station_km"]) or not 0 <= p["station_km"] <= 30
+          or type(p["observed_pairs"]) is not int or p["observed_pairs"] < 0):
+        raise ValueError("planner station")
+    check = p["model_test"]
+    reference = {"connected_ac": 145.31, "ski_m": 591, "route_drop_m": 172.1}
+    if (set(check) != {"id", "metrics", "passed"} or check["id"] != "T84"
+            or check["metrics"].keys() != reference.keys()
+            or any(a != reference[k] or b is not None and not number(b)
+                   for k, (a, b) in check["metrics"].items())
+            or check["passed"] is not all(b is not None and abs(b-a) <= .01*a
+                                          for a,b in check["metrics"].values())):
+        raise ValueError("planner terrain benchmark")
+    days, interval = p["capacity_days"], p["storm_days"]
+    if (p["assumptions"] != dict(riders=12, laps_per_day=6, track_width_m=8, usable_share=.5)
+            or interval is not None and (not number(interval) or interval <= 0 or not p["observed_pairs"])
+            or days is not None and (not check["passed"] or not number(days) or days < 0 or not p["observed_pairs"])
+            or p["lasts_to_refill"] is not (days >= interval if None not in (days, interval) else None)):
+        raise ValueError("planner capacity")
+
+
 def batch_csv(plots, sent, audit=None, *, policy=None):
     import io, csv
 
@@ -396,13 +458,15 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
              "lidar_return_5m", "lidar_return_10m", "park_zone", "special_zone_m"]
     if audit is None:
         audit = load_audit()
+    ranking = "planner_rank resort resort_km view_method view_targets storm_days capacity_days station station_id station_km observed_pairs lasts_to_refill".split()
     roles = any(r.get("lane") == "base+skithrough" and ready(r, policy) for r in plots.values())
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + ["audit"]
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + ["audit"] + ranking
     )
-    for pid, r in plots.items():
+    for pid, r in sorted(plots.items(), key=lambda item: item[1].get("planner_rank", 0)):
+        plan = r.get("planner", {})
         if pid in set(sent) | {"RB-002", "RN-07"}:
             raise ValueError("excluded handoff")
         report = audit.get(pid, {})
@@ -456,6 +520,8 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
                     *(r.get(k, "") for k in tracks),
                     *([role] if roles else []),
                     report["status"],
+                    r.get("planner_rank", ""),
+                    *(", ".join(plan.get(k, [])) if k == "view_targets" else plan.get(k) for k in ranking[1:]),
                 ]
             )
     return output.getvalue()

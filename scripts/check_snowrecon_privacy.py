@@ -938,6 +938,10 @@ def check_batch(data, sent):
                 "near miss",
             )
             continue
+        if "planner" in row:
+            # payload() has already checked the closed planner schema.
+            require(type(row["planner_rank"]) is int, "planner rank")
+            summary = summary | {"planner", "planner_rank"}
         numbers = set("relief_1a return_1a steep_1a graded_1a relief_delta_m return_delta_m steep_delta_m graded_delta_m".split())
         if bst:
             numbers = {"relief_1a", "return_1a", "steep_1a", "graded_1a"}

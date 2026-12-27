@@ -23,8 +23,10 @@ Use the default AMX baseline and the reviewed Hokkaido source caches. The opport
 ```sh
 python3 scripts/snowrecon_opportunity.py --municipalities 中頓別町,猿払村,稚内市,豊富町,幌延町,遠別町,天塩町,羽幌町,和寒町,剣淵町,幌加内町,枝幸町,浜頓別町
 python3 scripts/snowrecon_batch.py --region hokkaido --mode bst --towns 幌加内町,枝幸町,浜頓別町,和寒町,剣淵町,羽幌町,遠別町,天塩町,中頓別町,猿払村,豊富町,幌延町,稚内市
+python3 scripts/snowrecon_batch_rank.py "$MODEL"  # Use the Run 71 environment below.
 python3 scripts/snowrecon_handoff_audit.py
 python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_policy_report.py
 python3 scripts/snowrecon_guard.py consistent
 SNOWRECON_REPLAY_NORTH=1 python3 -m pytest tests/test_snowrecon_batch.py -k northern_source_replay
 ```
@@ -49,6 +51,48 @@ Run 72 covers the 18 published HB plots across Japan batch and Returns. Five are
 For Edmund, I recommend reviewing graded return and Kamikawa v2 together. Allowing a switchback inside a clearable base adds three plots. The local snow floor also lets 美瑛町 pass when grading is allowed. These four plots passed the parcel audit. Tohoku adds none here. Keep forestry laser and gap acceptance pending evidence, and require registry confirmation before treating a base as clear.
 
 The six switches persist only on this device under `snowrecon_policy_preview_v1`. The CSV lists the 14 additional lots only. Its active floor and pending checks describe current policy. Nothing has been sent. Rebuild with `python3 scripts/snowrecon_policy_report.py` after batch, floor, forest, audit or policy changes. Use `--check` for a read-only comparison. After a decision, rerun the batch checks and Run 69 audit before replacing the live hand-off.
+
+## SnowRecon Run 71 · HB lookup order
+
+Japan batch defaults to planner rank. The CSV keeps the same five verified plots
+and eight lots. Four labelled candidates still need policy approval and nine
+other plots fail the return gate. None of those 13 goes into the CSV.
+Within each group, prefer a clear GSI terrain ray within 25 km of a resort,
+then lower 5 km distance band, capacity lasting to refill (yes, no, unknown),
+higher median multi-scale return, shorter road distance and finally HB ID.
+Missing storm intervals sort last within a band. No score or gate changes.
+
+Distances run from the outline centroid to the nearest OSM ski-area boundary
+(Niseko, Rusutsu, Furano or Kiroro). The two rays run from 1.7 m above the
+highest plot cell to that area's highest cell and the highest cell within 1 km
+of Yōtei's volcano node. Both targets are tested even beyond 40 km. Sample
+every 30 m with the existing curvature/refraction correction, using GSI DEM1A
+then DEM5A and DEM10B in voids. A terrain ray needs ≥5 m minimum clearance to count.
+Positive margins below 5 m are marginal and earn no preference. Only the layers
+sampled at the endpoints and along the two rays appear on each card.
+The planner accepts either target within 25 km of the resort boundary. The
+resort-view filter specifically requires a clear ray to the resort. Trees, buildings, weather and intervening features between samples
+can obstruct actual views. HB-008 has just 0.78 m modeled clearance to Rusutsu.
+
+After a batch rebuild, run `python3 scripts/snowrecon_batch_rank.py "$MODEL"`
+with the trusted V2 directory, its sibling data, Python 3.10+ with Shapely 2.1+, and a writable
+`SNOWRECON_DEM_CACHE`. The V2 model uses Shapely's interleaved transform
+option, unavailable in the repository's Shapely 2.0.7 environment. Use a
+separate environment for ranking. Back in the normal project environment run
+`python3 scripts/snowrecon_handoff_audit.py` before the merger and guard.
+Only the audit step publishes the ranked CSV after checking the MOJ lots. The published station
+manifest contains the snow-capable JMA entries in areas 12, 16 and 21 and
+pins each selected series by SHA-256 of sorted filenames, NUL and file digests.
+Use the nearest same-area station within 30 km. The V2 cache supplies daily
+tables first, with missing months fetched from JMA into the snowline cache.
+Review changed source digests before updating pins.
+
+V2 storms.measure uses Dec–Mar winters ending 2016–2026, adjacent valid daily
+snow-depth pairs and starts of ≥10 cm increases. The mean interval is a station
+proxy. V2 terrain.measure must reproduce T84 within 1% for connected acres,
+ski length and route drop before score.capacity can supply days without refill
+(12 riders, 6 laps/day, 8 m tracks, 50% usable). No ski line means no capacity.
+Even HB-007, the longest modeled supply at 2.25 days, falls short of three days.
 
 ## SnowRecon Run 70 · Bounded LiDAR gaps
 
