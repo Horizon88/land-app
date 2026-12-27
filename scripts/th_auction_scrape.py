@@ -1320,31 +1320,33 @@ def resolve_provinces(spec):
 
 
 def resolve_store(listings):
-    """The shard store behind --listings however it is spelled: the path itself, its realpath (a
-    symlink, ".."), the repo's docs/listings.json by file identity, or a listings.json beside it that is
-    the same file (another letter case, a hard link in the same directory). A listings file with other
-    hard links that cannot be told apart from a store's is refused (ValueError) rather than guessed.
-    None for a plain JSON inventory."""
-    for p in (listings, os.path.realpath(listings)):
-        store = shards.store_for(p)
-        if store is not None:
-            return store
-    if not os.path.exists(listings):
+    """The shard store behind --listings, found from the path as the OS resolves it (realpath follows a
+    symlink before applying "..": jump/../listings.json with jump -> docs/shards is docs/listings.json),
+    or None for a plain JSON inventory. Accepted: the store's listings.json itself, a symlink to it, the
+    same file under another letter case, the repo's docs/listings.json by file identity. Refused
+    (ValueError): a hard link (the store's atomic save detaches it, so the next run would update a stale
+    copy), any other file beside a shard store, and a plain file with other hard links."""
+    real = os.path.realpath(listings)
+    store = shards.store_for(real)
+    if store is not None:
+        return store
+    if not os.path.exists(real):
         return None
     try:
-        if os.path.exists(shards.STORE.legacy) and os.path.samefile(listings, shards.STORE.legacy):
+        if os.path.exists(shards.STORE.legacy) and os.path.samefile(real, shards.STORE.legacy):
+            if os.path.basename(real).casefold() != "listings.json":
+                raise ValueError(f"--listings {listings} is a hard link of {shards.STORE.legacy}: give that path")
             return shards.STORE
     except OSError:
         pass
-    beside = os.path.join(os.path.dirname(os.path.realpath(listings)), "listings.json")
-    try:
-        if os.path.exists(beside) and os.path.samefile(listings, beside):
-            store = shards.store_for(beside)
-            if store is not None:
-                return store
-    except OSError:
-        pass
-    if os.stat(listings).st_nlink > 1:
+    beside = os.path.join(os.path.dirname(real), "listings.json")
+    store = shards.store_for(beside)
+    if store is not None:
+        if os.path.basename(real).casefold() == "listings.json" and os.path.samefile(real, beside):
+            return store                       # the store's own file under another letter case
+        raise ValueError(f"--listings {listings} is not the inventory of the shard store beside it "
+                         f"(a hard link or a copy): give {beside}")
+    if os.stat(real).st_nlink > 1:
         raise ValueError(f"--listings {listings} has other hard links: give the inventory's own path")
     return None
 
@@ -1467,7 +1469,9 @@ def main(argv=None):
         try:
             npa.write_atomic(a.listings, listings, expected_version=version)
             print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
-        except npa.ListingsChanged as e:
+        except (npa.ListingsChanged, ValueError) as e:
+            # nothing was written (a concurrent change, or the store's guards: e.g. it refuses to replace
+            # held rows with an empty inventory); the health report still records the run and why
             report["error"] = str(e)
             print(e, file=sys.stderr)
     with open(a.health, "w") as f:

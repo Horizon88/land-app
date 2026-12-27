@@ -2641,8 +2641,12 @@ class ListingsAliasKeepsShardProtection(unittest.TestCase):
                         self.assertEqual(http.requests, 0)
                         with open(manifest) as f:
                             self.assertEqual(json.load(f), {"version": 1})
-            for listings in aliases[:2] + aliases[3:]:
+            # round 13: a symlink, "..", another letter case resolve to the store; hard links are refused
+            for listings in [aliases[0]] + aliases[3:]:
                 self.assertEqual(os.path.realpath(ta.resolve_store(listings).dir), os.path.realpath(os.path.join(tmp, "shards")))
+            for listings in aliases[1:3]:
+                with self.assertRaises(ValueError):
+                    ta.resolve_store(listings)
 
 
 class RepairedPinDropsRanking(unittest.TestCase):
@@ -2841,8 +2845,9 @@ class WritesThroughTheResolvedStore(unittest.TestCase):
         os.link(real, os.path.join(root, "hard.json"))
         os.makedirs(os.path.join(tmp, "x", "y"))
         os.symlink(os.path.join(tmp, "x", "y"), os.path.join(root, "deep"))
-        out = {"symlink": os.path.join(tmp, "alias.json"), "hard link": os.path.join(root, "hard.json"),
-               "symlink/..": os.path.join(tmp, "docs", "..", "docs", "listings.json")}
+        # (a hard link is refused since round 13: AmbiguousHardLinkListings)
+        out = {"symlink": os.path.join(tmp, "alias.json"),
+               "symlink/..": os.path.join(root, "deep", "..", "..", "docs", "listings.json")}
         if os.path.exists(os.path.join(root, "LISTINGS.json")):                    # a case-insensitive volume
             out["case"] = os.path.join(root, "LISTINGS.json")
         return out
@@ -2886,6 +2891,109 @@ class WritesThroughTheResolvedStore(unittest.TestCase):
             self.assertTrue(os.path.islink(link))
             with open(real) as f:
                 self.assertEqual(len(json.load(f)), 1)
+
+
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 13)
+
+def store_main(tmp, listings, site, *extra):
+    err = io.StringIO()
+    with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), \
+            contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+        code = ta.main(["--listings", listings, "--health", os.path.join(tmp, "health.json"),
+                        "--history", os.path.join(tmp, "history.json"), "--provinces", "Surat Thani", *extra])
+    return code, err.getvalue()
+
+
+def new_store(tmp, rows):
+    root = os.path.join(tmp, "docs")
+    os.makedirs(root)
+    ta.shards.Store(Path(root)).save(rows)
+    return root
+
+
+class SymlinkDotDotListings(unittest.TestCase):
+    """P2: with a symlink jump -> docs/shards, --listings jump/../listings.json (the OS resolves it to
+    docs/listings.json; a lexical normpath gives jump's parent) raised FileNotFoundError on an ordinary
+    update and on phone cleanup, leaving the inventory unchanged and no health report."""
+    def test_update_and_cleanup(self):
+        for odd in (False, True):
+            with self.subTest(phone_cleanup=odd), tempfile.TemporaryDirectory() as tmp:
+                rows = [held_row("SY000", lp="2000000")]
+                if odd:
+                    rows.append(dict(held_row("SY009"), u=ta.KS + "/detail?code=020000000"))
+                root = new_store(tmp, rows)
+                os.symlink(os.path.join(root, "shards"), os.path.join(tmp, "jump"))
+                alias = os.path.join(tmp, "jump", "..", "listings.json")
+                self.assertNotEqual(os.path.normpath(alias), os.path.join(root, "listings.json"))   # lexically elsewhere
+                self.assertEqual(os.path.realpath(alias), os.path.realpath(os.path.join(root, "listings.json")))
+                code, err = store_main(tmp, alias, surat_site(2))
+                self.assertNotIn("Traceback", err)
+                self.assertEqual(code, 1 if odd else 0)
+                saved = ta.shards.Store(Path(root)).load()
+                self.assertEqual(sorted(r["u"] for r in saved), [ta.KS_DETAIL.format("SY000"), ta.KS_DETAIL.format("SY001")])
+                self.assertEqual(next(r for r in saved if r["u"].endswith("SY000"))["lp"], "1000000")
+                with open(os.path.join(tmp, "health.json")) as f:
+                    self.assertEqual(json.load(f)["sources"]["krungsri"].get("invalid_rows", 0), int(odd))
+
+
+class AmbiguousHardLinkListings(unittest.TestCase):
+    """P2: a same-directory hard link of a store's listings.json worked once, but the store's atomic save
+    detached it; reusing the same path then exited 0 updating only the detached file (inventories of 1,
+    2, 3 rows: the store stayed at 2 while the alias reached 3). Hard links and other files beside a
+    shard store are refused."""
+    def test_refused_every_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000")])
+            hard = os.path.join(root, "hard.json")
+            os.link(os.path.join(root, "listings.json"), hard)
+            for n in (1, 2, 3):
+                with self.subTest(run=n):
+                    with self.assertRaises(SystemExit) as cm:
+                        store_main(tmp, hard, surat_site(n))
+                    self.assertNotEqual(cm.exception.code, 0)
+                    self.assertEqual([r["u"] for r in ta.shards.Store(Path(root)).load()], [ta.KS_DETAIL.format("SY000")])
+                    self.assertFalse(os.path.exists(os.path.join(tmp, "health.json")))
+            with self.assertRaises(ValueError):
+                ta.resolve_store(hard)
+
+    def test_detached_copy_beside_the_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000")])
+            stale = os.path.join(root, "hard.json")
+            with open(os.path.join(root, "listings.json")) as f, open(stale, "w") as g:
+                g.write(f.read())                           # what a detached hard link looks like
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                store_main(tmp, stale, surat_site(2))
+            with open(stale) as f:
+                self.assertEqual(len(json.load(f)), 1)
+
+    def test_canonical_and_symlink_still_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000")])
+            os.symlink(os.path.join(root, "listings.json"), os.path.join(tmp, "alias.json"))
+            for i, path in enumerate((os.path.join(root, "listings.json"), os.path.join(tmp, "alias.json"))):
+                code, err = store_main(tmp, path, surat_site(2 + i))
+                self.assertEqual(code, 0, err)
+                self.assertEqual(len(ta.shards.Store(Path(root)).load()), 2 + i)
+
+
+class EmptyInventoryGuardStillReports(unittest.TestCase):
+    """P3: a store holding only one invalid row and a province with no listings hit the shard store's
+    empty-inventory guard; its ValueError escaped, so no health report was written."""
+    def test_health_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [dict(held_row("SY009"), u=ta.KS + "/detail?code=020000000")])
+            site = {ta.KS_LIST.format(SURAT, 1): EMPTY}
+            code, err = store_main(tmp, os.path.join(root, "listings.json"), site)
+            self.assertEqual(code, 1)
+            self.assertNotIn("Traceback", err)
+            with open(os.path.join(tmp, "health.json")) as f:
+                report = json.load(f)
+            self.assertIn("empty inventory", report["error"])
+            self.assertEqual(report["sources"]["krungsri"]["invalid_rows"], 1)
+            self.assertEqual(len(ta.shards.Store(Path(root)).load()), 1)        # the guard kept the store
+            self.assertNotIn("020000000", json.dumps(report) + err)
 
 
 if __name__ == "__main__":
