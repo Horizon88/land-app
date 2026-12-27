@@ -73,6 +73,10 @@ code, comp, rank, distress, history) are kept when they validate, anything else 
 lose their query. The held URL is the listing's identity (history is keyed by it): kept when the site
 respells a code, and replaced by a "#<type>-<date>" URL when the property type changes (a new listing).
 scrub_text() remains as defense in depth for derived text.
+Distances: before writing, each owned, placed row that global_distances.py has not measured yet (new,
+re-pointed, or held with only the coast_km: null an earlier version wrote, which viewshed reads as
+"beyond 50 km" and never measures) gets coast_km, ski_km, ski_r and ski_lifts from it, run over a staged
+copy of those rows only. A failed distance pass leaves them unmeasured (retried next run) and exits 1.
 Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2 / living_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
 marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1; a
@@ -82,7 +86,7 @@ Usage: python3 scripts/th_auction_scrape.py [--provinces priority|coastal|Phuket
                                              [--townhouses] [--limit N] [--budget MIN]
                                              [--dry-run] [--listings FILE]
 """
-import argparse, html as htmlmod, json, math, os, re, sys, tempfile, time
+import argparse, html as htmlmod, json, math, os, re, subprocess, sys, tempfile, time
 from html.parser import HTMLParser
 from datetime import date
 
@@ -887,7 +891,9 @@ def build_row(rec, today=None):
         "lat": rec.get("lat"), "lon": rec.get("lon"),
         "cur": "THB", "lp": str(price), "rb": "+".join(rb),
         "img": img, "imgs": [img] if img else [], "u": rec["url"],
-        "apt": "", "apt_km": None, "coast_km": None,
+        # coast_km is left out (unknown) until fill_distances() measures it: an explicit null means
+        # "beyond 50 km" to viewshed, which then never measures the row
+        "apt": "", "apt_km": None,
         "name": published_name(tp, district, rec.get("rg"), rec.get("code")),
         "npa": True, "distress_type": "bank_npa", "npa_bank": BANK,
         "npa_code": rec.get("code"),
@@ -967,6 +973,15 @@ def new_identity(u, tp, today, taken):
 def history_keys(history):
     """code_keys of the Krungsri listings snapshot_history has a history for (data/history.json)."""
     return {url_key(u) for u in (history or {}) if url_key(u)}
+
+# the sizes a comparable valuation is built on, compared as stored (a 45.2 -> 45.4 m² unit is a change)
+SIZE_FIELDS = ("m2", "floor_m2")
+
+def _size(v):
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
 
 def merge(listings, scraped, health, today=None, history=None):
     """Merge {"krungsri": [rows]} into the listings list in place, province by province.
@@ -1053,7 +1068,7 @@ def merge(listings, scraped, health, today=None, history=None):
                         for k in ("lat", "lon") + COORD_DERIVED:
                             listings[i].pop(k, None)
                     if (str(previous.get("lp")) != str(row.get("lp"))
-                            or round(float(previous.get("m2") or 0)) != round(float(row.get("m2") or 0))):
+                            or any(_size(previous.get(k)) != _size(row.get(k)) for k in SIZE_FIELDS)):
                         # the ask or the size changed: a comparable valuation (fair value, discount,
                         # priority) and the rank built on it are stale (rank_listings recomputes them)
                         for k in ("comp", "rank_score", "rank_tier", "rank_reasons"):
@@ -1151,7 +1166,11 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
                 raise npa.Blocked(f"wall on {prov} page {page}")
             if page == 1:
                 total = res["total"]
-                h["listed"] = total or 0
+                if total is None:
+                    # no inventory can be established (markup change, masked or missing total): the
+                    # province fails, so the run exits 1 instead of passing as a partial scan of nothing
+                    raise ValueError(f"no listing total on the {prov} first page")
+                h["listed"] = total
                 if total == 0:
                     complete = True; break
             if total is None or res["total"] != total:
@@ -1370,6 +1389,64 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     h["requests"] = http.requests
     h["http"] = {str(k): v for k, v in sorted(http.codes.items())}
     return {"krungsri": rows}, {"krungsri": h}
+
+
+# ---------------------------------------------------------------- distances
+
+DISTANCE_FIELDS = ("coast_km", "ski_km", "ski_r", "ski_lifts")
+DISTANCES_TIMEOUT = 600     # two cold-cache downloads plus building the indexes (as listings_update)
+
+def run_global_distances(path):
+    """global_distances.py over a staged listings file (rewritten in place)."""
+    subprocess.run([sys.executable, os.path.join(HERE, "global_distances.py"), path], check=True,
+                   timeout=DISTANCES_TIMEOUT, stdout=sys.stderr)
+
+def needs_distances(row):
+    """An owned row with a real point that global_distances has not measured. It always writes both
+    coast_km and ski_km (null beyond 50 / 30 km), so a row missing either was never measured: a new row,
+    one whose point was replaced (COORD_DERIVED dropped), or one with the bare coast_km: null that
+    build_row wrote before this pass existed."""
+    return (source_of(row) is not None and valid_point(row.get("lat"), row.get("lon"), row.get("rg"))
+            and not ("coast_km" in row and "ski_km" in row))
+
+def _distance_ok(k, v):
+    if k == "ski_r":
+        return isinstance(v, str)
+    return v is None or (_num(v) and v >= 0)
+
+def fill_distances(listings, run=None):
+    """coast_km / ski_km / ski_r / ski_lifts for the rows needs_distances() picks, in place, from
+    global_distances.py run over a staged copy of just their points. Returns the number of rows changed.
+    Raises (nothing applied) when the pass fails or its output is not one valid result per row."""
+    idx = [i for i, r in enumerate(listings) if needs_distances(r)]
+    if not idx:
+        return 0
+    with tempfile.TemporaryDirectory(prefix="th_auction_dist_") as scratch:
+        staged = os.path.join(scratch, "listings.json")      # global_distances: this basename -> compact JSON
+        with open(staged, "w") as f:
+            json.dump([{"lat": listings[i]["lat"], "lon": listings[i]["lon"], "cf": listings[i].get("cf")}
+                       for i in idx], f)
+        (run or run_global_distances)(staged)
+        with open(staged) as f:
+            out = json.load(f)
+    if not isinstance(out, list) or len(out) != len(idx) or not all(isinstance(o, dict) for o in out):
+        raise ValueError("distance pass did not return one row per staged row")
+    for o in out:
+        bad = [k for k in DISTANCE_FIELDS if k in o and not _distance_ok(k, o[k])]
+        if bad:
+            raise ValueError(f"distance pass returned invalid {', '.join(bad)}")
+    changed = 0
+    for i, o in zip(idx, out):
+        if not ("coast_km" in o and "ski_km" in o):
+            continue                    # not measured: left as is, so the next run tries again
+        row = dict(listings[i])
+        for k in DISTANCE_FIELDS:
+            row.pop(k, None)
+        row.update({k: o[k] for k in DISTANCE_FIELDS if k in o})
+        row = sanitize_row(row)         # the published allowlist again (e.g. a ski area name)
+        if row is not None and row != listings[i]:
+            listings[i] = row; changed += 1
+    return changed
 
 
 def resolve_provinces(spec):
@@ -1596,6 +1673,14 @@ def main(argv=None):
         history = {}
     failed = merge(listings, scraped, health, today, history=history)
     h = health["krungsri"]
+    if not a.dry_run:
+        try:
+            h["distances"] = fill_distances(listings)
+        except (OSError, subprocess.SubprocessError, ValueError) as e:
+            # the merge is still written; the unmeasured rows are picked up again by the next run
+            h["distances_error"] = f"{type(e).__name__}: {str(e)[:200]}"
+            failed.add("krungsri")
+            print(f"krungsri distances failed: {h['distances_error']}", file=sys.stderr)
     for prov, ph in h["provinces"].items():
         print(f"{prov:>20}: {ph.get('status'):<8} listed {ph.get('listed', 0):>4} kept {ph.get('kept', 0):>4} "
               f"held {ph.get('held', 0):>4}  {ph.get('error') or ph.get('note') or ''}", file=sys.stderr)
@@ -1608,7 +1693,7 @@ def main(argv=None):
         rows = scraped["krungsri"]
         print(json.dumps(rows[:3], ensure_ascii=False, indent=1)[:6000])
         print(f"dry run: {n_before} -> {len(listings)} rows (not written)", file=sys.stderr)
-    elif any(h.get(k) for k in ("added", "updated", "removed", "invalid_rows")):
+    elif any(h.get(k) for k in ("added", "updated", "removed", "invalid_rows", "distances")):
         listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
         try:
             npa.write_atomic(a.listings, listings, expected_version=version)

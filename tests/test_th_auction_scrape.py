@@ -28,6 +28,22 @@ PII = ("คุณทดสอบ", "02-000-0000", "99999", "12/3", "ถนนท
 TODAY = "2026-12-26"
 
 
+_NO_DISTANCES = None
+
+
+def setUpModule():
+    # main() runs global_distances.py before writing; offline tests never download its datasets. The
+    # default stand-in measures nothing (rows stay unmeasured, nothing extra is written); the distance
+    # tests below patch in one that does.
+    global _NO_DISTANCES
+    _NO_DISTANCES = patch.object(ta, "run_global_distances", lambda path: None)
+    _NO_DISTANCES.start()
+
+
+def tearDownModule():
+    _NO_DISTANCES.stop()
+
+
 def card(code, kind, price, area, anchor=None, shown=None, name=None, location="เกาะสมุย, สุราษฎร์ธานี",
          img=None, onclick=None, spans=None):
     """One result card in the live markup. anchor: the id of the <a>; onclick: the code it opens; spans:
@@ -3449,6 +3465,196 @@ class StoreMirrorLinkedOutside(unittest.TestCase):
             self.assertEqual(n, 0)
             with open(backup) as f:
                 self.assertEqual(json.load(f), [])
+
+
+
+# ---------------------------------------------------------------- coast_km / ski distances
+
+def fake_distances(coast=0.4, ski=None, calls=None):
+    """A global_distances.py stand-in: every staged row gets coast_km = coast (ski_km = ski)."""
+    def run(path):
+        with open(path) as f:
+            rows = json.load(f)
+        if calls is not None:
+            calls.append([dict(r) for r in rows])
+        for r in rows:
+            r["coast_km"] = coast
+            if ski is None:
+                r["ski_km"], r["ski_r"] = None, ""
+            else:
+                r["ski_km"], r["ski_r"], r["ski_lifts"] = ski, "Example Ski Area", 4
+        with open(path, "w") as f:
+            json.dump(rows, f)
+    return run
+
+
+class KrungsriRowsGetDistances(unittest.TestCase):
+    """Rows were written with coast_km: null (viewshed: "beyond 50 km") and nothing filled it, so viewshed
+    never measured a single Krungsri row, beachfront or not."""
+    def test_fresh_row_leaves_coast_unknown(self):
+        scraped, _ = run_with(surat_site(1), [])
+        self.assertNotIn("coast_km", scraped["krungsri"][0])
+
+    def test_unmeasured_rows_are_filled(self):
+        calls = []
+        other = {"u": "https://elsewhere.test/1", "rg": "Surat Thani", "tp": "land", "lat": 9.5, "lon": 100.0}
+        listings = [held_row("NEW1"),                                       # never measured
+                    held_row("LEGACY", coast_km=None),                      # the bare null of the first run
+                    held_row("FAR", coast_km=None, ski_km=None, ski_r=""),  # measured: beyond 50 km
+                    held_row("NOPIN", lat=0, lon=0),                        # no real point
+                    held_row("MINE", user_added=True),                      # a person's row
+                    other]
+        n = ta.fill_distances(listings, run=fake_distances(0.4, calls=calls))
+        self.assertEqual(n, 2)
+        self.assertEqual(len(calls[0]), 2)
+        self.assertEqual(set(calls[0][0]), {"lat", "lon", "cf"})           # only the point is staged
+        by = {r["u"].rsplit("=", 1)[-1]: r for r in listings}
+        for code in ("NEW1", "LEGACY"):
+            self.assertEqual((by[code]["coast_km"], by[code]["ski_km"], by[code]["ski_r"]), (0.4, None, ""), code)
+            self.assertNotIn("ski_lifts", by[code])
+        self.assertEqual((by["FAR"]["coast_km"], by["FAR"]["ski_km"]), (None, None))
+        for code in ("NOPIN", "MINE"):
+            self.assertNotIn("coast_km", by[code])
+        self.assertNotIn("coast_km", other)
+        self.assertEqual(ta.fill_distances(listings, run=fake_distances(9.9)), 0)   # nothing left to measure
+
+    def test_ski_fields_pass_the_allowlist(self):
+        listings = [held_row("SKI")]
+        ta.fill_distances(listings, run=fake_distances(30.0, ski=12.5))
+        r = listings[0]
+        self.assertEqual((r["coast_km"], r["ski_km"], r["ski_r"], r["ski_lifts"]), (30.0, 12.5, "Example Ski Area", 4))
+
+    def test_filled_row_is_a_viewshed_candidate(self):
+        try:
+            import viewshed
+        except ImportError:
+            self.skipTest("viewshed dependencies missing")
+        scraped, _ = run_with(surat_site(1), [])
+        listings = scraped["krungsri"]
+        self.assertFalse(viewshed.candidate(listings[0]))                 # unknown coast: never measured
+        self.assertFalse(viewshed.candidate(held_row("X", coast_km=None)))
+        ta.fill_distances(listings, run=fake_distances(0.4))
+        self.assertTrue(viewshed.candidate(listings[0]))
+
+    def test_bad_output_applies_nothing(self):
+        def short(path):
+            with open(path, "w") as f:
+                json.dump([], f)
+        def negative(path):
+            fake_distances(-1.0)(path)
+        def text(path):
+            fake_distances("near")(path)
+        for run in (short, negative, text):
+            with self.subTest(run=run.__name__):
+                listings = [held_row("A"), held_row("B", coast_km=None)]
+                before = json.dumps(listings)
+                with self.assertRaises(ValueError):
+                    ta.fill_distances(listings, run=run)
+                self.assertEqual(json.dumps(listings), before)
+
+    def test_moved_pin_is_measured_again(self):
+        listings = [dict(held_row("SY000", lat=0, lon=0), coast_km=0.2, ski_km=None, ski_r="")]
+        merged_once(surat_site(1), listings)
+        self.assertNotIn("coast_km", listings[0])
+        ta.fill_distances(listings, run=fake_distances(3.0))
+        self.assertEqual(listings[0]["coast_km"], 3.0)
+
+    def main(self, listings, run, site=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+            with open(path, "w") as f:
+                json.dump(listings, f)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site or surat_site(2))), \
+                    patch.object(ta, "run_global_distances", run), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani"])
+            with open(path) as f, open(hp) as g:
+                return code, json.load(f), json.load(g)["sources"]["krungsri"]
+
+    def test_main_fills_new_and_legacy_rows(self):
+        listings = [held_row("SY000", coast_km=None), held_row("KRABI1", rg="Krabi", lat=8.05, lon=98.9, coast_km=None)]
+        code, rows, h = self.main(listings, fake_distances(0.4))
+        self.assertEqual(code, 0)
+        self.assertEqual(h["distances"], 3)          # SY000 (held), SY001 (new), KRABI1 (other province)
+        self.assertTrue(all(r["coast_km"] == 0.4 and "ski_km" in r for r in rows))
+
+    def test_distances_alone_are_written(self):
+        # nothing changed on the site: the first run's null coast is still repaired
+        site = surat_site(1)
+        _, rows, _ = self.main([], lambda path: None, site)       # first run, distances not measured
+        self.assertNotIn("coast_km", rows[0])
+        code, rows, h = self.main(rows, fake_distances(0.4), site)
+        self.assertEqual((code, h["added"], h["updated"], h["distances"]), (0, 0, 0, 1))
+        self.assertEqual(rows[0]["coast_km"], 0.4)
+
+    def test_failed_pass_still_writes_merge_and_exits_1(self):
+        def boom(path):
+            raise ta.subprocess.CalledProcessError(1, ["global_distances.py"])
+        code, rows, h = self.main([], boom)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all("coast_km" not in r for r in rows))
+        self.assertIn("CalledProcessError", h["distances_error"])
+
+    def test_dry_run_never_measures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "staging.json")
+            with open(path, "w") as f:
+                json.dump([], f)
+            def never(path):
+                raise AssertionError("distance pass on a dry run")
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                    patch.object(ta, "run_global_distances", never), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", os.path.join(tmp, "h.json"),
+                                "--provinces", "Surat Thani", "--dry-run"])
+            self.assertEqual(code, 0)
+
+
+class ExactSizeChangeRevalues(unittest.TestCase):
+    """P3 (#109 review): sizes were compared rounded to whole m², so a 45.2 -> 45.4 m² unit kept its
+    stale comparable valuation."""
+    def merged(self, held_m2, fresh_m2, **held):
+        url = ta.KS_DETAIL.format("SY000")
+        row = ta.build_row({"tp": "apartment", "price_thb": 2_000_000, "m2": fresh_m2, "rg": "Surat Thani",
+                            "lat": 9.5, "lon": 100.0, "url": url, "code": "SY000"}, TODAY)
+        listings = [held_row("SY000", tp="apartment", m2=held_m2, lp="2000000", comp=DOWNSTREAM["comp"],
+                             rank_score=71, **held)]
+        health = {"krungsri": {"status": "partial", "provinces": {"Surat Thani": {"status": "partial"}}}}
+        ta.merge(listings, {"krungsri": [row]}, health, TODAY)
+        return listings[0]
+
+    def test_sub_m2_change_drops_valuation(self):
+        r = self.merged(45.2, 45.4)
+        self.assertEqual(r["m2"], 45.4)
+        self.assertNotIn("comp", r)
+        self.assertNotIn("rank_score", r)
+
+    def test_same_size_keeps_valuation(self):
+        r = self.merged(45.2, 45.2)
+        self.assertEqual(r["comp"], DOWNSTREAM["comp"])
+        self.assertEqual(r["rank_score"], 71)
+
+
+class NoFirstPageTotalFails(unittest.TestCase):
+    """P3 (#109 review): a first page without a readable total was a "partial" scan of nothing, exit 0."""
+    def test_missing_total_fails_the_run(self):
+        page = list_page(1, [card("SY000", *LAND)]).replace("&nbsp;1</span>", "&nbsp;1,xxx</span>")
+        site = {ta.KS_LIST.format(SURAT, 1): page, ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+        scraped, health = run_with(site, [held_row("H1")])
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual(ph["status"], "failed")
+        self.assertIn("no listing total", ph["error"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+            with open(path, "w") as f:
+                json.dump([held_row("H1")], f)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani"])
+            self.assertEqual(code, 1)
+            with open(path) as f:
+                self.assertEqual([r["u"] for r in json.load(f)], [ta.KS_DETAIL.format("H1")])
 
 
 if __name__ == "__main__":
