@@ -1,0 +1,874 @@
+{
+  "date": "2026-12-27",
+  "catalogue": "https://www.geospatial.jp/ckan/api/3/action/package_search",
+  "queries": [
+    "林野庁",
+    "航空レーザ",
+    "レーザ",
+    "DEM",
+    "数値標高",
+    "北海道 森林",
+    "北海道立総合研究機構"
+  ],
+  "towns": [
+    "ニセコ町",
+    "京極町",
+    "伊達市",
+    "倶知安町",
+    "共和町",
+    "壮瞥町",
+    "小樽市",
+    "幌加内町",
+    "枝幸町",
+    "洞爺湖町",
+    "留寿都村",
+    "蘭越町",
+    "赤井川村"
+  ],
+  "sources": [
+    {
+      "id": "r04jyouryugawa",
+      "url": "https://www.geospatial.jp/ckan/dataset/2fd256fc-f5fc-4acd-820a-ad6d59abaa66/resource/4dc55135-6ca5-4e3a-8cb8-d544d30ac991/download/1mdem_raster.zip",
+      "licence": "CC-BY",
+      "catalogued": "2023-04-12T10:59:14.923181",
+      "bytes": 1656672,
+      "sha256": "6ec9b97526297eb97947b3936ec1206b7afb6a9ce065ece17fd734cb340c7bb4",
+      "town": "枝幸町",
+      "resolution_m": 1,
+      "catalogue_epsg": 2454,
+      "epsg": 6680,
+      "vertical_datum": null
+    },
+    {
+      "id": "hokkaidolazerportal",
+      "url": "https://www.geospatial.jp/ckan/dataset/f46889bd-d730-4ea5-95f0-90ff6e7964a7/resource/68847933-e692-4100-8b8f-490b3746ec69/download/hokkaidolasermap.geojson",
+      "licence": "cc-zero",
+      "catalogued": "2020-10-31T15:16:33.584880",
+      "bytes": 33147,
+      "sha256": "487e1bd22d0f8a0f5a779fd495b8536879616d036bcd71025fb816b3931bdc03"
+    },
+    {
+      "id": "hokkaido-r01rinnairomouseibikeikaku",
+      "url": "https://www.geospatial.jp/ckan/dataset/1f403fa5-a390-48e0-81e4-75f12d1f63ad/resource/3cb4ee20-a2ca-4be8-8890-43e05a3b00a3/download/_36_survey_plan_fig_2019-a-0397.kml",
+      "licence": "CC-BY",
+      "catalogued": "2020-06-19T13:35:57.794300",
+      "bytes": 18580,
+      "sha256": "662b72b1ba71e476f8324e11eb273fd859d268f4c23a2cb363ffea12c65b583a"
+    },
+    {
+      "id": "h30jinjyakawasabou",
+      "url": "https://www.geospatial.jp/ckan/dataset/c40adc88-8e66-4ccd-ac58-c0d0fa8b5899/resource/f130022c-d7cb-4aa4-adcf-9e8fbcf00fc2/download/1mdem_raster.zip",
+      "licence": "CC-BY",
+      "catalogued": "2022-07-21T04:07:46.020645",
+      "bytes": 428459,
+      "sha256": "001620d8867d2b2f5d979c4fc807ef88672d4f68d438b7e56a622e595c6b629e",
+      "town": "伊達市",
+      "resolution_m": 1,
+      "catalogue_epsg": 2454,
+      "epsg": 2453,
+      "vertical_datum": null
+    }
+  ],
+  "accepted": [],
+  "pairs": [],
+  "pending": [
+    {
+      "town": "蘭越町",
+      "base_ordinal": 72,
+      "base_ha": 4.5055,
+      "ski_ha": 2.9905,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9645291916551335,
+        "dem5a_png": 0.9651448208149239,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "5a5f6f9fd523e916e15a797df8ec57937fa74fab098adafbb8295610ecee1fa5",
+        "dem5a_png": "6ce840e65773ced2ee78c87c52c648f07c7c28c578f7e82a64ad104882ef8d4f",
+        "dem5b_png": "7a45aafc0258c448dbd3a70e13a6353a11718ca4cd629ce921fab9219da44398",
+        "dem5c_png": "7a45aafc0258c448dbd3a70e13a6353a11718ca4cd629ce921fab9219da44398"
+      },
+      "intersections": [],
+      "bounds": [
+        140.47881724288646,
+        42.727590978336224,
+        140.4879520810937,
+        42.74280680120488
+      ]
+    },
+    {
+      "town": "留寿都村",
+      "base_ordinal": 7,
+      "base_ha": 10.3792,
+      "ski_ha": 12.3457,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9963546884730985,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "87849ad34784b0f5227c6447f52ca76513a5cff9e8fd4f32dbd2b44a63c0d56d",
+        "dem5a_png": "53c26acf96707ef468a55c009c9e46da577684c55e2b8ab182a35db718d7f7dd",
+        "dem5b_png": "53c26acf96707ef468a55c009c9e46da577684c55e2b8ab182a35db718d7f7dd",
+        "dem5c_png": "53c26acf96707ef468a55c009c9e46da577684c55e2b8ab182a35db718d7f7dd"
+      },
+      "intersections": [],
+      "bounds": [
+        140.96252087942946,
+        42.70119809707317,
+        140.9781745735807,
+        42.72160769050719
+      ]
+    },
+    {
+      "town": "留寿都村",
+      "base_ordinal": 39,
+      "base_ha": 4.6712,
+      "ski_ha": 3.7463,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9996708420956386,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "e00cbb5677db3f957eec5c171c3062b720d951b92a64d382c5ecd31ba2403b12",
+        "dem5a_png": "6f0755f0d311eb630daa33da79775e0a42045b737f5be1afe7b3e7ff3c783378",
+        "dem5b_png": "6f0755f0d311eb630daa33da79775e0a42045b737f5be1afe7b3e7ff3c783378",
+        "dem5c_png": "6f0755f0d311eb630daa33da79775e0a42045b737f5be1afe7b3e7ff3c783378"
+      },
+      "intersections": [],
+      "bounds": [
+        140.9198657365285,
+        42.68738181365944,
+        140.92735460889313,
+        42.6915581339755
+      ]
+    },
+    {
+      "town": "洞爺湖町",
+      "base_ordinal": 4,
+      "base_ha": 3.8833,
+      "ski_ha": 10.4994,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9997751076270642,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "9c82cedbe35a82b5d3d2e7d32e7ab56ef8a08666a863315e4c3e2aa7353db21c",
+        "dem5a_png": "a29d615d20c32697c07d4344cd7d0e0a5941aa11c47fa4c60408b2fbae316691",
+        "dem5b_png": "a29d615d20c32697c07d4344cd7d0e0a5941aa11c47fa4c60408b2fbae316691",
+        "dem5c_png": "a29d615d20c32697c07d4344cd7d0e0a5941aa11c47fa4c60408b2fbae316691"
+      },
+      "intersections": [],
+      "bounds": [
+        140.94614585757128,
+        42.66577394545119,
+        140.95631779621291,
+        42.669378205392874
+      ]
+    },
+    {
+      "town": "壮瞥町",
+      "base_ordinal": 64,
+      "base_ha": 9.1304,
+      "ski_ha": 16.9951,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9988734276776051,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "1218e4e6466281c72997de9f2a40403c560fb482ec60c5f1c3fa659b62c7f7c4",
+        "dem5a_png": "973dc5e006e766a39fee656201b0b34fa2e30e55fc9443c14c771c6bd9ba8334",
+        "dem5b_png": "0db59113a3648f6a5332abea3727d6e7e40c5483a8417ad727cab25ac7d6e29f",
+        "dem5c_png": "0db59113a3648f6a5332abea3727d6e7e40c5483a8417ad727cab25ac7d6e29f"
+      },
+      "intersections": [],
+      "bounds": [
+        141.03095640917738,
+        42.570121907926996,
+        141.04166275705418,
+        42.57649383851928
+      ]
+    },
+    {
+      "town": "伊達市",
+      "base_ordinal": 29,
+      "base_ha": 4.7252,
+      "ski_ha": 2.4884,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9993863445513855,
+        "dem5a_png": 0.0,
+        "dem5b_png": 1.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "71c77688df503c59a813a7e438b92ee637fc776eec870f03aa1c8e7f1b798ccb",
+        "dem5a_png": "6bc6db6f83dd980a208831b9b734539f0705e07fb17eb27e93ae500b0f18792b",
+        "dem5b_png": "538e9f57474d3b3a42ce33d6d413f120dad68c1b0442e458e10c25e5af9adb5d",
+        "dem5c_png": "6bc6db6f83dd980a208831b9b734539f0705e07fb17eb27e93ae500b0f18792b"
+      },
+      "intersections": [],
+      "bounds": [
+        140.969641145594,
+        42.405004758995275,
+        140.9737549641818,
+        42.409451408758635
+      ]
+    },
+    {
+      "town": "伊達市",
+      "base_ordinal": 83,
+      "base_ha": 4.2438,
+      "ski_ha": 6.7986,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9956261091935551,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "4dfd0ac1ffa240da5df2d64eeb71bb0f922c98fe894c17730c07b01bbbb835cb",
+        "dem5a_png": "791e2238056a071007f70991d8818fb4ea0a92510f6e15db5bdb0f9515733692",
+        "dem5b_png": "d749c715d2a65ec64e4544d61a559bc85321f2744cb784c7fbed5d57cf2c0b6e",
+        "dem5c_png": "d749c715d2a65ec64e4544d61a559bc85321f2744cb784c7fbed5d57cf2c0b6e"
+      },
+      "intersections": [],
+      "bounds": [
+        141.09134880645817,
+        42.60949618922644,
+        141.09811613881539,
+        42.613002070439855
+      ]
+    },
+    {
+      "town": "伊達市",
+      "base_ordinal": 140,
+      "base_ha": 27.1911,
+      "ski_ha": 31.1412,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.999732605176395,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "167bfc767e7a7204c622786dbe77a9e698dd31863010faa68e02e811b075ce02",
+        "dem5a_png": "2d8f077f8e9cd3bb6f0e002123b93aa0a5f942e9172af85f0c9a3e4b83d2ef03",
+        "dem5b_png": "2d8f077f8e9cd3bb6f0e002123b93aa0a5f942e9172af85f0c9a3e4b83d2ef03",
+        "dem5c_png": "2d8f077f8e9cd3bb6f0e002123b93aa0a5f942e9172af85f0c9a3e4b83d2ef03"
+      },
+      "intersections": [],
+      "bounds": [
+        141.10784997459706,
+        42.73692422326228,
+        141.12732942503516,
+        42.74490072937131
+      ]
+    },
+    {
+      "town": "赤井川村",
+      "base_ordinal": 6,
+      "base_ha": 17.5779,
+      "ski_ha": 47.5348,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9999813240109021,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "581cc9d405906ac4b0ad4216c5d7f1075780d957198258f08c5ee4d75975ea80",
+        "dem5a_png": "15474f614e6a4c22763db0dfe547865930467af8b55e6b1c80a912927d7055b3",
+        "dem5b_png": "15474f614e6a4c22763db0dfe547865930467af8b55e6b1c80a912927d7055b3",
+        "dem5c_png": "15474f614e6a4c22763db0dfe547865930467af8b55e6b1c80a912927d7055b3"
+      },
+      "intersections": [],
+      "bounds": [
+        140.9149914870238,
+        43.07363634547327,
+        140.93829244546612,
+        43.08540267768303
+      ]
+    },
+    {
+      "town": "赤井川村",
+      "base_ordinal": 10,
+      "base_ha": 7.6247,
+      "ski_ha": 6.6549,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9996487194226225,
+        "dem5a_png": 0.00843558282208589,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "55c5185afa97148143ca94077f3e649e2b94b1b2410141d49188ca4c15a16b12",
+        "dem5a_png": "f5fe59472859ca85b76fc76936db8ef28bc23e89f953ed2c6b89ff37231cf428",
+        "dem5b_png": "c1eccaeb82e63b1bd9c1fd3bcd19a4d56b42100f35cacf518abc309368396c95",
+        "dem5c_png": "c1eccaeb82e63b1bd9c1fd3bcd19a4d56b42100f35cacf518abc309368396c95"
+      },
+      "intersections": [],
+      "bounds": [
+        140.9784182286173,
+        43.078113503352725,
+        140.99219109322553,
+        43.08505876889266
+      ]
+    },
+    {
+      "town": "赤井川村",
+      "base_ordinal": 30,
+      "base_ha": 27.6327,
+      "ski_ha": 0.2374,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9993260407486132,
+        "dem5a_png": 0.1349109325881942,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "168fd9dacb35aaf5043db06acac60fa5a60cd4ebc1c037043ad116617f81775e",
+        "dem5a_png": "d2ffadfab8c8ace5b92f834977cacdb7a8a2226b96764aac743710d3dc0adb5c",
+        "dem5b_png": "9aea745d4c1e7ce7d86ee3a4b752fab4188e02715ce5fbd992013cd2da09db55",
+        "dem5c_png": "9aea745d4c1e7ce7d86ee3a4b752fab4188e02715ce5fbd992013cd2da09db55"
+      },
+      "intersections": [],
+      "bounds": [
+        140.87312605328952,
+        43.05526717736869,
+        140.8928159474225,
+        43.06360249516312
+      ]
+    },
+    {
+      "town": "ニセコ町",
+      "base_ordinal": 12,
+      "base_ha": 12.5604,
+      "ski_ha": 0.7256,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9919165519873255,
+        "dem5a_png": 0.2799259944495837,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "7ba5a05b6f8fd8f776c332797df28b42ca5cb70d01dfe3180dbc852bdd34cb36",
+        "dem5a_png": "4037c1cfac728b4317393ea292da8f42e3714a5b1dbcca7df9a109a90de5c5ce",
+        "dem5b_png": "f0dd672c05c5ca6935e25f00ceaeba8ea8bb33a7116e1d8f645de9a3327e0fef",
+        "dem5c_png": "f0dd672c05c5ca6935e25f00ceaeba8ea8bb33a7116e1d8f645de9a3327e0fef"
+      },
+      "intersections": [],
+      "bounds": [
+        140.57963939160686,
+        42.731689846192424,
+        140.5886620854083,
+        42.743473466175416
+      ]
+    },
+    {
+      "town": "倶知安町",
+      "base_ordinal": 2,
+      "base_ha": 12.7673,
+      "ski_ha": 0.1076,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9996967859308672,
+        "dem5a_png": 0.004281229188469223,
+        "dem5b_png": 0.0,
+        "dem5c_png": 1.0
+      },
+      "sha256": {
+        "dem1a_png": "43b0d46774879a3971e5dabd17ae6a0181ea4674d0911b7d7e9e0cb92eaa2065",
+        "dem5a_png": "e929348862c66738941399245b1102a1c0499a70a4761110ad447a7807b76835",
+        "dem5b_png": "0f86b20b1f937d22b31ce5f5dcadd3542cff5dcec56ac52eff5c978ccc544b71",
+        "dem5c_png": "6f360895e00da514cee59757a7dd7f9ea5019dfda45d615c0e79fbd5378c81dd"
+      },
+      "intersections": [],
+      "bounds": [
+        140.70417382596148,
+        42.85762379131756,
+        140.71630394510132,
+        42.86410103767962
+      ]
+    },
+    {
+      "town": "倶知安町",
+      "base_ordinal": 33,
+      "base_ha": 15.3799,
+      "ski_ha": 7.9568,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9978966887590791,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 1.0
+      },
+      "sha256": {
+        "dem1a_png": "9b99c939a079582f705064cfed44f1078a260960631643ee3521f44f2ddc33d7",
+        "dem5a_png": "82f20432e759915a179ee8b685ee54e44c14ff7ba655b515fa5c3e58f94798a4",
+        "dem5b_png": "82f20432e759915a179ee8b685ee54e44c14ff7ba655b515fa5c3e58f94798a4",
+        "dem5c_png": "6b74c92e44e5e4d4b9d8a04d7fa5a468befb58da4e472d9f24eb4fd0f2edb427"
+      },
+      "intersections": [],
+      "bounds": [
+        140.68357547898736,
+        42.89179418974533,
+        140.70438467414672,
+        42.89610022502883
+      ]
+    },
+    {
+      "town": "倶知安町",
+      "base_ordinal": 35,
+      "base_ha": 6.071,
+      "ski_ha": 18.1034,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9999620387710685,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.981435580960089
+      },
+      "sha256": {
+        "dem1a_png": "02aae68bd42442e383869f8bd6e8f96f30f5d045dd0a0d901013873e715d9731",
+        "dem5a_png": "6589a3a94ec025cfdfb50d4e19ba69b79a14928f0b1f1d9cb01bef07a0d3ee28",
+        "dem5b_png": "6589a3a94ec025cfdfb50d4e19ba69b79a14928f0b1f1d9cb01bef07a0d3ee28",
+        "dem5c_png": "e80419ebe3486c845e5e9016516366ad29289984abec8ab9acbd1ca8e0e8cca1"
+      },
+      "intersections": [],
+      "bounds": [
+        140.6986078042919,
+        42.88130913194004,
+        140.71779559271437,
+        42.89281637025613
+      ]
+    },
+    {
+      "town": "倶知安町",
+      "base_ordinal": 39,
+      "base_ha": 15.3288,
+      "ski_ha": 12.2428,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9805999307239349,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.9446366782006921
+      },
+      "sha256": {
+        "dem1a_png": "299995e70f71799f55e636a069f0b239bdf9d8afb66500a3b27631ec164c03a0",
+        "dem5a_png": "1ca83ff5a64083368449aa0147c4776b5a33da0432eb9a90ba08974d2d7f9647",
+        "dem5b_png": "e51c0bf708395605ea0c39e9924b1fc1c943c8ce0d8774fa6b969a3b288c6aff",
+        "dem5c_png": "3dc327f2721bfd5401cc03efa472efaf040239ee1bc407ea3225f39634282d16"
+      },
+      "intersections": [],
+      "bounds": [
+        140.70016197134004,
+        42.915332638586364,
+        140.72496821399582,
+        42.92104337420008
+      ]
+    },
+    {
+      "town": "京極町",
+      "base_ordinal": 1,
+      "base_ha": 16.9696,
+      "ski_ha": 23.9273,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9995342355570935,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "2949dc2cbef32c2ee2e96bc63c5de7a4767dc58af2388becf308f428402b67a6",
+        "dem5a_png": "1d82d5bb3655f3a3a339bc0d554c949c3a98148ba66cb79c7f6b6681ccf5296e",
+        "dem5b_png": "1d82d5bb3655f3a3a339bc0d554c949c3a98148ba66cb79c7f6b6681ccf5296e",
+        "dem5c_png": "1d82d5bb3655f3a3a339bc0d554c949c3a98148ba66cb79c7f6b6681ccf5296e"
+      },
+      "intersections": [],
+      "bounds": [
+        140.9860209667742,
+        42.8654551047954,
+        140.99819162419882,
+        42.88559737210923
+      ]
+    },
+    {
+      "town": "京極町",
+      "base_ordinal": 3,
+      "base_ha": 10.6804,
+      "ski_ha": 10.4145,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9990465348975478,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "a60c2d03a2cb36556afd9f740d82e02d30171b68cbd9eab8cb38c09662a7d14e",
+        "dem5a_png": "366edb283897d91b1fcb69d7e160457df5e25aba5b6f5c746aacf630b2b4efae",
+        "dem5b_png": "366edb283897d91b1fcb69d7e160457df5e25aba5b6f5c746aacf630b2b4efae",
+        "dem5c_png": "366edb283897d91b1fcb69d7e160457df5e25aba5b6f5c746aacf630b2b4efae"
+      },
+      "intersections": [],
+      "bounds": [
+        140.9585444622648,
+        42.8782301103352,
+        140.9659472769929,
+        42.89379141876109
+      ]
+    },
+    {
+      "town": "共和町",
+      "base_ordinal": 7,
+      "base_ha": 7.6736,
+      "ski_ha": 12.7188,
+      "reason": "empty diagnosis",
+      "coverage": {
+        "dem1a_png": 1.0,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "03fdb989c669ba0b3c96935196dfbad0664fbfb888bf4b86132e43872dcce95f",
+        "dem5a_png": "2177e03eeabde82539e5ca839dcd2934bef6c8f8368a72bb35924305df094968",
+        "dem5b_png": "2b17997391910e197b461a23a78794d3b3f1f9068ac1f69f8268975a504036bf",
+        "dem5c_png": "2b17997391910e197b461a23a78794d3b3f1f9068ac1f69f8268975a504036bf"
+      },
+      "intersections": [],
+      "bounds": [
+        140.707631485281,
+        42.94136387638416,
+        140.71624354329717,
+        42.94583740650468
+      ]
+    },
+    {
+      "town": "共和町",
+      "base_ordinal": 27,
+      "base_ha": 17.7437,
+      "ski_ha": 26.7114,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9758449467793262,
+        "dem5a_png": 0.14338255475654607,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "51d7729958253cefa98a1aa599449f58aa277fc3f23f58d6eb62fb6dd805f6e4",
+        "dem5a_png": "50b656f31bd81835797a764c25e1331f94c815d7ecdb8f01f9717db4faf37fc2",
+        "dem5b_png": "cec3fd6cc76c476956624876ea1e60ed554b78d3c1debec017f2b9d7719c33eb",
+        "dem5c_png": "cec3fd6cc76c476956624876ea1e60ed554b78d3c1debec017f2b9d7719c33eb"
+      },
+      "intersections": [],
+      "bounds": [
+        140.6638851417177,
+        42.98035449652364,
+        140.68358800293436,
+        42.99647306154526
+      ]
+    },
+    {
+      "town": "共和町",
+      "base_ordinal": 61,
+      "base_ha": 7.1286,
+      "ski_ha": 5.1328,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9997575139584913,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "e830aa3521f68d045bfdf4571825cf586c61d41ba376e320a1743e9c4ed2ca00",
+        "dem5a_png": "ded07f283ff0c87a64369dcfc80564cf3a4b4a02e0e245eff5892edaa670cebe",
+        "dem5b_png": "ded07f283ff0c87a64369dcfc80564cf3a4b4a02e0e245eff5892edaa670cebe",
+        "dem5c_png": "ded07f283ff0c87a64369dcfc80564cf3a4b4a02e0e245eff5892edaa670cebe"
+      },
+      "intersections": [],
+      "bounds": [
+        140.71568869957218,
+        42.978886533552924,
+        140.72411618568788,
+        42.98608727807875
+      ]
+    },
+    {
+      "town": "共和町",
+      "base_ordinal": 94,
+      "base_ha": 3.3145,
+      "ski_ha": 1.3712,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9974341068905598,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "bd044522c72a31666e39f2cf6aa5685bbd273a62805a7bc3643e23b0d9573082",
+        "dem5a_png": "270258f15f33fe3bf633010823fad8d2f36fc17038e963348e3352c1941ae434",
+        "dem5b_png": "270258f15f33fe3bf633010823fad8d2f36fc17038e963348e3352c1941ae434",
+        "dem5c_png": "270258f15f33fe3bf633010823fad8d2f36fc17038e963348e3352c1941ae434"
+      },
+      "intersections": [],
+      "bounds": [
+        140.58848311855147,
+        43.046199499451426,
+        140.59231515053483,
+        43.05032615348182
+      ]
+    },
+    {
+      "town": "共和町",
+      "base_ordinal": 95,
+      "base_ha": 3.6193,
+      "ski_ha": 1.6456,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9992198222928556,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "12e4c13583005dcfc80313f7dd9650bc37274801e675dc2dfde464b52554dc29",
+        "dem5a_png": "e5907566e6e2e7abc1728a29d0dde8e56c6f5dc2d20736db3d82963a289ea89c",
+        "dem5b_png": "e5907566e6e2e7abc1728a29d0dde8e56c6f5dc2d20736db3d82963a289ea89c",
+        "dem5c_png": "e5907566e6e2e7abc1728a29d0dde8e56c6f5dc2d20736db3d82963a289ea89c"
+      },
+      "intersections": [],
+      "bounds": [
+        140.58726719551197,
+        43.04905481250924,
+        140.59095226349834,
+        43.05382676027471
+      ]
+    },
+    {
+      "town": "小樽市",
+      "base_ordinal": 1,
+      "base_ha": 45.533,
+      "ski_ha": 26.5062,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9988588116270672,
+        "dem5a_png": 0.0,
+        "dem5b_png": 1.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "3f2c87217d767fedc3ae6ceebff0867bcc6dd311db2b3315bfbd75d299557d4f",
+        "dem5a_png": "578e1dc3e8e21e77776336ad8bd5b399751dfa375ee7716961b734f272981ca5",
+        "dem5b_png": "51b9f5bedb15d9da8f319776209a4c50709e633a4408e8338389cdeb4a37c058",
+        "dem5c_png": "be4bc81afa7371912357ce98b17eeab12330fcbb13b9f0207630ab921cb18b6c"
+      },
+      "intersections": [],
+      "bounds": [
+        141.04268671748213,
+        43.1377962046431,
+        141.06520016375765,
+        43.158647511626285
+      ]
+    },
+    {
+      "town": "幌加内町",
+      "base_ordinal": 25,
+      "base_ha": 3.0142,
+      "ski_ha": 0.9057,
+      "reason": "absent",
+      "coverage": {
+        "dem1a_png": 0.0,
+        "dem5a_png": 0.0,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "815880af4b988e7c899b7cc91b75c85092c71c5fac85cb23ab876c93e41fbe83",
+        "dem5a_png": "1b0a2795fd1f8e9cee41dac9b69478b72d5e6b56bcfecb87e0c1b23bdedb386b",
+        "dem5b_png": "1b0a2795fd1f8e9cee41dac9b69478b72d5e6b56bcfecb87e0c1b23bdedb386b",
+        "dem5c_png": "1b0a2795fd1f8e9cee41dac9b69478b72d5e6b56bcfecb87e0c1b23bdedb386b"
+      },
+      "intersections": [],
+      "bounds": [
+        142.20807731822984,
+        44.01215922480676,
+        142.21463240511088,
+        44.0148036266876
+      ]
+    },
+    {
+      "town": "枝幸町",
+      "base_ordinal": 24,
+      "base_ha": 86.1183,
+      "ski_ha": 27.3886,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9984292417257515,
+        "dem5a_png": 0.9984651580786202,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "c9e281c8754bef326097fe13b06fdef5165822952314ee0b8df4e2657e3e470f",
+        "dem5a_png": "a71a0e916720ea94bfeee2ff026d3a89bbe1a7506bee21cbe11bf5432329e1f5",
+        "dem5b_png": "d39840f3158d0d40285e5ce2b4b25e06ae03066b2b28d710a68e7c9015a41b30",
+        "dem5c_png": "d39840f3158d0d40285e5ce2b4b25e06ae03066b2b28d710a68e7c9015a41b30"
+      },
+      "intersections": [],
+      "bounds": [
+        142.43267918778656,
+        44.852989292510486,
+        142.45685497726635,
+        44.866763253589276
+      ]
+    },
+    {
+      "town": "枝幸町",
+      "base_ordinal": 57,
+      "base_ha": 3.427,
+      "ski_ha": 4.0456,
+      "reason": "partial",
+      "coverage": {
+        "dem1a_png": 0.9987298777026182,
+        "dem5a_png": 0.9989222478829869,
+        "dem5b_png": 0.0,
+        "dem5c_png": 0.0
+      },
+      "sha256": {
+        "dem1a_png": "502c18499168153677abe89dbea15c4a89557087b4b3755fa9235c332ccd2358",
+        "dem5a_png": "a8de23bff88a38270fa3f49879770f9ceaa8b7b3c77a149a5403c64c1da642a8",
+        "dem5b_png": "3087d4756a55076d3a3274b68ac22f1f79f19a48eb9c19c5a8653450bbb7c24d",
+        "dem5c_png": "3087d4756a55076d3a3274b68ac22f1f79f19a48eb9c19c5a8653450bbb7c24d"
+      },
+      "intersections": [],
+      "bounds": [
+        142.36539061133743,
+        44.720952179752445,
+        142.36978423928366,
+        44.72586709038647
+      ]
+    }
+  ],
+  "registry_review": {
+    "town": "蘭越町",
+    "ordinal": 3,
+    "base": 20.367023800342125,
+    "ski": 1.2335858852093458,
+    "coverage_ratio": 1.0,
+    "terrain_basis": "dem1a",
+    "dem1a_sha256": "672cab331502e50a146aec980578bc5e4d3e8ca966e75f331c55f111f2cc83cb",
+    "relief_1a": 305.11,
+    "return_1a": 93.74023873941354,
+    "steep_1a": 66,
+    "sustained_1a": false,
+    "graded_1a": 197.68560174665595,
+    "return_single_3m": 93.74023873941354,
+    "return_msr": {
+      "median": 91.9670434696926,
+      "p25": 90.17344572069004,
+      "p75": 97.09176310061743,
+      "min": 87.4082006420411,
+      "max": 101.30168100611593,
+      "stable": true,
+      "estimates": [
+        87.4082006420411,
+        90.70673100197189,
+        90.20308345124982,
+        90.2243656332403,
+        93.74023873941354,
+        88.37655910931795,
+        87.81546957199242,
+        90.08453252901066,
+        98.05215884494208,
+        90.32063804318656,
+        93.22735593741331,
+        97.53898897448727,
+        101.30168100611593,
+        97.34597778064256,
+        95.30444902021804,
+        97.00702487394238
+      ]
+    },
+    "steep_msr": {
+      "median": 59.0,
+      "p25": 50.0,
+      "p75": 66.0,
+      "min": 49,
+      "max": 68,
+      "stable": true,
+      "estimates": [
+        50,
+        50,
+        52,
+        50,
+        66,
+        49,
+        66,
+        49,
+        66,
+        66,
+        62,
+        62,
+        56,
+        56,
+        63,
+        68
+      ]
+    },
+    "graded_3m": 198.26657918849972,
+    "graded_5m": 197.68560174665595,
+    "handoff_lane": "verify-doyu",
+    "base_clear": "unverified",
+    "moj_sha256": "73177b2d4f658cd1f08e8f5f72efaba01187396a8efa27ea8d72e908275c779e",
+    "base_lots": [
+      [
+        "名駒町",
+        "477-2"
+      ],
+      [
+        "名駒町",
+        "477-1"
+      ],
+      [
+        "名駒町",
+        "477-11"
+      ],
+      [
+        "名駒町",
+        "463-2"
+      ]
+    ],
+    "ski_lots": [
+      [
+        "名駒町",
+        "478-2"
+      ]
+    ]
+  }
+}

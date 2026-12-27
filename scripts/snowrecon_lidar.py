@@ -16,12 +16,12 @@ import snowrecon_dem as dem
 import snowrecon_terrain as terrain
 
 
-def load(x, y, z):
+def load(x, y, z, layer="dem1a_png"):
     # The shared loader reads the offline cache but does not populate it.
     folder = os.environ.get("SNOWRECON_DEM_CACHE")
-    path = Path(folder) / f"dem1a_png-{z}-{x}-{y}.png" if folder else None
-    url = dem.GSI.format(layer="dem1a_png", z=z, x=x, y=y)
-    tile = core.dem_tile(x, y, z, layer="dem1a_png")
+    path = Path(folder) / f"{layer}-{z}-{x}-{y}.png" if folder else None
+    url = dem.GSI.format(layer=layer, z=z, x=x, y=y)
+    tile = core.dem_tile(x, y, z, layer=layer)
     if tile is None:
         if path and path.exists() and not path.stat().st_size:
             return None
@@ -31,7 +31,7 @@ def load(x, y, z):
             if exc.code != 404:
                 raise
         else:
-            raise ValueError(f"unreadable DEM1A tile {x}/{y}")
+            raise ValueError(f"unreadable {layer} tile {x}/{y}")
     if path and not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(dem.raw_tile(url) if tile is not None else b"")
@@ -55,8 +55,8 @@ def prefetch(g):
                       ((x, y) for y in range(top, bottom+1) for x in range(left, right+1))))
 
 
-def surface(g):
-    z = 17
+def surface(g, layer="dem1a_png"):
+    z = 17 if layer == "dem1a_png" else 15
     left, top, right, bottom = tile_bounds(g, z)
     raw = np.full(((bottom-top+1)*256, (right-left+1)*256), np.nan)
     digest = hashlib.sha256()
@@ -66,7 +66,7 @@ def surface(g):
     sh.prepare(g)
     for y in range(top, bottom+1):
         for x in range(left, right+1):
-            tile = load(x, y, z)
+            tile = load(x, y, z) if z == 17 else load(x, y, z, layer)
             digest.update(f"{z}/{x}/{y}:".encode())
             digest.update(b"404" if tile is None else tile.astype("<f8", copy=False).tobytes())
             lon = (x + offset) * 360 / 2**z - 180
@@ -87,7 +87,7 @@ def surface(g):
     return raw, src, count / total if total else 0, relief, digest.hexdigest()
 
 
-def resample(g, raw, src, step, origin_offset=(0, 0)):
+def resample(g, raw, src, step, origin_offset=(0, 0), *, src_crs=3857):
     crs = core.local_crs(g)
     local = core.to_metres(g, crs)
     w, s, e, n = local.bounds
@@ -95,7 +95,7 @@ def resample(g, raw, src, step, origin_offset=(0, 0)):
     dx, dy = origin_offset
     dst = from_origin((x-dx)*step, (y+dy)*step, step, step)
     grid = np.full((y-math.floor(s/step)+1+math.ceil(dy), math.ceil(e/step)-x+1+math.ceil(dx)), np.nan)
-    reproject(raw, grid, src_transform=src, src_crs=3857, dst_transform=dst, dst_crs=crs,
+    reproject(raw, grid, src_transform=src, src_crs=src_crs, dst_transform=dst, dst_crs=crs,
               src_nodata=np.nan, dst_nodata=np.nan, resampling=Resampling.average)
     inside = rasterize([local], out_shape=grid.shape, transform=dst).astype(bool)
     return grid, dst, inside
@@ -104,6 +104,13 @@ def resample(g, raw, src, step, origin_offset=(0, 0)):
 def dem1a_grid(geom, res_m=3, origin_offset=(0, 0)):
     raw, src, ratio, _, _ = surface(geom)
     grid, transform, _ = resample(geom, raw, src, res_m, origin_offset)
+    return grid, transform, ratio
+
+
+def forest_dem_grid(geom, res_m=3, origin_offset=(0, 0), *, path, entry):
+    from snowrecon_forest_dem import forest_surface
+    raw, src, ratio, _, _ = forest_surface(geom, path, entry)
+    grid, transform, _ = resample(geom, raw, src, res_m, origin_offset, src_crs=entry["epsg"])
     return grid, transform, ratio
 
 
@@ -136,14 +143,14 @@ def natural_pass(stats):
     return stats["median"] >= RETURN_MIN and stats["p25"] >= RETURN_P25_MIN
 
 
-def msr(geom, resolutions=(2, 3, 4, 5), origins=4, *, source=None, evidence=None):
+def msr(geom, resolutions=(2, 3, 4, 5), origins=4, *, source=None, evidence=None, src_crs=None):
     source = surface(geom) if source is None else source
     if source[2] != 1:
         return None
     spans, runs = [], []
     for step in resolutions:
         for offset in OFFSETS[:origins]:
-            grid, dst, inside = resample(geom, *source[:2], step, offset)
+            grid, dst, inside = resample(geom, *source[:2], step, offset, **({"src_crs": src_crs} if src_crs else {}))
             original = step == 3 and offset == (0, 0)
             metrics, span = diagnose(grid, inside, step, evidence=evidence if original else None)
             if not metrics:
