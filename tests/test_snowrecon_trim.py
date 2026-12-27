@@ -155,7 +155,11 @@ def test_ten_lot_valley_runs_multiscale_and_withholds_registry(monkeypatch):
     monkeypatch.setattr(b, "floor", lambda *args, **kwargs: "pass")
     monkeypatch.setattr(trim.bst, "cat_route", lambda *args: dict(feasible=True, cat_route_km=1))
     monkeypatch.setattr(trim.bst, "lift_line", lambda *args: (dict(tbar_len_m=200), sh.LineString([(10, 5), (10, 205)])))
-    monkeypatch.setattr(publisher, "make_row", lambda *args: args[-3])
+    def publish_trim(*args, outside=False):
+        assert outside is False
+        return args[-3]
+
+    monkeypatch.setattr(publisher, "make_row", publish_trim)
     monkeypatch.setattr(publisher, "anchors", lambda: {})
     monkeypatch.setattr(b.scan, "resort_view", lambda *a: {})
     report, plans = trim.classify(sh.union_all(lots), rows, indices, empty, empty)

@@ -20,6 +20,7 @@ import snowrecon_snowline as snow
 from snowrecon_inputs import NORTH_EXTENSION, GRID, ROOT, TARGETS, parcel_source, stamped
 from snowrecon_parcel_compare import NORTH
 
+OUTSIDE_TOWNS = "ニセコ町,倶知安町,真狩村,喜茂別町,京極町,蘭越町,豊浦町,南富良野町".split(",")
 LIMITS = dict(stage1=6000, stage2=800, tiles=1200, bytes=600000)
 VERSIONS = ("v1", "v2", "active")
 MISSING = "n/a (no mesh cache)"
@@ -44,7 +45,7 @@ def area_grid(municipalities=None):
         if not town or not district or district in ("渡島", "檜山") or town == "岩内町":
             continue
         shape = sh.geometry.shape(f["geometry"])
-        if not municipalities and p["N03_007"] not in NORTH and town not in NORTH_EXTENSION:
+        if not municipalities and p["N03_007"] not in NORTH and town not in NORTH_EXTENSION and town not in OUTSIDE_TOWNS:
             if not belt.intersects(shape):
                 continue
             shape = sh.make_valid(shape).intersection(belt)
@@ -105,6 +106,29 @@ def initial(grid, cm, fits):
     return rows
 
 
+def classify_listed(rows):
+    """Classify the entire mesh. No sampling or clipping grants parcel clearance."""
+    import snowrecon_forest as forest
+    selected = {k: snow.mesh_cell(k) for k, r in rows.items()
+                if r["town"] in OUTSIDE_TOWNS}
+    if not selected:
+        return
+    tree = forest.load_envelope(japan.CACHE / forest.ZIPS["Hokkaido"], sh.union_all(list(selected.values())))
+    for code, cell in selected.items():
+        row = rows[code]
+        state = forest.cell_screen(*forest.metric_window(tree, cell))
+        row["doyu_screen"] = state
+        row["screen"] = "doyu" if state == "inside" else "pending"
+    print("A13 cells", Counter(r["doyu_screen"] for r in rows.values() if "doyu_screen" in r))
+
+
+def finish_listed(rows):
+    # Partial boxes have no clearance. Keep them out of general open targets.
+    for row in rows.values():
+        if row.get("doyu_screen") == "partial" and row["screen"] in ("open", "no_parcel", "parcel_unknown"):
+            row["screen"] = "doyu_partial"
+
+
 def stage_one(rows, cm, fits):
     roads = scan.road_index()
     used = 0
@@ -154,6 +178,15 @@ RESUME_TILES = 5 * LIMITS["tiles"]
 RESUME_BYTES = 5 * LIMITS["bytes"]
 # Canonical individual v2 rows at ab298d7c, before regrouping by screen.
 V2_ROWS = "715a342f84bc646d477256922976652b5dd68fc77ac52d48c4882ed8b36b2269"
+
+
+# N03 mesh centres added by the eight-town extension beyond the v2 belt.
+A13_EXTENSION = set("""
+64424518 64424519 64424527 64424528 64424529 64424535 64424536 64424537
+64424538 64424539 64424544 64424545 64424546 64424547 64424548 64424549
+64424554 64424555 64424556 64424557 64424558 64424559 64424565 64424566
+64424567 64424568 64424569 64424576 64424577 64424578 64424587 64425508
+""".split())
 
 
 def resume_tile(z, x, y):
@@ -388,7 +421,8 @@ def encode(data):
 
 def resume_totals(rows):
     counts = {}
-    for r in rows.values():
+    # Municipal refreshes insert requested towns first. Match the mesh order in summarize.
+    for _, r in sorted(rows.items()):
         entry = counts.setdefault(r["town"], dict(resumed=0, remaining=0))
         entry["resumed"] += "resumed_from" in r
         entry["remaining"] += r["screen"] == "limit"
@@ -401,6 +435,11 @@ def original_rows(rows):
     listed = {town for _, town in japan.LISTED}
     for code, current in rows.items():
         row = current.copy()
+        if "doyu_screen" in row:
+            if code in A13_EXTENSION:
+                continue
+            row.pop("doyu_screen")
+            row["screen"] = "doyu"
         if "resumed_from" in row:
             if row["screen"] not in {"road", "relief", "unknown", "forest", "park", "open", "no_parcel", "parcel_unknown"}:
                 raise ValueError("invalid resumed screen")
@@ -488,20 +527,25 @@ def main():
         from snowrecon_inputs import cached_payload
         existing = cached_payload(GRID)
         prior = {code for group in existing["cells"] for code in group["codes"]}
+        refresh = {k: r for k, r in rows.items() if r["town"] in OUTSIDE_TOWNS}
         extend(rows, existing)
-        additions = {k: r for k, r in rows.items() if k not in prior}
+        rows.update(refresh)
+        additions = {k: r for k, r in rows.items() if k not in prior or k in refresh}
+        classify_listed(additions)
         if not additions:
             check_products()
             print("Existing cells validated, no additions")
             return
         first = stage_one(additions, cm, fits)
         second, tiles = stage_two(additions)
+        finish_listed(additions)
         covered = sum(r["v1"] != MISSING for r in rows.values())
         for name in names:
             print(name, Counter(r["screen"] for r in rows.values() if r["town"] == name))
         return publish(rows, covered, first, second, tiles)
     # A full rebuild must not spend the original validation budget on the extension.
     original = {k: r for k, r in rows.items() if r["town"] not in NORTH_EXTENSION}
+    listed = {k: r for k, r in rows.items() if r["town"] in OUTSIDE_TOWNS}
     additions = {k: r for k, r in rows.items() if r["town"] in NORTH_EXTENSION}
     first = stage_one(original, cm, fits)
     # Keep the same validation cohort when changing policy.
@@ -512,6 +556,11 @@ def main():
         print("Original batch", dict(stage1=first, stage2=second, tiles=tiles))
         first = stage_one(additions, cm, fits)
         second, tiles = stage_two(additions)
+    if listed:
+        classify_listed(listed)
+        first = stage_one(listed, cm, fits)
+        second, tiles = stage_two(listed)
+        finish_listed(listed)
     publish(rows, sum(r["v1"] != MISSING for r in rows.values()), first, second, tiles)
 
 
@@ -534,8 +583,8 @@ def publish(rows, covered, stage1, stage2, tiles, **extra):
 
 # Offline fingerprint of all (JIS centre, N03 municipality, nearest region) tuples.
 # Re-review against area_grid() if the anchor geometry, N03 or deck seeds change.
-AREA_SHA256 = "ed3f99b5613b00e1fa4deeb599b77115f747ba116b119d8f8be2bb8ecc4bee27"
-SCREENS = {"snow", "doyu", "relief", "road", "unknown", "forest", "park",
+AREA_SHA256 = "1607128519d97bad45aaf9271f773b08d1c63b4a1246d86d3ff1853ba472a18e"
+SCREENS = {"snow", "doyu", "doyu_partial", "relief", "road", "unknown", "forest", "park",
            "no_parcel", "parcel_unknown", "limit", "open"}
 
 
@@ -554,7 +603,17 @@ def check_products():
         optional = {"resumed_from"} if "resumed_from" in row else set()
         if row.get("resumed_from") == "unknown":
             optional.add("elev_src")
-        if (set(row) != {"town", "region", "screen", *VERSIONS, *optional} or row["screen"] not in SCREENS
+        fields = {"town", "region", "screen", *VERSIONS, *optional}
+        if row["town"] in OUTSIDE_TOWNS:
+            fields.add("doyu_screen")
+            if (row.get("doyu_screen") not in ("inside", "partial", "whole")
+                    or (row["doyu_screen"] == "inside") != (row["screen"] == "doyu")
+                    or (row["screen"] == "doyu_partial" and row["doyu_screen"] != "partial")
+                    or (row["screen"] == "open" and row["doyu_screen"] != "whole")):
+                raise ValueError("invalid A13 screen")
+        elif row["screen"] == "doyu_partial":
+            raise ValueError("unexpected A13 screen")
+        if (set(row) != fields or row["screen"] not in SCREENS
                 or not isinstance(codes, list) or not codes):
             raise ValueError("invalid opportunity fields")
         region = row["region"]

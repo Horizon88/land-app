@@ -582,6 +582,16 @@ async function check() {
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
       assert.ok((await page.locator('.snow-japan').innerText()).includes(`Base clear ✗ (保安 ${pct}%) · 道有林 not needed`));
       assert.match(await page.locator('#snowPlanner .snow-checks').innerText(),/✗ Base clear/);
+      if(id==='E01-04'){
+        await page.locator('#snowLayers').click();
+        const a13=page.locator('#snowA13');
+        assert.equal(await a13.getAttribute('aria-pressed'),'false');
+        await a13.click();
+        await page.waitForSelector('#snowMap path[fill="url(#snowForestHatch)"]',{state:'attached'});
+        await a13.click();
+        await page.waitForSelector('#snowMap path[fill="url(#snowForestHatch)"]',{state:'detached'});
+        console.log('Verified optional A13 forest hatching');
+      }
       console.log('Verified forest block and checklist',id);
     }
     for(const [id,expected] of [
@@ -835,7 +845,25 @@ async function check() {
     await page.locator('#snowOpportunity[aria-pressed="true"]').waitFor();
     const gridShots=process.env.SNOW_GRID_EVIDENCE;
     if(gridShots) await page.locator('#snowLayerPanel').screenshot({path:path.join(gridShots,'layers.png')});
+    await page.evaluate(()=>{
+      window.previousGridMap=window.testMap;
+      window.previousGridLayers=[];
+      window.pendingGridFrames=[];
+      window.testMap.eachLayer(layer=>{
+        if(layer instanceof L.Canvas) window.pendingGridFrames.push(layer._redraw.bind(layer));
+        if(layer instanceof L.LayerGroup && layer.getLayers().some(r=>r instanceof L.Rectangle && r.options.renderer instanceof L.Canvas))
+          window.previousGridLayers.push(layer);
+      });
+    });
     await page.locator('#snowGridMode').selectOption('v2');
+    await page.waitForFunction(()=>window.previousGridMap!==window.testMap);
+    assert.ok(await page.evaluate(()=>window.previousGridLayers.length>0 &&
+      window.previousGridLayers.every(layer=>layer.getLayers().length===0)));
+    // Reproduce a late animation frame deterministically after the map was removed.
+    assert.ok(await page.evaluate(()=>{
+      for (const draw of window.pendingGridFrames) draw();
+      return window.pendingGridFrames.length>0;
+    }));
     await page.locator('#floorPreview:checked').waitFor({state:'attached'});
     await page.locator('#snow-section-opportunity > summary').click();
     await page.locator('#snow-section-opportunity[open] table').waitFor();

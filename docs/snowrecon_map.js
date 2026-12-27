@@ -892,7 +892,7 @@
       plotLayer = L.geoJSON(ft, {
         style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
-      if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst') {
+      if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) {
         const layer = plotLayer;
         beltOverlay(currentId).then(data => {
           if (layer !== plotLayer) return;
@@ -1103,7 +1103,20 @@
     select.onchange=()=>options.changeGrid(select.value);
     button.after(select);
     const layer=L.layerGroup();
-    const renderer=L.canvas({padding:0.2});
+    // Leaflet can redraw synchronously on moveend while a frame is pending.
+    // That clears the frame ID before teardown can cancel the callback.
+    const GridCanvas=L.Canvas.extend({
+      _redraw() {
+        if (this._ctx) L.Canvas.prototype._redraw.call(this);
+      }
+    });
+    const renderer=new GridCanvas({padding:0.2});
+    // Switching floor modes remounts the map. Remove rectangles while Leaflet
+    // still has a canvas context, before the renderer cancels its last redraw.
+    target.once('unload',()=>{
+      target.off('moveend',draw);
+      layer.clearLayers();
+    });
     function draw() {
       layer.clearLayers();
       const bounds=target.getBounds().pad(.1);
@@ -1159,6 +1172,33 @@
             layer ??= L.geoJSON(data,{style:{color:'#ffab20',weight:2,fillOpacity:.6},interactive:false});
             layer.addTo(target);
           } catch { failed(); }
+        };
+      }},
+    {key:'a13', label:'Forest envelope', group:'terrain',
+      available:r=>r.cf==='Japan' && ['unverified','outside-a13-forest'].includes(r.doyu_basis) && r.deck!=='hokkaido-batch',
+      legend:[{swatch:{rgb:'154,163,69'}, text:'A13 forest area (07/08/09) · 2015 + 30 m · plot vicinity'}],
+      bind:(target,id,{failed})=>{
+        let layer, enabled=false;
+        return async on=>{
+          enabled=on;
+          if (!on) { if (layer) target.removeLayer(layer); return; }
+          try {
+            const data=await overlay('evidence/run75/envelope.geojson');
+            if (!enabled || map!==target) return;
+            const feature=data.features.find(f=>f.properties.id===id);
+            if (!feature) return failed();
+            layer ??= L.geoJSON(feature,{interactive:false,style:{color:'#9aa345',weight:1,fillOpacity:.58}});
+            layer.addTo(target);
+            layer.eachLayer(part=>{
+              const path=part.getElement(), svg=path.ownerSVGElement;
+              if (!svg.querySelector('#snowForestHatch')) {
+                const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+                defs.innerHTML='<pattern id="snowForestHatch" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#9aa345" opacity=".2"/><path d="M0 9L9 0" stroke="#d2d878" stroke-width="2"/></pattern>';
+                svg.prepend(defs);
+              }
+              path.setAttribute('fill','url(#snowForestHatch)');
+            });
+          } catch { if(layer) target.removeLayer(layer); failed(); }
         };
       }},
     {key:'opportunity', label:'Opportunity grid', group:'terrain',
@@ -1237,7 +1277,7 @@
     const controls = [];
     const outlines = [{swatch:STYLE.parcel, text:row.deck === 'honshu' ? 'Plot and neighbors' : 'Parcels'}];
     const unavailable = new Set();
-    if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst') outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
+    if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst' || (row.batch?.lane === 'doyu-outside' && row.skithru_parcels?.length)) outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
     else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});

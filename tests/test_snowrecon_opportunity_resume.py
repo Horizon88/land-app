@@ -84,18 +84,26 @@ def test_published_resume_scope():
     rows = grid.extend({}, grid.read(grid.GRID))
     original = grid.original_rows(rows)
     towns = set("留寿都村 赤井川村 共和町 仁木町 壮瞥町 洞爺湖町 上富良野町 美瑛町 富良野市".split())
+    assert rows.keys() - original.keys() == grid.A13_EXTENSION
+    assert len(grid.A13_EXTENSION) == 32
+    assert all(rows[k]["town"] in grid.OUTSIDE_TOWNS for k in grid.A13_EXTENSION)
     for code, prior in original.items():
         if prior["town"] in towns and prior["screen"] in ("limit", "unknown"):
             assert rows[code]["resumed_from"] == prior["screen"]
             assert rows[code]["screen"] != "limit"
             assert ("elev_src" in rows[code]) == (prior["screen"] == "unknown")
+        elif prior["town"] in grid.OUTSIDE_TOWNS:
+            assert prior["screen"] == "doyu"
+            current = rows[code].copy()
+            assert current.pop("doyu_screen") in {"inside", "partial", "whole"}
+            assert dict(current, screen="doyu") == prior
         else:
             assert grid.encode(rows[code]) == grid.encode(prior)
     targets = grid.read(grid.TARGETS)
     assert targets["v2"] == grid.summarize(original, version=2)[1]
     for kind in ("open", "open_except_parcels"):
         assert set(targets["v2"][kind]) <= set(targets[kind])
-    code = next(k for k, r in rows.items() if r["screen"] == "snow")
+    code = next(k for k, r in rows.items() if r["screen"] == "snow" and "doyu_screen" not in r)
     rows[code] = dict(rows[code], screen="open")
     with pytest.raises(ValueError, match="changed v2"):
         grid.original_rows(rows)

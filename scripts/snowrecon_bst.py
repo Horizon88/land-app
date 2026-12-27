@@ -24,11 +24,38 @@ def roles(lots, restricted, farm, public):
     return clear, sorted(set(blocked) - set(excluded))
 
 
+def outside_indices(lots, tree):
+    """Apply the same strict whole-parcel margin to both roles before growth."""
+    if not lots:
+        return []
+    crs = b.core.local_crs(sh.box(*sh.total_bounds(lots)))
+    projected = b.core.to_metres(lots, crs)
+    layers = b.core.to_metres(tree.geometries, crs)
+    # Split multipart source features into indexable pieces for distance queries.
+    parts = sh.get_parts(layers)
+    parts = [p if p.is_valid else p.buffer(0) for p in parts if not p.is_empty]
+    blocked = set(sh.STRtree(parts).query(projected, predicate="dwithin", distance=forest.MARGIN_M)[0])
+    return [i for i in range(len(lots)) if i not in blocked]
+
+
+def outside_rows(rows, tree, stats):
+    if any(not h for _, _, h in rows):
+        raise ValueError("A13 clearance requires pinned MOJ XML")
+    lots = [g for g, _, _ in rows]
+    keep = outside_indices(lots, tree)
+    stats.update(moj=len(rows), outside=len(keep))
+    if (b.ROOT / b.DOYU_POLYGONS).exists():
+        polygons = forest.load_doyu()[0][0]
+        if any(len(polygons.query(lots[i], predicate="intersects")) for i in keep):
+            raise ValueError("道有林 polygon contradicts outside A13")
+    return [rows[i] for i in keep]
+
+
 def contained(base, lift, track):
     return lift is not None and base.covers(lift) and (track is None or base.covers(track))
 
 
-def assemblies(rows, indices, public, stats, *, name):
+def assemblies(rows, indices, public, stats, *, name, outside=False):
     restricted, farm, _, _, _, strips = indices
     lots = [g for g, _, _ in rows]
     if any(not h for _, _, h in rows):
@@ -73,6 +100,17 @@ def assemblies(rows, indices, public, stats, *, name):
         if area < 30000:
             continue
         stats["bases"] += 1
+        if outside:
+            # Also try the Run 61 downhill chain entirely within the clear base.
+            sample(group)
+            usable = sorted(set(group) & heights.keys())
+            if usable:
+                neighbors = {i: downhill[i] & set(usable) for i in usable}
+                for path in b.grow(usable, neighbors, heights):
+                    if sum(areas[i] for i in path) >= 30000:
+                        stats["base_only"] += 1
+                        yield path, []
+                        break
         frontier = set().union(*(links[i] for i in group))
         frontier = {i for i in frontier if areas[i] <= 3 * area}
         if not frontier:
@@ -177,7 +215,7 @@ def resume_input():
     return inputs.payload(inputs.BATCH, data)
 
 
-def run(names, *, audit=None, northern=False, resumed=False):
+def run(names, *, audit=None, northern=False, resumed=False, outside=False):
     import signal
     from concurrent.futures import ProcessPoolExecutor
     from snowrecon_inputs import cached_payload, BATCH
@@ -189,7 +227,10 @@ def run(names, *, audit=None, northern=False, resumed=False):
     complete_belt = resumed and names == b.BELT_TOWNS
     if audit is None:
         data = resume_input() if resumed else cached_payload(BATCH)
-    ws = windows(names, resumed=True) if resumed else windows(names, northern=northern)
+    if outside:
+        ws = list(b.windows(b.TARGET, b.KINDS, outside=names))
+    else:
+        ws = windows(names, resumed=True) if resumed else windows(names, northern=northern)
     funnel = {name: Counter(cells=0) for name in names}
     if not ws:
         for name in names:
@@ -201,7 +242,12 @@ def run(names, *, audit=None, northern=False, resumed=False):
     results = []
     with ProcessPoolExecutor(3) as pool:
         pending = {w[0]: (w, pool.submit(b.load_window, w)) for w in ws}
-        mask = sh.union_all([w[2].envelope.buffer(.05) for w in ws])
+        if outside:
+            # All returned shapes are whole and confined to their N03 municipality.
+            mask = sh.union_all([w[3].envelope.buffer(.005) for w in ws])
+            envelope = forest.load_envelope(b.japan.CACHE / forest.ZIPS["Hokkaido"], mask)
+        else:
+            mask = sh.union_all([w[2].envelope.buffer(.05) for w in ws])
         sh.prepare(mask)
         indices, public, pistes = b.layers(mask), public_index(mask), b.ski_index()
         for name, stats in funnel.items():
@@ -212,12 +258,16 @@ def run(names, *, audit=None, northern=False, resumed=False):
             signal.alarm(TOWN_SECONDS)
             stats["cells"] = len(w[1])
             rows = future.result()
-            for path, added in assemblies(rows, indices, public, stats, name=name):
+            if outside:
+                print(name, "MOJ", len(rows), flush=True)
+                rows = outside_rows(rows, envelope, stats)
+                print(name, "outside", len(rows), flush=True)
+            for path, added in assemblies(rows, indices, public, stats, name=name, **({"outside": True} if outside else {})):
                 lower, upper = [rows[i] for i in path], [rows[i] for i in added]
                 if audit is not None:
                     audit(name, stats["bases"], lower, upper, indices, pistes)
                     continue
-                result = evaluate(name, lower, upper, indices, pistes, stats, road_tiles=tiles)
+                result = evaluate(name, lower, upper, indices, pistes, stats, road_tiles=tiles, outside=outside)
                 if result:
                     results.append(result)
             print(name, b.json.dumps(stats), flush=True)
@@ -226,6 +276,10 @@ def run(names, *, audit=None, northern=False, resumed=False):
     if audit is not None:
         return
     complete_north = northern and names == b.NORTHERN
+    from snowrecon_opportunity import OUTSIDE_TOWNS
+    complete_outside = outside and names == OUTSIDE_TOWNS
+    if complete_outside:
+        data["outside"] = funnel
     if complete_north:
         data["northern"] = funnel
     if resumed and not complete_belt:
@@ -242,7 +296,7 @@ def run(names, *, audit=None, northern=False, resumed=False):
             manifest.update(tiles)
             (b.ROOT / RDCL).write_text(b.json.dumps(dict(sorted(manifest.items())), indent=1)+"\n")
         published = publish(data, results)
-    elif complete_north or complete_belt:
+    elif complete_north or complete_belt or complete_outside:
         # No additions. Keep the other decks and all published outlines intact.
         from snowrecon_inputs import stamped
         (b.ROOT / BATCH).write_text(
@@ -251,10 +305,11 @@ def run(names, *, audit=None, northern=False, resumed=False):
     print("BST published", published)
 
 
-def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None, component=None, reserve=None):
+def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None, component=None, reserve=None,
+             outside=False):
     # Trim uses the parent's active snow calibration and can retain measurements
     # for registry-only assemblies without issuing them an HB identity.
-    registry = name in b.VERIFY_TOWNS if trim is None else trim["lane"] == "verify-doyu"
+    registry = trim["lane"] == "verify-doyu" if trim is not None else (name in b.VERIFY_TOWNS and not outside)
     parts = [g for g, _, _ in lower + upper]
     base = sh.union_all(parts[:len(lower)])
     ski = sh.union_all(parts[len(lower):])
@@ -263,7 +318,10 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
     local = b.core.to_metres(base, crs)
     area = b.core.to_metres(ski, crs).area
     stats["grown"] += 1
-    role_ok = not upper if component is not None else 1 <= len(upper) <= 10
+    if component is not None:
+        role_ok = not upper and not outside
+    else:
+        role_ok = (0 if outside else 1) <= len(upper) <= 10
     if not role_ok or local.area < 30000 or area > 3 * local.area or b.seam_overlap(parts, crs):
         stats["geometry"] += 1
         return
@@ -306,14 +364,14 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
                 return
             from snowrecon_bst_publish import make_row
             return make_row(name, lower, upper, union, base, ski, low, top, distance,
-                            cat, lift, metrics, evidence, indices)
+                            cat, lift, metrics, evidence, indices, outside=outside)
     if name in b.BELT_TOWNS and os.getenv("SNOWRECON_BST_EVIDENCE"):
         # Optional local geometry for aerial checks. Never export XML attributes.
         path = Path(os.environ["SNOWRECON_BST_EVIDENCE"]) / f'{name}-{stats["bases"]}.json'
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(json.dumps(dict(base=sh.geometry.mapping(base), ski=sh.geometry.mapping(ski),
                                         metrics=metrics), allow_nan=False))
-    if name in b.NORTHERN:
+    if outside or name in b.NORTHERN:
         print("Terrain", name, stats["bases"], "coverage", metrics["coverage_ratio"],
               "relief", metrics["relief_1a"], "return", (metrics["return_msr"] or {}).get("median"),
               "p25", (metrics["return_msr"] or {}).get("p25"), flush=True)
@@ -326,7 +384,7 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         return
     stats["coverage"] += 1
     grid, dst, inside, mask = (evidence[k] for k in ("grid", "dst", "inside", "grade_mask"))
-    if not mask.any() or (component is None and grid[mask].max() >= grid[inside].max()):
+    if not mask.any() or (upper and grid[mask].max() >= grid[inside].max()):
         stats["not_uphill"] += 1
         return
     def point(index):
@@ -400,7 +458,7 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         stats["registry"] += 1
         return
     from snowrecon_bst_publish import make_row
-    row = make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices)
+    row = make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices, outside=outside)
     if rdcl:
         row.update(road_src="gsi_rdcl", rdCtg=rdcl["rdCtg"])
         row["routes"]["road"] = rdcl

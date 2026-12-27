@@ -2772,7 +2772,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const verifiedChecksFor=r=>verifiedKeysFor(r).map(key=>SNOW_CHECKS.find(([k])=>k===key));
   // Planner order and tab counts are specific to Hokkaido.
   const verifiedChecks=verifiedChecksFor({cf:'Japan'});
-  const verifiedPlot=r=>{ const facts=snowFacts(r); return (!['base+skithrough','trim-bst'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecks.every(([,,check])=>check(facts)===true); };
+  const verifiedPlot=r=>{ const facts=snowFacts(r); return (!['base+skithrough','trim-bst','doyu-outside'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecks.every(([,,check])=>check(facts)===true); };
   const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt','hokkaido-batch','verify-doyu','returns','bst'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
   let snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
@@ -2841,6 +2841,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
           return (kind==='kokuyu'?'国有 ':'保安 ')+(pct?pct+'%':'overlap below display precision');
         });
         parts[0]=`${base} (${reasons.join(' · ')}) · 道有林 not needed`;
+      }else if(r.doyu_basis==='outside-a13-forest'){
+        parts.unshift(base);
+        parts.push('Outside A13 forest area (2015) · confirm 道有林 status via registry');
       }else if(r.doyu_basis==='municipality-absent'){
         const overlap=r.base_clear===false && !r.kokuyu_pct && !r.hoan_pct?' · overlap below display precision':'';
         parts[0]=`${base} (国有 ${r.kokuyu_pct} · 保安 ${r.hoan_pct} · 道有 0 — municipality has no 道有林, code table R3) · ${r.doyu_muni}${overlap}`;
@@ -3087,6 +3090,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <p>MOJ 2026 · 名駒町 · base 20.37 ha (477-2, 477-1, 477-11, 463-2) · ski-through 1.23 ha (478-2). Confirm 道有林 status on all five lots. No clearing, lifts or buildings on the ski-through lot.</p>
         <p>GSI DEM1A · 305.11 m relief · natural median 91.97 m (p25 90.17 m) · steep median 59 m. Base-only graded option 198.27 m at 3 m and 197.69 m at 5 m. Natural return fails. Excluded from verified plots and hand-off.</p></details>`:''}
       ${snowTab==='hokkaido-batch'?'<a class="btn" id="snowTrim" href="evidence/run74/index.html">Trim review · 42 parents · aerials</a>':''}
+      ${['hokkaido-batch','verify-doyu'].includes(snowTab)?'<a class="btn" href="evidence/run75/index.html">A13 forest review · registry packet</a>':''}
       <details id="snowFilters" ${filtersOpen?'open':''}><summary>Filters · ${deck.length-Number(!!outside)} of ${snowBaseDeck(snowTab).length} plots</summary>
       ${hokkaidoTabs.includes(snowTab)?'<button class="btn" id="snowVerified">All gates verified</button>':''}
       <small>Tap to cycle · Off → ✓ Required → ✓? Allow unknown</small>
@@ -3310,7 +3314,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     {key:'forest',title:'Forest & land use',order:60,
       available:r=>r.deck==='hokkaido-batch' || r.cf==='USA' || (r.cf==='Japan' && (r.permit_profile!=null || r.jp_landuse!=null || (r.deck!=='honshu' && r.hoan_pct!=null))),
       render:r=>r.deck==='hokkaido-batch'?
-        (r.handoff_lane==='bst'||r.batch?.lane==='trim-bst')?bstNotice(r.batch):
+        (r.handoff_lane==='bst'||['trim-bst','doyu-outside'].includes(r.batch?.lane))?bstNotice(r.batch):
         `国有林 0% · 保安林 0% · ${r.rg==='Honshu'?'県有林 verify via registry':r.handoff_lane==='verify-doyu'||r.batch.pref_forest||r.jp_bonus?.base_clear!==true?'道有林 verify via registry':'道有林 municipality absent'} · 農用地区域 0%<br>Land use ${escHtml(r.batch.land_use)} · permits ${escHtml(r.batch.permit)} · forest edge ${r.batch.edge} m`:
         r.cf==='USA'?'<div class="snow-public-land">'+publicLandLine(snowFacts(r))+'</div>':snowJapanEvidence(r)+snowLanduse(snowFacts(r))+snowPermitChip(r),
       summary:r=>{
@@ -3370,6 +3374,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return 'Terrain: LiDAR verified (1 m)';
   }
   function bstNotice(b){
+    if(b.lane==='doyu-outside') return 'Outside A13 forest area (2015) · confirm 道有林 status via registry. Base '+
+      b.base_ha.toFixed(2)+' ha'+(b.skithru_ha?' · ski-through only '+b.skithru_ha.toFixed(2)+' ha · no clearing, lifts or buildings':'')+
+      (b.bst_ready?'':' · policy pending');
     const origin=b.parent_id?'Trimmed from '+escHtml(b.parent_id)+' · '+
       (b.approximate?'Parcel-exact from MOJ 2026, parent outline approximate. ':'')+
       (b.added_base||b.added_ski?`Added outside parent: ${b.added_base} base, ${b.added_ski} ski-through. `:''):'';
@@ -3393,12 +3400,12 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   function snowMetrics(r){
     if(r.deck==='hokkaido-batch') return `<div class="snow-metrics">${r.batch.terrain_basis==='dem1a'?r.batch.relief_1a:r.batch.drop} m drop · MOJ 2026 · unscored</div>
-      ${(r.handoff_lane==='bst'||r.batch?.lane==='trim-bst')?`<div class="snow-flag">${bstNotice(r.batch)}</div>`:''}
+      ${(r.handoff_lane==='bst'||['trim-bst','doyu-outside'].includes(r.batch?.lane))?`<div class="snow-flag">${bstNotice(r.batch)}</div>`:''}
       <div class="snow-flag">${terrainChip(r.batch)}</div>
       ${r.batch.lane==='component'?`<div class="snow-flag">Found by terrain-first search · component ${r.batch.component_ha.toFixed(1)} ha → trimmed ${(r.area_m2/10000).toFixed(1)} ha</div>`:''}
       ${batchPlanner(r.batch)}
       ${r.batch.terrain_basis==='dem1a'?`<div class="snow-flag">${r.batch.terrain_failure==='return'?'':msrReturn(r.batch)+' · '}${msrSteep(r.batch)}${r.batch.graded_1a==null?'':' · graded option '+r.batch.graded_1a.toFixed(2)+' m'}</div>`:''}
-      ${(r.handoff_lane==='bst'||r.batch?.lane==='trim-bst') && r.batch.return_mode==='graded'?`<div class="snow-flag">Graded return within base only · ${r.batch.graded_1a?.toFixed(1)??'unavailable'} m</div>`:r.batch.return_mode==='graded'?`<div class="snow-flag">Return: graded track ${r.batch.return_track_km.toFixed(2)} km, ${r.batch.return_switchbacks} switchbacks (coarse natural 15–25° = ${r.batch.return_15_25_m} m) · DEM1A ${r.batch.lidar_track_m.toFixed(1)} m, ${r.batch.lidar_min_deg.toFixed(1)}–${r.batch.lidar_max_deg.toFixed(1)}° · ${r.batch.return_graded?'accepted by policy':r.batch.lane==='graded'?'verified except return (graded track available)':'graded policy pending'} · construction unverified</div>`:''}
+      ${(r.handoff_lane==='bst'||['trim-bst','doyu-outside'].includes(r.batch?.lane)) && r.batch.return_mode==='graded'?`<div class="snow-flag">Graded return within base only · ${r.batch.graded_1a?.toFixed(1)??'unavailable'} m</div>`:r.batch.return_mode==='graded'?`<div class="snow-flag">Return: graded track ${r.batch.return_track_km.toFixed(2)} km, ${r.batch.return_switchbacks} switchbacks (coarse natural 15–25° = ${r.batch.return_15_25_m} m) · DEM1A ${r.batch.lidar_track_m.toFixed(1)} m, ${r.batch.lidar_min_deg.toFixed(1)}–${r.batch.lidar_max_deg.toFixed(1)}° · ${r.batch.return_graded?'accepted by policy':r.batch.lane==='graded'?'verified except return (graded track available)':'graded policy pending'} · construction unverified</div>`:''}
       ${r.batch.grown?'<div class="snow-flag">Expanded assembly · natural return</div>':''}
       ${r.batch.lane==='kamikawa-v2'?`<div class="snow-flag">Floor: v1 ${snowSymbol(floorFlag(r.batch.floor_v1))} · Kamikawa v2 ${snowSymbol(floorFlag(r.batch.floor_v2))} ${r.batch.floor_verdict==='pending'?'(policy pending)':''}</div>`:''}
       ${r.handoff_lane==='verify-doyu'?`<div class="snow-flag">道有林: verify via registry · DOP checked ${escHtml(r.batch.doyu_checked_at.slice(0,10))}</div>
@@ -6546,7 +6553,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function snowKeepLabel(r){
     const facts=snowFacts(r);
     const stats=SnowReconMap.plotStats(r,facts);
-    if((!['base+skithrough','trim-bst'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecksFor(r).every(([,,check])=>check(facts)===true)) stats.push('✓ All gates verified');
+    if((!['base+skithrough','trim-bst','doyu-outside'].includes(facts.lane)||facts.bst_ready===true) && verifiedChecksFor(r).every(([,,check])=>check(facts)===true)) stats.push('✓ All gates verified');
     const place=[r.rg,r.metrics?.municipality||r.a||r.name].filter(Boolean).join(' · ');
     return `<strong>${escHtml(SnowReconMap.plotId(r))}</strong> · ${escHtml(place)}<br><small>${escHtml(stats.join(' · '))}</small>`;
   }

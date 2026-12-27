@@ -25,6 +25,8 @@ V2_FIELDS = ("verdict_v2", "ski_base_m", "snowline_m_v1", "snowline_m_v2",
              "vert_above_snowline_m_v1", "vert_above_snowline_m_v2")
 PUBLIC = "data/snowrecon_publicland.json"
 
+OUTSIDE_BASIS = "outside-a13-forest"
+OUTSIDE_SOURCE = "A13-15 L07/08/09 + 30 m"
 NORTHERN = "幌加内町 枝幸町 浜頓別町 和寒町 剣淵町 羽幌町 遠別町 天塩町 中頓別町 猿払村 豊富町 幌延町 稚内市".split()
 NORTH_EXTENSION = set(NORTHERN) - {"幌加内町", "枝幸町", "浜頓別町"}
 GRID = "docs/snowrecon_opportunity.json"
@@ -58,7 +60,7 @@ COMPONENTS = "data/snowrecon_components.json"
 SEEDS = "scripts/snowrecon_component_seeds.json"
 RESTATION = "docs/snowrecon_restation.json"
 TRIM = "data/snowrecon_trim.json"
-BST_LANES = ("base+skithrough", "trim-bst")
+BST_LANES = ("base+skithrough", "trim-bst", "doyu-outside")
 
 POLICY_REPORT = "docs/snowrecon_policy_report.json"
 PRODUCTS = {
@@ -150,10 +152,11 @@ def stamp(paths, root=ROOT):
             if path == root / "scripts/snowrecon_policy.json" and VIEW_MANIFEST in paths:
                 # The upstream opportunity grid predates and never reads HB terrain policy.
                 policy = json.loads(raw)
-                if any(k in policy for k in ("accept_rinya_laser", "accept_bounded_voids", "allow_near_miss_replay")):
+                if any(k in policy for k in ("accept_rinya_laser", "accept_bounded_voids", "allow_near_miss_replay", "accept_a13_outside")):
                     policy.pop("allow_near_miss_replay", None)
                     policy.pop("accept_rinya_laser", None)
                     policy.pop("accept_bounded_voids", None)
+                    policy.pop("accept_a13_outside", None)
                     raw = (json.dumps(policy) + "\n").encode()
             if path == root / VIEW_MANIFEST:
                 # Only the SnowRecon view matters. Hourly unrelated shard rotations are common.
@@ -399,9 +402,15 @@ def ready(row, policy):
     if row.get("lane") == "trim-bst" and (not row.get("parent_id") or row.get("terrain_basis") != "dem1a"):
         return False
     if row.get("lane") in BST_LANES:
-        if (policy.get("allow_skithrough") is not True or row.get("base_clear") is not True
-                or row.get("base_ha", 0) < 3 or not 0 < row.get("skithru_ha", 0) <= 3 * row["base_ha"]
-                or not row.get("base_parcels") or not 1 <= len(row.get("skithru_parcels", [])) <= 10):
+        outside = row["lane"] == "doyu-outside"
+        if outside and (policy.get("accept_a13_outside") is not True
+                        or row.get("doyu_basis") != OUTSIDE_BASIS or row.get("doyu_src") != OUTSIDE_SOURCE
+                        or row.get("doyu_pct") != 0 or row.get("terrain_basis") != "dem1a"):
+            return False
+        base_only = outside and row.get("skithru_parcels") == [] and row.get("skithru_ha") == 0
+        if ((not base_only and policy.get("allow_skithrough") is not True) or row.get("base_clear") is not True
+                or row.get("base_ha", 0) < 3 or (not base_only and not 0 < row.get("skithru_ha", 0) <= 3 * row["base_ha"])
+                or not row.get("base_parcels") or (not base_only and not 1 <= len(row.get("skithru_parcels", [])) <= 10)):
             return False
         if "floor_v2" in row and policy.get("regions", {}).get("Kamikawa") != "v2":
             return False
@@ -527,7 +536,7 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
         revision = RETURN_MAP_REV if "lane" in r else MAP_REV
         bst = r.get("lane") in BST_LANES
         if bst:
-            tab = "hokkaido-batch" if r["lane"] == "trim-bst" else "bst"
+            tab = "hokkaido-batch" if r["lane"] in ("trim-bst", "doyu-outside") else "bst"
             revision = "main"  # Pin to the first published map when available.
         for i, parcel in enumerate(parcel_refs(r)):
             role = "skithru" if bst and i >= len(r["base_parcels"]) else "base"
@@ -558,7 +567,7 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
                     ("Purchase or lease only, no clearing, lifts or buildings. Check private vs municipal title. "
                      "A cat track through 保安林 may require permits or clearing. Reject routes requiring clearing.")
                     if role == "skithru" else
-                    "Confirm title is not 北海道 (道有林)" if verify else
+                    "Confirm title is not 北海道 (道有林)" if verify or r.get("lane") == "doyu-outside" else
                     "Kamikawa v2 pending" + (" / graded return pending" if r["return_mode"] == "graded" else "")
                     if r.get("lane") == "kamikawa-v2" else
                     "Graded return pending" if r.get("return_mode") == "graded" else "",
