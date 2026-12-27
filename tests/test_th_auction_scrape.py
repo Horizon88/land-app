@@ -2996,5 +2996,241 @@ class EmptyInventoryGuardStillReports(unittest.TestCase):
             self.assertNotIn("020000000", json.dumps(report) + err)
 
 
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 14)
+
+PHUKET_LIST1 = ta.KS_LIST.format(PHUKET, 1)
+
+
+def phuket_one_card():
+    return {PHUKET_LIST1: list_page(1, [card("PH001", *LAND, location="เมืองภูเก็ต, ภูเก็ต")]),
+            ta.KS_DETAIL.format("PH001"): detail_page("PH001", 7.9, 98.3, location=PHUKET_LOC)}
+
+
+def snapshot(root):
+    return {str(p): p.read_bytes() for p in Path(root).rglob("*") if p.is_file()}
+
+
+def run_cli(tmp, listings, site, *extra, health=None, hook=None):
+    """main() with a fake Http; hook() runs on every fetch (to change the filesystem mid-run)."""
+    health = health or os.path.join(tmp, "health.json")
+
+    class Hooked(FakeHttp):
+        def fetch(self, url, **kw):
+            if hook:
+                hook()
+            return super().fetch(url, **kw)
+    http = Hooked(site)
+    err = io.StringIO()
+    with patch.object(ta.npa, "Http", lambda deadline: http), \
+            contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+        try:
+            code = ta.main(["--listings", str(listings), "--health", str(health),
+                            "--history", os.path.join(tmp, "history.json"), *extra])
+        except SystemExit as e:
+            code = e.code
+    return code, http.requests, err.getvalue()
+
+
+class DuplicateProvinces(unittest.TestCase):
+    """P1: with four held Phuket listings and one card, --provinces Phuket refused the merge, but
+    Phuket,phuket counted the card twice, deleted three listings and exited 0."""
+    def test_cli(self):
+        for spec in ("Phuket", "Phuket,phuket", "phuket,PHUKET,Phuket"):
+            with self.subTest(spec=spec), tempfile.TemporaryDirectory() as tmp:
+                root = new_store(tmp, [held_row(f"PK00{i}", rg="Phuket", lat=7.9, lon=98.3) for i in range(1, 5)])
+                code, n, _ = run_cli(tmp, os.path.join(root, "listings.json"), phuket_one_card(), "--provinces", spec)
+                self.assertEqual(code, 1)
+                self.assertEqual(len(ta.shards.Store(Path(root)).load()), 4)
+                with open(os.path.join(tmp, "health.json")) as f:
+                    self.assertEqual(json.load(f)["sources"]["krungsri"]["provinces"]["Phuket"]["status"], "too few")
+        self.assertEqual(ta.resolve_provinces("Phuket,phuket, PHUKET ,Krabi,krabi"), ["Phuket", "Krabi"])
+
+    def test_merge_counts_distinct_listings(self):
+        listings = [held_row(f"PK00{i}", rg="Phuket", lat=7.9, lon=98.3) for i in range(1, 5)]
+        row = ta.build_row({"code": "PH001", "url": ta.KS_DETAIL.format("PH001"), "tp": "land", "kind": "ที่ดินเปล่า",
+                            "m2": 1600.0, "price_thb": 1_000_000, "rg": "Phuket", "lat": 7.9, "lon": 98.3}, TODAY)
+        twin = dict(row, u=ta.KS_DETAIL.format("PH001") + "#land-2026-12-26")         # the same listing again
+        health = {"krungsri": {"provinces": {"Phuket": {"status": "ok", "verified_types": ["land"]}}}}
+        ta.merge(listings, {"krungsri": [row, dict(row), twin]}, health, TODAY)
+        self.assertEqual(health["krungsri"]["provinces"]["Phuket"]["status"], "too few")
+        self.assertEqual(len(listings), 4)
+
+
+class ShardFileAsListings(unittest.TestCase):
+    """P1: an existing country shard given as --listings (directly or through a symlink) was read as plain
+    JSON; an ordinary price update replaced the immutable shard and Store.load() then failed."""
+    def test_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000", lp="2000000")])
+            store = ta.shards.Store(Path(root))
+            part = os.path.join(root, store.manifest()["shards"][0]["path"])
+            link = os.path.join(tmp, "staging.json")
+            os.symlink(part, link)
+            for path in (part, link, os.path.join(root, "shards", "manifest.json")):
+                with self.subTest(path=path):
+                    before = snapshot(root)
+                    code, n, _ = run_cli(tmp, path, surat_site(1), "--provinces", "Surat Thani")
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual(n, 0)
+                    self.assertEqual(snapshot(root), before)
+                    self.assertEqual(len(store.load()), 1)
+
+
+class CrossDirectoryHardLink(unittest.TestCase):
+    """P2: a hard link of the repository mirror named listings.json in another directory passed the
+    basename check: the first update reached the store, the second only the detached alias; both exit 0."""
+    def test_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000", lp="2000000")])
+            store = ta.shards.Store(Path(root))
+            other = os.path.join(tmp, "other")
+            os.makedirs(other)
+            hard = os.path.join(other, "listings.json")
+            os.link(store.legacy, hard)
+            with patch.object(ta.shards, "STORE", store):
+                for price in (1_111_111, 1_222_222):
+                    with self.subTest(price=price):
+                        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [card("SY000", "ที่ดินเปล่า", price, "1 ไร่")]),
+                                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+                        code, n, _ = run_cli(tmp, hard, site, "--provinces", "Surat Thani")
+                        self.assertNotEqual(code, 0)
+                        self.assertEqual(n, 0)
+                        self.assertEqual(store.load()[0]["lp"], "2000000")
+                with self.assertRaises(ValueError):
+                    ta.resolve_store(hard)
+                self.assertEqual(os.path.realpath(ta.resolve_store(str(store.legacy)).dir), os.path.realpath(store.dir))
+
+
+class RetainedComputedFieldsStrict(unittest.TestCase):
+    """P2: deed numbers in rank_reasons / pressure_why, a director label in distress_breakdown and
+    phone-shaped values in rb / th_distress_tags survived a refresh of another province."""
+    BAD = {"rank_reasons": ["Title deed no. 99999"], "pressure_why": ["โฉนดเลขที่ 99999"],
+           "distress_breakdown": [["Director: Test Person", 20]], "th_distress_tags": ["tel-02-000-0000"]}
+
+    def test_dropped_on_refresh(self):
+        listings = [dict(held_row("SY000"), rb=ta.SRC_TAG + "+tel:020000000+acc+16+kw:sea,beach", **self.BAD)]
+        merged_once(phuket_site(), listings, provinces=("Phuket",))
+        sy = next(r for r in listings if r["u"].endswith("SY000"))
+        for k in self.BAD:
+            self.assertNotIn(k, sy, k)
+        self.assertEqual(sy["rb"], ta.SRC_TAG + "+acc+16+kw:sea,beach")
+        self.assertEqual(ta.source_of(sy), "krungsri")
+        blob = json.dumps(sy, ensure_ascii=False)
+        for leak in ("99999", "Director", "Test Person", "020000000", "000-0000"):
+            self.assertNotIn(leak, blob)
+
+    def test_real_formats_kept(self):
+        rec = {"code": "SY000", "url": ta.KS_DETAIL.format("SY000"), "tp": "land", "kind": "ที่ดินเปล่า", "name": "วิวทะเล",
+               "m2": 1600.0, "price_thb": 1_000_000, "rg": "Surat Thani", "lat": 9.5, "lon": 100.0}
+        for tp_, m2 in (("land", 1600.0), ("land", 40000.0), ("apartment", 40.0)):
+            row = ta.build_row(dict(rec, tp=tp_, m2=m2), TODAY)
+            self.assertEqual(ta.sanitize_row(row)["rb"], row["rb"])
+        tags = sorted(set(tds.KIND_TAG.values()) | {"stale-180d", "stale-365d", "stale-730d"})
+        self.assertEqual(ta.sanitize_row(dict(held_row("SY000"), th_distress_tags=tags))["th_distress_tags"], tags)
+
+
+class WhitespaceInOwnedUrl(unittest.TestCase):
+    """P2: a scraper-tagged detail URL with a space-separated phone in its code was not owned, so it was
+    published again with exit 0 and no invalid-row report."""
+    def test_owned_dropped_reported(self):
+        for code in ("02 000 0000", " SY000", "SY000\t1", "x\ny"):
+            with self.subTest(code=code):
+                row = dict(held_row("SY009"), u=ta.KS + "/detail?code=" + code)
+                self.assertEqual(ta.source_of(row), "krungsri")
+                listings = [held_row("SY000"), row]
+                scraped, health = run_with(surat_site(1), listings)
+                failed = ta.merge(listings, scraped, health, TODAY)
+                self.assertEqual(([r["u"] for r in listings], failed), ([ta.KS_DETAIL.format("SY000")], {"krungsri"}))
+                self.assertEqual(health["krungsri"]["invalid_rows"], 1)
+
+
+class HealthWrittenSafely(unittest.TestCase):
+    """P2: retargeting --health to a symlink to the manifest during the fetch made a dry run replace the
+    manifest with the health report; a manifest given directly as --health beside a plain inventory, or
+    through a canonical listings.json symlinked outside its store, was not refused either."""
+    def test_retargeted_during_run(self):
+        for extra in (["--dry-run"], []):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                root = new_store(tmp, [held_row("SY000")])
+                manifest = os.path.join(root, "shards", "manifest.json")
+                hp = os.path.join(tmp, "health.json")
+                with open(hp, "w") as f:
+                    f.write("{}")
+
+                def retarget():
+                    if not os.path.islink(hp):
+                        os.unlink(hp)
+                        os.symlink(manifest, hp)
+                before = open(manifest, "rb").read()
+                run_cli(tmp, os.path.join(root, "listings.json"), surat_site(1), "--provinces", "Surat Thani", *extra,
+                        health=hp, hook=retarget)
+                if extra:
+                    self.assertEqual(open(manifest, "rb").read(), before)       # a dry run writes no inventory
+                with open(manifest) as f:
+                    self.assertNotIn("sources", json.load(f))                   # still a manifest, not the report
+                self.assertEqual(len(ta.shards.Store(Path(root)).load()), 1)
+                self.assertFalse(os.path.islink(hp))                # the report replaced the link, not its target
+                with open(hp) as f:
+                    self.assertIn("sources", json.load(f))
+
+    def test_store_files_refused_as_health(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000")])
+            store = ta.shards.Store(Path(root))
+            decoy = os.path.join(tmp, "staging.json")
+            with open(decoy, "w") as f:
+                json.dump([], f)
+            targets = [store.manifest_path, store.legacy, store.state_path,
+                       os.path.join(root, store.manifest()["shards"][0]["path"]), os.path.join(root, "shards", "new.json")]
+            for hp in targets:
+                with self.subTest(hp=hp):
+                    before = snapshot(root)
+                    code, n, _ = run_cli(tmp, decoy, surat_site(1), "--provinces", "Surat Thani", "--dry-run", health=hp)
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual((n, snapshot(root)), (0, before))
+            # the canonical listings.json symlinked to a file outside its store: the manifest is still refused
+            other = os.path.join(tmp, "elsewhere.json")
+            with open(other, "w") as f:
+                json.dump([], f)
+            os.unlink(store.legacy)
+            os.symlink(other, store.legacy)
+            before = snapshot(root)
+            code, n, _ = run_cli(tmp, store.legacy, surat_site(1), "--provinces", "Surat Thani", "--dry-run",
+                                 health=store.manifest_path)
+            self.assertNotEqual(code, 0)
+            self.assertEqual(snapshot(root), before)
+
+
+class CaseAliasBeforeMirror(unittest.TestCase):
+    """P3: a valid shard store without its generated mirror listings.json raised FileNotFoundError for
+    --listings LISTINGS.json on a case-insensitive volume (the plain-file fallback was taken)."""
+    def test_resolves_to_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000", lp="2000000")])
+            store = ta.shards.Store(Path(root))
+            os.unlink(store.legacy)
+            alias = os.path.join(root, "LISTINGS.json")
+            self.assertEqual(os.path.realpath(ta.resolve_store(alias).dir), os.path.realpath(store.dir))
+            code, n, err = run_cli(tmp, alias, surat_site(1), "--provinces", "Surat Thani")
+            self.assertNotIn("Traceback", err)
+            self.assertEqual(code, 0, err)
+            self.assertEqual(store.load()[0]["lp"], "1000000")
+
+
+class ContactShapedCodesNotReported(unittest.TestCase):
+    """P3 (from the round-14 scans): malformed ids LINEID-DEMO / CHANOTE-99999 reached the health report."""
+    def test_not_in_health(self):
+        for code in ("LINEID-DEMO", "CHANOTE-99999", "DEED-1234", "WHATSAPP1"):
+            with self.subTest(code=code):
+                self.assertFalse(ta.valid_code(code))
+                site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND), card("SY001", *LAND, onclick=code)]),
+                        ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+                err = io.StringIO()
+                with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), contextlib.redirect_stderr(err):
+                    _, health = ta.run(["Surat Thani"], [], today=TODAY)
+                self.assertNotIn(code, json.dumps(health) + err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

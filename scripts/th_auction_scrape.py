@@ -82,7 +82,7 @@ Usage: python3 scripts/th_auction_scrape.py [--provinces priority|coastal|Phuket
                                              [--townhouses] [--limit N] [--budget MIN]
                                              [--dry-run] [--listings FILE]
 """
-import argparse, html as htmlmod, json, math, os, re, sys, time
+import argparse, html as htmlmod, json, math, os, re, sys, tempfile, time
 from html.parser import HTMLParser
 from datetime import date
 
@@ -115,10 +115,12 @@ KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + "(" + CODE_RX.pattern + ")
 # a property code never carries a phone number: Krungsri codes hold at most 8 digits ("PF21215857"),
 # and a code that starts with a phone / contact label ("TEL-02-000-0000") is no code
 PHONEISH_CODE = re.compile(r"(?:TEL|PHONE|MOB|MOBILE|LINE|CALL|FAX|WA)(?![A-Z])", re.I)
+CONTACTISH_CODE = re.compile(r"TEL|PHONE|MOBILE|LINE|FAX|MAIL|CHANOTE|DEED|WECHAT|WHATSAPP|TELEGRAM", re.I)
 
 def valid_code(code):
     c = str(code or "")
-    return bool(CODE_RX.fullmatch(c)) and len(re.sub(r"\D", "", c)) <= 8 and not PHONEISH_CODE.match(c)
+    return (bool(CODE_RX.fullmatch(c)) and len(re.sub(r"\D", "", c)) <= 8 and not PHONEISH_CODE.match(c)
+            and not CONTACTISH_CODE.search(c))
 
 def code_key(code):
     """'ASY0414/1' / 'asy0414_1' / ' ASY0414-1 ' -> 'ASY0414_1'; '' for anything that is not a code."""
@@ -489,7 +491,14 @@ TP_LABEL = {"land": "Land", "apartment": "Condo", "house": "House"}
 DATE_RX = re.compile(r"\d{4}-\d{2}-\d{2}")
 VIEW_KEYS = {k for k, _ in VIEW_WORDS}
 PLOT_CODE_RX = re.compile(r"TH-[0-9A-HJKMNP-TV-Z]{6}")       # clean_listings / snowrecon_merge plot codes
-SLUG_RX = re.compile(r"[a-z0-9][a-z0-9_\-]{0,40}")             # th_distress_tags
+# th_distress_signals' tag vocabulary (KIND_TAG values and the stale-on-market tags)
+try:
+    from . import th_distress_signals as _tds
+except ImportError:
+    import th_distress_signals as _tds
+DISTRESS_TAGS = set(_tds.KIND_TAG.values()) | {"stale-180d", "stale-365d", "stale-730d"}
+RB_TOKEN = re.compile(r"src:krungsri-npa|acc|size(?:-\d{1,3})?|forced-sale|foreign_th_(?:land|condo)(?:-\d{1,3})?"
+                      r"|kw:[a-z]+(?:,[a-z]+)*|\d{1,3}")
 # numbers: this scraper's own and those other pipelines compute from them (ranking, distress, history,
 # geography, view); bools likewise
 NUM_FIELDS = {"r", "ac", "m2", "usd", "upm", "lat", "lon", "apt_km", "coast_km", "ski_km", "foreign_friction", "rai",
@@ -517,6 +526,11 @@ CONTACT_SIGNALS = [re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), re.compile(PHONE
                    # then a separator ("Contact person: x", "Agent name: x", "WechatID: x", "LINE OA: @x")
                    re.compile(r"\b(?:contact|agent|owner|sales|officer|tel|phone|mobile|call|e-?mail|mail|fax|line|"
                               r"wechat|whats\s*app|telegram|viber|kakao|skype)\w*(?:\s+[\w.\-]+){0,2}\s*[:：=@]", re.I),
+                   # a person's role label ("Director: x", "Shareholder = x", "กรรมการ: x")
+                   re.compile(r"\b(?:director|shareholder|nominee|manager|partner)\w*(?:\s+[\w.\-]+){0,2}\s*[:：=]"
+                              r"|(?:กรรมการ|ผู้ถือหุ้น|ผู้จัดการ|เจ้าของ|ผู้ถือกรรมสิทธิ์)\S*\s*[:：=]", re.I),
+                   # a deed / title number ("Title deed no. 99999", "โฉนดเลขที่ 99999", "chanote 1234")
+                   re.compile(rf"{_DEED_KW}{_DEED_LABEL}\s*\d", re.I),
                    # a messenger or its id, anywhere ("ID LINE x", "LINE ID x", "Telegram x")
                    re.compile(r"\b(?:id\s*line|line\s*(?:id|oa)|wechat|whats\s*app|telegram|viber|kakao|skype|e-?mail)\b", re.I),
                    next(rx for rx, _ in PII_RX if "นางสาว" in rx.pattern)]     # Thai titled name
@@ -581,7 +595,7 @@ def sanitize_row(row):
            or (k == "el" and (v == "" or v is None or _num(v)))
            or (k in REASON_FIELDS and isinstance(v, list) and all(derived_text(x) for x in v))
            or (k in PAIR_FIELDS and _pairs(v))
-           or (k == "th_distress_tags" and isinstance(v, list) and all(isinstance(x, str) and SLUG_RX.fullmatch(x) for x in v))}
+           or (k == "th_distress_tags" and isinstance(v, list) and all(x in DISTRESS_TAGS for x in v))}
     tp = row.get("tp") if row.get("tp") in TP_LABEL else None
     code = row.get("npa_code") if valid_code(row.get("npa_code")) else ""
     rg = row.get("rg") if row.get("rg") in KS_PROVINCE else ""
@@ -596,8 +610,11 @@ def sanitize_row(row):
         out["comp"] = comp
     if re.fullmatch(r"\d+", str(row.get("lp") or "")):
         out["lp"] = str(row["lp"])
-    if isinstance(row.get("rb"), str) and re.fullmatch(r"[A-Za-z0-9_:+\-.,]+", row["rb"]):
-        out["rb"] = row["rb"]
+    # rank breakdown: this scraper's own token grammar only ("src:krungsri-npa+acc+16+size+0+...+kw:sea");
+    # any other token (e.g. "tel:020000000") is dropped, the source tag is always first
+    tokens = [t for t in str(row.get("rb") or "").split("+") if RB_TOKEN.fullmatch(t)
+              and (not t.startswith("kw:") or all(k in VIEW_KEYS for k in t[3:].split(",")))]
+    out["rb"] = "+".join([SRC_TAG] + [t for t in tokens if t != SRC_TAG])
     if isinstance(row.get("first_seen"), str) and DATE_RX.fullmatch(row["first_seen"]):
         out["first_seen"] = row["first_seen"]
     kw = [k for k in row.get("view_kw") or [] if k in VIEW_KEYS]
@@ -866,7 +883,7 @@ def build_row(rec, today=None):
 # a Krungsri detail URL with any code at all: ownership never depends on the code's shape (a row with a
 # code this version would not accept, e.g. detail?code=020000000 from an earlier parser, is still the
 # scraper's own, so sanitize_row() rejects it and the run drops it and fails)
-KS_ANY_DETAIL = re.compile(re.escape(KS_DETAIL.format("")) + r"[^\s]*")
+KS_ANY_DETAIL = re.compile(re.escape(KS_DETAIL.format("")) + r".*", re.S)
 
 def is_ks_url(row):
     return isinstance(row.get("u"), str) and bool(KS_ANY_DETAIL.fullmatch(row["u"]))
@@ -939,7 +956,8 @@ def merge(listings, scraped, health, today=None, history=None):
         protected = {url_key(u) for u in h.get("contested", [])}
         for prov, ph in provs.items():
             status = ph.get("status", "failed")
-            mine = [r for r in rows if r.get("rg") == prov]
+            # one row per listing (a listing counted twice never passes the 50% guard for two)
+            mine = list({url_key(r.get("u")) or id(r): r for r in reversed([r for r in rows if r.get("rg") == prov])}.values())[::-1]
             placed = [r for r in mine if valid_point(r.get("lat"), r.get("lon"), prov)]
             held_here = [i for i in held_idx if listings[i].get("rg") == prov]
             ph["held"] = len(held_here)
@@ -1232,7 +1250,7 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     rows, h = [], {"provinces": {}}
     kinds = ["land", "apartment", "house"]
     seen_in = {}        # code_key -> provinces whose pages showed it (as theirs or as another's)
-    for prov in provinces:
+    for prov in dict.fromkeys(provinces):      # each province once, however often it was named
         ph, sightings = {}, set()
         try:
             recs, ph = scrape_province(http, prov, KS_PROVINCE[prov], held, limit=limit,
@@ -1315,37 +1333,58 @@ def resolve_provinces(spec):
         match = next((k for k in KS_PROVINCE if k.lower() == p.lower()), None)
         if not match:
             raise ValueError(f"unknown province {p!r} (known: {', '.join(KS_PROVINCE)})")
-        out.append(match)
+        if match not in out:            # "Phuket,phuket" is one province: scanned (and counted) once
+            out.append(match)
     return out
 
+
+def _same_dir(a, b):
+    """The same directory by identity ((st_dev, st_ino)), not by name."""
+    try:
+        x, y = os.stat(a), os.stat(b)
+    except OSError:
+        return False
+    return (x.st_dev, x.st_ino) == (y.st_dev, y.st_ino)
+
+def shard_store_file(path):
+    """True for a path (resolved as the OS does, its final symlink included) that belongs to a shard
+    store: anything in a shards/ directory holding a manifest.json, or a store root's listings.json /
+    .listings_mirror.json (a directory with a shards/ store beside them)."""
+    real = os.path.realpath(path)
+    d, name = os.path.dirname(real), os.path.basename(real).casefold()
+    if os.path.exists(os.path.join(d, "manifest.json")) and os.path.basename(d).casefold() == "shards":
+        return True
+    return name in ("listings.json", ".listings_mirror.json") and os.path.isdir(os.path.join(d, "shards"))
 
 def resolve_store(listings):
     """The shard store behind --listings, found from the path as the OS resolves it (realpath follows a
     symlink before applying "..": jump/../listings.json with jump -> docs/shards is docs/listings.json),
-    or None for a plain JSON inventory. Accepted: the store's listings.json itself, a symlink to it, the
-    same file under another letter case, the repo's docs/listings.json by file identity. Refused
-    (ValueError): a hard link (the store's atomic save detaches it, so the next run would update a stale
-    copy), any other file beside a shard store, and a plain file with other hard links."""
+    or None for a plain JSON inventory. Accepted: the store's own listings.json (also before its mirror
+    exists), a symlink to it, the same file under another letter case. Refused (ValueError): any file
+    inside a shards/ directory (a country shard, the manifest), a hard link of a store's listings.json in
+    another directory or under another name (the store's atomic save detaches it, so the next run would
+    update a stale copy), any other file beside a shard store, and a plain file with other hard links."""
     real = os.path.realpath(listings)
-    store = shards.store_for(real)
+    d, name = os.path.dirname(real), os.path.basename(real)
+    if os.path.basename(d).casefold() == "shards" and os.path.exists(os.path.join(d, "manifest.json")):
+        raise ValueError(f"--listings {listings} is a file inside a shard store: give the store's listings.json")
+    beside = os.path.join(d, "listings.json")
+    store = shards.store_for(beside)
     if store is not None:
-        return store
+        # the store in this very directory: its listings.json (any letter case; it may not be written yet)
+        if name.casefold() == "listings.json" and (not os.path.exists(real) or os.path.samefile(real, beside)):
+            return store
+        raise ValueError(f"--listings {listings} is not the inventory of the shard store beside it "
+                         f"(a hard link or a copy): give {beside}")
     if not os.path.exists(real):
         return None
     try:
         if os.path.exists(shards.STORE.legacy) and os.path.samefile(real, shards.STORE.legacy):
-            if os.path.basename(real).casefold() != "listings.json":
+            if name.casefold() != "listings.json" or not _same_dir(d, os.path.dirname(shards.STORE.legacy)):
                 raise ValueError(f"--listings {listings} is a hard link of {shards.STORE.legacy}: give that path")
             return shards.STORE
     except OSError:
         pass
-    beside = os.path.join(os.path.dirname(real), "listings.json")
-    store = shards.store_for(beside)
-    if store is not None:
-        if os.path.basename(real).casefold() == "listings.json" and os.path.samefile(real, beside):
-            return store                       # the store's own file under another letter case
-        raise ValueError(f"--listings {listings} is not the inventory of the shard store beside it "
-                         f"(a hard link or a copy): give {beside}")
     if os.stat(real).st_nlink > 1:
         raise ValueError(f"--listings {listings} has other hard links: give the inventory's own path")
     return None
@@ -1403,6 +1442,28 @@ def path_clobbers(path, protected, store=None):
     return False
 
 
+def write_report(path, report, protected, store=None):
+    """Write the health report atomically (a temp file in the destination's real directory, then
+    os.replace), checking the destination again at write time: a final symlink is replaced, never
+    followed; a directory that now resolves into a shard store, or a destination that is now a
+    protected / store file, is refused (ValueError)."""
+    parent = os.path.realpath(os.path.dirname(os.path.abspath(path)))
+    dest = os.path.join(parent, os.path.basename(path))
+    if os.path.islink(dest):
+        os.unlink(dest)                         # the link itself goes: its target is never written
+    if path_clobbers(dest, protected, store) or shard_store_file(dest):
+        raise ValueError(f"{path} now resolves to the listings, the history or a shard store file")
+    fd, tmp = tempfile.mkstemp(prefix=".th_auction_health_", suffix=".json", dir=parent)
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(report, f, indent=1, ensure_ascii=False)
+        os.replace(tmp, dest)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--provinces", default="priority", help="priority (default), coastal, or a comma list")
@@ -1429,8 +1490,8 @@ def main(argv=None):
     # case, a hard link, "link/.." - would miss the store, or replace the link itself)
     a.listings = str(store.legacy) if store is not None else os.path.realpath(a.listings)
     # checked before anything is fetched or written (dry runs included)
-    if path_clobbers(a.health, [a.listings, a.history], store):
-        ap.error(f"--health {a.health} would overwrite the listings or the history ({a.listings}, {a.history})")
+    if path_clobbers(a.health, [a.listings, a.history], store) or shard_store_file(a.health):
+        ap.error(f"--health {a.health} would overwrite the listings, the history or a shard store file")
     if path_clobbers(a.history, [a.listings], store):
         ap.error(f"--history {a.history} is the listings ({a.listings}): pick the history file")
     if store is not None:
@@ -1474,8 +1535,11 @@ def main(argv=None):
             # held rows with an empty inventory); the health report still records the run and why
             report["error"] = str(e)
             print(e, file=sys.stderr)
-    with open(a.health, "w") as f:
-        json.dump(report, f, indent=1, ensure_ascii=False)
+    try:
+        write_report(a.health, report, [a.listings, a.history], store)
+    except ValueError as e:
+        print(f"health report not written: {e}", file=sys.stderr)
+        return 1
     return 1 if failed or "error" in report else 0
 
 
