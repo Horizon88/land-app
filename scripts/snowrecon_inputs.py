@@ -53,10 +53,16 @@ def watch_fields(root=ROOT):
     watch = json.loads((root / WATCH).read_bytes())
     return dict(doyu_host=HOST, doyu_checked_at=watch["checked_at"])
 
+TRIM = "data/snowrecon_trim.json"
+BST_LANES = ("base+skithrough", "trim-bst")
+
 POLICY_REPORT = "docs/snowrecon_policy_report.json"
 PRODUCTS = {
     POLICY_REPORT: ((BATCH, HANDOFF_AUDIT, FOREST, "docs/snowrecon_snowline.json",
                      "scripts/snowrecon_policy.json", "data/snowrecon_handoff_batch.csv"), "policy_report.py"),
+    TRIM: ((BATCH, FOREST, OUTLINES, PLOTS, DOYU_TABLE, LANDUSE, PERMITS, MESH,
+            "data/snowrecon_snowline.json", "data/snowrecon_handoff.json",
+            "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"), "trim.py"),
     HANDOFF_AUDIT: ((BATCH, PLOTS, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"),
                     "handoff_audit.py"),
     BATCH: (("scripts/snowrecon_batch_stations.json", TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
@@ -333,7 +339,7 @@ def terrain_failure(row, policy=None):
             return "track"
     elif not natural_pass(row["return_msr"]):
         return "return"
-    if "lane" in row and row["lane"] != "base+skithrough":
+    if "lane" in row and row["lane"] not in BST_LANES:
         reason = lidar_failure(row)
         if reason:
             return reason.removeprefix("lidar_")
@@ -345,7 +351,7 @@ def terrain_failure(row, policy=None):
 
 
 def parcel_refs(row):
-    if row.get("lane") == "base+skithrough":
+    if row.get("lane") in BST_LANES:
         return row["base_parcels"] + row["skithru_parcels"]
     return row.get("parcels", [])
 
@@ -353,7 +359,9 @@ def parcel_refs(row):
 def ready(row, policy):
     if row.get("terrain_basis") == "rinya-laser" and policy.get("accept_rinya_laser") is not True:
         return False
-    if row.get("lane") == "base+skithrough":
+    if row.get("lane") == "trim-bst" and (not row.get("parent_id") or row.get("terrain_basis") != "dem1a"):
+        return False
+    if row.get("lane") in BST_LANES:
         if (policy.get("allow_skithrough") is not True or row.get("base_clear") is not True
                 or row.get("base_ha", 0) < 3 or not 0 < row.get("skithru_ha", 0) <= 3 * row["base_ha"]
                 or not row.get("base_parcels") or not 1 <= len(row.get("skithru_parcels", [])) <= 10):
@@ -459,16 +467,19 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
     if audit is None:
         audit = load_audit()
     ranking = "planner_rank resort resort_km view_method view_targets storm_days capacity_days station station_id station_km observed_pairs lasts_to_refill".split()
-    roles = any(r.get("lane") == "base+skithrough" and ready(r, policy) for r in plots.values())
+    roles = any(r.get("lane") in BST_LANES and ready(r, policy) for r in plots.values())
+    trim = any(r.get("lane") == "trim-bst" and ready(r, policy) for r in plots.values())
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + ["audit"] + ranking
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + (["parent_id"] if trim else []) + ["audit"] + ranking
     )
     for pid, r in sorted(plots.items(), key=lambda item: item[1].get("planner_rank", 0)):
         plan = r.get("planner", {})
         if pid in set(sent) | {"RB-002", "RN-07"}:
             raise ValueError("excluded handoff")
+        if r.get("lane") == "trim-bst" and r.get("parent_id") in set(sent) | {"RB-002", "RN-07"}:
+            raise ValueError("excluded trim parent")
         report = audit.get(pid, {})
         if (not ready(r, policy) or report.get("status") not in PASSING
                 or report.get("input_sha256") != parcel_digest(r)):
@@ -476,9 +487,10 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
         verify = r.get("handoff_lane") == "verify-doyu"
         tab = "verify-doyu" if verify else "returns" if "lane" in r else "hokkaido-batch"
         revision = RETURN_MAP_REV if "lane" in r else MAP_REV
-        bst = r.get("lane") == "base+skithrough"
+        bst = r.get("lane") in BST_LANES
         if bst:
-            tab, revision = "bst", "main"  # Pin to the first published BST map when available.
+            tab = "hokkaido-batch" if r["lane"] == "trim-bst" else "bst"
+            revision = "main"  # Pin to the first published map when available.
         for i, parcel in enumerate(parcel_refs(r)):
             role = "skithru" if bst and i >= len(r["base_parcels"]) else "base"
             writer.writerow(
@@ -519,6 +531,7 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
                     *(r["return_msr"][k] for k in ("median", "p25", "stable")),
                     *(r.get(k, "") for k in tracks),
                     *([role] if roles else []),
+                    *([r.get("parent_id", "")] if trim else []),
                     report["status"],
                     r.get("planner_rank", ""),
                     *(", ".join(plan.get(k, [])) if k == "view_targets" else plan.get(k) for k in ranking[1:]),

@@ -887,11 +887,12 @@
       plotLayer = L.geoJSON(ft, {
         style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
-      if (row.handoff_lane === 'bst') {
+      if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst') {
         const layer = plotLayer;
         beltOverlay(currentId).then(data => {
           if (layer !== plotLayer) return;
           layer.setStyle({opacity:0,fillOpacity:0});
+          if (data.lines.dropped) layer.addLayer(L.geoJSON(data.lines.dropped, {style:{...STYLE.forest, weight:3, fill:false}}));
           for (const kind of ['base','skithru']) {
             layer.addLayer(L.geoJSON(data.lines[kind], {style:{...STYLE[kind], weight:3, fill:false}}));
           }
@@ -1231,9 +1232,10 @@
     const controls = [];
     const outlines = [{swatch:STYLE.parcel, text:row.deck === 'honshu' ? 'Plot and neighbors' : 'Parcels'}];
     const unavailable = new Set();
-    if (row.handoff_lane === 'bst') outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
+    if (row.handoff_lane === 'bst' || row.batch?.lane === 'trim-bst') outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
     else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
+    if (row.batch?.lane === 'trim-bst') outlines.push({swatch:STYLE.forest, text:'Dropped public forest lots where present'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 
     function render(focusVehicle) {

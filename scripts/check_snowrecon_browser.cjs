@@ -696,6 +696,7 @@ async function check() {
       await page.locator('#snowNorth summary').click();
       console.log('Verified North chip and link on Japan batch');
       const lots = await page.locator('#snow-section-parcels').textContent();
+      assert.strictEqual(await page.locator('#snowTrim').getAttribute('href'),'evidence/run74/index.html');
       for(const p of hb['HB-001'].parcels) assert(lots.includes(p.所在) && lots.includes(p.地番));
       await page.locator('#snowFilters summary').click();
       await page.locator('#snowVerified').click();

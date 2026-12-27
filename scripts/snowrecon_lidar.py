@@ -346,7 +346,7 @@ def forest_reference(geom, src, missing):
     return None
 
 
-def verify_bounded(geom, base, town, roads, *, source=None, evidence=None):
+def verify_bounded(geom, base, town, roads, *, source=None, evidence=None, region=None):
     """Keep actual coverage separate from the two complete diagnostic surfaces."""
     from rasterio.features import shapes
     from scipy import ndimage
@@ -415,7 +415,7 @@ def verify_bounded(geom, base, town, roads, *, source=None, evidence=None):
         top = point(np.where(lot, arr, -np.inf).argmax())
         distance, road = batch.access(bottom, roads)
         floor = batch.floor(town, bottom, **(
-            dict(region="Kamikawa", version="v2") if town in bst.PREVIEW else {}))
+            dict(region=region) if region else dict(region="Kamikawa", version="v2") if town in bst.PREVIEW else {}))
         cat = bst.cat_route(road, top, crs, fill=(xy, grid[all_missing])) if road else None
         lift = bst.lift_line(local, arr, dst, crs, road) if road else None
         track = info.get("return_track")
@@ -472,7 +472,7 @@ def bounded_pass(report):
 
 def accepted_bound(row, policy):
     report = row.get("bounded")
-    return (policy.get("accept_bounded_voids") is True and row.get("lane") == "base+skithrough"
+    return (policy.get("accept_bounded_voids") is True and row.get("lane") in ("base+skithrough", "trim-bst")
             and bounded_pass(report)
             and ("forest_sha256" not in report or policy.get("accept_rinya_laser") is True)
             and report["coverage_ratio"] == row.get("coverage_ratio")

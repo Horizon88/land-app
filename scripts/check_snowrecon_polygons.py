@@ -297,7 +297,7 @@ def check_batch(features):
         ID_BOOK, KINDS, TARGET, TARGET_SHA, TOWNS, NORTHERN, NORTH_KINDS, town_targets,
         forest_margins, lot_key, read, seam_overlap, verify_xml,
     )
-    from snowrecon_inputs import BATCH, cached_payload, terrain_failure, parcel_refs
+    from snowrecon_inputs import BATCH, BST_LANES, TRIM, cached_payload, terrain_failure, parcel_refs
 
     data = cached_payload(BATCH)
     rows = data["plots"]
@@ -332,7 +332,11 @@ def check_batch(features):
     if lots.keys() != rows.keys() or len(features) != len(rows) or excluded() & lots.keys():
         return fail("batch coverage")
     import snowrecon_handoff_audit as audit
+    import snowrecon_trim as trim
     reports = audit.inputs.load_audit()
+    trims = cached_payload(TRIM)["parents"]
+    trim.validate(trims, rows, reports)
+    print("Checked trim lineage", len(trims), "parents")
     if reports.keys() != audit.scope(rows).keys():
         return fail("handoff audit scope")
     for pid, report in reports.items():
@@ -441,7 +445,7 @@ def check_batch(features):
             return fail("HB prefecture or floor " + pid)
         parts = [shape(p) for p in r["parcel_geometries"]]
         parcels[pid] = parts
-        bst = r.get("lane") == "base+skithrough"
+        bst = r.get("lane") in BST_LANES
         if bst and not check_bst(pid, r, parts):
             return fail("invalid BST construction or geometry " + pid)
         if not bst and "lane" in r and not check_upgrade(pid, r, g, parts):
@@ -503,6 +507,19 @@ def check_batch(features):
     # parcel cache must replay every sheet, even if the union still matches.
     if proof != VERIFIED_BATCH:
         verify_xml(data)
+    # Parent-first adjacency and dropped lots are properties of the full XML
+    # neighbourhood, which cannot be inferred from the retained child alone.
+    trim_overlays = {}
+    if any(r.get("lane") == trim.LANE for r in rows.values()):
+        replayed, candidates = trim.screen(*trim.inventory())
+        for candidate in candidates:
+            parent = candidate["parent_id"]
+            child = trims[parent].get("child")
+            if child:
+                if (replayed[parent]["outline_sha256"] != trims[parent]["outline_sha256"]
+                        or lot_key(candidate) != lot_key(rows[child])):
+                    return fail("trim growth replay " + child)
+                trim_overlays[child] = candidate["overlay"]
     hon = {pid: g for pid, g in lots.items() if rows[pid].get("region") == "Honshu"}
     import snowrecon_tohoku as region
 
@@ -522,7 +539,7 @@ def check_batch(features):
                     return fail("lead A13 or permit " + pid)
     from snowrecon_batch import lidar_upgrade, verify_terrain
     for pid, g in lots.items():
-        if rows[pid].get("lane") == "base+skithrough":
+        if rows[pid].get("lane") in BST_LANES:
             continue  # Replayed below with the base, road and forest indices.
         if "lane" not in rows[pid]:
             replay = rows[pid].copy()
@@ -573,16 +590,27 @@ def check_batch(features):
     towns = japan.screen_towns({k: (g, False) for k, g in lots.items()})
     for pid, g in lots.items():
         r, parts = rows[pid], parcels[pid]
-        if r.get("lane") == "base+skithrough":
+        if r.get("lane") in BST_LANES:
             import snowrecon_bst as bst
             if not check_bst(pid, r, parts, indices, bst.public_index(mask)):
                 return fail("BST forest or connectivity " + pid)
             records = [(p, ref, r["chiban_source"].split()[-1]) for p, ref in zip(parts, parcel_refs(r))]
             n = len(r["base_parcels"])
-            replay = bst.evaluate(r["municipality"], records[:n], records[n:], indices, ski, bst.Counter())
+            is_trim = r["lane"] == trim.LANE
+            diagnostic = dict(lane=trim.LANE, region=trims[r["parent_id"]]["region"]) if is_trim else None
+            replay = bst.evaluate(r["municipality"], records[:n], records[n:], indices, ski, bst.Counter(),
+                                  trim=diagnostic)
             if not replay:
                 return fail("BST replay " + pid)
             overlay = replay.pop("overlay")
+            if is_trim:
+                if towns[pid][0] != (r["district"], r["municipality"]):
+                    return fail("trim municipality " + pid)
+                replay.update({k: r[k] for k in ("lane", "parent_id", "added_base", "added_ski", "approximate")})
+                if pid not in trim_overlays:
+                    return fail("trim parent replay " + pid)
+                if "dropped" in trim_overlays[pid]["lines"]:
+                    overlay["lines"]["dropped"] = trim_overlays[pid]["lines"]["dropped"]
             replay.pop("geometry")
             replay.update(forest_office_m=margins[pid], overlay_sha256=r["overlay_sha256"])
             classes = []
