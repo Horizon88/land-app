@@ -251,7 +251,7 @@ def run(names, *, audit=None, northern=False, resumed=False):
     print("BST published", published)
 
 
-def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None):
+def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None, component=None, reserve=None):
     # Trim uses the parent's active snow calibration and can retain measurements
     # for registry-only assemblies without issuing them an HB identity.
     registry = name in b.VERIFY_TOWNS if trim is None else trim["lane"] == "verify-doyu"
@@ -263,7 +263,8 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
     local = b.core.to_metres(base, crs)
     area = b.core.to_metres(ski, crs).area
     stats["grown"] += 1
-    if not 1 <= len(upper) <= 10 or local.area < 30000 or area > 3 * local.area or b.seam_overlap(parts, crs):
+    role_ok = not upper if component is not None else 1 <= len(upper) <= 10
+    if not role_ok or local.area < 30000 or area > 3 * local.area or b.seam_overlap(parts, crs):
         stats["geometry"] += 1
         return
     if b.ski_overlap(union, pistes) or b.status(union, indices) not in ("none", "notice"):
@@ -278,7 +279,10 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         if metrics.get("return_msr"):
             trim.update(median=metrics["return_msr"]["median"], p25=metrics["return_msr"]["p25"],
                         steep=metrics["steep_msr"]["median"])
-    if ((trim is None or trim["region"]) and b.lidar.MIN_COVERAGE <= metrics["coverage_ratio"] < 1 and
+    # Bounded scenarios certify ski-through assemblies only. Component trims
+    # need a complete DEM1A surface and must follow the component gates below.
+    if (component is None and (trim is None or trim["region"])
+            and b.lidar.MIN_COVERAGE <= metrics["coverage_ratio"] < 1 and
             b.read("scripts/snowrecon_policy.json").get("accept_bounded_voids") is True):
         bounds = {}
         report = b.lidar.verify_bounded(union, base, name, indices[4], evidence=bounds,
@@ -322,7 +326,7 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         return
     stats["coverage"] += 1
     grid, dst, inside, mask = (evidence[k] for k in ("grid", "dst", "inside", "grade_mask"))
-    if not mask.any() or grid[mask].max() >= grid[inside].max():
+    if not mask.any() or (component is None and grid[mask].max() >= grid[inside].max()):
         stats["not_uphill"] += 1
         return
     def point(index):
@@ -357,12 +361,16 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         print("Below relief", name, "base", stats["bases"], "relief_1a", metrics["relief_1a"], flush=True)
         return
     stats["relief"] += 1
-    if not b.lidar.natural_pass(metrics["return_msr"]) and (metrics["graded_1a"] or 0) < 150:
+    if not b.lidar.natural_pass(metrics["return_msr"]) and (
+            (metrics["graded_1a"] or 0) < 150 or (component is not None and not component["graded"])):
         return
     stats["return"] += 1
     if metrics["sustained_1a"]:
         return
     stats["steep"] += 1
+    if reserve and not reserve(cat_window(road, top, crs)):
+        stats["limit"] += 1
+        return
     cat = cat_route(road, top, crs)
     if trim is not None:
         trim["cat"] = bool(cat and cat["feasible"])
@@ -379,6 +387,9 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
     track = evidence.get("return_track")
     if not contained(base, lift[1], sh.geometry.shape(track["geometry"]) if track else None):
         raise ValueError("construction outside base")
+    if component is not None:
+        component.update(low=low, top=top, distance=distance, cat=cat, lift=lift, metrics=metrics, evidence=evidence)
+        return component
     if registry:
         # Measurements only. Do not expose unconfirmed lots.
         from snowrecon_bst_publish import anchors
@@ -396,10 +407,15 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
     return row
 
 
+def cat_window(road, top, crs):
+    line = b.core.to_metres(sh.LineString([road, top]), crs)
+    return b.core.from_metres(line.envelope.buffer(500), crs)
+
+
 def cat_route(road, top, crs, *, fill=None):
     # #78 road/summit window with the original 500 m routing margin.
     line = b.core.to_metres(sh.LineString([road, top]), crs)
-    window = b.core.from_metres(line.envelope.buffer(500), crs)
+    window = cat_window(road, top, crs)
     b.lidar.prefetch(window)
     raw, src, *_ = b.lidar.surface(window)
     if fill is not None:

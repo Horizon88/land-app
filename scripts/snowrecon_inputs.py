@@ -54,6 +54,8 @@ def watch_fields(root=ROOT):
     watch = json.loads((root / WATCH).read_bytes())
     return dict(doyu_host=HOST, doyu_checked_at=watch["checked_at"])
 
+COMPONENTS = "data/snowrecon_components.json"
+SEEDS = "scripts/snowrecon_component_seeds.json"
 TRIM = "data/snowrecon_trim.json"
 BST_LANES = ("base+skithrough", "trim-bst")
 
@@ -61,6 +63,9 @@ POLICY_REPORT = "docs/snowrecon_policy_report.json"
 PRODUCTS = {
     POLICY_REPORT: ((BATCH, HANDOFF_AUDIT, FOREST, "docs/snowrecon_snowline.json",
                      "scripts/snowrecon_policy.json", "data/snowrecon_handoff_batch.csv"), "policy_report.py"),
+    COMPONENTS: ((GRID, TRIM, SEEDS, FOREST, BATCH, PLOTS, DOYU_TABLE, LANDUSE, PERMITS, MESH,
+                  "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
+                  "data/snowrecon_snowline.json"), "components.py"),
     TRIM: ((BATCH, FOREST, OUTLINES, PLOTS, DOYU_TABLE, LANDUSE, PERMITS, MESH,
             "data/snowrecon_snowline.json", "data/snowrecon_handoff.json",
             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"), "trim.py"),
@@ -163,7 +168,16 @@ def stamp(paths, root=ROOT):
                         from .shards import encode_view
                     else:
                         from shards import encode_view
-                    _, raw = encode_view([r for r in json.loads(raw) if r.get("deck") != "hokkaido-batch"])
+                    # The listing job advances age daily. Reconstruct age as of
+                    # the merged Run 76 view (4e4504c4) for grid inputs only.
+                    # first_seen and every other upstream field remain hashed.
+                    from datetime import date
+                    cards = [r for r in json.loads(raw) if r.get("deck") != "hokkaido-batch"]
+                    for card in cards:
+                        if "days_on_market" in card and card.get("first_seen"):
+                            first = date.fromisoformat(card["first_seen"])
+                            card["days_on_market"] = (date(2026, 12, 27) - first).days
+                    _, raw = encode_view(cards)
             if path.name == "snowrecon_snowline.json" and AUDIT not in paths and any(
                     key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
                 raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()

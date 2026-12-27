@@ -104,6 +104,20 @@ def check_batch_distances(cards):
     return distances
 
 
+def checked_hb_history(card):
+    """The daily listing job adds an empty history to HB rows without prices."""
+    from datetime import date
+    fields = {"first_seen", "days_on_market", "price_drops", "total_drop_pct"}
+    if not fields.intersection(card):
+        return card
+    require(fields <= card.keys() and isinstance(card["first_seen"], str)
+            and date.fromisoformat(card["first_seen"]).isoformat() == card["first_seen"]
+            and type(card["days_on_market"]) is int and card["days_on_market"] >= 0
+            and card["price_drops"] == [] and type(card["total_drop_pct"]) is int
+            and card["total_drop_pct"] == 0, "HB daily history")
+    return {k: v for k, v in card.items() if k not in fields}
+
+
 def check_card_roads():
     if __package__:
         from .shards import Store
@@ -122,6 +136,7 @@ def check_card_roads():
     distances = check_batch_distances(cards)
     for card in cards:
         if card.get("deck") == "hokkaido-batch":
+            card = checked_hb_history(card)
             approved = distances.get(card["snowrecon_id"], {})
             card = {k: v for k, v in card.items() if k not in approved}
             # The hourly ranking refresh assigns the default pair to unscored HB cards.
@@ -673,7 +688,7 @@ def check_handoff_audit(reports, rows):
     for pid, r in reports.items():
         require(pid in rows and re.fullmatch(r"HB-[0-9]+", pid)
                 and set(r) in (fields, fields | metrics), "audit fields")
-        require(r["lane"] in {"hokkaido-batch", "graded", "kamikawa-v2", "base+skithrough", "trim-bst",
+        require(r["lane"] in {"hokkaido-batch", "component", "graded", "kamikawa-v2", "base+skithrough", "trim-bst",
                               "verify-doyu", "forestry-laser"}
                 and r["status"] in {"ok", "seam fixed", "re-survey flag", "chiban pending", "mismatch"}
                 and type(r["parcels"]) is int and r["parcels"] == rows[pid]["parcel_count"]
@@ -712,6 +727,41 @@ def check_gap_report(report):
                 and set(r["failures"]) <= {"relief", "return", "steep", "uphill", "floor", "road",
                                            "cat", "tbar", "no diagnosis"}
                 and all(r[k] is None or type(r[k]) in (int, float, bool) for k in fields & r.keys()), "gap gates")
+
+
+def check_components(data):
+    import hashlib
+    digest = lambda v: isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v)
+    number = lambda v: type(v) in (float, int) and math.isfinite(v)
+    count = lambda v: type(v) is int and v >= 0
+    require(set(data) == {"towns", "tiles", "full_tiles", "measurements"}
+            and all(count(data[k]) for k in data if k != "towns"), "component report")
+    pins = (DOCS.parent / "scripts/snowrecon_component_seeds.json").read_bytes()
+    require(hashlib.sha256(pins).hexdigest() == "f590b45dc5333b9d84803e1fb1612be029e20369c9137ec6370b0c4c15b5f1c4",
+            "Run 76 seed geometry fingerprints")
+    fields = set("cells lots clearable components area relief missing outside study measured covered msr trimmed gates limit audit published".split())
+    metrics = set("parent mesh lots hectares outline coarse relief gate coverage dem1a msr steep trim ski members audit id".split())
+    gates = set("base limit coverage return geometry blocked road floor relief steep cat tbar passed not_uphill".split())
+    for town, stats in data["towns"].items():
+        require(re.fullmatch("[一-龯ぁ-んァ-ンー々]+[市町村]", town)
+                and all(k in fields and count(v) for k, v in stats.items() if k != "rows"), "component town")
+        for r in stats["rows"]:
+            require(set(r) <= metrics and digest(r["outline"]) and re.fullmatch(r"\d{8}", r["mesh"])
+                    and r["coarse"] in ("DEM5A", "DEM5A+DEM10B", "DEM10B") and r["gate"] in gates
+                    and all(number(r[k]) for k in ("parent", "lots", "hectares", "relief"))
+                    and ("dem1a" not in r or digest(r["dem1a"]) and number(r["coverage"]) and 0 <= r["coverage"] <= 1)
+                    and (r.get("steep") is None or number(r["steep"]))
+                    and (r.get("msr") is None or isinstance(r["msr"], list) and len(r["msr"]) == 2 and all(map(number, r["msr"])))
+                    and all(k in gates | {"eligible", "msr"} and count(v) for k, v in r.get("ski", {}).items())
+                    and isinstance(r.get("members", []), list) and all(map(digest, r.get("members", [])))
+                    and ("id" not in r or re.fullmatch(r"HB-\d{3}", r["id"]))
+                    and r.get("audit") in (None, "ok", "seam fixed", "re-survey flag"), "component row")
+            for k, v in r.get("trim", {}).items():
+                require((k == "gate" and v in gates) or (k in ("outline", "dem1a_sha256") and digest(v))
+                        or (k == "floor" and v in ("pass", "fail", "marginal", None))
+                        or (k in ("cat", "tbar") and type(v) is bool)
+                        or (k in "lots hectares coverage_ratio relief_1a graded_3m graded_5m median p25 steep road_m".split()
+                            and (v is None or number(v))), "component trim")
 
 
 def check_trim(data, forest):
@@ -1029,7 +1079,13 @@ def check_batch(data, sent):
                 extra |= track_fields
         elif "lane" in row:
             extra = {"return_mode", "lane", "seed_mesh", "seed_count", "grown", "floor_v1"}
-            require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2", "replay-access", "replay-boundary")
+            if row["lane"] == "component":
+                require(type(row["component_ha"]) in (int, float) and row["component_ha"] >= 3
+                        and re.fullmatch("[0-9a-f]{64}", row["component_hash"]), "component origin")
+                require(row["base_clear"] is True and row["doyu_basis"] == "municipality-absent"
+                        and row["kokuyu_pct"] == row["hoan_pct"] == 0, "component clearance")
+                extra |= {"component_hash", "component_ha", "base_clear", "doyu_basis", "kokuyu_pct", "hoan_pct"}
+            require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2", "replay-access", "replay-boundary", "component")
                     and row["return_mode"] in ("natural", "graded")
                     and re.fullmatch(r"\d{8}", row["seed_mesh"])
                     and type(row["seed_count"]) is int and type(row["grown"]) is bool
@@ -1174,6 +1230,7 @@ def main():
     check_products()
 
     folder = DOCS.parent/"data"
+    check_components(payload("data/snowrecon_components.json", json.loads((folder/"snowrecon_components.json").read_bytes())))
     check_trim(payload("data/snowrecon_trim.json", json.loads((folder/"snowrecon_trim.json").read_bytes())),
                json.loads((folder/"snowrecon_forest.json").read_bytes()))
     tiles = json.loads((folder / "snowrecon_gsi_rdcl_manifest.json").read_bytes())

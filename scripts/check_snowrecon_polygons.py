@@ -236,7 +236,7 @@ def check_upgrade(pid, row, g, parts):
     if row["grown"] and metric.area > 1.5 * core.to_metres(sh.union_all(parts[:n]), core.local_crs(g)).area:
         return False
     if row["return_mode"] == "natural":
-        return lane in ("natural-grown", "kamikawa-v2", "replay-access", "replay-boundary") and row["return_m"] >= 150
+        return lane in ("natural-grown", "kamikawa-v2", "replay-access", "replay-boundary", "component") and row["return_m"] >= 150
     if lane not in ("graded", "kamikawa-v2") or row["return_m"] >= 150 or row["return_graded_m"] < 150:
         return False
     feature = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())["return_track"]
@@ -342,6 +342,8 @@ def check_batch(features):
     reports = audit.inputs.load_audit()
     trims = cached_payload(TRIM)["parents"]
     trim.validate(trims, rows, reports)
+    import snowrecon_components as components
+    components.validate(cached_payload(components.inputs.COMPONENTS), rows, reports)
     print("Checked trim lineage", len(trims), "parents")
     if reports.keys() != audit.scope(rows).keys():
         return fail("handoff audit scope")
