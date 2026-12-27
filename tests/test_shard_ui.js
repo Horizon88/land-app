@@ -280,7 +280,7 @@ test('a v2 outage prevents false delisting, permits regular lookups and retries 
   assert.match((await shortlistView(api,{[u]:{}})).innerHTML,/1 picked/);
 });
 
-function plannerFixture(query='',storage,wide=false){
+function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse()){
   const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
   const location=new URL('https://land.test/?plot=ORID-043#snowrecon-or-id?'+query);
   return new Function('DATA','snowValues','location','localStorage','matchMedia','history',
@@ -290,9 +290,9 @@ function plannerFixture(query='',storage,wide=false){
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
-  )([...v2.rows].reverse(),values,location,storage,()=>({matches:wide}),
+  )(data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
 }
 
@@ -826,4 +826,29 @@ test('base and ski-through verification depends on the BST policy and full LiDAR
   batch.return_msr.p25=135;
   batch.coverage_ratio=0.99;
   assert.equal(api.verifiedPlot(row),false);
+});
+
+test('batch policy preview persists by device, reorders the deck and preserves live floors',()=>{
+  const values=new Map();
+  const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  const manifest=require('../docs/shards/manifest.json');
+  const cards=require('../docs/'+manifest.views.snowrecon.path).filter(r=>r.handoff_lane==='returns');
+  const row=cards.find(r=>r.snowrecon_id==='HB-029');
+  const original=JSON.stringify(cards);
+  const api=plannerFixture('',storage,false,[...cards].reverse());
+  values.clear(); // Fixture setup persists the initial filter query.
+  assert.equal(api.snowDeck('returns')[0],row);
+  api.previewSwitch('Kamikawa',true);
+  assert.equal(api.verifiedPlot(row),false);
+  api.previewSwitch('return_graded',true);
+  assert.equal(cards.filter(api.verifiedPlot).length,4);
+  assert.match(api.snowVerdict(row),/Preview · 6 gates verified/);
+  assert.match(api.snowVerdict(row),/Floor v1 ✗ · v2 ✓/);
+  assert.deepEqual([...values.keys()],['snowrecon_policy_preview_v1']);
+  assert.ok(plannerFixture('',storage).verifiedPlot(row));
+  assert.equal(plannerFixture('').verifiedPlot(row),false);
+  api.previewSwitch('Kamikawa',false);
+  assert.equal(cards.filter(api.verifiedPlot).length,3);
+  assert.equal(api.snowDeck('returns').at(-1),row);
+  assert.equal(JSON.stringify(cards),original);
 });

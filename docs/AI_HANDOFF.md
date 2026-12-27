@@ -31,6 +31,25 @@ SNOWRECON_REPLAY_NORTH=1 python3 -m pytest tests/test_snowrecon_batch.py -k nort
 
 The explicit northern order records the complete funnel in the batch product. The historical base-only and Run 68 audit windows still include their original limit cells. Base ordinals can therefore differ between runs. For source replay, use the original municipal archives under SNOWRECON_MOJ_CACHE or allow the pinned downloads. Keep raw archives outside the checkout.
 
+## Pending policy decisions
+
+Run 72 covers the 18 published HB plots across Japan batch and Returns. Five are verified today. [Preview the switches](index.html#snowrecon-hokkaido-batch) · [375 px panel](evidence/run72/policy-375.png) · [Report](snowrecon_policy_report.json) · [Preview CSV](../data/snowrecon_handoff_preview.csv)
+
+| Switch | Live default | Added verified plots | Evidence | Decision |
+|---|---|---|---|---|
+| Graded return | Off | 3 · HB-021 and HB-025 伊達市, HB-026 小樽市 | #122, #126 · both 3 m and 5 m LiDAR paths reach 150 m | Open |
+| Kamikawa v2 | v1 | 0 alone · adds HB-029 美瑛町 with grading | #115, #122 · 6 major bases, 85 ± 13.3 cm | Open |
+| Tohoku v2 | v1 | 0 | #115 · 92 major bases, 125.5 ± 8.2 cm | Open |
+| Forestry laser | Off | 0 | #127 · no paired observations for calibration | Open |
+| Bounded LiDAR gaps | Off | 0 | #130 · six eligible assemblies failed the return gate on both surfaces | Open |
+| 道有林 registry | Hold | 0 | #121, #127 · title checks still required, 蘭越町 outside HB | Open |
+| Graded + Kamikawa v2 | Off / v1 | 4 · verified 5 → 9 | HB-029 needs both changes | Open |
+| Graded + both regional floors | Off / v1 / v1 | 4 · verified 5 → 9 | Tohoku adds no further plots | Open |
+
+For Edmund, I recommend reviewing graded return and Kamikawa v2 together. Allowing a switchback inside a clearable base adds three plots. The local snow floor also lets 美瑛町 pass when grading is allowed. These four plots passed the parcel audit. Tohoku adds none here. Keep forestry laser and gap acceptance pending evidence, and require registry confirmation before treating a base as clear.
+
+The six switches persist only on this device under `snowrecon_policy_preview_v1`. The CSV lists the 14 additional lots only. Its active floor and pending checks describe current policy. Nothing has been sent. Rebuild with `python3 scripts/snowrecon_policy_report.py` after batch, floor, forest, audit or policy changes. Use `--check` for a read-only comparison. After a decision, rerun the batch checks and Run 69 audit before replacing the live hand-off.
+
 ## SnowRecon Run 70 · Bounded LiDAR gaps
 
 **Keep `accept_bounded_voids` off.** The [gap map and GSI examples](evidence/run70/index.html) cover the 26 assemblies with missing cells. The [27-row audit](evidence/run70/README.md) includes the full-coverage assembly without a usable diagnosis. All 22 partial assemblies at or above 99% failed the return gate on both surfaces. Six were eligible, 16 touched the lowest base decile. Both policy settings leave five HB plots and eight parcels in the hand-off. No new HB IDs or parcel references.

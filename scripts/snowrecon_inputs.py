@@ -53,7 +53,10 @@ def watch_fields(root=ROOT):
     watch = json.loads((root / WATCH).read_bytes())
     return dict(doyu_host=HOST, doyu_checked_at=watch["checked_at"])
 
+POLICY_REPORT = "docs/snowrecon_policy_report.json"
 PRODUCTS = {
+    POLICY_REPORT: ((BATCH, HANDOFF_AUDIT, FOREST, "docs/snowrecon_snowline.json",
+                     "scripts/snowrecon_policy.json", "data/snowrecon_handoff_batch.csv"), "policy_report.py"),
     HANDOFF_AUDIT: ((BATCH, PLOTS, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"),
                     "handoff_audit.py"),
     BATCH: ((TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
@@ -292,9 +295,18 @@ def lidar_failure(row):
     return None
 
 
+# Shared with the raster pipeline so offline policy reviews need no GIS packages.
+RETURN_MIN = 150
+RETURN_P25_MIN = 135
+STEEP_LIMIT = 100
+
+
+def natural_pass(stats):
+    return stats["median"] >= RETURN_MIN and stats["p25"] >= RETURN_P25_MIN
+
+
 def terrain_failure(row, policy=None):
     """Never promote a partial surface or override a prior lane veto."""
-    from snowrecon_lidar import natural_pass, STEEP_LIMIT, RETURN_MIN
     if row.get("terrain_basis") == "rinya-laser":
         from snowrecon_forest_dem import trusted
         if not trusted(row):
@@ -370,12 +382,13 @@ def parcel_digest(row):
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
-def batch_csv(plots, sent, audit=None):
+def batch_csv(plots, sent, audit=None, *, policy=None):
     import io, csv
 
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
-    policy = json.loads((ROOT / "scripts/snowrecon_policy.json").read_bytes())
+    if policy is None:
+        policy = json.loads((ROOT / "scripts/snowrecon_policy.json").read_bytes())
     returns = ["terrain_basis", "coverage_ratio", "relief_1a", "return_1a"]
     stats = ["return_msr_median", "return_msr_p25", "return_stable"]
     tracks = ["steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]

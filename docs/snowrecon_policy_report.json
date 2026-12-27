@@ -1,0 +1,204 @@
+{
+  "_inputs": {
+    "data/snowrecon_batch.json": "5871ff71ef9e0b64e408082b87d5ab63ce70fdf31dd2cf42d4eebc7e7aacc3fb",
+    "data/snowrecon_handoff_audit.json": "e3817c35dd048fd80f294e544aa73c5c0a6cca206c707897b85bbefa27a97f65",
+    "data/snowrecon_forest.json": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
+    "docs/snowrecon_snowline.json": "85601a5cb7afcebe1a129e6921f9b9029e3f6258a9ff0f5d57d04792ac0613a5",
+    "scripts/snowrecon_policy.json": "eff4d71786d42d1a5a9793a1c17e5bf40e670e15d6e600dc68da36cff3af2996",
+    "data/snowrecon_handoff_batch.csv": "c246fecaa756ccdcb85f78d1e2cb4e1c7eb3cdec35f0b9b61d617cc534ec8e3c"
+  },
+  "baseline": 5,
+  "verified_ids": [
+    "HB-001",
+    "HB-004",
+    "HB-005",
+    "HB-007",
+    "HB-008"
+  ],
+  "switches": {
+    "return_graded": {
+      "label": "Graded return",
+      "default": false,
+      "meaning": "Allow a switchback inside a clearable base.",
+      "evidence": "#122 / #126 · ≥150 m on both 3 m and 5 m grids",
+      "ids": [
+        "HB-021",
+        "HB-025",
+        "HB-026"
+      ],
+      "count": 3,
+      "verified": 8,
+      "municipalities": {
+        "伊達市": 2,
+        "小樽市": 1
+      }
+    },
+    "Kamikawa": {
+      "label": "Kamikawa v2",
+      "default": "v1",
+      "meaning": "Use the local operator snow floor.",
+      "evidence": "#115 · 6 major bases · 85 ± 13.3 cm",
+      "ids": [],
+      "count": 0,
+      "verified": 5,
+      "municipalities": {}
+    },
+    "Tohoku": {
+      "label": "Tohoku v2",
+      "default": "v1",
+      "meaning": "Use the local operator snow floor.",
+      "evidence": "#115 · 92 major bases · 125.5 ± 8.2 cm",
+      "ids": [],
+      "count": 0,
+      "verified": 5,
+      "municipalities": {}
+    },
+    "accept_rinya_laser": {
+      "label": "Forestry laser",
+      "default": false,
+      "meaning": "Require calibration before using forestry elevations.",
+      "evidence": "#127 · no paired observations",
+      "ids": [],
+      "count": 0,
+      "verified": 5,
+      "municipalities": {}
+    },
+    "accept_bounded_voids": {
+      "label": "Bounded gaps",
+      "default": false,
+      "meaning": "Consider small enclosed LiDAR gaps.",
+      "evidence": "#130 · no qualifying batch surface",
+      "ids": [],
+      "count": 0,
+      "verified": 5,
+      "municipalities": {}
+    },
+    "verify-doyu": {
+      "label": "道有林 registry",
+      "default": "hold",
+      "meaning": "Keep clearance pending until title is checked.",
+      "evidence": "#121 / #127 · registry confirmation required",
+      "ids": [],
+      "count": 0,
+      "verified": 5,
+      "municipalities": {}
+    }
+  },
+  "combinations": [
+    {
+      "switches": [
+        "return_graded",
+        "Kamikawa"
+      ],
+      "ids": [
+        "HB-021",
+        "HB-025",
+        "HB-026",
+        "HB-029"
+      ],
+      "count": 4,
+      "verified": 9,
+      "municipalities": {
+        "伊達市": 2,
+        "小樽市": 1,
+        "美瑛町": 1
+      }
+    },
+    {
+      "switches": [
+        "return_graded",
+        "Kamikawa",
+        "Tohoku"
+      ],
+      "ids": [
+        "HB-021",
+        "HB-025",
+        "HB-026",
+        "HB-029"
+      ],
+      "count": 4,
+      "verified": 9,
+      "municipalities": {
+        "伊達市": 2,
+        "小樽市": 1,
+        "美瑛町": 1
+      }
+    }
+  ],
+  "plots": {
+    "HB-021": {
+      "municipality": "伊達市",
+      "lane": "graded",
+      "gates": [
+        "return"
+      ],
+      "needed": [
+        "return_graded"
+      ],
+      "floor_v1": "pass",
+      "floor_v2": null,
+      "return_m": 134.14676497512784,
+      "graded_3m": 189.2255851347502,
+      "graded_5m": 188.82317748756867,
+      "relief_1a": 190.36,
+      "road_m": 273.37,
+      "return_track_km": 0.6393
+    },
+    "HB-025": {
+      "municipality": "伊達市",
+      "lane": "graded",
+      "gates": [
+        "return"
+      ],
+      "needed": [
+        "return_graded"
+      ],
+      "floor_v1": "pass",
+      "floor_v2": null,
+      "return_m": 90.78512791391216,
+      "graded_3m": 154.17237797669117,
+      "graded_5m": 152.9847704586614,
+      "relief_1a": 156.6,
+      "road_m": 220.15,
+      "return_track_km": 0.6204
+    },
+    "HB-026": {
+      "municipality": "小樽市",
+      "lane": "graded",
+      "gates": [
+        "return"
+      ],
+      "needed": [
+        "return_graded"
+      ],
+      "floor_v1": "pass",
+      "floor_v2": null,
+      "return_m": 51.725783025128266,
+      "graded_3m": 170.09854060315814,
+      "graded_5m": 170.40079939502658,
+      "relief_1a": 177.71,
+      "road_m": 235.47,
+      "return_track_km": 0.6191
+    },
+    "HB-029": {
+      "municipality": "美瑛町",
+      "lane": "kamikawa-v2",
+      "gates": [
+        "floor",
+        "return"
+      ],
+      "needed": [
+        "return_graded",
+        "Kamikawa"
+      ],
+      "floor_v1": "fail",
+      "floor_v2": "pass",
+      "return_m": 43.04152015765675,
+      "graded_3m": 174.96949181338715,
+      "graded_5m": 175.1546523696784,
+      "relief_1a": 191.02,
+      "road_m": 127.54,
+      "return_track_km": 0.5348
+    }
+  }
+}
