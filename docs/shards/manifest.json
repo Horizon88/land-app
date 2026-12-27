@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 197697,
- "bytes": 205437029,
+ "bytes": 205436874,
  "tiers": {
   "1": 182699,
   "2": 14998
@@ -93,18 +93,18 @@
   },
   "Cyprus": {
    "rows": 4960,
-   "bytes": 8182177,
+   "bytes": 8182054,
    "tier": 1,
    "shards": [
-    "shards/cyprus.5b4ec1d6ba6dc2550f645e3f17f81490d2edcdb4cd02e8e33c5d72fd3dcfad37.json"
+    "shards/cyprus.a49bf523f15847e377b6876a964d741837201b08815ffea85b323352d093e604.json"
    ]
   },
   "Costa Rica": {
    "rows": 4788,
-   "bytes": 11213322,
+   "bytes": 11213290,
    "tier": 1,
    "shards": [
-    "shards/costa_rica.5d3f57adc681e569b41aabad7190308377fe293c2aaedc338e9ff9e773d3608f.json"
+    "shards/costa_rica.716e1e0557da65ae574fcb17eb047953d54005a648ca6a4f0930ad611b560cc7.json"
    ]
   },
   "Albania": {
@@ -646,19 +646,19 @@
    "tier": 2
   },
   {
-   "path": "shards/cyprus.5b4ec1d6ba6dc2550f645e3f17f81490d2edcdb4cd02e8e33c5d72fd3dcfad37.json",
+   "path": "shards/cyprus.a49bf523f15847e377b6876a964d741837201b08815ffea85b323352d093e604.json",
    "cf": "Cyprus",
    "slug": "cyprus",
    "rows": 4960,
-   "bytes": 8182177,
+   "bytes": 8182054,
    "tier": 1
   },
   {
-   "path": "shards/costa_rica.5d3f57adc681e569b41aabad7190308377fe293c2aaedc338e9ff9e773d3608f.json",
+   "path": "shards/costa_rica.716e1e0557da65ae574fcb17eb047953d54005a648ca6a4f0930ad611b560cc7.json",
    "cf": "Costa Rica",
    "slug": "costa_rica",
    "rows": 4788,
-   "bytes": 11213322,
+   "bytes": 11213290,
    "tier": 1
   },
   {
