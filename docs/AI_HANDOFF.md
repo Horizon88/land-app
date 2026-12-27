@@ -602,8 +602,9 @@ python3 scripts/check_snowrecon_fresh.py
 * Stage one takes at most 6,000 cells. Look for 150 m of relief using
   cached z14 samples and a one-cell halo for runs that cross a boundary.
   Require an eligible road within 2 km of the cell. Stage two reserves the
-  verified bases under both floor scenarios and distributes remaining slots
-  across sorted surviving mesh codes. Test up to 800 cells and 1,200 unique
+  verified bases under both floor scenarios and every published resort-belt
+  run endpoint, including markers. Distribute remaining slots across sorted
+  surviving mesh codes. Test up to 800 cells and 1,200 unique
   AMX tiles. Look for at least one of 100 sample points with parcel coverage
   outside national or protection forest and screened park or conservation
   restrictions. Verify actual boundaries, contiguous terrain, winter access,
@@ -612,13 +613,24 @@ python3 scripts/check_snowrecon_fresh.py
   Each `codes` array contains eight-digit strings sharing town, region,
   screen and v1/v2/active snow verdicts. Only a pass with an open screen
   contributes to municipality totals. Inconsistencies are verified base mesh
-  codes without an active opening. More than 10% stops publication.
-* Target schema version 1 has `_inputs`, `policy` set to `active`, and
-  sorted code arrays `open` and `unknown`. The default `--open-kind open`
-  scans openings. Use `--open-kind unknown` to investigate snow passes with
-  missing evidence. A one-cell halo allows descending runs into target bases.
-  The scan checks the input stamps and selected codes before reading DEM
-  tiles. The unfiltered scan retains its existing v1 rules.
+  codes without an active opening. More than 10% stops publication. Every
+  published belt base must be present and open, regardless of the six-gate
+  threshold. `audited` counts distinct meshes across both cohorts. The
+  manifest input tracks the SnowRecon view digest and checks the shard
+  bytes so unrelated hourly listing refreshes can proceed.
+* Target schema version 2 has `_inputs`, `policy` set to `active`, and
+  sorted mesh arrays. All require an active snow pass. The default
+  `--open-kind open` requires a sampled opening. Use `limit` for survivors
+  deferred by the sampling budget, `unknown` for missing terrain or parcel
+  evidence, and `open_except_parcels` for cells passing up to the parcel
+  check with absent coverage or missing tiles. A missing parcel tile can
+  put a code in both of the latter groups. Comma-separated selectors such
+  as `--open-kind open,open_except_parcels` deduplicate the union.
+  Run 61 consumers pinning the v1 bytes must review the v2 digest before
+  switching. A one-cell halo allows descending runs into target bases.
+  Both scan modes check containment using the original municipal mask.
+  The scan checks input stamps and selected codes before reading DEM tiles.
+  The unfiltered scan retains its existing v1 rules.
 * If #114 is available the summary shows municipality and area only.
   It never uses a public sale as a plot or map marker.
 

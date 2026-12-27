@@ -33,6 +33,13 @@ REGIONS = {
 }
 PRODUCT = "data/snowrecon_resort_belt.json"
 DEM_TILES = set()
+TARGET_VERSION = 2
+TARGET_SCREENS = {
+    "open": {"open"},
+    "open_except_parcels": {"no_parcel", "parcel_unknown"},
+    "unknown": {"unknown", "parcel_unknown"},
+    "limit": {"limit"},
+}
 
 
 def resolve():
@@ -180,17 +187,24 @@ def target_cells(path, kind):
     data = json.loads(path.read_bytes())
     if data.pop("_inputs", None) != stamp(dependencies(TARGETS)):
         raise ValueError("stale scan targets")
-    if (set(data) != {"version", "policy", "open", "unknown"} or data["version"] != 1
+    kinds = set(kind.split(","))
+    if not kinds <= TARGET_SCREENS.keys():
+        raise ValueError("invalid target kind")
+    if (set(data) != {"version", "policy", *TARGET_SCREENS} or data["version"] != TARGET_VERSION
             or data["policy"] != "active"):
         raise ValueError("invalid scan targets")
-    codes = data[kind]
-    if not isinstance(codes, list) or any(not isinstance(c, str) or len(c) != 8 or
-                                          not c.isdigit() or max(c[4:6]) > "7" for c in codes):
-        raise ValueError("invalid target codes")
-    regions = {code: group["region"] for group in cached_payload(GRID)["cells"]
-               if group["screen"] == kind and group["active"] == "pass" for code in group["codes"]}
-    if sorted(regions) != codes:
-        raise ValueError("targets differ from the active grid")
+    groups = cached_payload(GRID)["cells"]
+    regions = {}
+    for key in sorted(kinds):
+        selected = {code: group["region"] for group in groups
+                    if group["screen"] in TARGET_SCREENS[key] and group["active"] == "pass"
+                    for code in group["codes"]}
+        if any(not isinstance(c, str) or len(c) != 8 or not c.isascii() or not c.isdigit()
+               or max(c[4:6]) > "7" for c in selected):
+            raise ValueError("invalid target codes")
+        if sorted(selected) != data[key]:
+            raise ValueError("targets differ from the active grid")
+        regions.update(selected)
     return regions
 
 
@@ -725,7 +739,7 @@ def partial_windows(areas):
     return {name: sh.union_all(gs) for name, gs in windows.items()}
 
 
-def parcel_first(areas, targets=None):
+def parcel_first(areas, targets=None, *, boundaries=None):
     roads = road_index()
     candidates = {name: slope_tiles(g, roads) for name, g in areas.items()}
     del roads
@@ -751,7 +765,8 @@ def parcel_first(areas, targets=None):
         )
         for n, ks in selected.items()
     }
-    rows = list(island_rows(areas, selected, windows, counts))
+    # Restrict tile discovery to the target halo, never clip parcel containment to it.
+    rows = list(island_rows(boundaries if boundaries is not None else areas, selected, windows, counts))
     if targets is not None:
         rows = [(p, g) for p, g in rows if climate.mesh_code(*p["run"][-1][::-1]) in targets]
     snow_counts, near, starts = snow_roads(areas, [p for p, g in rows], targets)
@@ -936,7 +951,8 @@ def main():
     # Dry runs skip publish() but still fetch and cache tiles as usual.
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--targets", type=Path, help="active opportunity scan targets")
-    parser.add_argument("--open-kind", choices=("open", "unknown"), default="open")
+    parser.add_argument("--open-kind", default="open",
+                        help="comma-separated target kinds: " + ", ".join(TARGET_SCREENS))
     parser.add_argument("--landuse-cache", type=Path, help="Measure final scan outlines after publication")
     args = parser.parse_args()
     source = parcel_source()
@@ -959,10 +975,11 @@ def main():
             parser.error("no target cells in the search area")
         # Test whole parcel containment against the original municipal mask.
         areas = {name: areas[name] for name in search}
-    counts, results = (parcel_first(search, codes) if islands
+    counts, results = (parcel_first(search, codes, boundaries=areas) if islands
                        else funnel(areas, discover(search, codes), codes))
     print("Unique DEM tile requests", len(DEM_TILES), flush=True)
     if args.dry_run:
+        print("Cleared base meshes", sorted(p["mesh_code"] for p, _ in results))
         print(json.dumps(dict(source=source, funnel=counts), ensure_ascii=False))
         return
     publish(config, anchors, excluded, counts, results, islands=islands)

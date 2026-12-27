@@ -167,7 +167,7 @@ def stage_two(rows, controls=()):
     candidates = sorted(set(candidates) - set(controls))
     selected = np.linspace(0, len(candidates), min(len(candidates), LIMITS["stage2"] - len(controls)),
                            endpoint=False, dtype=int)
-    for k in candidates:
+    for k in candidates + controls:
         rows[k]["screen"] = "limit"
     selected = controls + [candidates[i] for i in selected]
     if not selected:
@@ -199,7 +199,7 @@ def stage_two(rows, controls=()):
         if any(tiles[k] is not None and tiles[k].query(points, predicate="intersects").size for k in keys):
             result = "open"
         else:
-            result = "unknown" if any(tiles[k] is None for k in keys) else "no_parcel"
+            result = "parcel_unknown" if any(tiles[k] is None for k in keys) else "no_parcel"
         rows[code]["screen"] = result
     return used, len(tiles)
 
@@ -237,29 +237,47 @@ def verified(overrides=None):
             yield region, snow.mesh_code(*pt[::-1])
 
 
-def audit(rows, plots):
+def belt_bases():
+    """Published run endpoints include marker clearances outside the six-gate preset."""
+    bases = set()
+    for plot in read(scan.PRODUCT)["plots"].values():
+        code = snow.mesh_code(*plot["run"][-1][::-1])
+        if code != plot["mesh_code"]:
+            raise ValueError("belt base disagrees with published mesh")
+        bases.add(code)
+    return bases
+
+
+def audit(rows, plots, belt):
+    lost = sorted(k for k in belt if k not in rows or rows[k]["active"] != "pass"
+                  or rows[k]["screen"] != "open")
+    if lost:
+        raise ValueError(f"published belt bases missing from open targets: {lost}")
     codes = [code for _, code in plots if code in rows]
     conflicts = [k for k in codes if rows[k]["active"] != "pass" or rows[k]["screen"] != "open"]
     if len(conflicts)*10 > len(codes):
         raise ValueError(f"over 10% verified inconsistencies: {conflicts} / {len(codes)}")
-    return dict(verified=len(codes), inconsistencies=sorted(conflicts))
+    return dict(verified=len(codes), belt_bases=len(belt), audited=len(set(codes).union(belt)),
+                inconsistencies=sorted(conflicts))
 
 
 def summarize(rows):
     groups = defaultdict(list)
     counts = {}
-    targets = {"open": [], "unknown": []}
+    targets = {kind: [] for kind in scan.TARGET_SCREENS}
     for code, r in sorted(rows.items()):
         town = r["town"]
         counts.setdefault(town, dict.fromkeys(VERSIONS, 0))
         for key in VERSIONS:
             if r["screen"] == "open" and r[key] == "pass":
                 counts[town][key] += 1
-        if r["active"] == "pass" and r["screen"] in targets:
-            targets[r["screen"]].append(code)
+        if r["active"] == "pass":
+            for kind, screens in scan.TARGET_SCREENS.items():
+                if r["screen"] in screens:
+                    targets[kind].append(code)
         groups[tuple(r.items())].append(code)
     cells = [dict(fields, codes=codes) for fields, codes in groups.items()]
-    return dict(cells=cells, counts=counts), dict(version=1, policy="active", **targets)
+    return dict(cells=cells, counts=counts), dict(version=scan.TARGET_VERSION, policy="active", **targets)
 
 
 def encode(data):
@@ -292,13 +310,13 @@ def main():
     # Keep the same validation cohort when changing policy.
     preview = {name: "v2" for name, fit in fits.items() if fit["floor_v2"]["eligible"]}
     controls = {code for policy in ({}, preview) for _, code in verified(policy)}
-    second, tiles = stage_two(rows, controls)
+    second, tiles = stage_two(rows, controls | belt_bases())
     publish(rows, len(cm), first, second, tiles)
 
 
 def publish(rows, covered, first, second, tiles):
     product, targets = summarize(rows)
-    product.update(total=len(rows), covered=covered, **audit(rows, verified()))
+    product.update(total=len(rows), covered=covered, **audit(rows, verified(), belt_bases()))
     usage = dict(stage1=first, stage2=second, tiles=tiles)
     raw = bounded(stamped(GRID, product), usage)
     (ROOT / GRID).write_bytes(raw)
@@ -306,7 +324,8 @@ def publish(rows, covered, first, second, tiles):
     print("usage", usage, "limits", LIMITS)
     print("screens", Counter(r["screen"] for r in rows.values()))
     print("open", {v: sum(c[v] for c in product["counts"].values()) for v in VERSIONS})
-    print("verified", product["verified"], "inconsistencies", product["inconsistencies"])
+    print("targets", {k: len(targets[k]) for k in scan.TARGET_SCREENS})
+    print("audited", product["audited"], "verified", product["verified"], "belt bases", product["belt_bases"], "inconsistencies", product["inconsistencies"])
 
 
 
@@ -314,7 +333,7 @@ def publish(rows, covered, first, second, tiles):
 # Re-review against area_grid() if the anchor geometry, N03 or deck seeds change.
 AREA_SHA256 = "60860f409d0db66a3937dfd3a3a9b6bc8b31e6d1d0060b02ee8c5835c295c1e1"
 SCREENS = {"snow", "doyu", "relief", "road", "unknown", "forest", "park",
-           "no_parcel", "limit", "open"}
+           "no_parcel", "parcel_unknown", "limit", "open"}
 
 
 def check_products():
@@ -352,7 +371,7 @@ def check_products():
             or usage["bytes"] != (ROOT / GRID).stat().st_size):
         raise ValueError("invalid opportunity usage")
     expected.update(total=len(rows), covered=len(rows)-sum(r["v1"] == MISSING for r in rows.values()),
-                    **audit(rows, verified()), usage=usage)
+                    **audit(rows, verified(), belt_bases()), usage=usage)
     if encode(grid) != encode(expected) or encode(targets) != encode(contract):
         raise ValueError("invalid opportunity summary or targets")
 

@@ -1086,7 +1086,7 @@
       for (const group of options.grid.cells) {
         const pass=group[select.value]==='pass';
         const open=pass && group.screen==='open';
-        const unknown=pass && ['unknown','limit'].includes(group.screen);
+        const unknown=pass && ['unknown','parcel_unknown','no_parcel','limit'].includes(group.screen);
         if (!open && target.getZoom()<10) continue;
         const color=open?'#21d59b':unknown?'#f3b546':'#8793a2';
         for (const code of group.codes) {

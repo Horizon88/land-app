@@ -27,7 +27,8 @@ PUBLIC = "data/snowrecon_publicland.json"
 
 GRID = "docs/snowrecon_opportunity.json"
 TARGETS = "data/snowrecon_scan_targets.json"
-GRID_INPUTS = ("scripts/snowrecon_policy.json", "docs/snowrecon_snowline.json", AUDIT,
+VIEW_MANIFEST = "docs/shards/manifest.json"
+GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_snowline.json", AUDIT,
                "data/snowrecon_snowline.json", MESH, TERRAIN, ROUTES, DOYU_TABLE,
                "data/snowrecon_decks.json", WINNERS, "docs/snowrecon_v2.json", LANDUSE,
                FOREST, "docs/snowrecon_terrain.json", "data/snowrecon_resort_belt.json")
@@ -100,6 +101,15 @@ def stamp(paths, root=ROOT):
     def digest(path):
         if not path.is_dir():
             raw = path.read_bytes()
+            if path == root / VIEW_MANIFEST:
+                # Only the SnowRecon view matters. Hourly unrelated shard rotations are common.
+                view = json.loads(raw).get("views", {}).get("snowrecon", {})
+                sha = view.get("sha256")
+                if not re.fullmatch("[a-f0-9]{64}", sha or "") or view.get("path") != f"shards/snowrecon.{sha}.json":
+                    raise ValueError("invalid SnowRecon view manifest")
+                raw = (root / "docs" / view["path"]).read_bytes()
+                if hashlib.sha256(raw).hexdigest() != sha:
+                    raise ValueError("stale SnowRecon view shard")
             if path.name == "snowrecon_snowline.json" and AUDIT not in paths and any(
                     key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
                 raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
