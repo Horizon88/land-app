@@ -797,7 +797,7 @@ test('regional floors drive verification and sale badges expose only municipalit
 
 test('graded and Kamikawa gates require independent policy decisions',()=>{
   const api=plannerFixture('');
-  const batch={terrain_basis:'dem1a',coverage_ratio:1,relief_1a:160,graded_1a:160,sustained_1a:false,
+  const batch={terrain_basis:'dem1a',coverage_ratio:1,relief_1a:160,graded_1a:160,steep_msr:{median:10},sustained_1a:false,
     floor_verdict:'pending',steep_sustained:false,return_mode:'graded',
     return_15_25_m:100,return_graded_m:160,cat:{feasible:true}};
   const row={deck:'hokkaido-batch',cf:'Japan',jp_bonus:{base_clear:true},osm_road_m:10,batch};
@@ -816,11 +816,14 @@ test('graded and Kamikawa gates require independent policy decisions',()=>{
 test('base and ski-through verification depends on the BST policy and full LiDAR',()=>{
   const api=plannerFixture('');
   const batch={lane:'base+skithrough',terrain_basis:'dem1a',coverage_ratio:1,relief_1a:180,
-    return_1a:160,sustained_1a:false,floor_verdict:'pass',cat:{feasible:true},tbar_ok:true};
+    return_1a:120,return_msr:{median:160,p25:135},steep_msr:{median:15},sustained_1a:false,floor_verdict:'pass',cat:{feasible:true},tbar_ok:true};
   const row={deck:'hokkaido-batch',handoff_lane:'bst',cf:'Japan',jp_bonus:{base_clear:true},osm_road_m:10,batch};
   assert.equal(api.verifiedPlot(row),false);
   batch.bst_ready=true;
   assert.equal(api.verifiedPlot(row),true);
+  batch.return_msr.p25=134;
+  assert.equal(api.verifiedPlot(row),false);
+  batch.return_msr.p25=135;
   batch.coverage_ratio=0.99;
   assert.equal(api.verifiedPlot(row),false);
 });

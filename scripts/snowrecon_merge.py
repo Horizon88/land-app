@@ -348,7 +348,8 @@ DAILY_FIELDS = set("""
 
 
 HB_TERRAIN = ("terrain_basis", "coverage_ratio", "terrain_failure", "relief_1a", "return_1a",
-              "steep_1a", "sustained_1a", "graded_1a")
+              "steep_1a", "sustained_1a", "graded_1a", "return_single_3m",
+              "return_msr", "steep_msr", "graded_3m", "graded_5m")
 
 
 def merge_card(previous, row, source_keys):

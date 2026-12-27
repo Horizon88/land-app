@@ -647,11 +647,14 @@ async function check() {
       for(const p of hb['HB-001'].parcels) assert(lots.includes(p.所在) && lots.includes(p.地番));
       await page.locator('#snowFilters summary').click();
       await page.locator('#snowVerified').click();
-      await page.waitForSelector('#snowFilters summary:has-text("6 of 14")');
+      await page.waitForSelector('#snowFilters summary:has-text("5 of 14")');
       await page.waitForFunction(()=>window.testMap?._snowRow?.batch?.terrain_basis==='dem1a');
       await page.locator('#snowReset').click();
       await page.goto('https://land.test/index.html?plot=HB-002#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
-      await page.waitForSelector('.snow-flag:has-text("Demoted by LiDAR: return 99.80 m")');
+      await page.waitForSelector('.snow-flag:has-text("Return 127.33 m")');
+      await page.waitForSelector('.snow-flag:has-text("single 3 m grid 99.80 m")');
+      await page.goto('https://land.test/index.html?plot=HB-003#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.snow-flag:has-text("Demoted by LiDAR"):has-text("p25 111.99 m"):has-text("183.33 m")');
       const registry = Object.keys(hb).filter(id=>hb[id].handoff_lane==='verify-doyu');
       if(registry.length){
         await page.goto('https://land.test/index.html?plot='+registry[0]+'#snowrecon-verify-doyu?',{waitUntil:'domcontentloaded'});
@@ -667,7 +670,7 @@ async function check() {
         assert.equal(await page.locator('#snow-section-parcels').count(),0);
       }
       assert.match(await page.locator('[data-tab=verify-doyu]').innerText(),new RegExp(registry.length+'\\s+✓ 0'));
-      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 6/);
+      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 5/);
       await page.locator('#snowFilters summary').click();
       await page.locator('#snowVerified').click();
       await page.waitForSelector('#snowFilters summary:has-text("0 of ")');

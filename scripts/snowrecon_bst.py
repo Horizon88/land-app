@@ -227,10 +227,10 @@ def evaluate(name, lower, upper, indices, pistes, stats):
         print("Below relief", name, "base", stats["bases"], "relief_1a", metrics["relief_1a"], flush=True)
         return
     stats["relief"] += 1
-    if metrics["return_1a"] < 150 and (metrics["graded_1a"] or 0) < 150:
+    if not b.lidar.natural_pass(metrics["return_msr"]) and (metrics["graded_1a"] or 0) < 150:
         return
     stats["return"] += 1
-    if metrics["sustained_1a"] or metrics["steep_1a"] >= 100:
+    if metrics["sustained_1a"]:
         return
     stats["steep"] += 1
     cat = cat_route(road, top, crs)
