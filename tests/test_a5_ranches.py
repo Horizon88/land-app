@@ -2,12 +2,13 @@
 
 Run: python -m unittest tests.test_a5_ranches
 """
-import json, os, subprocess, sys, tempfile, unittest
+import json, os, stat, subprocess, sys, tempfile, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import a5_ranches as a5
 REAL_GET = a5.get
+REAL_RUN = subprocess.run
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "a5_ranches")
 
@@ -25,6 +26,7 @@ class A5RanchesTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
+        self.dir = temp.name
         self.path = os.path.join(temp.name, "listings.json")
         self.write([{"rb": "src:other", "cf": "USA", "lat": 1.0, "lon": 2.0}] + [old_row(n) for n in range(4)])
         self.home = ""
@@ -43,6 +45,8 @@ class A5RanchesTest(unittest.TestCase):
             self.before = f.read()
 
     def fake_distances(self, args, check=False, **kw):
+        if args[0] == "curl":
+            return REAL_RUN(args, check=check, **kw)
         self.distance_calls.append(args[-1])
         return subprocess.CompletedProcess(args, 0)
 
@@ -126,6 +130,58 @@ class A5RanchesTest(unittest.TestCase):
             self.assertEqual(REAL_GET("http://x"), "")
         with mock.patch.object(a5.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "<html>ok</html>\n200", "")):
             self.assertEqual(REAL_GET("http://x"), "<html>ok</html>")
+
+    def fake_curl(self, body, code, exit_code=0):
+        """A `curl` on PATH that prints raw bytes, the -w status line and exits like curl."""
+        bindir = os.path.join(self.dir, "bin")
+        os.makedirs(bindir, exist_ok=True)
+        with open(os.path.join(bindir, "payload"), "wb") as f:
+            f.write(body + b"\n" + code)
+        script = os.path.join(bindir, "curl")
+        with open(script, "w") as f:
+            f.write(f"#!{sys.executable}\nimport sys\nsys.stdout.buffer.write(open({os.path.join(bindir, 'payload')!r}, 'rb').read())\n"
+                    f"sys.exit({exit_code})\n")
+        os.chmod(script, os.stat(script).st_mode | stat.S_IEXEC)
+        p = mock.patch.dict(os.environ, {"PATH": bindir + os.pathsep + os.environ["PATH"]})
+        p.start()
+        self.addCleanup(p.stop)
+
+    def run_real_get(self):
+        with mock.patch.object(a5, "get", REAL_GET):
+            return self.run_main()
+
+    def test_windows_1252_403_page_keeps_rows(self):
+        self.fake_curl("<html><title>Web Site Blocked</title>\u201cblocked\u201d caf\xe9</html>".encode("cp1252"), b"403")
+        code, log = self.run_real_get()
+        self.assertEqual(code, 0)
+        self.assertIn("HTTP 403", log)
+        self.assertIn("WARNING a5_ranches", log)
+        self.assert_untouched()
+
+    def test_timeout_mid_utf8_character_keeps_rows(self):
+        self.fake_curl(fixture("home.html").encode()[:200] + "\u2014".encode()[:2], b"000", exit_code=28)
+        code, log = self.run_real_get()
+        self.assertEqual(code, 0)
+        self.assertIn("curl exit 28", log)
+        self.assert_untouched()
+
+    def test_undecodable_200_page_still_parses(self):
+        self.fake_curl(fixture("home.html").replace("Dry farm", "Dry farm \xa0caf\xe9").encode("cp1252"), b"200")
+        self.assertEqual(len(a5.parse_cards(REAL_GET(a5.BASE + "/"))), 3)
+
+    def test_zero_acre_card_is_skipped(self):
+        self.write([old_row(n) for n in range(2)])
+        self.home = fixture("home.html").replace("640 Acres", "0 Acres")
+        code, _ = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual([r["u"] for r in self.load()], [f"{a5.BASE}/bear-lake-farm"])
+
+    def test_only_zero_acre_or_bad_number_cards_keep_rows(self):
+        self.home = fixture("home.html").replace("640 Acres", "0 Acres").replace("1.2K+ Acres", ". Acres")
+        code, log = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertIn("0 usable ranches", log)
+        self.assert_untouched()
 
 
 if __name__ == "__main__":

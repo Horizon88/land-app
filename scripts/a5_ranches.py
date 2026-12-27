@@ -30,7 +30,8 @@ MIN_STORED_FOR_SHARE = 4
 
 def get(url):
     """Body of a 200 response, else '' (timeout, 403, other errors) with a note on stderr."""
-    r = subprocess.run(["curl", "-sL", "--max-time", "40", "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url], capture_output=True, text=True)
+    r = subprocess.run(["curl", "-sL", "--max-time", "40", "-A", "Mozilla/5.0", "-w", "\n%{http_code}", url],
+                       capture_output=True, encoding="utf-8", errors="replace")   # 1252 block pages, cut-off UTF-8
     body, sep, code = r.stdout.rpartition("\n")
     if r.returncode == 0 and sep and code == "200":
         return body
@@ -61,7 +62,8 @@ def geocode(loc):
     tries = ([f"{town}, {state}"] if town else []) + county
     for q in tries:
         url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q + ", USA", "format": "json", "limit": 1})
-        r = subprocess.run(["curl", "-s", "--max-time", "30", "-A", "land-app/1.0", url], capture_output=True, text=True).stdout
+        r = subprocess.run(["curl", "-s", "--max-time", "30", "-A", "land-app/1.0", url], capture_output=True,
+                           encoding="utf-8", errors="replace").stdout
         time.sleep(1.2)
         try:
             j = json.loads(r)
@@ -84,8 +86,13 @@ def main():
         m = re.search(r"\$([\d,]+)", spec)
         a = re.search(r"([\d,.]+)\s*K?\+?\s*(?:Total\s+)?Acres", spec, re.I)
         if not m or not a: continue
-        usd = int(m.group(1).replace(",", ""))
-        acres = float(a.group(1).replace(",", "")) * (1000 if re.search(r"\dK\+?\s*Acres", spec) else 1)
+        try:
+            usd = int(m.group(1).replace(",", ""))
+            acres = float(a.group(1).replace(",", "")) * (1000 if re.search(r"\dK\+?\s*Acres", spec) else 1)
+        except ValueError:
+            continue
+        m2 = int(acres * 4046.86)
+        if m2 <= 0 or usd <= 0: continue   # '0 Acres' / '$0' cards: no price per m2
         url = f"{BASE}/{slug}" if slug else f"{BASE}/#{urllib.parse.quote(name)}"
         imgs = [img.replace("//File", "/File")]
         if slug:
@@ -97,7 +104,6 @@ def main():
         warn = ["map pin is the town / county centre, not the ranch"]
         if "UNDER CONTRACT" in spec.upper(): warn.insert(0, "UNDER CONTRACT: a backup offer at most")
         if "water" in (name + spec).lower() and "Ac.Ft" in spec: warn.append("price is mostly the water rights")
-        m2 = int(acres * 4046.86)
         rows.append({
             "cf": "USA", "state": {v: k for k, v in STATES.items()}[state], "rg": f"{state} ranches (A5)", "a": loc[:40], "tp": "land",
             "t": "ranch / farm", "ac": acres, "m2": m2, "usd": usd, "upm": round(usd / m2, 3), "cur": "USD", "lp": str(usd),
