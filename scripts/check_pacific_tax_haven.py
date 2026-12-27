@@ -352,6 +352,131 @@ class Pages:
         return v
 
 class EstateTest(HeldRows):
+    def blue_land(self, desc, price="$119,000", area="83,357 m²"):
+        page = soup(f"""
+            <h1>Ocean view community</h1><p class="feature">Uvita, Puntarenas, Costa Rica</p>
+            <meta name="description" content="Ocean views.">
+            <div class="map-container" data-lat="9.21" data-lng="-83.69"></div>
+            <div class="property-intro-2-bg-slider"><img src="/ridge.jpg"></div>
+            <li><strong>Status</strong><span class="feature">For Sale</span></li>
+            <li><strong>Lot Area</strong><span class="feature">{area}</span></li>
+            <li><strong>Type</strong><span class="feature">Land</span></li>
+            <li><strong>Sales Price</strong><span class="feature">{price}</span></li>
+            <div class="property-description__main">{desc}</div>""")
+        return pt.blue_page(page, pt.BLUE + "/properties/ridge")
+
+    def assert_unsized(self, row, usd=119000):
+        self.assertEqual((row["tp"], row["usd"]), ("land", usd))
+        self.assertFalse({"m2", "plot_m2", "ac", "upm", "ca_signals"} & row.keys())
+
+    def test_blue_individual_prices_exclude_project_area(self):
+        for desc, price in [
+            ("Six home sites, each ranging from 2.5 to 5 acres. " + "Ocean views. " * 50 +
+             "<p>Lot A $269k, Lot B Sold, C $269k, D $119k E $119k F $179k</p>", "$119,000"),
+            ("Six homesites ranging from 2.5 to 5 acres.", "From $119,000"),
+            ("Ocean view lots from 0.8 ha to 2 hectares.", "$119,000"),
+            ("Three lots (6,000 m², 5,567 m² and 7,223 m²) starting at US$119,000.", "$119,000"),
+            ("Two lots available, 1 hectare each.", "$119,000 per lot"),
+            ("Lot A 10,590 m² — $220,000 USD <br>Lot B 4,680 m² — $119,000 USD", "$119,000"),
+        ]:
+            with self.subTest(desc=desc[:40]):
+                c = self.blue_land(desc, price)
+                self.assertIsNone(c.get("plot_m2"))
+                self.assertEqual(c["desc"], "Ocean views.")
+                self.assert_unsized(pt.to_row("bluezone", c, TODAY))
+
+    def test_blue_lot_tables_and_area_tolerance(self):
+        for desc, price, total, own in [
+            ("Lot #1 – 6000 m²: Price $123,000 Lot #2 – 5567 m²: Price $128,000 "
+             "Lot #3 – 7223 m²: Price $133,000", 123000, 18790, 6000),
+            ("A1 – 5,876 m² | Ocean View | $170,000 A2 – 5,270 m² | Valley | $145,000", 170000, 55733, 5876),
+            ("Lot A: 10,590 m² – $520,000 USD Lot B: 4,679.64 m² – $320,000 USD", 320000, 15270, 4680),
+            ("Lot A 10,590 m² – $220,000 / Lot B 4,680 m² – $119,000", 220000, 15270, 10590),
+        ]:
+            with self.subTest(price=price):
+                project = self.blue_land(desc, f"${price:,}", f"{total} m²")
+                self.assert_unsized(pt.to_row("bluezone", project, TODAY), price)
+                for area in (own, round(own * 1.05)):
+                    lot = self.blue_land(desc, f"${price:,}", f"{area} m²")
+                    self.assertEqual(lot["plot_m2"], area)
+
+    def test_lot_sizes_in_short_summaries_and_full_pages(self):
+        for desc, total, own in [
+            ("Six prime home sites, each ranging from 2.5 to 5 acres.", 83357, 12000),
+            ("Four homesites ranging from 0.8–1.2 hectares.", 43000, 11800),
+            ("Lots from 5,000 m² to 7,000 m². Starting at $90,000.", 55733, 5876),
+            ("Three lots starting at just $115,000. Lots (6000 m², 5567 m², and 7223 m²).", 18790, 6000),
+            ("Lots (1 ha and 0.2 ha) from $119,000.", 12010, 10000),
+        ]:
+            for field in ("", "$119,000"):
+                with self.subTest(desc=desc, price_text=field):
+                    self.assertTrue(pt.individual_lot_price("Ridge", desc, 119000, total, field))
+                    self.assertFalse(pt.individual_lot_price("Ridge", desc, 119000, own, field))
+
+    def test_legacy_estate_land_refetched_once_within_budget(self):
+        for key in sorted(pt.ESTATES):
+            with self.subTest(key=key):
+                project = self.blue_land("Ocean views.")
+                project["desc"] = "Two ridge lots available."
+                other = dict(project, u=project["u"] + "-farm", desc="One farm.")
+                house = dict(project, u=project["u"] + "-house", tp="house")
+                cache = {c["u"]: pt.entry("same", TODAY, c) for c in (other, project, house)}
+                urls = [(u, "same") for u in cache]
+                url = project["u"]
+                fresh_project = self.blue_land("Lot A 12,000 m² $119,000 Lot B 14,000 m² $179,000")
+                pages = Pages({url: fresh_project, other["u"]: other})
+                source = pt.SOURCES[key][:4] + (lambda f: urls, lambda page, u: page)
+                with patch.dict(pt.SOURCES, **{key: source}):
+                    got, _, status = pt.scrape(key, pages, cache, 0, 1, TODAY)
+                    self.assertEqual(pages.seen, [url])
+                    self.assertEqual(status["thin"], {other["u"]})
+                    rows = [pt.to_row(key, c, TODAY) for c in got]
+                    self.path.write_text(json.dumps([dict(pt.to_row(key, project, TODAY), upm=1.43)]))
+                    pt.merge(str(self.path), {key: dict(status, rows=rows)}, TODAY)
+                    self.assert_unsized(next(r for r in json.loads(self.path.read_text()) if r["u"] == url))
+                    pt.scrape(key, pages, cache, 0, 1, TODAY)
+                    got, _, status = pt.scrape(key, pages, cache, 0, 1, TODAY)
+                    self.assertEqual(pages.seen, [url, other["u"]])
+                    self.assertTrue(status["complete"])
+                    self.assert_unsized(pt.to_row(key, next(c for c in got if c["u"] == url), TODAY))
+
+    def test_failed_review_stays_due_and_full_detail_wins_over_short_summary(self):
+        c = self.blue_land("One property sold as a whole.")
+        c["desc"] = "Lots from 5,000 m² to 7,000 m²."
+        url = c["u"]
+        cache = {url: pt.entry("same", TODAY, c)}
+        source = pt.SOURCES["bluezone"][:4] + (lambda f: [(url, "same")], lambda page, u: page)
+        pages = Pages({url: "missing title or status"})
+        with patch.dict(pt.SOURCES, bluezone=source):
+            pending, _, status = pt.scrape("bluezone", pages, cache, 0, 1, TODAY)
+            self.assertEqual(status["thin"], {url})
+            self.assertIsNone(pending[0]["plot_m2"])
+            pages.pages[url] = c
+            pt.scrape("bluezone", pages, cache, 0, 1, TODAY)
+            got, _, status = pt.scrape("bluezone", pages, cache, 0, 1, TODAY)
+            self.assertEqual(pages.seen, [url, url])
+            self.assertTrue(status["complete"])
+            self.assertEqual(got[0]["plot_m2"], 83357)
+
+    def test_blue_keeps_single_lot_and_whole_property_sales(self):
+        for desc, price in [
+            ("Lot A is one of six home sites in the community.", "$119,000"),
+            ("Ocean view farm with several potential home sites. Offers starting at $119,000.", "$119,000"),
+            ("Farm comprised of 3 titled parcels. $119,000 - $20,000 down owner financing.", "$119,000"),
+            ("Two lots, $119,000 each.", "$119,000"),
+            ("Three potential lots ranging from 2 to 5 acres. Offers starting at $119,000.", "$119,000"),
+            ("Lots from 5,000 m² to 7,000 m², sold together as one property.", "$119,000"),
+            ("Six lots ranging from 2.5 to 5 acres each, sold together as one estate.", "$900,000"),
+            ("Lot A and Lot B sold together.", "$119,000"),
+            ("Lot A $269,000. Lot B $119,000. Both lots together for $360,000.", "$360,000"),
+            ("Lot A 40,000 m² $269,000. Lot B 43,357 m² $119,000. Both lots for $360,000.", "$360,000"),
+            ("A private ridge with views from every room.", "From $119,000"),
+            ("A ridge with lots of privacy.", "From $119,000"),
+        ]:
+            with self.subTest(desc=desc):
+                row = pt.to_row("bluezone", self.blue_land(desc, price), TODAY)
+                self.assertEqual((row["m2"], row["plot_m2"], row["ac"]), (83357, 83357, 20.598))
+
     def test_blue_property_pin_and_acres(self):
         page = soup("""
             <h1>Ocean view ridge farm</h1><p class="feature">Uvita, Puntarenas 60504, Costa Rica</p>
@@ -389,6 +514,19 @@ class EstateTest(HeldRows):
         self.assertEqual(pt.osa_page(page, url), "missing plot or price")
         page.select_one(".pd-header__badge").string = "Sold"
         self.assertEqual(pt.osa_page(page, url), "not for sale")
+
+    def test_osa_individual_ask_for_two_lots(self):
+        page = soup("""
+            <h1>Two mountain view lots</h1><span class="pd-header__badge">For Sale</span>
+            <p class="pd-header__price">$119,000</p>
+            <p class="pd-header__location">Ojochal, Puntarenas</p>
+            <ul class="pd-stats">
+              <li><svg><use href="#icon-house"></use></svg>Land</li>
+              <li><svg><use href="#icon-lot"></use></svg>15,300 m²</li>
+            </ul><div class="pd-gallery"><img src="/photo"></div>
+            <div class="pd-overview">Lot A 10,590 m² — $220,000 USD Lot B 4,680 m² — $119,000 USD</div>""")
+        c = pt.osa_page(page, pt.OSA + "/property/ridge")
+        self.assert_unsized(pt.to_row("osa", c, TODAY))
 
     def test_panama_sale_and_land_area(self):
         page = soup(ld({"@type": "Product", "location": {"addressCountry": "PA", "addressLocality": "David",

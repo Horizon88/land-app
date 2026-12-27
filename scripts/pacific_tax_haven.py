@@ -38,9 +38,9 @@ listings.json is only replaced once the merge and global_distances.py have both 
 temporary copy in the same directory and the result has been read back; otherwise it is left
 alone and the script exits 1.
 
-Each run fetches at most --max-new detail pages per source that are not in the cache
-(data/pacific_tax_haven_cache.json, keyed by URL and sitemap lastmod; pages without a lastmod are
-refetched after REFRESH_DAYS), so the first full crawl is spread over several hourly runs. Fiji
+Each run fetches at most --max-new new or stale detail pages per source. The cache
+(data/pacific_tax_haven_cache.json) uses URL and sitemap lastmod, or REFRESH_DAYS without a lastmod.
+Estate land entries also get a one-time recheck when the area parser version changes. Fiji
 search cards only fill URLs without a detail entry, and stay due for a detail fetch.
 
 Usage: python3 scripts/pacific_tax_haven.py [--countries pa,cr,ni,vu,fj] [--max-per-source N]
@@ -1591,7 +1591,65 @@ def osa_urls(f):
 def panamare_urls(f):
     return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
 
-def estate(soup, url, cf, status, kind, price, plot, town, region, gallery, coords=None, beds=""):
+ESTATE_AREA_VERSION = 1
+LOT_TYPES = r"(?:lot|home[ -]?site|parcel|plot)"
+LOT_LABEL = rf"{LOT_TYPES}\s+#?(?:[a-z]\d*|\d+[a-z]?)\b"
+MULTI_LOT = re.compile(rf"\b{LOT_TYPES}s\b|\b{LOT_LABEL}", re.I)
+LOT_NUMBER = r"\d[\d,]*(?:\.\d+)?"
+LOT_UNIT = r"(?:m²|m2|sqm|acres?|ha|hectares?)\b"
+LOT_SIZE = rf"{LOT_NUMBER}\s*{LOT_UNIT}"
+# Keep the size and price on the same row. A second label, sold notice or
+# unrelated dollar amount must not supply the price for this area.
+LOT_ROW = re.compile(
+    rf"\b(?P<label>{LOT_LABEL}|[a-z]\d+\b)\s*[:(-]?\s*(?P<size>{LOT_SIZE})"
+    rf"[\s):,-]*(?:\|[^|$]{{0,60}}\|\s*)?(?:price\s*:?\s*)?"
+    rf"(?P<ask>(?:US\$|\$|USD\s*\$?)\s*{AMOUNT.pattern})?", re.I)
+LOT_RANGE = re.compile(
+    rf"\b{LOT_TYPES}s,?\s+(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
+    rf"{LOT_NUMBER}\s*(?:{LOT_UNIT})?\s*(?:to|-)\s*({LOT_SIZE})", re.I)
+LOT_LIST = re.compile(rf"\b{LOT_TYPES}s\s*[:(]\s*({LOT_SIZE}(?:\s*,?\s*(?:and\s+)?{LOT_SIZE})+)", re.I)
+LOT_PRICING = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?:US)?\$|"
+                         rf"\bper\s+{LOT_TYPES}\b|\$\s*[\d,.]+\s+each\b", re.I)
+WHOLE_SALE = re.compile(r"\b(?:sold together|all together|combined price|entire (?:property|farm|development)|"
+                        r"as a whole|as one|single parcel|package (?:price|deal)|owner financing)\b", re.I)
+
+def individual_lot_price(title, desc, usd, plot, price_text=""):
+    """Withhold a project total only when the advertised lot is demonstrably smaller."""
+    s = DASHES.sub("-", title + " " + desc)
+    rows = {}
+    for match in LOT_ROW.finditer(s):
+        label = match["label"].lower()
+        # Listings can repeat the sizes in prose before the actual price list.
+        if label not in rows or match["ask"]:
+            rows[label] = area_m2(match["size"]), parse_price(match["ask"])
+    matched = [size for size, price in rows.values() if price == (usd, "USD")]
+    if matched:
+        return len(rows) >= 2 and plot > 1.1 * max(matched)
+    if any(price for _, price in rows.values()):
+        return False  # a different header price can be for buying the entire property
+
+    if WHOLE_SALE.search(s) or re.search(rf"\b(?:potential|possible|proposed)\s+{LOT_TYPES}s\b", s, re.I):
+        return False
+    # Ranges survive in short metadata even when the price table is cut off.
+    ranges = [area_m2(m[1]) for m in LOT_RANGE.finditer(s)]
+    if ranges:
+        return plot > 1.1 * max(ranges)
+
+    # A stale introductory price need not equal today's ask. Require actual
+    # lot sizes as well as per-lot wording, never a price gap alone.
+    if not LOT_PRICING.search(s + " " + price_text):
+        return False
+    sizes = [size for size, _ in rows.values()]
+    listed = LOT_LIST.search(s)
+    if listed:
+        sizes = [area_m2(m[0]) for m in AREA.finditer(listed[1])]
+    if len(sizes) >= 2:
+        largest = max(sizes)
+        return plot > 1.1 * largest and (math.isclose(plot, sum(sizes), rel_tol=.02) or plot > 1.5 * largest)
+    each = re.search(rf"({LOT_SIZE})\s+each\b", s, re.I)
+    return bool(each and MULTI_LOT.search(s) and plot > 1.1 * area_m2(each[1]))
+
+def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery, coords=None, beds=""):
     title = text(soup.h1)
     if not title or not status: return "missing title or status"
     if not for_sale([status], [title]): return "not for sale"
@@ -1602,8 +1660,10 @@ def estate(soup, url, cf, status, kind, price, plot, town, region, gallery, coor
     if isinstance(result, str): return result
     tp, label = result
     if tp not in ("land", "house", "villa"): return "outside estate scope"
+    price = parse_price(price_text)
     if not plot or not price or price[1] != "USD" or price[0] <= 0: return "missing plot or price"
-    desc = blurb(text(soup.select_one(".pd-overview")) or (soup.select_one('meta[name="description"]') or {}).get("content"))
+    overview = text(soup.select_one(".pd-overview")) or (soup.select_one('meta[name="description"]') or {}).get("content") or ""
+    desc = blurb(overview)
     if plot < 4047 or (plot < 40469 and not SCENERY.search(norm(title + " " + desc))):
         return "outside estate scope"
     photos = (urljoin(url, img["src"]) for img in soup.select(gallery) if img.get("src"))
@@ -1614,6 +1674,12 @@ def estate(soup, url, cf, status, kind, price, plot, town, region, gallery, coor
         lat, lon = map(float, coords)
         if not in_box(cf, lat, lon): return "invalid map pin"
     bed = re.match(r"\d+", beds)
+    if tp == "land":
+        # Blue Zone's meta description can end before its lot price table.
+        # Inspect the full listing copy without publishing it or related cards.
+        detail = text(soup.select_one(".property-description__main")) or overview
+        if individual_lot_price(title, detail, price[0], plot, price_text):
+            plot = None
     return candidate(cf, u=url, id=url.rstrip("/").split("/")[-1], title=title, town=town, region=region,
                      places=(town, region), lat=lat, lon=lon, price=price, plot_m2=plot,
                      tp=tp, t=label, beds=int(bed[0]) if bed else None, imgs=imgs, desc=desc)
@@ -1626,7 +1692,7 @@ def blue_page(soup, url):
     address = text(soup.select_one("p.feature")).split(",")
     region = re.sub(r"\s*\d+$", "", address[-2].strip()) if len(address) >= 3 else ""
     return estate(soup, url, "Costa Rica", fields.get("Status"), fields.get("Type"),
-                  parse_price(fields.get("Sales Price")), area_m2(fields.get("Lot Area")),
+                  fields.get("Sales Price"), area_m2(fields.get("Lot Area")),
                   fields.get("Neighborhood") or address[0].strip(), region, ".property-intro-2-bg-slider img",
                   (pin["data-lat"], pin["data-lng"]), fields.get("Bedrooms", ""))
 
@@ -1637,7 +1703,7 @@ def osa_page(soup, url):
     town, _, region = text(soup.select_one(".pd-header__location")).split("·")[-1].partition(",")
     price = text(soup.select_one(".pd-header__price")).partition("ID")[0]
     return estate(soup, url, "Costa Rica", text(soup.select_one(".pd-header__badge")), stat("house"),
-                  parse_price(price), area_m2(stat("lot")),
+                  price, area_m2(stat("lot")),
                   town.strip(), region.strip(), ".pd-gallery img", beds=stat("bed"))
 
 def panamare_page(soup, url):
@@ -1652,7 +1718,7 @@ def panamare_page(soup, url):
     if not area and re.search(r"land|farm|lot", kind, re.I): area = fields.get("Total Area")
     if area and "(" in area and "m²" in area:
         area = area.split("(", 1)[1]  # exact m² after rounded hectares
-    return estate(soup, url, "Panama", crumbs[1]["name"], kind, parse_price(fields.get("Sale Price")),
+    return estate(soup, url, "Panama", crumbs[1]["name"], kind, fields.get("Sale Price"),
                   area_m2(area), address.get("addressLocality"), address.get("addressRegion"),
                   ".carousel-item img")
 
@@ -1669,7 +1735,12 @@ SOURCES = {   # key: (country code, country, rb, display name, enumerate, parse 
 
 REMOVALS = {"outside estate scope", "gone (404)", "not for sale", "commercial"}
 
-def stale(entry, lastmod, today):
+def needs_area_review(key, entry):
+    return (key in ESTATES and entry.get("c", {}).get("tp") == "land"
+            and entry.get("area_version") != ESTATE_AREA_VERSION)
+
+def stale(entry, lastmod, today, key=None):
+    if needs_area_review(key, entry): return True
     if entry.get("card"): return True       # a search card stands in until the detail page loads
     if "c" not in entry and entry.get("why") not in REMOVALS: return True  # includes legacy ambiguous skips
     if lastmod: return entry.get("lm") != lastmod
@@ -1679,7 +1750,7 @@ def entry(lastmod, today, c):
     return {"lm": lastmod, "at": today, **({"c": c} if isinstance(c, dict) else {"why": c or "no price or location"})}
 
 def scrape(key, f, cache, max_per_source, max_new, today):
-    """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why", "card"?} is updated in place.
+    """-> (candidates, report, status). cache[url] = {"lm", "at", "c" | "why", "card"?, "area_version"?}.
     status (for merge): complete - a complete refresh, so rows not in it can go; listed - every listing URL when
     the enumeration was checked and whole, else None; removed - URLs confirmed gone, sold, rented or commercial;
     thin - URLs whose candidate is only a search card or a stale detail."""
@@ -1710,12 +1781,21 @@ def scrape(key, f, cache, max_per_source, max_new, today):
     else:
         status["listed"] = {u for u, _ in urls}
     rep["enumerated"] = len(urls)
-    due = [u for u, lm in urls if u not in cache or stale(cache[u], lm, today)]
-    todo = set(sorted(due, key=lambda u: u in cache)[:max_new])     # new URLs before stale ones
+    due = [u for u, lm in urls if u not in cache or stale(cache[u], lm, today, key)]
+
+    def priority(u):
+        # Within the existing budget, revisit likely subdivisions before ordinary stale entries.
+        if u not in cache: return 0
+        if needs_area_review(key, cache[u]):
+            c = cache[u]["c"]
+            if MULTI_LOT.search(c["title"] + " " + (c.get("desc") or "")): return 1
+        return 2
+    todo = sorted(due, key=priority)[:max_new]
     pending = set(due)
     lastmods, fails = dict(urls), 0
-    for u, lm in urls:
-        if u not in todo or rep["mode"] != "detail": continue
+    for u in todo:
+        if rep["mode"] != "detail": break
+        lm = lastmods[u]
         try:
             soup = f.get(u)
         except Disallowed:
@@ -1746,6 +1826,9 @@ def scrape(key, f, cache, max_per_source, max_new, today):
             if u not in cache: cache[u] = entry(lm, today, c)
             continue
         cache[u] = entry(lm, today, c)
+        # Only a successful full parse can certify a cached land area.
+        if key in ESTATES and isinstance(c, dict) and c["tp"] == "land":
+            cache[u]["area_version"] = ESTATE_AREA_VERSION
         pending.remove(u)
     if rep["mode"] == "search fallback" and not rep["blocked"]:
         try:
@@ -1763,8 +1846,13 @@ def scrape(key, f, cache, max_per_source, max_new, today):
         e = cache.get(u)
         if e is None: continue
         if "c" in e:
-            if u not in todo or u in pending: rep["from_cache"] += 1
-            out.append(e["c"])
+            c = e["c"]
+            if u not in todo or u in pending:
+                rep["from_cache"] += 1
+                if (needs_area_review(key, e) and c.get("plot_m2")
+                        and individual_lot_price(c["title"], c.get("desc") or "", c["usd"], c["plot_m2"])):
+                    c = dict(c, plot_m2=None)
+            out.append(c)
             if u in pending: status["thin"].add(u)
         elif u not in pending or e.get("card"):
             rep["skipped"][e["why"]] += 1

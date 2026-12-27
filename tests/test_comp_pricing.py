@@ -22,6 +22,17 @@ def peers(n=5, start=1, **fields):
 
 
 class Pricing(unittest.TestCase):
+    def test_unsized_land_neither_receives_nor_supplies_a_comp(self):
+        project = plot(0, upm=1.43, comp={"priority": True})
+        del project["m2"]
+        self.assertEqual(rank.comparison(project), (0, []))
+        rows = peers()
+        rank.rank_listings(rows + [project])
+        self.assertFalse(any("comp" in r for r in rows + [project]))
+        rank.rank_listings(rows + [project, plot(6)])
+        self.assertEqual(rows[0]["comp"]["n"], 5)
+        self.assertNotIn("comp", project)
+
     def test_peer_stats_exclude_one_subject_even_with_ties(self):
         for prices in ([2, 3, 4, 4, 6, 7], [1, 2, 3, 3, 3, 4, 8]):
             for i, price in enumerate(prices):
