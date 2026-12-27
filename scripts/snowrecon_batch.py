@@ -11,11 +11,12 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 import snowrecon_core as core
+import snowrecon_lidar as lidar
 import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
-from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure
+from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
 from snowrecon_parcel_compare import bounds
 
 TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
@@ -761,8 +762,9 @@ def track_metrics(xy, z, outline):
                 return_max_deg=round(float(grades.max()), 4), return_switchbacks=int(turns.sum()))
 
 
-def graded_return(g, lidar=None):
-    samples = terrain.elevation_grid(g, stitch=scan.mosaic)
+def graded_return(g, lidar=None, *, samples=None):
+    if samples is None:
+        samples = terrain.elevation_grid(g, stitch=scan.mosaic)
     if samples is None:
         return {}
     elev, mask = samples[:2]
@@ -824,47 +826,12 @@ def measured_return(g):
 
 
 def lidar_relief(g, *, optional=False):
-    """GSI DEM1A at z17. Optional coverage reports the sampled lower bound."""
-    z = 17
-    west, south, east, north = g.bounds
-    left, top = core.tile_xy(north, west, z)
-    right, bottom = core.tile_xy(south, east, z)
-    heights = []
-    incomplete = False
-    sh.prepare(g)
-    offset = (np.arange(256) + 0.5) / 256
-    for x in range(int(left), int(right) + 1):
-        lon = (x + offset) * 360 / 2**z - 180
-        for y in range(int(top), int(bottom) + 1):
-            lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (y + offset) / 2**z))))
-            mask = sh.contains_xy(g, lon[None, :], lat[:, None])
-            if not mask.any():
-                continue
-            tile = core.dem_tile(x, y, z, layer="dem1a_png")
-            if tile is None or not np.isfinite(tile[mask]).all():
-                if not optional:
-                    raise ValueError("incomplete DEM1A coverage")
-                incomplete = True
-                if tile is None:
-                    # The shared loader also returns None for transport errors.
-                    # Confirm an actual 404 before treating data as unavailable.
-                    import snowrecon_dem as dem
-                    from urllib.error import HTTPError
-
-                    try:
-                        dem.fetch(dem.GSI.format(layer="dem1a_png", z=z, x=x, y=y))
-                    except HTTPError as exc:
-                        if exc.code == 404:
-                            continue
-                        raise
-                    raise ValueError("DEM1A tile could not be decoded")
-            heights.append(tile[mask & np.isfinite(tile)])
+    _, _, ratio, relief, _ = lidar.surface(g)
     if optional:
-        samples = np.concatenate(heights) if heights else []
-        # Partial coverage can prove a minimum but cannot prove a shortfall.
-        return (round(float(np.ptp(samples)), 2) if len(samples) else None,
-                "partial" if len(samples) and incomplete else "full" if len(samples) else "absent")
-    return round(float(np.ptp(np.concatenate(heights))), 2)
+        return relief, "full" if ratio == 1 else "partial" if ratio else "absent"
+    if ratio != 1:
+        raise ValueError("incomplete DEM1A coverage")
+    return relief
 
 
 def forest_margins(geoms):
@@ -890,13 +857,6 @@ def forest_margins(geoms):
     return margins
 
 
-def reviewed_relief(r):
-    # The independent check identified a DEM10B overestimate in Oe.
-    return r["municipality"] == "仁木町" and any(
-        (p["所在"], p["地番"]) == ("大江２丁目", "688") for p in r["parcels"]
-    )
-
-
 def seam_overlap(parts, crs):
     # Ignore only sub-rounding noise at the reported 0.01 m² precision.
     return any(
@@ -904,71 +864,17 @@ def seam_overlap(parts, crs):
     )
 
 
-def lidar_grids(g):
-    """Connected 15–25 degree vertical on area-averaged DEM1A, UTM grid origin (0, 0)."""
-    import math
-    from rasterio.features import rasterize
-    from rasterio.transform import from_origin
-    from rasterio.warp import reproject, Resampling
-
-    z = 17
-    # Include the gradient halo. Do not substitute lower-resolution pixels.
-    west, south, east, north = g.buffer(.0004).bounds
-    left, top = map(int, core.tile_xy(north, west, z))
-    right, bottom = map(int, core.tile_xy(south, east, z))
-    raw = np.full(((bottom-top+1)*256, (right-left+1)*256), np.nan)
-    for y in range(top, bottom+1):
-        for x in range(left, right+1):
-            tile = core.dem_tile(x, y, z, layer="dem1a_png")
-            if tile is not None:
-                i, j = (y-top)*256, (x-left)*256
-                raw[i:i+256, j:j+256] = tile
-    size = 2 * math.pi * 6378137
-    pixel = size / 2**(z+8)
-    src = from_origin(size*(left/2**z-.5), size*(.5-top/2**z), pixel, pixel)
-    crs = core.local_crs(g)
-    local = core.to_metres(g, crs)
-    w, s, e, n = local.bounds
-    results = []
-    for step in (5, 10):
-        x, y = math.floor(w/step)-1, math.ceil(n/step)+1
-        dst = from_origin(x*step, y*step, step, step)
-        grid = np.full((y-math.floor(s/step)+1, math.ceil(e/step)-x+1), np.nan)
-        reproject(raw, grid, src_transform=src, src_crs=3857, dst_transform=dst, dst_crs=crs,
-                  src_nodata=np.nan, dst_nodata=np.nan, resampling=Resampling.average)
-        inside = rasterize([local], out_shape=grid.shape, transform=dst).astype(bool)
-        # Missing pixels outside the outline matter only where needed for
-        # the gradient. Keep partial-grid diagnostics separate from coverage.
-        gy, gx = np.gradient(grid, step)
-        valid = inside & np.isfinite(grid) & np.isfinite(gx) & np.isfinite(gy)
-        metrics, masks = terrain.diagnose(grid, valid, step, "DEM1A")
-        heights = grid[masks["return"]] if masks else np.array([])
-        results.append(dict(step_m=step, cells=int(inside.sum()), valid=int(valid.sum()), covered=int((inside & np.isfinite(grid)).sum()),
-                            return_m=float(np.ptp(heights)) if heights.size else 0.0,
-                            steep_m=metrics["steep_max_run_m"] if metrics else None))
-
-    def sample(lonlat):
-        mx, my = core.transformer(4326, 3857)(*lonlat.T)
-        col, row = (~src) * (mx, my)
-        # DEM5A centres fall at four-way native pixel ties. Bound every
-        # possible nearest sample, including rounding on either axis.
-        i, j = np.rint(row).astype(int), np.rint(col).astype(int)
-        corners = np.stack([raw[i + dy, j + dx] for dy in (-1, 0) for dx in (-1, 0)])
-        return corners.mean(axis=0), corners.min(axis=0), corners.max(axis=0)
-
-    return results, sample
-
-
 def lidar_returns(g):
     return [r["return_m"] if r["cells"] and r["valid"] == r["cells"] else None
-            for r in lidar_grids(g)[0]]
+            for r in lidar.lidar_grids(g)[0]]
 
 
 def lidar_upgrade(row, g):
     """Gate the selected whole assembly before any policy can promote it."""
     if row["land_use"] == "notice":
         row.update(park_evidence(g))
-    grids, sample = lidar_grids(g)
+    verify_terrain(row, g)
+    grids, sample = lidar.lidar_grids(g)
     row["lidar_grids"] = grids
     reason = lidar_failure(row)
     if reason and reason != "lidar_track":
@@ -989,6 +895,7 @@ def lidar_upgrade(row, g):
                            lidar_track_m=float(heights[0] - heights[-1]))
             return "lidar_track"
         row.update(track)
+    row["terrain_failure"] = terrain_failure(row)
     return lidar_failure(row)
 
 
@@ -1098,13 +1005,10 @@ def combine(primary, extra, verify=False, *, existing=None, rejected=None):
                 source["near_misses"].append(miss(r, "shared_edge"))
                 stats["shared_edge"] = stats.get("shared_edge", 0) + 1
                 continue
-            if verify or reviewed_relief(r):
-                if verify:
-                    relief, coverage = lidar_relief(g, optional=True)
-                    r.update(lidar_m=relief, lidar_coverage=coverage)
-                else:
-                    relief = lidar_relief(g)
-                if relief is not None and relief < 150:
+            if verify:
+                relief, coverage = lidar_relief(g, optional=True)
+                r.update(lidar_m=relief, lidar_coverage=coverage)
+                if coverage == "full" and relief < 150:
                     stats["passed"] -= 1
                     reject(r, "lidar")
                     stats["lidar"] = stats.get("lidar", 0) + 1
@@ -1193,6 +1097,35 @@ def combine(primary, extra, verify=False, *, existing=None, rejected=None):
     )
 
 
+def verify_terrain(row, geom):
+    row.update(lidar.verify(geom, graded=graded_return))
+    for name, old in (("relief", "vertical_m"), ("return", "return_m"), ("steep", "steep_m"),
+                      ("graded", "return_graded_m")):
+        value = row[name + "_1a"]
+        row[name + "_delta_m"] = round(value - row[old], 4) if (
+            row["terrain_basis"] == "dem1a" and value is not None and old in row) else None
+    row["terrain_failure"] = terrain_failure(row)
+
+
+def reverify():
+    from snowrecon_inputs import BATCH, PLOTS, stamped, stamp, dependencies
+    data = read(BATCH)
+    previous = data.pop("_inputs")
+    # Permit migration from the pre-LiDAR schema, never refresh stale upstream evidence.
+    if {k: v for k, v in previous.items() if not k.startswith("dem1a/")} != stamp(dependencies(BATCH)):
+        raise ValueError("stale batch inputs")
+    outlines = {f["properties"]["id"]: sh.geometry.shape(f["geometry"])
+                for f in read(PLOTS)["features"] if f["properties"]["deck"] == "hokkaido-batch"}
+    if outlines.keys() != data["plots"].keys():
+        raise ValueError("HB outline mismatch")
+    for pid, row in data["plots"].items():
+        verify_terrain(row, outlines[pid])
+        print(pid, row["terrain_failure"] or "terrain pass", flush=True)
+    csv = handoff(data["plots"])
+    (ROOT / BATCH).write_text(json.dumps(stamped(BATCH, data), ensure_ascii=False, allow_nan=False, indent=1) + "\n")
+    (ROOT / "data/snowrecon_handoff_batch.csv").write_text(csv)
+
+
 def handoff(plots):
     from snowrecon_inputs import batch_csv
 
@@ -1233,6 +1166,7 @@ def publish(data, *, regional_roads=None):
             dict(type="Feature", properties=dict(id=pid, label=pid, deck="hokkaido-batch"), geometry=geom)
         )
         lot = sh.geometry.shape(geom)
+        verify_terrain(r, lot)
         road = access(r["run"][-1], roads, classes)
         routes.prefetch({pid: lot}, {pid: road["point"]})
         route = routes.calculate(lot, road["point"])
@@ -1361,6 +1295,7 @@ def replace_towns(data, update, towns):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--reverify", action="store_true")
     parser.add_argument("--upgrade-near-misses", action="store_true")
     parser.add_argument("--graded-return", action="store_true")
     parser.add_argument("--grow-return", action="store_true")
@@ -1377,6 +1312,8 @@ def main():
     args = parser.parse_args()
     from snowrecon_inputs import BATCH, cached_payload
 
+    if args.reverify:
+        return reverify()
     if args.upgrade_near_misses or args.floor:
         from snowrecon_upgrade import upgrade
         return upgrade(cached_payload(BATCH), args)

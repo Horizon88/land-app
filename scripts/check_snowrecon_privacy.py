@@ -844,6 +844,14 @@ def check_batch(data, sent):
                 "near miss",
             )
             continue
+        numbers = set("relief_1a return_1a steep_1a graded_1a relief_delta_m return_delta_m steep_delta_m graded_delta_m".split())
+        require(row["terrain_basis"] in {"dem1a", "dem5a (no lidar)"}
+                and row["terrain_failure"] in {None, "pending", "track", "steep", "return", "relief", "incomplete"}
+                and type(row["coverage_ratio"]) in (float, int) and 0 <= row["coverage_ratio"] <= 1
+                and (row["sustained_1a"] is None or type(row["sustained_1a"]) is bool)
+                and all(row[k] is None or type(row[k]) in (int, float) and math.isfinite(row[k])
+                        for k in numbers), "DEM1A metrics")
+        summary = summary | numbers | {"terrain_basis", "terrain_failure", "coverage_ratio", "dem1a_sha256", "sustained_1a"}
         extra = set()
         if "lane" in row:
             extra = {"return_mode", "lane", "seed_mesh", "seed_count", "grown", "floor_v1"}

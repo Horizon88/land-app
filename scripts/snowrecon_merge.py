@@ -347,6 +347,10 @@ DAILY_FIELDS = set("""
 """.split())
 
 
+HB_TERRAIN = ("terrain_basis", "coverage_ratio", "terrain_failure", "relief_1a", "return_1a",
+              "steep_1a", "sustained_1a", "graded_1a")
+
+
 def merge_card(previous, row, source_keys):
     evidence = row.keys() - source_keys
     # The daily cleaner rounds coordinates to five decimal places. Only
@@ -356,6 +360,12 @@ def merge_card(previous, row, source_keys):
     for key in ("lat", "lon"):
         if key in expected and source.get(key) == round(expected[key], 5):
             expected[key] = source[key]
+    if row.get("deck") == "hokkaido-batch":
+        # Only the nested DEM1A diagnostics are display evidence. Parcel or
+        # location changes must still invalidate the daily rank.
+        for record in (source, expected):
+            if "batch" in record:
+                record["batch"] = {k: v for k, v in record["batch"].items() if k not in HB_TERRAIN}
     if source != expected:
         return row
     return {**previous, **{k: v for k, v in row.items()
@@ -550,6 +560,7 @@ def batch_cards(data):
                 **{k: p[k] for k in ("pref_forest", "floor_v1", "floor_v2") if k in p},
             ),
         )
+        card["batch"].update({k: p[k] for k in HB_TERRAIN if k in p})
         if "lane" in p:
             card["handoff_lane"] = "returns"
             floor, graded = batch_policy(p, policy)

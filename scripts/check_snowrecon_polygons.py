@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "24bf08f96bd28039d0842f5babb023de64fcd9e69a8761183bca359c8fde52cf"
+VERIFIED_BATCH = "d9c65960bb420f7a3788537d86f47f02940dc1a1e883d0c9376d9f52ba3ee42d"
 
 
 def check_upgrade(pid, row, g, parts):
@@ -264,7 +264,7 @@ def check_batch(features):
         measured_return, lidar_relief, verify_cells, VERIFY_TOWNS, legacy_companion, ski_index, review_gate,
         ID_BOOK, KINDS, TARGET, TARGET_SHA, forest_margins, lot_key, read, seam_overlap, verify_xml,
     )
-    from snowrecon_inputs import BATCH, cached_payload
+    from snowrecon_inputs import BATCH, cached_payload, terrain_failure
 
     data = cached_payload(BATCH)
     rows = data["plots"]
@@ -289,6 +289,15 @@ def check_batch(features):
         return fail("batch coverage")
     if (Path(ROOT) / "data/snowrecon_handoff_batch.csv").read_text() != handoff(rows):
         return fail("batch handoff mismatch")
+    import csv
+    if "reviewed_" + "relief" in (Path(ROOT) / "scripts/snowrecon_batch.py").read_text():
+        return fail("selective LiDAR review")
+    for entry in csv.DictReader(handoff(rows).splitlines()):
+        if terrain_failure(rows[entry["id"]]):
+            return fail("ineligible handoff " + entry["id"])
+    for pid, row in rows.items():
+        if row["terrain_failure"] != terrain_failure(row):
+            return fail("inconsistent DEM1A verdict " + pid)
     manifest = json.loads((Path(ROOT) / "scripts/snowrecon_moj2026.json").read_bytes())
     sources = {"MOJ 2026 XML " + r["sha256"] for r in manifest}
     for pid, lead in data["honshu_leads"].items():
@@ -394,9 +403,13 @@ def check_batch(features):
                     or region.permit(g, pref)["permit_profile"] != lead["permit"]
                 ):
                     return fail("lead A13 or permit " + pid)
-    from snowrecon_batch import lidar_upgrade
+    from snowrecon_batch import lidar_upgrade, verify_terrain
     for pid, g in lots.items():
         if "lane" not in rows[pid]:
+            replay = rows[pid].copy()
+            verify_terrain(replay, g)
+            if replay != rows[pid]:
+                return fail("DEM1A replay " + pid)
             continue
         replay = rows[pid].copy()
         overlay = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())
