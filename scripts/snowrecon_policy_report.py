@@ -52,7 +52,7 @@ def blockers(card, policy):
                    and v.get("terrain_failure") in (None, "steep") and descent),
         "cat": (v.get("cat") or {}).get("feasible") is True,
         "road": card.get("osm_road_m") is not None and card["osm_road_m"] <= 1000,
-        "bst": v.get("lane") != "base+skithrough" or v.get("bst_ready") is True,
+        "bst": v.get("lane") not in inputs.BST_LANES or v.get("bst_ready") is True,
     }
     return [key for key, passed in gates.items() if not passed]
 

@@ -107,12 +107,16 @@ def coverage(area, keys, load):
     return covered, total
 
 
+def majority(plot, lot):
+    return lot.intersects(plot) and lot.intersection(plot).area > lot.area / 2
+
+
 def reconstruction(plot, load):
     """Spatial proxy for source joins. Never try to recover parcel identifiers."""
     parts = []
     for key in sorted(scan.honshu.tiles(plot.buffer(0.00001))):
         for g in load(key):
-            if g.intersects(plot) and g.intersection(plot).area > g.area / 2:
+            if majority(plot, g):
                 parts.append(g)
     return sh.union_all(parts)
 

@@ -16,7 +16,7 @@ import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
-from snowrecon_inputs import NORTHERN, parcel_refs, ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
+from snowrecon_inputs import BST_LANES, NORTHERN, parcel_refs, ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
 from snowrecon_parcel_compare import bounds
 
 TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
@@ -1198,7 +1198,7 @@ def reverify(*, pending=False):
     if outlines.keys() != data["plots"].keys():
         raise ValueError("HB outline mismatch")
     for pid, row in data["plots"].items():
-        if row.get("lane") == "base+skithrough":
+        if row.get("lane") in BST_LANES:
             base = sh.union_all([sh.geometry.shape(p) for p in
                                  row["parcel_geometries"][:len(row["base_parcels"])]])
             if "bounded" in row:
@@ -1291,7 +1291,7 @@ def publish(data, *, regional_roads=None):
             dict(type="Feature", properties=dict(id=pid, label=pid, deck="hokkaido-batch"), geometry=geom)
         )
         lot = sh.geometry.shape(geom)
-        if r.get("lane") == "base+skithrough":
+        if r.get("lane") in BST_LANES:
             overlay = r.pop("overlay")
             r["routes"]["road"] = access(r["run"][-1], roads, classes)
         else:

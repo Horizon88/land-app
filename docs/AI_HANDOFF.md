@@ -8,6 +8,14 @@
 
 ---
 
+## SnowRecon Run 74 · Whole-lot trims
+
+**No new HB plot.** The [three GSI aerials](evidence/run74/index.html) show rejected combinations. Of 42 protection-forest parents, 31 reconstructed within 5%, five went through the approximate-outline fallback and six had no majority lot. 9 parents had a connected base of at least 3 ha. Five yielded 61 combinations. Geometry stopped 3, existing ski use or land use (`blocked`) stopped 33, incomplete DEM1A stopped 12 and return stopped 13. HR-N1 in 蘭越町 passed floor and relief (266.20 m), but the strongest natural return was 67.67 m [66.49 m p25]. 道有林 still needs verification. There are five verified HB plots and eight hand-off rows. Policy, scores and parent cards are unchanged.
+
+Run `python3 scripts/snowrecon_trim.py` with the existing land-use, forest, OSM, N03 and DEM caches. Optional `SNOWRECON_MOJ_CACHE` points to the pinned ZIPs by filename. Use the full archive set for the subsequent hand-off audit. The [parent funnel](../data/snowrecon_trim.json) records the best combination and counts across all attempts. `reconstruction_mismatch` means excluded from the strict pass and screened only as an approximate parent. Whole 2026 lots must be over half inside to seed the base. The outside search uses a 0.003° buffer, a three-lot and +50% cap for undersized bases, then parent-first connected ski-through up to ten lots and three times base area. Growth is greedy. A negative result applies to the combinations tested.
+
+Run the audit, merge, shard rebuild and consistency check in that order. Future trim children stay in Japan batch and carry separate base and ski-through references. Only audited, policy-ready children can enter the CSV. A registry hold never creates a child. Use the polygon checker to replay lineage, land designations, construction containment and DEM1A gates.
+
 ## SnowRecon Run 73 · Northern Hokkaido
 
 [13-town funnel, lift bases and GSI profiles](evidence/run73/index.html) · [Japan batch](index.html#snowrecon-hokkaido-batch)

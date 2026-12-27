@@ -666,7 +666,7 @@ def check_handoff_audit(reports, rows):
     for pid, r in reports.items():
         require(pid in rows and re.fullmatch(r"HB-[0-9]+", pid)
                 and set(r) in (fields, fields | metrics), "audit fields")
-        require(r["lane"] in {"hokkaido-batch", "graded", "kamikawa-v2", "base+skithrough",
+        require(r["lane"] in {"hokkaido-batch", "graded", "kamikawa-v2", "base+skithrough", "trim-bst",
                               "verify-doyu", "forestry-laser"}
                 and r["status"] in {"ok", "seam fixed", "re-survey flag", "chiban pending", "mismatch"}
                 and type(r["parcels"]) is int and r["parcels"] == rows[pid]["parcel_count"]
@@ -705,6 +705,34 @@ def check_gap_report(report):
                 and set(r["failures"]) <= {"relief", "return", "steep", "uphill", "floor", "road",
                                            "cat", "tbar", "no diagnosis"}
                 and all(r[k] is None or type(r[k]) in (int, float, bool) for k in fields & r.keys()), "gap gates")
+
+
+def check_trim(data, forest):
+    numeric = set("""delta_pct parent_lots dropped clear_lots ski_lots hoan_pct assemblies bases_3ha
+        grown_bases outside_base_lots base_count ski_count base_ha ski_ha added_base added_ski coverage_ratio relief_1a
+        graded_3m graded_5m median p25 steep road_m""".split())
+    fields = set("""reconstruction municipality lane region block_basis eligible approximate gates stops verdict
+        outline_sha256 dem1a_sha256 floor cat tbar child""".split())
+    require(set(data) == {"parents"}, "trim")
+    for pid, r in data["parents"].items():
+        require(ID.fullmatch(pid) and pid in forest and set(r) <= numeric | fields
+                and r["municipality"] == forest[pid]["doyu_muni"]
+                and r["block_basis"] in ("hoan", "kokuyu+hoan")
+                and r["reconstruction"] in ("no_majority", "matched", "reconstruction_mismatch")
+                and r["lane"] in ("verify-doyu", "trim-bst")
+                and r["region"] in ("Shiribeshi", "North44", "Kamikawa", None)
+                and r.get("floor") in ("pass", "fail", "marginal", None)
+                and r["verdict"] in ("no_majority no_base small_base no_ski geometry blocked coverage "
+                    "not_uphill road floor relief return steep cat tbar registry published duplicate").split()
+                and all(type(r[k]) is bool for k in {"eligible", "approximate", "cat", "tbar"} & r.keys())
+                and all(r[k] is None or type(r[k]) in (int, float) and math.isfinite(r[k])
+                        for k in numeric & r.keys())
+                and all(re.fullmatch("[0-9a-f]{64}", r[k]) for k in {"outline_sha256", "dem1a_sha256"} & r.keys())
+                and set(r["stops"]) <= set("geometry blocked coverage not_uphill road floor relief return steep cat tbar registry passed".split())
+                and all(type(v) is int and v > 0 for v in r["stops"].values())
+                and set(r["gates"]) == set("coverage road floor relief return steep cat tbar".split())
+                and all(type(v) is int and v >= 0 for v in r["gates"].values())
+                and ("child" not in r or re.fullmatch("HB-[0-9]+", r["child"])), "trim record")
 
 
 def check_batch(data, sent):
@@ -868,7 +896,7 @@ def check_batch(data, sent):
                 "floor_v2",
             }
         require(
-            row["municipality"] in batch["funnel"]
+            (row["municipality"] in batch["funnel"] or row.get("lane") == "trim-bst" and re.fullmatch("[一-龯ぁ-んァ-ンー々]+[市町村]", row["municipality"]))
             and re.fullmatch(r"\d{8}", row["mesh"])
             and row["floor"] in ("pass", "fail", "marginal", None)
             and row["land_use"] in ("none", "notice", "blocked", "permit", "unknown")
@@ -887,7 +915,7 @@ def check_batch(data, sent):
                     and all(row[k] is None or type(row[k]) in (int, float) and row[k] >= 0
                             for k in ("lidar_return_5m", "lidar_return_10m")), "DEM1A samples")
             summary = summary | {"lidar_coverage", "lidar_return_5m", "lidar_return_10m"}
-        bst = row.get("lane") == "base+skithrough"
+        bst = row.get("lane") in ("base+skithrough", "trim-bst")
         if bst:
             require(pid and row.get("base_clear") is True and "parcels" not in row
                     and row["base_parcels"] and 1 <= len(row["skithru_parcels"]) <= 10
@@ -970,6 +998,10 @@ def check_batch(data, sent):
                 check_gap_report(row["bounded"])
                 summary |= {"bounded"}
             extra = set("lane base_clear base_ha skithru_ha skithru_share return_mode resort resort_km view_targets view_clear_m".split())
+            if row["lane"] == "trim-bst":
+                require(ID.fullmatch(row["parent_id"]) and type(row["approximate"]) is bool
+                        and all(type(row[k]) is int and row[k] >= 0 for k in ("added_base", "added_ski")), pid)
+                extra |= {"parent_id", "approximate", "added_base", "added_ski"}
             if "floor_v2" in row:
                 require(row["floor_v2"] == "pass" and row["floor_v1"] in ("pass", "fail", "marginal"), pid)
                 extra |= {"floor_v1", "floor_v2"}
@@ -1064,9 +1096,10 @@ def check_batch(data, sent):
                     and len(line["coordinates"]) >= 2 and all(
                         len(pt) == 3 and all(type(v) in (int, float) and math.isfinite(v) for v in pt)
                         for pt in line["coordinates"]), "return track")
+        optional_lines = {"return", "dropped"} if row.get("lane") == "trim-bst" else {"return"}
         require(
             set(overlay) == {"tbar", "paths", "lines"}
-            and (set(overlay["lines"]) - {"return"} == {"base", "skithru"} if bst else set(overlay["lines"]) <= {"steep", "return"})
+            and (set(overlay["lines"]) - optional_lines == {"base", "skithru"} if bst else set(overlay["lines"]) <= {"steep", "return"})
             and set(overlay["paths"]) <= {"cat", "tracked"},
             pid,
         )
@@ -1122,6 +1155,8 @@ def main():
     check_products()
 
     folder = DOCS.parent/"data"
+    check_trim(payload("data/snowrecon_trim.json", json.loads((folder/"snowrecon_trim.json").read_bytes())),
+               json.loads((folder/"snowrecon_forest.json").read_bytes()))
     batch_ids = check_batch(json.loads((folder/"snowrecon_batch.json").read_bytes()),
                             json.loads((folder/"snowrecon_handoff.json").read_bytes()))
     check_parcel_cache(Path(os.environ.get("SNOWRECON_HONSHU_CACHE", "/tmp/sr-honshu")))

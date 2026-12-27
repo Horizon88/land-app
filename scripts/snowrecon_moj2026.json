@@ -230,6 +230,11 @@
     "sha256": "51e913d57e8f0384da828f8cba949262d46390eae75277e5b67600c3d4368c0b"
   },
   {
+    "url": "https://www.geospatial.jp/ckan/dataset/6764a477-36ae-4b65-a10d-4bb69f6cea4f/resource/089f3951-c58a-4de8-9384-1c47600ae561/download/01438-4500-2026.zip",
+    "bytes": 8680573,
+    "sha256": "857c90603f3626fde66f96e98697c4871c2e912ca5c800b43a8477f42a4a957f"
+  },
+  {
     "url": "https://www.geospatial.jp/ckan/dataset/ab3367d9-a612-4e4e-be25-b5aecc029772/resource/42d9bacb-a323-42b9-8d47-88e530aaec57/download/01439-4500-2026.zip",
     "bytes": 6136545,
     "sha256": "29a6fb0df5ab222d75c178e8d9869a4bd1a547a2ad8931af77baa9324cb722b5"

@@ -566,7 +566,7 @@ def batch_cards(data):
         card["batch"].update({k: p[k] for k in HB_TERRAIN if k in p})
         if pid in audit and audit[pid]["input_sha256"] == inputs.parcel_digest(p):
             card["batch"]["audit"] = audit[pid]["status"]
-        if p.get("lane") == "base+skithrough":
+        if p.get("lane") in inputs.BST_LANES:
             if __package__:
                 from .snowrecon_inputs import ready
             else:
@@ -577,6 +577,9 @@ def batch_cards(data):
             del card["parcels"]
             card.update(handoff_lane="bst", base_parcels=p["base_parcels"], skithru_parcels=p["skithru_parcels"],
                         resort=p["resort"], resort_km=p["resort_km"], jp_bonus=dict(base_clear=p["base_clear"], skithru=True))
+            if p["lane"] == "trim-bst":
+                card["handoff_lane"] = "hokkaido-batch"
+                card["batch"].update({k: p[k] for k in ("parent_id", "approximate", "added_base", "added_ski")})
             card["batch"].update(bst_ready=ready(p, policy), return_graded=policy.get("return_graded") is True,
                                  **{k:p[k] for k in ("lane", "base_ha", "skithru_ha", "skithru_share", "return_mode",
                                                      "return_track_km", "return_switchbacks", "return_graded_m") if k in p})

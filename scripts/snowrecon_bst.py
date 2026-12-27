@@ -8,6 +8,7 @@ import snowrecon_forest as forest
 
 TOWN_SECONDS = 45 * 60
 LANE = "base+skithrough"
+GATES = ("coverage", "road", "floor", "relief", "return", "steep", "cat", "tbar")
 PREVIEW = "美瑛町 上富良野町 富良野市 中富良野町".split()
 TOWNS = "留寿都村 洞爺湖町 壮瞥町 伊達市 赤井川村 仁木町 ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町".split() + PREVIEW + "共和町 小樽市 幌加内町 枝幸町".split()
 
@@ -210,7 +211,10 @@ def run(names, *, audit=None, northern=False):
     print("BST published", published)
 
 
-def evaluate(name, lower, upper, indices, pistes, stats):
+def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None):
+    # Trim uses the parent's active snow calibration and can retain measurements
+    # for registry-only assemblies without issuing them an HB identity.
+    registry = name in b.VERIFY_TOWNS if trim is None else trim["lane"] == "verify-doyu"
     parts = [g for g, _, _ in lower + upper]
     base = sh.union_all(parts[:len(lower)])
     ski = sh.union_all(parts[len(lower):])
@@ -228,16 +232,33 @@ def evaluate(name, lower, upper, indices, pistes, stats):
     evidence = {}
     b.lidar.prefetch(union)
     metrics = b.lidar.verify(union, graded=b.graded_return, graded_within=base, evidence=evidence)
-    if (b.lidar.MIN_COVERAGE <= metrics["coverage_ratio"] < 1 and
+    if trim is not None:
+        trim.update({k: metrics[k] for k in ("coverage_ratio", "relief_1a", "graded_3m", "graded_5m",
+                                              "dem1a_sha256")})
+        if metrics.get("return_msr"):
+            trim.update(median=metrics["return_msr"]["median"], p25=metrics["return_msr"]["p25"],
+                        steep=metrics["steep_msr"]["median"])
+    if ((trim is None or trim["region"]) and b.lidar.MIN_COVERAGE <= metrics["coverage_ratio"] < 1 and
             b.read("scripts/snowrecon_policy.json").get("accept_bounded_voids") is True):
         bounds = {}
-        report = b.lidar.verify_bounded(union, base, name, indices[4], evidence=bounds)
+        report = b.lidar.verify_bounded(union, base, name, indices[4], evidence=bounds,
+                                        **({"region": trim["region"]} if trim is not None else {}))
         if b.lidar.bounded_pass(report):
             metrics, evidence, low, top, distance, cat, lift = bounds["low"]
             metrics.update(coverage_ratio=report["coverage_ratio"], bounded=report)
             mode = "graded" if evidence.get("return_track") else "natural"
-            if (name in b.VERIFY_TOWNS or
-                    b.terrain_failure(dict(metrics, lane=LANE, return_mode=mode))):
+            failure = b.terrain_failure(dict(metrics, lane=LANE, return_mode=mode))
+            # Both bounded scenarios ran all gates. Count the accepted prefix
+            # just as the full-coverage path does, before any registry hold.
+            stop = {"track": "return", "pending": "coverage"}.get(failure, failure)
+            for gate in GATES:
+                if gate == stop:
+                    return
+                stats[gate] += 1
+            if failure:
+                raise ValueError(f"unknown bounded terrain stop: {failure}")
+            if registry:
+                stats["registry"] += 1
                 return
             from snowrecon_bst_publish import make_row
             return make_row(name, lower, upper, union, base, ski, low, top, distance,
@@ -264,11 +285,17 @@ def evaluate(name, lower, upper, indices, pistes, stats):
     low = point(np.where(mask, grid, np.inf).argmin())
     top = point(np.where(inside, grid, -np.inf).argmax())
     distance, road = b.access(low, indices[4])
+    if trim is not None:
+        trim["road_m"] = round(distance, 2)
     if distance > 1000:
         return
     stats["road"] += 1
-    preview = name in PREVIEW
-    if b.floor(name, low, **(dict(region="Kamikawa", version="v2") if preview else {})) != "pass":
+    if trim is not None:
+        floor = b.floor(name, low, region=trim["region"]) if trim["region"] else None
+        trim["floor"] = floor
+    else:
+        floor = b.floor(name, low, **(dict(region="Kamikawa", version="v2") if name in PREVIEW else {}))
+    if floor != "pass":
         return
     stats["floor"] += 1
     if metrics["relief_1a"] < 150:
@@ -282,18 +309,22 @@ def evaluate(name, lower, upper, indices, pistes, stats):
         return
     stats["steep"] += 1
     cat = cat_route(road, top, crs)
+    if trim is not None:
+        trim["cat"] = bool(cat and cat["feasible"])
     if not cat or not cat["feasible"]:
         stats["cat_no_data" if cat is None else "cat_infeasible"] += 1
         return
     stats["cat"] += 1
     lift = lift_line(local, grid, dst, crs, road)
+    if trim is not None:
+        trim["tbar"] = bool(lift)
     if not lift:
         return
     stats["tbar"] += 1
     track = evidence.get("return_track")
     if not contained(base, lift[1], sh.geometry.shape(track["geometry"]) if track else None):
         raise ValueError("construction outside base")
-    if name in b.VERIFY_TOWNS:
+    if registry:
         # Measurements only. Do not expose unconfirmed lots.
         from snowrecon_bst_publish import anchors
         view = b.scan.resort_view(union, anchors())
