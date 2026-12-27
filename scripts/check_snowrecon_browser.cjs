@@ -589,6 +589,14 @@ async function check() {
       return false;
     }));
     console.log('Verified desktop snow line, white outline and purple steepness');
+    await page.goto('https://land.test/index.html?screen=bst#snowrecon-bst',{waitUntil:'domcontentloaded'});
+    await page.locator('[data-tab="bst"].on').waitFor();
+    if (await page.locator('[data-tab="bst"]').innerText().then(t=>t.includes('through 0'))) {
+      await page.getByText(/No publishable base/).waitFor();
+      assert.match(await page.locator('.snow-body').innerText(), /No clearing, lifts or buildings/);
+      assert.equal(await page.locator('a[href^="evidence/run66/"]').count(),3);
+      console.log('Verified BST deep link, no-clear warning and three rejected examples');
+    }
     await page.goto('https://land.test/index.html?screen=1#snowrecon-hokkaido-screen?sort=rank',{waitUntil:'domcontentloaded'});
     await page.getByText(/No below-70 plots/).waitFor();
     const capture=async name=>{

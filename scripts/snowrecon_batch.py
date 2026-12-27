@@ -16,7 +16,7 @@ import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
-from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
+from snowrecon_inputs import parcel_refs, ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
 from snowrecon_parcel_compare import bounds
 
 TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
@@ -167,7 +167,7 @@ def shared_edge(a, b, *, replay=False):
     return a.boundary.intersection(b.boundary).length
 
 
-def graph(geoms, strips, *, replay=False):
+def graph(geoms, strips, *, replay=False, minimum=MIN_SHARED_M):
     if not geoms:
         return []
     crs = core.local_crs(geoms[0])
@@ -188,7 +188,7 @@ def graph(geoms, strips, *, replay=False):
     tree = sh.STRtree(local)
     touching = tree.query(local, predicate="intersects").T
     for i, j in touching:
-        if i < j and shared_edge(local[i], local[j], replay=replay) >= MIN_SHARED_M:
+        if i < j and shared_edge(local[i], local[j], replay=replay) >= minimum:
             edges.append((int(i), int(j)))
     for i, j in near[sh.STRtree(local[near]).query(local[near], predicate="dwithin", distance=30)].T:
         if i >= j:
@@ -328,7 +328,7 @@ ID_BOOK = ROOT / "scripts/snowrecon_batch_ids.json"
 
 
 def lot_key(row):
-    refs = sorted((p["所在"], p["地番"]) for p in row.get("parcels", []))
+    refs = sorted((p["所在"], p["地番"]) for p in parcel_refs(row))
     return japan.fingerprint([row.get("municipality"), refs])
 
 
@@ -374,15 +374,16 @@ def edge(lot, forest):
     return lot.boundary.intersection(sh.union_all(forest)).length
 
 
-def grow(group, links, heights):
+def grow(group, links, heights, *, start=None, minimum=150):
     """Emit connected downhill prefixes, never add a parcel just for area."""
-    start = max(group, key=lambda i: (heights[i][1], -i))
+    if start is None:
+        start = max(group, key=lambda i: (heights[i][1], -i))
     top = heights[start][1]
     chosen = [start]
     base = heights[start][0]
     pending = set(links[start])
     while True:
-        if top - base >= 150:
+        if top - base >= minimum:
             yield chosen.copy()
         if not pending:
             break
@@ -1025,7 +1026,7 @@ def combine(primary, extra, verify=False, *, existing=None, rejected=None):
     towns = japan.screen_towns({i: (g, False) for i, (_, g, _) in enumerate(inputs)}) if inputs else {}
     rows, used, labels = [], [], set()
     for r in (existing or {}).values():
-        labels.update((r["municipality"], p["所在"], p["地番"]) for p in r["parcels"])
+        labels.update((r["municipality"], p["所在"], p["地番"]) for p in parcel_refs(r))
         used.extend(sh.geometry.shape(g) for g in r["parcel_geometries"])
     # Keep eligible reviewed footprints first. Do not count variants
     # sharing a parcel (or a repeated public lot reference) as new sites.
@@ -1119,6 +1120,9 @@ def reverify():
     if outlines.keys() != data["plots"].keys():
         raise ValueError("HB outline mismatch")
     for pid, row in data["plots"].items():
+        if row.get("lane") == "base+skithrough":
+            # Construction and access must be replayed along with the surface.
+            raise ValueError("rebuild BST assemblies with --mode bst")
         verify_terrain(row, outlines[pid])
         print(pid, row["terrain_failure"] or "terrain pass", flush=True)
     csv = handoff(data["plots"])
@@ -1166,21 +1170,25 @@ def publish(data, *, regional_roads=None):
             dict(type="Feature", properties=dict(id=pid, label=pid, deck="hokkaido-batch"), geometry=geom)
         )
         lot = sh.geometry.shape(geom)
-        verify_terrain(r, lot)
-        road = access(r["run"][-1], roads, classes)
-        routes.prefetch({pid: lot}, {pid: road["point"]})
-        route = routes.calculate(lot, road["point"])
-        if not route or not (route["cat"] or {}).get("feasible"):
-            raise ValueError("lost cat route")
-        paths = {k: v.pop("path") for k, v in route.items() if v and "path" in v}
-        r["routes"] = dict(route, road=road)
-        r["lift"], line = calculate(lot, paths["cat"][-1], None, stitch=scan.mosaic)
-        if not r["lift"]["tbar_ok"]:
-            raise ValueError("lost T-bar at cat endpoint")
-        _, masks = terrain.grid(lot, stitch=scan.mosaic)
-        overlay = dict(paths=paths, tbar=line, lines=masks)
-        if "return_track" in r:
-            overlay["return_track"] = r.pop("return_track")
+        if r.get("lane") == "base+skithrough":
+            overlay = r.pop("overlay")
+            r["routes"]["road"] = access(r["run"][-1], roads, classes)
+        else:
+            verify_terrain(r, lot)
+            road = access(r["run"][-1], roads, classes)
+            routes.prefetch({pid: lot}, {pid: road["point"]})
+            route = routes.calculate(lot, road["point"])
+            if not route or not (route["cat"] or {}).get("feasible"):
+                raise ValueError("lost cat route")
+            paths = {k: v.pop("path") for k, v in route.items() if v and "path" in v}
+            r["routes"] = dict(route, road=road)
+            r["lift"], line = calculate(lot, paths["cat"][-1], None, stitch=scan.mosaic)
+            if not r["lift"]["tbar_ok"]:
+                raise ValueError("lost T-bar at cat endpoint")
+            _, masks = terrain.grid(lot, stitch=scan.mosaic)
+            overlay = dict(paths=paths, tbar=line, lines=masks)
+            if "return_track" in r:
+                overlay["return_track"] = r.pop("return_track")
         raw = encode(overlay)
         r["overlay_sha256"] = hashlib.sha256(raw).hexdigest()
         (overlay_dir / f"{pid}.json").write_bytes(raw)
@@ -1232,7 +1240,7 @@ def verify_archive(task):
     needed = {
         (p["所在"], p["地番"], sh.geometry.shape(g).wkb)
         for row in rows
-        for p, g in zip(row["parcels"], row["parcel_geometries"])
+        for p, g in zip(parcel_refs(row), row["parcel_geometries"])
     }
     count = len(needed)
     for g, p in whole_lots(scan.parcels.archive_polygons(raw, labels=True)):
@@ -1247,7 +1255,7 @@ def verify_xml(data):
 
     by_archive = defaultdict(list)
     for r in [*data["plots"].values(), *data.get("honshu_leads", {}).values()]:
-        if not r["parcels"]:
+        if not parcel_refs(r):
             continue
         by_archive[r["chiban_source"]].append(r)
     with ProcessPoolExecutor(3) as pool:
@@ -1295,6 +1303,7 @@ def replace_towns(data, update, towns):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["bst"])
     parser.add_argument("--reverify", action="store_true")
     parser.add_argument("--upgrade-near-misses", action="store_true")
     parser.add_argument("--graded-return", action="store_true")
@@ -1312,6 +1321,11 @@ def main():
     args = parser.parse_args()
     from snowrecon_inputs import BATCH, cached_payload
 
+    if args.mode == "bst":
+        import snowrecon_bst as bst
+        if args.region != "hokkaido":
+            parser.error("--mode bst requires --region hokkaido")
+        return bst.run(args.towns.split(",") if args.towns else bst.TOWNS)
     if args.reverify:
         return reverify()
     if args.upgrade_near_misses or args.floor:

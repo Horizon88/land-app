@@ -246,6 +246,38 @@ def check_upgrade(pid, row, g, parts):
     return all(row[k] == v for k, v in values.items())
 
 
+def check_bst(pid, row, parts, indices=None, public=None):
+    import shapely as sh
+    import snowrecon_bst as bst
+    from snowrecon_batch import graph, scan, terrain_failure, core, status
+    n = len(row["base_parcels"])
+    if not n or not 1 <= len(row["skithru_parcels"]) == len(parts)-n <= 10:
+        return False
+    base, ski = sh.union_all(parts[:n]), sh.union_all(parts[n:])
+    overlay = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())
+    track = overlay.get("return_track")
+    if (row.get("base_clear") is not True or row["terrain_basis"] != "dem1a" or terrain_failure(row)
+            or bool(track) != (row["return_mode"] == "graded")
+            or not bst.contained(base, shape(overlay["tbar"]), shape(track["geometry"]) if track else None)
+            or not base.equals(shape(overlay["lines"]["base"]))
+            or not ski.equals(shape(overlay["lines"]["skithru"]))):
+        return False
+    crs = row["area_crs"]
+    a, b = [core.to_metres(g, crs).area / 10000 for g in (base, ski)]
+    if a < 3 or not 0 < b <= 3*a or (a, b) != (row["base_ha"], row["skithru_ha"]):
+        return False
+    if indices is None:
+        return True  # Offline acceptance additionally requires the pinned evidence hash.
+    if bst.roles(parts, *indices[:2], public) != (list(range(n)), list(range(n, len(parts)))):
+        return False
+    edges = graph(parts[:n], indices[-1])
+    if len(scan.components(parts[:n], edges)) != 1:
+        return False
+    edges.extend(graph(parts, indices[-1], minimum=30))
+    return (len(scan.components(parts, edges)) == 1
+            and all(status(p, indices) in ("none", "notice") for p in parts))
+
+
 def check_batch(features):
     import shapely as sh
     from snowrecon_batch import (
@@ -264,7 +296,7 @@ def check_batch(features):
         measured_return, lidar_relief, verify_cells, VERIFY_TOWNS, legacy_companion, ski_index, review_gate,
         ID_BOOK, KINDS, TARGET, TARGET_SHA, forest_margins, lot_key, read, seam_overlap, verify_xml,
     )
-    from snowrecon_inputs import BATCH, cached_payload, terrain_failure
+    from snowrecon_inputs import BATCH, cached_payload, terrain_failure, parcel_refs
 
     data = cached_payload(BATCH)
     rows = data["plots"]
@@ -331,7 +363,10 @@ def check_batch(features):
             return fail("HB prefecture or floor " + pid)
         parts = [shape(p) for p in r["parcel_geometries"]]
         parcels[pid] = parts
-        if "lane" in r and not check_upgrade(pid, r, g, parts):
+        bst = r.get("lane") == "base+skithrough"
+        if bst and not check_bst(pid, r, parts):
+            return fail("invalid BST construction or geometry " + pid)
+        if not bst and "lane" in r and not check_upgrade(pid, r, g, parts):
             return fail("invalid return or preview evidence " + pid)
         verify = r.get("handoff_lane") == "verify-doyu"
         if verify and (
@@ -343,17 +378,17 @@ def check_batch(features):
             or len(scan.components(parts, graph(parts, sh.STRtree([])))) != 1
         ):
             return fail("invalid registry evidence " + pid)
-        refs = {(r["municipality"], p["所在"], p["地番"]) for p in r["parcels"]}
+        refs = {(r["municipality"], p["所在"], p["地番"]) for p in parcel_refs(r)}
         if len(refs) != len(parts) or refs & seen or seam_overlap(parts, core.local_crs(g)):
             return fail("duplicate or overlapping HB lot " + pid)
         seen.update(refs)
         if (
             not g.is_valid
             or not g.equals(sh.union_all(parts))
-            or len(parts) != len(r["parcels"])
+            or len(parts) != len(parcel_refs(r))
             or r["chiban_source"] not in sources
             or ((r["district"], r["municipality"]) in japan.LISTED) != verify
-            or r["terrain"]["relief_m"] < 150
+            or (not bst and r["terrain"]["relief_m"] < 150)
             or r["vertical_m"] < 150
             or (r["return_m"] < 150 and r.get("return_mode") != "graded")
             or r["terrain"]["steep_sustained"]
@@ -368,7 +403,7 @@ def check_batch(features):
             return fail("HB evidence " + pid)
         crs = core.local_crs(g)
         if r["area_crs"] != crs or any(
-            round(core.to_metres(p, crs).area, 2) != ref["area_m2"] for p, ref in zip(parts, r["parcels"])
+            round(core.to_metres(p, crs).area, 2) != ref["area_m2"] for p, ref in zip(parts, parcel_refs(r))
         ):
             return fail("HB parcel area " + pid)
     if not lots:
@@ -405,6 +440,8 @@ def check_batch(features):
                     return fail("lead A13 or permit " + pid)
     from snowrecon_batch import lidar_upgrade, verify_terrain
     for pid, g in lots.items():
+        if rows[pid].get("lane") == "base+skithrough":
+            continue  # Replayed below with the base, road and forest indices.
         if "lane" not in rows[pid]:
             replay = rows[pid].copy()
             verify_terrain(replay, g)
@@ -454,6 +491,24 @@ def check_batch(features):
     towns = japan.screen_towns({k: (g, False) for k, g in lots.items()})
     for pid, g in lots.items():
         r, parts = rows[pid], parcels[pid]
+        if r.get("lane") == "base+skithrough":
+            import snowrecon_bst as bst
+            if not check_bst(pid, r, parts, indices, bst.public_index(mask)):
+                return fail("BST forest or connectivity " + pid)
+            records = [(p, ref, r["chiban_source"].split()[-1]) for p, ref in zip(parts, parcel_refs(r))]
+            n = len(r["base_parcels"])
+            replay = bst.evaluate(r["municipality"], records[:n], records[n:], indices, ski, bst.Counter())
+            if not replay:
+                return fail("BST replay " + pid)
+            overlay = replay.pop("overlay")
+            replay.pop("geometry")
+            replay.update(forest_office_m=margins[pid], overlay_sha256=r["overlay_sha256"])
+            classes = []
+            replay["routes"]["road"] = access(replay["run"][-1], scan.road_index(classes=classes), classes)
+            if (json.loads(json.dumps(replay)) != r or json.loads(json.dumps(overlay)) !=
+                    json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())):
+                return fail("BST evidence mismatch " + pid)
+            continue
         clean, _ = filter_lots(parts, *indices[:2])
         preview = r.get("lane") == "kamikawa-v2"
         if preview and any(r["floor_" + v] != floor(r["municipality"], r["run"][-1],

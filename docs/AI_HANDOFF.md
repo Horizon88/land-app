@@ -8,6 +8,22 @@
 
 ---
 
+## SnowRecon Run 66 · Clearable base and ski-through forest
+
+[Base + ski-through](index.html#snowrecon-bst) has **zero published plots**. All six existing lookup sites remain unchanged. Run 67 reviews HB outlines before any further hand-off.
+
+> Strict 0 % national, protection and prefectural forest on the clearable base, with a ski-through bonus for adjacent private protection forest.
+
+The base alone may be considered for clearing. **Ski-through means purchase or lease, no clearing, no lifts and no buildings.** National forest and 道有林 are excluded. A13 layer 10 after removing every lot with positive layer 08 overlap does not establish private title. Only an owner lookup can distinguish private from municipal (市町村有) protection forest. Do not put personal details in the data or hand-off.
+
+Run `python3 scripts/snowrecon_batch.py --region hokkaido --mode bst` for all 20 towns. Use `--towns` for an ordered subset. Use the pinned MOJ archives, including 01439 for 幌加内町, and current N03 boundaries. The scan grows downhill from forest contacts on the clear component, then uphill through at most ten protection parcels totaling at most three times the base area. It screens one extension per component, selected by estimated height span. It does not exhaust every possible combination. Require a 30 m common edge or a mapped road or creek gap of at most 30 m. No gap is added to the property.
+
+Run 65 measures native DEM1A coverage and relief. The 3 m grid supplies the base minimum for the road and snow floor, natural return and sustained steepness across the union, the cat route from the road to the top, and base-only grading and T-bar tests. Only the four Kamikawa towns use the v2 preview. The active policy remains unchanged. BST needs explicit `allow_skithrough` approval. Graded returns and preview floors require separate approvals. Pin the first eligible BST map revision before exporting a hand-off.
+
+Of 21 assemblies with enough relief after road and floor checks, none had 150 m of natural return. One 蘭越町 assembly had a 198.27 m base-only graded option. Withhold it because 道有林 status is unresolved. No ID, lot list or map is published for that assembly. Incomplete DEM1A coverage leaves 27 assemblies pending at the town level. They lack the measurements needed to qualify the base.
+
+[Run 66 funnel and GSI comparisons](evidence/run66/README.md)
+
 ## SnowRecon Run 65 · Japan terrain verification
 
 [Japan batch](index.html#snowrecon-hokkaido-batch) has **six lookup sites** (HB-001, 003, 004, 005, 007 and 008, nine lots). HB-002, 006, 009 and 011–015 are LiDAR near-misses. All eight fall short on natural return. The four Run 64 tracks pass the terrain screen but remain outside the hand-off under current policy. All 18 published outlines have complete native coverage. Retired IDs remain reserved. Review the outlines before the next hand-off.
