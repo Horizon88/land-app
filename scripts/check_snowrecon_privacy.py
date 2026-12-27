@@ -1107,6 +1107,12 @@ def main():
     else:
         from snowrecon_landsale import check as check_sales
     check_sales()
+    if __package__:
+        from .snowrecon_policy_report import generate
+    else:
+        from snowrecon_policy_report import generate
+    # Regenerate from approved fields and reject even extra columns or keys.
+    generate(check=True)
     print("Checked public land allowlist and published copy.")
     from snowrecon_opportunity import check_products
     check_products()

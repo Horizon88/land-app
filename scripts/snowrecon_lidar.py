@@ -12,6 +12,7 @@ from rasterio.warp import reproject, Resampling
 import shapely as sh
 
 import snowrecon_core as core
+from snowrecon_inputs import natural_pass, RETURN_MIN, RETURN_P25_MIN, STEEP_LIMIT
 import snowrecon_dem as dem
 import snowrecon_terrain as terrain
 
@@ -131,10 +132,7 @@ def diagnose(grid, inside, step, *, evidence=None):
 
 # Require a typical 150 m descent and a lower quartile within 10% of it.
 # The 30 m IQR describes sensitivity only. Steepness keeps the 100 m limit.
-RETURN_MIN = 150
-RETURN_P25_MIN = 135
 STABLE_IQR = 30
-STEEP_LIMIT = 100
 OFFSETS = ((0, 0), (.5, 0), (0, .5), (.5, .5))
 
 
@@ -142,10 +140,6 @@ def summary(values):
     lo, median, hi = map(float, np.percentile(values, [25, 50, 75]))
     return dict(median=median, p25=lo, p75=hi, min=min(values), max=max(values),
                 stable=hi-lo <= STABLE_IQR, estimates=values)
-
-
-def natural_pass(stats):
-    return stats["median"] >= RETURN_MIN and stats["p25"] >= RETURN_P25_MIN
 
 
 def msr(geom, resolutions=(2, 3, 4, 5), origins=4, *, source=None, evidence=None, src_crs=None):
