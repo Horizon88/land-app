@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "b928ffc1c4869e6b6e9ce54c06a6cc36448da25f23035369eef75b0ba9f5d8a8"
+VERIFIED_BATCH = "d6299fe0aa439f2620eb32d66091380b02b4ad281e0f573c944a2018f54fef09"
 
 
 def check_batch(features):
@@ -297,8 +297,7 @@ def check_batch(features):
         if verify and (
             r.get("base_clear") != "unverified" or r.get("pref_forest") != "verify via registry"
             or r["municipality"] not in VERIFY_TOWNS
-            or (r["lidar_coverage"] == "full" and any(r[k] is None or r[k] < 150
-                for k in ("lidar_return_5m", "lidar_return_10m")))
+            or any(r[k] is not None and r[k] < 150 for k in ("lidar_return_5m", "lidar_return_10m"))
             or (r["lidar_m"] is None) != (r["lidar_coverage"] == "absent")
             or (r["lidar_m"] is not None and r["lidar_m"] < 150)
             or len(scan.components(parts, graph(parts, sh.STRtree([])))) != 1

@@ -855,9 +855,11 @@ def review_gate(row, g, ski):
     if row.get("handoff_lane") == "verify-doyu":
         if row["land_use"] == "notice":
             row.update(park_evidence(g))
-        spans = lidar_returns(g) if row["lidar_coverage"] != "absent" else (None, None)
+        spans = lidar_returns(g)
         row["lidar_return_5m"], row["lidar_return_10m"] = spans
-        if not active and row["lidar_coverage"] == "full" and any(v is None or v < 150 for v in spans):
+        # diagnose returns a span only for a complete resampled grid.
+        # Missing native pixels need not leave holes after area averaging.
+        if not active and any(v is not None and v < 150 for v in spans):
             return "lidar_return"
     return "active_resort" if active else None
 

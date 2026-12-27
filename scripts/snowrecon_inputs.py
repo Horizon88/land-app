@@ -261,9 +261,7 @@ def batch_csv(plots, sent):
                     parcel["area_m2"],
                     f"EPSG:{r['area_crs']} WGS84 UTM",
                     "HB-006 + HB-007 contiguous holding (~61 ha), verify title separately"
-                    if pid in {"HB-006", "HB-007"} else
-                    "340-3 is a 161 m² sliver. Partial DEM1A, 5 m return below 150 m. Review before lookup."
-                    if pid == "HB-016" else "",
+                    if pid in {"HB-006", "HB-007"} else "",
                     f"Confirm 国有林 boundary ({r['forest_office_m']} m)" if r["forest_office_m"] is not None else "",
                     r["area_ha"],
                     r["vertical_m"],

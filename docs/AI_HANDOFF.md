@@ -1685,20 +1685,21 @@ lots. Count `published` after exclusions and deduplication. The
 `near_misses` list holds individual failures where measured, without
 parcel references. Early return rejects appear only in the funnel.
 
-For full DEM1A coverage, require at least 150 m of connected return
-on both 5 m and 10 m grids. Average GSI z17 heights by pixel area on
-UTM grids aligned to the projected origin. Use the same gradient and
+Require at least 150 m of connected return on each complete 5 m and
+10 m DEM1A grid. Only an incomplete resampled grid is exempt. Average
+GSI z17 heights by pixel area on UTM grids aligned to the projected
+origin. Use the same gradient and
 four-neighbour 15–25° component calculation as the primary DEM. Compare
 unrounded spans. Exclude interior intersections with mapped OSM pistes
 or aerialways before final publication. A modelled view needs at least
 15 m of bare-earth clearance to count toward the planner's view bonus.
 
-HB-016 remains pending. One DEM1A pixel is missing. The 5 m return
-is only 127.45 m while the 10 m return is 177.84 m. Verify terrain
-before lookup. The area is WGS84 UTM 54N (EPSG:32654) and includes
-a 161 m² sliver, 340-3. Proximity alone does not establish access.
+HB-016 failed the 5 m return gate at 127.45 m. Its 10 m return is
+177.84 m. Both grids are complete despite one missing native pixel.
+The area is WGS84 UTM 54N (EPSG:32654) and includes a 161 m² sliver,
+340-3. The larger lot alone also fails. The registry lane has no lookup sites.
 
-Keep HB-017 through HB-020 reserved. The separate handoff exclusions
+Keep HB-016 through HB-020 reserved. The separate handoff exclusions
 CSV records both return measurements and A10 constraints without lot
 references. HB-019 intersects operating Niseko Moiwa pistes and lifts.
 HB-018 is 1.1 m from the special zone of Niseko-Shakotan-Otaru Kaigan
