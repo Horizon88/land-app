@@ -344,7 +344,7 @@ def validate_coverage(plots, parcels, listed):
         if ft["properties"]["deck"] == "honshu":
             if shape(ft["geometry"]).bounds[3] > 41.4:
                 raise ValueError(f"outside Honshu: {pid}")
-        elif ft["properties"]["deck"] == "resort-belt":
+        elif ft["properties"]["deck"] in ("resort-belt","hokkaido-batch"):
             validate_scan(pid, shape(ft["geometry"]), dict(listed[pid], m2=listed[pid]["area_m2"]))
         elif scan:
             validate_scan(pid, shape(ft["geometry"]), listed[pid])
@@ -537,7 +537,7 @@ def main(argv):
 
     # The western and Honshu publishers generate their own geometry.
     # Preserve their full precision and verify them against the published rows.
-    separate = {pid for pid, row in listed.items() if row.get("deck") in ("orid", "ruby", "honshu", "resort-belt")}
+    separate = {pid for pid, row in listed.items() if row.get("deck") in ("orid", "ruby", "honshu", "resort-belt", "hokkaido-batch")}
     if separate:
         for ft in load(Path(DOCS) / "snowrecon_plots.geojson")["features"]:
             pid = ft["properties"]["id"]

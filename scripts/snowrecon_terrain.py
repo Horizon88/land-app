@@ -155,6 +155,10 @@ def base_point(poly, centre):
     candidates = [(round(float(lon + dx*1e-5), 5), round(float(lat + dy*1e-5), 5))
                   for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
     inside = [pt for pt in candidates if poly.contains(sh.Point(pt))]
+    if not inside and poly.contains(sh.Point(centre)):
+        # Narrow cadastral strips can contain the exact DEM centre but no
+        # nearby 5-decimal point. Preserve the measured coordinate.
+        return centre.tolist()
     return list(min(inside, key=lambda pt: math.dist(pt, centre)))
 
 
@@ -167,8 +171,8 @@ def minimum(poly, samples):
     return float(heights[index]), base_point(poly, centre)
 
 
-def grid(poly, *, metrics_only=False):
-    samples = elevation_grid(poly)
+def grid(poly, *, metrics_only=False, **grid_options):
+    samples = elevation_grid(poly, **grid_options)
     if samples is None:
         return None, {}
     elev, inside, metres, source, pixels, inverse, _ = samples

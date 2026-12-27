@@ -90,8 +90,8 @@ def record(model, ok, source=None, **metrics):
                                                      "tbar_max_deg", "tbar_cross_deg", "tbar_access_m")})
 
 
-def calculate(poly, point, model):
-    grid = elevation_grid(sh.make_valid(poly))
+def calculate(poly, point, model, **grid_options):
+    grid = elevation_grid(sh.make_valid(poly), **grid_options)
     if grid is None:
         return record(model, None), None
     elev, _, metres, source, pixels, inverse, project = grid

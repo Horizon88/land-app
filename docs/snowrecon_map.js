@@ -951,14 +951,14 @@
     return overlays.get(url);
   }
   // Marker overlays are scoped to the run corridor, outside the parcel inventory.
-  const beltOverlay = id => overlay('snowrecon_belt/' + encodeURIComponent(id) + '.json');
-  const terrainFor = id => id.startsWith('RB-') ? beltOverlay(id).then(data => ({
+  const beltOverlay = id => overlay((id.startsWith('HB-')?'snowrecon_batch/':'snowrecon_belt/') + encodeURIComponent(id) + '.json');
+  const terrainFor = id => /^(RB|HB)-/.test(id) ? beltOverlay(id).then(data => ({
     features:Object.entries(data.lines).map(([kind,geometry])=>({
       type:'Feature', properties:{id,class:kind}, geometry
     }))
   })) : overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
   const terrainState = {flag:'has_lines', load:terrainFor};
-  const tbarState = {flag:'has_tbar', load:id => id.startsWith('RB-')
+  const tbarState = {flag:'has_tbar', load:id => /^(RB|HB)-/.test(id)
     ? beltOverlay(id).then(data=>({properties:{id,kind:'tbar'},geometry:data.tbar}))
     : overlay('snowrecon_tbar/' + encodeURIComponent(id) + '.geojson')};
 
@@ -1358,7 +1358,7 @@
       }
       try {
         if (!line) {
-          const paths = id.startsWith('RB-') ? (await beltOverlay(id)).paths :
+          const paths = /^(RB|HB)-/.test(id) ? (await beltOverlay(id)).paths :
             await overlay('snowrecon_routes/' + encodeURIComponent(id) + '.json');
           if (map !== target || !enabled || line) return;
           if (!paths?.[vehicle] || paths[vehicle].length < 2) return failed();

@@ -1553,3 +1553,49 @@ python3 scripts/snowrecon_guard.py consistent
 Review the count changes and official links before committing both snapshot copies. A new open tender round, unrecognized municipality, changed table, or incomplete listing needs manual review. Keep the last successful snapshot when a check fails. No daily network dependency was added. For a future daily integration, use the existing guard save/verify/restore sequence around listing changes and stage the two snapshot files separately until validation passes. The listing guard does not restore these two files.
 
 **Privacy and promotion** — Raw notices remain in memory or under /tmp only. Never persist names, addresses, parcel references or unfiltered text. Only the allowlisted snapshot goes through /tmp/hokkaido_landsale.json. District lookup is transient. For any future promotion, verify the official map or an exact GSI district and unique AMX parcel or adjacent union within 1.5 km and ±3% area. Run the existing parcel gates before adding geometry and replacing the no-marker check. Until then, even an exact district hit requires parcel review. Never substitute a town center.
+
+## SnowRecon Run 61 · Hokkaido batch
+
+Open `#snowrecon-hokkaido-batch` or `?plot=HB-001#snowrecon-hokkaido-batch`.
+The handoff CSV links to main after merge. HB rows are unscored. The parcel
+references come from the public 2026 map XML. No registry lookup is performed.
+The two A13 exclusions are absolute. Municipal absence is the 道有林 test.
+Neither mapped road proximity nor a shared forest edge grants access rights.
+
+The Run 59 grid at 91b2ddd7 supplies 364 open cells. Its schema has no separate
+open-except-parcels list. The diagnostic counts first failures on *whole* AMX
+islands before splitting, a counterfactual comparison with the existing
+parcel-first scanner, which already filters A13 before forming components.
+The diagnostic area share dissolves overlaps within an island. No-sample
+islands are grouped with insufficient relief. The search uses whole public-plane
+MOJ parcels intersecting a 1 km halo, including bases outside the original cell.
+It checks the active floor at the actual base. 幌加内町 (01472) lacks a pinned
+archive. AMX there is screening-only and cannot enter the CSV.
+
+Use the Hokkaido N03, A13, A12, OSM and land-use source snapshots pinned by
+the Japan products. Keep GSI and AMX caches outside the checkout. The full
+search streams municipal archives into memory and can take several minutes.
+Run 59 targets are read from the checkout or from git at the pinned revision.
+
+```sh
+python3 scripts/snowrecon_scan.py --targets data/snowrecon_scan_targets.json --open-kind open,open_except_parcels --mode parcel_first --dry-run
+python3 scripts/snowrecon_batch.py --region hokkaido --prepare
+python3 scripts/snowrecon_batch.py --region hokkaido --verify-xml
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Without `--prepare` the batch command replays the committed parcel cache,
+recalculates routes, lift geometry and overlays, and rewrites the CSV.
+Merge rebuilds the SnowRecon view through the shard writer. The polygon
+checker replays the local sources when available. Refresh its offline
+fingerprint only after the source checks and XML verification succeed.
+
+The first funnel counts components after parcel exclusions. The backup
+counts single lots and adjacent pairs where both contribute to relief,
+including active unknown cells. These searches overlap. Within each,
+`passed` precedes removal of unnumbered strips, ambiguous municipal edges
+and duplicates. Prefer greater vertical, then fewer lots for overlapping
+options. Number final sites by summit mesh and area. The near-miss list
+records screened candidates failing exactly one gate, without publishing
+them. The handoff exclusion file contains only previously sent plot IDs.

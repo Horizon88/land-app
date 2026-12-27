@@ -1112,6 +1112,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     '#snowrecon': null,
     '#snowrecon-landsale': 'landsale',
     '#snowrecon-japan': 'japan',
+    '#snowrecon-hokkaido-batch': 'hokkaido-batch',
     '#snowrecon-resort-belt': 'resort-belt',
     '#snowrecon-hokkaido-screen': 'hokkaido-screen',
     '#snowrecon-elsewhere': 'elsewhere',
@@ -2689,7 +2690,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // Planner order and tab counts are specific to Hokkaido.
   const verifiedChecks=verifiedChecksFor({cf:'Japan'});
   const verifiedPlot=r=>{ const facts=snowFacts(r); return verifiedChecks.every(([,,check])=>check(facts)===true); };
-  const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt'];
+  const hokkaidoTabs=['japan','clearable','north44','multiparcel','rankoshi','snowrecon-furano','resort-belt','hokkaido-batch'];
   const snowSymbol=value=>value===true?'✓':value===false?'✗':'?';
   let snowTbars={}, snowTerrainRows={}, snowRoutes={}, snowLines={}, snowFloorRefs={}, snowReady;
   function snowFacts(r){
@@ -2697,6 +2698,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const v={jp_landuse:r.jp_landuse,permits:r.permit_profile,osm_road_m:r.osm_road_m,jp_base:snowFlag(r.jp_bonus?.base_clear),
       jp_skithru:snowFlag(r.jp_bonus?.skithru),jp_view:snowFlag(r.jp_bonus?.resort_view),
       ...snowValues.get(id),...snowTbars[id],...snowTerrainRows[id],...snowRoutes[id],...snowLines.rows?.[id],cf:r.cf};
+    if(r.deck==='hokkaido-batch') Object.assign(v,r.batch,{
+      jp_landuse:{status:r.batch.land_use},permits:{permit_profile:r.batch.permit,nouyouchi_pct:0}});
     if(r.deck==='resort-belt') Object.assign(v,{low:r.pod.base_m,high:r.pod.top_m,drop:r.pod.drop,
       region:r.pod.region,basis:'mesh',mesh_src:'G02-12',floor_verdict:'pass',plot_mesh_cm:r.pod.plot_mesh_cm,
       mesh_cm_star:r.pod.mesh_cm_star,mesh_se_cm:r.pod.mesh_se_cm,jp_base:r.origin==='parcel_first'?v.jp_base:null});
@@ -3050,6 +3053,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       readJSON('snowrecon_floor_check.json').catch(()=>({})),
       readJSON('snowrecon_opportunity.json').catch(()=>({})),
       readJSON('snowrecon_landsale.json').catch(()=>({}))]);
+    for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
+      snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
+    }
     for(const r of DATA.filter(row=>row.deck==='resort-belt')){
       const id=r.snowrecon_id;
       snowTerrainRows[id]=r.pod.terrain;
@@ -3167,14 +3173,20 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         return 'T-bar '+snowSymbol(v.tbar_ok??v.lift)+(v.tbar_len_m==null?'':' · '+Math.round(v.tbar_len_m)+' m');
       }},
     {key:'forest',title:'Forest & land use',order:60,
-      available:r=>r.cf==='USA' || (r.cf==='Japan' && (r.permit_profile!=null || r.jp_landuse!=null || (r.deck!=='honshu' && r.hoan_pct!=null))),
-      render:r=>r.cf==='USA'?'<div class="snow-public-land">'+publicLandLine(snowFacts(r))+'</div>':snowJapanEvidence(r)+snowLanduse(snowFacts(r))+snowPermitChip(r),
+      available:r=>r.deck==='hokkaido-batch' || r.cf==='USA' || (r.cf==='Japan' && (r.permit_profile!=null || r.jp_landuse!=null || (r.deck!=='honshu' && r.hoan_pct!=null))),
+      render:r=>r.deck==='hokkaido-batch'?
+        `国有林 0% · 保安林 0% · 道有林 municipality absent · 農用地区域 0%<br>Land use ${escHtml(r.batch.land_use)} · permits ${escHtml(r.batch.permit)} · forest edge ${r.batch.edge} m`:
+        r.cf==='USA'?'<div class="snow-public-land">'+publicLandLine(snowFacts(r))+'</div>':snowJapanEvidence(r)+snowLanduse(snowFacts(r))+snowPermitChip(r),
       summary:r=>{
         const v=snowFacts(r);
         if(r.cf==='USA') return 'PAD-US · '+(v.public_land && v.track?v.track:'unverified');
         return 'Base '+snowSymbol(v.jp_base)+(v.jp_landuse?' · '+v.jp_landuse.status:'')+
           (v.permits?' · permits '+v.permits.permit_profile:'');
       }},
+    {key:'parcels',title:'Parcels',order:70,available:r=>r.deck==='hokkaido-batch',
+      summary:r=>r.parcels.length+' lots · '+(r.area_m2/10000).toFixed(2)+' ha',
+      render:r=>'<small>MOJ 2026 · 所在 / 地番</small>'+r.parcels.map(p=>
+        '<div>'+escHtml(p.所在)+' · '+escHtml(p.地番)+' · '+p.area_m2+' m²</div>').join('')},
     {key:'notes',title:'Deck notes',order:100,available:()=>true,render:snowDeckNotes,
       summary:r=>[r.rg,r.a].filter(Boolean).join(' · ')||r.snowrecon_id}
   ];
@@ -3201,6 +3213,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     };
   }
   function snowMetrics(r){
+    if(r.deck==='hokkaido-batch') return `<div class="snow-metrics">${r.batch.drop} m drop · MOJ 2026 · unscored</div>`;
     if(r.deck==='resort-belt'){
       const names={niseko:'Niseko',furano:'Furano',rusutsu:'Rusutsu',kiroro:'Kiroro',yotei:'Yōtei'};
       const view=r.view_targets?.length?'views '+r.view_targets.map(k=>names[k]).join(' + '):
@@ -5841,7 +5854,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     snowIdx=at; return true;
   }
   function loadSnowTab(){
-    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='landsale'||t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='hokkaido-batch'||t==='landsale'||t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
     return 'japan';
   }
   // Clearable is a fixed order of existing Japan cards. Same rows and photos.
@@ -5883,7 +5896,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     </div>`;
   }
   function saveSnowTab(t){ snowTab=t; try{ localStorage.setItem(SNOW_TAB_KEY, t); }catch(e){} }
-  function isExtraSnowDeck(r){ return r.deck==='resort-belt' || r.deck==='hokkaido-screen' || r.deck==='orid' || r.deck==='ruby' || r.deck==='north44' || r.deck==='multiparcel' || r.deck==='snowrecon-rankoshi' || r.deck==='snowrecon-furano' || r.deck==='honshu'; }
+  function isExtraSnowDeck(r){ return r.deck==='hokkaido-batch' || r.deck==='resort-belt' || r.deck==='hokkaido-screen' || r.deck==='orid' || r.deck==='ruby' || r.deck==='north44' || r.deck==='multiparcel' || r.deck==='snowrecon-rankoshi' || r.deck==='snowrecon-furano' || r.deck==='honshu'; }
   function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan' && !isExtraSnowDeck(r); }
   function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
   function snowBaseDeck(tab){
@@ -5897,7 +5910,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       DATA.forEach(r=>{ if(r.snowrecon_id) byId[r.snowrecon_id]=r; });
       return CLEARABLE.map(c=>byId[c.id]).filter(r=>r && !(r.deal&&r.deal.length));
     }
-    if(tab==='resort-belt' || tab==='orid' || tab==='ruby' || tab==='north44' || tab==='multiparcel' || tab==='rankoshi' || tab==='snowrecon-furano' || tab==='honshu'){
+    if(tab==='hokkaido-batch' || tab==='resort-belt' || tab==='orid' || tab==='ruby' || tab==='north44' || tab==='multiparcel' || tab==='rankoshi' || tab==='snowrecon-furano' || tab==='honshu'){
       const deck=tab==='rankoshi'?'snowrecon-rankoshi':tab;
       const rows=DATA.filter(r=>r.deck===deck && !(r.deal&&r.deal.length))
         .sort((a,b)=>(a.deck_rank||0)-(b.deck_rank||0) || (b.r||0)-(a.r||0));
@@ -6304,6 +6317,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     return [
       ['japan', 'Japan'],
       ['landsale', 'For sale (public)'],
+      ['hokkaido-batch', 'Hokkaido batch'],
       ['resort-belt', 'Resort belt (scan)'],
       ['hokkaido-screen', 'Hokkaido · verified'],
       ['honshu', 'Honshu'],
