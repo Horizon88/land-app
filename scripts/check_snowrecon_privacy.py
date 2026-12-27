@@ -636,6 +636,8 @@ def main():
         from snowrecon_landsale import check as check_sales
     check_sales()
     print("Checked public land allowlist and published copy.")
+    from snowrecon_opportunity import check_products
+    check_products()
     check_parcel_cache(Path(os.environ.get("SNOWRECON_HONSHU_CACHE", "/tmp/sr-honshu")))
     check_doyu(DOCS.parent / "data")
     belt = check_belt()

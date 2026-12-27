@@ -290,7 +290,7 @@ function plannerFixture(query='',storage,wide=false){
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {location,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )([...v2.rows].reverse(),values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -778,4 +778,19 @@ test('public land panel has no map, warns on stale checks and expires on Japan t
   assert.match(panel(snapshot,end-1), /Official notice/);
   assert.doesNotMatch(panel(snapshot,end), /Official notice/);
   assert.match(panel(snapshot,Date.parse(snapshot.checked_at)+8*86400000), /Stale/);
+});
+
+test('regional floors drive verification and sale badges expose only municipality and area',()=>{
+  const api=plannerFixture();
+  assert.deepEqual(api.floorRegions,require('../scripts/snowrecon_policy.json').regions);
+  api.floorRegions.Kamikawa='v2';
+  const facts={floor_verdict:'fail',floor_verdict_v2:'pass'};
+  assert.equal(api.snowFloorCheck({...facts,region:'Kamikawa'}),true);
+  assert.equal(api.snowFloorCheck({...facts,region:'North44'}),false);
+  const grid={counts:{A:{v1:1,v2:2,active:1}},covered:2,total:3};
+  const sales={leads:[{location_basis:'municipality',municipality:'鶴居村',area_m2:178194.81,notice:'hidden'}]};
+  assert.doesNotMatch(api.opportunityTable(grid,{}),/Public land lead/);
+  const table=api.opportunityTable(grid,sales);
+  assert.match(table,/鶴居村 · 17.82 ha/);
+  assert.doesNotMatch(table,/hidden/);
 });
