@@ -8,7 +8,15 @@
 
 ---
 
-## SnowRecon Run 67 · Multi-grid LiDAR verification
+## SnowRecon Run 68 · Forest laser coverage
+
+**Zero additional plots verified. Five HB sites remain verified across eight parcels.** [Coverage map and all 27 decisions](evidence/run68/index.html) · [Registry lane](index.html#snowrecon-verify-doyu) · [Source manifest](../scripts/snowrecon_forest_dem.json) · [Outline review](evidence/run68/README.md)
+
+The 林野庁 search found no applicable Hokkaido DEM. Two open prefectural 1 m products in the relevant towns miss every assembly and HB outline. No paired observations exist, so the cross-check is unavailable and `accept_rinya_laser` defaults to false. Keep ski-through and grading off. Twenty-five DEM1A surfaces are partial, coverage is absent on every layer for 幌加内町 base 25, and 共和町 base 7 has full native coverage but no usable diagnosis. None has complete DEM5A coverage. Keep all 27 pending.
+
+The separate 蘭越町 base 3 appears as a registry-only disclosure in Verify not-道有林. Check all five lots. No base clearance, HB number, ranking or hand-off. Natural return falls short at 91.97 m median. The 197.69 m graded option does not override that result. The five verified outlines equal their MOJ 2026 parcel unions. See the HB-004 seam and HB-008 edge notes before using older maps.
+
+## SnowRecon Run 67 · Multi-grid LiDAR verification (historical)
 
 **HB-003 is demoted.** Its single 3 m return was 183.33 m. Across 16 grids the median is 182.70 m and the lower quartile is 111.99 m, below 135 m. No plots were promoted. [Japan batch](index.html#snowrecon-hokkaido-batch) now has five lookup sites across eight parcels (HB-001, 004, 005, 007 and 008). All 18 HB plots have full DEM1A coverage. The 27 incomplete ski-through candidates remain pending for separate source and policy review. Review the outlines before sending the next hand-off.
 

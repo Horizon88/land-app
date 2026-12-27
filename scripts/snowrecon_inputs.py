@@ -52,7 +52,7 @@ def watch_fields(root=ROOT):
 
 PRODUCTS = {
     BATCH: ((TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
-             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
+             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json", "scripts/snowrecon_forest_dem.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
              DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare && python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return && python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview"),
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
@@ -124,6 +124,12 @@ def stamp(paths, root=ROOT):
     def digest(path):
         if not path.is_dir():
             raw = path.read_bytes()
+            if path == root / "scripts/snowrecon_policy.json" and VIEW_MANIFEST in paths:
+                # The upstream opportunity grid predates and never reads HB terrain policy.
+                policy = json.loads(raw)
+                if "accept_rinya_laser" in policy:
+                    policy.pop("accept_rinya_laser")
+                    raw = (json.dumps(policy) + "\n").encode()
             if path == root / VIEW_MANIFEST:
                 # Only the SnowRecon view matters. Hourly unrelated shard rotations are common.
                 view = json.loads(raw).get("views", {}).get("snowrecon", {})
@@ -278,7 +284,13 @@ def lidar_failure(row):
 def terrain_failure(row):
     """Never promote a partial surface or override a prior lane veto."""
     from snowrecon_lidar import natural_pass, STEEP_LIMIT, RETURN_MIN
-    if row.get("terrain_basis") != "dem1a" or row.get("coverage_ratio") != 1:
+    if row.get("terrain_basis") == "rinya-laser":
+        from snowrecon_forest_dem import trusted
+        if not trusted(row):
+            return "pending"
+    elif row.get("terrain_basis") != "dem1a":
+        return "pending"
+    if row.get("coverage_ratio") != 1:
         return "pending"
     if any(row.get(key) is None for key in ("relief_1a", "return_msr", "steep_msr")):
         return "pending"
@@ -309,6 +321,8 @@ def parcel_refs(row):
 
 
 def ready(row, policy):
+    if row.get("terrain_basis") == "rinya-laser" and policy.get("accept_rinya_laser") is not True:
+        return False
     if row.get("lane") == "base+skithrough":
         if (policy.get("allow_skithrough") is not True or row.get("base_clear") is not True
                 or row.get("base_ha", 0) < 3 or not 0 < row.get("skithru_ha", 0) <= 3 * row["base_ha"]

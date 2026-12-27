@@ -1321,6 +1321,7 @@ def replace_towns(data, update, towns):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["bst"])
+    parser.add_argument("--terrain-source", choices=["dem1a", "rinya-laser"], default="dem1a")
     parser.add_argument("--reverify", action="store_true")
     parser.add_argument("--upgrade-near-misses", action="store_true")
     parser.add_argument("--graded-return", action="store_true")
@@ -1338,6 +1339,11 @@ def main():
     args = parser.parse_args()
     from snowrecon_inputs import BATCH, cached_payload
 
+    if args.terrain_source == "rinya-laser":
+        if not args.reverify or args.mode:
+            parser.error("use --reverify for the Forestry audit")
+        from snowrecon_forest_dem import audit
+        audit()
     if args.mode == "bst":
         import snowrecon_bst as bst
         if args.region != "hokkaido":

@@ -598,6 +598,7 @@ async function check() {
       assert.match(bstText, /138 Kamikawa v2 preview cells/);
       assert.match(bstText, /美瑛町 assembly had 70\.98 m of relief/);
       assert.equal(await page.locator('a[href^="evidence/run66/"]').count(),3);
+      assert.equal(await page.locator('a[href="evidence/run68/index.html"]').count(),1);
       console.log('Verified BST deep link, no-clear warning and three rejected examples');
     }
     await page.goto('https://land.test/index.html?screen=1#snowrecon-hokkaido-screen?sort=rank',{waitUntil:'domcontentloaded'});
@@ -669,6 +670,11 @@ async function check() {
         assert.match(await page.locator('#snowFilters summary').innerText(),/0 of 0/);
         assert.equal(await page.locator('#snow-section-parcels').count(),0);
       }
+      const hold=page.locator('details.snow-flag').filter({hasText:'蘭越町'});
+      await hold.locator('summary').click();
+      assert.match(await hold.innerText(),/base unverified[\s\S]*478-2[\s\S]*91.97 m[\s\S]*197.69 m/);
+      await hold.locator('summary').click();
+      console.log('Verified Rankoshi registry hold, ski-through designation and MSR');
       assert.match(await page.locator('[data-tab=verify-doyu]').innerText(),new RegExp(registry.length+'\\s+✓ 0'));
       assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 5/);
       await page.locator('#snowFilters summary').click();

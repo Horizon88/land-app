@@ -2986,6 +2986,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const outside=snowException && deck.includes(snowException) && !snowMatches(snowFacts(snowException));
     return `<section class="snow-planner">
       ${SNOWRECON_FLOOR_POLICY==='v1'?'<label><input type="checkbox" id="floorPreview" '+(floorPreview?'checked':'')+'> Floor policy preview: v2</label>':'<small>Floor policy v2</small>'}
+      ${snowTab==='verify-doyu'?`<details class="snow-flag"><summary>蘭越町 · verify via registry · base unverified</summary>
+        <p>MOJ 2026 · 名駒町 · base 20.37 ha (477-2, 477-1, 477-11, 463-2) · ski-through 1.23 ha (478-2). Confirm 道有林 status on all five lots. No clearing, lifts or buildings on the ski-through lot.</p>
+        <p>GSI DEM1A · 305.11 m relief · natural median 91.97 m (p25 90.17 m) · steep median 59 m. Base-only graded option 198.27 m at 3 m and 197.69 m at 5 m. Natural return fails. Excluded from verified plots and hand-off.</p></details>`:''}
       <details id="snowFilters" ${filtersOpen?'open':''}><summary>Filters · ${deck.length-Number(!!outside)} of ${snowBaseDeck(snowTab).length} plots</summary>
       ${hokkaidoTabs.includes(snowTab)?'<button class="btn" id="snowVerified">All gates verified</button>':''}
       <small>Tap to cycle · Off → ✓ Required → ✓? Allow unknown</small>
@@ -6503,6 +6506,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
           ? 'No below-70 plots passed all six gates. Open a regional tab to browse the original plots.'
           : 'No plots match. Try resetting the filters or switching tabs.'}</p>
           ${snowTab==='bst' && !snowBaseDeck(snowTab).length?`<p>保安林 ski-through requires purchase or lease. No clearing, lifts or buildings. Private and municipal (市町村有) forest require an owner lookup.</p>
+          <p><a class="snow-flag" href="evidence/run68/index.html">LiDAR pending · 27 assemblies across 13 towns</a></p>
           <p>Rejected examples in 洞爺湖町 · GSI aerial and slope<br>
           <a href="evidence/run66/road.jpg">Road distance</a> · <a href="evidence/run66/floor.jpg">Snow floor</a> · <a href="evidence/run66/relief.jpg">Relief</a></p>`:''}</div>
         <div class="snow-actions"><button type="button" class="btn" id="snowClose" style="min-height:44px;width:100%">Close</button></div>`;
