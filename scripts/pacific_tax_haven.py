@@ -421,7 +421,9 @@ PRIVATE_URL = r"(?:(?:https?:)?//|www\.)\S*[?#@]\S+|(?<!\S)\S+\?\S*=\S+"
 BLURB_TOKEN = re.compile(rf"(?P<contact>{PRIVATE_URL}|{CONTACT.pattern})|\b(?:{HONORIFIC}|(?:tel|ext|no)\.)\s+|"
                          r"(?P<boundary>(?<=[.!?])\s+)", re.I)
 
-def blurb(s, n=600):
+BLURB_LIMIT = 600
+
+def blurb(s, n=BLURB_LIMIT):
     """Omit sentences carrying contact details or explicitly labelled owner names."""
     s = " ".join(html.unescape(s or "").split())
     # Consume whole contacts before considering sentence breaks inside
@@ -1591,7 +1593,51 @@ def osa_urls(f):
 def panamare_urls(f):
     return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
 
-def estate(soup, url, cf, status, kind, price, plot, town, region, gallery, coords=None, beds=""):
+LOT_TYPES = r"(?:lot|home[ -]?site|parcel|plot)"
+LOT_LABEL = rf"\b{LOT_TYPES}\s+#?(?:[a-z]|\d+[a-z]?)\b(?!\.\d)"
+MULTI_LOT = re.compile(rf"\b{LOT_TYPES}s\b(?!\s+of\s+[a-z])|{LOT_LABEL}\s*/\s*[a-z0-9]\b|"
+                       rf"\b(?:[2-9]|\d{{2,}})[ -]{LOT_TYPES}\s+(?:community|subdivision|development)\b", re.I)
+LOT_ASK = re.compile(rf"(?:US\$|\$|\bUSD\s*\$?)\s*{AMOUNT.pattern}", re.I)
+PRICED_LOT = re.compile(rf"({LOT_LABEL})[\s:,-]*(?:[\d,.]+\s*(?:m²|m2|sqm|acres?|ha)[\s:,-]*)?$", re.I)
+LOT_RANGE = re.compile(rf"\b{LOT_TYPES}s,?\s+each\s+ranging\s+from\s+[\d,.]+\s*(?:acres?)?"
+                       r"\s*(?:to|-)\s*(\d[\d,]*(?:\.\d+)?\s*acres?)\b", re.I)
+
+def individual_lot_price(title, desc, usd, plot, price_text=""):
+    """Only pair an estate's area with a price that covers the estate."""
+    s = DASHES.sub("-", title + " " + desc)
+    labels = set(re.findall(LOT_LABEL, s.lower()))
+    multiple = len(labels) >= 2 or MULTI_LOT.search(s)
+    if not multiple and not labels:
+        return False
+    # Match the actual ask. A page can also quote a price for buying all lots together.
+    priced_lots = {}
+    for field in (DASHES.sub("-", price_text), s):
+        for ask in LOT_ASK.finditer(field):
+            amount = parse_price(ask[0])
+            before = field[max(0, ask.start() - 50):ask.start()]
+            label = PRICED_LOT.search(before)
+            if not label and priced_lots:  # "Lot A $269k, B sold, C $119k"
+                label = re.search(r"\b([A-Z])\s*[:-]?\s*$", before)
+            if label:
+                priced_lots[label[1].lower()] = amount
+            if not multiple or amount != (usd, "USD"):
+                continue
+            after = field[ask.end():ask.end() + 25]
+            if (re.search(r"\b(?:from|start(?:s|ing)? at)\s*(?:just\s*)?$", before, re.I)
+                    or re.match(rf"\s*(?:each\b|(?:per\s+|/){LOT_TYPES}\b|(?:to|-)\s*\$)", after, re.I)
+                    or re.search(rf"\beach {LOT_TYPES} (?:is )?(?:priced at )?$", before, re.I)):
+                return True
+    if len(priced_lots) >= 2 and (usd, "USD") in priced_lots.values():
+        return True
+
+    # Older 600-character blurbs can end before the price table. Require an
+    # explicit per-site range well below the reported area and no package terms.
+    sizes = LOT_RANGE.search(s)
+    return bool(sizes and not price_text and len(desc) == BLURB_LIMIT and not LOT_ASK.search(s)
+                and plot > 1.1 * area_m2(sizes[1])
+                and not re.search(r"\b(?:together|combined|entire|as a whole|as one|single parcel|package)\b", s, re.I))
+
+def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery, coords=None, beds=""):
     title = text(soup.h1)
     if not title or not status: return "missing title or status"
     if not for_sale([status], [title]): return "not for sale"
@@ -1602,8 +1648,10 @@ def estate(soup, url, cf, status, kind, price, plot, town, region, gallery, coor
     if isinstance(result, str): return result
     tp, label = result
     if tp not in ("land", "house", "villa"): return "outside estate scope"
+    price = parse_price(price_text)
     if not plot or not price or price[1] != "USD" or price[0] <= 0: return "missing plot or price"
-    desc = blurb(text(soup.select_one(".pd-overview")) or (soup.select_one('meta[name="description"]') or {}).get("content"))
+    overview = text(soup.select_one(".pd-overview")) or (soup.select_one('meta[name="description"]') or {}).get("content") or ""
+    desc = blurb(overview)
     if plot < 4047 or (plot < 40469 and not SCENERY.search(norm(title + " " + desc))):
         return "outside estate scope"
     photos = (urljoin(url, img["src"]) for img in soup.select(gallery) if img.get("src"))
@@ -1614,6 +1662,12 @@ def estate(soup, url, cf, status, kind, price, plot, town, region, gallery, coor
         lat, lon = map(float, coords)
         if not in_box(cf, lat, lon): return "invalid map pin"
     bed = re.match(r"\d+", beds)
+    if tp == "land":
+        # Blue Zone's meta description can end before its lot price table.
+        # Inspect the full listing copy without publishing it or related cards.
+        detail = text(soup.select_one(".property-description__main")) or overview
+        if individual_lot_price(title, detail, price[0], plot, price_text):
+            plot = None
     return candidate(cf, u=url, id=url.rstrip("/").split("/")[-1], title=title, town=town, region=region,
                      places=(town, region), lat=lat, lon=lon, price=price, plot_m2=plot,
                      tp=tp, t=label, beds=int(bed[0]) if bed else None, imgs=imgs, desc=desc)
@@ -1626,7 +1680,7 @@ def blue_page(soup, url):
     address = text(soup.select_one("p.feature")).split(",")
     region = re.sub(r"\s*\d+$", "", address[-2].strip()) if len(address) >= 3 else ""
     return estate(soup, url, "Costa Rica", fields.get("Status"), fields.get("Type"),
-                  parse_price(fields.get("Sales Price")), area_m2(fields.get("Lot Area")),
+                  fields.get("Sales Price"), area_m2(fields.get("Lot Area")),
                   fields.get("Neighborhood") or address[0].strip(), region, ".property-intro-2-bg-slider img",
                   (pin["data-lat"], pin["data-lng"]), fields.get("Bedrooms", ""))
 
@@ -1637,7 +1691,7 @@ def osa_page(soup, url):
     town, _, region = text(soup.select_one(".pd-header__location")).split("·")[-1].partition(",")
     price = text(soup.select_one(".pd-header__price")).partition("ID")[0]
     return estate(soup, url, "Costa Rica", text(soup.select_one(".pd-header__badge")), stat("house"),
-                  parse_price(price), area_m2(stat("lot")),
+                  price, area_m2(stat("lot")),
                   town.strip(), region.strip(), ".pd-gallery img", beds=stat("bed"))
 
 def panamare_page(soup, url):
@@ -1652,7 +1706,7 @@ def panamare_page(soup, url):
     if not area and re.search(r"land|farm|lot", kind, re.I): area = fields.get("Total Area")
     if area and "(" in area and "m²" in area:
         area = area.split("(", 1)[1]  # exact m² after rounded hectares
-    return estate(soup, url, "Panama", crumbs[1]["name"], kind, parse_price(fields.get("Sale Price")),
+    return estate(soup, url, "Panama", crumbs[1]["name"], kind, fields.get("Sale Price"),
                   area_m2(area), address.get("addressLocality"), address.get("addressRegion"),
                   ".carousel-item img")
 
@@ -1763,8 +1817,13 @@ def scrape(key, f, cache, max_per_source, max_new, today):
         e = cache.get(u)
         if e is None: continue
         if "c" in e:
-            if u not in todo or u in pending: rep["from_cache"] += 1
-            out.append(e["c"])
+            c = e["c"]
+            if u not in todo or u in pending:
+                rep["from_cache"] += 1
+                if (key in ESTATES and c.get("tp") == "land" and c.get("plot_m2")
+                        and individual_lot_price(c["title"], c.get("desc") or "", c["usd"], c["plot_m2"])):
+                    c = dict(c, plot_m2=None)
+            out.append(c)
             if u in pending: status["thin"].add(u)
         elif u not in pending or e.get("card"):
             rep["skipped"][e["why"]] += 1

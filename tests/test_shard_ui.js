@@ -511,6 +511,7 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   assert.equal(fv.n,comp.n);
   assert.ok(fv.opening<deal.usd);
   assert.equal(api.fairValue({...deal,area_est:true}),null);
+  assert.equal(api.fairValue({...deal,m2:undefined,upm:1.43}),null);
 });
 
 test('family swipe filter and card show supported deals and tolerate legacy rows', ()=>{
