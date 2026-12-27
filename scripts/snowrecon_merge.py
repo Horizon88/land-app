@@ -348,7 +348,7 @@ DAILY_FIELDS = set("""
 """.split())
 
 
-HB_TERRAIN = ("terrain_basis", "coverage_ratio", "terrain_failure", "relief_1a", "return_1a",
+HB_TERRAIN = ("planner_rank", "planner", "terrain_basis", "coverage_ratio", "terrain_failure", "relief_1a", "return_1a",
               "steep_1a", "sustained_1a", "graded_1a", "return_single_3m",
               "return_msr", "steep_msr", "graded_3m", "graded_5m")
 

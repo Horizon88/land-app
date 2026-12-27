@@ -1,0 +1,42 @@
+{
+ "stations": {
+  "12041": {"enName": "Otoineppu", "lat": [44, 43.6], "lon": [142, 15.9], "elems": "11112110"},
+  "12141": {"enName": "Bifuka", "lat": [44, 28.8], "lon": [142, 20.5], "elems": "11112110"},
+  "12181": {"enName": "Nayoro", "lat": [44, 22.2], "lon": [142, 27.4], "elems": "11112110"},
+  "12231": {"enName": "Shimokawa", "lat": [44, 17.7], "lon": [142, 38.2], "elems": "11112110"},
+  "12301": {"enName": "Wassamu", "lat": [44, 1.7], "lon": [142, 24.6], "elems": "11112110"},
+  "12411": {"enName": "Kamikawa", "lat": [43, 50.8], "lon": [142, 45.2], "elems": "11112110"},
+  "12442": {"enName": "Asahikawa", "lat": [43, 45.4], "lon": [142, 22.3], "elems": "11111111"},
+  "12471": {"enName": "Sounkyo", "lat": [43, 45.2], "lon": [142, 55.8], "elems": "01000100"},
+  "12501": {"enName": "Higashi-Kagura", "lat": [43, 40.2], "lon": [142, 26.8], "elems": "11110100"},
+  "12551": {"enName": "Biei", "lat": [43, 35.3], "lon": [142, 29.6], "elems": "11112110"},
+  "12626": {"enName": "Furano", "lat": [43, 20.0], "lon": [142, 24.0], "elems": "11112110"},
+  "12691": {"enName": "Ikutora", "lat": [43, 10.1], "lon": [142, 34.1], "elems": "11112110"},
+  "12746": {"enName": "Shimukappu", "lat": [42, 58.7], "lon": [142, 23.7], "elems": "11112110"},
+  "16076": {"enName": "Yoichi", "lat": [43, 10.9], "lon": [140, 45.5], "elems": "11112110"},
+  "16091": {"enName": "Otaru", "lat": [43, 10.9], "lon": [141, 0.9], "elems": "11111111"},
+  "16126": {"enName": "Akaigawa", "lat": [43, 5.0], "lon": [140, 49.2], "elems": "01000100"},
+  "16156": {"enName": "Kyowa", "lat": [42, 58.8], "lon": [140, 36.2], "elems": "11112110"},
+  "16206": {"enName": "Rankoshi", "lat": [42, 48.6], "lon": [140, 32.5], "elems": "11112110"},
+  "16217": {"enName": "Kutchan", "lat": [42, 54.0], "lon": [140, 45.4], "elems": "11111111"},
+  "16252": {"enName": "Suttsu", "lat": [42, 47.7], "lon": [140, 13.4], "elems": "11111111"},
+  "16286": {"enName": "Kimobetsu", "lat": [42, 47.6], "lon": [140, 56.9], "elems": "11112110"},
+  "16321": {"enName": "Kuromatsunai", "lat": [42, 39.8], "lon": [140, 18.6], "elems": "11112110"},
+  "21031": {"enName": "Abira", "lat": [42, 48.9], "lon": [141, 49.7], "elems": "01000100"},
+  "21126": {"enName": "Hobetsu", "lat": [42, 45.7], "lon": [142, 8.6], "elems": "11112110"},
+  "21161": {"enName": "Otaki", "lat": [42, 40.2], "lon": [141, 4.7], "elems": "11112110"},
+  "21187": {"enName": "Tomakomai", "lat": [42, 37.4], "lon": [141, 32.8], "elems": "11111111"},
+  "21226": {"enName": "Okishi", "lat": [42, 35.4], "lon": [140, 38.6], "elems": "11112110"},
+  "21261": {"enName": "Shiraoi", "lat": [42, 32.6], "lon": [141, 21.1], "elems": "11112110"},
+  "21312": {"enName": "Noboribetsu", "lat": [42, 27.5], "lon": [141, 7.1], "elems": "11112110"},
+  "21323": {"enName": "Muroran", "lat": [42, 18.7], "lon": [140, 58.5], "elems": "11111111"}
+ },
+ "series": {
+  "21323": "959acfdfb5bc1f7d8471d02b3fdc038a8e40238fc55e896bfa5f5f52d68b5ae9",
+  "21312": "1bfe028a4bf302260df7b9feefae039a40685d104c42a7474427d5235854c93b",
+  "21161": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+  "16126": "ce5fab6d1f4ea53c9fc88fe6f4a2d86d078803c81ad49f93c02ead9b37bbfb9f",
+  "16091": "2508b3a3e3462598cfc31b0950ce8e9eb2d985273ae866e389ff23422d87a82c",
+  "12551": "96c46d66a300f8faf1fee232ac7ed6da0bc2dde9848034054ed1bc989d245bbe"
+ }
+}

@@ -678,6 +678,15 @@ async function check() {
     console.log('Verified Hokkaido screen empty state, RN-07 passes six required gates, sort, reload and map reset');
     const hb = JSON.parse(fs.readFileSync(path.join(__dirname,'../data/snowrecon_batch.json'))).plots;
     if(hb['HB-001']){
+      await page.goto('https://land.test/index.html#snowrecon-hokkaido-batch?',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>window.testMap?._snowRow?.batch?.planner_rank===1);
+      assert.equal(await page.locator('#snowSort').inputValue(),'planner');
+      for(const text of ['Rank 1 · verified','GSI DEM line of sight','Storm interval','Capacity '])
+        await page.locator('.snow-flag').filter({hasText:text}).first().waitFor();
+      await page.waitForSelector('.snow-flag:has-text("Rusutsu blocked"):has-text("Yōtei rim clear")');
+      await page.goto('https://land.test/index.html?plot=HB-008#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.snow-flag:has-text("Rusutsu marginal"):has-text("Yōtei rim marginal")');
+      console.log('Verified HB planner default, separate Yōtei and resort rays, HB-008 marginal, storm and capacity');
       await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);

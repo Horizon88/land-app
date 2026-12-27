@@ -1,5 +1,6 @@
 {
  "_inputs": {
+  "scripts/snowrecon_batch_stations.json": "2a8b76e2db90badfd4ced45246b2a2ea10028e4b8e5c251a95c31f84ef4890a7",
   "data/snowrecon_scan_targets.json": "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9",
   "docs/snowrecon_opportunity.json": "073b59e56214e2713a000d40d7d243554cf5da418b0fdca1abe0801f0a772224",
   "data/snowrecon_forest.json": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
@@ -3488,7 +3489,67 @@
     ]
    },
    "graded_3m": 175.4469936436581,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 31.5198,
+    "observer": [
+     140.9647125005722,
+     42.42335752031173,
+     409.65000000000003
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -128.1025,
+     "yotei": -107.1642
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21323",
+    "station": "Muroran",
+    "station_km": 11.899,
+    "series_sha256": "959acfdfb5bc1f7d8471d02b3fdc038a8e40238fc55e896bfa5f5f52d68b5ae9",
+    "observed_pairs": 1313,
+    "storm_days": 20.11,
+    "capacity_days": 0.35,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "verified"
+   },
+   "planner_rank": 5
   },
   "HB-002": {
    "municipality": "伊達市",
@@ -4090,7 +4151,67 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 31.1989,
+    "observer": [
+     140.97860634326935,
+     42.428410159548235,
+     595.38
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -138.4477,
+     "yotei": -122.4913
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21323",
+    "station": "Muroran",
+    "station_km": 12.231,
+    "series_sha256": "959acfdfb5bc1f7d8471d02b3fdc038a8e40238fc55e896bfa5f5f52d68b5ae9",
+    "observed_pairs": 1313,
+    "storm_days": 20.11,
+    "capacity_days": 0.48,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 18
   },
   "HB-003": {
    "municipality": "伊達市",
@@ -4296,7 +4417,68 @@
     ]
    },
    "graded_3m": 183.28148980800728,
-   "graded_5m": 183.98789221142738
+   "graded_5m": 183.98789221142738,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 24.6834,
+    "observer": [
+     140.92531621456146,
+     42.48139080880198,
+     459.76
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -52.401,
+     "yotei": 0.8139
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21312",
+    "station": "Noboribetsu",
+    "station_km": 16.279,
+    "series_sha256": "1bfe028a4bf302260df7b9feefae039a40685d104c42a7474427d5235854c93b",
+    "observed_pairs": 1169,
+    "storm_days": 15.78,
+    "capacity_days": 0.29,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 16
   },
   "HB-004": {
    "municipality": "伊達市",
@@ -4940,7 +5122,70 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 25.1029,
+    "observer": [
+     140.92720448970795,
+     42.476120874243136,
+     496.55
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -12.2545,
+     "yotei": 9.6959
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [
+     "yotei"
+    ],
+    "resort_view": false,
+    "yotei_view": true,
+    "nearby_view": false,
+    "station_id": "21312",
+    "station": "Noboribetsu",
+    "station_km": 16.843,
+    "series_sha256": "1bfe028a4bf302260df7b9feefae039a40685d104c42a7474427d5235854c93b",
+    "observed_pairs": 1169,
+    "storm_days": 15.78,
+    "capacity_days": 0.53,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "verified"
+   },
+   "planner_rank": 4
   },
   "HB-005": {
    "municipality": "壮瞥町",
@@ -5178,7 +5423,68 @@
     ]
    },
    "graded_3m": 185.56747312770744,
-   "graded_5m": 185.8130239158636
+   "graded_5m": 185.8130239158636,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 10.9661,
+    "observer": [
+     140.99780023097992,
+     42.61333442752512,
+     618.6800000000001
+    ],
+    "dem": [
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -66.7931,
+     "yotei": 6.0924
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [
+     "yotei"
+    ],
+    "resort_view": false,
+    "yotei_view": true,
+    "nearby_view": true,
+    "station_id": "21161",
+    "station": "Otaki",
+    "station_km": 9.4,
+    "series_sha256": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+    "observed_pairs": 1317,
+    "storm_days": 11.44,
+    "capacity_days": 0.25,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "verified"
+   },
+   "planner_rank": 1
   },
   "HB-006": {
    "municipality": "壮瞥町",
@@ -5448,7 +5754,66 @@
     ]
    },
    "graded_3m": 193.7564526141013,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 10.0646,
+    "observer": [
+     140.9716111421585,
+     42.61889280481868,
+     692.48
+    ],
+    "dem": [
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -107.3021,
+     "yotei": -59.7901
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21161",
+    "station": "Otaki",
+    "station_km": 10.458,
+    "series_sha256": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+    "observed_pairs": 1317,
+    "storm_days": 11.44,
+    "capacity_days": 0.07,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 13
   },
   "HB-007": {
    "municipality": "壮瞥町",
@@ -5818,7 +6183,66 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 10.0902,
+    "observer": [
+     140.9716647863388,
+     42.61896386040749,
+     692.19
+    ],
+    "dem": [
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -107.7574,
+     "yotei": -59.2143
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21161",
+    "station": "Otaki",
+    "station_km": 10.026,
+    "series_sha256": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+    "observed_pairs": 1317,
+    "storm_days": 11.44,
+    "capacity_days": 2.25,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "verified"
+   },
+   "planner_rank": 3
   },
   "HB-008": {
    "municipality": "壮瞥町",
@@ -6128,7 +6552,67 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 7.4445,
+    "observer": [
+     140.9371393918991,
+     42.635888570225106,
+     590.87
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": 0.7844,
+     "yotei": 3.1946
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21161",
+    "station": "Otaki",
+    "station_km": 12.633,
+    "series_sha256": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+    "observed_pairs": 1317,
+    "storm_days": 11.44,
+    "capacity_days": 0.35,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "verified"
+   },
+   "planner_rank": 2
   },
   "HB-009": {
    "municipality": "仁木町",
@@ -6466,7 +6950,68 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "niseko",
+    "resort_km": 20.3315,
+    "observer": [
+     140.731800198555,
+     43.07384496377366,
+     227.77
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "niseko": -27.8628,
+     "yotei": -7.5748
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "niseko": "relation/14756845",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "16126",
+    "station": "Akaigawa",
+    "station_km": 7.554,
+    "series_sha256": "ce5fab6d1f4ea53c9fc88fe6f4a2d86d078803c81ad49f93c02ead9b37bbfb9f",
+    "observed_pairs": 1321,
+    "storm_days": 8.71,
+    "capacity_days": 1.18,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 17
   },
   "HB-011": {
    "municipality": "仁木町",
@@ -6772,7 +7317,68 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "niseko",
+    "resort_km": 16.5634,
+    "observer": [
+     140.78789055347443,
+     43.02730606195602,
+     283.12
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "niseko": -246.6655,
+     "yotei": -185.0816
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "niseko": "relation/14756845",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "16126",
+    "station": "Akaigawa",
+    "station_km": 6.65,
+    "series_sha256": "ce5fab6d1f4ea53c9fc88fe6f4a2d86d078803c81ad49f93c02ead9b37bbfb9f",
+    "observed_pairs": 1321,
+    "storm_days": 8.71,
+    "capacity_days": 0.76,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 15
   },
   "HB-012": {
    "municipality": "赤井川村",
@@ -7042,7 +7648,68 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "kiroro",
+    "resort_km": 5.8335,
+    "observer": [
+     140.91950118541718,
+     43.07305340782845,
+     517.5
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "kiroro": -80.5191,
+     "yotei": -83.7054
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "kiroro": "way/1081650641",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "16126",
+    "station": "Akaigawa",
+    "station_km": 7.98,
+    "series_sha256": "ce5fab6d1f4ea53c9fc88fe6f4a2d86d078803c81ad49f93c02ead9b37bbfb9f",
+    "observed_pairs": 1321,
+    "storm_days": 8.71,
+    "capacity_days": 0.2,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 12
   },
   "HB-013": {
    "municipality": "小樽市",
@@ -7256,7 +7923,68 @@
     ]
    },
    "graded_3m": 193.9894979373203,
-   "graded_5m": 193.55502416169412
+   "graded_5m": 193.55502416169412,
+   "planner": {
+    "resort": "kiroro",
+    "resort_km": 12.8549,
+    "observer": [
+     141.1581426858902,
+     43.12841414198698,
+     350.28000000000003
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "kiroro": -128.6871,
+     "yotei": -485.4404
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "kiroro": "way/1081650641",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "16091",
+    "station": "Otaru",
+    "station_km": 12.909,
+    "series_sha256": "2508b3a3e3462598cfc31b0950ce8e9eb2d985273ae866e389ff23422d87a82c",
+    "observed_pairs": 1317,
+    "storm_days": 13.78,
+    "capacity_days": 0.22,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 14
   },
   "HB-014": {
    "municipality": "洞爺湖町",
@@ -7686,7 +8414,69 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 5.8413,
+    "observer": [
+     140.91708719730377,
+     42.6514830151121,
+     629.19
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -6.2739,
+     "yotei": 9.822
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [
+     "yotei"
+    ],
+    "resort_view": false,
+    "yotei_view": true,
+    "nearby_view": true,
+    "station_id": "21161",
+    "station": "Otaki",
+    "station_km": 13.819,
+    "series_sha256": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+    "observed_pairs": 1317,
+    "storm_days": 11.44,
+    "capacity_days": 0.18,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 10
   },
   "HB-015": {
    "municipality": "赤井川村",
@@ -8252,7 +9042,68 @@
     ]
    },
    "graded_3m": null,
-   "graded_5m": null
+   "graded_5m": null,
+   "planner": {
+    "resort": "kiroro",
+    "resort_km": 7.8521,
+    "observer": [
+     140.89663803577423,
+     43.066814648715486,
+     425.02
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "kiroro": -119.8283,
+     "yotei": -30.6168
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "kiroro": "way/1081650641",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "16126",
+    "station": "Akaigawa",
+    "station_km": 6.048,
+    "series_sha256": "ce5fab6d1f4ea53c9fc88fe6f4a2d86d078803c81ad49f93c02ead9b37bbfb9f",
+    "observed_pairs": 1321,
+    "storm_days": 8.71,
+    "capacity_days": 0.47,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "pending"
+   },
+   "planner_rank": 11
   },
   "HB-021": {
    "municipality": "伊達市",
@@ -8485,7 +9336,67 @@
     ]
    },
    "graded_3m": 189.2255851347502,
-   "graded_5m": 188.82317748756867
+   "graded_5m": 188.82317748756867,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 30.061,
+    "observer": [
+     140.97147166728973,
+     42.4334544730125,
+     553.8100000000001
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -153.4563,
+     "yotei": -95.0839
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21312",
+    "station": "Noboribetsu",
+    "station_km": 12.638,
+    "series_sha256": "1bfe028a4bf302260df7b9feefae039a40685d104c42a7474427d5235854c93b",
+    "observed_pairs": 1169,
+    "storm_days": 15.78,
+    "capacity_days": 0.19,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "lane"
+   },
+   "planner_rank": 9
   },
   "HB-025": {
    "municipality": "伊達市",
@@ -9290,7 +10201,66 @@
     ]
    },
    "graded_3m": 154.17237797669117,
-   "graded_5m": 152.9847704586614
+   "graded_5m": 152.9847704586614,
+   "planner": {
+    "resort": "rusutsu",
+    "resort_km": 9.959,
+    "observer": [
+     141.0459405183792,
+     42.65960225869062,
+     581.16
+    ],
+    "dem": [
+     "DEM1A"
+    ],
+    "view_clear_m": {
+     "rusutsu": -179.2208,
+     "yotei": -166.4901
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "rusutsu": "way/1081650975",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "21161",
+    "station": "Otaki",
+    "station_km": 2.975,
+    "series_sha256": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+    "observed_pairs": 1317,
+    "storm_days": 11.44,
+    "capacity_days": 0.21,
+    "lasts_to_refill": false,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "lane"
+   },
+   "planner_rank": 6
   },
   "HB-026": {
    "municipality": "小樽市",
@@ -9695,7 +10665,68 @@
     ]
    },
    "graded_3m": 170.09854060315814,
-   "graded_5m": 170.40079939502658
+   "graded_5m": 170.40079939502658,
+   "planner": {
+    "resort": "kiroro",
+    "resort_km": 6.6718,
+    "observer": [
+     141.0140436887741,
+     43.13580536162721,
+     565.75
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "kiroro": -26.6644,
+     "yotei": -109.6081
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "kiroro": "way/1081650641",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [],
+    "resort_view": false,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "16091",
+    "station": "Otaru",
+    "station_km": 5.111,
+    "series_sha256": "2508b3a3e3462598cfc31b0950ce8e9eb2d985273ae866e389ff23422d87a82c",
+    "observed_pairs": 1317,
+    "storm_days": 13.78,
+    "capacity_days": null,
+    "lasts_to_refill": null,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "lane"
+   },
+   "planner_rank": 7
   },
   "HB-029": {
    "municipality": "美瑛町",
@@ -10109,7 +11140,70 @@
     ]
    },
    "graded_3m": 174.96949181338715,
-   "graded_5m": 175.1546523696784
+   "graded_5m": 175.1546523696784,
+   "planner": {
+    "resort": "furano",
+    "resort_km": 29.3198,
+    "observer": [
+     142.61862695217133,
+     43.53494995774199,
+     563.71
+    ],
+    "dem": [
+     "DEM10B",
+     "DEM1A",
+     "DEM5A"
+    ],
+    "view_clear_m": {
+     "furano": 5.7923,
+     "yotei": -232.422
+    },
+    "view_method": "GSI DEM line of sight",
+    "view_osm": {
+     "furano": "way/598421263",
+     "yotei": "node/204683948"
+    },
+    "view_targets": [
+     "furano"
+    ],
+    "resort_view": true,
+    "yotei_view": false,
+    "nearby_view": false,
+    "station_id": "12551",
+    "station": "Biei",
+    "station_km": 11.671,
+    "series_sha256": "96c46d66a300f8faf1fee232ac7ed6da0bc2dde9848034054ed1bc989d245bbe",
+    "observed_pairs": 1316,
+    "storm_days": 21.29,
+    "capacity_days": null,
+    "lasts_to_refill": null,
+    "model_test": {
+     "id": "T84",
+     "metrics": {
+      "connected_ac": [
+       145.31,
+       145.31
+      ],
+      "ski_m": [
+       591,
+       591
+      ],
+      "route_drop_m": [
+       172.1,
+       172.1
+      ]
+     },
+     "passed": true
+    },
+    "assumptions": {
+     "riders": 12,
+     "laps_per_day": 6,
+     "track_width_m": 8,
+     "usable_share": 0.5
+    },
+    "gate": "lane"
+   },
+   "planner_rank": 8
   }
  },
  "honshu_leads": {

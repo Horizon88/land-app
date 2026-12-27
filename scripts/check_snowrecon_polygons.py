@@ -301,6 +301,9 @@ def check_batch(features):
 
     data = cached_payload(BATCH)
     rows = data["plots"]
+    from snowrecon_batch_rank import verify
+    verify(rows, {f["properties"]["id"]: sh.geometry.shape(f["geometry"]) for f in features},
+           read("scripts/snowrecon_policy.json"))
     if data["companion"] != legacy_companion():
         return fail("legacy parcel evidence mismatch")
     import hashlib
@@ -483,7 +486,11 @@ def check_batch(features):
             return fail("HB parcel area " + pid)
     if not lots:
         return
-    proof = japan.fingerprint([data, features])
+    # Keep the original XML/terrain proof intact. Planner evidence is checked
+    # separately above and must never affect gate membership.
+    gates = {pid: {k: v for k, v in row.items() if k not in ("planner", "planner_rank")}
+             for pid, row in rows.items()}
+    proof = japan.fingerprint([dict(data, plots=gates), features])
     if not (
         japan.N03.exists()
         and (routes.CACHE / "osm/hokkaido.osm.pbf").exists()
