@@ -41,11 +41,27 @@ respect that a foreigner **cannot** hold Thai land in their own name (see **§9*
   country rows whose `rb` starts with `src:snowrecon`. This duplicate subset
   is excluded from inventory totals and the legacy copy. Run
   `python3 scripts/snowrecon_guard.py consistent` to verify the rows and hash.
+  The view must match the canonical row encoding in manifest order, including
+  row count, bytes, SHA-256 and content-addressed path. Sources are informational
+  country names. Older hashed source paths do not invalidate matching content.
+  External hourly writers (including lightweight view-land and price-watch)
+  must run `python3 scripts/shards.py rebuild-view` before staging and committing
+  `docs/shards/`. It locks the store and skips unchanged files.
+  Use `python3 scripts/snowrecon_guard.py consistent --repair` for view-only
+  drift. Fix stale rows or planner evidence at their source first.
+  Immediately before merging any SnowRecon PR, run
+  `bash scripts/snowrecon_premerge.sh` on the clean PR branch. It merges
+  origin/main, rebuilds the view, checks rows and evidence, then commits any
+  view changes. Resolve conflicts and rerun if needed. Push the checked head
+  and repeat if main advances. Use `--dry-run` for read-only local checks.
   Direct Plot Swipe links load only this listing view, falling back to Japan
   and USA for older manifests or a view digest mismatch. Leaving Swipe replaces it with country rows.
   Run `python3 scripts/migrate_to_shards.py` once on a clean main checkout to
   verify and stage the migration. Keep the original Git commit available on retries.
   `docs/top_picks.json` (committed, ≤5,000 rows) is the app's first paint.
+- **Overpass cache.** The shared `snowrecon_core.overpass` cache in `/tmp/sr-context/overpass`
+  records fetch time and expires after seven days. Set `max_age` in seconds
+  or use `max_age=None` to pin a cached response, including an undated legacy file.
 - **SnowRecon Run 5, Backup A (December 24, 2026).** Run 10 supersedes this hold.
   The Japan bonus run stopped at its OSM gate. Overpass and the Geofabrik
   Hokkaido extract had no matching `leisure=ski_resort` anchors. Niseko United
