@@ -1443,3 +1443,29 @@ python3 scripts/snowrecon_guard.py consistent
 The first build queries MAFF by outline bounds and caches geometry under `maff2026/v2`. This cache excludes earlier responses that lacked checks for nested ArcGIS transfer limits. Compare `_sources` SHA-256 values on refresh. MAFF hashes the concatenation of bounds keys and binary geometry-file digests in sorted plot order. The 25 resolved screen candidates are included even though none is promoted. The other 15 have no resolved outline. Without the screen cache, the offline checker uses the pool area with a 2% allowance for face matching and projection differences. There is no north-scan inventory in this revision.
 
 Spot checks use GSI seamless photography, MLIT A12 in amber and MAFF field geometry in cyan within the query bounds. [RB-002](img/snowrecon-permits/RB-002.jpg) has overlap along its southern edge, [FN-14](img/snowrecon-permits/FN-14.jpg) includes valley fields, and [N44-03](img/snowrecon-permits/N44-03.jpg) appears wooded with no mapped field overlap. Confirm boundaries locally.
+
+## Run 55 — Hokkaido public land (municipality leads)
+
+Open `#snowrecon-landsale` or **For sale (public)**. This information panel is independent of ranked decks. The weekly snapshot is `data/snowrecon_landsale.json`, mirrored verbatim under `docs/`. A check older than seven days is flagged. Auction leads disappear after the closing date in Japan. Planned sales have no confirmed opening, deadline or price and can be withdrawn.
+
+**2026-12-26 source check**
+
+- [北海道財務局 sales](https://lfb.mof.go.jp/hokkaido/kokuyuu/pagehkhp017000068.html) linked a closed round (acceptance ended December 11) and [upcoming lists](https://lfb.mof.go.jp/hokkaido/kokuyuu/yoteibukken/yoteibukken1_00008.html). Six in-scope regional PDFs yielded 62 numbered rows. The Hakodate list covers excluded Oshima and Hiyama. Tokachi listed none. Exclude Iwanai too.
+- [国税庁 公売](https://www.koubai.nta.go.jp/auctionx/public/hp001.php) worked with www. The bare host failed DNS. The 北海道 keyword search returned six results, three for Sapporo bureau (04001). Two land-only lots were below 30,000 m². The other was a farm with buildings, outside the 土地 or 山林 filter. The structured results contain total land area. Count drift, including pagination, stops publication.
+- [Kushiro planned list](https://lfb.mof.go.jp/hokkaido/content/honkyoku/022/kongonyusatsu_kushiro202612.pdf) has the only qualifying row, 鶴居村, 178,194.81 m². GSI returned a longer, different district name. No reliable center for the 1.5 km search, so no location, AMX selection, gate result, score or plot ID. Run 50 grid shares were unavailable on this base.
+- Robots returned 404 at lfb.mof.go.jp, www.koubai.nta.go.jp and msearch.gsi.go.jp. Each run rechecks rules with an explicit SnowRecon user agent, waits at least two seconds between requests and rejects unexpected redirects. Never use Kenbiya (ClaudeBot excluded) or KSI (search paths excluded).
+
+**Weekly manual refresh** from the repository root with requirements installed
+
+```sh
+python3 scripts/hokkaido_landsale_scrape.py &&
+python3 scripts/snowrecon_landsale.py &&
+python3 scripts/check_snowrecon_privacy.py &&
+python3 scripts/check_snowrecon_fresh.py &&
+python3 scripts/check_snowrecon_polygons.py &&
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Review the count changes and official links before committing both snapshot copies. A new open tender round, unrecognized municipality, changed table, or incomplete listing needs manual review. Keep the last successful snapshot when a check fails. No daily network dependency was added. For a future daily integration, use the existing guard save/verify/restore sequence around listing changes and stage the two snapshot files separately until validation passes. The listing guard does not restore these two files.
+
+**Privacy and promotion** — Raw notices remain in memory or under /tmp only. Never persist names, addresses, parcel references or unfiltered text. Only the allowlisted snapshot goes through /tmp/hokkaido_landsale.json. District lookup is transient. For any future promotion, verify the official map or an exact GSI district and unique AMX parcel or adjacent union within 1.5 km and ±3% area. Run the existing parcel gates before adding geometry and replacing the no-marker check. Until then, even an exact district hit requires parcel review. Never substitute a town center.

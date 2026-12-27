@@ -215,6 +215,9 @@ def check_scan_outlines(rows, features):
 
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
+    if any(f["properties"].get("deck") == "landsale" or f["properties"].get("id", "").startswith("LS-")
+           for f in plots["features"]):
+        return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         from snowrecon_landuse import inventory
         land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]
