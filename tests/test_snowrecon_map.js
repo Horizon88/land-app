@@ -2105,6 +2105,7 @@ test('map layers follow plot summaries and Honshu lift availability', () => {
   assert.deepEqual(keys(row), ['sat','topo','slope','lines']);
   assert.deepEqual(keys({...row, deck:'honshu'}), ['sat','topo','slope','lines','lifts']);
   assert.deepEqual(keys({deck:'honshu'}), ['sat','topo','slope']);
+  assert.deepEqual(keys({terrain:{return_track_km:1}}), ['sat','topo','slope','return_track']);
   row.terrain.has_tbar = true;
   row.routes.cat.cat_route_km = 1;
   assert.deepEqual(keys(row), ['sat','topo','slope','lines','route','tbar']);
