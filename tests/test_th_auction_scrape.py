@@ -1974,10 +1974,10 @@ class AdminNamesFromGazetteer(unittest.TestCase):
         self.assertEqual(ta.sanitize_row(dict(row, rg="Atlantis"))["rg"], "")
 
 
-DOWNSTREAM = {"code": "TH-8HX5ZE", "rank_score": 71, "rank_tier": "strong", "rank_reasons": ["🏖 beach 0.3 km"],
+DOWNSTREAM = {"code": "TH-8HX5ZE", "m2": 1600, "rank_score": 71, "rank_tier": "strong", "rank_reasons": ["🌊 300 m to sea"],
               "comp": {"scope": "area", "n": 12, "usd_m2": 9.5, "fair_usd": 30000, "discount_pct": 12.5, "value": 52,
                        "usd_rai": 15200.0, "view": True, "priority": True},
-              "pressure": 3, "pressure_why": ["coastal"], "th_distress_score": 40, "th_distress_reasons": [["bank NPA", 30]],
+              "pressure": 3, "pressure_why": ["bank NPA (forced sale)"], "th_distress_score": 40, "th_distress_reasons": [["bank NPA", 30]],
               "days_on_market": 12, "dom_src": 3, "distressed": True, "view_score": 7, "elev_m": 20, "ski_r": "",
               "coast_km": 0.3, "drop_30d_pct": 4.0}
 
@@ -2393,7 +2393,7 @@ class DerivedTextAndOddPaths(unittest.TestCase):
             self.assertNotIn(k, out, k)
         self.assertNotIn("8642", json.dumps(out, ensure_ascii=False))
         clean = ta.sanitize_row(dict(held_row("SY000"), rank_reasons=["💰 cheaper than 70% of similar plots per m² in Surat Thani"],
-                                     th_distress_reasons=[["bank NPA (Krungsri)", 30], ["on market 400 days", 12]]))
+                                     th_distress_reasons=[["bank NPA (Krungsri)", 30], ["400 days on market", 12]]))
         self.assertEqual(len(clean["rank_reasons"]), 1)
         self.assertEqual(len(clean["th_distress_reasons"]), 2)
 
@@ -2662,7 +2662,7 @@ class RepairedPinDropsRanking(unittest.TestCase):
         self.assertFalse(rl.acquisition(r))
 
     def test_valid_pin_keeps_ranking(self):
-        listings = [dict(held_row("SY000"), rank_score=42, rank_tier="top", comp={"scope": "area", "n": 9, "value": 70})]
+        listings = [dict(held_row("SY000", m2=1600), rank_score=42, rank_tier="top", comp={"scope": "area", "n": 9, "value": 70})]
         merged_once(surat_site(1), listings)
         self.assertEqual((listings[0]["rank_score"], listings[0]["rank_tier"]), (42, "top"))
 
@@ -3156,7 +3156,7 @@ class HealthWrittenSafely(unittest.TestCase):
                 manifest = os.path.join(root, "shards", "manifest.json")
                 hp = os.path.join(tmp, "health.json")
                 with open(hp, "w") as f:
-                    f.write("{}")
+                    json.dump({"date": TODAY, "sources": {}}, f)          # a previous health report
 
                 def retarget():
                     if not os.path.islink(hp):
@@ -3230,6 +3230,225 @@ class ContactShapedCodesNotReported(unittest.TestCase):
                 with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), contextlib.redirect_stderr(err):
                     _, health = ta.run(["Surat Thani"], [], today=TODAY)
                 self.assertNotIn(code, json.dumps(health) + err.getvalue())
+
+
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 15)
+
+def relocated_store(tmp, rows):
+    """A store whose docs/shards is a symlink to a directory with another name."""
+    root = new_store(tmp, rows)
+    storage = os.path.join(tmp, "country-data")
+    os.rename(os.path.join(root, "shards"), storage)
+    os.symlink(storage, os.path.join(root, "shards"))
+    store = ta.shards.Store(Path(root))
+    assert len(store.load()) == len(rows)
+    return root, store, storage
+
+
+class SymlinkedShardDirectory(unittest.TestCase):
+    """P1: with docs/shards a symlink to a differently named directory, a shard given as --listings was
+    rewritten as plain JSON (digest mismatch), and a dry run with a plain inventory replaced the relocated
+    manifest with its health report; both exited 0."""
+    def test_shard_input_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, store, storage = relocated_store(tmp, [held_row("SY000", lp="2000000")])
+            part_name = store.manifest()["shards"][0]["path"].split("/", 1)[1]
+            for path in (os.path.join(storage, part_name), os.path.join(root, "shards", part_name),
+                         os.path.join(storage, "manifest.json")):
+                with self.subTest(path=path):
+                    before = snapshot(storage)
+                    code, n, _ = run_cli(tmp, path, surat_site(1), "--provinces", "Surat Thani")
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual((n, snapshot(storage)), (0, before))
+                    self.assertEqual(len(store.load()), 1)
+
+    def test_manifest_refused_as_health(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, store, storage = relocated_store(tmp, [held_row("SY000")])
+            decoy = os.path.join(tmp, "staging.json")
+            with open(decoy, "w") as f:
+                json.dump([], f)
+            for hp in (os.path.join(root, "shards", "manifest.json"), os.path.join(storage, "manifest.json"),
+                       os.path.join(storage, "new.json")):
+                with self.subTest(hp=hp):
+                    before = snapshot(storage)
+                    code, n, _ = run_cli(tmp, decoy, surat_site(1), "--provinces", "Surat Thani", "--dry-run", health=hp)
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual((n, snapshot(storage)), (0, before))
+            self.assertTrue(ta.is_shard_dir(storage))
+            self.assertFalse(ta.is_shard_dir(tmp))
+
+
+class HealthPathResolvedBeforeDotDot(unittest.TestCase):
+    """P1: abspath() collapsed jump/.. before resolving the symlink, so a dry run replaced an unrelated
+    existing JSON file (root/health.json) and never wrote the requested report (other/health.json).
+    An existing file that is not a health report is never replaced."""
+    def test_jump_dotdot(self):
+        for name in ("health.json", "history.json"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                root = new_store(tmp, [held_row("SY000")])
+                other = os.path.join(tmp, "other")
+                os.makedirs(os.path.join(other, "child"))
+                os.symlink(os.path.join(other, "child"), os.path.join(tmp, "jump"))
+                decoy = os.path.join(tmp, name)
+                with open(decoy, "w") as f:
+                    f.write('[{"u": "decoy"}]' if name == "health.json" else "{}")
+                hp = os.path.join(tmp, "jump", "..", name)
+                code, n, err = run_cli(tmp, os.path.join(root, "listings.json"), surat_site(1), "--provinces", "Surat Thani",
+                                       "--dry-run", health=hp)
+                self.assertEqual(code, 0, err)
+                with open(decoy) as f:
+                    self.assertNotIn("sources", f.read())               # the unrelated file is untouched
+                with open(os.path.join(other, name)) as f:
+                    self.assertIn("sources", json.load(f))             # the report is where the OS resolves the path
+
+    def test_existing_non_report_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000")])
+            for body in ('[{"u": "x"}]', '{"some": "config"}', "not json"):
+                with self.subTest(body=body):
+                    hp = os.path.join(tmp, "out.json")
+                    with open(hp, "w") as f:
+                        f.write(body)
+                    code, n, _ = run_cli(tmp, os.path.join(root, "listings.json"), surat_site(1), "--provinces", "Surat Thani",
+                                         "--dry-run", health=hp)
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual(n, 0)
+                    with open(hp) as f:
+                        self.assertEqual(f.read(), body)
+            hp = os.path.join(tmp, "prior.json")                        # a previous health report is replaced
+            run_cli(tmp, os.path.join(root, "listings.json"), surat_site(1), "--provinces", "Surat Thani", "--dry-run", health=hp)
+            code, n, _ = run_cli(tmp, os.path.join(root, "listings.json"), surat_site(1), "--provinces", "Surat Thani",
+                                 "--dry-run", health=hp)
+            self.assertEqual(code, 0)
+
+
+class CoverImageIdentity(unittest.TestCase):
+    """P2: in the live Phuket markup, a card whose _coverImage id named another listing was not caught:
+    the province was complete and that held listing was deleted (exit 0)."""
+    def test_conflicting_cover_image(self):
+        original = re.search(r"<a id=[^>]+_card_SZ364 .*?</a>", P3, re.S).group(0)
+        bad = original.replace("_card_SZ364_coverImage", "_card_TEST002_coverImage")
+        res = ta.parse_list(list_page(1, [bad]))
+        self.assertIn("TEST002", res["seen_codes"])
+        self.assertEqual(res["rows"], [])
+        self.assertTrue(res["bad_ids"])
+        listings = [held_row(c, rg="Phuket", tp="apartment", lat=7.9, lon=98.3) for c in ("SZ364", "TEST002")]
+        scraped, health = run_with({PHUKET_LIST1: list_page(1, [bad])}, listings, provinces=("Phuket",))
+        ta.merge(listings, scraped, health, TODAY)
+        self.assertNotEqual(health["krungsri"]["provinces"]["Phuket"]["status"], "ok")
+        self.assertEqual(sorted(ta.url_key(r["u"]) for r in listings), ["SZ364", "TEST002"])
+        self.assertEqual(health["krungsri"]["removed"], 0)
+        self.assertEqual(len(ta.parse_list(list_page(1, [original]))["rows"]), 1)    # the genuine card still reads
+
+
+class ComputedTextAllowList(unittest.TestCase):
+    """P2: director / owner names without a colon, titled names, hyphenated deed labels, markup-separated
+    phones and street addresses survived in rank_reasons, pressure_why, distress_breakdown and
+    th_distress_reasons. Only text these pipelines generate (their templates) is kept."""
+    SAMPLES = ("Director Test Person", "Owner Test Person", "Mr. Test Person", "กรรมการ ทดสอบ ทดสอบ",
+               "Title deed no. - 99999", "โฉนดเลขที่ ๙๙๙๙๙", "Chanote = 99999", "02 000 0000", "<b>02</b> 000 0000",
+               "เลขที่ 12/3 ถนนทดสอบ", "💰 cheaper than 70% of similar plots per m² in Mr. Test Person",
+               "keywords: Test Person", "bank NPA (Test Person 0812345678)")
+
+    def test_samples_dropped_on_refresh(self):
+        for sample in self.SAMPLES:
+            with self.subTest(sample=sample):
+                other = dict(held_row("KB001", rg="Krabi", lat=8.05, lon=98.9), rank_reasons=[sample], pressure_why=[sample],
+                             distress_breakdown=[[sample, 20]], th_distress_reasons=[[sample, 20]])
+                listings = [other]
+                merged_once(phuket_site(), listings, provinces=("Phuket",))
+                row = next(r for r in listings if ta.url_key(r["u"]) == "KB001")
+                for k in ("rank_reasons", "pressure_why", "distress_breakdown", "th_distress_reasons"):
+                    self.assertNotIn(k, row, k)
+
+    def test_generated_text_kept(self):
+        rows = ta.shards.STORE.load()
+        bad = []
+        for r in rows:
+            for k in ("rank_reasons", "pressure_why"):
+                bad += [(k, x) for x in r.get(k) or [] if isinstance(x, str) and not ta.computed_text(k, x)]
+            if r.get("cf") == "Thailand":
+                for k in ("th_distress_reasons", "distress_breakdown"):
+                    bad += [(k, x[0]) for x in r.get(k) or [] if isinstance(x, list) and x and isinstance(x[0], str)
+                            and not ta.computed_text(k, x[0])]
+        self.assertEqual(bad[:12], [])
+        for k, text in (("rank_reasons", "💰 cheaper than 70% of similar plots per m² in Koh Samui"),
+                        ("rank_reasons", "🌊 200 m to sea"), ("rank_reasons", "⚠ approximate pin"),
+                        ("pressure_why", "bank NPA (forced sale)"), ("th_distress_reasons", "bank NPA (Krungsri)"),
+                        ("th_distress_reasons", "keywords: ขายด่วน, urgent"),
+                        ("th_distress_reasons", "61% of Surat Thani median THB/rai (12 comps)"),
+                        ("distress_breakdown", "bank NPA feed (Krungsri)"), ("distress_breakdown", "on-market ≥365d"),
+                        ("distress_breakdown", "th-signals: 400 days on market (listed Nov 2, 2025)")):
+            self.assertTrue(ta.computed_text(k, text), (k, text))
+
+
+class MaterialChangeDropsComps(unittest.TestCase):
+    """P2: an ask rising from $60,000 to $150,000 kept a 40% discount and priority against a $100,000
+    median; halving the area kept double the fair value. Comparable / rank annotations go on a material
+    price or area change (rank_listings / clean_listings recompute them)."""
+    COMP = {"scope": "area", "n": 12, "usd_m2": 31.25, "fair_usd": 100000, "discount_pct": 40.0, "value": 80, "priority": True}
+
+    def run_card(self, price, area):
+        held = dict(held_row("SY000", lp="2160000", usd=60000, m2=3200, ac=0.791),
+                    comp=dict(self.COMP), rank_score=82, rank_tier="top", rank_reasons=["💰 cheaper than 90% of similar plots per m² in Surat Thani"])
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [card("SY000", "ที่ดินเปล่า", price, area)]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+        listings = [held]
+        merged_once(site, listings)
+        return listings[0]
+
+    def test_price_change(self):
+        r = self.run_card(5_400_000, "2 ไร่")
+        for k in ("comp", "rank_score", "rank_tier", "rank_reasons"):
+            self.assertNotIn(k, r, k)
+        self.assertFalse(rl.acquisition(r))
+
+    def test_area_change(self):
+        r = self.run_card(2_160_000, "1 ไร่")
+        self.assertNotIn("comp", r)
+
+    def test_unchanged_keeps_comp(self):
+        r = self.run_card(2_160_000, "2 ไร่")
+        self.assertEqual(r["comp"], self.COMP)
+        self.assertEqual(r["rank_tier"], "top")
+
+
+class MalformedTagsTypeChecked(unittest.TestCase):
+    """P3: a retained th_distress_tags list holding a dict or a nested list raised TypeError (unhashable)
+    and aborted the run before the health report."""
+    def test_no_crash(self):
+        for tags in ([{"invalid": True}], [["npa"]], [2, None, True], "npa", {"npa": 1}):
+            with self.subTest(tags=tags), tempfile.TemporaryDirectory() as tmp:
+                root = new_store(tmp, [dict(held_row("SY000"), th_distress_tags=tags)])
+                code, n, err = run_cli(tmp, os.path.join(root, "listings.json"), surat_site(1), "--provinces", "Surat Thani")
+                self.assertNotIn("Traceback", err)
+                self.assertEqual(code, 0, err)
+                self.assertTrue(os.path.exists(os.path.join(tmp, "health.json")))
+                self.assertNotIn("th_distress_tags", ta.shards.Store(Path(root)).load()[0])
+
+
+
+class StoreMirrorLinkedOutside(unittest.TestCase):
+    """(round-15 probe) a store whose listings.json is a symlink to a file outside it was read and written
+    as that plain file (health: held 0); it is now refused as ambiguous."""
+    def test_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = new_store(tmp, [held_row("SY000", lp="2000000")])
+            store = ta.shards.Store(Path(root))
+            backup = os.path.join(tmp, "backup.json")
+            with open(backup, "w") as f:
+                json.dump([], f)
+            os.unlink(store.legacy)
+            os.symlink(backup, store.legacy)
+            with self.assertRaises(ValueError):
+                ta.resolve_store(str(store.legacy))
+            code, n, _ = run_cli(tmp, store.legacy, surat_site(1), "--provinces", "Surat Thani")
+            self.assertNotEqual(code, 0)
+            self.assertEqual(n, 0)
+            with open(backup) as f:
+                self.assertEqual(json.load(f), [])
 
 
 if __name__ == "__main__":
