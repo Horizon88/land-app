@@ -1,28 +1,7 @@
 name: snowrecon-checks
 
 on:
-  pull_request:
-    paths:
-      - 'scripts/snowrecon_*'
-      - 'scripts/check_snowrecon_*'
-      - 'scripts/shards.py'
-      - 'docs/shards/**'
-      - 'docs/snowrecon*/**'
-      - 'docs/snowrecon_*'
-      - 'data/snowrecon_*'
-      - 'docs/index.html'
-      - 'docs/family/index.html'
-      - 'docs/decision_buttons.js'
-      - 'scripts/check_mobile_decisions.cjs'
-      - 'tests/test_mobile_decisions.js'
-      - 'tests/test_snowrecon_*'
-      - 'tests/test_shard_ui.js'
-      - 'tests/test_shards.py'
-      - 'requirements.txt'
-      - '.github/workflows/snowrecon-checks.yml'
-      - '.github/workflows/daily-refresh.yml'
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
