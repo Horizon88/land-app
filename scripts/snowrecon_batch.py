@@ -145,23 +145,33 @@ def graph(geoms, strips):
         return []
     crs = core.local_crs(geoms[0])
     local = core.to_metres(np.array(geoms), crs)
+    # Projecting long, nearly coincident AMX seam segments can create
+    # self-intersections. Repair the metric graph copy only.
+    invalid = ~sh.is_valid(local)
+    local[invalid] = sh.buffer(sh.make_valid(local[invalid]), 0)
     lines = sh.STRtree(
         core.to_metres(
             strips.geometries.take(strips.query(sh.box(*sh.total_bounds(geoms)).buffer(0.001))), crs
         )
     )
+    # Both ends of a covered gap must be within 10 m of a mapped strip.
+    # Limit the more expensive distance search to those parcels.
+    near = np.unique(lines.query(local, predicate="dwithin", distance=10)[0])
     edges = []
-    for i, j in sh.STRtree(local).query(local, predicate="dwithin", distance=30).T:
+    tree = sh.STRtree(local)
+    touching = tree.query(local, predicate="intersects").T
+    for i, j in touching:
+        if i < j and shared_edge(local[i], local[j]) >= MIN_SHARED_M:
+            edges.append((int(i), int(j)))
+    for i, j in near[sh.STRtree(local[near]).query(local[near], predicate="dwithin", distance=30)].T:
         if i >= j:
             continue
         gap = sh.shortest_line(local[i], local[j])
         if not gap.length:
-            if shared_edge(local[i], local[j]) < MIN_SHARED_M:
-                continue
-        else:
-            hits = lines.query(gap, predicate="dwithin", distance=10)
-            if not len(hits) or not sh.union_all(sh.buffer(lines.geometries.take(hits), 10)).covers(gap):
-                continue
+            continue
+        hits = lines.query(gap, predicate="dwithin", distance=10)
+        if not len(hits) or not sh.union_all(sh.buffer(lines.geometries.take(hits), 10)).covers(gap):
+            continue
         edges.append((int(i), int(j)))
     return edges
 

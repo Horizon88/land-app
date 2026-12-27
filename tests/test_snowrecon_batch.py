@@ -146,3 +146,12 @@ def test_xml_replay_rejects_partial_sheet(monkeypatch):
         batch.verify_archive((digest, [row]))
     row["parcel_geometries"] = [sh.geometry.mapping(sh.union_all([a, b]))]
     assert batch.verify_archive((digest, [row])) == 1
+
+
+def test_graph_repairs_invalid_projection_without_mutating_lot():
+    # A noded seam that crosses itself in the projected copy.
+    valid = sh.box(0, 0, 20, 20)
+    crossed = sh.Polygon([(20, 0), (40, 20), (40, 0), (20, 20)])
+    with patch.object(batch.core, "to_metres", side_effect=lambda arr, crs: arr.copy()):
+        assert batch.graph([valid, crossed], sh.STRtree([])) == [(0, 1)]
+    assert not crossed.is_valid
