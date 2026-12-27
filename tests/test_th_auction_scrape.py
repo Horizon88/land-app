@@ -2763,5 +2763,130 @@ class SamuiThaiNames(unittest.TestCase):
         self.assertEqual(json.loads(out), [True, True, True, False, True, False])
 
 
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 12)
+
+class OwnershipIndependentOfCodeShape(unittest.TestCase):
+    """P2: a scraper-tagged row with detail?code=020000000 (numeric-only, accepted by an earlier parser)
+    survived reconciliation: the letter-first URL pattern hid it from ownership detection, so normal and
+    dry runs exited 0 with no invalid row reported."""
+    ODD = ("020000000", "0812345678", "SY000%20x", "", "TEL-02-000-0000", "sy000")
+
+    def held(self, code, **kw):
+        return dict(held_row("SY001"), u=ta.KS + "/detail?code=" + code, **kw)
+
+    def test_owned_whatever_the_code(self):
+        for code in self.ODD:
+            with self.subTest(code=code):
+                self.assertEqual(ta.source_of(self.held(code)), "krungsri")
+                self.assertIsNone(ta.source_of(self.held(code, user_added=True)))
+                self.assertIsNone(ta.source_of(self.held(code, owner_pick=True)))
+                self.assertIsNone(ta.source_of(dict(self.held(code), rb="src:other+acc+16")))
+
+    def test_dropped_and_reported(self):
+        for code in self.ODD:
+            with self.subTest(code=code):
+                listings = [held_row("SY000"), self.held(code)]
+                scraped, health = run_with(surat_site(1), listings)
+                failed = ta.merge(listings, scraped, health, TODAY)
+                self.assertEqual([r["u"] for r in listings], [ta.KS_DETAIL.format("SY000")])
+                self.assertEqual((failed, health["krungsri"]["invalid_rows"]), ({"krungsri"}, 1))
+
+    def test_exemptions_kept(self):
+        for flag in ("user_added", "owner_pick"):
+            with self.subTest(flag=flag):
+                row = self.held("020000000", **{flag: True})
+                listings = [held_row("SY000"), row]
+                before = json.loads(json.dumps(row))
+                scraped, health = run_with(surat_site(1), listings)
+                ta.merge(listings, scraped, health, TODAY)
+                self.assertIn(before, listings)
+                self.assertNotIn("invalid_rows", health["krungsri"])
+
+    def test_main_exit_code(self):
+        for extra in ([], ["--dry-run"]):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+                with open(path, "w") as f:
+                    json.dump([held_row("SY000"), self.held("020000000")], f)
+                err = io.StringIO()
+                with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                    code = ta.main(["--listings", path, "--health", hp, "--history", os.path.join(tmp, "x.json"),
+                                    "--provinces", "Surat Thani", *extra])
+                self.assertEqual(code, 1)
+                self.assertIn("invalid listing URL", err.getvalue())
+                self.assertNotIn("020000000", err.getvalue())
+                with open(hp) as f:
+                    self.assertEqual(json.load(f)["sources"]["krungsri"]["invalid_rows"], 1)
+                with open(path) as f:
+                    self.assertEqual("020000000" in f.read(), bool(extra))     # a dry run writes nothing
+
+
+class WritesThroughTheResolvedStore(unittest.TestCase):
+    """P2: with a safe health path, --listings given as a symlink, another letter case, a same-directory
+    hard link or symlink/.. of a shard store's listings.json read the resolved store but wrote through the
+    alias: an update reported a false concurrent change, phone cleanup did not persist, and the
+    symlink-plus-".." path raised FileNotFoundError."""
+    def make_store(self, tmp, rows):
+        root = os.path.join(tmp, "docs")
+        os.makedirs(root)
+        store = ta.shards.Store(Path(root))
+        store.save(rows)
+        return root, store
+
+    def aliases(self, tmp, root):
+        real = os.path.join(root, "listings.json")
+        os.symlink(real, os.path.join(tmp, "alias.json"))
+        os.link(real, os.path.join(root, "hard.json"))
+        os.makedirs(os.path.join(tmp, "x", "y"))
+        os.symlink(os.path.join(tmp, "x", "y"), os.path.join(root, "deep"))
+        out = {"symlink": os.path.join(tmp, "alias.json"), "hard link": os.path.join(root, "hard.json"),
+               "symlink/..": os.path.join(tmp, "docs", "..", "docs", "listings.json")}
+        if os.path.exists(os.path.join(root, "LISTINGS.json")):                    # a case-insensitive volume
+            out["case"] = os.path.join(root, "LISTINGS.json")
+        return out
+
+    def test_update_and_cleanup_persist(self):
+        names = None
+        for i in range(4):
+            with tempfile.TemporaryDirectory() as tmp:
+                odd = dict(held_row("SY009"), u=ta.KS + "/detail?code=020000000")
+                root, store = self.make_store(tmp, [held_row("SY000", lp="2000000"), odd])
+                aliases = self.aliases(tmp, root)
+                names = names or sorted(aliases)
+                if i >= len(names):
+                    break
+                name = names[i]
+                with self.subTest(alias=name):
+                    err = io.StringIO()
+                    with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(2))), \
+                            contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                        code = ta.main(["--listings", aliases[name], "--health", os.path.join(tmp, "health.json"),
+                                        "--history", os.path.join(tmp, "history.json"), "--provinces", "Surat Thani"])
+                    self.assertNotIn("changed during scrape", err.getvalue())
+                    self.assertEqual(code, 1)                       # the invalid row fails the run, after writing
+                    rows = ta.shards.Store(Path(root)).load()
+                    self.assertEqual(sorted(r["u"] for r in rows), [ta.KS_DETAIL.format("SY000"), ta.KS_DETAIL.format("SY001")])
+                    self.assertEqual(next(r for r in rows if r["u"].endswith("SY000"))["lp"], "1000000")
+                    self.assertTrue(os.path.islink(os.path.join(tmp, "alias.json")))      # the alias itself is untouched
+
+    def test_plain_file_symlink_keeps_the_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = os.path.join(tmp, "staging.json")
+            with open(real, "w") as f:
+                json.dump([], f)
+            link = os.path.join(tmp, "link.json")
+            os.symlink(real, link)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = ta.main(["--listings", link, "--health", os.path.join(tmp, "h.json"),
+                                "--history", os.path.join(tmp, "x.json"), "--provinces", "Surat Thani"])
+            self.assertEqual(code, 0)
+            self.assertTrue(os.path.islink(link))
+            with open(real) as f:
+                self.assertEqual(len(json.load(f)), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

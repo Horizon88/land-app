@@ -863,8 +863,13 @@ def build_row(rec, today=None):
 
 # ---------------------------------------------------------------- merge
 
+# a Krungsri detail URL with any code at all: ownership never depends on the code's shape (a row with a
+# code this version would not accept, e.g. detail?code=020000000 from an earlier parser, is still the
+# scraper's own, so sanitize_row() rejects it and the run drops it and fails)
+KS_ANY_DETAIL = re.compile(re.escape(KS_DETAIL.format("")) + r"[^\s]*")
+
 def is_ks_url(row):
-    return bool(KS_URL.fullmatch(row.get("u") or ""))
+    return isinstance(row.get("u"), str) and bool(KS_ANY_DETAIL.fullmatch(row["u"]))
 
 def source_of(row):
     """"krungsri" for a row this scraper owns: a Krungsri detail URL, tagged src:krungsri-npa, and never
@@ -1417,6 +1422,10 @@ def main(argv=None):
         store = resolve_store(a.listings)
     except ValueError as e:
         ap.error(str(e))
+    # one canonical inventory path for reading, the guards and writing: the resolved store's own
+    # listings.json, or a plain file's real path (writing through an alias - a symlink, another letter
+    # case, a hard link, "link/.." - would miss the store, or replace the link itself)
+    a.listings = str(store.legacy) if store is not None else os.path.realpath(a.listings)
     # checked before anything is fetched or written (dry runs included)
     if path_clobbers(a.health, [a.listings, a.history], store):
         ap.error(f"--health {a.health} would overwrite the listings or the history ({a.listings}, {a.history})")
