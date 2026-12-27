@@ -545,7 +545,7 @@ def batch_cards(data):
             desc="MOJ 2026 cadastral assembly. Clearing rights require confirmation.",
             jp_bonus=dict(base_clear=p.get("region") != "Honshu"),
             osm_road_m=p["road_m"],
-            parcels=p["parcels"],
+            parcels=p.get("parcels"),
             area_m2=round(p["area_ha"] * 10000),
             batch=dict(
                 p["terrain"] | p["lift"],
@@ -561,7 +561,20 @@ def batch_cards(data):
             ),
         )
         card["batch"].update({k: p[k] for k in HB_TERRAIN if k in p})
-        if "lane" in p:
+        if p.get("lane") == "base+skithrough":
+            if __package__:
+                from .snowrecon_inputs import ready
+            else:
+                from snowrecon_inputs import ready
+            del card["parcels"]
+            card.update(handoff_lane="bst", base_parcels=p["base_parcels"], skithru_parcels=p["skithru_parcels"],
+                        resort=p["resort"], resort_km=p["resort_km"], jp_bonus=dict(base_clear=p["base_clear"], skithru=True))
+            card["batch"].update(bst_ready=ready(p, policy), return_graded=policy.get("return_graded") is True,
+                                 **{k:p[k] for k in ("lane", "base_ha", "skithru_ha", "skithru_share", "return_mode",
+                                                     "return_track_km", "return_switchbacks", "return_graded_m") if k in p})
+            if "floor_v2" in p and policy.get("regions", {}).get("Kamikawa") != "v2":
+                card["batch"]["floor_verdict"] = "pending"
+        elif "lane" in p:
             card["handoff_lane"] = "returns"
             floor, graded = batch_policy(p, policy)
             card["batch"].update(floor_verdict=floor, return_graded=graded,

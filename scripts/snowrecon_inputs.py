@@ -290,7 +290,7 @@ def terrain_failure(row):
             return "track"
     elif row["return_1a"] < 150:
         return "return"
-    if "lane" in row:
+    if "lane" in row and row["lane"] != "base+skithrough":
         reason = lidar_failure(row)
         if reason:
             return reason.removeprefix("lidar_")
@@ -301,7 +301,20 @@ def terrain_failure(row):
     return None
 
 
+def parcel_refs(row):
+    if row.get("lane") == "base+skithrough":
+        return row["base_parcels"] + row["skithru_parcels"]
+    return row.get("parcels", [])
+
+
 def ready(row, policy):
+    if row.get("lane") == "base+skithrough":
+        if (policy.get("allow_skithrough") is not True or row.get("base_clear") is not True
+                or row.get("base_ha", 0) < 3 or not 0 < row.get("skithru_ha", 0) <= 3 * row["base_ha"]
+                or not row.get("base_parcels") or not 1 <= len(row.get("skithru_parcels", [])) <= 10):
+            return False
+        if "floor_v2" in row and policy.get("regions", {}).get("Kamikawa") != "v2":
+            return False
     if terrain_failure(row) or row.get("handoff_lane") == "verify-doyu" or row.get("base_clear") is False:
         return False
     if (not row.get("cat") or not row.get("tbar") or row.get("road_m", 1001) > 1000
@@ -323,10 +336,11 @@ def batch_csv(plots, sent):
     returns = ["terrain_basis", "coverage_ratio", "relief_1a", "return_1a", "steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]
     extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2", "lidar_coverage",
              "lidar_return_5m", "lidar_return_10m", "park_zone", "special_zone_m"]
+    roles = any(r.get("lane") == "base+skithrough" and ready(r, policy) for r in plots.values())
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + (["role"] if roles else [])
     )
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
@@ -336,7 +350,11 @@ def batch_csv(plots, sent):
         verify = r.get("handoff_lane") == "verify-doyu"
         tab = "verify-doyu" if verify else "returns" if "lane" in r else "hokkaido-batch"
         revision = RETURN_MAP_REV if "lane" in r else MAP_REV
-        for parcel in r["parcels"]:
+        bst = r.get("lane") == "base+skithrough"
+        if bst:
+            tab, revision = "bst", "main"  # Pin to the first published BST map when available.
+        for i, parcel in enumerate(parcel_refs(r)):
+            role = "skithru" if bst and i >= len(r["base_parcels"]) else "base"
             writer.writerow(
                 [
                     pid,
@@ -361,6 +379,9 @@ def batch_csv(plots, sent):
                     r["ski_through_edge_m"],
                     f"https://raw.githack.com/Horizon88/land-app/{revision}/docs/index.html?plot={pid}#snowrecon-{tab}",
                     r.get("lane", tab),
+                    ("Purchase or lease only, no clearing, lifts or buildings. Check private vs municipal title. "
+                     "A cat track through 保安林 may require permits or clearing. Reject routes requiring clearing.")
+                    if role == "skithru" else
                     "Confirm title is not 北海道 (道有林)" if verify else
                     "Kamikawa v2 pending" + (" / graded return pending" if r["return_mode"] == "graded" else "")
                     if r.get("lane") == "kamikawa-v2" else
@@ -369,6 +390,7 @@ def batch_csv(plots, sent):
                       else r.get(k, "") for k in extra),
                     *(provenance if verify else ["", "", ""]),
                     *(r.get(k, "") for k in returns),
+                    *([role] if roles else []),
                 ]
             )
     return output.getvalue()

@@ -8,6 +8,7 @@ from test_snowrecon_parcels_src import sample
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_batch as batch
+    import snowrecon_bst as bst
     import snowrecon_tohoku as region
     import snowrecon_merge as merge
     import snowrecon_tbar as tbar
@@ -590,3 +591,141 @@ def test_bad_native_pitch_eliminates_dem5a_edge():
     z = np.array([10., 0.])
     assert batch.shortest_track(xy, z, inset) == [0, 1]
     assert batch.shortest_track(xy, z, inset, (z, z, np.array([15., 0.]))) is None
+
+
+def test_bst_forest_and_construction():
+    base, slope = sh.box(0, 0, 200, 200), sh.box(0, 200, 200, 600)
+    assert bst.roles([base, slope], sh.STRtree([slope]), sh.STRtree([]), sh.STRtree([])) == ([0], [1])
+    assert bst.roles([base, slope], sh.STRtree([slope]), sh.STRtree([]), sh.STRtree([slope])) == ([0], [])
+    line = sh.LineString([(100, 10), (100, 180)])
+    crossing = sh.LineString([(100, 10), (100, 400)])
+    assert bst.contained(base, line, None)
+    assert not bst.contained(base, crossing, None)
+    assert not bst.contained(base, line, crossing)
+
+
+def test_bst_valley_dem1a_and_policy(monkeypatch):
+    import numpy as np
+    from rasterio.transform import from_origin
+
+    # Synthetic metres. Natural 18.4 degree descent, 180 m in 540 m.
+    base = sh.box(0, 0, 200, 200)
+    union = base.union(sh.box(0, 200, 200, 543))
+    lidar = batch.lidar
+    def surface(g):
+        return None, None, 1, (180 if g == union else 66), "0" * 64
+
+    def grid(g, raw, src, step):
+        height = 181 if g == union else 67
+        z = np.repeat(np.arange(height, dtype=float)[:, None], 66, axis=1)
+        return z, from_origin(0, height * 3, 3, 3), np.ones_like(z, dtype=bool)
+
+    monkeypatch.setattr(lidar, "surface", surface)
+    monkeypatch.setattr(lidar, "resample", grid)
+    monkeypatch.setattr(lidar.core, "to_metres", lambda geom, crs: geom)
+    assert inputs.terrain_failure(lidar.verify(base)) == "relief"
+    metrics = lidar.verify(union, graded=batch.graded_return, graded_within=base)
+    assert metrics["return_1a"] == 180 and metrics["graded_1a"] is None
+    row = dict(metrics, lane=bst.LANE, base_ha=4, skithru_ha=6.86, base_clear=True,
+               base_parcels=[{}], skithru_parcels=[{}], cat=True, tbar=True, road_m=0,
+               floor="pass", land_use="none", permit="light", return_mode="natural")
+    assert inputs.terrain_failure(row) is None
+    assert not inputs.ready(row, {}) and not inputs.ready(row, {"allow_skithrough": False})
+    assert inputs.ready(row, {"allow_skithrough": True})
+    monkeypatch.setattr(lidar, "surface", lambda g: (None, None, .99, 180, "0" * 64))
+    row.update(lidar.verify(union))
+    assert inputs.terrain_failure(row) == "pending"
+    assert not inputs.ready(row, {"allow_skithrough": True})
+
+
+def test_bst_parcel_roles_and_privacy():
+    import json
+    row = next(iter(batch.read(inputs.BATCH)["plots"].values()))
+    refs = row["parcels"]
+    split = dict(lane=bst.LANE, base_parcels=refs[:1], skithru_parcels=refs[1:])
+    assert inputs.parcel_refs(split) == refs
+    assert all(set(lot) == {"所在", "地番", "area_m2"} for lot in inputs.parcel_refs(split))
+    assert "owner" not in json.dumps(split).lower()
+
+
+def test_bst_role_csv_and_card(monkeypatch):
+    import csv
+    import json
+    plots = batch.read(inputs.BATCH)["plots"]
+    pid, original = next((key, row) for key, row in plots.items()
+                         if inputs.ready(row, {}) and len(row["parcels"]) > 1)
+    row = original.copy()
+    refs = row.pop("parcels")
+    row.update(lane="base+skithrough", base_parcels=refs[:-1], skithru_parcels=refs[-1:],
+               base_ha=4, skithru_ha=2, skithru_share=1/3, base_clear=True, return_mode="natural",
+               resort=None, resort_km=None)
+    card, = merge.batch_cards({"plots": {pid: row}})
+    assert card["handoff_lane"] == "bst" and not card["batch"]["bst_ready"]
+    assert "parcels" not in card and inputs.parcel_refs(dict(card, lane=row["lane"])) == refs
+    assert not list(csv.DictReader(inputs.batch_csv({pid: row}, set()).splitlines()))
+    policy = inputs.ROOT / "scripts/snowrecon_policy.json"
+    read = Path.read_bytes
+    monkeypatch.setattr(Path, "read_bytes", lambda p: json.dumps({"allow_skithrough": True}).encode()
+                        if p == policy else read(p))
+    handoff = list(csv.DictReader(inputs.batch_csv({pid: row}, set()).splitlines()))
+    assert [r["role"] for r in handoff] == ["base"] * (len(refs)-1) + ["skithru"]
+    assert "no clearing" in handoff[-1]["check"]
+    assert "cat track through 保安林" in handoff[-1]["check"]
+    assert [r["地番"] for r in handoff] == [p["地番"] for p in refs]
+
+
+def test_bst_preview_includes_v2_limit_and_unresolved_parcel_cells():
+    groups = batch.read("docs/snowrecon_opportunity.json")["cells"]
+    # Run 64 remains open-only. Run 66 rechecks unresolved lots against MOJ XML.
+    for town, counts in zip(bst.PREVIEW, [(20, 37, 2), (6, 42, 11), (1, 10, 5), (1, 3, 0)]):
+        kinds = ("open", "limit", "open_except_parcels")
+        assert tuple(len(batch.preview_cells([town], [k])) for k in kinds) == counts
+        selected = batch.preview_cells([town], batch.KINDS)
+        expected = {code for r in groups if r["town"] == town and r["v2"] == "pass"
+                    and r["screen"] in {"open", "limit", "no_parcel", "parcel_unknown"}
+                    for code in r["codes"]}
+        assert set(selected) == expected and len(selected) == sum(counts)
+
+
+def test_bst_pending_logs_native_fraction_and_diagnosis(monkeypatch, capsys):
+    base, ski = sh.box(0, 0, 200, 200), sh.box(0, 200, 200, 600)
+    monkeypatch.setattr(batch.core, "to_metres", lambda g, crs: g)
+    monkeypatch.setattr(batch, "status", lambda g, indices: "none")
+    monkeypatch.setattr(batch.lidar, "prefetch", lambda g: None)
+    for ratio, reason in [(.9999, "partial_coverage"), (1., "empty_diagnosis")]:
+        stats = batch.Counter(bases=1)
+        with patch.object(batch.lidar, "verify", return_value=dict(terrain_basis="dem5a (no lidar)",
+                                                                  coverage_ratio=ratio)):
+            assert bst.evaluate(bst.PREVIEW[0], [(base, {}, None)], [(ski, {}, None)],
+                                None, sh.STRtree([]), stats) is None
+        assert stats[reason] == stats["pending"] == 1 and stats["coverage"] == 0
+        assert capsys.readouterr().out.strip() == f"Pending 美瑛町 base 1 {reason} coverage_ratio {ratio}"
+
+
+def test_bst_adjacent_bases_get_one_growth_outcome(monkeypatch, capsys):
+    # Synthetic metres. Only the upper half touches the ski-through lot.
+    low, high, ski = (sh.box(0, y, 200, y+100) for y in (0, 100, 200))
+    monkeypatch.setattr(batch.core, "to_metres", lambda g, crs: g)
+    monkeypatch.setattr(batch.core, "local_crs", lambda g: None)
+    monkeypatch.setattr(batch, "read", lambda path: {"features": []})
+    monkeypatch.setattr(batch, "status", lambda g, idx: "none")
+    empty = sh.STRtree([])
+    indices = (sh.STRtree([ski]), empty, None, None, None, empty)
+    rows = [(g, {}, True) for g in (low, high, ski)]
+    for heights, reason in [
+        ({high: (10, 20), low: (11, 15), ski: (20, 40)}, "chain_under_3ha"),
+        ({high: (10, 20), low: (0, 15), ski: (10, 19)}, "no_higher_slope"),
+        ({high: (10, 20), low: (0, 15)}, "no_slope_height"),
+        ({high: (10, 20), low: (0, 15), ski: (20, 40)}, None),
+    ]:
+        monkeypatch.setattr(batch, "heights_for", lambda lots: {
+            i: heights[g] for i, g in enumerate(lots) if g in heights})
+        stats = batch.Counter()
+        grown = list(bst.assemblies(rows, indices, empty, stats, name=bst.PREVIEW[0]))
+        assert stats["adjacent"] == 1
+        log = capsys.readouterr().out
+        if reason:
+            assert not grown and stats[reason] == 1
+            assert log.strip() == f"Ungrown 美瑛町 base 1 {reason}"
+        else:
+            assert len(grown) == 1 and not log

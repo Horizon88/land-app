@@ -12,6 +12,7 @@
   const USGS_TOPO = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 
   const STYLE = {
+    base:{color:'#ffffff'}, skithru:{color:'#35ed89', dashArray:'8 5'},
     parcel:{color:'#ffffff'}, lot:{color:'#f8fafc'}, plot:{color:'#22d3ee'},
     forest:{color:'#ff6e6e', dashArray:'6 4'},
     steep:{color:'#8020dc'}, returnLine:{color:'#16d766'},
@@ -886,6 +887,16 @@
       plotLayer = L.geoJSON(ft, {
         style: { color: row.deck === 'honshu' ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
+      if (row.handoff_lane === 'bst') {
+        const layer = plotLayer;
+        beltOverlay(currentId).then(data => {
+          if (layer !== plotLayer) return;
+          layer.setStyle({opacity:0,fillOpacity:0});
+          for (const kind of ['base','skithru']) {
+            layer.addLayer(L.geoJSON(data.lines[kind], {style:{...STYLE[kind], weight:3, fill:false}}));
+          }
+        }).catch(() => layer.setStyle({color:'#999',fillOpacity:0}));
+      }
       if (row.deck === 'honshu' && row.t === 'OSM footprint, not a parcel') {
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
@@ -954,7 +965,7 @@
   // Marker overlays are scoped to the run corridor, outside the parcel inventory.
   const beltOverlay = id => overlay((id.startsWith('HB-')?'snowrecon_batch/':'snowrecon_belt/') + encodeURIComponent(id) + '.json');
   const terrainFor = id => /^(RB|HB)-/.test(id) ? beltOverlay(id).then(data => ({
-    features:Object.entries(data.lines).map(([kind,geometry])=>({
+    features:Object.entries(data.lines).filter(([kind])=>kind==='return'||kind==='steep').map(([kind,geometry])=>({
       type:'Feature', properties:{id,class:kind}, geometry
     }))
   })) : overlay('snowrecon_terrain/' + encodeURIComponent(id) + '.geojson');
@@ -1205,7 +1216,9 @@
     const controls = [];
     const outlines = [{swatch:STYLE.parcel, text:row.deck === 'honshu' ? 'Plot and neighbors' : 'Parcels'}];
     const unavailable = new Set();
-    if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:STYLE.plot, text:'Plot'});
+    if (row.handoff_lane === 'bst') outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
+      {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
+    else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:STYLE.plot, text:'Plot'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 
     function render(focusVehicle) {

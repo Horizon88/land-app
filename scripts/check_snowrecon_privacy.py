@@ -807,7 +807,21 @@ def check_batch(data, sent):
                     and all(row[k] is None or type(row[k]) in (int, float) and row[k] >= 0
                             for k in ("lidar_return_5m", "lidar_return_10m")), "DEM1A samples")
             summary = summary | {"lidar_coverage", "lidar_return_5m", "lidar_return_10m"}
-        if "lane" in row:
+        bst = row.get("lane") == "base+skithrough"
+        if bst:
+            require(pid and row.get("base_clear") is True and "parcels" not in row
+                    and row["base_parcels"] and 1 <= len(row["skithru_parcels"]) <= 10
+                    and row["return_mode"] in {"natural", "graded"}
+                    and row["resort"] in {"niseko", "rusutsu", "furano", "kiroro"}
+                    and type(row["resort_km"]) in (float, int)
+                    and all(type(row[k]) in (float, int) for k in ("base_ha", "skithru_ha", "skithru_share"))
+                    and set(row["view_clear_m"]) <= {"niseko", "rusutsu", "furano", "kiroro", "yotei"}
+                    and set(row["view_targets"] or []) <= set(row["view_clear_m"])
+                    and all(v is None or type(v) in (int, float) for v in row["view_clear_m"].values()), "BST")
+            row = row.copy()
+            row["parcels"] = row.pop("base_parcels") + row.pop("skithru_parcels")
+            require(not re.search("所在|地番", json.dumps({k:v for k,v in row.items() if k != "parcels"}, ensure_ascii=False)), pid)
+        if "lane" in row and not bst:
             grids = row["lidar_grids"]
             require([g["step_m"] for g in grids] == [5, 10] and all(
                 set(g) == {"step_m", "cells", "covered", "valid", "steep_m", "return_m"}
@@ -845,6 +859,8 @@ def check_batch(data, sent):
             )
             continue
         numbers = set("relief_1a return_1a steep_1a graded_1a relief_delta_m return_delta_m steep_delta_m graded_delta_m".split())
+        if bst:
+            numbers = {"relief_1a", "return_1a", "steep_1a", "graded_1a"}
         require(row["terrain_basis"] in {"dem1a", "dem5a (no lidar)"}
                 and row["terrain_failure"] in {None, "pending", "track", "steep", "return", "relief", "incomplete"}
                 and type(row["coverage_ratio"]) in (float, int) and 0 <= row["coverage_ratio"] <= 1
@@ -853,7 +869,15 @@ def check_batch(data, sent):
                         for k in numbers), "DEM1A metrics")
         summary = summary | numbers | {"terrain_basis", "terrain_failure", "coverage_ratio", "dem1a_sha256", "sustained_1a"}
         extra = set()
-        if "lane" in row:
+        if bst:
+            extra = set("lane base_clear base_ha skithru_ha skithru_share return_mode resort resort_km view_targets view_clear_m".split())
+            if "floor_v2" in row:
+                require(row["floor_v2"] == "pass" and row["floor_v1"] in ("pass", "fail", "marginal"), pid)
+                extra |= {"floor_v1", "floor_v2"}
+            if row["return_mode"] == "graded":
+                require(all(type(row[k]) in (int, float) for k in track_fields), pid)
+                extra |= track_fields
+        elif "lane" in row:
             extra = {"return_mode", "lane", "seed_mesh", "seed_count", "grown", "floor_v1"}
             require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2")
                     and row["return_mode"] in ("natural", "graded")
@@ -924,7 +948,7 @@ def check_batch(data, sent):
                     and (
                         v is None
                         or type(v) in (int, float, bool)
-                        or (name == "dem" and v in ("DEM5A", "DEM10B", "DEM5A+DEM10B"))
+                        or (name == "dem" and (v == "DEM1A" if bst else v in ("DEM5A", "DEM10B", "DEM5A+DEM10B")))
                     )
                     for name, v in row[k].items()
                 ),
@@ -943,7 +967,7 @@ def check_batch(data, sent):
                         for pt in line["coordinates"]), "return track")
         require(
             set(overlay) == {"tbar", "paths", "lines"}
-            and set(overlay["lines"]) <= {"steep", "return"}
+            and (set(overlay["lines"]) - {"return"} == {"base", "skithru"} if bst else set(overlay["lines"]) <= {"steep", "return"})
             and set(overlay["paths"]) <= {"cat", "tracked"},
             pid,
         )

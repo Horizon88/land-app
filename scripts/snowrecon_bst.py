@@ -1,0 +1,283 @@
+"""Whole-lot base and no-clear protection forest screening."""
+from collections import Counter, defaultdict
+import numpy as np
+import shapely as sh
+
+import snowrecon_batch as b
+import snowrecon_forest as forest
+
+LANE = "base+skithrough"
+PREVIEW = "美瑛町 上富良野町 富良野市 中富良野町".split()
+TOWNS = "留寿都村 洞爺湖町 壮瞥町 伊達市 赤井川村 仁木町 ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町".split() + PREVIEW + "共和町 小樽市 幌加内町 枝幸町".split()
+
+
+def roles(lots, restricted, farm, public):
+    # restricted = 08 + 10 (+ mapped prefectural), public = 08 + mapped prefectural.
+    clear, blocked = b.filter_lots(lots, restricted, farm)
+    _, excluded = b.filter_lots(lots, public, sh.STRtree([]))
+    return clear, sorted(set(blocked) - set(excluded))
+
+
+def contained(base, lift, track):
+    return lift is not None and base.covers(lift) and (track is None or base.covers(track))
+
+
+def assemblies(rows, indices, public, stats, *, name):
+    restricted, farm, _, _, _, strips = indices
+    lots = [g for g, _, _ in rows]
+    if any(not h for _, _, h in rows):
+        raise ValueError("BST requires pinned MOJ XML")
+    clear, ski = roles(lots, restricted, farm, public)
+    old = sh.STRtree([sh.geometry.shape(f["geometry"]).buffer(0)
+                      for f in b.read("docs/snowrecon_plots.geojson")["features"]])
+    def eligible(i):
+        g = lots[i]
+        return b.status(g, indices) in ("none", "notice") and not any(
+            b.scan.substantial_overlap(g, old.geometries[j]) for j in old.query(g))
+    clear = [i for i in clear if eligible(i)]
+    ski = [i for i in ski if eligible(i)]
+    gs = [lots[i] for i in clear]
+    edges = b.graph(gs, strips)
+    groups = b.scan.components(clear, edges)
+    downhill = defaultdict(set)
+    for i, j in edges:
+        downhill[clear[i]].add(clear[j])
+        downhill[clear[j]].add(clear[i])
+    ids = clear + ski
+    links = defaultdict(set)
+    for i, j in b.graph([lots[k] for k in ids], strips, minimum=30):
+        if j >= len(clear):
+            links[ids[i]].add(ids[j])
+            if i >= len(clear):
+                links[ids[j]].add(ids[i])
+    stats.update(parcels=len(rows), clear=len(clear), protection=len(ski))
+    if not ids:
+        return
+    areas = dict(zip(ids, sh.area(b.core.to_metres(np.array([lots[i] for i in ids]), b.core.local_crs(lots[ids[0]])))))
+    heights = {}
+    def sample(keys):
+        missing = sorted(set(keys) - heights.keys())
+        heights.update({missing[i]: pair for i, pair in b.heights_for([lots[k] for k in missing]).items()})
+
+    for group in groups:
+        if sum(areas[i] for i in group) < 30000:
+            continue
+        base = sh.union_all([lots[i] for i in group])
+        area = b.core.to_metres(base, b.core.local_crs(base)).area
+        if area < 30000:
+            continue
+        stats["bases"] += 1
+        frontier = set().union(*(links[i] for i in group))
+        frontier = {i for i in frontier if areas[i] <= 3 * area}
+        if not frontier:
+            continue
+        stats["adjacent"] += 1
+        # Start downhill at each forest contact, keeping the best uphill
+        # extension per connected component. DEM5A orders growth only.
+        sample(group + list(frontier))
+        usable = set(group) & heights.keys()
+        neighbors = {i: downhill[i] & usable for i in usable}
+        best = None
+        # Report the furthest stage reached across all contacts of this base.
+        sampled_contact = large_enough = within_cap = sampled_slope = False
+        for start in sorted(i for i in usable if links[i]):
+            sampled_contact = True
+            path = list(b.grow(group, neighbors, heights, start=start, minimum=0))[-1]
+            size = sum(areas[i] for i in path)
+            if size < 30000:
+                continue
+            large_enough = True
+            top = max(heights[i][1] for i in path)
+            pending = set().union(*(links[i] for i in path))
+            added, used = [], 0
+            while pending and len(added) < 10:
+                pending = {i for i in pending if used + areas[i] <= 3 * size} - set(added)
+                sample(pending)
+                within_cap |= bool(pending)
+                sampled_slope |= any(i in heights for i in pending)
+                higher = [i for i in pending if i in heights and heights[i][1] > top]
+                if not higher:
+                    break
+                nxt = max(higher, key=lambda i: (heights[i][1], -i))
+                added.append(nxt)
+                used += areas[nxt]
+                top = heights[nxt][1]
+                pending.update(links[nxt])
+                score = top - heights[path[-1]][0]
+                if best is None or score > best[0]:
+                    best = score, path, added.copy()
+        if best:
+            yield best[1:]
+        else:
+            if not sampled_contact:
+                reason = "no_contact_height"
+            elif not large_enough:
+                reason = "chain_under_3ha"
+            elif not within_cap:
+                reason = "area_cap"
+            elif not sampled_slope:
+                reason = "no_slope_height"
+            else:
+                reason = "no_higher_slope"
+            stats[reason] += 1
+            print("Ungrown", name, "base", stats["bases"], reason, flush=True)
+
+
+def public_index(mask):
+    parts = forest.load_kind(b.japan.CACHE / forest.ZIPS["Hokkaido"], "kokuyu", mask, simplify=False)
+    if (b.ROOT / b.DOYU_POLYGONS).exists():
+        parts.extend(sh.geometry.shape(f["geometry"]) for f in b.read(b.DOYU_POLYGONS)["features"])
+    return sh.STRtree(parts)
+
+
+def windows(names):
+    if len(names) != len(set(names)) or set(names) - set(TOWNS):
+        raise ValueError("expected unique BST municipalities")
+    selected = {}
+    for kwargs in ({}, {"verify": b.VERIFY_TOWNS[:6]}, {"preview": PREVIEW}):
+        for w in b.windows(b.TARGET, b.KINDS, **kwargs):
+            if w[0] in names:
+                if w[0] == "幌加内町":
+                    # Asahikawa MOJ archive retains the pre-transfer code.
+                    w[-1][:] = ["01439"]
+                selected[w[0]] = w
+    return [selected[n] for n in names]
+
+
+def run(names):
+    import signal
+    from concurrent.futures import ProcessPoolExecutor
+    from snowrecon_inputs import cached_payload, BATCH
+
+    def expire(*_):
+        raise TimeoutError("municipality exceeded 45 minutes")
+
+    signal.signal(signal.SIGALRM, expire)
+    data = cached_payload(BATCH)
+    ws = windows(names)
+    results = []
+    with ProcessPoolExecutor(3) as pool:
+        pending = [pool.submit(b.load_window, w) for w in ws]
+        mask = sh.union_all([w[2].envelope.buffer(.05) for w in ws])
+        sh.prepare(mask)
+        indices, public, pistes = b.layers(mask), public_index(mask), b.ski_index()
+        for w, future in zip(ws, pending):
+            name = w[0]
+            signal.alarm(2700)
+            stats = Counter(cells=len(w[1]))
+            rows = future.result()
+            for path, added in assemblies(rows, indices, public, stats, name=name):
+                result = evaluate(name, [rows[i] for i in path], [rows[i] for i in added], indices, pistes, stats)
+                if result:
+                    results.append(result)
+            print(name, b.json.dumps(stats), flush=True)
+            signal.alarm(0)
+            b.lidar.dem._raw.clear()
+    published = 0
+    if results:
+        from snowrecon_bst_publish import publish
+        published = publish(data, results)
+    print("BST published", published)
+
+
+def evaluate(name, lower, upper, indices, pistes, stats):
+    parts = [g for g, _, _ in lower + upper]
+    base = sh.union_all(parts[:len(lower)])
+    ski = sh.union_all(parts[len(lower):])
+    union = sh.union_all(parts)
+    crs = b.core.local_crs(union)
+    local = b.core.to_metres(base, crs)
+    area = b.core.to_metres(ski, crs).area
+    stats["grown"] += 1
+    if not 1 <= len(upper) <= 10 or local.area < 30000 or area > 3 * local.area or b.seam_overlap(parts, crs):
+        stats["geometry"] += 1
+        return
+    if b.ski_overlap(union, pistes) or b.status(union, indices) not in ("none", "notice"):
+        stats["blocked"] += 1
+        return
+    evidence = {}
+    b.lidar.prefetch(union)
+    metrics = b.lidar.verify(union, graded=b.graded_return, graded_within=base, evidence=evidence)
+    if metrics["terrain_basis"] != "dem1a":
+        stats["pending"] += 1
+        ratio = metrics["coverage_ratio"]
+        reason = "partial_coverage" if ratio < 1 else "empty_diagnosis"
+        stats[reason] += 1
+        print("Pending", name, "base", stats["bases"], reason, "coverage_ratio", ratio, flush=True)
+        return
+    stats["coverage"] += 1
+    grid, dst, inside, mask = (evidence[k] for k in ("grid", "dst", "inside", "grade_mask"))
+    if not mask.any() or grid[mask].max() >= grid[inside].max():
+        stats["not_uphill"] += 1
+        return
+    def point(index):
+        y, x = np.unravel_index(index, grid.shape)
+        return list(b.core.transformer(crs, 4326)(*(dst * (x + .5, y + .5))))
+    low = point(np.where(mask, grid, np.inf).argmin())
+    top = point(np.where(inside, grid, -np.inf).argmax())
+    distance, road = b.access(low, indices[4])
+    if distance > 1000:
+        return
+    stats["road"] += 1
+    preview = name in PREVIEW
+    if b.floor(name, low, **(dict(region="Kamikawa", version="v2") if preview else {})) != "pass":
+        return
+    stats["floor"] += 1
+    if metrics["relief_1a"] < 150:
+        print("Below relief", name, "base", stats["bases"], "relief_1a", metrics["relief_1a"], flush=True)
+        return
+    stats["relief"] += 1
+    if metrics["return_1a"] < 150 and (metrics["graded_1a"] or 0) < 150:
+        return
+    stats["return"] += 1
+    if metrics["sustained_1a"] or metrics["steep_1a"] >= 100:
+        return
+    stats["steep"] += 1
+    cat = cat_route(road, top, crs)
+    if not cat or not cat["feasible"]:
+        stats["cat_no_data" if cat is None else "cat_infeasible"] += 1
+        return
+    stats["cat"] += 1
+    lift = lift_line(local, grid, dst, crs, road)
+    if not lift:
+        return
+    stats["tbar"] += 1
+    track = evidence.get("return_track")
+    if not contained(base, lift[1], sh.geometry.shape(track["geometry"]) if track else None):
+        raise ValueError("construction outside base")
+    if name in b.VERIFY_TOWNS:
+        # Measurements only. Do not expose unconfirmed lots.
+        from snowrecon_bst_publish import anchors
+        view = b.scan.resort_view(union, anchors())
+        print("Withheld", name, b.json.dumps(dict(base_ha=local.area / 10000, skithru_ha=area / 10000,
+              base_count=len(lower), skithru_count=len(upper), road_m=distance, cat_km=cat["cat_route_km"],
+              lift_m=lift[0]["tbar_len_m"], **metrics, **view)), flush=True)
+        stats["registry"] += 1
+        return
+    from snowrecon_bst_publish import make_row
+    return make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift, metrics, evidence, indices)
+
+
+def cat_route(road, top, crs):
+    # #78 road/summit window with the original 500 m routing margin.
+    line = b.core.to_metres(sh.LineString([road, top]), crs)
+    window = b.core.from_metres(line.envelope.buffer(500), crs)
+    b.lidar.prefetch(window)
+    raw, src, *_ = b.lidar.surface(window)
+    grid, dst, _ = b.lidar.resample(window, raw, src, 3)
+    def coords(i, j):
+        return list(b.core.transformer(crs, 4326)(*(dst * (j + .5, i + .5))))
+    ends = [tuple(reversed(tuple(map(int, (~dst) * xy)))) for xy in line.coords]
+    return b.routes.measure(grid, *ends, 3, 25, coords)
+
+
+def lift_line(local, grid, dst, crs, road):
+    import snowrecon_tbar as tbar
+    def height(xy):
+        x, y = (~dst) * (xy[..., 0], xy[..., 1])
+        return tbar.map_coordinates(grid, [y - .5, x - .5], order=1, cval=np.nan)
+    result = tbar.search(local, height, b.core.transformer(4326, crs)(*road))
+    if result:
+        metrics, xy, z = result
+        ll = np.column_stack(b.core.transformer(crs, 4326)(*xy.T))
+        return tbar.record(None, True, "DEM1A", **metrics), sh.LineString(np.column_stack((ll, z)))

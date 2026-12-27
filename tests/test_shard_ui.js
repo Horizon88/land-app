@@ -812,3 +812,15 @@ test('graded and Kamikawa gates require independent policy decisions',()=>{
   batch.return_graded=false;
   assert.equal(api.verifiedPlot(row),false);
 });
+
+test('base and ski-through verification depends on the BST policy and full LiDAR',()=>{
+  const api=plannerFixture('');
+  const batch={lane:'base+skithrough',terrain_basis:'dem1a',coverage_ratio:1,relief_1a:180,
+    return_1a:160,sustained_1a:false,floor_verdict:'pass',cat:{feasible:true},tbar_ok:true};
+  const row={deck:'hokkaido-batch',handoff_lane:'bst',cf:'Japan',jp_bonus:{base_clear:true},osm_road_m:10,batch};
+  assert.equal(api.verifiedPlot(row),false);
+  batch.bst_ready=true;
+  assert.equal(api.verifiedPlot(row),true);
+  batch.coverage_ratio=0.99;
+  assert.equal(api.verifiedPlot(row),false);
+});
