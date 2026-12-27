@@ -1,30 +1,32 @@
 {
  "generated": "2026-12-28",
  "counts": {
-  "thai_rows": 17373,
-  "npa_rows": 5680,
-  "score_ge_30": 5787,
-  "score_ge_50": 3883,
-  "score_ge_70": 654,
+  "thai_rows": 17628,
+  "npa_rows": 5935,
+  "score_ge_30": 6042,
+  "score_ge_50": 3944,
+  "score_ge_70": 661,
   "by_province": {
    "Bangkok": 708,
    "Nakhon Ratchasima": 705,
-   "Songkhla": 393,
+   "Songkhla": 406,
    "Samut Prakan": 386,
+   "Chonburi": 217,
    "Chiang Mai": 207,
    "Lamphun": 201,
+   "Rayong": 196,
    "Pathum Thani": 188,
    "Phitsanulok": 165,
-   "Rayong": 158,
    "Lampang": 155,
-   "Chonburi": 144,
-   "Prachuap Khiri Khan": 133,
+   "Prachuap Khiri Khan": 153,
+   "Phetchaburi": 151,
    "Ayutthaya": 131,
    "Phetchabun": 127,
    "Khon Kaen": 123,
-   "Phetchaburi": 97,
    "Nonthaburi": 94,
    "Narathiwat": 80,
+   "Phuket": 76,
+   "Surat Thani": 74,
    "Ubon Ratchathani": 72,
    "Lopburi": 71,
    "Chaiyaphum": 70,
@@ -32,14 +34,12 @@
    "Saraburi": 66,
    "Kanchanaburi": 62,
    "Udon Thani": 60,
-   "Phuket": 58,
-   "Surat Thani": 58,
    "Nakhon Pathom": 57,
+   "Krabi": 56,
    "Nakhon Nayok": 50,
    "Nong Khai": 48,
    "Sakon Nakhon": 46,
    "Nakhon Si Thammarat": 45,
-   "Krabi": 45,
    "Chiang Rai": 40,
    "Buri Ram": 38,
    "Suphan Buri": 36,
@@ -57,20 +57,20 @@
    "Pattani": 18,
    "Tak": 17,
    "Sa Kaeo": 16,
+   "Satun": 16,
    "Nakhon Phanom": 16,
+   "Chumphon": 16,
    "Sukhothai": 15,
    "Bueng Kan": 15,
    "Phatthalung": 15,
+   "Phang Nga": 13,
    "Prachin Buri": 13,
+   "Trang": 13,
    "Nong Bua Lamphu": 13,
    "Phayao": 13,
-   "Phang Nga": 12,
    "Phichit": 12,
-   "Satun": 12,
-   "Trang": 12,
    "Surin": 12,
    "Amnat Charoen": 11,
-   "Chumphon": 10,
    "Si Sa Ket": 10,
    "Sing Buri": 9,
    "Samut Songkhram": 8,
@@ -95,6 +95,7 @@
    "src:sam-npa": 1477,
    "src:ktb-npa": 702,
    "src:ghb-npa": 260,
+   "src:krungsri-npa": 255,
    "src:propertyhub-th": 77,
    "src:fazwaz-deep": 7,
    "src:bkk-rooftop": 6,
@@ -105,9 +106,9 @@
    "src:teedin108_th": 1
   },
   "by_reason": {
-   "NPA / AMC origin": 5680,
+   "NPA / AMC origin": 5935,
    "stale on market": 3324,
-   "below province median": 2309,
+   "below province median": 2387,
    "below appraisal": 558,
    "price cut": 126,
    "urgent-sale keywords": 28,
@@ -117,7 +118,7 @@
   },
   "by_distress_type": {
    "amc_npa": 4718,
-   "bank_npa": 962,
+   "bank_npa": 1217,
    "listing": 107
   }
  },
@@ -2218,7 +2219,7 @@
      15
     ],
     [
-     "26% of Songkhla median THB/rai (469 comps)",
+     "26% of Songkhla median THB/rai (472 comps)",
      20
     ]
    ],
@@ -2316,7 +2317,7 @@
      15
     ],
     [
-     "37% of Songkhla median THB/rai (469 comps)",
+     "37% of Songkhla median THB/rai (472 comps)",
      20
     ]
    ],
@@ -4668,7 +4669,7 @@
      15
     ],
     [
-     "27% of Surat Thani median THB/rai (980 comps)",
+     "27% of Surat Thani median THB/rai (984 comps)",
      20
     ]
    ],
@@ -6638,7 +6639,7 @@
      15
     ],
     [
-     "44% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "44% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      12
     ]
    ],
@@ -6774,7 +6775,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7032,7 +7033,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7118,7 +7119,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7419,7 +7420,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7462,7 +7463,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7505,7 +7506,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7548,7 +7549,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7591,7 +7592,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7634,7 +7635,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7677,7 +7678,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7720,7 +7721,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7763,7 +7764,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7806,7 +7807,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7849,7 +7850,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7892,7 +7893,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7935,7 +7936,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -7978,7 +7979,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -8021,7 +8022,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
@@ -8064,7 +8065,7 @@
      15
     ],
     [
-     "6% of Prachuap Khiri Khan median THB/rai (1369 comps)",
+     "6% of Prachuap Khiri Khan median THB/rai (1372 comps)",
      20
     ]
    ],
