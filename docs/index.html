@@ -961,6 +961,9 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2)}
+</script>
+<script>
 (async function(){
   if (window.ThaiRecon?.direct) return;
   const loadingEl = document.createElement('div');
@@ -1937,7 +1940,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       if(dom>=365) why.push(`⏳ ${(dom/365).toFixed(1)} yrs on market`);
       const tp=r.tp||'land', ac=r.ac||0;
       const subst = tp==='apartment' ? ((r.m2||0)>=70?10:(r.m2||0)>=50?7:(r.m2||0)>=35?4:1)
-                  : tp==='house' ? ((r.living_m2||r.m2||0)>=150?10:(r.beds||0)>=3?6:3)
+                  : tp==='house' ? ((livingM2(r)||0)>=150?10:(r.beds||0)>=3?6:3)
                                  : (ac>=5?10:ac>=1?7:ac>=0.25?4:ac>=0.1?1:0);
       let pen=warnPts; if(!r.lat) pen+=15; if(!(r.imgs&&r.imgs.length)) pen+=4; if(r.area_est) pen+=10; if(r.restricted_foreign) pen+=12;
       const strong=(pct<=0.30 && !suspicious) + (setting>=22) + (motiv>=8) + (subst>=7 && pct<=0.5 && !suspicious) + (vsc>=80);
@@ -2070,7 +2073,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
   // ---- 🎯 Hunts: one-click definitions of "special" (ski / sea / lake) ----
   // Every hunt hides ⛔ deal-killers. Order = gem score.
   const le=(v,x)=>v!=null && v<=x;
-  const homeScale=r=>r.tp!=='house' || ((r.living_m2||r.m2||0)<=600 && (r.beds||0)<=10);
+  const homeScale=r=>r.tp!=='house' || ((livingM2(r)||0)<=600 && (r.beds||0)<=10);
   // freshness: the newest first_seen in the data is "today" for the last refresh
   let LATEST, NEW_SINCE, CUT_SINCE;
   const daysBefore=(iso,n)=>{ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()-n); return d.toISOString().slice(0,10); };
@@ -2128,7 +2131,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     th_pressure: { label:'🔥 Thai sellers under pressure', desc:'Thai listings most likely to drop their price: price cuts, long time on the market, company-held (most exposed to the nominee crackdown), urgent wording, the same plot with several agencies, priced under the area, crackdown news nearby, and the seller company / title-deed checks when done. Score 30+, highest first.',
       match:r=>(r.pressure||0)>=30 },
     samui_pressure: { label:'🏝 Samui pressure', desc:'Koh Samui, Koh Phangan and Koh Tao listings with any seller-pressure signal (score 15+), highest first.',
-      match:r=>r.cf==='Thailand' && (r.pressure||0)>=15 && /samui|phangan|pha ngan|koh tao|ko tao/i.test(`${r.rg||''} ${r.a||''} ${r.u||''}`) },
+      match:r=>r.cf==='Thailand' && (r.pressure||0)>=15 && /samui|phangan|pha ngan|koh tao|ko tao|เกาะสมุย|เกาะพะงัน|เกาะเต่า/i.test(`${r.rg||''} ${r.a||''} ${r.u||''}`) },
     catski_ak: { label:'🚜 Cat-ski Alaska', desc:'Alaska parcels of 20+ acres with a skiable mountain: vertical inside the parcel, terrain within 3 km, share of 20-40° slopes and distance to a heavy-snow belt (Valdez, Turnagain, Hatcher Pass, Haines, Juneau…). From terrain data, so check access and avalanche terrain on the ground. Best first.',
       match:r=>(r.cat_score||0)>=40 },
     mt_vertical: { label:'⛰ Montana for sale + vertical', desc:'Montana land for sale (10+ acres), matched to its real tax parcel in the state cadastral, then measured inside the parcel outline: vertical drop, share at 20-40° (skiable), north-facing share and the mountain within 3 km. Score 40+, best first. Terrain data only, so check access and avalanche terrain on the ground.',
@@ -3520,7 +3523,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
         <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass(state.sortKey==='r'?srcRating(r):rank)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):state.sortKey==='r'?(srcRating(r)!=null?`<span title="source rating (each source's own scale)">★${srcRating(r)}</span>`:'—'):rankLabel}${flagBadge}${nomBadge}</td>
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
-        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${r.living_m2||r.m2} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(r.living_m2||r.m2||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
+        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${livingM2(r)} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(livingM2(r)||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':''):r.tp==='house'?(r.usd_per_sqft?'$'+r.usd_per_sqft+'/sf':(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':'')):(isTH&&r.baht_rai?'฿'+Math.round(r.baht_rai).toLocaleString():(r.ac&&r.usd!=null?'$'+Math.round(r.usd/r.ac).toLocaleString():''))}</td>
         <td>${r.tp==='abandoned_ski'?'':(r.upm??'')}</td>
         <td>${r.tp==='abandoned_ski'?(r.closure_status==='closed'?'❄ closed':r.closure_status==='suspended'?'❄ susp':r.closure_status==='on hiatus'?'❄ hiatus':'❄'):fmtUsd(r.usd)}</td>
@@ -3739,7 +3742,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       ${compNote(r,true)}
       ${r.rank_score!=null?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">⭐ <b>${r.rank_tier==='top'?'Top Pick':'Rank'} · ${r.rank_score}/100</b> <span style="opacity:.75">(${r.rank_tier}, vs similar listings in ${r.cf})</span>${rankPills(r)}</div>`:''}
       ${r.rank_score==null&&r._gemOk?`<div class="detail-flag" style="background:#2a2410;color:#ffd166;border-color:#6a5a1a">✨ <b>Gem · ${r._gem}/100</b>${r._why&&r._why.length?' — '+r._why.join(' · '):''}</div>`:''}
-      ${r.tp==='apartment'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏢 <b>${r.layout||(r.beds?r.beds+' rooms':'apartment')}</b> · ${r.living_m2||r.m2} m²${r.floor?` · floor ${r.floor}`:''}${r.year_built?` · built ${r.year_built}`:''}${r.upm?` · <b>$${Math.round(r.upm).toLocaleString()}/m²</b>`:''}${r.station?` · 🚉 ${r.station}${r.walk_min!=null?` ${r.walk_min} min walk`:''}`:''}${r.district?` · ${r.district}`:''}</div>`:''}
+      ${r.tp==='apartment'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏢 <b>${r.layout||(r.beds?r.beds+' rooms':'apartment')}</b> · ${livingM2(r)} m²${r.floor?` · floor ${r.floor}`:''}${r.year_built?` · built ${r.year_built}`:''}${r.upm?` · <b>$${Math.round(r.upm).toLocaleString()}/m²</b>`:''}${r.station?` · 🚉 ${r.station}${r.walk_min!=null?` ${r.walk_min} min walk`:''}`:''}${r.district?` · ${r.district}`:''}</div>`:''}
       ${r.tp==='villa' && r.company_owned?`<div class="detail-flag"><b>Villa · ${r.beds} bd</b><br>${escHtml(r.ownership_evidence)}<br>${escHtml(r.view_notes)}<br>${(r.distress_signals||[]).map(escHtml).join(' · ')}</div>`:''}
       ${r.tp==='house'&&r.station?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🚉 ${r.station}${r.walk_min!=null?` · ${r.walk_min} min walk`:''}${r.year_built?` · built ${r.year_built}`:''}${r.layout?` · ${r.layout}`:''}</div>`:''}
       ${r.tp==='house'?`<div class="detail-flag" style="background:#101d2a;color:#8fb8e8;border-color:#2a4a70">🏠 <b>${r.beds?r.beds+' bd':''}${r.baths?' · '+r.baths+' ba':''}</b>${r.sqft_living?` · ${r.sqft_living.toLocaleString()} sqft`:(r.living_m2?` · ${r.living_m2} m² living`:'')}${r.ac?` · lot ${r.ac} ac`:''}${r.year_built?` · built ${r.year_built}`:''}${r.usd_per_sqft?` · <b>$${r.usd_per_sqft}/sqft</b>`:''}${r.hoa?` · HOA $${r.hoa}/mo`:''}${r.t?` <span style="opacity:.7">(${r.t})</span>`:''}</div>`:''}
@@ -6758,7 +6761,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const img=imgs.length?imgs[tphoto]:'';
     const snow=(r.rb||'').startsWith('src:snowrecon');
     const size = r.tp==='villa' ? `Villa · ${r.beds?r.beds+' bd · ':''}${r.plot_m2?r.plot_m2.toLocaleString()+' m² plot':r.ac?r.ac+' ac':'plot size unknown'}`
-      : r.tp==='apartment' ? `${r.layout||''} ${r.m2} m²` : r.tp==='house' ? `${r.beds?r.beds+' bd · ':''}${r.living_m2||r.m2} m² living${r.plot_m2?` · ${r.plot_m2} m² plot`:''}` : `${r.ac} ac (${(r.m2||0).toLocaleString()} m²)`;
+      : r.tp==='apartment' ? `${r.layout||''} ${r.m2} m²` : r.tp==='house' ? `${r.beds?r.beds+' bd · ':''}${r.living_unknown&&!r.living_m2?'living area unknown':livingM2(r)+' m² living'}${r.plot_m2?` · ${r.plot_m2} m² plot`:''}` : `${r.ac} ac (${(r.m2||0).toLocaleString()} m²)`;
     const rv=REVIEWS[r.u];
     triageCard.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">

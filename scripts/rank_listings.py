@@ -44,12 +44,19 @@ LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
     view_score walk_min loc_approx days_on_market total_drop_pct first_seen
-    rank_score rank_tier rank_reasons comp drop_30d_pct
+    rank_score rank_tier rank_reasons comp drop_30d_pct living_unknown
 """.split()
 
 
 def number(x, default=0):
     return x if type(x) in (int, float) and math.isfinite(x) else default
+
+
+def plot_only_home(r):
+    """A home whose source says its living area is unknown (living_unknown: set only by the Thai bank-NPA
+    scraper th_auction_scrape.py when a house's usable area is not published; m2 is then its plot): its
+    plot is never scored as living space. Every other row is scored exactly as before."""
+    return bool(r.get("living_unknown")) and not number(r.get("living_m2"))
 
 
 def area(r):
@@ -301,7 +308,7 @@ def score(r, groups, duplicate=False):
             reasons.append(f"💰 cheaper than {cheaper:.0%} of similar {basis} in {place}")
         break
 
-    if size > 0 and not r.get("area_est"):
+    if size > 0 and not r.get("area_est") and not plot_only_home(r):
         target = 20234 if tp == "land" else 90 if tp == "apartment" else 200
         scale = min(1, math.sqrt(size / target))
         points += w["scale"] * scale

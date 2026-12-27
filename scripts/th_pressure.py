@@ -44,7 +44,8 @@ COMPANY = re.compile(r"company (?:ownership|owned|transfer|name)|thai company|sh
                      r"offers-company-transfer|limited company|บริษัท|โอนหุ้น", re.I)
 URGENT = re.compile(r"urgent|must sell|motivated seller|price (?:reduced|drop|cut)|reduced price|below market|fire sale|"
                     r"quick sale|owner (?:must|needs to) sell|ขายด่วน|ด่วน|ลดราคา|ขายถูก", re.I)
-AREAS = {"samui": r"samui", "phangan": r"phangan|pha ngan", "tao": r"koh tao|ko tao", "phuket": r"phuket",
+# English and Thai names (gazetteer amphoe เกาะสมุย / เกาะพะงัน, tambon เกาะเต่า, as Thai bank rows give them)
+AREAS = {"samui": r"samui|เกาะสมุย", "phangan": r"phangan|pha ngan|เกาะพะงัน", "tao": r"koh tao|ko tao|เกาะเต่า", "phuket": r"phuket",
          "krabi": r"krabi|ao nang|lanta", "phang nga": r"phang ?nga|khao lak", "hua hin": r"hua hin|pranburi|prachuap",
          "pattaya": r"pattaya|chonburi|jomtien", "chiang mai": r"chiang mai", "koh chang": r"koh chang|trat"}
 
