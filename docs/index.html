@@ -2131,7 +2131,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     th_pressure: { label:'🔥 Thai sellers under pressure', desc:'Thai listings most likely to drop their price: price cuts, long time on the market, company-held (most exposed to the nominee crackdown), urgent wording, the same plot with several agencies, priced under the area, crackdown news nearby, and the seller company / title-deed checks when done. Score 30+, highest first.',
       match:r=>(r.pressure||0)>=30 },
     samui_pressure: { label:'🏝 Samui pressure', desc:'Koh Samui, Koh Phangan and Koh Tao listings with any seller-pressure signal (score 15+), highest first.',
-      match:r=>r.cf==='Thailand' && (r.pressure||0)>=15 && /samui|phangan|pha ngan|koh tao|ko tao/i.test(`${r.rg||''} ${r.a||''} ${r.u||''}`) },
+      match:r=>r.cf==='Thailand' && (r.pressure||0)>=15 && /samui|phangan|pha ngan|koh tao|ko tao|เกาะสมุย|เกาะพะงัน|เกาะเต่า/i.test(`${r.rg||''} ${r.a||''} ${r.u||''}`) },
     catski_ak: { label:'🚜 Cat-ski Alaska', desc:'Alaska parcels of 20+ acres with a skiable mountain: vertical inside the parcel, terrain within 3 km, share of 20-40° slopes and distance to a heavy-snow belt (Valdez, Turnagain, Hatcher Pass, Haines, Juneau…). From terrain data, so check access and avalanche terrain on the ground. Best first.',
       match:r=>(r.cat_score||0)>=40 },
     mt_vertical: { label:'⛰ Montana for sale + vertical', desc:'Montana land for sale (10+ acres), matched to its real tax parcel in the state cadastral, then measured inside the parcel outline: vertical drop, share at 20-40° (skiable), north-facing share and the mountain within 3 km. Score 40+, best first. Terrain data only, so check access and avalanche terrain on the ground.',

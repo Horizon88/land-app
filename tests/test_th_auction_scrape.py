@@ -3,6 +3,7 @@
 Fixtures are trimmed copies of live pages (2026-12-26). The detail fixture's sales officer, phone,
 deed number and house number were replaced by obvious fakes, so a leak would show up here."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -33,7 +34,8 @@ def card(code, kind, price, area, anchor=None, shown=None, name=None, location="
     the code in the field span ids (all default to anchor); shown: the visible property code (default code)."""
     anchor, shown = anchor or code, shown or code
     onclick, spans = onclick or anchor, spans or anchor
-    img = img if img is not None else f"/images/{code.lower()}/00/01"
+    # a 32-hex id like the live site's, from letters only (no digit run can look like a leaked number)
+    img = img if img is not None else "/images/" + "".join("abcdef"[b % 6] for b in hashlib.md5(code.encode()).digest() * 2) + "/00/01"
     return (f'<a id=x_card_{anchor} onclick="_open(\'{onclick}\');" class="result-card">'
             f'<img class="result-card-image" src="{img}" id="x_card_{spans}_coverImage" />'
             f'<span id="x_card_{spans}_name">{name if name is not None else "ทรัพย์ " + code}</span>'
@@ -533,7 +535,7 @@ class PublicOutputPrivacy(unittest.TestCase):
         name = ("ที่ดินเปล่า วิวทะเล ติดต่อคุณสมหญิง ใจดี โทร 081-234-5678 sale@krungsri.test "
                 "โฉนดเลขที่ 4567 นส.3 ก. 8812 chanote no. 4567")
         page = list_page(1, [card("SY000", "ที่ดินเปล่า", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว.", name=name,
-                                  img="/images/abc123/00/01?token=SECRET&sig=x#frag")])
+                                  img="/images/abcdefabcdefabcdefabcdefabcdefab/00/01?token=SECRET&sig=x#frag")])
         rec = ta.parse_list(page)["rows"][0]
         near = ('<div class="left ks-overflow">หาดเฉวง คุณสมศรี 089 111 2222</div>'
                 '<div class="right"><span>0.5 กม.</span></div>'
@@ -546,7 +548,7 @@ class PublicOutputPrivacy(unittest.TestCase):
         rec.update(d)
         row = ta.build_row(rec, TODAY)
         self.assert_clean(row)
-        self.assertEqual(row["img"], "https://www.krungsriproperty.com/images/abc123/00/01")
+        self.assertEqual(row["img"], "https://www.krungsriproperty.com/images/abcdefabcdefabcdefabcdefabcdefab/00/01")
         self.assertEqual(row["imgs"], [row["img"]])
         # round 7: no bank text is published: a structured name, and landmarks only feed view_kw
         self.assertTrue(row["name"].startswith("Krungsri NPA Land"))
@@ -556,13 +558,13 @@ class PublicOutputPrivacy(unittest.TestCase):
     def test_foreign_image_hosts_dropped(self):
         self.assertEqual(ta.clean_img("https://evil.test/images/a/00/01"), "")
         self.assertEqual(ta.clean_img("https://www.krungsriproperty.com/getmedia/x.jpg?ext=.jpg"), "")
-        self.assertEqual(ta.clean_img("https://www.krungsriproperty.com/images/a/00/01?t=1"),
-                         "https://www.krungsriproperty.com/images/a/00/01")
+        self.assertEqual(ta.clean_img("https://www.krungsriproperty.com/images/abcdefabcdefabcdefabcdefabcdefab/00/01?t=1"),
+                         "https://www.krungsriproperty.com/images/abcdefabcdefabcdefabcdefabcdefab/00/01")
 
     def test_held_rows_are_scrubbed_on_merge(self):
         listings = [held_row("SY000", name="บ้าน ติดต่อคุณสมหญิง 081-234-5678",
-                             img="https://www.krungsriproperty.com/images/a/00/01?token=SECRET",
-                             imgs=["https://www.krungsriproperty.com/images/a/00/01?token=SECRET"],
+                             img="https://www.krungsriproperty.com/images/abcdefabcdefabcdefabcdefabcdefab/00/01?token=SECRET",
+                             imgs=["https://www.krungsriproperty.com/images/abcdefabcdefabcdefabcdefabcdefab/00/01?token=SECRET"],
                              nearby=[["ks.officer@example.com", 0.2], ["หาดเฉวง", 0.4]])]
         site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [("SY000", "ที่ดินเปล่า", 1_000_000, "1 ไร่ 0 งาน 0 ตร.ว.")])}
         site[ta.KS_LIST.format(SURAT, 1)] = npa.Blocked("HTTP 403")   # even when nothing else is merged
@@ -2218,6 +2220,8 @@ class FrontendUnchangedForUnflaggedRows(unittest.TestCase):
     results. Every size expression now differs from main's only for a row with living_unknown."""
     SWIPE_NEW = "${r.living_unknown&&!r.living_m2?'living area unknown':livingM2(r)+' m² living'}"
     SWIPE_OLD = "${r.living_m2||r.m2} m² living"
+    SAMUI_NEW = "/samui|phangan|pha ngan|koh tao|ko tao|เกาะสมุย|เกาะพะงัน|เกาะเต่า/i"
+    SAMUI_OLD = "/samui|phangan|pha ngan|koh tao|ko tao/i"
 
     def test_page_is_main_plus_flag_only(self):
         old = base_file("docs/index.html")
@@ -2230,6 +2234,7 @@ class FrontendUnchangedForUnflaggedRows(unittest.TestCase):
         self.assertIsNotNone(m)
         self.assertEqual(new.count(self.SWIPE_NEW), 1)
         back = new.replace(m.group(0), "").replace(self.SWIPE_NEW, self.SWIPE_OLD).replace("livingM2(r)", "r.living_m2||r.m2")
+        back = back.replace(self.SAMUI_NEW, self.SAMUI_OLD)              # round 11: Thai island names (Thai rows only)
         self.assertTrue(back == old, "docs/index.html differs from main beyond the living_unknown flag")
 
     def test_helper_matches_old_expression_on_inventory(self):
@@ -2594,6 +2599,168 @@ class MoreContactFormats(unittest.TestCase):
                     text = f.read() + g.read() + out.getvalue() + err.getvalue()
                 for leak in ("000-0000", "0000000", "TEL"):
                     self.assertNotIn(leak, text)
+
+
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 11)
+
+import th_pressure                              # noqa: E402
+
+HEX = "abcdefabcdefabcdefabcdefabcdefab"
+
+
+class ListingsAliasKeepsShardProtection(unittest.TestCase):
+    """P1: --listings given as an alternate-case name, a symlink or a hard link of a shard store's
+    listings.json made store_for() return None, so --health <manifest> overwrote the manifest after
+    fetching (even with --dry-run) and exited 0."""
+    def test_aliases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = os.path.join(tmp, "listings.json")
+            os.makedirs(os.path.join(tmp, "shards"))
+            manifest = os.path.join(tmp, "shards", "manifest.json")
+            for p_, b in ((real, []), (manifest, {"version": 1})):
+                with open(p_, "w") as f:
+                    json.dump(b, f)
+            os.symlink(real, os.path.join(tmp, "alias.json"))
+            os.link(real, os.path.join(tmp, "hard.json"))
+            other = os.path.join(tmp, "elsewhere")
+            os.makedirs(other)
+            os.link(real, os.path.join(other, "copy.json"))
+            aliases = [os.path.join(tmp, "alias.json"), os.path.join(tmp, "hard.json"), os.path.join(other, "copy.json"),
+                       os.path.join(tmp, "shards", "..", "listings.json")]
+            if os.path.exists(os.path.join(tmp, "LISTINGS.json")):              # a case-insensitive volume
+                aliases.append(os.path.join(tmp, "LISTINGS.json"))
+            for listings in aliases:
+                for extra in ([], ["--dry-run"]):
+                    with self.subTest(listings=listings, extra=extra):
+                        http = FakeHttp(surat_site(1))
+                        with patch.object(ta.npa, "Http", lambda deadline: http), self.assertRaises(SystemExit), \
+                                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                            ta.main(["--listings", listings, "--health", manifest, "--history", os.path.join(tmp, "h.json"),
+                                     "--provinces", "Surat Thani", *extra])
+                        self.assertEqual(http.requests, 0)
+                        with open(manifest) as f:
+                            self.assertEqual(json.load(f), {"version": 1})
+            for listings in aliases[:2] + aliases[3:]:
+                self.assertEqual(os.path.realpath(ta.resolve_store(listings).dir), os.path.realpath(os.path.join(tmp, "shards")))
+
+
+class RepairedPinDropsRanking(unittest.TestCase):
+    """P2: a repaired pin kept rank 42, Top Pick, "200 m to sea" and comp.priority from its old point."""
+    def test_rank_fields_invalidated(self):
+        stale = dict(COORD_DERIVED_SAMPLE, rank_score=42, rank_tier="top", rank_reasons=["🏖 200 m to sea"],
+                     comp={"scope": "area", "n": 9, "value": 70, "priority": True}, pressure=20, pressure_why=["near sea"])
+        listings = [dict(held_row("SY000", lat=0, lon=0), **stale)]
+        merged_once(surat_site(1), listings)
+        r = listings[0]
+        for k in ("rank_score", "rank_tier", "rank_reasons", "comp", "pressure", "pressure_why"):
+            self.assertNotIn(k, r, k)
+        self.assertFalse(rl.acquisition(r))
+
+    def test_valid_pin_keeps_ranking(self):
+        listings = [dict(held_row("SY000"), rank_score=42, rank_tier="top", comp={"scope": "area", "n": 9, "value": 70})]
+        merged_once(surat_site(1), listings)
+        self.assertEqual((listings[0]["rank_score"], listings[0]["rank_tier"]), (42, "top"))
+
+
+class RetainedPhoneShapedUrl(unittest.TestCase):
+    """P2: a retained row with a phone-shaped URL (detail?code=TEL-02-000-0000) made sanitize_row() return
+    None, merge inserted None and sorting crashed, while --dry-run exited 0."""
+    def held(self):
+        return [held_row("SY000"), dict(held_row("SY001"), u=ta.KS_DETAIL.format("TEL-02-000-0000"))]
+
+    def test_merge_drops_and_fails(self):
+        listings = self.held()
+        scraped, health = run_with(surat_site(1), listings)
+        failed = ta.merge(listings, scraped, health, TODAY)
+        self.assertNotIn(None, listings)
+        self.assertEqual([r["u"] for r in listings], [ta.KS_DETAIL.format("SY000")])
+        self.assertEqual(failed, {"krungsri"})
+        self.assertEqual(health["krungsri"]["invalid_rows"], 1)
+
+    def test_main_exit_code(self):
+        for extra in ([], ["--dry-run"]):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+                with open(path, "w") as f:
+                    json.dump(self.held(), f)
+                out, err = io.StringIO(), io.StringIO()
+                with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                        contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = ta.main(["--listings", path, "--health", hp, "--history", os.path.join(tmp, "x.json"),
+                                    "--provinces", "Surat Thani", *extra])
+                self.assertEqual(code, 1)
+                self.assertNotIn("000-0000", out.getvalue() + err.getvalue())
+                with open(path) as f:
+                    saved = f.read()
+                if extra:
+                    self.assertIn("TEL", saved)                    # a dry run writes nothing
+                else:
+                    self.assertNotIn("000-0000", saved)
+
+
+class ImagePathsMatchTheBankFormat(unittest.TestCase):
+    """P2: a card image /images/TEL-02-000-0000/00/01 published the number in inventory and dry-run output."""
+    def test_clean_img(self):
+        good = f"{ta.KS}/images/{HEX}/00/01"
+        self.assertEqual(ta.clean_img(good + "?t=1#x"), good)
+        for bad in ("/images/TEL-02-000-0000/00/01", "/images/0812345678/00/01", "/images/abc123/00/01",
+                    f"/images/{HEX}/00/01/0812345678", f"/images/{HEX}/0812345678/01", f"/images/{HEX.upper()}/00/01"):
+            with self.subTest(bad=bad):
+                self.assertEqual(ta.clean_img(ta.KS + bad), "")
+        live = ta.parse_list(P3)["rows"]
+        self.assertTrue(all(r["img"] for r in live))           # every live card image still passes
+
+    def test_card_image_not_published(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [card("SY000", *LAND, img="/images/TEL-02-000-0000/00/01")]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+        out = io.StringIO()
+        listings = []
+        with contextlib.redirect_stdout(out):
+            merged_once(site, listings)
+        self.assertEqual((listings[0]["img"], listings[0]["imgs"]), ("", []))
+        self.assertNotIn("000-0000", json.dumps(listings, ensure_ascii=False) + out.getvalue())
+
+
+class GenericContactLabels(unittest.TestCase):
+    """P3: "Contact person: x", "Agent name: x", "ID LINE x", "LINE OA: @x" and "WechatID: x" survived."""
+    def test_rejected(self):
+        for text in ("Contact person: Test Person", "Agent name: Test Person", "ID LINE demo_contact",
+                     "LINE OA: @demo_contact", "WechatID: demo_contact", "Telegram demo_contact", "Viber: demo",
+                     "Sales rep = Test Person", "Owner contact: Test Person", "Kakao ID demo", "Mail: demo"):
+            with self.subTest(text=text):
+                self.assertFalse(ta.derived_text(text))
+
+    def test_listing_words_kept(self):
+        for text in ("🏖 coastline 200 m", "shoreline view", "deadline-free sale", "company-held (offers company ownership / share transfer)",
+                     "🌅 view 60/100", "motivated owner", "listed by an agent", "price dropped: 12%"):
+            with self.subTest(text=text):
+                self.assertTrue(ta.derived_text(text))
+
+
+class SamuiThaiNames(unittest.TestCase):
+    """P3: a scraper row with district เกาะสมุย (pressure 20) missed the Samui pressure hunt (an English-only
+    matcher), and the pressure pipeline grouped it under Surat Thani."""
+    def row(self, a):
+        return dict(held_row("SY000", a=a, pressure=20), cf="Thailand")
+
+    def test_pressure_area(self):
+        for a, want in (("เกาะสมุย", "samui"), ("เกาะพะงัน", "phangan"), ("เกาะเต่า", "tao"), ("เมืองสุราษฎร์ธานี", "surat thani")):
+            with self.subTest(a=a):
+                self.assertEqual(th_pressure.area_of(self.row(a)), want)
+        self.assertEqual(th_pressure.area_of({"rg": "Phuket", "a": "Kathu", "u": "https://x.test/1"}), "phuket")
+
+    def test_hunt(self):
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        html = (REPO / "docs" / "index.html").read_text()
+        m = re.search(r"samui_pressure: \{.*?match:(r=>[^\n]*?) \},\n", html, re.S)
+        self.assertIsNotNone(m)
+        rows = [self.row("เกาะสมุย"), self.row("เกาะพะงัน"), self.row("เกาะเต่า"), self.row("เมืองสุราษฎร์ธานี"),
+                dict(self.row(""), rg="Koh Samui"), dict(self.row("เกาะสมุย"), pressure=10)]
+        js = f"const match = {m.group(1)}; console.log(JSON.stringify({json.dumps(rows, ensure_ascii=False)}.map(r => match(r))));"
+        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [True, True, True, False, True, False])
 
 
 if __name__ == "__main__":

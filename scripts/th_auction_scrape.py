@@ -445,7 +445,9 @@ TEXT_NORM = str.maketrans({**{c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2
 # structured fields: identifiers, codes and URLs that are checked on their own, not as free text
 NOT_TEXT = {"u", "img", "imgs", "lp", "rb", "cur", "first_seen", "npa_code", "source_platform", "cf", "tp",
             "distress_type", "npa_bank", "t", "foreign_note", "distress_breakdown"}
-IMG_RX = re.compile(re.escape(KS) + r"/images/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*")
+# the bank's image paths: /images/<32 hex id>/<2 digits>/<2 digits> (every live card); anything else
+# (a code, a phone number, extra segments) is not one of its images
+IMG_RX = re.compile(re.escape(KS) + r"/images/[0-9a-f]{32}/\d{2}/\d{2}")
 
 def scrub_text(s):
     """Free text with any personal / deed detail removed (whitespace and stray separators tidied)."""
@@ -511,9 +513,12 @@ PAIR_FIELDS = {"th_distress_reasons", "distress_breakdown"}         # [[reason, 
 # also trims listing words such as "60/100" or "ownership", which computed reasons legitimately hold.)
 CONTACT_SIGNALS = [re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), re.compile(PHONE),
                    re.compile(r"\bline\s*(?:id\b|[:：=@])|ไลน์|ไอดี|โทร(?!ทัศน์)|มือถือ|เบอร์|ติดต่อ|เจ้าหน้าที่", re.I),
-                   # an English contact label ("Contact: x", "Agent: x", "Tel 02 ...") or messenger
-                   re.compile(r"\b(?:contact|agent|owner|sales|officer|tel|phone|mobile|call|e-?mail|fax)\b\s*[:：=]"
-                              r"|\b(?:whats\s*app|wechat|e-?mail)\b", re.I),
+                   # a contact label: a word starting with a contact / messenger term, up to two more words,
+                   # then a separator ("Contact person: x", "Agent name: x", "WechatID: x", "LINE OA: @x")
+                   re.compile(r"\b(?:contact|agent|owner|sales|officer|tel|phone|mobile|call|e-?mail|mail|fax|line|"
+                              r"wechat|whats\s*app|telegram|viber|kakao|skype)\w*(?:\s+[\w.\-]+){0,2}\s*[:：=@]", re.I),
+                   # a messenger or its id, anywhere ("ID LINE x", "LINE ID x", "Telegram x")
+                   re.compile(r"\b(?:id\s*line|line\s*(?:id|oa)|wechat|whats\s*app|telegram|viber|kakao|skype|e-?mail)\b", re.I),
                    next(rx for rx, _ in PII_RX if "นางสาว" in rx.pattern)]     # Thai titled name
 
 def derived_text(x, limit=160):
@@ -873,7 +878,9 @@ def source_of(row):
 # bonus, town geocoding): stale once the point is replaced
 COORD_DERIVED = ("view_deg", "view_near_km", "elev_m", "prom_m", "pano_deg", "relief_m", "view_v", "view_score",
                  "view_retry", "view_verified", "coast_km", "coast_side", "apt", "apt_km", "ski_km", "ski_r",
-                 "ski_lifts", "v", "el", "viewpoints", "loc_approx", "loc_src")
+                 "ski_lifts", "v", "el", "viewpoints", "loc_approx", "loc_src",
+                 # ...and what is ranked or compared from it (rank_listings, th_pressure re-derive them)
+                 "rank_score", "rank_tier", "rank_reasons", "comp", "pressure", "pressure_why")
 
 # a property-type change under the same code is a new listing: nothing of the old property is kept
 # (no point, sizes, appraisal, first_seen, days on market, plot code, nor a price "cut" from the old
@@ -913,7 +920,9 @@ def merge(listings, scraped, health, today=None, history=None):
     for src, rows in scraped.items():
         h = health.setdefault(src, {})
         provs = h.setdefault("provinces", {})
-        held_idx = [i for i, r in enumerate(listings) if source_of(r) == src]
+        # an owned row whose URL is not a valid listing identity (a phone-shaped code) is never reconciled:
+        # it is dropped below and the run fails
+        held_idx = [i for i, r in enumerate(listings) if source_of(r) == src and url_key(r.get("u"))]
         h["held"] = len(held_idx)
         # rows are matched by code_key (detail?code=ASY0414_1 and detail?code=ASY0414/1 are one listing)
         by_key = {url_key(listings[i].get("u")): i for i in held_idx}
@@ -994,11 +1003,19 @@ def merge(listings, scraped, health, today=None, history=None):
             gone -= kept_back
         if gone:
             listings[:] = [r for j, r in enumerate(listings) if j not in gone]
+        invalid = set()
         for i, r in enumerate(listings):       # rows held from before the privacy pass are published too
             if source_of(r) == src:
                 clean = sanitize_row(r)
-                if clean != r:
+                if clean is None:
+                    invalid.add(i)              # e.g. a phone-shaped code in its URL: never published again
+                elif clean != r:
                     listings[i] = clean; updated += 1
+        if invalid:
+            listings[:] = [r for j, r in enumerate(listings) if j not in invalid]
+            h["invalid_rows"] = len(invalid)
+            h["error"] = f"{len(invalid)} held rows have an invalid listing URL: dropped"
+            failed.add(src)
         h.update(added=added, updated=updated, removed=len(gone))
         # the source's status follows its provinces as merged (a province merge downgraded is not ok)
         if h.get("status") == "ok" and any(ph.get("status") != "ok" for ph in provs.values()):
@@ -1297,6 +1314,35 @@ def resolve_provinces(spec):
     return out
 
 
+def resolve_store(listings):
+    """The shard store behind --listings however it is spelled: the path itself, its realpath (a
+    symlink, ".."), the repo's docs/listings.json by file identity, or a listings.json beside it that is
+    the same file (another letter case, a hard link in the same directory). A listings file with other
+    hard links that cannot be told apart from a store's is refused (ValueError) rather than guessed.
+    None for a plain JSON inventory."""
+    for p in (listings, os.path.realpath(listings)):
+        store = shards.store_for(p)
+        if store is not None:
+            return store
+    if not os.path.exists(listings):
+        return None
+    try:
+        if os.path.exists(shards.STORE.legacy) and os.path.samefile(listings, shards.STORE.legacy):
+            return shards.STORE
+    except OSError:
+        pass
+    beside = os.path.join(os.path.dirname(os.path.realpath(listings)), "listings.json")
+    try:
+        if os.path.exists(beside) and os.path.samefile(listings, beside):
+            store = shards.store_for(beside)
+            if store is not None:
+                return store
+    except OSError:
+        pass
+    if os.stat(listings).st_nlink > 1:
+        raise ValueError(f"--listings {listings} has other hard links: give the inventory's own path")
+    return None
+
 def _same_path(a, b):
     """The same file or directory: by filesystem identity when both exist (catches case aliases on a
     case-insensitive volume, symlinks, hard links), else by resolved path compared case-insensitively
@@ -1367,7 +1413,10 @@ def main(argv=None):
         ap.error(str(e))
     if a.limit is not None and a.limit <= 0:
         ap.error("--limit must be positive")
-    store = shards.store_for(a.listings)
+    try:
+        store = resolve_store(a.listings)
+    except ValueError as e:
+        ap.error(str(e))
     # checked before anything is fetched or written (dry runs included)
     if path_clobbers(a.health, [a.listings, a.history], store):
         ap.error(f"--health {a.health} would overwrite the listings or the history ({a.listings}, {a.history})")
@@ -1395,6 +1444,8 @@ def main(argv=None):
     for prov, ph in h["provinces"].items():
         print(f"{prov:>20}: {ph.get('status'):<8} listed {ph.get('listed', 0):>4} kept {ph.get('kept', 0):>4} "
               f"held {ph.get('held', 0):>4}  {ph.get('error') or ph.get('note') or ''}", file=sys.stderr)
+    if h.get("error"):
+        print(f"krungsri ERROR: {h['error']}", file=sys.stderr)      # counts only, never a row's text
     print(f"krungsri: {h.get('status')} +{h.get('added', 0)} ~{h.get('updated', 0)} -{h.get('removed', 0)} "
           f"http {h.get('http')} {h.get('requests')} requests", file=sys.stderr)
     report = {"date": today, "dry_run": a.dry_run, "sources": health}
@@ -1402,7 +1453,7 @@ def main(argv=None):
         rows = scraped["krungsri"]
         print(json.dumps(rows[:3], ensure_ascii=False, indent=1)[:6000])
         print(f"dry run: {n_before} -> {len(listings)} rows (not written)", file=sys.stderr)
-    elif any(h.get(k) for k in ("added", "updated", "removed")):
+    elif any(h.get(k) for k in ("added", "updated", "removed", "invalid_rows")):
         listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
         try:
             npa.write_atomic(a.listings, listings, expected_version=version)
