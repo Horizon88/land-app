@@ -103,7 +103,9 @@ def check_card_roads():
     batch_cards = list(cards_for_batch(json.loads((DOCS.parent/"data/snowrecon_batch.json").read_bytes())))
     for card in cards:
         if card.get("deck") == "hokkaido-batch":
-            require(card in batch_cards, "batch shard")
+            # The hourly ranking refresh assigns the default pair to unscored HB cards.
+            require(card in batch_cards or any(card == dict(r, rank_score=0, rank_tier="weak")
+                                                for r in batch_cards), "batch shard")
             continue
         if card.get("snowrecon_id") and card.get("cf") == "Japan":
             require(card.get("jp_landuse") == landuse[card["snowrecon_id"]], "Japan land use")
@@ -642,16 +644,16 @@ def check_batch(data, sent):
     from copy import deepcopy
 
     if __package__:
-        from .snowrecon_inputs import batch_csv
+        from .snowrecon_inputs import batch_csv, companion, PARK, exclusion_csv
     else:
-        from snowrecon_inputs import batch_csv
+        from snowrecon_inputs import batch_csv, companion, PARK, exclusion_csv
     require(
         set(sent) == {"sent"}
         and isinstance(sent["sent"], list)
         and all(re.fullmatch(r"[A-Z0-9]+-\d+", k) for k in sent["sent"]),
         "handoff IDs",
     )
-    require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads"}, "batch")
+    require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"}, "batch")
     batch = payload("data/snowrecon_batch.json", data)
     require(
         not re.search(
@@ -726,11 +728,19 @@ def check_batch(data, sent):
                 and (row[key] is None or type(row[key]) in (float, int)),
                 "lead evidence",
             )
+    folder = DOCS.parent / "data"
+    require(batch["companion"] == companion(
+        json.loads((folder / "snowrecon_forest.json").read_bytes()),
+        json.loads((folder / "snowrecon_decks.json").read_bytes())["cards"],
+        {pid for pid, row in batch["companion"].items() if row.get("parcels")}),
+        "registry companion")
     for group in ("backup", "funnel"):
         for town, counts in batch[group].items():
             require(
-                re.fullmatch(r"[一-龯ノ]+[市町村]", town)
-                and all(re.fullmatch("[a-z_]+", k) and type(n) is int and n >= 0 for k, n in counts.items()),
+                re.fullmatch(r"[一-龯ァ-ヶ]+[市町村]", town)
+                and all(
+                    re.fullmatch("[a-z_]+", k) and type(n) is int and n >= 0 for k, n in counts.items()
+                ),
                 group,
             )
     require(
@@ -773,19 +783,45 @@ def check_batch(data, sent):
             ),
             "batch metrics",
         )
+        if "park_zone" in row:
+            require(row["park_zone"] == PARK and (row["special_zone_m"] is None or
+                    type(row["special_zone_m"]) in (int, float)), "A10 ordinary zone")
+            summary = summary | {"park_zone", "special_zone_m"}
+        if "lidar_coverage" in row:
+            require(row["lidar_coverage"] in {"full", "partial", "absent"}
+                    and all(row[k] is None or type(row[k]) in (int, float) and row[k] >= 0
+                            for k in ("lidar_return_5m", "lidar_return_10m")), "DEM1A samples")
+            summary = summary | {"lidar_coverage", "lidar_return_5m", "lidar_return_10m"}
         if pid is None:
+            if "reserved_id" in row:
+                require(re.fullmatch(r"HB-\d{3}", row["reserved_id"]) and
+                        row["reserved_id"] not in batch["plots"], "reserved ID")
+                summary = summary | {"reserved_id"}
             require(
                 set(row) == summary | {"failed"}
                 and row["failed"]
-                in {"relief", "tbar", "road", "snow", "steep", "return", "land_use", "cat", "chiban"},
+                in {"active_resort", "lidar_return", "relief", "shared_edge", "boundary", "tbar", "road", "snow", "steep", "return", "land_use", "cat", "chiban"},
                 "near miss",
             )
             continue
+        extra = set()
+        if row.get("handoff_lane") == "verify-doyu":
+            extra = set("handoff_lane pref_forest base_clear lidar_m resort resort_km view_targets view_clear_m".split())
+            targets = {"niseko", "rusutsu", "yotei", "furano"}
+            require(row["base_clear"] == "unverified" and row["pref_forest"] == "verify via registry"
+                    and row["lidar_coverage"] in {"full", "partial", "absent"}
+                    and (row["lidar_m"] is None or type(row["lidar_m"]) in (int, float))
+                    and row["resort"] in targets and type(row["resort_km"]) in (int, float)
+                    and (row["view_targets"] is None or (isinstance(row["view_targets"], list)
+                         and set(row["view_targets"]) <= targets))
+                    and set(row["view_clear_m"]) <= targets
+                    and all(v is None or type(v) in (int, float) for v in row["view_clear_m"].values()),
+                    "registry-only lane")
         require(
             re.fullmatch(r"HB-\d{3}", pid)
             and pid not in sent["sent"]
             and set(row)
-            == summary
+            == summary | extra
             | set(
                 "area_crs forest_office_m permit forestplan_ha parcels chiban_source ski_through_edge_m terrain run parcel_geometries district lift routes overlay_sha256".split()
             ),
@@ -863,6 +899,8 @@ def check_batch(data, sent):
         == batch_csv(batch["plots"], sent["sent"]),
         "batch CSV",
     )
+    require((folder / "snowrecon_handoff_exclusions.csv").read_text() == exclusion_csv(batch["near_misses"]),
+            "withdrawn batch rows")
     return set(batch["plots"])
 
 

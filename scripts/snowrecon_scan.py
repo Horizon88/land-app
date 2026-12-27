@@ -799,16 +799,7 @@ def parcel_first(areas, targets=None, *, boundaries=None):
     return dict(eligible=eligible, tiles=len(set.union(*selected.values())), funnel=counts), results
 
 
-def diagnostics(p, lot, anchors):
-    import snowrecon_tbar as tbar
-
-    terrain_row, masks = terrain.grid(lot)
-    road = p["road"]
-    route = routes.calculate(lot, road["point"]) or {"cat": None, "tracked": None}
-    paths = {key: r.pop("path") for key, r in route.items() if r and "path" in r}
-    cat = (route.get("cat") or {}).get("feasible")
-    access = paths["cat"][-1] if cat else road["point"]
-    lift, line = tbar.calculate(lot, access, None)
+def resort_view(lot, anchors):
     used = set()
     c = lot.centroid
     edges = {
@@ -836,11 +827,26 @@ def diagnostics(p, lot, anchors):
         )
         margins[key] = round(value, 4) if value is not None else None
     views = [k for k, v in margins.items() if v is not None and v > 0]
-    p.update(
+    return dict(
         resort=name,
         resort_km=round(edges[name], 4),
         view_targets=views or (None if None in margins.values() else []),
         view_clear_m=margins,
+    )
+
+
+def diagnostics(p, lot, anchors):
+    import snowrecon_tbar as tbar
+
+    terrain_row, masks = terrain.grid(lot)
+    road = p["road"]
+    route = routes.calculate(lot, road["point"]) or {"cat": None, "tracked": None}
+    paths = {key: r.pop("path") for key, r in route.items() if r and "path" in r}
+    cat = (route.get("cat") or {}).get("feasible")
+    access = paths["cat"][-1] if cat else road["point"]
+    lift, line = tbar.calculate(lot, access, None)
+    p.update(
+        **resort_view(lot, anchors),
         terrain=dict(terrain_row, has_lines=bool(masks), has_tbar=line is not None),
         lift=lift,
         routes=route,

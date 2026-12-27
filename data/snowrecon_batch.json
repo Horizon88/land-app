@@ -1,8 +1,12 @@
 {
  "_inputs": {
   "data/snowrecon_scan_targets.json": "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de",
-  "scripts/snowrecon_batch_ids.json": "719afd344dbfd0c264eebbe2d8c9a9773dc3a70c3d3b1bfa39de0c7612cf8804",
-  "scripts/snowrecon_moj2026.json": "36dcf391348e223ba9b32fdcdd18f08ddf661d57a6143677679df2cc21a2522f",
+  "docs/snowrecon_opportunity.json": "446475514e0a5833ec0d980d3d70c5e02f419fdbf3e86c2aeeb7d0da3f3b9524",
+  "data/snowrecon_forest.json": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
+  "data/snowrecon_doyu_watch.json": "bb761e3ae7aa448fd2e25f2ca0382b111d4718d083b1200d20834d5538dabbae",
+  "docs/snowrecon_parcels.geojson": "900bc82894cd8682624a39c17dd66a89d8aad34321af539507425a3940edecbf",
+  "scripts/snowrecon_batch_ids.json": "b21d88c1c6df5ddb2d799de565bb3baa6b0af7c9745a8a2c4604aae7f5f366f4",
+  "scripts/snowrecon_moj2026.json": "3b81200affa8a9559acd0a204c2bc795685adb67c4f413abaaee89189778ae58",
   "scripts/snowrecon_policy.json": "d26db1e5dd1626f3bdc15b548f011062acb48c7b742ed2411472a1441e068012",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
   "data/snowrecon_snowline.json": "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9",
@@ -11,7 +15,9 @@
   "docs/snowrecon_plots.geojson": "e22507dd13a043cde743fc693e702e3428529eaa6c0a1bff8d7cb1e6e5413d5a",
   "data/snowrecon_landuse.json": "608cb39394612c3ee71dcc442bdf37c38703b7122a8272b4d7c0cfbb2871a110",
   "data/snowrecon_permits.json": "e95cbd2fc83f68019df06ed0af8fa990709d4bb289278d976266d3c512d31e9e",
-  "data/snowrecon_decks.json": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf"
+  "data/snowrecon_decks.json": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf",
+  "doyu_host": "www.fics.pref.hokkaido.lg.jp",
+  "doyu_checked_at": "2026-12-26T02:44:49+00:00"
  },
  "funnel": {
   "伊達市": {
@@ -458,6 +464,142 @@
    "relief_pass": 0,
    "passed": 0,
    "published": 0
+  },
+  "ニセコ町": {
+   "cells": 78,
+   "parcels": 13634,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 276,
+   "farm": 1177,
+   "land_use": 974,
+   "eligible": 11207,
+   "components": 221,
+   "relief": 199,
+   "return": 3,
+   "no_dem": 17,
+   "passed": 2,
+   "shared_edge": 1,
+   "boundary": 1
+  },
+  "倶知安町": {
+   "cells": 242,
+   "parcels": 40246,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 1084,
+   "farm": 12569,
+   "land_use": 458,
+   "eligible": 26128,
+   "components": 989,
+   "relief": 837,
+   "no_dem": 151,
+   "return": 1
+  },
+  "蘭越町": {
+   "cells": 261,
+   "parcels": 15421,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 529,
+   "farm": 9017,
+   "land_use": 1049,
+   "eligible": 4813,
+   "components": 446,
+   "relief": 411,
+   "return": 20,
+   "no_dem": 13,
+   "passed": 2,
+   "shared_edge": 1,
+   "lidar_return": 1
+  },
+  "真狩村": {
+   "cells": 29,
+   "parcels": 9841,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 502,
+   "farm": 3395,
+   "land_use": 53,
+   "eligible": 5891,
+   "components": 283,
+   "relief": 244,
+   "no_dem": 38,
+   "return": 1
+  },
+  "喜茂別町": {
+   "cells": 83,
+   "parcels": 10168,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 215,
+   "farm": 1232,
+   "land_use": 34,
+   "eligible": 8687,
+   "components": 143,
+   "return": 2,
+   "relief": 127,
+   "no_dem": 14
+  },
+  "京極町": {
+   "cells": 148,
+   "parcels": 14745,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 1428,
+   "farm": 1647,
+   "land_use": 41,
+   "eligible": 11620,
+   "components": 303,
+   "relief": 276,
+   "no_dem": 22,
+   "return": 5
+  },
+  "黒松内町": {
+   "cells": 53,
+   "parcels": 2512,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 114,
+   "farm": 1471,
+   "land_use": 2,
+   "eligible": 925,
+   "components": 122,
+   "return": 6,
+   "snow": 4,
+   "relief": 94,
+   "no_dem": 18
+  },
+  "寿都町": {
+   "cells": 32,
+   "parcels": 3312,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 228,
+   "farm": 35,
+   "land_use": 0,
+   "eligible": 3049,
+   "components": 118,
+   "no_dem": 20,
+   "relief": 94,
+   "steep": 1,
+   "return": 3
   }
  },
  "backup": {
@@ -759,6 +901,133 @@
    "land_use": 0,
    "eligible": 1,
    "combinations": 0
+  },
+  "ニセコ町": {
+   "cells": 78,
+   "parcels": 13634,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 276,
+   "farm": 1177,
+   "land_use": 974,
+   "eligible": 11207,
+   "combinations": 26,
+   "passed": 9,
+   "return": 17,
+   "active_resort": 1,
+   "boundary": 8
+  },
+  "倶知安町": {
+   "cells": 242,
+   "parcels": 40246,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 1084,
+   "farm": 12569,
+   "land_use": 458,
+   "eligible": 26128,
+   "combinations": 59,
+   "return": 58,
+   "road": 1
+  },
+  "蘭越町": {
+   "cells": 261,
+   "parcels": 15421,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 529,
+   "farm": 9017,
+   "land_use": 1049,
+   "eligible": 4813,
+   "combinations": 51,
+   "return": 35,
+   "passed": 5,
+   "snow": 11,
+   "shared_edge": 1,
+   "lidar_return": 3,
+   "duplicate": 1
+  },
+  "真狩村": {
+   "cells": 29,
+   "parcels": 9841,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 502,
+   "farm": 3395,
+   "land_use": 53,
+   "eligible": 5891,
+   "combinations": 0
+  },
+  "喜茂別町": {
+   "cells": 83,
+   "parcels": 10168,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 215,
+   "farm": 1232,
+   "land_use": 34,
+   "eligible": 8687,
+   "combinations": 98,
+   "return": 82,
+   "tbar": 4,
+   "road": 2,
+   "steep": 6,
+   "snow": 3,
+   "passed": 1,
+   "lidar_return": 1
+  },
+  "京極町": {
+   "cells": 148,
+   "parcels": 14745,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 1428,
+   "farm": 1647,
+   "land_use": 41,
+   "eligible": 11620,
+   "combinations": 94,
+   "return": 94
+  },
+  "黒松内町": {
+   "cells": 53,
+   "parcels": 2512,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 114,
+   "farm": 1471,
+   "land_use": 2,
+   "eligible": 925,
+   "combinations": 51,
+   "return": 43,
+   "snow": 8
+  },
+  "寿都町": {
+   "cells": 32,
+   "parcels": 3312,
+   "amx": 0,
+   "open": 0,
+   "open_except_parcels": 0,
+   "limit": 0,
+   "forest": 228,
+   "farm": 35,
+   "land_use": 0,
+   "eligible": 3049,
+   "combinations": 89,
+   "return": 89
   }
  },
  "sources": {
@@ -2038,6 +2307,603 @@
    "prefecture": "秋田県",
    "pref_forest": "verify via registry",
    "base_clear": false
+  },
+  {
+   "municipality": "倶知安町",
+   "mesh": "64403693",
+   "area_ha": 36.6446,
+   "vertical_m": 289.35,
+   "floor": "pass",
+   "road_m": 555.26,
+   "return_m": 81,
+   "steep_m": 20,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 21,
+   "failed": "return"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64401361",
+   "area_ha": 20.367,
+   "vertical_m": 200.31,
+   "floor": "pass",
+   "road_m": 812.97,
+   "return_m": 106,
+   "steep_m": 38,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 4,
+   "failed": "return"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64402344",
+   "area_ha": 59.6652,
+   "vertical_m": 241.11,
+   "floor": "pass",
+   "road_m": 510.07,
+   "return_m": 43,
+   "steep_m": 0,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 5,
+   "failed": "return"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64402430",
+   "area_ha": 62.4605,
+   "vertical_m": 248.06,
+   "floor": "pass",
+   "road_m": 202.46,
+   "return_m": 108,
+   "steep_m": 14,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 5,
+   "failed": "return"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64400474",
+   "area_ha": 43.1439,
+   "vertical_m": 249.08,
+   "floor": "pass",
+   "road_m": 179.6,
+   "return_m": 124,
+   "steep_m": 11,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "return"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64411054",
+   "area_ha": 29.8461,
+   "vertical_m": 318.4,
+   "floor": "pass",
+   "road_m": 4.66,
+   "return_m": 101,
+   "steep_m": 18,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 17,
+   "failed": "return"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "64400276",
+   "area_ha": 13.8158,
+   "vertical_m": 190.12,
+   "floor": "fail",
+   "road_m": 479.23,
+   "return_m": 158,
+   "steep_m": 59,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "snow"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "63407386",
+   "area_ha": 124.247,
+   "vertical_m": 308.61,
+   "floor": "fail",
+   "road_m": 164.19,
+   "return_m": 181,
+   "steep_m": 40,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "snow"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "63407386",
+   "area_ha": 18.0308,
+   "vertical_m": 193.64,
+   "floor": "fail",
+   "road_m": 523.59,
+   "return_m": 166,
+   "steep_m": 7,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "snow"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "64400315",
+   "area_ha": 48.958,
+   "vertical_m": 260.53,
+   "floor": "fail",
+   "road_m": 496.98,
+   "return_m": 207,
+   "steep_m": 17,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "snow"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64402520",
+   "area_ha": 18.3757,
+   "vertical_m": 243.71,
+   "floor": "pass",
+   "road_m": 44.48,
+   "return_m": 165,
+   "steep_m": 8,
+   "cat": true,
+   "tbar": true,
+   "land_use": "notice",
+   "parcel_count": 21,
+   "failed": "shared_edge"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64400463",
+   "area_ha": 57.5254,
+   "vertical_m": 204.51,
+   "floor": "pass",
+   "road_m": 328.04,
+   "return_m": 177,
+   "steep_m": 29,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "shared_edge"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64400463",
+   "area_ha": 57.525,
+   "vertical_m": 202.24,
+   "floor": "pass",
+   "road_m": 343.06,
+   "return_m": 177,
+   "steep_m": 29,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "lidar_return",
+   "lidar_coverage": "partial",
+   "lidar_return_5m": 127.4476360707929,
+   "lidar_return_10m": 177.84276973426967,
+   "reserved_id": "HB-016"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64412010",
+   "area_ha": 25.393,
+   "vertical_m": 201.66,
+   "floor": "pass",
+   "road_m": 599.12,
+   "return_m": 158,
+   "steep_m": 41,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "lidar_return",
+   "lidar_coverage": "full",
+   "lidar_return_5m": 149.64474482681385,
+   "lidar_return_10m": 151.04702472830377,
+   "reserved_id": "HB-020"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64402343",
+   "area_ha": 10.572,
+   "vertical_m": 169.67,
+   "floor": "pass",
+   "road_m": 197.81,
+   "return_m": 159,
+   "steep_m": 8,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "lidar_return",
+   "lidar_coverage": "full",
+   "lidar_return_5m": 141.80194966441593,
+   "lidar_return_10m": 136.37051205897265,
+   "reserved_id": "HB-017"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64402438",
+   "area_ha": 48.3857,
+   "vertical_m": 163.79,
+   "floor": "pass",
+   "road_m": 670.99,
+   "return_m": 152,
+   "steep_m": 14,
+   "cat": true,
+   "tbar": true,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "lidar_return",
+   "lidar_coverage": "full",
+   "lidar_return_5m": 67.12546190300071,
+   "lidar_return_10m": 93.65303700596075,
+   "park_zone": "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)",
+   "special_zone_m": 1.1,
+   "reserved_id": "HB-018"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64402520",
+   "area_ha": 10.9291,
+   "vertical_m": 152.56,
+   "floor": "pass",
+   "road_m": 202.13,
+   "return_m": 151,
+   "steep_m": 8,
+   "cat": true,
+   "tbar": true,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "active_resort",
+   "lidar_coverage": "full",
+   "lidar_return_5m": 152.27843345495495,
+   "lidar_return_10m": 148.6341093283698,
+   "park_zone": "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)",
+   "special_zone_m": 37.1,
+   "reserved_id": "HB-019"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400457",
+   "area_ha": 66.5882,
+   "vertical_m": 237.79,
+   "floor": "pass",
+   "road_m": 12.58,
+   "return_m": 203,
+   "steep_m": 31,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 7,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64400463",
+   "area_ha": 57.5089,
+   "vertical_m": 200.86,
+   "floor": "pass",
+   "road_m": 348.15,
+   "return_m": 177,
+   "steep_m": 29,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "lidar_return",
+   "lidar_coverage": "partial",
+   "lidar_return_5m": 127.4476360707929,
+   "lidar_return_10m": 177.84276973426967
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400467",
+   "area_ha": 29.0463,
+   "vertical_m": 197.74,
+   "floor": "pass",
+   "road_m": 10.04,
+   "return_m": 173,
+   "steep_m": 31,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400467",
+   "area_ha": 29.0366,
+   "vertical_m": 197.59,
+   "floor": "pass",
+   "road_m": 10.04,
+   "return_m": 169,
+   "steep_m": 42,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400467",
+   "area_ha": 28.8828,
+   "vertical_m": 194.96,
+   "floor": "pass",
+   "road_m": 12.58,
+   "return_m": 169,
+   "steep_m": 31,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400467",
+   "area_ha": 28.4382,
+   "vertical_m": 194.41,
+   "floor": "pass",
+   "road_m": 10.04,
+   "return_m": 169,
+   "steep_m": 31,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400457",
+   "area_ha": 28.2207,
+   "vertical_m": 186.26,
+   "floor": "pass",
+   "road_m": 11.83,
+   "return_m": 176,
+   "steep_m": 24,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400457",
+   "area_ha": 28.2442,
+   "vertical_m": 182.65,
+   "floor": "pass",
+   "road_m": 11.83,
+   "return_m": 171,
+   "steep_m": 24,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400457",
+   "area_ha": 28.102,
+   "vertical_m": 182.18,
+   "floor": "pass",
+   "road_m": 12.88,
+   "return_m": 175,
+   "steep_m": 24,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "ニセコ町",
+   "mesh": "64400457",
+   "area_ha": 27.6271,
+   "vertical_m": 181.43,
+   "floor": "pass",
+   "road_m": 11.83,
+   "return_m": 171,
+   "steep_m": 24,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "boundary"
+  },
+  {
+   "municipality": "蘭越町",
+   "mesh": "64401404",
+   "area_ha": 34.9925,
+   "vertical_m": 166.1,
+   "floor": "fail",
+   "road_m": 256.09,
+   "return_m": 166,
+   "steep_m": 39,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "snow"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64412010",
+   "area_ha": 16.5811,
+   "vertical_m": 187.34,
+   "floor": "pass",
+   "road_m": 597.9,
+   "return_m": 155,
+   "steep_m": 38,
+   "cat": true,
+   "tbar": false,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "tbar"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64411052",
+   "area_ha": 26.6456,
+   "vertical_m": 200.34,
+   "floor": "pass",
+   "road_m": 1752.77,
+   "return_m": 195,
+   "steep_m": 16,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "road"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64402719",
+   "area_ha": 30.967,
+   "vertical_m": 191.16,
+   "floor": "pass",
+   "road_m": 597.9,
+   "return_m": 155,
+   "steep_m": 77,
+   "cat": true,
+   "tbar": false,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "tbar"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64412010",
+   "area_ha": 16.984,
+   "vertical_m": 201.93,
+   "floor": "pass",
+   "road_m": 591.13,
+   "return_m": 155,
+   "steep_m": 38,
+   "cat": true,
+   "tbar": false,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "tbar"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64412020",
+   "area_ha": 25.8865,
+   "vertical_m": 239.21,
+   "floor": "pass",
+   "road_m": 597.9,
+   "return_m": 155,
+   "steep_m": 38,
+   "cat": true,
+   "tbar": false,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "tbar"
+  },
+  {
+   "municipality": "喜茂別町",
+   "mesh": "64411052",
+   "area_ha": 26.9988,
+   "vertical_m": 202.61,
+   "floor": "pass",
+   "road_m": 1742.1,
+   "return_m": 197,
+   "steep_m": 16,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "road"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "63407386",
+   "area_ha": 122.7611,
+   "vertical_m": 295.69,
+   "floor": "fail",
+   "road_m": 168.02,
+   "return_m": 181,
+   "steep_m": 40,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "snow"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "63407386",
+   "area_ha": 17.4447,
+   "vertical_m": 193.59,
+   "floor": "fail",
+   "road_m": 523.59,
+   "return_m": 166,
+   "steep_m": 7,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "snow"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "64400315",
+   "area_ha": 47.6489,
+   "vertical_m": 258.58,
+   "floor": "fail",
+   "road_m": 496.98,
+   "return_m": 207,
+   "steep_m": 17,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "snow"
+  },
+  {
+   "municipality": "黒松内町",
+   "mesh": "63407386",
+   "area_ha": 128.2437,
+   "vertical_m": 295.78,
+   "floor": "fail",
+   "road_m": 281.8,
+   "return_m": 181,
+   "steep_m": 40,
+   "cat": true,
+   "tbar": true,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "snow"
   }
  ],
  "plots": {
@@ -6464,6 +7330,904 @@
    "parcels": [],
    "pref_forest": "verify via registry",
    "failed": "no_moj"
+  }
+ },
+ "companion": {
+  "B03": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "B3-01": {
+   "municipality": "ニセコ町 / 蘭越町 / 豊浦町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "E18-10": {
+   "municipality": "南富良野町 / 富良野市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "FN-03": {
+   "municipality": "中富良野町 / 芦別市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "FN-05": {
+   "municipality": "上富良野町 / 中富良野町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "FN-07": {
+   "municipality": "南富良野町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "FN-17": {
+   "municipality": "上富良野町 / 中富良野町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "HR-N2": {
+   "municipality": "喜茂別町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "HR1-04": {
+   "municipality": "様似町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "HR4-06": {
+   "municipality": "新ひだか町 / 浦河町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "MP-03": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "昆布町",
+     "地番": "585"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "574-1"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "425-1"
+    }
+   ]
+  },
+  "MP-04": {
+   "municipality": "京極町 / 倶知安町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字甲斐",
+     "地番": "470"
+    },
+    {
+     "所在": "字春日",
+     "地番": "614-1"
+    },
+    {
+     "所在": "字春日",
+     "地番": "655"
+    },
+    {
+     "所在": "字春日",
+     "地番": "650"
+    },
+    {
+     "所在": "字春日",
+     "地番": "646"
+    }
+   ]
+  },
+  "MP-05": {
+   "municipality": "伊達市 / 壮瞥町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字駒別",
+     "地番": "182"
+    },
+    {
+     "所在": "字上久保内",
+     "地番": "276"
+    },
+    {
+     "所在": "字駒別",
+     "地番": "183"
+    }
+   ]
+  },
+  "MP-07": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字初田",
+     "地番": "366-2"
+    },
+    {
+     "所在": "字初田",
+     "地番": "366-1"
+    },
+    {
+     "所在": "字初田",
+     "地番": "335"
+    },
+    {
+     "所在": "字初田",
+     "地番": "366-3"
+    },
+    {
+     "所在": "字初田",
+     "地番": "374-3"
+    }
+   ]
+  },
+  "MP-09": {
+   "municipality": "中富良野町 / 芦別市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字奈英",
+     "地番": "831-82"
+    },
+    {
+     "所在": "字奈英",
+     "地番": "831-61"
+    },
+    {
+     "所在": "字奈英",
+     "地番": "831-5"
+    }
+   ]
+  },
+  "MP-12": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字水上",
+     "地番": "247"
+    },
+    {
+     "所在": "字水上",
+     "地番": "239-1"
+    },
+    {
+     "所在": "字水上",
+     "地番": "245-2"
+    }
+   ]
+  },
+  "MP-13": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字立川",
+     "地番": "4-1"
+    },
+    {
+     "所在": "字立川",
+     "地番": "3"
+    },
+    {
+     "所在": "字立川",
+     "地番": "7"
+    }
+   ]
+  },
+  "MP-14": {
+   "municipality": "深川市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "音江町 字音江",
+     "地番": "886"
+    },
+    {
+     "所在": "音江町 字音江",
+     "地番": "888"
+    },
+    {
+     "所在": "音江町 字音江",
+     "地番": "963"
+    },
+    {
+     "所在": "音江町 字音江",
+     "地番": "968-1"
+    },
+    {
+     "所在": "音江町 字国見",
+     "地番": "777"
+    },
+    {
+     "所在": "音江町 字国見",
+     "地番": "784"
+    }
+   ]
+  },
+  "MP-15": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "名駒町",
+     "地番": "477-3"
+    },
+    {
+     "所在": "名駒町",
+     "地番": "462-2"
+    },
+    {
+     "所在": "名駒町",
+     "地番": "478"
+    },
+    {
+     "所在": "名駒町",
+     "地番": "477-6"
+    },
+    {
+     "所在": "名駒町",
+     "地番": "462-1"
+    },
+    {
+     "所在": "名駒町",
+     "地番": "461-1"
+    }
+   ]
+  },
+  "MP-21": {
+   "municipality": "新ひだか町 / 浦河町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字野深",
+     "地番": "586-1"
+    },
+    {
+     "所在": "字野深",
+     "地番": "585-1"
+    },
+    {
+     "所在": "字野深",
+     "地番": "573-1"
+    },
+    {
+     "所在": "字野深",
+     "地番": "585-3"
+    }
+   ]
+  },
+  "N44-04": {
+   "municipality": "士別市 / 幌加内町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "N44-06": {
+   "municipality": "士別市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "N44-07": {
+   "municipality": "士別市 / 幌加内町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "N44-09": {
+   "municipality": "名寄市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "N44-14": {
+   "municipality": "士別市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "N44-24": {
+   "municipality": "滝上町 / 紋別市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "RN-01": {
+   "municipality": "ニセコ町 / 豊浦町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字新富",
+     "地番": "584-1"
+    },
+    {
+     "所在": "字新富",
+     "地番": "589"
+    },
+    {
+     "所在": "字新富",
+     "地番": "597"
+    },
+    {
+     "所在": "字新富",
+     "地番": "601"
+    },
+    {
+     "所在": "字新富",
+     "地番": "638"
+    },
+    {
+     "所在": "字新富",
+     "地番": "833"
+    },
+    {
+     "所在": "字新富",
+     "地番": "835"
+    },
+    {
+     "所在": "字新富",
+     "地番": "648-1"
+    }
+   ]
+  },
+  "RN-02": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "昆布町",
+     "地番": "610-21"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "610-20"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "604-5"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "604-3"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "601"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "595"
+    },
+    {
+     "所在": "蘭越町",
+     "地番": "823"
+    },
+    {
+     "所在": "蘭越町",
+     "地番": "795-1"
+    }
+   ]
+  },
+  "RN-03": {
+   "municipality": "黒松内町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字東川",
+     "地番": "282"
+    }
+   ]
+  },
+  "RN-05": {
+   "municipality": "ニセコ町 / 真狩村",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字峠",
+     "地番": "101-1"
+    }
+   ]
+  },
+  "RN-06": {
+   "municipality": "寿都町 / 蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "RN-08": {
+   "municipality": "黒松内町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字西沢",
+     "地番": "468"
+    },
+    {
+     "所在": "字西沢",
+     "地番": "132-2"
+    },
+    {
+     "所在": "字西沢",
+     "地番": "547-1"
+    },
+    {
+     "所在": "字西沢",
+     "地番": "526"
+    },
+    {
+     "所在": "字西沢",
+     "地番": "131-2"
+    },
+    {
+     "所在": "字西沢",
+     "地番": "130-1"
+    }
+   ]
+  },
+  "RN-09": {
+   "municipality": "黒松内町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字チョポシナイ",
+     "地番": "75"
+    },
+    {
+     "所在": "字チョポシナイ",
+     "地番": "77"
+    },
+    {
+     "所在": "字チョポシナイ",
+     "地番": "79"
+    },
+    {
+     "所在": "字西熱郛原野",
+     "地番": "12-3"
+    },
+    {
+     "所在": "字西熱郛原野",
+     "地番": "6-1"
+    },
+    {
+     "所在": "字西熱郛原野",
+     "地番": "209"
+    }
+   ]
+  },
+  "RN-10": {
+   "municipality": "ニセコ町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字豊里",
+     "地番": "124"
+    },
+    {
+     "所在": "字豊里",
+     "地番": "128"
+    },
+    {
+     "所在": "字豊里",
+     "地番": "131-1"
+    },
+    {
+     "所在": "字豊里",
+     "地番": "132-1"
+    },
+    {
+     "所在": "字豊里",
+     "地番": "212"
+    },
+    {
+     "所在": "字豊里",
+     "地番": "203-2"
+    },
+    {
+     "所在": "字豊里",
+     "地番": "200"
+    },
+    {
+     "所在": "字豊里",
+     "地番": "277-1"
+    }
+   ]
+  },
+  "RN-11": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "昆布町",
+     "地番": "329-1"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "716"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "574-3"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "574-4"
+    },
+    {
+     "所在": "昆布町",
+     "地番": "425-1"
+    }
+   ]
+  },
+  "RN-13": {
+   "municipality": "倶知安町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字出雲",
+     "地番": "437"
+    },
+    {
+     "所在": "字出雲",
+     "地番": "422"
+    },
+    {
+     "所在": "字出雲",
+     "地番": "467"
+    },
+    {
+     "所在": "字出雲",
+     "地番": "414"
+    },
+    {
+     "所在": "字末広",
+     "地番": "202"
+    },
+    {
+     "所在": "字末広",
+     "地番": "141"
+    },
+    {
+     "所在": "字末広",
+     "地番": "258"
+    }
+   ]
+  },
+  "RN-15": {
+   "municipality": "豊浦町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字新富",
+     "地番": "812"
+    },
+    {
+     "所在": "字新富",
+     "地番": "537"
+    },
+    {
+     "所在": "字新富",
+     "地番": "817"
+    },
+    {
+     "所在": "字新富",
+     "地番": "554"
+    },
+    {
+     "所在": "字新富",
+     "地番": "542"
+    },
+    {
+     "所在": "字新富",
+     "地番": "813"
+    }
+   ]
+  },
+  "RN-17": {
+   "municipality": "洞爺湖町 / 豊浦町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字桜",
+     "地番": "33-5"
+    },
+    {
+     "所在": "字桜",
+     "地番": "33-11"
+    },
+    {
+     "所在": "月浦",
+     "地番": "29-15"
+    },
+    {
+     "所在": "月浦",
+     "地番": "29-11"
+    },
+    {
+     "所在": "月浦",
+     "地番": "29-12"
+    },
+    {
+     "所在": "月浦",
+     "地番": "29-10"
+    },
+    {
+     "所在": "月浦",
+     "地番": "29-8"
+    }
+   ]
+  },
+  "RN-18": {
+   "municipality": "洞爺湖町 / 豊浦町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字桜",
+     "地番": "432"
+    },
+    {
+     "所在": "花和",
+     "地番": "365"
+    },
+    {
+     "所在": "花和",
+     "地番": "368-1"
+    },
+    {
+     "所在": "花和",
+     "地番": "195-1"
+    },
+    {
+     "所在": "花和",
+     "地番": "196-1"
+    },
+    {
+     "所在": "花和",
+     "地番": "196-14"
+    },
+    {
+     "所在": "花和",
+     "地番": "364-1"
+    },
+    {
+     "所在": "花和",
+     "地番": "194"
+    }
+   ]
+  },
+  "RN-19": {
+   "municipality": "京極町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字甲斐",
+     "地番": "403"
+    },
+    {
+     "所在": "字甲斐",
+     "地番": "400"
+    },
+    {
+     "所在": "字甲斐",
+     "地番": "481-1"
+    },
+    {
+     "所在": "字甲斐",
+     "地番": "478-1"
+    },
+    {
+     "所在": "字甲斐",
+     "地番": "273"
+    },
+    {
+     "所在": "字甲斐",
+     "地番": "267"
+    },
+    {
+     "所在": "字甲斐",
+     "地番": "481-2"
+    },
+    {
+     "所在": "字甲斐",
+     "地番": "482"
+    }
+   ]
+  },
+  "RN-20": {
+   "municipality": "蘭越町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "legacy parcel assembly (not XML replayed)",
+   "parcels": [
+    {
+     "所在": "字讃岐",
+     "地番": "244"
+    },
+    {
+     "所在": "字讃岐",
+     "地番": "216"
+    },
+    {
+     "所在": "字讃岐",
+     "地番": "246-1"
+    },
+    {
+     "所在": "字讃岐",
+     "地番": "246-5"
+    },
+    {
+     "所在": "字讃岐",
+     "地番": "185"
+    },
+    {
+     "所在": "字讃岐",
+     "地番": "218"
+    },
+    {
+     "所在": "字讃岐",
+     "地番": "178"
+    },
+    {
+     "所在": "字讃岐",
+     "地番": "180"
+    }
+   ]
+  },
+  "SR-OG035": {
+   "municipality": "美唄市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "SR-OSA-B01": {
+   "municipality": "上砂川町 / 歌志内市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "W1-07": {
+   "municipality": "美唄市",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
+  },
+  "W7-02": {
+   "municipality": "新得町 / 清水町",
+   "base_clear": "unverified",
+   "kokuyu_pct": 0,
+   "hoan_pct": 0,
+   "outline": "outline not parcel-exact: resolve before lookup",
+   "parcels": []
   }
  }
 }

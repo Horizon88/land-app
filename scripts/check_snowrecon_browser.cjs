@@ -637,7 +637,27 @@ async function check() {
       await page.locator('#snowVerified').click();
       await page.waitForFunction(()=>window.testMap?._snowRow?.deck==='hokkaido-batch');
       await page.locator('#snowReset').click();
-      console.log('Verified HB deep link, parcels and preset');
+      const registry = Object.keys(hb).filter(id=>hb[id].handoff_lane==='verify-doyu');
+      if(registry.length){
+        await page.goto('https://land.test/index.html?plot='+registry[0]+'#snowrecon-verify-doyu?',{waitUntil:'domcontentloaded'});
+        await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,registry[0]);
+        assert.match(await page.locator('.snow-flag').first().innerText(),/verify via registry/);
+        const forestText = await page.locator('#snow-section-forest').textContent();
+        assert.match(forestText,/道有林 verify via registry/);
+        assert.doesNotMatch(forestText,/municipality absent/);
+      }else{
+        await page.goto('https://land.test/index.html?plot=HB-016#snowrecon-verify-doyu?',{waitUntil:'domcontentloaded'});
+        await page.waitForSelector('[data-tab=verify-doyu].on');
+        assert.match(await page.locator('#snowFilters summary').innerText(),/0 of 0/);
+        assert.equal(await page.locator('#snow-section-parcels').count(),0);
+      }
+      assert.match(await page.locator('[data-tab=verify-doyu]').innerText(),new RegExp(registry.length+'\\s+✓ 0'));
+      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 14/);
+      await page.locator('#snowFilters summary').click();
+      await page.locator('#snowVerified').click();
+      await page.waitForSelector('#snowFilters summary:has-text("0 of ")');
+      await page.locator('#snowReset').click();
+      console.log('Verified HB deep links, parcels, separate registry tab and preset exclusion');
     }
     await page.goto('https://land.test/index.html?belt=1#snowrecon-resort-belt?',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='RB-002');

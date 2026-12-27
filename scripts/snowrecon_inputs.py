@@ -35,8 +35,21 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
 BATCH = "data/snowrecon_batch.json"
+WATCH = "data/snowrecon_doyu_watch.json"
+PARK = "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)"
+MAP_REV = "4fae2f97e9c2c8dfda74d147a136adf827a8868a"
+
+
+def watch_fields(root=ROOT):
+    if __package__:
+        from .snowrecon_doyu_watch import HOST
+    else:
+        from snowrecon_doyu_watch import HOST
+    watch = json.loads((root / WATCH).read_bytes())
+    return dict(doyu_host=HOST, doyu_checked_at=watch["checked_at"])
+
 PRODUCTS = {
-    BATCH: ((TARGETS, "scripts/snowrecon_batch_ids.json",
+    BATCH: ((TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
              DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare"),
@@ -148,7 +161,10 @@ def stamp(paths, root=ROOT):
             result.update(file.name.encode() + b"\0" + hashlib.sha256(file.read_bytes()).digest())
         return result.hexdigest()
 
-    return {path: digest(root / path) for path in paths}
+    stamps = {path: digest(root / path) for path in paths}
+    if WATCH in paths:
+        stamps.update(watch_fields(root))
+    return stamps
 
 
 def stamped(product, data, root=ROOT):
@@ -165,6 +181,10 @@ def payload(product, data, root=ROOT):
     if "_inputs" not in data:
         return data
     inputs = data["_inputs"]
+    if product == BATCH and isinstance(inputs, dict):
+        inputs = inputs.copy()
+        if any(inputs.pop(k, None) != v for k, v in watch_fields(root).items()):
+            raise ValueError("invalid DOP provenance")
     if (not isinstance(inputs, dict) or inputs.keys() != set(dependencies(product, root))
             or not all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v)
                        for v in inputs.values())):
@@ -192,18 +212,45 @@ def parcel_source():
     return dict(name=name, **PARCEL_SOURCES[name])
 
 
+def companion(forest, cards, mapped_ids=()):
+    # Keep legacy mapped references separate from XML-replayed HB assemblies.
+    metrics = {r["snowrecon_id"]: r.get("metrics", {}) for r in cards}
+    result = {}
+    for pid, r in sorted(forest.items()):
+        if not (r.get("base_clear") == r.get("doyu_basis") == "unverified"
+                and r.get("kokuyu_pct") == r.get("hoan_pct") == 0):
+            continue
+        m = metrics.get(pid, {})
+        refs = m.get("chiban") or []
+        mapped = (pid in mapped_ids and len(refs) == m.get("parcel_count") and refs
+                  and all(re.fullmatch(r"[一-龯ぁ-んァ-ヶー々０-９0-9－・ノ -]+ [0-9]+(?:-[0-9]+)*", x)
+                          for x in refs))
+        result[pid] = dict(
+            municipality=r["doyu_muni"], base_clear=r["base_clear"], kokuyu_pct=0, hoan_pct=0,
+            outline="legacy parcel assembly (not XML replayed)" if mapped else
+                    "outline not parcel-exact: resolve before lookup",
+            parcels=[dict(zip(("所在", "地番"), x.rsplit(" ", 1))) for x in refs] if mapped else [],
+        )
+    return result
+
+
 def batch_csv(plots, sent):
     import io, csv
 
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
-    extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2"] if any(r.get("region") == "Honshu" for r in plots.values()) else []
+    extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2", "lidar_coverage",
+             "lidar_return_5m", "lidar_return_10m", "park_zone", "special_zone_m"]
+    watch = stamp([WATCH])
+    provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link".split() + extra
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"]
     )
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
             raise ValueError("excluded handoff")
+        verify = r.get("handoff_lane") == "verify-doyu"
+        tab = "verify-doyu" if verify else "hokkaido-batch"
         for parcel in r["parcels"]:
             writer.writerow(
                 [
@@ -227,8 +274,28 @@ def batch_csv(plots, sent):
                     r["land_use"],
                     r["permit"],
                     r["ski_through_edge_m"],
-                    f"https://raw.githack.com/Horizon88/land-app/main/docs/index.html?plot={pid}#snowrecon-hokkaido-batch",
-                    *(r.get(k, "") for k in extra),
+                    f"https://raw.githack.com/Horizon88/land-app/{MAP_REV}/docs/index.html?plot={pid}#snowrecon-{tab}",
+                    tab,
+                    "Confirm title is not 北海道 (道有林)" if verify else "",
+                    *(round(r[k], 2) if k.startswith("lidar_return") and r.get(k) is not None
+                      else r.get(k, "") for k in extra),
+                    *(provenance if verify else ["", "", ""]),
                 ]
             )
+    return output.getvalue()
+
+def exclusion_csv(misses):
+    """No parcel references or map links for withdrawn sites."""
+    import csv, io
+
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow("reserved_id municipality decision failed return_m lidar_return_5m lidar_return_10m park_zone special_zone_m".split())
+    for r in sorted(misses, key=lambda m: m.get("reserved_id", "")):
+        if r.get("reserved_id"):
+            writer.writerow([r["reserved_id"], r["municipality"], "EXCLUDED - do not pursue",
+                             r["failed"], r["return_m"],
+                             *(round(r[k], 2) if r.get(k) is not None else "" for k in
+                               ("lidar_return_5m", "lidar_return_10m")),
+                             r.get("park_zone", ""), r.get("special_zone_m", "")])
     return output.getvalue()

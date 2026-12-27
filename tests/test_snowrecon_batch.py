@@ -360,3 +360,120 @@ def test_regional_prepare_rejects_stale_shared_inputs():
         ):
             batch.main()
         publish.assert_not_called()
+
+
+def test_registry_scope_and_gates():
+    from snowrecon_merge import batch_cards
+
+    data = batch.read("data/snowrecon_batch.json")
+    cells = batch.verify_cells(batch.VERIFY_TOWNS)
+    assert len(cells) == len(set(cells)) == 926
+    cards = {r["snowrecon_id"]: r for r in batch_cards(data)}
+    verify = {k for k, r in data["plots"].items() if r["municipality"] in batch.VERIFY_TOWNS}
+    assert not verify and len(cards) == 14
+    assert all(card["jp_bonus"]["base_clear"] is True for card in cards.values())
+    lots = [sh.box(0, 0, 1, 1), sh.box(1, 0, 2, 1)]
+    assert batch.filter_lots(lots, sh.STRtree([sh.box(0, 0, 0.001, 1)]), sh.STRtree([])) == ([1], [0])
+
+
+def test_polygon_evidence_supersedes_registry(tmp_path, monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(batch, "ROOT", tmp_path)
+    path = tmp_path / batch.DOYU_POLYGONS
+    path.parent.mkdir()
+    path.touch()
+    with pytest.raises(ValueError, match="doyu-polygons"):
+        batch.registry_mode()
+
+
+def test_companion_requires_unverified_doyu_and_zero_forest():
+    row = dict(base_clear="unverified", doyu_basis="unverified", kokuyu_pct=0,
+               hoan_pct=0, doyu_muni="蘭越町")
+    rows = batch.companion({"a": row, "b": dict(row, hoan_pct=1),
+                            "c": dict(row, doyu_basis=None), "d": dict(row, base_clear=True)}, [])
+    assert list(rows) == ["a"]
+    assert not rows["a"]["parcels"]
+    assert "resolve before lookup" in rows["a"]["outline"]
+
+
+def test_legacy_references_require_exact_union():
+    result = batch.legacy_companion()
+    assert result == batch.read("data/snowrecon_batch.json")["companion"]
+    assert result["MP-03"]["parcels"]
+    assert result["RN-06"]["parcels"] == []  # outline differs from the parcel union
+    assert "HON-003" not in result
+
+
+def registry_fixture():
+    # Exercise the pending lane even when all actual sites are withdrawn.
+    data = batch.read(inputs.BATCH)
+    row = data["plots"]["HB-001"]
+    row.update(batch.registry_mode(), lidar_coverage="partial", lidar_m=None,
+               lidar_return_5m=None, lidar_return_10m=150, resort="niseko", resort_km=1,
+               view_targets=[], view_clear_m={})
+    return data, row
+
+
+def test_registry_cannot_be_promoted_by_cached_data():
+    import pytest
+    import check_snowrecon_privacy as privacy
+
+    data, row = registry_fixture()
+    card = next(merge.batch_cards(data))
+    assert card["jp_bonus"]["base_clear"] == "unverified"
+    assert card["batch"]["pref_forest"] == "verify via registry"
+    assert card["handoff_lane"] == "verify-doyu"
+    row["base_clear"] = True
+    with pytest.raises(ValueError, match="registry-only lane"):
+        privacy.check_batch(data, batch.read("data/snowrecon_handoff.json"))
+
+
+def test_ski_gate_and_unrounded_dem1a():
+    g = sh.box(0, 0, 1, 1)
+    crossing = sh.STRtree([sh.LineString([(-1, .5), (2, .5)])])
+    edge = sh.STRtree([sh.LineString([(0, 0), (0, 1)])])
+    row = dict(handoff_lane="verify-doyu", land_use="none", lidar_coverage="full")
+    with patch.object(batch, "lidar_returns", return_value=[149.6447, 151.05]):
+        assert batch.review_gate(row, g, crossing) == "active_resort"
+        assert batch.review_gate(row, g, edge) == "lidar_return"
+        row["lidar_coverage"] = "partial"
+        assert batch.review_gate(row, g, edge) == "lidar_return"
+    for spans, expected in [([127.45, 177.84], "lidar_return"), ([None, 149.99], "lidar_return"),
+                            ([149.99, None], "lidar_return"), ([None, 150], None), ([150, 150], None)]:
+        with patch.object(batch, "lidar_returns", return_value=spans):
+            assert batch.review_gate(row, g, edge) == expected
+
+
+def test_withdrawals_and_watcher():
+    import csv
+
+    data = batch.read(inputs.BATCH)
+    withdrawn = {r["reserved_id"]: r for r in data["near_misses"] if "reserved_id" in r}
+    assert set(withdrawn) == {"HB-016", "HB-017", "HB-018", "HB-019", "HB-020"}
+    assert withdrawn.keys() <= batch.read(batch.ID_BOOK).keys()
+    assert not withdrawn.keys() & data["plots"].keys()
+    hb16 = withdrawn["HB-016"]
+    assert hb16["failed"] == "lidar_return" and hb16["lidar_coverage"] == "partial"
+    assert round(hb16["lidar_return_5m"], 2) == 127.45
+    assert round(hb16["lidar_return_10m"], 2) == 177.84
+    assert withdrawn["HB-019"]["failed"] == "active_resort"
+    assert withdrawn["HB-018"]["special_zone_m"] == 1.1
+    assert withdrawn["HB-020"]["lidar_return_5m"] < 150
+    rows = list(csv.DictReader(io.StringIO(batch.handoff(data["plots"]))))
+    for row in rows:
+        assert row["id"] not in withdrawn
+        assert inputs.MAP_REV in row["map_link"]
+        assert row["lane"] != "verify-doyu"
+    fixture, _ = registry_fixture()
+    row = next(csv.DictReader(io.StringIO(batch.handoff(fixture["plots"]))))
+    assert row["watch_sha256"] == data["_inputs"][inputs.WATCH]
+    assert row["watch_host"] == data["_inputs"]["doyu_host"]
+    assert row["watch_checked_at"] == data["_inputs"]["doyu_checked_at"]
+
+
+def test_low_margin_view_suppressed():
+    data, site = registry_fixture()
+    site.update(view_targets=["yotei"], view_clear_m={"yotei": 3.15})
+    card = next(merge.batch_cards(data))
+    assert not card["view_targets"] and not card["jp_bonus"]["resort_view"]

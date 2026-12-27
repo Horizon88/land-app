@@ -1,0 +1,6 @@
+reserved_id,municipality,decision,failed,return_m,lidar_return_5m,lidar_return_10m,park_zone,special_zone_m
+HB-016,蘭越町,EXCLUDED - do not pursue,lidar_return,177,127.45,177.84,,
+HB-017,蘭越町,EXCLUDED - do not pursue,lidar_return,159,141.8,136.37,,
+HB-018,蘭越町,EXCLUDED - do not pursue,lidar_return,152,67.13,93.65,"Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)",1.1
+HB-019,ニセコ町,EXCLUDED - do not pursue,active_resort,151,152.28,148.63,"Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)",37.1
+HB-020,喜茂別町,EXCLUDED - do not pursue,lidar_return,158,149.64,151.05,,

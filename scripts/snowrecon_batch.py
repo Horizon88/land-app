@@ -1,4 +1,4 @@
-"""Runs 61–62. Japan parcel-first screen. Keep raw MOJ data in memory."""
+"""Runs 61–63. Japan parcel-first screen. Keep raw MOJ data in memory."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -15,7 +15,7 @@ import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
-from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS
+from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, exclusion_csv
 from snowrecon_parcel_compare import bounds
 
 TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
@@ -37,26 +37,38 @@ def cell(code):
 TARGET_SHA = "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de"
 
 
-def windows(path, kinds):
+VERIFY_TOWNS = "ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町 黒松内町 寿都町".split()
+
+
+def verify_cells(towns):
+    # v2 excludes doyu at stage one, before relief or parcel sampling.
+    return [code for row in read("docs/snowrecon_opportunity.json")["cells"]
+            if row["town"] in towns and row["screen"] == "doyu" and row["active"] == "pass"
+            for code in row["codes"]]
+
+
+def windows(path, kinds, verify=None):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != TARGET_SHA:
         raise ValueError("unreviewed Run 59 v2 targets")
     data = json.loads(raw)
     if data["version"] != 2 or data["policy"] != "active":
         raise ValueError("require active Run 59 v2 targets")
-    cells = {c: cell(c) for k in kinds for c in data[k]}
+    towns = verify or TOWNS
+    targets = verify_cells(towns) if verify else [c for k in kinds for c in data[k]]
+    cells = {c: cell(c) for c in targets}
     codes = list(cells)
     tree = sh.STRtree([g.centroid for g in cells.values()])
     groups = defaultdict(list)
     for f in scan.boundaries():
         p = f["properties"]
         name = p["N03_004"]
-        if name in TOWNS:
+        if name in towns:
             district = (p["N03_002"] or "").removesuffix("振興局").removesuffix("総合")
-            if (district, name) not in japan.LISTED:
+            if ((district, name) in japan.LISTED) == bool(verify):
                 groups[name].append((p["N03_007"], sh.make_valid(sh.geometry.shape(f["geometry"]))))
     todo = set(codes)
-    for name in TOWNS:
+    for name in towns:
         boundary = sh.union_all([g for _, g in groups[name]])
         ids = sorted(codes[i] for i in tree.query(boundary, predicate="contains"))
         if ids:
@@ -672,13 +684,14 @@ def measured_return(g):
     return float(np.ptp(samples[0][masks["return"]]))
 
 
-def lidar_relief(g):
-    """GSI DEM1A at z17. Require coverage of every in-lot pixel centre."""
+def lidar_relief(g, *, optional=False):
+    """GSI DEM1A at z17. Optional coverage reports the sampled lower bound."""
     z = 17
     west, south, east, north = g.bounds
     left, top = core.tile_xy(north, west, z)
     right, bottom = core.tile_xy(south, east, z)
     heights = []
+    incomplete = False
     sh.prepare(g)
     offset = (np.arange(256) + 0.5) / 256
     for x in range(int(left), int(right) + 1):
@@ -690,8 +703,28 @@ def lidar_relief(g):
                 continue
             tile = core.dem_tile(x, y, z, layer="dem1a_png")
             if tile is None or not np.isfinite(tile[mask]).all():
-                raise ValueError("incomplete DEM1A coverage")
-            heights.append(tile[mask])
+                if not optional:
+                    raise ValueError("incomplete DEM1A coverage")
+                incomplete = True
+                if tile is None:
+                    # The shared loader also returns None for transport errors.
+                    # Confirm an actual 404 before treating data as unavailable.
+                    import snowrecon_dem as dem
+                    from urllib.error import HTTPError
+
+                    try:
+                        dem.fetch(dem.GSI.format(layer="dem1a_png", z=z, x=x, y=y))
+                    except HTTPError as exc:
+                        if exc.code == 404:
+                            continue
+                        raise
+                    raise ValueError("DEM1A tile could not be decoded")
+            heights.append(tile[mask & np.isfinite(tile)])
+    if optional:
+        samples = np.concatenate(heights) if heights else []
+        # Partial coverage can prove a minimum but cannot prove a shortfall.
+        return (round(float(np.ptp(samples)), 2) if len(samples) else None,
+                "partial" if len(samples) and incomplete else "full" if len(samples) else "absent")
     return round(float(np.ptp(np.concatenate(heights))), 2)
 
 
@@ -732,12 +765,130 @@ def seam_overlap(parts, crs):
     )
 
 
-def combine(primary, extra):
+def lidar_returns(g):
+    """Connected 15–25 degree vertical on area-averaged DEM1A, UTM grid origin (0, 0)."""
+    import math
+    from rasterio.features import rasterize
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+
+    z = 17
+    # Include the gradient halo. Do not substitute lower-resolution pixels.
+    west, south, east, north = g.buffer(.0004).bounds
+    left, top = map(int, core.tile_xy(north, west, z))
+    right, bottom = map(int, core.tile_xy(south, east, z))
+    raw = np.full(((bottom-top+1)*256, (right-left+1)*256), np.nan)
+    for y in range(top, bottom+1):
+        for x in range(left, right+1):
+            tile = core.dem_tile(x, y, z, layer="dem1a_png")
+            if tile is not None:
+                i, j = (y-top)*256, (x-left)*256
+                raw[i:i+256, j:j+256] = tile
+    size = 2 * math.pi * 6378137
+    pixel = size / 2**(z+8)
+    src = from_origin(size*(left/2**z-.5), size*(.5-top/2**z), pixel, pixel)
+    crs = core.local_crs(g)
+    local = core.to_metres(g, crs)
+    w, s, e, n = local.bounds
+    spans = []
+    for step in (5, 10):
+        x, y = math.floor(w/step)-1, math.ceil(n/step)+1
+        dst = from_origin(x*step, y*step, step, step)
+        grid = np.full((y-math.floor(s/step)+1, math.ceil(e/step)-x+1), np.nan)
+        reproject(raw, grid, src_transform=src, src_crs=3857, dst_transform=dst, dst_crs=crs,
+                  src_nodata=np.nan, dst_nodata=np.nan, resampling=Resampling.average)
+        inside = rasterize([local], out_shape=grid.shape, transform=dst).astype(bool)
+        _, masks = terrain.diagnose(grid, inside, step, "DEM1A")
+        if not masks:
+            spans.append(None)
+        else:
+            heights = grid[masks["return"]]
+            spans.append(float(np.ptp(heights)) if heights.size else 0.0)
+    return spans
+
+
+def ski_index():
+    """Index mapped pistes and lift ways in the pinned Hokkaido snapshot."""
+    import osmium
+
+    path = routes.CACHE / "osm/hokkaido.osm.pbf"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != read("data/snowrecon_landuse.json")["sources"]["hokkaido.pbf"]["sha256"]:
+        raise ValueError("unreviewed Hokkaido OSM snapshot")
+    ways = osmium.FileProcessor(str(path)).with_locations().with_filter(
+        osmium.filter.EntityFilter(osmium.osm.WAY)
+    ).with_filter(osmium.filter.KeyFilter("piste:type", "aerialway"))
+    features = []
+    for way in ways:
+        if not (way.tags.get("piste:type") or way.tags.get("aerialway")):
+            continue
+        points = [(n.lon, n.lat) for n in way.nodes]
+        if len(points) < 2:
+            continue
+        if way.tags.get("area") == "yes" and way.is_closed():
+            features.append(sh.make_valid(sh.Polygon(points)))
+        else:
+            features.append(sh.LineString(points))
+    if not features:
+        raise ValueError("missing OSM ski features")
+    return sh.STRtree(features)
+
+
+def ski_overlap(g, index):
+    return any(g.relate_pattern(index.geometries[i], "T********") for i in index.query(g))
+
+
+def park_evidence(g):
+    """Identify the A10 ordinary zone and measure its adjoining special zone."""
+    path = Path(os.getenv("SNOWRECON_LANDUSE_CACHE", "/tmp/sr41")) / "A10-15_01.zip"
+    zones = {p["OBJECTID"]: f for p, f in land.features(path, g.buffer(.005).bounds)
+             if (p["LAYER_NO"], p["OBJECTID"]) in {(11, 32040), (12, 53915)}}
+    if 32040 not in zones or not zones[32040].intersects(g):
+        return {}
+    crs = core.local_crs(g)
+    return dict(park_zone=PARK,
+                special_zone_m=round(core.to_metres(g, crs).distance(core.to_metres(zones[53915], crs)), 1)
+                if 53915 in zones else None)
+
+
+def review_gate(row, g, ski):
+    active = ski_overlap(g, ski)
+    if row.get("handoff_lane") == "verify-doyu":
+        if row["land_use"] == "notice":
+            row.update(park_evidence(g))
+        spans = lidar_returns(g)
+        row["lidar_return_5m"], row["lidar_return_10m"] = spans
+        # diagnose returns a span only for a complete resampled grid.
+        # Missing native pixels need not leave holes after area averaging.
+        if not active and any(v is not None and v < 150 for v in spans):
+            return "lidar_return"
+    return "active_resort" if active else None
+
+
+def registry_mode():
+    if (ROOT / DOYU_POLYGONS).exists():
+        raise ValueError("Use snowrecon_forest.py --doyu-polygons before registry screening")
+    watch = read("data/snowrecon_doyu_watch.json")
+    if watch["dns_ok"] and 200 in watch["http"].values():
+        raise ValueError("DOP available, refresh polygons before screening")
+    return dict(pref_forest="verify via registry", base_clear="unverified", handoff_lane="verify-doyu")
+
+
+def miss(row, reason, **changes):
+    keys = ("municipality", "mesh", "area_ha", "vertical_m", "floor", "road_m",
+            "return_m", "steep_m", "cat", "tbar", "land_use", "parcel_count")
+    return dict({k: row[k] for k in keys}, failed=reason, **changes)
+
+
+def combine(primary, extra, verify=False):
     from snowrecon_tbar import calculate
 
+    label = registry_mode() if verify else {}
+    anchors = scan.resorts.anchors()[0] if verify else {}
     inputs = []
     book = read(ID_BOOK)
     reserved = set(book.values())
+    reserved_ids = {digest: pid for pid, digest in book.items()}
+    ski = ski_index()
     for source in (primary, extra):
         for r in source["plots"].values():
             stats = source["funnel"][r["municipality"]]
@@ -751,53 +902,27 @@ def combine(primary, extra):
             if seam_overlap(parts, core.local_crs(g)):
                 stats["seam"] = stats.get("seam", 0) + 1
                 continue
-            if reviewed_relief(r):
-                relief = lidar_relief(g)
-                if relief < 150:
+            if verify and len(scan.components(parts, graph(parts, sh.STRtree([])))) != 1:
+                source["near_misses"].append(miss(r, "shared_edge"))
+                stats["shared_edge"] = stats.get("shared_edge", 0) + 1
+                continue
+            if verify or reviewed_relief(r):
+                if verify:
+                    relief, coverage = lidar_relief(g, optional=True)
+                    r.update(lidar_m=relief, lidar_coverage=coverage)
+                else:
+                    relief = lidar_relief(g)
+                if relief is not None and relief < 150:
                     stats["passed"] -= 1
                     stats["lidar"] = stats.get("lidar", 0) + 1
-                    summary = {
-                        k: r[k]
-                        for k in (
-                            "municipality",
-                            "mesh",
-                            "area_ha",
-                            "floor",
-                            "road_m",
-                            "return_m",
-                            "steep_m",
-                            "cat",
-                            "tbar",
-                            "land_use",
-                            "parcel_count",
-                        )
-                    }
-                    source["near_misses"].append(dict(summary, failed="relief", vertical_m=relief))
+                    source["near_misses"].append(miss(r, "relief", vertical_m=relief))
                     continue
             # Run 77 rounds to whole metres for display. Resolve marginal
             # passes with the actual vertical of the connected return.
             if r["return_m"] == 150 and measured_return(g) < 150:
                 stats["passed"] -= 1
                 stats["return"] = stats.get("return", 0) + 1
-                summary = {
-                    k: v
-                    for k, v in r.items()
-                    if k
-                    not in (
-                        "permit",
-                        "forestplan_ha",
-                        "parcels",
-                        "chiban_source",
-                        "ski_through_edge_m",
-                        "terrain",
-                        "run",
-                        "geometry",
-                        "parcel_geometries",
-                    )
-                }
-                source["near_misses"].append(
-                    dict(summary, return_m=round(measured_return(g), 4), failed="return")
-                )
+                source["near_misses"].append(miss(r, "return", return_m=round(measured_return(g), 4)))
                 continue
             inputs.append((r, g, stats))
     towns = japan.screen_towns({i: (g, False) for i, (_, g, _) in enumerate(inputs)}) if inputs else {}
@@ -813,21 +938,37 @@ def combine(primary, extra):
             lot_key(inputs[i][0]),
         ),
     )
+    evaluated = set()
     for i in order:
         row, g, stats = inputs[i]
         town, _ = towns[i]
         keys = {(row["municipality"], f["所在"], f["地番"]) for f in row["parcels"]}
-        if not town or town in japan.LISTED or town[1] != row["municipality"]:
+        if not town or (town in japan.LISTED) != verify or town[1] != row["municipality"]:
+            if verify:
+                primary["near_misses"].append(miss(row, "boundary"))
             stats["boundary"] = stats.get("boundary", 0) + 1
             continue
-        if labels & keys or any(g.intersection(other).area > 0 for other in used):
+        if lot_key(row) in evaluated or labels & keys or any(g.intersection(other).area > 0 for other in used):
             stats["duplicate"] = stats.get("duplicate", 0) + 1
+            continue
+        evaluated.add(lot_key(row))
+        row.update(label)
+        reason = review_gate(row, g, ski)
+        if reason:
+            stats[reason] = stats.get(reason, 0) + 1
+            details = {k: row[k] for k in ("lidar_coverage", "lidar_return_5m", "lidar_return_10m",
+                                            "park_zone", "special_zone_m") if k in row}
+            if lot_key(row) in reserved_ids:
+                details["reserved_id"] = reserved_ids[lot_key(row)]
+            primary["near_misses"].append(miss(row, reason, **details))
             continue
         labels.update(keys)
         row["district"] = town[0]
         row["lift"], _ = calculate(g, None, None, stitch=scan.mosaic)
         if not row["lift"]["tbar_ok"]:
             raise ValueError("lost T-bar")
+        if verify:
+            row.update(scan.resort_view(g, anchors))
         rows.append(row)
         used.append(g)
         stats["published"] = stats.get("published", 0) + 1
@@ -901,6 +1042,8 @@ def publish(data, *, regional_roads=None):
         paths = {k: v.pop("path") for k, v in route.items() if v and "path" in v}
         r["routes"] = dict(route, road=road)
         r["lift"], line = calculate(lot, paths["cat"][-1], None, stitch=scan.mosaic)
+        if not r["lift"]["tbar_ok"]:
+            raise ValueError("lost T-bar at cat endpoint")
         _, masks = terrain.grid(lot, stitch=scan.mosaic)
         raw = encode(dict(paths=paths, tbar=line, lines=masks))
         r["overlay_sha256"] = hashlib.sha256(raw).hexdigest()
@@ -936,6 +1079,7 @@ def publish(data, *, regional_roads=None):
     (ROOT / BATCH).write_text(
         json.dumps(stamped(BATCH, data), ensure_ascii=False, allow_nan=False, indent=1) + "\n"
     )
+    (ROOT / "data/snowrecon_handoff_exclusions.csv").write_text(exclusion_csv(data["near_misses"]))
     (ROOT / "data/snowrecon_handoff_batch.csv").write_text(handoff(data["plots"]))
 
 
@@ -974,6 +1118,45 @@ def verify_xml(data):
         print("Verified XML parcels", sum(pool.map(verify_archive, by_archive.items())))
 
 
+def legacy_companion():
+    """Expose legacy references only for exact, fully labelled parcel unions."""
+    cards = read("data/snowrecon_decks.json")["cards"]
+    forest = read("data/snowrecon_forest.json")
+    plots = {f["properties"]["id"]: f for f in read("docs/snowrecon_plots.geojson")["features"]}
+    parts = defaultdict(list)
+    for f in read("docs/snowrecon_parcels.geojson")["features"]:
+        p = f["properties"]
+        if p.get("kind") == "parcel" and p.get("chiban"):
+            parts[p["id"]].append((p["chiban"], sh.geometry.shape(f["geometry"])))
+    exact = set()
+    for card in cards:
+        pid = card["snowrecon_id"]
+        refs = card.get("metrics", {}).get("chiban") or []
+        if not refs or pid not in parts or pid not in plots:
+            continue
+        numbers, geoms = zip(*parts[pid])
+        if sorted(numbers) != sorted(x.split()[-1] for x in refs):
+            continue
+        outline = sh.geometry.shape(plots[pid]["geometry"])
+        if outline.buffer(0).equals(sh.union_all([g.buffer(0) for g in geoms])):
+            exact.add(pid)
+    return companion(forest, cards, exact)
+
+
+def replace_towns(data, update, towns):
+    """Refresh only the requested municipalities, retaining all other evidence."""
+    for key in ("funnel", "backup"):
+        if set(update[key]) != set(towns):
+            raise ValueError("incomplete scan")
+        data[key].update(update[key])
+    keep = {k: r for k, r in data["plots"].items() if r["municipality"] not in towns}
+    data["plots"] = dict(sorted({**keep, **update["plots"]}.items()))
+    near = [r for r in data["near_misses"] if r["municipality"] not in towns]
+    data["near_misses"] = near + update["near_misses"]
+    data["companion"] = legacy_companion()
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--region", required=True, choices=["hokkaido", "honshu", "japan"])
@@ -983,6 +1166,8 @@ def main():
     )
     parser.add_argument("--leads", default="HON-003,HON-027")
     parser.add_argument("--scan", choices=["tohoku-resorts"], default="tohoku-resorts")
+    parser.add_argument("--doyu-mode", choices=["exclude", "verify"], default="exclude")
+    parser.add_argument("--towns", help="Comma-separated listed municipalities in scan order")
     args = parser.parse_args()
     from snowrecon_inputs import BATCH, cached_payload
 
@@ -995,21 +1180,28 @@ def main():
             parser.error("use --region japan --prepare to refresh both regions")
         import snowrecon_tohoku
 
-        return snowrecon_tohoku.build(args, combine(*run(list(windows(TARGET, KINDS)))))
+        registry_mode()
+        data = combine(*run(list(windows(TARGET, KINDS))))
+        update = combine(*run(list(windows(TARGET, KINDS, VERIFY_TOWNS))), verify=True)
+        return snowrecon_tohoku.build(args, replace_towns(data, update, VERIFY_TOWNS))
 
     data = cached_payload(BATCH)
     if args.region == "honshu":
         import snowrecon_tohoku
 
         return snowrecon_tohoku.build(args, data)
-    if args.prepare:
-        previous = data
-        data = combine(*run(list(windows(TARGET, KINDS))))
-        data["plots"].update({k: v for k, v in previous["plots"].items() if v.get("region") == "Honshu"})
-        data["honshu_leads"] = previous["honshu_leads"]
-        data["sources"]["tohoku_osm"] = previous["sources"]["tohoku_osm"]
-        data["near_misses"].extend(r for r in previous["near_misses"] if r.get("region")=="Honshu")
-        data["funnel"].update({k:v for k,v in previous["funnel"].items() if k not in TOWNS})
+    if args.doyu_mode == "verify":
+        registry_mode()
+        towns = args.towns.split(",") if args.towns else VERIFY_TOWNS
+        if set(towns) - set(VERIFY_TOWNS) or len(set(towns)) != len(towns):
+            parser.error("expected unique listed Shiribeshi towns")
+        update = combine(*run(list(windows(TARGET, KINDS, towns))), verify=True)
+        data = replace_towns(data, update, towns)
+    elif args.towns:
+        parser.error("--towns requires --doyu-mode verify")
+    elif args.prepare:
+        update = combine(*run(list(windows(TARGET, KINDS))))
+        data = replace_towns(data, update, list(update["funnel"]))
     else:
         for row in data["plots"].values():
             if row.get("region") != "Honshu":
@@ -1017,7 +1209,7 @@ def main():
                     sh.union_all([sh.geometry.shape(g) for g in row["parcel_geometries"]])
                 )
     publish(data)
-    print("Published", len(data["plots"]), "verified assemblies")
+    print("Published", len(data["plots"]), "assemblies across both lanes")
 
 
 if __name__ == "__main__":

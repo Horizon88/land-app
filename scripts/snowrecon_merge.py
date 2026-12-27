@@ -502,7 +502,7 @@ def batch_cards(data):
     for pid, p in data.get("plots", {}).items():
         lon, lat = p["run"][-1]
         url = maps_url(lat, lon, pid)
-        yield dict(
+        card = dict(
             snowrecon_id=pid,
             cf="Japan",
             rg=p.get("region", "Hokkaido"),
@@ -533,6 +533,18 @@ def batch_cards(data):
                 **{k: p[k] for k in ("pref_forest", "floor_v1", "floor_v2") if k in p},
             ),
         )
+        if p.get("handoff_lane") == "verify-doyu":
+            # Bare-earth sight lines do not establish a view through trees.
+            view = p["view_targets"]
+            if view:
+                view = [k for k in view if p["view_clear_m"][k] >= 15]
+            card["batch"].update({k: p[k] for k in ("lidar_coverage", "lidar_return_5m", "lidar_return_10m")})
+            card["batch"]["doyu_checked_at"] = data["_inputs"]["doyu_checked_at"]
+            card.update(handoff_lane="verify-doyu", base_clear="unverified",
+                        jp_bonus=dict(base_clear="unverified",
+                                      resort_view=None if view is None else bool(view) and p["resort_km"] <= 25),
+                        resort=p["resort"], resort_km=p["resort_km"], view_targets=view)
+        yield card
 
 
 def load_inputs(previous):
