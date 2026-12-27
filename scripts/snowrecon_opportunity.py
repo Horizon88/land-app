@@ -17,7 +17,7 @@ import snowrecon_japan as japan
 import snowrecon_landuse as landuse
 import snowrecon_scan as scan
 import snowrecon_snowline as snow
-from snowrecon_inputs import GRID, ROOT, TARGETS, parcel_source, stamped
+from snowrecon_inputs import NORTH_EXTENSION, GRID, ROOT, TARGETS, parcel_source, stamped
 from snowrecon_parcel_compare import NORTH
 
 LIMITS = dict(stage1=6000, stage2=800, tiles=1200, bytes=600000)
@@ -29,8 +29,8 @@ def read(path):
     return json.loads((ROOT / path).read_bytes())
 
 
-def area_grid():
-    anchors = scan.resolve()
+def area_grid(municipalities=None):
+    anchors = scan.resolve() if not municipalities else {}
     belt = sh.union_all([scan.zone(anchors[k], 40000) for k in
                          scan.REGIONS["resort_belt"]["anchors"] if k in anchors])
     sh.prepare(belt)
@@ -39,10 +39,12 @@ def area_grid():
         p = f["properties"]
         district = (p["N03_002"] or "").removesuffix("振興局").removesuffix("総合")
         town = p["N03_004"]
+        if municipalities and town not in municipalities:
+            continue
         if not town or not district or district in ("渡島", "檜山") or town == "岩内町":
             continue
         shape = sh.geometry.shape(f["geometry"])
-        if p["N03_007"] not in NORTH:
+        if not municipalities and p["N03_007"] not in NORTH and town not in NORTH_EXTENSION:
             if not belt.intersects(shape):
                 continue
             shape = sh.make_valid(shape).intersection(belt)
@@ -56,8 +58,12 @@ def area_grid():
     return grid
 
 
+# MLIT G02-12 Wakkanai supplement. Keep the calibration inventory unchanged.
+NORTH_MESH = {"6841": "c85e2206e231e6b7195030efedf0fde943a3e4c014a3d2265de22b99e36775f9"}
+
+
 def depths(grid, fetch):
-    hashes = snow.mesh()["sha256"]
+    hashes = {**snow.mesh()["sha256"], **NORTH_MESH}
     available = {tile for tile in hashes if fetch or
                  (snow.CACHE / f"G02-12_{tile}-jgd_GML.zip").is_file()}
     return snow.load_mesh({k for k in grid if k[:4] in available}, hashes)
@@ -294,24 +300,62 @@ def bounded(data, usage):
     return encode(data)
 
 
+def extend(rows, existing):
+    """Refresh membership and floor checks, retaining every prior screen."""
+    for group in existing["cells"]:
+        row = dict(group)
+        for code in row.pop("codes"):
+            if code in rows and any(rows[code][k] != row[k] for k in ("town", "region", *VERSIONS)):
+                raise ValueError(f"changed grid identity or floor at {code}")
+            rows[code] = row
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch-mesh", action="store_true", help="fetch missing SHA-pinned G02 archives")
+    parser.add_argument("--municipalities", help="Append N03 municipalities, retaining existing screens")
     args = parser.parse_args()
+    names = args.municipalities.split(",") if args.municipalities else []
     if parcel_source()["name"] != "amx2024":
         parser.error("opportunity publication requires amx2024")
     fits = read("data/snowrecon_snowline.json")["regions"]
     snow.validate_policy(fits)
-    grid = area_grid()
+    grid = area_grid(names)
+    if names and (len(set(names)) != len(names) or set(names) != {v[0] for v in grid.values()}):
+        parser.error("expected unique Hokkaido municipalities in scope")
     cm = depths(grid, args.fetch_mesh)
     rows = initial(grid, cm, fits)
     print(f"G02 {len(cm)}/{len(grid)} ({len(cm)/len(grid):.2%})", flush=True)
-    first = stage_one(rows, cm, fits)
+    if names:
+        from snowrecon_inputs import cached_payload
+        existing = cached_payload(GRID)
+        prior = {code for group in existing["cells"] for code in group["codes"]}
+        extend(rows, existing)
+        additions = {k: r for k, r in rows.items() if k not in prior}
+        if not additions:
+            check_products()
+            print("Existing cells validated, no additions")
+            return
+        first = stage_one(additions, cm, fits)
+        second, tiles = stage_two(additions)
+        covered = sum(r["v1"] != MISSING for r in rows.values())
+        for name in names:
+            print(name, Counter(r["screen"] for r in rows.values() if r["town"] == name))
+        return publish(rows, covered, first, second, tiles)
+    # A full rebuild must not spend the original validation budget on the extension.
+    original = {k: r for k, r in rows.items() if r["town"] not in NORTH_EXTENSION}
+    additions = {k: r for k, r in rows.items() if r["town"] in NORTH_EXTENSION}
+    first = stage_one(original, cm, fits)
     # Keep the same validation cohort when changing policy.
     preview = {name: "v2" for name, fit in fits.items() if fit["floor_v2"]["eligible"]}
     controls = {code for policy in ({}, preview) for _, code in verified(policy)}
-    second, tiles = stage_two(rows, controls | belt_bases())
-    publish(rows, len(cm), first, second, tiles)
+    second, tiles = stage_two(original, controls | belt_bases())
+    if additions:
+        print("Original batch", dict(stage1=first, stage2=second, tiles=tiles))
+        first = stage_one(additions, cm, fits)
+        second, tiles = stage_two(additions)
+    publish(rows, sum(r["v1"] != MISSING for r in rows.values()), first, second, tiles)
 
 
 def publish(rows, covered, first, second, tiles):
@@ -331,7 +375,7 @@ def publish(rows, covered, first, second, tiles):
 
 # Offline fingerprint of all (JIS centre, N03 municipality, nearest region) tuples.
 # Re-review against area_grid() if the anchor geometry, N03 or deck seeds change.
-AREA_SHA256 = "60860f409d0db66a3937dfd3a3a9b6bc8b31e6d1d0060b02ee8c5835c295c1e1"
+AREA_SHA256 = "ed3f99b5613b00e1fa4deeb599b77115f747ba116b119d8f8be2bb8ecc4bee27"
 SCREENS = {"snow", "doyu", "relief", "road", "unknown", "forest", "park",
            "no_parcel", "parcel_unknown", "limit", "open"}
 

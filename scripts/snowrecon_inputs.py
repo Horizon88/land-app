@@ -25,6 +25,8 @@ V2_FIELDS = ("verdict_v2", "ski_base_m", "snowline_m_v1", "snowline_m_v2",
              "vert_above_snowline_m_v1", "vert_above_snowline_m_v2")
 PUBLIC = "data/snowrecon_publicland.json"
 
+NORTHERN = "幌加内町 枝幸町 浜頓別町 和寒町 剣淵町 羽幌町 遠別町 天塩町 中頓別町 猿払村 豊富町 幌延町 稚内市".split()
+NORTH_EXTENSION = set(NORTHERN) - {"幌加内町", "枝幸町", "浜頓別町"}
 GRID = "docs/snowrecon_opportunity.json"
 TARGETS = "data/snowrecon_scan_targets.json"
 VIEW_MANIFEST = "docs/shards/manifest.json"

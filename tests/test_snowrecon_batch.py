@@ -117,7 +117,7 @@ def test_v2_inventory_and_reserved_ids():
     plots = data["plots"]
     targets = batch.read(batch.TARGET)
     assert targets["version"] == 2
-    assert [len(targets[k]) for k in batch.KINDS] == [359, 81, 1067]
+    assert [len(targets[k]) for k in batch.KINDS] == [365, 205, 1067]
     assert batch.number(list(plots.values())[::-1], batch.read(batch.ID_BOOK)) == plots
     assert "HB-010" not in plots and "HB-010" in batch.read(batch.ID_BOOK)
     assert any(r["failed"] == "relief" and r["vertical_m"] == 147.88 for r in data["near_misses"])
@@ -745,3 +745,78 @@ def test_batch_distance_privacy():
     cards[0]["ski_r"] = "unreviewed text"
     with pytest.raises(ValueError, match="batch distances"):
         privacy.check_batch_distances(cards)
+
+
+def test_northern_inventory_preserves_base_only_and_excludes_limit():
+    import pytest
+    targets = batch.read(batch.TARGET)
+    assert [len(batch.town_targets(targets, [k], batch.TOWNS)) for k in batch.KINDS] == [359, 81, 1067]
+    north = batch.town_targets(targets, batch.NORTH_KINDS, batch.NORTHERN)
+    assert len(set(north)) == 244 and not set(north).intersection(targets["limit"])
+    funnel = batch.read(inputs.BATCH)["northern"]
+    assert list(funnel) == batch.NORTHERN
+    assert [r["cells"] for r in funnel.values()] == [40, 60, 14, 2, 0, 3, 31, 0, 87, 0, 0, 7, 0]
+    assert bst.TOWN_SECONDS == 2700
+    with pytest.raises(ValueError):
+        bst.windows(["枝幸町", "枝幸町"], northern=True)
+
+
+def test_northern_order_and_timeouts(monkeypatch):
+    import signal
+    towns = ["枝幸町", "天塩町", "和寒町"]
+    seen, alarms = [], []
+    windows = [(n, [None], sh.box(0, 0, 1, 1)) for n in towns[::-1] if n != "天塩町"]
+    monkeypatch.setattr(bst, "windows", lambda names, northern: windows)
+    monkeypatch.setattr(signal, "alarm", alarms.append)
+    monkeypatch.setattr(signal, "signal", lambda *args: None)
+    monkeypatch.setattr(batch, "layers", lambda mask: None)
+    monkeypatch.setattr(bst, "public_index", lambda mask: None)
+    monkeypatch.setattr(batch, "ski_index", lambda: None)
+    monkeypatch.setattr(bst, "assemblies", lambda *args, name: seen.append(name) or [])
+    with patch("concurrent.futures.ProcessPoolExecutor"):
+        bst.run(towns, northern=True, audit=lambda *args: None)
+    assert seen == ["枝幸町", "和寒町"]
+    assert alarms == [2700, 0, 2700, 0]
+
+
+def test_northern_source_replay(tmp_path, monkeypatch):
+    """Opt in with the reviewed Hokkaido caches and original MOJ archives."""
+    import os
+    import pytest
+    if not os.environ.get("SNOWRECON_REPLAY_NORTH"):
+        pytest.skip("requires Hokkaido source archives and GSI tiles")
+    import snowrecon_handoff_audit as audit
+
+    monkeypatch.setattr(audit, "ROOT", tmp_path)
+    (tmp_path / "docs/snowrecon_neighbors").mkdir(parents=True)
+    checked = []
+
+    def inspect(name, ordinal, lower, upper, indices, pistes):
+        assert (name, ordinal) == ("中頓別町", 12)
+        parts = [g for g, _, _ in lower + upper]
+        union = sh.union_all(parts)
+        base = sh.union_all(parts[:len(lower)])
+        metrics = batch.lidar.verify(union, graded=batch.graded_return, graded_within=base)
+        assert metrics["coverage_ratio"] == 1
+        assert metrics["relief_1a"] == 40.38
+        assert len(metrics["return_msr"]["estimates"]) == 16
+        assert round(metrics["return_msr"]["median"], 2) == 17.91
+        assert not batch.lidar.natural_pass(metrics["return_msr"])
+        digest, = {h for _, _, h in lower + upper}
+        crs = batch.core.local_crs(union)
+
+        def refs(lots):
+            return [dict(所在=p["所在"], 地番=p["地番"],
+                         area_m2=round(batch.core.to_metres(g, crs).area, 2)) for g, p, _ in lots]
+
+        row = dict(lane=bst.LANE, municipality=name, parcel_count=len(parts),
+                   base_parcels=refs(lower), skithru_parcels=refs(upper),
+                   parcel_geometries=[sh.geometry.mapping(g) for g in parts],
+                   area_ha=batch.core.to_metres(union, crs).area / 10000,
+                   chiban_source="MOJ 2026 XML " + digest)
+        source = audit.archive((digest, [row]))
+        result = audit.audit("sample", row, dict(geometry=sh.geometry.mapping(union)), source, {})
+        checked.append((result["status"], result["parcels"]))
+
+    bst.run(["中頓別町"], northern=True, audit=inspect)
+    assert checked == [("ok", 3)]

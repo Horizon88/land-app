@@ -1,12 +1,12 @@
 {
  "_inputs": {
-  "data/snowrecon_scan_targets.json": "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de",
-  "docs/snowrecon_opportunity.json": "446475514e0a5833ec0d980d3d70c5e02f419fdbf3e86c2aeeb7d0da3f3b9524",
+  "data/snowrecon_scan_targets.json": "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9",
+  "docs/snowrecon_opportunity.json": "073b59e56214e2713a000d40d7d243554cf5da418b0fdca1abe0801f0a772224",
   "data/snowrecon_forest.json": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
   "data/snowrecon_doyu_watch.json": "bb761e3ae7aa448fd2e25f2ca0382b111d4718d083b1200d20834d5538dabbae",
   "docs/snowrecon_parcels.geojson": "900bc82894cd8682624a39c17dd66a89d8aad34321af539507425a3940edecbf",
   "scripts/snowrecon_batch_ids.json": "d919faecdacd4c5250ae34a3002fa1e3bb04d893c0acb6138509c646ae6b5ad9",
-  "scripts/snowrecon_moj2026.json": "3b81200affa8a9559acd0a204c2bc795685adb67c4f413abaaee89189778ae58",
+  "scripts/snowrecon_moj2026.json": "1e66fffb1b49e4a8ceff2a5b95df723f2239ed1d0e35537f25140aa1fccb1b9f",
   "scripts/snowrecon_policy.json": "eff4d71786d42d1a5a9793a1c17e5bf40e670e15d6e600dc68da36cff3af2996",
   "scripts/snowrecon_forest_dem.json": "5f8170b7e550b667b8b33ca8fbb83641b875cc788156beff7d4a419853c0028c",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
@@ -1097,7 +1097,7 @@
   }
  },
  "sources": {
-  "targets": "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de",
+  "targets": "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9",
   "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268",
   "tohoku_osm": "def27b7468799e3a981ffb32bef91132b58c193570013b5555c00b216b3c99cc"
  },
@@ -13369,6 +13369,92 @@
      "tbar"
     ]
    }
+  }
+ },
+ "northern": {
+  "幌加内町": {
+   "cells": 40,
+   "parcels": 10282,
+   "clear": 1346,
+   "protection": 35,
+   "bases": 21,
+   "adjacent": 2,
+   "chain_under_3ha": 1,
+   "grown": 1,
+   "pending": 1,
+   "partial_coverage": 1
+  },
+  "枝幸町": {
+   "cells": 60,
+   "parcels": 6339,
+   "clear": 1356,
+   "protection": 65,
+   "bases": 83,
+   "adjacent": 4,
+   "grown": 2,
+   "pending": 2,
+   "partial_coverage": 2,
+   "no_higher_slope": 2
+  },
+  "浜頓別町": {
+   "cells": 14,
+   "parcels": 0,
+   "clear": 0,
+   "protection": 0
+  },
+  "和寒町": {
+   "cells": 2,
+   "parcels": 588,
+   "clear": 467,
+   "protection": 0,
+   "bases": 5
+  },
+  "剣淵町": {
+   "cells": 0
+  },
+  "羽幌町": {
+   "cells": 3,
+   "parcels": 0,
+   "clear": 0,
+   "protection": 0
+  },
+  "遠別町": {
+   "cells": 31,
+   "parcels": 665,
+   "clear": 352,
+   "protection": 0,
+   "bases": 19
+  },
+  "天塩町": {
+   "cells": 0
+  },
+  "中頓別町": {
+   "cells": 87,
+   "parcels": 6186,
+   "clear": 725,
+   "protection": 67,
+   "bases": 17,
+   "adjacent": 2,
+   "no_higher_slope": 1,
+   "grown": 1,
+   "coverage": 1,
+   "road": 1
+  },
+  "猿払村": {
+   "cells": 0
+  },
+  "豊富町": {
+   "cells": 0
+  },
+  "幌延町": {
+   "cells": 7,
+   "parcels": 8,
+   "clear": 4,
+   "protection": 3,
+   "bases": 1
+  },
+  "稚内市": {
+   "cells": 0
   }
  }
 }

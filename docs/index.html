@@ -2986,6 +2986,10 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
     const outside=snowException && deck.includes(snowException) && !snowMatches(snowFacts(snowException));
     return `<section class="snow-planner">
       ${SNOWRECON_FLOOR_POLICY==='v1'?'<label><input type="checkbox" id="floorPreview" '+(floorPreview?'checked':'')+'> Floor policy preview: v2</label>':'<small>Floor policy v2</small>'}
+      ${snowTab==='hokkaido-batch'?`<details id="snowNorth"><summary class="btn">North · 13 towns · 0 new plots</summary>
+        <p>244 target cells → 146 bases of at least 3 ha → 4 ski-through assemblies. Three have incomplete 1 m coverage. The fourth has marginal snow and 40.38 m of relief.</p>
+        <p>North-of-44 floor evidence · 2 of 12 mapped ski areas passed at the lowest lift. The v1 policy is unchanged.</p>
+        <a href="evidence/run73/index.html" target="_blank" rel="noopener">Town results and GSI profiles ↗</a></details>`:''}
       ${snowTab==='verify-doyu'?`<details class="snow-flag"><summary>蘭越町 · verify via registry · base unverified</summary>
         <p>MOJ 2026 · 名駒町 · base 20.37 ha (477-2, 477-1, 477-11, 463-2) · ski-through 1.23 ha (478-2). Confirm 道有林 status on all five lots. No clearing, lifts or buildings on the ski-through lot.</p>
         <p>GSI DEM1A · 305.11 m relief · natural median 91.97 m (p25 90.17 m) · steep median 59 m. Base-only graded option 198.27 m at 3 m and 197.69 m at 5 m. Natural return fails. Excluded from verified plots and hand-off.</p></details>`:''}

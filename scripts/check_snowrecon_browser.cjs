@@ -681,6 +681,11 @@ async function check() {
       await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
+      await page.locator('#snowNorth summary').click();
+      assert.match(await page.locator('#snowNorth').innerText(), /244 target cells.*4 ski-through/);
+      assert.equal(await page.locator('#snowNorth a').getAttribute('href'), 'evidence/run73/index.html');
+      await page.locator('#snowNorth summary').click();
+      console.log('Verified North chip and link on Japan batch');
       const lots = await page.locator('#snow-section-parcels').textContent();
       for(const p of hb['HB-001'].parcels) assert(lots.includes(p.所在) && lots.includes(p.地番));
       await page.locator('#snowFilters summary').click();

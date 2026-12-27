@@ -16,10 +16,11 @@ import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
-from snowrecon_inputs import parcel_refs, ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
+from snowrecon_inputs import NORTHERN, parcel_refs, ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
 from snowrecon_parcel_compare import bounds
 
 TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
+NORTH_KINDS = ("open", "open_except_parcels")
 TARGET = ROOT / TARGETS
 KINDS = ("open", "open_except_parcels", "limit")
 
@@ -34,8 +35,8 @@ def cell(code):
     return sh.box(x - 1 / 160, y - 1 / 240, x + 1 / 160, y + 1 / 240)
 
 
-# Run 59 v2 as merged in c1be57d3.
-TARGET_SHA = "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de"
+# Run 59 v2 with the Run 73 northern extension.
+TARGET_SHA = "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9"
 
 
 VERIFY_TOWNS = "ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町 黒松内町 寿都町".split()
@@ -57,20 +58,27 @@ def preview_cells(towns, kinds):
             for code in row["codes"]]
 
 
-def windows(path, kinds, verify=None, *, preview=None):
+def town_targets(data, kinds, towns):
+    from snowrecon_inputs import GRID
+    allowed = {code for group in read(GRID)["cells"] if group["town"] in towns
+               for code in group["codes"]}
+    return [c for k in kinds for c in data[k] if c in allowed]
+
+
+def windows(path, kinds, verify=None, *, preview=None, northern=None):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != TARGET_SHA:
         raise ValueError("unreviewed Run 59 v2 targets")
     data = json.loads(raw)
     if data["version"] != 2 or data["policy"] != "active":
         raise ValueError("require active Run 59 v2 targets")
-    towns = preview or verify or TOWNS
+    towns = northern or preview or verify or TOWNS
     if preview:
         targets = preview_cells(preview, kinds)
     elif verify:
         targets = verify_cells(verify)
     else:
-        targets = [c for k in kinds for c in data[k]]
+        targets = town_targets(data, kinds, towns)
     cells = {c: cell(c) for c in targets}
     codes = list(cells)
     tree = sh.STRtree([g.centroid for g in cells.values()])
@@ -90,12 +98,16 @@ def windows(path, kinds, verify=None, *, preview=None):
             todo.difference_update(ids)
             area = sh.union_all([cells[c] for c in ids])
             region = scan.zone(area, 1000).intersection(boundary)
+            codes_in_area = sorted({k for k, g in groups[name] if g.intersects(region)})
+            if northern:
+                # MOJ retains the municipality codes from before subprefecture transfers.
+                codes_in_area = [{"01472": "01439", "01520": "01488"}.get(c, c) for c in codes_in_area]
             yield (
                 name,
                 ids,
                 region,
                 boundary,
-                sorted({k for k, g in groups[name] if g.intersects(region)}),
+                codes_in_area,
             )
 
     if todo:
@@ -250,7 +262,7 @@ def status(g, layers):
 
 
 def floor(name, point, *, region=None, version=None):
-    region = region or ("North44" if name in {"枝幸町", "浜頓別町", "幌加内町"} else "Shiribeshi")
+    region = region or ("North44" if name in NORTHERN else "Shiribeshi")
     policy = read("scripts/snowrecon_policy.json")
     version = version or policy.get("regions", {}).get(region, policy["SNOWRECON_FLOOR_POLICY"])
     fit = read("data/snowrecon_snowline.json")["regions"][region]
@@ -1418,7 +1430,8 @@ def main():
         import snowrecon_bst as bst
         if args.region != "hokkaido":
             parser.error("--mode bst requires --region hokkaido")
-        return bst.run(args.towns.split(",") if args.towns else bst.TOWNS)
+        names = args.towns.split(",") if args.towns else bst.TOWNS
+        return bst.run(names, northern=bool(args.towns and set(names) <= set(NORTHERN)))
     if args.reverify:
         return reverify(pending=True)
     if args.upgrade_near_misses or args.floor:
