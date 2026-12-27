@@ -55,11 +55,12 @@ def prefetch(g):
                       ((x, y) for y in range(top, bottom+1) for x in range(left, right+1))))
 
 
-def surface(g, layer="dem1a_png"):
+def surface(g, layer="dem1a_png", *, masks=False):
     z = 17 if layer == "dem1a_png" else 15
     left, top, right, bottom = tile_bounds(g, z)
     raw = np.full(((bottom-top+1)*256, (right-left+1)*256), np.nan)
     digest = hashlib.sha256()
+    inside = np.zeros(raw.shape, bool) if masks else None
     total = count = 0
     low, high = np.inf, -np.inf
     offset = (np.arange(256) + .5) / 256
@@ -73,6 +74,9 @@ def surface(g, layer="dem1a_png"):
             lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * (y + offset) / 2**z))))
             mask = sh.contains_xy(g, lon[None, :], lat[:, None])
             total += int(mask.sum())
+            if masks:
+                i, j = (y-top)*256, (x-left)*256
+                inside[i:i+256, j:j+256] = mask
             if tile is not None:
                 values = tile[mask & np.isfinite(tile)]
                 if values.size:
@@ -84,7 +88,8 @@ def surface(g, layer="dem1a_png"):
     pixel = size / 2**(z+8)
     src = from_origin(size*(left/2**z-.5), size*(.5-top/2**z), pixel, pixel)
     relief = round(float(high-low), 2) if count else None
-    return raw, src, count / total if total else 0, relief, digest.hexdigest()
+    result = raw, src, count / total if total else 0, relief, digest.hexdigest()
+    return (*result, inside, inside & ~np.isfinite(raw)) if masks else result
 
 
 def resample(g, raw, src, step, origin_offset=(0, 0), *, src_crs=3857):
@@ -191,13 +196,15 @@ def graded_multi(geom, graded=None, *, source=None, graded_within=None, evidence
         result[f"graded_{step}m"] = track.get("return_graded_m")
         if evidence is not None and step == 3:
             evidence.update(track)
+        elif evidence is not None and track.get("return_track"):
+            evidence["graded_5m_track"] = track["return_track"]
     if (result["graded_3m"] is not None and result["graded_5m"] is not None):
         result["graded_1a"] = min(result["graded_3m"], result["graded_5m"])
     return result
 
 
-def verify(geom, *, graded=None, graded_within=None, evidence=None):
-    source = surface(geom)
+def verify(geom, *, graded=None, graded_within=None, evidence=None, source=None):
+    source = surface(geom) if source is None else source
     _, _, ratio, relief, digest = source
     result = dict(coverage_ratio=ratio, terrain_basis="dem5a (no lidar)", dem1a_sha256=digest,
                   relief_1a=relief, return_1a=None, steep_1a=None, sustained_1a=None, graded_1a=None,
@@ -245,3 +252,238 @@ def lidar_grids(g):
         return corners.mean(axis=0), corners.min(axis=0), corners.max(axis=0)
 
     return results, sample
+
+
+# Limit inference to the last 1% and cap any contiguous hole at 0.25 ha.
+MIN_COVERAGE = .99
+MAX_VOID_M2 = 2500
+# Keep a vertical safety margin even when the coarse DEM agrees exactly.
+MIN_DELTA_M = 5
+
+
+def void_patches(gaps, inside, pixel_area):
+    from scipy import ndimage
+    # Corner neighbours count together for the size cap and edge contact.
+    kernel = np.ones((3, 3), bool)
+    labels, count = ndimage.label(gaps, kernel)
+    sizes = np.bincount(labels.ravel())
+    edge = set(labels[gaps & ~ndimage.binary_erosion(inside, kernel)])
+    return labels, [dict(area_m2=math.ceil(sizes[i]*pixel_area*100)/100,
+                         edge=i in edge, touches=[]) for i in range(1, count+1)]
+
+
+def gap_eligible(ratio, patches):
+    return MIN_COVERAGE <= ratio < 1 and bool(patches) and all(
+        0 < p["area_m2"] <= MAX_VOID_M2 and not p["touches"] for p in patches)
+
+
+def gap_verdict(low_failures, high_failures):
+    if low_failures and high_failures:
+        return "near-miss"
+    return "bounded uncertain" if low_failures or high_failures else "bounded pass"
+
+
+def bounded_surfaces(raw, labels, patches, coarse, *, forest=None):
+    """Vectors are in native gap order. Forest requires prevalidated paired evidence."""
+    from scipy import ndimage
+    gaps = labels > 0
+    ids = labels[gaps]
+    if forest is None:
+        nearest = ndimage.distance_transform_edt(~np.isfinite(raw), return_distances=False,
+                                                 return_indices=True)
+        fill = raw[tuple(nearest[:, gaps])]
+        errors = abs(fill - coarse)
+    else:
+        fill, calibration = forest
+        errors = np.full(fill.shape, calibration + 2.)
+    if not np.isfinite(fill).all() or not np.isfinite(errors).all():
+        raise ValueError("missing gap reference")
+    delta = np.full(len(patches)+1, float(MIN_DELTA_M))
+    np.maximum.at(delta, ids, errors)
+    for p, d in zip(patches, delta[1:]):
+        p["delta_m"] = math.ceil(d*100)/100
+    low, high = raw.copy(), raw.copy()
+    bound = np.ceil(delta[ids]*100)/100
+    low[gaps], high[gaps] = fill-bound, fill+bound
+    return low, high
+
+
+def gap_samples(geom, gaps, layer, zoom):
+    """Sample the parent GSI pixel containing each missing native centre."""
+    a, b, *_ = tile_bounds(geom, 17)
+    i, j = np.nonzero(gaps)
+    x, y = (a*256+j) >> (17-zoom), (b*256+i) >> (17-zoom)
+    result = np.full(len(i), np.nan)
+    for tx, ty in sorted(set(zip(x//256, y//256))):
+        tile = load(int(tx), int(ty), zoom, layer)
+        if tile is not None:
+            select = (x//256 == tx) & (y//256 == ty)
+            result[select] = tile[y[select]%256, x[select]%256]
+    return result
+
+
+def forest_reference(geom, src, missing):
+    """Use a pinned, datum-checked raster only after paired calibration and opt-in."""
+    import json
+    import snowrecon_forest_dem as forestry
+    folder = os.environ.get("SNOWRECON_FOREST_CACHE")
+    policy = Path(__file__).with_name("snowrecon_policy.json")
+    if not folder or json.loads(policy.read_bytes()).get("accept_rinya_laser") is not True:
+        return None
+    manifest = json.loads(forestry.MANIFEST.read_bytes())
+    for entry in manifest["sources"]:
+        proof = dict(lane="base+skithrough", return_mode="natural", manifest_id=entry["id"],
+                     forest_sha256=entry["sha256"])
+        if not forestry.trusted(proof):
+            continue
+        error = entry["calibration_error_m"]
+        if not math.isfinite(error) or error < 0:
+            raise ValueError("invalid Forestry calibration")
+        path = Path(folder) / (entry["sha256"] + ".tif")
+        raw, transform, *_ = forestry.forest_surface(geom, path, entry)
+        i, j = np.nonzero(missing)
+        xy = core.transformer(3857, entry["epsg"])(*(src * (j+.5, i+.5)))
+        x, y = (~transform) * xy
+        col, row = np.floor(x).astype(int), np.floor(y).astype(int)
+        if ((col >= 0) & (row >= 0) & (col < raw.shape[1]) & (row < raw.shape[0])).all():
+            values = raw[row, col]
+            if np.isfinite(values).all():
+                return values, error, entry["sha256"]
+    return None
+
+
+def verify_bounded(geom, base, town, roads, *, source=None, evidence=None):
+    """Keep actual coverage separate from the two complete diagnostic surfaces."""
+    from rasterio.features import shapes
+    from scipy import ndimage
+    import snowrecon_batch as batch
+    import snowrecon_bst as bst
+
+    raw, src, ratio, _, digest, inside, gaps = surface(geom, masks=True) if source is None else source
+    crs = core.local_crs(geom)
+    local = core.to_metres(base, crs)
+    # Measure native cell footprints in the same UTM zone as the assembly.
+    labels, patches = void_patches(gaps, inside, 1)
+    pieces = [[] for p in patches]
+    for polygon, label in shapes(labels, mask=gaps, transform=src):
+        pieces[int(label)-1].append(sh.geometry.shape(polygon))
+    outlines = [sh.union_all(parts) for parts in pieces]
+    for p, outline in zip(patches, outlines):
+        p["area_m2"] = math.ceil(core.to_metres(outline, crs, 3857).area*100)/100
+    if evidence is not None:
+        evidence["outlines"] = [core.from_metres(g, 3857) for g in outlines]
+    mask_sha = hashlib.sha256(str((raw.shape, tuple(src))).encode() + np.packbits(gaps).tobytes())
+    report = dict(coverage_ratio=ratio, dem1a_sha256=digest, mask_sha256=mask_sha.hexdigest(),
+                  gap_pixels=int(gaps.sum()), gap_m2=round(sum(p["area_m2"] for p in patches), 2),
+                  patches=patches, eligible=False, verdict="ineligible")
+    fallback = gap_samples(geom, gaps, "dem1a_png", 16)
+    report["z16_finite"] = int(np.isfinite(fallback).sum())
+    if not gap_eligible(ratio, patches):
+        return report
+    # Gradients need neighbouring cells outside the assembly. Bracket that
+    # collar separately, never counting it as in-lot coverage or relief.
+    halo = ndimage.maximum_filter(inside, size=33) & ~inside & ~np.isfinite(raw)
+    all_missing = gaps | halo
+    bounds = patches.copy()
+    if halo.any():
+        labels[halo] = len(patches)+1
+        bounds.append({})
+    coarse = gap_samples(geom, all_missing, "dem_png", 14)
+    report["reference_sha256"] = hashlib.sha256(coarse.astype("<f8").tobytes()).hexdigest()
+    forest = forest_reference(geom, src, all_missing)
+    if forest:
+        report["forest_sha256"] = forest[2]
+    low, high = bounded_surfaces(raw, labels, bounds, coarse, forest=forest[:2] if forest else None)
+    if halo.any():
+        report["halo_delta_m"] = bounds[-1]["delta_m"]
+    i, j = np.nonzero(all_missing)
+    xy = src * (j+.5, i+.5)
+    base_mask = rasterize([core.to_metres(base, 3857)], out_shape=raw.shape, transform=src).astype(bool)
+    base_mask &= inside
+
+    def check(side, grid):
+        info = {}
+        relief = float(np.ptp(grid[inside]))
+        metrics = verify(geom, graded=batch.graded_return, graded_within=base, evidence=info,
+                         source=(grid, src, 1, relief, digest))
+        band = np.percentile(grid[base_mask], 10)
+        for label in np.unique(labels[base_mask & gaps & (grid <= band)]):
+            patches[label-1]["touches"].append(side + "/base")
+        if not metrics["return_msr"]:
+            return dict(relief_m=relief, failures=["no diagnosis"])
+        arr, dst, mask, lot = (info[k] for k in ("grid", "dst", "grade_mask", "inside"))
+
+        def point(index):
+            y, x = np.unravel_index(index, arr.shape)
+            return list(core.transformer(crs, 4326)(*(dst * (x+.5, y+.5))))
+
+        bottom = point(np.where(mask, arr, np.inf).argmin())
+        top = point(np.where(lot, arr, -np.inf).argmax())
+        distance, road = batch.access(bottom, roads)
+        floor = batch.floor(town, bottom, **(
+            dict(region="Kamikawa", version="v2") if town in bst.PREVIEW else {}))
+        cat = bst.cat_route(road, top, crs, fill=(xy, grid[all_missing])) if road else None
+        lift = bst.lift_line(local, arr, dst, crs, road) if road else None
+        track = info.get("return_track")
+        line = sh.geometry.shape(track["geometry"]) if track else None
+        other = info.get("graded_5m_track")
+        for name, path in (("tbar", lift[1] if lift else None), ("track", line),
+                           ("track", sh.geometry.shape(other["geometry"]) if other else None)):
+            if path is not None:
+                projected = core.to_metres(path, 3857)
+                for p, outline in zip(patches, outlines):
+                    if outline.intersects(projected) and side + "/" + name not in p["touches"]:
+                        p["touches"].append(side + "/" + name)
+        if evidence is not None:
+            evidence[side] = (metrics, info, bottom, top, distance, cat, lift)
+        result = dict(relief_m=relief, median=metrics["return_msr"]["median"],
+                      p25=metrics["return_msr"]["p25"], steep=metrics["steep_msr"]["median"],
+                      graded_3m=metrics["graded_3m"], graded_5m=metrics["graded_5m"],
+                      uphill=bool(arr[mask].max() < arr[lot].max()), floor=floor,
+                      road_m=distance if road else None, cat=cat and cat["feasible"],
+                      cat_km=cat and cat.get("cat_route_km"),
+                      tbar=bool(lift and bst.contained(base, lift[1], line)))
+        result["failures"] = bound_failures(result)
+        return result
+
+    report["low"], report["high"] = check("low", low), check("high", high)
+    report["eligible"] = gap_eligible(ratio, patches) and all(
+        "no diagnosis" not in report[k]["failures"] for k in ("low", "high"))
+    if report["eligible"]:
+        report["verdict"] = gap_verdict(report["low"]["failures"], report["high"]["failures"])
+    return report
+
+
+def bound_failures(r):
+    gates = {"relief": r["relief_m"] >= RETURN_MIN,
+             "return": natural_pass(r) or min(r["graded_3m"] or 0, r["graded_5m"] or 0) >= RETURN_MIN,
+             "steep": r["steep"] < STEEP_LIMIT, "uphill": r["uphill"],
+             "floor": r["floor"] == "pass", "road": r["road_m"] is not None and r["road_m"] <= 1000,
+             "cat": r["cat"], "tbar": r["tbar"]}
+    return [k for k, ok in gates.items() if not ok]
+
+
+def bounded_pass(report):
+    """Recompute the two decisions before trusting stored evidence."""
+    try:
+        if (report["verdict"] != "bounded pass" or report["eligible"] is not True
+                or not gap_eligible(report["coverage_ratio"], report["patches"])
+                or any(p["delta_m"] < MIN_DELTA_M for p in report["patches"])):
+            return False
+        return all(r["failures"] == [] and not bound_failures(r)
+                   for r in (report["low"], report["high"]))
+    except (KeyError, TypeError):
+        return False
+
+
+def accepted_bound(row, policy):
+    report = row.get("bounded")
+    return (policy.get("accept_bounded_voids") is True and row.get("lane") == "base+skithrough"
+            and bounded_pass(report)
+            and ("forest_sha256" not in report or policy.get("accept_rinya_laser") is True)
+            and report["coverage_ratio"] == row.get("coverage_ratio")
+            and report.get("dem1a_sha256") == row.get("dem1a_sha256")
+            and bool(row.get("dem1a_sha256"))
+            and all((natural_pass(r) if row.get("return_mode") == "natural" else
+                     min(r["graded_3m"] or 0, r["graded_5m"] or 0) >= RETURN_MIN)
+                    for r in (report["low"], report["high"])))

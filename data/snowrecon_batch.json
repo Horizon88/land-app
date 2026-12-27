@@ -7,7 +7,7 @@
   "docs/snowrecon_parcels.geojson": "900bc82894cd8682624a39c17dd66a89d8aad34321af539507425a3940edecbf",
   "scripts/snowrecon_batch_ids.json": "d919faecdacd4c5250ae34a3002fa1e3bb04d893c0acb6138509c646ae6b5ad9",
   "scripts/snowrecon_moj2026.json": "3b81200affa8a9559acd0a204c2bc795685adb67c4f413abaaee89189778ae58",
-  "scripts/snowrecon_policy.json": "43c18959c4baa8b9e3a0b2cd90c5c92995318bdedb3a8d99968ea7fe9cdc3d2e",
+  "scripts/snowrecon_policy.json": "eff4d71786d42d1a5a9793a1c17e5bf40e670e15d6e600dc68da36cff3af2996",
   "scripts/snowrecon_forest_dem.json": "5f8170b7e550b667b8b33ca8fbb83641b875cc788156beff7d4a419853c0028c",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
   "data/snowrecon_snowline.json": "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9",
@@ -36,7 +36,34 @@
   "dem1a/HB-021": "8f850cfb724f4d56391b53906f75527f42519febc077450b31571d771987f264",
   "dem1a/HB-025": "9a474b314aae6499a48dba3e176cc7bbbfdf529147d50d3d7457528bfbf1e0e5",
   "dem1a/HB-026": "258210c174451d0b52baea29f892969adf9b6556a15458534481ec93cc25ebd6",
-  "dem1a/HB-029": "9df58bfde64ce06850ba91315e61d74f58d28b2dfc9749e76c53fbfaf474d13e"
+  "dem1a/HB-029": "9df58bfde64ce06850ba91315e61d74f58d28b2dfc9749e76c53fbfaf474d13e",
+  "gap-mask/蘭越町/72": "3a99637b563913e01fa14b63244fce3f5912293e4bddc0be2311440ee30ee891",
+  "gap-mask/留寿都村/7": "deb462858da3535b0625377a8e93b16eb8f749f898687414d214dffc820b659e",
+  "gap-mask/留寿都村/39": "02372ba3716093db05e34b676bb3462ef8f0c6f49807172d1aac8cd29056e208",
+  "gap-mask/洞爺湖町/4": "ea9e9ce922de5d248e71a689cd3aba16935e1334c571010d1ce907ba50120b5a",
+  "gap-mask/壮瞥町/64": "6ba1ec4e5c665eac1c0555c1594d29bc388fa9ddce387064b121bb558db88fa5",
+  "gap-mask/伊達市/29": "db43f2d56de9129b83f53015908a624286d9786d388eeae5f83f23c6af022b48",
+  "gap-mask/伊達市/83": "083931eec0897dafefb4ef7ecede2c25cde3e4374bcb9c8b3d906b160f451b77",
+  "gap-mask/伊達市/140": "07ad559d9606592fe0826167075e146a4743799a461e1c4b7ef565663db3fddc",
+  "gap-mask/赤井川村/6": "91770e62dfee20b62123da94a9d82ff05d95f4160fd5b432b25fbb2899b214a2",
+  "gap-mask/赤井川村/10": "1488db44f3a904e0d28a6ec3db2b61304e05087eed4da7964b31d025508f9db1",
+  "gap-mask/赤井川村/30": "4f51e23e64f5daf9a94ee9acfc3b226eed9b17eb090ddb50b1b5e966a7f07054",
+  "gap-mask/ニセコ町/12": "9dced22cf42e24f7ac79841906ce31a3e61320b529bb8e7e197ebc1c422dd5ff",
+  "gap-mask/倶知安町/2": "c25a8d412670f62ae8be3e3796c71dc94f80e36d271029fa28ae19a1f9ec1477",
+  "gap-mask/倶知安町/33": "150890d09064ef95ef4a2166092a2959e34d7fde5e28332a7427140f0d6d8d39",
+  "gap-mask/倶知安町/35": "b89cc454b7863c39a1d46cff6e3040477d4700c99e455e603e4c64a0588b96b3",
+  "gap-mask/倶知安町/39": "ffc2954ed3a00ff8d51413af21706f6eed1b6f15cc321ef01eacf14c1e7a90c7",
+  "gap-mask/京極町/1": "f969c64a038b504ab9a064974ceafa74c3f00db5c266e7d900646f5b45c4d93c",
+  "gap-mask/京極町/3": "7ce5ee0ea17012e2a244ce5616bc8927bebc7fd7a79de45d2d6f84b409760a28",
+  "gap-mask/共和町/7": "d589766ad45b732475ef252d5145b36a0b3857965e6e91c591805c2a4825937f",
+  "gap-mask/共和町/27": "f22412828e91c1ecf4255f5de1eba7ee51044cb0e724389fac55c2c3dea4c601",
+  "gap-mask/共和町/61": "28a5bd467346642f149c6e17f146a64c3998a295e5323b98f9b8a9293d1a1b90",
+  "gap-mask/共和町/94": "c24bacaa8dccf45ed208a6b0208b173dfc8f543183b20f222b1e4d019506814e",
+  "gap-mask/共和町/95": "8ad269148dbb17e1a56cddc83c7ecb53e7f269ed14f8eace5fbc501ad46b1d45",
+  "gap-mask/小樽市/1": "cfe08fa69a53b6e7c56d347e155321e93105dfc2678602c6f0e6cf6d3eff0032",
+  "gap-mask/幌加内町/25": "f3c3670b3740139307b96334dc1ffd6369bafca3838ab4ec8e650df5a8ee2844",
+  "gap-mask/枝幸町/24": "3e1136b41b6bcdee78476b74f3bc365651111b29db69564de0f462610bb4f801",
+  "gap-mask/枝幸町/57": "2b3670a93e869e22844820a92584b2fa176f9cc66cea13af533c8d80be3a3627"
  },
  "funnel": {
   "伊達市": {
@@ -11703,5 +11730,1645 @@
    "best_m": 161.145,
    "status": "snow"
   }
- ]
+ ],
+ "bounded_audit": {
+  "蘭越町/72": {
+   "coverage_ratio": 0.9645291916551335,
+   "dem1a_sha256": "5a5f6f9fd523e916e15a797df8ec57937fa74fab098adafbb8295610ecee1fa5",
+   "mask_sha256": "3a99637b563913e01fa14b63244fce3f5912293e4bddc0be2311440ee30ee891",
+   "gap_pixels": 3460,
+   "gap_m2": 2658.58,
+   "patches": [
+    {
+     "area_m2": 2603.24,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 12.3,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 43.04,
+     "edge": true,
+     "touches": []
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 190
+  },
+  "留寿都村/7": {
+   "coverage_ratio": 0.9963546884730985,
+   "dem1a_sha256": "87849ad34784b0f5227c6447f52ca76513a5cff9e8fd4f32dbd2b44a63c0d56d",
+   "mask_sha256": "deb462858da3535b0625377a8e93b16eb8f749f898687414d214dffc820b659e",
+   "gap_pixels": 1077,
+   "gap_m2": 828.21,
+   "patches": [
+    {
+     "area_m2": 289.12,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 243.76,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 14.55
+    },
+    {
+     "area_m2": 33.84,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 20.0,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 241.49,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 250,
+   "reference_sha256": "3ced4d6e1b60dbccfc0a8d07f874cd2b5ef95a4b6f9e88300c83eca0c7cb96a3",
+   "halo_delta_m": 8.13,
+   "low": {
+    "relief_m": 264.88,
+    "median": 54.245903464225506,
+    "p25": 53.458096698097734,
+    "steep": 45.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 58.44422903938329,
+    "cat": true,
+    "cat_km": 1.92,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 258.28,
+    "median": 54.245903464225506,
+    "p25": 53.458096698097734,
+    "steep": 40.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 4.271928925909801,
+    "cat": true,
+    "cat_km": 2.314,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "留寿都村/39": {
+   "coverage_ratio": 0.9996708420956386,
+   "dem1a_sha256": "e00cbb5677db3f957eec5c171c3062b720d951b92a64d382c5ecd31ba2403b12",
+   "mask_sha256": "02372ba3716093db05e34b676bb3462ef8f0c6f49807172d1aac8cd29056e208",
+   "gap_pixels": 36,
+   "gap_m2": 27.72,
+   "patches": [
+    {
+     "area_m2": 6.16,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 13.86,
+     "edge": false,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 5.39,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 2.31,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 29,
+   "reference_sha256": "800e5c7727583b26934c1d842badb5edfdb5769704e892a712a854a94154454b",
+   "halo_delta_m": 5.61,
+   "low": {
+    "relief_m": 96.30000000000007,
+    "median": 29.45487961606125,
+    "p25": 28.65504821270588,
+    "steep": 13.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1545.9114337234419,
+    "cat": true,
+    "cat_km": 2.271,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 91.22000000000003,
+    "median": 29.45487961606125,
+    "p25": 28.65504821270588,
+    "steep": 13.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1545.6467893235447,
+    "cat": true,
+    "cat_km": 2.271,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   }
+  },
+  "洞爺湖町/4": {
+   "coverage_ratio": 0.9997751076270642,
+   "dem1a_sha256": "9c82cedbe35a82b5d3d2e7d32e7ab56ef8a08666a863315e4c3e2aa7353db21c",
+   "mask_sha256": "ea9e9ce922de5d248e71a689cd3aba16935e1334c571010d1ce907ba50120b5a",
+   "gap_pixels": 42,
+   "gap_m2": 32.35,
+   "patches": [
+    {
+     "area_m2": 32.35,
+     "edge": true,
+     "touches": [],
+     "delta_m": 10.41
+    }
+   ],
+   "eligible": true,
+   "verdict": "near-miss",
+   "z16_finite": 8,
+   "reference_sha256": "cc0df24c6692c9599d3c10caae9ccedb5645bf41670338fe37af086ed3490512",
+   "halo_delta_m": 10.82,
+   "low": {
+    "relief_m": 84.94000000000005,
+    "median": 50.00480411444954,
+    "p25": 48.16274375848957,
+    "steep": 20.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1306.6973023898622,
+    "cat": true,
+    "cat_km": 1.757,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 84.94000000000005,
+    "median": 50.00480411444954,
+    "p25": 48.16274375848957,
+    "steep": 20.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1306.6973023898622,
+    "cat": true,
+    "cat_km": 1.757,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   }
+  },
+  "壮瞥町/64": {
+   "coverage_ratio": 0.9988734276776051,
+   "dem1a_sha256": "1218e4e6466281c72997de9f2a40403c560fb482ec60c5f1c3fa659b62c7f7c4",
+   "mask_sha256": "6ba1ec4e5c665eac1c0555c1594d29bc388fa9ddce387064b121bb558db88fa5",
+   "gap_pixels": 381,
+   "gap_m2": 294.33,
+   "patches": [
+    {
+     "area_m2": 87.29,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 19.32,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 162.22,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.89
+    },
+    {
+     "area_m2": 25.5,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": true,
+   "verdict": "near-miss",
+   "z16_finite": 253,
+   "reference_sha256": "11c7eb4d88bdf0334dbc7693cc5ff50d3ebaae6ec34eb3f1f1cc02485d0db476",
+   "halo_delta_m": 5.85,
+   "low": {
+    "relief_m": 129.27999999999997,
+    "median": 41.61079886137878,
+    "p25": 31.357802191442218,
+    "steep": 44.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 175.95316120441805,
+    "cat": true,
+    "cat_km": 1.063,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 129.27999999999997,
+    "median": 41.61079886137878,
+    "p25": 31.357802191442218,
+    "steep": 44.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 175.95316120441805,
+    "cat": true,
+    "cat_km": 1.063,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "伊達市/29": {
+   "coverage_ratio": 0.9993863445513855,
+   "dem1a_sha256": "71c77688df503c59a813a7e438b92ee637fc776eec870f03aa1c8e7f1b798ccb",
+   "mask_sha256": "db43f2d56de9129b83f53015908a624286d9786d388eeae5f83f23c6af022b48",
+   "gap_pixels": 57,
+   "gap_m2": 44.27,
+   "patches": [
+    {
+     "area_m2": 44.27,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 7.66
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 20,
+   "reference_sha256": "79df3a4b2246f0e59dba5181c3c5bdd98b2610029c16a4a945df0a39230b7eda",
+   "halo_delta_m": 6.62,
+   "low": {
+    "relief_m": 106.93000000000004,
+    "median": 42.556771192245165,
+    "p25": 35.23379967023215,
+    "steep": 11.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 65.45301015575575,
+    "cat": true,
+    "cat_km": 0.526,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 99.49000000000004,
+    "median": 42.556771192245165,
+    "p25": 35.23379967023215,
+    "steep": 11.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 65.0627665294982,
+    "cat": true,
+    "cat_km": 0.537,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "伊達市/83": {
+   "coverage_ratio": 0.9956261091935551,
+   "dem1a_sha256": "4dfd0ac1ffa240da5df2d64eeb71bb0f922c98fe894c17730c07b01bbbb835cb",
+   "mask_sha256": "083931eec0897dafefb4ef7ecede2c25cde3e4374bcb9c8b3d906b160f451b77",
+   "gap_pixels": 626,
+   "gap_m2": 482.99,
+   "patches": [
+    {
+     "area_m2": 482.99,
+     "edge": true,
+     "touches": [],
+     "delta_m": 8.17
+    }
+   ],
+   "eligible": true,
+   "verdict": "near-miss",
+   "z16_finite": 129,
+   "reference_sha256": "74680342323767521c7b7f4f66bc60f5ed0c19fbcac023908c1cb568a41e069f",
+   "halo_delta_m": 9.47,
+   "low": {
+    "relief_m": 132.44000000000005,
+    "median": 86.13437185140367,
+    "p25": 85.38501023746596,
+    "steep": 16.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 246.53333267437023,
+    "cat": true,
+    "cat_km": 0.716,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 132.44000000000005,
+    "median": 86.13437185140367,
+    "p25": 85.38501023746596,
+    "steep": 16.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 246.53333267437023,
+    "cat": true,
+    "cat_km": 0.709,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "伊達市/140": {
+   "coverage_ratio": 0.999732605176395,
+   "dem1a_sha256": "167bfc767e7a7204c622786dbe77a9e698dd31863010faa68e02e811b075ce02",
+   "mask_sha256": "07ad559d9606592fe0826167075e146a4743799a461e1c4b7ef565663db3fddc",
+   "gap_pixels": 203,
+   "gap_m2": 155.98,
+   "patches": [
+    {
+     "area_m2": 65.31,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 90.67,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 93,
+   "reference_sha256": "2d2fa7a9341e299e4fba88d1830be986cc0a46f446023538685cfae934375aad",
+   "halo_delta_m": 5.0,
+   "low": {
+    "relief_m": 167.79000000000002,
+    "median": 69.85350979202792,
+    "p25": 69.28020605302368,
+    "steep": 139.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "fail",
+    "road_m": 798.625915862884,
+    "cat": true,
+    "cat_km": 2.325,
+    "tbar": false,
+    "failures": [
+     "return",
+     "steep",
+     "floor",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 167.79000000000002,
+    "median": 69.85350979202792,
+    "p25": 69.28020605302368,
+    "steep": 139.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "fail",
+    "road_m": 798.625915862884,
+    "cat": true,
+    "cat_km": 2.325,
+    "tbar": false,
+    "failures": [
+     "return",
+     "steep",
+     "floor",
+     "tbar"
+    ]
+   }
+  },
+  "赤井川村/6": {
+   "coverage_ratio": 0.9999813240109021,
+   "dem1a_sha256": "581cc9d405906ac4b0ad4216c5d7f1075780d957198258f08c5ee4d75975ea80",
+   "mask_sha256": "91770e62dfee20b62123da94a9d82ff05d95f4160fd5b432b25fbb2899b214a2",
+   "gap_pixels": 16,
+   "gap_m2": 12.16,
+   "patches": [
+    {
+     "area_m2": 12.16,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 1,
+   "reference_sha256": "a63fd40bc8da7031f731e49f507d5c7f378fd23d37a88947018d1f1009ed9412",
+   "halo_delta_m": 8.6,
+   "low": {
+    "relief_m": 289.46,
+    "median": 104.62977225128509,
+    "p25": 82.32563925917597,
+    "steep": 45.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 168.12387856549154,
+    "cat": true,
+    "cat_km": 2.197,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 289.46,
+    "median": 104.62977225128509,
+    "p25": 82.32563925917597,
+    "steep": 45.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 168.12387856549154,
+    "cat": true,
+    "cat_km": 2.197,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "赤井川村/10": {
+   "coverage_ratio": 0.9996487194226225,
+   "dem1a_sha256": "55c5185afa97148143ca94077f3e649e2b94b1b2410141d49188ca4c15a16b12",
+   "mask_sha256": "1488db44f3a904e0d28a6ec3db2b61304e05087eed4da7964b31d025508f9db1",
+   "gap_pixels": 66,
+   "gap_m2": 50.17,
+   "patches": [
+    {
+     "area_m2": 50.17,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 15.66
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 15,
+   "reference_sha256": "0ce0d1450ff047f45a75c5cbfdb8c02ae6d1cc421fd6bdcfcc631dabe7801fbd",
+   "halo_delta_m": 15.38,
+   "low": {
+    "relief_m": 207.95,
+    "median": 47.672516527379,
+    "p25": 47.3564855941751,
+    "steep": 17.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 185.4343075511876,
+    "cat": true,
+    "cat_km": 1.261,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 192.29999999999995,
+    "median": 47.672516527379,
+    "p25": 47.3564855941751,
+    "steep": 16.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 176.00257539129916,
+    "cat": true,
+    "cat_km": 1.241,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "赤井川村/30": {
+   "coverage_ratio": 0.9993260407486132,
+   "dem1a_sha256": "168fd9dacb35aaf5043db06acac60fa5a60cd4ebc1c037043ad116617f81775e",
+   "mask_sha256": "4f51e23e64f5daf9a94ee9acfc3b226eed9b17eb090ddb50b1b5e966a7f07054",
+   "gap_pixels": 247,
+   "gap_m2": 187.86,
+   "patches": [
+    {
+     "area_m2": 61.6,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 116.35,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 0.77,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 1.53,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 7.61,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 53,
+   "reference_sha256": "73f2ec17b0aeb5fe669cc48939322c558b26860ca0ea4b988cae863439c1642f",
+   "halo_delta_m": 9.53,
+   "low": {
+    "relief_m": 237.51000000000002,
+    "median": 50.5902661656164,
+    "p25": 45.976581573791776,
+    "steep": 24.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 83.90993358968075,
+    "cat": true,
+    "cat_km": 1.865,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 237.51000000000002,
+    "median": 50.5902661656164,
+    "p25": 45.976581573791776,
+    "steep": 24.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 83.90993358968075,
+    "cat": true,
+    "cat_km": 1.865,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "ニセコ町/12": {
+   "coverage_ratio": 0.9919165519873255,
+   "dem1a_sha256": "7ba5a05b6f8fd8f776c332797df28b42ca5cb70d01dfe3180dbc852bdd34cb36",
+   "mask_sha256": "9dced22cf42e24f7ac79841906ce31a3e61320b529bb8e7e197ebc1c422dd5ff",
+   "gap_pixels": 1398,
+   "gap_m2": 1074.21,
+   "patches": [
+    {
+     "area_m2": 1074.21,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 6.43
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 162,
+   "reference_sha256": "cc5d9b08dbe4ae07d2d1e981f10b71f6a2cd3c9e80b0c95b1d97c3e8583d60c9",
+   "halo_delta_m": 5.25,
+   "low": {
+    "relief_m": 173.74999999999997,
+    "median": 49.17242312101575,
+    "p25": 48.59421323918746,
+    "steep": 30.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 35.623202104139025,
+    "cat": true,
+    "cat_km": 1.032,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 167.21999999999997,
+    "median": 49.17242312101575,
+    "p25": 48.59421323918746,
+    "steep": 30.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 42.7508311883731,
+    "cat": true,
+    "cat_km": 1.04,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "倶知安町/2": {
+   "coverage_ratio": 0.9996967859308672,
+   "dem1a_sha256": "43b0d46774879a3971e5dabd17ae6a0181ea4674d0911b7d7e9e0cb92eaa2065",
+   "mask_sha256": "c25a8d412670f62ae8be3e3796c71dc94f80e36d271029fa28ae19a1f9ec1477",
+   "gap_pixels": 51,
+   "gap_m2": 39.04,
+   "patches": [
+    {
+     "area_m2": 39.04,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": true,
+   "verdict": "near-miss",
+   "z16_finite": 21,
+   "reference_sha256": "2cfe424341954296b610364b1660f9687a185097e811b487f4602e2c0649b265",
+   "halo_delta_m": 5.0,
+   "low": {
+    "relief_m": 108.07000000000002,
+    "median": 11.069327993806212,
+    "p25": 9.55895594562464,
+    "steep": 36.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 105.62282925179792,
+    "cat": true,
+    "cat_km": 1.041,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 108.07000000000002,
+    "median": 11.069327993806212,
+    "p25": 9.55895594562464,
+    "steep": 36.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 105.62282925179792,
+    "cat": true,
+    "cat_km": 1.041,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "倶知安町/33": {
+   "coverage_ratio": 0.9978966887590791,
+   "dem1a_sha256": "9b99c939a079582f705064cfed44f1078a260960631643ee3521f44f2ddc33d7",
+   "mask_sha256": "150890d09064ef95ef4a2166092a2959e34d7fde5e28332a7427140f0d6d8d39",
+   "gap_pixels": 642,
+   "gap_m2": 490.9,
+   "patches": [
+    {
+     "area_m2": 385.37,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 6.75
+    },
+    {
+     "area_m2": 45.12,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 60.41,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 317,
+   "reference_sha256": "edc903069eb8c85402f5180fe3461b324bedee241da85102c360b7c4423eaeff",
+   "halo_delta_m": 6.5,
+   "low": {
+    "relief_m": 193.24,
+    "median": 101.1256581360299,
+    "p25": 93.58309398329541,
+    "steep": 5.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 13.27335896885459,
+    "cat": true,
+    "cat_km": 1.797,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 193.24,
+    "median": 101.1256581360299,
+    "p25": 93.58309398329541,
+    "steep": 7.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 13.27335896885459,
+    "cat": true,
+    "cat_km": 1.797,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "倶知安町/35": {
+   "coverage_ratio": 0.9999620387710685,
+   "dem1a_sha256": "02aae68bd42442e383869f8bd6e8f96f30f5d045dd0a0d901013873e715d9731",
+   "mask_sha256": "b89cc454b7863c39a1d46cff6e3040477d4700c99e455e603e4c64a0588b96b3",
+   "gap_pixels": 12,
+   "gap_m2": 9.18,
+   "patches": [
+    {
+     "area_m2": 9.18,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 6.6
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 6,
+   "reference_sha256": "f6685dd035f900b753890eed0a51d639efe2c76413752a1065c3949a8c5bf041",
+   "halo_delta_m": 6.75,
+   "low": {
+    "relief_m": 225.17,
+    "median": 24.353867538565368,
+    "p25": 23.624913936270957,
+    "steep": 10.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 148.6914099466094,
+    "cat": true,
+    "cat_km": 1.675,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 223.53,
+    "median": 24.353867538565368,
+    "p25": 23.624913936270957,
+    "steep": 10.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 148.6914099466094,
+    "cat": true,
+    "cat_km": 1.675,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "倶知安町/39": {
+   "coverage_ratio": 0.9805999307239349,
+   "dem1a_sha256": "299995e70f71799f55e636a069f0b239bdf9d8afb66500a3b27631ec164c03a0",
+   "mask_sha256": "ffc2954ed3a00ff8d51413af21706f6eed1b6f15cc321ef01eacf14c1e7a90c7",
+   "gap_pixels": 7001,
+   "gap_m2": 5348.59,
+   "patches": [
+    {
+     "area_m2": 3320.17,
+     "edge": false,
+     "touches": []
+    },
+    {
+     "area_m2": 1534.87,
+     "edge": false,
+     "touches": []
+    },
+    {
+     "area_m2": 175.72,
+     "edge": false,
+     "touches": []
+    },
+    {
+     "area_m2": 265.11,
+     "edge": false,
+     "touches": []
+    },
+    {
+     "area_m2": 52.72,
+     "edge": false,
+     "touches": []
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 373
+  },
+  "京極町/1": {
+   "coverage_ratio": 0.9995342355570935,
+   "dem1a_sha256": "2949dc2cbef32c2ee2e96bc63c5de7a4767dc58af2388becf308f428402b67a6",
+   "mask_sha256": "f969c64a038b504ab9a064974ceafa74c3f00db5c266e7d900646f5b45c4d93c",
+   "gap_pixels": 249,
+   "gap_m2": 190.53,
+   "patches": [
+    {
+     "area_m2": 102.53,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 16.84,
+     "edge": false,
+     "touches": [],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 71.16,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.46
+    }
+   ],
+   "eligible": true,
+   "verdict": "near-miss",
+   "z16_finite": 107,
+   "reference_sha256": "3498550a690962cffa7ab04d1340f5e3013f3b33a1f74d9cf476b3a59da2e653",
+   "halo_delta_m": 12.38,
+   "low": {
+    "relief_m": 334.64,
+    "median": 75.08616039158449,
+    "p25": 72.33025792116914,
+    "steep": 25.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 2040.2233244746512,
+    "cat": true,
+    "cat_km": 3.477,
+    "tbar": false,
+    "failures": [
+     "return",
+     "road",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 334.64,
+    "median": 75.08616039158449,
+    "p25": 72.33025792116914,
+    "steep": 25.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 2040.2233244746512,
+    "cat": true,
+    "cat_km": 3.477,
+    "tbar": false,
+    "failures": [
+     "return",
+     "road",
+     "tbar"
+    ]
+   }
+  },
+  "京極町/3": {
+   "coverage_ratio": 0.9990465348975478,
+   "dem1a_sha256": "a60c2d03a2cb36556afd9f740d82e02d30171b68cbd9eab8cb38c09662a7d14e",
+   "mask_sha256": "7ce5ee0ea17012e2a244ce5616bc8927bebc7fd7a79de45d2d6f84b409760a28",
+   "gap_pixels": 263,
+   "gap_m2": 201.17,
+   "patches": [
+    {
+     "area_m2": 143.03,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.31
+    },
+    {
+     "area_m2": 58.14,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 128,
+   "reference_sha256": "eed1e229c8489a5afb112786e5e6d389757a780fe1d86b7bbe33e1e936647420",
+   "halo_delta_m": 6.86,
+   "low": {
+    "relief_m": 259.77000000000004,
+    "median": 54.631168639708164,
+    "p25": 54.14293738396222,
+    "steep": 27.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 48.103693915118406,
+    "cat": true,
+    "cat_km": 1.665,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 259.77000000000004,
+    "median": 54.631168639708164,
+    "p25": 54.14293738396222,
+    "steep": 27.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 48.103693915118406,
+    "cat": true,
+    "cat_km": 1.665,
+    "tbar": false,
+    "failures": [
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "共和町/7": {
+   "coverage_ratio": 1.0,
+   "dem1a_sha256": "03fdb989c669ba0b3c96935196dfbad0664fbfb888bf4b86132e43872dcce95f",
+   "mask_sha256": "d589766ad45b732475ef252d5145b36a0b3857965e6e91c591805c2a4825937f",
+   "gap_pixels": 0,
+   "gap_m2": 0,
+   "patches": [],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 0
+  },
+  "共和町/27": {
+   "coverage_ratio": 0.9758449467793262,
+   "dem1a_sha256": "51d7729958253cefa98a1aa599449f58aa277fc3f23f58d6eb62fb6dd805f6e4",
+   "mask_sha256": "f22412828e91c1ecf4255f5de1eba7ee51044cb0e724389fac55c2c3dea4c601",
+   "gap_pixels": 14088,
+   "gap_m2": 10740.24,
+   "patches": [
+    {
+     "area_m2": 19.06,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 544.22,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 30.49,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 0.77,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 1020.65,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 9125.05,
+     "edge": true,
+     "touches": []
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 3626
+  },
+  "共和町/61": {
+   "coverage_ratio": 0.9997575139584913,
+   "dem1a_sha256": "e830aa3521f68d045bfdf4571825cf586c61d41ba376e320a1743e9c4ed2ca00",
+   "mask_sha256": "28a5bd467346642f149c6e17f146a64c3998a295e5323b98f9b8a9293d1a1b90",
+   "gap_pixels": 39,
+   "gap_m2": 29.74,
+   "patches": [
+    {
+     "area_m2": 29.74,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 11,
+   "reference_sha256": "05548de81c15b0659c98ec842bf98b0de5fb8bfe8830d63d66c85d2f8520211e",
+   "halo_delta_m": 5.0,
+   "low": {
+    "relief_m": 126.50999999999996,
+    "median": 42.134715447707734,
+    "p25": 41.46477444811686,
+    "steep": 57.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1162.9468317396745,
+    "cat": true,
+    "cat_km": 2.107,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 125.36999999999998,
+    "median": 42.134715447707734,
+    "p25": 41.46477444811686,
+    "steep": 57.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1085.6638950658978,
+    "cat": true,
+    "cat_km": 2.107,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   }
+  },
+  "共和町/94": {
+   "coverage_ratio": 0.9974341068905598,
+   "dem1a_sha256": "bd044522c72a31666e39f2cf6aa5685bbd273a62805a7bc3643e23b0d9573082",
+   "mask_sha256": "c24bacaa8dccf45ed208a6b0208b173dfc8f543183b20f222b1e4d019506814e",
+   "gap_pixels": 158,
+   "gap_m2": 120.22,
+   "patches": [
+    {
+     "area_m2": 120.22,
+     "edge": false,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 23.46
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 42,
+   "reference_sha256": "5aeea6859ef11404c11161388e9e9101e84339eefa29f48435be74ac62a06375",
+   "low": {
+    "relief_m": 64.79000000000002,
+    "median": 16.42883392044876,
+    "p25": 15.672646019528312,
+    "steep": 12.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 198.5492405857754,
+    "cat": true,
+    "cat_km": 0.624,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 62.900000000000006,
+    "median": 16.42883392044876,
+    "p25": 15.672646019528312,
+    "steep": 13.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 190.94603751516146,
+    "cat": true,
+    "cat_km": 0.624,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "共和町/95": {
+   "coverage_ratio": 0.9992198222928556,
+   "dem1a_sha256": "12e4c13583005dcfc80313f7dd9650bc37274801e675dc2dfde464b52554dc29",
+   "mask_sha256": "8ad269148dbb17e1a56cddc83c7ecb53e7f269ed14f8eace5fbc501ad46b1d45",
+   "gap_pixels": 54,
+   "gap_m2": 41.09,
+   "patches": [
+    {
+     "area_m2": 41.09,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 10,
+   "reference_sha256": "712a39f2925aa1e02c148c47446d02ed840015a7a64b7320602772d9591d7da6",
+   "halo_delta_m": 5.0,
+   "low": {
+    "relief_m": 59.519999999999996,
+    "median": 6.535800491344773,
+    "p25": 6.302828729001945,
+    "steep": 23.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 530.0456510693441,
+    "cat": true,
+    "cat_km": 0.961,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 57.08,
+    "median": 6.535800491344773,
+    "p25": 6.302828729001945,
+    "steep": 23.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 468.86401902925076,
+    "cat": true,
+    "cat_km": 0.961,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "tbar"
+    ]
+   }
+  },
+  "小樽市/1": {
+   "coverage_ratio": 0.9988588116270672,
+   "dem1a_sha256": "3f2c87217d767fedc3ae6ceebff0867bcc6dd311db2b3315bfbd75d299557d4f",
+   "mask_sha256": "cfe08fa69a53b6e7c56d347e155321e93105dfc2678602c6f0e6cf6d3eff0032",
+   "gap_pixels": 1084,
+   "gap_m2": 822.11,
+   "patches": [
+    {
+     "area_m2": 822.11,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.25
+    }
+   ],
+   "eligible": true,
+   "verdict": "near-miss",
+   "z16_finite": 98,
+   "reference_sha256": "c4262be65c5f88b5388c8f64ca347c595f9e99dd3dbd53831cecca68911846c3",
+   "halo_delta_m": 5.25,
+   "low": {
+    "relief_m": 539.95,
+    "median": 109.22840432853965,
+    "p25": 108.66614491332096,
+    "steep": 100.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 30.352584722406046,
+    "cat": true,
+    "cat_km": 2.795,
+    "tbar": true,
+    "failures": [
+     "return",
+     "steep"
+    ]
+   },
+   "high": {
+    "relief_m": 539.95,
+    "median": 109.22840432853965,
+    "p25": 108.66614491332096,
+    "steep": 100.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 30.352584722406046,
+    "cat": true,
+    "cat_km": 2.795,
+    "tbar": true,
+    "failures": [
+     "return",
+     "steep"
+    ]
+   }
+  },
+  "幌加内町/25": {
+   "coverage_ratio": 0.0,
+   "dem1a_sha256": "815880af4b988e7c899b7cc91b75c85092c71c5fac85cb23ab876c93e41fbe83",
+   "mask_sha256": "f3c3670b3740139307b96334dc1ffd6369bafca3838ab4ec8e650df5a8ee2844",
+   "gap_pixels": 53182,
+   "gap_m2": 39204.07,
+   "patches": [
+    {
+     "area_m2": 25441.53,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 1222.96,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 3125.63,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 358.28,
+     "edge": true,
+     "touches": []
+    },
+    {
+     "area_m2": 9055.67,
+     "edge": true,
+     "touches": []
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 0
+  },
+  "枝幸町/24": {
+   "coverage_ratio": 0.9984292417257515,
+   "dem1a_sha256": "c9e281c8754bef326097fe13b06fdef5165822952314ee0b8df4e2657e3e470f",
+   "mask_sha256": "3e1136b41b6bcdee78476b74f3bc365651111b29db69564de0f462610bb4f801",
+   "gap_pixels": 2489,
+   "gap_m2": 1782.88,
+   "patches": [
+    {
+     "area_m2": 201.98,
+     "edge": false,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 6.91
+    },
+    {
+     "area_m2": 118.9,
+     "edge": false,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 9.24
+    },
+    {
+     "area_m2": 156.87,
+     "edge": false,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 5.0
+    },
+    {
+     "area_m2": 1304.41,
+     "edge": true,
+     "touches": [
+      "low/base",
+      "high/base"
+     ],
+     "delta_m": 9.58
+    },
+    {
+     "area_m2": 0.72,
+     "edge": true,
+     "touches": [],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 902,
+   "reference_sha256": "ded9ed91bd995fd58e42120b8f84fd982a8b8e4bcf64fbd5fb4863a386837d13",
+   "halo_delta_m": 5.04,
+   "low": {
+    "relief_m": 119.79000000000002,
+    "median": 101.53756068922564,
+    "p25": 97.28925176095194,
+    "steep": 57.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1805.323578717581,
+    "cat": true,
+    "cat_km": 2.773,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 119.79000000000002,
+    "median": 101.53756068922564,
+    "p25": 97.28925176095194,
+    "steep": 56.0,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1805.323578717581,
+    "cat": true,
+    "cat_km": 2.773,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   }
+  },
+  "枝幸町/57": {
+   "coverage_ratio": 0.9987298777026182,
+   "dem1a_sha256": "502c18499168153677abe89dbea15c4a89557087b4b3755fa9235c332ccd2358",
+   "mask_sha256": "2b3670a93e869e22844820a92584b2fa176f9cc66cea13af533c8d80be3a3627",
+   "gap_pixels": 132,
+   "gap_m2": 95.01,
+   "patches": [
+    {
+     "area_m2": 95.01,
+     "edge": true,
+     "touches": [
+      "low/base"
+     ],
+     "delta_m": 5.0
+    }
+   ],
+   "eligible": false,
+   "verdict": "ineligible",
+   "z16_finite": 25,
+   "reference_sha256": "8b5377180358c19928263bfb609ab9dc3bd5858b5f61cd86bdd0fcc52126c0cc",
+   "halo_delta_m": 5.0,
+   "low": {
+    "relief_m": 51.68000000000001,
+    "median": 38.87409545783922,
+    "p25": 38.30140482934655,
+    "steep": 16.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1501.433037549767,
+    "cat": true,
+    "cat_km": 1.212,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   },
+   "high": {
+    "relief_m": 48.66999999999999,
+    "median": 38.87409545783922,
+    "p25": 38.30140482934655,
+    "steep": 16.5,
+    "graded_3m": null,
+    "graded_5m": null,
+    "uphill": true,
+    "floor": "pass",
+    "road_m": 1466.376083155548,
+    "cat": true,
+    "cat_km": 1.212,
+    "tbar": false,
+    "failures": [
+     "relief",
+     "return",
+     "road",
+     "tbar"
+    ]
+   }
+  }
+ }
 }

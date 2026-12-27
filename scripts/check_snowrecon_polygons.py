@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "2390185ad1f4878f7bec0fd09131fec9ea577ae5241e63e03a53a237b37afd0a"
+VERIFIED_BATCH = "e94cd996d87bd85b56b5cc8243b5f0357bccdeb6a2d1863dff8bc0ba0d0220e8"
 
 
 def check_upgrade(pid, row, g, parts):
@@ -348,13 +348,40 @@ def check_batch(features):
     if "reviewed_" + "relief" in (Path(ROOT) / "scripts/snowrecon_batch.py").read_text():
         return fail("selective LiDAR review")
     import inspect
-    from snowrecon_lidar import summary
+    from snowrecon_lidar import summary, accepted_bound, gap_eligible, gap_verdict, bound_failures
+    policy = read("scripts/snowrecon_policy.json")
+    pending = read("scripts/snowrecon_forest_dem.json")["pending"]
+    audit = data.get("bounded_audit", {})
+    if len(audit) != len(pending):
+        return fail("missing gap decisions")
+    for target in pending:
+        key = f'{target["town"]}/{target["base_ordinal"]}'
+        report = audit[key]
+        ratio, patches = report["coverage_ratio"], report["patches"]
+        diagnosed = all("no diagnosis" not in report[k]["failures"] for k in ("low", "high") if k in report)
+        if (ratio != target["coverage"]["dem1a_png"] or report["dem1a_sha256"] != target["sha256"]["dem1a_png"]
+                or report["eligible"] != (gap_eligible(ratio, patches) and diagnosed)
+                or report["gap_m2"] != round(sum(p["area_m2"] for p in patches), 2)):
+            return fail("gap evidence " + key)
+        verdict = "ineligible"
+        if "low" in report:
+            for side in ("low", "high"):
+                r = report[side]
+                if r["failures"] != ["no diagnosis"] and r["failures"] != bound_failures(r):
+                    return fail("gap gates " + key)
+            if report["eligible"]:
+                verdict = gap_verdict(report["low"]["failures"], report["high"]["failures"])
+        if report["verdict"] != verdict:
+            return fail("gap verdict " + key)
+    for pid, row in rows.items():
+        if "bounded" in row and not accepted_bound(row, policy):
+            return fail("unapproved bounded terrain " + pid)
     verdict = inspect.getsource(terrain_failure)
     if "return_msr" not in verdict or "return_single_3m" in verdict or "return_1a" in verdict:
         return fail("single-grid verdict")
     for entry in csv.DictReader(handoff(rows).splitlines()):
         r = rows[entry["id"]]
-        if (r["terrain_basis"] != "dem1a" or r["coverage_ratio"] != 1
+        if (r["terrain_basis"] != "dem1a" or (r["coverage_ratio"] != 1 and not accepted_bound(r, policy))
                 or r["steep_msr"]["median"] >= 100
                 or (r.get("return_mode") != "graded" and
                     (r["return_msr"]["median"] < 150 or r["return_msr"]["p25"] < 135))):

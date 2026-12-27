@@ -1118,12 +1118,68 @@ def verify_terrain(row, geom):
     row["terrain_failure"] = terrain_failure(row)
 
 
-def reverify():
+def write_gap_map(reports, outlines):
+    features = []
+    for key, report in reports.items():
+        for patch, geom in zip(report["patches"], outlines[key]):
+            props = dict(assembly=key, coverage=report["coverage_ratio"],
+                         verdict=report["verdict"], **patch)
+            features.append(dict(type="Feature", properties=props, geometry=sh.geometry.mapping(geom)))
+    path = ROOT / "docs/evidence/run70/gaps.geojson"
+    path.write_text(json.dumps(dict(type="FeatureCollection", features=features), ensure_ascii=False,
+                               separators=(",", ":"), allow_nan=False) + "\n")
+
+
+def bounded_audit():
+    """Replay Run 68 scan ordinals. These are pre-publication candidates without HB IDs."""
+    import snowrecon_bst as bst
+    pending = read("scripts/snowrecon_forest_dem.json")["pending"]
+    targets = {(r["town"], r["base_ordinal"]): r for r in pending}
+    reports, outlines = {}, {}
+
+    def audit(name, ordinal, lower, upper, indices, pistes):
+        target = targets.get((name, ordinal))
+        if not target:
+            return
+        parts = [g for g, _, _ in lower + upper]
+        geom = sh.union_all(parts)
+        base = sh.union_all(parts[:len(lower)])
+        crs = core.local_crs(geom)
+        if (list(geom.bounds) != target["bounds"] or
+                round(core.to_metres(base, crs).area/10000, 4) != target["base_ha"] or
+                round(core.to_metres(sh.union_all(parts[len(lower):]), crs).area/10000, 4) != target["ski_ha"] or
+                seam_overlap(parts, crs) or
+                ski_overlap(geom, pistes) or status(geom, indices) not in ("none", "notice")):
+            raise ValueError("changed pending assembly")
+        evidence = {}
+        report = lidar.verify_bounded(geom, base, name, indices[4], evidence=evidence)
+        outlines[f"{name}/{ordinal}"] = evidence["outlines"]
+        if (report["dem1a_sha256"] != target["sha256"]["dem1a_png"] or
+                report["coverage_ratio"] != target["coverage"]["dem1a_png"]):
+            raise ValueError("re-audit changed Run 68 surface")
+        reports[f"{name}/{ordinal}"] = report
+        print(name, ordinal, report["verdict"], flush=True)
+        lidar.dem._raw.clear()
+
+    bst.run(list(dict.fromkeys(t for t, _ in targets)), audit=audit)
+    if len(reports) != len(targets):
+        raise ValueError("incomplete pending replay")
+    write_gap_map(reports, outlines)
+    return reports
+
+
+def reverify(*, pending=False):
     from snowrecon_inputs import BATCH, PLOTS, stamped, stamp, dependencies
     data = read(BATCH)
     previous = data.pop("_inputs")
     # Permit migration from the pre-LiDAR schema, never refresh stale upstream evidence.
-    if {k: v for k, v in previous.items() if not k.startswith("dem1a/")} != stamp(dependencies(BATCH)):
+    expected = stamp(dependencies(BATCH))
+    policy_path = "scripts/snowrecon_policy.json"
+    policy = read(policy_path)
+    opposite = dict(policy, accept_bounded_voids=not policy.get("accept_bounded_voids"))
+    if previous.get(policy_path) == hashlib.sha256((json.dumps(opposite) + "\n").encode()).hexdigest():
+        previous[policy_path] = expected[policy_path]
+    if {k: v for k, v in previous.items() if not k.startswith(("dem1a/", "gap-mask/"))} != expected:
         raise ValueError("stale batch inputs")
     outlines = {f["properties"]["id"]: sh.geometry.shape(f["geometry"])
                 for f in read(PLOTS)["features"] if f["properties"]["deck"] == "hokkaido-batch"}
@@ -1133,6 +1189,12 @@ def reverify():
         if row.get("lane") == "base+skithrough":
             base = sh.union_all([sh.geometry.shape(p) for p in
                                  row["parcel_geometries"][:len(row["base_parcels"])]])
+            if "bounded" in row:
+                report = lidar.verify_bounded(outlines[pid], base, row["municipality"], scan.road_index())
+                if report != row["bounded"]:
+                    raise ValueError("rebuild changed BST bounds with --mode bst")
+                row["terrain_failure"] = terrain_failure(row)
+                continue
             metrics = lidar.verify(outlines[pid], graded=graded_return, graded_within=base)
             # A changed surface also invalidates the access and lift evidence.
             if metrics["dem1a_sha256"] != row["dem1a_sha256"]:
@@ -1142,6 +1204,8 @@ def reverify():
         else:
             verify_terrain(row, outlines[pid])
         print(pid, row["terrain_failure"] or "terrain pass", flush=True)
+    if pending:
+        data["bounded_audit"] = bounded_audit()
     csv = handoff(data["plots"])
     (ROOT / BATCH).write_text(json.dumps(stamped(BATCH, data), ensure_ascii=False, allow_nan=False, indent=1) + "\n")
     (ROOT / "data/snowrecon_handoff_batch.csv").write_text(csv)
@@ -1356,7 +1420,7 @@ def main():
             parser.error("--mode bst requires --region hokkaido")
         return bst.run(args.towns.split(",") if args.towns else bst.TOWNS)
     if args.reverify:
-        return reverify()
+        return reverify(pending=True)
     if args.upgrade_near_misses or args.floor:
         from snowrecon_upgrade import upgrade
         return upgrade(cached_payload(BATCH), args)

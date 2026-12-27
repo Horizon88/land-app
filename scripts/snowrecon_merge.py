@@ -571,6 +571,9 @@ def batch_cards(data):
                 from .snowrecon_inputs import ready
             else:
                 from snowrecon_inputs import ready
+            if "bounded" in p:
+                card["batch"].update(gap_count=len(p["bounded"]["patches"]), gap_m2=p["bounded"]["gap_m2"],
+                                     bounded_accepted=ready(p, policy))
             del card["parcels"]
             card.update(handoff_lane="bst", base_parcels=p["base_parcels"], skithru_parcels=p["skithru_parcels"],
                         resort=p["resort"], resort_km=p["resort_km"], jp_bonus=dict(base_clear=p["base_clear"], skithru=True))

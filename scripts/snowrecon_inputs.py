@@ -130,8 +130,9 @@ def stamp(paths, root=ROOT):
             if path == root / "scripts/snowrecon_policy.json" and VIEW_MANIFEST in paths:
                 # The upstream opportunity grid predates and never reads HB terrain policy.
                 policy = json.loads(raw)
-                if "accept_rinya_laser" in policy:
-                    policy.pop("accept_rinya_laser")
+                if "accept_rinya_laser" in policy or "accept_bounded_voids" in policy:
+                    policy.pop("accept_rinya_laser", None)
+                    policy.pop("accept_bounded_voids", None)
                     raw = (json.dumps(policy) + "\n").encode()
             if path == root / VIEW_MANIFEST:
                 # Only the SnowRecon view matters. Hourly unrelated shard rotations are common.
@@ -188,6 +189,11 @@ def tile_stamps(data):
         if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
             raise ValueError("invalid DEM1A provenance")
         tiles[f"dem1a/{pid}"] = digest
+    for key, row in data.get("bounded_audit", {}).items():
+        digest = row["mask_sha256"]
+        if not re.fullmatch("[a-f0-9]{64}", digest):
+            raise ValueError("invalid gap mask")
+        tiles[f"gap-mask/{key}"] = digest
     return tiles
 
 
@@ -284,7 +290,7 @@ def lidar_failure(row):
     return None
 
 
-def terrain_failure(row):
+def terrain_failure(row, policy=None):
     """Never promote a partial surface or override a prior lane veto."""
     from snowrecon_lidar import natural_pass, STEEP_LIMIT, RETURN_MIN
     if row.get("terrain_basis") == "rinya-laser":
@@ -293,8 +299,12 @@ def terrain_failure(row):
             return "pending"
     elif row.get("terrain_basis") != "dem1a":
         return "pending"
-    if row.get("coverage_ratio") != 1:
-        return "pending"
+    if row.get("coverage_ratio") != 1 or "bounded" in row:
+        from snowrecon_lidar import accepted_bound
+        if policy is None:
+            policy = json.loads((ROOT / "scripts/snowrecon_policy.json").read_bytes())
+        if not accepted_bound(row, policy):
+            return "pending"
     if any(row.get(key) is None for key in ("relief_1a", "return_msr", "steep_msr")):
         return "pending"
     if row["relief_1a"] < 150:
@@ -333,7 +343,7 @@ def ready(row, policy):
             return False
         if "floor_v2" in row and policy.get("regions", {}).get("Kamikawa") != "v2":
             return False
-    if terrain_failure(row) or row.get("handoff_lane") == "verify-doyu" or row.get("base_clear") is False:
+    if terrain_failure(row, policy) or row.get("handoff_lane") == "verify-doyu" or row.get("base_clear") is False:
         return False
     if (not row.get("cat") or not row.get("tbar") or row.get("road_m", 1001) > 1000
             or row.get("land_use") not in ("none", "notice") or row.get("permit") not in ("standard", "light")):

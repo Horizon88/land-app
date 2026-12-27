@@ -1140,6 +1140,21 @@
       legend:[{swatch:STYLE.violet, text:STYLE.violet.min+'–'+STYLE.pink.min+'°'},
               {swatch:STYLE.pink, text:'≥'+STYLE.pink.min+'°'}],
       bind:target => on => on ? slopeLayer.addTo(target) : target.removeLayer(slopeLayer)},
+    {key:'gaps', label:'LiDAR gaps', group:'terrain', available:r=>r.deck==='hokkaido-batch',
+      legend:[{swatch:{rgb:'255,171,32'},text:'Missing 1 m cells · pending assemblies'}],
+      bind:(target,id,{failed})=>{
+        let enabled=false, layer;
+        return async on=>{
+          enabled=on;
+          if (!on) { if (layer) target.removeLayer(layer); return; }
+          try {
+            const data=await overlay('evidence/run70/gaps.geojson');
+            if (!enabled || map!==target) return;
+            layer ??= L.geoJSON(data,{style:{color:'#ffab20',weight:2,fillOpacity:.6},interactive:false});
+            layer.addTo(target);
+          } catch { failed(); }
+        };
+      }},
     {key:'opportunity', label:'Opportunity grid', group:'terrain',
       available:r=>r.cf==='Japan' && r.deck!=='honshu' && !!r.hasGrid,
       legend:[{swatch:{rgb:'33,213,155'},text:'Open'},
