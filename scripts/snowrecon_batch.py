@@ -15,11 +15,11 @@ import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
-from snowrecon_inputs import ROOT, DOYU_POLYGONS
+from snowrecon_inputs import ROOT, DOYU_POLYGONS, TARGETS
 from snowrecon_parcel_compare import bounds
 
 TOWNS = "伊達市 壮瞥町 洞爺湖町 枝幸町 共和町 赤井川村 仁木町 小樽市 留寿都村 幌加内町 泊村 浜頓別町 登別市 札幌市 積丹町 室蘭市 神恵内村 古平町 白老町 余市町".split()
-TARGET = ROOT / "scripts/snowrecon_batch_targets.json"
+TARGET = ROOT / TARGETS
 KINDS = ("open", "open_except_parcels", "limit")
 
 
@@ -33,9 +33,8 @@ def cell(code):
     return sh.box(x - 1 / 160, y - 1 / 240, x + 1 / 160, y + 1 / 240)
 
 
-# PR 117, 248324a871aaeb9176e8dc760b5aac8f6f9bc262. Include the reviewed
-# bytes so even a shallow checkout can run without fetching another branch.
-TARGET_SHA = "a5df64720c117d9c53bdf93177a54cb114dcad8135637a493a12a8ae7708ca67"
+# Run 59 v2 as merged in c1be57d3.
+TARGET_SHA = "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de"
 
 
 def windows(path, kinds):

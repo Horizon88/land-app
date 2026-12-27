@@ -1,9 +1,9 @@
 {
  "_inputs": {
-  "scripts/snowrecon_batch_targets.json": "a5df64720c117d9c53bdf93177a54cb114dcad8135637a493a12a8ae7708ca67",
+  "data/snowrecon_scan_targets.json": "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de",
   "scripts/snowrecon_batch_ids.json": "719afd344dbfd0c264eebbe2d8c9a9773dc3a70c3d3b1bfa39de0c7612cf8804",
   "scripts/snowrecon_moj2026.json": "2ec6124e320a00090e3cf14a7c8ca2ed85f36eeffde0a837cd3154eb3b204c13",
-  "scripts/snowrecon_policy.json": "eaca608318eb94970af95e7b95a2f5767e754f4c6149840bf2fb6391d4c7405c",
+  "scripts/snowrecon_policy.json": "d26db1e5dd1626f3bdc15b548f011062acb48c7b742ed2411472a1441e068012",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
   "data/snowrecon_snowline.json": "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9",
   "data/snowrecon_mesh.json": "1a356879487be9e1b3ebccc05dea759266ccb0a25cbec14ac350ad055956fd77",
@@ -649,7 +649,7 @@
   }
  },
  "sources": {
-  "targets": "a5df64720c117d9c53bdf93177a54cb114dcad8135637a493a12a8ae7708ca67",
+  "targets": "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de",
   "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268"
  },
  "near_misses": [

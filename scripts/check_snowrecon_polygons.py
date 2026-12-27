@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "cd27050828ccb6d3238d7e519eef2e1fbd11318904d1ece309b26968033d3801"
+VERIFIED_BATCH = "64d2f7efa50d32bb38c968fdfdd24f6d9f06e95e6189636274dea15d0fe528fc"
 
 
 def check_batch(features):

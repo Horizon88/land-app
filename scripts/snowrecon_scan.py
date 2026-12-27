@@ -946,9 +946,7 @@ def publish(config, anchors, excluded, counts, results, *, islands=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("region", choices=REGIONS, nargs="?", default="resort_belt")
-    parser.add_argument("--targets", type=Path)
-    parser.add_argument("--open-kind", default="open")
+    parser.add_argument("region", choices=REGIONS, nargs="?")
     parser.add_argument("--mode", choices=("pod_first", "parcel_first"), default="pod_first")
     # Dry runs skip publish() but still fetch and cache tiles as usual.
     parser.add_argument("--dry-run", action="store_true")
@@ -957,12 +955,10 @@ def main():
                         help="comma-separated target kinds: " + ", ".join(TARGET_SCREENS))
     parser.add_argument("--landuse-cache", type=Path, help="Measure final scan outlines after publication")
     args = parser.parse_args()
-    if args.targets:
-        if not args.dry_run or args.mode != "parcel_first":
-            parser.error("target diagnostic requires --dry-run --mode parcel_first")
-        from snowrecon_batch import TARGET, diagnostic
-        if args.targets == Path("data/snowrecon_scan_targets.json") and not args.targets.exists():
-            args.targets = TARGET
+    if args.region is None:
+        if not args.targets or not args.dry_run or args.mode != "parcel_first":
+            parser.error("region required except for a parcel-first target diagnostic")
+        from snowrecon_batch import diagnostic
         return diagnostic(args.targets, args.open_kind.split(","))
     source = parcel_source()
     if source["name"] != "amx2024" and not args.dry_run:

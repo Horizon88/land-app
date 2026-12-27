@@ -36,7 +36,7 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
 BATCH = "data/snowrecon_batch.json"
 PRODUCTS = {
-    BATCH: (("scripts/snowrecon_batch_targets.json", "scripts/snowrecon_batch_ids.json",
+    BATCH: ((TARGETS, "scripts/snowrecon_batch_ids.json",
              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
              DOYU_TABLE, PLOTS, LANDUSE, PERMITS), "batch.py --region hokkaido"),
@@ -115,6 +115,14 @@ def stamp(paths, root=ROOT):
                 raw = (root / "docs" / view["path"]).read_bytes()
                 if hashlib.sha256(raw).hexdigest() != sha:
                     raise ValueError("stale SnowRecon view shard")
+                # Run 61 consumes the Run 59 grid. Keep downstream HB cards
+                # out of its inputs after validating the full shard above.
+                if b'"hokkaido-batch"' in raw:
+                    if __package__:
+                        from .shards import encode_view
+                    else:
+                        from shards import encode_view
+                    _, raw = encode_view([r for r in json.loads(raw) if r.get("deck") != "hokkaido-batch"])
             if path.name == "snowrecon_snowline.json" and AUDIT not in paths and any(
                     key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
                 raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()

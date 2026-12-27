@@ -155,3 +155,17 @@ def test_graph_repairs_invalid_projection_without_mutating_lot():
     with patch.object(batch.core, "to_metres", side_effect=lambda arr, crs: arr.copy()):
         assert batch.graph([valid, crossed], sh.STRtree([])) == [(0, 1)]
     assert not crossed.is_valid
+
+
+def test_regionless_diagnostic_uses_merged_opportunity_targets(monkeypatch):
+    from snowrecon_inputs import TARGETS, cached_payload
+
+    assert batch.TARGET == batch.ROOT / TARGETS
+    assert cached_payload(TARGETS)["version"] == 2
+    monkeypatch.setattr(sys, "argv", [
+        "scan", "--targets", TARGETS, "--mode", "parcel_first",
+        "--open-kind", "open,open_except_parcels", "--dry-run",
+    ])
+    with patch.object(batch, "diagnostic") as diagnostic:
+        batch.scan.main()
+    diagnostic.assert_called_once_with(Path(TARGETS), ["open", "open_except_parcels"])

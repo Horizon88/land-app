@@ -1562,9 +1562,9 @@ references come from the public 2026 map XML. No registry lookup is performed.
 The two A13 exclusions are absolute. Municipal absence is the 道有林 test.
 Neither mapped road proximity nor a shared forest edge grants access rights.
 
-The checked-in target snapshot is the exact Run 59 v2 file from
-`origin/snowrecon/opportunity-grid` at 248324a871aaeb9176e8dc760b5aac8f6f9bc262.
-Its SHA-256 is `a5df64720c117d9c53bdf93177a54cb114dcad8135637a493a12a8ae7708ca67`.
+Run 61 reads the merged Run 59 v2 targets directly from
+`data/snowrecon_scan_targets.json` at c1be57d3.
+Its SHA-256 is `f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de`.
 Both passes cover 359 open, 81 open_except_parcels and 1,067 limit cells
 in 20 towns. Unknown cells are excluded. The diagnostic counts first failures
 on whole AMX islands across the two open buckets before splitting.
@@ -1577,10 +1577,10 @@ archive. AMX there is screening-only and cannot enter the CSV.
 Use the Hokkaido N03, A13, A12, OSM and land-use source snapshots pinned by
 the Japan products. Keep GSI and AMX caches outside the checkout. The full
 search streams municipal archives into memory and can take several minutes.
-The bundled input also works in a shallow checkout.
+The grid input digest excludes downstream HB cards to avoid a circular dependency.
 
 ```sh
-python3 scripts/snowrecon_scan.py --targets scripts/snowrecon_batch_targets.json --open-kind open,open_except_parcels --mode parcel_first --dry-run
+python3 scripts/snowrecon_scan.py --targets data/snowrecon_scan_targets.json --open-kind open,open_except_parcels --mode parcel_first --dry-run
 python3 scripts/snowrecon_batch.py --region hokkaido --prepare
 python3 scripts/snowrecon_batch.py --region hokkaido --verify-xml
 python3 scripts/snowrecon_merge.py
