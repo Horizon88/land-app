@@ -2,7 +2,7 @@
  "_inputs": {
   "data/snowrecon_scan_targets.json": "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de",
   "scripts/snowrecon_batch_ids.json": "719afd344dbfd0c264eebbe2d8c9a9773dc3a70c3d3b1bfa39de0c7612cf8804",
-  "scripts/snowrecon_moj2026.json": "2ec6124e320a00090e3cf14a7c8ca2ed85f36eeffde0a837cd3154eb3b204c13",
+  "scripts/snowrecon_moj2026.json": "36dcf391348e223ba9b32fdcdd18f08ddf661d57a6143677679df2cc21a2522f",
   "scripts/snowrecon_policy.json": "d26db1e5dd1626f3bdc15b548f011062acb48c7b742ed2411472a1441e068012",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
   "data/snowrecon_snowline.json": "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9",
@@ -10,7 +10,8 @@
   "data/snowrecon_doyu_municipalities.json": "a1db8bcd2df9807f7b3b195a9e07494d69df9ac7e7cefbcbe24c5730776a6d86",
   "docs/snowrecon_plots.geojson": "e22507dd13a043cde743fc693e702e3428529eaa6c0a1bff8d7cb1e6e5413d5a",
   "data/snowrecon_landuse.json": "608cb39394612c3ee71dcc442bdf37c38703b7122a8272b4d7c0cfbb2871a110",
-  "data/snowrecon_permits.json": "e95cbd2fc83f68019df06ed0af8fa990709d4bb289278d976266d3c512d31e9e"
+  "data/snowrecon_permits.json": "e95cbd2fc83f68019df06ed0af8fa990709d4bb289278d976266d3c512d31e9e",
+  "data/snowrecon_decks.json": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf"
  },
  "funnel": {
   "伊達市": {
@@ -345,6 +346,118 @@
    "eligible": 1,
    "components": 1,
    "relief": 1
+  },
+  "八幡平市": {
+   "cells": 0,
+   "tiles": 22,
+   "parcels": 779,
+   "eligible": 212,
+   "assemblies": 43,
+   "relief_pass": 0,
+   "passed": 0,
+   "published": 0,
+   "forest": 40,
+   "farm": 527,
+   "land_use": 0,
+   "components": 43,
+   "no_dem": 3,
+   "relief": 40,
+   "combinations": 0,
+   "pair_return": 0,
+   "pair_relief": 0
+  },
+  "由利本荘市": {
+   "cells": 0,
+   "tiles": 16,
+   "parcels": 5059,
+   "eligible": 1339,
+   "assemblies": 214,
+   "relief_pass": 9,
+   "passed": 0,
+   "published": 0,
+   "steep": 1,
+   "primary_return": 4,
+   "return": 8,
+   "forest": 142,
+   "farm": 3425,
+   "land_use": 153,
+   "components": 209,
+   "no_dem": 2,
+   "relief": 202,
+   "repeat": 1,
+   "pair_return": 4,
+   "combinations": 5,
+   "pair_relief": 0
+  },
+  "北秋田市": {
+   "cells": 0,
+   "tiles": 16,
+   "parcels": 13545,
+   "eligible": 8181,
+   "assemblies": 561,
+   "relief_pass": 28,
+   "passed": 0,
+   "published": 0,
+   "primary_return": 1,
+   "return": 28,
+   "forest": 249,
+   "farm": 5079,
+   "land_use": 33,
+   "components": 534,
+   "no_dem": 69,
+   "relief": 464,
+   "pair_return": 27,
+   "combinations": 27,
+   "pair_relief": 0
+  },
+  "雫石町": {
+   "cells": 264,
+   "tiles": 111,
+   "parcels": 724,
+   "eligible": 204,
+   "assemblies": 25,
+   "relief_pass": 0,
+   "passed": 0,
+   "published": 0,
+   "forest": 266,
+   "farm": 203,
+   "land_use": 51,
+   "components": 25,
+   "no_dem": 2,
+   "relief": 23,
+   "combinations": 0,
+   "pair_return": 0,
+   "pair_relief": 0
+  },
+  "滝沢市": {
+   "cells": 0,
+   "tiles": 0,
+   "parcels": 0,
+   "eligible": 0,
+   "assemblies": 0,
+   "relief_pass": 0,
+   "passed": 0,
+   "published": 0
+  },
+  "盛岡市": {
+   "cells": 0,
+   "tiles": 0,
+   "parcels": 0,
+   "eligible": 0,
+   "assemblies": 0,
+   "relief_pass": 0,
+   "passed": 0,
+   "published": 0
+  },
+  "山ノ内町": {
+   "cells": 0,
+   "tiles": 2,
+   "parcels": 0,
+   "eligible": 0,
+   "assemblies": 0,
+   "relief_pass": 0,
+   "passed": 0,
+   "published": 0
   }
  },
  "backup": {
@@ -650,7 +763,8 @@
  },
  "sources": {
   "targets": "f71e7332fd68792a9009b01eaf6289c16aa8143b4d91b9a8e6ca1275754813de",
-  "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268"
+  "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268",
+  "tohoku_osm": "def27b7468799e3a981ffb32bef91132b58c193570013b5555c00b216b3c99cc"
  },
  "near_misses": [
   {
@@ -1147,6 +1261,783 @@
    "land_use": "none",
    "parcel_count": 2,
    "failed": "road"
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405180",
+   "area_ha": 10.1414,
+   "vertical_m": 151.06,
+   "floor": "fail",
+   "road_m": 213.26,
+   "return_m": 33,
+   "steep_m": 109,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 3,
+   "failed": "steep",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405088",
+   "area_ha": 2.8588,
+   "vertical_m": 201.61,
+   "floor": "fail",
+   "road_m": 483.91,
+   "return_m": 40,
+   "steep_m": 53,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405088",
+   "area_ha": 7.0246,
+   "vertical_m": 339.76,
+   "floor": "fail",
+   "road_m": 72.61,
+   "return_m": 35,
+   "steep_m": 37,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 7,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405089",
+   "area_ha": 3.5819,
+   "vertical_m": 180.74,
+   "floor": "fail",
+   "road_m": 237.13,
+   "return_m": 27,
+   "steep_m": 30,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 5,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58406100",
+   "area_ha": 15.6047,
+   "vertical_m": 154.2,
+   "floor": "fail",
+   "road_m": 240.44,
+   "return_m": 64,
+   "steep_m": 20,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 4,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "marginal",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405088",
+   "area_ha": 4.3564,
+   "vertical_m": 172.68,
+   "floor": "fail",
+   "road_m": 481.34,
+   "return_m": 32,
+   "steep_m": 62,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405088",
+   "area_ha": 2.3966,
+   "vertical_m": 201.46,
+   "floor": "fail",
+   "road_m": 454.44,
+   "return_m": 26,
+   "steep_m": 20,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405088",
+   "area_ha": 2.6278,
+   "vertical_m": 205.96,
+   "floor": "fail",
+   "road_m": 454.44,
+   "return_m": 26,
+   "steep_m": 37,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "由利本荘市",
+   "mesh": "58405088",
+   "area_ha": 2.8318,
+   "vertical_m": 205.93,
+   "floor": "fail",
+   "road_m": 432.8,
+   "return_m": 26,
+   "steep_m": 20,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 24.0771,
+   "vertical_m": 260.63,
+   "floor": "fail",
+   "road_m": 405.03,
+   "return_m": 49,
+   "steep_m": 81,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 7,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 17.8309,
+   "vertical_m": 164.13,
+   "floor": "fail",
+   "road_m": 600.46,
+   "return_m": 29,
+   "steep_m": 87,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401320",
+   "area_ha": 3.246,
+   "vertical_m": 167.13,
+   "floor": "fail",
+   "road_m": 528.57,
+   "return_m": 17,
+   "steep_m": 66,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 6.6773,
+   "vertical_m": 186.89,
+   "floor": "fail",
+   "road_m": 603.08,
+   "return_m": 37,
+   "steep_m": 65,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 10.3894,
+   "vertical_m": 190.54,
+   "floor": "fail",
+   "road_m": 745.29,
+   "return_m": 16,
+   "steep_m": 90,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 9.6519,
+   "vertical_m": 177.22,
+   "floor": "fail",
+   "road_m": 925.28,
+   "return_m": 49,
+   "steep_m": 81,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 17.1252,
+   "vertical_m": 151.91,
+   "floor": "fail",
+   "road_m": 483.93,
+   "return_m": 128,
+   "steep_m": 27,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 1,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 27.8721,
+   "vertical_m": 200.41,
+   "floor": "fail",
+   "road_m": 896.9,
+   "return_m": 58,
+   "steep_m": 87,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 33.5161,
+   "vertical_m": 229.35,
+   "floor": "fail",
+   "road_m": 361.84,
+   "return_m": 75,
+   "steep_m": 87,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 24.5013,
+   "vertical_m": 188.11,
+   "floor": "fail",
+   "road_m": 603.08,
+   "return_m": 37,
+   "steep_m": 87,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 3.2938,
+   "vertical_m": 150.95,
+   "floor": "fail",
+   "road_m": 694.45,
+   "return_m": 34,
+   "steep_m": 97,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 11.4835,
+   "vertical_m": 193.06,
+   "floor": "fail",
+   "road_m": 694.45,
+   "return_m": 49,
+   "steep_m": 81,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 3.895,
+   "vertical_m": 157.44,
+   "floor": "fail",
+   "road_m": 583.66,
+   "return_m": 31,
+   "steep_m": 65,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 6.8322,
+   "vertical_m": 158.24,
+   "floor": "fail",
+   "road_m": 822.87,
+   "return_m": 31,
+   "steep_m": 65,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401320",
+   "area_ha": 3.6007,
+   "vertical_m": 169.62,
+   "floor": "fail",
+   "road_m": 532.76,
+   "return_m": 19,
+   "steep_m": 66,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401320",
+   "area_ha": 3.3492,
+   "vertical_m": 169.47,
+   "floor": "fail",
+   "road_m": 528.57,
+   "return_m": 17,
+   "steep_m": 66,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 7.5834,
+   "vertical_m": 220.11,
+   "floor": "fail",
+   "road_m": 551.89,
+   "return_m": 37,
+   "steep_m": 65,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 7.2252,
+   "vertical_m": 207.15,
+   "floor": "fail",
+   "road_m": 641.71,
+   "return_m": 39,
+   "steep_m": 65,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 17.0667,
+   "vertical_m": 193.92,
+   "floor": "fail",
+   "road_m": 745.29,
+   "return_m": 37,
+   "steep_m": 90,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 6.7964,
+   "vertical_m": 189.48,
+   "floor": "fail",
+   "road_m": 603.08,
+   "return_m": 37,
+   "steep_m": 65,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 10.9372,
+   "vertical_m": 203.77,
+   "floor": "fail",
+   "road_m": 641.71,
+   "return_m": 16,
+   "steep_m": 90,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 10.5858,
+   "vertical_m": 198.39,
+   "floor": "fail",
+   "road_m": 680.16,
+   "return_m": 16,
+   "steep_m": 90,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 10.6331,
+   "vertical_m": 198.83,
+   "floor": "fail",
+   "road_m": 679.02,
+   "return_m": 16,
+   "steep_m": 90,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401229",
+   "area_ha": 10.5085,
+   "vertical_m": 196.51,
+   "floor": "fail",
+   "road_m": 745.29,
+   "return_m": 16,
+   "steep_m": 90,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 9.6966,
+   "vertical_m": 178.46,
+   "floor": "fail",
+   "road_m": 922.53,
+   "return_m": 49,
+   "steep_m": 81,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 12.9162,
+   "vertical_m": 210.67,
+   "floor": "fail",
+   "road_m": 599.97,
+   "return_m": 49,
+   "steep_m": 81,
+   "cat": null,
+   "tbar": null,
+   "land_use": "notice",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 17.2781,
+   "vertical_m": 155.4,
+   "floor": "fail",
+   "road_m": 439.04,
+   "return_m": 128,
+   "steep_m": 27,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
+  },
+  {
+   "municipality": "北秋田市",
+   "mesh": "60401219",
+   "area_ha": 18.164,
+   "vertical_m": 157.93,
+   "floor": "fail",
+   "road_m": 483.93,
+   "return_m": 136,
+   "steep_m": 27,
+   "cat": null,
+   "tbar": null,
+   "land_use": "none",
+   "parcel_count": 2,
+   "failed": "return",
+   "floor_v1": "fail",
+   "floor_v2": "fail",
+   "region": "Honshu",
+   "prefecture": "秋田県",
+   "pref_forest": "verify via registry",
+   "base_clear": false
   }
  ],
  "plots": {
@@ -5231,6 +6122,348 @@
     }
    },
    "overlay_sha256": "2b4bc09969e65a90e03bfb01982d72a149c767da59cd47d4880790d184490e1a"
+  }
+ },
+ "honshu_leads": {
+  "HON-003": {
+   "matched": 4,
+   "parcels": [
+    {
+     "所在": "鳥海町猿倉字伐留",
+     "地番": "64-2",
+     "area_m2": 14523.99
+    },
+    {
+     "所在": "鳥海町猿倉字奥山前",
+     "地番": "5-13",
+     "area_m2": 73403.33
+    }
+   ],
+   "pref_forest": "verify via registry",
+   "failed": "disconnected",
+   "forest": 0,
+   "farm": 2,
+   "parcel_geometries": [
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.12541021893173,
+        39.16875215281382
+       ],
+       [
+        140.12545521436596,
+        39.16902320518066
+       ],
+       [
+        140.1255380322705,
+        39.16915191367348
+       ],
+       [
+        140.125385663829,
+        39.1695449639256
+       ],
+       [
+        140.12551837861406,
+        39.16965561673799
+       ],
+       [
+        140.12590211099732,
+        39.16997553282316
+       ],
+       [
+        140.1261305980407,
+        39.16975611850615
+       ],
+       [
+        140.12625055374073,
+        39.169703445540264
+       ],
+       [
+        140.12637738596842,
+        39.169710610934985
+       ],
+       [
+        140.12648815215,
+        39.169661476263755
+       ],
+       [
+        140.1267246442575,
+        39.16955656815371
+       ],
+       [
+        140.1271809745217,
+        39.16942187746695
+       ],
+       [
+        140.12733437130885,
+        39.16905573870531
+       ],
+       [
+        140.12726211522914,
+        39.16906943486091
+       ],
+       [
+        140.12711179221202,
+        39.169123582361046
+       ],
+       [
+        140.12699326929152,
+        39.16908756065611
+       ],
+       [
+        140.1267230642362,
+        39.169039115618794
+       ],
+       [
+        140.12668085527744,
+        39.16895399292535
+       ],
+       [
+        140.12665050199786,
+        39.168919199150736
+       ],
+       [
+        140.12652713193918,
+        39.16885185291041
+       ],
+       [
+        140.12640402467935,
+        39.168811451814776
+       ],
+       [
+        140.12606147908326,
+        39.16894819039723
+       ],
+       [
+        140.1258853103651,
+        39.168829473245
+       ],
+       [
+        140.1258976732297,
+        39.16874710478075
+       ],
+       [
+        140.12605269766541,
+        39.16860948088484
+       ],
+       [
+        140.12605305308207,
+        39.16854280396092
+       ],
+       [
+        140.12613305782043,
+        39.16837241199042
+       ],
+       [
+        140.12618953580863,
+        39.16820779561432
+       ],
+       [
+        140.12541021893173,
+        39.16875215281382
+       ]
+      ]
+     ]
+    },
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        140.12005346063387,
+        39.17403584706675
+       ],
+       [
+        140.12020952844483,
+        39.17426467476489
+       ],
+       [
+        140.12016272701334,
+        39.174403223340924
+       ],
+       [
+        140.1201510639783,
+        39.174599991023356
+       ],
+       [
+        140.1202924236857,
+        39.17490787496929
+       ],
+       [
+        140.12101303009078,
+        39.17368250425464
+       ],
+       [
+        140.12117655505608,
+        39.17370465512546
+       ],
+       [
+        140.1212567435865,
+        39.17370024469644
+       ],
+       [
+        140.1214203449026,
+        39.17371827892526
+       ],
+       [
+        140.12151917526765,
+        39.17375773523988
+       ],
+       [
+        140.12173142413118,
+        39.173594973496755
+       ],
+       [
+        140.12214852316345,
+        39.17336141386785
+       ],
+       [
+        140.1225571113453,
+        39.173183219528724
+       ],
+       [
+        140.12286623560115,
+        39.17296394330622
+       ],
+       [
+        140.12328101936626,
+        39.172834419689984
+       ],
+       [
+        140.12341616383438,
+        39.172746304720135
+       ],
+       [
+        140.12334813156136,
+        39.17272736026391
+       ],
+       [
+        140.12257671891174,
+        39.172085099012236
+       ],
+       [
+        140.12212225404394,
+        39.17175285853559
+       ],
+       [
+        140.1219437405394,
+        39.17153374228524
+       ],
+       [
+        140.12178078902687,
+        39.17120942339495
+       ],
+       [
+        140.1214586495336,
+        39.17089155467495
+       ],
+       [
+        140.12136045368769,
+        39.17076776697373
+       ],
+       [
+        140.1211399456981,
+        39.17078980488704
+       ],
+       [
+        140.12103315571258,
+        39.170733337061336
+       ],
+       [
+        140.12083621128662,
+        39.170697874665144
+       ],
+       [
+        140.1206405003327,
+        39.17080965926996
+       ],
+       [
+        140.1202873969096,
+        39.17104437995779
+       ],
+       [
+        140.12004602807835,
+        39.17133731922831
+       ],
+       [
+        140.11990275310652,
+        39.17172140947258
+       ],
+       [
+        140.11988427954566,
+        39.17246729609003
+       ],
+       [
+        140.11982271305646,
+        39.17283129355522
+       ],
+       [
+        140.11968476270232,
+        39.173162186320255
+       ],
+       [
+        140.11958869376676,
+        39.173456482723125
+       ],
+       [
+        140.11956581117803,
+        39.173509392096
+       ],
+       [
+        140.1198510655333,
+        39.173568917919724
+       ],
+       [
+        140.12005346063387,
+        39.17403584706675
+       ]
+      ],
+      [
+       [
+        140.12030482186483,
+        39.17402639539362
+       ],
+       [
+        140.12043270628791,
+        39.174128340414114
+       ],
+       [
+        140.12034916702473,
+        39.17419747200109
+       ],
+       [
+        140.12021408819822,
+        39.17409855467149
+       ],
+       [
+        140.12030482186483,
+        39.17402639539362
+       ]
+      ]
+     ]
+    }
+   ],
+   "chiban_source": "MOJ 2026 XML 458ff3fcac7a3dd5d6fd130d9e3bf9fe7dbfe76b8f85f51dec9c1ea963436b18",
+   "components": 2,
+   "area_ha": 8.7927,
+   "land_use": "none",
+   "permit": "standard",
+   "floor_v1": "fail",
+   "floor_v2": "pass",
+   "vertical_m": 147,
+   "return_m": 72,
+   "steep_m": 30,
+   "road_m": 32.78,
+   "tbar": false,
+   "cat": true
+  },
+  "HON-027": {
+   "matched": 0,
+   "parcels": [],
+   "pref_forest": "verify via registry",
+   "failed": "no_moj"
   }
  }
 }

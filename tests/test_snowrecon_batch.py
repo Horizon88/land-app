@@ -8,6 +8,10 @@ from test_snowrecon_parcels_src import sample
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_batch as batch
+    import snowrecon_tohoku as region
+    import snowrecon_merge as merge
+    import snowrecon_tbar as tbar
+    import snowrecon_inputs as inputs
 
 
 def test_split_and_edge():
@@ -169,3 +173,190 @@ def test_regionless_diagnostic_uses_merged_opportunity_targets(monkeypatch):
     with patch.object(batch, "diagnostic") as diagnostic:
         batch.scan.main()
     diagnostic.assert_called_once_with(Path(TARGETS), ["open", "open_except_parcels"])
+
+
+def test_honshu_prefectures_and_manifest():
+
+    manifest = {Path(r["url"]).name[:5]: r for r in batch.read("scripts/snowrecon_moj2026.json")}
+    assert set(region.PREFS) == {"03", "05", "20"}
+    for code in region.TOWNS:
+        assert code[:2] in batch.land.PREFS and code[:2] in batch.permits.HONSHU_CODES
+        assert len(manifest[code]["sha256"]) == 64 and manifest[code]["bytes"] > 0
+    with (
+        patch.object(region, "checked", side_effect=Path),
+        patch("snowrecon_forest.load_kind", return_value=[]) as forest,
+        patch.object(batch.permits, "features", return_value=[]) as permits,
+        patch.object(batch.land, "features", return_value=[]) as land,
+    ):
+        for pref in region.PREFS:
+            region.layers(pref, sh.box(0, 0, 1, 1))
+            assert {c.args[1] for c in forest.call_args_list[-2:]} == {"kokuyu", "hoan"}
+            assert forest.call_args.args[0].name == f"A13-15_{pref}_GML.zip"
+            assert not forest.call_args.kwargs["simplify"]
+            assert permits.call_args.args[0].name == f"A12-15_{pref}_GML.zip"
+            assert {c.args[0].name[:3] for c in land.call_args_list[-5:]} == {
+                "A10",
+                "A11",
+                "A15",
+                "W01",
+                "W09",
+            }
+
+
+def test_honshu_lead_rules():
+    import numpy as np
+
+    a = sh.box(140, 39, 140.001, 39.001)
+    b = sh.box(140.001, 39, 140.002, 39.001)
+    outline = a.union(b)
+    assert not region.match("HON-003", outline, a)
+    rows = [(g, {"所在": "試験", "地番": str(i)}, "0" * 64) for i, g in enumerate((a, b), 1)]
+    empty = sh.STRtree([])
+    idx = (empty, sh.STRtree([b]), [], empty, empty, empty)
+    z = np.array([[0.0, 49.0], [100.0, 149.0]])
+    samples = (z, np.ones_like(z, dtype=bool), 10, "DEM5A")
+    with (
+        patch.object(region, "permit", return_value={"permit_profile": "light"}),
+        patch.object(region, "snow", return_value={"floor_v1": "fail", "floor_v2": "pass"}),
+        patch.object(batch.terrain, "elevation_grid", return_value=samples),
+        patch.object(batch.terrain, "minimum", return_value=(0, [140, 39])),
+    ):
+        result = region.resolve("HON-003", outline, rows, idx, "05")
+        assert result["farm"] == 1 and result["failed"] == "relief"
+        assert result["vertical_m"] == 149 and result["pref_forest"] == "verify via registry"
+        assert [p["地番"] for p in result["parcels"]] == ["1"]
+        line = {1: {"geometry": [{"lon": 140, "lat": 39.0005}, {"lon": 140.002, "lat": 39.0005}]}}
+        corridor = region.corridor(line, {"osm_ids": [1]})
+        assert not corridor.intersects(sh.Point(140, 39.002))
+        with patch.object(region, "sustained", side_effect=[True, False]):
+            result = region.resolve("HON-027", corridor, rows, (empty, empty, [], empty, empty, empty), "20")
+            assert [p["地番"] for p in result["parcels"]] == ["2"]
+
+
+def test_honshu_budget_and_policy():
+    import pytest
+
+    region.enforce_budget(range(600))
+    with pytest.raises(ValueError):
+        region.enforce_budget(range(601))
+    with patch.object(batch.climate, "load_mesh", side_effect=lambda codes, _: dict.fromkeys(codes, 157)):
+        assert region.snow([140, 39]) == {"floor_v1": "fail", "floor_v2": "pass"}
+        assert batch.floor("", [140, 39], region="Tohoku") == "fail"
+
+
+def test_honshu_registry_fails_closed():
+    from copy import deepcopy
+
+    row = deepcopy(batch.read("data/snowrecon_batch.json")["plots"]["HB-001"])
+    row.update(region="Honshu", pref_forest="verify via registry", floor_v1="pass", floor_v2="pass")
+    (card,) = merge.batch_cards({"plots": {"HB-099": row}})
+    assert card["rg"] == "Honshu" and card["jp_bonus"]["base_clear"] is False
+    assert card["batch"]["pref_forest"] == "verify via registry"
+
+
+def test_lead_privacy_and_unverified_status():
+    import check_snowrecon_privacy as privacy
+    import pytest
+
+    data = batch.read("data/snowrecon_batch.json")
+    sent = batch.read("data/snowrecon_handoff.json")
+    lead = data["honshu_leads"]["HON-003"]
+    for k, v in [("base_clear", True), ("地番", "1"), ("氏名", "試験"), ("住所", "試験")]:
+        lead[k] = v
+        with pytest.raises(ValueError):
+            privacy.check_batch(data, sent)
+        del lead[k]
+    lead["pref_forest"] = "clear"
+    with pytest.raises(ValueError):
+        privacy.check_batch(data, sent)
+
+
+def test_direct_mesh_selection_uses_depth_without_fitted_crossing():
+    # Missing observations and cells below both floors are excluded.
+    area = sh.box(141, 39, 141.05, 39.01)
+    with (
+        patch.object(
+            batch.climate, "load_mesh", side_effect=lambda codes, _: dict(zip(sorted(codes), [125, 126, 230]))
+        ),
+        patch.object(batch.climate, "invert", side_effect=AssertionError),
+    ):
+        cells = region.snow_cells(area)
+    assert len(cells) == 2
+    assert all(area.covers(g) for g in cells.values())
+
+
+def test_shizukuishi_independent_of_station_radius():
+    data = batch.read("data/snowrecon_batch.json")
+    counts = data["funnel"]
+    assert counts["雫石町"]["cells"] == 264
+    assert counts["雫石町"]["tiles"] and counts["雫石町"]["parcels"]
+    assert all(counts[k]["cells"] == 0 for k in ("盛岡市", "滝沢市"))
+    assert sum(counts[k]["tiles"] for k in region.TOWNS.values()) <= 600
+
+
+def test_unrounded_honshu_return_kept_as_near_miss():
+    g = sh.box(140, 39, 140.001, 39.001)
+    evidence = dict(
+        terrain=dict(return_15_25_m=150, steep_sustained=False, steep_max_run_m=0),
+        run=[[140, 39.001], [140, 39]],
+        drop=160,
+    )
+    rows = [(g, {"所在": "試験", "地番": "1"}, "0" * 64)]
+    with (
+        patch.object(batch, "access", return_value=(1, [140, 39])),
+        patch.object(batch, "floor", return_value="pass"),
+        patch.object(batch, "status", return_value="none"),
+        patch.object(batch, "measured_return", return_value=149.875),
+        patch.object(tbar, "calculate", return_value=({"tbar_ok": True}, None)),
+        patch.object(batch.routes, "prefetch"),
+        patch.object(batch.routes, "calculate", return_value={"cat": {"feasible": True}}),
+    ):
+        failures, row = batch.screen("雫石町", g, evidence, rows, [], [None] * 6, region="Tohoku")
+    assert failures == ["return"]
+    assert row["failed"] == "return" and row["return_m"] == 149.875
+    assert "parcels" not in row and "geometry" not in row
+
+
+def test_honshu_failure_rows_reconcile():
+    from collections import Counter
+
+    data = batch.read("data/snowrecon_batch.json")
+    for town in region.TOWNS.values():
+        stats = data["funnel"][town]
+        near = [r for r in data["near_misses"] if r.get("region") == "Honshu" and r["municipality"] == town]
+        failed = Counter(r["failed"] for r in near)
+        assert len(near) + stats["passed"] == stats["relief_pass"]
+        assert all(stats[k] == n for k, n in failed.items())
+        assert failed["return"] == stats.get("primary_return", 0) + stats.get("pair_return", 0)
+        assert all(r["return_m"] < 150 for r in near if r["failed"] == "return")
+
+
+def test_hokkaido_replay_keeps_honshu():
+    from copy import deepcopy
+
+    data = deepcopy(batch.read(inputs.BATCH))
+    data["plots"]["other"] = {"region": "Honshu"}
+    with (
+        patch.object(sys, "argv", ["batch", "--region", "hokkaido"]),
+        patch.object(inputs, "cached_payload", return_value=data),
+        patch.object(batch, "publish") as publish,
+    ):
+        batch.main()
+    publish.assert_called_once_with(data)
+    assert "geometry" in data["plots"]["HB-001"]
+    assert "geometry" not in data["plots"]["other"]
+
+
+def test_regional_prepare_rejects_stale_shared_inputs():
+    import pytest
+
+    assert "--region japan --prepare" in inputs.PRODUCTS[inputs.BATCH][1]
+    for name in ("hokkaido", "honshu"):
+        with (
+            patch.object(sys, "argv", ["batch", "--region", name, "--prepare"]),
+            patch.object(inputs, "cached_payload", side_effect=ValueError("stale")),
+            patch.object(batch, "publish") as publish,
+            pytest.raises(ValueError, match="stale"),
+        ):
+            batch.main()
+        publish.assert_not_called()

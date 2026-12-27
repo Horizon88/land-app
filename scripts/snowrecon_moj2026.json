@@ -330,9 +330,24 @@
     "sha256": "25147d69dcb705532acb861930e03f4ffa02bd82de95cd8745512ecd6000105e"
   },
   {
+    "url": "https://www.geospatial.jp/ckan/dataset/8bcd7659-7909-4e8d-9bce-51b0ffd8b3ae/resource/ab030dae-6a53-429c-996f-401ceb506dcc/download/03201-4000-2026.zip",
+    "bytes": 145866804,
+    "sha256": "832e8f0dde69c65b593023279368c664c012fd457462adfc2336bc22e8216d54"
+  },
+  {
     "url": "https://www.geospatial.jp/ckan/dataset/f37d7b83-9896-4fb3-a102-f7326e3782af/resource/6796c3ba-0f6b-4b84-8a0d-b5ecf8df99e9/download/03214-4000-2026.zip",
     "bytes": 67294909,
     "sha256": "a8bcf828cf0fcada1c8140ba7a7ca8899479df203cffcb33e33d7bf01cd57b09"
+  },
+  {
+    "url": "https://www.geospatial.jp/ckan/dataset/38bbaa47-730e-41b8-b6ef-0350c7061845/resource/bf457db9-9a09-411b-ac75-b152b0de58df/download/03216-4000-2026.zip",
+    "bytes": 28204946,
+    "sha256": "4cf76d448fbce08be3dd954bc63d269b04ebdd97e0e8502649c9e22c6925e05f"
+  },
+  {
+    "url": "https://www.geospatial.jp/ckan/dataset/eecc7512-8d99-44c6-8d71-4b09f06988e3/resource/e9c44b51-9da8-4c01-b6db-461f488ec509/download/03301-4000-2026.zip",
+    "bytes": 42719660,
+    "sha256": "0d268b08b6c5272972359c14765ab3a99d60878d118abf6652278451f7dc3b3e"
   },
   {
     "url": "https://www.geospatial.jp/ckan/dataset/dfc5a059-4a12-423e-afc3-bd508812dca0/resource/fdc03495-afba-4b7c-9660-d44e7d6fb0f7/download/03302-4000-2026.zip",

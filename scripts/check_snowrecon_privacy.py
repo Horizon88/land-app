@@ -651,7 +651,7 @@ def check_batch(data, sent):
         and all(re.fullmatch(r"[A-Z0-9]+-\d+", k) for k in sent["sent"]),
         "handoff IDs",
     )
-    require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources"}, "batch")
+    require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads"}, "batch")
     batch = payload("data/snowrecon_batch.json", data)
     require(
         not re.search(
@@ -659,13 +659,78 @@ def check_batch(data, sent):
         ),
         "batch personal fields",
     )
+    def public_lots(row):
+        for lot in row["parcels"]:
+            require(
+                set(lot) == {"所在", "地番", "area_m2"}
+                and re.fullmatch(r"[一-龯ぁ-んァ-ヶー々０-９0-9－丁目ヶ字・ノ-]+", lot["所在"])
+                and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", lot["地番"])
+                and type(lot["area_m2"]) in (int, float)
+                and lot["area_m2"] > 0,
+                "public lot",
+            )
+
+    leads = batch["honshu_leads"]
+    require(set(leads) == {"HON-003", "HON-027"}, "Honshu coverage")
+    for row in leads.values():
+        public_lots(row)
+        if row["parcels"]:
+            require(
+                re.fullmatch("MOJ 2026 XML [0-9a-f]{64}", row["chiban_source"])
+                and len(row["parcel_geometries"]) == len(row["parcels"])
+                and all(
+                    set(g) == {"type", "coordinates"}
+                    and g["type"] in {"Polygon", "MultiPolygon"}
+                    and coordinates(g["coordinates"], 2 if g["type"] == "Polygon" else 3)
+                    for g in row["parcel_geometries"]
+                ),
+                "lead outlines",
+            )
+        else:
+            require(not ({"parcel_geometries", "chiban_source"} & row.keys()), "empty lead")
+        require(
+            row["pref_forest"] == "verify via registry"
+            and row["failed"] in {"no_moj", "no_dem", "parcel", "disconnected", "relief", "assembly_screen"}
+            and row.get("permit") in (None, "light", "standard")
+            and row.get("land_use") in (None, "notice", "none")
+            and all(row.get(k) in (None, "pass", "fail", "marginal") for k in ("floor_v1", "floor_v2")),
+            "lead gates",
+        )
+        require(all(type(row[k]) is bool for k in ("cat", "tbar") if k in row), "lead access")
+        for key in set(row) - {
+            "cat",
+            "tbar",
+            "parcels",
+            "parcel_geometries",
+            "chiban_source",
+            "pref_forest",
+            "failed",
+            "permit",
+            "land_use",
+            "floor_v1",
+            "floor_v2",
+        }:
+            require(
+                key
+                in {
+                    "matched",
+                    "forest",
+                    "farm",
+                    "components",
+                    "area_ha",
+                    "vertical_m",
+                    "return_m",
+                    "steep_m",
+                    "road_m",
+                }
+                and (row[key] is None or type(row[key]) in (float, int)),
+                "lead evidence",
+            )
     for group in ("backup", "funnel"):
         for town, counts in batch[group].items():
             require(
-                re.fullmatch(r"[一-龯]+[市町村]", town)
-                and all(
-                    re.fullmatch("[a-z_]+", k) and type(n) is int and n >= 0 for k, n in counts.items()
-                ),
+                re.fullmatch(r"[一-龯ノ]+[市町村]", town)
+                and all(re.fullmatch("[a-z_]+", k) and type(n) is int and n >= 0 for k, n in counts.items()),
                 group,
             )
     require(
@@ -678,7 +743,25 @@ def check_batch(data, sent):
     summary = set(
         "municipality mesh area_ha vertical_m floor road_m return_m steep_m cat tbar land_use parcel_count".split()
     )
+    base_summary = summary
     for pid, row in [*batch["plots"].items(), *((None, r) for r in batch["near_misses"])]:
+        summary = base_summary
+        if row.get("region") == "Honshu":
+            require(
+                row["prefecture"] in {"岩手県", "秋田県", "長野県"}
+                and row["pref_forest"] == "verify via registry"
+                and row["base_clear"] is False
+                and all(row[k] in (None, "pass", "fail", "marginal") for k in ("floor_v1", "floor_v2")),
+                "Honshu gates",
+            )
+            summary = base_summary | {
+                "region",
+                "prefecture",
+                "pref_forest",
+                "base_clear",
+                "floor_v1",
+                "floor_v2",
+            }
         require(
             row["municipality"] in batch["funnel"]
             and re.fullmatch(r"\d{8}", row["mesh"])
@@ -686,7 +769,7 @@ def check_batch(data, sent):
             and row["land_use"] in ("none", "notice", "blocked", "permit", "unknown")
             and all(
                 row[k] is None or type(row[k]) in (float, int, bool)
-                for k in summary - {"mesh", "municipality", "floor", "land_use"}
+                for k in base_summary - {"mesh", "municipality", "floor", "land_use"}
             ),
             "batch metrics",
         )
@@ -715,15 +798,7 @@ def check_batch(data, sent):
             and len(row["parcels"]) == len(row["parcel_geometries"]) == row["parcel_count"] > 0,
             "batch source",
         )
-        for lot in row["parcels"]:
-            require(
-                set(lot) == {"所在", "地番", "area_m2"}
-                and re.fullmatch(r"[一-龯ぁ-んァ-ヶー々０-９0-9－丁目ヶ字・ノ-]+", lot["所在"])
-                and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", lot["地番"])
-                and type(lot["area_m2"]) in (int, float)
-                and lot["area_m2"] > 0,
-                "public lot",
-            )
+        public_lots(row)
         for g in row["parcel_geometries"]:
             require(
                 set(g) == {"type", "coordinates"}

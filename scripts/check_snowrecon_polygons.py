@@ -214,7 +214,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "64d2f7efa50d32bb38c968fdfdd24f6d9f06e95e6189636274dea15d0fe528fc"
+VERIFIED_BATCH = "cb6514a6c1d48f70cec7cd63db86c9813de80ebd845d85e40a0cdb394f9b9d60"
 
 
 def check_batch(features):
@@ -247,7 +247,7 @@ def check_batch(features):
         return fail("HB target or identity mismatch")
     targets = read(TARGET)
     for group in ("funnel", "backup"):
-        if any(sum(town[k] for town in data[group].values()) != len(targets[k]) for k in KINDS):
+        if any(sum(town.get(k, 0) for town in data[group].values()) != len(targets[k]) for k in KINDS):
             return fail("HB target coverage")
     seen = set()
     lots = {f["properties"]["id"]: shape(f["geometry"]) for f in features}
@@ -257,9 +257,35 @@ def check_batch(features):
         return fail("batch handoff mismatch")
     manifest = json.loads((Path(ROOT) / "scripts/snowrecon_moj2026.json").read_bytes())
     sources = {"MOJ 2026 XML " + r["sha256"] for r in manifest}
+    for pid, lead in data["honshu_leads"].items():
+        if not lead["parcels"]:
+            continue
+        parts = [shape(p) for p in lead["parcel_geometries"]]
+        code = {"HON-003": "05210", "HON-027": "20561"}[pid]
+        if (
+            len(parts) != len(lead["parcels"])
+            or lead["chiban_source"]
+            not in {
+                "MOJ 2026 XML " + r["sha256"] for r in manifest if Path(r["url"]).name.startswith(code + "-")
+            }
+            or any(
+                not g.is_valid
+                or g.is_empty
+                or round(core.to_metres(g, core.local_crs(g)).area, 2) != lot["area_m2"]
+                for g, lot in zip(parts, lead["parcels"])
+            )
+        ):
+            return fail("lead XML reference " + pid)
     parcels = {}
     for pid, g in lots.items():
         r = rows[pid]
+        if r.get("region") == "Honshu" and (
+            r.get("pref_forest") != "verify via registry"
+            or r.get("base_clear") is not False
+            or r.get("floor_v1") not in ("pass", "fail", "marginal")
+            or r.get("floor_v2") not in ("pass", "fail", "marginal")
+        ):
+            return fail("HB prefecture or floor " + pid)
         parts = [shape(p) for p in r["parcel_geometries"]]
         parcels[pid] = parts
         refs = {(r["municipality"], p["所在"], p["地番"]) for p in r["parcels"]}
@@ -305,6 +331,52 @@ def check_batch(features):
     # parcel cache must replay every sheet, even if the union still matches.
     if proof != VERIFIED_BATCH:
         verify_xml(data)
+    hon = {pid: g for pid, g in lots.items() if rows[pid].get("region") == "Honshu"}
+    import snowrecon_tohoku as region
+
+    if data["sources"].get("tohoku_osm") != region.OSM_SHA:
+        return fail("Tohoku OSM pin")
+    if (region.CACHE / "A13-15_05_GML.zip").exists():
+        for pid, lead in data["honshu_leads"].items():
+            if lead["parcels"]:
+                parts = [shape(p) for p in lead["parcel_geometries"]]
+                pref = {"HON-003": "05", "HON-027": "20"}[pid]
+                g = sh.union_all(parts)
+                trees, farm, _ = region.layers(pref, g.envelope.buffer(0.001))
+                if (
+                    any(len(filter_lots(parts, tree, farm)[0]) != len(parts) for tree in trees)
+                    or region.permit(g, pref)["permit_profile"] != lead["permit"]
+                ):
+                    return fail("lead A13 or permit " + pid)
+    if hon:
+        boundaries = region.towns()
+        for pid, g in hon.items():
+            r = rows[pid]
+            (code,) = [k for k, name in region.TOWNS.items() if name == r["municipality"]]
+            pref = code[:2]
+            mask = g.envelope.buffer(0.03)
+            idx = region.indices(pref, mask, region.osm(pref, mask))
+            clean, _ = filter_lots(parcels[pid], *idx[:2])
+            sampled = scan.island_terrain(g)
+            if (
+                len(clean) != len(parcels[pid])
+                or not boundaries[code].covers(g)
+                or r["prefecture"] != region.PREFS[pref]
+                or len(scan.components(parcels[pid], graph(parcels[pid], idx[-1]))) != 1
+                or any(status(p, idx) not in ("none", "notice") for p in parcels[pid])
+                or status(g, idx) != r["land_use"]
+                or region.permit(g, pref)["permit_profile"] != r["permit"]
+                or not sampled
+                or sampled["terrain"] != r["terrain"]
+                or measured_return(g) < 150
+                or sampled["run"] != r["run"]
+                or sampled["drop"] != r["vertical_m"]
+                or floor(r["municipality"], r["run"][-1], region="Tohoku") != "pass"
+                or any(r[k] != v for k, v in region.snow(r["run"][-1]).items())
+                or round(access(r["run"][-1], idx[4])[0], 2) != r["road_m"]
+            ):
+                return fail("HB Honshu sources " + pid)
+        lots = {pid:g for pid,g in lots.items() if pid not in hon}
     margins = forest_margins(lots)
     mask = sh.union_all([g.envelope.buffer(0.01) for g in lots.values()])
     indices = layers(mask)

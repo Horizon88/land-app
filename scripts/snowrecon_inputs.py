@@ -39,7 +39,7 @@ PRODUCTS = {
     BATCH: ((TARGETS, "scripts/snowrecon_batch_ids.json",
              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
-             DOYU_TABLE, PLOTS, LANDUSE, PERMITS), "batch.py --region hokkaido"),
+             DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare"),
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
                "data/snowrecon_resort_belt.json"), "landuse.py"),
     "data/snowrecon_legacy.json": ((WINNERS,), "legacy.py"),
@@ -197,8 +197,9 @@ def batch_csv(plots, sent):
 
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
+    extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2"] if any(r.get("region") == "Honshu" for r in plots.values()) else []
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link".split()
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link".split() + extra
     )
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
@@ -227,6 +228,7 @@ def batch_csv(plots, sent):
                     r["permit"],
                     r["ski_through_edge_m"],
                     f"https://raw.githack.com/Horizon88/land-app/main/docs/index.html?plot={pid}#snowrecon-hokkaido-batch",
+                    *(r.get(k, "") for k in extra),
                 ]
             )
     return output.getvalue()

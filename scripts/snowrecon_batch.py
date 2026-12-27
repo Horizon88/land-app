@@ -1,4 +1,4 @@
-"""Run 61. Hokkaido parcel-first screen. Keep raw MOJ data in memory."""
+"""Runs 61–62. Japan parcel-first screen. Keep raw MOJ data in memory."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -63,7 +63,13 @@ def windows(path, kinds):
             todo.difference_update(ids)
             area = sh.union_all([cells[c] for c in ids])
             region = scan.zone(area, 1000).intersection(boundary)
-            yield name, ids, region, boundary, sorted({k for k, g in groups[name] if g.intersects(region)})
+            yield (
+                name,
+                ids,
+                region,
+                boundary,
+                sorted({k for k, g in groups[name] if g.intersects(region)}),
+            )
 
     if todo:
         raise ValueError(f"{len(todo)} targets outside the municipal inventory")
@@ -208,15 +214,13 @@ def status(g, layers):
     matched = hits[sh.intersects(index.geometries[hits], g)]
     if not len(matched):
         return "none"
-    return land.measure(g, [zones[i] for i in matched], area=lambda p: core.to_metres(p, crs).area)[
-        "status"
-    ]
+    return land.measure(g, [zones[i] for i in matched], area=lambda p: core.to_metres(p, crs).area)["status"]
 
 
-def floor(name, point):
-    region = "North44" if name in {"枝幸町", "浜頓別町", "幌加内町"} else "Shiribeshi"
+def floor(name, point, *, region=None, version=None):
+    region = region or ("North44" if name in {"枝幸町", "浜頓別町", "幌加内町"} else "Shiribeshi")
     policy = read("scripts/snowrecon_policy.json")
-    version = policy.get("regions", {}).get(region, policy["SNOWRECON_FLOOR_POLICY"])
+    version = version or policy.get("regions", {}).get(region, policy["SNOWRECON_FLOOR_POLICY"])
     fit = read("data/snowrecon_snowline.json")["regions"][region]
     code = climate.mesh_code(*point[::-1])
     cm = climate.load_mesh({code}, climate.mesh()["sha256"]).get(code)
@@ -428,7 +432,20 @@ def load_window(w):
     return list(records(codes, area, boundary))
 
 
-def candidates(name, ids, area, boundary, codes, indices, stats, rows, backup=False):
+def candidates(
+    name,
+    ids,
+    area,
+    boundary,
+    codes,
+    indices,
+    stats,
+    rows,
+    backup=False,
+    *,
+    leads=(),
+    include_short_returns=False,
+):
     forest, farm, _, _, _, strips = indices
     sh.prepare(area)
     sh.prepare(boundary)
@@ -448,7 +465,8 @@ def candidates(name, ids, area, boundary, codes, indices, stats, rows, backup=Fa
     published = [
         f
         for f in read("docs/snowrecon_plots.geojson")["features"]
-        if f["properties"]["deck"] != "hokkaido-batch" or f["properties"]["id"] in prior
+        if (f["properties"]["deck"] != "hokkaido-batch" and f["properties"]["id"] not in leads)
+        or f["properties"]["id"] in prior
     ]
     old = sh.STRtree([sh.geometry.shape(f["geometry"]).buffer(0) for f in published])
     clear = [
@@ -486,7 +504,7 @@ def candidates(name, ids, area, boundary, codes, indices, stats, rows, backup=Fa
             result = scan.island_terrain(g)
             if not result:
                 stats["relief"] += 1
-            elif result["terrain"]["return_15_25_m"] < 150:
+            elif result["terrain"]["return_15_25_m"] < 150 and not include_short_returns:
                 stats["return"] += 1
             else:
                 yield g, result, [rows[clear[i]] for i in pair], [lots[i] for i in blocked]
@@ -523,13 +541,13 @@ def candidates(name, ids, area, boundary, codes, indices, stats, rows, backup=Fa
         yield g, result, [rows[clear[i]] for i in selected], [lots[i] for i in blocked]
 
 
-def screen(name, g, p, parcels, blocked, indices):
+def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile=None):
     import snowrecon_tbar as tbar
 
     t = p["terrain"]
     start = p["run"][-1]
     distance, road = access(start, indices[4])
-    verdict = floor(name, start)
+    verdict = floor(name, start, region=region)
     use = status(g, indices)
     hashes = {h for _, _, h in parcels}
     verified = (
@@ -537,28 +555,36 @@ def screen(name, g, p, parcels, blocked, indices):
         and None not in hashes
         and all(fields.get("所在") and fields.get("地番") for _, fields, _ in parcels)
     )
+    return_m = t["return_15_25_m"]
+    if region == "Tohoku" and return_m == 150:
+        return_m = measured_return(g)
     tests = {
         "steep": not t["steep_sustained"],
-        "return": t["return_15_25_m"] >= 150,
+        "return": return_m >= 150,
         "snow": verdict == "pass",
         "road": distance <= 1000,
         "land_use": use in {"none", "notice"},
         "chiban": verified,
     }
     failures = [k for k, v in tests.items() if not v]
-    if len(failures) > 1:
+    # Retain the first binding gate even for multi-gate Honshu failures.
+    # Missing downstream checks are null, never asserted false.
+    if len(failures) > 1 and region != "Tohoku":
         return failures, None
-    lift, line = tbar.calculate(g, road, None, stitch=scan.mosaic)
-    if not lift["tbar_ok"]:
-        failures.append("tbar")
-    if len(failures) > 1:
-        return failures, None
-    if road:
-        routes.prefetch({0: g}, {0: road})
-    cat = (routes.calculate(g, road) or {}).get("cat")
-    if not cat or not cat["feasible"]:
-        failures.append("cat")
-    if len(failures) > 1:
+    lift_ok = cat_ok = None
+    if len(failures) <= 1:
+        lift, _ = tbar.calculate(g, road, None, stitch=scan.mosaic)
+        lift_ok = bool(lift["tbar_ok"])
+        if not lift_ok:
+            failures.append("tbar")
+    if len(failures) <= 1:
+        if road:
+            routes.prefetch({0: g}, {0: road})
+        cat = (routes.calculate(g, road) or {}).get("cat")
+        cat_ok = bool(cat and cat["feasible"])
+        if not cat_ok:
+            failures.append("cat")
+    if len(failures) > 1 and region != "Tohoku":
         return failures, None
     crs = core.local_crs(g)
     metric = core.to_metres(g, crs)
@@ -569,10 +595,10 @@ def screen(name, g, p, parcels, blocked, indices):
         vertical_m=p["drop"],
         floor=verdict,
         road_m=round(distance, 2) if road else None,
-        return_m=t["return_15_25_m"],
+        return_m=return_m,
         steep_m=t["steep_max_run_m"],
-        cat=bool(cat and cat["feasible"]),
-        tbar=bool(lift["tbar_ok"]),
+        cat=cat_ok,
+        tbar=lift_ok,
         land_use=use,
         parcel_count=len(parcels),
     )
@@ -580,11 +606,17 @@ def screen(name, g, p, parcels, blocked, indices):
         return failures, dict(summary, failed=failures[0])
     # A12 has already been eliminated parcel by parcel. A13 private plan
     # hectares distinguish standard from light permits on the final union.
-    private = [
-        part for part, _ in permits.features(japan.CACHE / "A13-15_01_GML.zip", g.envelope.buffer(0.001))
-    ]
-    project = permits.projector(g)
-    ha = permits.transform(project, g.intersection(sh.union_all(private))).area / 10000
+    if permit_profile is None:
+        private = [
+            part for part, _ in permits.features(japan.CACHE / "A13-15_01_GML.zip", g.envelope.buffer(0.001))
+        ]
+        project = permits.projector(g)
+        ha = permits.transform(project, g.intersection(sh.union_all(private))).area / 10000
+    else:
+        profile = permit_profile(g)
+        if profile["nouyouchi_pct"] or profile["permit_profile"] not in ("light", "standard"):
+            raise ValueError("contradictory A12 gate")
+        ha = profile["forestplan_ha"]
     fields = [dict(f, area_m2=round(core.to_metres(lot, crs).area, 2)) for lot, f, _ in parcels]
     nearby = [core.to_metres(lot, crs) for lot in blocked if lot.intersects(g)]
     return [], dict(
@@ -709,9 +741,7 @@ def combine(primary, extra):
     for source in (primary, extra):
         for r in source["plots"].values():
             stats = source["funnel"][r["municipality"]]
-            if any(
-                not re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", f["地番"]) for f in r["parcels"]
-            ):
+            if any(not re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", f["地番"]) for f in r["parcels"]):
                 # Waterways, roads and unidentified strips are mapped objects
                 # but are not numbered cadastral lots for the handoff.
                 stats["unnumbered"] = stats.get("unnumbered", 0) + 1
@@ -815,7 +845,8 @@ def combine(primary, extra):
         funnel=primary["funnel"],
         backup=extra["funnel"],
         sources=dict(
-            targets=TARGET_SHA, osm=read("data/snowrecon_landuse.json")["sources"]["hokkaido.pbf"]["sha256"]
+            targets=TARGET_SHA,
+            osm=read("data/snowrecon_landuse.json")["sources"]["hokkaido.pbf"]["sha256"],
         ),
         near_misses=list({json.dumps(r, sort_keys=True): r for r in near}.values()),
         plots=plots,
@@ -828,20 +859,35 @@ def handoff(plots):
     return batch_csv(plots, excluded())
 
 
-def publish(data):
+def publish(data, *, regional_roads=None):
     from snowrecon_inputs import BATCH, PLOTS, stamped
     from snowrecon_shard import encode
 
     bundle = read(PLOTS)
-    features = [f for f in bundle["features"] if f["properties"]["deck"] != "hokkaido-batch"]
+    # Only fresh rows include geometry. Preserve evidence of the other region.
+    additions = {pid for pid, r in data["plots"].items() if "geometry" in r}
+    features = [
+        f
+        for f in bundle["features"]
+        if f["properties"]["deck"] != "hokkaido-batch"
+        or (f["properties"]["id"] in data["plots"] and f["properties"]["id"] not in additions)
+    ]
     neighbors = ROOT / "docs/snowrecon_neighbors"
     from snowrecon_tbar import calculate
 
     overlay_dir = ROOT / "docs/snowrecon_batch"
     overlay_dir.mkdir(exist_ok=True)
-    classes = []
-    roads = scan.road_index(classes=classes)
+    hokkaido_classes = []
+    if any(data["plots"][pid].get("region") != "Honshu" for pid in additions):
+        hokkaido_roads = scan.road_index(classes=hokkaido_classes)
     for pid, r in data["plots"].items():
+        if pid not in additions:
+            continue
+        is_honshu = r.get("region") == "Honshu"
+        if is_honshu:
+            roads, classes = regional_roads[r["prefecture"]]
+        else:
+            roads, classes = hokkaido_roads, hokkaido_classes
         geom = r.pop("geometry")
         features.append(
             dict(type="Feature", properties=dict(id=pid, label=pid, deck="hokkaido-batch"), geometry=geom)
@@ -861,7 +907,7 @@ def publish(data):
         (overlay_dir / f"{pid}.json").write_bytes(raw)
         clip = lot.buffer(0.002)
         lines = [sh.geometry.shape(g).boundary for g in r["parcel_geometries"]]
-        for k in sorted(honshu.tiles(clip)):
+        for k in sorted(honshu.tiles(clip)) if not is_honshu else ():
             for g in honshu.fude(k):
                 if clip.intersects(g) and not scan.substantial_overlap(g, lot):
                     lines.append(g.boundary.intersection(clip))
@@ -886,9 +932,7 @@ def publish(data):
         if path.stem not in data["plots"]:
             path.unlink()
     bundle["features"] = features
-    (ROOT / PLOTS).write_text(
-        json.dumps(bundle, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    )
+    (ROOT / PLOTS).write_text(json.dumps(bundle, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
     (ROOT / BATCH).write_text(
         json.dumps(stamped(BATCH, data), ensure_ascii=False, allow_nan=False, indent=1) + "\n"
     )
@@ -922,7 +966,9 @@ def verify_xml(data):
     from concurrent.futures import ProcessPoolExecutor
 
     by_archive = defaultdict(list)
-    for r in data["plots"].values():
+    for r in [*data["plots"].values(), *data.get("honshu_leads", {}).values()]:
+        if not r["parcels"]:
+            continue
         by_archive[r["chiban_source"]].append(r)
     with ProcessPoolExecutor(3) as pool:
         print("Verified XML parcels", sum(pool.map(verify_archive, by_archive.items())))
@@ -930,24 +976,46 @@ def verify_xml(data):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--region", required=True, choices=["hokkaido"])
+    parser.add_argument("--region", required=True, choices=["hokkaido", "honshu", "japan"])
     parser.add_argument("--prepare", action="store_true", help="Rebuild from pinned source archives")
     parser.add_argument(
         "--verify-xml", action="store_true", help="Replay the source archives without publishing"
     )
+    parser.add_argument("--leads", default="HON-003,HON-027")
+    parser.add_argument("--scan", choices=["tohoku-resorts"], default="tohoku-resorts")
     args = parser.parse_args()
-    from snowrecon_inputs import BATCH, cached_payload, PLOTS
+    from snowrecon_inputs import BATCH, cached_payload
 
     if args.verify_xml:
         return verify_xml(cached_payload(BATCH))
-    if not args.prepare and (ROOT / BATCH).exists():
-        data = cached_payload(BATCH)
-        for row in data["plots"].values():
-            row["geometry"] = sh.geometry.mapping(
-                sh.union_all([sh.geometry.shape(g) for g in row["parcel_geometries"]])
-            )
-    else:
+    # A regional rebuild retains rows from the other region. Never re-stamp
+    # them after a dependency changed. Only a full rebuild can do that.
+    if args.region == "japan":
+        if not args.prepare:
+            parser.error("use --region japan --prepare to refresh both regions")
+        import snowrecon_tohoku
+
+        return snowrecon_tohoku.build(args, combine(*run(list(windows(TARGET, KINDS)))))
+
+    data = cached_payload(BATCH)
+    if args.region == "honshu":
+        import snowrecon_tohoku
+
+        return snowrecon_tohoku.build(args, data)
+    if args.prepare:
+        previous = data
         data = combine(*run(list(windows(TARGET, KINDS))))
+        data["plots"].update({k: v for k, v in previous["plots"].items() if v.get("region") == "Honshu"})
+        data["honshu_leads"] = previous["honshu_leads"]
+        data["sources"]["tohoku_osm"] = previous["sources"]["tohoku_osm"]
+        data["near_misses"].extend(r for r in previous["near_misses"] if r.get("region")=="Honshu")
+        data["funnel"].update({k:v for k,v in previous["funnel"].items() if k not in TOWNS})
+    else:
+        for row in data["plots"].values():
+            if row.get("region") != "Honshu":
+                row["geometry"] = sh.geometry.mapping(
+                    sh.union_all([sh.geometry.shape(g) for g in row["parcel_geometries"]])
+                )
     publish(data)
     print("Published", len(data["plots"]), "verified assemblies")
 

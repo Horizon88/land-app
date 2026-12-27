@@ -241,7 +241,7 @@ def corridor(run):
 REASONS = ("ok", "no_tiles", "window_truncated", "gap", "partial")
 
 
-def osm_strips(rows):
+def osm_strips(rows, *, pbf=None):
     """Keep only nearby linework, including tracks ineligible for road access."""
     if not rows:
         return {}
@@ -251,7 +251,7 @@ def osm_strips(rows):
     ids = list(rows)
     strips = {i: [] for i in ids}
     ways = (
-        osmium.FileProcessor(routes.CACHE / "osm/hokkaido.osm.pbf")
+        osmium.FileProcessor(pbf or routes.CACHE / "osm/hokkaido.osm.pbf")
         .with_locations()
         .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
         .with_filter(osmium.filter.KeyFilter("highway", "waterway"))
@@ -513,11 +513,11 @@ def funnel(areas, rows, targets=None):
     return counts, results
 
 
-def road_index(*, classes=None):
+def road_index(*, classes=None, pbf=None, mask=None):
     import osmium
 
     ways = (
-        osmium.FileProcessor(routes.CACHE / "osm/hokkaido.osm.pbf")
+        osmium.FileProcessor(pbf or routes.CACHE / "osm/hokkaido.osm.pbf")
         .with_locations()
         .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
         .with_filter(osmium.filter.TagFilter(*[("highway", k) for k in routes.ROADS]))
@@ -525,7 +525,10 @@ def road_index(*, classes=None):
     lines = []
     for way in ways:
         if routes.eligible(way.tags) and len(way.nodes) >= 2:
-            lines.append(sh.LineString([(n.lon, n.lat) for n in way.nodes]))
+            line = sh.LineString([(n.lon, n.lat) for n in way.nodes])
+            if mask is not None and not mask.intersects(line):
+                continue
+            lines.append(line)
             if classes is not None:
                 classes.append(way.tags["highway"])
     return sh.STRtree(lines)
