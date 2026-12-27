@@ -8,7 +8,15 @@
 
 ---
 
-## SnowRecon Run 64 · Return and floor review
+## SnowRecon Run 65 · Japan terrain verification
+
+[Japan batch](index.html#snowrecon-hokkaido-batch) has **six lookup sites** (HB-001, 003, 004, 005, 007 and 008, nine lots). HB-002, 006, 009 and 011–015 are LiDAR near-misses. All eight fall short on natural return. The four Run 64 tracks pass the terrain screen but remain outside the hand-off under current policy. All 18 published outlines have complete native coverage. Retired IDs remain reserved. Review the outlines before the next hand-off.
+
+Use `python3 scripts/snowrecon_batch.py --reverify` for existing outlines, then run merge, rebuild-view and the consistency check below. Set `SNOWRECON_DEM_CACHE` to a writable DEM tile directory. Each plot pins the ordered z17 GSI DEM1A tile coordinates and decoded elevations including the gradient margin. Native in-lot pixel centres determine coverage and relief. A partial range is only a lower bound. Incomplete coverage or missing gradients leave coarse evidence visible and block lookup.
+
+Area-average into 3 m cells aligned to the local UTM origin. Use the unrounded connected 15–25° vertical and longest >35° descent from the shared terrain diagnostic. Require ≥150 m relief, ≥150 m natural return and no sustained run of 100 m or more. Recompute the graded option independently on that grid with the Run 64 segment rules. A possible route does not replace a failed natural return. Keep earlier complete-grid and dual-surface vetoes. The map lines and proposed track overlay retain their original source geometry. Deltas are DEM1A minus the original DEM5A, mixed or DEM10B metrics.
+
+## SnowRecon Run 64 · Return and floor review (historical)
 
 Open [Return & floor review](index.html#snowrecon-returns?layers=slope,return_track). The Japan batch retains its 14 verified sites. HB-016–020 remain reserved withdrawals from Run 63. Run 64 adds four graded candidates and zero default verified sites. Graded approval alone admits HB-021, HB-025 and HB-026. Kamikawa v2 alone admits none. Both approvals together admit all four, including HB-029 in 美瑛町, the only surviving site from 28 preview cells. Its Furano view is unconfirmed. The policy file is unchanged.
 

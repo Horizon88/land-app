@@ -125,7 +125,7 @@ def test_v2_inventory_and_reserved_ids():
     assert plots["HB-004"]["area_ha"] == 82.8789
     assert plots["HB-011"]["forest_office_m"] == 2.23
     csv = batch.handoff(plots)
-    assert "EPSG:32654" in csv and "HB-006 + HB-007" in csv
+    assert "EPSG:32654" in csv and "HB-006" not in csv
 
 
 def test_mixed_seam_discards_linework():
@@ -468,10 +468,7 @@ def test_withdrawals_and_watcher():
         assert revision in row["map_link"]
         assert row["lane"] != "verify-doyu"
     fixture, _ = registry_fixture()
-    row = next(csv.DictReader(io.StringIO(batch.handoff(fixture["plots"]))))
-    assert row["watch_sha256"] == data["_inputs"][inputs.WATCH]
-    assert row["watch_host"] == data["_inputs"]["doyu_host"]
-    assert row["watch_checked_at"] == data["_inputs"]["doyu_checked_at"]
+    assert "HB-001" not in batch.handoff(fixture["plots"])
 
 
 def test_low_margin_view_suppressed():

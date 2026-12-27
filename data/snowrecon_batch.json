@@ -17,7 +17,25 @@
   "data/snowrecon_permits.json": "e95cbd2fc83f68019df06ed0af8fa990709d4bb289278d976266d3c512d31e9e",
   "data/snowrecon_decks.json": "6efa74be9421b2486991c13ec37dc2ce8d940b2cc323daff41c7efad5d9697bf",
   "doyu_host": "www.fics.pref.hokkaido.lg.jp",
-  "doyu_checked_at": "2026-12-26T02:44:49+00:00"
+  "doyu_checked_at": "2026-12-26T02:44:49+00:00",
+  "dem1a/HB-001": "7ddee93e156e9c1d47639607a69c61daef7572f93f3480acdabcd39263202395",
+  "dem1a/HB-002": "a0e1ea9fe845d4775a44c1cc61bce02b5dd17b95b4a26d1b253bed1439bc5831",
+  "dem1a/HB-003": "632f0b57e2e393754e710aa91ab877eea8506df775bdf71be6170036414db655",
+  "dem1a/HB-004": "3afe5c9d52388351b0714cd26860b38c9acf8e3def3e2996f77943d4170f9783",
+  "dem1a/HB-005": "efcc51ac99a5a7af48865704b79f9d5a84fbe51a081d90e660dd54ec362d9fed",
+  "dem1a/HB-006": "31becb088f77930f1d37769ac8d28d2bb4fcea88434a4978f8231bd3ea485e50",
+  "dem1a/HB-007": "f8513bb0f865f54fe52c7a551d04ef6c968ff2a67fe8f8f5ee941882e2aaf85a",
+  "dem1a/HB-008": "3d227a8632cd3e0af0a64a2184a8e5b6430533ff227eee471700e6e06c356d2c",
+  "dem1a/HB-009": "ff78ba14eb583a9e450cec3e502ed174968d792c1d117488d5bc0ca9f2b777f3",
+  "dem1a/HB-011": "62061d7b23f3aa362040e8ff3a8ab6b25bf9cdfb11eade28f6d7257454fa0961",
+  "dem1a/HB-012": "1a9fb5f273a01bb1a0d535c31a8b8a17c9dfeff997e4af3b75ce0ee289d14a2c",
+  "dem1a/HB-013": "a38ad995e191aab3dab32d310704da195a64b2b3f6190e095569e3ad9257f8b9",
+  "dem1a/HB-014": "abd316841a1fe820d147407cae76211425c8cc92ac4a83e917e1a8ef7c73370e",
+  "dem1a/HB-015": "e670d39b3a1ac37d3495f57fffbc775df8fa1f4e267c0b327be198de936355fd",
+  "dem1a/HB-021": "8f850cfb724f4d56391b53906f75527f42519febc077450b31571d771987f264",
+  "dem1a/HB-025": "9a474b314aae6499a48dba3e176cc7bbbfdf529147d50d3d7457528bfbf1e0e5",
+  "dem1a/HB-026": "258210c174451d0b52baea29f892969adf9b6556a15458534481ec93cc25ebd6",
+  "dem1a/HB-029": "9df58bfde64ce06850ba91315e61d74f58d28b2dfc9749e76c53fbfaf474d13e"
  },
  "funnel": {
   "伊達市": {
@@ -3374,7 +3392,20 @@
      ]
     }
    },
-   "overlay_sha256": "782a16681e1b36bb81288224562a51800dd0b598b1fc8f55646fdb33fa854c9b"
+   "overlay_sha256": "782a16681e1b36bb81288224562a51800dd0b598b1fc8f55646fdb33fa854c9b",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "7ddee93e156e9c1d47639607a69c61daef7572f93f3480acdabcd39263202395",
+   "relief_1a": 178.68,
+   "return_1a": 160.7982230107748,
+   "steep_1a": 8,
+   "sustained_1a": false,
+   "graded_1a": 175.4469936436581,
+   "relief_delta_m": 10.77,
+   "return_delta_m": -3.2018,
+   "steep_delta_m": 8,
+   "graded_delta_m": null,
+   "terrain_failure": null
   },
   "HB-002": {
    "municipality": "伊達市",
@@ -3908,7 +3939,20 @@
      ]
     }
    },
-   "overlay_sha256": "f8ae2d5aa5d310a0f7991bc1d34f96e485ec3d1807b4b34e1e3135a66adcac46"
+   "overlay_sha256": "f8ae2d5aa5d310a0f7991bc1d34f96e485ec3d1807b4b34e1e3135a66adcac46",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "a0e1ea9fe845d4775a44c1cc61bce02b5dd17b95b4a26d1b253bed1439bc5831",
+   "relief_1a": 312.0,
+   "return_1a": 99.80483111326964,
+   "steep_1a": 35,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 9.55,
+   "return_delta_m": -62.1952,
+   "steep_delta_m": 1,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-003": {
    "municipality": "伊達市",
@@ -4046,7 +4090,20 @@
      ]
     }
    },
-   "overlay_sha256": "ad87223489503e993ff3083d3222155f95a3213984ca13d803999a2e7492de56"
+   "overlay_sha256": "ad87223489503e993ff3083d3222155f95a3213984ca13d803999a2e7492de56",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "632f0b57e2e393754e710aa91ab877eea8506df775bdf71be6170036414db655",
+   "relief_1a": 187.14,
+   "return_1a": 183.33160751414505,
+   "steep_1a": 48,
+   "sustained_1a": false,
+   "graded_1a": 183.28148980800728,
+   "relief_delta_m": 13.38,
+   "return_delta_m": 11.3316,
+   "steep_delta_m": -5,
+   "graded_delta_m": null,
+   "terrain_failure": null
   },
   "HB-004": {
    "municipality": "伊達市",
@@ -4622,7 +4679,20 @@
      ]
     }
    },
-   "overlay_sha256": "a6a70f49220f706e6c63b4bc7b7121f81053c724d1875012b33e0da238ae3beb"
+   "overlay_sha256": "a6a70f49220f706e6c63b4bc7b7121f81053c724d1875012b33e0da238ae3beb",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "3afe5c9d52388351b0714cd26860b38c9acf8e3def3e2996f77943d4170f9783",
+   "relief_1a": 361.24,
+   "return_1a": 196.60233986043863,
+   "steep_1a": 38,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 6.73,
+   "return_delta_m": -42.3977,
+   "steep_delta_m": -6,
+   "graded_delta_m": null,
+   "terrain_failure": null
   },
   "HB-005": {
    "municipality": "壮瞥町",
@@ -4792,7 +4862,20 @@
      ]
     }
    },
-   "overlay_sha256": "575cce97e8425ec2398ed1e0fd7df6c1206cd2f34307bf1c33183c52f80dde84"
+   "overlay_sha256": "575cce97e8425ec2398ed1e0fd7df6c1206cd2f34307bf1c33183c52f80dde84",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "efcc51ac99a5a7af48865704b79f9d5a84fbe51a081d90e660dd54ec362d9fed",
+   "relief_1a": 188.8,
+   "return_1a": 169.56563929850716,
+   "steep_1a": 9,
+   "sustained_1a": false,
+   "graded_1a": 185.56747312770744,
+   "relief_delta_m": 4.83,
+   "return_delta_m": -12.4344,
+   "steep_delta_m": 9,
+   "graded_delta_m": null,
+   "terrain_failure": null
   },
   "HB-006": {
    "municipality": "壮瞥町",
@@ -4994,7 +5077,20 @@
      ]
     }
    },
-   "overlay_sha256": "e732a9911f531e3052fae4694ce960379c5c0e354a0fde9541076d7874d70bb4"
+   "overlay_sha256": "e732a9911f531e3052fae4694ce960379c5c0e354a0fde9541076d7874d70bb4",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "31becb088f77930f1d37769ac8d28d2bb4fcea88434a4978f8231bd3ea485e50",
+   "relief_1a": 200.03,
+   "return_1a": 115.84233608471459,
+   "steep_1a": 15,
+   "sustained_1a": false,
+   "graded_1a": 193.7564526141013,
+   "relief_delta_m": 6.76,
+   "return_delta_m": -49.1577,
+   "steep_delta_m": 8,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-007": {
    "municipality": "壮瞥町",
@@ -5296,7 +5392,20 @@
      ]
     }
    },
-   "overlay_sha256": "fe25f08a4ca3449501f7fef4298dd8072286c700a6b88f9dfc0359df1fd6ef7e"
+   "overlay_sha256": "fe25f08a4ca3449501f7fef4298dd8072286c700a6b88f9dfc0359df1fd6ef7e",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "f8513bb0f865f54fe52c7a551d04ef6c968ff2a67fe8f8f5ee941882e2aaf85a",
+   "relief_1a": 244.58,
+   "return_1a": 164.4872698942986,
+   "steep_1a": 32,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 5.74,
+   "return_delta_m": -13.5127,
+   "steep_delta_m": -7,
+   "graded_delta_m": null,
+   "terrain_failure": null
   },
   "HB-008": {
    "municipality": "壮瞥町",
@@ -5538,7 +5647,20 @@
      ]
     }
    },
-   "overlay_sha256": "8faeee41827017e22c314f2851eab63377c6f268eec42c1b74b633dc8e2709db"
+   "overlay_sha256": "8faeee41827017e22c314f2851eab63377c6f268eec42c1b74b633dc8e2709db",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "3d227a8632cd3e0af0a64a2184a8e5b6430533ff227eee471700e6e06c356d2c",
+   "relief_1a": 232.38,
+   "return_1a": 159.0581386389144,
+   "steep_1a": 75,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 4.36,
+   "return_delta_m": -9.9419,
+   "steep_delta_m": 2,
+   "graded_delta_m": null,
+   "terrain_failure": null
   },
   "HB-009": {
    "municipality": "仁木町",
@@ -5808,7 +5930,20 @@
      ]
     }
    },
-   "overlay_sha256": "60d91bb69e0e70710495457487286ce7371f595e9ddbd092887a1d0934e6bc73"
+   "overlay_sha256": "60d91bb69e0e70710495457487286ce7371f595e9ddbd092887a1d0934e6bc73",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "ff78ba14eb583a9e450cec3e502ed174968d792c1d117488d5bc0ca9f2b777f3",
+   "relief_1a": 172.58,
+   "return_1a": 139.22892451237777,
+   "steep_1a": 24,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 3.01,
+   "return_delta_m": -21.7711,
+   "steep_delta_m": -13,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-011": {
    "municipality": "仁木町",
@@ -6046,7 +6181,20 @@
      ]
     }
    },
-   "overlay_sha256": "6b3163594bd387016c31149f37c438dd55ab9e8e7608ee988ecb26af4d4f36be"
+   "overlay_sha256": "6b3163594bd387016c31149f37c438dd55ab9e8e7608ee988ecb26af4d4f36be",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "62061d7b23f3aa362040e8ff3a8ab6b25bf9cdfb11eade28f6d7257454fa0961",
+   "relief_1a": 166.42,
+   "return_1a": 74.16131278510434,
+   "steep_1a": 21,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 4.33,
+   "return_delta_m": -86.8387,
+   "steep_delta_m": 7,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-012": {
    "municipality": "赤井川村",
@@ -6248,7 +6396,20 @@
      ]
     }
    },
-   "overlay_sha256": "c4580b2efca44fb394cfec4c5b874b1669980d135818ca4a47add9b262c2e37c"
+   "overlay_sha256": "c4580b2efca44fb394cfec4c5b874b1669980d135818ca4a47add9b262c2e37c",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "1a9fb5f273a01bb1a0d535c31a8b8a17c9dfeff997e4af3b75ce0ee289d14a2c",
+   "relief_1a": 188.77,
+   "return_1a": 79.63496848244398,
+   "steep_1a": 19,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 1.03,
+   "return_delta_m": -81.365,
+   "steep_delta_m": 13,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-013": {
    "municipality": "小樽市",
@@ -6394,7 +6555,20 @@
      ]
     }
    },
-   "overlay_sha256": "0f3037a5a9516e33340b48d92ce211a9a6eff0d7116363ba0ba01087f3548c55"
+   "overlay_sha256": "0f3037a5a9516e33340b48d92ce211a9a6eff0d7116363ba0ba01087f3548c55",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "a38ad995e191aab3dab32d310704da195a64b2b3f6190e095569e3ad9257f8b9",
+   "relief_1a": 196.5,
+   "return_1a": 47.288636057260135,
+   "steep_1a": 64,
+   "sustained_1a": false,
+   "graded_1a": 193.9894979373203,
+   "relief_delta_m": 0.24,
+   "return_delta_m": -135.7114,
+   "steep_delta_m": -2,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-014": {
    "municipality": "洞爺湖町",
@@ -6756,7 +6930,20 @@
      ]
     }
    },
-   "overlay_sha256": "aab004f3a4113c2cef188f20c5bdc04f4be6c80430b3d02b0b940ef65bf2dc33"
+   "overlay_sha256": "aab004f3a4113c2cef188f20c5bdc04f4be6c80430b3d02b0b940ef65bf2dc33",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "abd316841a1fe820d147407cae76211425c8cc92ac4a83e917e1a8ef7c73370e",
+   "relief_1a": 302.8,
+   "return_1a": 134.88443253864187,
+   "steep_1a": 47,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 6.19,
+   "return_delta_m": -17.1156,
+   "steep_delta_m": 13,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-015": {
    "municipality": "赤井川村",
@@ -7254,7 +7441,20 @@
      ]
     }
    },
-   "overlay_sha256": "2b4bc09969e65a90e03bfb01982d72a149c767da59cd47d4880790d184490e1a"
+   "overlay_sha256": "2b4bc09969e65a90e03bfb01982d72a149c767da59cd47d4880790d184490e1a",
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "e670d39b3a1ac37d3495f57fffbc775df8fa1f4e267c0b327be198de936355fd",
+   "relief_1a": 205.84,
+   "return_1a": 121.82049647043311,
+   "steep_1a": 21,
+   "sustained_1a": false,
+   "graded_1a": null,
+   "relief_delta_m": 8.55,
+   "return_delta_m": -36.1795,
+   "steep_delta_m": 18,
+   "graded_delta_m": null,
+   "terrain_failure": "return"
   },
   "HB-021": {
    "municipality": "伊達市",
@@ -7419,7 +7619,20 @@
    ],
    "lidar_track_m": 188.0100000000001,
    "lidar_min_deg": 8.09917788287654,
-   "lidar_max_deg": 24.727507329958105
+   "lidar_max_deg": 24.727507329958105,
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "8f850cfb724f4d56391b53906f75527f42519febc077450b31571d771987f264",
+   "relief_1a": 190.36,
+   "return_1a": 111.95451508841631,
+   "steep_1a": 17,
+   "sustained_1a": false,
+   "graded_1a": 189.2255851347502,
+   "relief_delta_m": 0.82,
+   "return_delta_m": 33.9545,
+   "steep_delta_m": -14,
+   "graded_delta_m": 0.9406,
+   "terrain_failure": null
   },
   "HB-025": {
    "municipality": "伊達市",
@@ -8156,7 +8369,20 @@
    ],
    "lidar_track_m": 153.64249999999993,
    "lidar_min_deg": 8.120331034159243,
-   "lidar_max_deg": 21.640426320024876
+   "lidar_max_deg": 21.640426320024876,
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "9a474b314aae6499a48dba3e176cc7bbbfdf529147d50d3d7457528bfbf1e0e5",
+   "relief_1a": 156.6,
+   "return_1a": 90.80032034938131,
+   "steep_1a": 22,
+   "sustained_1a": false,
+   "graded_1a": 154.17237797669117,
+   "relief_delta_m": 0.51,
+   "return_delta_m": -18.1997,
+   "steep_delta_m": 18,
+   "graded_delta_m": -0.6707,
+   "terrain_failure": null
   },
   "HB-026": {
    "municipality": "小樽市",
@@ -8493,7 +8719,20 @@
    ],
    "lidar_track_m": 168.93,
    "lidar_min_deg": 8.306429570517073,
-   "lidar_max_deg": 24.838348219770733
+   "lidar_max_deg": 24.838348219770733,
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "258210c174451d0b52baea29f892969adf9b6556a15458534481ec93cc25ebd6",
+   "relief_1a": 177.71,
+   "return_1a": 51.93702082023157,
+   "steep_1a": 3,
+   "sustained_1a": false,
+   "graded_1a": 170.09854060315814,
+   "relief_delta_m": 3.05,
+   "return_delta_m": -34.063,
+   "steep_delta_m": 0,
+   "graded_delta_m": 0.5129,
+   "terrain_failure": null
   },
   "HB-029": {
    "municipality": "美瑛町",
@@ -8839,7 +9078,20 @@
    ],
    "lidar_track_m": 175.17250000000007,
    "lidar_min_deg": 8.10791544508176,
-   "lidar_max_deg": 24.863557521871567
+   "lidar_max_deg": 24.863557521871567,
+   "coverage_ratio": 1.0,
+   "terrain_basis": "dem1a",
+   "dem1a_sha256": "9df58bfde64ce06850ba91315e61d74f58d28b2dfc9749e76c53fbfaf474d13e",
+   "relief_1a": 191.02,
+   "return_1a": 31.93745331283219,
+   "steep_1a": 4,
+   "sustained_1a": false,
+   "graded_1a": 174.96949181338715,
+   "relief_delta_m": 0.5,
+   "return_delta_m": -2.0625,
+   "steep_delta_m": 0,
+   "graded_delta_m": -0.4205,
+   "terrain_failure": null
   }
  },
  "honshu_leads": {

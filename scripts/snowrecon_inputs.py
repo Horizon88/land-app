@@ -39,7 +39,7 @@ WATCH = "data/snowrecon_doyu_watch.json"
 PARK = "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)"
 RETURN_MAP_REV = "69c12efb2992f3983d529b0c8f7362c6a1df31e7"
 TOYA_PARK = "Shikotsu-Toya National Park, ordinary zone (A10 11)"
-MAP_REV = "4fae2f97e9c2c8dfda74d147a136adf827a8868a"
+MAP_REV = "4d8c7a3b231f89a379d999d1d3718665329ccc75"
 
 
 def watch_fields(root=ROOT):
@@ -100,7 +100,10 @@ def cached_payload(product, root=ROOT):
     """Reuse cached metrics only if the product still matches its inputs."""
     import json
     data = json.loads((root / product).read_bytes())
-    if data.get("_inputs") != stamp(dependencies(product, root), root):
+    expected = stamp(dependencies(product, root), root)
+    if product == BATCH:
+        expected.update(tile_stamps(data))
+    if data.get("_inputs") != expected:
         raise ValueError(f"gate-only refresh requires current inputs for {product}")
     return payload(product, data, root)
 
@@ -169,8 +172,21 @@ def stamp(paths, root=ROOT):
     return stamps
 
 
+def tile_stamps(data):
+    tiles = {}
+    for pid, row in data["plots"].items():
+        digest = row.get("dem1a_sha256")
+        if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
+            raise ValueError("invalid DEM1A provenance")
+        tiles[f"dem1a/{pid}"] = digest
+    return tiles
+
+
 def stamped(product, data, root=ROOT):
-    return {"_inputs": stamp(dependencies(product, root), root), **payload(product, data, root)}
+    inputs = stamp(dependencies(product, root), root)
+    if product == BATCH:
+        inputs.update(tile_stamps(data))
+    return {"_inputs": inputs, **payload(product, data, root)}
 
 
 def payload(product, data, root=ROOT):
@@ -185,6 +201,9 @@ def payload(product, data, root=ROOT):
     inputs = data["_inputs"]
     if product == BATCH and isinstance(inputs, dict):
         inputs = inputs.copy()
+        for key, digest in tile_stamps(data).items():
+            if inputs.pop(key, None) != digest:
+                raise ValueError("invalid DEM1A provenance")
         if any(inputs.pop(k, None) != v for k, v in watch_fields(root).items()):
             raise ValueError("invalid DOP provenance")
     if (not isinstance(inputs, dict) or inputs.keys() != set(dependencies(product, root))
@@ -256,12 +275,52 @@ def lidar_failure(row):
     return None
 
 
+def terrain_failure(row):
+    """Never promote a partial surface or override a prior lane veto."""
+    if row.get("terrain_basis") != "dem1a" or row.get("coverage_ratio") != 1:
+        return "pending"
+    if any(row.get(key) is None for key in ("relief_1a", "return_1a", "steep_1a", "sustained_1a")):
+        return "pending"
+    if row["relief_1a"] < 150:
+        return "relief"
+    if row["sustained_1a"] or row["steep_1a"] >= 100:
+        return "steep"
+    if row.get("return_mode") == "graded":
+        if (row.get("graded_1a") or 0) < 150:
+            return "track"
+    elif row["return_1a"] < 150:
+        return "return"
+    if "lane" in row:
+        reason = lidar_failure(row)
+        if reason:
+            return reason.removeprefix("lidar_")
+    if row.get("handoff_lane") == "verify-doyu" and any(
+        row.get(key) is not None and row[key] < 150 for key in ("lidar_return_5m", "lidar_return_10m")
+    ):
+        return "return"
+    return None
+
+
+def ready(row, policy):
+    if terrain_failure(row) or row.get("handoff_lane") == "verify-doyu" or row.get("base_clear") is False:
+        return False
+    if (not row.get("cat") or not row.get("tbar") or row.get("road_m", 1001) > 1000
+            or row.get("land_use") not in ("none", "notice") or row.get("permit") not in ("standard", "light")):
+        return False
+    if row.get("return_mode") == "graded" and policy.get("return_graded") is not True:
+        return False
+    if row.get("lane") == "kamikawa-v2":
+        return policy.get("regions", {}).get("Kamikawa") == "v2" and row["floor_v2"] == "pass"
+    return row["floor"] == "pass"
+
+
 def batch_csv(plots, sent):
     import io, csv
 
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
-    returns = ["return_mode", "return_track_km", "return_switchbacks"]
+    policy = json.loads((ROOT / "scripts/snowrecon_policy.json").read_bytes())
+    returns = ["terrain_basis", "coverage_ratio", "relief_1a", "return_1a", "steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]
     extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2", "lidar_coverage",
              "lidar_return_5m", "lidar_return_10m", "park_zone", "special_zone_m"]
     watch = stamp([WATCH])
@@ -272,6 +331,8 @@ def batch_csv(plots, sent):
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
             raise ValueError("excluded handoff")
+        if not ready(r, policy):
+            continue
         verify = r.get("handoff_lane") == "verify-doyu"
         tab = "verify-doyu" if verify else "returns" if "lane" in r else "hokkaido-batch"
         revision = RETURN_MAP_REV if "lane" in r else MAP_REV
@@ -285,7 +346,7 @@ def batch_csv(plots, sent):
                     parcel["area_m2"],
                     f"EPSG:{r['area_crs']} WGS84 UTM",
                     "HB-006 + HB-007 contiguous holding (~61 ha), verify title separately"
-                    if pid in {"HB-006", "HB-007"} else "",
+                    if pid in {"HB-006", "HB-007"} and all(ready(plots.get(k, {}), policy) for k in ("HB-006", "HB-007")) else "",
                     f"Confirm 国有林 boundary ({r['forest_office_m']} m)" if r["forest_office_m"] is not None else "",
                     r["area_ha"],
                     r["vertical_m"],

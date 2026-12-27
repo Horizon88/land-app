@@ -631,17 +631,21 @@ async function check() {
     if(hb['HB-001']){
       await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
+      assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
       const lots = await page.locator('#snow-section-parcels').textContent();
       for(const p of hb['HB-001'].parcels) assert(lots.includes(p.所在) && lots.includes(p.地番));
       await page.locator('#snowFilters summary').click();
       await page.locator('#snowVerified').click();
-      await page.waitForFunction(()=>window.testMap?._snowRow?.deck==='hokkaido-batch');
+      await page.waitForSelector('#snowFilters summary:has-text("6 of 14")');
+      await page.waitForFunction(()=>window.testMap?._snowRow?.batch?.terrain_basis==='dem1a');
       await page.locator('#snowReset').click();
+      await page.goto('https://land.test/index.html?plot=HB-002#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.snow-flag:has-text("Demoted by LiDAR: return 99.80 m")');
       const registry = Object.keys(hb).filter(id=>hb[id].handoff_lane==='verify-doyu');
       if(registry.length){
         await page.goto('https://land.test/index.html?plot='+registry[0]+'#snowrecon-verify-doyu?',{waitUntil:'domcontentloaded'});
         await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,registry[0]);
-        assert.match(await page.locator('.snow-flag').first().innerText(),/verify via registry/);
+        assert.match(await page.locator('.snow-flag').filter({hasText:'道有林'}).innerText(),/verify via registry/);
         const forestText = await page.locator('#snow-section-forest').textContent();
         assert.match(forestText,/道有林 verify via registry/);
         assert.doesNotMatch(forestText,/municipality absent/);
@@ -652,7 +656,7 @@ async function check() {
         assert.equal(await page.locator('#snow-section-parcels').count(),0);
       }
       assert.match(await page.locator('[data-tab=verify-doyu]').innerText(),new RegExp(registry.length+'\\s+✓ 0'));
-      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 14/);
+      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 6/);
       await page.locator('#snowFilters summary').click();
       await page.locator('#snowVerified').click();
       await page.waitForSelector('#snowFilters summary:has-text("0 of ")');

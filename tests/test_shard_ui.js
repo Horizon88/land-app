@@ -797,7 +797,8 @@ test('regional floors drive verification and sale badges expose only municipalit
 
 test('graded and Kamikawa gates require independent policy decisions',()=>{
   const api=plannerFixture('');
-  const batch={floor_verdict:'pending',steep_sustained:false,return_mode:'graded',
+  const batch={terrain_basis:'dem1a',coverage_ratio:1,relief_1a:160,graded_1a:160,sustained_1a:false,
+    floor_verdict:'pending',steep_sustained:false,return_mode:'graded',
     return_15_25_m:100,return_graded_m:160,cat:{feasible:true}};
   const row={deck:'hokkaido-batch',cf:'Japan',jp_bonus:{base_clear:true},osm_road_m:10,batch};
   assert.equal(api.verifiedPlot(row),false);
@@ -805,6 +806,9 @@ test('graded and Kamikawa gates require independent policy decisions',()=>{
   assert.equal(api.verifiedPlot(row),false);
   batch.floor_verdict='pass';
   assert.equal(api.verifiedPlot(row),true);
+  batch.terrain_basis='dem5a (no lidar)';
+  assert.equal(api.verifiedPlot(row),false);
+  batch.terrain_basis='dem1a';
   batch.return_graded=false;
   assert.equal(api.verifiedPlot(row),false);
 });

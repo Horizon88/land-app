@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 197612,
- "bytes": 205202228,
+ "bytes": 205205424,
  "tiers": {
   "1": 182614,
   "2": 14998
@@ -36,10 +36,10 @@
   },
   "Japan": {
    "rows": 21223,
-   "bytes": 17159590,
+   "bytes": 17162786,
    "tier": 1,
    "shards": [
-    "shards/japan.17fcaec0780737bc948f5b0a9c725882d896e9bf2a0b6c4d62bb8291ae56667c.json"
+    "shards/japan.a2f4eec119dd1b77b5c2fc9255fe37808b7df28bd7e1fea783ec4c14a14a9b13.json"
    ]
   },
   "Philippines": {
@@ -582,11 +582,11 @@
    "tier": 1
   },
   {
-   "path": "shards/japan.17fcaec0780737bc948f5b0a9c725882d896e9bf2a0b6c4d62bb8291ae56667c.json",
+   "path": "shards/japan.a2f4eec119dd1b77b5c2fc9255fe37808b7df28bd7e1fea783ec4c14a14a9b13.json",
    "cf": "Japan",
    "slug": "japan",
    "rows": 21223,
-   "bytes": 17159590,
+   "bytes": 17162786,
    "tier": 1
   },
   {
@@ -1104,14 +1104,14 @@
  ],
  "views": {
   "snowrecon": {
-   "path": "shards/snowrecon.79d2637867579e737ecc2f1b307eb22727e18481bd90b08104ed8772da4f53f8.json",
+   "path": "shards/snowrecon.35f50d3fa9efe1bfc260ebb8aae5a2a2049d28702191c6fde85d592eccb0d7e7.json",
    "rows": 317,
-   "bytes": 616129,
+   "bytes": 619325,
    "sources": [
     "USA",
     "Japan"
    ],
-   "sha256": "79d2637867579e737ecc2f1b307eb22727e18481bd90b08104ed8772da4f53f8"
+   "sha256": "35f50d3fa9efe1bfc260ebb8aae5a2a2049d28702191c6fde85d592eccb0d7e7"
   }
  }
 }
