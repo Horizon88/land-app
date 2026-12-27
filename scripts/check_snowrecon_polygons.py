@@ -232,13 +232,15 @@ def check_batch(features):
         routes,
         scan,
         status,
-        measured_return,
+        measured_return, lidar_relief, verify_cells, VERIFY_TOWNS, legacy_companion, ski_index, review_gate,
         ID_BOOK, KINDS, TARGET, TARGET_SHA, forest_margins, lot_key, read, seam_overlap, verify_xml,
     )
     from snowrecon_inputs import BATCH, cached_payload
 
     data = cached_payload(BATCH)
     rows = data["plots"]
+    if data["companion"] != legacy_companion():
+        return fail("legacy parcel evidence mismatch")
     import hashlib
     book = read(ID_BOOK)
     if (hashlib.sha256(TARGET.read_bytes()).hexdigest() != TARGET_SHA
@@ -249,6 +251,9 @@ def check_batch(features):
     for group in ("funnel", "backup"):
         if any(sum(town.get(k, 0) for town in data[group].values()) != len(targets[k]) for k in KINDS):
             return fail("HB target coverage")
+        for name in VERIFY_TOWNS:
+            if data[group].get(name, {}).get("cells") != len(verify_cells([name])):
+                return fail("incomplete verify targets " + name)
     seen = set()
     lots = {f["properties"]["id"]: shape(f["geometry"]) for f in features}
     if lots.keys() != rows.keys() or len(features) != len(rows) or excluded() & lots.keys():
@@ -288,6 +293,17 @@ def check_batch(features):
             return fail("HB prefecture or floor " + pid)
         parts = [shape(p) for p in r["parcel_geometries"]]
         parcels[pid] = parts
+        verify = r.get("handoff_lane") == "verify-doyu"
+        if verify and (
+            r.get("base_clear") != "unverified" or r.get("pref_forest") != "verify via registry"
+            or r["municipality"] not in VERIFY_TOWNS
+            or (r["lidar_coverage"] == "full" and any(r[k] is None or r[k] < 150
+                for k in ("lidar_return_5m", "lidar_return_10m")))
+            or (r["lidar_m"] is None) != (r["lidar_coverage"] == "absent")
+            or (r["lidar_m"] is not None and r["lidar_m"] < 150)
+            or len(scan.components(parts, graph(parts, sh.STRtree([])))) != 1
+        ):
+            return fail("invalid registry evidence " + pid)
         refs = {(r["municipality"], p["所在"], p["地番"]) for p in r["parcels"]}
         if len(refs) != len(parts) or refs & seen or seam_overlap(parts, core.local_crs(g)):
             return fail("duplicate or overlapping HB lot " + pid)
@@ -297,7 +313,7 @@ def check_batch(features):
             or not g.equals(sh.union_all(parts))
             or len(parts) != len(r["parcels"])
             or r["chiban_source"] not in sources
-            or (r["district"], r["municipality"]) in japan.LISTED
+            or ((r["district"], r["municipality"]) in japan.LISTED) != verify
             or r["terrain"]["relief_m"] < 150
             or r["vertical_m"] < 150
             or r["return_m"] < 150
@@ -377,6 +393,7 @@ def check_batch(features):
             ):
                 return fail("HB Honshu sources " + pid)
         lots = {pid:g for pid,g in lots.items() if pid not in hon}
+    ski = ski_index()
     margins = forest_margins(lots)
     mask = sh.union_all([g.envelope.buffer(0.01) for g in lots.values()])
     indices = layers(mask)
@@ -384,6 +401,13 @@ def check_batch(features):
     for pid, g in lots.items():
         r, parts = rows[pid], parcels[pid]
         clean, _ = filter_lots(parts, *indices[:2])
+        replay = r.copy()
+        if review_gate(replay, g, ski) or replay != r:
+            return fail("ski overlap, park or DEM1A return mismatch " + pid)
+        if r.get("handoff_lane") == "verify-doyu" and lidar_relief(g, optional=True) != (
+            r["lidar_m"], r["lidar_coverage"]
+        ):
+            return fail("DEM1A mismatch " + pid)
         sampled = scan.island_terrain(g)
         if (
             margins[pid] != r["forest_office_m"]

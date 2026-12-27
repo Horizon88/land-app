@@ -821,7 +821,7 @@ is the [SmartMaps PMTiles object](https://data.source.coop/smartmaps/amx-2024-04
 dated 18 April 2024. Its geometry-only z14 cache keeps the existing
 `amx-X-Y.json` names. The [MOJ 2026 release](https://www.geospatial.jp/ckan/dataset/houmusyouchizu-2026-1-72)
 was published on G空間情報センター on 15 April 2026. See
-`scripts/snowrecon_moj2026.json` for the 94 municipal ZIP URLs, byte
+`scripts/snowrecon_moj2026.json` for the 98 municipal ZIP URLs, byte
 counts and SHA-256 digests. Select the 2026 resource in each package,
 which also lists the previous vintage. 幌加内町 uses archive code 01439
 and N03 code 01472.
@@ -1656,3 +1656,67 @@ area and hash. Keep retired HB-010 reserved. Only plot IDs go into the sent list
   GSI DEM1A z17 covers all 360,807 in-lot pixel centres on 688. The range
   132.57–280.45 m gives 147.88 m relief. It is a near-miss only. The
   remaining metrics on that row are the initial DEM10B screen.
+
+### Run 63 · Verify not-道有林
+
+Open `#snowrecon-verify-doyu`. These HB IDs share the geometry and overlay
+format with Run 61. The app and handoff use a separate `verify-doyu` lane.
+Every site needs registry verification for **every** lot. None counts toward
+All gates verified. The 26 December watcher reported DNS failure and no
+successful DOP downloads. If a ZIP or polygon layer becomes available,
+refresh the polygon evidence before another registry scan.
+
+```sh
+python3 scripts/snowrecon_batch.py --region hokkaido --doyu-mode verify --towns ニセコ町,倶知安町,蘭越町,真狩村,喜茂別町,京極町,黒松内町,寿都町
+python3 scripts/snowrecon_batch.py --region hokkaido --verify-xml
+python3 scripts/snowrecon_merge.py
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Run 59 v2 stops listed cells before terrain screening. Read the 926 active
+floor passes with screen `doyu` from its opportunity grid. Apply the same
+1 km search halo, whole-lot gates, active base floor and two searches as
+Run 61. Check 10 m shared-edge connectivity before publication. Reject
+DEM1A spans below 150 m. With partial coverage a span of at least 150 m
+is a lower bound. Only confirmed missing coverage can leave this check
+unavailable. The primary funnel counts components. The backup funnel
+counts single lots and pairs after the relief prefilter. They can share
+lots. Count `published` after exclusions and deduplication. The
+`near_misses` list holds individual failures where measured, without
+parcel references. Early return rejects appear only in the funnel.
+
+For full DEM1A coverage, require at least 150 m of connected return
+on both 5 m and 10 m grids. Average GSI z17 heights by pixel area on
+UTM grids aligned to the projected origin. Use the same gradient and
+four-neighbour 15–25° component calculation as the primary DEM. Compare
+unrounded spans. Exclude interior intersections with mapped OSM pistes
+or aerialways before final publication. A modelled view needs at least
+15 m of bare-earth clearance to count toward the planner's view bonus.
+
+HB-016 remains pending. One DEM1A pixel is missing. The 5 m return
+is only 127.45 m while the 10 m return is 177.84 m. Verify terrain
+before lookup. The area is WGS84 UTM 54N (EPSG:32654) and includes
+a 161 m² sliver, 340-3. Proximity alone does not establish access.
+
+Keep HB-017 through HB-020 reserved. The separate handoff exclusions
+CSV records both return measurements and A10 constraints without lot
+references. HB-019 intersects operating Niseko Moiwa pistes and lifts.
+HB-018 is 1.1 m from the special zone of Niseko-Shakotan-Otaru Kaigan
+Quasi-National Park. Both are in its A10 layer 11 ordinary zone.
+After committing map assets, pin MAP_REV to that commit and regenerate
+the CSV in a follow-up commit. The watcher digest, host and UTC check
+time travel with the batch inputs and registry handoff rows.
+
+The companion list in `data/snowrecon_batch.json` selects 45 existing
+cards with both forest percentages zero and an unverified 道有林 basis.
+Five other unverified records belong to Honshu. Only 24 outlines exactly match
+their labelled parcel unions. RN-06 differs slightly and has its references
+withheld. Legacy mapped references are for outline review only. They have no Run 63 XML certification.
+Resolve incomplete or unconfirmed outlines before requesting a lookup.
+
+Record a later registry decision in a separate reviewed change by ID.
+Store only the verdict and `doyu_basis: "registry"`. A positive clearing
+decision requires all constituent lots to be outside 道有林 and all other
+checks to remain valid. Move a resolved site out of the pending lane
+and update the validation rules and evidence together. Retain the ID.
+Never commit names, registry extracts or personal details.
