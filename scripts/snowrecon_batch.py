@@ -48,6 +48,15 @@ def verify_cells(towns):
             for code in row["codes"]]
 
 
+def preview_cells(towns, kinds):
+    """Apply the same target categories to the unadopted Kamikawa floor."""
+    screens = set().union(*(scan.TARGET_SCREENS[k] for k in kinds))
+    return [code for row in read("docs/snowrecon_opportunity.json")["cells"]
+            if row["town"] in towns and row["region"] == "Kamikawa"
+            and row["screen"] in screens and row["v2"] == "pass"
+            for code in row["codes"]]
+
+
 def windows(path, kinds, verify=None, *, preview=None):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != TARGET_SHA:
@@ -56,11 +65,12 @@ def windows(path, kinds, verify=None, *, preview=None):
     if data["version"] != 2 or data["policy"] != "active":
         raise ValueError("require active Run 59 v2 targets")
     towns = preview or verify or TOWNS
-    targets = verify_cells(towns) if verify else [c for k in kinds for c in data[k]]
     if preview:
-        targets = [c for r in read("docs/snowrecon_opportunity.json")["cells"]
-                   if r["town"] in preview and r["region"] == "Kamikawa"
-                   and r["screen"] == "open" and r["v2"] == "pass" for c in r["codes"]]
+        targets = preview_cells(preview, kinds)
+    elif verify:
+        targets = verify_cells(verify)
+    else:
+        targets = [c for k in kinds for c in data[k]]
     cells = {c: cell(c) for c in targets}
     codes = list(cells)
     tree = sh.STRtree([g.centroid for g in cells.values()])

@@ -22,7 +22,7 @@ def contained(base, lift, track):
     return lift is not None and base.covers(lift) and (track is None or base.covers(track))
 
 
-def assemblies(rows, indices, public, stats):
+def assemblies(rows, indices, public, stats, *, name):
     restricted, farm, _, _, _, strips = indices
     lots = [g for g, _, _ in rows]
     if any(not h for _, _, h in rows):
@@ -50,10 +50,10 @@ def assemblies(rows, indices, public, stats):
             links[ids[i]].add(ids[j])
             if i >= len(clear):
                 links[ids[j]].add(ids[i])
+    stats.update(parcels=len(rows), clear=len(clear), protection=len(ski))
     if not ids:
         return
     areas = dict(zip(ids, sh.area(b.core.to_metres(np.array([lots[i] for i in ids]), b.core.local_crs(lots[ids[0]])))))
-    stats.update(clear=len(clear), protection=len(ski))
     heights = {}
     def sample(keys):
         missing = sorted(set(keys) - heights.keys())
@@ -78,17 +78,23 @@ def assemblies(rows, indices, public, stats):
         usable = set(group) & heights.keys()
         neighbors = {i: downhill[i] & usable for i in usable}
         best = None
+        # Report the furthest stage reached across all contacts of this base.
+        sampled_contact = large_enough = within_cap = sampled_slope = False
         for start in sorted(i for i in usable if links[i]):
+            sampled_contact = True
             path = list(b.grow(group, neighbors, heights, start=start, minimum=0))[-1]
             size = sum(areas[i] for i in path)
             if size < 30000:
                 continue
+            large_enough = True
             top = max(heights[i][1] for i in path)
             pending = set().union(*(links[i] for i in path))
             added, used = [], 0
             while pending and len(added) < 10:
                 pending = {i for i in pending if used + areas[i] <= 3 * size} - set(added)
                 sample(pending)
+                within_cap |= bool(pending)
+                sampled_slope |= any(i in heights for i in pending)
                 higher = [i for i in pending if i in heights and heights[i][1] > top]
                 if not higher:
                     break
@@ -102,6 +108,19 @@ def assemblies(rows, indices, public, stats):
                     best = score, path, added.copy()
         if best:
             yield best[1:]
+        else:
+            if not sampled_contact:
+                reason = "no_contact_height"
+            elif not large_enough:
+                reason = "chain_under_3ha"
+            elif not within_cap:
+                reason = "area_cap"
+            elif not sampled_slope:
+                reason = "no_slope_height"
+            else:
+                reason = "no_higher_slope"
+            stats[reason] += 1
+            print("Ungrown", name, "base", stats["bases"], reason, flush=True)
 
 
 def public_index(mask):
@@ -142,11 +161,12 @@ def run(names):
         mask = sh.union_all([w[2].envelope.buffer(.05) for w in ws])
         sh.prepare(mask)
         indices, public, pistes = b.layers(mask), public_index(mask), b.ski_index()
-        for name, future in zip(names, pending):
+        for w, future in zip(ws, pending):
+            name = w[0]
             signal.alarm(2700)
-            stats = Counter()
+            stats = Counter(cells=len(w[1]))
             rows = future.result()
-            for path, added in assemblies(rows, indices, public, stats):
+            for path, added in assemblies(rows, indices, public, stats, name=name):
                 result = evaluate(name, [rows[i] for i in path], [rows[i] for i in added], indices, pistes, stats)
                 if result:
                     results.append(result)
@@ -180,6 +200,10 @@ def evaluate(name, lower, upper, indices, pistes, stats):
     metrics = b.lidar.verify(union, graded=b.graded_return, graded_within=base, evidence=evidence)
     if metrics["terrain_basis"] != "dem1a":
         stats["pending"] += 1
+        ratio = metrics["coverage_ratio"]
+        reason = "partial_coverage" if ratio < 1 else "empty_diagnosis"
+        stats[reason] += 1
+        print("Pending", name, "base", stats["bases"], reason, "coverage_ratio", ratio, flush=True)
         return
     stats["coverage"] += 1
     grid, dst, inside, mask = (evidence[k] for k in ("grid", "dst", "inside", "grade_mask"))
@@ -200,6 +224,7 @@ def evaluate(name, lower, upper, indices, pistes, stats):
         return
     stats["floor"] += 1
     if metrics["relief_1a"] < 150:
+        print("Below relief", name, "base", stats["bases"], "relief_1a", metrics["relief_1a"], flush=True)
         return
     stats["relief"] += 1
     if metrics["return_1a"] < 150 and (metrics["graded_1a"] or 0) < 150:
@@ -210,6 +235,7 @@ def evaluate(name, lower, upper, indices, pistes, stats):
     stats["steep"] += 1
     cat = cat_route(road, top, crs)
     if not cat or not cat["feasible"]:
+        stats["cat_no_data" if cat is None else "cat_infeasible"] += 1
         return
     stats["cat"] += 1
     lift = lift_line(local, grid, dst, crs, road)

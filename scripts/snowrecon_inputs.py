@@ -379,7 +379,9 @@ def batch_csv(plots, sent):
                     r["ski_through_edge_m"],
                     f"https://raw.githack.com/Horizon88/land-app/{revision}/docs/index.html?plot={pid}#snowrecon-{tab}",
                     r.get("lane", tab),
-                    "Purchase or lease only, no clearing, lifts or buildings. Check private vs municipal title" if role == "skithru" else
+                    ("Purchase or lease only, no clearing, lifts or buildings. Check private vs municipal title. "
+                     "A cat track through 保安林 may require permits or clearing. Reject routes requiring clearing.")
+                    if role == "skithru" else
                     "Confirm title is not 北海道 (道有林)" if verify else
                     "Kamikawa v2 pending" + (" / graded return pending" if r["return_mode"] == "graded" else "")
                     if r.get("lane") == "kamikawa-v2" else

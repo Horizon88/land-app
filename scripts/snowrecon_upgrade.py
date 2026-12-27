@@ -140,7 +140,9 @@ def upgrade(data, args):
               for r in data["near_misses"] if r["failed"] == "return"
               and r["municipality"] not in batch.VERIFY_TOWNS}
     names = set(KAMIKAWA) if preview else {k[0] for k in misses}
-    ws = [w for w in batch.windows(batch.TARGET, batch.KINDS, preview=KAMIKAWA if preview else None)
+    # Reproduce the historical Run 64 open-only preview. BST uses all target kinds.
+    kinds = ("open",) if preview else batch.KINDS
+    ws = [w for w in batch.windows(batch.TARGET, kinds, preview=KAMIKAWA if preview else None)
           if w[0] in names]
     hokkaido = len(ws)
     if not preview:

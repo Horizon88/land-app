@@ -670,4 +670,62 @@ def test_bst_role_csv_and_card(monkeypatch):
     handoff = list(csv.DictReader(inputs.batch_csv({pid: row}, set()).splitlines()))
     assert [r["role"] for r in handoff] == ["base"] * (len(refs)-1) + ["skithru"]
     assert "no clearing" in handoff[-1]["check"]
+    assert "cat track through 保安林" in handoff[-1]["check"]
     assert [r["地番"] for r in handoff] == [p["地番"] for p in refs]
+
+
+def test_bst_preview_includes_v2_limit_and_unresolved_parcel_cells():
+    groups = batch.read("docs/snowrecon_opportunity.json")["cells"]
+    # Run 64 remains open-only. Run 66 rechecks unresolved lots against MOJ XML.
+    for town, counts in zip(bst.PREVIEW, [(20, 37, 2), (6, 42, 11), (1, 10, 5), (1, 3, 0)]):
+        kinds = ("open", "limit", "open_except_parcels")
+        assert tuple(len(batch.preview_cells([town], [k])) for k in kinds) == counts
+        selected = batch.preview_cells([town], batch.KINDS)
+        expected = {code for r in groups if r["town"] == town and r["v2"] == "pass"
+                    and r["screen"] in {"open", "limit", "no_parcel", "parcel_unknown"}
+                    for code in r["codes"]}
+        assert set(selected) == expected and len(selected) == sum(counts)
+
+
+def test_bst_pending_logs_native_fraction_and_diagnosis(monkeypatch, capsys):
+    base, ski = sh.box(0, 0, 200, 200), sh.box(0, 200, 200, 600)
+    monkeypatch.setattr(batch.core, "to_metres", lambda g, crs: g)
+    monkeypatch.setattr(batch, "status", lambda g, indices: "none")
+    monkeypatch.setattr(batch.lidar, "prefetch", lambda g: None)
+    for ratio, reason in [(.9999, "partial_coverage"), (1., "empty_diagnosis")]:
+        stats = batch.Counter(bases=1)
+        with patch.object(batch.lidar, "verify", return_value=dict(terrain_basis="dem5a (no lidar)",
+                                                                  coverage_ratio=ratio)):
+            assert bst.evaluate(bst.PREVIEW[0], [(base, {}, None)], [(ski, {}, None)],
+                                None, sh.STRtree([]), stats) is None
+        assert stats[reason] == stats["pending"] == 1 and stats["coverage"] == 0
+        assert capsys.readouterr().out.strip() == f"Pending 美瑛町 base 1 {reason} coverage_ratio {ratio}"
+
+
+def test_bst_adjacent_bases_get_one_growth_outcome(monkeypatch, capsys):
+    # Synthetic metres. Only the upper half touches the ski-through lot.
+    low, high, ski = (sh.box(0, y, 200, y+100) for y in (0, 100, 200))
+    monkeypatch.setattr(batch.core, "to_metres", lambda g, crs: g)
+    monkeypatch.setattr(batch.core, "local_crs", lambda g: None)
+    monkeypatch.setattr(batch, "read", lambda path: {"features": []})
+    monkeypatch.setattr(batch, "status", lambda g, idx: "none")
+    empty = sh.STRtree([])
+    indices = (sh.STRtree([ski]), empty, None, None, None, empty)
+    rows = [(g, {}, True) for g in (low, high, ski)]
+    for heights, reason in [
+        ({high: (10, 20), low: (11, 15), ski: (20, 40)}, "chain_under_3ha"),
+        ({high: (10, 20), low: (0, 15), ski: (10, 19)}, "no_higher_slope"),
+        ({high: (10, 20), low: (0, 15)}, "no_slope_height"),
+        ({high: (10, 20), low: (0, 15), ski: (20, 40)}, None),
+    ]:
+        monkeypatch.setattr(batch, "heights_for", lambda lots: {
+            i: heights[g] for i, g in enumerate(lots) if g in heights})
+        stats = batch.Counter()
+        grown = list(bst.assemblies(rows, indices, empty, stats, name=bst.PREVIEW[0]))
+        assert stats["adjacent"] == 1
+        log = capsys.readouterr().out
+        if reason:
+            assert not grown and stats[reason] == 1
+            assert log.strip() == f"Ungrown 美瑛町 base 1 {reason}"
+        else:
+            assert len(grown) == 1 and not log

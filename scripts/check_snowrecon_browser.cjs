@@ -593,7 +593,10 @@ async function check() {
     await page.locator('[data-tab="bst"].on').waitFor();
     if (await page.locator('[data-tab="bst"]').innerText().then(t=>t.includes('through 0'))) {
       await page.getByText(/No publishable base/).waitFor();
-      assert.match(await page.locator('.snow-body').innerText(), /No clearing, lifts or buildings/);
+      const bstText=await page.locator('.snow-body').innerText();
+      assert.match(bstText, /No clearing, lifts or buildings/);
+      assert.match(bstText, /138 Kamikawa v2 preview cells/);
+      assert.match(bstText, /美瑛町 assembly had 70\.98 m of relief/);
       assert.equal(await page.locator('a[href^="evidence/run66/"]').count(),3);
       console.log('Verified BST deep link, no-clear warning and three rejected examples');
     }
