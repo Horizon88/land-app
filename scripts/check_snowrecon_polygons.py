@@ -319,6 +319,29 @@ def check_batch(features):
     lots = {f["properties"]["id"]: shape(f["geometry"]) for f in features}
     if lots.keys() != rows.keys() or len(features) != len(rows) or excluded() & lots.keys():
         return fail("batch coverage")
+    import snowrecon_handoff_audit as audit
+    reports = audit.inputs.load_audit()
+    if reports.keys() != audit.scope(rows).keys():
+        return fail("handoff audit scope")
+    for pid, report in reports.items():
+        row = rows[pid]
+        if report["input_sha256"] != audit.inputs.parcel_digest(row):
+            return fail("stale handoff audit " + pid)
+        if report["status"] not in audit.inputs.PASSING:
+            continue
+        refs = [audit.key(p) for p in parcel_refs(row)]
+        sha = report["sha256"]
+        if (row.get("chiban_source") != f"MOJ 2026 XML {sha}" or sha not in audit.MANIFEST
+                or report["archive"] != Path(audit.MANIFEST[sha]).name
+                or report["errors"] or not refs or not all(map(all, refs))
+                or len(set(refs)) != len(refs) or len(refs) != report["parcels"]
+                or len(refs) != len(row["parcel_geometries"])
+                or report["hashes"] != [audit.digest(shape(g)) for g in row["parcel_geometries"]]
+                or report["outline_pct"] > .5 or report["centroid_m"] > 1
+                or max(report["area_pct"], report["recorded_area_pct"]) > 1
+                or (report["old_pct"] > 1 and report["status"] != "re-survey flag")):
+            return fail("invalid handoff audit " + pid)
+    print("Checked handoff audit", len(reports), "plots")
     if (Path(ROOT) / "data/snowrecon_handoff_batch.csv").read_text() != handoff(rows):
         return fail("batch handoff mismatch")
     import csv

@@ -3206,7 +3206,8 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
       }},
     {key:'parcels',title:'Parcels',order:70,available:r=>r.deck==='hokkaido-batch',
       summary:r=>(r.parcels||r.base_parcels.concat(r.skithru_parcels)).length+' lots · '+(r.area_m2/10000).toFixed(2)+' ha',
-      render:r=>(r.rg==='Honshu'&&r.batch.pref_forest?`<span class="pill">県有林 · ${escHtml(r.batch.pref_forest)}</span><br>Tohoku v1 ${escHtml(r.batch.floor_v1)} · v2 ${escHtml(r.batch.floor_v2)}<br>`:'')+'<small>MOJ 2026 · 所在 / 地番</small>'+(r.parcels||r.base_parcels.concat(r.skithru_parcels)).map((p,i)=>
+      render:r=>(r.batch.audit ? `<span class="pill snow-audit">Hand-off audit · ${['ok','seam fixed'].includes(r.batch.audit)?'✓':'⚠'} ${escHtml(r.batch.audit)} · MOJ 2026</span><br>` : '')+
+        (r.rg==='Honshu'&&r.batch.pref_forest?`<span class="pill">県有林 · ${escHtml(r.batch.pref_forest)}</span><br>Tohoku v1 ${escHtml(r.batch.floor_v1)} · v2 ${escHtml(r.batch.floor_v2)}<br>`:'')+'<small>MOJ 2026 · 所在 / 地番</small>'+(r.parcels||r.base_parcels.concat(r.skithru_parcels)).map((p,i)=>
         '<div>'+(r.base_parcels?(i<r.base_parcels.length?'Base · ':'Ski-through only · '):'')+escHtml(p.所在)+' · '+escHtml(p.地番)+' · '+p.area_m2+' m²</div>').join('')},
     {key:'notes',title:'Deck notes',order:100,available:()=>true,render:snowDeckNotes,
       summary:r=>[r.rg,r.a].filter(Boolean).join(' · ')||r.snowrecon_id}

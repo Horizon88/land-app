@@ -96,6 +96,35 @@ async function check() {
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
         return false;
       }), null, {polling:400});
+    const audit = JSON.parse(fs.readFileSync(path.resolve('data/snowrecon_handoff_audit.json'))).plots;
+    const shots = process.env.HANDOFF_SHOTS || path.join(require('node:os').tmpdir(),'snowrecon-handoff');
+    fs.mkdirSync(shots,{recursive:true});
+    const checkConsole = msg => {
+      if (msg.type()==='error' && msg.text().startsWith('Failed to load resource'))
+        errors.push(msg.location().url + ' ' + msg.text());
+    };
+    page.on('console',checkConsole);
+    for (const [id, report] of Object.entries(audit)) {
+      const tab = ({graded:'returns','kamikawa-v2':'returns','base+skithrough':'bst'})[report.lane] || report.lane;
+      const url = `https://land.test/index.html?plot=${id}#snowrecon-${tab}`;
+      await page.goto(url,{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(pid=>window.testMap?._snowRow?.snowrecon_id===pid,id);
+      assert((await page.locator('.snow-audit').textContent()).includes(report.status));
+      for(const width of [3,1.35]) {
+        const line = page.locator(`#snowMap path[stroke="#ffffff"][stroke-width="${width}"]`).first();
+        await line.waitFor();
+        assert(await line.evaluate(el=>el.getTotalLength()>0 && el.getAttribute('stroke-opacity')!=='0'));
+      }
+      assert.equal(geo.get('/snowrecon_neighbors/'+id+'.geojson'),200);
+      await paintedSlope();
+      await page.locator('#snowMap').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(()=>document.querySelector('#snowMap img.leaflet-tile-loaded'));
+      await page.screenshot({path:path.join(shots,id+'.png')});
+      assert.deepEqual(errors,[]);
+      console.log(id,'412px white plot + neighbors, purple slope, audit chip, no console errors');
+    }
+    page.off('console',checkConsole);
+    await page.evaluate(()=>localStorage.clear());
     // Let Chrome commit scrolling and layout before the next touch on the fixed footer.
     const tapPass = async () => {
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));

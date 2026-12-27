@@ -1153,6 +1153,34 @@ def handoff(plots):
     return batch_csv(plots, excluded())
 
 
+def write_neighbors(path, r, lot):
+    from snowrecon_shard import encode
+    is_honshu = r.get("region") == "Honshu"
+    clip = lot.buffer(0.002)
+    lines = [sh.geometry.shape(g).boundary for g in r["parcel_geometries"]]
+    for k in sorted(honshu.tiles(clip)) if not is_honshu else ():
+        for g in honshu.fude(k):
+            if clip.intersects(g) and not scan.substantial_overlap(g, lot):
+                lines.append(g.boundary.intersection(clip))
+    linework = sh.MultiLineString(
+        [g for g in sh.get_parts(sh.union_all(lines)) if g.geom_type == "LineString"]
+    )
+    path.write_bytes(
+        encode(
+            dict(
+                type="FeatureCollection",
+                features=[
+                    dict(
+                        type="Feature",
+                        properties=dict(forest=False),
+                        geometry=sh.geometry.mapping(linework),
+                    )
+                ],
+            )
+        )
+    )
+
+
 def publish(data, *, regional_roads=None):
     from snowrecon_inputs import BATCH, PLOTS, stamped
     from snowrecon_shard import encode
@@ -1209,29 +1237,7 @@ def publish(data, *, regional_roads=None):
         raw = encode(overlay)
         r["overlay_sha256"] = hashlib.sha256(raw).hexdigest()
         (overlay_dir / f"{pid}.json").write_bytes(raw)
-        clip = lot.buffer(0.002)
-        lines = [sh.geometry.shape(g).boundary for g in r["parcel_geometries"]]
-        for k in sorted(honshu.tiles(clip)) if not is_honshu else ():
-            for g in honshu.fude(k):
-                if clip.intersects(g) and not scan.substantial_overlap(g, lot):
-                    lines.append(g.boundary.intersection(clip))
-        linework = sh.MultiLineString(
-            [g for g in sh.get_parts(sh.union_all(lines)) if g.geom_type == "LineString"]
-        )
-        (neighbors / f"{pid}.geojson").write_bytes(
-            encode(
-                dict(
-                    type="FeatureCollection",
-                    features=[
-                        dict(
-                            type="Feature",
-                            properties=dict(forest=False),
-                            geometry=sh.geometry.mapping(linework),
-                        )
-                    ],
-                )
-            )
-        )
+        write_neighbors(neighbors / f"{pid}.geojson", r, lot)
     for path in [*neighbors.glob("HB-*.geojson"), *overlay_dir.glob("HB-*.json")]:
         if path.stem not in data["plots"]:
             path.unlink()

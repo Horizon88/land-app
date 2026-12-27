@@ -660,6 +660,28 @@ def check_parcel_cache(cache):
                         path)
 
 
+def check_handoff_audit(reports, rows):
+    metrics = set("area_pct centroid_m old_pct outline_pct recorded_area_pct seam_pct".split())
+    fields = set("archive errors fixes hashes input_sha256 lane parcels sha256 status".split())
+    for pid, r in reports.items():
+        require(pid in rows and re.fullmatch(r"HB-[0-9]+", pid)
+                and set(r) in (fields, fields | metrics), "audit fields")
+        require(r["lane"] in {"hokkaido-batch", "graded", "kamikawa-v2", "base+skithrough",
+                              "verify-doyu", "forestry-laser"}
+                and r["status"] in {"ok", "seam fixed", "re-survey flag", "chiban pending", "mismatch"}
+                and type(r["parcels"]) is int and r["parcels"] == rows[pid]["parcel_count"]
+                and all(type(r[k]) in (int, float) and math.isfinite(r[k]) and r[k] >= 0
+                        for k in metrics & r.keys()), "audit metrics")
+        require(re.fullmatch(r"(?:[0-9]{5}-[0-9]{4}-2026[.]zip)?", r["archive"])
+                and all(type(r[k]) is list for k in ("hashes", "errors", "fixes"))
+                and all(re.fullmatch("[0-9a-f]{64}", h) for h in
+                        [r["input_sha256"], *r["hashes"]] + ([] if r["sha256"] is None else [r["sha256"]]))
+                and set(r["errors"]) <= {"duplicate", "shape mismatch", "chiban missing",
+                                         "candidate found", "unpinned", "placement"}
+                and all(re.fullmatch(r"neighbors|outline [0-9]+[.][0-9]{6}%", f)
+                        for f in r["fixes"]), "audit evidence")
+
+
 def check_batch(data, sent):
     import hashlib
     from copy import deepcopy
@@ -1025,6 +1047,10 @@ def check_batch(data, sent):
         for key, path in overlay["paths"].items():
             route[key]["path"] = path
         check_routes({pid: route}, {pid})
+    product = "data/snowrecon_handoff_audit.json"
+    audit = payload(product, json.loads((DOCS.parent / product).read_bytes()))
+    require(set(audit) == {"plots"}, "audit envelope")
+    check_handoff_audit(audit["plots"], batch["plots"])
     require(
         (DOCS.parent / "data/snowrecon_handoff_batch.csv").read_text()
         == batch_csv(batch["plots"], sent["sent"]),
