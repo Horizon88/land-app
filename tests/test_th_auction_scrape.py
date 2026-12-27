@@ -1975,7 +1975,7 @@ class AdminNamesFromGazetteer(unittest.TestCase):
 DOWNSTREAM = {"code": "TH-8HX5ZE", "rank_score": 71, "rank_tier": "strong", "rank_reasons": ["🏖 beach 0.3 km"],
               "comp": {"scope": "area", "n": 12, "usd_m2": 9.5, "fair_usd": 30000, "discount_pct": 12.5, "value": 52,
                        "usd_rai": 15200.0, "view": True, "priority": True},
-              "pressure": 3, "pressure_why": ["coastal"], "th_distress_score": 40, "th_distress_reasons": ["bank NPA"],
+              "pressure": 3, "pressure_why": ["coastal"], "th_distress_score": 40, "th_distress_reasons": [["bank NPA", 30]],
               "days_on_market": 12, "dom_src": 3, "distressed": True, "view_score": 7, "elev_m": 20, "ski_r": "",
               "coast_km": 0.3, "drop_30d_pct": 4.0}
 
@@ -1998,7 +1998,8 @@ class DownstreamFieldsSurvive(unittest.TestCase):
 
     def test_invalid_downstream_values_dropped(self):
         bad = {"code": "TH-<b>x", "comp": {"scope": "คุณทดสอบ 0812345678", "n": 1}, "rank_tier": "สมปอง มีสุข",
-               "rank_score": "71", "rank_reasons": [{"x": 1}], "pressure_why": "not a list"}
+               "rank_score": "71", "rank_reasons": [{"x": 1}], "pressure_why": "not a list",
+               "th_distress_reasons": ["bank NPA"], "sale_mode": "ซื้อตรง", "v": "สมปอง", "apt": "สมปอง"}
         out = ta.sanitize_row(dict(held_row("SY000"), **bad))
         for k in bad:
             self.assertNotIn(k, out, k)
@@ -2079,23 +2080,24 @@ class HouseLivingArea(unittest.TestCase):
         self.assertEqual((r["m2"], r["plot_m2"]), (440, 440))
         self.assertFalse(rl.plot_only_home(dict(r, living_m2=90)))
         self.assertTrue(rl.plot_only_home(r))
-        a, b = dict(r), dict(r, plot_m2=None)                # the same house with no plot flag scores its size
+        b = {k: v for k, v in r.items() if k != "living_unknown"}   # the same house unflagged scores its size (as main)
+        a = dict(r)
         rl.score(a, {}, duplicate=True); rl.score(b, {}, duplicate=True)
         self.assertLess(a["rank_score"], b["rank_score"])
         self.assertFalse(any("m²" in x for x in a["rank_reasons"]))
 
     def test_frontend_never_shows_plot_as_living(self):
         html = (Path(__file__).resolve().parents[1] / "docs" / "index.html").read_text()
-        self.assertFalse("r.living_m2||r.m2" in html, "a plot-as-living fallback is left in docs/index.html")
         m = re.search(r"<script>\s*(function livingM2\(r\)\{.*?\})\s*</script>", html, re.S)
         self.assertIsNotNone(m)
+        self.assertFalse("r.living_m2||r.m2" in html.replace(m.group(0), ""), "a size bypasses livingM2() in docs/index.html")
         import shutil, subprocess
         if not shutil.which("node"):
             self.skipTest("node not installed")
         js = m.group(1) + """
-const cases = [[{tp:'house', m2:440, plot_m2:440}, 0], [{tp:'house', m2:440, plot_m2:440, living_m2:90}, 90],
-               [{tp:'house', m2:180}, 180], [{tp:'villa', m2:600, plot_m2:600}, 0], [{tp:'apartment', m2:50}, 50],
-               [{tp:'house', m2:200, plot_m2:900}, 200]];
+const cases = [[{tp:'house', m2:440, plot_m2:440, living_unknown:true}, 0], [{tp:'house', m2:440, plot_m2:440, living_m2:90}, 90],
+               [{tp:'house', m2:180}, 180], [{tp:'villa', m2:600, plot_m2:600}, 600], [{tp:'apartment', m2:50}, 50],
+               [{tp:'house', m2:440, plot_m2:440}, 440], [{tp:'house', m2:200, plot_m2:900}, 200]];
 for (const [r, want] of cases) if (livingM2(r) !== want) { console.log(JSON.stringify(r), livingM2(r)); process.exit(1); }"""
         self.assertEqual(subprocess.run(["node", "-e", js]).returncode, 0)
 
@@ -2150,6 +2152,277 @@ class HealthLinksIntoTheStore(unittest.TestCase):
             with open(manifest) as f:
                 self.assertEqual(json.load(f), {"version": 1})
             self.assertFalse(ta.health_clobbers(os.path.join(other, "fresh.json"), path, store))
+
+
+
+# ---------------------------------------------------------------- re-review regressions (PR #109, round 9)
+
+import importlib.util                           # noqa: E402
+import shutil                                   # noqa: E402
+import subprocess                               # noqa: E402
+import th_distress_signals as tds               # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def base_rev():
+    """The merge-base with origin/main (what this branch changes), or None without git / that ref."""
+    try:
+        return subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=REPO, capture_output=True,
+                              text=True, check=True).stdout.strip() or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def base_file(rel):
+    rev = base_rev()
+    if not rev:
+        return None
+    try:
+        return subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=REPO, capture_output=True, text=True,
+                              check=True).stdout
+    except subprocess.CalledProcessError:
+        return None
+
+
+class NonThaiRankingUnchanged(unittest.TestCase):
+    """P1: the plot-only rule applied globally: re-ranking the checked-in inventory changed 427 non-Thai
+    rows (383 scores, 148 tiers; three Vanuatu houses lost Top Pick). The rule is now keyed on a flag only
+    this scraper sets (living_unknown), so every other row ranks exactly as on main."""
+    def test_inventory_rerank_matches_main(self):
+        src = base_file("scripts/rank_listings.py")
+        if src is None:
+            self.skipTest("no git merge-base with origin/main")
+        if "living_unknown" in src:
+            self.skipTest("main already has the living_unknown rule")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "rank_listings_main.py")
+            with open(path, "w") as f:
+                f.write(src)
+            spec = importlib.util.spec_from_file_location("rank_listings_main", path)
+            old = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(old)
+        a, b = ta.shards.STORE.load(), ta.shards.STORE.load()
+        self.assertGreater(len(a), 1000)
+        slim_a, slim_b = old.prepare_feeds(a)["rows"], rl.prepare_feeds(b)["rows"]
+        fields = ("rank_score", "rank_tier", "rank_reasons", "comp")
+        diff = [x.get("u") for x, y in zip(a, b) if not y.get("living_unknown")
+                and any(x.get(k) != y.get(k) for k in fields)]
+        self.assertEqual(diff, [], f"{len(diff)} rows rank differently from main")
+        self.assertEqual([r for r in slim_a if not r.get("living_unknown")],
+                         [r for r in slim_b if not r.get("living_unknown")])
+
+
+class FrontendUnchangedForUnflaggedRows(unittest.TestCase):
+    """P1: the new size expression changed 8,412 non-Thai table labels, 4,505 Swipe labels and 393 hunt
+    results. Every size expression now differs from main's only for a row with living_unknown."""
+    SWIPE_NEW = "${r.living_unknown&&!r.living_m2?'living area unknown':livingM2(r)+' m² living'}"
+    SWIPE_OLD = "${r.living_m2||r.m2} m² living"
+
+    def test_page_is_main_plus_flag_only(self):
+        old = base_file("docs/index.html")
+        if old is None:
+            self.skipTest("no git merge-base with origin/main")
+        if "livingM2" in old:
+            self.skipTest("main already has livingM2")
+        new = (REPO / "docs" / "index.html").read_text()
+        m = re.search(r"<script>\n(function livingM2\(r\)\{.*?\})\n</script>\n", new)
+        self.assertIsNotNone(m)
+        self.assertEqual(new.count(self.SWIPE_NEW), 1)
+        back = new.replace(m.group(0), "").replace(self.SWIPE_NEW, self.SWIPE_OLD).replace("livingM2(r)", "r.living_m2||r.m2")
+        self.assertTrue(back == old, "docs/index.html differs from main beyond the living_unknown flag")
+
+    def test_helper_matches_old_expression_on_inventory(self):
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        html = (REPO / "docs" / "index.html").read_text()
+        helper = re.search(r"<script>\n(function livingM2\(r\)\{.*?\})\n</script>", html).group(1)
+        rows = [{k: r[k] for k in ("tp", "m2", "living_m2", "plot_m2") if k in r} for r in ta.shards.STORE.load()]
+        with tempfile.TemporaryDirectory() as tmp:
+            data = os.path.join(tmp, "rows.json")
+            with open(data, "w") as f:
+                json.dump(rows, f)
+            js = helper + f"""
+const rows = require({json.dumps(data)}); let bad = 0;
+for (const r of rows) if (livingM2(r) !== (r.living_m2||r.m2)) bad++;
+const flagged = [livingM2({{tp:'house', m2:440, plot_m2:440, living_unknown:true}}),
+                 livingM2({{tp:'house', m2:440, living_unknown:true}}),
+                 livingM2({{tp:'house', m2:440, plot_m2:440, living_m2:90}})];
+console.log(JSON.stringify({{bad, n: rows.length, flagged}}));"""
+            out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+        res = json.loads(out)
+        self.assertEqual(res["bad"], 0)
+        self.assertGreater(res["n"], 1000)
+        self.assertEqual(res["flagged"], [0, 0, 90])
+
+
+class LivingUnknownFlag(unittest.TestCase):
+    """P2: the slim Top Picks feed omitted plot_m2, so livingM2() showed a plot-only Krungsri house's 440 m²
+    plot as living area in the first table paint. The flag itself travels in the slim feed."""
+    def house(self, floor):
+        return HouseLivingArea().site(floor=floor)
+
+    def test_flag_and_slim_feed(self):
+        listings = []
+        merged_once(self.house(False), listings)
+        r = listings[0]
+        self.assertTrue(r["living_unknown"])
+        self.assertNotIn("living_m2", r)
+        self.assertIn("living_unknown", rl.SLIM_FIELDS)
+        r.update(comp={"priority": True}, rank_tier="top")
+        with patch.object(rl, "rank_listings", lambda rows: None):
+            slim = rl.prepare_feeds([r])["rows"]
+        self.assertTrue(slim[0]["living_unknown"])
+        self.assertNotIn("plot_m2", slim[0])
+        self.assertTrue(rl.plot_only_home(r))
+        self.assertFalse(rl.plot_only_home({"tp": "house", "m2": 440, "plot_m2": 440}))     # unflagged: as main
+
+    def test_flag_cleared_when_usable_area_appears(self):
+        listings = []
+        merged_once(self.house(False), listings)
+        http = FakeHttp(self.house(True))
+        listings[0]["lat"] = None                     # force the detail page to be read again
+        with patch.object(ta.npa, "Http", lambda deadline: http):
+            scraped, health = ta.run(["Surat Thani"], listings, today="2026-12-27", log=lambda *a: None)
+        ta.merge(listings, scraped, health, "2026-12-27")
+        self.assertNotIn("living_unknown", listings[0])
+        self.assertEqual(listings[0]["living_m2"], 90.0)
+
+
+class ReintroducedCodeIsNewListing(unittest.TestCase):
+    """P2: a land row removed by a complete scan whose code later came back as a ฿2M condo reused the old
+    URL, and history enrichment restored a 75% cut, 359 days on market and distress 78."""
+    def test_history_is_not_resurrected(self):
+        base = ta.KS_DETAIL.format("SY000")
+        listings = [held_row("SY000", lp="8000000", usd=222222, m2=1600), held_row("SY001")]
+        hist = {}
+        sh.update(hist, listings, "2026-01-01")
+        merged_once(surat_site(0, total=1) | {ta.KS_LIST.format(SURAT, 1): list_page(1, [card("SY001", *LAND)]),
+                                              ta.KS_DETAIL.format("SY001"): detail_page("SY001", 9.5, 100.0)}, listings)
+        self.assertNotIn(base, {r["u"] for r in listings})            # removed by the complete scan
+        sh.update(hist, listings, "2026-06-01")
+        self.assertTrue(hist[base].get("delisted"))
+        condo = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", "ห้องชุด", 2_000_000, "30 ตร.ม."), card("SY001", *LAND)]),
+                 ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.45, 99.95, extra=label("ขนาดพื้นที่ห้องชุด", "30 ตร.ม."))}
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(condo)):
+            scraped, health = ta.run(["Surat Thani"], listings, today="2026-12-26", log=lambda *a: None)
+        ta.merge(listings, scraped, health, "2026-12-26", history=hist)
+        row = next(r for r in listings if ta.url_key(r["u"]) == "SY000")
+        self.assertNotEqual(row["u"], base)
+        self.assertTrue(ta.KS_URL.fullmatch(row["u"]))
+        sh.update(hist, listings, "2026-12-26")
+        sh.enrich(hist, listings, "2026-12-26")
+        self.assertEqual((row["total_drop_pct"], row["price_drops"], row["days_on_market"]), (0, [], 0))
+        self.assertEqual(row["distress"], 30)
+
+    def test_new_code_keeps_plain_url(self):
+        listings = []
+        ta.merge(listings, *run_with(surat_site(1), listings), TODAY, history={})
+        self.assertEqual(listings[0]["u"], ta.KS_DETAIL.format("SY000"))
+
+    def test_main_reads_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp, hist = (os.path.join(tmp, n) for n in ("staging.json", "health.json", "history.json"))
+            with open(path, "w") as f:
+                json.dump([], f)
+            with open(hist, "w") as f:
+                json.dump({ta.KS_DETAIL.format("SY000"): {"first_seen": "2026-01-01", "last_seen": "2026-02-01",
+                                                          "delisted": "2026-02-02", "history": []}}, f)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                ta.main(["--listings", path, "--health", hp, "--history", hist, "--provinces", "Surat Thani"])
+            with open(path) as f:
+                rows = json.load(f)
+        self.assertNotEqual(rows[0]["u"], ta.KS_DETAIL.format("SY000"))
+        self.assertEqual(ta.url_key(rows[0]["u"]), "SY000")
+
+
+class DownstreamDistressAndViewFields(unittest.TestCase):
+    """P2: after th_distress_signals.apply(), a refresh of another province dropped th_distress_reasons
+    ([[reason, points]] pairs), th_distress_tags and view_retry."""
+    def test_survive_other_province_refresh(self):
+        listings = []
+        merged_once(surat_site(1), listings)
+        tds.apply(listings, today=TODAY)
+        listings[0].update(view_retry=True, ski_lifts=3, ski_r="Example Ski Area", ski_km=12.5)
+        want = {k: json.loads(json.dumps(listings[0][k])) for k in
+                ("th_distress_reasons", "th_distress_score", "view_retry", "ski_lifts", "ski_r", "ski_km")
+                if k in listings[0]}
+        self.assertTrue(isinstance(want["th_distress_reasons"][0], list))
+        if "th_distress_tags" in listings[0]:
+            want["th_distress_tags"] = list(listings[0]["th_distress_tags"])
+        merged_once(phuket_site(), listings, provinces=("Phuket",))
+        sy = next(r for r in listings if ta.url_key(r["u"]) == "SY000")
+        for k, v in want.items():
+            self.assertEqual(sy.get(k), v, k)
+
+
+class HeldDistrictKept(unittest.TestCase):
+    """P2: a province-only card whose detail page gave เกาะสมุย lost the district on the second refresh
+    (the held point skips the detail page), moving its ranking market from Koh Samui to Surat Thani."""
+    def test_second_refresh(self):
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(1, [card("SY000", *LAND, location="สุราษฎร์ธานี")]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+        listings = []
+        merged_once(site, listings)
+        self.assertEqual(listings[0]["a"], "เกาะสมุย")
+        http = FakeHttp({k: v for k, v in site.items() if "detail" not in k})
+        with patch.object(ta.npa, "Http", lambda deadline: http):
+            scraped, health = ta.run(["Surat Thani"], listings, today="2026-12-27", log=lambda *a: None)
+        self.assertNotIn(ta.KS_DETAIL.format("SY000"), http.seen)
+        ta.merge(listings, scraped, health, "2026-12-27")
+        self.assertEqual(listings[0]["a"], "เกาะสมุย")
+        self.assertIn("เกาะสมุย", listings[0]["name"])
+
+
+class DerivedTextAndOddPaths(unittest.TestCase):
+    """P3: contaminated retained rank_reasons / pressure_why / distress_breakdown survived, a phone-shaped
+    onclick reached health bad_ids and stderr, and a symlink/../held.json health path bypassed the guard."""
+    def test_contaminated_derived_text_dropped(self):
+        junk = "ติดต่อ สมปอง 097-531-8642"
+        row = dict(held_row("SY000"), rank_reasons=["🏖 beach 0.3 km", junk], pressure_why=[junk],
+                   distress_breakdown=[["bank NPA feed (Krungsri)", 30], [junk, 5]], th_distress_reasons=[[junk, 10]],
+                   ski_r=junk, sale_mode=junk)
+        out = ta.sanitize_row(row)
+        for k in ("rank_reasons", "pressure_why", "distress_breakdown", "th_distress_reasons", "ski_r", "sale_mode"):
+            self.assertNotIn(k, out, k)
+        self.assertNotIn("8642", json.dumps(out, ensure_ascii=False))
+        clean = ta.sanitize_row(dict(held_row("SY000"), rank_reasons=["💰 cheaper than 70% of similar plots per m² in Surat Thani"],
+                                     th_distress_reasons=[["bank NPA (Krungsri)", 30], ["on market 400 days", 12]]))
+        self.assertEqual(len(clean["rank_reasons"]), 1)
+        self.assertEqual(len(clean["th_distress_reasons"]), 2)
+
+    def test_phone_shaped_onclick_not_reported(self):
+        bad = card("SY001", *LAND, onclick="0975318642")
+        site = {ta.KS_LIST.format(SURAT, 1): list_page(2, [card("SY000", *LAND), bad]),
+                ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+        err = io.StringIO()
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), contextlib.redirect_stderr(err):
+            _, health = ta.run(["Surat Thani"], [], today=TODAY)
+        text = json.dumps(health, ensure_ascii=False) + err.getvalue()
+        self.assertNotIn("8642", text)
+        self.assertEqual(health["krungsri"]["provinces"]["Surat Thani"]["bad_ids"], ["SY001"])
+        self.assertIsNone(ta.CODE_RX.fullmatch("0975318642"))
+
+    def test_symlink_dotdot_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            deep = os.path.join(tmp, "a", "b")
+            os.makedirs(deep)
+            held = os.path.join(tmp, "a", "held.json")
+            with open(held, "w") as f:
+                json.dump([held_row("H1")], f)
+            link = os.path.join(tmp, "link")
+            os.symlink(deep, link)
+            # lexically tmp/link/../held.json is tmp/held.json (no such file); the OS resolves it through the
+            # symlink to tmp/a/b/../held.json = tmp/a/held.json, the listings
+            hp = os.path.join(link, "..", "held.json")
+            self.assertEqual(os.path.abspath(hp), os.path.join(tmp, "held.json"))
+            self.assertTrue(ta.health_clobbers(hp, held))
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()), \
+                    patch.object(ta.npa, "Http", lambda deadline: FakeHttp({})):
+                ta.main(["--listings", held, "--health", hp, "--provinces", "Surat Thani", "--dry-run"])
+            with open(held) as f:
+                self.assertEqual(json.load(f), [held_row("H1")])
 
 
 if __name__ == "__main__":

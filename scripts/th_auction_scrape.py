@@ -99,13 +99,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 HEALTH = "/tmp/th_auction_health.json"
+HISTORY = os.path.join(ROOT, "data", "history.json")
 USD_PER_THB = npa.USD_PER_THB
 KS = "https://www.krungsriproperty.com"
 KS_LIST = KS + "/search-result?keyWord=&province={}&page={}"
 KS_DETAIL = KS + "/detail?code={}"
 # a property code: "SY000", "ASY0414_1", "ASY0414/1" (the site writes the same code with "_" in ids and
 # "/" on screen); code_key() is the one form codes are compared and reconciled by
-CODE_RX = re.compile(r"[A-Z0-9]+(?:[_/\-][A-Z0-9]+)*")
+CODE_RX = re.compile(r"[A-Z][A-Z0-9]*(?:[_/\-][A-Z0-9]+)*")
 # a listing's URL; a property-type change under the same code starts a new listing (and a new history,
 # which snapshot_history keys by URL) with a "#<type>-<date>" fragment that the site ignores
 KS_URL = re.compile(re.escape(KS_DETAIL.format("")) + "(" + CODE_RX.pattern + ")"
@@ -478,7 +479,7 @@ TP_LABEL = {"land": "Land", "apartment": "Condo", "house": "House"}
 DATE_RX = re.compile(r"\d{4}-\d{2}-\d{2}")
 VIEW_KEYS = {k for k, _ in VIEW_WORDS}
 PLOT_CODE_RX = re.compile(r"TH-[0-9A-HJKMNP-TV-Z]{6}")       # clean_listings / snowrecon_merge plot codes
-TOKEN_RX = re.compile(r"[A-Za-z0-9_ .\-]{0,40}")              # short ASCII labels computed downstream
+SLUG_RX = re.compile(r"[a-z0-9][a-z0-9_\-]{0,40}")             # th_distress_tags
 # numbers: this scraper's own and those other pipelines compute from them (ranking, distress, history,
 # geography, view); bools likewise
 NUM_FIELDS = {"r", "ac", "m2", "usd", "upm", "lat", "lon", "apt_km", "coast_km", "ski_km", "foreign_friction", "rai",
@@ -486,9 +487,36 @@ NUM_FIELDS = {"r", "ac", "m2", "usd", "upm", "lat", "lon", "apt_km", "coast_km",
               "special_thb", "promo_cut_pct", "appraised_thb", "discount_pct", "total_drop_pct", "days_on_market",
               "dom_src", "drop_30d_pct", "rank_score", "pressure", "th_distress_score", "th_distress_lift", "elev_m",
               "pano_deg", "prom_m", "relief_m", "view_deg", "view_near_km", "view_score", "view_v"}
-BOOL_FIELDS = {"npa", "distressed", "area_est", "loc_approx", "view_verified"}
-TOKEN_FIELDS = {"apt", "v", "el", "ski_r", "rank_tier", "sale_mode"}
-REASON_FIELDS = {"rank_reasons", "pressure_why", "th_distress_reasons"}      # lists of computed reasons
+NUM_FIELDS |= {"ski_lifts"}
+BOOL_FIELDS = {"npa", "distressed", "area_est", "loc_approx", "view_verified", "view_retry", "living_unknown"}
+# short labels and reasons other pipelines compute from structured data (airport, ski area, rank tier,
+# rank / pressure reasons); a value that the privacy scrubber would change is not one of them (it holds
+# a phone, a contact label, a name after a title...), so the whole field is dropped
+LABEL_RX = {"rank_tier": re.compile(r"top|strong|standard|weak"), "v": re.compile(r"[a-z_]{0,30}"),
+            # airport / ski-area names (OSM): Latin text, never Thai bank text
+            "apt": re.compile(r"[^\u0E00-\u0E7F]{0,80}"), "ski_r": re.compile(r"[^\u0E00-\u0E7F]{0,80}")}
+REASON_FIELDS = {"rank_reasons", "pressure_why"}                    # [reason, ...]
+PAIR_FIELDS = {"th_distress_reasons", "distress_breakdown"}         # [[reason, points], ...]
+
+# what contact details look like in a computed label / reason: a phone-length digit run, an email, a
+# LINE id, a Thai phone / contact label or a Thai titled name. (The full scrubber is not used here: it
+# also trims listing words such as "60/100" or "ownership", which computed reasons legitimately hold.)
+CONTACT_SIGNALS = [re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), re.compile(PHONE),
+                   re.compile(r"\bline\s*(?:id)?\s*[:：=@]|ไลน์|ไอดี|โทร(?!ทัศน์)|มือถือ|เบอร์|ติดต่อ|เจ้าหน้าที่", re.I),
+                   next(rx for rx, _ in PII_RX if "นางสาว" in rx.pattern)]     # Thai titled name
+
+def derived_text(x, limit=160):
+    """A computed label / reason (ranking, pressure, distress, airport, ski area) with no contact detail."""
+    if not isinstance(x, str) or len(x) > limit:
+        return False
+    t = x.translate(THAI_DIGITS).translate(TEXT_NORM)
+    if any(len(re.sub(r"\D", "", m.group(0))) >= 9 for m in DIGIT_RUN.finditer(t)):
+        return False
+    return not any(rx.search(t) for rx in CONTACT_SIGNALS)
+
+def _pairs(v):
+    return isinstance(v, list) and all(isinstance(x, list) and len(x) == 2 and derived_text(x[0], 120) and _num(x[1])
+                                       for x in v)
 COMP_FIELDS = {"scope": ("area", "region"), "n": int, "usd_m2": float, "fair_usd": float, "discount_pct": float,
                "value": float, "usd_rai": float, "view": bool, "priority": bool}
 
@@ -533,8 +561,11 @@ def sanitize_row(row):
         return None
     out = {k: v for k, v in row.items() if (k in NUM_FIELDS and (v is None or _num(v)))
            or (k in BOOL_FIELDS and isinstance(v, bool))
-           or (k in TOKEN_FIELDS and isinstance(v, str) and TOKEN_RX.fullmatch(v))
-           or (k in REASON_FIELDS and isinstance(v, list) and all(isinstance(x, str) and len(x) <= 160 for x in v))}
+           or (k in LABEL_RX and isinstance(v, str) and LABEL_RX[k].fullmatch(v) and derived_text(v, 80))
+           or (k == "el" and (v == "" or v is None or _num(v)))
+           or (k in REASON_FIELDS and isinstance(v, list) and all(derived_text(x) for x in v))
+           or (k in PAIR_FIELDS and _pairs(v))
+           or (k == "th_distress_tags" and isinstance(v, list) and all(isinstance(x, str) and SLUG_RX.fullmatch(x) for x in v))}
     tp = row.get("tp") if row.get("tp") in TP_LABEL else None
     code = row.get("npa_code") if CODE_RX.fullmatch(str(row.get("npa_code") or "")) else ""
     rg = row.get("rg") if row.get("rg") in KS_PROVINCE else ""
@@ -547,10 +578,6 @@ def sanitize_row(row):
     comp = _comp(row.get("comp"))
     if comp:
         out["comp"] = comp
-    bd = row.get("distress_breakdown")
-    if isinstance(bd, list) and all(isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) and len(x[0]) <= 80
-                                    and _num(x[1]) for x in bd):
-        out["distress_breakdown"] = [list(x) for x in bd]
     if re.fullmatch(r"\d+", str(row.get("lp") or "")):
         out["lp"] = str(row["lp"])
     if isinstance(row.get("rb"), str) and re.fullmatch(r"[A-Za-z0-9_:+\-.,]+", row["rb"]):
@@ -799,6 +826,10 @@ def build_row(rec, today=None):
         if rec.get("floor_m2"):
             # usable area (พื้นที่ใช้สอย) is the living area; m2 / plot_m2 stay the land
             row["floor_m2"] = row["living_m2"] = round(rec["floor_m2"], 1)
+        else:
+            # m2 is the plot and the usable area is not published: ranking and the app never take the
+            # plot for living space (rank_listings.plot_only_home, docs/index.html livingM2)
+            row["living_unknown"] = True
     normal, special = rec.get("normal_thb"), rec.get("special_thb")
     if normal and special and normal > special:
         # the bank's own normal vs special asking price: a published cut, not an appraisal discount
@@ -832,16 +863,24 @@ def source_of(row):
 # price) and it gets a new URL (a "#<type>-<date>" fragment), so snapshot_history starts a new history
 TYPE_CHANGE_KEEP = ()
 
-def merge(listings, scraped, health, today=None):
+def history_keys(history):
+    """code_keys of the Krungsri listings snapshot_history has a history for (data/history.json)."""
+    return {url_key(u) for u in (history or {}) if url_key(u)}
+
+def merge(listings, scraped, health, today=None, history=None):
     """Merge {"krungsri": [rows]} into the listings list in place, province by province.
 
     health["krungsri"]["provinces"][name] = {"status": ok|partial|blocked|failed, ...}
       ok       -> upsert, and drop held rows of that province (and the scraped kinds) it no longer lists
       partial  -> upsert only
       other, or < 50% of the rows held for the province -> untouched
+    history: snapshot_history's {url: ...}. A listing not held now whose code already has a history (it
+    was removed, and its code is back, perhaps for another property) is a new listing: it gets a new
+    "#<type>-<date>" URL, so enrichment never restores the old property's cuts, days or distress.
     Returns the set of sources that failed (any province not merged)."""
     today = today or date.today().isoformat()
     failed = set()
+    past = history_keys(history)
     for src, rows in scraped.items():
         h = health.setdefault(src, {})
         provs = h.setdefault("provinces", {})
@@ -890,6 +929,8 @@ def merge(listings, scraped, health, today=None):
                 seen.add(key)
                 i = by_key.get(key)
                 if i is None:
+                    if key in past:
+                        row = dict(row, u=f"{row['u'].split('#', 1)[0]}#{row.get('tp')}-{today}")
                     listings.append(row); by_key[key] = len(listings) - 1; added += 1
                 else:
                     previous = listings[i].copy()
@@ -907,7 +948,8 @@ def merge(listings, scraped, health, today=None):
                     listings[i]["u"] = keep_u
                     # fields the fresh row no longer has: an ended promotion, and a plot / floor area
                     # that does not belong to its (possibly changed) property type
-                    for k in ("normal_thb", "special_thb", "promo_cut_pct", "plot_m2", "floor_m2"):
+                    for k in ("normal_thb", "special_thb", "promo_cut_pct", "plot_m2", "floor_m2", "living_m2",
+                              "living_unknown"):
                         if k not in row:
                             listings[i].pop(k, None)
                     updated += listings[i] != previous
@@ -1150,6 +1192,8 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
                 for k in ("appraised_thb", "floor_m2"):
                     if k in ex and k not in r:
                         r[k] = ex[k]
+                if not r.get("district") and ex.get("a"):
+                    r["district"] = ex["a"]     # a district only the detail page gave (gazetteer-checked again)
                 if not r.get("nearby"):
                     r["held_kw"] = ex.get("view_kw") or []
                 if not r.get("m2"):
@@ -1236,15 +1280,18 @@ def health_clobbers(health, listings, store=None):
     """True when writing the health report to `health` would replace inventory: the listings file
     itself (however spelled: symlink, relative, "./", another letter case), or the shard store behind
     it (its directory, any file inside it, its legacy / mirror-state files)."""
-    hp = os.path.abspath(health)
-    if _same_path(hp, listings):
+    # the path as the OS resolves it (realpath follows a symlink before applying ".."; abspath would
+    # collapse "link/../x" lexically to a different file), and as written
+    raw = health if os.path.isabs(health) else os.path.join(os.getcwd(), health)
+    hp = os.path.realpath(raw)
+    if _same_path(raw, listings) or _same_path(hp, listings):
         return True
     if store is None:
         return False
-    if any(_same_path(hp, p) for p in (store.legacy, store.state_path)):
+    if any(_same_path(x, p) for x in (raw, hp) for p in (store.legacy, store.state_path)):
         return True
     # the path itself, or (through a symlink anywhere on it) its target, inside the shard directory
-    for start in {hp, os.path.realpath(hp)}:
+    for start in {os.path.abspath(raw), hp}:
         parent = start
         while True:
             if _same_path(parent, store.dir):
@@ -1274,6 +1321,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="no write; print a sample")
     ap.add_argument("--listings", default=LISTINGS)
     ap.add_argument("--health", default=HEALTH)
+    ap.add_argument("--history", default=HISTORY, help="snapshot_history's data/history.json (read only)")
     a = ap.parse_args(argv)
     try:
         provinces = resolve_provinces(a.provinces)
@@ -1296,7 +1344,12 @@ def main(argv=None):
     scraped, health = run(provinces, listings, limit=a.limit, budget_min=a.budget,
                           townhouses=a.townhouses, today=today)
     n_before = len(listings)
-    failed = merge(listings, scraped, health, today)
+    try:
+        with open(a.history) as f:
+            history = json.load(f)
+    except FileNotFoundError:
+        history = {}
+    failed = merge(listings, scraped, health, today, history=history)
     h = health["krungsri"]
     for prov, ph in h["provinces"].items():
         print(f"{prov:>20}: {ph.get('status'):<8} listed {ph.get('listed', 0):>4} kept {ph.get('kept', 0):>4} "

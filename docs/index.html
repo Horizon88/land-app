@@ -961,7 +961,7 @@ Land Parcel Coordinate 8.17128157,98.74988900" style="width:100%;margin-top:8px;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-function livingM2(r){if(r.living_m2)return r.living_m2;if((r.tp==='house'||r.tp==='villa')&&r.plot_m2&&Math.abs((r.m2||0)-r.plot_m2)<=1)return 0;return r.m2||0}
+function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2)}
 </script>
 <script>
 (async function(){
@@ -1940,7 +1940,7 @@ function livingM2(r){if(r.living_m2)return r.living_m2;if((r.tp==='house'||r.tp=
       if(dom>=365) why.push(`⏳ ${(dom/365).toFixed(1)} yrs on market`);
       const tp=r.tp||'land', ac=r.ac||0;
       const subst = tp==='apartment' ? ((r.m2||0)>=70?10:(r.m2||0)>=50?7:(r.m2||0)>=35?4:1)
-                  : tp==='house' ? (livingM2(r)>=150?10:(r.beds||0)>=3?6:3)
+                  : tp==='house' ? ((livingM2(r)||0)>=150?10:(r.beds||0)>=3?6:3)
                                  : (ac>=5?10:ac>=1?7:ac>=0.25?4:ac>=0.1?1:0);
       let pen=warnPts; if(!r.lat) pen+=15; if(!(r.imgs&&r.imgs.length)) pen+=4; if(r.area_est) pen+=10; if(r.restricted_foreign) pen+=12;
       const strong=(pct<=0.30 && !suspicious) + (setting>=22) + (motiv>=8) + (subst>=7 && pct<=0.5 && !suspicious) + (vsc>=80);
@@ -2073,7 +2073,7 @@ function livingM2(r){if(r.living_m2)return r.living_m2;if((r.tp==='house'||r.tp=
   // ---- 🎯 Hunts: one-click definitions of "special" (ski / sea / lake) ----
   // Every hunt hides ⛔ deal-killers. Order = gem score.
   const le=(v,x)=>v!=null && v<=x;
-  const homeScale=r=>r.tp!=='house' || (livingM2(r)<=600 && (r.beds||0)<=10);
+  const homeScale=r=>r.tp!=='house' || ((livingM2(r)||0)<=600 && (r.beds||0)<=10);
   // freshness: the newest first_seen in the data is "today" for the last refresh
   let LATEST, NEW_SINCE, CUT_SINCE;
   const daysBefore=(iso,n)=>{ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()-n); return d.toISOString().slice(0,10); };
@@ -3523,7 +3523,7 @@ function livingM2(r){if(r.living_m2)return r.living_m2;if((r.tp==='house'||r.tp=
         <td class="r ${state.sortKey==='view_score'?ratingClass(r.view_score||0):ratingClass(state.sortKey==='r'?srcRating(r):rank)}">${state.sortKey==='view_score'?(r.view_score!=null?`<span title="view score 0-100: open water seen from the plot (terrain viewshed) plus the listing's view words">🌅${r.view_score}</span>`:'<span title="view not measured yet">🌅–</span>'):state.sortKey==='r'?(srcRating(r)!=null?`<span title="source rating (each source's own scale)">★${srcRating(r)}</span>`:'—'):rankLabel}${flagBadge}${nomBadge}</td>
         <td><span class="dot" style="background:${color}"></span>${r.cf.replace('British Columbia','BC').replace('New Zealand','NZ')}</td>
         <td>${r.rg}</td><td>${(()=>{ const ps=photosOf(r), ph=ps[0]; return ph?`<span class="m-thumbw" data-imgs="${encodeURIComponent(JSON.stringify(ps))}"><img class="m-thumb" src="${ph}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.remove()">${ps.length>1?`<span class="m-count">⇅ ${ps.length} photos</span>`:''}</span>`:''; })()}${r.code?`<code style="font-size:10px;opacity:.65;margin-right:5px">${r.code}</code>`:''}${r.a}${rowNotes(r)}</td>
-        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${livingM2(r)} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(livingM2(r)?livingM2(r)+' m²':'')}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
+        <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?`${r.layout||(r.beds?r.beds+' rm':'')}${(r.layout||r.beds)?' · ':''}${livingM2(r)} m²${r.walk_min!=null?` · 🚉${r.walk_min}′`:''}`:r.tp==='house'?`${r.beds?r.beds+'bd · ':''}${r.sqft_living?r.sqft_living.toLocaleString()+' sf':(livingM2(r)||'')+' m²'}`:(isTH&&r.rai!=null?r.rai+' rai':(r.ac??''))}</td>
         <td>${r.tp==='abandoned_ski'?'':r.tp==='apartment'?(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':''):r.tp==='house'?(r.usd_per_sqft?'$'+r.usd_per_sqft+'/sf':(r.upm?'$'+Math.round(r.upm).toLocaleString()+'/m²':'')):(isTH&&r.baht_rai?'฿'+Math.round(r.baht_rai).toLocaleString():(r.ac&&r.usd!=null?'$'+Math.round(r.usd/r.ac).toLocaleString():''))}</td>
         <td>${r.tp==='abandoned_ski'?'':(r.upm??'')}</td>
         <td>${r.tp==='abandoned_ski'?(r.closure_status==='closed'?'❄ closed':r.closure_status==='suspended'?'❄ susp':r.closure_status==='on hiatus'?'❄ hiatus':'❄'):fmtUsd(r.usd)}</td>
@@ -6761,7 +6761,7 @@ function livingM2(r){if(r.living_m2)return r.living_m2;if((r.tp==='house'||r.tp=
     const img=imgs.length?imgs[tphoto]:'';
     const snow=(r.rb||'').startsWith('src:snowrecon');
     const size = r.tp==='villa' ? `Villa · ${r.beds?r.beds+' bd · ':''}${r.plot_m2?r.plot_m2.toLocaleString()+' m² plot':r.ac?r.ac+' ac':'plot size unknown'}`
-      : r.tp==='apartment' ? `${r.layout||''} ${r.m2} m²` : r.tp==='house' ? `${r.beds?r.beds+' bd · ':''}${livingM2(r)?livingM2(r)+' m² living':'living area unknown'}${r.plot_m2?` · ${r.plot_m2} m² plot`:''}` : `${r.ac} ac (${(r.m2||0).toLocaleString()} m²)`;
+      : r.tp==='apartment' ? `${r.layout||''} ${r.m2} m²` : r.tp==='house' ? `${r.beds?r.beds+' bd · ':''}${r.living_unknown&&!r.living_m2?'living area unknown':livingM2(r)+' m² living'}${r.plot_m2?` · ${r.plot_m2} m² plot`:''}` : `${r.ac} ac (${(r.m2||0).toLocaleString()} m²)`;
     const rv=REVIEWS[r.u];
     triageCard.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
