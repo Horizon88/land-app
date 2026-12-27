@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 197697,
- "bytes": 205436721,
+ "bytes": 205436746,
  "tiers": {
   "1": 182699,
   "2": 14998
@@ -52,11 +52,11 @@
   },
   "Thailand": {
    "rows": 17349,
-   "bytes": 28332660,
+   "bytes": 28332662,
    "tier": 1,
    "shards": [
-    "shards/thailand_01.16f2deeeb6187a4abf869743ce38d07f42581b833d99c89d5e5254905fdf8bd0.json",
-    "shards/thailand_02.f92e23c57f806271b6f4ed640ba969aca5b59e6563dc4c320821737936a4f0be.json"
+    "shards/thailand_01.d1ced541964526b03302201c8cef9506bab44f0520655d5b96460d98143d2e52.json",
+    "shards/thailand_02.7797b314a01db6eb4004ca3c16b4d0bfe2b6ff4686545e913d391f14f022f848.json"
    ]
   },
   "Paraguay": {
@@ -93,10 +93,10 @@
   },
   "Cyprus": {
    "rows": 4960,
-   "bytes": 8181901,
+   "bytes": 8181924,
    "tier": 1,
    "shards": [
-    "shards/cyprus.c964865016ccd17cee2d33109a08b8a09f46aed94ddeee4483d05954b22150f5.json"
+    "shards/cyprus.c631881e9da74a4dc99b23b4229fcecd87829d366290892baf1efa2611db1d48.json"
    ]
   },
   "Costa Rica": {
@@ -598,7 +598,7 @@
    "tier": 1
   },
   {
-   "path": "shards/thailand_01.16f2deeeb6187a4abf869743ce38d07f42581b833d99c89d5e5254905fdf8bd0.json",
+   "path": "shards/thailand_01.d1ced541964526b03302201c8cef9506bab44f0520655d5b96460d98143d2e52.json",
    "cf": "Thailand",
    "slug": "thailand",
    "rows": 15678,
@@ -606,11 +606,11 @@
    "tier": 1
   },
   {
-   "path": "shards/thailand_02.f92e23c57f806271b6f4ed640ba969aca5b59e6563dc4c320821737936a4f0be.json",
+   "path": "shards/thailand_02.7797b314a01db6eb4004ca3c16b4d0bfe2b6ff4686545e913d391f14f022f848.json",
    "cf": "Thailand",
    "slug": "thailand",
    "rows": 1671,
-   "bytes": 2119814,
+   "bytes": 2119816,
    "tier": 1
   },
   {
@@ -646,11 +646,11 @@
    "tier": 2
   },
   {
-   "path": "shards/cyprus.c964865016ccd17cee2d33109a08b8a09f46aed94ddeee4483d05954b22150f5.json",
+   "path": "shards/cyprus.c631881e9da74a4dc99b23b4229fcecd87829d366290892baf1efa2611db1d48.json",
    "cf": "Cyprus",
    "slug": "cyprus",
    "rows": 4960,
-   "bytes": 8181901,
+   "bytes": 8181924,
    "tier": 1
   },
   {
