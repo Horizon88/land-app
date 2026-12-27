@@ -438,6 +438,46 @@ class EstateTest(HeldRows):
                 self.assertTrue(pt.individual_lot_price("Ridge", desc, 119000, total))
                 self.assertIsNone(self.blue_land(desc)["plot_m2"])
 
+    def test_asides_keep_individually_offered_lots(self):
+        total = 83357
+        for title, desc in [
+            # Title wording is not part of the description's first sentence.
+            ("Ocean View Land with Investment Potential",
+             "Six lots ranging from 2.5 to 5 acres. Starting at $119,000 per lot."),
+            ("Neighbouring the national park", "Lots ranging from 1 to 2 acres."),
+            # A finished subdivision, and lots sold one by one despite the aside.
+            ("Ridge", "Already subdivided into six lots ranging from 2.5 to 5 acres, "
+                      "available individually from $119,000 per lot."),
+            ("Ridge", "Six lots ranging from 2.5 to 5 acres with great potential, $119,000 per lot."),
+            ("Ridge", "Zoning allows homes; lots ranging from 1 to 2 acres are sold individually."),
+        ]:
+            with self.subTest(title=title, desc=desc):
+                self.assertTrue(pt.individual_lot_price(title, desc, 119000, total))
+                self.assertFalse(pt.individual_lot_price(title, desc, 119000, 8094))
+        desc = "Already subdivided into six lots ranging from 2.5 to 5 acres, available individually from $119,000 per lot."
+        self.assert_unsized(pt.to_row("bluezone", self.blue_land(desc), TODAY))
+
+    def test_partial_price_table_keeps_per_lot_header_ask(self):
+        total = 83357
+        for desc in [
+            "Six lots ranging from 2.5 to 5 acres. Prices start at $119,000 per lot. Lot A 3 acres 269,000 USD.",
+            "Six lots ranging from 2.5 to 5 acres. Prices start at $119,000 per lot. Lot A 3 acres 269,000 US$.",
+            "Six lots ranging from 2.5 to 5 acres, $119,000 each. Lot A 3 acres $269,000.",
+        ]:
+            with self.subTest(desc=desc):
+                self.assertTrue(pt.individual_lot_price("Ridge", desc, 119000, total))
+                self.assert_unsized(pt.to_row("bluezone", self.blue_land(desc), TODAY))
+        self.assertTrue(pt.individual_lot_price("Ridge", "Six lots ranging from 2.5 to 5 acres. Lot A 3 acres 269,000 USD.",
+                                                119000, total, "From $119,000"))
+        # An unmatched row price still wins without a per-lot statement of this ask.
+        for desc, usd in [
+            ("Six lots ranging from 2.5 to 5 acres. Lot A 3 acres 269,000 USD.", 119000),
+            ("Lots from $119,000. Six lots ranging from 2.5 to 5 acres. Lot A 3 acres 269,000 USD.", 900000),
+            ("Lot A 40,000 m² $269,000. Lot B 43,357 m² $119,000. From $119,000 per lot; both lots for $360,000.", 360000),
+        ]:
+            with self.subTest(desc=desc, usd=usd):
+                self.assertFalse(pt.individual_lot_price("Ridge", desc, usd, total))
+
     def test_lot_rows_with_currency_after_the_amount(self):
         for desc, price, own in [
             ("Lot A 2 acres 269,000 USD Lot B 1 acre 119,000 USD", 119000, 4047),
@@ -582,13 +622,13 @@ class EstateTest(HeldRows):
         page.select_one(".lpb-label").string = "Rental Price"
         self.assertNotIsInstance(pt.panamare_page(page, url), dict)
 
-    def panama_lx(self, kind, title, stats, cards=(), coords="8.77, -82.46"):
+    def panama_lx(self, kind, title, stats, cards=(), coords="8.77, -82.46", props=None):
         """The Dec 2026 PanamaRE layout: lx-stat and lx-card label/value pairs, JSON-LD coordinates."""
         pairs = lambda kind, items: "".join(
             f'<li><span class="{kind}-label">{k}</span><span class="{kind}-value">{v}</span></li>' for k, v in items)
         return soup(ld({"@type": "Product", "location": {"addressCountry": "PA", "addressLocality": "Boquete",
                                                          "addressRegion": "Chiriqui"},
-                        "additionalProperty": [{"name": "Coordinates", "value": coords}]})
+                        "additionalProperty": [{"name": "Coordinates", "value": coords}] if props is None else props})
                     + ld({"@type": "BreadcrumbList", "itemListElement": [
                         {"name": "Home"}, {"name": "For Sale"}, {"name": kind}]})
                     + f"""<div class="carousel-item"><img src="/farm.webp"></div><h1>{title}</h1>
@@ -645,6 +685,50 @@ class EstateTest(HeldRows):
                                  (plot, 1700000, 8.77, False))
                 if kind == "Houses":
                     self.assertEqual((row["tp"], row["beds"]), ("house", 5))
+
+    def test_panama_exact_square_metres_decide_the_area(self):
+        url = pt.PANAMARE + "/property/estate-2/"
+        price = ("Sale Price", "$1,700,000")
+        for kind, title, stats, plot in [
+            # Rounded hectares must not hide equal floor and lot areas, or a lot larger than the floor.
+            ("Houses", "Mountain estate home", [price, ("Built Area", "4,900 m²"), ("Total Area", "0.5 ha (4,900 m²)")], None),
+            ("Houses", "Mountain estate home", [price, ("Built Area", "5,100 m²"), ("Total Area", "0.5 ha (5,400 m²)")], 5400),
+            ("Houses", "Mountain estate home", [price, ("Built Area", "0.5 ha (5,100 m²)"), ("Total Area", "5,400 m²")], 5400),
+            ("Establishments", "19.05 Ha of Land For Sale", [price, ("Built Area", "19 ha (190,458 m²)")], 190458),
+            ("Establishments", "19.05 Ha of Land For Sale", [price, ("Built Area", "19.05 ha (150,000 m²)")], None),
+        ]:
+            with self.subTest(kind=kind, stats=stats):
+                c = pt.panamare_page(self.panama_lx(kind, title, stats), url)
+                if plot is None:
+                    self.assertEqual(c, "missing plot or price")
+                else:
+                    self.assertEqual(c["plot_m2"], plot)
+
+    def test_panama_coordinate_metadata_shapes(self):
+        url = pt.PANAMARE + "/property/farm-2/"
+        stats = [("Sale Price", "$585,000"), ("Total Area", "180,012 m²")]
+        for props, pin in [
+            (None, (8.77, -82.46)),
+            ({"name": "Coordinates", "value": "8.77, -82.46"}, (8.77, -82.46)),  # a single object, not a list
+            ([{"name": "Coordinates", "value": "9, -80"}], (9, -80)),             # integer components
+            ([{"name": "Coordinates", "value": [8.77, -82.46]}], (8.77, -82.46)),
+            ([{"name": "Coordinates", "value": None}], None),
+            ([None, "Coordinates"], None),
+            ("8.77, -82.46", None),
+            ([], None),
+        ]:
+            with self.subTest(props=props):
+                page = self.panama_lx("Land & Farms", "Mountain farm", stats, props=props)
+                row = pt.to_row("panamare", pt.panamare_page(page, url), TODAY)
+                self.assertEqual(row["loc_approx"], pin is None)
+                if pin: self.assertEqual((row["lat"], row["lon"]), pin)
+        # An explicit null leaves the town centre instead of a parse error.
+        page = self.panama_lx("Land & Farms", "Mountain farm", stats)
+        page.select_one('script[type="application/ld+json"]').string = json.dumps(
+            dict(pt.jsonld(page, "Product"), additionalProperty=None))
+        row = pt.to_row("panamare", pt.panamare_page(page, url), TODAY)
+        self.assertTrue(row["loc_approx"])
+        self.assertEqual(row["plot_m2"], 180012)
 
     def test_all_property_sitemaps_only(self):
         base = pt.PANAMARE

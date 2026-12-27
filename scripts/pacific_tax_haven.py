@@ -1608,7 +1608,14 @@ LOT_RANGE = re.compile(
     rf"\b{LOT_TYPES}s,?\s+(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
     rf"{LOT_NUMBER}\s*(?:{LOT_UNIT})?\s*(?:to|-)\s*({LOT_SIZE})", re.I)
 # Sizes for what the land could become, or what neighbours sold, are not this listing's lots.
-RANGE_ASIDE = re.compile(r"subdivid|\bcould\b|zoning|potential|neighbou?ring", re.I)
+# "Subdivided" alone is a finished subdivision, so it stays.
+RANGE_ASIDE = re.compile(r"\bsubdivid(?:e|es|ing|able)\b|\bcould\b|zoning|potential|neighbou?ring", re.I)
+# Lots offered one by one, even in a sentence with an aside.
+INDIVIDUAL_SALE = re.compile(rf"\bper\s+{LOT_TYPES}\b|\$\s*[\d,.]+\s+each\b|"
+                             r"\b(?:sold|available|offered|priced)\s+(?:individually|separately)\b", re.I)
+# The header ask itself stated as a per-lot price.
+PER_LOT_ASK = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?P<lead>(?:US)?\$\s*{AMOUNT.pattern})|"
+                         rf"(?P<tail>(?:US)?\$\s*{AMOUNT.pattern})\s+(?:per\s+{LOT_TYPES}\b|each\b)", re.I)
 LOT_LIST = re.compile(rf"\b{LOT_TYPES}s\s*[:(]\s*({LOT_SIZE}(?:\s*,?\s*(?:and\s+)?{LOT_SIZE})+)", re.I)
 LOT_PRICING = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?:US)?\$|"
                          rf"\bper\s+{LOT_TYPES}\b|\$\s*[\d,.]+\s+each\b", re.I)
@@ -1628,14 +1635,20 @@ def individual_lot_price(title, desc, usd, plot, price_text=""):
     matched = [size for size, price in rows.values() if price == (usd, "USD")]
     if matched:
         return len(rows) >= 2 and plot > 1.1 * max(matched)
-    if any(price for _, price in rows.values()):
-        return False  # a different header price can be for buying the entire property
+    # A different header price can be for buying the entire property, unless
+    # the listing states that same price per lot (a partial price table).
+    asks = {parse_price(m["lead"] or m["tail"]) for m in PER_LOT_ASK.finditer(s + " " + price_text)}
+    if any(price for _, price in rows.values()) and (usd, "USD") not in asks:
+        return False
 
     if WHOLE_SALE.search(s) or re.search(rf"\b(?:potential|possible|proposed)\s+{LOT_TYPES}s\b", s, re.I):
         return False
     # Ranges survive in short metadata even when the price table is cut off.
-    ranges = [area_m2(m[1]) for sentence in re.split(r"(?<=[.!?])\s+", s)
-              if not RANGE_ASIDE.search(sentence) for m in LOT_RANGE.finditer(sentence)]
+    # The title is its own sentence, so its wording can't excuse the description's first one.
+    sentences = [DASHES.sub("-", title), *re.split(r"(?<=[.!?])\s+", DASHES.sub("-", desc))]
+    ranges = [area_m2(m[1]) for sentence in sentences
+              if not RANGE_ASIDE.search(sentence) or INDIVIDUAL_SALE.search(sentence)
+              for m in LOT_RANGE.finditer(sentence)]
     if ranges:
         return plot > 1.1 * max(ranges)
 
@@ -1712,36 +1725,41 @@ def osa_page(soup, url):
 
 def panamare_page(soup, url):
     product = jsonld(soup, "Product")
-    address = product.get("location", {})
-    crumbs = jsonld(soup, "BreadcrumbList").get("itemListElement", [])
-    if len(crumbs) < 3 or address.get("addressCountry") != "PA": return "missing property data"
+    address = product.get("location") or {}
+    crumbs = jsonld(soup, "BreadcrumbList").get("itemListElement") or []
+    if len(crumbs) < 3 or not isinstance(address, dict) or address.get("addressCountry") != "PA":
+        return "missing property data"
     # Product calls even undeveloped acreage Floor Size. Only use a labelled land area.
     kind, title = crumbs[2]["name"], text(soup.h1)
     labels = soup.select(".lx-stat-label, .lx-card-label, .lpb-label")
     fields = {text(k): text(k.parent.select_one(".lx-stat-value, .lx-card-value, .lpb-value")) for k in labels}
-    area = fields.get("Land Area") or fields.get("Lot Size")
+    def size(label):
+        value = fields.get(label) or ""
+        if "(" in value and "m²" in value:
+            value = value.split("(", 1)[1]  # exact m² after rounded hectares
+        return area_m2(value)
+    plot = size("Land Area") or size("Lot Size")
+    total, built = size("Total Area"), size("Built Area")
     tp = classify(kind, title)
     tp = tp[0] if isinstance(tp, tuple) else None
-    built = area_m2(fields.get("Built Area"))
-    if not area and (tp == "land" or re.search(r"land|farm|lot", kind, re.I)):
-        area = fields.get("Total Area")
+    if not plot and (tp == "land" or re.search(r"land|farm|lot", kind, re.I)):
+        plot = total
         # Some land is filed under Establishments with its acreage as Built Area.
         # Use that only when the title states the same size.
-        if not area and built and any(math.isclose(built, area_m2(m[0]), rel_tol=.02) for m in AREA.finditer(title)):
-            area = fields.get("Built Area")
-    elif not area and tp in ("house", "villa") and built:
-        # A house's Total Area is its lot only when the floor area is listed beside it.
-        total = area_m2(fields.get("Total Area"))
-        if total and total > built: area = fields.get("Total Area")
-    if area and "(" in area and "m²" in area:
-        area = area.split("(", 1)[1]  # exact m² after rounded hectares
-    coords = next((g.get("value") for g in product.get("additionalProperty", [])
-                   if isinstance(g, dict) and g.get("name") == "Coordinates"), "")
-    pin = re.fullmatch(r"\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*", str(coords))
+        if not plot and built and any(math.isclose(built, area_m2(m[0]), rel_tol=.02) for m in AREA.finditer(title)):
+            plot = built
+    elif not plot and tp in ("house", "villa") and built and total and total > built:
+        plot = total  # a house's Total Area is its lot only beside a smaller floor area
+    props = product.get("additionalProperty")
+    props = [props] if isinstance(props, dict) else props if isinstance(props, list) else []
+    coords = next((g.get("value") for g in props if isinstance(g, dict) and g.get("name") == "Coordinates"), None)
+    if isinstance(coords, (list, tuple)): coords = ",".join(map(str, coords))
+    num = r"\s*(-?\d+(?:\.\d+)?)\s*"
+    pin = re.fullmatch(f"{num},{num}", coords) if isinstance(coords, str) else None
     # A missing or misplaced pin falls back to the town centre.
     pin = pin.groups() if pin and in_box("Panama", *map(float, pin.groups())) else None
     return estate(soup, url, "Panama", crumbs[1]["name"], kind, fields.get("Sale Price"),
-                  area_m2(area), address.get("addressLocality"), address.get("addressRegion"),
+                  plot, address.get("addressLocality"), address.get("addressRegion"),
                   ".carousel-item img", pin, fields.get("Bedrooms", ""))
 
 SOURCES = {   # key: (country code, country, rb, display name, enumerate, parse detail page)
