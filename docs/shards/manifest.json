@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 196806,
- "bytes": 205512899,
+ "bytes": 205512336,
  "tiers": {
   "1": 181808,
   "2": 14998
@@ -36,10 +36,10 @@
   },
   "Japan": {
    "rows": 21215,
-   "bytes": 17149249,
+   "bytes": 17149725,
    "tier": 1,
    "shards": [
-    "shards/japan.5e41cd9da43aee6b2dc49e38dd544bf7aad9c242ebae031bd953d305faaed351.json"
+    "shards/japan.d2e39555fb248d69708dbf97f730002bc2809fee67e4c4e5e0ae056773a3256f.json"
    ]
   },
   "Philippines": {
@@ -93,10 +93,10 @@
   },
   "Cyprus": {
    "rows": 4959,
-   "bytes": 8185634,
+   "bytes": 8184595,
    "tier": 1,
    "shards": [
-    "shards/cyprus.cd0e91ddd324a984bf901208d4c272bed763582788c7ad6cedd3bb5d0bb74aeb.json"
+    "shards/cyprus.e5a51966625705d3ff4b755a78c272d603bbf7e2fd06a04386ddd5537f677b02.json"
    ]
   },
   "Costa Rica": {
@@ -582,11 +582,11 @@
    "tier": 1
   },
   {
-   "path": "shards/japan.5e41cd9da43aee6b2dc49e38dd544bf7aad9c242ebae031bd953d305faaed351.json",
+   "path": "shards/japan.d2e39555fb248d69708dbf97f730002bc2809fee67e4c4e5e0ae056773a3256f.json",
    "cf": "Japan",
    "slug": "japan",
    "rows": 21215,
-   "bytes": 17149249,
+   "bytes": 17149725,
    "tier": 1
   },
   {
@@ -646,11 +646,11 @@
    "tier": 2
   },
   {
-   "path": "shards/cyprus.cd0e91ddd324a984bf901208d4c272bed763582788c7ad6cedd3bb5d0bb74aeb.json",
+   "path": "shards/cyprus.e5a51966625705d3ff4b755a78c272d603bbf7e2fd06a04386ddd5537f677b02.json",
    "cf": "Cyprus",
    "slug": "cyprus",
    "rows": 4959,
-   "bytes": 8185634,
+   "bytes": 8184595,
    "tier": 1
   },
   {
@@ -1104,14 +1104,14 @@
  ],
  "views": {
   "snowrecon": {
-   "path": "shards/snowrecon.38f2cf7b600452cb6171cd944fc43bc8e49c89c4b49cf1492afe07e8cfa1ffc0.json",
+   "path": "shards/snowrecon.74f53b985701165efa692caf1e2cf7ddc8404297b45c07822c675532337fba81.json",
    "rows": 313,
-   "bytes": 608510,
+   "bytes": 608986,
    "sources": [
     "USA",
     "Japan"
    ],
-   "sha256": "38f2cf7b600452cb6171cd944fc43bc8e49c89c4b49cf1492afe07e8cfa1ffc0"
+   "sha256": "74f53b985701165efa692caf1e2cf7ddc8404297b45c07822c675532337fba81"
   }
  }
 }
