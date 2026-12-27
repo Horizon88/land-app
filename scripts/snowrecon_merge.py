@@ -18,9 +18,10 @@ import hashlib, json, os, sys
 from pathlib import Path
 
 if __package__:
-    from . import shards
+    from . import shards, snowrecon_inputs as inputs
 else:
     import shards
+    import snowrecon_inputs as inputs
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
@@ -362,11 +363,11 @@ def merge_card(previous, row, source_keys):
         if key in expected and source.get(key) == round(expected[key], 5):
             expected[key] = source[key]
     if row.get("deck") == "hokkaido-batch":
-        # Only the nested DEM1A diagnostics are display evidence. Parcel or
+        # The audit and nested DEM1A diagnostics are display evidence. Parcel or
         # location changes must still invalidate the daily rank.
         for record in (source, expected):
             if "batch" in record:
-                record["batch"] = {k: v for k, v in record["batch"].items() if k not in HB_TERRAIN}
+                record["batch"] = {k: v for k, v in record["batch"].items() if k not in HB_TERRAIN and k != "audit"}
     if source != expected:
         return row
     return {**previous, **{k: v for k, v in row.items()
@@ -526,6 +527,7 @@ def batch_policy(row, policy):
 
 
 def batch_cards(data):
+    audit = inputs.load_audit()
     policy = optional(Path(ROOT) / "scripts/snowrecon_policy.json", {})
     for pid, p in data.get("plots", {}).items():
         lon, lat = p["run"][-1]
@@ -562,6 +564,8 @@ def batch_cards(data):
             ),
         )
         card["batch"].update({k: p[k] for k in HB_TERRAIN if k in p})
+        if pid in audit and audit[pid]["input_sha256"] == inputs.parcel_digest(p):
+            card["batch"]["audit"] = audit[pid]["status"]
         if p.get("lane") == "base+skithrough":
             if __package__:
                 from .snowrecon_inputs import ready

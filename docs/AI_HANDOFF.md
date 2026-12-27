@@ -8,6 +8,16 @@
 
 ---
 
+## SnowRecon Run 69 · Parcel hand-off audit
+
+Five verified plots (HB-001, HB-004, HB-005, HB-007 and HB-008) remain ready for lookup across eight lots. The three graded candidates and HB-029 also passed the parcel checks. Their policy gates remain closed. HB-003 remains outside the hand-off.
+
+Run `python3 scripts/snowrecon_handoff_audit.py` after batch or outline changes, then `python3 scripts/snowrecon_merge.py` and `python3 scripts/snowrecon_guard.py consistent`. The builder fetches pinned municipal ZIPs or reads their original filenames under `SNOWRECON_MOJ_CACHE`. Use the default AMX 2024 baseline. Keep source archives outside the checkout.
+
+The audit compares normalized whole-lot shapes rounded to six decimals after checking the ZIP digest and exact lot references. It repairs a published outline only when its symmetric difference exceeds 0.5% of the matched union. It holds incomplete or mismatched assemblies, centroid offsets above 1 m and area errors above 1%. A matching shape without a confirmed number stays pending for identity review. The 2024 comparison uses Run 39's majority-overlap reconstruction. A difference above 1% flags possible re-survey for review. Seam share measures boundary length within 1 m of a z14 tile edge.
+
+The Parcels chip reports geometry and reference checks only. The CSV also requires the existing policy gates. Run `node scripts/check_snowrecon_browser.cjs` for the 412 px deep links. Screenshots go to `HANDOFF_SHOTS` or the system temporary directory under `snowrecon-handoff`.
+
 ## SnowRecon Run 68 · Forest laser coverage
 
 **Zero additional plots verified. Five HB sites remain verified across eight parcels.** [Coverage map and all 27 decisions](evidence/run68/index.html) · [Registry lane](index.html#snowrecon-verify-doyu) · [Source manifest](../scripts/snowrecon_forest_dem.json) · [Outline review](evidence/run68/README.md)

@@ -35,6 +35,7 @@ GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_s
 
 # Ordered upstream first. Terrain and route summaries cover their overlay shards.
 BATCH = "data/snowrecon_batch.json"
+HANDOFF_AUDIT = "data/snowrecon_handoff_audit.json"
 WATCH = "data/snowrecon_doyu_watch.json"
 PARK = "Niseko-Shakotan-Otaru Kaigan Quasi-National Park, ordinary zone (A10 11)"
 RETURN_MAP_REV = "69c12efb2992f3983d529b0c8f7362c6a1df31e7"
@@ -51,6 +52,8 @@ def watch_fields(root=ROOT):
     return dict(doyu_host=HOST, doyu_checked_at=watch["checked_at"])
 
 PRODUCTS = {
+    HANDOFF_AUDIT: ((BATCH, PLOTS, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"),
+                    "handoff_audit.py"),
     BATCH: ((TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
              "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json", "scripts/snowrecon_forest_dem.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
@@ -152,7 +155,7 @@ def stamp(paths, root=ROOT):
                 raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
             # HB owns its independent evidence. Do not invalidate other decks
             # or create a self-dependency when its outlines are replaced.
-            if path.name == Path(PLOTS).name and b'"hokkaido-batch"' in raw:
+            if path.name == Path(PLOTS).name and BATCH not in paths and b'"hokkaido-batch"' in raw:
                 bundle = json.loads(raw)
                 bundle["features"] = [f for f in bundle["features"]
                                       if f["properties"]["deck"] != "hokkaido-batch"]
@@ -342,7 +345,20 @@ def ready(row, policy):
     return row["floor"] == "pass"
 
 
-def batch_csv(plots, sent):
+PASSING = {"ok", "seam fixed", "re-survey flag"}
+
+
+def load_audit():
+    path = ROOT / HANDOFF_AUDIT
+    return payload(HANDOFF_AUDIT, json.loads(path.read_bytes()))["plots"] if path.exists() else {}
+
+
+def parcel_digest(row):
+    fields = [row["municipality"], row.get("chiban_source"), parcel_refs(row), row["parcel_geometries"]]
+    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def batch_csv(plots, sent, audit=None):
     import io, csv
 
     output = io.StringIO()
@@ -353,16 +369,20 @@ def batch_csv(plots, sent):
     tracks = ["steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]
     extra = ["prefecture", "pref_forest", "floor_v1", "floor_v2", "lidar_coverage",
              "lidar_return_5m", "lidar_return_10m", "park_zone", "special_zone_m"]
+    if audit is None:
+        audit = load_audit()
     roles = any(r.get("lane") == "base+skithrough" and ready(r, policy) for r in plots.values())
     watch = stamp([WATCH])
     provenance = [watch[WATCH], watch["doyu_checked_at"], watch["doyu_host"]]
     writer.writerow(
-        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else [])
+        "id municipality 所在 地番 parcel_area_m2 projected_crs holding forest_office assembly_area_ha vertical_m floor(active) return_m steep road_m cat tbar land_use permit ski_through_edge_m map_link lane check".split() + extra + ["watch_sha256", "watch_checked_at", "watch_host"] + returns + stats + tracks + (["role"] if roles else []) + ["audit"]
     )
     for pid, r in plots.items():
         if pid in set(sent) | {"RB-002", "RN-07"}:
             raise ValueError("excluded handoff")
-        if not ready(r, policy):
+        report = audit.get(pid, {})
+        if (not ready(r, policy) or report.get("status") not in PASSING
+                or report.get("input_sha256") != parcel_digest(r)):
             continue
         verify = r.get("handoff_lane") == "verify-doyu"
         tab = "verify-doyu" if verify else "returns" if "lane" in r else "hokkaido-batch"
@@ -410,6 +430,7 @@ def batch_csv(plots, sent):
                     *(r["return_msr"][k] for k in ("median", "p25", "stable")),
                     *(r.get(k, "") for k in tracks),
                     *([role] if roles else []),
+                    report["status"],
                 ]
             )
     return output.getvalue()

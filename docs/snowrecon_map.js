@@ -885,7 +885,7 @@
     const ft = findPlot(currentId);
     if (ft) {
       plotLayer = L.geoJSON(ft, {
-        style: { color: row.deck === 'honshu' ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+        style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
       if (row.handoff_lane === 'bst') {
         const layer = plotLayer;
@@ -1218,7 +1218,7 @@
     const unavailable = new Set();
     if (row.handoff_lane === 'bst') outlines.unshift({swatch:STYLE.base, text:'Clearable base'},
       {swatch:STYLE.skithru, text:'Ski-through only · no clearing'});
-    else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:STYLE.plot, text:'Plot'});
+    else if (row.deck !== 'honshu' && findPlot(id)) outlines.unshift({swatch:row.deck === 'hokkaido-batch' ? STYLE.parcel : STYLE.plot, text:'Plot'});
     if (japan) outlines.push({swatch:STYLE.forest, text:'Possible national or protection forest (2015)'});
 
     function render(focusVehicle) {
