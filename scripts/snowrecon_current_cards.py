@@ -184,8 +184,10 @@ def publish(cards, *, reserve=False):
     cards.sort(key=order)
     for i, card in enumerate(cards, 1):
         card["rank"] = i
+    from snowrecon_hb_discretion import hokkaido
+    discretion = hokkaido(inputs.cached_payload(inputs.CURRENT_SEARCH))
     product = inputs.CURRENT_CARDS
-    (inputs.ROOT / product).write_text(json.dumps(inputs.stamped(product, dict(cards=cards)), ensure_ascii=False,
+    (inputs.ROOT / product).write_text(json.dumps(inputs.stamped(product, dict(cards=cards, discretion=discretion)), ensure_ascii=False,
                                                 allow_nan=False, indent=1)+"\n")
 
 

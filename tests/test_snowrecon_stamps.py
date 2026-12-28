@@ -35,12 +35,12 @@ def test_policy_reads(tmp_path):
 
 def test_batch_reads(tmp_path):
     assert i.BATCH_READS.keys() == {p for p, (paths, _) in i.PRODUCTS.items() if i.BATCH in paths}
-    data = dict(plots={"plot": {}}, near_misses=[dict(failed="road")], belt_resume={"town": {}},
+    data = dict(plots={"plot": {}}, near_misses=[dict(failed="road", reserved_id="reserved")], belt_resume={"town": {}},
                 northern={"town": {}}, outside={"town": {}}, sources={})
     stamp = lambda data: digests(tmp_path, i.BATCH, data, i.BATCH_READS)
     before = stamp(data)
     assert before == stamp(dict(data, funnel={}, _inputs={}, near_misses=[
-        dict(failed="road", replayed={}), dict(failed="relief")]))
+        dict(failed="road", reserved_id="reserved", replayed={}), dict(failed="relief")]))
     assert changed(before, stamp(dict(data, sources={"osm": "changed"}))) == {i.RETURN_SCALE}
     boundary = dict(data, near_misses=data["near_misses"] + [dict(failed="boundary")])
     assert changed(before, stamp(boundary)) == {i.RETURN_SCALE}

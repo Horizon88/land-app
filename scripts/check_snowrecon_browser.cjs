@@ -984,6 +984,14 @@ async function check() {
     const review=page.locator('#decisionPanel');
     await review.locator('[data-site="0"]').waitFor();
     assert.equal(await review.locator('[data-site]').count(),8);
+    const exception=review.locator('#discretionReview');
+    assert.match(await exception.innerText(),/Discretion · 0 included/);
+    await exception.locator('summary').click();
+    assert.match(await exception.innerText(),/149\.64474482681385 m — 0\.35525517318615 m under 150 m/);
+    assert.match(await exception.innerText(),/Current snow unverified/);
+    assert.equal(await exception.locator('[data-discretion="discretion"]').count(),0);
+    assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await exception.locator('summary').click();
     const comparisons=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_floor_currency.json'))).sites;
     const conditional=comparisons.filter(row=>row.status==='conditional');
     assert.equal(conditional.length,8);

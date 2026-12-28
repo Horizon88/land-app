@@ -7008,11 +7008,25 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const distances=c=>`<small>Base lifts · Niseko ${n(c.km.niseko)} · Rusutsu ${n(c.km.rusutsu)} · Furano ${n(c.km.furano)} km</small>`;
     const flag=cards.filter(c=>c.flag);
     const measured=cards.filter(c=>c.lasts_to_refill!=null);
+    function discretionPanel(review){
+      if(!review) return '<small>Discretion review unavailable</small>';
+      const included=review.rows.filter(r=>r.tier==='discretion');
+      const line=r=>`<article data-discretion="${r.tier}" style="overflow-wrap:anywhere;margin:10px 0">
+        <b>${escHtml(r.id)} · ${escHtml(r.municipality)} · ${r.tier}</b>
+        ${r.misses.map(m=>`<div>${escHtml(m.metric)} ${m.measured_m} m — ${m.shortfall_m} m under ${m.cutoff_m} m</div>`).join('')}
+        <small>${r.stop?escHtml(r.stop):'Included by discretion'} · Current snow ${escHtml(r.floor)}</small></article>`;
+      return `<section id="discretionReview"><b>Discretion · ${included.length} included</b>
+        <small>One vertical, relief or return miss of at most ${review.discretion_margin_m} m. All other gates must pass.</small>
+        ${included.map(line).join('')}
+        <details><summary>Held measurements</summary>${review.rows.filter(r=>r.tier!=='discretion').map(line).join('')}</details>
+        </section>`;
+    }
     const summary=()=>`<div class="eyebrow">Decision review · ${snowSummary()}</div>
       <h2>Current normals · G02-22</h2>
       <p>New search · conditional only. The live snow model remains G02-12.</p>
       ${current?current.cards.map((c,i)=>`<button class="dc-site" data-current-site="${i}"><strong>${c.id} →</strong><b>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</b>
         <small>${needs(c)} · ${c.natural?'Natural return':'Graded return'} · ${c.lane==='verify-doyu'?'Registry check':'Audit '+c.audit}</small>${badges(c)}${distances(c)}</button>`).join(''):'Current search unavailable'}
+      ${discretionPanel(current?.discretion)}
       <a href="snowrecon_g02_22_search.json">Search coverage and stops</a>
       <div class="eyebrow">Earlier scenarios · G02-12</div>
       <h2>${scenarios.at(-1).groups.length} distinct conditional sites</h2>

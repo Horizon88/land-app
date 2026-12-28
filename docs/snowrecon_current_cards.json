@@ -2,6 +2,9 @@
  "_inputs": {
   "docs/snowrecon_g02_22_search.json": "ea72c3af147a5729b1cb855aab3280d67c35795ae25b00e11b585756ce4a3ae6",
   "docs/snowrecon_decisions.json": "1b2d73d10ea107bf186e98fcf98c1ba14c58284586fae458bba30aaefd39f346",
+  "data/snowrecon_batch.json": "05ad20db77d5b344aa9e928e5832bf078d54cd19889f4f6c589654416462e0ee",
+  "data/snowrecon_handoff_audit.json": "a46b64510e14379f5ea165e731520f857b0b0c040a309c16fcf9cb2d2137feb1",
+  "scripts/snowrecon_us_gates.json": "6f75260e103c13349404dc2fb1809a9c3f960707691a7e828778b41538c4a263",
   "scripts/snowrecon_batch_ids.json": "641820680c092fccdaa539a2af2c38ed8d2686c797c9006c13ff8ee576b6316d",
   "docs/snowrecon_floor_currency.json": "0c1d1c676bb980cd0826be9885c3de38077f77ec67dad2d49af5ea51163a453b",
   "scripts/snowrecon_decision_proof.json": "fd76c30fcb431ee8731dc9920da748a15c2481ffb892cd5734b3cb4cf159ef6f",
@@ -30741,5 +30744,61 @@
    "group": "HB-035",
    "rank": 1
   }
- ]
+ ],
+ "discretion": {
+  "discretion_margin_m": 5,
+  "rows": [
+   {
+    "id": "HB-014",
+    "municipality": "洞爺湖町",
+    "floor": "unverified",
+    "stop": "Multiple cutoffs",
+    "tier": "fail",
+    "misses": [
+     {
+      "metric": "Return median",
+      "measured_m": "134.86060124978655",
+      "cutoff_m": "150",
+      "shortfall_m": "15.13939875021345"
+     },
+     {
+      "metric": "Return p25",
+      "measured_m": "132.28369208146705",
+      "cutoff_m": "135",
+      "shortfall_m": "2.71630791853295"
+     }
+    ]
+   },
+   {
+    "id": "HB-020",
+    "municipality": "喜茂別町",
+    "floor": "unverified",
+    "stop": "Registry check unresolved",
+    "tier": "unverified",
+    "misses": [
+     {
+      "metric": "Return (5 m grid)",
+      "measured_m": "149.64474482681385",
+      "cutoff_m": "150",
+      "shortfall_m": "0.35525517318615"
+     }
+    ]
+   },
+   {
+    "id": "HB-019",
+    "municipality": "ニセコ町",
+    "floor": "unverified",
+    "stop": "Active resort overlap",
+    "tier": "fail",
+    "misses": [
+     {
+      "metric": "Return (10 m grid)",
+      "measured_m": "148.6341093283698",
+      "cutoff_m": "150",
+      "shortfall_m": "1.3658906716302"
+     }
+    ]
+   }
+  ]
+ }
 }

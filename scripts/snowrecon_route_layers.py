@@ -1,7 +1,6 @@
 """Display evidence for Run 91. Never publish a gate, a plot or a new alignment."""
 
 import argparse
-import hashlib
 import json
 
 import numpy as np
@@ -21,18 +20,6 @@ IDS = ("HB-026", "HB-032", "HB-033", "HB-034", "HB-029")
 SUMMARY = inputs.ROOT / "docs/snowrecon_route_layers.json"
 FOLDER = SUMMARY.with_suffix("")
 MOJ = "scripts/snowrecon_moj2026.json"
-SOURCES = (
-    inputs.DECISIONS,
-    inputs.TBAR_DECISION,
-    inputs.FLOOR_CURRENCY,
-    batch.ID_BOOK.relative_to(inputs.ROOT).as_posix(),
-    deck.SEEDS,
-    MOJ,
-    "scripts/snowrecon_tbar.py",
-    "scripts/snowrecon_lidar.py",
-    "scripts/snowrecon_terrain.py",
-    "scripts/snowrecon_route_layers.py",
-)
 
 
 def require(ok, message):
@@ -41,12 +28,7 @@ def require(ok, message):
 
 
 def stamps():
-    # BATCH has a closed projection registry. Pin its entire file here, without
-    # registering an additional shared product or changing the existing consumers.
-    return {
-        **inputs.stamp(SOURCES),
-        inputs.BATCH: hashlib.sha256((inputs.ROOT / inputs.BATCH).read_bytes()).hexdigest(),
-    }
+    return inputs.stamp(inputs.dependencies(inputs.ROUTE_LAYERS), product=inputs.ROUTE_LAYERS)
 
 
 def feature(layer, geometry, **attrs):

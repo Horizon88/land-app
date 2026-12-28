@@ -1478,7 +1478,7 @@ def check_decisions():
     from snowrecon_inputs import CURRENT_SEARCH, CURRENT_CARDS
     data = cached_payload(DECISIONS)
     current = cached_payload(CURRENT_CARDS)
-    for product, pin in ((CURRENT_SEARCH, "c372b087a4fe7b6cad24f2ad6531baa0782901d86e59eb2b3eec590093ebf7e3"), (CURRENT_CARDS, "35b155fabffa420c99d370cb391798208d9b9764c83355948433851a0ca5a571")):
+    for product, pin in ((CURRENT_SEARCH, "c372b087a4fe7b6cad24f2ad6531baa0782901d86e59eb2b3eec590093ebf7e3"), (CURRENT_CARDS, "a795af932f5a3bc870519b2fa221b341c6937c51bb59d8d2faf926e816215510")):
         evidence = json.dumps(cached_payload(product), sort_keys=True, allow_nan=False).encode()
         require(hashlib.sha256(evidence).hexdigest() == pin, "reviewed current-normal evidence")
     for row in cached_payload(CURRENT_SEARCH)["sites"]:

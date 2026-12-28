@@ -1093,7 +1093,11 @@ def main():
     current.check_packets()
     import snowrecon_current_cards as current_cards
     report = current.inputs.cached_payload(current.inputs.CURRENT_SEARCH)
-    current_cards.validate(report, current.inputs.cached_payload(current.inputs.CURRENT_CARDS)["cards"])
+    from snowrecon_hb_discretion import hokkaido
+    evidence = current.inputs.cached_payload(current.inputs.CURRENT_CARDS)
+    if evidence["discretion"] != hokkaido(report):
+        raise ValueError("stale Hokkaido discretion review")
+    current_cards.validate(report, evidence["cards"])
     current.validate(report)
     print("Checked G02-22 search, preview gates and hand-off holds")
     import snowrecon_tbar_decision as lift
