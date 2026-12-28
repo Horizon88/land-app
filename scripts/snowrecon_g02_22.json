@@ -1,7 +1,7 @@
 {
   "catalog": {
     "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-G02-2022.html",
-    "sha256": "cf04013fff7d1b8e9d3899fb3a68d3e0433c9558d73f1a5d0a4ce0bf2b7e41aa"
+    "snapshot_sha256": "cf04013fff7d1b8e9d3899fb3a68d3e0433c9558d73f1a5d0a4ce0bf2b7e41aa"
   },
   "spec": {
     "url": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-G02-v3_0.pdf",

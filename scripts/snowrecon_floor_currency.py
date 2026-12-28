@@ -71,8 +71,7 @@ def flip(old, new):
 
 
 def samples():
-    from snowrecon_floor_bases import ID_BOOK
-    from snowrecon_batch import lot_key
+    from snowrecon_batch import ID_BOOK, lot_key
     from snowrecon_policy_report import floor_scenarios
     plots = inputs.cached_payload(inputs.BATCH)["plots"]
     report = inputs.cached_payload(inputs.POLICY_REPORT)
@@ -82,11 +81,12 @@ def samples():
                    cell=snow.mesh_code(*p["run"][-1][::-1]), recorded=p["floor"],
                    status=status)
     bases = json.loads((inputs.ROOT / inputs.FLOOR_BASES).read_bytes())
+    book = json.loads(ID_BOOK.read_bytes())
     lifts = inputs.cached_payload(inputs.TBAR_DECISION)
     for key in sorted({k for s in lifts["scenarios"] for k in s["added"]}):
         row = lifts["rows"][key]
         h = lot_key(dict(municipality=row["town"], parcels=row["map"]["parcels"]))
-        pid, = [p for p, digest in ID_BOOK.items() if digest == h]
+        pid, = [p for p, digest in book.items() if digest == h]
         if row["dem"] != bases[key]["dem"]:
             raise ValueError("changed lift terrain")
         yield dict(id=pid, town=row["town"], region="Shiribeshi", version="v1",

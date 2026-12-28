@@ -8,15 +8,6 @@ import snowrecon_components as c
 import snowrecon_inputs as inputs
 import snowrecon_tbar_decision as lift
 
-# Reserved identifiers from the Run 86 book, checked against each whole-lot fingerprint.
-ID_REV = "66fdd1db7e1ac95aaf1446bd55960331e0cd6fe0"
-ID_BOOK = {
-    "HB-031": "f2a884e29062fec45bb3514ed5eb05670a7ce8427c06b59ca250ce9a1b7ac495",
-    "HB-032": "4cd0689158d6a1986d8305dee288655dffced79896346f7d10b93e4ff2418cbf",
-    "HB-033": "749275eb35619535b982795da581fcab488802003f65ecfc2df21d3ec5be1929",
-    "HB-034": "9f750e063224cc6eb872bffc3ae4405f9ba8bc6515fc79f67c944a959b63ae8b"
-}
-
 
 def rebuild():
     history = [r for r in inputs.cached_payload(inputs.RETURN_SCALE)["history"] if r["stop"] == "floor"]

@@ -980,12 +980,27 @@ async function check() {
     const review=page.locator('#decisionPanel');
     await review.locator('[data-site="0"]').waitFor();
     assert.equal(await review.locator('[data-site]').count(),8);
+    const comparisons=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_floor_currency.json'))).sites;
+    const conditional=comparisons.filter(row=>row.status==='conditional');
+    assert.equal(conditional.length,8);
+    for(const row of conditional){
+      const chip=review.locator('[data-site]').filter({hasText:row.id}).locator('.normal-chip');
+      const mark=row['G02-22'].verdict==='fail'?'✗':'✓';
+      assert.equal(await chip.innerText(),`Snow line ✓ ${row['G02-12'].cm} cm G02-12 · ${mark} ${row['G02-22'].cm} cm G02-22`);
+    }
+    assert.equal(await review.locator('.normal-chip.short').count(),3);
     assert.match(await review.innerText(),/8 distinct conditional sites/);
     assert.match(await review.innerText(),/All 4 flagged sites require graded construction and failed straight lift fit/);
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await review.locator('[data-site="0"]').click();
     await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
     assert.match(await review.innerText(),/HB-031/i);
+    assert.match(await review.locator('.normal-chip.short').innerText(),/Snow line ✓ .*G02-12 · ✗ .*G02-22/);
+    if(process.env.SNOWRECON_R89_SCREENSHOT){
+      await page.waitForFunction(()=>[...document.querySelectorAll('#decisionPanel .leaflet-tile-loaded')]
+        .some(tile=>tile.naturalWidth && getComputedStyle(tile).opacity==='1'));
+      await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'decision.png')});
+    }
     const layers=review.locator('.lift-keys button');
     assert.equal(await layers.count(),11);
     assert.equal(await review.locator('.cap-strip meter').count(),4);
@@ -1009,6 +1024,8 @@ async function check() {
     await review.locator('.leaflet-container').waitFor();
     assert.match(await review.innerText(),/Capacity not measured/);
     assert.match(await review.innerText(),/Furano clear/);
+    assert.match(await review.locator('.normal-chip').innerText(),/Snow line ✓ .*G02-12 · ✓ .*G02-22/);
+    console.log('Verified eight decision snow comparisons, three G02-22 warnings and individual card chips');
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await page.goto('https://land.test/index.html?plot=HB-021#snowrecon-decisions',{waitUntil:'domcontentloaded'});
     await review.locator('[data-layer="envelopeT3"]').click();

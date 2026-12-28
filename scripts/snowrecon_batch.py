@@ -300,6 +300,9 @@ def floor(name, point, *, region=None, version=None, source=climate.MESH_SRC):
     if fit["mesh_src"] != source:
         raise ValueError("mixed floor source")
     code = climate.mesh_code(*point[::-1])
+    # Like the opportunity grid, include Wakkanai tile 6841. Previously the
+    # batch looked only in the fit inventory and could not resolve that tile.
+    # Fetch a missing pinned archive on demand, including the G02-12 supplement.
     from snowrecon_opportunity import depths
     cm = depths({code}, True, source=source).get(code)
     threshold, se = fit["mesh_cm_star"], fit["mesh_se_cm"]
