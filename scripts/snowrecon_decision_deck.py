@@ -24,7 +24,8 @@ RESORTS = {
     "furano": "Furano ski resort",
 }
 TBAR = inputs.TBAR_DECISION
-MAP_REVISION = "9fb6311fbff5206ddb0ca7ac6da06843b0d210c1"
+# The packet ships with the deck on main. PR commit IDs can disappear after squash.
+MAP_REVISION = "main"
 SEEDS = "scripts/snowrecon_tbar_seeds.json"
 
 

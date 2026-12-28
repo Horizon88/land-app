@@ -58,6 +58,8 @@ def test_rebuild_isolated_and_audited():
     assert {r["id"] for r in rows} == {c["id"] for c in cards}
     assert all(
         r["id"] not in verified
+        and r["map_link"]
+        == f"https://raw.githack.com/Horizon88/land-app/main/docs/index.html?plot={r['id']}#snowrecon-decisions"
         and r["audit"] in inputs.PASSING
         and r["lane"] == r["check"] == "conditional"
         for r in rows

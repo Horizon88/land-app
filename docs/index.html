@@ -6739,7 +6739,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const measured=cards.filter(c=>c.lasts_to_refill!=null);
     const summary=()=>`<div class="eyebrow">Decision review · ${baseline} verified today</div>
       <h2>${scenarios.at(-1).groups.length} distinct conditional sites</h2>
-      <p>Grading + T-bar flag adds ${scenarios[3].groups.length} sites. All ${flag.length} flagged sites need lift construction. ${measured.filter(c=>c.lasts_to_refill).length} of ${measured.length} measured sites last to refill. ${cards.length-measured.length} lack capacity data.</p>
+      <p>Grading + T-bar flag adds ${scenarios[3].groups.length} sites. All ${flag.length} flagged sites require graded construction and failed straight lift fit. ${measured.filter(c=>c.lasts_to_refill).length} of ${measured.length} measured sites last to refill. ${cards.length-measured.length} lack capacity data.</p>
       <div class="dc-counts">${[[1,'Grading'],[3,'+ T-bar flag'],[7,'+ Kamikawa v2']].map(([i,label])=>`<div>${label}<strong>${scenarios[i].total}</strong>total sites</div>`).join('')}</div>
       <small>Cumulative scenarios · no change to live gates</small>
       <details><summary>All combinations and alternative groups</summary>${scenarios.map(s=>`<p>${s.enabled.map(k=>switches[k]).join(' + ')||'Live'} · ${s.total}<small>${s.groups.join(' · ')||'No added groups'}</small></p>`).join('')}

@@ -937,6 +937,7 @@ async function check() {
     await review.locator('[data-site="0"]').waitFor();
     assert.equal(await review.locator('[data-site]').count(),8);
     assert.match(await review.innerText(),/8 distinct conditional sites/);
+    assert.match(await review.innerText(),/All 4 flagged sites require graded construction and failed straight lift fit/);
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await review.locator('[data-site="0"]').click();
     await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
