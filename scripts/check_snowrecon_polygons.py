@@ -816,6 +816,8 @@ def check_bundle():
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
             return 1
+        if check_inholdings(json.loads((ASSETS/"snowrecon_us/plateaus/index.json").read_bytes())["rows"]):
+            return 1
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_landuse import inventory

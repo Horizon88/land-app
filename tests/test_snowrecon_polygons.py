@@ -344,6 +344,7 @@ class PublicationTests(unittest.TestCase):
         shutil.copy(DOCS / "snowrecon_snowline.json", root / "docs")
         shutil.copy(DOCS / "snowrecon_inholdings.json", root / "docs")
         (root / "docs/snowrecon_us").mkdir()
+        (root/"docs/snowrecon_us/plateaus").symlink_to(DOCS/"snowrecon_us/plateaus")
         (root / "docs/snowrecon_us/swmt").symlink_to(DOCS / "snowrecon_us/swmt")
         shutil.copy(DOCS / "snowrecon_opportunity.json", root / "docs")
         for name in ("snowrecon_restation.json", "snowrecon_policy_report.json",

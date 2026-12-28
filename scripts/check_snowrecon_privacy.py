@@ -1770,6 +1770,11 @@ def main():
     check_decisions()
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
+    if __package__:
+        from .check_plateaus import check_plateaus
+    else:
+        from check_plateaus import check_plateaus
+    check_plateaus(json.loads((DOCS/"snowrecon_us/plateaus/index.json").read_bytes()))
     check_swmt(DOCS/"snowrecon_us/swmt")
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     from snowrecon_wave2 import validate as check_wave2
