@@ -54,8 +54,9 @@ def test_rebuild_isolated_and_audited():
     assert len(report["pairs"]) == 78 and all(not p["m2"] and not p["lots"] for p in report["pairs"])
     verified = {r["id"] for r in csv.DictReader(before[-1].decode().splitlines())}
     rows = list(csv.DictReader(deck.PACKET.read_text().splitlines()))
-    assert len(rows) == 46 and len(verified) == 5
-    assert {r["id"] for r in rows} == {c["id"] for c in cards}
+    extra = [c for c in inputs.cached_payload(inputs.CURRENT_CARDS)["cards"] if c["lane"] == "conditional"]
+    assert len(rows) == 46 + sum(len(c["map"]["parcels"]) for c in extra) and len(verified) == 5
+    assert {r["id"] for r in rows} == {c["id"] for c in cards + extra}
     assert all(
         r["id"] not in verified
         and r["map_link"]

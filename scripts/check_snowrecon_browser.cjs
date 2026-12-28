@@ -110,6 +110,11 @@ async function check() {
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(pid=>window.testMap?._snowRow?.snowrecon_id===pid,id);
       assert((await page.locator('.snow-audit').textContent()).includes(report.status));
+      if(tab==='hokkaido-batch'){
+        const verdict=await page.locator('#snowVerdict').innerText();
+        assert.match(verdict,/unverified \(snow hold\)/);
+        assert.doesNotMatch(verdict,/Floor ✓|6 gates verified/);
+      }
       for(const width of [3,1.35]) {
         const line = page.locator(`#snowMap path[stroke="#ffffff"][stroke-width="${width}"]`).first();
         await line.waitFor();
@@ -716,7 +721,7 @@ async function check() {
       await page.goto('https://land.test/index.html#snowrecon-hokkaido-batch?',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.batch?.planner_rank===1);
       assert.equal(await page.locator('#snowSort').inputValue(),'planner');
-      for(const text of ['Rank 1 · verified','GSI DEM line of sight','Storm interval','Capacity '])
+      for(const text of ['Rank 1 · unverified (snow hold)','GSI DEM line of sight','Storm interval','Capacity '])
         await page.locator('.snow-flag').filter({hasText:text}).first().waitFor();
       await page.waitForSelector('.snow-flag:has-text("Rusutsu blocked"):has-text("Yōtei rim clear")');
       await page.goto('https://land.test/index.html?plot=HB-008#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
@@ -724,8 +729,15 @@ async function check() {
       console.log('Verified HB planner default, separate Yōtei and resort rays, HB-008 marginal, storm and capacity');
       await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.testMap?._snowRow?.snowrecon_id==='HB-001');
-      assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
+      assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR measured/);
       await page.locator('#snowVerdict .normal-chip').filter({hasText:/G02-12.*G02-22/}).waitFor();
+      assert.match(await page.locator('.snow-handoff').innerText(),/5 G02-12 baseline · 5 unverified \(snow hold\) · 0 clear on G02-22/);
+      assert.match(await page.locator('.snow-notice.hold').innerText(),/71 cm .*158.1 cm .*Lookup not recommended/);
+      assert.match(await page.locator('#snowVerdict strong').innerText(),/unverified \(snow hold\)/);
+      assert.doesNotMatch(await page.locator('#snowVerdict').innerText(),/Floor ✓|6 gates verified/);
+      assert.doesNotMatch(await page.locator('#policyPanel > summary').innerText(),/5 verified/);
+      if(process.env.SNOWRECON_R90_SCREENSHOT)
+        await page.screenshot({path:path.join(process.env.SNOWRECON_R90_SCREENSHOT,'batch.png')});
       const policyPanel=page.locator('#policyPanel');
       await policyPanel.locator(':scope > summary').click();
       const normals=policyPanel.locator('#normalsPreview');
@@ -808,8 +820,8 @@ async function check() {
       for(const p of hb['HB-001'].parcels) assert(lots.includes(p.所在) && lots.includes(p.地番));
       await page.locator('#snowFilters summary').click();
       await page.locator('#snowVerified').click();
-      await page.waitForSelector('#snowFilters summary:has-text("5 of 14")');
-      await page.waitForFunction(()=>window.testMap?._snowRow?.batch?.terrain_basis==='dem1a');
+      await page.waitForSelector('#snowFilters summary:has-text("0 of 14")');
+      assert.equal(await page.locator('#snowVerdict').count(),0);
       await page.locator('#snowReset').click();
       await page.goto('https://land.test/index.html?plot=HB-002#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
       await page.waitForSelector('.snow-flag:has-text("Return 127.33 m")');
@@ -836,7 +848,7 @@ async function check() {
       await hold.locator('summary').click();
       console.log('Verified Rankoshi registry hold, ski-through designation and MSR');
       assert.match(await page.locator('[data-tab=verify-doyu]').innerText(),new RegExp(registry.length+'\\s+✓ 0'));
-      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s+✓ 5/);
+      assert.match(await page.locator('[data-tab=hokkaido-batch]').innerText(),/14\s*$/);
       await page.locator('#snowFilters summary').click();
       await page.locator('#snowVerified').click();
       await page.waitForSelector('#snowFilters summary:has-text("0 of ")');
@@ -980,6 +992,14 @@ async function check() {
     const review=page.locator('#decisionPanel');
     await review.locator('[data-site="0"]').waitFor();
     assert.equal(await review.locator('[data-site]').count(),8);
+    const exception=review.locator('#discretionReview');
+    assert.match(await exception.innerText(),/Discretion · 0 included/);
+    await exception.locator('summary').click();
+    assert.match(await exception.innerText(),/149\.64474482681385 m — 0\.35525517318615 m under 150 m/);
+    assert.match(await exception.innerText(),/Current snow unverified/);
+    assert.equal(await exception.locator('[data-discretion="discretion"]').count(),0);
+    assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await exception.locator('summary').click();
     const comparisons=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_floor_currency.json'))).sites;
     const conditional=comparisons.filter(row=>row.status==='conditional');
     assert.equal(conditional.length,8);
@@ -989,6 +1009,12 @@ async function check() {
       assert.equal(await chip.innerText(),`Snow line ✓ ${row['G02-12'].cm} cm G02-12 · ${mark} ${row['G02-22'].cm} cm G02-22`);
     }
     assert.equal(await review.locator('.normal-chip.short').count(),3);
+    assert.equal(await review.locator('.snow-notice.hold').count(),3);
+    assert.equal(await review.locator('.snow-notice.passes').count(),5);
+    for(const row of conditional){
+      const notice=review.locator('[data-site]').filter({hasText:row.id}).locator('.snow-notice');
+      assert.ok((await notice.innerText()).includes(row['G02-22'].cm+' cm on 1991–2020'));
+    }
     assert.match(await review.innerText(),/8 distinct conditional sites/);
     assert.match(await review.innerText(),/All 4 flagged sites require graded construction and failed straight lift fit/);
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
@@ -996,10 +1022,11 @@ async function check() {
     await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
     assert.match(await review.innerText(),/HB-031/i);
     assert.match(await review.locator('.normal-chip.short').innerText(),/Snow line ✓ .*G02-12 · ✗ .*G02-22/);
-    if(process.env.SNOWRECON_R89_SCREENSHOT){
+    assert.match(await review.locator('.snow-notice.hold').innerText(),/140 cm/);
+    if(process.env.SNOWRECON_R89_SCREENSHOT || process.env.SNOWRECON_R90_SCREENSHOT){
       await page.waitForFunction(()=>[...document.querySelectorAll('#decisionPanel .leaflet-tile-loaded')]
         .some(tile=>tile.naturalWidth && getComputedStyle(tile).opacity==='1'));
-      await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT,'decision.png')});
+      await page.screenshot({path:path.join(process.env.SNOWRECON_R89_SCREENSHOT||process.env.SNOWRECON_R90_SCREENSHOT,'decision.png')});
     }
     const layers=review.locator('.lift-keys button');
     assert.equal(await layers.count(),11);
@@ -1025,8 +1052,40 @@ async function check() {
     assert.match(await review.innerText(),/Capacity not measured/);
     assert.match(await review.innerText(),/Furano clear/);
     assert.match(await review.locator('.normal-chip').innerText(),/Snow line ✓ .*G02-12 · ✓ .*G02-22/);
+    assert.match(await review.locator('.snow-notice.passes').innerText(),/Still passes on current normals.*122 cm/);
     console.log('Verified eight decision snow comparisons, three G02-22 warnings and individual card chips');
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    const currentCards=JSON.parse(fs.readFileSync(path.join(root,'snowrecon_current_cards.json'))).cards;
+    for(const row of currentCards){
+      await page.goto('https://land.test/index.html?plot='+row.id+'#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+      await review.locator('.leaflet-container').waitFor();
+      assert.ok((await review.innerText()).includes(row.id));
+      if(row.floor_v1!=='pass' && row.floor_v2==='pass'){
+        assert.match(await review.locator('.snow-notice.v2-only').innerText(),/v2 only/);
+        assert.ok((await review.locator('.normal-chip.v2-only').innerText()).includes(row.cm+' cm'));
+      }
+      const neighbors=review.locator('path.decision-neighbors[stroke="#ffffff"][stroke-width="0.8"]');
+      await neighbors.waitFor();
+      assert.ok((await neighbors.getAttribute('d')).split('M').length>2);
+      const lotsToggle=review.locator('[data-layer="parcels"]');
+      await lotsToggle.click();
+      assert.equal(await neighbors.count(),0);
+      await lotsToggle.click();
+      await neighbors.waitFor();
+      assert.equal(await review.locator('.cap-line:not(.cap-label)').count(),4);
+      assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      const track=review.locator('[data-layer="return_track"]');
+      if(row.natural) assert.equal(await track.innerText(),'Natural return');
+      await track.click();
+      assert.equal(await track.getAttribute('aria-pressed'),'false');
+      await track.click();
+      if(process.env.SNOWRECON_R90_SCREENSHOT){
+        await page.waitForFunction(()=>[...document.querySelectorAll('#decisionPanel .leaflet-tile-loaded')]
+          .some(tile=>tile.naturalWidth && getComputedStyle(tile).opacity==='1'));
+        await page.screenshot({path:path.join(process.env.SNOWRECON_R90_SCREENSHOT,row.id+'.png')});
+      }
+    }
+    console.log('Verified current-normal decision maps at 375px',currentCards.length);
     await page.goto('https://land.test/index.html?plot=HB-021#snowrecon-decisions',{waitUntil:'domcontentloaded'});
     await review.locator('[data-layer="envelopeT3"]').click();
     await review.locator('pattern[id^="capHatch"]').waitFor({state:'attached'});

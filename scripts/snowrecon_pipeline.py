@@ -189,3 +189,14 @@ if __name__ == "__main__":
     if args.towns.split(",") != TOWNS:
         parser.error("expected the complete Run 80 cohort in priority order")
     run(args.model.resolve(), args.rank_python)
+
+
+def current_inventory(name, rows, indices, public, pistes):
+    """Both whole-lot search paths, without the live pipeline's publication step."""
+    import snowrecon_components as components
+    counts, studies, _ = components.inventory(rows, indices, public, pistes)
+    growth = Counter()
+    paths = list(bst.assemblies(rows, indices, public, growth, name=name, preview=True))
+    if any(upper for _, upper in paths):
+        raise ValueError("preview cannot enable ski-through")
+    return dict(counts), dict(growth), studies, [path for path, _ in paths]

@@ -497,10 +497,66 @@ def extend(rows, existing):
     return rows
 
 
+def snow_queue(names):
+    """Run 90 delta only. Leave the G02-12 grid and all prior screens intact."""
+    from snowrecon_inputs import FLOOR_CURRENCY, cached_payload
+    cells = cached_payload(FLOOR_CURRENCY)["cells"]
+    return {code: dict(town=row["town"], region=row["region"], screen="pending")
+            for row in cached_payload(GRID)["cells"]
+            if row["town"] in names and row["screen"] == "snow"
+            for code in row["codes"] if current_pass(cells[code])}
+
+
+def current_pass(cell):
+    return cell[5] == "pass" or (cell[1] == "Kamikawa" and cell[8] == "pass")
+
+
+def screen_current(rows):
+    from snowrecon_inputs import DECISION_PROOF
+    lifts = read(DECISION_PROOF)["lifts"]
+    def order(code):
+        p = snow.mesh_cell(code).centroid
+        return min(core.hav_km((p.y, p.x), v["point"][::-1]) for v in lifts.values()), code
+    roads = scan.road_index()
+    for code in sorted(rows, key=order):
+        row = rows[code]
+        box = snow.mesh_cell(code)
+        heights = core.sample_polygon(box, 150, sample=sample)
+        terrain_screen(row, box, heights, roads, sample)
+        if row["screen"] == "unknown":
+            row["screen"] = "pending"
+            resample_unknown(code, row, roads)
+    queue = sorted((k for k,r in rows.items() if r["screen"] == "pending"), key=order)
+    tiles = 0
+    while queue and tiles < RESUME_TILES:
+        batch = {k: rows[k] for k in queue[:LIMITS["stage2"]]}
+        used, n = stage_two(batch, ordered=True, tile_cap=RESUME_TILES-tiles)
+        if not used:
+            break
+        tiles += n
+        queue = [k for k in queue if rows[k]["screen"] in ("limit","pending")]
+        for k in queue:
+            rows[k]["screen"] = "pending"
+    for k in queue:
+        rows[k]["screen"] = "limit"
+    return tiles
+
+
+def resume_snow(names):
+    rows = snow_queue(names)
+    ordered = sorted(rows, key=lambda k: (names.index(rows[k]["town"]), k))
+    for k in ordered[RESUME_CAP:]:
+        rows[k]["screen"] = "limit"
+    tiles = screen_current({k:rows[k] for k in ordered[:RESUME_CAP]})
+    print("Snow resume", len(rows), "tiles", tiles, Counter(r["screen"] for r in rows.values()))
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch-mesh", action="store_true", help="fetch missing SHA-pinned G02 archives")
     parser.add_argument("--municipalities", help="Append N03 municipalities, retaining existing screens")
+    parser.add_argument("--source", choices=["G02-22"])
     parser.add_argument("--resume", help="Resume limit,unknown within named municipalities")
     parser.add_argument("--check", action="store_true", help="Validate published cells and target lists offline")
     args = parser.parse_args()
@@ -509,6 +565,12 @@ def main():
         print("Validated opportunity grid and v3 targets against v2 cells")
         return
     names = args.municipalities.split(",") if args.municipalities else []
+    if args.source or args.resume == "snow":
+        if not names or args.resume != "snow" or args.source != "G02-22":
+            parser.error("use --resume snow --source G02-22 --municipalities ...")
+        rows = resume_snow(names)
+        print(Counter(r["screen"] for r in rows.values()))
+        return
     if parcel_source()["name"] != "amx2024":
         parser.error("opportunity publication requires amx2024")
     fits = read("data/snowrecon_snowline.json")["regions"]

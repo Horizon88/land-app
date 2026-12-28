@@ -4,6 +4,7 @@
   "radius_km": 60,
   "minimum_vertical_m": 150,
   "minimum_return_m": 150,
+  "discretion_margin_m": 5,
   "road_limit_m": 1000,
   "ski_degrees": [15, 35],
   "capacity_target_days": 3,

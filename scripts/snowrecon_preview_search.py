@@ -24,7 +24,7 @@ def gates(row, keys):
     return (row["fixed"] and (row["natural"] or "return_graded" in keys and
             min(v or 0 for v in row["graded"]) >= inputs.RETURN_MIN)
             and inputs.lift_pass(row["fits"], {"tbar_role": "flag" if "tbar_flag" in keys else "gate"})
-            and row["v2" if "Kamikawa" in keys and row["town"] in FURANO else "v1"])
+            and row["v2" if "Kamikawa" in keys and (row.get("region") == "Kamikawa" or row["town"] in FURANO) else "v1"])
 
 
 def needs(row):
@@ -77,7 +77,7 @@ def cells():
             yield name, town
 
 
-def audit_site(name, base, geom, result, region):
+def audit_site(name, base, geom, result, region, *, source=None, registry=False):
     refs = [{k: r[1][k] for k in ("所在", "地番")} for r in base]
     sha, = {r[2] for r in base}
     key = audit.digest(geom)
@@ -92,19 +92,22 @@ def audit_site(name, base, geom, result, region):
                                for k in ("return_track", "graded_5m_track")):
         return None
     location, _ = b.japan.screen_towns({key: (geom, False)})[key]
-    if not location or location[1] != name or location in b.japan.LISTED:
+    if not location or location[1] != name or (location in b.japan.LISTED) != registry:
         return None
     plans = [p for p, _ in b.permits.features(b.japan.CACHE / "A13-15_01_GML.zip", geom.envelope.buffer(.001))]
     area = local.intersection(b.core.to_metres(sh.union_all(plans), b.core.local_crs(geom))).area
     permit = b.permits.permit_level(0, area/10000)
     if permit not in ("light", "standard") or report["status"] not in inputs.PASSING or report["fixes"]:
         return None
-    v1 = b.floor(name, result["low"], region=region, version="v1") == "pass"
-    v2 = b.floor(name, result["low"], region=region, version="v2") == "pass" if region == "Kamikawa" else v1
+    options = {"source": source} if source else {}
+    v1 = b.floor(name, result["low"], region=region, version="v1", **options) == "pass"
+    v2 = b.floor(name, result["low"], region=region, version="v2", **options) == "pass" if region == "Kamikawa" else v1
     site = dict(town=name, fingerprint=key, lots=refs, audit=report["status"], fixed=True,
                 low=result["low"], road_m=result["distance"], cat=result["cat"]["feasible"],
                 fits=bool(result["lift"]), natural=natural, graded=[m["graded_3m"], m["graded_5m"]],
                 v1=v1, v2=v2)
+    if source:
+        site.update(floor_src=source, region=region)
     site["needs"] = needs(site)
     if site["needs"] is None:
         raise ValueError("preview re-gate")
@@ -126,6 +129,9 @@ class Search:
         self.towns[name]["trials"].append(row)
         return row
 
+    def check_site(self, name, base, geom, result, region):
+        return audit_site(name, base, geom, result, region)
+
     def trial(self, name, stage, base, indices, pistes):
         geom = sh.union_all([r[0] for r in base])
         row = self.log(name, stage, geom)
@@ -134,13 +140,15 @@ class Search:
             return row
         if not self.budget.reserve(c.tiles(geom)):
             return row
-        region = "Kamikawa" if name in FURANO else "Shiribeshi"
+        region = self.towns[name].get("region") or ("Kamikawa" if name in FURANO else "Shiribeshi")
         details = dict(region=region, lane="component")
         stats, review = Counter(), {}
         result = bst.evaluate(name, base, [], indices, pistes, stats, trim=details, policy=self.policy,
                               component=dict(graded=self.policy["return_graded"]), review=review,
                               reserve=lambda g: self.budget.reserve(c.tiles(g), 0))
         row.update(gate=c.reason(stats), **{k:v for k,v in details.items() if k not in ("region","lane")})
+        if "low" in review and self.policy.get("mesh_src") == "G02-22":
+            row["base_cell"] = b.climate.mesh_code(*review["low"][::-1])
         if row["gate"] == "road" and c.natural(review["metrics"]):
             result = self.restation(name, row, base, geom, indices, region, review["metrics"])
         if result:
@@ -148,7 +156,7 @@ class Search:
             if self.used & keys:
                 row["gate"] = "shared_lot"
             else:
-                site = audit_site(name, base, geom, result, region)
+                site = self.check_site(name, base, geom, result, region)
                 if site:
                     self.sites.append(site)
                     self.used.update(keys)
@@ -175,6 +183,8 @@ class Search:
                 row["gate"] = "limit"
             return
         top, cat, lift, evidence = record["construction"]
+        if self.policy.get("mesh_src") == "G02-22":
+            row["base_cell"] = b.climate.mesh_code(*record["station"][::-1])
         row.update(gate="passed", cat=True, tbar=bool(lift), floor="pass", road_m=record["road_m"])
         return dict(low=record["station"], top=top, distance=record["road_m"],
                     cat=cat, lift=lift, metrics=metrics, evidence=evidence)

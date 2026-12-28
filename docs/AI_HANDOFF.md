@@ -8,6 +8,40 @@
 
 ---
 
+## SnowRecon Run 90 · Pause lookup on eight sites and review the current-normal search
+
+[Hand-off note](snowrecon_handoff_note.md) · [Decision maps](index.html#snowrecon-decisions) · [Trial records](snowrecon_g02_22_search.json)
+
+G02-12 remains live. The five G02-12 baseline plots keep their ranks and membership. All five are labelled **unverified (snow hold)** in the deck and batch CSV because none passes G02-22. The batch, preview and conditional exports add four columns for current depth, verdict, hold and the note link. Pause lookup for HB-001, 004, 005, 007, 008, 021, 025 and 031. Run 89's comparison covers the earlier 13 sites. Its counts exclude the new search.
+
+[HB-035](index.html?plot=HB-035#snowrecon-decisions) is one complete MOJ 2026 lot at 占冠村 字トマム 1827. It requires G02-22 plus Kamikawa v2. Its natural return passes, and a straight lift fits. Capacity is the operational concern. The four Run 87 envelopes retained just the original lot within the access and terrain constraints. The GSI terrain rays to Furano and Yōtei are blocked. The card and one conditional CSV entry are separate from the historical scenario totals, verified rankings and live shard.
+
+The read-only objective uses the existing return, lift and regional switches plus G02-22. Only Kamikawa may use v2. Every group has its own 120 evaluations and 1,500 DEM1A tiles. The three groups run independently and publish in priority order. Within a group the closest of the three OSM base lifts comes first, followed by descending coarse relief. Whole lots can extend past the one-cell halo. A window's snow pass never substitutes for the measured base. A limit is unresolved. Listed towns require registry review. The two Run 76 Akaigawa controls are separate from new searches. Base 3 now passes snow but includes protected ski-through, outside this objective. Base 4 fails return.
+
+**Discretion review (28 December 2026)** — The decision deck lists exactly one shortfall of up to `discretion_margin_m` from `scripts/snowrecon_us_gates.json` only when every other gate passes. It never grants a verified pass. Compare the source decimals before formatting. No eligible Run 90 or existing HB result was found. The held measurements are visible in Decisions. HB-014 misses both median and p25. HB-019 overlaps an operating resort. HB-020 lacks registry clearance.
+
+For a source cross-check I recovered the reserved HB-019 and HB-020 identities from Run 63, matched their lot fingerprints to the ID book, reopened the pinned MOJ XML and ran the parcel audit and DEM1A MSR. Both audits returned ok. HB-020 has 149.69137498067772 m median (0.30862501932228 m under 150 m) and 148.62277874474643 m p25. Its legacy 5 m grid measures 149.64474482681385 m (0.35525517318615 m under 150 m). HB-019 has 152.25184112365437 m median and 151.95814867103456 m p25, but the legacy 10 m return is 148.6341093283698 m (1.3658906716302 m under 150 m). A passing search mesh is insufficient to certify a base. Retired IDs, screen-only misses, component corridors, budget stops and incomplete evidence cannot be promoted.
+
+Of 2,744 passing grid cells, 723 were previously skipped for snow. Another 470 were listed or unfinished. The three groups opened 1,036 cells for whole-lot search. There were 280 new search evaluations and two controls. These are terrain evaluations, not unique sites.
+
+| Group | Cells opened | DEM1A evaluations | Full coverage | DEM1A tiles | Trials left at limit |
+|---|---:|---:|---:|---:|---:|
+| Furano | 262 | 42 | 28 | 1,309 | 0 |
+| Niseko/Rusutsu | 484 | 120 | 112 | 429 | 200 |
+| Otaru/Sapporo | 290 | 120 | 120 | 83 | 90 |
+
+Many trims shared a base cell. In 喜茂別町, 98 measurements were marginal at 153 cm. In 札幌市, 116 failed at 151 cm. No Otaru assembly reached DEM1A before the group cap. Resume the limited trials before drawing a wider conclusion.
+
+Reproduce with the pinned MOJ, MLIT, GSI, OSM and Run 87 model caches. The snow resume is a read-only diagnostic, repeated by the main search. Run the model step with the Run 80 environment variables `MODEL`, `RANK_PYTHON` and `SNOWRECON_RANK_PYTHONPATH`. The ID book contains the reserved identity. For future new sites use `python3 scripts/snowrecon_current_cards.py --reserve` and refresh affected input stamps before publishing.
+
+```sh
+python3 scripts/snowrecon_opportunity.py --resume snow --source G02-22 --municipalities 美瑛町,上富良野町,富良野市,中富良野町,占冠村,南富良野町,倶知安町,京極町,喜茂別町,赤井川村,仁木町,余市町,留寿都村,小樽市,札幌市,古平町
+python3 scripts/snowrecon_g02_22_search.py --groups furano,niseko-rusutsu,otaru-sapporo
+python3 scripts/snowrecon_current_cards.py
+python3 scripts/snowrecon_decision_deck.py
+python3 scripts/check_snowrecon_polygons.py
+```
+
 ## SnowRecon Run 88 · Search under the three pending decisions
 
 Open [Policy decisions](index.html?search=88#snowrecon-hokkaido-batch) to compare the recorded replay with the bounded search. The [search evidence](snowrecon_preview_search.json) records each attempt by outline hash. Counts include the live five. A slot is a terrain evaluation, and several trials can use the same tiles or share a lot. A limit is unresolved, including when the cat-route window would exceed the tile cap.
