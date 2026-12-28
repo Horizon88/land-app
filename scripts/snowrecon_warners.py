@@ -559,10 +559,22 @@ def analyze(job):
     with rasterio.open(path) as ds:
         for v in rows:
             g = west.to_metres(shape(v["geometry"]), UTM)
-            terrain = west.terrain(ds, g, exact=True)
+            terrain = west.terrain(ds, g)
             del terrain["pilot_capacity_days"]
             v.update(terrain)
+            # The legacy Western helper floors both measures. Integer gate
+            # thresholds allow this cheap rejection before exact remeasurement.
             decide(v)
+            if v["tier"] != "fail":
+                window = west.geometry_window(ds, [g], pad_x=2, pad_y=2)
+                grid = ds.window_transform(window)
+                z = ds.read(1, window=window, masked=True).filled(np.nan)
+                inside = west.geometry_mask([g], z.shape, grid, invert=True)
+                v["drop"] = float(z[inside].max()) - float(z[inside].min())
+                v["return_15_25_m"] = float(
+                    west.segment_return(z, inside, grid.a, local=g, dst=grid)
+                )
+                decide(v)
     return rows
 
 
