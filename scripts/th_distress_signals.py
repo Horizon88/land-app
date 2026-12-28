@@ -54,7 +54,7 @@ TAG = "th-signals"
 TOP_N = 200
 MIN_COMPS = 8
 
-NPA_SOURCES = ("src:ghb-npa", "src:sam-npa", "src:bam", "src:ktb-npa", "src:led")
+NPA_SOURCES = ("src:ghb-npa", "src:sam-npa", "src:bam", "src:ktb-npa", "src:krungsri-npa", "src:led")
 # nominee.hits that say the seller is offering its land through a company / share transfer. A bare
 # "company-held" (who holds it) is not an offer and scores nothing.
 COMPANY_HITS = {"company-only-transfer", "company-or-lease-transfer", "offers-company-transfer", "share-transfer"}
@@ -105,9 +105,13 @@ def prov_key(rg):
     rg = re.sub(r"\(.*?\)", "", rg or "")
     return re.sub(r"[^a-z]", "", rg.lower())
 
-def is_npa(r):
-    rb = r.get("rb") or ""
-    return bool(r.get("npa")) or r.get("distress_type") in NPA_TYPES or rb.split("+")[0] in NPA_SOURCES
+def is_npa(r, *, include_auctions=True):
+    """Court auction markers count for distress scoring, but not for the bank price exemption."""
+    source = str(r.get("rb") or "").partition("+")[0]
+    kind = str(r.get("distress_type") or "")
+    return (bool(r.get("npa"))
+            or (kind in NPA_TYPES and (include_auctions or kind != "court_auction"))
+            or (source in NPA_SOURCES and (include_auctions or source != "src:led")))
 
 def unit_value(r):
     """(metric, value) used for the discount signal, or None when the row must not get it."""

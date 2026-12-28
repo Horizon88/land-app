@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 from unittest.mock import patch
 
-from scripts import rank_listings as rank, snapshot_history, swipe_deck
+from scripts import rank_listings as rank, snapshot_history, swipe_deck, th_distress_signals
 
 
 def plot(i, price=100, **fields):
@@ -22,6 +22,74 @@ def peers(n=5, start=1, **fields):
 
 
 class Pricing(unittest.TestCase):
+    def test_thai_price_guard_keeps_bank_npa_among_small_town_plots(self):
+        # Mae Sot BAM ask: 19.7 rai at about ฿355k/rai. Town lots dominate
+        # the district median, but the five other large plots support this ask.
+        district = dict(rg="Tak", a="Mae Sot", v="", view_score=0)
+        for marker in [dict(npa_code="example"), dict(npa=True),
+                       dict(distress_type="bank_npa"), dict(distress_type="amc_npa")] + [
+                dict(rb=f"src:{src}+acc+16") for src in
+                ("bam", "sam-npa", "ktb-npa", "krungsri-npa", "ghb-npa")]:
+            with self.subTest(marker=marker):
+                bank = plot(0, m2=31592, usd=194444, distressed=True, price_suspect=True,
+                            **district, **marker)
+                portal = plot(1, m2=31592, usd=194444, rb="src:dotproperty", **district)
+                large = peers(5, 2, m2=32000, usd=288000, **district)
+                town = peers(10, 7, price=150, **district)
+                rank.rank_listings([bank, portal] + large + town)
+                self.assertTrue(portal["price_suspect"])
+                self.assertNotIn("price_suspect", bank)
+                self.assertTrue(bank["distressed"])
+                self.assertNotEqual(bank["rank_tier"], "weak")
+                self.assertFalse(any("verify price" in reason for reason in bank["rank_reasons"]))
+                self.assertEqual(bank["comp"]["n"], 5)
+                self.assertEqual(large[0]["comp"]["n"], 5)
+
+    def test_thai_price_guard_still_checks_court_auctions(self):
+        for marker in [dict(rb="src:led+acc+16"), dict(distress_type="court_auction")]:
+            auction = plot(0, 4, **marker)
+            self.assertTrue(th_distress_signals.is_npa(auction))
+            rank.rank_listings([auction] + peers())
+            self.assertTrue(auction["price_suspect"])
+
+    def test_thai_price_guard_precedes_view_and_size_bands_and_clears_on_repair(self):
+        r = plot(0, 4, rg="Surat-thani", a="Koh-samui", view_verified=True,
+                 distressed=True, comp={"priority": True}, distress=90, upm=100)
+        # Cheap-looking view peers alone would promote the subject. Most of
+        # the district is in a different size band with no measured view.
+        views = peers(10, price=6, rg="Koh Samui", a="")
+        others = peers(15, 20, rg="Surat Thani", a="เกาะสมุย", m2=8000,
+                       usd=800000, v="", view_score=0)
+        rows = [r] + views + others
+        preview = rank.prepare_feeds(rows)
+        self.assertEqual(len(rows), 26)
+        self.assertTrue(r["price_suspect"])
+        self.assertIn("district median", r["rank_reasons"][0])
+        self.assertEqual(r["rank_tier"], "weak")
+        self.assertNotIn("distressed", r)
+        self.assertNotIn("comp", r)
+        self.assertNotIn(r["u"], [x["u"] for x in preview["rows"]])
+        self.assertEqual(views[0]["comp"]["n"], 9)
+        r["usd"] = 5 * 1600  # exactly 5%, no longer below the cutoff
+        rank.rank_listings(rows)
+        self.assertNotIn("price_suspect", r)
+        self.assertEqual(views[0]["comp"]["n"], 10)
+        self.assertTrue(rank.acquisition(r))
+
+    def test_thai_price_guard_requires_five_other_eligible_district_land_asks(self):
+        r = plot(0, 3, a="Hua-hin", rg="Prachuap Khiri Khan")
+        local = peers(4, a="Hua Hin", rg="Prachuap-Khiri-Khan")
+        for change in [dict(a="Other"), dict(rg="Other"), dict(tp="villa"), dict(area_est=True),
+                       dict(price_is_official=True), dict(cf="USA"), dict(m2=None)]:
+            rank.rank_listings([r] + local + [dict(local[0], u="extra", **change)])
+            self.assertNotIn("price_suspect", r)
+        rank.rank_listings([r] + local + [dict(local[0], u="extra")])
+        self.assertTrue(r["price_suspect"])
+        for change in [dict(a=""), dict(cf="USA"), dict(tp="house")]:
+            other = plot(0, 3, **change)
+            rank.rank_listings([other] + peers(10, **change))
+            self.assertNotIn("price_suspect", other)
+
     def test_unsized_land_neither_receives_nor_supplies_a_comp(self):
         project = plot(0, upm=1.43, comp={"priority": True})
         del project["m2"]

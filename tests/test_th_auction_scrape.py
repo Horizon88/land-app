@@ -3380,6 +3380,22 @@ class ComputedTextAllowList(unittest.TestCase):
                 for k in ("rank_reasons", "pressure_why", "distress_breakdown", "th_distress_reasons"):
                     self.assertNotIn(k, row, k)
 
+    def test_ranked_thai_price_warnings_kept(self):
+        rows = ta.shards.STORE.load({"Thailand"})
+        # Keep exercising the warning even if a future refresh repairs every outlier.
+        rows.extend(dict(cf="Thailand", rg="Test", a="District", tp="land", m2=1600,
+                         u=f"https://example.test/plot/{i}", usd=4000 if i == 0 else 100000)
+                    for i in range(rl.MIN_LOCAL_PEERS + 1))
+        rl.prepare_feeds(rows)
+        flagged = [r for r in rows if r.get("price_suspect")]
+        self.assertTrue(flagged)
+        warning = "⚠ verify price and area: below 5% of district median per rai"
+        for row in flagged:
+            self.assertEqual(row["rank_reasons"], [warning])
+            self.assertTrue(ta.computed_text("rank_reasons", row["rank_reasons"][0]))
+        self.assertTrue(ta.computed_text("rank_reasons", "⚠ verify price and area"))
+        self.assertFalse(ta.computed_text("rank_reasons", warning + " extra"))
+
     def test_generated_text_kept(self):
         rows = ta.shards.STORE.load()
         bad = []
