@@ -57,8 +57,7 @@ def state(county):
 
 
 CACHE = Path(".carson")
-# The merged US config lacks the discretion margin. Prefer it once present.
-CFG = {**json.loads(Path(__file__).with_suffix(".json").read_bytes()), **us.CFG}
+CFG = us.CFG
 
 
 def tiled_dem(name):
