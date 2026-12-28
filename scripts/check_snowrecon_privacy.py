@@ -1460,9 +1460,43 @@ def check_decisions():
             "decision deck, packet or evidence")
 
 
+def check_inholdings(data):
+    """Only cadastral IDs, fixed geographic labels, numeric metrics and outlines."""
+    data = payload("docs/snowrecon_inholdings.json", data)
+    zones = {'MT': ('Silver Bow', 'USS0012D09S', r'01[0-9]{15}'),
+             'WY': ('Lincoln', 'USS0010G25S', r'[0-9]{4}-[0-9]{3}-[0-9]{2}-[0-9]{3}'),
+             'ID': ('Valley', 'USS0016E11S', r'RP[A-Z0-9]{12}')}
+    fields = set(('deck snowrecon_id parcel area lat lon m2 road_m usfs_adjacent public_adjacent '
+                  'station storm floor_m view_rays low high drop intermediate return_15_25_m '
+                  'steep_sustained steep_max_run_m lift capacity_days cat tracked score gates passed '
+                  'floor_verdict geometry deck_rank').split())
+    require(set(data) == {'screened', 'rows'} and set(data['screened']) == set(zones)
+            and all(type(n) is int for n in data['screened'].values()), 'western counts')
+    for v in data['rows']:
+        require(set(v) == fields and v['deck'] == 'west-us', 'western fields')
+        state = v['area'][-2:]
+        county, station, pattern = zones[state]
+        require(v['area'] == county+', '+state and v['station'] == station
+                and re.fullmatch(pattern, v['parcel'])
+                and v['snowrecon_id'] == 'WEST-'+state+'-'+v['parcel']
+                and v['floor_verdict'] in ('pass', 'fail'), 'western labels')
+        geom = v['geometry']
+        require(set(geom) == {'type', 'coordinates'} and coordinates(
+            geom['coordinates'], {'Polygon': 2, 'MultiPolygon': 3}[geom['type']]), 'western outline')
+        gates = v['gates']
+        require(set(gates) == set('floor vertical road steep intermediate cat three five'.split())
+                and all(type(b) is bool for b in gates.values()), 'western gates')
+        for key in ('cat', 'tracked'):
+            require(set(v[key]) <= {'feasible', 'km', 'round_trip_m_per_km'}
+                    and all(type(n) in (bool, int, float) for n in v[key].values()), 'western route')
+        for key in fields - set('deck snowrecon_id parcel area station floor_verdict geometry gates cat tracked'.split()):
+            require(type(v[key]) in (int, float, bool) and math.isfinite(v[key]), 'western metric')
+
+
 def main():
     check_iwate()
     check_decisions()
+    check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     check_lift_decision()
     check_return_scale()
     check_minyurin()
