@@ -672,7 +672,7 @@ def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile
     if len(failures) <= 1:
         lift, _ = tbar.calculate(g, road, None, stitch=scan.mosaic)
         lift_ok = bool(lift["tbar_ok"])
-        if not lift_ok:
+        if not inputs.lift_pass(lift["tbar_ok"], inputs.policy()):
             failures.append("tbar")
     if len(failures) <= 1:
         if road:
@@ -1148,7 +1148,7 @@ def combine(primary, extra, verify=False, *, existing=None, rejected=None):
         labels.update(keys)
         row["district"] = town[0]
         row["lift"], _ = calculate(g, None, None, stitch=scan.mosaic)
-        if not row["lift"]["tbar_ok"]:
+        if not inputs.lift_pass(row["lift"]["tbar_ok"], inputs.policy()):
             raise ValueError("lost T-bar")
         if verify:
             row.update(scan.resort_view(g, anchors))
@@ -1364,7 +1364,7 @@ def publish(data, *, regional_roads=None):
             paths = {k: v.pop("path") for k, v in route.items() if v and "path" in v}
             r["routes"] = dict(route, road=road)
             r["lift"], line = calculate(lot, paths["cat"][-1], None, stitch=scan.mosaic)
-            if not r["lift"]["tbar_ok"]:
+            if not inputs.lift_pass(r["lift"]["tbar_ok"], inputs.policy()):
                 raise ValueError("lost T-bar at cat endpoint")
             _, masks = terrain.grid(lot, stitch=scan.mosaic)
             overlay = dict(paths=paths, tbar=line, lines=masks)

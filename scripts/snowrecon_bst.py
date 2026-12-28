@@ -351,7 +351,7 @@ def run(names, *, audit=None, northern=False, resumed=False, pipeline=False, out
 
 
 def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None, component=None, reserve=None,
-             outside=False, review=None):
+             outside=False, review=None, policy=None):
     # Trim uses the parent's active snow calibration and can retain measurements
     # for registry-only assemblies without issuing them an HB identity.
     registry = trim["lane"] == "verify-doyu" if trim is not None else (name in b.VERIFY_TOWNS and not outside)
@@ -486,13 +486,16 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         return
     stats["cat"] += 1
     lift = lift_line(local, grid, dst, crs, road)
+    if review is not None:
+        review.update(cat=cat, road_point=road, top=top, evidence=evidence, lift=lift)
     if trim is not None:
         trim["tbar"] = bool(lift)
-    if not lift:
+    if not inputs.lift_pass(bool(lift), inputs.policy() if policy is None else policy):
         return
     stats["tbar"] += 1
     track = evidence.get("return_track")
-    if not contained(base, lift[1], sh.geometry.shape(track["geometry"]) if track else None):
+    if ((lift and not base.covers(lift[1])) or
+            (track and not base.covers(sh.geometry.shape(track["geometry"])))):
         raise ValueError("construction outside base")
     if component is not None:
         component.update(low=low, top=top, distance=distance, cat=cat, lift=lift, metrics=metrics, evidence=evidence)
@@ -503,7 +506,7 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         view = b.scan.resort_view(union, anchors())
         print("Withheld", name, b.json.dumps(dict(base_ha=local.area / 10000, skithru_ha=area / 10000,
               base_count=len(lower), skithru_count=len(upper), road_m=distance, cat_km=cat["cat_route_km"],
-              lift_m=lift[0]["tbar_len_m"], **metrics, **view)), flush=True)
+              lift_m=lift[0]["tbar_len_m"] if lift else None, **metrics, **view)), flush=True)
         stats["registry"] += 1
         return
     from snowrecon_bst_publish import make_row
@@ -538,12 +541,18 @@ def cat_route(road, top, crs, *, fill=None):
     return b.routes.measure(grid, *ends, 3, 25, coords)
 
 
-def lift_line(local, grid, dst, crs, road, *, fixed_base=False):
+def lift_line(local, grid, dst, crs, road, *, fixed_base=False, diagnose=False):
     import snowrecon_tbar as tbar
     def height(xy):
         x, y = (~dst) * (xy[..., 0], xy[..., 1])
         return tbar.map_coordinates(grid, [y - .5, x - .5], order=1, cval=np.nan)
-    result = tbar.search(local, height, b.core.transformer(4326, crs)(*road), fixed_base=fixed_base)
+    access = b.core.transformer(4326, crs)(*road)
+    if diagnose:
+        _, details = tbar.search(local, height, access, fixed_base=fixed_base, diagnose=True)
+        if "xy" in details:
+            details["line"] = np.column_stack(b.core.transformer(crs, 4326)(*np.array(details.pop("xy")).T)).tolist()
+        return details
+    result = tbar.search(local, height, access, fixed_base=fixed_base)
     if result:
         metrics, xy, z = result
         ll = np.column_stack(b.core.transformer(crs, 4326)(*xy.T))

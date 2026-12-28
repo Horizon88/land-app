@@ -85,7 +85,11 @@ MINYURIN_SOURCES = {
     ]
 }
 RETURN_SCALE = "docs/snowrecon_return_scale.json"
+TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
 PRODUCTS = {
+    TBAR_DECISION: (("scripts/snowrecon_tbar_seeds.json", RETURN_SCALE, POLICY_REPORT, LANDUSE, PERMITS, PLOTS, DOYU_TABLE,
+                     "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json", POLICY),
+                    "tbar_decision.py --scenarios gate,flag --graded off,on"),
     RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS, POLICY,
                     "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json"), "return_scale.py"),
     MINYURIN: ((DOYU_TABLE, BATCH, POLICY, "scripts/snowrecon_forest_dem.json",
@@ -203,21 +207,28 @@ def policy(root=ROOT, *, optional=False):
         raise ValueError(f"unregistered policy keys {sorted(extra)}")
     if raw != encode_policy(values):
         raise ValueError("expected sorted policy, one key per line, formatted with encode_policy()")
+    if values.get("tbar_role", "gate") not in ("gate", "flag"):
+        raise ValueError("invalid tbar_role")
     return values
+
+
+def lift_pass(fits, settings):
+    return fits is True or (fits is False and settings.get("tbar_role") == "flag")
 
 
 load_policy = policy  # Callers with an explicit policy override may shadow policy().
 FLOOR = {"SNOWRECON_FLOOR_POLICY", "regions"}
 SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
-GATES = SURFACE | {"allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
-POLICY_DEFAULTS = dict.fromkeys(GATES, False)
+GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
+POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate")
 POLICY_READS = {
-    RETURN_SCALE: FLOOR | SURFACE,  # BST and trim replay. Policy scenarios use POLICY_REPORT.
+    RETURN_SCALE: FLOOR | SURFACE | {"tbar_role"},  # BST and trim replay. Policy scenarios use POLICY_REPORT.
     MINYURIN: GATES | {"regions"},
+    TBAR_DECISION: FLOOR | GATES,
     GRID: FLOOR, TARGETS: FLOOR, BATCH: FLOOR | GATES,
     HANDOFF_AUDIT: GATES | {"regions"}, POLICY_REPORT: GATES | {"regions"},
-    COMPONENTS: FLOOR | SURFACE | {"return_graded"}, TRIM: FLOOR | SURFACE,
-    RESTATION: FLOOR, PIPELINE: FLOOR | GATES,
+    COMPONENTS: FLOOR | SURFACE | {"return_graded", "tbar_role"}, TRIM: FLOOR | SURFACE | {"tbar_role"},
+    RESTATION: FLOOR | {"tbar_role"}, PIPELINE: FLOOR | GATES,
 }
 
 
@@ -225,7 +236,7 @@ def policy_bytes(product, values):
     # Retain the original opportunity digest for the two required floor settings.
     keys = POLICY_READS[product] & values.keys()
     active = {k: values[k] for k in sorted(keys)
-              if k not in POLICY_DEFAULTS or values[k] is not POLICY_DEFAULTS[k]}
+              if k not in POLICY_DEFAULTS or values[k] != POLICY_DEFAULTS[k] or type(values[k]) is not type(POLICY_DEFAULTS[k])}
     return (json.dumps(active) + "\n").encode()
 
 
@@ -596,7 +607,7 @@ def ready(row, policy):
             return False
     if terrain_failure(row, policy) or row.get("handoff_lane") == "verify-doyu" or row.get("base_clear") is False:
         return False
-    if (not row.get("cat") or not row.get("tbar") or row.get("road_m", 1001) > 1000
+    if (not row.get("cat") or not lift_pass(row.get("tbar"), policy) or row.get("road_m", 1001) > 1000
             or row.get("land_use") not in ("none", "notice") or row.get("permit") not in ("standard", "light")):
         return False
     if row.get("return_mode") == "graded" and policy.get("return_graded") is not True:

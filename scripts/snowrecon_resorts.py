@@ -260,7 +260,7 @@ def batch_highest(poly, used):
     return best
 
 
-def batch_views(lots):
+def batch_views(lots, *, endpoints=False):
     CACHE.mkdir(exist_ok=True, parents=True)
     refs = dict(ANCHORS, kiroro=("way", 1081650641))
     areas, _ = anchors({"kiroro": refs["kiroro"]})
@@ -294,6 +294,7 @@ def batch_views(lots):
                          observer=observer, dem=sorted(used), view_clear_m=margins,
                          view_method="GSI DEM line of sight",
                          view_osm={k: "%s/%s" % refs[k] for k in margins},
+                         **({"targets": {k: peaks[k] for k in margins}} if endpoints else {}),
                          **view_flags(name, km, margins))
 
     with ThreadPoolExecutor(8) as pool:

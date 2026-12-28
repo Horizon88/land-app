@@ -39,7 +39,85 @@ def lattice(poly):
         step = max(step+1, math.ceil(step*math.sqrt(len(points)/MAX_CELLS)))
 
 
-def search(poly, height, access=None, *, fixed_base=False):
+def first_limit(length, gain, avg, pitch, cross, clear):
+    if not TBAR_MIN_LEN <= length <= TBAR_MAX_LEN:
+        return "short" if length < TBAR_MIN_LEN else "long"
+    if gain < TBAR_MIN_GAIN:
+        return "gain"
+    if not TBAR_MIN_AVG <= avg <= TBAR_MAX_AVG:
+        return "avg"
+    if not clear:
+        return "clearance"
+    if min(pitch) < 0 or max(pitch) > TBAR_MAX_PITCH:
+        return "pitch"
+    if max(cross) > TBAR_MAX_CROSS:
+        return "cross"
+    return None
+
+
+def profile_metrics(length, profile, sides, clear):
+    gain = profile[-1] - profile[0]
+    avg = math.degrees(math.atan2(gain, length))
+    pitch = np.degrees(np.arctan(np.diff(profile) * ((len(profile)-1)/length)))
+    cross = np.degrees(np.arctan(np.abs(np.diff(sides, axis=0))/(2*CLEARANCE))).ravel()
+    def finite(x):
+        return round(float(x), 2) if np.isfinite(x) else None
+    return dict(reason=first_limit(length, gain, avg, pitch, cross, clear),
+                length_m=finite(length), gain_m=finite(gain), avg_deg=finite(avg),
+                max_deg=finite(pitch.max()), cross_deg=finite(cross.max()))
+
+
+def diagnose_line(poly, height, access, fixed_base, result):
+    """First pair in normal gain/access order after as many endpoint filters as possible."""
+    inner = poly.buffer(-CLEARANCE)
+    if inner.is_empty or (fixed_base and (access is None or not inner.covers(sh.Point(access)))):
+        return dict(reason="clearance")
+    if result:
+        a, b = result[1]
+    else:
+        points = lattice(inner)
+        if fixed_base:
+            points = np.vstack([access, points])
+        if len(points) < 2:
+            return dict(reason="no_pair")
+        z = height(points)
+        i, j = np.nonzero(z[None, :] >= (z[:1] if fixed_base else z)[:, None])
+        length = np.linalg.norm(points[j]-points[i], axis=1)
+        gain = z[j]-z[i]
+        avg = np.degrees(np.arctan2(gain, length))
+        keep = length > 0
+        if not keep.any():
+            return dict(reason="no_pair")
+        for condition in ((length >= TBAR_MIN_LEN) & (length <= TBAR_MAX_LEN),
+                          gain >= TBAR_MIN_GAIN, (avg >= TBAR_MIN_AVG) & (avg <= TBAR_MAX_AVG)):
+            if not (keep & condition).any():
+                break
+            keep &= condition
+        candidates = np.flatnonzero(keep)
+        distance = np.zeros(len(i)) if access is None else np.linalg.norm(points[i]-access, axis=1)
+        k = candidates[np.lexsort((distance[candidates], -gain[candidates]))[0]]
+        a, b = points[i[k]], points[j[k]]
+    length = float(np.linalg.norm(b-a))
+    centres = np.linspace(a, b, math.ceil(length/SAMPLE)+1)
+    side = (b-a)[::-1] * [-1, 1] * (CLEARANCE/length)
+    line = sh.LineString([a, b])
+    profile = height(centres)
+    sides = np.array([height(centres+side), height(centres-side)])
+    if not np.isfinite(profile).all() or not np.isfinite(sides).all():
+        return dict(reason="no_pair")
+    clear = bool(inner.covers(line) and poly.boundary.distance(line) >= CLEARANCE-1e-7)
+    return dict(profile_metrics(length, profile, sides, clear), xy=np.array([a,b]).tolist(),
+                clear=clear, profile=profile.tolist(), sides=sides.tolist(), length=length)
+
+
+def search(poly, height, access=None, *, fixed_base=False, diagnose=False):
+    result = _search(poly, height, access, fixed_base=fixed_base)
+    if diagnose:
+        return result, diagnose_line(poly, height, access, fixed_base, result)
+    return result
+
+
+def _search(poly, height, access=None, *, fixed_base=False):
     """Local metres. Visit pairs by decreasing rise, then closest access."""
     inner = poly.buffer(-CLEARANCE)
     if inner.is_empty:

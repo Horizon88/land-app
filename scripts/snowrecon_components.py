@@ -395,7 +395,7 @@ def component_row(name, hold, rec, indices):
                lane="component", district=town[0], area_crs=b.core.local_crs(geom),
                seed_mesh=rec["mesh"], seed_count=len(base), grown=False, floor_v1=row["floor"],
                component_ha=rec["hectares"], component_hash=rec["outline"], return_mode="natural")
-    if b.lidar_upgrade(row, geom) or row["terrain_failure"] or not bst.contained(geom, outcome["lift"][1], None):
+    if b.lidar_upgrade(row, geom) or row["terrain_failure"] or (outcome["lift"] and not bst.contained(geom, outcome["lift"][1], None)):
         raise ValueError("component trim is not eligible")
     return row
 
@@ -573,11 +573,12 @@ def validate(data, plots, audits):
                     or row["kokuyu_pct"] != 0 or row["hoan_pct"] != 0
                     or row["doyu_basis"] != "municipality-absent"
                     or not set(audits[pid]["hashes"]) <= set(r["members"])
-                    or not (evidence["cat"] and evidence["tbar"] and evidence["floor"] == "pass")
+                    or not (evidence["cat"] and inputs.lift_pass(evidence["tbar"], inputs.policy()) and evidence["floor"] == "pass")
                     or evidence["road_m"] > 1000 or evidence["lots"] != len(audits[pid]["hashes"])
                     or row["component_hash"] != r["outline"] or digest(shape) != evidence["outline"]
                     or evidence["dem1a_sha256"] != row["dem1a_sha256"] or inputs.terrain_failure(row)
-                    or not shape.covers(sh.geometry.shape(overlay["tbar"]))
+                    or bool(overlay["tbar"]) != evidence["tbar"]
+                    or (overlay["tbar"] and not shape.covers(sh.geometry.shape(overlay["tbar"])))
                     or audits[pid]["status"] not in inputs.PASSING or r["audit"] != audits[pid]["status"]):
                 raise ValueError("component publication " + pid)
             published.add(pid)

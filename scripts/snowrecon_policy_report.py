@@ -19,6 +19,21 @@ PAIR = ("return_graded", "Kamikawa")
 ALL = (*PAIR, "Tohoku")
 
 
+def lift_scenarios(report, rows):
+    """Pair preview totals with both regional settings, without changing the live report."""
+    results = []
+    for role in ("gate", "flag"):
+        for graded in (False, True):
+            selected = {"return_graded"} if graded else set()
+            ids = [key for key, r in rows.items() if all(r["checks"].values())
+                   and (r["natural"] or graded) and inputs.lift_pass(r["fits"], {"tbar_role": role})]
+            def count(keys):
+                return report["baseline"] + len(ids) + sum(set(p["needed"]) <= keys for p in report["plots"].values())
+            results.append(dict(role=role, graded=graded, added=ids, verified=count(selected),
+                                kamikawa_v2=count(selected | {"Kamikawa"})))
+    return results
+
+
 def scenario(policy, switches):
     regions = dict(policy["regions"])
     result = dict(policy, regions=regions)

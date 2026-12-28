@@ -261,7 +261,9 @@ def check_bst(pid, row, parts, indices=None, public=None):
     track = overlay.get("return_track")
     if (row.get("base_clear") is not True or row["terrain_basis"] != "dem1a" or terrain_failure(row)
             or bool(track) != (row["return_mode"] == "graded")
-            or not bst.contained(base, shape(overlay["tbar"]), shape(track["geometry"]) if track else None)
+            or bool(overlay["tbar"]) != row["tbar"]
+            or (overlay["tbar"] and not base.covers(shape(overlay["tbar"])))
+            or (track and not base.covers(shape(track["geometry"])))
             or not base.equals(shape(overlay["lines"]["base"]))
             or (not base_only and not ski.equals(shape(overlay["lines"]["skithru"])))):
         return False
@@ -525,7 +527,7 @@ def check_batch(features):
             or r["permit"] not in ("standard", "light")
             or r["land_use"] not in ("none", "notice")
             or not r["cat"]
-            or not r["tbar"]
+            or not inputs.lift_pass(r["tbar"], inputs.policy())
             or r["road_m"] > 1000
             or r["floor"] != "pass"
         ):
@@ -1057,6 +1059,8 @@ def check_bundle():
 def main():
     from snowrecon_opportunity import check_products
     check_products()
+    import snowrecon_tbar_decision as lift
+    lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
     bundle = PLOTS.exists() or PARCELS.exists() or (ASSETS / "snowrecon_neighbors").exists()
     if bundle or "SNOWRECON_ASSET_DIR" in os.environ:
         if not (PLOTS.is_file() and PARCELS.is_file()):

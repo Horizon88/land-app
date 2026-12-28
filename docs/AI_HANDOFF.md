@@ -8,6 +8,25 @@
 
 ---
 
+## SnowRecon Run 84 · Decide whether a surface lift is essential
+
+**Decision for Edmund** — Should a failed straight T-bar fit exclude a site when a feasible road-to-top cat route exists? The live setting stays `tbar_role = "gate"`. A flag alone adds nothing. If graded construction is acceptable, the flag adds one Rusutsu and three Otaru assemblies. These are local previews only. A future policy decision and publication run would still be needed for hand-off.
+
+| T-bar | Return | Current floors | Kamikawa v2 |
+|---|---|---:|---:|
+| Gate | Natural | 5 | 5 |
+| Flag | Natural | 5 | 5 |
+| Gate | Graded allowed | 8 | 9 |
+| Flag | Graded allowed | 12 | 13 |
+
+Open **Japan batch → Policy decisions → Lift fit**. The four maps show complete MOJ 2026 lots, a proposed graded track, the feasible cat route and one rejected straight lift. GSI DEM rays test the resort and Yōtei without trees or structures. None meets the 5 m clear-view margin. The map slope layer is illustrative. The gates use DEM1A.
+
+Eight Run 82 T-bar stops comprise two study summaries and six whole assemblies. Each terminal outline is matched to its archived XML lot hashes. Date spans Date and Sobetsu. The separate Otaru ski-through case requires another policy and overlaps a base-only site. Both remain held. The other four pass the full-coverage BST terrain checks, parcel, forest, municipality, land use, permit, snow, road, cat and audit checks. The XML audit runs without writing neighbor files. No HB numbers are allocated.
+
+The failed lift shown is the highest-gain pair, with access distance breaking ties, after applying as many length, gain and average limits as possible. The explanation tests those limits, clearance, pitch and cross-slope in that order. Other pairs can fail differently. Cat efficiency divides route km by hundreds of metres of skiable vertical, using the lower 3 m / 5 m graded result here. All feasible route edges are already limited to 25°. Efficiency breaks ties after the Run 71 inputs and before the fingerprint. Ranks apply within this preview.
+
+Rebuild with `python3 scripts/snowrecon_tbar_decision.py --scenarios gate,flag --graded off,on` using the Run 78/80 MOJ, OSM, administrative, land-use, forest, elevation and floor sources. The seed manifest records the study and trim ordinal from the Run 82 replay, the whole-lot hashes and Run 71 weather evidence. The ski case comes from the one-parcel search. Pass `--model PATH` to compare station series and V2 measurements with the pins. Run the polygon and privacy checks before publishing. Review any changed measurements or 375 px screenshots before updating the privacy hashes.
+
 ## SnowRecon Run 83 · Keep the 道有林 check
 
 [54 municipalities, six GSI overlays and the conditional lookup packet](evidence/run83/index.html)

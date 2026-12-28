@@ -104,7 +104,7 @@ def metrics(plot, union, row):
                 recorded_area_pct=100 * abs(row["area_ha"] * 10000 - b.area) / b.area)
 
 
-def audit(pid, row, feature, source, prior):
+def audit(pid, row, feature, source, prior, *, preview=False):
     sha = row.get("chiban_source", "").split(" ")[-1]
     matches, errors = match(row, source)
     if sha not in MANIFEST:
@@ -123,7 +123,7 @@ def audit(pid, row, feature, source, prior):
     if delta > .5:
         result["fixes"].append(f"outline {delta:.6f}%")
     path = ROOT / f"docs/snowrecon_neighbors/{pid}.geojson"
-    if neighbors(path, row, union) and "neighbors" not in result["fixes"]:
+    if not preview and neighbors(path, row, union) and "neighbors" not in result["fixes"]:
         result["fixes"].append("neighbors")
     m = metrics(sh.geometry.shape(feature["geometry"]), union, row)
     if m["outline_pct"] > .5 or m["centroid_m"] > 1 or max(m["area_pct"], m["recorded_area_pct"]) > 1:

@@ -46,7 +46,7 @@ def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift
     natural = return_outline(evidence, crs, union)
     if natural:
         lines["return"] = natural
-    overlay = dict(lines=lines, paths=dict(cat=cat.pop("path")), tbar=sh.geometry.mapping(lift[1]))
+    overlay = dict(lines=lines, paths=dict(cat=cat.pop("path")), tbar=sh.geometry.mapping(lift[1]) if lift else None)
     if track:
         overlay["return_track"] = track
     row = dict(metrics, lane=LANE, base_clear=True, district=town[0], municipality=name,
@@ -57,7 +57,7 @@ def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift
                skithru_share=area(ski)/area(union), ski_through_edge_m=round(b.shared_edge(
                    b.core.to_metres(base, crs), b.core.to_metres(ski, crs)), 2) if upper else 0,
                floor="pass", road_m=round(distance, 2), run=[top, low], land_use=b.status(union, indices),
-               forestplan_ha=ha, permit=b.permits.permit_level(0, ha), lift=lift[0], tbar=True, cat=True,
+               forestplan_ha=ha, permit=b.permits.permit_level(0, ha), lift=lift[0] if lift else {"tbar_ok": False}, tbar=bool(lift), cat=True,
                terrain=evidence["metrics"], vertical_m=metrics["relief_1a"], return_m=metrics["return_1a"],
                steep_m=metrics["steep_1a"], return_mode="graded" if track else "natural",
                routes=dict(cat=cat, tracked=None), overlay=overlay,
