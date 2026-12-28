@@ -169,6 +169,9 @@ class RankTest(unittest.TestCase):
         rows = market("Thailand", 600, 100)
         for r in rows:
             r["coast_km"] = 0.2
+        # A parity-priced confirmed view: a Top Pick that keeps its benchmark.
+        parity = rows[300]
+        parity.update(v="sea_view", view_verified=True)
         baseline = len(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode())
         for r in rows:
             r["rank_reasons"] = ["stale"]
@@ -183,8 +186,16 @@ class RankTest(unittest.TestCase):
             self.assertLessEqual(path.stat().st_size - baseline - sum(bench), 42 * len(rows))
             self.assertTrue(all(size <= 120 for size in bench))
             self.assertTrue(all(r["bench"].get("flag") or r["bench"]["disc"] >= rk.BENCH_PUBLISH_DISC
-                                for r in full if "bench" in r))
+                                or r["rank_tier"] == "top" for r in full if "bench" in r))
+            kept = by_u(full)[parity["u"]]
+            self.assertEqual(kept["rank_tier"], "top")
+            self.assertLess(abs(kept["bench"]["disc"]), rk.BENCH_PUBLISH_DISC)
             slim = json.loads((Path(tmp) / "top_picks.json").read_text())
+            # The preview keeps every benchmark: hold its total to the same per-row cap.
+            preview = [len(json.dumps(r["bench"], separators=(",", ":"))) + 9 for r in slim["rows"] if "bench" in r]
+            self.assertTrue(preview)
+            self.assertLessEqual(sum(preview), 120 * len(slim["rows"]))
+            self.assertEqual(by_u(slim["rows"])[parity["u"]]["bench"], kept["bench"])
             rk.write_ranked(copy.deepcopy(full), path)
             self.assertEqual(json.loads(path.read_text()), full)
         self.assertEqual(len(full), 600)

@@ -40,9 +40,10 @@ class Benchmark(unittest.TestCase):
         self.assertNotIn("rai", b)
         self.assertNotIn("flag", b)
         self.assertGreater(b["score"], 0)
-        # Peers exclude themselves, and the $65 subject sits beyond the IQR fence.
+        # Each row's fences use its own peers: without the $80 plot the $65 ask
+        # falls beyond them, while the $105 plot's peers keep it.
         self.assertEqual(peers[0]["bench"]["n"], 9)
-        self.assertEqual(peers[5]["bench"]["n"], 9)
+        self.assertEqual(peers[5]["bench"]["n"], 10)
 
     def test_falls_back_from_district_to_region_to_country(self):
         r = plot(0, 100, a="Tiny")
@@ -172,6 +173,133 @@ class Benchmark(unittest.TestCase):
             except Exception:
                 pass
         self.assertFalse(any("bench" in r for r in rows))
+
+
+class ReviewFindings(unittest.TestCase):
+    """Regression cases from the PR #175 review."""
+
+    def deal_row(self, **fields):
+        return dict(plot(0, 55, view_score=75, coast_km=.2), **fields)
+
+    def test_flags_block_top_picks_acquisition_and_show_a_warning(self):
+        flagged = plot(0, 55, view_score=75, coast_km=.2, v="sea_view", view_verified=True)
+        rows = [flagged] + town()
+        real = rank.benchmark
+        def flag_it(rows_, urls):
+            real(rows_, urls)
+            flagged["bench"]["flag"] = "verify area"
+        with patch.object(rank, "benchmark", side_effect=flag_it):
+            rank.rank_listings(rows)
+            self.assertEqual(flagged["rank_reasons"][0], "⚠ verify area")
+            preview = rank.prepare_feeds(rows)
+        # A confirmed open view would normally be a Top Pick outright.
+        self.assertEqual(flagged["rank_tier"], "weak")
+        self.assertNotIn(flagged["u"], [r["u"] for r in preview["rows"]])
+        self.assertEqual(flagged["bench"]["flag"], "verify area")  # the app shows this warning
+        self.assertFalse(rank.bench_deal(flagged))
+        # A priority comp never promotes a flagged row either.
+        self.assertTrue(rank.acquisition(dict(flagged, comp={"priority": True}, bench={})))
+        self.assertFalse(rank.acquisition(dict(flagged, comp={"priority": True})))
+        self.assertFalse(swipe_deck.bench_pick(flagged))
+
+    def test_flags_never_demote_personal_picks(self):
+        mine = plot(0, 55, view_score=75, v="sea_view", view_verified=True, owner_pick=True)
+        rows = [mine] + town()
+        real = rank.benchmark
+        def flag_it(rows_, urls):
+            real(rows_, urls)
+            mine["bench"] = {"flag": "verify price"}
+        with patch.object(rank, "benchmark", side_effect=flag_it):
+            rank.rank_listings(rows)
+        self.assertEqual(mine["rank_tier"], "top")
+        self.assertIn("⚠ verify price", mine["rank_reasons"])
+        self.assertTrue(mine["owner_pick"])
+        self.assertNotIn("user_added", mine)
+
+    def test_land_use_classes(self):
+        cases = {
+            "agricultural": [dict(ag_land=True, name="3077 m² Land Plot with Views"),
+                             dict(zoning="Agricultural"), dict(name="Maslinik 4212m2, pogled na more"),
+                             dict(name="Poljoprivredno zemljište"), dict(name="Terreno rústico con vistas"),
+                             dict(name="ขายที่ดิน ส.ป.ก วิวทะเล"), dict(name="農地 海が見える")],
+            "unbuildable": [dict(zoning="freiland"), dict(zoning="市街化調整区域"),
+                            dict(name="Šumsko zemljište uz more"), dict(name="Unbuildable lot, sea view")],
+            "mixed": [dict(name="Građevinsko i poljoprivredno zemljište"),
+                      dict(name="Building plot with olive grove")],
+            "building": [dict(zoning="Residential", name="Olive grove views"), dict(name="Građevinsko zemljište, Krk"),
+                         dict(zoning="bauland")],
+            None: [dict(name="Non-agricultural land near Gonio"), dict(name="Rustic cabin site"),
+                   dict(name="Sea View Land near Gonio"), {}],
+        }
+        for expected, rows in cases.items():
+            for fields in rows:
+                with self.subTest(fields=fields):
+                    self.assertEqual(rank.land_use(fields), expected)
+
+    def test_farm_land_pools_apart_and_is_never_promoted(self):
+        # Two Georgian-style farm plots: cheap against building land, so the
+        # old shared pool handed them a 💎 bonus and a Top slot.
+        farms = [plot(1, 40, ag_land=True, view_score=64, coast_km=.3),
+                 plot(2, 42, ag_land=True, view_score=61, coast_km=.3)]
+        mixed = plot(3, 50, name="Građevinsko i poljoprivredno zemljište", view_score=70, coast_km=.2)
+        farm_town = town(10, 400, prices=[30, 35, 40, 45, 50, 55, 60, 65, 70, 75], ag_land=True)
+        rows = farms + [mixed] + town() + farm_town
+        rank.rank_listings(rows)
+        for farm in farms:
+            self.assertEqual(farm["bench"]["n"], 11)           # priced against farm land only
+            self.assertLess(farm["bench"]["usd_m2"], 80)
+            self.assertFalse(rank.bench_deal(dict(farm, bench=dict(farm["bench"], disc=60, conf="high"))))
+            self.assertFalse(any("💎" in x for x in farm["rank_reasons"]))
+            self.assertFalse(swipe_deck.bench_pick(farm))
+        self.assertEqual(mixed["bench"]["n"], 10)              # mixed stays with building land
+        self.assertGreaterEqual(mixed["bench"]["disc"], 30)
+        self.assertFalse(rank.bench_deal(mixed))
+        self.assertNotEqual(mixed["rank_tier"], "top")
+        self.assertFalse(rank.acquisition(dict(farms[0], comp={"priority": True})))
+        # A home on a registered agricultural parcel is never promoted either.
+        home = self.deal_row(tp="house", living_m2=120, ag_land=True,
+                             bench=dict(lvl="district", n=30, usd_m2=900, disc=40, conf="high", score=80))
+        self.assertFalse(rank.bench_deal(home))
+        self.assertTrue(rank.bench_deal(dict(home, ag_land=None)))
+
+    def test_duplicate_exclusion_is_order_independent(self):
+        peers = [plot(10 + i, p, m2=1000 + i) for i, p in enumerate(range(70, 150, 10))]
+        a = plot(0, m2=1100, usd=66000)
+        b = plot(1, m2=1100, usd=66022)  # same rounded signature, slightly different unit
+        forward = bench([a, b] + peers)
+        first = dict(a["bench"])
+        bench([b, a] + peers[::-1])
+        self.assertEqual(a["bench"], first)
+        self.assertEqual(first["n"], 8)                # the whole signature is excluded
+        self.assertAlmostEqual(first["usd_m2"], 105, delta=.6)
+        self.assertTrue(forward)
+
+    def test_thin_sample_cannot_mask_its_own_outlier(self):
+        prices = [65, 72, 90, 98, 102, 110, 120, 130]
+        subject = plot(0, 40, view_score=80, coast_km=.1)
+        rows = [subject] + town(8, prices=prices)
+        bench(rows)
+        # Peer-only lower fence: about $56/m², so a $40 ask is an outlier.
+        logs = sorted(rank.math.log(p) for p in prices)
+        q1, q3 = rank.peer_quantile(logs, None, .25), rank.peer_quantile(logs, None, .75)
+        self.assertAlmostEqual(rank.math.exp(q1 - 1.5 * (q3 - q1)), 56.08, delta=.05)
+        self.assertEqual(subject["bench"]["flag"], "verify price")
+        rank.rank_listings(rows)
+        self.assertFalse(any("💎" in x for x in subject["rank_reasons"]))
+
+    def test_deep_discounts_need_ten_peers_to_promote(self):
+        r = self.deal_row(bench=dict(lvl="district", n=9, usd_m2=150, disc=55, conf="medium", score=80))
+        self.assertFalse(rank.bench_deal(r))
+        self.assertTrue(rank.bench_deal(dict(r, bench=dict(r["bench"], n=10))))
+        self.assertTrue(rank.bench_deal(dict(r, bench=dict(r["bench"], disc=45))))
+
+    def test_contradicting_view_comp_holds_back_the_promotion(self):
+        b = dict(lvl="district", n=30, usd_m2=490, disc=32.9, conf="high", score=80)
+        r = self.deal_row(bench=b, comp=dict(scope="area", n=21, discount_pct=-108.1, view=True))
+        self.assertFalse(rank.bench_deal(r))
+        self.assertFalse(rank.bench_deal(dict(r, comp=dict(r["comp"], discount_pct=5))))
+        self.assertTrue(rank.bench_deal(dict(r, comp=dict(r["comp"], discount_pct=25))))
+        self.assertTrue(rank.bench_deal(dict(r, comp=None)))
 
 
 class SwipeBench(unittest.TestCase):

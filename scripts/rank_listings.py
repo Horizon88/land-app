@@ -4,7 +4,7 @@ import json
 import logging
 import math
 import re
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -252,8 +252,10 @@ def local_comp(r, key, n, mid, ratio):
 
 
 def acquisition(r):
-    """Require a photo even when reading a previously annotated listing."""
-    return bool((r.get("comp") or {}).get("priority") and has_photo(r))
+    """Require a photo even when reading a previously annotated listing. A
+    verification flag or known farm / unbuildable land vetoes the promotion."""
+    return bool((r.get("comp") or {}).get("priority") and has_photo(r) and not bench_flag(r)
+                and not not_buildable(r))
 
 
 # Benchmark: every market, one asking-price yardstick per row
@@ -272,19 +274,65 @@ def acquisition(r):
 # row ("verify area" / "verify price") keeps its numbers but has no score.
 BENCH_MIN = {"district": 8, "region": 8, "country": 12}
 BENCH_BANDS = {"land": (1000, 5000, 20000, 100000)}  # m²; built homes are unbanded
-BENCH_IQR_K = 1.5
+BENCH_IQR_K = 1.5  # fences, spread and medians use peers only, never the subject
 # Land far larger than the local norm at a fraction of the local unit ask is
 # usually a misparsed area (or a whole-zone listing), not a bargain.
 BENCH_AREA_SCALE, BENCH_AREA_RATIO = 20, .3
 BENCH_PRICE_RATIO = .2  # 80% below any benchmark: verify the ask before trusting it
 DEAL_VIEW, DEAL_DISCOUNT = 60, 30
 BENCH_PUBLISH_DISC = 10  # the full feed keeps other rows' benchmarks out (preview keeps all)
+BENCH_COMP_AGREE = 10  # a local comp under 10% off vetoes the benchmark promotion
+
+
+# Known land use. An explicit source field wins; listing text is a fallback.
+# Agricultural and unbuildable land is priced in its own pool and never
+# promoted automatically. A plot described as both is "mixed": it stays in the
+# building-land pool but is never promoted either.
+AGRICULTURAL = re.compile(
+    r"\b(?:(?<!non-)(?<!non )agricultur\w*|farm ?land|arable|pasture|orchard|vineyard|olive grove|plantation|"
+    r"poljoprivred\w*|oranic\w*|livad\w*|pašnjak\w*|maslinik\w*|vinograd\w*|voćnjak\w*|"
+    r"agricol\w*|r[uú]stic[oa]|landwirtschaft\w*|ackerland|weideland|"
+    r"sor ?por ?kor|s\.?p\.?k\.?)\b|農地|田畑|ส\.ป\.ก", re.I)
+UNBUILDABLE = re.compile(
+    r"\b(?:unbuildable|non[- ]?buildable|not buildable|no building permits?|forest ?land|"
+    r"šum\w*|freiland|grünland|nije građevinsk\w*|izvan građevinsk\w*|non edificabile|no urbanizable)\b|"
+    r"市街化調整区域|山林|保安林", re.I)
+BUILDING = re.compile(
+    r"\b(?:građevinsk\w*|gradjevinsk\w*|building (?:plot|land|permit)|buildable|residential|"
+    r"bauland|bauplatz|wohngebiet|edificabile|edificable|urbani[sz]able|terreno urbano|"
+    r"construction land|zoned for)\b|住居|商業", re.I)
+NOT_BUILDABLE = ("agricultural", "unbuildable", "mixed")
+
+
+def land_use(r):
+    """'agricultural', 'unbuildable', 'mixed', 'building' or None (unknown)."""
+    if r.get("ag_land") is True:
+        return "agricultural"
+    zoning = str(r.get("zoning") or r.get("land_status") or "")
+    for text in (zoning, " ".join(str(r.get(k) or "") for k in ("name", "desc"))):
+        if not text.strip():
+            continue
+        farm, unbuildable, building = (bool(p.search(text)) for p in (AGRICULTURAL, UNBUILDABLE, BUILDING))
+        if (farm or unbuildable) and building:
+            return "mixed"
+        if unbuildable:
+            return "unbuildable"
+        if farm:
+            return "agricultural"
+        if building:
+            return "building"
+    return None
+
+
+def not_buildable(r):
+    """Known farm / unbuildable land, or a home on a registered agricultural parcel."""
+    return r.get("ag_land") is True or ((r.get("tp") or "land") == "land" and land_use(r) in NOT_BUILDABLE)
 
 
 def bench_basis(r):
     tp = r.get("tp") or "land"
     if tp == "land":
-        return "land"
+        return "land_rural" if land_use(r) in ("agricultural", "unbuildable") else "land"
     if tp not in ("villa", "house", "apartment") or plot_only_home(r):
         return None
     # A home whose only area is its lot is priced per lot m², never per floor m².
@@ -297,7 +345,7 @@ def bench_keys(r, basis, size):
     """Finest first. Each level is (level, banded key, all-size key)."""
     cf = r.get("cf")
     region, district = market_area(r)
-    limits = BENCH_BANDS.get(basis)
+    limits = BENCH_BANDS.get(basis[:4])
     band = bisect_right(limits, size) if limits else None
     places = [("district", (region, district)) if region and district else None,
               ("region", (region, None)) if region else None, ("country", (None, None))]
@@ -305,29 +353,33 @@ def bench_keys(r, basis, size):
             for level, place in filter(None, places)]
 
 
-def quantile(values, q):
-    i = (len(values) - 1) * q
+def pick(values, start, skip, j):
+    """values[start:] without the element at absolute index `skip`, item j."""
+    k = start + j
+    return values[k + 1] if skip is not None and start <= skip <= k else values[k]
+
+
+def peer_quantile(values, skip, q):
+    n = len(values) - (skip is not None)
+    i = (n - 1) * q
     lo = math.floor(i)
-    return values[lo] + (values[min(lo + 1, len(values) - 1)] - values[lo]) * (i - lo)
+    a, b = pick(values, 0, skip, lo), pick(values, 0, skip, min(lo + 1, n - 1))
+    return a + (b - a) * (i - lo)
 
 
-def cohort(values):
-    """Sorted log units -> (inliers, log IQR, lower fence). Fences use the whole cohort."""
-    q1, q3 = quantile(values, .25), quantile(values, .75)
+def peer_cohort(values, skip):
+    """Peer-only statistics of sorted log units without values[skip]: (median of
+    the IQR inliers, inlier count, log IQR, lower fence). The subject never
+    widens its own fences or spread. O(log n)."""
+    q1, q3 = peer_quantile(values, skip, .25), peer_quantile(values, skip, .75)
     lo, hi = q1 - BENCH_IQR_K * (q3 - q1), q3 + BENCH_IQR_K * (q3 - q1)
-    return [v for v in values if lo <= v <= hi], q3 - q1, lo
-
-
-def median_without(values, x):
-    """Median of sorted `values` after removing one occurrence of `x`, when present."""
-    i = bisect_right(values, x) - 1
-    if i < 0 or values[i] != x:
-        n = len(values)
-        return (values[(n - 1) // 2] + values[n // 2]) / 2, n
-    n = len(values) - 1
-    def peer(j):
-        return values[j + (j >= i)]
-    return (peer((n - 1) // 2) + peer(n // 2)) / 2, n
+    a, b = bisect_left(values, lo), bisect_right(values, hi)
+    inside = skip if a <= skip < b else None
+    n = b - a - (inside is not None)
+    if n <= 0:
+        return None
+    mid = (pick(values, a, inside, (n - 1) // 2) + pick(values, a, inside, n // 2)) / 2
+    return mid, n, q3 - q1, lo
 
 
 def confidence(level, n, spread):
@@ -360,11 +412,24 @@ def deal_score(r, disc, conf):
                  + {"high": 10, "medium": 6, "low": 2}[conf])
 
 
+class Pool:
+    """One cohort. Each signature (a plot listed by several agencies shares its
+    rounded price and size) contributes one value: the mean of its sorted log
+    units, so the result never depends on input order."""
+
+    def __init__(self, groups):
+        self.rep = {sig: math.fsum(sorted(units)) / len(units) for sig, units in groups.items()}
+        self.values = sorted(self.rep.values())
+
+    def without(self, sig):
+        """Peer statistics excluding the subject's whole signature."""
+        return peer_cohort(self.values, bisect_left(self.values, self.rep[sig]))
+
+
 def benchmark(rows, urls):
-    """Annotate `bench` in place. Duplicate asks (the same plot from two
-    agencies) count once, and a row never benchmarks against itself."""
-    samples = defaultdict(dict)   # key -> {signature: log unit}
-    sizes = defaultdict(dict)     # all-size key -> {signature: log area}
+    """Annotate `bench` in place. A row never benchmarks against itself or its duplicates."""
+    samples = defaultdict(lambda: defaultdict(list))   # key -> signature -> log units
+    sizes = defaultdict(dict)                          # all-size key -> signature -> log area
     subjects = []
     for r in rows:
         r.pop("bench", None)
@@ -383,57 +448,61 @@ def benchmark(rows, urls):
             r["bench"] = {"flag": "verify area"}
             continue
         unit = math.log(usd / size)
-        # The same plot listed by two agencies shares price and size.
         sig = (round(usd, -2), round(size))
         keys = bench_keys(r, basis, size)
         for _, banded, whole in keys:
-            samples[banded][sig] = unit
-            samples[whole][sig] = unit
-            sizes[whole][sig] = math.log(size)
+            samples[banded][sig].append(unit)
+            samples[whole][sig].append(unit)
+            sizes[whole][sig] = math.log(sig[1] or 1)
         subjects.append((r, basis, size, unit, sig, keys))
 
-    stats = {}
-    def stat(key):
-        if key not in stats:
-            values = sorted(samples[key].values())
-            stats[key] = cohort(values) if len(values) > BENCH_MIN["district"] else None
-        return stats[key]
+    pools, areas = {}, {}
+    def pool(key):
+        # More than the minimum, so a subject's peers can still reach it.
+        if key not in pools:
+            pools[key] = Pool(samples[key]) if len(samples[key]) > BENCH_MIN["district"] else None
+        return pools[key]
+    def area_values(key):
+        if key not in areas:
+            areas[key] = sorted(sizes[key].values())
+        return areas[key]
 
-    median_area = {key: quantile(sorted(v.values()), .5) for key, v in sizes.items()
-                   if len(v) > BENCH_MIN["district"]}
     for r, basis, size, unit, sig, keys in subjects:
         flag = None
-        # Size check against the finest all-size locality with a usable sample,
+        # Size check against the finest all-size locality with enough peers,
         # before (and without needing) a same-band benchmark.
         for level, _, whole in keys:
-            s = stat(whole)
-            if s and whole in median_area and level != "country":
-                local = median_without(s[0], unit)[0]
-                if (basis == "land" and math.log(size) - median_area[whole] >= math.log(BENCH_AREA_SCALE)
-                        and unit - local < math.log(BENCH_AREA_RATIO)):
-                    flag = "verify area"
-                break
+            p = pool(whole)
+            stats = p and p.without(sig)
+            if level == "country" or not stats or stats[1] < BENCH_MIN[level]:
+                continue
+            values = area_values(whole)
+            own = bisect_left(values, sizes[whole][sig])
+            typical = peer_quantile(values, own, .5)
+            if (basis.startswith("land") and math.log(size) - typical >= math.log(BENCH_AREA_SCALE)
+                    and unit - stats[0] < math.log(BENCH_AREA_RATIO)):
+                flag = "verify area"
+            break
         found = None
         for level, banded, _ in keys:
-            s = stat(banded)
-            if s:
-                mid, n = median_without(s[0], unit)
-                if n >= BENCH_MIN[level]:
-                    found = level, n, mid, s[1], s[2]
-                    break
+            p = pool(banded)
+            stats = p and p.without(sig)
+            if stats and stats[1] >= BENCH_MIN[level]:
+                found = level, *stats
+                break
         if not found:
             if flag:
                 r["bench"] = {"flag": flag}
             continue
-        level, n, mid, spread, fence = found
+        level, mid, n, spread, fence = found
         ratio = math.exp(unit - mid)
         disc = round(100 * (1 - ratio), 1)
         conf = confidence(level, n, spread)
         fair = math.exp(mid)
         bench = dict(lvl=level, n=n, usd_m2=round(fair, 2) if fair < 100 else round(fair), disc=disc, conf=conf)
-        if basis == "land" and r.get("cf") == "Thailand":
+        if basis.startswith("land") and r.get("cf") == "Thailand":
             bench["rai"] = round(fair * 1600)
-        # Below the cohort's outlier fence and at least half off: check the ask first.
+        # Below the peers' outlier fence and at least half off: check the ask first.
         if not flag and (ratio < BENCH_PRICE_RATIO or (unit < fence and ratio < .5)):
             flag = "verify price"
         if flag:
@@ -443,11 +512,31 @@ def benchmark(rows, urls):
         r["bench"] = bench
 
 
+def bench_flag(r):
+    return (r.get("bench") or {}).get("flag")
+
+
+def personal(r):
+    return bool(r.get("owner_pick") or r.get("user_added"))
+
+
+def comp_disagrees(r):
+    """A supported local comp (the valuation the app displays) that does not
+    see the row as meaningfully below market."""
+    comp = r.get("comp") or {}
+    return "discount_pct" in comp and number(comp["discount_pct"]) < BENCH_COMP_AGREE
+
+
 def bench_deal(r):
-    """High view, deep supported discount, nothing to verify, a photo and an exact pin."""
+    """High view, deep supported discount, nothing to verify, buildable land,
+    a photo and an exact pin, and no contradicting local comp."""
     b = r.get("bench") or {}
-    return bool(not b.get("flag") and number(b.get("disc")) >= DEAL_DISCOUNT
+    disc = number(b.get("disc"))
+    return bool(not b.get("flag") and disc >= DEAL_DISCOUNT
                 and b.get("conf") in ("high", "medium") and has_photo(r) and not r.get("loc_approx")
+                # Deep discounts need as many peers as the comp engine asks for.
+                and (disc < 50 or number(b.get("n")) >= MIN_DEEP_DISCOUNT_PEERS)
+                and not not_buildable(r) and not comp_disagrees(r)
                 and r.get("v") not in ("no_view", "none") and r.get("view_verified") is not False
                 and (number(r.get("view_score")) >= DEAL_VIEW or confirmed_open_view(r)))
 
@@ -558,6 +647,12 @@ def score(r, groups, duplicate=False):
         strong += strength >= .70
         if strength >= .4:
             reasons.append(reason)
+    # Personal picks keep their place; everything else waits for verification.
+    flag = bench_flag(r)
+    if flag:
+        if not any(flag in x for x in warnings):
+            warnings.insert(0, f"⚠ {flag}")
+        blocked = blocked or not personal(r)
     view_deal = not blocked and bench_deal(r)
     if view_deal:
         b = r["bench"]
@@ -684,6 +779,7 @@ def prepare_feeds(rows):
         # The full feed ships through GitHub. Keep explanations for the default
         # view there, and for both tiers in the preview.
         if row["rank_tier"] != "top":
+            # A benchmark flag needs no reason line: the app reads bench.flag.
             if row.get("price_suspect"):
                 row["rank_reasons"] = row["rank_reasons"][:1]
             else:

@@ -528,6 +528,13 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
   state.sortKey='discount_pct';
   const benched={...basic,u:'benched',bench:{lvl:'district',n:9,usd_m2:80,disc:40,conf:'medium',score:70}};
   assert.deepEqual(api.sortRows([basic,premium,deal,benched]).map(r=>r.u),['benched','deal','premium','other']);
+  // Flagged asks never supply a discount, from the fallback or a priority comp, and show the warning.
+  const fallback={...basic,u:'fallback',bench:{lvl:'region',n:40,usd_m2:300,disc:99.9,conf:'medium',flag:'verify price'}};
+  const flaggedComp={...deal,u:'flagged',bench:{flag:'verify area'}};
+  assert.deepEqual(api.sortRows([fallback,flaggedComp,benched,deal]).map(r=>r.u).slice(0,2),['benched','deal']);
+  assert.match(api.compNote(fallback),/Verify price/);
+  assert.match(api.compNote(flaggedComp,true),/Verify area/);
+  assert.doesNotMatch(api.compNote(flaggedComp),/below local median/);
   assert.equal(api.compNote(basic),'');
   assert.match(api.compNote(deal),/25% below local median/);
   assert.match(api.compNote(deal),/5% in 30 days/);

@@ -2600,7 +2600,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function sortRows(rows){
     const k=state.sortKey, dir=state.sortAsc?1:-1;
     // Rows without a local comp still sort by the all-market benchmark discount.
-    const getV = (r) => k==='discount_pct' ? (r.comp?.discount_pct ?? r.bench?.disc) : k==='value' ? r.comp?.value : k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
+    // A price or area to verify never supplies a discount.
+    const getV = (r) => k==='discount_pct' ? (r.bench?.flag ? null : (r.comp?.discount_pct ?? r.bench?.disc)) : k==='value' ? (r.bench?.flag ? null : r.comp?.value) : k==='rank_score' ? rankOf(r) : k==='r' ? srcRating(r) : k==='upa' ? ((r.ac && r.usd!=null) ? r.usd/r.ac : null) : r[k];
     return rows.slice().sort((a,b)=>{
       if(state.hunt==='view_land' && k==='view_score' && !state.sortAsc){
         const priority=confirmedOpenView(b)-confirmedOpenView(a);
@@ -3914,8 +3915,15 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function compBasis(c){
     return (c.scope==='area'?'area':'region')+' · '+(c.view?'similar views':'mixed views');
   }
+  function benchWarning(r, detail=false){
+    const flag=r.bench?.flag;
+    if(flag!=='verify area' && flag!=='verify price') return '';
+    return `<div class="${detail?'detail-flag':'gem-why'}" style="color:#ffb86c">⚠ <b>${flag==='verify area'?'Verify area':'Verify price'}</b> · the ask looks implausible against local listings, so no discount is shown${detail?'<br>Check the listed size and price on the source before relying on any estimate.':''}</div>`;
+  }
   function compNote(r, detail=false){
     const c=r.comp;
+    const warning=benchWarning(r, detail);
+    if(warning) return warning;
     if(!Number.isFinite(c?.discount_pct)) return '';
     const units=fmtUsd(c.usd_m2)+(c.usd_rai!=null && r.tp && r.tp!=='land'?'/m² of plot':'/m²')+(c.usd_rai!=null?' · '+fmtUsd(c.usd_rai)+'/rai':'');
     const history=[r.days_on_market!=null?Number(r.days_on_market)+' days listed':'',r.drop_30d_pct?'↓ '+Number(r.drop_30d_pct)+'% in 30 days':''].filter(Boolean);
