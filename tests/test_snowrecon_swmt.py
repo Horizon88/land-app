@@ -2,17 +2,19 @@
 
 import json
 from pathlib import Path
-import re
+import shutil
 import sys
 from unittest.mock import patch
 
 import numpy as np
+import pytest
 import shapely as sh
 
-from scripts.check_snowrecon_privacy import check_us_metrics
+from scripts.check_snowrecon_privacy import check_us_metrics, check_swmt as check_privacy
 
 with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
     import snowrecon_swmt as mt
+    from check_snowrecon_polygons import check_swmt as check_outlines
 
 
 def test_relief_components_and_null_floor():
@@ -99,9 +101,13 @@ def test_published_screen():
             ],
         )
         for r in zone["rows"]:
-            found.setdefault(r["snowrecon_id"], r)
+            key = r["snowrecon_id"]
+            if key not in found or mt.us.tier_order(r) > mt.us.tier_order(found[key]):
+                found[key] = r
             assert r["floor_m"] == zone["fit"]["floor_m"]
             assert r["zone"] == name
+    for key in report["suppressed_by_failure"]:
+        del found[key]
     rows = index["rows"]
     assert report["published"] == {
         tier: sum(r["tier"] == tier for r in rows) for tier in ("pass", "near", "unverified")
@@ -128,41 +134,43 @@ def test_published_screen():
         assert copy == r
 
 
-def test_no_personal_fields_or_free_text():
-    allowed = set(mt.WINDOWS) | {
-        "Feature",
-        "FeatureCollection",
-        "Polygon",
-        "west-us",
-        "pass",
-        "near",
-        "unverified",
-        "D_star",
-        "floor",
-        "capacity",
-        "intermediate",
-    }
+def test_boundary_sliver_tolerance():
+    assert mt.overlap_limit(10000) == 1
+    assert mt.overlap_limit(80000) == 4
+    assert mt.overlap_limit(2_000_000) == 5
 
-    def validate(item):
-        if isinstance(item, dict):
-            for value in item.values():
-                validate(value)
-        elif isinstance(item, list):
-            for value in item:
-                validate(value)
-        elif isinstance(item, str):
-            assert (
-                item in allowed
-                or re.fullmatch(
-                    r"SWMT-[A-F0-9]{16}|\d{17}(?:\+\d{17})*|USS[0-9A-Z]{8}|\d+:[A-Z]{2}:SNTL|[a-f0-9]{64}",
-                    item,
-                )
-                or (item.endswith(", MT") and set(item[:-4].split(", ")) <= set(mt.COUNTIES))
-            ), item
 
-    for file in mt.OUT.iterdir():
-        text = file.read_text()
-        assert not re.search(r"PropertyDetails|svc\.mt\.gov|owner|address|recipient|mailing", text, re.I)
-        if file.suffix in (".json", ".geojson"):
-            assert not re.search(r"https?://", text)
-            validate(json.loads(text))
+@pytest.mark.parametrize("tiers", [("pass", "near"), ("unverified", "near"), ("near", "unverified")])
+def test_overlap_keeps_worse_tier(tmp_path, monkeypatch, tiers):
+    monkeypatch.setattr(mt, "OUT", tmp_path)
+
+    def result(tier):
+        row = dict(snowrecon_id="alternative", score=1, tier=tier, calibration=dict(tier=tier))
+        return dict(stats={}, rows=[row]), {}, set()
+
+    results = {"a": result(tiers[0]), "b": result(tiers[1])}
+    mt.publish(results, {}, [])
+    assert load("index")["rows"][0]["tier"] == ("unverified" if "unverified" in tiers else "near")
+    results["c"] = (dict(stats={}, rows=[]), {}, {"alternative"})
+    mt.publish(results, {}, [])
+    assert load("index")["rows"] == []
+    assert load("report")["suppressed_by_failure"] == ["alternative"]
+
+
+def test_repository_checks_cover_all_shards(tmp_path):
+    folder = tmp_path / "swmt"
+    shutil.copytree(mt.OUT, folder)
+    check_privacy(folder)
+    assert not check_outlines(folder)
+    zone = load("index")["rows"][0]["zone"]
+    data = load(zone)
+    data["rows"][0]["parcel"] = "unexpected free text"
+    (folder / (zone + ".json")).write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        check_privacy(folder)
+    data["rows"][0]["lat"] += 0.01
+    (folder / (zone + ".json")).write_text(json.dumps(data))
+    assert check_outlines(folder) == 1
+    shutil.copy(mt.OUT / (zone + ".json"), folder)
+    (folder / (zone + ".geojson")).write_text('{"type":"FeatureCollection","features":[]}')
+    assert check_outlines(folder) == 1

@@ -778,6 +778,36 @@ def check_inholdings(rows):
     print("Checked Western cadastral outlines", len(seen))
 
 
+def check_swmt(folder):
+    index = json.loads((folder / "index.json").read_bytes())
+    if check_inholdings(index["rows"]):
+        return 1
+    zones = set(index["screened"])
+    if {path.stem for path in folder.glob("*.geojson")} != zones:
+        return fail("SW Montana zone inventory")
+    outlines = {}
+    for name in sorted(zones):
+        rows = json.loads((folder / (name + ".json")).read_bytes())["rows"]
+        geo = json.loads((folder / (name + ".geojson")).read_bytes())
+        if rows and check_inholdings(rows):
+            return 1
+        expected = []
+        for row in rows:
+            key = row["snowrecon_id"]
+            if row["zone"] != name or outlines.setdefault(key, row["geometry"]) != row["geometry"]:
+                return fail("SW Montana conflicting outline " + key)
+            expected.append(dict(type="Feature", properties=dict(id=key, tier=row["tier"]),
+                                 geometry=row["geometry"]))
+        if geo != dict(type="FeatureCollection", features=expected):
+            return fail("SW Montana GeoJSON mismatch " + name)
+    report = json.loads((folder / "report.json").read_bytes())
+    for key in report["suppressed_by_failure"]:
+        outlines.pop(key)
+    if outlines != {row["snowrecon_id"]: row["geometry"] for row in index["rows"]}:
+        return fail("SW Montana index outlines")
+    print("Checked SW Montana outlines", len(outlines), "across", len(zones), "windows")
+
+
 def check_bundle():
     plots = json.loads(PLOTS.read_text(encoding="utf-8"))
     if any(f["properties"].get("deck") == "landsale" or f["properties"].get("id", "").startswith("LS-")
@@ -785,6 +815,8 @@ def check_bundle():
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
         if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
+            return 1
+        if check_swmt(ASSETS / "snowrecon_us/swmt"):
             return 1
         from snowrecon_landuse import inventory
         land = json.loads((Path(ROOT) / "data/snowrecon_landuse.json").read_bytes())["plots"]

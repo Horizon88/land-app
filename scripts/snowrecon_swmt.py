@@ -307,6 +307,11 @@ def road_tree(b):
     return sh.STRtree(lines)
 
 
+def overlap_limit(area_m2):
+    # PAD-US polygons are simplified. Allow boundary slivers only, even for large lots.
+    return min(5.0, max(1.0, area_m2 * 0.00005))
+
+
 def private(features, pad, ds, window, mask, zone, stats):
     lots = {}
     counties = {}
@@ -339,7 +344,7 @@ def private(features, pad, ds, window, mask, zone, stats):
         ).any():
             stats["outside_mask"] += 1
             continue
-        if any(p.intersection(pad.geometries[j]).area > 1 for j in pad.query(p)):
+        if any(p.intersection(pad.geometries[j]).area > overlap_limit(p.area) for j in pad.query(p)):
             stats["public_overlap"] += 1
             continue
         lots[pid] = p
@@ -361,6 +366,7 @@ def run(item):
         ]
     )
     rows = []
+    rejected = set()
     with rasterio.open(grid(name)) as ds:
         lots, counties = private(features, pad, ds, window, mask, sh.box(*b), stats)
         stats["private"] = len(lots)
@@ -417,6 +423,7 @@ def run(item):
             cal = v["calibration"]
             stats[cal["tier"]] += 1
             if cal["tier"] == "fail":
+                rejected.add(v["snowrecon_id"])
                 stats["bind_" + cal["binding_gate"]] += 1
                 continue
             v.update(
@@ -427,7 +434,7 @@ def run(item):
             )
             rows.append(v)
     print(name, stats, flush=True)
-    return dict(stats=stats, fit=fit, bounds=b, rows=rows), inventory_counts(features)
+    return dict(stats=stats, fit=fit, bounds=b, rows=rows), inventory_counts(features), rejected
 
 
 def inventory_counts(features):
@@ -442,7 +449,7 @@ def save(path, data):
 
 def worker(item):
     name = item[0]
-    result, inventory = run(item)
+    result, inventory, rejected = run(item)
     save(OUT / (name + ".json"), result)
     save(
         OUT / (name + ".geojson"),
@@ -458,7 +465,7 @@ def worker(item):
             ],
         ),
     )
-    return result, inventory
+    return result, inventory, rejected
 
 
 def publish(results, inputs, failed):
@@ -468,14 +475,21 @@ def publish(results, inputs, failed):
     totals = Counter()
     by_window = {}
     inventory = {}
+    rejected = set()
     for name in sorted(results):
-        zone, parcels = results[name]
+        zone, parcels, failures = results[name]
+        rejected.update(failures)
         inventory.update(parcels)
         totals.update(zone["stats"])
         by_window[name] = zone["stats"]
         for row in zone["rows"]:
             # Windows overlap slightly. Never pick the more favorable snow fit.
-            rows.setdefault(row["snowrecon_id"], row.copy())
+            key = row["snowrecon_id"]
+            if key not in rows or us.tier_order(row) > us.tier_order(rows[key]):
+                rows[key] = row.copy()
+    suppressed = sorted(rows.keys() & rejected)
+    for key in suppressed:
+        del rows[key]
     cards = sorted(rows.values(), key=lambda v: (us.tier_order(v), -v["score"], v["snowrecon_id"]))
     for rank, v in enumerate(cards, 1):
         v["deck_rank"] = rank
@@ -485,6 +499,7 @@ def publish(results, inputs, failed):
         _inputs=stamp([str(k.relative_to(CACHE)) for k in inputs], root=CACHE),
         windows=by_window,
         failed=sorted(failed),
+        suppressed_by_failure=suppressed,
         totals=totals,
         unique_cadastral_records_by_county=dict(sorted(Counter(inventory.values()).items())),
         possible_tiles=baseline,
