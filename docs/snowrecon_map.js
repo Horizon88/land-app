@@ -1174,6 +1174,22 @@
           } catch { failed(); }
         };
       }},
+    {key:'forestCheck', label:'Forest check', group:'terrain',
+      available:r=>r.deck==='honshu' && !!r.forestCheck?.features.length,
+      legend:[{swatch:STYLE.parcel,text:'MOJ 2026 · tap for 地番'},
+              {swatch:{color:'#ff875e'},text:'National forest · A13 08'},
+              {swatch:{color:'#38dec6'},text:'Protected forest · A13 10'}],
+      bind:(target,id,{options})=>{
+        const group=L.featureGroup();
+        for(const f of options.forestCheck.features){
+          const lot=f.kind==='lot';
+          const style=lot?{...STYLE.parcel,weight:2,fillOpacity:.04}:
+            {color:f.kind==='08'?'#ff875e':'#38dec6',weight:1,fillOpacity:.32};
+          const layer=L.geoJSON(f.geometry,{style,interactive:lot}).addTo(group);
+          if(lot) layer.bindTooltip(document.createTextNode('地番 '+f['地番']));
+        }
+        return on=>on?group.addTo(target):target.removeLayer(group);
+      }},
     {key:'a13', label:'Forest envelope', group:'terrain',
       available:r=>r.cf==='Japan' && ['unverified','outside-a13-forest'].includes(r.doyu_basis) && r.deck!=='hokkaido-batch',
       legend:[{swatch:{rgb:'154,163,69'}, text:'A13 forest area (07/08/09) · 2015 + 30 m · plot vicinity'}],
@@ -1269,7 +1285,7 @@
       options.terrain, options.routes || overlay('snowrecon_routes.json').catch(()=>({}))
     ]);
     if (map !== target || !panel.isConnected) return;
-    const row = {...target._snowRow, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
+    const row = {...target._snowRow, forestCheck:options.forestCheck, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
     const opener = document.getElementById('snowLayers');
     const groups = document.getElementById('snowLayerGroups');
     const legend = document.getElementById('snowLegend');

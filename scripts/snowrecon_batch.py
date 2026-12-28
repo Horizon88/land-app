@@ -1475,6 +1475,7 @@ def main():
     parser.add_argument(
         "--verify-xml", action="store_true", help="Replay the source archives without publishing"
     )
+    parser.add_argument("--prefforest", choices=["iwate"])
     parser.add_argument("--leads", default="HON-003,HON-027")
     parser.add_argument("--scan", choices=["tohoku-resorts"], default="tohoku-resorts")
     parser.add_argument("--doyu-mode", choices=["exclude", "verify", "outside"])
@@ -1488,6 +1489,12 @@ def main():
     args = parser.parse_args()
     if args.preview:
         parser.error("minyurin-2014 unavailable: Run 83 failed Test A. Keep registry checks.")
+    if args.prefforest:
+        import snowrecon_iwate_shinrinbo as iwate
+        ids = args.leads.split(",")
+        if args.region != "honshu" or set(ids) != iwate.leads().keys():
+            parser.error("Iwate requires Honshu and all leads within 80 km of Morioka")
+        return iwate.holds(ids)
     if args.doyu_mode == "outside" and args.mode != "bst":
         parser.error("--doyu-mode outside requires --mode bst")
     if args.restation or args.all_road:

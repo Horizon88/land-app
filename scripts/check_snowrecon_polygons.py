@@ -1061,6 +1061,9 @@ def main():
     check_products()
     import snowrecon_tbar_decision as lift
     lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
+    import snowrecon_iwate_shinrinbo as iwate
+    iwate.validate()
+    print("Checked Iwate coverage holds and Morioka-area map geometry")
     bundle = PLOTS.exists() or PARCELS.exists() or (ASSETS / "snowrecon_neighbors").exists()
     if bundle or "SNOWRECON_ASSET_DIR" in os.environ:
         if not (PLOTS.is_file() and PARCELS.is_file()):
