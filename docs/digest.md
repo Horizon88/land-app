@@ -11,6 +11,6 @@ Changes since 2026-12-28: **0 new listings**, **0 price cuts** across all source
 - [`US-VDGWY1`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-VDGWY1) Destin, Emerald Coast-30A FL, USA — $948,000 · 6bd · 328 m² · 0.32 ac lot · view 45 · 80 m to sea · 193 days listed · [listing](https://www.redfin.com/FL/Destin/417-Benning-Dr-32541/home/139810767) · **88/100** (entered Top Picks)
 - [`US-8ZAC67`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-8ZAC67) Islamorada, Florida Keys, USA — $2,795,000 · 4bd · 329 m² · 0.34 ac lot · view 63 · 110 m to sea · [listing](https://www.redfin.com/FL/Islamorada/80902-Old-Hwy-33036/home/139466706) · **88/100** (entered Top Picks, up from below 30)
 - [`US-XKMG5T`](https://raw.githack.com/Horizon88/land-app/main/docs/index.html#US-XKMG5T) Marathon, Florida Keys, USA — $909,000 · 1bd · 159 m² · view 60 · 280 m to sea · 691 days listed · [listing](https://www.redfin.com/FL/Marathon/10877-Overseas-Hwy-33050/unit-44/home/139482346) · **88/100** (entered Top Picks)
-- …and 168 more
+- …and 165 more
 
 Nothing new or cheaper in your hunts today.
