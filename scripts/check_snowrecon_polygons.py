@@ -1113,6 +1113,8 @@ def check_bundle():
 
 
 def main():
+    from snowrecon_mountain_checks import check_polygons
+    check_polygons(ASSETS, check_inholdings)
     from snowrecon_capacity_frontier import check as check_capacity
     check_capacity()
     from snowrecon_decision_deck import generate

@@ -1743,6 +1743,11 @@ def check_preview_search():
 
 
 def main():
+    if __package__:
+        from .snowrecon_mountain_checks import check_privacy
+    else:
+        from snowrecon_mountain_checks import check_privacy
+    check_privacy(DOCS, coordinates)
     check_preview_search()
     check_iwate()
     check_frontier()
