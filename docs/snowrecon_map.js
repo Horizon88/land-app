@@ -966,7 +966,7 @@
       const metric = {return:'return',floor:'above-floor vertical',relief:'relief'}[v.binding_gate];
       badge.style.whiteSpace = 'normal';
       badge.textContent += ' · '+metric+' '+d.measured_m+' m — '+d.shortfall_m+' m under '+
-        d.threshold_m+' m, included by discretion'+(v.floor_m==null?' · snowline and capacity unverified':'');
+        d.threshold_m+' m'+(v.tier==='discretion'?', included by discretion':' · snowline and capacity unverified');
     }
     verdict.prepend(badge);
     const blocker = verdict.querySelector('strong');

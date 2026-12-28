@@ -403,7 +403,7 @@ def unique(candidates):
     used = set()
     selected = []
     # A new exception must not displace a previously eligible parcel or assembly.
-    for v in sorted(candidates, key=lambda v: (v["tier"] == "discretion", priority(v))):
+    for v in sorted(candidates, key=lambda v: (v["discretion"] is not None, priority(v))):
         ids = v["parcel"].split(" + ")
         if used.intersection(ids):
             continue
@@ -619,6 +619,7 @@ def validate(data):
             and (v["floor_m"] is None) == (gates["floor"] is None) == (gates["capacity"] is None)
             and v["passed"] == all(gates.values())
             and v["passed"] == (v["tier"] == "pass")
+            and (v["tier"] != "discretion" or (gates["floor"] is True and gates["capacity"] is True))
             and v["tier"] != "fail"
             and (v["tier"], v["binding_gate"], v["discretion"]) == decide(v, CFG),
             "gates",
