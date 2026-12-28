@@ -527,19 +527,29 @@ UNITS = [(r"sq\.?\s*f(?:ee)?t\.?|ft²|ft2|square\s+f(?:ee|oo)t", 0.09290304),
 AREA = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:" + "|".join(f"({u})" for u, _ in UNITS) + ")", re.I)
 
 def area_m2(s, *, prefer_m2=False):
-    """Convert the first area to m², optionally preferring explicit m² over rounded conversions."""
-    n = None
+    """Convert the first area, checking dual-unit PanamaRE fields before using explicit m²."""
+    n = exact = converted = None
     for m in AREA.finditer(html.unescape(s or "").replace("\xa0", " ")):
         factor = next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
         value = float(m[1].replace(",", "")) * factor
         if n is None:
             n = value
-        elif factor == 1:
-            # The exact m² must agree with the rounded figure. "0.5 ha (4.900 m²)"
-            # uses dots for thousands.
-            dotted = float(m[1].replace(".", "")) if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", m[1]) else None
-            n = next((v for v in (value, dotted) if v and math.isclose(v, n, rel_tol=.25)), n)
-        if not prefer_m2 or factor == 1:
+        if not prefer_m2:
+            break
+        if factor == 1:
+            # A preceding conversion can disambiguate a secondary "4.900 m²".
+            # Never reinterpret a leading decimal to force agreement.
+            if converted is not None and re.fullmatch(r"\d{1,3}\.\d{3}", m[1]):
+                dotted = float(m[1].replace(".", ""))
+                if math.isclose(dotted, converted, rel_tol=.25):
+                    value = dotted
+            exact = value
+        else:
+            converted = value
+        if exact is not None and converted is not None:
+            if not math.isclose(exact, converted, rel_tol=.25):
+                return None
+            n = exact
             break
     if n is None: return None
     return round(n, 1) if n < 100 else int(round(n))
@@ -1602,7 +1612,7 @@ def osa_urls(f):
 def panamare_urls(f):
     return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
 
-ESTATE_AREA_VERSION = 4  # Recheck lot-range asides governed by their own clause.
+ESTATE_AREA_VERSION = 5  # Recheck individual asks, including mixed package offers.
 LOT_TYPES = r"(?:lot|home[ -]?site|parcel|plot)"
 LOT_LABEL = rf"{LOT_TYPES}\s+#?(?:[a-z]\d*|\d+[a-z]?)\b"
 MULTI_LOT = re.compile(rf"\b{LOT_TYPES}s\b|\b{LOT_LABEL}", re.I)
@@ -1617,89 +1627,122 @@ LOT_ROW = re.compile(
     rf"[\s):,-]*(?:\|[^|$]{{0,60}}\|\s*)?(?:price\s*:?\s*)?"
     rf"(?P<ask>{LOT_PRICE})?", re.I)
 LOT_RANGE = re.compile(
-    rf"\b{LOT_TYPES}s,?\s+(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
+    rf"\b{LOT_TYPES}s(?:\s+(?:for sale|available))?[:,]?\s+"
+    rf"(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
     rf"{LOT_NUMBER}\s*(?:{LOT_UNIT})?\s*(?:to|-)\s*({LOT_SIZE})", re.I)
-# Neighbours' sales and hypothetical splits can quote prices per lot, too.
-# "Already subdivided" describes existing lots.
-OTHER_LOTS = re.compile(rf"\b(?:neighbou?ring|potential|possible|proposed)\s+{LOT_TYPES}s\b|"
-                        r"\b(?:can|could|may|might)\s+be\s+subdivided\b", re.I)
-# Drop only the clause that mentions other lots, not the listing's own rows
-# or per-lot ask elsewhere in the sentence.
-CLAUSE_END = re.compile(r";|,\s*(?:or|but|and|while|whereas)\b|$")
-# "Unlike neighbouring lots, these lots ..." compares and then describes our own lots.
-COMPARISON = re.compile(r"\b(?:unlike|like|than|compared (?:to|with)|similar to)\s+(?:the\s+)?$", re.I)
-# A lot range is an aside only when the wording governs those lots: an
-# adjective or zoning rule right before the lot noun, or a hypothetical split
-# earlier in the sentence. "Investment potential" or "you could build" after
-# the range does not change which lots are for sale.
-RANGE_ASIDE = re.compile(r"\b(?:(?:neighbou?ring|potential|possible|proposed|future)|"
+# "Neighbouring" can describe the lots on offer. Exclude only an explicit
+# comparison or historical reference, through its own optional price. Never
+# consume arbitrary trailing text (in particular, a listing's first lot row).
+NEIGHBOUR_LOTS = rf"neighbou?ring\s+(?:{LOT_RANGE.pattern}|{LOT_TYPES}s\b)"
+PER_LOT = rf"(?:\bper[\s-]+|/\s*){LOT_TYPES}\b"
+SALE_HISTORY = (r"(?:(?:were|have been|recently)\s+)?"
+                r"(?:sold\b(?!\s+(?:individually|separately|together|as)\b)|are built up\b)")
+OTHER_LOTS = re.compile(
+    rf"\b(?:{NEIGHBOUR_LOTS},?\s+{SALE_HISTORY}|"
+    rf"(?:unlike|like|than|compared (?:to|with)|similar to)\s+(?:the\s+)?{NEIGHBOUR_LOTS})"
+    rf"(?:\s+(?:for|at|from)\s+{LOT_PRICE}(?:\s+(?:{PER_LOT}|each\b))?)?", re.I)
+# A hypothetical split or zoning rule must govern the range. "Investment
+# potential" or "you could build" after it says nothing about the lot sizes.
+RANGE_ASIDE = re.compile(r"\b(?:(?:potential|possible|proposed|future)|"
                          r"zon(?:ing|ed)\s+(?:allows?|permits?|for))\s+(?:\w+\s+)?$|"
                          r"\b(?:can|could|may|might|would|to)\s+(?:be\s+)?(?:\w+ly\s+)?"
                          r"(?:subdivided?|split|divided?)\b", re.I)
 INDIVIDUAL_SALE = re.compile(r"\b(?:sold|available|offered|priced)\s+(?:individually|separately)\b", re.I)
-PER_LOT = rf"\bper\s+{LOT_TYPES}\b"
-PER_LOT_ASK = re.compile(rf"(?P<ask>{LOT_PRICE})\s+(?:{PER_LOT}|each\b)", re.I)
-STARTING_ASK = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?P<ask>{LOT_PRICE})", re.I)
+INDIVIDUAL_LABEL = (rf"(?:{PER_LOT}|\beach(?:\s+{LOT_TYPES})?|\bindividually|\bseparately|"
+                    rf"\bindividual(?:\s+{LOT_TYPES}s?)?|\b{LOT_TYPES}\s+prices?)\b")
+START_LABEL = r"\b(?:from|start(?:s|ing)?(?:\s+(?:at|from|prices?))?)\b"
+ASK_LINK = (r"(?:\s+prices?)?(?:\s+(?:is|are))?"
+            r"(?:\s+(?:priced at|for sale at|starting at|costs?|at|for|of|from))?"
+            r"\s*\)?\s*[:=-]?\s*(?:just\s+)?")
+
+def ask_patterns(label):
+    """Match both label orders independently, sharing the row currency syntax."""
+    # AMOUNT permits trailing commas. In "$600,000, individually at $119,000"
+    # the comma separates offers and the label belongs to the second price.
+    return (re.compile(rf"{label}{ASK_LINK}(?P<ask>{LOT_PRICE})", re.I),
+            re.compile(rf"(?P<ask>{LOT_PRICE})(?<!,)\s*[:(=-]?\s*(?:for\s+)?{label}", re.I))
+
+INDIVIDUAL_ASKS = ask_patterns(INDIVIDUAL_LABEL)
+STARTING_ASKS = ask_patterns(START_LABEL)
+# A short price list may omit sizes, leaving a range elsewhere on the page.
+LABELLED_ASK = re.compile(rf"\b{LOT_LABEL}{ASK_LINK}(?P<ask>{LOT_PRICE})", re.I)
 LOT_LIST = re.compile(rf"\b{LOT_TYPES}s\s*[:(]\s*({LOT_SIZE}(?:\s*,?\s*(?:and\s+)?{LOT_SIZE})+)", re.I)
 WHOLE_SALE = re.compile(r"\b(?:sold together|all together|combined price|entire (?:property|farm|development)|"
                         r"as a whole|as one|as a single (?:farm|property|estate)|single parcel|package (?:price|deal)|"
                         r"owner financing)\b", re.I)
 
-def without_other_lots(sentence):
-    while m := OTHER_LOTS.search(sentence):
-        end = m.end() if COMPARISON.search(sentence[:m.start()]) else CLAUSE_END.search(sentence, m.end()).start()
-        sentence = sentence[:m.start()] + sentence[end:]
-    return sentence
-
 def individual_lot_price(title, desc, usd, plot, price_text=""):
-    """Withhold a project total only when the advertised lot is demonstrably smaller."""
-    # Keep the title separate. An offer elsewhere on the page can clarify a
-    # zoning aside, but a neighbour's per-lot price is never our asking price.
-    sentences = re.split(r"(?<=[.!?])\s+", DASHES.sub("-", title + ". " + desc))
-    sentences = [without_other_lots(sentence) for sentence in sentences]
-    s = " ".join(sentences)
+    """Withhold a project total when the advertised lot is demonstrably smaller."""
+    detail = DASHES.sub("-", title + ". " + desc)
+    s = OTHER_LOTS.sub(" ", detail)
+    header = DASHES.sub("-", price_text)
+    offers = s + ". " + header
+
+    def matches(price):
+        # Headers and price tables can round the same USD ask differently.
+        return price is not None and price[1] == "USD" and math.isclose(price[0], usd, rel_tol=.02)
+
+    def asks(patterns, text):
+        return {parse_price(m["ask"]) for pattern in patterns for m in pattern.finditer(text)}
+
+    # Gather every offer before considering exceptions. A package and an
+    # individual ask can coexist, even with a partial or repeated price list.
+    individual = asks((*INDIVIDUAL_ASKS, LABELLED_ASK), offers)
+    sentences = re.split(r"(?<=[.!?])\s+", s)
+    starting = asks(STARTING_ASKS, header)
+    lot_starts = starting.copy()
+    for sentence in sentences:
+        prices = asks(STARTING_ASKS, sentence)
+        starting.update(prices)
+        # A standalone price label or a sentence about lots can qualify a
+        # range elsewhere. Generic "Offers starting at ..." cannot by itself
+        # turn a hypothetical split into an individual sale.
+        if prices and (MULTI_LOT.search(sentence) or re.match(START_LABEL, sentence, re.I)):
+            lot_starts.update(prices)
     rows = {}
-    for match in LOT_ROW.finditer(s):
-        label = match["label"].lower()
-        # Listings can repeat the sizes in prose before the actual price list.
-        if label not in rows or match["ask"]:
-            rows[label] = area_m2(match["size"]), parse_price(match["ask"])
-    header = (usd, "USD")
-    matched = [size for size, price in rows.values() if price == header]
+    matched = []
+    priced_rows = False
+    for row in LOT_ROW.finditer(detail):
+        size = area_m2(row["size"])
+        label = row["label"].lower()
+        if label not in rows or row["ask"]:
+            rows[label] = size
+        if row["ask"]:
+            priced_rows = True
+            if matches(parse_price(row["ask"])):
+                matched.append(size)
+
     if matched:
         if plot <= 1.1 * max(matched): return False
         if len(rows) >= 2: return True
-
-    offers = s + ". " + price_text
-    per_lot = {parse_price(m["ask"]) for m in PER_LOT_ASK.finditer(offers)}
-    if WHOLE_SALE.search(offers) and header not in per_lot:
-        return False
-    starting = {parse_price(m["ask"]) for m in STARTING_ASK.finditer(offers)}
-    # A lone matching row needs independent size evidence. An unmatched
-    # table may describe a different offer from the header.
-    if not matched and any(price for _, price in rows.values()) and header not in (per_lot | starting):
+    matching_ask = bool(matched) or any(map(matches, individual | starting))
+    if not matching_ask and (WHOLE_SALE.search(offers) or priced_rows):
         return False
 
-    priced_per_lot = bool(per_lot or re.search(PER_LOT, offers, re.I))
-    individual = priced_per_lot or INDIVIDUAL_SALE.search(offers)
-    ranges = [area_m2(m[1]) for sentence in sentences for m in LOT_RANGE.finditer(sentence)
-              if individual or not RANGE_ASIDE.search(sentence[:m.start()])]
-    if ranges:
-        return plot > 1.1 * max(ranges)
+    # A lone matching row still needs independent evidence of other lots.
+    offered = bool(individual or matched or any(map(matches, lot_starts)) or re.search(PER_LOT, offers, re.I)
+                   or INDIVIDUAL_SALE.search(offers))
+    for sentence in sentences:
+        for m in LOT_RANGE.finditer(sentence):
+            if not offered and RANGE_ASIDE.search(sentence[:m.start()]):
+                continue
+            if plot > 1.1 * area_m2(m[1]):
+                return True
 
     # A stale introductory price need not equal today's ask. Require actual
-    # lot sizes as well as per-lot wording, never a price gap alone.
-    if not (priced_per_lot or starting):
+    # lot sizes as well as pricing wording, never a price gap alone.
+    if not (offered or starting):
         return False
-    sizes = [size for size, _ in rows.values()]
-    listed = LOT_LIST.search(s)
-    if listed:
-        sizes = [area_m2(m[0]) for m in AREA.finditer(listed[1])]
-    if len(sizes) >= 2:
-        largest = max(sizes)
-        return plot > 1.1 * largest and (math.isclose(plot, sum(sizes), rel_tol=.02) or plot > 1.5 * largest)
-    each = re.search(rf"({LOT_SIZE})\s+each\b", s, re.I)
-    return bool(each and MULTI_LOT.search(s) and plot > 1.1 * area_m2(each[1]))
+    groups = [list(rows.values())]
+    for listed in LOT_LIST.finditer(s):
+        groups.append([area_m2(m[0]) for m in AREA.finditer(listed[1])])
+    for sizes in groups:
+        if len(sizes) >= 2:
+            largest = max(sizes)
+            if plot > 1.1 * largest and (math.isclose(plot, sum(sizes), rel_tol=.02) or plot > 1.5 * largest):
+                return True
+    return bool(MULTI_LOT.search(s) and any(plot > 1.1 * area_m2(m[1])
+                for m in re.finditer(rf"({LOT_SIZE})\s+each\b", s, re.I)))
 
 def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery, coords=None, beds=""):
     title = text(soup.h1)

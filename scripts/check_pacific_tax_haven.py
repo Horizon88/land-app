@@ -494,9 +494,85 @@ class EstateTest(HeldRows):
 
     def test_explicit_square_metres_must_match_the_rounded_area(self):
         for value, want in [("0.5 ha (4.900 m²)", 4900), ("0.5 ha (4,900 m²)", 4900),
-                            ("1.2 ha (11.800 m2)", 11800), ("2 ha (4,900 m²)", 20000)]:
+                            ("1.2 ha (11.800 m2)", 11800), ("4,900 m² (0.5 ha)", 4900),
+                            ("2 ha (4,900 m²)", None), ("4,900 m² (2 ha)", None),
+                            ("4.900 m² (0.5 ha)", None), ("4.900 m²", 4.9)]:
             with self.subTest(value=value):
                 self.assertEqual(pt.area_m2(value, prefer_m2=True), want)
+        self.assertEqual(pt.area_m2("2 ha (4,900 m²)"), 20000)
+
+    def test_neighbouring_lots_can_be_the_offer(self):
+        rows = "Lot A 10,590 m² — $220,000 USD; Lot B 4,680 m² — $119,000 USD"
+        for intro in ("Two neighboring lots for sale: ", "Two neighbouring lots available together or separately: ",
+                      "The farm could be subdivided further, ", "Unlike neighbouring lots sold last year, ",
+                      "Potential lots on the hill, our prices are "):
+            with self.subTest(intro=intro):
+                for price in (119000, 120000, 220000):
+                    self.assertTrue(pt.individual_lot_price("Beach", intro + rows, price, 15270))
+                self.assertFalse(pt.individual_lot_price("Beach", intro + rows, 119000, 4680))
+                self.assertFalse(pt.individual_lot_price("Beach", intro + rows, 330000, 15270))
+        for desc in ("Two neighboring lots ranging from 1 to 2 acres for sale.",
+                     "Two neighboring lots for sale, ranging from 1 to 2 acres, $119,000 per lot.",
+                     "Two neighbouring lots available from 1 to 2 acres.",
+                     "Two neighbouring lots for sale, lots ranging from 1 to 2 acres.",
+                     "Neighbouring lots ranging from 1 to 2 acres are offered individually at $119,000."):
+            with self.subTest(desc=desc):
+                self.assertTrue(pt.individual_lot_price("Beach", desc, 119000, 15270))
+
+    def test_neighbour_comparisons_do_not_price_our_package(self):
+        package = "Six lots ranging from 2.5 to 5 acres offered as a single farm. "
+        for comparison in ("Neighbouring lots ranging from 1 to 2 acres sold for $119,000 each.",
+                           "Compared with neighboring lots from 1 to 2 acres at $119,000 per lot.",
+                           "Neighbouring lots sold for 119,000 USD per lot."):
+            with self.subTest(comparison=comparison):
+                self.assertFalse(pt.individual_lot_price("Farm", package + comparison, 119000, 83357))
+
+    def test_starting_ask_and_whole_property_in_one_offer(self):
+        for offer in ("available individually starting at $119,000 or as a single property for $600,000.",
+                      "sold as a single property for $600,000, individually at $119,000.",
+                      "available as a single property for $600,000, each lot $119,000."):
+            with self.subTest(offer=offer):
+                desc = "Six lots ranging from 2.5 to 5 acres, " + offer
+                for price in ("$119,000", "From $119,000"):
+                    self.assert_unsized(pt.to_row("bluezone", self.blue_land(desc, price), TODAY))
+                self.assertEqual(self.blue_land(desc, "$600,000")["plot_m2"], 83357)
+
+    def test_individual_ask_precedes_package_and_partial_table_exceptions(self):
+        sizes = "Six lots ranging from 2.5 to 5 acres. "
+        partial = " Lot A 3 acres 269,000 USD."
+        package = " Or as a single property for $600,000."
+        for amount in ("$119,000", "US$119,000", "USD 119,000", "119,000 USD", "119,000 US$", "119,000 $"):
+            for label in ("Starting price per lot: {}", "Price per lot: {}", "Each lot: {}", "Each: {}",
+                          "Individual price: {}", "Available individually for {}", "Offered separately at {}",
+                          "Each lot is priced at {}", "Individual lots at {}", "Per-lot price: {}",
+                          "Starting price: {}", "Starting at {}", "From {}", "{} per lot", "{} each",
+                          "{} individually", "{} starting price", "{}/lot", "{} for each lot", "{} (per lot)"):
+                ask = label.format(amount)
+                for tail in (partial, package, partial + package):
+                    desc = sizes + ask + "." + tail
+                    with self.subTest(desc=desc):
+                        for usd in (119000, 120000):
+                            self.assertTrue(pt.individual_lot_price("Ridge", desc, usd, 83357))
+                        self.assertFalse(pt.individual_lot_price("Ridge", desc, 119000, 12141))
+                        self.assertFalse(pt.individual_lot_price("Ridge", desc, 600000, 83357))
+                with self.subTest(header=ask):
+                    self.assertTrue(pt.individual_lot_price("Ridge", sizes + partial + package, 119000, 83357, ask))
+
+    def test_multiple_asks_and_asides_preserve_matching_evidence(self):
+        for desc in (
+            "Lots from 1 to 2 acres. Price per lot: $119,000. Price per lot: $269,000.",
+            "Zoning allows lots from 1 to 2 acres, offered individually at $119,000.",
+            "Potential lots from 1 to 2 acres, $119,000 each.",
+            "Proposed lots from 1 to 2 acres for sale starting at $119,000.",
+            "Proposed lots from 1 to 2 acres for sale. Starting at $119,000.",
+            "The farm could be subdivided further, but these six lots from 1 to 2 acres start at $119,000.",
+            "Lots from 1 to 2 acres. Lot A 1 acre $119,000. Lot A 1 acre $269,000.",
+            "Lots from 1 to 2 acres. Lot A $119,000, Lot B $269,000.",
+            "Lots (1 ha and 0.2 ha). Available individually at $119,000.",
+            "Two lots, 1 hectare each. Price per lot: $119,000.",
+        ):
+            with self.subTest(desc=desc):
+                self.assertTrue(pt.individual_lot_price("Ridge", desc + " Package price $600,000.", 119000, 83357))
 
     def test_range_and_individual_offer_in_separate_fields_or_sentences(self):
         desc = "Six lots ranging from 2.5 to 5 acres with residential zoning."
@@ -754,6 +830,25 @@ class EstateTest(HeldRows):
         page.select_one(".lx-stat-label").string = "Rental Price"
         self.assertEqual(pt.panamare_page(page, url), "missing plot or price")
 
+    def test_panama_v4_neighbouring_lots_pending_refresh_and_reuse(self):
+        url = pt.PANAMARE + "/property/beach/"
+        stats = [("Sale Price", "$119,000"), ("Total Area", "15,270 m²")]
+        page = self.panama_lx("Land & Farms", "Beach lots", stats)
+        old = pt.panamare_page(page, url)
+        old["desc"] = ("Two neighboring lots for sale: Lot A 10,590 m² — $220,000 USD; "
+                       "Lot B 4,680 m² — $119,000 USD")
+        page.select_one(".description-body").string = old["desc"]
+        cache = {url: dict(pt.entry("same", TODAY, old), area_version=4)}
+        pages = Pages({url: page})
+        source = pt.SOURCES["panamare"][:4] + (lambda f: [(url, "same")], pt.panamare_page)
+        with patch.dict(pt.SOURCES, panamare=source):
+            for budget in (0, 1, 1):
+                got, _, status = pt.scrape("panamare", pages, cache, 0, budget, TODAY)
+                self.assertEqual(status["complete"], bool(budget))
+                self.assert_unsized(pt.to_row("panamare", got[0], TODAY))
+        self.assertEqual(cache[url]["area_version"], pt.ESTATE_AREA_VERSION)
+        self.assertEqual(pages.seen, [url])
+
     def test_panama_new_layout_area_labels(self):
         url = pt.PANAMARE + "/property/estate-1/"
         price = ("Sale Price", "$1,700,000")
@@ -787,6 +882,8 @@ class EstateTest(HeldRows):
             # Rounded hectares must not hide equal floor and lot areas, or a lot larger than the floor.
             ("Houses", "Mountain estate home", [price, ("Built Area", "4,900 m²"), ("Total Area", "0.5 ha (4,900 m²)")], None),
             ("Houses", "Mountain estate home", [price, ("Built Area", "4,900 m²"), ("Total Area", "4,900 m² (0.5 ha)")], None),
+            ("Houses", "Mountain estate home", [price, ("Built Area", "4,900 m²"), ("Total Area", "2 ha (4,900 m²)")], None),
+            ("Houses", "Mountain estate home", [price, ("Built Area", "4.900 m² (0.5 ha)"), ("Total Area", "4,900 m²")], None),
             ("Houses", "Mountain estate home", [price, ("Built Area", "4,900 m2"), ("Total Area", "0.5 ha (4,900 m2)")], None),
             ("Houses", "Mountain estate home", [price, ("Built Area", "4,900 m2"), ("Total Area", "4,900 m2 (0.5 ha)")], None),
             ("Houses", "Mountain estate home", [price, ("Built Area", "5,100 m²"), ("Total Area", "0.5 ha (5,400 m²)")], 5400),
