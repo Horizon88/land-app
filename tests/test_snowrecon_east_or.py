@@ -171,3 +171,17 @@ def test_above_floor_ignores_valley_tail():
         eo.band(row, ds, plot)
         assert row["capacity_days"] is None and row["vert_above_snowline_m"] is None
         assert row["pilot_capacity_days"] > 0
+
+
+def test_neighbor_files():
+    folder = eo.OUT / "neighbors"
+    rows = bundle()["rows"]
+    assert {p.name for p in folder.iterdir()} == {v["snowrecon_id"] + ".json" for v in rows}
+    for v in rows:
+        data = json.loads((folder / (v["snowrecon_id"] + ".json")).read_bytes())
+        assert set(data) == {"type", "coordinates"}
+        assert data["type"] == "MultiLineString" and coordinates(data["coordinates"], 2)
+        lines = eo.west.to_metres(eo.shape(data), eo.br.UTM)
+        parcel = eo.br.projected(v)
+        assert lines.is_valid and parcel.envelope.buffer(751).covers(lines)
+        assert lines.difference(parcel.buffer(1)).length > 0

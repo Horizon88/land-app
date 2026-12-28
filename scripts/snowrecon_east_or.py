@@ -540,6 +540,32 @@ def evaluate(county):
     (CACHE / (county + ".results")).write_text(json.dumps(data, allow_nan=False))
 
 
+def publish_neighbors(cards):
+    """Clip actual cadastral edges, including small lots and assembly seams."""
+    folder = OUT / "neighbors"
+    folder.mkdir(exist_ok=True, parents=True)
+    for county in WINDOWS:
+        selected = [v for v in cards if v["county"] == county]
+        if not selected:
+            continue
+        features = json.loads((CACHE / (county + ".lots")).read_bytes())
+        lines = [shape(f["geometry"]).boundary for f in features if f.get("geometry")]
+        tree = sh.STRtree(lines)
+        for v in selected:
+            p = west.to_metres(shape(v["geometry"]), br.UTM)
+            clip = p.envelope.buffer(750)
+            hits = tree.query(west.from_metres(clip, br.UTM))
+            local = west.to_metres(tree.geometries[sorted(hits)], br.UTM)
+            edges = sh.line_merge(sh.union_all(sh.intersection(local, clip)))
+            parts = [l for l in sh.get_parts(edges) if l.length > 0.1 and l.geom_type == "LineString"]
+            if not parts:
+                raise ValueError(v["snowrecon_id"])
+            boundary = br.geo(sh.MultiLineString(parts).simplify(0.6))
+            (folder / (v["snowrecon_id"] + ".json")).write_text(
+                json.dumps(boundary, allow_nan=False, separators=(",", ":")) + "\n"
+            )
+
+
 def publish():
     from collections import Counter
 
@@ -567,6 +593,7 @@ def publish():
     for i, v in enumerate(cards, 1):
         v["deck_rank"] = i
     OUT.mkdir(exist_ok=True, parents=True)
+    publish_neighbors(cards)
     out = {"screened": counts, "also_in": overlap, "rows": cards}
     (OUT / "index.json").write_text(
         json.dumps(out, allow_nan=False, separators=(",", ":")) + "\n"

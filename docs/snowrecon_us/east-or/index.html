@@ -23,6 +23,7 @@ mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;ma
 <header><h1>Eastern Oregon</h1><select id="area" aria-label="Mountain window"><option value="">All windows</option></select></header>
 <footer><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button></footer>
 <div id="snowMap"></div>
+<small id="edges" role="status"></small>
 <article id="card">Loading cadastral outlines…</article>
 <textarea rows="2" id="snowNotes" placeholder="Plot notes" aria-label="Plot notes"></textarea>
 <details><summary>Methods and coverage</summary>
@@ -49,9 +50,25 @@ mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;ma
   for(const area of new Set(rows.map(v=>v.area))) areas.add(new Option(area,area));
   let deck=rows, index=Math.max(0,rows.findIndex(v=>v.snowrecon_id===new URLSearchParams(location.search).get('plot')));
   const yes=b=>b?'yes':'no';
+  SnowReconMap.STYLE.plot.color=SnowReconMap.STYLE.parcel.color;
+  let activeMap;
+  L.Map.addInitHook(function(){
+    if(this.getContainer().id!=='snowMap') return;
+    activeMap=this;
+    const v=deck[index];
+    el('edges').textContent='Loading surrounding parcels…';
+    fetch('snowrecon_us/east-or/neighbors/'+encodeURIComponent(v.snowrecon_id)+'.json')
+      .then(r=>{if(!r.ok) throw Error(); return r.json()})
+      .then(lines=>{
+        if(activeMap!==this) return;
+        L.geoJSON(lines,{interactive:false,style:{color:'#ffffff',weight:1.35,opacity:0.9}}).addTo(this);
+        el('edges').textContent='White parcel lines · selected area in gold · purple steepness';
+      }).catch(()=>{if(activeMap===this) el('edges').textContent='Surrounding parcels unavailable'});
+  });
   function show(step){
     index=(index+step+deck.length)%deck.length;
     const v=deck[index];
+    activeMap=null;
     SnowReconMap.unmount();
     el('position').textContent=(index+1)+' / '+deck.length;
     const edges=[v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
