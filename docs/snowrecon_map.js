@@ -966,7 +966,7 @@
     detail.textContent = '4 riders · 6 laps/day · '+(v.active_capacity_days==null?'above-floor capacity unverified':
       v.active_capacity_days.toFixed(2)+' days above floor · '+v.ski_ac_above_floor.toFixed(1)+' skiable ac')+
       (edge?' · '+edge+' within 50 m':'');
-    card.insertBefore(detail, card.children[1] || null);
+    if (!card.textContent.includes('4 riders above floor')) card.insertBefore(detail, card.children[1] || null);
     // The legacy card has a binary verdict and describes the separate gross scenario.
     for (const line of card.children) {
       if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;

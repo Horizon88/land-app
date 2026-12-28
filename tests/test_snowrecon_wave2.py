@@ -24,6 +24,10 @@ def test_shard():
     assert data["rows"] == sorted(data["rows"], key=wave.priority)
     for row in data["rows"]:
         capacity = row["active_capacity_days"]
+        evidence = row["calibration"]
+        assert evidence["gates"]["floor"]["value"] == row["vert_above_snowline_m"]
+        assert evidence["gates"]["capacity"]["value"] == capacity
+        assert evidence["tier"] == row["tier"]
         assert row["gates"]["capacity"] == (
             None if capacity is None else capacity >= wave.CFG["capacity_target_days"]
         )
@@ -36,13 +40,13 @@ def test_shard():
             assert capacity >= wave.CFG["near_capacity_ratio"] * wave.CFG["capacity_target_days"]
 
 
-@pytest.mark.parametrize("field", ["extra", "cat", "geometry", "station", "parcels"])
+@pytest.mark.parametrize("field", ["extra", "cat", "geometry", "station", "parcels", "calibration"])
 def test_reject_unknown_text(field):
     data = bundle()
     row = data["rows"][0]
     if field == "parcels":
         row["parcels"][0]["extra"] = "unexpected"
-    elif field in ("cat", "geometry"):
+    elif field in ("cat", "geometry", "calibration"):
         row[field]["extra"] = "unexpected"
     else:
         row[field] = "unexpected"

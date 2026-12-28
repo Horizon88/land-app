@@ -424,10 +424,26 @@ def inputs():
     return {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in files}
 
 
+def card_calibration(v):
+    """Keep decision evidence readable by the shared calibrated Western card."""
+    return dict(
+        n=v["floor_stations"],
+        floor_m=v["floor_m"],
+        se_m=v["se_m"],
+        tier=v["tier"],
+        binding_gate=v["binding_gate"],
+        gates=dict(
+            floor=us.gate(v["vert_above_snowline_m"], CFG["minimum_vertical_m"]),
+            capacity=us.gate(v["active_capacity_days"], CFG["capacity_target_days"]),
+        ),
+    )
+
+
 def publish(results):
     rows = unique(v for result in results.values() for v in result.pop("rows"))
     for i, v in enumerate(rows, 1):
         v["deck_rank"] = i
+        v["calibration"] = card_calibration(v)
     data = (
         json.dumps(dict(_inputs=inputs(), zones=results, rows=rows), allow_nan=False, separators=(",", ":"))
         + "\n"
@@ -459,7 +475,7 @@ def validate(data):
         "lat lon m2 road_m view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m lift pilot_capacity_days pilot_storm_days passed floor_m se_m floor_stations vert_above_snowline_m score active_capacity_days ski_ac_above_floor public_adjacent usfs_adjacent blm_adjacent wave deck_rank".split()
     )
     fields = numbers | set(
-        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate geometry parcels".split()
+        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate geometry parcels calibration".split()
     )
     old = json.loads((west.DOCS / "snowrecon_inholdings.json").read_bytes())["rows"]
     used = {v["parcel"].replace("-", "") for v in old}
@@ -509,6 +525,7 @@ def validate(data):
                 and all(isinstance(n, (int, float)) and math.isfinite(n) for n in route.values()),
                 "route",
             )
+        require(v["calibration"] == card_calibration(v), "calibration evidence")
         gates = v["gates"]
         require(
             set(gates) == set("floor road steep intermediate capacity cat vertical".split())
