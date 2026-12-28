@@ -330,7 +330,9 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
   // ---------- filters ----------
   const counts={}; deck.forEach(c=>counts[c.cf]=(counts[c.cf]||0)+1);
   const deals='Views at or below comps';
-  counts[deals]=deck.filter(c=>c.comp?.priority).length;
+  // A price or area to verify is never a deal, whatever an older deck says.
+  const supported=c=>!!c.comp?.priority && !c.bench?.flag;
+  counts[deals]=deck.filter(supported).length;
   const countries=['All',...(counts[deals]?[deals]:[]),...Object.keys(counts).filter(k=>k!==deals).sort((a,b)=>counts[b]-counts[a])];
   $('filters').innerHTML=countries.map(c=>`<button data-c="${c}" aria-pressed="${c===country}">${c}${c==='All'?'':' · '+counts[c]}</button>`).join('');
   $('filters').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; country=b.dataset.c;
@@ -338,12 +340,13 @@ body.top-hidden .top-toggle{color:var(--accent);border-color:var(--accent)}
 
   // ---------- views ----------
   const keptBy=code=>Object.keys(others).filter(u=>u!==me && others[u][code]==='keep');
-  const queue=()=>{ const q=deck.filter(c=>!mine[c.code] && (country==='All'||c.cf===country||(country===deals && c.comp?.priority)||c.code===FOCUS));
+  const queue=()=>{ const q=deck.filter(c=>!mine[c.code] && (country==='All'||c.cf===country||(country===deals && supported(c))||c.code===FOCUS));
     const rank=c=>c.code===FOCUS?-1:c.pick?0:1; return q.map((c,i)=>[rank(c),i,c]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]); };
   function cardHtml(c, behind){
     const facts=[];
     if(c.view_verified) facts.push('✓ Verified view');
-    const d=c.comp?.discount_pct;
+    const d=c.bench?.flag ? null : c.comp?.discount_pct;
+    if(c.bench?.flag) facts.push('⚠ '+(c.bench.flag==='verify area'?'Verify area':'Verify price'));
     if(Number.isFinite(d)){
       facts.push(d===0?'At local median':Math.abs(d)+'% '+(d>0?'below':'above')+' local median');
       facts.push('Value '+Number(c.comp.value)+'/100');

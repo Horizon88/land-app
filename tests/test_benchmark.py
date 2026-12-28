@@ -302,6 +302,121 @@ class ReviewFindings(unittest.TestCase):
         self.assertTrue(rank.bench_deal(dict(r, comp=None)))
 
 
+class ReReview(unittest.TestCase):
+    """Regression cases from the second PR #175 review."""
+
+    CROATIAN = {
+        # Negated building land, typos and abbreviations.
+        "unbuildable": [dict(name="Zlobin, Brdo - negrađevinsko zemljište 7.470 m²"),
+                        dict(name="Vrbovec, Fuka - negrađevinsko zemljiše sa zidanom kućicom"),
+                        dict(name="Klana - negrađevinsko zemljište, šuma"),
+                        dict(name="Zemljište izvan građevinske zone, 3000 m2"),
+                        dict(name="Plot is not buildable, sea view"),
+                        dict(name="Terreno non edificabile vista mare"),
+                        dict(name="Poljoprivredno zemljište - šuma 4720m2"),
+                        dict(name="Pošumljeno zemljište kod Plaškog"),
+                        dict(name="Šumsko zemljište uz more"),
+                        dict(name="MAŠEVO, VINODOLSKA OPĆINA, ŠUMSKI TEREN 8094 m2")],
+        "agricultural": [dict(name="Vinišće, poljopriv. zemljište 837 m2, prvi red do mora"),
+                         dict(name="Marina, poljoprivedno zemljište, prodaja"),
+                         dict(name="Prodaje se maslinik"), dict(name="Oranica u Valturi"),
+                         dict(name="Brodski Varoš, poljoprivredno zemljište s voćnjakom i vinogradom"),
+                         dict(name="Vodice, održavani maslinik, uz granicu građevinskog dijela"),
+                         # A comma ends the "next to" phrase: the plot itself is farm land.
+                         dict(name="Hvar – Sveti Juraj pokraj Humca, poljoprivredno zemljište 13.823,5 m²")],
+        # Place names and nearby features say nothing about the parcel.
+        "building": [dict(name="ŠUMBER, BALARINI, HIT GRAĐEVINSKO ZEMLJIŠTE U ISTRI", a="Šumber"),
+                     dict(name="Građevinsko zemljište, Šumećani, 5081 m2"),
+                     dict(name="Građevinsko zemljište -Kneževi Vinogradi", a="Kneževi Vinogradi"),
+                     dict(name="Zagreb, Vinogradska, građevinsko zemljište, 762m2"),
+                     dict(name="Šolta, Maslinica - građ. zemljište u blizini mora, 1312 m2"),
+                     dict(name="Istra, Livade, građevinsko zemljište 36.824 m²", a="Livade"),
+                     dict(name="Residential lot overlooking a vineyard"),
+                     dict(name="Građevinsko zemljište uz šumu i maslinik"),
+                     dict(name="Građevinsko zemljište sa 6 stoljetnih maslina"),
+                     dict(name="Građevinsko zemljište sa projektom za šumsku kuću")],
+        "mixed": [dict(name="Mirkovec - građevinsko i poljoprivredno zemljište 2.992 m2"),
+                  dict(name="ISTRA, PULA - Građevinsko zemljište + maslinik 5800 m2")],
+        None: [dict(name="ŠUMBER, BALARINI, HIT ZEMLJIŠTE U ISTRI!!!!", a="Šumber"),
+               dict(name="PELJEŠAC, ZAMASLINA - zemljište 776 m²")],
+    }
+
+    def test_croatian_land_use_and_resulting_pool(self):
+        for expected, rows in self.CROATIAN.items():
+            for fields in rows:
+                with self.subTest(fields=fields):
+                    row = plot(0, **fields)
+                    self.assertEqual(rank.land_use(row), expected)
+                    pool = "land_rural" if expected in ("agricultural", "unbuildable") else "land"
+                    self.assertEqual(rank.bench_basis(row), pool)
+                    self.assertEqual(rank.not_buildable(row), expected in rank.NOT_BUILDABLE)
+
+    def test_negated_building_land_prices_against_rural_land(self):
+        subject = plot(0, 20, name="negrađevinsko zemljište, pogled na more", view_score=80, coast_km=.1)
+        building = town()
+        rural = town(10, 400, prices=[10, 12, 14, 16, 18, 20, 22, 24, 26, 28], name="Poljoprivredno zemljište")
+        bench([subject] + building + rural)
+        self.assertEqual(subject["bench"]["n"], 10)
+        self.assertLess(subject["bench"]["usd_m2"], 30)   # rural peers, not $100 building plots
+
+    def view_comp_rows(self, **fields):
+        # A photo-backed view plot at 90% of five local view peers earns comp.priority.
+        subject = plot(0, 90, m2=1099, view_score=75, v="sea_view", **fields)  # same legacy band as peers
+        return subject, [subject] + town(10, prices=[95, 98, 100, 100.5, 101, 102, 104, 106, 110, 115],
+                                         view_score=75, v="sea_view")
+
+    def test_priority_is_vetoed_where_it_is_emitted(self):
+        subject, rows = self.view_comp_rows()
+        rank.rank_listings(rows)
+        self.assertTrue(subject["comp"]["priority"])
+        for fields in (dict(ag_land=True), dict(name="Poljoprivredno zemljište, pogled na more"),
+                       dict(name="negrađevinsko zemljište")):
+            with self.subTest(fields=fields):
+                subject, rows = self.view_comp_rows(**fields)
+                rank.rank_listings(rows)
+                self.assertNotIn("priority", subject["comp"])
+                self.assertFalse(rank.acquisition(subject))
+        subject, rows = self.view_comp_rows()
+        real = rank.benchmark
+        def flag_it(rows_, urls):
+            real(rows_, urls)
+            subject["bench"] = {"flag": "verify price"}
+        with patch.object(rank, "benchmark", side_effect=flag_it):
+            rank.rank_listings(rows)
+        self.assertNotIn("priority", subject.get("comp") or {})
+
+    def test_flagged_swipe_cards_ship_no_valuation(self):
+        import json, tempfile
+        from pathlib import Path
+        subject, rows = self.view_comp_rows()
+        rank.rank_listings(rows)
+        flagged = dict(subject, code="F", bench={"flag": "verify price"})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(swipe_deck, "fetch", return_value=b"jpg"):
+            swipe_deck.write_cards(tmp, [subject, flagged])
+            cards = {c["code"]: c for c in json.loads((Path(tmp) / "deck.json").read_text())["cards"]}
+        self.assertTrue(cards[subject["code"]]["comp"]["priority"])
+        self.assertNotIn("comp", cards["F"])
+        self.assertEqual(cards["F"]["bench"], {"flag": "verify price"})
+
+    def test_farm_land_never_reaches_top_by_ordinary_scoring(self):
+        # Large, cheap, waterfront and long-listed: two strong signals and a high
+        # score without any benchmark or comp bonus.
+        def farm(i, **fields):
+            return plot(i, 30, m2=40000 + i, ag_land=True, coast_km=.1, v="beachfront", days_on_market=400,
+                        view_score=90, **fields)
+        farms = [farm(i) for i in range(6)]
+        mine = farm(9, user_added=True)
+        rows = farms + [mine] + town(12, 100, prices=[60 + 5 * i for i in range(12)], m2=40000, ag_land=True)
+        rank.rank_listings(rows)
+        for r in farms:
+            self.assertNotEqual(r["rank_tier"], "top")
+            self.assertGreaterEqual(r["rank_score"], rank.MIN_CANDIDATE)
+        self.assertEqual(mine["rank_tier"], "top")      # personal picks keep their place
+        building = [dict(r, ag_land=None, u=r["u"] + "b") for r in farms]
+        rank.rank_listings(building + town(12, 100, prices=[60 + 5 * i for i in range(12)], m2=40000))
+        self.assertTrue(any(r["rank_tier"] == "top" for r in building))
+
+
 class SwipeBench(unittest.TestCase):
     def select(self, rows, n=None):
         with patch.object(swipe_deck.shards, "read_json", return_value=rows), \

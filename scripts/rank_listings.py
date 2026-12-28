@@ -246,7 +246,9 @@ def local_comp(r, key, n, mid, ratio):
     if len(key) == 6:
         comp["view"] = True
     if (.2 <= ratio <= 1 and not needs_discount_verification(ratio, n)
-            and not r.get("loc_approx") and (standout_view(r) or confirmed_open_view(r)) and has_photo(r)):
+            and not r.get("loc_approx") and (standout_view(r) or confirmed_open_view(r)) and has_photo(r)
+            # The app reads the published bit directly: veto it at the source.
+            and not bench_flag(r) and not not_buildable(r)):
         comp["priority"] = True
     return comp
 
@@ -287,32 +289,60 @@ BENCH_COMP_AGREE = 10  # a local comp under 10% off vetoes the benchmark promoti
 # Known land use. An explicit source field wins; listing text is a fallback.
 # Agricultural and unbuildable land is priced in its own pool and never
 # promoted automatically. A plot described as both is "mixed": it stays in the
-# building-land pool but is never promoted either.
-AGRICULTURAL = re.compile(
-    r"\b(?:(?<!non-)(?<!non )agricultur\w*|farm ?land|arable|pasture|orchard|vineyard|olive grove|plantation|"
-    r"poljoprivred\w*|oranic\w*|livad\w*|pašnjak\w*|maslinik\w*|vinograd\w*|voćnjak\w*|"
-    r"agricol\w*|r[uú]stic[oa]|landwirtschaft\w*|ackerland|weideland|"
-    r"sor ?por ?kor|s\.?p\.?k\.?)\b|農地|田畑|ส\.ป\.ก", re.I)
+# building-land pool but is never promoted either. Negations ("negrađevinsko",
+# "not buildable") are read first, and words that name the place (Šumber,
+# Kneževi Vinogradi) or a nearby feature ("overlooking a vineyard", "uz
+# maslinik") say nothing about the parcel's own use.
 UNBUILDABLE = re.compile(
     r"\b(?:unbuildable|non[- ]?buildable|not buildable|no building permits?|forest ?land|"
-    r"šum\w*|freiland|grünland|nije građevinsk\w*|izvan građevinsk\w*|non edificabile|no urbanizable)\b|"
-    r"市街化調整区域|山林|保安林", re.I)
+    r"ne-?građevinsk\w*|ne-?gradjevinsk\w*|(?:nije|izvan|van) građevinsk\w*|"
+    r"non edificabile|no edificable|(?:no|non) urbanizable|inconstructible|"
+    r"šum[aeiu]|šumom|šumama|pošumljen\w*|šumsk\w* (?:zemlji\w*|parcel\w*|čestic\w*|površin\w*|teren\w*)|"
+    r"freiland|grünland)\b|市街化調整区域|山林|保安林", re.I)
+AGRICULTURAL = re.compile(
+    r"\b(?:(?<!non-)(?<!non )agricultur\w*|farm ?land|arable|pastures?|orchards?|vineyards?|olive groves?|"
+    r"plantation|poljop\w*|oranic\w*|livad(?:a|e|u|om|ama)|pašnja\w*|maslinik\w*|"
+    r"vinograd(?:a|e|i|u|om|ima)?|voćnja\w*|agricol\w*|r[uú]stic[oa]|landwirtschaft\w*|"
+    r"ackerland|weideland|sor ?por ?kor|s\.?p\.?k\.?)\b|農地|田畑|ส\.ป\.ก", re.I)
 BUILDING = re.compile(
-    r"\b(?:građevinsk\w*|gradjevinsk\w*|building (?:plot|land|permit)|buildable|residential|"
+    r"\b(?:građevinsk\w*|gradjevinsk\w*|građ\.|building (?:plot|land|permit)|buildable|residential|"
     r"bauland|bauplatz|wohngebiet|edificabile|edificable|urbani[sz]able|terreno urbano|"
-    r"construction land|zoned for)\b|住居|商業", re.I)
+    r"construction land|zoned for)|住居|商業", re.I)
+# A use word right after one of these, in the same phrase (no comma or dash
+# between), describes the surroundings.
+NEARBY = re.compile(
+    r"(?:overlooking|near|nearby|next to|close to|beside|adjacent to|surrounded by|bordering|borders?|"
+    r"views? (?:of|over|to|across)|facing|opposite|uz|pored|pokraj|kraj|blizu|u blizini|"
+    r"pogled(?:om)? na|graniči\w*|okružen\w*|iznad|ispod)\s+(?:\w+\s+){0,2}$", re.I)
 NOT_BUILDABLE = ("agricultural", "unbuildable", "mixed")
+
+
+def mentions(pattern, text, places):
+    """Spans of `pattern` that describe the parcel itself."""
+    found = []
+    for m in pattern.finditer(text):
+        if m.group(0).casefold() in places or NEARBY.search(text[max(0, m.start() - 40):m.start()]):
+            continue
+        found.append(m.span())
+    return found
 
 
 def land_use(r):
     """'agricultural', 'unbuildable', 'mixed', 'building' or None (unknown)."""
     if r.get("ag_land") is True:
         return "agricultural"
+    places = {w.casefold() for k in ("a", "city", "rg") for w in re.findall(r"\w+", str(r.get(k) or ""))}
     zoning = str(r.get("zoning") or r.get("land_status") or "")
     for text in (zoning, " ".join(str(r.get(k) or "") for k in ("name", "desc"))):
         if not text.strip():
             continue
-        farm, unbuildable, building = (bool(p.search(text)) for p in (AGRICULTURAL, UNBUILDABLE, BUILDING))
+        unbuildable = mentions(UNBUILDABLE, text, places)
+        # Read negations first so "not buildable" never counts as buildable.
+        rest = text
+        for start, end in unbuildable:
+            rest = rest[:start] + " " * (end - start) + rest[end:]
+        farm = mentions(AGRICULTURAL, rest, places)
+        building = mentions(BUILDING, rest, places)
         if (farm or unbuildable) and building:
             return "mixed"
         if unbuildable:
@@ -720,6 +750,9 @@ def rank_listings(rows):
         limit = max(COUNTRY_FLOOR, math.ceil(TOP_SHARE * countries[cf]))
         regions, seen = Counter(), set()
         for r in sorted(market, key=priority):
+            # Known farm / unbuildable land is never an automatic Top Pick.
+            if not_buildable(r) and not personal(r):
+                continue
             region = market_area(r)[0] if cf == "Thailand" else r.get("rg")
             spot = (r["usd"], round(r["lat"], 3), round(r["lon"], 3))
             if regions[region] >= REGION_CAP or spot in seen:

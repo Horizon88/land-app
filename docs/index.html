@@ -2089,7 +2089,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function topFeed(rows){
     // Preserve country interleaving within each group.
     return gemFeed(rows.filter(isPick)).sort((a,b)=>confirmedOpenView(b)-confirmedOpenView(a)
-      || Number(!!b.comp?.priority)-Number(!!a.comp?.priority));
+      || Number(!!b.comp?.priority && !b.bench?.flag)-Number(!!a.comp?.priority && !a.bench?.flag));
   }
   prepareRanks();
   function rankOf(r){ return r.rank_score ?? r._gem ?? r.r; }
@@ -2193,7 +2193,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const SOUTHCOAST=/\/MA\/(?:north-|south-)?(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|(?:east-)?wareham|onset|fall-river|swansea|somerset|(?:east-)?freetown)\/|-(?:westport|dartmouth|new-bedford|fairhaven|acushnet|mattapoisett|marion|rochester|wareham|fall-river|swansea|somerset|freetown)-ma-/i;
   const HUNTS = {
     view_deals: { label:'🌅 Views at or below comps', desc:'View listings at or below the median asking price per m² of at least five other similar local listings. Value combines discount and seller motivation.',
-      match:r=>r.comp?.priority===true && REVIEWS[r.u]?.thumb!=='down' },
+      match:r=>r.comp?.priority===true && !r.bench?.flag && REVIEWS[r.u]?.thumb!=='down' },
     cyprus: { label:'🇨🇾 Cyprus by the sea', desc:'TOP PRIORITY. Cyprus houses and villas within 1 km of the sea or with a measured sea view (view score 40+): Paphos, Limassol, Larnaca, Famagusta / Protaras. EU buyers buy freely; non-EU buyers need a routine District Officer permit for one home. Best view first.',
       match:r=>r.cf==='Cyprus' && r.tp!=='apartment' && (le(r.coast_km,1) || (r.view_score||0)>=40) },
     georgia_ski: { label:'🏔 Georgia ski chalets', desc:'Georgia (the country): houses, cottages, villas and plots within 15 km of a ski lift (Svaneti 20 km): Gudauri (Kudebi, Sadzele, Kobi), Bakuriani (Didveli, Kokhta), Mestia (Hatsvali, Tetnuldi), Goderdzi. Foreigners can buy houses and non-agricultural land; agricultural land is not allowed (agricultural plots are left out, houses on agricultural land carry a warning). A residence permit comes with property worth USD 150k+. Cheapest first.',

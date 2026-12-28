@@ -153,7 +153,8 @@ def write_cards(out, picks):
                     "price_thb": r.get("lp"), "plot_m2": r.get("plot_m2"), "view_notes": r.get("view_notes"),
                     "distress_signals": r.get("distress_signals", [])}
                    if r.get("company_owned") and r.get("cur") == "THB" else {}),
-                **({"comp": r["comp"]} if r.get("comp") else {}),
+                # A price or area to verify ships no valuation to the deck.
+                **({"comp": r["comp"]} if r.get("comp") and not rank_listings.bench_flag(r) else {}),
                 **({"bench": r["bench"]} if r.get("bench") else {}),
                 "days_on_market": r.get("days_on_market"), "drop_30d_pct": r.get("drop_30d_pct"),
                 "view_verified": r.get("view_verified") is True,
