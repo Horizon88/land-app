@@ -125,3 +125,22 @@ def test_finalists_checked_countywide_without_area_or_window_filters():
 def test_weber_fragments_do_not_reappear():
     ids = {pid for row in bundle()["rows"] for pid in row["parcel"].split(" + ")}
     assert ids.isdisjoint({"230070010", "220010018", "230120138"})
+
+
+@pytest.mark.parametrize("ret,tier", [(144.999, "fail"), (145, "unverified"), (149, "unverified")])
+def test_unknown_floor_with_return_miss(ret, tier):
+    row = dict(next(v for v in bundle()["rows"] if v["floor_m"] is None), return_15_25_m=ret)
+    rank(row)
+    assert row["tier"] == tier and not row["passed"]
+    if tier == "unverified":
+        assert row["binding_gate"] == "floor"
+
+
+def test_ambiguous_wasatch_id_excluded_even_when_unverified():
+    # UGRC returns two disjoint polygons for this ID in the countywide query.
+    pid = "00-0017-2507"
+    row = dict(area="Heber East · Wasatch, UT", parcel=pid, tier="unverified")
+    with patch("snowrecon_utah.requests.get") as get:
+        get.return_value.json.return_value = {"features": [{"attributes": {"PARCEL_ID": pid}}] * 2}
+        assert unique_candidates([row]) == []
+    assert all(pid not in v["parcel"].split(" + ") for v in bundle()["rows"])

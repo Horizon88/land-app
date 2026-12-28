@@ -204,6 +204,9 @@ def above_floor(ds, p, fit):
     if above == 0:
         return None
     return dict(
+        low=low,
+        high=high,
+        drop=high - low,
         vert_above_snowline_m=vertical,
         ski_ac_above_floor=above,
         private_days=capacity(above, vertical, CFG["active"]),
@@ -259,8 +262,10 @@ def rank(v):
         shortfalls["floor"] = minimum - vert
     binding = next(iter(failed or unknown), None)
     exception = len(failed) == 1 and 0 < shortfalls.get(binding, 0) <= CFG["discretion_margin_m"]
-    if exception and not unknown:
-        tier = "discretion"
+    if exception:
+        tier = "unverified" if unknown else "discretion"
+        if unknown:
+            binding = unknown[0]
     elif (
         failed == ["capacity"]
         and not unknown
@@ -342,6 +347,12 @@ def screen(name, sites, anchor):
             # Use this window's calibrated station sample, including the full regional station set.
             terrain.pop("calibration")
             terrain.update(metrics)
+            # The shared display value truncates the return to whole metres.
+            win = rasterio.features.geometry_window(ds, [p], pad_x=2, pad_y=2)
+            dst = ds.window_transform(win)
+            z = ds.read(1, window=win, masked=True).filled(np.nan)
+            mask = rasterio.features.geometry_mask([p], z.shape, dst, invert=True)
+            terrain["return_15_25_m"] = float(west.segment_return(z, mask, dst.a, local=p, dst=dst))
             near = {agency for agency, poly in pad if poly.distance(p) <= 50}
             g = west.from_metres(p, crs)
             v = dict(
