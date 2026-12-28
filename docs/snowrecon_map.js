@@ -893,8 +893,9 @@
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
     if (ft) {
-      plotLayer = L.geoJSON(ft, {
-        style: { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
+      const members = row.nevada?.parcel_shapes;
+      plotLayer = L.geoJSON(members || ft, {
+        style: members ? {...STYLE.parcel, weight:1.35, className:'nevada-member', fillColor:STYLE.route.color, fillOpacity:0.22} : { color: ['honshu','hokkaido-batch'].includes(row.deck) ? STYLE.parcel.color : STYLE.plot.color, weight: 3, opacity: 1, fillColor: STYLE.route.color, fillOpacity: 0.22 }
       }).addTo(map);
       // Draw individual cadastral rings over the cyan footprint.
       const wave = waveTwo.get(currentId);

@@ -1768,6 +1768,11 @@ def main():
     check_frontier()
     check_honshu_pairs()
     check_decisions()
+    if __package__:
+        from .check_nevada import check_nevada
+    else:
+        from check_nevada import check_nevada
+    check_nevada(json.loads((DOCS/"nevada/index.json").read_bytes()))
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
     check_swmt(DOCS/"snowrecon_us/swmt")

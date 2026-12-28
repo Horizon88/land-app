@@ -447,7 +447,7 @@ async function check() {
     assert.match(await page.locator('#snowFilters summary').innerText(),/· 0 of 40/);
     await page.goto('https://land.test/index.html?deck=stored#snowrecon-or-id',{waitUntil:'domcontentloaded'});
     await page.getByText(/· 0 of 40 plots/).waitFor();
-    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
+    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us','snowrecon-nevada','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
       await page.evaluate(()=>{
         localStorage.setItem('snowrecon_tab_v1','japan');
         localStorage.removeItem('snowrecon_compare_v1');
@@ -550,10 +550,15 @@ async function check() {
         await page.waitForSelector('#snowMap .snow-pin');
         await page.waitForFunction(()=>document.querySelector('#snowNotes')?.value==='Honshu trial');
       }
-      if(hash==='snowrecon-west-us'){
+      if(hash==='snowrecon-nevada'){
+        const paths = page.locator('#snowMap path.nevada-member[stroke="#ffffff"][stroke-width="1.35"]');
+        await paths.first().waitFor();
+        const current = await page.evaluate(()=>window.testMap._snowRow.nevada);
+        assert.equal(await paths.count(), current.parcel.split(' + ').length);
+      }else if(hash==='snowrecon-west-us'){
         // This deck ships the cadastral plot inline, without neighboring linework.
         await page.waitForSelector('#snowMap path[stroke="#22d3ee"][stroke-width="3"]');
-        assert.match(await page.locator('.snow-metrics').first().textContent(),/Pilot estimates/);
+        assert.match(await page.locator('.snow-metrics').last().textContent(),/Pilot estimates/);
       }else await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
         const d=c.getContext('2d').getImageData(0,0,256,256).data;

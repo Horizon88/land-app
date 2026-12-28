@@ -814,6 +814,8 @@ def check_bundle():
            for f in plots["features"]):
         return fail("municipality leads cannot have map geometry")
     if ASSETS.resolve() == (Path(ROOT) / "docs").resolve():
+        if check_inholdings(json.loads((ASSETS / "nevada/index.json").read_bytes())["rows"]):
+            return 1
         if check_inholdings(json.loads((ASSETS / "snowrecon_inholdings.json").read_bytes())["rows"]):
             return 1
         if check_swmt(ASSETS / "snowrecon_us/swmt"):
