@@ -2,8 +2,8 @@
 
 Every search page embeds an `ItemList` JSON-LD with the full record per
 listing inline: name, url, description, datePosted, image, address, geo
-coords, and offers.price. So we scrape LIST pages only — no per-detail
-fetches. Size (rai/sqm) is parsed from the name/description text.
+coords, and offers.price + priceCurrency. We scrape LIST pages only. Join
+the land area on each search card by URL, falling back to free text.
 
 NOTE: DotProperty syndicates a lot of FazWaz inventory (images come from
 cdn.fazwaz.com), so the merge dedups against existing rows by coords+price.
@@ -15,8 +15,11 @@ rows of pagination drift are fine; on 2026-12-15 an exact-count rule refused 523
 """
 import json, os, re, subprocess, sys, time, urllib.parse
 
+from bs4 import BeautifulSoup, SoupStrainer
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from th_guard import gap_note, shortfall
+from th_portals_scrape import parse_area
 
 RELAY = "https://landrelay.flag-theory.workers.dev"
 
@@ -36,6 +39,19 @@ def via_relay(url, timeout=40):
     except Exception:
         return ""
 
+def card_areas(h):
+    """Use the area field before the bullet, never the adjacent price per SqM."""
+    areas = {}
+    soup = BeautifulSoup(h, "html.parser", parse_only=SoupStrainer("article"))
+    for card in soup.find_all("article"):
+        link = card.find(attrs={"data-testid": "unit-url-metadata"}, href=True)
+        details = card.find(attrs={"data-testid": "unit-search-result-item-details"})
+        if link and details:
+            sqm = parse_area(details.get_text(" ", strip=True).split("•", 1)[0])
+            if sqm:
+                areas[link["href"]] = sqm
+    return areas
+
 def item_list(h):
     for m in re.findall(r'application/ld\+json">(.*?)</script>', h, re.S):
         try:
@@ -43,7 +59,12 @@ def item_list(h):
         except Exception:
             continue
         if isinstance(d, dict) and d.get("@type") == "ItemList":
-            return d.get("itemListElement", []), d.get("numberOfItems")
+            items = d.get("itemListElement", [])
+            if isinstance(items, list):
+                areas = card_areas(h)
+                for el in items:
+                    el["card_sqm"] = areas.get((el.get("item") or {}).get("url"))
+            return items, d.get("numberOfItems")
     return None
 
 def fetch_list(url, tries=3):
@@ -65,6 +86,10 @@ def parse_size_sqm(text):
     if not text:
         return None
     t = text.lower().replace(",", "")
+    # A full rai-ngan-wah measurement outranks a rounded title such as "5 rai".
+    match = re.search(r'\b\d+\s*-\s*[0-3]\s*-\s*\d{1,2}(?:\.\d+)?\s*(?:rai\b|ไร่)', t)
+    if match:
+        return parse_area(match[0])
     def num(pat):
         m = re.search(r'(\d+(?:\.\d+)?)\s*' + pat, t)
         try: return float(m.group(1)) if m else 0.0
@@ -106,10 +131,7 @@ def scrape_province(prov, out, fetch=fetch_list, pause=0.3):
                 continue
             geo = (it.get("about") or {}).get("geo") or {}
             addr = (it.get("about") or {}).get("address") or {}
-            price = None
-            off = it.get("offers") or {}
-            try: price = int(float(off.get("price"))) if off.get("price") else None
-            except Exception: price = None
+            off = it.get("offers") if isinstance(it.get("offers"), dict) else {}
             desc = it.get("description") or ""
             out[url] = {
                 "url": url, "name": it.get("name", "")[:180],
@@ -119,8 +141,8 @@ def scrape_province(prov, out, fetch=fetch_list, pause=0.3):
                 "locality": addr.get("addressLocality", ""),
                 "street": addr.get("streetAddress", ""),
                 "lat": geo.get("latitude"), "lng": geo.get("longitude"),
-                "price_thb": price,
-                "sqm": parse_size_sqm(it.get("name", "") + " " + desc),
+                "price": off.get("price"), "priceCurrency": off.get("priceCurrency"),
+                "sqm": el.get("card_sqm") or parse_size_sqm(it.get("name", "") + " " + desc),
             }
             got_prov += 1
         if pause: time.sleep(pause)

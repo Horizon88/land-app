@@ -3,7 +3,7 @@
  "max_rows": 25000,
  "max_bytes": 26214400,
  "total": 201107,
- "bytes": 211585143,
+ "bytes": 211585605,
  "tiers": {
   "1": 186109,
   "2": 14998
@@ -52,11 +52,11 @@
   },
   "Thailand": {
    "rows": 17871,
-   "bytes": 29412236,
+   "bytes": 29412698,
    "tier": 1,
    "shards": [
-    "shards/thailand_01.4c6c47ec88e1ed9a5805eaf7cbef2383d17c7322b623b39f27a008d209d27f77.json",
-    "shards/thailand_02.d8e9a40798b666998a91c294fee259cbb47296249a0f87d80e1496d4a6295fb2.json"
+    "shards/thailand_01.29c764c3e3f8220cdcc2634f1d7d2b47cd4946be6199106e1654cce2290d46b3.json",
+    "shards/thailand_02.49c5c37570474bf7ccc048ad09f3c6276a22e864b83d7d51f8cddf2699dea4d8.json"
    ]
   },
   "Paraguay": {
@@ -598,19 +598,19 @@
    "tier": 1
   },
   {
-   "path": "shards/thailand_01.4c6c47ec88e1ed9a5805eaf7cbef2383d17c7322b623b39f27a008d209d27f77.json",
+   "path": "shards/thailand_01.29c764c3e3f8220cdcc2634f1d7d2b47cd4946be6199106e1654cce2290d46b3.json",
    "cf": "Thailand",
    "slug": "thailand",
-   "rows": 15491,
-   "bytes": 26214285,
+   "rows": 15490,
+   "bytes": 26213678,
    "tier": 1
   },
   {
-   "path": "shards/thailand_02.d8e9a40798b666998a91c294fee259cbb47296249a0f87d80e1496d4a6295fb2.json",
+   "path": "shards/thailand_02.49c5c37570474bf7ccc048ad09f3c6276a22e864b83d7d51f8cddf2699dea4d8.json",
    "cf": "Thailand",
    "slug": "thailand",
-   "rows": 2380,
-   "bytes": 3197951,
+   "rows": 2381,
+   "bytes": 3199020,
    "tier": 1
   },
   {
