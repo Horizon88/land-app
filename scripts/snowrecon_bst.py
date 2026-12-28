@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 
+import snowrecon_inputs as inputs
 import snowrecon_batch as b
 import snowrecon_forest as forest
 
@@ -253,7 +254,7 @@ def run(names, *, audit=None, northern=False, resumed=False, pipeline=False, out
     if audit is None:
         data = resume_input(pipeline=pipeline) if resumed else cached_payload(BATCH)
         if pipeline:
-            policy = b.read("scripts/snowrecon_policy.json")
+            policy = inputs.policy()
             from snowrecon_inputs import parcel_refs
             occupied = set().union(*(parcel_keys(r["municipality"], parcel_refs(r)) for r in data["plots"].values()))
     if outside:
@@ -385,7 +386,7 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
     # need a complete DEM1A surface and must follow the component gates below.
     if (component is None and (trim is None or trim["region"])
             and b.lidar.MIN_COVERAGE <= metrics["coverage_ratio"] < 1 and
-            b.read("scripts/snowrecon_policy.json").get("accept_bounded_voids") is True):
+            inputs.policy().get("accept_bounded_voids") is True):
         bounds = {}
         report = b.lidar.verify_bounded(union, base, name, indices[4], evidence=bounds,
                                         **({"region": trim["region"]} if trim is not None else {}))

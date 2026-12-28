@@ -12,7 +12,7 @@ else:
     import snowrecon_merge as merge
 
 ROOT = inputs.ROOT
-POLICY = ROOT / "scripts/snowrecon_policy.json"
+POLICY = ROOT / inputs.POLICY
 REAL = ROOT / "data/snowrecon_handoff_batch.csv"
 PREVIEW = ROOT / "data/snowrecon_handoff_preview.csv"
 PAIR = ("return_graded", "Kamikawa")
@@ -117,7 +117,7 @@ def evaluate(cards, plots, policy, regions):
 
 
 def build():
-    policy = json.loads(POLICY.read_bytes())
+    policy = inputs.policy(ROOT)
     # Read only the published SnowRecon view, independent of hourly country rotations.
     manifest = json.loads((ROOT / inputs.VIEW_MANIFEST).read_bytes())
     previous = json.loads((ROOT / "docs" / manifest["views"]["snowrecon"]["path"]).read_bytes())

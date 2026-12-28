@@ -12,6 +12,7 @@ from rasterio.warp import reproject, Resampling
 import shapely as sh
 
 import snowrecon_core as core
+import snowrecon_inputs as inputs
 from snowrecon_inputs import BST_LANES, natural_pass, RETURN_MIN, RETURN_P25_MIN, STEEP_LIMIT
 import snowrecon_dem as dem
 import snowrecon_terrain as terrain
@@ -323,8 +324,7 @@ def forest_reference(geom, src, missing):
     import json
     import snowrecon_forest_dem as forestry
     folder = os.environ.get("SNOWRECON_FOREST_CACHE")
-    policy = Path(__file__).with_name("snowrecon_policy.json")
-    if not folder or json.loads(policy.read_bytes()).get("accept_rinya_laser") is not True:
+    if not folder or inputs.policy().get("accept_rinya_laser") is not True:
         return None
     manifest = json.loads(forestry.MANIFEST.read_bytes())
     for entry in manifest["sources"]:

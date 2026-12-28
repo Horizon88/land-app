@@ -9,8 +9,15 @@ def violations(path):
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if path.name != "snowrecon_inputs.py" and node.value.endswith("snowrecon_policy.json"):
+                yield node.lineno, "raw policy path"
             if re.search(r"https?://[^\s]*?(?:overpass|/api/interpreter)", node.value, re.I):
                 yield node.lineno, "Overpass URL"
+        if (path.name != "snowrecon_inputs.py" and isinstance(node, ast.Call)
+                and getattr(node.func, "attr", getattr(node.func, "id", "")) in
+                {"read", "read_text", "read_bytes", "open", "optional"}
+                and any(isinstance(n, ast.Attribute) and n.attr == "POLICY" for n in ast.walk(node))):
+            yield node.lineno, "raw policy path"
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         name = node.name.lower().strip("_")
@@ -41,7 +48,9 @@ def main(directory):
         if path.name == Path(__file__).name or path.name in {"snowrecon_core.py", "snowrecon_dem.py"}:
             continue
         for line, kind in violations(path):
-            errors.append(f"{path.name}:{line}: duplicate {kind}, use snowrecon_core")
+            advice = ("use snowrecon_inputs.policy()" if kind == "raw policy path"
+                      else f"duplicate {kind}, use snowrecon_core")
+            errors.append(f"{path.name}:{line}: {advice}")
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1

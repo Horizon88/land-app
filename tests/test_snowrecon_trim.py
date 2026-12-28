@@ -196,7 +196,7 @@ def test_bounded_trim_counts_accepted_prefix(monkeypatch, failure, stop):
     monkeypatch.setattr(b, "seam_overlap", lambda *args: False)
     monkeypatch.setattr(b, "ski_overlap", lambda *args: False)
     monkeypatch.setattr(b, "status", lambda *args: "none")
-    monkeypatch.setattr(b, "read", lambda path: {"accept_bounded_voids": True})
+    monkeypatch.setattr(b.inputs, "policy", lambda: {"accept_bounded_voids": True})
     monkeypatch.setattr(b.lidar, "prefetch", lambda g: None)
     monkeypatch.setattr(b.lidar, "verify", lambda *args, **kwargs: dict(
         coverage_ratio=.995, relief_1a=None, graded_3m=None, graded_5m=None, dem1a_sha256=None))

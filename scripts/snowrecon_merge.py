@@ -23,6 +23,7 @@ else:
     import shards
     import snowrecon_inputs as inputs
 
+load_policy = inputs.policy
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LISTINGS = os.path.join(ROOT, "docs", "listings.json")
 SNAPSHOT = os.path.join(ROOT, "data", "snowrecon_winners.json")
@@ -401,7 +402,7 @@ def japan_inputs():
 
 def add_japan_evidence(rows, inputs=None):
     forests, resorts = japan_inputs() if inputs is None else (inputs["forest"], inputs["resorts"])
-    policy = optional(Path(ROOT) / "scripts/snowrecon_policy.json", {})
+    policy = load_policy(Path(ROOT), optional=True)
     for row in rows:
         if row["cf"] != "Japan":
             continue
@@ -532,7 +533,7 @@ def batch_policy(row, policy):
 
 def batch_cards(data):
     audit = inputs.load_audit()
-    policy = optional(Path(ROOT) / "scripts/snowrecon_policy.json", {})
+    policy = load_policy(Path(ROOT), optional=True)
     inputs.require_replay_policy(data.get("plots", {}).values(), policy)
     for pid, p in data.get("plots", {}).items():
         lon, lat = p["run"][-1]
