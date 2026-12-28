@@ -174,6 +174,25 @@
   #policyPanel label{cursor:pointer}
   .lift-case{padding:10px 0;border-bottom:1px solid var(--border);line-height:1.5}
   .lift-case .btn{margin-top:7px}
+  .cap-strip{margin:10px 0;padding:10px 12px;background:#122634;border:1px solid #325061;border-radius:10px;color:#e6f2fa;font:13px/1.4 system-ui;font-variant-numeric:tabular-nums}
+  .cap-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .cap-head b{font-size:15px}
+  .cap-head span{color:#93dcd5}
+  .cap-line{display:grid;grid-template-columns:40% 32% 28%;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff13}
+  .cap-line span:last-child{text-align:right}
+  .cap-label,.cap-strip small{color:#abbdca;font-size:12px}
+  .cap-t2 span:first-child{color:#87e4af}
+  .cap-t3{color:#b5c0c7}
+  .cap-line meter{appearance:none;width:94%;height:5px;display:block;background:#385262;border:0;border-radius:4px;overflow:hidden}
+  .cap-line meter[hidden]{display:none}
+  .cap-line meter::-webkit-meter-bar{background:#385262;border:0}
+  .cap-line meter::-webkit-meter-optimum-value{background:#79d7ca}
+  .cap-strip summary,#capAreas summary{padding:8px 0;cursor:pointer;color:#b1dafa}
+  #capAreas{font:14px/1.5 system-ui;color:#edf5fa}
+  #capAreas li{padding:7px 0;border-top:1px solid #ffffff25}
+  #capAreas .cap-overlap{color:#ffd699}
+  #capAreas small{display:block;color:#aec9d8;overflow-wrap:anywhere}
+  .snow-top:has(#capAreas[open]){max-height:80vh;overflow:auto}
   #decisionPanel{font:14px/1.45 system-ui;color:#edf5fa;font-variant-numeric:tabular-nums}
   #decisionPanel h2{font-size:22px;line-height:1.25;margin:4px 0 8px;letter-spacing:-.025em}
   #decisionPanel p{margin:6px 0 10px}
@@ -2810,6 +2829,51 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     modal.querySelector('header button').onclick=()=>modal.close();
     modal.onclose=()=>{cleanup(); modal.remove();};
   }
+  const capTiers=['T0 · Plot','T1 · Clearable','T2 · Ski-through','T3 · Info only'];
+  const capView=r=>r.view_targets?.length?r.view_targets.map(k=>k==='yotei'?'Yōtei':k[0].toUpperCase()+k.slice(1)).join(' + '):r.view_targets?'No view':'Unknown';
+  const capDays=r=>r.capacity_days==null?'No estimate':r.capacity_days.toFixed(2)+' d';
+  const capExample=o=>!o?'No estimate':o.total?o.riders+' × '+o.laps:'<1 lap/day';
+  function capacityStrip(id){
+    const site=frontier?.sites[id];
+    if(!site) return '';
+    const example=frontier.decision[id], storm=site.tiers[0].storm_days, a=frontier.assumptions;
+    return `<section class="cap-strip" aria-label="Storm capacity">
+      <div class="cap-head"><b>Storm capacity</b><span>${storm} d to refill</span></div>
+      <div class="cap-line cap-label"><span>Terrain</span><span>Supply · days</span><span>Top view</span></div>
+      ${site.tiers.map((r,i)=>`<div class="cap-line cap-t${i}">
+        <span>${capTiers[i]}</span>
+        <span>${capDays(r)}<meter min="0" max="${storm}" value="${r.capacity_days||0}" ${r.capacity_days==null?'hidden':''}></meter></span>
+        <span>${capView(r)}</span></div>`).join('')}
+      <small>${a.riders} riders × ${a.laps_per_day} laps · T3 requires permission</small>
+      <details><summary>Land, operating limits and lift distances</summary>
+        <p>Same weather station for all tiers. V2 assumes ${a.track_width_m} m tracks and ${a.usable_share*100}% usable terrain. Areas needed use linear scaling. Rider-laps are per day.</p>
+        ${site.tiers.map((r,i)=>`<p><b>${capTiers[i]}</b> · ${r.lots.length} lots · ${r.ha.toFixed(2)} ha · ${(100*r.ski_ha/r.ha).toFixed(1)}% ski-only${r.overflow?' · cap reached':''}<br>
+        ${r.rider_laps==null?'No capacity estimate':r.required_ha?.toFixed(1)+' ha needed · '+r.rider_laps.toFixed(2)+' rider-laps'+([1,2].includes(i)?' · '+capExample(example[i-1]):'')}<br>
+        Base lifts · Niseko ${r.km.niseko.toFixed(1)} · Rusutsu ${r.km.rusutsu.toFixed(1)} · Furano ${r.km.furano.toFixed(1)} km</p>`).join('')}
+        <small>Map rays show the plot view. Top views use the high point of each tier. Higher tiers include the plot. T2 allows skiing only on protection forest. T3 is informational and excluded from plot counts. Outlines are simplified.</small>
+      </details></section>`;
+  }
+  function capacityDecision(){
+    if(!frontier) return '';
+    const a=frontier.assumptions;
+    return `<details id="capDecision"><summary>Capacity assumption · ${a.riders} riders × ${a.laps_per_day} laps</summary>
+      <p>Examples that could last until refill, in riders × laps per day. These estimates leave the live gates unchanged.</p>
+      <table><thead><tr><th>Site</th><th>T1 clearable</th><th>T2 ski-through</th></tr></thead><tbody>
+      ${Object.entries(frontier.decision).map(([id,tiers])=>`<tr><th>${id}</th>${tiers.map(o=>`<td>${capExample(o)}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></details>`;
+  }
+  async function capacityList(panel){
+    if(!panel.open || panel.querySelector('ol')) return;
+    const target=panel.querySelector('div');
+    try{
+      const report=await readJSON('snowrecon_capacity_areas.json');
+      target.innerHTML=`<p>Search areas ranked by reachable hectares. No base or return verdict · steep / floor / T-bar not screened. Shared lots are flagged below.</p>
+        <ol>${report.areas.map(r=>`<li><b>${escHtml(r.town)} · ${r.ha.toFixed(1)} ha</b> · ${r.lots.length} lots<br>
+        ${Object.entries(r.overlaps).map(([id,o])=>`<strong class="cap-overlap">Shares lots with ${escHtml(id)} · ${o.base} base + ${o.expansion} expansion</strong><br>`).join('')}
+        ${r.relief.toFixed(0)} m relief · ${capDays(r)} / ${r.storm_days??'—'} d · ${capView(r)}
+        <small>${r.codes.join(' · ')}</small></li>`).join('')}</ol>`;
+    }catch{target.textContent='Capacity areas unavailable. Reopen to retry.';}
+  }
   function policyPanel(){
     if(!['hokkaido-batch','returns'].includes(snowTab)) return '';
     if(!policyReport) return '<small>Policy report unavailable. Reload to review decisions.</small>';
@@ -2832,7 +2896,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <summary>Policy decisions · ${baseline} verified${policyPreview.size?' → '+(baseline+count)+' preview':''}</summary>
       <div>Preview on this device only. Each yield is measured alone. The live hand-off stays unchanged.</div>
       <div>道有林 · 2014 民有林 coverage failed calibration. Keep registry checks. <a href="evidence/run83/index.html">Town results, aerials and lookup packet</a></div>
-      ${liftPanel()}${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
+      ${capacityDecision()}${liftPanel()}${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
       <div>Open a map · ✓ included in preview</div>${links}</details>`;
   }
   const floorPreviewKey='snowrecon_floor_preview_v2';
@@ -3210,6 +3274,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const outside=snowException && deck.includes(snowException) && !snowMatches(snowFacts(snowException));
     return `<section class="snow-planner">
       ${policyPanel()}
+      ${snowTab==='hokkaido-batch'?'<details id="capAreas"><summary>Capacity search areas</summary><div>Loading…</div></details>':''}
       ${snowTab==='hokkaido-batch'?'<a class="btn" href="snowrecon_components.html" target="_blank" rel="noopener">Terrain-first search · town funnel ↗</a>':''}
       ${SNOWRECON_FLOOR_POLICY==='v1'?'<label><input type="checkbox" id="floorPreview" '+(floorPreview?'checked':'')+'> Floor policy preview: v2</label>':'<small>Floor policy v2</small>'}
       ${snowTab==='hokkaido-batch'?`<details id="snowNorth"><summary class="btn">North · 13 towns · 0 new plots</summary>
@@ -3246,6 +3311,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       snowException=null; snowIdx=0; tphoto=0; tbad=new Set();
       snowURL(); drawTriage();
     };
+    const areas=panel.querySelector('#capAreas');
+    if(areas) areas.ontoggle=()=>capacityList(areas);
     const decisions=panel.querySelector('#policyPanel');
     if(decisions){
       decisions.querySelectorAll('[data-lift-map]').forEach(button=>button.onclick=()=>openLiftMap(button.dataset.liftMap));
@@ -3308,9 +3375,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       openSnowDeck(tab).then(()=>document.getElementById('snowMap')?.scrollIntoView({block:'center'}));
     });
   }
-  let snowGrid={}, snowSales={}, iwateReport;
+  let snowGrid={}, snowSales={}, iwateReport, frontier=null;
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
@@ -3320,7 +3387,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_policy_report.json').catch(()=>null),
       readJSON('snowrecon_restation.json').catch(()=>null),
       readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null),
-      readJSON('snowrecon_iwate.json').catch(()=>null)]);
+      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null)]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }
@@ -6755,6 +6822,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <b>${needs(c)}</b> · ${names[c.resort]} boundary ${n(c.resort_km,2)} km
         ${badges(c)}${distances(c)}
         <div class="lift-map" aria-label="Conditional site map"></div><div class="lift-keys"></div>
+        ${capacityStrip(c.id)}
         <small>Tap parcels for 地番 · GSI aerial · OSM lift nodes</small>
         <dl>${field('T-bar',(c.flag?'Failed · '+c.reason:'Fits')+' · '+n(c.length,0,' m')+' length · '+n(c.gain,0,' m')+' gain')}
         ${field('Cat route',n(c.cat_km,3,' km')+' · '+n(c.cat_ratio,2)+' km / 100 m drop · ≤25° share '+(c.share==null?'not measured':n(100*c.share,0,'%')))}
@@ -6777,7 +6845,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       panel.innerHTML=c?card(c,i):summary();
       panel.scrollTop=0;
       panel.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>show(Number(b.dataset.site)));
-      if(c) SnowReconMap.mountDecision(panel,c);
+      if(c) SnowReconMap.mountDecision(panel,c,frontier?.sites[c.id]);
       const steps=c?[['← Prev',(i+cards.length-1)%cards.length],['Summary',-1],['Next →',(i+1)%cards.length]]:[['Review sites →',0]];
       footer.replaceChildren(...steps.map(([label,index])=>{
         const b=document.createElement('button');
@@ -6957,6 +7025,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <div class="snow-body">
         ${snowVerdict(r)}
         ${slides?slidesPane:mapPane}
+        ${capacityStrip(pid)}
         ${snowSections(r,deck)}
         <div class="snow-notes">
           <label for="snowNotes">Notes for this plot</label>
@@ -6989,7 +7058,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       // Reuse the planner's loaded summaries when available.
       SnowReconMap.mount(r, DATA, {
         forestCheck:iwateReport?.sites[r.snowrecon_id],
-        grid:snowGrid, gridMode, changeGrid:mode=>{
+        capacity:frontier?.sites[pid], grid:snowGrid, gridMode, changeGrid:mode=>{
           setFloorPreview(mode==='v2');
           gridMode=mode;
           snowIdx=Math.max(0,snowDeck(snowTab).indexOf(r));

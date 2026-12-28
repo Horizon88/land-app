@@ -736,7 +736,7 @@ async function check() {
       assert.match(await policyPanel.innerText(),/3 of 48 runs passed/);
       assert.equal(await policyPanel.locator('a[href^="evidence/run82/"]').count(),10);
       assert.equal(await policyPanel.locator('[data-policy="return_metric"]').count(),0);
-      assert.ok(await policyPanel.locator('table').evaluate(t=>t.getBoundingClientRect().right<=375));
+      assert.ok(await policyPanel.locator('table').filter({hasText:'Sample'}).evaluate(t=>t.getBoundingClientRect().right<=375));
       const gradedToggle=policyPanel.locator('[data-policy="return_graded"]');
       await gradedToggle.check();
       assert.match(await policyPanel.innerText(),/Held at T-bar/);
@@ -943,9 +943,12 @@ async function check() {
     await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
     assert.match(await review.innerText(),/HB-031/i);
     const layers=review.locator('.lift-keys button');
-    assert.equal(await layers.count(),8);
+    assert.equal(await layers.count(),11);
+    assert.equal(await review.locator('.cap-strip meter').count(),4);
+    assert.match(await review.locator('.cap-t2').innerText(),/0.34 d[\s\S]*Yōtei/);
     for(const button of await layers.all()){
-      for(const expected of ['false','true']){
+      const extra=(await button.getAttribute('data-layer')).startsWith('envelope');
+      for(const expected of extra?['true','false']:['false','true']){
         await button.click();
         assert.equal(await button.getAttribute('aria-pressed'),expected);
       }
@@ -963,7 +966,34 @@ async function check() {
     assert.match(await review.innerText(),/Capacity not measured/);
     assert.match(await review.innerText(),/Furano clear/);
     assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
-    console.log('Verified 375px decision deck, all eight layers, zoom, pan and conditional deep links');
+    await page.goto('https://land.test/index.html?plot=HB-021#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    await review.locator('[data-layer="envelopeT3"]').click();
+    await review.locator('pattern[id^="capHatch"]').waitFor({state:'attached'});
+    await page.goto('https://land.test/index.html?plot=HB-001#snowrecon-hokkaido-batch',{waitUntil:'domcontentloaded'});
+    await page.locator('.cap-strip').waitFor();
+    await page.locator('#snowLayers').click();
+    for(const key of ['T1','T2','T3']){
+      const box=page.locator('#snowEnvelope'+key);
+      await box.click();
+      assert.equal(await box.getAttribute('aria-pressed'),'true');
+      await box.click();
+    }
+    await page.locator('#snowLayerDone').click();
+    await page.locator('#capAreas summary').click();
+    await page.locator('#capAreas li').first().waitFor();
+    const areas=page.locator('#capAreas li');
+    assert.equal(await areas.count(),20);
+    assert.match(await page.locator('#capAreas p').innerText(),/steep \/ floor \/ T-bar not screened/);
+    assert.equal(await areas.filter({has:page.locator('.cap-overlap')}).count(),3);
+    assert.match(await areas.nth(3).innerText(),/HB-001[\s\S]*HB-021/);
+    assert.match(await areas.nth(8).innerText(),/HB-029 · 2 base \+ 16 expansion/);
+    assert.match(await areas.nth(16).innerText(),/HB-007/);
+    console.log('Verified HB overlaps at ranks 4, 9 and 17 and unscreened gates');
+    await page.locator('#capAreas summary').click();
+    await page.locator('#policyPanel > summary').click();
+    await page.locator('#capDecision summary').click();
+    assert.equal(await page.locator('#capDecision tbody tr').count(),13);
+    console.log('Verified 375px decision and verified strips, 11 layers, permission hatch, zoom, pan, 20 search areas and 13 rider examples');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }

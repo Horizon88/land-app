@@ -19,6 +19,28 @@ PAIR = ("return_graded", "Kamikawa")
 ALL = (*PAIR, "Tohoku")
 
 
+def capacity_decision(sites, assumptions):
+    """Read-only rider/lap examples for private tiers, independent of policy gates."""
+    import math
+    rows = {}
+    for pid, site in sites.items():
+        options = []
+        for tier in site["tiers"][1:3]:
+            days, interval = tier["capacity_days"], tier["storm_days"]
+            if days is None or not interval:
+                options.append(None)
+                continue
+            # Use the unrounded ratio of the published days, never round up to an extra lap.
+            total = math.floor(assumptions["riders"] * assumptions["laps_per_day"] * days / interval)
+            # Show a balanced integer example within both V2 operating limits.
+            examples = [(r*l, min(r,l), r, l) for r in range(1, assumptions["riders"]+1)
+                        for l in range(1, assumptions["laps_per_day"]+1) if r*l <= total]
+            _, _, riders, laps = max(examples, default=(0,0,0,0))
+            options.append(dict(total=total, riders=riders, laps=laps))
+        rows[pid] = options
+    return rows
+
+
 def lift_scenarios(report, rows):
     """Pair preview totals with both regional settings, without changing the live report."""
     results = []
