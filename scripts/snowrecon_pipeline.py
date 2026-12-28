@@ -149,7 +149,7 @@ def run(model, rank_python):
     replay = inputs.cached_payload(inputs.RESTATION)
     road_rows = Counter(r["town"] for r in replay["rows"])
     audit = inputs.load_audit()
-    policy = batch.read("scripts/snowrecon_policy.json")
+    policy = inputs.policy()
     additions = Counter()
     for pid in current.keys() - previous.keys():
         row = current[pid]

@@ -32,7 +32,8 @@ NORTH_EXTENSION = set(NORTHERN) - {"幌加内町", "枝幸町", "浜頓別町"}
 GRID = "docs/snowrecon_opportunity.json"
 TARGETS = "data/snowrecon_scan_targets.json"
 VIEW_MANIFEST = "docs/shards/manifest.json"
-GRID_INPUTS = (VIEW_MANIFEST, "scripts/snowrecon_policy.json", "docs/snowrecon_snowline.json", AUDIT,
+POLICY = "scripts/snowrecon_policy.json"
+GRID_INPUTS = (VIEW_MANIFEST, POLICY, "docs/snowrecon_snowline.json", AUDIT,
                "data/snowrecon_snowline.json", MESH, TERRAIN, ROUTES, DOYU_TABLE,
                "data/snowrecon_decks.json", WINNERS, "docs/snowrecon_v2.json", LANDUSE,
                FOREST, "docs/snowrecon_terrain.json", "data/snowrecon_resort_belt.json")
@@ -69,21 +70,21 @@ PRODUCTS = {
     RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS,
                     "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json"), "return_scale.py"),
     RESTATION: ((BATCH, POLICY_REPORT, LANDUSE, MESH, "scripts/snowrecon_moj2026.json",
-                 "scripts/snowrecon_policy.json"), "batch.py --region hokkaido --restation road --all-road"),
+                 POLICY), "batch.py --region hokkaido --restation road --all-road"),
     PIPELINE: ((GRID, TARGETS, TRIM, RESTATION, BATCH, HANDOFF_AUDIT, POLICY_REPORT, "scripts/snowrecon_moj2026.json",
-                "scripts/snowrecon_policy.json"), 'pipeline.py --model "$MODEL"'),
+                POLICY), 'pipeline.py --model "$MODEL"'),
     POLICY_REPORT: ((BATCH, HANDOFF_AUDIT, FOREST, "docs/snowrecon_snowline.json",
-                     "scripts/snowrecon_policy.json", "data/snowrecon_handoff_batch.csv"), "policy_report.py"),
+                     POLICY, "data/snowrecon_handoff_batch.csv"), "policy_report.py"),
     COMPONENTS: ((GRID, TRIM, SEEDS, FOREST, BATCH, PLOTS, DOYU_TABLE, LANDUSE, PERMITS, MESH,
-                  "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json",
+                  "scripts/snowrecon_moj2026.json", POLICY,
                   "data/snowrecon_snowline.json"), "components.py"),
     TRIM: ((BATCH, FOREST, OUTLINES, PLOTS, DOYU_TABLE, LANDUSE, PERMITS, MESH,
             "data/snowrecon_snowline.json", "data/snowrecon_handoff.json",
-            "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"), "trim.py"),
-    HANDOFF_AUDIT: ((BATCH, PLOTS, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json"),
+            "scripts/snowrecon_moj2026.json", POLICY), "trim.py"),
+    HANDOFF_AUDIT: ((BATCH, PLOTS, "scripts/snowrecon_moj2026.json", POLICY),
                     "handoff_audit.py"),
     BATCH: ((RDCL, "scripts/snowrecon_batch_stations.json", TARGETS, GRID, FOREST, WATCH, "docs/snowrecon_parcels.geojson", "scripts/snowrecon_batch_ids.json",
-             "scripts/snowrecon_moj2026.json", "scripts/snowrecon_policy.json", "scripts/snowrecon_forest_dem.json",
+             "scripts/snowrecon_moj2026.json", POLICY, "scripts/snowrecon_forest_dem.json",
              "data/snowrecon_handoff.json", "data/snowrecon_snowline.json", MESH,
              DOYU_TABLE, PLOTS, LANDUSE, PERMITS, "data/snowrecon_decks.json"), "batch.py --region japan --prepare && python3 scripts/snowrecon_batch.py --upgrade-near-misses --graded-return --grow-return && python3 scripts/snowrecon_batch.py --region hokkaido --towns 美瑛町,上富良野町,富良野市,中富良野町 --floor v2-preview && python3 scripts/snowrecon_batch_rank.py MODEL && python3 scripts/snowrecon_handoff_audit.py"),
     LANDUSE: ((WINNERS, OUTLINES, PLOTS, "data/snowrecon_screen_pool.json",
@@ -131,7 +132,7 @@ def cached_payload(product, root=ROOT):
     """Reuse cached metrics only if the product still matches its inputs."""
     import json
     data = json.loads((root / product).read_bytes())
-    expected = stamp(dependencies(product, root), root)
+    expected = stamp(dependencies(product, root), root, product=product)
     if product == BATCH:
         expected.update(tile_stamps(data))
     if data.get("_inputs") != expected:
@@ -151,71 +152,211 @@ def v1_projection(data):
     return data
 
 
-def stamp(paths, root=ROOT):
-    def digest(path):
+BATCH_KEYS = frozenset("""_inputs funnel backup sources near_misses plots honshu_leads
+    companion return_audit bounded_audit northern belt_resume outside""".split())
+
+
+def check_batch(data):
+    extra = data.keys() - BATCH_KEYS
+    if extra:
+        raise ValueError(f"unknown batch sections {sorted(extra)}. Use data/snowrecon_runs/")
+
+
+def encode_policy(values):
+    # Keep the region block open even when empty. A switch before regions and
+    # one after it then edit separate lines, including the final JSON comma.
+    text = json.dumps(values, sort_keys=True, indent=2, allow_nan=False)
+    return (text.replace('  "regions": {}', '  "regions": {\n  }') + "\n").encode()
+
+
+def policy(root=ROOT, *, optional=False):
+    path = root / POLICY
+    if optional and not path.exists():
+        return {}
+    raw = path.read_bytes()
+    values = json.loads(raw)
+    if not isinstance(values, dict):
+        raise ValueError("expected a policy object")
+    extra = values.keys() - set().union(*POLICY_READS.values()) - POLICY_DEFAULTS.keys()
+    if extra:
+        raise ValueError(f"unregistered policy keys {sorted(extra)}")
+    if raw != encode_policy(values):
+        raise ValueError("expected sorted policy, one key per line, formatted with encode_policy()")
+    return values
+
+
+load_policy = policy  # Callers with an explicit policy override may shadow policy().
+FLOOR = {"SNOWRECON_FLOOR_POLICY", "regions"}
+SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
+GATES = SURFACE | {"allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
+POLICY_DEFAULTS = dict.fromkeys(GATES, False)
+POLICY_READS = {
+    GRID: FLOOR, TARGETS: FLOOR, BATCH: FLOOR | GATES,
+    HANDOFF_AUDIT: GATES | {"regions"}, POLICY_REPORT: GATES | {"regions"},
+    COMPONENTS: FLOOR | SURFACE | {"return_graded"}, TRIM: FLOOR | SURFACE,
+    RESTATION: FLOOR, PIPELINE: FLOOR | GATES,
+}
+
+
+def policy_bytes(product, values):
+    # Retain the original opportunity digest for the two required floor settings.
+    keys = POLICY_READS[product] & values.keys()
+    active = {k: values[k] for k in sorted(keys)
+              if k not in POLICY_DEFAULTS or values[k] is not POLICY_DEFAULTS[k]}
+    return (json.dumps(active) + "\n").encode()
+
+
+LOTS = set("municipality lane parcels base_parcels skithru_parcels".split())
+PROOF = LOTS | set("chiban_source parcel_geometries parcel_count area_ha handoff_lane".split())
+READY = PROOF | set("""terrain_basis coverage_ratio bounded dem1a_sha256 manifest_id forest_sha256
+    relief_1a return_msr steep_msr return_mode graded_3m graded_5m lidar_grids lidar_return_5m
+    lidar_return_10m lidar_min_deg lidar_max_deg lidar_track_m parent_id doyu_basis doyu_src
+    doyu_pct base_clear base_ha skithru_ha floor floor_v2 cat tbar road_m land_use permit""".split())
+HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m steep_m ski_through_edge_m
+    prefecture pref_forest lidar_coverage park_zone special_zone_m return_1a steep_1a graded_1a
+    return_track_km return_switchbacks planner_rank planner road_src rdCtg""".split())
+
+# Preserve membership and ordering, including the original indices of road misses.
+BATCH_READS = {
+    HANDOFF_AUDIT: {"plots": HANDOFF},
+    PIPELINE: {"plots": READY},
+    POLICY_REPORT: {"plots": HANDOFF | {"region", "terrain_failure", "routes", "terrain", "lift"}},
+    TRIM: {"plots": LOTS | {"parent_id"}},
+    COMPONENTS: {"plots": PROOF | {"component_hash"}, "belt_resume": {"grown", "cells"}},
+    RESTATION: {"plots": {"run", "road_m", "parcel_geometries"},
+                "near_misses": set("failed municipality area_ha parcel_count vertical_m mesh road_m".split()),
+                "belt_resume": {"coverage", "road"}},
+}
+
+
+def select(row, fields):
+    return {k: v for k, v in row.items() if k in fields}
+
+
+def batch_projection(product, data):
+    check_batch(data)
+    result = {}
+    for section, fields in BATCH_READS[product].items():
+        if section == "near_misses":
+            result[section] = [(i, select(r, fields)) for i, r in enumerate(data[section])
+                               if r["failed"] == "road"]
+        else:
+            result[section] = {i: select(r, fields) for i, r in data[section].items()}
+    return result
+
+
+def view_projection(raw, root, paths):
+    # Only the SnowRecon view matters. Hourly unrelated shard rotations are common.
+    view = json.loads(raw).get("views", {}).get("snowrecon", {})
+    sha = view.get("sha256")
+    if not re.fullmatch("[a-f0-9]{64}", sha or "") or view.get("path") != f"shards/snowrecon.{sha}.json":
+        raise ValueError("invalid SnowRecon view manifest")
+    raw = (root / "docs" / view["path"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != sha:
+        raise ValueError("stale SnowRecon view shard")
+    # Run 61 consumes the Run 59 grid. Keep downstream HB cards
+    # out of its inputs after validating the full shard above.
+    if b'"hokkaido-batch"' in raw:
+        if __package__:
+            from .shards import encode_view
+        else:
+            from shards import encode_view
+        # The listing job advances age daily. Reconstruct age as of
+        # the merged Run 76 view (4e4504c4) for grid inputs only.
+        # first_seen and every other upstream field remain hashed.
+        from datetime import date
+        cards = [r for r in json.loads(raw) if r.get("deck") != "hokkaido-batch"]
+        for card in cards:
+            if "days_on_market" in card and card.get("first_seen"):
+                first = date.fromisoformat(card["first_seen"])
+                card["days_on_market"] = (date(2026, 12, 27) - first).days
+        _, raw = encode_view(cards)
+    return raw
+
+
+def snowline_projection(raw, root, paths):
+    if AUDIT not in paths and any(
+            key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
+        raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
+    return raw
+
+
+def plot_projection(raw, root, paths):
+    # HB owns its independent evidence. Do not invalidate other decks
+    # or create a self-dependency when its outlines are replaced.
+    if BATCH not in paths and b'"hokkaido-batch"' in raw:
+        bundle = json.loads(raw)
+        bundle["features"] = [f for f in bundle["features"]
+                              if f["properties"]["deck"] != "hokkaido-batch"]
+        raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
+    # RB diagnostics live in the belt product and its own shards. Keep
+    # the original byte digest for every other deck and its dependencies.
+    if (b'"resort-belt"' in raw
+            and "data/snowrecon_resort_belt.json" not in paths):
+        bundle = json.loads(raw)
+        bundle["features"] = [f for f in bundle["features"]
+                              if f["properties"]["deck"] != "resort-belt"]
+        raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
+    return raw
+
+
+def audit_status(data):
+    return {i: select(r, {"input_sha256", "status"}) for i, r in data["plots"].items()}
+
+
+def json_projection(select_data):
+    def encode(raw, root, paths):
+        return json.dumps(select_data(json.loads(raw)), separators=(",", ":")).encode()
+    return encode
+
+
+# (consumer, input) -> projected bytes. None applies to all consumers, including
+# standalone stamps. Preserve the existing encodings for views, outlines and v1.
+PROJECTIONS = {
+    (None, VIEW_MANIFEST): view_projection,
+    (None, PLOTS): plot_projection,
+    (None, "data/snowrecon_snowline.json"): snowline_projection,
+    (None, "docs/snowrecon_snowline.json"): snowline_projection,
+    (COMPONENTS, TRIM): json_projection(lambda data: {
+        i: select(r, {"municipality", "bases_3ha"}) for i, r in data["parents"].items()}),
+    (RESTATION, POLICY_REPORT): json_projection(lambda data: data["verified_ids"]),
+    (POLICY_REPORT, HANDOFF_AUDIT): json_projection(audit_status),
+    (PIPELINE, HANDOFF_AUDIT): json_projection(audit_status),
+    (PIPELINE, RESTATION): json_projection(lambda data: [r["town"] for r in data["rows"]]),
+}
+PROJECTIONS[PIPELINE, TRIM] = PROJECTIONS[COMPONENTS, TRIM]
+PROJECTIONS[PIPELINE, POLICY_REPORT] = PROJECTIONS[RESTATION, POLICY_REPORT]
+for consumer in BATCH_READS:
+    PROJECTIONS[consumer, BATCH] = json_projection(lambda data, p=consumer: batch_projection(p, data))
+for consumer in POLICY_READS:
+    PROJECTIONS[consumer, POLICY] = lambda raw, root, paths, p=consumer: policy_bytes(p, policy(root))
+
+
+def project_bytes(product, key, paths, root):
+    project = PROJECTIONS.get((product, key), PROJECTIONS.get((None, key)))
+    if key in (BATCH, POLICY) and not project:
+        raise ValueError(f"missing projection for {product} <- {key}")
+    raw = None if key == POLICY else (root / key).read_bytes()
+    return project(raw, root, paths) if project else raw
+
+
+def stamp(paths, root=ROOT, *, product=None):
+    paths = tuple(paths)
+    if product is None:
+        canonical = tuple(p for p in paths if p != DOYU_POLYGONS)
+        product = next((p for p, (deps, _) in PRODUCTS.items() if deps == canonical), None)
+
+    def digest(key):
+        path = root / key
         if not path.is_dir():
-            raw = path.read_bytes()
-            if path == root / "scripts/snowrecon_policy.json" and VIEW_MANIFEST in paths:
-                # The upstream opportunity grid predates and never reads HB terrain policy.
-                policy = json.loads(raw)
-                if any(k in policy for k in ("accept_rinya_laser", "accept_bounded_voids", "allow_near_miss_replay", "accept_a13_outside")):
-                    policy.pop("allow_near_miss_replay", None)
-                    policy.pop("accept_rinya_laser", None)
-                    policy.pop("accept_bounded_voids", None)
-                    policy.pop("accept_a13_outside", None)
-                    raw = (json.dumps(policy) + "\n").encode()
-            if path == root / VIEW_MANIFEST:
-                # Only the SnowRecon view matters. Hourly unrelated shard rotations are common.
-                view = json.loads(raw).get("views", {}).get("snowrecon", {})
-                sha = view.get("sha256")
-                if not re.fullmatch("[a-f0-9]{64}", sha or "") or view.get("path") != f"shards/snowrecon.{sha}.json":
-                    raise ValueError("invalid SnowRecon view manifest")
-                raw = (root / "docs" / view["path"]).read_bytes()
-                if hashlib.sha256(raw).hexdigest() != sha:
-                    raise ValueError("stale SnowRecon view shard")
-                # Run 61 consumes the Run 59 grid. Keep downstream HB cards
-                # out of its inputs after validating the full shard above.
-                if b'"hokkaido-batch"' in raw:
-                    if __package__:
-                        from .shards import encode_view
-                    else:
-                        from shards import encode_view
-                    # The listing job advances age daily. Reconstruct age as of
-                    # the merged Run 76 view (4e4504c4) for grid inputs only.
-                    # first_seen and every other upstream field remain hashed.
-                    from datetime import date
-                    cards = [r for r in json.loads(raw) if r.get("deck") != "hokkaido-batch"]
-                    for card in cards:
-                        if "days_on_market" in card and card.get("first_seen"):
-                            first = date.fromisoformat(card["first_seen"])
-                            card["days_on_market"] = (date(2026, 12, 27) - first).days
-                    _, raw = encode_view(cards)
-            if path.name == "snowrecon_snowline.json" and AUDIT not in paths and any(
-                    key in paths for key in (WINNERS, DOYU_TABLE, "data/snowrecon_screen_pool.json")):
-                raw = (json.dumps(v1_projection(json.loads(raw)), indent=1) + "\n").encode()
-            # HB owns its independent evidence. Do not invalidate other decks
-            # or create a self-dependency when its outlines are replaced.
-            if path.name == Path(PLOTS).name and BATCH not in paths and b'"hokkaido-batch"' in raw:
-                bundle = json.loads(raw)
-                bundle["features"] = [f for f in bundle["features"]
-                                      if f["properties"]["deck"] != "hokkaido-batch"]
-                raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
-            # RB diagnostics live in the belt product and its own shards. Keep
-            # the original byte digest for every other deck and its dependencies.
-            if (path.name == Path(PLOTS).name and b'"resort-belt"' in raw
-                    and "data/snowrecon_resort_belt.json" not in paths):
-                bundle = json.loads(raw)
-                bundle["features"] = [f for f in bundle["features"]
-                                      if f["properties"]["deck"] != "resort-belt"]
-                raw = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode()
-            return hashlib.sha256(raw).hexdigest()
+            return hashlib.sha256(project_bytes(product, key, paths, root)).hexdigest()
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
         for file in sorted(path.glob("*.json")):
             result.update(file.name.encode() + b"\0" + hashlib.sha256(file.read_bytes()).digest())
         return result.hexdigest()
 
-    stamps = {path: digest(root / path) for path in paths}
+    stamps = {path: digest(path) for path in paths}
     if WATCH in paths:
         stamps.update(watch_fields(root))
     return stamps
@@ -237,7 +378,7 @@ def tile_stamps(data):
 
 
 def stamped(product, data, root=ROOT):
-    inputs = stamp(dependencies(product, root), root)
+    inputs = stamp(dependencies(product, root), root, product=product)
     if product == BATCH:
         inputs.update(tile_stamps(data))
     return {"_inputs": inputs, **payload(product, data, root)}
@@ -245,6 +386,8 @@ def stamped(product, data, root=ROOT):
 
 def payload(product, data, root=ROOT):
     """Keep metadata out of plot iteration, without opening a free-text field."""
+    if product == BATCH:
+        check_batch(data)
     if product == LANDUSE:
         manifest = json.dumps(data.get("sources"), sort_keys=True).encode()
         if hashlib.sha256(manifest).hexdigest() != LANDUSE_SOURCES:
@@ -353,7 +496,7 @@ def terrain_failure(row, policy=None):
     if row.get("coverage_ratio") != 1 or "bounded" in row:
         from snowrecon_lidar import accepted_bound
         if policy is None:
-            policy = json.loads((ROOT / "scripts/snowrecon_policy.json").read_bytes())
+            policy = load_policy()
         if not accepted_bound(row, policy):
             return "pending"
     if any(row.get(key) is None for key in ("relief_1a", "return_msr", "steep_msr")):
@@ -510,7 +653,7 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
     if policy is None:
-        policy = json.loads((ROOT / "scripts/snowrecon_policy.json").read_bytes())
+        policy = load_policy()
     returns = ["terrain_basis", "coverage_ratio", "relief_1a", "return_1a"]
     stats = ["return_msr_median", "return_msr_p25", "return_stable"]
     tracks = ["steep_1a", "graded_1a", "return_mode", "return_track_km", "return_switchbacks"]

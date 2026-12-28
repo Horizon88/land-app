@@ -134,7 +134,7 @@ def run(gates, towns, *, review=None):
         raise ValueError("expected road,boundary")
     data = b.read(BATCH)
     previous = data.pop("_inputs")
-    for key, digest in inputs.stamp([p for p in inputs.dependencies(BATCH) if p != RDCL]).items():
+    for key, digest in inputs.stamp([p for p in inputs.dependencies(BATCH) if p != RDCL], product=BATCH).items():
         if previous.get(key) != digest:
             raise ValueError("stale batch input " + key)
     wanted = defaultdict(list)
@@ -149,7 +149,7 @@ def run(gates, towns, *, review=None):
         raise ValueError("missing source window")
     mask = sh.union_all([w[2].envelope.buffer(.05) for w in windows])
     sh.prepare(mask)
-    policy = b.read("scripts/snowrecon_policy.json")
+    policy = inputs.policy()
     additions = []
     with ProcessPoolExecutor(4) as pool:
         pending = {w[0]: pool.submit(restore, w) for w in windows}
@@ -266,7 +266,7 @@ def evaluate(row, geom, p, lots, rows, indices, sources, polygons, pistes, gsi):
 def build_candidate(row, geom, p, lots, rows, indices, sources, pistes, gsi, result):
     """Recheck standard HB publication gates before reserving any ID."""
     lane = "replay-access" if row["failed"] == "road" else "replay-boundary"
-    inputs.require_replay_policy([dict(row, lane=lane)], b.read("scripts/snowrecon_policy.json"))
+    inputs.require_replay_policy([dict(row, lane=lane)], inputs.policy())
     blocked = [g for g, _, _ in rows if g.intersects(geom) and b.filter_lots([g], *indices[:2])[1]]
     roads = b.scan.combined_roads(indices[4], gsi)
     failures, candidate = b.screen(row["municipality"], geom, p, lots, blocked,

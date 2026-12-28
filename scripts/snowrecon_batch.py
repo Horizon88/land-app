@@ -16,6 +16,7 @@ import snowrecon_landuse as land
 import snowrecon_permits as permits
 import snowrecon_scan as scan
 from snowrecon_scan import climate, honshu, japan, routes, terrain
+import snowrecon_inputs as inputs
 from snowrecon_inputs import BST_LANES, NORTHERN, parcel_refs, ROOT, DOYU_POLYGONS, TARGETS, companion, PARK, TOYA_PARK, exclusion_csv, lidar_failure, terrain_failure
 from snowrecon_parcel_compare import bounds
 
@@ -293,7 +294,7 @@ def status(g, layers):
 
 def floor(name, point, *, region=None, version=None):
     region = region or ("Kamikawa" if name == "南富良野町" else "North44" if name in NORTHERN else "Shiribeshi")
-    policy = read("scripts/snowrecon_policy.json")
+    policy = inputs.policy()
     version = version or policy.get("regions", {}).get(region, policy["SNOWRECON_FLOOR_POLICY"])
     fit = read("data/snowrecon_snowline.json")["regions"][region]
     code = climate.mesh_code(*point[::-1])
@@ -1242,10 +1243,10 @@ def reverify(*, pending=False):
     previous = data.pop("_inputs")
     # Permit migration from the pre-LiDAR schema, never refresh stale upstream evidence.
     expected = stamp(dependencies(BATCH))
-    policy_path = "scripts/snowrecon_policy.json"
-    policy = read(policy_path)
+    policy_path = inputs.POLICY
+    policy = inputs.policy()
     opposite = dict(policy, accept_bounded_voids=not policy.get("accept_bounded_voids"))
-    if previous.get(policy_path) == hashlib.sha256((json.dumps(opposite) + "\n").encode()).hexdigest():
+    if previous.get(policy_path) == hashlib.sha256(inputs.policy_bytes(BATCH, opposite)).hexdigest():
         previous[policy_path] = expected[policy_path]
     if {k: v for k, v in previous.items() if not k.startswith(("dem1a/", "gap-mask/"))} != expected:
         raise ValueError("stale batch inputs")
@@ -1315,7 +1316,7 @@ def write_neighbors(path, r, lot):
 
 def publish(data, *, regional_roads=None):
     from snowrecon_inputs import require_replay_policy
-    require_replay_policy(data["plots"].values(), read("scripts/snowrecon_policy.json"))
+    require_replay_policy(data["plots"].values(), inputs.policy())
     from snowrecon_inputs import BATCH, PLOTS, stamped
     from snowrecon_shard import encode
 

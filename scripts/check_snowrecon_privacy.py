@@ -7,11 +7,11 @@ from pathlib import Path
 import re
 
 if __package__:
-    from .snowrecon_inputs import BST_LANES, payload
+    from .snowrecon_inputs import BST_LANES, payload, policy
     from .snowrecon_permit_rules import check_permits
     from .snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 else:
-    from snowrecon_inputs import BST_LANES, payload
+    from snowrecon_inputs import BST_LANES, payload, policy
     from snowrecon_permit_rules import check_permits
     from snowrecon_shard import encode, read_routes, read_terrain, terrain_files
 
@@ -822,7 +822,7 @@ def check_batch(data, sent):
     )
     require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"} |
             (set(data) & {"return_audit", "bounded_audit", "northern", "belt_resume", "outside"}), "batch")
-    require_replay_policy(data["plots"].values(), json.loads((DOCS.parent / "scripts/snowrecon_policy.json").read_bytes()))
+    require_replay_policy(data["plots"].values(), policy(DOCS.parent))
     targets = json.loads((DOCS.parent / "scripts/snowrecon_forest_dem.json").read_bytes())["pending"]
     keys = {f'{r["town"]}/{r["base_ordinal"]}' for r in targets}
     for key, report in data.get("bounded_audit", {}).items():

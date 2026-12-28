@@ -220,7 +220,7 @@ def compare(name):
                         result = spans(metrics) or "coverage"
                         if natural(metrics):
                             trimmed, _ = retest(name, nearby, matches[0], g, info, indices, pistes, budget,
-                                               b.read("scripts/snowrecon_policy.json").get("return_graded") is True)
+                                               inputs.policy().get("return_graded") is True)
                         cache[token] = (result, trimmed)
                 result, trimmed = cache[token]
                 if trimmed:
@@ -449,7 +449,7 @@ def build(*, pipeline=None):
     names = bst.PROVEN if pipeline else TOWNS
     ws = bst.windows(names, resumed=True) if pipeline else list(windows(names))
     counts = {w[0]: len(w[1]) if pipeline else w[-1] for w in ws}
-    graded = b.read("scripts/snowrecon_policy.json").get("return_graded") is True
+    graded = inputs.policy().get("return_graded") is True
     report = {name: dict(cells=counts.get(name, 0), rows=[]) for name in names}
     full_tiles = set()
     backups, additions, records = [], [], {}
@@ -496,7 +496,7 @@ def build(*, pipeline=None):
         rec["ski"] = backup(name, rows, group, ski, indices, pistes, budget, additions)
         print("One parcel", name, rec["mesh"], rec["ski"], flush=True)
     if pipeline:
-        policy = b.read("scripts/snowrecon_policy.json")
+        policy = inputs.policy()
         used = set()
         selected = []
         for row in additions:

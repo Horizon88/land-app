@@ -405,6 +405,14 @@ No new sites qualified. The Honshu phase took 492.3 seconds across 167 tiles and
 
 One Yurihonjo backup repeated a primary union. The 36 first failures on return comprise five primary and 31 backup attempts. The steep assembly also had only 33 m of return. The longest return was 136 m in Kitaakita. All 37 failed the active v1 snow gate. V2 yielded eight passes, one marginal and 28 failures, so changing the policy alone would not qualify a site.
 
+### Run 81 · Scoped SnowRecon inputs
+
+Run `python3 scripts/snowrecon_stale.py` to list stale products, changed inputs and rebuild commands in dependency order. The command is read-only. When HEAD or origin/main matches the recorded digest it also names changed policy keys or batch sections. Recheck after each rebuild to catch newly changed downstream inputs. Premerge runs this check before the merger and guard.
+
+Use `snowrecon_inputs.policy()` for policy reads. Use `snowrecon_inputs.encode_policy(values)` for sorted JSON with one key per line. Keep the empty `regions` block on two lines so insertions on either side merge independently. The loader rejects undeclared keys and noncanonical formatting. Declare each consumed switch in `POLICY_READS` and its default in `POLICY_DEFAULTS`. The required floor settings keep their historical encoding. A default-off addition contributes no bytes to a stamp. Independent additions at separate lines can merge automatically. Edits in the same gap may still require conflict resolution.
+
+When a builder starts using a batch field, update `BATCH_READS` and test the projection in the same PR. Keep new diagnostics in `data/snowrecon_runs/<run>.json` with a closed privacy schema. The existing top-level batch keys are frozen. Register new generated reports in `PRODUCTS`. Preserve evidence checks and regenerate from reviewed sources when a consumed field changes.
+
 ### Replay and freshness
 
 Each regional command validates the batch input stamps before retaining the other region’s evidence. Without `--prepare`, Hokkaido rebuilds routes, lifts, overlays and the CSV from cached whole lots. For stale shared inputs, run `python3 scripts/snowrecon_batch.py --region japan --prepare` to rebuild both regions. Run the merge and guard checks below afterwards.

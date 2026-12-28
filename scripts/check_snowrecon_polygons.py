@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import snowrecon_inputs as inputs
 from snowrecon_inputs import BST_LANES, OUTSIDE_BASIS, OUTSIDE_SOURCE
 from snowrecon_shard import read_routes, read_terrain, terrain_files
 
@@ -326,7 +327,7 @@ def check_batch(features):
     print("Checked station controls", len(report["controls"]), "road rows", len(report["rows"]))
     from snowrecon_batch_rank import verify
     verify(rows, {f["properties"]["id"]: sh.geometry.shape(f["geometry"]) for f in features},
-           read("scripts/snowrecon_policy.json"))
+           inputs.policy())
     if data["companion"] != legacy_companion():
         return fail("legacy parcel evidence mismatch")
     import hashlib
@@ -406,7 +407,7 @@ def check_batch(features):
         return fail("selective LiDAR review")
     import inspect
     from snowrecon_lidar import summary, accepted_bound, gap_eligible, gap_verdict, bound_failures
-    policy = read("scripts/snowrecon_policy.json")
+    policy = inputs.policy()
     pending = read("scripts/snowrecon_forest_dem.json")["pending"]
     audit = data.get("bounded_audit", {})
     if len(audit) != len(pending):

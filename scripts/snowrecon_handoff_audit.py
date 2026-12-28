@@ -20,7 +20,7 @@ MANIFEST = {r["sha256"]: r["url"] for r in batch.read(compare.MANIFEST)}
 
 
 def scope(rows):
-    policy = batch.read("scripts/snowrecon_policy.json")
+    policy = inputs.policy()
     return {pid: r for pid, r in rows.items() if inputs.ready(r, policy)
             or r.get("lane") or r.get("handoff_lane") or r.get("return_mode") == "graded"
             or "laser" in r.get("terrain_basis", "")}

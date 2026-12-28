@@ -30,7 +30,12 @@ MESH_SRC = "G02-12"
 MESH_URL = "https://nlftp.mlit.go.jp/ksj/gml/data/G02/G02-12/"
 
 
-POLICY = json.loads(Path(__file__).with_name("snowrecon_policy.json").read_bytes())
+if __package__:
+    from .snowrecon_inputs import policy
+else:
+    from snowrecon_inputs import policy
+
+POLICY = policy()
 
 
 def floor_policy(region):

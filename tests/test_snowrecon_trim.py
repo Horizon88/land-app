@@ -101,7 +101,7 @@ def test_trim_card_policy_and_csv_require_audit(monkeypatch):
     assert not inputs.ready(row, {})
     policy = inputs.ROOT / "scripts/snowrecon_policy.json"
     read = Path.read_bytes
-    monkeypatch.setattr(Path, "read_bytes", lambda p: json.dumps({"allow_skithrough": True}).encode()
+    monkeypatch.setattr(Path, "read_bytes", lambda p: inputs.encode_policy({"allow_skithrough": True})
                         if p == policy else read(p))
     assert not list(csv.DictReader(inputs.batch_csv(data, set(), {}).splitlines()))
     audit = {pid: dict(input_sha256=inputs.parcel_digest(row), status="ok")}
@@ -196,7 +196,7 @@ def test_bounded_trim_counts_accepted_prefix(monkeypatch, failure, stop):
     monkeypatch.setattr(b, "seam_overlap", lambda *args: False)
     monkeypatch.setattr(b, "ski_overlap", lambda *args: False)
     monkeypatch.setattr(b, "status", lambda *args: "none")
-    monkeypatch.setattr(b, "read", lambda path: {"accept_bounded_voids": True})
+    monkeypatch.setattr(b.inputs, "policy", lambda: {"accept_bounded_voids": True})
     monkeypatch.setattr(b.lidar, "prefetch", lambda g: None)
     monkeypatch.setattr(b.lidar, "verify", lambda *args, **kwargs: dict(
         coverage_ratio=.995, relief_1a=None, graded_3m=None, graded_5m=None, dem1a_sha256=None))

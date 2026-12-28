@@ -14,6 +14,7 @@ import shapely as sh
 
 from snowrecon_core import tile_xy
 from snowrecon_dem import GSI, fetch
+import snowrecon_inputs as inputs
 from snowrecon_inputs import BATCH, PLOTS, ROOT, ready, stamped
 from snowrecon_resorts import GEOD, batch_views
 import snowrecon_snowline as snow
@@ -200,7 +201,7 @@ def main(model):
             if f["properties"]["deck"] == "hokkaido-batch"}
     if lots.keys() != rows.keys():
         raise ValueError("HB outline mismatch")
-    policy = json.loads((ROOT/"scripts/snowrecon_policy.json").read_bytes())
+    policy = inputs.policy()
     views = batch_views(lots)
     with model_directory(model):
         results = dict(weather_data(model, lots, rows))

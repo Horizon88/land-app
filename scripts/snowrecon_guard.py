@@ -73,6 +73,9 @@ def verify():
 
 def consistent(repair=False):
     """Check authoritative rows and planner evidence before any view repair."""
+    batch = ROOT / snowrecon_merge.inputs.BATCH
+    if batch.exists():
+        snowrecon_merge.inputs.check_batch(json.loads(batch.read_bytes()))
     store = shards.Store(LISTINGS.parent)
     with store.locked():
         manifest = store.manifest()

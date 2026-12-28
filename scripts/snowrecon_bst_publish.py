@@ -2,6 +2,7 @@
 import shapely as sh
 from functools import lru_cache
 
+import snowrecon_inputs as inputs
 import snowrecon_batch as b
 from snowrecon_bst import LANE, PREVIEW
 
@@ -76,7 +77,7 @@ def make_row(name, lower, upper, union, base, ski, low, top, distance, cat, lift
 
 def publish(data, results):
     from snowrecon_inputs import require_replay_policy
-    require_replay_policy(results, b.read("scripts/snowrecon_policy.json"))
+    require_replay_policy(results, inputs.policy())
     book = b.read(b.ID_BOOK)
     selected = []
     for row in sorted(results, key=lambda r: -r["vertical_m"]):
