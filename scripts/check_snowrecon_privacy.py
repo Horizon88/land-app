@@ -1349,6 +1349,25 @@ def check_pipeline():
         check_component_counts(item["components"], stats["cells"])
 
 
+def check_minyurin():
+    """Allow only the reviewed aggregate table, lookup fields and annotated photos."""
+    import hashlib
+    from snowrecon_inputs import MINYURIN, MINYURIN_SOURCES, cached_payload
+
+    report = cached_payload(MINYURIN)
+    require(report["sources"] == {k: v[1] for k, v in MINYURIN_SOURCES.items()}, "2014 sources")
+    root = DOCS / "evidence/run83"
+    expected = {"conditional.csv", "registry.csv", "index.html"} | {t + ".jpg" for t in report["photos"]}
+    require({p.name for p in root.iterdir()} == expected, "2014 files")
+    # Hash the reviewed payload independently of refreshable upstream stamps.
+    review = hashlib.sha256(json.dumps(report, sort_keys=True).encode())
+    for name in sorted(expected):
+        review.update(hashlib.sha256((root / name).read_bytes()).digest())
+    require(review.hexdigest() == "0b66df62df3dad0375a06392b477e4f1f6f8a2caf89a81091106a24b04209906",
+            "2014 coverage review")
+    print("Checked 54 municipal aggregates, 6 aerials and 5 conditional parcel references.")
+
+
 def check_return_scale():
     """Accept only the reviewed measurements and images, without upstream stamp churn."""
     import hashlib
@@ -1366,6 +1385,7 @@ def check_return_scale():
 
 def main():
     check_return_scale()
+    check_minyurin()
     check_forest_review()
     if __package__:
         from .snowrecon_landsale import check as check_sales

@@ -702,6 +702,9 @@ async function check() {
       assert.match(await page.locator('.snow-flag').first().innerText(),/LiDAR verified/);
       const policyPanel=page.locator('#policyPanel');
       await policyPanel.locator(':scope > summary').click();
+      assert.match(await policyPanel.innerText(),/2014 民有林 coverage failed calibration/);
+      assert.equal(await policyPanel.locator('a[href="evidence/run83/index.html"]').count(),1);
+      assert.equal(await policyPanel.locator('[data-policy="accept_minyurin_2014"]').count(),0);
       const owned=policyPanel.locator('[data-policy="owned_access"]');
       assert.equal(await owned.isChecked(),false);
       await owned.check();

@@ -1484,7 +1484,10 @@ def main():
                         help="Resumed BST targets (v2 for Run 76, v3 for Run 80)")
     parser.add_argument("--restation", choices=["road"])
     parser.add_argument("--all-road", action="store_true")
+    parser.add_argument("--preview", choices=["minyurin-2014"], help="Explain the Run 83 calibration hold")
     args = parser.parse_args()
+    if args.preview:
+        parser.error("minyurin-2014 unavailable: Run 83 failed Test A. Keep registry checks.")
     if args.doyu_mode == "outside" and args.mode != "bst":
         parser.error("--doyu-mode outside requires --mode bst")
     if args.restation or args.all_road:
