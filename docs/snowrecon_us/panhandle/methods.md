@@ -22,3 +22,7 @@ The four-rider scenario uses six laps per day, 8 m tracks, 22° nominal descent 
 Run `python scripts/snowrecon_panhandle.py` with repository dependencies. The builder reuses local window layers in `.west/panhandle` and elevation tiles in `~/.cache/snowrecon/us/dem`. Public services may change between downloads. It uses the shared US gates when available and the matching subset from a8338d6c otherwise. [The published index](index.json) records source hashes, tile digests, queried service counts, eligible parcel counts, relief options before assembly-area and road screening, candidates reaching capacity assessment and any overlaps with the original Western deck.
 
 Run `python scripts/snowrecon_panhandle.py --check` offline for the field allowlist, thresholds, input hashes, assembly outlines, ID uniqueness, overlap, area and centroid checks.
+
+## Five-metre discretion
+
+One observed miss of up to 5 m in relief, above-floor vertical or the 15–25° return can be included by discretion. The gate remains false and the card shows its measured value and exact deficit. A second failed gate or any larger miss excludes the plot. Missing snow evidence remains explicitly unverified, including the dependent capacity estimate. A discretionary plot never counts as a pass. Return and gross relief use the original Western screen's whole-metre measurements. Above-floor misses retain the full computed value.

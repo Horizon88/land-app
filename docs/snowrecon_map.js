@@ -216,7 +216,7 @@
     });
     const tier = row => {
       const v = facts.get(row.snowrecon_id);
-      return ({pass:0,near:1,unverified:2,fail:3})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 3);
+      return ({pass:0,discretion:1,near:2,unverified:3,fail:4})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 4);
     };
     [...added,...older].sort((a,b) => tier(a)-tier(b)).forEach((row,i) => {
       row.deck_rank = i+1;
@@ -228,13 +228,20 @@
   function northwestBadge(v) {
     const verdict = document.getElementById('snowVerdict');
     if (!verdict || verdict.querySelector('[data-northwest]')) return;
-    const label = {pass:'Pass',near:'Near miss',unverified:'Unverified'}[v.tier];
+    const label = {pass:'Pass',discretion:'Discretion',near:'Near miss',unverified:'Unverified'}[v.tier];
     const reason = {floor:'snowline',capacity:'terrain capacity'}[v.binding_gate];
     const badge = document.createElement('span');
     badge.className = 'pill';
     badge.dataset.northwest = v.tier;
-    badge.style.color = {pass:'#7ce38b',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
+    badge.style.color = {pass:'#7ce38b',discretion:'#ffd183',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
     badge.textContent = 'NW · '+v.zone+' · '+label+(reason?' · '+reason:'');
+    if (v.discretion) {
+      const d = v.discretion;
+      const metric = {return:'return',floor:'above-floor vertical',relief:'relief'}[v.binding_gate];
+      badge.style.whiteSpace = 'normal';
+      badge.textContent += ' · '+metric+' '+d.measured_m+' m — '+d.shortfall_m+' m under '+
+        d.threshold_m+' m, included by discretion'+(v.floor_m==null?' · snowline and capacity unverified':'');
+    }
     verdict.prepend(badge);
     const blocker = verdict.querySelector('strong');
     if (blocker) blocker.textContent = 'Title and access unverified';

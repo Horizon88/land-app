@@ -52,7 +52,15 @@ def test_reject_unknown_text(field):
 
 @pytest.mark.parametrize(
     "length,road,tier",
-    [(134, 0, "fail"), (135, 0, "fail"), (149, 0, "fail"), (149, 1001, "fail"), (150, 0, "pass")],
+    [
+        (134, 0, "fail"),
+        (135, 0, "fail"),
+        (144, 0, "fail"),
+        (145, 0, "discretion"),
+        (149, 0, "discretion"),
+        (149, 1001, "fail"),
+        (150, 0, "pass"),
+    ],
 )
 @pytest.mark.parametrize("unknown_floor", [False, True])
 def test_hard_return(length, road, tier, unknown_floor):
@@ -81,6 +89,10 @@ def test_hard_return(length, road, tier, unknown_floor):
     wave.vertical_rank(row)
     if length < 150:
         assert row["binding_gate"] == "return"
+    if tier == "discretion":
+        assert row["discretion"] == dict(measured_m=length, shortfall_m=str(150 - length), threshold_m=150)
+        if unknown_floor:
+            assert row["floor_verdict"] == "unverified"
     assert row["tier"] == tier
     assert row["passed"] == (tier == "pass")
     assert row["gates"]["intermediate"] == (length >= 150)
@@ -97,7 +109,7 @@ def test_above_floor_components(monkeypatch):
 
     class Grid:
         def read(self, _):
-            return np.array([[900, 1000, 1149, 890, 1000, 1150]], dtype=float)
+            return np.array([[900, 1000, 1144, 890, 1000, 1145]], dtype=float)
 
     monkeypatch.setattr(wave, "window_fit", lambda zone: dict(floor_m=1000, se_m=100))
     # Below-floor cells provide context but do not contribute vertical.
@@ -113,5 +125,22 @@ def test_whitelisted_cadastre_and_area_cap():
     for row in bundle()["rows"]:
         if len(row["parcels"]) > 1:
             assert row["m2"] <= 2_000_000
-        assert row["return_15_25_m"] >= wave.CFG["minimum_return_m"]
-        assert row["binding_gate"] in (None, "capacity", "floor")
+        assert row["return_15_25_m"] >= wave.CFG["minimum_return_m"] - wave.CFG["discretion_margin_m"]
+        assert row["binding_gate"] in (None, "capacity", "floor", "return", "relief")
+
+
+def test_discretion_requires_one_miss_and_keeps_precision():
+    row = next(r for r in bundle()["rows"] if r["passed"])
+    row["gates"]["floor"] = False
+    row["vert_above_snowline_m"] = 145.125
+    tier, reason, evidence = wave.decide(row, wave.CFG)
+    assert (tier, reason, evidence["shortfall_m"]) == ("discretion", "floor", "4.875")
+    row["gates"]["capacity"] = False
+    assert wave.decide(row, wave.CFG)[0] == "fail"
+    row["gates"]["capacity"] = True
+    row["gates"]["intermediate"] = False
+    row["return_15_25_m"] = 149
+    assert wave.decide(row, wave.CFG)[0] == "fail"
+    row["gates"]["intermediate"] = True
+    row["vert_above_snowline_m"] = 144.999
+    assert wave.decide(row, wave.CFG)[0] == "fail"

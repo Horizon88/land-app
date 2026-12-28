@@ -14,6 +14,7 @@ import requests
 import shapely as sh
 from shapely.geometry import box, shape
 from snowrecon_core import local_crs, to_metres, from_metres
+from snowrecon_discretion import decide
 import snowrecon_inholdings as west
 import snowrecon_snowline as snow
 
@@ -24,7 +25,8 @@ except ModuleNotFoundError as exc:
         raise
     import snowrecon_wave2_gates as us
 
-CFG = us.CFG
+CFG = {**json.loads(Path(__file__).with_name("snowrecon_wave2_gates.json").read_bytes()), **us.CFG}
+MIN_RELIEF = CFG["minimum_vertical_m"] - CFG["discretion_margin_m"]
 CACHE = west.CACHE / "panhandle"
 ZONES = {
     "West Cabinets": ("MT", "Lincoln", (-116.05, 48.13, -115.68, 48.39)),
@@ -77,14 +79,17 @@ def calibrated(ds, p, c):
     terrain = (z, mask, slope, abs(dst.a * dst.e))
     above = us.above_floor(terrain, fit)
     if fit["floor_m"] is not None and (
-        above["vert_above_floor_m"] < CFG["minimum_vertical_m"] or not above["ski_ac_above_floor"]
+        above["vert_above_floor_m"] < MIN_RELIEF or not above["ski_ac_above_floor"]
     ):
         return None
     # Reject obvious terrain failures before shortest-path and viewshed calculations.
     metrics, _ = west.diagnose(z, mask, dst.a, "3DEP")
     if not metrics or metrics["steep_sustained"]:
         return None
-    if west.segment_return(z, mask, dst.a, local=p, dst=dst) < CFG["minimum_return_m"]:
+    if (
+        west.segment_return(z, mask, dst.a, local=p, dst=dst)
+        < CFG["minimum_return_m"] - CFG["discretion_margin_m"]
+    ):
         return None
     gross = us.above_floor(terrain, dict(floor_m=-math.inf))
     return dict(
@@ -225,7 +230,7 @@ def mask(zone, ds):
         return np.zeros_like(z, dtype=bool)
     peaks = maximum(z, components, indices)
     bases = minimum(z, components, indices)
-    keep = peaks - np.maximum(bases, fit["floor_m"]) >= CFG["minimum_vertical_m"]
+    keep = peaks - np.maximum(bases, fit["floor_m"]) >= MIN_RELIEF
     return np.r_[False, keep][components]
 
 
@@ -455,7 +460,7 @@ def screening(zone):
         options = []
         triples = set()
         for i, (pid, g, names, low, high) in enumerate(parcels):
-            if high - low >= CFG["minimum_vertical_m"]:
+            if high - low >= MIN_RELIEF:
                 options.append(((pid,), g, names))
             neighbors = [
                 j
@@ -467,7 +472,7 @@ def screening(zone):
                 if j <= i:
                     continue
                 other, h, edge, lo, hi = parcels[j]
-                if max(hi, high) - min(lo, low) < CFG["minimum_vertical_m"]:
+                if max(hi, high) - min(lo, low) < MIN_RELIEF:
                     continue
                 joined = g.union(h)
                 if joined.geom_type != "Polygon" or not joined.is_valid:
@@ -475,7 +480,7 @@ def screening(zone):
                 options.append(((pid, other), joined, names | edge))
         for trio in sorted(triples):
             ids, geoms, edges, lows, highs = zip(*(parcels[i] for i in trio))
-            if max(highs) - min(lows) < CFG["minimum_vertical_m"]:
+            if max(highs) - min(lows) < MIN_RELIEF:
                 continue
             if any(a.intersection(b).area for a, b in combinations(geoms, 2)):
                 continue
@@ -543,10 +548,8 @@ def screening(zone):
 def vertical_rank(v):
     us.apply(v)
     cal = v["calibration"]
-    if not v["gates"]["intermediate"]:
-        cal.update(tier="fail", binding_gate="return")
-        v["passed"] = False
-    v.update(tier=cal["tier"], binding_gate=cal["binding_gate"])
+    if cal["floor_m"] is not None and cal["vert_above_floor_m"] < CFG["minimum_vertical_m"]:
+        v["vert_above_snowline_m"] = cal["vert_above_floor_m"]
     # Same ranking weights as the calibrated Western deck, separate from gating.
     days = cal["models"][CFG["active"]]["days_without_refill"] or 0
     score = (
@@ -565,12 +568,14 @@ def vertical_rank(v):
     v["score"] = round(max(0, score), 1)
     v["active_capacity_days"] = days if cal["floor_m"] is not None else None
     v["ski_ac_above_floor"] = cal["ski_ac_above_floor"]
+    v["tier"], v["binding_gate"], v["discretion"] = decide(v, CFG)
+    v["passed"] = v["tier"] == "pass"
     del v["calibration"]
 
 
 def priority(v):
     return (
-        ("pass", "near", "unverified", "fail").index(v["tier"]),
+        ("pass", "discretion", "near", "unverified", "fail").index(v["tier"]),
         v["drop"] < 250,
         not (v["usfs_adjacent"] or v["blm_adjacent"]),
         -v["score"],
@@ -582,7 +587,8 @@ def unique(candidates):
     used = set()
     selected = []
     geometries = []
-    for v in sorted(candidates, key=priority):
+    # A new exception must not displace a previously eligible parcel or assembly.
+    for v in sorted(candidates, key=lambda v: (v["tier"] == "discretion", priority(v))):
         ids = v["parcel"].split(" + ")
         if used.intersection(ids):
             continue
@@ -592,7 +598,7 @@ def unique(candidates):
         geometries.append(geom)
         used.update(ids)
         selected.append(v)
-    return selected
+    return sorted(selected, key=priority)
 
 
 OUTPUT = west.DOCS / "snowrecon_us/panhandle/index.json"
@@ -604,6 +610,8 @@ def inputs():
     root = Path(__file__).resolve().parents[1]
     files = [
         "scripts/snowrecon_panhandle.py",
+        "scripts/snowrecon_discretion.py",
+        "scripts/snowrecon_wave2_gates.json",
         f"scripts/{us.__name__}.py",
         f"scripts/{us.__name__}.json",
         "scripts/snowrecon_snowline.py",
@@ -684,7 +692,7 @@ def validate(data):
         "lat lon m2 road_m view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m lift pilot_capacity_days pilot_storm_days passed floor_m se_m floor_stations vert_above_snowline_m score active_capacity_days ski_ac_above_floor public_adjacent usfs_adjacent blm_adjacent wave deck_rank".split()
     )
     fields = numbers | set(
-        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate geometry parcels calibration".split()
+        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate discretion geometry parcels calibration".split()
     )
     old = json.loads((west.DOCS / "snowrecon_inholdings.json").read_bytes())["rows"]
     used = {v["parcel"].replace("-", "") for v in old}
@@ -741,25 +749,21 @@ def validate(data):
         require(
             set(gates) == set("floor road steep intermediate capacity cat vertical".split())
             and all(x is None or type(x) is bool for x in gates.values())
-            and all(gates[k] is True for k in ("steep", "road", "intermediate", "cat", "vertical"))
+            and gates["road"]
             and v["road_m"] <= CFG["road_limit_m"]
+            and gates["steep"]
             and not v["steep_sustained"]
+            and gates["cat"]
             and v["cat"]["feasible"]
-            and v["drop"] >= CFG["minimum_vertical_m"]
+            and gates["vertical"] == (v["drop"] >= CFG["minimum_vertical_m"])
+            and gates["intermediate"] == (v["return_15_25_m"] >= CFG["minimum_return_m"])
             and all(v["calibration"]["gates"][k]["pass"] == gates[k] for k in ("capacity", "floor"))
-            and v["binding_gate"] == {"pass": None, "near": "capacity", "unverified": "floor"}.get(v["tier"])
-            and (
-                v["tier"] != "near"
-                or v["active_capacity_days"] >= CFG["near_capacity_ratio"] * CFG["capacity_target_days"]
-            )
+            and v["floor_verdict"] == {True: "pass", False: "fail", None: "unverified"}[gates["floor"]]
+            and (v["floor_m"] is None) == (gates["floor"] is None) == (gates["capacity"] is None)
             and v["passed"] == all(gates.values())
             and v["passed"] == (v["tier"] == "pass")
-            and v["tier"] in ("pass", "near", "unverified")
-            and v["binding_gate"] in (None, "capacity", "floor")
-            and v["floor_verdict"] in ("pass", "unverified")
-            and (v["floor_m"] is None) == (v["tier"] == "unverified")
-            and (v["floor_m"] is None or v["vert_above_snowline_m"] >= CFG["minimum_vertical_m"])
-            and v["return_15_25_m"] >= CFG["minimum_return_m"],
+            and v["tier"] != "fail"
+            and (v["tier"], v["binding_gate"], v["discretion"]) == decide(v, CFG),
             "gates",
         )
     tree = sh.STRtree(footprints)
