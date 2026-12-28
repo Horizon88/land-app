@@ -153,7 +153,7 @@ PRODUCTS = {
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),
     IWATE: ((IWATE_SOURCES, "scripts/snowrecon_moj2026.json", PERMITS, MESH, "data/snowrecon_snowline.json",
              PLOTS, "data/snowrecon_decks.json"), IWATE_BUILD),
-    "docs/snowrecon_us/plateaus/index.json": (("scripts/snowrecon_plateaus.py", "scripts/snowrecon_plateaus.json",
+    "docs/snowrecon_us/plateaus/index.json": (("scripts/snowrecon_plateaus.py",
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "plateaus.py"),
     IWATE_MAP: ((IWATE,), IWATE_BUILD),

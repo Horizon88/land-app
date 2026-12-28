@@ -47,8 +47,7 @@ WINDOWS = {
     "Wasatch East": ("Emery", (-111.4, 39.09, -111.05, 39.58)),
 }
 CACHE = Path(".plateaus")
-# The merged US config lacks the discretion margin. Prefer it once present.
-CFG = {**json.loads(Path(__file__).with_suffix(".json").read_bytes()), **us.CFG}
+CFG = us.CFG
 
 
 def tiled_dem(name):
