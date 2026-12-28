@@ -2,13 +2,13 @@
  "_inputs": {
   "data/snowrecon_gsi_rdcl_manifest.json": "72082852e5750a4627c0b578689c6bfcf25423e900ff55ad6497a160a6ef6633",
   "scripts/snowrecon_batch_stations.json": "2a8b76e2db90badfd4ced45246b2a2ea10028e4b8e5c251a95c31f84ef4890a7",
-  "data/snowrecon_scan_targets.json": "8a942d6e0cbbf24372fc2a77fe4809556419bcc412e74af2239ffc7db149ab62",
-  "docs/snowrecon_opportunity.json": "29d3fb16742bf3a8fc82c3ce9b625721034c523c7c17d82089d49283a194c47f",
+  "data/snowrecon_scan_targets.json": "a63380a3782143c374babca9cdbcba84a55b26794d0cbde857b0d0d92814af1d",
+  "docs/snowrecon_opportunity.json": "491bed66c142947eacbba219c6836bbfa9b33b32e9bcb963da98f8e04ced661e",
   "data/snowrecon_forest.json": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
   "data/snowrecon_doyu_watch.json": "bb761e3ae7aa448fd2e25f2ca0382b111d4718d083b1200d20834d5538dabbae",
   "docs/snowrecon_parcels.geojson": "900bc82894cd8682624a39c17dd66a89d8aad34321af539507425a3940edecbf",
   "scripts/snowrecon_batch_ids.json": "d919faecdacd4c5250ae34a3002fa1e3bb04d893c0acb6138509c646ae6b5ad9",
-  "scripts/snowrecon_moj2026.json": "f9cea9dc14a7972fd5007024a4a074b1d4deb3c31f9de580aeacd74b8c291173",
+  "scripts/snowrecon_moj2026.json": "74f239931a43e64bb6262ef663deb703a00838ab7b2474017899f29a17861f60",
   "scripts/snowrecon_policy.json": "8f4ebaf12271a65f15ef461886b5e96a6fb0bc79b16d07e8f412eff92d493308",
   "scripts/snowrecon_forest_dem.json": "5f8170b7e550b667b8b33ca8fbb83641b875cc788156beff7d4a419853c0028c",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
@@ -1099,7 +1099,7 @@
   }
  },
  "sources": {
-  "targets": "8a942d6e0cbbf24372fc2a77fe4809556419bcc412e74af2239ffc7db149ab62",
+  "targets": "a63380a3782143c374babca9cdbcba84a55b26794d0cbde857b0d0d92814af1d",
   "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268",
   "tohoku_osm": "def27b7468799e3a981ffb32bef91132b58c193570013b5555c00b216b3c99cc"
  },

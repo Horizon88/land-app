@@ -215,7 +215,7 @@ def check_scan_outlines(rows, features):
 
 
 # Only source-verified batches may use the offline CI path.
-VERIFIED_BATCH = "6c1f02c5a6c7f620b6a0b1c1dad3979d7e32ffc96a6b289fbda28c4c66bb3591"
+VERIFIED_BATCH = "34d3be1a3f89cf81fd1314d06d21071081339778ac196386d3e1c595ada07873"
 
 
 def check_upgrade(pid, row, g, parts):

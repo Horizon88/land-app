@@ -8,6 +8,63 @@
 
 ---
 
+## SnowRecon Run 80 · Proven towns
+
+[Eleven-town funnel](../data/snowrecon_pipeline_r80.json) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**No new plots.** The screen resolved 385 limited and 322 unknown cells. Forest excluded 344, parks 19 and road distance 104. Of 240 active targets, 180 were open and 60 needed parcel resolution. The 195 formerly limited targets could overlap historical searches. Only 45 came from previously unknown cells. Keep this funnel separate from historic totals.
+
+The pinned MOJ 2026 scan counted 85,989 lots, 307 bases and 33 grown assemblies. Six had partial LiDAR coverage and one failed geometry. All 26 with complete coverage cleared road distance, 19 cleared snow and seven cleared relief. None passed return. The last seven were in 伊達市 (three) and 小樽市 (four). No graded-only pass reached the end of the funnel. The five verified plots and the pending policy decisions stand.
+
+| Town | Limit + unknown | Targets | Bases | Grown | Full DEM1A | First stage with no survivors |
+|---|---:|---:|---:|---:|---:|---|
+| 伊達市 | 117 + 0 | 89 | 196 | 13 | 11 | Return |
+| 小樽市 | 85 + 0 | 49 | 72 | 12 | 11 | Return |
+| 登別市 | 46 + 0 | 8 | 11 | 2 | 1 | Relief |
+| 室蘭市 | 7 + 0 | 5 | 7 | 4 | 2 | Snow |
+| 白老町 | 7 + 0 | 0 | 0 | 0 | 0 | Forest |
+| 余市町 | 4 + 0 | 1 | 0 | 0 | 0 | No lots |
+| 札幌市 | 53 + 222 | 25 | 2 | 0 | 0 | Adjacency |
+| 古平町 | 29 + 54 | 15 | 3 | 0 | 0 | Growth below 3 ha |
+| 神恵内村 | 15 + 46 | 33 | 10 | 2 | 1 | Relief |
+| 泊村 | 18 + 0 | 13 | 5 | 0 | 0 | Growth below 3 ha |
+| 積丹町 | 4 + 0 | 2 | 1 | 0 | 0 | Adjacency |
+
+### Terrain-first components
+
+The #138 stage used the same 240 target cells and rebuilt 33 BST base centroids. It searched within 1 km of those centres and qualifying Run 74 parents. Existing HB lots were excluded before building components. Whole lots are required for any trim. This search overlaps the BST inventory.
+
+| Town | Lots after HB exclusions | Groups | ≥3 ha | ≥150 m | Local studies | Full DEM1A | MSR pass | Stops | Ski-through tests | Published |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| 伊達市 | 22739 | 849 | 197 | 32 | 9 | 6 | 0 | 3 coverage, 6 return | 2 | 0 |
+| 小樽市 | 47079 | 1986 | 72 | 11 | 5 | 4 | 0 | 1 coverage, 4 return | 6 | 0 |
+| 登別市 | 509 | 19 | 11 | 1 | 1 | 0 | 0 | 1 coverage | 0 | 0 |
+| 室蘭市 | 2451 | 58 | 7 | 1 | 1 | 0 | 0 | 1 coverage | 0 | 0 |
+| 白老町 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 余市町 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 札幌市 | 11377 | 141 | 2 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 古平町 | 391 | 19 | 3 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+| 神恵内村 | 1119 | 62 | 10 | 4 | 1 | 0 | 0 | 1 coverage | 0 | 0 |
+| 泊村 | 272 | 30 | 5 | 1 | 0 | 0 | 0 | — | 0 | 0 |
+| 積丹町 | 32 | 8 | 2 | 0 | 0 | 0 | 0 | — | 0 | 0 |
+
+The 50 groups meeting area and relief thresholds would require 2,752 tiles for complete windows. 33 groups had no qualifying local study. The local search used 481 of 1,500 tiles and 25 of 120 measurement slots. Seven of the 17 local studies lacked usable coverage. The other ten and all eight one-parcel ski-through tests failed natural return. No study hit the budget and none reached the trim stage. The original Run 78 belt measurements are unchanged.
+
+### Station replay
+
+The [station report](snowrecon_restation.json) covers nine historical road stops, six from the near-miss inventory and three from the Run 76 belt. None belongs to these eleven towns. All 26 fully covered Run 80 BST assemblies passed road access, and no component reached that gate. No station qualified. All five controls and every measurement match the merged Run 79 report.
+
+### Replay
+
+Replay with the Run 76 source caches and the Run 71 scoring model. Set `RANK_PYTHON` to a Python 3.10+ interpreter with Shapely 2.1+ and optionally set `SNOWRECON_RANK_PYTHONPATH` for its dependencies. The default town list fixes the order shown above. The BST stage uses `--targets-since v3` to select this cohort on repeat runs. The Run 78 component stage uses the same resumed windows. The station stage calls `snowrecon_batch.py --region hokkaido --restation road --all-road`. The report counts the global road inventory once and records the matching row count in each town. The BST stage delegates publication eligibility to the shared policy verdict, including graded returns.
+
+```sh
+python3 scripts/snowrecon_pipeline.py --model "$MODEL" --rank-python "$RANK_PYTHON"
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
 ## SnowRecon Run 79 · Return station road check
 
 **No new HB plots.** Five verified plots and eight hand-off lots remain unchanged. The [station report](snowrecon_restation.json) records six historical road misses, three Run 76 road stops and the five controls. The batch policy panel shows rejected trials separately from eligible stations. Toggle graded return to see 留寿都村.

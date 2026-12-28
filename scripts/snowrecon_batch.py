@@ -38,7 +38,7 @@ def cell(code):
 BELT_TOWNS = "留寿都村 赤井川村 共和町 仁木町 壮瞥町 洞爺湖町 上富良野町 美瑛町 富良野市".split()
 
 # Version 3 includes the complete active v2 lists for historical replay.
-TARGET_SHA = "8a942d6e0cbbf24372fc2a77fe4809556419bcc412e74af2239ffc7db149ab62"
+TARGET_SHA = "a63380a3782143c374babca9cdbcba84a55b26794d0cbde857b0d0d92814af1d"
 
 
 VERIFY_TOWNS = "ニセコ町 倶知安町 蘭越町 真狩村 喜茂別町 京極町 黒松内町 寿都町".split()
@@ -1478,8 +1478,9 @@ def main():
     parser.add_argument("--scan", choices=["tohoku-resorts"], default="tohoku-resorts")
     parser.add_argument("--doyu-mode", choices=["exclude", "verify", "outside"])
     parser.add_argument("--towns", help="Comma-separated municipalities in scan order")
-    parser.add_argument("--targets-since", choices=["v2"],
-                        help="Only resumed priority-belt BST targets (automatic for the full nine-town list)")
+    parser.add_argument("--funnel-output", type=Path, help="Write Run 80 BST counters")
+    parser.add_argument("--targets-since", choices=["v2", "v3"],
+                        help="Resumed BST targets (v2 for Run 76, v3 for Run 80)")
     parser.add_argument("--restation", choices=["road"])
     parser.add_argument("--all-road", action="store_true")
     args = parser.parse_args()
@@ -1492,6 +1493,8 @@ def main():
         return run()
     from snowrecon_inputs import BATCH, cached_payload
 
+    if args.funnel_output and args.targets_since != "v3":
+        parser.error("--funnel-output requires --targets-since v3")
     if args.targets_since and (args.mode != "bst" or not args.towns):
         parser.error("--targets-since requires --mode bst and --towns")
     if args.replay_near_misses:
@@ -1518,6 +1521,13 @@ def main():
             names = names if args.towns else OUTSIDE_TOWNS
             if set(names) - set(OUTSIDE_TOWNS):
                 parser.error("expected A13 priority towns")
+        if args.targets_since == "v3":
+            if names != bst.PROVEN:
+                parser.error("expected the complete Run 80 town order")
+            counts = bst.run(names, resumed=True, pipeline=True)
+            if args.funnel_output:
+                args.funnel_output.write_text(json.dumps(counts, ensure_ascii=False))
+            return
         belt = set(names) == set(BELT_TOWNS) and len(names) == len(BELT_TOWNS)
         if args.targets_since and (set(names) - set(BELT_TOWNS) or len(names) != len(set(names))):
             parser.error("expected unique priority belt towns")

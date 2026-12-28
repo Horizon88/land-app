@@ -87,6 +87,8 @@ def test_published_resume_scope():
     assert rows.keys() - original.keys() == grid.A13_EXTENSION
     assert len(grid.A13_EXTENSION) == 32
     assert all(rows[k]["town"] in grid.OUTSIDE_TOWNS for k in grid.A13_EXTENSION)
+    from snowrecon_bst import PROVEN
+    towns.update(PROVEN)
     for code, prior in original.items():
         if prior["town"] in towns and prior["screen"] in ("limit", "unknown"):
             assert rows[code]["resumed_from"] == prior["screen"]

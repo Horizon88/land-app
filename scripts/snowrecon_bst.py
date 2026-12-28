@@ -10,6 +10,7 @@ import shapely as sh
 import snowrecon_batch as b
 import snowrecon_forest as forest
 
+PROVEN = "伊達市 小樽市 登別市 室蘭市 白老町 余市町 札幌市 古平町 神恵内村 泊村 積丹町".split()
 TOWN_SECONDS = 45 * 60
 LANE = "base+skithrough"
 GATES = ("coverage", "road", "floor", "relief", "return", "steep", "cat", "tbar")
@@ -179,6 +180,8 @@ def windows(names, *, northern=False, resumed=False):
         if len(set(names)) != len(names) or set(names) - set(b.NORTHERN):
             raise ValueError("expected unique northern municipalities")
         return list(b.windows(b.TARGET, b.NORTH_KINDS, northern=names))
+    if resumed and names == PROVEN:
+        return list(b.windows(b.TARGET, b.NORTH_KINDS, resumed=names))
     if len(names) != len(set(names)) or set(names) - set(TOWNS):
         raise ValueError("expected unique BST municipalities")
     if resumed:
@@ -196,7 +199,7 @@ def windows(names, *, northern=False, resumed=False):
     return [selected[n] for n in names]
 
 
-def resume_input():
+def resume_input(*, pipeline=False):
     """Allow the grid and target digests to advance only from reviewed v2 inputs."""
     import snowrecon_inputs as inputs
     import snowrecon_opportunity as opportunity
@@ -210,12 +213,32 @@ def resume_input():
         inputs.GRID: "073b59e56214e2713a000d40d7d243554cf5da418b0fdca1abe0801f0a772224",
         inputs.TARGETS: "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9",
     }
+    if pipeline:
+        old = {
+            inputs.GRID: "29d3fb16742bf3a8fc82c3ce9b625721034c523c7c17d82089d49283a194c47f",
+            inputs.TARGETS: "8a942d6e0cbbf24372fc2a77fe4809556419bcc412e74af2239ffc7db149ab62",
+            "scripts/snowrecon_moj2026.json": "f9cea9dc14a7972fd5007024a4a074b1d4deb3c31f9de580aeacd74b8c291173",
+        }
     if changed and (changed != old.keys() or any(data["_inputs"].get(k) != v for k, v in old.items())):
         raise ValueError(f"stale batch inputs: {changed}")
     return inputs.payload(inputs.BATCH, data)
 
 
-def run(names, *, audit=None, northern=False, resumed=False, outside=False):
+def parcel_keys(name, lots):
+    return {(name, p["所在"], p["地番"]) for p in lots}
+
+
+def policy_hold(result, policy):
+    """Classify a hold only after the shared policy verdict."""
+    from snowrecon_inputs import ready
+    if ready(result, policy):
+        return None
+    if result.get("return_mode") == "graded" and policy.get("return_graded") is not True:
+        return "graded_only"
+    return "policy_hold"
+
+
+def run(names, *, audit=None, northern=False, resumed=False, pipeline=False, outside=False):
     import signal
     from concurrent.futures import ProcessPoolExecutor
     from snowrecon_inputs import cached_payload, BATCH
@@ -224,9 +247,15 @@ def run(names, *, audit=None, northern=False, resumed=False, outside=False):
         raise TimeoutError("municipality exceeded 45 minutes")
 
     signal.signal(signal.SIGALRM, expire)
+    if pipeline and (outside or not resumed or names != PROVEN or audit is not None):
+        raise ValueError("Run 80 requires the complete resumed cohort")
     complete_belt = resumed and names == b.BELT_TOWNS
     if audit is None:
-        data = resume_input() if resumed else cached_payload(BATCH)
+        data = resume_input(pipeline=pipeline) if resumed else cached_payload(BATCH)
+        if pipeline:
+            policy = b.read("scripts/snowrecon_policy.json")
+            from snowrecon_inputs import parcel_refs
+            occupied = set().union(*(parcel_keys(r["municipality"], parcel_refs(r)) for r in data["plots"].values()))
     if outside:
         ws = list(b.windows(b.TARGET, b.KINDS, outside=names))
     else:
@@ -267,7 +296,18 @@ def run(names, *, audit=None, northern=False, resumed=False, outside=False):
                 if audit is not None:
                     audit(name, stats["bases"], lower, upper, indices, pistes)
                     continue
+                if pipeline:
+                    keys = parcel_keys(name, [p for _, p, _ in lower+upper])
+                    if keys & occupied:
+                        stats["shared_parcel"] += 1
+                        continue
                 result = evaluate(name, lower, upper, indices, pistes, stats, road_tiles=tiles, outside=outside)
+                if result and pipeline:
+                    hold = policy_hold(result, policy)
+                    if hold:
+                        stats[hold] += 1
+                        continue
+                    occupied.update(keys)
                 if result:
                     results.append(result)
             print(name, b.json.dumps(stats), flush=True)
@@ -282,7 +322,10 @@ def run(names, *, audit=None, northern=False, resumed=False, outside=False):
         data["outside"] = funnel
     if complete_north:
         data["northern"] = funnel
-    if resumed and not complete_belt:
+    if pipeline:
+        data["sources"]["targets"] = b.TARGET_SHA
+
+    if resumed and not (complete_belt or pipeline):
         print("BST diagnostic only", len(results))
         return
     if complete_belt:
@@ -296,13 +339,14 @@ def run(names, *, audit=None, northern=False, resumed=False, outside=False):
             manifest.update(tiles)
             (b.ROOT / RDCL).write_text(b.json.dumps(dict(sorted(manifest.items())), indent=1)+"\n")
         published = publish(data, results)
-    elif complete_north or complete_belt or complete_outside:
+    elif complete_north or complete_belt or complete_outside or pipeline:
         # No additions. Keep the other decks and all published outlines intact.
         from snowrecon_inputs import stamped
         (b.ROOT / BATCH).write_text(
             b.json.dumps(stamped(BATCH, data), ensure_ascii=False, allow_nan=False, indent=1) + "\n"
         )
     print("BST published", published)
+    return funnel
 
 
 def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None, component=None, reserve=None,
