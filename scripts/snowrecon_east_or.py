@@ -120,7 +120,7 @@ def query(county, pad):
     return rows
 
 
-# Snapshot of #161 a8338d6c, plus the swarm's return near band.
+# Snapshot of #161 a8338d6c, plus the 28 December discretion rule.
 CFG = json.loads(Path(__file__).with_suffix(".json").read_bytes())
 OUT = west.DOCS / "snowrecon_us" / "east-or"
 
@@ -234,31 +234,45 @@ def decide(v):
         "capacity": None if days is None else days >= CFG["capacity_target_days"],
         "vertical": v["drop"] >= minimum,
     }
-    close = set()
-    if (
-        above is not None
-        and v["ski_ac_above_floor"] > 0
-        and above >= minimum - CFG["near_floor_se"] * v["se_m"]
-    ):
-        close.add("floor")
-    if (days or 0) >= CFG["near_capacity_ratio"] * CFG["capacity_target_days"]:
-        close.add("capacity")
-    if v["return_15_25_m"] >= CFG["near_return_ratio"] * target:
-        close.add("intermediate")
     failed = [k for k, b in gates.items() if b is False]
     unknown = [k for k, b in gates.items() if b is None]
-    hard = [k for k in failed if k not in close]
-    tier = "fail" if hard else "unverified" if unknown else "near" if failed else "pass"
+    binding = next(iter(failed or unknown), None)
+    measurements = {
+        "floor": (above, minimum),
+        "vertical": (v["drop"], minimum),
+        "intermediate": (v["return_15_25_m"], target),
+    }
+    # No exception for multiple misses, missing evidence or zero skiable area.
+    shortfall = None
+    if not failed:
+        tier = "unverified" if unknown else "pass"
+    elif len(failed) != 1 or unknown:
+        tier = "fail"
+    elif binding in measurements and v["ski_ac_above_floor"] > 0:
+        measured, cutoff = measurements[binding]
+        delta = cutoff - measured
+        tier = "fail"
+        if 0 < delta <= CFG["discretion_margin_m"]:
+            tier = "discretion"
+            shortfall = delta
+    elif (
+        binding == "capacity"
+        and days >= CFG["near_capacity_ratio"] * CFG["capacity_target_days"]
+    ):
+        tier = "near"
+    else:
+        tier = "fail"
     v.update(
         gates=gates,
         passed=tier == "pass",
         tier=tier,
-        binding_gate=next(iter(hard or unknown or failed), None),
+        binding_gate=binding,
+        shortfall_m=shortfall,
         floor_verdict={True: "pass", False: "fail", None: "unverified"}[floor],
         return_tier="pass"
         if gates["intermediate"]
-        else "near"
-        if "intermediate" in close
+        else "discretion"
+        if tier == "discretion"
         else "fail",
     )
 
@@ -367,6 +381,8 @@ def legacy():
 
 def group(county, lon, lat):
     """Approximate search windows only, including separately labeled southern Baker."""
+    if county == "Grant":
+        return "Blue Mountains"
     if county == "Harney":
         return "Steens"
     if county == "Baker" and lat < 44.8:
@@ -429,7 +445,7 @@ def inventory(county):
 
 def rank(v):
     return (
-        ("pass", "near", "unverified", "fail").index(v["tier"]),
+        ("pass", "discretion", "near", "unverified", "fail").index(v["tier"]),
         sum(x is not True for x in v["gates"].values()),
         v["return_tier"] != "pass",
         v["steep_sustained"],
@@ -475,7 +491,9 @@ def scan(county):
                 count["missing"] += 1
                 continue
             count["singles" if len(ids) == 1 else "pairs"] += 1
-            if np.ptp(z) < CFG["minimum_vertical_m"]:
+            # A sub-threshold total relief also caps the return and above-floor
+            # vertical. It cannot clear all other gates for a single exception.
+            if float(z.max()) - float(z.min()) < CFG["minimum_vertical_m"]:
                 continue
             count["relief"] += 1
             agencies = {
@@ -501,7 +519,7 @@ def scan(county):
             if (
                 row["floor_m"] is not None
                 and row["vert_above_snowline_m"]
-                < CFG["minimum_vertical_m"] - CFG["near_floor_se"] * row["se_m"]
+                < CFG["minimum_vertical_m"] - CFG["discretion_margin_m"]
             ):
                 count["prefiltered"] += 1
                 continue
@@ -517,7 +535,7 @@ def analyze(job):
     with rasterio.open(path) as ds:
         for v in rows:
             g = west.to_metres(shape(v["geometry"]), br.UTM)
-            terrain = west.terrain(ds, g)
+            terrain = west.terrain(ds, g, exact=True)
             del terrain["pilot_capacity_days"]
             v.update(terrain)
             decide(v)
@@ -557,7 +575,11 @@ def publish_neighbors(cards):
             hits = tree.query(west.from_metres(clip, br.UTM))
             local = west.to_metres(tree.geometries[sorted(hits)], br.UTM)
             edges = sh.line_merge(sh.union_all(sh.intersection(local, clip)))
-            parts = [l for l in sh.get_parts(edges) if l.length > 0.1 and l.geom_type == "LineString"]
+            parts = [
+                l
+                for l in sh.get_parts(edges)
+                if l.length > 0.1 and l.geom_type == "LineString"
+            ]
             if not parts:
                 raise ValueError(v["snowrecon_id"])
             boundary = br.geo(sh.MultiLineString(parts).simplify(0.6))
@@ -572,6 +594,8 @@ def publish():
     cards, counts, overlap = [], {}, {}
     for county in WINDOWS:
         data = json.loads((CACHE / (county + ".results")).read_bytes())
+        for row in data["rows"]:
+            decide(row)
         counts[county] = data["counts"]
         overlap[county] = data["overlap"]
         used = set()
@@ -594,6 +618,10 @@ def publish():
         v["deck_rank"] = i
     OUT.mkdir(exist_ok=True, parents=True)
     publish_neighbors(cards)
+    wanted = {v["snowrecon_id"] for v in cards}
+    for path in (OUT / "neighbors").glob("*.json"):
+        if path.stem not in wanted:
+            path.unlink()
     out = {"screened": counts, "also_in": overlap, "rows": cards}
     (OUT / "index.json").write_text(
         json.dumps(out, allow_nan=False, separators=(",", ":")) + "\n"

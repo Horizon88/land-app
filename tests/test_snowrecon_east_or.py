@@ -13,6 +13,7 @@ with patch.object(
     sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]
 ):
     import snowrecon_east_or as eo
+    import snowrecon_mountain_checks as checks
     from check_snowrecon_polygons import check_inholdings
     from check_snowrecon_privacy import coordinates
 
@@ -36,9 +37,15 @@ def test_gates():
     eo.decide(v)
     assert v["passed"] and v["tier"] == "pass" and v["binding_gate"] is None
     for key, value, tier in [
-        ("return_15_25_m", 135, "near"),
+        ("return_15_25_m", 135, "fail"),
+        ("return_15_25_m", 144.999, "fail"),
+        ("return_15_25_m", 145, "discretion"),
+        ("return_15_25_m", 149.75, "discretion"),
+        ("drop", 145, "discretion"),
+        ("drop", 144, "fail"),
+        ("vert_above_snowline_m", 145, "discretion"),
         ("return_15_25_m", 134, "fail"),
-        ("vert_above_snowline_m", 140, "near"),
+        ("vert_above_snowline_m", 140, "fail"),
         ("vert_above_snowline_m", 139, "fail"),
         ("capacity_days", 2.25, "near"),
         ("capacity_days", 2.24, "fail"),
@@ -49,13 +56,22 @@ def test_gates():
         row = {**v, key: value}
         eo.decide(row)
         assert not row["passed"] and row["tier"] == tier and row["binding_gate"]
-    v.update(vert_above_snowline_m=None, capacity_days=None, return_15_25_m=149)
+        assert row["shortfall_m"] == (150 - value if tier == "discretion" else None)
+    for extra in (
+        {"capacity_days": 2.9},
+        {"vert_above_snowline_m": 147},
+        {"road_m": 1001},
+        {"steep_sustained": True},
+    ):
+        row = dict(v, return_15_25_m=149, **extra)
+        eo.decide(row)
+        assert row["tier"] == "fail" and row["shortfall_m"] is None
+    v.update(vert_above_snowline_m=None, capacity_days=None)
     eo.decide(v)
-    assert (
-        v["tier"] == "unverified"
-        and v["binding_gate"] == "floor"
-        and v["return_tier"] == "near"
-    )
+    assert v["tier"] == "unverified" and v["binding_gate"] == "floor"
+    v.update(return_15_25_m=149)
+    eo.decide(v)
+    assert v["floor_verdict"] == "unverified" and v["tier"] == "fail"
 
 
 def parcel(county, pid):
@@ -66,19 +82,51 @@ def parcel(county, pid):
 
 
 def validate(v):
-    text = set(
-        "deck snowrecon_id county area parcel station floor_verdict binding_gate tier return_tier".split()
-    )
-    numbers = set(
-        (
-            "m2 lat lon road_m station_km pilot_storm_days floor_stations floor_m se_m pilot_capacity_days "
-            "vert_above_snowline_m ski_ac_above_floor capacity_days low high drop intermediate "
-            "return_15_25_m steep_max_run_m deck_rank view_rays score"
-        ).split()
-    )
-    flags = set(
-        "usfs_adjacent blm_adjacent public_adjacent steep_sustained lift passed".split()
-    )
+    text = {
+        "deck",
+        "snowrecon_id",
+        "county",
+        "area",
+        "parcel",
+        "station",
+        "floor_verdict",
+        "binding_gate",
+        "tier",
+        "return_tier",
+    }
+    numbers = {
+        "m2",
+        "lat",
+        "lon",
+        "road_m",
+        "station_km",
+        "pilot_storm_days",
+        "floor_stations",
+        "floor_m",
+        "se_m",
+        "pilot_capacity_days",
+        "vert_above_snowline_m",
+        "ski_ac_above_floor",
+        "capacity_days",
+        "low",
+        "high",
+        "drop",
+        "intermediate",
+        "return_15_25_m",
+        "steep_max_run_m",
+        "deck_rank",
+        "view_rays",
+        "score",
+    }
+    flags = {
+        "usfs_adjacent",
+        "blm_adjacent",
+        "public_adjacent",
+        "steep_sustained",
+        "lift",
+        "passed",
+    }
+    numbers.add("shortfall_m")
     assert set(v) == text | numbers | flags | {"gates", "cat", "tracked", "geometry"}
     assert all(
         v[k] is None or (type(v[k]) in (int, float) and math.isfinite(v[k]))
@@ -101,7 +149,7 @@ def validate(v):
     )
     copy = v.copy()
     eo.decide(copy)
-    assert copy == v and v["tier"] in ("pass", "near", "unverified")
+    assert copy == v and v["tier"] in ("pass", "discretion", "near", "unverified")
 
 
 def test_release():
@@ -118,14 +166,20 @@ def test_release():
     assert len(found) == 19
     for i, v in enumerate(d["rows"], 1):
         validate(v)
-        assert v["deck_rank"] == i and v["drop"] >= 150
+        assert v["deck_rank"] == i and v["drop"] >= 145
         p = eo.br.projected(v)
         assert not any(
             g.intersection(p).area > 0.01 * min(p.area, g.area) for g in legacy.values()
         )
     for c, stats in d["screened"].items():
         for area, s in stats.items():
-            assert area in {"Wallowas", "Elkhorn / Blue", "Baker foothills", "Steens"}
+            assert area in {
+                "Blue Mountains",
+                "Wallowas",
+                "Elkhorn / Blue",
+                "Baker foothills",
+                "Steens",
+            }
             assert set(s) == {
                 "singles",
                 "pairs",
@@ -135,7 +189,13 @@ def test_release():
                 "tiers",
                 "published",
             }
-            assert set(s["tiers"]) <= {"pass", "fail", "near", "unverified"}
+            assert set(s["tiers"]) <= {
+                "pass",
+                "fail",
+                "discretion",
+                "near",
+                "unverified",
+            }
             assert all(type(x) is int for k, x in s.items() if k != "tiers")
             assert all(type(x) is int for x in s["tiers"].values())
             assert sum(s["tiers"].values()) + s["prefiltered"] == s["relief"]
@@ -176,7 +236,9 @@ def test_above_floor_ignores_valley_tail():
 def test_neighbor_files():
     folder = eo.OUT / "neighbors"
     rows = bundle()["rows"]
-    assert {p.name for p in folder.iterdir()} == {v["snowrecon_id"] + ".json" for v in rows}
+    assert {p.name for p in folder.iterdir()} == {
+        v["snowrecon_id"] + ".json" for v in rows
+    }
     for v in rows:
         data = json.loads((folder / (v["snowrecon_id"] + ".json")).read_bytes())
         assert set(data) == {"type", "coordinates"}
@@ -185,3 +247,26 @@ def test_neighbor_files():
         parcel = eo.br.projected(v)
         assert lines.is_valid and parcel.envelope.buffer(751).covers(lines)
         assert lines.difference(parcel.buffer(1)).length > 0
+
+
+def test_repository_checks_reject_unexpected_fields(tmp_path):
+    import shutil
+
+    folder = tmp_path / "snowrecon_us" / eo.OUT.name
+    shutil.copytree(eo.OUT, folder)
+    data = bundle()
+    row = data["rows"][0]
+    row["gates"]["unexpected"] = "unexpected"
+    (folder / "index.json").write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        checks.check_privacy(tmp_path, coordinates)
+    (folder / "index.json").write_bytes((eo.OUT / "index.json").read_bytes())
+    path = folder / "neighbors" / (row["snowrecon_id"] + ".json")
+    lines = json.loads(path.read_bytes())
+    path.write_text(json.dumps(dict(lines, unexpected="unexpected")))
+    with pytest.raises(ValueError):
+        checks.check_privacy(tmp_path, coordinates)
+    lines["coordinates"] = [[[0, 0], [1, 1]]]
+    path.write_text(json.dumps(lines))
+    with pytest.raises(ValueError):
+        checks.check_polygons(tmp_path, check_inholdings)

@@ -13,8 +13,8 @@ a{color:#8ddafa}button,select,textarea{font:inherit;color:inherit;background:#1e
 button{cursor:pointer;min-width:44px}button:active{background:#375573}select{max-width:100%}
 h1{font-size:21px;margin:10px 0}#snowMap{height:clamp(260px,44vh,490px);border-radius:12px;margin:10px 0}
 article{padding:12px;background:#192535;border-radius:12px}p{margin:6px 0}small,details{color:#b7c8db}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 2px;text-align:right;border-bottom:1px solid #32445c}th:first-child,td:first-child{text-align:left}
-strong{color:#9fe6ff}mark{background:#fee6ab;color:#44320c;border-radius:6px;padding:3px 7px;font-weight:700}
-mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;margin:8px 0}footer{margin-bottom:10px}
+article{overflow-wrap:anywhere}strong{color:#9fe6ff}mark{background:#fee6ab;color:#44320c;border-radius:6px;padding:3px 7px;font-weight:700}
+mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textarea{width:100%;margin:8px 0}footer{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -29,9 +29,9 @@ mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;ma
 <details><summary>Methods and coverage</summary>
 <table><thead><tr><th>Window</th><th>Lots</th><th>Pairs</th><th>≥150 m</th><th>Shown</th></tr></thead><tbody id="counts"></tbody></table>
 <p>December 2026 screen of county taxlots in five counties. Mountain labels are search windows, not surveyed range boundaries. In Baker County, the area south of 44.8° is listed separately as foothills. The northern windows split at 117.8° W.
-</p><p>Harney’s source is labeled 2016. Wallowa shows the feature ID followed by the local taxlot number. Grant uses the July 2026 taxlots. Union uses a project copy of ORMAP taxlots with county code 31. Check current boundaries before relying on any identification. The table counts complete DEM screens. Unverified alternatives sharing a taxlot are shown once. A parcel is a private candidate only. Title, availability, legal access, winter maintenance and federal permissions remain unverified.</p>
+</p><p>Harney’s source is labeled 2016. Wallowa shows the feature ID followed by the local taxlot number. Feature IDs may change on republication. Grant uses the July 2026 taxlots. Union uses a project copy of ORMAP taxlots with county code 31. Check current boundaries before relying on any identification. The table counts complete DEM screens. Unverified alternatives sharing a taxlot are shown once. A parcel is a private candidate only. Title, availability, legal access, winter maintenance and federal permissions remain unverified.</p>
 <p>Singles of 40+ acres and pairs sharing at least 30 m. Excludes PAD-US fee overlap above 1% and prior OR/ID plots. TIGER 2025 road centerlines within 1 km qualify. Purple shows Terrarium steepness. The screen uses 3DEP resampled at 20 m. Cat and tracked routes use 25° and 15° grid limits. Sustained slopes above 35° for 100 m fail.</p>
-<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak fit leaves snow and capacity unverified. A 135–149 m natural 15–25° return is near only. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
+<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak fit leaves snow and capacity unverified. Discretion allows one shortfall of at most 5 m on relief, above-floor vertical or the 150 m return, only when all other gates pass. It never counts as a pass. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
 </details>
 </main>
 <script src="vendor/leaflet.js"></script>
@@ -61,7 +61,7 @@ mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;ma
       .then(r=>{if(!r.ok) throw Error(); return r.json()})
       .then(lines=>{
         if(activeMap!==this) return;
-        L.geoJSON(lines,{interactive:false,style:{color:'#ffffff',weight:1.35,opacity:0.9}}).addTo(this);
+        L.geoJSON(lines,{interactive:false,style:{color:SnowReconMap.STYLE.parcel.color,weight:1.35,opacity:0.9}}).addTo(this);
         el('edges').textContent='White parcel lines · selected area in gold · purple steepness';
       }).catch(()=>{if(activeMap===this) el('edges').textContent='Surrounding parcels unavailable'});
   });
@@ -72,14 +72,20 @@ mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;ma
     SnowReconMap.unmount();
     el('position').textContent=(index+1)+' / '+deck.length;
     const edges=[v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
-    const floor=v.floor_m==null?'unverified':Math.round(v.floor_m)+' m · '+Math.floor(v.vert_above_snowline_m)+' m above';
+    const floor=v.floor_m==null?'unverified':v.floor_m+' m · '+v.vert_above_snowline_m+' m above';
+    const [label,measured]={
+      floor:['Above-floor vertical',v.vert_above_snowline_m],
+      vertical:['Relief',v.drop],
+      intermediate:['Return',v.return_15_25_m]
+    }[v.binding_gate]||[];
     el('card').innerHTML=`
       <header><mark class="${v.tier}">${v.tier} · ${v.binding_gate||'all gates met'}</mark><b>${v.area}</b></header>
+      ${v.tier==='discretion'?'<p>'+label+' '+measured+' m · '+v.shortfall_m+' m under 150 m, included by discretion</p>':''}
       <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
       <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
-      <p>15–25° return ${v.return_15_25_m} m <mark class="${v.return_tier}">${v.return_tier}</mark></p>
+      <p>15–25° return ${v.return_15_25_m} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
       <p>Snow line ${floor} · ${v.floor_stations} stations</p>
-      <p>Capacity ${v.capacity_days==null?'unverified':v.capacity_days.toFixed(2)+' days'} · gross 12-rider estimate ${v.pilot_capacity_days} days</p>
+      <p>Capacity ${v.capacity_days==null?'unverified':v.capacity_days+' days'} · gross 12-rider estimate ${v.pilot_capacity_days} days</p>
       <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>
       <p>Cat ${v.cat.feasible?v.cat.km+' km':'no'} · tracked ${yes(v.tracked.feasible)} · T-bar ${yes(v.lift)}</p>
       <small>SNOTEL ${v.station} · ${v.station_km} km away · ${v.pilot_storm_days} days between storms<br>${v.lat}, ${v.lon} · Purple shows steepness</small>`;
