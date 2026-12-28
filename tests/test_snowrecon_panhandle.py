@@ -144,3 +144,20 @@ def test_discretion_requires_one_miss_and_keeps_precision():
     row["gates"]["intermediate"] = True
     row["vert_above_snowline_m"] = 144.999
     assert wave.decide(row, wave.CFG)[0] == "fail"
+
+
+def test_frozen_provenance_and_shared_gate_parity(monkeypatch):
+    data = bundle()
+    inputs = data["_inputs"]
+    for suffix in ("py", "json"):
+        assert f"scripts/snowrecon_wave2_gates.{suffix}" in inputs
+        assert f"scripts/snowrecon_us_gates.{suffix}" not in inputs
+    monkeypatch.setitem(wave.us.CFG, "minimum_return_m", wave.FROZEN["minimum_return_m"] - 1)
+    with pytest.raises(ValueError, match="shared gate minimum_return_m"):
+        wave.validate(data)
+
+
+def test_shared_discretion_margin_cannot_widen(monkeypatch):
+    monkeypatch.setitem(wave.us.CFG, "discretion_margin_m", wave.FROZEN["discretion_margin_m"] + 1)
+    with pytest.raises(ValueError, match="shared gate discretion_margin_m"):
+        wave.validate(bundle())

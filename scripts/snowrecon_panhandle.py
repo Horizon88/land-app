@@ -25,7 +25,8 @@ except ModuleNotFoundError as exc:
         raise
     import snowrecon_wave2_gates as us
 
-CFG = {**json.loads(Path(__file__).with_name("snowrecon_wave2_gates.json").read_bytes()), **us.CFG}
+FROZEN = json.loads(Path(__file__).with_name("snowrecon_wave2_gates.json").read_bytes())
+CFG = {**FROZEN, **us.CFG}
 MIN_RELIEF = CFG["minimum_vertical_m"] - CFG["discretion_margin_m"]
 CACHE = west.CACHE / "panhandle"
 ZONES = {
@@ -612,8 +613,7 @@ def inputs():
         "scripts/snowrecon_panhandle.py",
         "scripts/snowrecon_discretion.py",
         "scripts/snowrecon_wave2_gates.json",
-        f"scripts/{us.__name__}.py",
-        f"scripts/{us.__name__}.json",
+        "scripts/snowrecon_wave2_gates.py",
         "scripts/snowrecon_snowline.py",
         "data/snowrecon_snowline.json",
     ]
@@ -665,6 +665,12 @@ def publish(results):
 def validate(data):
     from check_snowrecon_privacy import require, coordinates
     from check_snowrecon_polygons import check_inholdings
+
+    # #161 predates the discretion rule. Only that key may be absent.
+    for key, value in FROZEN.items():
+        if key == "discretion_margin_m" and key not in us.CFG:
+            continue
+        require(us.CFG.get(key) == value, f"shared gate {key}")
 
     require(
         set(data) == {"_inputs", "tiles", "zones", "rows"} and data["_inputs"] == inputs(), "Panhandle inputs"
