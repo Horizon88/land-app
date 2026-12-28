@@ -1,4 +1,4 @@
-"""Offline checks for th_portals_scrape.py on small inline fixtures (no network, no repo files touched).
+"""Offline checks for th_portals_scrape.py on small fixtures (no external network, no repo files written).
 
   .venv/bin/python scripts/check_th_portals.py
 
@@ -13,7 +13,7 @@ portal geo duplicates; zlib-wrapped and raw deflate. Round 3: pages that cannot 
 partial; the shared docs/ publication lock; verified unit prices across failed rechecks and changed prices;
 trickling bodies and stuck workers cut off at the budget; geo check on refreshed prices; file mode kept.
 """
-import argparse, gzip, io, json, os, subprocess, sys, tempfile, time
+import argparse, gzip, io, json, os, subprocess, sys, tempfile, time, urllib.error
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -245,10 +245,33 @@ except t.PortalError as e:
 f = t.Fetcher(opener=lambda req, timeout: FakeResp(200, {}, b"x"), sleep=quiet)
 check("Fetcher: delay is never below 1.5 s", t.Fetcher(delay=0.2).delay == 1.5)
 
-ff = FakeFetch({url1: t.PortalError("empty body (throttled?) for " + url1)})
+ff = FakeFetch({url1: t.PortalBlocked("empty body (throttled?) for " + url1)})
 out, cats = t.scrape_thaihometown(ff, {}, ns(categories=[]), FAR, quiet)
 check("Thaihometown: throttled -> error, no rows, the other categories not hammered",
       not out and "error" in cats["land"] and len(ff.urls) == 1, (cats, ff.urls))
+
+wall = Path(HERE, "fixtures/thaihometown/challenge.html").read_bytes()
+for reason, response in [
+        ("JavaScript cookie/reload", FakeResp(200, {"Content-Encoding": "gzip"}, gzip.compress(wall))),
+        ("CAPTCHA", FakeResp(200, {}, b"<title>CAPTCHA</title>")),
+        ("Cloudflare", FakeResp(200, {}, b"<title>Just a moment...</title>")),
+        ("WAF", FakeResp(200, {"cf-mitigated": "challenge"}, b"")),
+        ("WAF", urllib.error.HTTPError(url1, 503, "Unavailable", {"Cf-Mitigated": "challenge"}, None)),
+        ("HTTP 403", urllib.error.HTTPError(url1, 403, "Forbidden", {}, None)),
+        ("HTTP 429", urllib.error.HTTPError(url1, 429, "Too Many Requests", {}, None))]:
+    with tempfile.TemporaryDirectory() as saved:
+        with patch("urllib.request.urlopen", side_effect=[response]) as opener:
+            f = t.Fetcher(sleep=quiet, save_dir=saved)
+            out, cats = t.scrape_thaihometown(f, {}, ns(categories=[]), FAR, quiet)
+        check(f"Thaihometown: {reason} stops the portal immediately without saving the challenge",
+              not out and reason in cats["land"]["error"] and opener.call_count == 1 and not os.listdir(saved), cats)
+
+check("Thaihometown: CAPTCHA widget on a real results page is not a wall",
+      not t.tht_wall(raw + b'<div class="g-recaptcha"></div>'))
+with patch("urllib.request.urlopen", side_effect=[FakeResp(200, {}, raw), FakeResp(200, {}, wall)]) as opener:
+    out, cats = t.scrape_thaihometown(t.Fetcher(sleep=quiet), {}, ns(categories=[]), FAR, quiet)
+check("Thaihometown: page 2 challenge stops all categories and leaves page 1 partial",
+      out and not cats["land"]["complete"] and "challenge" in cats["land"]["error"] and opener.call_count == 2, cats)
 
 # ---------------------------------------------------------------- Teedin108
 
@@ -743,6 +766,31 @@ THT1, THT2 = url1, f"https://www.thaihometown.com/land/2/tag/{q}"
 tht_a = tht_card(5500001, "ขายที่ดิน 1 ไร่", ["ขายที่ดิน", "เมือง", "ภูเก็ต"], "1,000,000", "1 ไร่", "โพสต์ 1 พ.ย. 2569")
 held_tht = [mk("thaihometown_th", 5500001, "https://www.thaihometown.com/land-5500001"),
             mk("thaihometown_th", 5500002, "https://www.thaihometown.com/land-5500002", lat=8.5)]
+with tempfile.TemporaryDirectory() as work:
+    lp, sidecar, cursor = [Path(work, name + ".json") for name in ("listings", "store", "state")]
+    prior = {r["u"]: r for r in held_tht}
+    lp.write_text(json.dumps(held_tht))
+    sidecar.write_text(json.dumps(prior))
+    cursor.write_text(json.dumps({"thaihometown_th": {"house": {"cursor": 7}}}))
+    args = ["--fixtures-dir", work, "--listings", str(lp), "--out", str(lp), "--store", str(sidecar),
+            "--state", str(cursor), "--categories", "land", "--portals", "thaihometown_th"]
+    for body, reason in [(wall, "JavaScript cookie/reload"), (b"<html>layout changed</html>", "no cards")]:
+        Path(work, t.Fetcher.fixture_name(THT1)).write_bytes(body)
+        with patch.object(t, "write_json_atomic") as write, redirect_stdout(io.StringIO()):
+            sm = t.main(args)["thaihometown_th"]
+        check(f"Thaihometown: {reason} leaves listings, store and cursor untouched",
+              not write.called and not sm["cards"] and not sm["complete"] and reason in sm["errors"][0], sm)
+
+    Path(work, t.Fetcher.fixture_name(THT1)).write_bytes(wall)
+    fixtures(work, [(LB, li_page([li_a], total_page=1))])
+    with redirect_stdout(io.StringIO()):
+        sm = t.main(args + ["--portals", "thaihometown_th,livinginsider_th"])
+    saved = json.loads(sidecar.read_text())
+    check("Thaihometown: a mixed run saves another portal and preserves blocked rows and cursor",
+          sm["livinginsider_th"]["complete"] and li_ua in saved and json.loads(lp.read_text()) == held_tht
+          and all(saved[u] == r for u, r in prior.items())
+          and json.loads(cursor.read_text())["thaihometown_th"] == {"house": {"cursor": 7}})
+
 lst, _, sm = e2e("thaihometown_th", [(THT1, tht_page([tht_a], total="21")), (THT2, tht_page([], total="21"))], held_tht)
 check("Partial: Thaihometown page 2 of 21 listings with no cards is no complete sweep, the unseen row stays",
       "https://www.thaihometown.com/land-5500002" in lst and not sm["thaihometown_th"]["complete"], sm["thaihometown_th"])

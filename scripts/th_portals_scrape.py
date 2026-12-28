@@ -13,9 +13,8 @@ Portals and what is read
                     fetched (also WAF-challenged), /api/ is disallowed by robots.txt and never used.
   thaihometown_th   www.thaihometown.com/{land,home,condo}/th/<ขาย...> then /{cat}/N/tag/<ขาย...>. cp874 HTML,
                     one div.showlisting per card. Page 2+ repeat promoted cards, so ids are deduped and a
-                    category stops after 3 pages with no new ids. The site sometimes answers 200 with an empty
-                    body for every URL (rate limiting): we back off, retry a few times, then give up on the
-                    portal for this run (error, not "no listings").
+                    category stops after 3 pages with no new ids. A 200 cookie/reload challenge, CAPTCHA,
+                    WAF challenge, 403 or 429 stops this portal immediately. Only empty 200s get backoff.
   teedin108_th      www.teedin108.com/{land,house,condo}/ then /{cat}/page/<OFFSET>/ (offset steps of 50, not
                     page numbers). Detail pages /{cat}/view/<id>/ carry JSON-LD RealEstateListing with geo,
                     addressRegion/Locality, offers.price; up to --max-details are fetched per run.
@@ -307,6 +306,10 @@ class PortalError(Exception):
     """The portal did not answer with a usable page (HTTP error, WAF challenge, empty body, layout change)."""
 
 
+class PortalBlocked(PortalError):
+    """Access challenge or throttling. Stop the Thaihometown walk across categories."""
+
+
 class Fetcher:
     """Polite per-host fetcher. With fixtures_dir, pages come from disk (offline runs) instead of the network."""
 
@@ -378,7 +381,9 @@ class Fetcher:
                 status, headers = r.status, {k.lower(): v for k, v in r.headers.items()}
                 body = self._read(r, url)
         except urllib.error.HTTPError as e:
-            raise PortalError(f"HTTP {e.code} for {url}")
+            if e.fp is not None:
+                e.close()
+            return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, b""
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raise PortalError(f"{type(e).__name__}: {e} for {url}")
         enc = headers.get("content-encoding", "")
@@ -398,11 +403,18 @@ class Fetcher:
             timeout = 40 if self.fixtures_dir else self._wait(host)
             self.count += 1
             status, headers, body = self._once(url, timeout)
-            if "challenge" in headers.get("x-amzn-waf-action", "") or status == 202:
-                raise PortalError(f"WAF challenge ({status}) for {url}")
+            if status in (403, 429):
+                raise PortalBlocked(f"HTTP {status} for {url}")
+            if (status == 202 or "challenge" in headers.get("x-amzn-waf-action", "")
+                    or headers.get("cf-mitigated") == "challenge"):
+                raise PortalBlocked(f"WAF challenge ({status}) for {url}")
             if status != 200:
                 raise PortalError(f"HTTP {status} for {url}")
             if body and body.strip():
+                if host == "www.thaihometown.com":
+                    wall = tht_wall(body)
+                    if wall:
+                        raise PortalBlocked(f"ThaiHomeTown: HTTP 200 {wall} (access blocked)")
                 if self.save_dir:
                     os.makedirs(self.save_dir, exist_ok=True)
                     open(os.path.join(self.save_dir, self.fixture_name(url)), "wb").write(body)
@@ -414,7 +426,7 @@ class Fetcher:
                 break
             self.log(f"  empty 200 from {host}, backing off {wait}s")
             self.sleep(wait)
-        raise PortalError(f"empty body (throttled?) for {url}")
+        raise PortalBlocked(f"empty body (throttled?) for {url}")
 
 # ---------------------------------------------------------------- parsers
 
@@ -460,6 +472,19 @@ def li_cards(data, tp):
                     "rg": province_en(zone), "a": zone, "imgs": imgs, "posted": created[:10] or None,
                     "price_text": content.get("title") or ""})
     return out
+
+
+def tht_wall(body):
+    """Check ASCII markers before decoding or saving a response that may contain a challenge cookie."""
+    if b'<div class="showlisting"' in body:
+        return None
+    if re.search(rb"document\.cookie\s*=", body, re.I) and re.search(rb"location\.reload\s*\(", body, re.I):
+        return "JavaScript cookie/reload challenge"
+    if re.search(rb"/cdn-cgi/challenge-platform/|cf-chl-|<title>\s*Just a moment", body, re.I):
+        return "Cloudflare challenge"
+    if re.search(rb"\b(?:re|h)?captcha\b|verify you are human", body, re.I):
+        return "CAPTCHA or human verification challenge"
+    return None
 
 
 def tht_total(page):
@@ -653,6 +678,8 @@ def walk(name, cat, fetch_page, state, max_pages, head_pages, deadline, log, sta
             if page_no == 1:
                 raise
             stats["error"] = str(e)
+            if isinstance(e, PortalBlocked):
+                stats["blocked"] = True
             log(f"  {name}/{cat} page {page_no}: {e}")
             break
         stats["pages"] += 1
@@ -741,13 +768,12 @@ def scrape_thaihometown(f, state, args, deadline, log):
                              stale_stop=3)
         except PortalError as e:
             cats[cat] = {"error": str(e), "tp": tp}
-            if "empty body" in str(e):
-                break                                                  # throttled: leave the site alone this run
+            if isinstance(e, PortalBlocked):
+                break
             continue
         cats[cat] = dict(st, tp=tp)
-        st = cats[cat]
         out += cards
-        if st.get("error") and "empty body" in st["error"]:
+        if st.get("blocked"):
             break
     return out, cats
 
@@ -1200,7 +1226,7 @@ def main(argv=None):
             k = known.get(c["u"])
             if k and k.get("lat") and not c.get("lat"):
                 c["lat"], c["lon"] = k["lat"], k["lon"]
-        finished[portal] = (portal, cards, cats, f.count, pstate)
+        finished[portal] = (cards, cats, f.count, pstate[portal])
 
     # Daemon threads, joined against the deadline: a worker stuck past it is abandoned (its portal counts as an
     # error, its cursor is not saved) instead of keeping the run, and the publish, waiting.
@@ -1213,8 +1239,10 @@ def main(argv=None):
     done = []
     for p in portals:
         if p in finished:
-            done.append(finished[p][:4])
-            state[p] = finished[p][4][p]
+            cards, cats, requests, pstate = finished[p]
+            done.append((p, cards, cats, requests))
+            if cards:                                                  # never advance a zero-card portal's cursor
+                state[p] = pstate
         else:
             log(f"  {p}: still running {WORKER_GRACE}s past the time budget, abandoned")
             done.append((p, [], {"*": {"error": "worker still running past the time budget"}}, 0))
@@ -1226,7 +1254,7 @@ def main(argv=None):
         error = bool(errors) or not prow
         # A type can span multiple categories, even when only one was requested.
         categories = PORTAL_CATS[portal]
-        complete_tps = set() if errors else {c[1] for c in categories}
+        complete_tps = set() if error else {c[1] for c in categories}
         for cat, tp, *_ in categories:
             if not cats.get(cat, {}).get("complete"):
                 complete_tps.discard(tp)
@@ -1242,7 +1270,7 @@ def main(argv=None):
     rows = dedupe(rows)
 
     merge_stats = {}
-    if not args.dry_run:
+    if rows and not args.dry_run:                                       # no results: leave all three files untouched
         # Re-read both merge inputs under the lock, and redo the merge if another writer still got in between.
         with merge_lock(args.out):
             for _ in range(5):
@@ -1278,6 +1306,8 @@ def main(argv=None):
             print(f"    error   {e}")
         for e in s["skipped"]:
             print(f"    skipped {e}")
+        if not s["cards"]:
+            print("    guard   zero cards: existing rows and cursor preserved")
         if m.get("guard"):
             print(f"    guard   {m['guard']}")
     return summary
