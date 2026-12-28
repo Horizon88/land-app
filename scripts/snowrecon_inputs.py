@@ -64,7 +64,10 @@ BST_LANES = ("base+skithrough", "trim-bst", "doyu-outside")
 
 POLICY_REPORT = "docs/snowrecon_policy_report.json"
 PIPELINE = "data/snowrecon_pipeline_r80.json"
+RETURN_SCALE = "docs/snowrecon_return_scale.json"
 PRODUCTS = {
+    RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS,
+                    "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json"), "return_scale.py"),
     RESTATION: ((BATCH, POLICY_REPORT, LANDUSE, MESH, "scripts/snowrecon_moj2026.json",
                  "scripts/snowrecon_policy.json"), "batch.py --region hokkaido --restation road --all-road"),
     PIPELINE: ((GRID, TARGETS, TRIM, RESTATION, BATCH, HANDOFF_AUDIT, POLICY_REPORT, "scripts/snowrecon_moj2026.json",

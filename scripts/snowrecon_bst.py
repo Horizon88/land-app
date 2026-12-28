@@ -350,7 +350,7 @@ def run(names, *, audit=None, northern=False, resumed=False, pipeline=False, out
 
 
 def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tiles=None, component=None, reserve=None,
-             outside=False):
+             outside=False, review=None):
     # Trim uses the parent's active snow calibration and can retain measurements
     # for registry-only assemblies without issuing them an HB identity.
     registry = trim["lane"] == "verify-doyu" if trim is not None else (name in b.VERIFY_TOWNS and not outside)
@@ -375,6 +375,8 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
     evidence = {}
     b.lidar.prefetch(union)
     metrics = b.lidar.verify(union, graded=b.graded_return, graded_within=base, evidence=evidence)
+    if review is not None:
+        review.update(metrics=metrics, geometry=union)
     if trim is not None:
         trim.update({k: metrics[k] for k in ("coverage_ratio", "relief_1a", "graded_3m", "graded_5m",
                                               "dem1a_sha256")})
@@ -446,6 +448,8 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         if candidate and candidate["distance_m"] < distance:
             rdcl = candidate
             distance, road = rdcl["distance_m"], rdcl["point"]
+    if review is not None:
+        review.update(low=low, road=distance)
     if trim is not None:
         trim["road_m"] = round(distance, 2)
     if distance > 1000:

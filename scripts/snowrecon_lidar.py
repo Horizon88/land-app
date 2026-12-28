@@ -144,7 +144,11 @@ def summary(values):
                 stable=hi-lo <= STABLE_IQR, estimates=values)
 
 
-def msr(geom, resolutions=(2, 3, 4, 5), origins=4, *, source=None, evidence=None, src_crs=None):
+def msr(geom, resolutions=(2, 3, 4, 5), origins=4, *, source=None, evidence=None, src_crs=None, metric="pixel"):
+    if metric not in ("pixel", "segment30"):
+        raise ValueError(metric)
+    if metric == "segment30":
+        local = core.to_metres(geom, core.local_crs(geom))
     source = surface(geom) if source is None else source
     if source[2] != 1:
         return None
@@ -156,6 +160,9 @@ def msr(geom, resolutions=(2, 3, 4, 5), origins=4, *, source=None, evidence=None
             metrics, span = diagnose(grid, inside, step, evidence=evidence if original else None)
             if not metrics:
                 return None
+            if metric == "segment30":
+                span = terrain.segment_return(grid, inside, step, local=local, dst=dst,
+                                              evidence=evidence if original else None)
             spans.append(span)
             runs.append(metrics["steep_max_run_m"])
             if original and evidence is not None:

@@ -97,6 +97,65 @@ def diagnose(elev, inside, metres, source):
                     "steep": sustained, "return": gentle}
 
 
+def segment_return(elev, inside, metres, *, local=None, dst=None, evidence=None):
+    """Follow the fall line in exact 30 m chords from each in-mask grid centre.
+
+    Choose steepest descent before testing pitch or containment. Never steer
+    across a steep face to manufacture an easy grade. Sample bilinearly on
+    the same grid as M0. In production test the entire chord against the
+    original polygon (including holes), not just its raster endpoints.
+    """
+    angle = np.arange(16) * np.pi / 8
+    directions = np.stack([np.sin(angle), np.cos(angle)], axis=1)
+    points = np.argwhere(inside & np.isfinite(elev)).astype(float)
+    start = height = elev[tuple(points.astype(int).T)]
+    first = previous = None
+    best = 0.
+    path = points[:, None, :]
+    if local is not None:
+        sh.prepare(local)
+    while len(points):
+        ends = points[:, None, :] + directions * (30 / metres)
+        samples = ndimage.map_coordinates(elev, ends.transpose(2, 0, 1), order=1,
+                                           output=float, cval=np.inf)
+        samples[~np.isfinite(samples)] = np.inf
+        heading = samples.argmin(axis=1)
+        ids = np.arange(len(points))
+        bottom = samples[ids, heading]
+        pitch = np.degrees(np.arctan((height - bottom) / 30))
+        ok = (pitch >= 15) & (pitch <= 25)
+        if previous is not None:
+            # 22.5 degrees per bin. Retain forward progress relative to
+            # the first chord even across a series of smaller turns.
+            def turn(a):
+                return np.abs((heading - a + 8) % 16 - 8)
+            ok &= (turn(previous) <= 2) & (turn(first) < 4)
+        keep = ids[ok]
+        if not len(keep):
+            break
+        edge = np.stack((points[keep], ends[keep, heading[keep]]), axis=1)
+        if local is not None:
+            xy = (edge[:, :, ::-1] + .5) * [dst.a, dst.e] + [dst.c, dst.f]
+            valid = sh.covers(local, sh.linestrings(xy))
+        else:
+            probes = np.linspace(*edge.transpose(1, 0, 2), math.ceil(60 / metres)+1)
+            valid = ndimage.map_coordinates(inside, probes.transpose(2, 0, 1), order=0).all(axis=0)
+        keep = keep[valid]
+        if not len(keep):
+            break
+        points = ends[keep, heading[keep]]
+        height, start = bottom[keep], start[keep]
+        previous = heading[keep]
+        first = previous if first is None else first[keep]
+        drops = start - height
+        if evidence is not None:
+            path = np.concatenate((path[keep], points[:, None, :]), axis=1)
+            if drops.max() > best:
+                evidence["path"] = path[drops.argmax()]
+        best = max(best, float(drops.max()))
+    return best
+
+
 def elevation_grid(poly, *, stitch=dem.stitch, allow_voids=False):
     """Work in global z15 pixel coordinates, retaining a gradient halo."""
     west, south, east, north = poly.bounds

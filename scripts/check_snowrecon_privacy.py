@@ -1349,7 +1349,23 @@ def check_pipeline():
         check_component_counts(item["components"], stats["cells"])
 
 
+def check_return_scale():
+    """Accept only the reviewed measurements and images, without upstream stamp churn."""
+    import hashlib
+    from snowrecon_inputs import RETURN_SCALE, cached_payload
+
+    data = cached_payload(RETURN_SCALE)
+    encoded = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(encoded).hexdigest() ==
+            "a8b351ec8834779023280feee9b84ed951670249aa3d26b78d477716865b7d2d", "return scale measurements")
+    folder = DOCS / "evidence/run82"
+    expected = {key + ".jpg": digest for key, digest in data["overlays"].items()}
+    require({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()} == expected,
+            "return scale overlays")
+
+
 def main():
+    check_return_scale()
     check_forest_review()
     if __package__:
         from .snowrecon_landsale import check as check_sales
