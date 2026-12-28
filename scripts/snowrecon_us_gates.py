@@ -12,6 +12,7 @@ is the water equivalent of snow on the ground (WTEQ), in tenths of a millimeter.
 
 from collections import Counter
 from datetime import date, timedelta
+from decimal import Decimal
 from functools import lru_cache
 import hashlib
 import json
@@ -182,7 +183,10 @@ def capacity(ski_ac, drop_m, model=None):
 
 
 def gate(value, threshold, upper=False):
-    margin = None if value is None else (threshold - value if upper else value - threshold)
+    # Preserve decimal differences between the published measurement and cutoff.
+    margin = None if value is None else float(Decimal(str(value)) - Decimal(str(threshold)))
+    if upper and margin is not None:
+        margin = -margin
     return {
         "value": value,
         "threshold": threshold,
@@ -202,15 +206,13 @@ def floor_test(row):
         tier = "unverified"
     elif floor_gate["pass"]:
         tier = "pass"
-    elif floor_gate["ski_ac"] > 0 and floor_gate["margin"] >= -CFG["near_floor_se"] * row["se_m"]:
-        tier = "near"
     else:
         tier = "fail"
     return floor_gate, tier
 
 
 def evaluate(row):
-    floor_gate, floor_tier = floor_test(row)
+    floor_gate, _ = floor_test(row)
     gates = dict(
         floor=floor_gate,
         road=gate(row["road_m"], CFG["road_limit_m"], True),
@@ -219,14 +221,43 @@ def evaluate(row):
         transport=gate(int(row["transport"]), 1),
         capacity=gate(row["models"][CFG["active"]]["days_without_refill"], CFG["capacity_target_days"]),
     )
+    if "drop" in row:
+        gates["vertical"] = gate(row["drop"], CFG["minimum_vertical_m"])
     failed = [k for k, g in gates.items() if g["pass"] is False]
     unknown = [k for k, g in gates.items() if g["pass"] is None]
-    near = {"floor"} if floor_tier == "near" else set()
-    if (gates["capacity"]["value"] or 0) >= CFG["near_capacity_ratio"] * CFG["capacity_target_days"]:
-        near.add("capacity")
-    hard = [k for k in failed if k not in near]
-    tier = "fail" if hard else "unverified" if unknown else "near" if failed else "pass"
-    return dict(tier=tier, gates=gates, binding_gate=next(iter(hard or unknown or failed), None))
+    tier = "pass"
+    binding = None
+    note = {}
+    if failed:
+        binding = failed[0]
+        tier = "fail"
+        if len(failed) == 1:
+            g = gates[binding]
+            if (
+                binding in ("floor", "vertical", "intermediate")
+                and -CFG["discretion_margin_m"] <= g["margin"] < 0
+                and (binding != "floor" or g["ski_ac"] > 0)
+            ):
+                note["shortfall"] = dict(gate=binding, value=g["value"], threshold=g["threshold"], margin=g["margin"])
+                tier = "discretion"
+            elif binding == "capacity" and g["value"] >= CFG["near_capacity_ratio"] * g["threshold"]:
+                tier = "near"
+    if unknown and tier != "fail":
+        tier, binding = "unverified", unknown[0]
+    return dict(tier=tier, gates=gates, binding_gate=binding, **note)
+
+
+def screening_relief_m():
+    return CFG["minimum_vertical_m"] - CFG["discretion_margin_m"]
+
+
+def publishable(row):
+    c = row["calibration"]
+    return row["drop"] >= CFG["minimum_vertical_m"] or (
+        row["drop"] >= screening_relief_m()
+        and c["tier"] in ("discretion", "unverified")
+        and "shortfall" in c
+    )
 
 
 def measure(terrain, lat, lon):
@@ -243,7 +274,12 @@ def measure(terrain, lat, lon):
 
 def apply(row):
     west = row.get("deck") == "west-us"
+    row["calibration"].pop("shortfall", None)
     inputs = dict(row["calibration"])
+    # Full-relief rows retain the six-gate wire format. A prefilter exception
+    # must count as its own miss, independent of snow-supported vertical.
+    if row["drop"] < CFG["minimum_vertical_m"]:
+        inputs["drop"] = row["drop"]
     if west:
         inputs.update(
             road_m=row["road_m"],
@@ -270,18 +306,15 @@ def apply(row):
             floor_m=inputs["floor_m"],
             se_m=inputs["se_m"],
             floor_stations=inputs["n"],
-            vert_above_snowline_m=(
-                round(inputs["vert_above_floor_m"], 1) if inputs["floor_m"] is not None else None
-            ),
+            vert_above_snowline_m=inputs["vert_above_floor_m"],
         )
-    # The existing UI displays a 12-person, full-site scenario. Keep it separate
-    # from the active model, which only counts ski terrain above the local floor.
+    # Keep the legacy gross scenario separate from the active above-floor model.
     days = inputs["gross_models"]["commercial_cat"]["days_without_refill"]
     row["pilot_capacity_days" if west else "capacity_days"] = round(days, 2)
 
 
 def tier_order(row):
-    return ("pass", "near", "unverified", "fail").index(row["calibration"]["tier"])
+    return ("pass", "discretion", "near", "unverified", "fail").index(row["calibration"]["tier"])
 
 
 def download(path, url):
@@ -431,7 +464,8 @@ def summary(rows, legacy):
         counts[tier] += 1
         binding[gate_name or "none"] += 1
     return dict(
-        tiers={k: counts[k] for k in ("pass", "near", "fail", "unverified")}, binding=dict(binding)
+        tiers={k: counts[k] for k in ("pass", "discretion", "near", "fail", "unverified")},
+        binding=dict(binding),
     )
 
 
@@ -481,13 +515,16 @@ def report(cache):
             if "screened" in bundle
             else (bundle["counts"]["singles"] + bundle["counts"]["pairs"])
         )
-        assert sorted(map(plot_id, before)) == sorted(map(plot_id, rows))
+        previous = set(map(plot_id, before))
+        assert previous <= set(map(plot_id, rows))
+        assert all(plot_id(r) in previous or ("shortfall" in r["calibration"] and publishable(r)) for r in rows)
         decks[name] = dict(
             screened=screened,
             published=len(rows),
             before=summary(before, True),
             after=summary(rows, False),
             passes=[plot_id(r) for r in rows if r["passed"]],
+            discretion=[plot_id(r) for r in rows if r["calibration"]["tier"] == "discretion"],
         )
         for r in rows:
             fit = floor(r["lat"], r["lon"])
@@ -515,7 +552,7 @@ def report(cache):
         v2_deviations=list(deviations()),
         sources=CFG["sources"],
         changes=[
-            "Counts and first binding gates compare the same published IDs. Sites below the existing 150 m relief screen are excluded from both tier distributions.",
+            "The previous deck is retained. One shortfall within the configured discretion margin keeps its note even when missing evidence prevents discretion. Use the unrounded return and vertical measurements.",
             "Controls use OpenStreetMap winter sports polygons via Geofabrik and 10 m grids from USGS 3DEP. Only the documented Lost Trail station gap is exempt from acceptance. Gross controls are reported separately from snow-supported capacity.",
             "Use AWDB stations matched to GHCN and the unchanged McCall D-star crossing within 60 km of each centroid. Remove Bitterroot minimum station elevation and Western zone-wide floors.",
             "Require at least 150 m above the fitted line with positive 15–35 degree acreage. Unqualified fits have no floor or snow-supported capacity.",
