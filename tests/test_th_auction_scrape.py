@@ -28,6 +28,23 @@ PII = ("คุณทดสอบ", "02-000-0000", "99999", "12/3", "ถนนท
 TODAY = "2026-12-26"
 
 
+_NO_DISTANCES = None
+_REAL_DISTANCES = ta.run_global_distances      # the real subprocess pass, before setUpModule stubs it
+
+
+def setUpModule():
+    # main() runs global_distances.py before writing; offline tests never download its datasets. The
+    # default stand-in measures every row as beyond range (explicit nulls); the distance tests below
+    # patch in ones that measure, fail or leave rows unmeasured.
+    global _NO_DISTANCES
+    _NO_DISTANCES = patch.object(ta, "run_global_distances", lambda path, timeout=None: fake_distances(None)(path))
+    _NO_DISTANCES.start()
+
+
+def tearDownModule():
+    _NO_DISTANCES.stop()
+
+
 def card(code, kind, price, area, anchor=None, shown=None, name=None, location="เกาะสมุย, สุราษฎร์ธานี",
          img=None, onclick=None, spans=None):
     """One result card in the live markup. anchor: the id of the <a>; onclick: the code it opens; spans:
@@ -3450,6 +3467,638 @@ class StoreMirrorLinkedOutside(unittest.TestCase):
             with open(backup) as f:
                 self.assertEqual(json.load(f), [])
 
+
+
+# ---------------------------------------------------------------- coast_km / ski distances
+
+def fake_distances(coast=0.4, ski=None, calls=None):
+    """A global_distances.py stand-in: every staged row gets coast_km = coast (ski_km = ski)."""
+    def run(path, timeout=None):
+        with open(path) as f:
+            rows = json.load(f)
+        if calls is not None:
+            calls.append([dict(r) for r in rows])
+        for r in rows:
+            r["coast_km"] = coast
+            if ski is None:
+                r["ski_km"], r["ski_r"] = None, ""
+            else:
+                r["ski_km"], r["ski_r"], r["ski_lifts"] = ski, "Example Ski Area", 4
+        with open(path, "w") as f:
+            json.dump(rows, f)
+    return run
+
+
+class KrungsriRowsGetDistances(unittest.TestCase):
+    """Rows were written with coast_km: null (viewshed: "beyond 50 km") and nothing filled it, so viewshed
+    never measured a single Krungsri row, beachfront or not."""
+    def test_fresh_row_leaves_coast_unknown(self):
+        scraped, _ = run_with(surat_site(1), [])
+        self.assertNotIn("coast_km", scraped["krungsri"][0])
+
+    def test_unmeasured_rows_are_filled(self):
+        calls = []
+        other = {"u": "https://elsewhere.test/1", "rg": "Surat Thani", "tp": "land", "lat": 9.5, "lon": 100.0}
+        listings = [held_row("NEW1"),                                       # never measured
+                    held_row("LEGACY", coast_km=None),                      # the bare null of the first run
+                    held_row("FAR", coast_km=None, ski_km=None, ski_r=""),  # measured: beyond 50 km
+                    held_row("NOPIN", lat=0, lon=0),                        # no real point
+                    held_row("MINE", user_added=True),                      # a person's row
+                    other]
+        n = ta.fill_distances(listings, run=fake_distances(0.4, calls=calls))
+        self.assertEqual(n, 2)
+        self.assertEqual(len(calls[0]), 2)
+        self.assertEqual(set(calls[0][0]), {"lat", "lon", "cf"})           # only the point is staged
+        by = {r["u"].rsplit("=", 1)[-1]: r for r in listings}
+        for code in ("NEW1", "LEGACY"):
+            self.assertEqual((by[code]["coast_km"], by[code]["ski_km"], by[code]["ski_r"]), (0.4, None, ""), code)
+            self.assertNotIn("ski_lifts", by[code])
+        self.assertEqual((by["FAR"]["coast_km"], by["FAR"]["ski_km"]), (None, None))
+        for code in ("NOPIN", "MINE"):
+            self.assertNotIn("coast_km", by[code])
+        self.assertNotIn("coast_km", other)
+        self.assertEqual(ta.fill_distances(listings, run=fake_distances(9.9)), 0)   # nothing left to measure
+
+    def test_ski_fields_pass_the_allowlist(self):
+        listings = [held_row("SKI")]
+        ta.fill_distances(listings, run=fake_distances(30.0, ski=12.5))
+        r = listings[0]
+        self.assertEqual((r["coast_km"], r["ski_km"], r["ski_r"], r["ski_lifts"]), (30.0, 12.5, "Example Ski Area", 4))
+
+    def test_filled_row_is_a_viewshed_candidate(self):
+        try:
+            import viewshed
+        except ImportError:
+            self.skipTest("viewshed dependencies missing")
+        scraped, _ = run_with(surat_site(1), [])
+        listings = scraped["krungsri"]
+        self.assertFalse(viewshed.candidate(listings[0]))                 # unknown coast: never measured
+        self.assertFalse(viewshed.candidate(held_row("X", coast_km=None)))
+        ta.fill_distances(listings, run=fake_distances(0.4))
+        self.assertTrue(viewshed.candidate(listings[0]))
+
+    def test_bad_output_applies_nothing(self):
+        def short(path, timeout=None):
+            with open(path, "w") as f:
+                json.dump([], f)
+        def negative(path, timeout=None):
+            fake_distances(-1.0)(path, timeout)
+        def text(path, timeout=None):
+            fake_distances("near")(path, timeout)
+        for run in (short, negative, text):
+            with self.subTest(run=run.__name__):
+                listings = [held_row("A"), held_row("B", coast_km=None)]
+                before = json.dumps(listings)
+                with self.assertRaises(ValueError):
+                    ta.fill_distances(listings, run=run)
+                self.assertEqual(json.dumps(listings), before)
+
+    def test_moved_pin_is_measured_again(self):
+        listings = [dict(held_row("SY000", lat=0, lon=0), coast_km=0.2, ski_km=None, ski_r="")]
+        merged_once(surat_site(1), listings)
+        self.assertNotIn("coast_km", listings[0])
+        ta.fill_distances(listings, run=fake_distances(3.0))
+        self.assertEqual(listings[0]["coast_km"], 3.0)
+
+    def main(self, listings, run, site=None, args=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+            with open(path, "w") as f:
+                json.dump(listings, f)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site or surat_site(2))), \
+                    patch.object(ta, "run_global_distances", run), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani", *args])
+            with open(path) as f, open(hp) as g:
+                return code, json.load(f), json.load(g)["sources"]["krungsri"]
+
+    def test_main_fills_new_and_legacy_rows(self):
+        listings = [held_row("SY000", coast_km=None), held_row("KRABI1", rg="Krabi", lat=8.05, lon=98.9, coast_km=None)]
+        code, rows, h = self.main(listings, fake_distances(0.4))
+        self.assertEqual(code, 0)
+        self.assertEqual(h["distances"], 3)          # SY000 (held), SY001 (new), KRABI1 (other province)
+        self.assertTrue(all(r["coast_km"] == 0.4 and "ski_km" in r for r in rows))
+
+    def test_distances_alone_are_written(self):
+        # nothing changed on the site: the first run's null coast is still repaired
+        site = surat_site(1)
+        _, rows, _ = self.main([], lambda path, timeout=None: None, site)       # first run, distances not measured
+        self.assertNotIn("coast_km", rows[0])
+        code, rows, h = self.main(rows, fake_distances(0.4), site)
+        self.assertEqual((code, h["added"], h["updated"], h["distances"]), (0, 0, 0, 1))
+        self.assertEqual(rows[0]["coast_km"], 0.4)
+
+    def test_failed_pass_still_writes_merge_and_exits_1(self):
+        def boom(path, timeout=None):
+            raise ta.subprocess.CalledProcessError(1, ["global_distances.py"])
+        code, rows, h = self.main([], boom)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all("coast_km" not in r for r in rows))
+        self.assertIn("CalledProcessError", h["distances_error"])
+
+    def test_dry_run_never_measures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "staging.json")
+            with open(path, "w") as f:
+                json.dump([], f)
+            def never(path, timeout=None):
+                raise AssertionError("distance pass on a dry run")
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                    patch.object(ta, "run_global_distances", never), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", os.path.join(tmp, "h.json"),
+                                "--provinces", "Surat Thani", "--dry-run"])
+            self.assertEqual(code, 0)
+
+
+class DistancePassReviewFixes(unittest.TestCase):
+    """PR #141 review: the distance pass ran past a spent --budget on its own 600 s timeout, an output row
+    missing coast_km or ski_km was skipped as a success, and a repaired row kept the rank built on its
+    unknown distances."""
+    def test_spent_budget_runs_nothing(self):
+        def never(path, timeout=None):
+            raise AssertionError("distance pass after the budget")
+        listings = [held_row("A", coast_km=None)]
+        before = json.dumps(listings)
+        with self.assertRaises(TimeoutError):
+            ta.fill_distances(listings, run=never, deadline=ta.time.monotonic() - 1)
+        self.assertEqual(json.dumps(listings), before)
+
+    def test_timeout_is_capped_at_the_budget_left(self):
+        seen = []
+        def run(path, timeout=None):
+            seen.append(timeout)
+            fake_distances(0.4)(path)
+        ta.fill_distances([held_row("A")], run=run, deadline=ta.time.monotonic() + 30)
+        ta.fill_distances([held_row("B")], run=run)
+        self.assertTrue(0 < seen[0] <= 30, seen)
+        self.assertEqual(seen[1], ta.DISTANCES_TIMEOUT)
+
+    def test_main_spent_budget_is_a_distances_error(self):
+        calls = []
+        def run(path, timeout=None):
+            calls.append(timeout)
+        code, rows, h = KrungsriRowsGetDistances.main(self, [held_row("SY000", coast_km=None)], run,
+                                                      args=("--budget", "0"))
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [])
+        self.assertIn("TimeoutError", h["distances_error"])
+        self.assertNotIn("distances", h)
+        self.assertTrue(all("ski_km" not in r for r in rows))         # retried by the next run
+
+    def test_incomplete_output_applies_nothing(self):
+        for drop in ("coast_km", "ski_km"):
+            def run(path, timeout=None, drop=drop):
+                fake_distances(0.4)(path)
+                with open(path) as f:
+                    rows = json.load(f)
+                del rows[1][drop]
+                with open(path, "w") as f:
+                    json.dump(rows, f)
+            with self.subTest(missing=drop):
+                listings = [held_row("A"), held_row("B", coast_km=None)]
+                before = json.dumps(listings)
+                with self.assertRaisesRegex(ValueError, drop):
+                    ta.fill_distances(listings, run=run)
+                self.assertEqual(json.dumps(listings), before)
+
+    def test_explicit_nulls_are_a_measurement(self):
+        listings = [held_row("A", coast_km=None)]
+        self.assertEqual(ta.fill_distances(listings, run=fake_distances(None)), 1)
+        self.assertEqual((listings[0]["coast_km"], listings[0]["ski_km"]), (None, None))
+
+    def test_new_distances_drop_the_stale_rank(self):
+        ranked = dict(rank_score=17, rank_tier="weak")
+        self.assertEqual(ta.sanitize_row(held_row("R", coast_km=None, **ranked)).get("rank_tier"), "weak")
+        listings = [held_row("R", coast_km=None, **ranked), held_row("S", coast_km=None, **ranked)]
+        ta.fill_distances(listings, run=fake_distances(0.25))
+        for r in listings:
+            self.assertEqual(r["coast_km"], 0.25)
+            for k in ta.DISTANCE_RANKED:
+                self.assertNotIn(k, r)             # rank_listings recomputes it on the measured coast
+
+    def test_unchanged_distances_keep_the_rank(self):
+        # a row missing only ski_km that measures what it held keeps its rank: nothing it reads changed
+        listings = [held_row("R", coast_km=0.25, rank_score=42, rank_tier="standard")]
+        ta.fill_distances(listings, run=fake_distances(0.25))
+        self.assertEqual((listings[0]["rank_score"], listings[0]["rank_tier"]), (42, "standard"))
+
+
+class DistancePassRound2Fixes(unittest.TestCase):
+    """PR #141 round-2 review: killing a timed-out global_distances left its curl download (180 s timeout)
+    running, holding the caller's pipes and its scratch file; a repaired distance kept the comparable
+    valuation (comp: comparable set, view priority) built on the old one; and the Top Picks preview beside
+    the inventory kept advertising the old distance and rank."""
+    FAKE_CURL = """#!{py}
+import os, signal, sys, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)     # a stuck transfer: only SIGKILL stops it
+out = sys.argv[sys.argv.index("-o") + 1]
+with open(out, "w") as f:
+    f.write("partial")
+with open({pidfile!r}, "w") as f:
+    f.write(str(os.getpid()))
+time.sleep(60)
+"""
+
+    def alive(self, pid):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        return True
+
+    def test_cold_cache_download_is_stopped_with_the_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir, cache = os.path.join(tmp, "bin"), os.path.join(tmp, "cache")
+            os.makedirs(bin_dir)
+            pidfile = os.path.join(tmp, "curl.pid")
+            curl = os.path.join(bin_dir, "curl")
+            with open(curl, "w") as f:
+                f.write(self.FAKE_CURL.format(py=sys.executable, pidfile=pidfile))
+            os.chmod(curl, 0o755)
+            staged = os.path.join(tmp, "listings.json")
+            with open(staged, "w") as f:
+                json.dump([{"lat": 9.5, "lon": 100.0, "cf": "Thailand"}], f)
+            env = {"PATH": bin_dir + os.pathsep + os.environ.get("PATH", ""), "GEO_CACHE": cache}
+            with patch.dict(os.environ, env), tempfile.TemporaryFile("w+") as err, patch.object(sys, "stderr", err):
+                t0 = ta.time.monotonic()
+                with self.assertRaises(ta.subprocess.TimeoutExpired):
+                    _REAL_DISTANCES(staged, timeout=4)
+                took = ta.time.monotonic() - t0
+            self.assertLess(took, 4 + ta.DISTANCES_GRACE + 2)
+            with open(pidfile) as f:          # the simulated download did start (a cold cache)
+                pid = int(f.read())
+            for _ in range(40):
+                if not self.alive(pid):
+                    break
+                ta.time.sleep(0.05)
+            self.assertFalse(self.alive(pid), "the download outlived the pass")
+            import global_distances as gd
+            self.assertEqual(os.listdir(cache), [gd.SCRATCH_DIR])   # no half file posing as cache
+            self.assertEqual(os.listdir(os.path.join(cache, gd.SCRATCH_DIR)), [])    # nor a scratch directory
+
+    def test_download_timeout_follows_the_deadline(self):
+        import global_distances as gd
+        with patch.dict(os.environ, {"GEO_DEADLINE": str(ta.time.time() + 30)}):
+            self.assertTrue(0 < gd.download_timeout() <= 30)
+        with patch.dict(os.environ, {"GEO_DEADLINE": str(ta.time.time() - 1)}):
+            with self.assertRaises(TimeoutError):
+                gd.download_timeout()
+        with patch.dict(os.environ, {"GEO_DEADLINE": ""}):
+            self.assertEqual(gd.download_timeout(), gd.DOWNLOAD_TIMEOUT)
+
+    def test_killed_run_scratch_is_swept(self):
+        import global_distances as gd
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache):
+            root = gd.scratch_root()
+            old, live = (os.path.join(root, n) for n in ("old", "live"))
+            other = os.path.join(cache, "keep")
+            for d in (old, live, other):
+                os.makedirs(d)
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(old, (stale, stale)); os.utime(other, (stale, stale))
+            gd.sweep_scratch()
+            self.assertEqual(os.listdir(root), ["live"])
+            self.assertEqual(sorted(os.listdir(cache)), sorted([gd.SCRATCH_DIR, "keep"]))
+
+    def test_new_distances_drop_the_stale_comp(self):
+        listings = [held_row("R", coast_km=0.8, comp=DOWNSTREAM["comp"], rank_score=72, rank_tier="top")]
+        ta.fill_distances(listings, run=fake_distances(4.0))
+        self.assertEqual(listings[0]["coast_km"], 4.0)
+        for k in ("comp", "rank_score", "rank_tier", "rank_reasons"):
+            self.assertNotIn(k, listings[0])
+        self.assertFalse(rl.acquisition(listings[0]))     # no view priority from the old 0.8 km
+
+    def test_unchanged_distances_keep_the_comp(self):
+        listings = [held_row("R", coast_km=0.25, comp=DOWNSTREAM["comp"], rank_score=42, rank_tier="standard")]
+        ta.fill_distances(listings, run=fake_distances(0.25))
+        self.assertEqual(listings[0]["comp"], DOWNSTREAM["comp"])
+
+    def main_with_preview(self, listings, run, args=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+            preview = os.path.join(tmp, "top_picks.json")
+            with open(path, "w") as f:
+                json.dump(listings, f)
+            with open(preview, "w") as f:
+                json.dump({"rows": [{"coast_km": 0.8, "rank_tier": "top"}]}, f)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                    patch.object(ta, "run_global_distances", run), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani", *args])
+            return code, os.path.exists(preview)
+
+    def test_written_inventory_drops_the_stale_preview(self):
+        code, kept = self.main_with_preview([held_row("SY000", coast_km=0.8, rank_tier="top")], fake_distances(4.0))
+        self.assertEqual(code, 0)
+        self.assertFalse(kept)
+
+    def test_dry_run_keeps_the_preview(self):
+        def never(path, timeout=None):
+            raise AssertionError("distance pass on a dry run")
+        code, kept = self.main_with_preview([], never, args=("--dry-run",))
+        self.assertEqual(code, 0)
+        self.assertTrue(kept)
+
+
+
+class DistancePassRound3Fixes(unittest.TestCase):
+    """PR #141 round-3 review: the shared download helper refused a sub-second DOWNLOAD_TIMEOUT even with
+    no $GEO_DEADLINE and rounded curl's --max-time to whole seconds; a publish refused for a concurrent
+    change still deleted that publisher's newer preview; and a custom inventory or history named
+    top_picks.json beside the inventory was deleted as the preview."""
+    def curl_args(self, env, timeout=180):
+        import global_distances as gd
+        seen = []
+        def fake_run(cmd, **kw):
+            seen.append((cmd, kw))
+            with open(cmd[cmd.index("-o") + 1], "w") as f:
+                f.write("{}")
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache), \
+                patch.object(gd, "DOWNLOAD_TIMEOUT", timeout), patch.object(gd.subprocess, "run", fake_run), \
+                patch.dict(os.environ, env), contextlib.redirect_stderr(io.StringIO()):
+            gd.fetch("https://example.invalid/x", "x.json")
+        cmd, kw = seen[0]
+        return float(cmd[cmd.index("--max-time") + 1]), kw["timeout"]
+
+    def test_no_deadline_keeps_a_fractional_timeout(self):
+        import global_distances as gd
+        with patch.object(gd, "DOWNLOAD_TIMEOUT", 0.25), patch.dict(os.environ, {"GEO_DEADLINE": ""}):
+            self.assertEqual(gd.download_timeout(), 0.25)
+        self.assertEqual(self.curl_args({"GEO_DEADLINE": ""}, timeout=0.25), (0.25, 5.25))
+
+    def test_deadline_timeout_is_not_rounded_up(self):
+        max_time, timeout = self.curl_args({"GEO_DEADLINE": str(ta.time.time() + 1.6)})
+        self.assertTrue(1 <= max_time <= 1.6, max_time)    # was "--max-time 2", past the deadline
+        self.assertAlmostEqual(timeout, max_time + 5, places=2)
+
+    def test_deadline_under_a_second_still_refuses(self):
+        import global_distances as gd
+        with patch.dict(os.environ, {"GEO_DEADLINE": str(ta.time.time() + 0.5)}), \
+                self.assertRaises(TimeoutError):
+            gd.download_timeout()
+
+    def run_main(self, tmp, listings, args, run=None):
+        hp = os.path.join(tmp, "health.json")
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                patch.object(ta, "run_global_distances", run or fake_distances(4.0)), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            return ta.main(["--listings", listings, "--health", hp, "--provinces", "Surat Thani", *args])
+
+    def test_refused_write_keeps_the_newer_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+            with open(path, "w") as f:
+                json.dump([held_row("SY000", coast_km=0.8, rank_tier="top")], f)
+            with open(preview, "w") as f:
+                json.dump({"rows": ["old"]}, f)
+            newer_rows, newer_preview = [held_row("NEW1")], {"rows": ["newer"]}
+            measure = fake_distances(4.0)
+
+            def concurrent_publisher(staged, timeout=None):
+                measure(staged, timeout)
+                # rank_listings publishes inventory and preview while this run is in its distance pass
+                ta.time.sleep(0.01)
+                with open(path, "w") as f:
+                    json.dump(newer_rows + [{"pad": "x" * 64}], f)
+                with open(preview, "w") as f:
+                    json.dump(newer_preview, f)
+
+            code = self.run_main(tmp, path, (), run=concurrent_publisher)
+            self.assertEqual(code, 1)
+            with open(path) as f:
+                self.assertEqual(json.load(f)[0]["u"], ta.KS_DETAIL.format("NEW1"))      # the inventory write was refused
+            with open(preview) as f:
+                self.assertEqual(json.load(f), newer_preview)         # and its preview kept
+            with open(os.path.join(tmp, "health.json")) as f:
+                self.assertIn("refusing to overwrite", json.load(f)["error"])
+
+    def test_publish_checks_the_version_before_dropping_the_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+            for p, data in ((path, []), (preview, {"counts": {}, "rows": []})):
+                with open(p, "w") as f:
+                    json.dump(data, f)
+            with open(path) as f:
+                version = npa.file_version(os.fstat(f.fileno()))
+            with self.assertRaises(npa.ListingsChanged):
+                ta.publish(path, [held_row("A")], ("stale",) + tuple(version))
+            self.assertTrue(os.path.exists(preview))
+            ta.publish(path, [held_row("A")], version)
+            self.assertFalse(os.path.exists(preview))
+            with open(path) as f:
+                self.assertEqual(json.load(f)[0]["u"], ta.KS_DETAIL.format("A"))
+
+    def test_inventory_named_like_the_preview_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "top_picks.json")
+            rows = [held_row("SY000", coast_km=0.8)]
+            with open(path, "w") as f:
+                json.dump(rows, f)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path, ())
+            with open(path) as f:
+                self.assertEqual(json.load(f), rows)
+
+    def test_history_named_like_the_preview_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, history = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+            with open(path, "w") as f:
+                json.dump([held_row("SY000", coast_km=0.8)], f)
+            with open(history, "w") as f:
+                json.dump({"keep": 1}, f)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path, ("--history", history))
+            with open(history) as f:
+                self.assertEqual(json.load(f), {"keep": 1})
+            # a history elsewhere: the preview beside the inventory is still dropped on a publish
+            other = os.path.join(tmp, "history.json")
+            os.rename(history, other)
+            with open(history, "w") as f:
+                json.dump({"rows": []}, f)
+            self.assertEqual(self.run_main(tmp, path, ("--history", other)), 0)
+            self.assertFalse(os.path.exists(history))
+            with open(other) as f:
+                self.assertEqual(json.load(f), {"keep": 1})
+
+class ExactSizeChangeRevalues(unittest.TestCase):
+    """P3 (#109 review): sizes were compared rounded to whole m², so a 45.2 -> 45.4 m² unit kept its
+    stale comparable valuation."""
+    def merged(self, held_m2, fresh_m2, **held):
+        url = ta.KS_DETAIL.format("SY000")
+        row = ta.build_row({"tp": "apartment", "price_thb": 2_000_000, "m2": fresh_m2, "rg": "Surat Thani",
+                            "lat": 9.5, "lon": 100.0, "url": url, "code": "SY000"}, TODAY)
+        listings = [held_row("SY000", tp="apartment", m2=held_m2, lp="2000000", comp=DOWNSTREAM["comp"],
+                             rank_score=71, **held)]
+        health = {"krungsri": {"status": "partial", "provinces": {"Surat Thani": {"status": "partial"}}}}
+        ta.merge(listings, {"krungsri": [row]}, health, TODAY)
+        return listings[0]
+
+    def test_sub_m2_change_drops_valuation(self):
+        r = self.merged(45.2, 45.4)
+        self.assertEqual(r["m2"], 45.4)
+        self.assertNotIn("comp", r)
+        self.assertNotIn("rank_score", r)
+
+    def test_same_size_keeps_valuation(self):
+        r = self.merged(45.2, 45.2)
+        self.assertEqual(r["comp"], DOWNSTREAM["comp"])
+        self.assertEqual(r["rank_score"], 71)
+
+
+class NoFirstPageTotalFails(unittest.TestCase):
+    """P3 (#109 review): a first page without a readable total was a "partial" scan of nothing, exit 0."""
+    def test_missing_total_fails_the_run(self):
+        page = list_page(1, [card("SY000", *LAND)]).replace("&nbsp;1</span>", "&nbsp;1,xxx</span>")
+        site = {ta.KS_LIST.format(SURAT, 1): page, ta.KS_DETAIL.format("SY000"): detail_page("SY000", 9.5, 100.0)}
+        scraped, health = run_with(site, [held_row("H1")])
+        ph = health["krungsri"]["provinces"]["Surat Thani"]
+        self.assertEqual(ph["status"], "failed")
+        self.assertIn("no listing total", ph["error"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+            with open(path, "w") as f:
+                json.dump([held_row("H1")], f)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(site)), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani"])
+            self.assertEqual(code, 1)
+            with open(path) as f:
+                self.assertEqual([r["u"] for r in json.load(f)], [ta.KS_DETAIL.format("H1")])
+
+
+
+class DistancePassRound4Fixes(unittest.TestCase):
+    """PR #141 round-4 review: the scratch sweep removed any stale partial-* directory in a shared
+    $GEO_CACHE, and a publish with a custom --listings deleted whatever top_picks.json sat beside it
+    (and a --health there was accepted)."""
+    def test_unrelated_partial_dirs_survive_the_sweep(self):
+        import global_distances as gd
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache):
+            other = os.path.join(cache, "partial-exports")
+            os.makedirs(other)
+            with open(os.path.join(other, "unrelated.json"), "w") as f:
+                f.write("{}")
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(other, (stale, stale))
+            gd.sweep_scratch()
+            self.assertTrue(os.path.exists(os.path.join(other, "unrelated.json")))
+
+    def test_cache_miss_keeps_unrelated_partial_dirs(self):
+        import global_distances as gd
+        def fake_run(cmd, **kw):
+            with open(cmd[cmd.index("-o") + 1], "w") as f:
+                f.write("{}")
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache), \
+                patch.object(gd.subprocess, "run", fake_run), patch.dict(os.environ, {"GEO_DEADLINE": ""}), \
+                contextlib.redirect_stderr(io.StringIO()):
+            other = os.path.join(cache, "partial-exports")
+            os.makedirs(other)
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(other, (stale, stale))
+            p = gd.fetch("https://example.invalid/x", "x.json")
+            self.assertTrue(os.path.isdir(other))
+            self.assertEqual(sorted(os.listdir(cache)), sorted(["partial-exports", gd.SCRATCH_DIR, "x.json"]))
+            self.assertEqual(os.listdir(os.path.join(cache, gd.SCRATCH_DIR)), [])
+            with open(p) as f:
+                self.assertEqual(f.read(), "{}")
+
+    def test_symlinked_scratch_root_is_refused(self):
+        import global_distances as gd
+        with tempfile.TemporaryDirectory() as cache, tempfile.TemporaryDirectory() as elsewhere, \
+                patch.object(gd, "CACHE", cache):
+            os.symlink(elsewhere, os.path.join(cache, gd.SCRATCH_DIR))
+            victim = os.path.join(elsewhere, "victim")
+            os.makedirs(victim)
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(victim, (stale, stale))
+            with self.assertRaises(OSError):
+                gd.sweep_scratch()
+            self.assertTrue(os.path.isdir(victim))
+
+    def run_main(self, tmp, listings, health=None, args=()):
+        hp = health or os.path.join(tmp, "health.json")
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                patch.object(ta, "run_global_distances", fake_distances(4.0)), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            return ta.main(["--listings", listings, "--health", hp, "--provinces", "Surat Thani", *args])
+
+    def staged(self, tmp, sibling):
+        path, preview = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+        rows = [held_row("SY000", coast_km=0.8, rank_tier="top")]
+        with open(path, "w") as f:
+            json.dump(rows, f)
+        if sibling is not None:
+            with open(preview, "w") as f:
+                f.write(sibling)
+        return path, preview, rows
+
+    def test_unrelated_sibling_is_refused_before_the_run(self):
+        for sibling in ('{"keep":true}', "[]", "not json", '{"rows": [], "keep": 1}'):
+            with self.subTest(sibling=sibling), tempfile.TemporaryDirectory() as tmp:
+                path, preview, rows = self.staged(tmp, sibling)
+                with self.assertRaises(SystemExit):
+                    self.run_main(tmp, path)
+                with open(preview) as f:
+                    self.assertEqual(f.read(), sibling)
+                with open(path) as f:
+                    self.assertEqual(json.load(f), rows)
+
+    def test_sibling_directory_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview, _ = self.staged(tmp, None)
+            os.makedirs(preview)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path)
+            self.assertTrue(os.path.isdir(preview))
+
+    def test_sibling_replaced_during_the_run_is_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview, rows = self.staged(tmp, '{"counts": {}, "rows": []}')
+            measure = fake_distances(4.0)
+
+            def swap(staged, timeout=None):
+                measure(staged, timeout)
+                with open(preview, "w") as f:
+                    f.write('{"keep":true}')
+            with patch.object(ta, "run_global_distances", swap):
+                with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                        contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                    code = ta.main(["--listings", path, "--health", os.path.join(tmp, "health.json"),
+                                    "--provinces", "Surat Thani"])
+            self.assertEqual(code, 1)
+            with open(preview) as f:
+                self.assertEqual(f.read(), '{"keep":true}')
+            with open(path) as f:
+                self.assertEqual(json.load(f), rows)          # nothing written
+            with open(os.path.join(tmp, "health.json")) as f:
+                self.assertIn("not a Top Picks preview", json.load(f)["error"])
+
+    def test_our_preview_is_still_dropped(self):
+        for sibling in ('{"counts": {"Thailand": 1}, "total": 1, "rows": [{"coast_km": 0.8}]}',
+                        '{"counts": {}, "rows": []}', None):
+            with self.subTest(sibling=sibling), tempfile.TemporaryDirectory() as tmp:
+                path, preview, _ = self.staged(tmp, sibling)
+                self.assertEqual(self.run_main(tmp, path), 0)
+                self.assertFalse(os.path.exists(preview))
+
+    def test_health_at_the_absent_preview_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview, rows = self.staged(tmp, None)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path, health=preview)
+            self.assertFalse(os.path.exists(preview))
+            os.makedirs(os.path.join(tmp, "sub"))
+            with self.assertRaises(SystemExit):     # however spelled
+                self.run_main(tmp, path, health=os.path.join(tmp, "sub", "..", "top_picks.json"))
+            self.assertFalse(os.path.exists(preview))
+
+    def test_real_preview_is_recognized(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+        if not os.path.exists(os.path.join(root, "top_picks.json")):
+            self.skipTest("no checked-in preview")
+        self.assertTrue(ta.preview_ours(os.path.join(root, "listings.json")))
 
 if __name__ == "__main__":
     unittest.main()

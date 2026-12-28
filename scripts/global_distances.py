@@ -10,11 +10,14 @@ hand-made resort lists. This replaces both, for all countries:
             None beyond 30 km; ski_r = that ski area's name, ski_lifts = its lift count
 
 Usage: python3 scripts/global_distances.py [files...]   (defaults to listings + saved plots)
-Downloads are cached in $GEO_CACHE (default /tmp/geo_cache).
+Downloads are cached in $GEO_CACHE (default /tmp/geo_cache). A caller with a deadline sets $GEO_DEADLINE
+(a time.time()): no download runs past it.
 """
+import shutil
+import signal
 import subprocess
 import tempfile
-import json, math, os, sys
+import json, math, os, sys, time
 from collections import Counter, defaultdict
 import numpy as np
 from scipy.spatial import cKDTree
@@ -26,22 +29,55 @@ else:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.environ.get("GEO_CACHE", "/tmp/geo_cache")
 DOWNLOAD_TIMEOUT = 180
+SCRATCH_DIR = ".global_distances-scratch"   # this script's own subdirectory of $GEO_CACHE: downloads in
+                                            # progress; one left by a killed run is swept by the next
 COAST_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_coastline.geojson"
 LIFTS_URL = "https://tiles.openskimap.org/geojson/lifts.geojson"
 SKI_LIFTS = {"chair_lift", "gondola", "t-bar", "platter", "drag_lift", "j-bar", "mixed_lift", "cable_car"}
 R = 6371.0
 
+def download_timeout():
+    """DOWNLOAD_TIMEOUT, cut to what is left of the caller's $GEO_DEADLINE (which must leave a second)."""
+    t = DOWNLOAD_TIMEOUT
+    if os.environ.get("GEO_DEADLINE"):
+        left = float(os.environ["GEO_DEADLINE"]) - time.time()
+        if left < 1:
+            raise TimeoutError("GEO_DEADLINE leaves no time to download")
+        t = min(t, left)
+    return t
+
+def scratch_root():
+    """SCRATCH_DIR under $GEO_CACHE, created on first use. Only its entries are ever swept: anything else
+    in a shared cache (another tool's partial-* directories included) is left alone."""
+    root = os.path.join(CACHE, SCRATCH_DIR)
+    os.makedirs(root, exist_ok=True)
+    if os.path.islink(root) or not os.path.isdir(root):
+        raise OSError(f"{root} is not a scratch directory")
+    return root
+
+def sweep_scratch():
+    """Remove scratch directories that a killed run left behind (older than any live download)."""
+    for e in os.scandir(scratch_root()):
+        try:
+            if (e.is_dir(follow_symlinks=False)
+                    and time.time() - e.stat(follow_symlinks=False).st_mtime > DOWNLOAD_TIMEOUT + 60):
+                shutil.rmtree(e.path, ignore_errors=True)
+        except OSError:
+            pass
+
 def fetch(url, name):
     os.makedirs(CACHE, exist_ok=True)
     p = os.path.join(CACHE, name)
     if not os.path.exists(p):
+        sweep_scratch()
+        t = download_timeout()
         print("downloading", url, file=sys.stderr)
         # A failed transfer must never turn the next run into a cache hit.
-        with tempfile.TemporaryDirectory(dir=CACHE) as scratch:
+        with tempfile.TemporaryDirectory(dir=scratch_root()) as scratch:
             partial = os.path.join(scratch, name)
             subprocess.run(["curl", "-sSL", "--fail", "--connect-timeout", "15",
-                            "--max-time", str(DOWNLOAD_TIMEOUT), "-A", "Mozilla/5.0 (land-app)",
-                            "-o", partial, url], check=True, timeout=DOWNLOAD_TIMEOUT + 5)
+                            "--max-time", str(round(t, 3)), "-A", "Mozilla/5.0 (land-app)",
+                            "-o", partial, url], check=True, timeout=t + 5)
             os.replace(partial, p)
     return p
 
@@ -133,4 +169,7 @@ def main(files):
               + f" · within 2 km of a lift: {dict(ski2.most_common(10))}", file=sys.stderr)
 
 if __name__ == "__main__":
+    # a caller's SIGTERM (its budget ran out) unwinds normally: subprocess.run kills a running download
+    # and the scratch directory is removed
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
     main(sys.argv[1:] or [os.path.join(ROOT, "docs", "listings.json"), os.path.join(ROOT, "docs", "saved_plots.json")])

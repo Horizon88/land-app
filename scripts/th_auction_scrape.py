@@ -73,6 +73,10 @@ code, comp, rank, distress, history) are kept when they validate, anything else 
 lose their query. The held URL is the listing's identity (history is keyed by it): kept when the site
 respells a code, and replaced by a "#<type>-<date>" URL when the property type changes (a new listing).
 scrub_text() remains as defense in depth for derived text.
+Distances: before writing, each owned, placed row that global_distances.py has not measured yet (new,
+re-pointed, or held with only the coast_km: null an earlier version wrote, which viewshed reads as
+"beyond 50 km" and never measures) gets coast_km, ski_km, ski_r and ski_lifts from it, run over a staged
+copy of those rows only. A failed distance pass leaves them unmeasured (retried next run) and exits 1.
 Land area is land area only: usable floor area (พื้นที่ใช้สอย) is floor_m2 / living_m2, never m2 / plot_m2 / rai.
 listings.json is written atomically and not at all if it changed during the scrape. Rows are never
 marked owner_pick or user_added. Failures go to /tmp/th_auction_health.json and the exit code is 1; a
@@ -82,7 +86,7 @@ Usage: python3 scripts/th_auction_scrape.py [--provinces priority|coastal|Phuket
                                              [--townhouses] [--limit N] [--budget MIN]
                                              [--dry-run] [--listings FILE]
 """
-import argparse, html as htmlmod, json, math, os, re, sys, tempfile, time
+import argparse, html as htmlmod, json, math, os, re, signal, subprocess, sys, tempfile, time
 from html.parser import HTMLParser
 from datetime import date
 
@@ -887,7 +891,9 @@ def build_row(rec, today=None):
         "lat": rec.get("lat"), "lon": rec.get("lon"),
         "cur": "THB", "lp": str(price), "rb": "+".join(rb),
         "img": img, "imgs": [img] if img else [], "u": rec["url"],
-        "apt": "", "apt_km": None, "coast_km": None,
+        # coast_km is left out (unknown) until fill_distances() measures it: an explicit null means
+        # "beyond 50 km" to viewshed, which then never measures the row
+        "apt": "", "apt_km": None,
         "name": published_name(tp, district, rec.get("rg"), rec.get("code")),
         "npa": True, "distress_type": "bank_npa", "npa_bank": BANK,
         "npa_code": rec.get("code"),
@@ -967,6 +973,15 @@ def new_identity(u, tp, today, taken):
 def history_keys(history):
     """code_keys of the Krungsri listings snapshot_history has a history for (data/history.json)."""
     return {url_key(u) for u in (history or {}) if url_key(u)}
+
+# the sizes a comparable valuation is built on, compared as stored (a 45.2 -> 45.4 m² unit is a change)
+SIZE_FIELDS = ("m2", "floor_m2")
+
+def _size(v):
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
 
 def merge(listings, scraped, health, today=None, history=None):
     """Merge {"krungsri": [rows]} into the listings list in place, province by province.
@@ -1053,7 +1068,7 @@ def merge(listings, scraped, health, today=None, history=None):
                         for k in ("lat", "lon") + COORD_DERIVED:
                             listings[i].pop(k, None)
                     if (str(previous.get("lp")) != str(row.get("lp"))
-                            or round(float(previous.get("m2") or 0)) != round(float(row.get("m2") or 0))):
+                            or any(_size(previous.get(k)) != _size(row.get(k)) for k in SIZE_FIELDS)):
                         # the ask or the size changed: a comparable valuation (fair value, discount,
                         # priority) and the rank built on it are stale (rank_listings recomputes them)
                         for k in ("comp", "rank_score", "rank_tier", "rank_reasons"):
@@ -1151,7 +1166,11 @@ def scrape_province(http, prov, code, held, limit=None, townhouses=False, log=pr
                 raise npa.Blocked(f"wall on {prov} page {page}")
             if page == 1:
                 total = res["total"]
-                h["listed"] = total or 0
+                if total is None:
+                    # no inventory can be established (markup change, masked or missing total): the
+                    # province fails, so the run exits 1 instead of passing as a partial scan of nothing
+                    raise ValueError(f"no listing total on the {prov} first page")
+                h["listed"] = total
                 if total == 0:
                     complete = True; break
             if total is None or res["total"] != total:
@@ -1286,8 +1305,10 @@ def fill_details(http, recs, held, h):
     h["details_fetched"] = h.get("details_fetched", 0) + fetched
     h["no_coord"] = h.get("no_coord", 0) + no_pt
 
-def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, today=None, log=None):
-    """Scrape the provinces inside the time budget. Returns ({"krungsri": rows}, health)."""
+def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, today=None, log=None,
+        deadline=None):
+    """Scrape the provinces inside the time budget (or by deadline, a time.monotonic() shared with the
+    distance pass). Returns ({"krungsri": rows}, health)."""
     log = log or (lambda *a: print(*a, file=sys.stderr, flush=True))
     today = today or date.today().isoformat()
     held_rows = {r["u"]: r for r in listings if source_of(r)}
@@ -1295,7 +1316,7 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     held = {u: ((r["lat"], r["lon"]) if valid_point(r.get("lat"), r.get("lon"), r.get("rg")) else None,
                 r.get("rg"), r.get("tp"))
             for u, r in held_rows.items()}
-    http = npa.Http(time.monotonic() + budget_min * 60)
+    http = npa.Http(deadline if deadline is not None else time.monotonic() + budget_min * 60)
     t0 = time.monotonic()
     rows, h = [], {"provinces": {}}
     kinds = ["land", "apartment", "house"]
@@ -1370,6 +1391,159 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
     h["requests"] = http.requests
     h["http"] = {str(k): v for k, v in sorted(http.codes.items())}
     return {"krungsri": rows}, {"krungsri": h}
+
+
+# ---------------------------------------------------------------- distances
+
+DISTANCE_FIELDS = ("coast_km", "ski_km", "ski_r", "ski_lifts")
+DISTANCES_TIMEOUT = 600     # two cold-cache downloads plus building the indexes (as listings_update)
+DISTANCES_GRACE = 3         # seconds a timed-out pass gets to remove its scratch files before it is killed
+
+# the distances ranking reads (rank_listings.setting / standout_view, local_comp's comparable set and view
+# priority) and what is built on them: stale once those change, so they are dropped and rank_listings
+# recomputes them
+DISTANCE_RANK_INPUTS = ("coast_km", "ski_km")
+DISTANCE_RANKED = ("rank_score", "rank_tier", "rank_reasons", "comp")
+
+def _kill_group(proc):
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+def run_global_distances(path, timeout=DISTANCES_TIMEOUT):
+    """global_distances.py over a staged listings file (rewritten in place). Its downloads are cut to
+    the same deadline ($GEO_DEADLINE), and on a timeout the whole process group (the helper and any curl
+    it started) is stopped: SIGTERM, so it removes its scratch files, then SIGKILL after DISTANCES_GRACE."""
+    env = dict(os.environ, GEO_DEADLINE=str(time.time() + timeout))
+    with subprocess.Popen([sys.executable, os.path.join(HERE, "global_distances.py"), path],
+                          stdout=sys.stderr, env=env, start_new_session=True) as proc:
+        try:
+            code = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+                proc.wait(timeout=DISTANCES_GRACE)
+            except (ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+                pass
+            _kill_group(proc)
+            proc.wait()
+            raise
+        except BaseException:
+            _kill_group(proc)
+            proc.wait()
+            raise
+    if code:
+        raise subprocess.CalledProcessError(code, proc.args)
+
+def needs_distances(row):
+    """An owned row with a real point that global_distances has not measured. It always writes both
+    coast_km and ski_km (null beyond 50 / 30 km), so a row missing either was never measured: a new row,
+    one whose point was replaced (COORD_DERIVED dropped), or one with the bare coast_km: null that
+    build_row wrote before this pass existed."""
+    return (source_of(row) is not None and valid_point(row.get("lat"), row.get("lon"), row.get("rg"))
+            and not ("coast_km" in row and "ski_km" in row))
+
+def _distance_ok(k, v):
+    if k == "ski_r":
+        return isinstance(v, str)
+    return v is None or (_num(v) and v >= 0)
+
+def fill_distances(listings, run=None, deadline=None):
+    """coast_km / ski_km / ski_r / ski_lifts for the rows needs_distances() picks, in place, from
+    global_distances.py run over a staged copy of just their points. Returns the number of rows changed.
+    Raises (nothing applied) when the pass fails, the run's deadline (time.monotonic()) is spent or would
+    be passed, or its output is not one valid, measured result per row."""
+    idx = [i for i, r in enumerate(listings) if needs_distances(r)]
+    if not idx:
+        return 0
+    timeout = DISTANCES_TIMEOUT
+    if deadline is not None:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("time budget spent before the distance pass")
+        timeout = min(timeout, left)    # the pass never outlives the run's budget
+    with tempfile.TemporaryDirectory(prefix="th_auction_dist_") as scratch:
+        staged = os.path.join(scratch, "listings.json")      # global_distances: this basename -> compact JSON
+        with open(staged, "w") as f:
+            json.dump([{"lat": listings[i]["lat"], "lon": listings[i]["lon"], "cf": listings[i].get("cf")}
+                       for i in idx], f)
+        (run or run_global_distances)(staged, timeout=timeout)
+        with open(staged) as f:
+            out = json.load(f)
+    if not isinstance(out, list) or len(out) != len(idx) or not all(isinstance(o, dict) for o in out):
+        raise ValueError("distance pass did not return one row per staged row")
+    for o in out:
+        # global_distances always writes both (null beyond range): a row missing either was not measured
+        missing = [k for k in ("coast_km", "ski_km") if k not in o]
+        if missing:
+            raise ValueError(f"distance pass left {', '.join(missing)} unmeasured")
+        bad = [k for k in DISTANCE_FIELDS if k in o and not _distance_ok(k, o[k])]
+        if bad:
+            raise ValueError(f"distance pass returned invalid {', '.join(bad)}")
+    changed = 0
+    for i, o in zip(idx, out):
+        row = dict(listings[i])
+        before = {k: row.pop(k, None) for k in DISTANCE_FIELDS}
+        row.update({k: o[k] for k in DISTANCE_FIELDS if k in o})
+        if any(before[k] != row[k] for k in DISTANCE_RANK_INPUTS):
+            for k in DISTANCE_RANKED:   # ranked and valued on the old (or no) distances
+                row.pop(k, None)
+        row = sanitize_row(row)         # the published allowlist again (e.g. a ski area name)
+        if row is not None and row != listings[i]:
+            listings[i] = row; changed += 1
+    return changed
+
+
+def preview_path(listings):
+    """The Top Picks preview rank_listings publishes beside a listings file."""
+    return os.path.join(os.path.dirname(listings), "top_picks.json")
+
+
+PREVIEW_KEYS = {"counts", "total", "rows"}     # rank_listings.prepare_feeds (or its unranked fallback)
+
+
+def preview_ours(listings):
+    """True when there is no preview beside a listings file, or it is one rank_listings wrote (a JSON
+    object of "rows", "counts" and "total" only). Any other file there (a config, an export, a copy of
+    the feed) is not ours to delete."""
+    try:
+        with open(preview_path(listings)) as f:
+            old = json.load(f)
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError):
+        return False
+    return (isinstance(old, dict) and isinstance(old.get("rows"), list) and set(old) <= PREVIEW_KEYS
+            and isinstance(old.get("counts", {}), dict))
+
+
+def invalidate_preview(listings):
+    """Remove the preview (rank_listings.invalidate_preview) beside a listings file; refuse (ValueError)
+    a file there that rank_listings did not write."""
+    if not preview_ours(listings):
+        raise ValueError(f"{preview_path(listings)} is not a Top Picks preview, refusing to delete it")
+    try:
+        os.unlink(preview_path(listings))
+    except FileNotFoundError:
+        pass
+
+
+def publish(listings_path, listings, version, store=None):
+    """npa.write_atomic, dropping the Top Picks preview first: it was built from the rows about to change
+    (old distances, prices, ranks, removed listings), and the app falls back to the full feed until
+    rank_listings publishes a fresh one. Both happen under the lock rank_listings publishes under, and only
+    once the inventory is still the `version` that was read, so a refused write (npa.ListingsChanged)
+    never deletes a newer publisher's preview."""
+    with shards.locked(listings_path):
+        try:
+            current = store.fingerprint() if store is not None else npa.file_version(os.stat(listings_path))
+        except FileNotFoundError:
+            current = None
+        if current != version:
+            raise npa.ListingsChanged("listings changed during scrape, refusing to overwrite")
+        invalidate_preview(listings_path)       # refuses (nothing written) a file that is not a preview
+        npa.write_atomic(listings_path, listings, expected_version=version)
 
 
 def resolve_provinces(spec):
@@ -1570,13 +1744,22 @@ def main(argv=None):
     # listings.json, or a plain file's real path (writing through an alias - a symlink, another letter
     # case, a hard link, "link/.." - would miss the store, or replace the link itself)
     a.listings = str(store.legacy) if store is not None else os.path.realpath(a.listings)
-    # checked before anything is fetched or written (dry runs included)
-    if path_clobbers(a.health, [a.listings, a.history], store) or shard_store_file(a.health) \
+    # checked before anything is fetched or written (dry runs included); the preview a publish removes
+    # (present or not) is never the health report
+    if path_clobbers(a.health, [a.listings, a.history, preview_path(a.listings)], store) \
+            or shard_store_file(a.health) \
             or not report_destination(a.health):
         ap.error(f"--health {a.health} would overwrite the listings, the history, a shard store file or a "
                  f"file that is not a health report")
     if path_clobbers(a.history, [a.listings], store):
         ap.error(f"--history {a.history} is the listings ({a.listings}): pick the history file")
+    # a publish removes the preview beside the inventory: never when that is the inventory or the history
+    if path_clobbers(preview_path(a.listings), [a.listings, a.history]):
+        ap.error(f"--listings {a.listings} / --history {a.history}: one of them is the Top Picks preview "
+                 f"({preview_path(a.listings)}), which a publish removes")
+    if not preview_ours(a.listings):
+        ap.error(f"{preview_path(a.listings)} beside --listings {a.listings} is not a Top Picks preview: "
+                 f"a publish removes the preview there, so move that file or pick another --listings")
     if store is not None:
         with store.locked():
             version = store.fingerprint()
@@ -1586,8 +1769,10 @@ def main(argv=None):
             version = npa.file_version(os.fstat(f.fileno()))
             listings = json.load(f)
     today = date.today().isoformat()
+    t0 = time.monotonic()
+    deadline = t0 + a.budget * 60       # one budget for the scrape and the distance pass
     scraped, health = run(provinces, listings, limit=a.limit, budget_min=a.budget,
-                          townhouses=a.townhouses, today=today)
+                          townhouses=a.townhouses, today=today, deadline=deadline)
     n_before = len(listings)
     try:
         with open(a.history) as f:
@@ -1596,6 +1781,16 @@ def main(argv=None):
         history = {}
     failed = merge(listings, scraped, health, today, history=history)
     h = health["krungsri"]
+    if not a.dry_run:
+        try:
+            h["distances"] = fill_distances(listings, deadline=deadline)
+        except (OSError, subprocess.SubprocessError, ValueError) as e:
+            # the merge is still written; the unmeasured rows are picked up again by the next run
+            # (TimeoutError / TimeoutExpired: the budget ran out first)
+            h["distances_error"] = f"{type(e).__name__}: {str(e)[:200]}"
+            failed.add("krungsri")
+            print(f"krungsri distances failed: {h['distances_error']}", file=sys.stderr)
+        h["seconds"] = round(time.monotonic() - t0)     # the distance pass included
     for prov, ph in h["provinces"].items():
         print(f"{prov:>20}: {ph.get('status'):<8} listed {ph.get('listed', 0):>4} kept {ph.get('kept', 0):>4} "
               f"held {ph.get('held', 0):>4}  {ph.get('error') or ph.get('note') or ''}", file=sys.stderr)
@@ -1608,10 +1803,10 @@ def main(argv=None):
         rows = scraped["krungsri"]
         print(json.dumps(rows[:3], ensure_ascii=False, indent=1)[:6000])
         print(f"dry run: {n_before} -> {len(listings)} rows (not written)", file=sys.stderr)
-    elif any(h.get(k) for k in ("added", "updated", "removed", "invalid_rows")):
+    elif any(h.get(k) for k in ("added", "updated", "removed", "invalid_rows", "distances")):
         listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
         try:
-            npa.write_atomic(a.listings, listings, expected_version=version)
+            publish(a.listings, listings, version, store)   # drops the stale Top Picks preview too
             print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
         except (npa.ListingsChanged, ValueError) as e:
             # nothing was written (a concurrent change, or the store's guards: e.g. it refuses to replace
@@ -1619,7 +1814,7 @@ def main(argv=None):
             report["error"] = str(e)
             print(e, file=sys.stderr)
     try:
-        write_report(a.health, report, [a.listings, a.history], store)
+        write_report(a.health, report, [a.listings, a.history, preview_path(a.listings)], store)
     except ValueError as e:
         print(f"health report not written: {e}", file=sys.stderr)
         return 1
