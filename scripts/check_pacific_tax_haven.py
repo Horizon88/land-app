@@ -459,6 +459,45 @@ class EstateTest(HeldRows):
         desc = "Already subdivided into six lots ranging from 2.5 to 5 acres, available individually from $119,000 per lot."
         self.assert_unsized(pt.to_row("bluezone", self.blue_land(desc), TODAY))
 
+    def test_asides_must_govern_the_lot_range(self):
+        total = 83357
+        # Wording after the range, or a subdivision that already exists, leaves the lots for sale.
+        for desc in [
+            "Beautiful subdivision of 12 lots ranging from 1 to 2 acres with ocean views and investment potential.",
+            "Six lots ranging from 1 to 2 acres where you could build your dream home.",
+            "Six lots ranging from 1 to 2 acres with residential zoning.",
+            "Subdivided into six lots ranging from 2.5 to 5 acres.",
+        ]:
+            for field in ("", "$119,000"):
+                with self.subTest(desc=desc, price_text=field):
+                    self.assertTrue(pt.individual_lot_price("Ridge", desc, 119000, total, field))
+                    self.assert_unsized(pt.to_row("bluezone", self.blue_land(desc, field or "$119,000"), TODAY))
+
+    def test_other_lots_drop_only_their_own_clause(self):
+        total = 83357
+        for desc in [
+            "Lot 1 (2 ha) $119,000; Lot 2 (3 ha) $160,000; potential lots on the ridge.",
+            "Six lots ranging from 2.5 to 5 acres at $119,000 per lot, or the farm can be subdivided further.",
+            "Six lots ranging from 2.5 to 5 acres, but neighbouring lots sold for $60,000 per lot.",
+            "Unlike neighbouring lots, these six lots ranging from 1 to 2 acres are $119,000 each.",
+        ]:
+            with self.subTest(desc=desc):
+                self.assertTrue(pt.individual_lot_price("Ridge", desc, 119000, total, "$119,000"))
+                self.assert_unsized(pt.to_row("bluezone", self.blue_land(desc), TODAY))
+        # A neighbour's clause still cannot supply a range or per-lot ask.
+        for desc in ["This farm can be subdivided into lots ranging from 1 to 2 acres.",
+                     "Neighbouring lots ranging from 1 to 2 acres sold for $60,000 per lot.",
+                     "A 20 acre farm; neighbouring lots ranging from 1 to 2 acres sold for $119,000 per lot."]:
+            with self.subTest(desc=desc):
+                self.assertFalse(pt.individual_lot_price("Ridge farm", desc, 119000, total, "$119,000"))
+                self.assertEqual(self.blue_land(desc)["plot_m2"], total)
+
+    def test_explicit_square_metres_must_match_the_rounded_area(self):
+        for value, want in [("0.5 ha (4.900 m²)", 4900), ("0.5 ha (4,900 m²)", 4900),
+                            ("1.2 ha (11.800 m2)", 11800), ("2 ha (4,900 m²)", 20000)]:
+            with self.subTest(value=value):
+                self.assertEqual(pt.area_m2(value, prefer_m2=True), want)
+
     def test_range_and_individual_offer_in_separate_fields_or_sentences(self):
         desc = "Six lots ranging from 2.5 to 5 acres with residential zoning."
         for offer, price in [

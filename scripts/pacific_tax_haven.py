@@ -531,8 +531,14 @@ def area_m2(s, *, prefer_m2=False):
     n = None
     for m in AREA.finditer(html.unescape(s or "").replace("\xa0", " ")):
         factor = next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
-        if n is None or factor == 1:
-            n = float(m[1].replace(",", "")) * factor
+        value = float(m[1].replace(",", "")) * factor
+        if n is None:
+            n = value
+        elif factor == 1:
+            # The exact m² must agree with the rounded figure. "0.5 ha (4.900 m²)"
+            # uses dots for thousands.
+            dotted = float(m[1].replace(".", "")) if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", m[1]) else None
+            n = next((v for v in (value, dotted) if v and math.isclose(v, n, rel_tol=.25)), n)
         if not prefer_m2 or factor == 1:
             break
     if n is None: return None
@@ -1596,7 +1602,7 @@ def osa_urls(f):
 def panamare_urls(f):
     return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
 
-ESTATE_AREA_VERSION = 3  # Recheck partial tables, mixed offers and lot-range asides.
+ESTATE_AREA_VERSION = 4  # Recheck lot-range asides governed by their own clause.
 LOT_TYPES = r"(?:lot|home[ -]?site|parcel|plot)"
 LOT_LABEL = rf"{LOT_TYPES}\s+#?(?:[a-z]\d*|\d+[a-z]?)\b"
 MULTI_LOT = re.compile(rf"\b{LOT_TYPES}s\b|\b{LOT_LABEL}", re.I)
@@ -1617,7 +1623,19 @@ LOT_RANGE = re.compile(
 # "Already subdivided" describes existing lots.
 OTHER_LOTS = re.compile(rf"\b(?:neighbou?ring|potential|possible|proposed)\s+{LOT_TYPES}s\b|"
                         r"\b(?:can|could|may|might)\s+be\s+subdivided\b", re.I)
-RANGE_ASIDE = re.compile(r"\bsubdivid(?:e|es|ing|able)\b|\bcould\b|zoning|potential|neighbou?ring", re.I)
+# Drop only the clause that mentions other lots, not the listing's own rows
+# or per-lot ask elsewhere in the sentence.
+CLAUSE_END = re.compile(r";|,\s*(?:or|but|and|while|whereas)\b|$")
+# "Unlike neighbouring lots, these lots ..." compares and then describes our own lots.
+COMPARISON = re.compile(r"\b(?:unlike|like|than|compared (?:to|with)|similar to)\s+(?:the\s+)?$", re.I)
+# A lot range is an aside only when the wording governs those lots: an
+# adjective or zoning rule right before the lot noun, or a hypothetical split
+# earlier in the sentence. "Investment potential" or "you could build" after
+# the range does not change which lots are for sale.
+RANGE_ASIDE = re.compile(r"\b(?:(?:neighbou?ring|potential|possible|proposed|future)|"
+                         r"zon(?:ing|ed)\s+(?:allows?|permits?|for))\s+(?:\w+\s+)?$|"
+                         r"\b(?:can|could|may|might|would|to)\s+(?:be\s+)?(?:\w+ly\s+)?"
+                         r"(?:subdivided?|split|divided?)\b", re.I)
 INDIVIDUAL_SALE = re.compile(r"\b(?:sold|available|offered|priced)\s+(?:individually|separately)\b", re.I)
 PER_LOT = rf"\bper\s+{LOT_TYPES}\b"
 PER_LOT_ASK = re.compile(rf"(?P<ask>{LOT_PRICE})\s+(?:{PER_LOT}|each\b)", re.I)
@@ -1627,12 +1645,18 @@ WHOLE_SALE = re.compile(r"\b(?:sold together|all together|combined price|entire 
                         r"as a whole|as one|as a single (?:farm|property|estate)|single parcel|package (?:price|deal)|"
                         r"owner financing)\b", re.I)
 
+def without_other_lots(sentence):
+    while m := OTHER_LOTS.search(sentence):
+        end = m.end() if COMPARISON.search(sentence[:m.start()]) else CLAUSE_END.search(sentence, m.end()).start()
+        sentence = sentence[:m.start()] + sentence[end:]
+    return sentence
+
 def individual_lot_price(title, desc, usd, plot, price_text=""):
     """Withhold a project total only when the advertised lot is demonstrably smaller."""
     # Keep the title separate. An offer elsewhere on the page can clarify a
     # zoning aside, but a neighbour's per-lot price is never our asking price.
     sentences = re.split(r"(?<=[.!?])\s+", DASHES.sub("-", title + ". " + desc))
-    sentences = [sentence for sentence in sentences if not OTHER_LOTS.search(sentence)]
+    sentences = [without_other_lots(sentence) for sentence in sentences]
     s = " ".join(sentences)
     rows = {}
     for match in LOT_ROW.finditer(s):
@@ -1658,9 +1682,8 @@ def individual_lot_price(title, desc, usd, plot, price_text=""):
 
     priced_per_lot = bool(per_lot or re.search(PER_LOT, offers, re.I))
     individual = priced_per_lot or INDIVIDUAL_SALE.search(offers)
-    ranges = [area_m2(m[1]) for sentence in sentences
-              if individual or not RANGE_ASIDE.search(sentence)
-              for m in LOT_RANGE.finditer(sentence)]
+    ranges = [area_m2(m[1]) for sentence in sentences for m in LOT_RANGE.finditer(sentence)
+              if individual or not RANGE_ASIDE.search(sentence[:m.start()])]
     if ranges:
         return plot > 1.1 * max(ranges)
 
