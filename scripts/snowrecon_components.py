@@ -165,9 +165,13 @@ def replay(name, seeds, indices, public, pistes, budget, *, comparison=True):
     return members
 
 
-def source_data(ws):
+def resumed_source(window):
+    return b.load_window(window), {}
+
+
+def source_data(ws, *, resumed=False):
     with ProcessPoolExecutor(4) as pool:
-        pending = {w[0]: pool.submit(load, w) for w in ws}
+        pending = {w[0]: pool.submit(resumed_source if resumed else load, w) for w in ws}
         mask = sh.union_all([w[2].envelope.buffer(.05) for w in ws])
         sh.prepare(mask)
         indices = b.layers(mask)
@@ -425,15 +429,34 @@ def release(additions, records):
             rec.update(id=pid, audit=proof["status"])
 
 
-def build():
+def resumed_studies(name, rows, indices, public):
+    # Rebuild the current BST base centroids for Run 78's 1 km mask. Never
+    # include a lot already assigned to a published HB in a new component.
+    used = set().union(*(bst.parcel_keys(r["municipality"], inputs.parcel_refs(r))
+                         for r in b.read(inputs.BATCH)["plots"].values()))
+    seeds = {}
+    for lower, upper in bst.assemblies(rows, indices, public, Counter(), name=name):
+        if not bst.parcel_keys(name, [rows[i][1] for i in lower + upper]) & used:
+            seeds[len(seeds)] = ([rows[i] for i in lower], [rows[i] for i in upper])
+    available = [r for r in rows if not bst.parcel_keys(name, [r[1]]) & used]
+    return available, seeds
+
+
+def build(*, pipeline=None):
     budget = Budget(**LIMITS)
-    ws = list(windows(TOWNS))
-    counts = {w[0]: w[-1] for w in ws}
+    names = bst.PROVEN if pipeline else TOWNS
+    ws = bst.windows(names, resumed=True) if pipeline else list(windows(names))
+    counts = {w[0]: len(w[1]) if pipeline else w[-1] for w in ws}
     graded = b.read("scripts/snowrecon_policy.json").get("return_graded") is True
-    report = {name: dict(cells=counts.get(name, 0), rows=[]) for name in TOWNS}
+    report = {name: dict(cells=counts.get(name, 0), rows=[]) for name in names}
     full_tiles = set()
     backups, additions, records = [], [], {}
-    for name, rows, seeds, indices, public, pistes in source_data(ws):
+    for name, rows, seeds, indices, public, pistes in source_data(ws, resumed=bool(pipeline)):
+        if pipeline:
+            rows, seeds = resumed_studies(name, rows, indices, public)
+            report[name]["seeds"] = len(seeds)
+        if not rows:
+            continue
         stats, candidates, ski = inventory(rows, indices, public, pistes)
         for _, _, geom, _, _ in candidates:
             full_tiles.update(tiles(geom))
@@ -470,6 +493,19 @@ def build():
     for rec, name, rows, group, ski in backups:
         rec["ski"] = backup(name, rows, group, ski, indices, pistes, budget, additions)
         print("One parcel", name, rec["mesh"], rec["ski"], flush=True)
+    if pipeline:
+        policy = b.read("scripts/snowrecon_policy.json")
+        used = set()
+        selected = []
+        for row in additions:
+            name = row["municipality"]
+            keys = bst.parcel_keys(name, inputs.parcel_refs(row))
+            if not inputs.ready(row, policy) or keys & used:
+                report[name]["held"] = report[name].get("held", 0) + 1
+                continue
+            selected.append(row)
+            used.update(keys)
+        additions = selected
     if additions:
         release(additions, records)
     for name, town in report.items():
@@ -477,6 +513,14 @@ def build():
         print("Town", name, {k:v for k,v in town.items() if k != "rows"})
     product = dict(towns=report, full_tiles=len(full_tiles), tiles=len(budget.keys), measurements=budget.used)
     print("Budget", len(full_tiles), len(budget.keys), budget.used)
+    if pipeline:
+        # The historical belt evidence remains a separate publication.
+        for town in report.values():
+            rows = town.pop("rows")
+            town["stops"] = Counter(row["gate"] for row in rows)
+            town["ski"] = sum((Counter(row.get("ski", {})) for row in rows), Counter())
+        pipeline.write_text(json.dumps(product, ensure_ascii=False, allow_nan=False))
+        return
     (inputs.ROOT / inputs.COMPONENTS).write_text(json.dumps(inputs.stamped(inputs.COMPONENTS, product),
         ensure_ascii=False, allow_nan=False, indent=1)+"\n")
 
@@ -578,7 +622,12 @@ def main():
     group.add_argument("--towns", default=",".join(TOWNS))
     group.add_argument("--replay-grown", choices=list(b.read(inputs.SEEDS)))
     group.add_argument("--regression", action="store_true")
+    parser.add_argument("--pipeline-output", type=Path)
     args = parser.parse_args()
+    if args.pipeline_output:
+        if args.towns.split(",") != bst.PROVEN or args.regression or args.replay_grown:
+            parser.error("expected the complete resumed Run 80 cohort")
+        return build(pipeline=args.pipeline_output)
     if args.regression:
         return regression()
     if args.replay_grown:

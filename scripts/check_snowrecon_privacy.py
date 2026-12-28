@@ -86,22 +86,34 @@ def check_landuse():
     return data["plots"]
 
 
-def check_batch_distances(cards):
-    """Allow only the reviewed global_distances snapshot from main 4a283f76."""
+def check_batch_snapshot(cards, fields, digest, label):
+    """Hourly fields are allowed only as a complete reviewed snapshot or entirely absent."""
     import hashlib
 
-    fields = {"ski_km", "ski_r", "ski_lifts", "coast_km"}
-    distances = {}
+    snapshot = {}
     for card in cards:
         if card.get("deck") == "hokkaido-batch" and fields.intersection(card):
             pid = card["snowrecon_id"]
-            require(pid not in distances, "duplicate batch distances")
-            distances[pid] = {k: card[k] for k in fields.intersection(card)}
-    if distances:
-        require(hashlib.sha256(json.dumps(distances, sort_keys=True).encode()).hexdigest() ==
-                "599b42ccd1e792e7a7fbc53d30a938e2f1b4b635599276723925880faa88c386",
-                "batch distances")
-    return distances
+            require(pid not in snapshot, "duplicate " + label)
+            snapshot[pid] = {k: card[k] for k in fields.intersection(card)}
+    if snapshot:
+        require(hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest() == digest, label)
+    return snapshot
+
+
+def check_batch_distances(cards):
+    """Reviewed global_distances snapshot from main 4a283f76."""
+    return check_batch_snapshot(cards, {"ski_km", "ski_r", "ski_lifts", "coast_km"},
+                                "599b42ccd1e792e7a7fbc53d30a938e2f1b4b635599276723925880faa88c386",
+                                "batch distances")
+
+
+def check_batch_views(cards):
+    """Reviewed view-land measurements on 11 HB cards from main 87905170."""
+    fields = {"view_deg", "elev_m", "view_near_km", "relief_m", "view_v", "pano_deg", "view_score", "prom_m"}
+    return check_batch_snapshot(cards, fields,
+                                "acdbb4589a02b75a6ada79e6afd9ade4e8bef83bb0657dae05ba5dc4261481d6",
+                                "batch views")
 
 
 def checked_hb_history(card):
@@ -130,10 +142,12 @@ def check_card_roads():
         from snowrecon_merge import batch_cards as cards_for_batch
     batch_cards = list(cards_for_batch(json.loads((DOCS.parent/"data/snowrecon_batch.json").read_bytes())))
     distances = check_batch_distances(cards)
+    views = check_batch_views(cards)
     for card in cards:
         if card.get("deck") == "hokkaido-batch":
             card = checked_hb_history(card)
-            approved = distances.get(card["snowrecon_id"], {})
+            pid = card["snowrecon_id"]
+            approved = distances.get(pid, {}).keys() | views.get(pid, {}).keys()
             card = {k: v for k, v in card.items() if k not in approved}
             # The hourly ranking refresh assigns the default pair to unscored HB cards.
             require(card in batch_cards or any(card == dict(r, rank_score=0, rank_tier="weak")
@@ -1282,6 +1296,59 @@ def check_forest_review():
     print(f"Checked {len(seen)} forest overlays and {len(rows)} registry parcel references.")
 
 
+def check_component_counts(item, cells):
+    fields = set("cells seeds lots clearable components area relief missing outside study measured covered "
+                 "msr trimmed gates limit audit published held".split())
+    gates = set("base limit coverage return geometry blocked road floor relief steep cat tbar passed not_uphill".split())
+    require(set(item) <= fields | {"stops", "ski"} and item["cells"] == cells
+            and set(item["stops"]) <= gates and set(item["ski"]) <= gates | {"eligible", "msr"}
+            and all(type(n) is int and n >= 0 for n in (
+                *(item[k] for k in fields & item.keys()), *item["stops"].values(), *item["ski"].values()))
+            and sum(item["stops"].values()) == item["study"] >= item["measured"]
+            and item["study"] - item["measured"] <= item["limit"] == item["stops"].get("limit", 0)
+            and item["measured"] >= item["covered"] >= item["msr"] >= item["trimmed"] >= item["gates"]
+            and item["stops"].get("passed", 0) == item["gates"]
+            and item["ski"].get("eligible", 0) == sum(v for k, v in item["ski"].items()
+                                                      if k not in ("eligible", "msr")), "component counts")
+
+
+def check_pipeline():
+    from snowrecon_inputs import BATCH, PIPELINE, RESTATION, cached_payload, load_audit
+    from snowrecon_pipeline import TOWNS, blocking, cohort, grid
+    from snowrecon_batch import resumed_cells
+
+    from snowrecon_components import LIMITS
+    report = cached_payload(PIPELINE)
+    replay = cached_payload(RESTATION)
+    by_town = Counter(row["town"] for row in replay["rows"])
+    budget = report["budget"]
+    require(set(budget) == {"measurements", "tiles", "full_tiles"}
+            and all(type(n) is int and n >= 0 for n in budget.values())
+            and budget["measurements"] <= LIMITS["components"]
+            and budget["tiles"] <= LIMITS["tiles"], "pipeline budget")
+    expected = cohort(grid.extend({}, grid.read(grid.GRID)))
+    require(set(report) == {"towns", "audit", "ranked", "budget", "station_rows"}
+            and list(report["towns"]) == TOWNS and type(report["station_rows"]) is int
+            and report["station_rows"] == len(replay["rows"])
+            and report["audit"] == len(load_audit()) and report["ranked"] == len(cached_payload(BATCH)["plots"]),
+            "pipeline inventory")
+    stages = set("cells parcels clear protection bases adjacent grown no_contact_height chain_under_3ha "
+                 "area_cap no_slope_height no_higher_slope geometry blocked pending partial_coverage "
+                 "empty_diagnosis coverage not_uphill road floor relief return steep cat_no_data "
+                 "cat_infeasible cat tbar shared_parcel graded_only policy_hold".split())
+    for name, item in report["towns"].items():
+        stats = item["bst"]
+        require(set(item) == {"screens", "bst", "blocking_gate", "components", "station", "station_rows", "published"}
+                and item["screens"] == expected[name] and set(stats) <= stages
+                and all(type(x) is int and x >= 0 for x in [*stats.values(), item["published"]])
+                and stats["cells"] == len(set(resumed_cells([name])))
+                and item["blocking_gate"] == blocking(expected[name], stats)
+                and item["station"] == "ran" and type(item["station_rows"]) is int
+                and item["station_rows"] == by_town[name],
+                "pipeline funnel")
+        check_component_counts(item["components"], stats["cells"])
+
+
 def main():
     check_forest_review()
     if __package__:
@@ -1300,6 +1367,7 @@ def main():
     print("Checked public land allowlist and published copy.")
     from snowrecon_opportunity import check_products
     check_products()
+    check_pipeline()
 
     folder = DOCS.parent/"data"
     check_components(payload("data/snowrecon_components.json", json.loads((folder/"snowrecon_components.json").read_bytes())))
