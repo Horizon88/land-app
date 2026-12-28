@@ -1486,7 +1486,12 @@ def main():
     parser.add_argument("--restation", choices=["road"])
     parser.add_argument("--all-road", action="store_true")
     parser.add_argument("--preview", choices=["minyurin-2014"], help="Explain the Run 83 calibration hold")
+    parser.add_argument("--objective", choices=("default", "preview"), default="default")
     args = parser.parse_args()
+    if args.objective == "preview":
+        import snowrecon_preview_search as search
+        search.run()
+        return
     if args.preview:
         parser.error("minyurin-2014 unavailable: Run 83 failed Test A. Keep registry checks.")
     if args.prefforest:

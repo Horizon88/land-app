@@ -45,7 +45,7 @@ def nearest(candidates, roads):
     return min(hits, key=lambda k: (k[0][0], -k[1]["votes"], k[1]["point"]), default=None)
 
 
-def screen_station(name, g, p, parcels, indices):
+def screen_station(name, g, p, parcels, indices, *, policy=None, region=None, reserve=None):
     b.lidar.prefetch(g)
     source = b.lidar.surface(g)
     evidence = {}
@@ -81,10 +81,16 @@ def screen_station(name, g, p, parcels, indices):
     y, x = np.unravel_index(np.where(evidence["inside"], grid, -np.inf).argmax(), grid.shape)
     top = list(b.core.transformer(crs, 4326)(*(dst * (x+.5, y+.5))))
     lift = bst.lift_line(b.core.to_metres(g, crs), grid, dst, crs, low, fixed_base=True)
+    if reserve:
+        if distance > 1000 or not road:
+            return ["road"], record
+        if not reserve(bst.cat_window(low, top, crs), bst.cat_window(road, low, crs)):
+            return ["limit"], record
     cat = bst.cat_route(low, top, crs)
     approach = bst.cat_route(road, low, crs) if road else None
     clear, _ = b.filter_lots([r[0] for r in parcels], *indices[:2])
-    gates = dict(road=distance <= 1000, snow=b.floor(name, low) == "pass",
+    floor = b.floor(name, low, region=region, version=policy["regions"].get(region)) if policy else b.floor(name, low)
+    gates = dict(road=distance <= 1000, snow=floor == "pass",
                  tbar=bool(lift and bst.contained(g, lift[1], None)),
                  cat=all(bool(c and c["feasible"]) for c in (approach, cat)),
                  steep=not t["sustained_1a"], relief=t["relief_1a"] >= 150,
@@ -93,7 +99,7 @@ def screen_station(name, g, p, parcels, indices):
     record.update(station=low, votes=station["votes"], road_m=round(distance, 2) if road else None,
                   gates=gates)
     failed = [key for key, ok in gates.items() if not ok
-              and not (key == "tbar" and not lift and inputs.lift_pass(False, inputs.policy()))]
+              and not (key == "tbar" and not lift and inputs.lift_pass(False, policy if policy is not None else inputs.policy()))]
     if not failed:
         record["construction"] = (top, cat, lift, evidence)
     return failed, record

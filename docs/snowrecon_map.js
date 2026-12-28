@@ -511,6 +511,10 @@
   }
 
   function findPlot(id) {
+    const row = map?._snowRow;
+    if (row?.deck === 'west-us' && row.snowrecon_id === id && row.westGeometry) {
+      return {type:'Feature', properties:{id}, geometry:row.westGeometry};
+    }
     if (!plotsFc || !id) return null;
     const ft = plotsFc.features.find(ft => ft.properties?.id === id);
     return map._snowBoundary || plotBoundary(map._snowRow, ft, parcelsFc.features);
@@ -1564,7 +1568,9 @@
     bindNotes(row);
     japan = row.cf === 'Japan' || (row.lat != null && row.lat > 20 && row.lon > 120 && row.lon < 150);
     bindPopupDelegate();
-    await load();
+    const [,bitterroot] = await Promise.all([load(), row.deck === 'bitterroot'
+      ? fetch('bitterroot/' + encodeURIComponent(plotId(row)) + '.json')
+        .then(r => r.ok ? r.json() : null).catch(() => null) : null]);
     if (document.getElementById('snowMap') !== el || map) return;
     map = L.map(el, {
       zoomControl: true,
@@ -1579,7 +1585,12 @@
     setBase(selection.base);
     slopeLayer = makeSlope();
     if (selection.layers.includes('slope')) slopeLayer.addTo(map);
-    addNeighbors(row, inventory);
+    if (bitterroot) {
+      map._snowBoundary = {type:'Feature', properties:{id:currentId}, geometry:bitterroot.plot};
+      neighborLayer = L.geoJSON(bitterroot.lines, {
+        interactive:false, style:{color:STYLE.parcel.color, opacity:0.9, weight:1.35}
+      }).addTo(map);
+    } else addNeighbors(row, inventory);
     addCurrentPlot(row);
     stationMarker(row)?.addTo(map);
     drawPins(true);

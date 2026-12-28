@@ -342,11 +342,12 @@ class PublicationTests(unittest.TestCase):
         root = self.make_checkout()
         shutil.copy(DOCS / "snowrecon_v2.json", root / "docs")
         shutil.copy(DOCS / "snowrecon_snowline.json", root / "docs")
+        shutil.copy(DOCS / "snowrecon_inholdings.json", root / "docs")
         shutil.copy(DOCS / "snowrecon_opportunity.json", root / "docs")
         for name in ("snowrecon_restation.json", "snowrecon_policy_report.json",
                      "snowrecon_return_scale.json", "snowrecon_tbar_decision.json", "snowrecon_iwate.json",
                      "snowrecon_decisions.json", "snowrecon_capacity_frontier.json",
-                     "snowrecon_capacity_areas.json"):
+                     "snowrecon_capacity_areas.json", "snowrecon_preview_search.json"):
             shutil.copy(DOCS / name, root / "docs")
         shutil.copy(ROOT / "scripts/snowrecon_policy.json", root / "scripts")
         (root / "docs/snowrecon_lifts").symlink_to(ASSETS / "snowrecon_lifts")

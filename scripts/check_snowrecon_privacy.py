@@ -402,6 +402,35 @@ def check_japan(forest, resorts):
         require(views is None or type(views) is list and set(views) <= margins.keys(), "views")
 
 
+def check_resort_parcels(data):
+    """Only reviewed public locality names, numeric lot labels and known metadata."""
+    import hashlib
+    labels = set()
+    def inspect(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                labels.add(key)
+                if key == "地番":
+                    require(isinstance(item, str) and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", item),
+                            "Honshu parcel number")
+                elif key == "dem_digest":
+                    require(isinstance(item, str) and re.fullmatch(r"[0-9a-f]{64}", item), "Honshu DEM digest")
+                else:
+                    inspect(item)
+        elif isinstance(value, list):
+            for item in value:
+                inspect(item)
+        elif isinstance(value, str):
+            labels.add(value)
+        else:
+            require(value is None or type(value) in (bool, int, float), "Honshu scalar")
+    inspect(data)
+    digest = hashlib.sha256(json.dumps(sorted(labels)).encode()).hexdigest()
+    require(digest == "435a05f229df52e69443cad001120850f2977ea998c9a3ffa08e2e0a26e47d55",
+            "Honshu resort field or text changed, review public labels")
+    print("Checked Honshu resort metadata and", sum(len(r["lots"]) for r in data["sites"]), "parcel labels.")
+
+
 def check_honshu(plots):
     ids = {pid for pid, deck in plots.items() if deck == "honshu"}
     data = DOCS.parent / "data"
@@ -1483,10 +1512,154 @@ def check_frontier():
             "frontier data or screenshots")
 
 
+def check_bitterroot(folder):
+    data = json.loads((folder/"index.json").read_bytes())
+    require(set(data) == {"rows","sites","counts","floor"} and
+            type(data["floor"]) in (float,int), folder)
+    require(set(data["counts"]) == {"singles","pairs","missing_dem"} and
+            all(type(n) is int for n in data["counts"].values()), folder)
+    require(set(data["sites"]) == {"USS0014C05S","USS0014C12S","USS0014C13S","USS0014D02S"}, folder)
+    for site in data["sites"].values():
+        require(set(site) == {"lat","lon","elev","winters","depth","storm"} and
+                all(type(n) in (float,int) for n in site.values()), folder)
+    numeric = set("low high drop intermediate steep sustained north capacity_days lat lon m2 "
+                  "road storm public usfs wilderness return_m".split())
+    files = set()
+    for row in data["rows"]:
+        require(set(row) == numeric | {"ids","site","cat","tbar","round_trip","gates"} and
+                all(type(row[k]) in (float,int) and math.isfinite(row[k]) for k in numeric) and
+                row["site"] in data["sites"] and type(row["cat"]) is type(row["tbar"]) is bool and
+                (row["round_trip"] is None or type(row["round_trip"]) in (int,float)), folder)
+        require(set(row["gates"]) == {"floor","road","steep","intermediate","capacity","transport"}
+                and all(type(b) is bool for b in row["gates"].values()), folder)
+        require(1 <= len(row["ids"]) <= 2 and all(re.fullmatch(r"13[0-9]{15}", p)
+                                                   for p in row["ids"]), folder)
+        path = folder/("BR-"+"-".join(row["ids"])+".json")
+        require(path not in files, path)
+        files.add(path)
+        geom = json.loads(path.read_bytes())
+        require(set(geom) == {"plot","lines"}, path)
+        for key, kind in (("plot","Polygon"),("lines","MultiLineString")):
+            g = geom[key]
+            require(set(g) == {"type","coordinates"} and g["type"] == kind and
+                    coordinates(g["coordinates"], 2), path)
+    require(files and set(folder.glob("*.json")) == files | {folder/"index.json"}, folder)
+    print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
+
+
+def check_inholdings(data):
+    """Only cadastral IDs, fixed geographic labels, numeric metrics and outlines."""
+    data = payload("docs/snowrecon_inholdings.json", data)
+    zones = {'MT': ('Silver Bow', 'USS0012D09S', r'01[0-9]{15}'),
+             'WY': ('Lincoln', 'USS0010G25S', r'[0-9]{4}-[0-9]{3}-[0-9]{2}-[0-9]{3}'),
+             'ID': ('Valley', 'USS0016E11S', r'RP[A-Z0-9]{12}')}
+    fields = set(('deck snowrecon_id parcel area lat lon m2 road_m usfs_adjacent public_adjacent '
+                  'station pilot_storm_days floor_m se_m floor_stations vert_above_snowline_m view_rays low high drop intermediate return_15_25_m '
+                  'steep_sustained steep_max_run_m lift pilot_capacity_days cat tracked score gates passed '
+                  'floor_verdict geometry deck_rank').split())
+    require(set(data) == {'screened', 'rows'} and set(data['screened']) == set(zones)
+            and all(type(n) is int for n in data['screened'].values()), 'western counts')
+    for v in data['rows']:
+        require(set(v) == fields and v['deck'] == 'west-us', 'western fields')
+        state = v['area'][-2:]
+        county, station, pattern = zones[state]
+        require(v['area'] == county+', '+state and v['station'] == station
+                and re.fullmatch(pattern, v['parcel'])
+                and v['snowrecon_id'] == 'WEST-'+state+'-'+v['parcel']
+                and v['floor_verdict'] in ('pass', 'fail', 'marginal', 'unverified'), 'western labels')
+        geom = v['geometry']
+        require(set(geom) == {'type', 'coordinates'} and coordinates(
+            geom['coordinates'], {'Polygon': 2, 'MultiPolygon': 3}[geom['type']]), 'western outline')
+        gates = v['gates']
+        require(set(gates) == set('floor vertical road steep intermediate cat'.split())
+                and gates['floor'] is {'pass': True, 'fail': False}.get(v['floor_verdict'])
+                and all(type(b) is bool for k, b in gates.items() if k != 'floor'), 'western gates')
+        for key in ('cat', 'tracked'):
+            require(set(v[key]) <= {'feasible', 'km', 'round_trip_m_per_km'}
+                    and all(type(n) in (bool, int, float) for n in v[key].values()), 'western route')
+        for key in fields - set('deck snowrecon_id parcel area station floor_verdict geometry gates cat tracked'.split()):
+            if key in ('floor_m', 'se_m', 'vert_above_snowline_m') and v['floor_verdict'] == 'unverified':
+                require(v[key] is None, 'unverified western floor')
+            else:
+                require(type(v[key]) in (int, float, bool) and math.isfinite(v[key]), 'western metric')
+
+
+def check_honshu_pairs():
+    # Independently reviewed public-coordinate MOJ labels and geometry only.
+    # Fail closed on any change until the new labels and fields are reviewed.
+    from hashlib import sha256
+
+    from snowrecon_inputs import HONSHU_PAIRS, cached_payload
+
+    data = cached_payload(HONSHU_PAIRS)
+    fields = {"所在", "地番", "geometry", "ha", "hoan_pct", "kokuyu_pct", "private_plan_pct"}
+    for row in data["rows"] + data["extensions"]:
+        if "parcels" in row:
+            parcels = row["parcels"]
+            for lot in parcels:
+                require({"所在", "地番", "geometry"} <= set(lot) <= fields, "Honshu parcel fields")
+                require(set(lot["geometry"]) == {"type", "coordinates"}, "Honshu geometry fields")
+        else:
+            require(set(row) == {"所在", "地番", "first"}, "Honshu excluded extension fields")
+            parcels = [row]
+        for lot in parcels:
+            require(isinstance(lot["地番"], str) and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", lot["地番"]),
+                    "Honshu MOJ number")
+    encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
+    require(sha256(encoded.encode()).hexdigest() ==
+            "1749179e662c47a141cd9c13a161b2420a81677df1a25800f60f6018bcd8765f", HONSHU_PAIRS)
+    print("Checked reviewed Honshu cadastral bundle.")
+
+
+def check_preview_search():
+    from snowrecon_inputs import PREVIEW_SEARCH, cached_payload
+    data = cached_payload(PREVIEW_SEARCH)
+    require(set(data) == {"towns", "scenarios", "tiles", "slots", "sites"}, "preview sections")
+    require(all(type(data[k]) is int for k in ("tiles", "slots")), "preview budget")
+    for mode in data["scenarios"]:
+        require(set(mode) == {"switches", "searched", "replayed"} and
+                set(mode["switches"]) <= {"Kamikawa", "return_graded", "tbar_flag"} and
+                all(type(mode[k]) is int for k in ("searched", "replayed")), "preview counts")
+    stages = {"component", "component_trim", "bst", "resume", "resume_trim"}
+    stops = set("limit repeat geometry blocked not_uphill coverage road floor relief return steep cat "
+                "corridor passed shared_lot audit".split())
+    numeric = set("coverage_ratio relief_1a median p25 steep graded_3m graded_5m road_m skip".split())
+    hashes = {"outline", "dem1a_sha256"}
+    for name, t in data["towns"].items():
+        require(name in "上富良野町 美瑛町 富良野市 中富良野町 占冠村 留寿都村 赤井川村 小樽市 伊達市 壮瞥町".split(),
+                "preview town")
+        require(t.keys() <= set("cells stages trials inventory growth run76 marginal band lower_pass".split()),
+                "preview funnel")
+        require(all(type(t[k]) is int for k in {"cells", "run76", "marginal"} & t.keys())
+                and all(type(n) in (int, float) for n in t.get("band", []))
+                and all(re.fullmatch(r"[0-9]{8}", v) for v in t.get("lower_pass", [])), "preview cells")
+        for key, allowed in (("inventory", "lots clearable components area relief missing"),
+                             ("growth", "parcels clear bases base_only protection")):
+            require(all(k in allowed.split() and type(n) is int for k,n in t.get(key, {}).items()), "preview inventory")
+        require(t["stages"].keys() <= stages and all(k in stops and type(n) is int
+                for stats in t["stages"].values() for k,n in stats.items()), "preview stages")
+        for r in t["trials"]:
+            require(r.keys() <= numeric | hashes | set("stage gate msr graded floor tbar cat station".split()) and
+                    r["stage"] in stages and r["gate"] in stops and
+                    all(re.fullmatch("[0-9a-f]{64}", r[k]) for k in hashes & r.keys()) and
+                    all(r[k] is None or type(r[k]) in (int, float) for k in numeric & r.keys()) and
+                    all(v is None or type(v) in (int, float) for k in ("msr", "graded") for v in r.get(k) or []) and
+                    r.get("floor") in (None, "pass", "fail", "marginal") and
+                    all(type(r[k]) is bool for k in {"cat", "tbar"} & r.keys()) and
+                    r.get("station") in stops | {None, "consensus", "snow", "forest", "land_use", "chiban", "tbar"},
+                    "preview measurements")
+    # Site publication requires a separate reviewed lot and deck allowlist.
+    require(data["sites"] == [], "unreviewed preview parcels")
+
+
 def main():
+    check_preview_search()
     check_iwate()
     check_frontier()
+    check_honshu_pairs()
     check_decisions()
+    check_bitterroot(DOCS/"bitterroot")
+    check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     check_lift_decision()
     check_return_scale()
     check_minyurin()
@@ -1498,6 +1671,7 @@ def main():
     check_sales()
     from snowrecon_inputs import RESTATION, BATCH, cached_payload
     check_restation(cached_payload(RESTATION), cached_payload(BATCH))
+    check_resort_parcels(cached_payload("docs/snowrecon_honshu_swarm_a.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:

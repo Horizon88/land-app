@@ -57,7 +57,7 @@ def contained(base, lift, track):
     return lift is not None and base.covers(lift) and (track is None or base.covers(track))
 
 
-def assemblies(rows, indices, public, stats, *, name, outside=False):
+def assemblies(rows, indices, public, stats, *, name, outside=False, preview=False):
     restricted, farm, _, _, _, strips = indices
     lots = [g for g, _, _ in rows]
     if any(not h for _, _, h in rows):
@@ -102,7 +102,7 @@ def assemblies(rows, indices, public, stats, *, name, outside=False):
         if area < 30000:
             continue
         stats["bases"] += 1
-        if outside:
+        if outside or preview:
             # Also try the Run 61 downhill chain entirely within the clear base.
             sample(group)
             usable = sorted(set(group) & heights.keys())
@@ -112,7 +112,11 @@ def assemblies(rows, indices, public, stats, *, name, outside=False):
                     if sum(areas[i] for i in path) >= 30000:
                         stats["base_only"] += 1
                         yield path, []
-                        break
+                        if not preview:
+                            break
+        if preview:
+            # Ski-through is outside the three-switch search.
+            continue
         frontier = set().union(*(links[i] for i in group))
         frontier = {i for i in frontier if areas[i] <= 3 * area}
         if not frontier:
@@ -457,7 +461,9 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None, road_tile
         return
     stats["road"] += 1
     if trim is not None:
-        floor = b.floor(name, low, region=trim["region"]) if trim["region"] else None
+        region = trim["region"]
+        version = policy.get("regions", {}).get(region) if policy is not None else None
+        floor = b.floor(name, low, region=region, **({"version": version} if version else {})) if region else None
         trim["floor"] = floor
     else:
         floor = b.floor(name, low, **(dict(region="Kamikawa", version="v2") if name in PREVIEW else {}))
@@ -557,3 +563,18 @@ def lift_line(local, grid, dst, crs, road, *, fixed_base=False, diagnose=False):
         metrics, xy, z = result
         ll = np.column_stack(b.core.transformer(crs, 4326)(*xy.T))
         return tbar.record(None, True, "DEM1A", **metrics), sh.LineString(np.column_stack((ll, z)))
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--objective", choices=("default", "preview"), default="default")
+    parser.add_argument("--towns")
+    args = parser.parse_args()
+    if args.objective == "preview":
+        import snowrecon_preview_search as search
+        search.run()
+    else:
+        if not args.towns:
+            parser.error("provide --towns for default BST")
+        run(args.towns.split(","))

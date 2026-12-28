@@ -176,9 +176,16 @@ def run(model, rank_python):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--towns", default=",".join(TOWNS))
-    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--model", type=Path)
     parser.add_argument("--rank-python", default=sys.executable)
+    parser.add_argument("--objective", choices=("default", "preview"), default="default")
     args = parser.parse_args()
+    if args.objective == "preview":
+        import snowrecon_preview_search as search
+        search.run()
+        raise SystemExit
+    if not args.model:
+        parser.error("--model required for the default pipeline")
     if args.towns.split(",") != TOWNS:
         parser.error("expected the complete Run 80 cohort in priority order")
     run(args.model.resolve(), args.rank_python)

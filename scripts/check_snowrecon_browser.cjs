@@ -9,7 +9,7 @@ async function checkStartup(browser, root) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'shards/manifest.json')));
   const {views, ...legacy} = manifest;
   const countries = ['Japan','USA'].flatMap(cf => manifest.countries[cf].shards);
-  for (const hash of ['snowrecon','snowrecon-us','snowrecon-or-id']) {
+  for (const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us']) {
     for (const fallback of [true,false]) {
       const page = await browser.newPage({viewport:{width:412,height:880},hasTouch:true});
       try {
@@ -132,7 +132,7 @@ async function check() {
     };
     for(const [width,height] of [[375,812],[412,880]]){
       await page.setViewportSize({width,height});
-      for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-resort-belt']){
+      for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us','snowrecon-resort-belt']){
         await page.goto('https://land.test/index.html?layout='+width+hash+'#'+hash,{waitUntil:'domcontentloaded'});
         await page.waitForSelector('#snowMap.leaflet-container');
         const top=await page.locator('#snowMap').evaluate(map=>{
@@ -442,7 +442,7 @@ async function check() {
     assert.match(await page.locator('#snowFilters summary').innerText(),/· 0 of 40/);
     await page.goto('https://land.test/index.html?deck=stored#snowrecon-or-id',{waitUntil:'domcontentloaded'});
     await page.getByText(/· 0 of 40 plots/).waitFor();
-    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
+    for(const hash of ['snowrecon','snowrecon-us','snowrecon-or-id','snowrecon-west-us','snowrecon-ruby','snowrecon-furano','snowrecon-honshu']){
       await page.evaluate(()=>{
         localStorage.setItem('snowrecon_tab_v1','japan');
         localStorage.removeItem('snowrecon_compare_v1');
@@ -545,7 +545,11 @@ async function check() {
         await page.waitForSelector('#snowMap .snow-pin');
         await page.waitForFunction(()=>document.querySelector('#snowNotes')?.value==='Honshu trial');
       }
-      await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
+      if(hash==='snowrecon-west-us'){
+        // This deck ships the cadastral plot inline, without neighboring linework.
+        await page.waitForSelector('#snowMap path[stroke="#22d3ee"][stroke-width="3"]');
+        assert.match(await page.locator('.snow-metrics').first().textContent(),/Pilot estimates/);
+      }else await page.waitForSelector('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]');
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(c=>{
         const d=c.getContext('2d').getImageData(0,0,256,256).data;
         for(let i=0;i<d.length;i+=4) if(d[i]===158 && d[i+2]===255 && d[i+3]>0) return true;
@@ -571,6 +575,8 @@ async function check() {
     for(const id of ['HON-005','HON-028','HON-033']){
       await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-honshu',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      const parcels=page.locator(`a[href="snowrecon_honshu_swarm_a.html#${id}"]`).first();
+      assert.ok(await parcels.isVisible(),id+' parcel map link');
       const hold=page.locator('.iwate-hold').first();
       assert.match(await hold.innerText(),id==='HON-033'?/outside Iwate/:/56.4% matched/);
       assert.ok(await hold.evaluate(el=>el.getBoundingClientRect().right<=375));
@@ -736,13 +742,26 @@ async function check() {
       assert.match(await policyPanel.innerText(),/3 of 48 runs passed/);
       assert.equal(await policyPanel.locator('a[href^="evidence/run82/"]').count(),10);
       assert.equal(await policyPanel.locator('[data-policy="return_metric"]').count(),0);
-      assert.ok(await policyPanel.locator('table').filter({hasText:'Sample'}).evaluate(t=>t.getBoundingClientRect().right<=375));
+      assert.ok(await policyPanel.locator('table').filter({hasText:'Sample'}).filter({hasText:'Pixel'}).evaluate(t=>t.getBoundingClientRect().right<=375));
       const gradedToggle=policyPanel.locator('[data-policy="return_graded"]');
       await gradedToggle.check();
       assert.match(await policyPanel.innerText(),/Held at T-bar/);
       const flag=policyPanel.locator('[data-policy="tbar_flag"]');
       await flag.check();
       assert.match(await policyPanel.innerText(),/12 preview/);
+      const search=policyPanel.locator('#previewSearch');
+      await search.locator('summary').click();
+      assert.match(await search.locator('summary').innerText(),/Replayed 12 · Searched 12 · 314 deferred/);
+      assert.match(await search.innerText(),/1,497 of 1,500 tiles/);
+      assert.equal(await search.locator('tbody tr').count(),10);
+      assert.equal(await search.locator('tbody td:visible').count(),30);
+      assert.ok(await search.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=375));
+      if(process.env.SNOWRECON_R88_SCREENSHOT){
+        await search.evaluate(el=>el.scrollIntoView({block:'center'}));
+        await page.screenshot({path:process.env.SNOWRECON_R88_SCREENSHOT});
+      }
+      console.log('Verified Run 88 search counts and ten towns at 375px');
+      await search.locator('summary').click();
       await policyPanel.locator('#liftCases > summary').click();
       const maps=policyPanel.locator('[data-lift-map]');
       assert.equal(await maps.count(),4);
