@@ -86,7 +86,7 @@ Usage: python3 scripts/th_auction_scrape.py [--provinces priority|coastal|Phuket
                                              [--townhouses] [--limit N] [--budget MIN]
                                              [--dry-run] [--listings FILE]
 """
-import argparse, html as htmlmod, json, math, os, re, subprocess, sys, tempfile, time
+import argparse, html as htmlmod, json, math, os, re, signal, subprocess, sys, tempfile, time
 from html.parser import HTMLParser
 from datetime import date
 
@@ -1397,16 +1397,44 @@ def run(provinces, listings, limit=None, budget_min=20.0, townhouses=False, toda
 
 DISTANCE_FIELDS = ("coast_km", "ski_km", "ski_r", "ski_lifts")
 DISTANCES_TIMEOUT = 600     # two cold-cache downloads plus building the indexes (as listings_update)
+DISTANCES_GRACE = 3         # seconds a timed-out pass gets to remove its scratch files before it is killed
 
-# the distances ranking reads (rank_listings.setting / standout_view) and the rank built on them: stale
-# once those change, so they are dropped and rank_listings recomputes them
+# the distances ranking reads (rank_listings.setting / standout_view, local_comp's comparable set and view
+# priority) and what is built on them: stale once those change, so they are dropped and rank_listings
+# recomputes them
 DISTANCE_RANK_INPUTS = ("coast_km", "ski_km")
-DISTANCE_RANKED = ("rank_score", "rank_tier", "rank_reasons")
+DISTANCE_RANKED = ("rank_score", "rank_tier", "rank_reasons", "comp")
+
+def _kill_group(proc):
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
 
 def run_global_distances(path, timeout=DISTANCES_TIMEOUT):
-    """global_distances.py over a staged listings file (rewritten in place)."""
-    subprocess.run([sys.executable, os.path.join(HERE, "global_distances.py"), path], check=True,
-                   timeout=timeout, stdout=sys.stderr)
+    """global_distances.py over a staged listings file (rewritten in place). Its downloads are cut to
+    the same deadline ($GEO_DEADLINE), and on a timeout the whole process group (the helper and any curl
+    it started) is stopped: SIGTERM, so it removes its scratch files, then SIGKILL after DISTANCES_GRACE."""
+    env = dict(os.environ, GEO_DEADLINE=str(time.time() + timeout))
+    with subprocess.Popen([sys.executable, os.path.join(HERE, "global_distances.py"), path],
+                          stdout=sys.stderr, env=env, start_new_session=True) as proc:
+        try:
+            code = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+                proc.wait(timeout=DISTANCES_GRACE)
+            except (ProcessLookupError, PermissionError, subprocess.TimeoutExpired):
+                pass
+            _kill_group(proc)
+            proc.wait()
+            raise
+        except BaseException:
+            _kill_group(proc)
+            proc.wait()
+            raise
+    if code:
+        raise subprocess.CalledProcessError(code, proc.args)
 
 def needs_distances(row):
     """An owned row with a real point that global_distances has not measured. It always writes both
@@ -1459,12 +1487,20 @@ def fill_distances(listings, run=None, deadline=None):
         before = {k: row.pop(k, None) for k in DISTANCE_FIELDS}
         row.update({k: o[k] for k in DISTANCE_FIELDS if k in o})
         if any(before[k] != row[k] for k in DISTANCE_RANK_INPUTS):
-            for k in DISTANCE_RANKED:   # ranked on the old (or no) distances
+            for k in DISTANCE_RANKED:   # ranked and valued on the old (or no) distances
                 row.pop(k, None)
         row = sanitize_row(row)         # the published allowlist again (e.g. a ski area name)
         if row is not None and row != listings[i]:
             listings[i] = row; changed += 1
     return changed
+
+
+def invalidate_preview(listings):
+    """Remove the preview (rank_listings.invalidate_preview) beside a listings file."""
+    try:
+        os.unlink(os.path.join(os.path.dirname(listings), "top_picks.json"))
+    except FileNotFoundError:
+        pass
 
 
 def resolve_provinces(spec):
@@ -1718,6 +1754,10 @@ def main(argv=None):
     elif any(h.get(k) for k in ("added", "updated", "removed", "invalid_rows", "distances")):
         listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
         try:
+            # the Top Picks preview beside the inventory was built from the rows about to change (old
+            # distances, prices, ranks, removed listings): drop it before the write, as rank_listings does;
+            # the app falls back to the full feed until rank_listings publishes a fresh one
+            invalidate_preview(a.listings)
             npa.write_atomic(a.listings, listings, expected_version=version)
             print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
         except (npa.ListingsChanged, ValueError) as e:

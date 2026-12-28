@@ -29,6 +29,7 @@ TODAY = "2026-12-26"
 
 
 _NO_DISTANCES = None
+_REAL_DISTANCES = ta.run_global_distances      # the real subprocess pass, before setUpModule stubs it
 
 
 def setUpModule():
@@ -3682,6 +3683,119 @@ class DistancePassReviewFixes(unittest.TestCase):
         listings = [held_row("R", coast_km=0.25, rank_score=42, rank_tier="standard")]
         ta.fill_distances(listings, run=fake_distances(0.25))
         self.assertEqual((listings[0]["rank_score"], listings[0]["rank_tier"]), (42, "standard"))
+
+
+class DistancePassRound2Fixes(unittest.TestCase):
+    """PR #141 round-2 review: killing a timed-out global_distances left its curl download (180 s timeout)
+    running, holding the caller's pipes and its scratch file; a repaired distance kept the comparable
+    valuation (comp: comparable set, view priority) built on the old one; and the Top Picks preview beside
+    the inventory kept advertising the old distance and rank."""
+    FAKE_CURL = """#!{py}
+import os, signal, sys, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)     # a stuck transfer: only SIGKILL stops it
+out = sys.argv[sys.argv.index("-o") + 1]
+with open(out, "w") as f:
+    f.write("partial")
+with open({pidfile!r}, "w") as f:
+    f.write(str(os.getpid()))
+time.sleep(60)
+"""
+
+    def alive(self, pid):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        return True
+
+    def test_cold_cache_download_is_stopped_with_the_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir, cache = os.path.join(tmp, "bin"), os.path.join(tmp, "cache")
+            os.makedirs(bin_dir)
+            pidfile = os.path.join(tmp, "curl.pid")
+            curl = os.path.join(bin_dir, "curl")
+            with open(curl, "w") as f:
+                f.write(self.FAKE_CURL.format(py=sys.executable, pidfile=pidfile))
+            os.chmod(curl, 0o755)
+            staged = os.path.join(tmp, "listings.json")
+            with open(staged, "w") as f:
+                json.dump([{"lat": 9.5, "lon": 100.0, "cf": "Thailand"}], f)
+            env = {"PATH": bin_dir + os.pathsep + os.environ.get("PATH", ""), "GEO_CACHE": cache}
+            with patch.dict(os.environ, env), tempfile.TemporaryFile("w+") as err, patch.object(sys, "stderr", err):
+                t0 = ta.time.monotonic()
+                with self.assertRaises(ta.subprocess.TimeoutExpired):
+                    _REAL_DISTANCES(staged, timeout=4)
+                took = ta.time.monotonic() - t0
+            self.assertLess(took, 4 + ta.DISTANCES_GRACE + 2)
+            with open(pidfile) as f:          # the simulated download did start (a cold cache)
+                pid = int(f.read())
+            for _ in range(40):
+                if not self.alive(pid):
+                    break
+                ta.time.sleep(0.05)
+            self.assertFalse(self.alive(pid), "the download outlived the pass")
+            self.assertEqual(os.listdir(cache), [])     # no scratch directory, no half file posing as cache
+
+    def test_download_timeout_follows_the_deadline(self):
+        import global_distances as gd
+        with patch.dict(os.environ, {"GEO_DEADLINE": str(ta.time.time() + 30)}):
+            self.assertTrue(0 < gd.download_timeout() <= 30)
+        with patch.dict(os.environ, {"GEO_DEADLINE": str(ta.time.time() - 1)}):
+            with self.assertRaises(TimeoutError):
+                gd.download_timeout()
+        with patch.dict(os.environ, {"GEO_DEADLINE": ""}):
+            self.assertEqual(gd.download_timeout(), gd.DOWNLOAD_TIMEOUT)
+
+    def test_killed_run_scratch_is_swept(self):
+        import global_distances as gd
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache):
+            old, live = (os.path.join(cache, gd.SCRATCH_PREFIX + n) for n in ("old", "live"))
+            other = os.path.join(cache, "keep")
+            for d in (old, live, other):
+                os.makedirs(d)
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(old, (stale, stale)); os.utime(other, (stale, stale))
+            gd.sweep_scratch()
+            self.assertEqual(sorted(os.listdir(cache)), sorted([os.path.basename(live), "keep"]))
+
+    def test_new_distances_drop_the_stale_comp(self):
+        listings = [held_row("R", coast_km=0.8, comp=DOWNSTREAM["comp"], rank_score=72, rank_tier="top")]
+        ta.fill_distances(listings, run=fake_distances(4.0))
+        self.assertEqual(listings[0]["coast_km"], 4.0)
+        for k in ("comp", "rank_score", "rank_tier", "rank_reasons"):
+            self.assertNotIn(k, listings[0])
+        self.assertFalse(rl.acquisition(listings[0]))     # no view priority from the old 0.8 km
+
+    def test_unchanged_distances_keep_the_comp(self):
+        listings = [held_row("R", coast_km=0.25, comp=DOWNSTREAM["comp"], rank_score=42, rank_tier="standard")]
+        ta.fill_distances(listings, run=fake_distances(0.25))
+        self.assertEqual(listings[0]["comp"], DOWNSTREAM["comp"])
+
+    def main_with_preview(self, listings, run, args=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, hp = os.path.join(tmp, "staging.json"), os.path.join(tmp, "health.json")
+            preview = os.path.join(tmp, "top_picks.json")
+            with open(path, "w") as f:
+                json.dump(listings, f)
+            with open(preview, "w") as f:
+                json.dump({"rows": [{"coast_km": 0.8, "rank_tier": "top"}]}, f)
+            with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                    patch.object(ta, "run_global_distances", run), \
+                    contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                code = ta.main(["--listings", path, "--health", hp, "--provinces", "Surat Thani", *args])
+            return code, os.path.exists(preview)
+
+    def test_written_inventory_drops_the_stale_preview(self):
+        code, kept = self.main_with_preview([held_row("SY000", coast_km=0.8, rank_tier="top")], fake_distances(4.0))
+        self.assertEqual(code, 0)
+        self.assertFalse(kept)
+
+    def test_dry_run_keeps_the_preview(self):
+        def never(path, timeout=None):
+            raise AssertionError("distance pass on a dry run")
+        code, kept = self.main_with_preview([], never, args=("--dry-run",))
+        self.assertEqual(code, 0)
+        self.assertTrue(kept)
 
 
 class ExactSizeChangeRevalues(unittest.TestCase):
