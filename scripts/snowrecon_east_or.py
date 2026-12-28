@@ -22,6 +22,7 @@ import shapely as sh
 import snowrecon_bitterroot as br
 import snowrecon_inholdings as west
 import snowrecon_snowline as snow
+import snowrecon_us_gates as us
 from shapely.geometry import box, shape
 from shapely.ops import transform
 
@@ -120,8 +121,8 @@ def query(county, pad):
     return rows
 
 
-# Snapshot of #161 a8338d6c, plus the 28 December discretion rule.
-CFG = json.loads(Path(__file__).with_suffix(".json").read_bytes())
+# Main supplies all thresholds except the discretion margin until it lands.
+CFG = json.loads(Path(__file__).with_suffix(".json").read_bytes()) | us.CFG
 OUT = west.DOCS / "snowrecon_us" / "east-or"
 
 
@@ -242,21 +243,26 @@ def decide(v):
         "vertical": (v["drop"], minimum),
         "intermediate": (v["return_15_25_m"], target),
     }
-    # No exception for multiple misses, missing evidence or zero skiable area.
+    # A small measured miss cannot verify missing snow or capacity evidence.
     shortfall = None
     if not failed:
         tier = "unverified" if unknown else "pass"
-    elif len(failed) != 1 or unknown:
+    elif len(failed) != 1:
         tier = "fail"
-    elif binding in measurements and v["ski_ac_above_floor"] > 0:
+    elif binding in measurements and (floor is None or v["ski_ac_above_floor"] > 0):
         measured, cutoff = measurements[binding]
         delta = cutoff - measured
         tier = "fail"
         if 0 < delta <= CFG["discretion_margin_m"]:
-            tier = "discretion"
             shortfall = delta
+            if unknown:
+                tier = "unverified"
+                binding = unknown[0]
+            else:
+                tier = "discretion"
     elif (
-        binding == "capacity"
+        not unknown
+        and binding == "capacity"
         and days >= CFG["near_capacity_ratio"] * CFG["capacity_target_days"]
     ):
         tier = "near"
@@ -269,11 +275,7 @@ def decide(v):
         binding_gate=binding,
         shortfall_m=shortfall,
         floor_verdict={True: "pass", False: "fail", None: "unverified"}[floor],
-        return_tier="pass"
-        if gates["intermediate"]
-        else "discretion"
-        if tier == "discretion"
-        else "fail",
+        return_tier="pass" if gates["intermediate"] else tier,
     )
 
 
@@ -454,7 +456,9 @@ def rank(v):
         not (v["usfs_adjacent"] or v["blm_adjacent"]),
         v["road_m"] > 100,
         -v["high"],
-        -v["return_15_25_m"],
+        # Keep historical whole-metre ranking ties for overlapping alternatives.
+        # Gate decisions and shortfalls use the original measurements.
+        -math.floor(v["return_15_25_m"]),
         -v["pilot_capacity_days"],
         v["snowrecon_id"],
     )
@@ -535,13 +539,8 @@ def analyze(job):
     with rasterio.open(path) as ds:
         for v in rows:
             g = west.to_metres(shape(v["geometry"]), br.UTM)
-            # Support this branch's original helper and main after #161.
-            if hasattr(west, "us"):
-                terrain = west.terrain(ds, g, v["lat"], v["lon"])
-                del terrain["calibration"]
-            else:
-                terrain = west.terrain(ds, g)
-                del terrain["pilot_capacity_days"]
+            terrain = west.terrain(ds, g, v["lat"], v["lon"])
+            del terrain["calibration"]
             v.update(terrain)
             # The legacy Western helper floors both measures. Integer gate
             # thresholds allow this cheap rejection before exact remeasurement.

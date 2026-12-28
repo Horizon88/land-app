@@ -31,7 +31,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
 <p>December 2026 screen of county taxlots in five counties. Mountain labels are search windows, not surveyed range boundaries. In Baker County, the area south of 44.8° is listed separately as foothills. The northern windows split at 117.8° W.
 </p><p>Harney’s source is labeled 2016. Wallowa shows the feature ID followed by the local taxlot number. Feature IDs may change on republication. Grant uses the July 2026 taxlots. Union uses a project copy of ORMAP taxlots with county code 31. Check current boundaries before relying on any identification. The table counts complete DEM screens. Unverified alternatives sharing a taxlot are shown once. A parcel is a private candidate only. Title, availability, legal access, winter maintenance and federal permissions remain unverified.</p>
 <p>Singles of 40+ acres and pairs sharing at least 30 m. Excludes PAD-US fee overlap above 1% and prior OR/ID plots. TIGER 2025 road centerlines within 1 km qualify. Purple shows Terrarium steepness. The screen uses 3DEP resampled at 20 m. Cat and tracked routes use 25° and 15° grid limits. Sustained slopes above 35° for 100 m fail.</p>
-<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak fit leaves snow and capacity unverified. Discretion allows one shortfall of at most 5 m on relief, above-floor vertical or the 150 m return, only when all other gates pass. It never counts as a pass. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
+<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak fit leaves snow and capacity unverified. Discretion allows one shortfall of at most 5 m on relief, above-floor vertical or the 150 m return, only when all other gates pass. It never counts as a pass. A shortfall within that margin remains unverified when snow or capacity evidence is missing. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
 </details>
 </main>
 <script src="vendor/leaflet.js"></script>
@@ -73,17 +73,21 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
     el('position').textContent=(index+1)+' / '+deck.length;
     const edges=[v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
     const floor=v.floor_m==null?'unverified':v.floor_m+' m · '+v.vert_above_snowline_m+' m above';
+    const miss=Object.keys(v.gates).find(k=>v.gates[k]===false);
     const [label,measured]={
       floor:['Above-floor vertical',v.vert_above_snowline_m],
       vertical:['Relief',v.drop],
       intermediate:['Return',v.return_15_25_m]
-    }[v.binding_gate]||[];
+    }[miss]||[];
+    const metres=value=>value<150 && value.toFixed(2)==='150.00' ? String(value) : value.toFixed(2);
+    const shortfall=v.shortfall_m;
+    const reason=v.tier==='discretion'?'included by discretion':'unverified · '+v.binding_gate+' evidence required';
     el('card').innerHTML=`
       <header><mark class="${v.tier}">${v.tier} · ${v.binding_gate||'all gates met'}</mark><b>${v.area}</b></header>
-      ${v.tier==='discretion'?'<p>'+label+' '+measured+' m · '+v.shortfall_m+' m under 150 m, included by discretion</p>':''}
+      ${shortfall==null?'':'<p id="shortfall">'+label+' '+metres(measured)+' m · '+(shortfall<0.01?shortfall:shortfall.toFixed(2))+' m under 150 m, '+reason+'</p><details><summary>Exact measurement</summary>'+label+' '+measured+' m · '+shortfall+' m short</details>'}
       <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
-      <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
-      <p>15–25° return ${v.return_15_25_m} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
+      <p>3DEP ${v.low}–${v.high} m · ${metres(v.drop)} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
+      <p>15–25° return ${metres(v.return_15_25_m)} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
       <p>Snow line ${floor} · ${v.floor_stations} stations</p>
       <p>Capacity ${v.capacity_days==null?'unverified':v.capacity_days+' days'} · gross 12-rider estimate ${v.pilot_capacity_days} days</p>
       <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>

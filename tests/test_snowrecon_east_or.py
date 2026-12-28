@@ -66,12 +66,41 @@ def test_gates():
         row = dict(v, return_15_25_m=149, **extra)
         eo.decide(row)
         assert row["tier"] == "fail" and row["shortfall_m"] is None
+    for unknown in [
+        {"capacity_days": None},
+        {"vert_above_snowline_m": None, "ski_ac_above_floor": None},
+        {
+            "vert_above_snowline_m": None,
+            "ski_ac_above_floor": None,
+            "capacity_days": None,
+        },
+    ]:
+        for field in ["drop", "return_15_25_m"]:
+            for measured in (145, 147.25, 149, 149.99):
+                row = {**v, **unknown, field: measured}
+                eo.decide(row)
+                assert row["tier"] == "unverified" and not row["passed"]
+                assert row["shortfall_m"] == 150 - measured
+                assert row["binding_gate"] in {"capacity", "floor"}
+    row = dict(v, capacity_days=None, vert_above_snowline_m=146)
+    eo.decide(row)
+    assert row["tier"] == "unverified" and row["shortfall_m"] == 4
     v.update(vert_above_snowline_m=None, capacity_days=None)
     eo.decide(v)
     assert v["tier"] == "unverified" and v["binding_gate"] == "floor"
     v.update(return_15_25_m=149)
     eo.decide(v)
-    assert v["floor_verdict"] == "unverified" and v["tier"] == "fail"
+    assert v["floor_verdict"] == v["tier"] == v["return_tier"] == "unverified"
+    assert v["shortfall_m"] == 1 and not v["passed"]
+    for extra in [
+        {"return_15_25_m": 144.99},
+        {"road_m": 1001},
+        {"drop": 149},
+        {"steep_sustained": True},
+    ]:
+        row = {**v, **extra}
+        eo.decide(row)
+        assert row["tier"] == "fail" and row["shortfall_m"] is None
 
 
 def parcel(county, pid):
@@ -164,8 +193,17 @@ def test_release():
             assert parcel(c, pid) and set(ids) <= legacy.keys()
             found.update(ids)
     assert len(found) == 19
+    assert any(
+        v["tier"] == "unverified" and v["shortfall_m"] is not None for v in d["rows"]
+    )
     for i, v in enumerate(d["rows"], 1):
         validate(v)
+        if v["return_15_25_m"] < eo.CFG["minimum_return_m"]:
+            assert v["shortfall_m"] == eo.CFG["minimum_return_m"] - v["return_15_25_m"]
+            assert 0 < v["shortfall_m"] <= eo.CFG["discretion_margin_m"]
+            assert not v["passed"]
+            if v["floor_m"] is None or v["capacity_days"] is None:
+                assert v["tier"] == v["return_tier"] == "unverified"
         assert v["deck_rank"] == i and v["drop"] >= 145
         p = eo.br.projected(v)
         assert not any(
