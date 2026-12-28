@@ -238,7 +238,7 @@ def test_discretion_reaches_packet_on_hold(data):
     )
     row["gates"]["G4"] = False
     assert row["registry"] == {"status": "hold"}
-    row.update(ledger.vertical_tier(147, 160, 145))
+    row.update(ledger.vertical_tier(147, 160, 145, snow="pass"))
     row["snow_g02_22_v2"] = "pass"
     north = {"data": {"rows": [row], "alternatives": []}, "extra": []}
     assert ledger.combine(north, {})["packet"] == [row["key"]]
@@ -257,13 +257,20 @@ def test_exact_tier(value, tier):
     if us.exists():
         assert ledger.a.read(us).get("discretion_margin_m", 5) == ledger.DISCRETION_MARGIN_M
     for args in [(value, 150, 140), (150, value, 140)]:
-        result = ledger.vertical_tier(*args)
-        assert result["tier"] == tier and result["snow_status"] == "unverified"
+        result = ledger.vertical_tier(*args, snow="pass")
+        assert result["tier"] == tier and result["snow_status"] == "pass"
+        pending = ledger.vertical_tier(*args)
+        assert pending["snow_status"] == "unverified"
+        assert pending["tier"] == ("fail" if tier == "fail" else "unverified")
+        if tier == "discretion":
+            assert pending["shortfall_m"] == result["shortfall_m"]
+            assert "snow unverified" in pending["label"]
+            assert "included" not in pending["label"]
     assert ledger.vertical_tier(147, 147, 140)["tier"] == "fail"
     assert ledger.vertical_tier(150, 147, 137)["tier"] == "fail"
-    assert ledger.vertical_tier(150, 150, 135)["tier"] == "discretion"
+    assert ledger.vertical_tier(150, 150, 135, snow="pass")["tier"] == "discretion"
     assert (
-        ledger.vertical_tier(150, 147.31, 140)["label"]
+        ledger.vertical_tier(150, 147.31, 140, snow="pass")["label"]
         == "return 147.31 m - 2.69 m under 150 m, included by discretion"
     )
     for kw in [dict(provisional=True), dict(other=False), dict(snow="fail")]:
@@ -296,3 +303,75 @@ def test_r2_funnels(data):
     bad["corridors"][0]["owner"] = None
     with pytest.raises(ValueError, match="restricted field"):
         privacy.check_honshu_ledger(data, corridors=bad)
+
+
+@pytest.mark.parametrize(
+    "snow,connected,tier",
+    [
+        ("pass", False, "fail"),
+        ("pass", True, "pass"),
+        ("marginal", True, "unverified"),
+        (None, True, "unverified"),
+        ("fail", True, "fail"),
+    ],
+)
+def test_retier_connected_and_snow(data, tmp_path, monkeypatch, snow, connected, tier):
+    row = copy.deepcopy(data["rows"][0])
+    row.update(
+        gates=dict.fromkeys(row["gates"], True),
+        site=None,
+        provisional=False,
+        p2="hold",
+        public_or_contract_30m=False,
+        relief_m=160,
+        return_m=160 if connected else 120,
+        first_stop="return" if not connected else "robustness",
+        snow_g02_22_v2=snow,
+        morioka={"km": 1},
+    )
+    row["gates"]["G6"] = connected
+    monkeypatch.setattr(ledger, "CACHE", tmp_path)
+    ledger.save(row["key"] + ".raw", dict(relief_m=160, median_m=152, p25_m=141, max_steep_m=10))
+    ledger.retier(row, row["parcels"])
+    assert row["tier"] == tier
+    assert ledger.eligible_for_lookup(row) == (tier == "pass")
+
+
+@pytest.mark.parametrize(
+    "depth,connected,tier",
+    [(None, 160, "unverified"), (172, 160, "unverified"), (220, 120, "fail"), (220, 160, "discretion")],
+)
+def test_imported_rechecks_before_selection(data, depth, connected, tier):
+    row = copy.deepcopy(data["rows"][0])
+    row.update(
+        gates=dict.fromkeys(row["gates"], True),
+        provisional=False,
+        p2="hold",
+        public_or_contract_30m=False,
+        relief_m=147,
+        return_m=connected,
+        first_stop="discretion",
+        snow_g02_22_cm=depth,
+        tier="discretion",
+        morioka={"km": 1},
+        robustness=dict(median_m=152, p25_m=141, max_steep_m=10),
+    )
+    row["gates"]["G4"] = False
+    result = ledger.imported(row, "corridors_a", set(row))
+    assert result["tier"] == tier
+    if tier == "unverified":
+        assert result["shortfall_m"] == "3"
+        assert result["first_stop"] == "snow_unverified_g02_22"
+        live = copy.deepcopy(row)
+        live.update(snow_g02_22_v2="pass", snow_status="pass")
+        north = {"data": {"rows": [result, live], "alternatives": []}, "extra": []}
+        assert ledger.combine(north, {})["rows"] == [live]
+
+
+@pytest.mark.parametrize(
+    "change", [dict(extra=1), dict(first_stop="unknown"), dict(key="invalid"), dict(code="00000")]
+)
+def test_uncapped_schema(data, change):
+    audit = [dict(data["uncapped"][0], **change), *data["uncapped"][1:]]
+    with pytest.raises(ValueError, match="uncapped"):
+        privacy.check_honshu_ledger(dict(data, uncapped=audit))

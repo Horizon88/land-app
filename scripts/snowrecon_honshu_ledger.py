@@ -20,6 +20,8 @@ CACHE = Path(os.environ.get("SNOWRECON_LEDGER_CACHE", "/tmp/honshu-ledger"))
 FIT = b.batch.read("data/snowrecon_snowline.json")["regions"]["Tohoku"]
 STRICT, THROUGH = "strict", "base+ski-through"
 LIMIT = 3000
+RETURN_MIN = inputs.RETURN_MIN
+HONSHU_P25_MIN = 140  # Honshu uses a stricter floor than the shared 135 m.
 DISCRETION_MARGIN_M = a.read(inputs.HONSHU_GATES)["discretion_margin_m"]
 
 
@@ -309,7 +311,7 @@ def robust(g):
         median_m=round(ret["median"], 2),
         p25_m=round(ret["p25"], 2),
         max_steep_m=steep,
-        passed=bool(ret["median"] >= 150 and ret["p25"] >= 140 and steep < 100),
+        passed=bool(ret["median"] >= RETURN_MIN and ret["p25"] >= HONSHU_P25_MIN and steep < 100),
     )
 
 
@@ -339,9 +341,9 @@ def evaluate(row, m):
         "G1": True,
         "G2": low_ok,
         "G3": bool(dem),
-        "G4": None if relief is None else relief >= 150,
+        "G4": None if relief is None else relief >= RETURN_MIN,
         "G5": None if steep is None else not steep,
-        "G6": None if ret is None else ret >= 150,
+        "G6": None if ret is None else ret >= RETURN_MIN,
         "G7": None if v2 is None else v2 == "pass",
         "G8": None if road is None else road <= 1000,
     }
@@ -397,7 +399,7 @@ def assemble():
 
 def near(row):
     relief = row["relief_m"] or 0
-    return 140 <= relief < 150 or (relief >= 150 and 120 <= (row["return_m"] or 0) < 150)
+    return 140 <= relief < 150 or (relief >= RETURN_MIN and 120 <= (row["return_m"] or 0) < 150)
 
 
 def lot_index(code):
@@ -1093,8 +1095,13 @@ def tail_rows():
     save("tail.json", dict(rows=list(candidates.values()), audit=audit))
 
 
+def snow_status(verdict):
+    return verdict if verdict in ("pass", "fail") else "unverified"
+
+
 def vertical_tier(relief, median, p25, *, other=True, snow="unverified", provisional=False):
-    """The tier is a terrain decision. Neither snow policy nor title is approved here."""
+    """Only a passing snow verdict can admit otherwise eligible terrain."""
+    snow = snow_status(snow)
     from decimal import Decimal
     from math import isfinite
 
@@ -1102,21 +1109,27 @@ def vertical_tier(relief, median, p25, *, other=True, snow="unverified", provisi
     if not other or provisional or snow == "fail":
         return result
     misses = []
-    for name, value, limit in (("relief", relief, 150), ("return", median, 150), ("p25", p25, 140)):
+    for name, value, limit in (
+        ("relief", relief, RETURN_MIN),
+        ("return", median, RETURN_MIN),
+        ("p25", p25, HONSHU_P25_MIN),
+    ):
         if value is None or not isfinite(value):
             return result
         gap = Decimal(limit) - Decimal(str(value))
         if gap > 0:
             misses.append((name, value, limit, gap))
     if not misses:
-        result["tier"] = "pass"
+        result["tier"] = snow
     elif len(misses) == 1:
         name, value, limit, gap = misses[0]
         result["shortfall_m"] = str(gap)
         if gap <= DISCRETION_MARGIN_M:
-            result.update(
-                tier="discretion", label=f"{name} {value} m - {gap} m under {limit} m, included by discretion"
-            )
+            result["tier"] = "discretion" if snow == "pass" else "unverified"
+            note = "included by discretion" if snow == "pass" else "snow unverified"
+            # Preserve sub-centimetre misses when display rounding would hide the miss.
+            measured = f"{value:.2f}" if gap > Decimal("0.005") else str(value)
+            result["label"] = f"{name} {measured} m - {gap} m under {limit} m, {note}"
     return result
 
 
@@ -1138,7 +1151,7 @@ def exact_metrics(lots):
 def retier(row, lots):
     # Legacy relief is displayed in whole metres. Only use that as a conservative
     # early exit, then use the actual grid and all sixteen returns for admission.
-    snow = "fail" if row["snow_g02_22_v2"] == "fail" else "unverified"
+    snow = snow_status(row["snow_g02_22_v2"])
     other = (
         all(row["gates"][g] for g in ("G0", "G1", "G2", "G3", "G5", "G8"))
         and not row["public_or_contract_30m"]
@@ -1150,7 +1163,7 @@ def retier(row, lots):
         other
         and not row["provisional"]
         and snow != "fail"
-        and (row["relief_m"] or 0) >= 150 - DISCRETION_MARGIN_M - 1
+        and (row["relief_m"] or 0) >= RETURN_MIN - DISCRETION_MARGIN_M - 1
     ):
         name = row["key"] + ".raw"
         if not (CACHE / name).exists():
@@ -1162,17 +1175,15 @@ def retier(row, lots):
             exact.get("relief_m"),
             exact.get("median_m"),
             exact.get("p25_m"),
-            other=other and exact.get("max_steep_m", 100) < 100,
+            other=other and row["gates"]["G6"] is True and exact.get("max_steep_m", 100) < 100,
             snow=snow,
             provisional=row["provisional"],
         )
     )
-    if row["tier"] != "fail":
-        row["first_stop"] = (
-            ("registry" if row["tier"] == "pass" else "discretion")
-            if row["snow_g02_22_v2"] == "pass"
-            else "snow_unverified_g02_22"
-        )
+    if row["tier"] == "unverified":
+        row["first_stop"] = "snow_unverified_g02_22"
+    elif row["tier"] in ("pass", "discretion"):
+        row["first_stop"] = "registry" if row["tier"] == "pass" else "discretion"
         if not row["morioka"]:
             row["morioka"] = drive(row["low"])
     elif row["site"] == "HON-003":
@@ -1181,7 +1192,7 @@ def retier(row, lots):
         )
     elif seed:
         row["label"] = (
-            f"Return median {exact['median_m']} m below 150 m and p25 {exact['p25_m']} m below 140 m."
+            f"Return median {exact['median_m']:.2f} m below {RETURN_MIN} m and p25 {exact['p25_m']:.2f} m below {HONSHU_P25_MIN} m."
         )
     elif row["first_stop"] == "snow_fail_g02_22":
         row["label"] = f"G02-22 {row['snow_g02_22_cm']} cm fails both Tohoku floors."
@@ -1282,6 +1293,39 @@ def corridors():
     save("b.json", engine.assemble(NORTH))
 
 
+def check_corridor_tier(row):
+    """The upstream G6 combines grid statistics. Restore the independent connected-return gate."""
+    snow = snow_status(row["snow_g02_22_v2"])
+    row["snow_status"] = snow
+    if row["tier"] == "fail":
+        return
+    connected = row.get("return_m")
+    row["gates"]["G6"] = connected is not None and connected >= RETURN_MIN
+    stats = row.get("robustness") or {}
+    other = all(row["gates"].get(g) is True for g in ("G0", "G1", "G2", "G3", "G5", "G6", "G8"))
+    other = other and row.get("p2") != "block" and not row.get("public_or_contract_30m")
+    row.update(
+        vertical_tier(
+            row["relief_m"],
+            stats.get("median_m"),
+            stats.get("p25_m"),
+            snow=snow,
+            other=other,
+            provisional=row["provisional"],
+        )
+    )
+    if row["tier"] == "fail":
+        row["first_stop"] = (
+            "return" if not row["gates"]["G6"] else "snow_fail_g02_22" if snow == "fail" else "robustness"
+        )
+    else:
+        row["first_stop"] = {
+            "pass": "registry",
+            "discretion": "discretion",
+            "unverified": "snow_unverified_g02_22",
+        }[row["tier"]]
+
+
 def northern_product():
     result = load("b.json")
     result["order"] = NORTH
@@ -1293,7 +1337,8 @@ def northern_product():
         r["snow_regional_g02_22"] = None
         if r["public_or_contract_30m"]:
             r.update(first_stop="p2_block", tier="fail", label=None, shortfall_m=None)
-        if r["tier"] != "fail" and not r["morioka"]:
+        check_corridor_tier(r)
+        if r["tier"] in ("pass", "discretion") and not r["morioka"]:
             r["morioka"] = drive(r["low"])
     for c in result["corridors"]:
         c["snow"]["snow_regional_g02_22"] = None
@@ -1303,6 +1348,8 @@ def northern_product():
             c["first_stop"] = r["first_stop"]
     for code, town in result["towns"].items():
         town["first_stops"] = Counter(c["first_stop"] for c in result["corridors"] if c["code"] == code)
+        if any(r["code"] == code and r["tier"] == "unverified" for r in rows.values()):
+            town["tiers"]["unverified"] = 0
         for tier in town["tiers"]:
             town["tiers"][tier] = sum(r["code"] == code and r["tier"] == tier for r in rows.values())
     return result
@@ -1324,16 +1371,14 @@ def imported(row, stage, fields):
     if stage == "snowbelt":
         if (
             r["first_stop"] not in ("land", "low_outside_base", "no_dem", "relief")
-            or (r["relief_m"] or 0) >= 150 - DISCRETION_MARGIN_M
+            or (r["relief_m"] or 0) >= RETURN_MIN - DISCRETION_MARGIN_M
             and r["first_stop"] == "relief"
         ):
             raise ValueError("snowbelt needs full grid review")
-        r.update(
-            vertical_tier(
-                None, None, None, other=False, snow="fail" if r["snow_g02_22_v2"] == "fail" else "unverified"
-            )
-        )
-    if r["tier"] != "fail" and not r["morioka"]:
+        r.update(vertical_tier(None, None, None, other=False, snow=r["snow_g02_22_v2"]))
+    else:
+        check_corridor_tier(r)
+    if r["tier"] in ("pass", "discretion") and not r["morioka"]:
         r["morioka"] = drive(r["low"])
     return r
 
@@ -1372,7 +1417,7 @@ def combine(north, sources):
     for r in sorted(
         original + extra,
         key=lambda r: (
-            {"pass": 0, "discretion": 1, "fail": 2}[r["tier"]],
+            {"pass": 0, "discretion": 1, "unverified": 2, "fail": 3}[r["tier"]],
             r["stage"] in ("uncapped", *sources),
         ),
     ):

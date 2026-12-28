@@ -1865,6 +1865,15 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
                   "p2 p2_coverage public_or_contract_30m p1_fallback morioka low road_m relief_m return_m steep_m robustness first_stop tile_ids a13_09_outside_30m").split())
     allowed = {"registry", "relief", "steep", "return", "snow", "road", "provisional", "robustness",
                "low_outside_base", "no_dem", "tile_budget", "snow_fail_g02_22", "snow_unverified_g02_22", "p2_block", "land", "discretion", "p25", "incomplete_grids", "provisional_dem"}
+    uncapped = set()
+    for item in data["uncapped"]:
+        require(isinstance(item, dict) and set(item) == {"code", "key", "first_stop"}
+                and item["code"] in ("03366", "05464")
+                and isinstance(item["key"], str) and re.fullmatch("[0-9a-f]{64}", item["key"])
+                and item["key"] not in uncapped
+                and item["first_stop"] in allowed | {"national", "farm", "no_base"}, "uncapped audit")
+        uncapped.add(item["key"])
+    require(len(uncapped) == 408, "uncapped inventory")
     for counts in data["extension"].values():
         require(set(counts["first_stops"]) <= allowed and all(type(n) is int and n >= 0
                 for n in counts["first_stops"].values()), "extension stops")
@@ -1873,8 +1882,13 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
         for row in data[group]:
             expected = fields | ({"parcels"} if group == "rows" else set())
             require(set(row) - {"growth", "discretion_review", "vertical"} == expected, "Honshu row fields")
-            require(row["tier"] in ("pass", "discretion", "fail") and row["registry"] == {"status": "hold"},
+            require(row["tier"] in ("pass", "discretion", "unverified", "fail") and row["registry"] == {"status": "hold"},
                     "Honshu pending tier")
+            snow = row["snow_g02_22_v2"]
+            require(row["snow_status"] == (snow if snow in ("pass", "fail") else "unverified")
+                    and (row["tier"] == "fail" or (row["gates"]["G6"] is True and
+                         row["snow_status"] == ("unverified" if row["tier"] == "unverified" else "pass"))),
+                    "Honshu snow and connected return")
             if "discretion_review" in row:
                 review = row["discretion_review"]
                 require(set(review) == {"tier", "cutoff_m", "misses", "snow", "other_gates"}
@@ -1944,7 +1958,7 @@ def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
     require(table[1:] == expected, "Honshu packet content")
     # Pin reviewed public labels and measurements, including all free text and nested values.
     encoded = json.dumps([data, p2, corridors, companion], sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
-    require(hashlib.sha256(encoded).hexdigest() == "e762eb2c4f60c4f488ff71861ec6d4bc3b6c4ecc1ddf9d3d65f1a0fe11f4c3de", "reviewed Honshu ledger")
+    require(hashlib.sha256(encoded).hexdigest() == "73596f35875474c0f21c56dbb0bfcedf0d1fa4c00fae81ba926fc21deaa83320", "reviewed Honshu ledger")
     print("Checked Honshu ledger and", len(labels), "lookup labels.")
 
 
