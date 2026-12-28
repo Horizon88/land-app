@@ -156,7 +156,7 @@ PRODUCTS = {
     IWATE_MAP: ((IWATE,), IWATE_BUILD),
     HONSHU_PAIRS: (("scripts/snowrecon_moj2026.json", "scripts/snowrecon_honshu_swarm_b_sources.json",
                     MESH, "data/snowrecon_snowline.json"), "honshu_swarm_b.py"),
-    "docs/snowrecon_us/carson/index.json": (("scripts/snowrecon_carson.py",
+    "docs/snowrecon_us/carson/index.json": (("scripts/snowrecon_carson.py", "scripts/check_carson.py",
         "scripts/snowrecon_inholdings.py", "scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS,
         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "carson.py"),
     RETURN_SCALE: ((PIPELINE, COMPONENTS, TRIM, RESTATION, POLICY_REPORT, BATCH, LANDUSE, SEEDS, POLICY,

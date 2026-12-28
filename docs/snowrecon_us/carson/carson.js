@@ -37,7 +37,7 @@
     tr.insertCell().append(link);
     for (const value of [
       v.resort_control ? 'Diamond Peak control' : 'Investigate', v.area.split(' · ')[1].split(',')[0],v.lat,v.lon,(v.m2/4046.8564224).toFixed(1),
-      v.drop,Math.round(v.floor_m),v.vert_above_snowline_m,v.return_15_25_m,
+      v.drop,v.floor_m,v.vert_above_snowline_m,v.return_15_25_m,
       v.road_m,[v.usfs_adjacent && 'USFS',v.blm_adjacent && 'BLM'].filter(Boolean).join(' + ') ||
         (v.public_adjacent ? 'Other' : 'None'),
       v.cat.km,v.tracked.feasible?'Yes':'No',v.lift?'Yes':'No',v.private_days.toFixed(2),v.pilot_storm_days
@@ -81,9 +81,12 @@
       layer.bindTooltip(label).addTo(shapes);
     });
     map.fitBounds(shapes.getBounds(), {padding:[14,14], animate:false, maxZoom:16});
+    L.geoJSON(v.neighbors, {interactive:false, style:{
+      ...SnowReconMap.STYLE.parcel, weight:1.35, className:'carson-neighbor', fill:false
+    }}).addTo(shapes).bringToBack();
     const agencies = [v.usfs_adjacent && 'USFS',v.blm_adjacent && 'BLM'].filter(Boolean);
     const edge = agencies.join(' + ') || (v.public_adjacent ? 'Other fee land' : 'No mapped public land');
-    const floor = v.floor_m == null ? 'Unverified' : Math.round(v.floor_m)+' ± '+Math.round(v.se_m)+' m';
+    const floor = v.floor_m == null ? 'Unverified' : v.floor_m+' ± '+v.se_m+' m';
     const days = v.private_days == null ? 'Unknown' : v.private_days.toFixed(2)+' days';
     const above = v.vert_above_snowline_m == null ? 'Unknown' : v.vert_above_snowline_m+' m';
     const title = v.binding_gate ? ' · '+v.binding_gate : '';

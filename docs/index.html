@@ -1040,6 +1040,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
 <script>
 (async function(){
   if (window.ThaiRecon?.direct) return;
+  if (location.hash.split('?')[0] === '#snowrecon-carson') return location.replace('snowrecon_us/carson/index.html'+location.search+location.hash);
   const loadingEl = document.createElement('div');
   loadingEl.id = '_loadmsg';
   loadingEl.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:14px system-ui;color:#9aa3b2;z-index:9999';
@@ -1208,7 +1209,6 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-elsewhere': 'elsewhere',
     '#snowrecon-warners-east-cascades': location.hash.split('?')[0]==='#snowrecon-warners-east-cascades' ? location.replace('snowrecon_us/warners-east-cascades/index.html'+location.search+location.hash) : 'warners-east-cascades',
     '#snowrecon-us': 'montana',
-    '#snowrecon-carson': location.hash.split('?')[0]==='#snowrecon-carson' ? location.replace('snowrecon_us/carson/index.html'+location.search+location.hash) : 'carson',
     '#snowrecon-or-id': 'orid',
     '#snowrecon-bitterroot': 'bitterroot',
     '#snowrecon-ruby': 'ruby',

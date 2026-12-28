@@ -33,6 +33,7 @@ import snowrecon_inholdings as west
 import snowrecon_snowline as snow
 import snowrecon_us_gates as us
 from snowrecon_inputs import stamped
+from check_carson import classify
 
 NV = "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0"
 CA = "https://services5.arcgis.com/bz1uwWPKUInZBK94/arcgis/rest/services/CA_Statewide_Parcels_Public_view/FeatureServer/0"
@@ -201,7 +202,9 @@ def above_floor(ds, p, fit):
         return None
     floor = fit["floor_m"]
     vertical = None if floor is None else max(0, high - max(low, floor))
-    if floor is not None and vertical < minimum - CFG["discretion_margin_m"]:
+    if floor is not None and vertical < minimum - max(
+        CFG["discretion_margin_m"], CFG["near_floor_se"] * fit["se_m"]
+    ):
         return None
     gy, gx = np.gradient(z, *ds.res[::-1])
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
@@ -212,6 +215,9 @@ def above_floor(ds, p, fit):
     if above == 0:
         return None
     return dict(
+        low=low,
+        high=high,
+        drop=high - low,
         vert_above_snowline_m=vertical,
         ski_ac_above_floor=above,
         private_days=capacity(above, vertical, CFG["active"]),
@@ -241,52 +247,7 @@ def rank(v):
         - 20 * v["steep_sustained"]
     )
     v["score"] = round(max(0, score), 1)
-    result = us.evaluate(
-        dict(
-            vert_above_floor_m=vert,
-            ski_ac_above_floor=v["ski_ac_above_floor"] if vert is not None else None,
-            se_m=v["se_m"],
-            road_m=v["road_m"],
-            steep_sustained=v["steep_sustained"],
-            return_15_25_m=ret,
-            transport=cat["feasible"],
-            models={CFG["active"]: dict(days_without_refill=days)},
-        )
-    )
-    gates = {("cat" if k == "transport" else k): g["pass"] for k, g in result["gates"].items()}
-    gates["vertical"] = v["drop"] >= minimum
-    # "cat" is the Western transport gate. Gross relief and above-floor
-    # vertical stay separate. Only one measured cutoff may miss by up to 5 m.
-    failed = [k for k, ok in gates.items() if ok is False]
-    unknown = [k for k, ok in gates.items() if ok is None]
-    shortfalls = {
-        "vertical": minimum - v["drop"],
-        "intermediate": CFG["minimum_return_m"] - ret,
-    }
-    if vert is not None and v["ski_ac_above_floor"] > 0:
-        shortfalls["floor"] = minimum - vert
-    binding = next(iter(failed or unknown), None)
-    exception = len(failed) == 1 and 0 < shortfalls.get(binding, 0) <= CFG["discretion_margin_m"]
-    if exception and not unknown:
-        tier = "discretion"
-    elif (
-        failed == ["capacity"]
-        and not unknown
-        and days >= CFG["capacity_target_days"] * CFG["near_capacity_ratio"]
-    ):
-        tier = "near"
-    else:
-        tier = "fail" if failed else "unverified" if unknown else "pass"
-    v.update(
-        gates=gates,
-        tier=tier,
-        passed=tier == "pass",
-        binding_gate=binding,
-        floor_verdict={True: "pass", False: "fail", None: "unverified"}[gates["floor"]],
-        return_tier=(
-            "pass" if gates["intermediate"] else "discretion" if tier == "discretion" else "fail"
-        ),
-    )
+    v.update(classify(v))
 
 
 def screen(name, sites, anchor):
@@ -352,6 +313,12 @@ def screen(name, sites, anchor):
             # Use this window's calibrated station sample, including CA.
             terrain.pop("calibration")
             terrain.update(metrics)
+            # The common display fields truncate metres. Gate the raw route.
+            win = rasterio.features.geometry_window(ds, [p], pad_x=2, pad_y=2)
+            dst = ds.window_transform(win)
+            z = ds.read(1, window=win, masked=True).filled(np.nan)
+            mask = rasterio.features.geometry_mask([p], z.shape, dst, invert=True)
+            terrain["return_15_25_m"] = float(west.segment_return(z, mask, dst.a, local=p, dst=dst))
             near = {agency for agency, poly in pad if poly.distance(p) <= 50}
             g = west.from_metres(p, crs)
             v = dict(
@@ -438,6 +405,32 @@ def exclude_local_land(rows):
             yield v
 
 
+def neighbors(v):
+    """Clip actual cadastral edges, without drawing artificial buffer edges."""
+    county = v["area"].split(" · ")[1].split(",")[0]
+    name = "context-" + v["snowrecon_id"]
+    geom = shape(v["geometry"])
+    crs = west.local_crs(geom)
+    extent = west.from_metres(west.to_metres(geom, crs).buffer(400), crs)
+    west.ZONES[name] = extent.bounds
+    west.PARCELS[name] = (
+        (NV, "APN", f"County='{county}'")
+        if state(county) == "NV"
+        else (CA, "PARCEL_APN", f"COUNTYNAME='{county.upper()}'")
+    )
+    field = west.PARCELS[name][1]
+    members = v["parcel"].split(" + ")
+    lines = []
+    for ft in json.loads(west.download(name, "lots").read_bytes()):
+        if ft["properties"][field] in members or not ft["geometry"]:
+            continue
+        boundary = shape(ft["geometry"]).boundary.intersection(extent)
+        for line in sh.get_parts(boundary):
+            if line.geom_type == "LineString" and not line.is_empty:
+                lines.append(line.__geo_interface__)
+    return lines
+
+
 def publish(counts, rows):
     from check_carson import check_carson
 
@@ -449,8 +442,8 @@ def publish(counts, rows):
         v["resort_control"] = bool(shape(v["geometry"]).covers(diamond_peak))
     rows.sort(
         key=lambda v: (
-            v["resort_control"],
             ("pass", "discretion", "near", "unverified", "fail").index(v["tier"]),
+            v["resort_control"],
             sum(x is not True for x in v["gates"].values()),
             v["drop"] < 250,
             -v["score"],
@@ -470,9 +463,10 @@ def publish(counts, rows):
         if used.isdisjoint(keys):
             cards.append(v)
             used.update(keys)
-    rows = cards
+    rows = sorted(cards, key=lambda v: v["resort_control"])
     for i, v in enumerate(rows, 1):
         v["deck_rank"] = i
+        v["neighbors"] = neighbors(v)
     path = Path("docs/snowrecon_us/carson/index.json")
     path.parent.mkdir(exist_ok=True, parents=True)
     data = json.dumps(

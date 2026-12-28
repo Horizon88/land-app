@@ -87,7 +87,7 @@ def test_exception_cannot_override_a_second_gate():
     row = dict(bundle()["rows"][0], return_15_25_m=145, road_m=1001)
     rank(row)
     assert row["tier"] == "fail" and not row["passed"]
-    row.update(road_m=0, vert_above_snowline_m=144, return_15_25_m=150)
+    row.update(road_m=0, se_m=5, vert_above_snowline_m=144, return_15_25_m=150)
     rank(row)
     assert row["tier"] == "fail"
     row.update(vert_above_snowline_m=151, drop=145)
@@ -117,4 +117,51 @@ def test_control_is_separate_from_new_leads():
 def test_unknown_floor_does_not_qualify_for_discretion():
     row = dict(bundle()["rows"][0], return_15_25_m=145, private_days=None, vert_above_snowline_m=None)
     rank(row)
-    assert not row["passed"] and row["tier"] != "discretion" and row["floor_verdict"] == "unverified"
+    assert not row["passed"] and row["tier"] == "unverified" and row["floor_verdict"] == "unverified"
+    row.update(return_15_25_m=144.99)
+    rank(row)
+    assert row["tier"] == "fail"
+
+
+def test_floor_near_boundary_and_other_misses():
+    row = dict(bundle()["rows"][0], vert_above_snowline_m=140, se_m=10)
+    rank(row)
+    assert row["tier"] == "near" and row["binding_gate"] == "floor" and not row["passed"]
+    row.update(vert_above_snowline_m=139.999)
+    rank(row)
+    assert row["tier"] == "fail"
+    row.update(vert_above_snowline_m=149, drop=149)
+    rank(row)
+    assert row["tier"] == "fail"
+
+
+def test_publish_rechecks_discretion_and_passes():
+    data = bundle()
+    row = data["rows"][0]
+    row["gates"]["road"] = False
+    with pytest.raises(ValueError, match="Carson tier"):
+        check_carson(data)
+    row["return_15_25_m"] = 145
+    rank(row)
+    check_carson(data)
+    for changes in (
+        dict(passed=True),
+        dict(return_15_25_m=144.999),
+        dict(road_m=1001),
+        dict(return_15_25_m=150),
+        dict(tier="pass", passed=True),
+    ):
+        original = row.copy()
+        row.update(changes)
+        with pytest.raises(ValueError, match="Carson tier"):
+            check_carson(data)
+        row.update(original)
+
+
+def test_neighbors_geometry_only():
+    data = bundle()
+    for row in data["rows"]:
+        assert row["neighbors"] and all(shape(line).is_valid for line in row["neighbors"])
+    data["rows"][0]["neighbors"][0]["properties"] = {}
+    with pytest.raises(ValueError, match="Carson neighbor"):
+        check_carson(data)

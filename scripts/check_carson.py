@@ -6,9 +6,11 @@ import re
 if __package__:
     from .check_snowrecon_privacy import coordinates, require
     from .snowrecon_inputs import payload
+    from . import snowrecon_us_gates as us
 else:
     from check_snowrecon_privacy import coordinates, require
     from snowrecon_inputs import payload
+    import snowrecon_us_gates as us
 
 AREAS = {
     "Washoe, NV": ("Mount Rose",),
@@ -18,6 +20,68 @@ AREAS = {
     "Mono, CA": ("Walker", "Bridgeport", "June Lake", "Mammoth"),
     "Inyo, CA": ("Bishop", "Big Pine", "Lone Pine"),
 }
+
+
+CFG = us.CFG
+
+
+def classify(v):
+    """Recompute every label from measurements, ignoring supplied gates."""
+    minimum = CFG["minimum_vertical_m"]
+    vert = v["vert_above_snowline_m"]
+    days = v["private_days"]
+    ret = v["return_15_25_m"]
+    cat = v["cat"]
+    result = us.evaluate(
+        dict(
+            vert_above_floor_m=vert,
+            ski_ac_above_floor=v["ski_ac_above_floor"] if vert is not None else None,
+            se_m=v["se_m"],
+            road_m=v["road_m"],
+            steep_sustained=v["steep_sustained"],
+            return_15_25_m=ret,
+            transport=cat["feasible"],
+            models={CFG["active"]: dict(days_without_refill=days)},
+        )
+    )
+    gates = {("cat" if k == "transport" else k): g["pass"] for k, g in result["gates"].items()}
+    gates["vertical"] = v["drop"] >= minimum
+    # "cat" is the Western transport gate. Gross relief and above-floor
+    # vertical stay separate. Only one measured cutoff may miss by up to 5 m.
+    failed = [k for k, ok in gates.items() if ok is False]
+    unknown = [k for k, ok in gates.items() if ok is None]
+    shortfalls = {
+        "vertical": minimum - v["drop"],
+        "intermediate": CFG["minimum_return_m"] - ret,
+    }
+    if vert is not None and v["ski_ac_above_floor"] > 0:
+        shortfalls["floor"] = minimum - vert
+    binding = next(iter(failed or unknown), None)
+    exception = len(failed) == 1 and 0 < shortfalls.get(binding, 0) <= CFG["discretion_margin_m"]
+    # Above-floor vertical cannot exceed gross relief. When both are short
+    # they are two failed gates, so neither can receive discretion.
+    if exception:
+        tier = "unverified" if unknown else "discretion"
+        if unknown:
+            binding = unknown[0]
+    elif not gates["vertical"]:
+        tier = "fail"
+        binding = "vertical"
+    else:
+        tier = result["tier"]
+        binding = result["binding_gate"]
+        if binding == "transport":
+            binding = "cat"
+    return dict(
+        gates=gates,
+        tier=tier,
+        passed=tier == "pass",
+        binding_gate=binding,
+        floor_verdict={True: "pass", False: "fail", None: "unverified"}[gates["floor"]],
+        return_tier=(
+            "pass" if gates["intermediate"] else "discretion" if tier == "discretion" else "fail"
+        ),
+    )
 
 
 def check_carson(data):
@@ -48,7 +112,7 @@ def check_carson(data):
     )
     optional = {"floor_m", "se_m", "vert_above_snowline_m", "ski_ac_above_floor", "private_days"}
     fields = set(
-        "deck area parcel snowrecon_id station floor_verdict tier return_tier binding_gate geometry parcel_shapes cat tracked gates".split()
+        "deck area parcel snowrecon_id station floor_verdict tier return_tier binding_gate geometry parcel_shapes neighbors cat tracked gates".split()
     )
     for v in data["rows"]:
         require(set(v) == numeric | optional | fields and v["deck"] == "carson", "Carson fields")
@@ -84,6 +148,22 @@ def check_carson(data):
             and all(type(b) is bool for k, b in gates.items() if k not in ("floor", "capacity")),
             "Carson gates",
         )
+        expected = classify(v)
+        require(
+            type(v["passed"]) is bool
+            and expected["tier"] != "fail"
+            and all(v[k] == value for k, value in expected.items()),
+            "Carson tier",
+        )
+        require(isinstance(v["neighbors"], list) and v["neighbors"], "Carson context")
+        for line in v["neighbors"]:
+            require(
+                set(line) == {"type", "coordinates"}
+                and line["type"] == "LineString"
+                and coordinates(line["coordinates"], 1)
+                and len(line["coordinates"]) >= 2,
+                "Carson neighbor",
+            )
         require(len(v["parcel_shapes"]) == len(v["parcel"].split(" + ")), "Carson parcel count")
         for geom in [v["geometry"], *v["parcel_shapes"]]:
             require(

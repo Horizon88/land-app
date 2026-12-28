@@ -19,7 +19,13 @@ const {rows} = require('../docs/snowrecon_us/carson/index.json');
       });
       await page.goto('https://land.test/index.html#snowrecon-carson',{waitUntil:'domcontentloaded'});
       await page.locator('#card mark').first().waitFor();
-      assert.equal(await page.locator('#snowMap path[stroke="#ffffff"][stroke-width="1.35"]').count(),rows[0].parcel_shapes.length);
+      async function verifyOutlines(row) {
+        const white = '#snowMap path[stroke="#ffffff"][stroke-width="1.35"]';
+        assert.ok(await page.locator(white).count() > row.parcel_shapes.length);
+        assert.equal(await page.locator(white+':not(.carson-neighbor)').count(),row.parcel_shapes.length);
+        assert.equal(await page.locator(white+'.carson-neighbor:not(.leaflet-interactive)').count(),row.neighbors.length);
+      }
+      await verifyOutlines(rows[0]);
       assert.ok((await page.locator('#card').innerText()).includes(rows[0].parcel));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await page.waitForFunction(()=>Array.from(document.querySelectorAll('#snowMap canvas')).some(canvas=>{
@@ -30,12 +36,17 @@ const {rows} = require('../docs/snowrecon_us/carson/index.json');
       await page.locator('#slope').click();
       await page.locator('.snow-steepness').waitFor({state:'detached'});
       await page.locator('#topo').click();
-      await page.locator('#next').click();
+      for (const row of rows.slice(1)) {
+        await page.locator('#next').click();
+        await verifyOutlines(row);
+        if (row.resort_control) break;
+      }
+      const control = rows.find(v=>v.resort_control);
       assert.match(await page.locator('#card').innerText(), /Diamond Peak control only/);
       await page.locator('#keep').click();
       await page.reload({waitUntil:'domcontentloaded'});
       await page.locator('#keep[aria-pressed=true]').waitFor();
-      assert.equal(new URL(page.url()).searchParams.get('plot'),rows[1].snowrecon_id);
+      assert.equal(new URL(page.url()).searchParams.get('plot'),control.snowrecon_id);
       await page.selectOption('#tier','kept');
       assert.equal(await page.locator('#position').textContent(),'1 of 1');
       for (const tier of new Set(rows.map(v=>v.tier))) {
@@ -49,8 +60,8 @@ const {rows} = require('../docs/snowrecon_us/carson/index.json');
       await page.goto('https://land.test/index.html?report=passes#snowrecon-carson',{waitUntil:'domcontentloaded'});
       await page.locator('#passes[open] tbody a').first().waitFor();
       assert.equal(await page.locator('#passes tbody tr').count(),rows.filter(v=>v.passed).length);
-      await page.locator('#passes tbody a').nth(1).click();
-      await page.locator('#card h2').filter({hasText:rows[1].parcel}).waitFor();
+      await page.locator('#passes tbody a').filter({hasText:control.parcel}).click();
+      await page.locator('#card h2').filter({hasText:control.parcel}).waitFor();
       assert.deepEqual(errors,[]);
       console.log('Carson',width,'px · white parcels, purple slope, filters, keeps and links passed');
       await page.close();
