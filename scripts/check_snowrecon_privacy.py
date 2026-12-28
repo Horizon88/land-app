@@ -1460,7 +1460,49 @@ def check_decisions():
             "decision deck, packet or evidence")
 
 
+def check_preview_search():
+    from snowrecon_inputs import PREVIEW_SEARCH, cached_payload
+    data = cached_payload(PREVIEW_SEARCH)
+    require(set(data) == {"towns", "scenarios", "tiles", "slots", "sites"}, "preview sections")
+    require(all(type(data[k]) is int for k in ("tiles", "slots")), "preview budget")
+    for mode in data["scenarios"]:
+        require(set(mode) == {"switches", "searched", "replayed"} and
+                set(mode["switches"]) <= {"Kamikawa", "return_graded", "tbar_flag"} and
+                all(type(mode[k]) is int for k in ("searched", "replayed")), "preview counts")
+    stages = {"component", "component_trim", "bst", "resume", "resume_trim"}
+    stops = set("limit repeat geometry blocked not_uphill coverage road floor relief return steep cat "
+                "corridor passed shared_lot audit".split())
+    numeric = set("coverage_ratio relief_1a median p25 steep graded_3m graded_5m road_m skip".split())
+    hashes = {"outline", "dem1a_sha256"}
+    for name, t in data["towns"].items():
+        require(name in "上富良野町 美瑛町 富良野市 中富良野町 占冠村 留寿都村 赤井川村 小樽市 伊達市 壮瞥町".split(),
+                "preview town")
+        require(t.keys() <= set("cells stages trials inventory growth run76 marginal band lower_pass".split()),
+                "preview funnel")
+        require(all(type(t[k]) is int for k in {"cells", "run76", "marginal"} & t.keys())
+                and all(type(n) in (int, float) for n in t.get("band", []))
+                and all(re.fullmatch(r"[0-9]{8}", v) for v in t.get("lower_pass", [])), "preview cells")
+        for key, allowed in (("inventory", "lots clearable components area relief missing"),
+                             ("growth", "parcels clear bases base_only protection")):
+            require(all(k in allowed.split() and type(n) is int for k,n in t.get(key, {}).items()), "preview inventory")
+        require(t["stages"].keys() <= stages and all(k in stops and type(n) is int
+                for stats in t["stages"].values() for k,n in stats.items()), "preview stages")
+        for r in t["trials"]:
+            require(r.keys() <= numeric | hashes | set("stage gate msr graded floor tbar cat station".split()) and
+                    r["stage"] in stages and r["gate"] in stops and
+                    all(re.fullmatch("[0-9a-f]{64}", r[k]) for k in hashes & r.keys()) and
+                    all(r[k] is None or type(r[k]) in (int, float) for k in numeric & r.keys()) and
+                    all(v is None or type(v) in (int, float) for k in ("msr", "graded") for v in r.get(k) or []) and
+                    r.get("floor") in (None, "pass", "fail", "marginal") and
+                    all(type(r[k]) is bool for k in {"cat", "tbar"} & r.keys()) and
+                    r.get("station") in stops | {None, "consensus", "snow", "forest", "land_use", "chiban", "tbar"},
+                    "preview measurements")
+    # Site publication requires a separate reviewed lot and deck allowlist.
+    require(data["sites"] == [], "unreviewed preview parcels")
+
+
 def main():
+    check_preview_search()
     check_iwate()
     check_decisions()
     check_lift_decision()

@@ -8,6 +8,16 @@
 
 ---
 
+## SnowRecon Run 88 · Search under the three pending decisions
+
+Open [Policy decisions](index.html?search=88#snowrecon-hokkaido-batch) to compare the recorded replay with the bounded search. The [search evidence](snowrecon_preview_search.json) records each attempt by outline hash. Counts include the live five. A slot is a terrain evaluation, and several trials can use the same tiles or share a lot. A limit is unresolved, including when the cat-route window would exceed the tile cap.
+
+Run `python3 scripts/snowrecon_preview_search.py --areas furano,rusutsu-kiroro-otaru,date-sobetsu` with the standard pinned source caches. The BST, components and pipeline CLIs also route `--objective preview` to that one coordinated search so the stages share a budget. The live workflow remains the default. The preview requires the current baseline. It uses a read-only objective with grading, optional T-bar and Kamikawa v2. Ski-through stays off. Whole-lot downhill prefixes continue beyond the first eligible prefix. DEM1A checks both grading grids on each sufficiently high trim with usable coverage. A feasible cat route is mandatory.
+
+All 126 Run 76 Kamikawa cells are inside the 172-cell Furano search. 占冠村 had no qualifying open or parcel-screen cells. Of 1,464 marginal cells, 270 would pass using the lower calibration bound of 73 cm plus the same standard error. The report lists those meshes only for sensitivity analysis. It never uses them for site admission.
+
+**No distinct additions.** Eight Otaru attempts shared existing lots, including the first expansion beyond trial 27 in each of the three Run 82 corridors. Of 376 attempts, 63 reached DEM1A and 314 hit a limit. One of the 63 lacked tile budget for the cat-route window. The search used 1,497 of 1,500 tiles. Continue the 314 deferred attempts before drawing conclusions about the rest of the belt, particularly Date, Sobetsu and Akaigawa. All three switches together still give 13 including five live sites.
+
 ## SnowRecon Run 86 · Compare conditional sites in Plot Swipe
 
 Open [Decisions](index.html#snowrecon-decisions) and select a site. The deck loads separately from the live shard. No policy change, ranking change or promotion occurs. The five verified sites remain in the live packet. Grading alone adds three distinct sites, grading with the T-bar flag adds seven, and adding Kamikawa v2 brings the increase to eight. No pair among the thirteen sites shares a lot or positive intersection area. The separate ski-through alternative held in Run 84 stays out of this comparison.

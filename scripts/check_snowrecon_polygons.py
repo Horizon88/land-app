@@ -1063,6 +1063,9 @@ def main():
     check_products()
     import snowrecon_tbar_decision as lift
     lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
+    import snowrecon_preview_search as search
+    search.validate(search.inputs.cached_payload(search.inputs.PREVIEW_SEARCH))
+    print("Checked preview search gates, budgets and eight scenarios")
     import snowrecon_iwate_shinrinbo as iwate
     iwate.validate()
     print("Checked Iwate coverage holds and Morioka-area map geometry")

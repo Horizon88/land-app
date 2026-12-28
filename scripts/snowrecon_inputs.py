@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+from types import MappingProxyType
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,7 @@ IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
 IWATE_BUILD = "iwate_shinrinbo.py --licence --codes --join --validate"
 TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
+PREVIEW_SEARCH = "docs/snowrecon_preview_search.json"
 DECISIONS = "docs/snowrecon_decisions.json"
 DECISION_PROOF = "scripts/snowrecon_decision_proof.json"
 PREVIEW_CSV = "data/snowrecon_handoff_preview.csv"
@@ -99,6 +101,10 @@ PRODUCTS = {
                  DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
                  TBAR_DECISION, "scripts/snowrecon_tbar_seeds.json",
                  "data/snowrecon_handoff_batch.csv", *DECISION_OVERLAYS), "decision_deck.py"),
+    PREVIEW_SEARCH: ((GRID, BATCH, LANDUSE, PERMITS, PLOTS, POLICY, POLICY_REPORT, RETURN_SCALE, TBAR_DECISION,
+                      MESH, DOYU_TABLE, SEEDS, TRIM, "scripts/snowrecon_moj2026.json",
+                      "data/snowrecon_snowline.json", "scripts/snowrecon_tbar_seeds.json"),
+                     "preview_search.py --areas furano,rusutsu-kiroro-otaru,date-sobetsu"),
     TBAR_DECISION: (("scripts/snowrecon_tbar_seeds.json", RETURN_SCALE, POLICY_REPORT, LANDUSE, PERMITS, PLOTS, DOYU_TABLE,
                      "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json", POLICY),
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),
@@ -209,7 +215,7 @@ def encode_policy(values):
     return (text.replace('  "regions": {}', '  "regions": {\n  }') + "\n").encode()
 
 
-def policy(root=ROOT, *, optional=False):
+def policy(root=ROOT, *, optional=False, preview=False):
     path = root / POLICY
     if optional and not path.exists():
         return {}
@@ -224,6 +230,12 @@ def policy(root=ROOT, *, optional=False):
         raise ValueError("expected sorted policy, one key per line, formatted with encode_policy()")
     if values.get("tbar_role", "gate") not in ("gate", "flag"):
         raise ValueError("invalid tbar_role")
+    if preview:
+        if any(values.get(k) != v for k, v in POLICY_DEFAULTS.items() if k in values) or (
+                values.get("regions") or values["SNOWRECON_FLOOR_POLICY"] != "v1"):
+            raise ValueError("preview requires the reviewed default baseline")
+        return MappingProxyType(dict(values, return_graded=True, tbar_role="flag",
+                                     regions=MappingProxyType({"Kamikawa": "v2"})))
     return values
 
 
@@ -237,6 +249,7 @@ SURFACE = {"accept_rinya_laser", "accept_bounded_voids"}
 GATES = SURFACE | {"tbar_role", "allow_near_miss_replay", "accept_a13_outside", "return_graded", "allow_skithrough"}
 POLICY_DEFAULTS = dict(dict.fromkeys(GATES, False), tbar_role="gate")
 POLICY_READS = {
+    PREVIEW_SEARCH: FLOOR | GATES,
     RETURN_SCALE: FLOOR | SURFACE | {"tbar_role"},  # BST and trim replay. Policy scenarios use POLICY_REPORT.
     MINYURIN: GATES | {"regions"},
     TBAR_DECISION: FLOOR | GATES,
@@ -268,6 +281,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
+    PREVIEW_SEARCH: {"plots": LOTS},
     MINYURIN: {"plots": READY | {"kokuyu_pct", "hoan_pct"}},
     RETURN_SCALE: {"plots": LOTS, "sources": {"osm"},
                    "outside": {"coverage"}, "northern": {"coverage"}, "belt_resume": {"coverage"},
@@ -436,6 +450,8 @@ def tile_stamps(data):
 
 
 def stamped(product, data, root=ROOT):
+    if isinstance(data, MappingProxyType) or isinstance(data.get("plots"), MappingProxyType):
+        raise ValueError("search objective cannot be stamped")
     inputs = stamp(dependencies(product, root), root, product=product)
     if product == BATCH:
         inputs.update(tile_stamps(data))
@@ -602,6 +618,8 @@ def require_replay_policy(rows, policy):
 
 
 def ready(row, policy):
+    if isinstance(policy, MappingProxyType) or isinstance(policy.get("regions"), MappingProxyType):
+        raise ValueError("search objective cannot verify a batch row")
     if row.get("lane") == "conditional" or not replay_allowed(row, policy):
         return False
     if row.get("terrain_basis") == "rinya-laser" and policy.get("accept_rinya_laser") is not True:

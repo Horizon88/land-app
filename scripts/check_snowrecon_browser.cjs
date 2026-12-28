@@ -736,13 +736,25 @@ async function check() {
       assert.match(await policyPanel.innerText(),/3 of 48 runs passed/);
       assert.equal(await policyPanel.locator('a[href^="evidence/run82/"]').count(),10);
       assert.equal(await policyPanel.locator('[data-policy="return_metric"]').count(),0);
-      assert.ok(await policyPanel.locator('table').evaluate(t=>t.getBoundingClientRect().right<=375));
+      assert.ok(await policyPanel.locator('table').filter({hasText:'Pixel'}).evaluate(t=>t.getBoundingClientRect().right<=375));
       const gradedToggle=policyPanel.locator('[data-policy="return_graded"]');
       await gradedToggle.check();
       assert.match(await policyPanel.innerText(),/Held at T-bar/);
       const flag=policyPanel.locator('[data-policy="tbar_flag"]');
       await flag.check();
       assert.match(await policyPanel.innerText(),/12 preview/);
+      const search=policyPanel.locator('#previewSearch');
+      await search.locator('summary').click();
+      assert.match(await search.innerText(),/Replayed 12 · Searched/);
+      assert.equal(await search.locator('tbody tr').count(),10);
+      assert.equal(await search.locator('tbody td:visible').count(),30);
+      assert.ok(await search.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=375));
+      if(process.env.SNOWRECON_R88_SCREENSHOT){
+        await search.evaluate(el=>el.scrollIntoView({block:'center'}));
+        await page.screenshot({path:process.env.SNOWRECON_R88_SCREENSHOT});
+      }
+      console.log('Verified Run 88 search counts and ten towns at 375px');
+      await search.locator('summary').click();
       await policyPanel.locator('#liftCases > summary').click();
       const maps=policyPanel.locator('[data-lift-map]');
       assert.equal(await maps.count(),4);

@@ -80,13 +80,13 @@ def inventory(rows, indices, public, pistes):
     return stats, sorted(keep, key=lambda item: (-item[0], item[1])), ski
 
 
-def windows(names, replay=False):
+def windows(names, replay=False, *, floors=None):
     cells = b.read(inputs.GRID)["cells"]
     screens = set.union(*(b.scan.TARGET_SCREENS[k] for k in b.NORTH_KINDS))
     pins = {Path(x["url"]).name[:5]: x for x in b.read("scripts/snowrecon_moj2026.json")}
     features = b.scan.boundaries()
     for name in names:
-        floor = "active"
+        floor = (floors or {}).get(name, "active")
         codes = sorted(c for r in cells if r["town"] == name and r[floor] == "pass" and
                        r["screen"] in screens for c in r["codes"])
         if not codes and not replay:
@@ -626,7 +626,12 @@ def main():
     group.add_argument("--replay-grown", choices=list(b.read(inputs.SEEDS)))
     group.add_argument("--regression", action="store_true")
     parser.add_argument("--pipeline-output", type=Path)
+    parser.add_argument("--objective", choices=("default", "preview"), default="default")
     args = parser.parse_args()
+    if args.objective == "preview":
+        import snowrecon_preview_search as search
+        search.run()
+        return
     if args.pipeline_output:
         if args.towns.split(",") != bst.PROVEN or args.regression or args.replay_grown:
             parser.error("expected the complete resumed Run 80 cohort")
