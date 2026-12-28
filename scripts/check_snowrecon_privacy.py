@@ -750,7 +750,7 @@ def check_batch(data, sent):
         "handoff IDs",
     )
     require(set(data) == {"_inputs", "funnel", "backup", "near_misses", "plots", "sources", "honshu_leads", "companion"} |
-            (set(data) & {"return_audit", "bounded_audit", "northern"}), "batch")
+            (set(data) & {"return_audit", "bounded_audit", "northern", "belt_resume"}), "batch")
     targets = json.loads((DOCS.parent / "scripts/snowrecon_forest_dem.json").read_bytes())["pending"]
     keys = {f'{r["town"]}/{r["base_ordinal"]}' for r in targets}
     for key, report in data.get("bounded_audit", {}).items():
@@ -856,12 +856,12 @@ def check_batch(data, sent):
         "empty_diagnosis coverage not_uphill road floor relief return steep cat_no_data "
         "cat_infeasible cat tbar"
     ).split())
-    for group in ("backup", "funnel", "northern"):
+    for group in ("backup", "funnel", "northern", "belt_resume"):
         for town, counts in batch.get(group, {}).items():
             require(
                 re.fullmatch(r"[一-龯ァ-ヶ]+[市町村]", town)
                 and all(
-                    (k in north_fields if group == "northern" else re.fullmatch("[a-z_]+", k))
+                    (k in north_fields if group in ("northern", "belt_resume") else re.fullmatch("[a-z_]+", k))
                     and type(n) is int and n >= 0 for k, n in counts.items()
                 ),
                 group,

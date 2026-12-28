@@ -116,6 +116,8 @@ def test_v2_inventory_and_reserved_ids():
     data = batch.read("data/snowrecon_batch.json")
     plots = data["plots"]
     targets = batch.read(batch.TARGET)
+    assert targets["version"] == 3
+    targets = targets["v2"]
     assert targets["version"] == 2
     assert [len(targets[k]) for k in batch.KINDS] == [365, 205, 1067]
     assert batch.number(list(plots.values())[::-1], batch.read(batch.ID_BOOK)) == plots
@@ -166,7 +168,7 @@ def test_regionless_diagnostic_uses_merged_opportunity_targets(monkeypatch):
     from snowrecon_inputs import TARGETS, cached_payload
 
     assert batch.TARGET == batch.ROOT / TARGETS
-    assert cached_payload(TARGETS)["version"] == 2
+    assert cached_payload(TARGETS)["version"] == 3
     monkeypatch.setattr(sys, "argv", [
         "scan", "--targets", TARGETS, "--mode", "parcel_first",
         "--open-kind", "open,open_except_parcels", "--dry-run",
@@ -682,7 +684,7 @@ def test_bst_preview_includes_v2_limit_and_unresolved_parcel_cells():
         assert tuple(len(batch.preview_cells([town], [k])) for k in kinds) == counts
         selected = batch.preview_cells([town], batch.KINDS)
         expected = {code for r in groups if r["town"] == town and r["v2"] == "pass"
-                    and r["screen"] in {"open", "limit", "no_parcel", "parcel_unknown"}
+                    and r.get("resumed_from", r["screen"]) in {"open", "limit", "no_parcel", "parcel_unknown"}
                     for code in r["codes"]}
         assert set(selected) == expected and len(selected) == sum(counts)
 
@@ -750,7 +752,7 @@ def test_batch_distance_privacy():
 def test_northern_inventory_preserves_base_only_and_excludes_limit():
     import pytest
     targets = batch.read(batch.TARGET)
-    assert [len(batch.town_targets(targets, [k], batch.TOWNS)) for k in batch.KINDS] == [359, 81, 1067]
+    assert [len(batch.town_targets(targets["v2"], [k], batch.TOWNS)) for k in batch.KINDS] == [359, 81, 1067]
     north = batch.town_targets(targets, batch.NORTH_KINDS, batch.NORTHERN)
     assert len(set(north)) == 244 and not set(north).intersection(targets["limit"])
     funnel = batch.read(inputs.BATCH)["northern"]
@@ -820,3 +822,29 @@ def test_northern_source_replay(tmp_path, monkeypatch):
 
     bst.run(["中頓別町"], northern=True, audit=inspect)
     assert checked == [("ok", 3)]
+
+
+def test_belt_delta_separates_active_and_kamikawa_preview():
+    targets = batch.read(batch.TARGET)
+    kinds = batch.NORTH_KINDS
+    active = set(batch.town_targets(targets, kinds, batch.BELT_TOWNS))
+    old = set(batch.town_targets(targets["v2"], kinds, batch.BELT_TOWNS))
+    delta = set(batch.resumed_cells(batch.BELT_TOWNS))
+    preview = set(batch.resumed_cells(bst.PREVIEW))
+    assert delta.isdisjoint(old)
+    assert delta - preview == active - old
+    assert len(delta) == 402 and len(preview) == 126
+    assert not active.intersection(preview)
+    assert not set(batch.resumed_cells(batch.VERIFY_TOWNS))
+
+
+def test_belt_command_only_publishes_complete_order(monkeypatch):
+    command = ["batch", "--region", "hokkaido", "--mode", "bst", "--towns"]
+    with patch.object(bst, "run") as run:
+        monkeypatch.setattr(sys, "argv", command + [",".join(reversed(batch.BELT_TOWNS))])
+        batch.main()
+        run.assert_called_once_with(batch.BELT_TOWNS, resumed=True)
+    with patch.object(bst, "run") as run:
+        monkeypatch.setattr(sys, "argv", command + ["美瑛町", "--targets-since", "v2"])
+        batch.main()
+        run.assert_called_once_with(["美瑛町"], resumed=True)

@@ -8,6 +8,30 @@
 
 ---
 
+## SnowRecon Run 76 · Priority belt
+
+[Municipal funnels and three GSI overlays](evidence/run76/README.md) · [Japan batch](index.html#snowrecon-hokkaido-batch)
+
+**713 cells resumed, zero new candidates.** All 520 limited and 193 unknown cells in nine unlisted towns were resolved. The screen found 315 open and 87 open except parcels. Forest blocked 248, parks three and road distance 60. Of 402 cells sent to the whole-lot scan, 276 passed the active floor and 126 belonged to the Kamikawa v2 preview. The historical windows already covered the 342 formerly limited cells. Only 60 came from previously unknown screens.
+
+The 70,046 MOJ lots yielded 437 clear bases of at least 3 ha and 47 uphill assemblies. Eight reached the return check and none passed. 赤井川村 base 3 had a 198.66 m median return but marginal snow at its low point (155 cm against the 159.41 cm pass threshold). No new HB IDs, parcel references or ranks. The five verified plots and eight hand-off lots remain unchanged.
+
+The v3 target file retains the v2 lists under `v2` so historical windows and base ordinals remain reproducible. Each resumed row records its prior screen. The checker reconstructs and fingerprints all 25,056 v2 rows. The 4,000-cell run cap allows five full 800-cell passes, with 1,200 parcel tiles and 600,000 encoded input bytes per pass, 6,000 tiles and 3,000,000 input bytes overall. The published grid still has a 600,000-byte cap. Only the opportunity screen uses the DEM5A to DEM10B fallback. Use the reviewed AMX cache, Hokkaido source archives and OSM extract. Set `SNOWRECON_BST_EVIDENCE` to an external directory for optional geometry and measurement exports.
+
+```sh
+towns=留寿都村,赤井川村,共和町,仁木町,壮瞥町,洞爺湖町,上富良野町,美瑛町,富良野市
+python3 scripts/snowrecon_opportunity.py --municipalities "$towns" --resume limit,unknown
+python3 scripts/snowrecon_opportunity.py --check
+python3 scripts/snowrecon_batch.py --region hokkaido --mode bst --towns "$towns" --targets-since v2
+python3 scripts/snowrecon_handoff_audit.py
+python3 scripts/snowrecon_policy_report.py
+python3 scripts/snowrecon_merge.py
+python3 scripts/shards.py rebuild-view
+python3 scripts/snowrecon_guard.py consistent
+```
+
+Repeating the resume skips completed rows. With the full nine-town list the BST command selects the resumed cells automatically. Use `--targets-since v2` for a diagnostic subset. Only the complete belt run records its funnel.
+
 ## SnowRecon Run 74 · Whole-lot trims
 
 **No new HB plot.** The [three GSI aerials](evidence/run74/index.html) show rejected combinations. Of 42 protection-forest parents, 31 reconstructed within 5%, five went through the approximate-outline fallback and six had no majority lot. 9 parents had a connected base of at least 3 ha. Five yielded 61 combinations. Geometry stopped 3, existing ski use or land use (`blocked`) stopped 33, incomplete DEM1A stopped 12 and return stopped 13. HR-N1 in 蘭越町 passed floor and relief (266.20 m), but the strongest natural return was 67.67 m [66.49 m p25]. 道有林 still needs verification. There are five verified HB plots and eight hand-off rows. Policy, scores and parent cards are unchanged.

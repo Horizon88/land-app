@@ -1,8 +1,8 @@
 {
  "_inputs": {
   "scripts/snowrecon_batch_stations.json": "2a8b76e2db90badfd4ced45246b2a2ea10028e4b8e5c251a95c31f84ef4890a7",
-  "data/snowrecon_scan_targets.json": "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9",
-  "docs/snowrecon_opportunity.json": "073b59e56214e2713a000d40d7d243554cf5da418b0fdca1abe0801f0a772224",
+  "data/snowrecon_scan_targets.json": "bd5de652359280ca85dbd523ded6df35d473fb4abc898e57d4c88df6654eb2c2",
+  "docs/snowrecon_opportunity.json": "b8805fd250f7e456851f9f13fcdd2ba7ec6cc755f7a02b4cc446d1db428eafc5",
   "data/snowrecon_forest.json": "1032f54e5ca61e0c11f7d28262e72adc75ab7d3606efed3f166ae187f34bd082",
   "data/snowrecon_doyu_watch.json": "bb761e3ae7aa448fd2e25f2ca0382b111d4718d083b1200d20834d5538dabbae",
   "docs/snowrecon_parcels.geojson": "900bc82894cd8682624a39c17dd66a89d8aad34321af539507425a3940edecbf",
@@ -1098,7 +1098,7 @@
   }
  },
  "sources": {
-  "targets": "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9",
+  "targets": "bd5de652359280ca85dbd523ded6df35d473fb4abc898e57d4c88df6654eb2c2",
   "osm": "fdcc649040209e9740f78fb19463613b140feb8d13c30182848e4d85a610f268",
   "tohoku_osm": "def27b7468799e3a981ffb32bef91132b58c193570013b5555c00b216b3c99cc"
  },
@@ -14549,6 +14549,132 @@
   },
   "稚内市": {
    "cells": 0
+  }
+ },
+ "belt_resume": {
+  "留寿都村": {
+   "cells": 39,
+   "parcels": 11315,
+   "clear": 8582,
+   "protection": 137,
+   "bases": 43,
+   "adjacent": 8,
+   "grown": 5,
+   "pending": 2,
+   "partial_coverage": 2,
+   "coverage": 2,
+   "road": 2,
+   "geometry": 1,
+   "no_higher_slope": 3
+  },
+  "赤井川村": {
+   "cells": 70,
+   "parcels": 12197,
+   "clear": 7404,
+   "protection": 371,
+   "bases": 46,
+   "adjacent": 20,
+   "grown": 14,
+   "coverage": 11,
+   "road": 11,
+   "floor": 9,
+   "relief": 6,
+   "pending": 3,
+   "partial_coverage": 3,
+   "no_higher_slope": 1,
+   "chain_under_3ha": 5
+  },
+  "共和町": {
+   "cells": 72,
+   "parcels": 14398,
+   "clear": 5472,
+   "protection": 776,
+   "bases": 99,
+   "adjacent": 22,
+   "chain_under_3ha": 8,
+   "no_higher_slope": 5,
+   "grown": 9,
+   "pending": 5,
+   "empty_diagnosis": 1,
+   "coverage": 4,
+   "road": 4,
+   "floor": 3,
+   "partial_coverage": 4,
+   "relief": 1
+  },
+  "仁木町": {
+   "cells": 33,
+   "parcels": 9789,
+   "clear": 3544,
+   "protection": 59,
+   "bases": 56,
+   "adjacent": 11,
+   "chain_under_3ha": 2,
+   "grown": 4,
+   "coverage": 4,
+   "road": 4,
+   "floor": 3,
+   "no_higher_slope": 5
+  },
+  "壮瞥町": {
+   "cells": 49,
+   "parcels": 12250,
+   "clear": 10055,
+   "protection": 39,
+   "bases": 120,
+   "adjacent": 7,
+   "no_higher_slope": 3,
+   "grown": 4,
+   "coverage": 3,
+   "road": 3,
+   "floor": 3,
+   "relief": 1,
+   "pending": 1,
+   "partial_coverage": 1
+  },
+  "洞爺湖町": {
+   "cells": 13,
+   "parcels": 4860,
+   "clear": 4553,
+   "protection": 255,
+   "bases": 19,
+   "adjacent": 11,
+   "grown": 7,
+   "geometry": 1,
+   "coverage": 5,
+   "pending": 1,
+   "partial_coverage": 1,
+   "road": 2,
+   "no_higher_slope": 3,
+   "floor": 1,
+   "chain_under_3ha": 1
+  },
+  "上富良野町": {
+   "cells": 25,
+   "parcels": 0,
+   "clear": 0,
+   "protection": 0
+  },
+  "美瑛町": {
+   "cells": 93,
+   "parcels": 5231,
+   "clear": 2283,
+   "protection": 19,
+   "bases": 54,
+   "adjacent": 5,
+   "grown": 4,
+   "pending": 1,
+   "partial_coverage": 1,
+   "coverage": 3,
+   "road": 3,
+   "floor": 3,
+   "no_higher_slope": 1
+  },
+  "富良野市": {
+   "cells": 8,
+   "parcels": 6,
+   "clear": 0,
+   "protection": 0
   }
  }
 }

@@ -1,5 +1,9 @@
 """Whole-lot base and no-clear protection forest screening."""
 from collections import Counter, defaultdict
+import json
+import os
+from pathlib import Path
+
 import numpy as np
 import shapely as sh
 
@@ -132,13 +136,17 @@ def public_index(mask):
     return sh.STRtree(parts)
 
 
-def windows(names, *, northern=False):
+def windows(names, *, northern=False, resumed=False):
     if northern:
         if len(set(names)) != len(names) or set(names) - set(b.NORTHERN):
             raise ValueError("expected unique northern municipalities")
         return list(b.windows(b.TARGET, b.NORTH_KINDS, northern=names))
     if len(names) != len(set(names)) or set(names) - set(TOWNS):
         raise ValueError("expected unique BST municipalities")
+    if resumed:
+        if set(names) - set(b.BELT_TOWNS):
+            raise ValueError("expected priority belt municipalities")
+        return list(b.windows(b.TARGET, b.NORTH_KINDS, resumed=names))
     selected = {}
     for kwargs in ({}, {"verify": b.VERIFY_TOWNS[:6]}, {"preview": PREVIEW}):
         for w in b.windows(b.TARGET, b.KINDS, **kwargs):
@@ -150,7 +158,26 @@ def windows(names, *, northern=False):
     return [selected[n] for n in names]
 
 
-def run(names, *, audit=None, northern=False):
+def resume_input():
+    """Allow the grid and target digests to advance only from reviewed v2 inputs."""
+    import snowrecon_inputs as inputs
+    import snowrecon_opportunity as opportunity
+
+    opportunity.check_products()
+    data = b.read(inputs.BATCH)
+    expected = inputs.stamp(inputs.dependencies(inputs.BATCH))
+    expected.update(inputs.tile_stamps(data))
+    changed = {k for k, v in expected.items() if data["_inputs"].get(k) != v}
+    old = {
+        inputs.GRID: "073b59e56214e2713a000d40d7d243554cf5da418b0fdca1abe0801f0a772224",
+        inputs.TARGETS: "e2769087afb27a97cd174c4e79410777cea7d2cf22d9cfe7a5ebc9c303d119e9",
+    }
+    if changed and (changed != old.keys() or any(data["_inputs"].get(k) != v for k, v in old.items())):
+        raise ValueError(f"stale batch inputs: {changed}")
+    return inputs.payload(inputs.BATCH, data)
+
+
+def run(names, *, audit=None, northern=False, resumed=False):
     import signal
     from concurrent.futures import ProcessPoolExecutor
     from snowrecon_inputs import cached_payload, BATCH
@@ -159,9 +186,10 @@ def run(names, *, audit=None, northern=False):
         raise TimeoutError("municipality exceeded 45 minutes")
 
     signal.signal(signal.SIGALRM, expire)
+    complete_belt = resumed and names == b.BELT_TOWNS
     if audit is None:
-        data = cached_payload(BATCH)
-    ws = windows(names, northern=northern)
+        data = resume_input() if resumed else cached_payload(BATCH)
+    ws = windows(names, resumed=True) if resumed else windows(names, northern=northern)
     funnel = {name: Counter(cells=0) for name in names}
     if not ws:
         for name in names:
@@ -198,11 +226,17 @@ def run(names, *, audit=None, northern=False):
     complete_north = northern and names == b.NORTHERN
     if complete_north:
         data["northern"] = funnel
+    if resumed and not complete_belt:
+        print("BST diagnostic only", len(results))
+        return
+    if complete_belt:
+        data["belt_resume"] = funnel
+        data["sources"]["targets"] = b.TARGET_SHA
     published = 0
     if results:
         from snowrecon_bst_publish import publish
         published = publish(data, results)
-    elif complete_north:
+    elif complete_north or complete_belt:
         # No additions. Keep the other decks and all published outlines intact.
         from snowrecon_inputs import stamped
         (b.ROOT / BATCH).write_text(
@@ -263,6 +297,12 @@ def evaluate(name, lower, upper, indices, pistes, stats, *, trim=None):
             from snowrecon_bst_publish import make_row
             return make_row(name, lower, upper, union, base, ski, low, top, distance,
                             cat, lift, metrics, evidence, indices)
+    if name in b.BELT_TOWNS and os.getenv("SNOWRECON_BST_EVIDENCE"):
+        # Optional local geometry for aerial checks. Never export XML attributes.
+        path = Path(os.environ["SNOWRECON_BST_EVIDENCE"]) / f'{name}-{stats["bases"]}.json'
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text(json.dumps(dict(base=sh.geometry.mapping(base), ski=sh.geometry.mapping(ski),
+                                        metrics=metrics), allow_nan=False))
     if name in b.NORTHERN:
         print("Terrain", name, stats["bases"], "coverage", metrics["coverage_ratio"],
               "relief", metrics["relief_1a"], "return", (metrics["return_msr"] or {}).get("median"),

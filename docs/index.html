@@ -3232,11 +3232,12 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       /^[一-龯ぁ-んァ-ヶー々]{1,12}[市町村]$/.test(l.municipality) && Number.isFinite(l.area_m2) && l.area_m2>0)
       .map(l=>'<div>Public land lead · '+escHtml(l.municipality)+' · '+(l.area_m2/10000).toFixed(2)+' ha</div>').join('');
     return '<p>Open 1 km cells by municipality · G02 '+grid.covered+' / '+grid.total+
-      '. Unknown and unscreened cells excluded. Parcel coverage does not establish ownership or access.</p>'+
+      '. Open counts exclude unknown and unscreened cells. Resumed and limit left cover both floors. Parcel coverage does not establish ownership or access.</p>'+
       badges+'<div style="max-height:16rem;overflow:auto"><table style="width:100%"><thead><tr><th>Municipality</th>'+
       ['v1','v2','active'].map(k=>'<th>'+(k===gridMode?'✓ ':'')+k+'</th>').join('')+
-      '</tr></thead><tbody>'+counts.map(([town,c])=>'<tr><th scope="row">'+escHtml(town)+'</th><td>'+
-      c.v1+'</td><td>'+c.v2+'</td><td>'+c.active+'</td></tr>').join('')+'</tbody></table></div>';
+      '<th>Resumed</th><th>Limit left</th></tr></thead><tbody>'+counts.map(([town,c])=>'<tr><th scope="row">'+escHtml(town)+'</th><td>'+
+      c.v1+'</td><td>'+c.v2+'</td><td>'+c.active+'</td><td>'+(grid.resume?.[town]?.resumed??'–')+
+      '</td><td>'+(grid.resume?.[town]?.remaining??'–')+'</td></tr>').join('')+'</tbody></table></div>';
   }
   const SNOW_SECTIONS=[
     {key:'opportunity',title:'Where candidates can exist',order:25,

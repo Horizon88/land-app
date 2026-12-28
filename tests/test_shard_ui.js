@@ -853,3 +853,11 @@ test('batch policy preview persists by device, reorders the deck and preserves l
   assert.equal(api.snowDeck('returns').at(-1),row);
   assert.equal(JSON.stringify(cards),original);
 });
+
+
+test('opportunity table distinguishes resumed screens from remaining limits',()=>{
+  const grid=require('../docs/snowrecon_opportunity.json');
+  const table=plannerFixture().opportunityTable(grid,{});
+  assert.match(table,/<th>Resumed<\/th><th>Limit left<\/th>/);
+  assert.match(table,/美瑛町<\/th>[^]*?<td>220<\/td><td>0<\/td><\/tr>/);
+});
