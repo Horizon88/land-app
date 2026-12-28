@@ -86,6 +86,8 @@ def parse_size_sqm(text):
     if not text:
         return None
     t = text.lower().replace(",", "")
+    # Strip dates before either parser can mistake the date or its day for rai.
+    t = re.sub(r'\b(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01])\b(?!\.\d)', ' ', t)
     # A full rai-ngan-wah measurement outranks a rounded title such as "5 rai".
     match = re.search(r'\b\d+\s*-\s*[0-3]\s*-\s*\d{1,2}(?:\.\d+)?\s*(?:rai\b|ไร่)', t)
     if match:

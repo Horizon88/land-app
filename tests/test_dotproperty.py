@@ -23,7 +23,7 @@ def scrape_page(items, cards=""):
 
 
 def test_currency_round_trip_and_price_floor():
-    raw = scrape_page([listing("samui", "2500000", "USD"), listing("local", 3600000, "THB"),
+    raw = scrape_page([listing("samui", "2500000", "USD"), listing("local", 3600000.0, "THB"),
                        listing("euro", "195000", "EUR"), listing("pound", "243000", "GBP"),
                        listing("fraction", "5000.25", " usd "), listing("cheap", 4999, "USD"),
                        listing("unknown", 3600000, "XYZ"), listing("missing", 3600000, None)])
@@ -73,3 +73,9 @@ def test_card_sizes_join_by_url_before_rounded_title_and_ignore_unit_price():
         "krabi": 8630, "other": 6581.2, "unmatched": 8000, "no-size": 8000}
     assert scrape.parse_size_sqm("Mountain view 5 rai. Land size: 5-1-57 Rai") == 8628
     assert scrape.parse_size_sqm("Land 5 rai 1 ngan 57 sq.wah") == 8628
+
+
+def test_date_in_title_is_not_a_land_area():
+    assert scrape.parse_size_sqm("Updated 2023-1-15 rai") is None
+    assert scrape.parse_size_sqm("Updated 2023-1-15 rai. Size 1-1-35.1 Rai") == 2140.4
+    assert scrape.parse_size_sqm("Land 2023-0-50 ไร่") == 2023 * 1600 + 200

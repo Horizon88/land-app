@@ -22,6 +22,28 @@ def peers(n=5, start=1, **fields):
 
 
 class Pricing(unittest.TestCase):
+    def test_thai_price_guard_keeps_bank_npa_among_small_town_plots(self):
+        # Mae Sot BAM ask: 19.7 rai at about ฿355k/rai. Town lots dominate
+        # the district median, but the five other large plots support this ask.
+        district = dict(rg="Tak", a="Mae Sot", v="", view_score=0)
+        for marker in [dict(npa_code="example"), dict(npa=True)] + [
+                dict(rb=f"src:{src}+acc+16") for src in
+                ("bam", "sam-npa", "ktb-npa", "krungsri-npa", "ghb-npa")]:
+            with self.subTest(marker=marker):
+                bank = plot(0, m2=31592, usd=194444, distressed=True, price_suspect=True,
+                            **district, **marker)
+                portal = plot(1, m2=31592, usd=194444, rb="src:dotproperty", **district)
+                large = peers(5, 2, m2=32000, usd=288000, **district)
+                town = peers(10, 7, price=150, **district)
+                rank.rank_listings([bank, portal] + large + town)
+                self.assertTrue(portal["price_suspect"])
+                self.assertNotIn("price_suspect", bank)
+                self.assertTrue(bank["distressed"])
+                self.assertNotEqual(bank["rank_tier"], "weak")
+                self.assertFalse(any("verify price" in reason for reason in bank["rank_reasons"]))
+                self.assertEqual(bank["comp"]["n"], 5)
+                self.assertEqual(large[0]["comp"]["n"], 5)
+
     def test_thai_price_guard_precedes_view_and_size_bands_and_clears_on_repair(self):
         r = plot(0, 4, rg="Surat-thani", a="Koh-samui", view_verified=True,
                  distressed=True, comp={"priority": True}, distress=90, upm=100)

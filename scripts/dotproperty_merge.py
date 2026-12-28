@@ -80,6 +80,8 @@ def price_fields(r):
         return None
     if not math.isfinite(baht) or baht <= 0:
         return None
+    if isinstance(r["price"], float) and amount.is_integer():
+        lp = str(int(amount))
     return {"cur": cur, "lp": lp, "usd": round(dollars), "baht": round(baht)}
 
 

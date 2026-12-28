@@ -30,7 +30,21 @@ PY
 # fresh fetch (clear caches so it's not a replay)
 rm -f /tmp/dotproperty.json /tmp/fazwaz_south.json /tmp/propertyhub_th.json /tmp/thailandproperty.json
 
-log "scraping DotProperty…";        timeout 900 python3 scripts/dotproperty_scrape.py       2>>/tmp/hr.log || log "dotproperty partial"
+log "scraping DotProperty…"
+# Cron may run with a system Python that lacks the card parser.
+dot_python=
+for candidate in python3 .venv/bin/python; do
+  if "$candidate" -c 'import bs4' 2>/dev/null; then
+    dot_python=$candidate
+    break
+  fi
+done
+if [ -z "$dot_python" ]; then
+  log "skipping DotProperty: install beautifulsoup4 from requirements.txt in python3 or .venv"
+elif ! timeout 900 "$dot_python" scripts/dotproperty_scrape.py 2>>/tmp/hr.log; then
+  log "dotproperty partial"
+  dot_python=
+fi
 log "scraping FazWaz South…";       timeout 900 python3 scripts/fazwaz_south_th_scrape.py    2>>/tmp/hr.log || log "fazwaz partial"
 log "scraping PropertyHub…";        timeout 900 python3 scripts/propertyhub_th_scrape.py     2>>/tmp/hr.log || log "propertyhub partial"
 log "scraping thailand-property…";  timeout 900 python3 scripts/thailandproperty_scrape.py   2>>/tmp/hr.log || log "thailand-property partial"
@@ -38,7 +52,9 @@ log "scraping thailand-property…";  timeout 900 python3 scripts/thailandproper
 log "merging…"
 python3 scripts/fazwaz_south_th_merge.py  2>>/tmp/hr.log || true
 python3 scripts/propertyhub_th_merge.py   2>>/tmp/hr.log || true
-python3 scripts/dotproperty_merge.py      2>>/tmp/hr.log || true
+if [ -n "$dot_python" ]; then
+  "$dot_python" scripts/dotproperty_merge.py 2>>/tmp/hr.log || log "dotproperty merge failed"
+fi
 python3 scripts/thailandproperty_merge.py 2>>/tmp/hr.log || true
 
 log "nominee scan/merge…"

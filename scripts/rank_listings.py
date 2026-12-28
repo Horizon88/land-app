@@ -32,6 +32,7 @@ WEIGHTS = {
 MIN_COMPS = 8
 MIN_LOCAL_PEERS = 5
 MIN_THAI_LAND_RATIO = .05
+THAI_NPA_SOURCES = {"src:bam", "src:sam-npa", "src:ktb-npa", "src:krungsri-npa", "src:ghb-npa"}
 MIN_DEEP_DISCOUNT_PEERS = 10
 MAX_LOCAL_RATIO = 6  # Withhold estimates above a 500% premium.
 MIN_AREA_M2 = {"land": 50, "villa": 15, "house": 15, "apartment": 15}
@@ -211,6 +212,11 @@ def flag_thai_price_outliers(rows, urls):
             continue
         values = sorted(unit for _, unit in plots)
         for r, unit in plots:
+            # Bank and AMC lots can be much larger than the district's town
+            # plots. Keep their asks as peers and let size-band comps judge them.
+            source = str(r.get("rb") or "").partition("+")[0]
+            if r.get("npa") or r.get("npa_code") or source in THAI_NPA_SOURCES:
+                continue
             median, _ = peer_stats(values, unit)
             if unit < MIN_THAI_LAND_RATIO * median:
                 r["price_suspect"] = True
