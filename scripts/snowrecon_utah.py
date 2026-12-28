@@ -49,8 +49,7 @@ WINDOWS = {
     "La Sal South": ("San Juan", (-109.45, 38.265, -109.06, 38.5)),
 }
 CACHE = Path(".ut")
-# The merged US config lacks the discretion margin. Prefer it once present.
-CFG = {**json.loads(Path(__file__).with_suffix(".json").read_bytes()), **us.CFG}
+CFG = us.CFG
 
 
 def tiled_dem(name):
