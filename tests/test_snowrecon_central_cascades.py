@@ -134,7 +134,7 @@ def test_bundle(tmp_path):
             "pairs",
             "steep_rejects",
         )
-    ] == [14570, 2600, 1285, 51, 2, 0, 2]
+    ] == [15099, 2598, 1285, 51, 2, 0, 2]
     out = tmp_path / "snowrecon_us" / cc.OUT.name
     out.mkdir(parents=True)
     (out / "README.md").touch()

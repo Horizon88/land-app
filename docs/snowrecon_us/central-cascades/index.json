@@ -3,10 +3,10 @@
   "screened": {
     "Lane": {
       "Central Cascades": {
-        "records": 5334,
-        "screened": 628,
+        "records": 5452,
+        "screened": 626,
         "private": 221,
-        "public": 407,
+        "public": 405,
         "tribal": 0,
         "invalid_id": 0,
         "outside_dem": 0,
@@ -93,7 +93,7 @@
     },
     "Lane south": {
       "Central Cascades": {
-        "records": 101,
+        "records": 108,
         "screened": 58,
         "private": 0,
         "public": 58,
@@ -129,7 +129,7 @@
     },
     "Lane west": {
       "Central Cascades": {
-        "records": 2669,
+        "records": 3070,
         "screened": 600,
         "private": 380,
         "public": 220,
@@ -165,7 +165,7 @@
     },
     "Lane divide": {
       "Central Cascades": {
-        "records": 7,
+        "records": 10,
         "screened": 0,
         "private": 0,
         "public": 0,

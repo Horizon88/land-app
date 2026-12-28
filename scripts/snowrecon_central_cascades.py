@@ -37,7 +37,7 @@ SOURCES = {
         "MapTaxlot",
     ),
     "Lane": (
-        "https://services5.arcgis.com/W1uyphp8h2tna3qJ/arcgis/rest/services/Taxlots/FeatureServer/0",
+        "https://services3.arcgis.com/NbWCmkRTtvyr63CT/arcgis/rest/services/Taxlot__Public/FeatureServer/0",
         "maptaxlot",
     ),
     "Linn": (

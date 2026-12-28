@@ -31,17 +31,17 @@ The northern Blue Mountains backup fit (45.78, −118.325) had only five station
 
 ## Results
 
-**0 passes, 0 distinct pass sites, 0 discretion, 0 near and 0 unverified cards.** The 11 county queries returned 14,570 records before centroid, area and geometry checks. That figure counts service records, including features crossing query boundaries. It is not a distinct parcel count. In-window single polygons of at least 40 acres entered the screen.
+**0 passes, 0 distinct pass sites, 0 discretion, 0 near and 0 unverified cards.** The 11 county queries returned 15,099 records before centroid, area and geometry checks. That figure counts service records, including features crossing query boundaries. It is not a distinct parcel count. In-window single polygons of at least 40 acres entered the screen.
 
 |County|Screened|Tribal exclusions|Public exclusions|Private candidates|Elevation screen met|Assemblies|Failed final gates|
 |---|---:|---:|---:|---:|---:|---:|---:|
-|Lane|1,286|0|685|601|0|0|0|
+|Lane|1,284|0|683|601|0|0|0|
 |Linn|777|2|323|452|2|0|2|
 |Marion|246|0|145|101|0|0|0|
 |Jefferson|263|49|102|112|0|0|0|
 |Deschutes|21|0|5|16|0|0|0|
 |Klamath|7|0|4|3|0|0|0|
-|Total|2,600|51|1,264|1,285|2|0|2|
+|Total|2,598|51|1,262|1,285|2|0|2|
 
 TIGER 2025 tribal and trust boundaries including Warm Springs are excluded at any intersection. Every PAD-US fee classification except private counts toward the 1% overlap limit, including state forest. Remaining parcels are candidates only. Verify title, winter access and sale status independently.
 
@@ -70,4 +70,4 @@ python scripts/snowrecon_central_cascades.py screen
 python scripts/snowrecon_central_cascades.py publish
 ```
 
-The public county taxlot layers are listed in the builder. Each parcel query requests geometry and one field only. Lane uses `maptaxlot`, Linn `PIN`, Marion `TAXLOT`, Jefferson `MapTaxlot`, Deschutes `TAXLOT` and Klamath `MAPTAXLOT_`. The Jefferson hosted directory required authentication, so the scan used the public Jefferson County Taxlots layer. Each window count matched the distinct service object IDs and the returned batch totals. County copies may differ in vintage. Raw geometry stays under `~/.cache/snowrecon/us/central`.
+The public county taxlot layers are listed in the builder. Each parcel query requests geometry and one field only. Lane uses `maptaxlot`, Linn `PIN`, Marion `TAXLOT`, Jefferson `MapTaxlot`, Deschutes `TAXLOT` and Klamath `MAPTAXLOT_`. The Jefferson hosted directory required authentication, so the scan used the public Jefferson County Taxlots layer. Each window count matched the distinct service object IDs and the returned batch totals. The final Lane run used the Lane Geographic Data Consortium public view, replacing an older copy across all four Lane windows. ArcGIS layer edit dates were December 2026 for Lane, Jefferson, Linn, Deschutes and Klamath, and September 2025 for Marion. These are service edit dates, not guarantees of survey currency. Raw geometry stays under `~/.cache/snowrecon/us/central`.
