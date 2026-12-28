@@ -1,0 +1,143 @@
+{
+  "audits": {
+    "HB-031": {
+      "archive": "01397-4334-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "a28e451e8cb738f2f23a042f3555b39762be47880bbf9d2001031a32b561bd55"
+      ],
+      "input_sha256": "1328276b9bf3ecddae4e995005daf980372c47e987593f8e9d43181b3143c347",
+      "lane": "conditional",
+      "old_pct": 0.28502,
+      "outline_pct": 0.0,
+      "parcels": 1,
+      "recorded_area_pct": 0.079737,
+      "seam_pct": 0.500248,
+      "sha256": "3b368952429a604b9cbd45d4e524fae6b17a436cae5f034cd9c3b7516c8bde5b",
+      "status": "ok"
+    },
+    "HB-032": {
+      "archive": "01203-4304-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "e8f56006f20ac6b2cac3ae8ddc0cf84bf39879334362c0888346ddf982557ca2",
+        "68cf07b85b6bf6a1929c278e66a4d4ad80d938eae9525f8f8610b478f6090bb6",
+        "79051fcf45b6e33b0af65be82b237e45ee1a0df835e2fb3ece74ca1dabac1a7c",
+        "3de5ab932b59adfddfdb28102be2383d76082d526a46dff96dea8b163cc85878",
+        "0310607fcb963477c509e2e7b08e3ab6d59d6ba83c1f30d67ab4f038d9ff333a",
+        "d7fe437e2a879978845458826d70b9949066000728972baa8b1c0cfec06d15ca",
+        "209fe5fcb8a64f99434e98e02aeca9f378a172dfad8821a0c3aa172a4487b232",
+        "4964835fe3eb7127461cb8e2b82bf487455423114e03f7d1b09bf22901c38ee9"
+      ],
+      "input_sha256": "575520088c3fa09041ff253e514b4612f801a03c57e411bb3c70f3a9b0d21a87",
+      "lane": "conditional",
+      "old_pct": 0.450229,
+      "outline_pct": 0.0,
+      "parcels": 8,
+      "recorded_area_pct": 0.079191,
+      "seam_pct": 0.0,
+      "sha256": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+      "status": "ok"
+    },
+    "HB-033": {
+      "archive": "01203-4304-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "a9321270854b3c398cc09ca4a9ef84a632449d05adc66d738422b6dbff28e24a",
+        "13ec19a159d1636dd2272004418ac2c432395bf2cae6b7a2617261d14d60f0c0",
+        "0cc7c9258eacbefc7df53eb3d0b3b2d7d6db242aca3cd43bfd235df4dcc494df",
+        "56d59d8c46482e358d6160a500fbba6c3e77a8637ce7eb5f1bd698d9e9ac675a",
+        "fe9c31cad40393ebe2afe5ef6ac65dbcad13752febc23b3bae6ba3c90d889c14",
+        "622a8fa32b96edcd35bc284425f07ebcf311ce0059687cf212f25d66edf51c26",
+        "6a39be1aed2d888d47b78f9b5565101fc501e996e077f4ecb949e5bfd1541bdf",
+        "c2befd2c58bb077c3d13de5d8505337a7ad6682c36bea21557e63e0bf8b37794",
+        "c7aae018eeeccfaaf42fd40688ac6dac8daf3dfbda192fb35e5a2f80c7f567bc",
+        "2757129e78dbf8ae0f367237a0671c4311d8eef808f57acff63bcb6c0a93b958",
+        "4d303156b09f424b060cb2fdaa0028e832f52954243af498f21291f7b4838dc7",
+        "f2098ec648399751400b230855fa71c205149eac825aa591528c31b2eacc9904",
+        "1d0d61270d249b7d3eaabc0cfb78052bd2fb1d3e850b7e20898ef37508c97cfa",
+        "7f865c5eb80656a025b84bbff7542a8aa5a36ac33c0860ded2f11fce21ccbb80",
+        "48d8a0ffe0f147fa531744083cb1bc4cc8ce1d2f50fdeeab2f70f4fce6958d6a",
+        "ad1dc294f26afaf8f520bfb792d9624efb09481b0c96830ef9b30d5b55ba21c9",
+        "7afa1983b8eb77df619e3985a64a05595d1ecdc55fc42cf085282be3f80063a5"
+      ],
+      "input_sha256": "c2ef0cb5b74b8e8c72c650229c2fcaa758329aa012498225b56713ad20bc2da9",
+      "lane": "conditional",
+      "old_pct": 0.486813,
+      "outline_pct": 0.0,
+      "parcels": 17,
+      "recorded_area_pct": 0.07929,
+      "seam_pct": 0.303592,
+      "sha256": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+      "status": "ok"
+    },
+    "HB-034": {
+      "archive": "01203-4304-2026.zip",
+      "area_pct": 0.0,
+      "centroid_m": 0.0,
+      "errors": [],
+      "fixes": [],
+      "hashes": [
+        "baa0eba03c934692f3ee15fba3a0567246c8ec3e241fb884388cfc35fe34eca6",
+        "7ef48b00a81cbf0bcb0dd386729c586e64df5f1eb80b83721599223420083be4",
+        "70275fcd995964c96173e19f209ca762278bbfef3e61065ea22a544c7e159dbc",
+        "021a0a44d53fba01788c55e926bab085291ef600ed5c1aa1dd4779f76bbdddb4",
+        "db5700f2a23ce3aa06b86c85d56722760ec810d97b1cabf39347d2a7a0a27d66",
+        "ef82598fc678b5f4aac6adfc8d92b8b7a8fa99fde71b238e191dcf2c1f8798bc"
+      ],
+      "input_sha256": "5664a6eb0ea638dc3e8f821aa0157db5d026d1fc926751fb7ed7c3ce63c9752e",
+      "lane": "conditional",
+      "old_pct": 0.317787,
+      "outline_pct": 0.0,
+      "parcels": 6,
+      "recorded_area_pct": 0.079947,
+      "seam_pct": 0.0,
+      "sha256": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+      "status": "ok"
+    }
+  },
+  "cm": {
+    "63405717": 331,
+    "63417083": 177,
+    "64400791": 161,
+    "64415061": 209,
+    "64415153": 187,
+    "64415160": 175,
+    "65422448": 99
+  },
+  "lifts": {
+    "furano": {
+      "node": 4691634678,
+      "point": [
+        142.3601123,
+        43.3439024
+      ],
+      "way": 475418178
+    },
+    "niseko": {
+      "node": 242920053,
+      "point": [
+        140.7020096,
+        42.8583452
+      ],
+      "way": 22650015
+    },
+    "rusutsu": {
+      "node": 2867872175,
+      "point": [
+        140.903075,
+        42.7465281
+      ],
+      "way": 282842138
+    }
+  }
+}

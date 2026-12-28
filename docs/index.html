@@ -174,6 +174,32 @@
   #policyPanel label{cursor:pointer}
   .lift-case{padding:10px 0;border-bottom:1px solid var(--border);line-height:1.5}
   .lift-case .btn{margin-top:7px}
+  #decisionPanel{font:14px/1.45 system-ui;color:#edf5fa;font-variant-numeric:tabular-nums}
+  #decisionPanel h2{font-size:22px;line-height:1.25;margin:4px 0 8px;letter-spacing:-.025em}
+  #decisionPanel p{margin:6px 0 10px}
+  #decisionPanel .eyebrow{color:#93b8cb;font-size:11px;letter-spacing:.09em;font-weight:700;text-transform:uppercase}
+  #decisionPanel small{color:#b2c9d8;font-size:12px;display:block}
+  #decisionPanel .dc-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}
+  #decisionPanel .dc-counts div{background:#162a3a;border-radius:9px;padding:9px;font-size:12px}
+  #decisionPanel .dc-counts strong{display:block;font-size:25px;line-height:1.2;color:#88e1d3}
+  #decisionPanel .dc-site{display:block;width:100%;text-align:left;color:inherit;border-radius:10px;padding:10px 12px;border:1px solid #345164;background:#132331;margin:7px 0;cursor:pointer;font:inherit}
+  #decisionPanel .dc-site:hover{border-color:#9ee7dc}
+  #decisionPanel .dc-site strong{float:right;color:#90cfe8}
+  #decisionPanel .dc-badges{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  #decisionPanel .dc-badges span{border-radius:5px;font-size:12px;font-weight:650;padding:4px 7px;background:#263c50;color:#cbe4ff}
+  #decisionPanel .dc-badges .short{background:#49252e;color:#ffb3ac}
+  #decisionPanel .dc-badges .clear{background:#133b36;color:#8ff3d4}
+  #decisionPanel .lift-map{height:clamp(248px,36dvh,400px);border-radius:10px;margin-top:10px;background:#243942}
+  #decisionPanel .lift-keys{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  #decisionPanel .lift-keys button{min-height:34px;font:12px system-ui}
+  #decisionPanel dl{margin:8px 0}
+  #decisionPanel dl div{display:grid;grid-template-columns:30% 1fr;gap:8px;padding:8px 0;border-top:1px solid #304351}
+  #decisionPanel dt{color:#acd0de}
+  #decisionPanel dd{margin:0}
+  #decisionPanel summary{cursor:pointer;padding:10px 0}
+  #decisionPanel a{color:#8ed8ff}
+  #decisionNav{display:flex;gap:8px}
+  #decisionNav .btn{flex:1;min-height:44px}
   .lift-preview{padding:0;border:1px solid #41576b;background:#102031;color:#f4f8fc;border-radius:16px;max-width:96vw;width:580px;max-height:96dvh;font:14px/1.5 system-ui}
   .lift-preview::backdrop{background:#030b14de}
   .lift-preview header,.lift-preview footer{display:block;padding:12px 16px;font-size:13px;color:#f4f8fc}
@@ -1139,6 +1165,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   // #snowrecon-furano opens the Furano deck.
   const snowHashes = {
     '#snowrecon': null,
+    '#snowrecon-decisions': 'decisions',
     '#snowrecon-landsale': 'landsale',
     '#snowrecon-japan': 'japan',
     '#snowrecon-bst': 'bst',
@@ -6184,7 +6211,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     snowIdx=at; return true;
   }
   function loadSnowTab(){
-    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='bst'||t==='returns'||t==='verify-doyu'||t==='hokkaido-batch'||t==='landsale'||t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
+    try{ const t=localStorage.getItem(SNOW_TAB_KEY); if(t==='bst'||t==='returns'||t==='verify-doyu'||t==='hokkaido-batch'||t==='decisions'||t==='landsale'||t==='resort-belt'||t==='hokkaido-screen'||t==='orid'||t==='ruby'||t==='montana'||t==='elsewhere'||t==='clearable'||t==='north44'||t==='multiparcel'||t==='rankoshi'||t==='snowrecon-furano'||t==='honshu') return t; }catch(e){}
     return 'japan';
   }
   // Clearable is a fixed order of existing Japan cards. Same rows and photos.
@@ -6230,7 +6257,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   function isJapanSnow(r){ return (r.rb||'')==='src:snowrecon' && r.cf==='Japan' && !isExtraSnowDeck(r); }
   function isMontanaSnow(r){ return (r.rb||'')==='src:snowrecon-us' || ((r.rb||'').startsWith('src:snowrecon') && r.cf==='USA' && r.rg==='Montana'); }
   function snowBaseDeck(tab){
-    if(tab==='landsale') return [];
+    if(tab==='landsale'||tab==='decisions') return [];
     if(tab==='hokkaido-screen'){
       return DATA.filter(r=>r.deck===tab && !(r.deal&&r.deal.length))
         .sort((a,b)=>b.screen_score-a.screen_score || Number(!!b.jp_bonus?.resort_view)-Number(!!a.jp_bonus?.resort_view));
@@ -6651,6 +6678,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       ['japan', 'Japan'],
       ['landsale', 'For sale (public)'],
       ['hokkaido-batch', 'Japan batch'],
+      ['decisions', 'Decisions'],
       ['bst', 'Base + ski-through'],
       ['returns', 'Return & floor review'],
       ['verify-doyu', 'Verify not-道有林'],
@@ -6690,6 +6718,77 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const place=[r.rg,r.metrics?.municipality||r.a||r.name].filter(Boolean).join(' · ');
     return `<strong>${escHtml(SnowReconMap.plotId(r))}</strong> · ${escHtml(place)}<br><small>${escHtml(stats.join(' · '))}</small>`;
   }
+  // A standalone, lazy deck keeps conditional rows out of DATA and every verified filter.
+  async function drawDecisions(panel, footer){
+    let report;
+    try { report=await readJSON('snowrecon_decisions.json'); }
+    catch { panel.textContent='Decision evidence unavailable. Reopen this tab to retry.'; return; }
+    if(!panel.isConnected || snowTab!=='decisions') return;
+    const {cards,scenarios}=report, baseline=scenarios[0].total;
+    const names={niseko:'Niseko United',rusutsu:'Rusutsu',furano:'Furano',kiroro:'Kiroro',yotei:'Yōtei'};
+    const switches={graded:'Grading',tbar_flag:'T-bar flag',Kamikawa_v2:'Kamikawa v2'};
+    const needs=c=>c.needs.map(k=>switches[k]).join(' + ');
+    const n=(v,d=1,u='')=>Number.isFinite(v)?v.toFixed(d)+u:'Not measured';
+    const badges=c=>{
+      const pass=c.lasts_to_refill, view=c.view_targets;
+      return `<div class="dc-badges"><span class="${pass==null?'':pass?'clear':'short'}">${pass==null?'Capacity not measured':n(c.capacity_days,2)+' d supply '+(pass?'✓':'✕')} / ${n(c.storm_days,2)} d storm</span>
+        <span class="${view?.length?'clear':''}">${view==null?'View not measured':view.length?view.map(t=>names[t]).join(', ')+' clear':'No clear view'}</span></div>`;
+    };
+    const distances=c=>`<small>Base lifts · Niseko ${n(c.km.niseko)} · Rusutsu ${n(c.km.rusutsu)} · Furano ${n(c.km.furano)} km</small>`;
+    const flag=cards.filter(c=>c.flag);
+    const measured=cards.filter(c=>c.lasts_to_refill!=null);
+    const summary=()=>`<div class="eyebrow">Decision review · ${baseline} verified today</div>
+      <h2>${scenarios.at(-1).groups.length} distinct conditional sites</h2>
+      <p>Grading + T-bar flag adds ${scenarios[3].groups.length} sites. All ${flag.length} flagged sites require graded construction and failed straight lift fit. ${measured.filter(c=>c.lasts_to_refill).length} of ${measured.length} measured sites last to refill. ${cards.length-measured.length} lack capacity data.</p>
+      <div class="dc-counts">${[[1,'Grading'],[3,'+ T-bar flag'],[7,'+ Kamikawa v2']].map(([i,label])=>`<div>${label}<strong>${scenarios[i].total}</strong>total sites</div>`).join('')}</div>
+      <small>Cumulative scenarios · no change to live gates</small>
+      <details><summary>All combinations and alternative groups</summary>${scenarios.map(s=>`<p>${s.enabled.map(k=>switches[k]).join(' + ')||'Live'} · ${s.total}<small>${s.groups.join(' · ')||'No added groups'}</small></p>`).join('')}
+      <p>${report.pairs.some(p=>p.lots||p.m2)?'Shared groups are alternatives. Choose one.':'No shared lots or overlapping area among the candidates and verified plots.'}</p></details>
+      ${cards.map((c,i)=>`<button class="dc-site" data-site="${i}"><strong>${c.id} →</strong><b>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</b>
+        <small>${needs(c)} · ${names[c.resort]} ${n(c.resort_km,2)} km</small>${badges(c)}${distances(c)}</button>`).join('')}
+      <small>Resort distance is to the nearest boundary. Lift distances are from the plot centroid to recorded OSM base nodes. View tests use GSI elevation.</small>`;
+    function card(c,i){
+      const field=(label,value)=>`<div><dt>${label}</dt><dd>${escHtml(value)}</dd></div>`;
+      const lots=c.map.parcels;
+      return `<div class="eyebrow">Conditional · ${i+1} / ${cards.length} · ${c.id} · Audit ${c.audit}</div>
+        <h2>${escHtml(c.municipality)} · ${n(c.ha,2)} ha</h2>
+        <b>${needs(c)}</b> · ${names[c.resort]} boundary ${n(c.resort_km,2)} km
+        ${badges(c)}${distances(c)}
+        <div class="lift-map" aria-label="Conditional site map"></div><div class="lift-keys"></div>
+        <small>Tap parcels for 地番 · GSI aerial · OSM lift nodes</small>
+        <dl>${field('T-bar',(c.flag?'Failed · '+c.reason:'Fits')+' · '+n(c.length,0,' m')+' length · '+n(c.gain,0,' m')+' gain')}
+        ${field('Cat route',n(c.cat_km,3,' km')+' · '+n(c.cat_ratio,2)+' km / 100 m drop · ≤25° share '+(c.share==null?'not measured':n(100*c.share,0,'%')))}
+        ${field('Road',n(c.road_m,0,' m')+' · '+(c.road_class||'class not measured'))}
+        ${field('Terrain',n(c.relief,1,' m relief')+' · natural MSR '+n(c.median)+' m [p25 '+n(c.p25)+' m] · >35° '+n(c.steep,0,' m')+' · passes steep gate')}
+        ${field('Graded','3 / 5 m grids · '+c.graded.map(v=>n(v,1)).join(' / ')+' m drop')}
+        ${field('Track',c.track_km==null?'Length, turns and max pitch not measured':n(c.track_km,3,' km')+' · '+c.turns+' switchbacks · '+n(c.max_deg,1,'° max'))}
+        ${field('Snow floor','v1 '+c.floor_v1+' · v2 '+(c.floor_v2||'not measured')+' · '+c.cm+' cm at '+c.snow_point+' ('+c.cell+')')}
+        ${field('Storm',c.station+' · '+n(c.storm_days,2)+' days between storms')}
+        ${field('Capacity',n(c.capacity_days,2,' days')+' · '+c.assumptions.riders+' riders × '+c.assumptions.laps_per_day+' laps · '+c.assumptions.track_width_m+' m width · '+(100*c.assumptions.usable_share)+'% usable')}
+        ${field('GSI sight lines',Object.entries(c.view_clear_m).map(([k,v])=>names[k]+' '+n(v,1,' m')+(c.map.rays[k]?'':' (line unavailable)')).join(' · '))}
+        ${field('Permit',c.permit+' · land use '+c.land_use)}
+        ${field('Public land',c.flag?'Unlisted town · base clearance passed':'No additional note recorded')}
+        ${field('Group',c.group+(c.shares.length?' · choose one · shares lots with '+c.shares.join(', '):' · no shared lots'))}</dl>
+        <details><summary>MOJ 2026 · ${lots.length} lots</summary>${lots.map(p=>`<p>${escHtml(p['所在'])} ${escHtml(p['地番'])} · ${n(p.area_m2,1)} m²</p>`).join('')}</details>`;
+    }
+    function show(i){
+      SnowReconMap.unmount();
+      const c=cards[i];
+      panel.innerHTML=c?card(c,i):summary();
+      panel.scrollTop=0;
+      panel.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>show(Number(b.dataset.site)));
+      if(c) SnowReconMap.mountDecision(panel,c);
+      const steps=c?[['← Prev',(i+cards.length-1)%cards.length],['Summary',-1],['Next →',(i+1)%cards.length]]:[['Review sites →',0]];
+      footer.replaceChildren(...steps.map(([label,index])=>{
+        const b=document.createElement('button');
+        b.className='btn'; b.textContent=label; b.onclick=()=>show(index);
+        return b;
+      }));
+      snowURL(c?.id);
+    }
+    show(cards.findIndex(c=>c.id===snowWantedPlot()));
+  }
+
   async function drawSnow(openTab){
     if(openTab){
       await (snowReady ||= loadSnowPlanner());
@@ -6704,7 +6803,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     </nav>`;
     const tabBtn=({id,label,rows})=>{
       const badge=hokkaidoTabs.includes(id)?` <small title="All gates verified">✓ ${rows.filter(verifiedPlot).length}</small>`:'';
-      const count=id==='landsale'?'':` ${rows.length}${badge}`;
+      const count=['decisions','landsale'].includes(id)?'':` ${rows.length}${badge}`;
       return `<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label}${count}</button>`;
     };
     const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${catalog.map(tabBtn).join('')}</div>`;
@@ -6721,7 +6820,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         }).catch(()=>'');
         doyuStatus.then(text=>{ line.textContent=text; });
       }
-      triageCard.querySelector('.snow-tabs .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      triageCard.querySelector('.snow-tabs .on')?.scrollIntoView({block:'nearest',inline:snowTab==='decisions'?'center':'nearest'});
       triageCard.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
         saveSnowTab(b.dataset.tab); snowException=null; snowURL(); snowList=null; tphoto=0; tbad=new Set();
         const hunt=['montana','orid','ruby'].includes(snowTab)?'snowrecon_us':'snowrecon';
@@ -6729,6 +6828,13 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         snowIdx=snowFirstOpen(0); render(); drawTriage();
       });
     };
+    if(snowTab==='decisions' && !snowList){
+      triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}</div>
+        <div class="snow-body" id="decisionPanel">Loading decision evidence…</div>
+        <div class="snow-actions" id="decisionNav"></div>`;
+      bindTabs();
+      return drawDecisions(triageCard.querySelector('#decisionPanel'),triageCard.querySelector('#decisionNav'));
+    }
     if(snowTab==='landsale' && !snowList){
       triageCard.innerHTML=`${nav}<div class="snow-top">${tabs}</div>
         <div class="snow-body" id="salePanel" aria-live="polite">Loading public land notices…</div>

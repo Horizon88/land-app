@@ -1057,6 +1057,8 @@ def check_bundle():
 
 
 def main():
+    from snowrecon_decision_deck import generate
+    generate(check=True)
     from snowrecon_opportunity import check_products
     check_products()
     import snowrecon_tbar_decision as lift

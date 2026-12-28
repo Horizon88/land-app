@@ -90,7 +90,15 @@ IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
 IWATE_BUILD = "iwate_shinrinbo.py --licence --codes --join --validate"
 TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
+DECISIONS = "docs/snowrecon_decisions.json"
+DECISION_PROOF = "scripts/snowrecon_decision_proof.json"
+PREVIEW_CSV = "data/snowrecon_handoff_preview.csv"
+DECISION_OVERLAYS = tuple(f"docs/snowrecon_batch/{pid}.json" for pid in ("HB-021", "HB-025", "HB-026", "HB-029"))
 PRODUCTS = {
+    DECISIONS: ((BATCH, POLICY_REPORT, HANDOFF_AUDIT, PREVIEW_CSV, AUDIT, MESH, LANDUSE,
+                 DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
+                 TBAR_DECISION, "scripts/snowrecon_tbar_seeds.json",
+                 "data/snowrecon_handoff_batch.csv", *DECISION_OVERLAYS), "decision_deck.py"),
     TBAR_DECISION: (("scripts/snowrecon_tbar_seeds.json", RETURN_SCALE, POLICY_REPORT, LANDUSE, PERMITS, PLOTS, DOYU_TABLE,
                      "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json", POLICY),
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),
@@ -259,6 +267,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
+    DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
     MINYURIN: {"plots": READY | {"kokuyu_pct", "hoan_pct"}},
     RETURN_SCALE: {"plots": LOTS, "sources": {"osm"},
                    "outside": {"coverage"}, "northern": {"coverage"}, "belt_resume": {"coverage"},
@@ -593,7 +602,7 @@ def require_replay_policy(rows, policy):
 
 
 def ready(row, policy):
-    if not replay_allowed(row, policy):
+    if row.get("lane") == "conditional" or not replay_allowed(row, policy):
         return False
     if row.get("terrain_basis") == "rinya-laser" and policy.get("accept_rinya_laser") is not True:
         return False
