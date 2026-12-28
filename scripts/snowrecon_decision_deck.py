@@ -24,6 +24,7 @@ RESORTS = {
     "furano": "Furano ski resort",
 }
 TBAR = inputs.TBAR_DECISION
+MAP_REVISION = "9fb6311fbff5206ddb0ca7ac6da06843b0d210c1"
 SEEDS = "scripts/snowrecon_tbar_seeds.json"
 
 
@@ -250,7 +251,7 @@ def csv_packet(cards, preview):
                 alternative_group=c["group"],
                 needs="+".join(c["needs"]),
                 shares_lots_with=" ".join(c["shares"]),
-                map_link=f"https://raw.githack.com/Horizon88/land-app/main/docs/index.html?plot={pid}#snowrecon-decisions",
+                map_link=f"https://raw.githack.com/Horizon88/land-app/{MAP_REVISION}/docs/index.html?plot={pid}#snowrecon-decisions",
             )
             writer.writerow(row)
     return out.getvalue()

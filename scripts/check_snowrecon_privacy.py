@@ -1456,7 +1456,7 @@ def check_decisions():
     for path in files:
         digest.update(path.name.encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
-    require(digest.hexdigest() == "5046cab31f6030aca5f829fe8b375ba95cd4cd2b98296bced89326fe477aa7a0",
+    require(digest.hexdigest() == "9a2fcd44be4a4267b09946e00fe638127b9fa5e2da208fa24d818c7443f757c4",
             "decision deck, packet or evidence")
 
 
