@@ -376,7 +376,10 @@ def publish(rows, sites, floor, lots, context, counts):
     folder.mkdir(exist_ok=True)
     tree = sh.STRtree(context + [projected(x) for x in small()])
     rows.sort(key=rank)
-    for r in rows:
+    outputs = [folder / ("BR-" + "-".join(r["ids"]) + ".json") for r in rows]
+    for stale in set(folder.glob("BR-*.json")).difference(outputs):
+        stale.unlink()
+    for r, out in zip(rows, outputs):
         g = sh.union_all([lots[i] for i in r["ids"]])
         clip = g.envelope.buffer(750)
         lines = [tree.geometries[j].boundary.intersection(clip) for j in sorted(tree.query(clip))]
@@ -384,7 +387,6 @@ def publish(rows, sites, floor, lots, context, counts):
         edges = sh.MultiLineString(
             [l for l in sh.get_parts(lines) if l.geom_type == "LineString" and l.length > 0.1]
         )
-        out = folder / ("BR-" + "-".join(r["ids"]) + ".json")
         out.write_text(json.dumps(dict(plot=geo(g), lines=geo(edges)), separators=(",", ":")))
     summary = dict(rows=rows, sites=sites, floor=floor, counts=counts)
     (folder / "index.json").write_text(json.dumps(summary, separators=(",", ":")) + "\n")

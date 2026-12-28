@@ -40,3 +40,16 @@ def test_bitterroot_release():
         assert row["gates"]["floor"] == (row["low"] >= data["floor"])
         assert row["gates"]["transport"] == (row["cat"] or row["tbar"])
         assert row["storm"] == data["sites"][row["site"]]["storm"]
+
+
+def test_publish_removes_only_retired_plots(tmp_path, monkeypatch):
+    monkeypatch.setattr(br, "__file__", str(tmp_path / "scripts" / "snowrecon_bitterroot.py"))
+    monkeypatch.setattr(br, "small", lambda: [])
+    folder = tmp_path / "docs" / "bitterroot"
+    folder.mkdir(parents=True)
+    (folder / "BR-retired.json").touch()
+    (folder / "methods.html").write_text("keep")
+    br.publish([], {}, 0, {}, [], {})
+    assert not (folder / "BR-retired.json").exists()
+    assert (folder / "methods.html").read_text() == "keep"
+    assert json.loads((folder / "index.json").read_bytes())["rows"] == []
