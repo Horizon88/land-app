@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Southwest Montana · SnowRecon</title>
+<link rel="stylesheet" href="../../vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#172e33;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:18px}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px}h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.04em}h2{font-size:21px}
+a{color:#12635b}small,footer{color:#496165}small{font-weight:650;letter-spacing:.06em}
+section{display:grid;grid-template-columns:1.3fr 1fr;border-radius:15px;overflow:hidden;background:white;box-shadow:0 2px 10px #1d392d13}
+#map{min-height:460px;background:#bccfc9}article{padding:20px;min-width:0}nav{margin:16px 0}
+select,button{font:inherit;background:white;border:1px solid #b8c8c6;color:inherit;padding:9px 14px;border-radius:9px}
+button{cursor:pointer}button:disabled{opacity:.5}#next{background:#105b50;color:white}
+b{border-radius:5px;background:#e6ebef;padding:3px 9px;font-size:13px;text-transform:uppercase}
+.pass{background:#cef1db;color:#105b38}.near{background:#ffebba;color:#724100}.unverified{background:#ebe6fc;color:#50338d}
+#parcel{font:14px/1.45 monospace;overflow-wrap:anywhere;max-height:6em;overflow:auto;margin:12px 0}
+.line{padding:7px 0;border-bottom:1px solid #e6ebe9;font-variant-numeric:tabular-nums}
+#context,footer{font-size:14px;margin-top:15px}#context{color:#41585d}details{margin-top:10px}
+@media(max-width:760px){main{padding:12px}section{display:block}#map{min-height:0;height:32vh}article{padding:14px}nav{margin:10px 0}button,select{padding:8px}}
+</style>
+<main>
+<header><div><small>SNOWRECON &nbsp; / &nbsp; MINING DISTRICTS</small><h1>Southwest Montana</h1></div>
+<select id="tier" aria-label="Filter by tier" disabled><option value="">All plots</option></select></header>
+<section>
+<div id="map" aria-label="Parcel boundary"></div>
+<article aria-live="polite">
+<div class="line"><b id="badge">Loading</b><span id="count"></span></div>
+<h2 id="county"></h2>
+<p id="zone"></p>
+<div id="parcel"></div>
+<div id="metrics"></div>
+<p id="context"></p>
+</article>
+</section>
+<nav><button id="back" disabled>← Previous</button><a id="link">Plot link</a><button id="next" disabled>Next →</button></nav>
+<footer>
+Private candidates only. Title, availability, winter road access and permits are unverified. Assemblies may share parcels.
+<details><summary>How to read this screen</summary>
+Pass requires every gate. Near indicates only a configured margin miss. Unverified means evidence is missing. A dash means no estimate.
+Snow depth histories within 60 km of each search window determine the fitted snow line. Capacity assumes four guests on terrain above that line.
+Return and transport are separate full-parcel terrain checks. Road distance uses Census TIGER roads. Proximity to public land grants no access.
+The scan covers selected windows in six counties. A mining district does not establish that a parcel is a patented claim.
+<a href="report.json">Run report</a> · <a href="index.json">Plot data</a> · <a href="../../index.html#snowrecon-west-us">Western parcels</a>
+</details></footer>
+</main>
+<script src="../../vendor/leaflet.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const map=L.map('map',{scrollWheelZoom:false});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+const outline=L.geoJSON(null,{style:{color:'#183b38',weight:6,fill:false}}).addTo(map);
+const target=L.geoJSON(null,{style:{color:'white',weight:2.5,fillColor:'#008b78',fillOpacity:.3}}).addTo(map);
+let rows=[],pos=0;
+function line(name,value){
+  const div=document.createElement('div'), span=document.createElement('span');
+  div.className='line';span.textContent=value;div.append(name,span);el('metrics').append(div);
+}
+function display(i){
+  pos=i;
+  const r=rows[i],c=r.calibration;
+  el('badge').textContent=r.tier;el('badge').className=r.tier;
+  el('count').textContent=(i+1)+' / '+rows.length;
+  el('county').textContent=r.area;
+  el('zone').textContent=r.zone.replaceAll('-',' ')+' · '+(r.m2/4046.8564224).toFixed(1)+' ac';
+  el('parcel').textContent=r.parcel.replaceAll('+',' + ');
+  el('parcel').scrollTop=0;
+  el('metrics').replaceChildren();
+  const metres=m=>m==null?'—':Math.round(m)+' m';
+  line('Snow line · '+c.n+' stations',metres(c.floor_m));
+  line('Vertical above snow line',metres(c.vert_above_floor_m));
+  line('Total vertical',metres(r.drop));
+  line('15–25° return',metres(r.return_15_25_m));
+  line('Sustained over 35°',r.steep_sustained?'Yes':'No');
+  line('Road distance',metres(r.road_m));
+  line('Cat route',r.cat.feasible?r.cat.km+' km':'No');
+  line('Private capacity',c.gates.capacity.value==null?'—':c.gates.capacity.value.toFixed(2)+' days');
+  el('context').textContent=[r.binding_gate?'Binding gate · '+r.binding_gate:'All gates passed',r.public_adjacent?'Public land within 50 m':'No mapped public edge',r.lat+', '+r.lon].join(' · ');
+  for(const layer of [outline,target])layer.clearLayers().addData(r.geometry);
+  map.fitBounds(target.getBounds(),{padding:[20,20],maxZoom:17,animate:false});
+  el('back').disabled=i===0;el('next').disabled=i===rows.length-1;
+  el('link').href='#'+r.snowrecon_id;
+  history.replaceState(null,'',el('link').href);
+}
+fetch('index.json').then(r=>r.json()).then(data=>{
+  rows=data.rows;
+  if(!rows.length){el('badge').textContent='No qualifying plots';return}
+  for(const tier of ['pass','near','unverified']){
+    const n=rows.filter(r=>r.tier===tier).length;
+    const opt=new Option(tier+' · '+n,tier);opt.disabled=!n;el('tier').add(opt);
+  }
+  el('tier').disabled=false;
+  el('tier').onchange=e=>{rows=data.rows.filter(r=>!e.target.value||r.tier===e.target.value);display(0)};
+  el('back').onclick=()=>display(pos-1);el('next').onclick=()=>display(pos+1);
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT'||el('map').contains(e.target))return;
+    if(e.key==='ArrowRight')el('next').click();
+    if(e.key==='ArrowLeft')el('back').click();
+  });
+  display(Math.max(0,rows.findIndex(r=>r.snowrecon_id===location.hash.slice(1))));
+}).catch(e=>{el('badge').textContent='Unable to load plots';console.error(e)});
+</script>
+</html>
