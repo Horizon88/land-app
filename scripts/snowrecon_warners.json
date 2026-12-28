@@ -35,5 +35,5 @@
       "limit_by_lift_length": true
     }
   },
-  "near_return_ratio": 0.9
+  "discretion_margin_m": 5
 }

@@ -210,7 +210,7 @@ def route(z, inside, low, high, step, limit):
     )
 
 
-def terrain(ds, p):
+def terrain(ds, p, *, exact=False):
     window = geometry_window(ds, [p], pad_x=2, pad_y=2)
     dst = ds.window_transform(window)
     z = ds.read(1, window=window, masked=True).filled(np.nan)
@@ -220,7 +220,7 @@ def terrain(ds, p):
         raise ValueError("DEM void")
     low = np.unravel_index(np.where(inside, z, np.inf).argmin(), z.shape)
     high = np.unravel_index(np.where(inside, z, -np.inf).argmax(), z.shape)
-    drop = float(z[high] - z[low])
+    drop = float(z[high]) - float(z[low]) if exact else float(z[high] - z[low])
     length = float(np.linalg.norm(np.subtract(high, low)) * dst.a)
     # Straight chord lift screen with local uphill pitch checks.
     n = max(2, math.ceil(length / dst.a) + 1)
@@ -254,9 +254,9 @@ def terrain(ds, p):
         view_rays=int(clear.sum()),
         low=math.floor(z[low]),
         high=math.floor(z[high]),
-        drop=math.floor(drop),
+        drop=drop if exact else math.floor(drop),
         intermediate=t["pct_15_25"],
-        return_15_25_m=math.floor(ret),
+        return_15_25_m=ret if exact else math.floor(ret),
         steep_sustained=t["steep_sustained"],
         steep_max_run_m=t["steep_max_run_m"],
         lift=lift,

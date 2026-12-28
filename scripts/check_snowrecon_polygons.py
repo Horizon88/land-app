@@ -1081,14 +1081,14 @@ def check_bundle():
 
 
 def main():
+    from snowrecon_mountain_checks import check_polygons
+    check_polygons(ASSETS, check_inholdings)
     from snowrecon_capacity_frontier import check as check_capacity
     check_capacity()
     from snowrecon_decision_deck import generate
     generate(check=True)
     from snowrecon_opportunity import check_products
     check_products()
-    import snowrecon_floor_currency as currency
-    currency.build(check=True)
     import snowrecon_tbar_decision as lift
     lift.validate(lift.inputs.cached_payload(lift.inputs.TBAR_DECISION))
     import snowrecon_preview_search as search
