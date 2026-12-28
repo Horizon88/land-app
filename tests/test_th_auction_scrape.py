@@ -3734,7 +3734,9 @@ time.sleep(60)
                     break
                 ta.time.sleep(0.05)
             self.assertFalse(self.alive(pid), "the download outlived the pass")
-            self.assertEqual(os.listdir(cache), [])     # no scratch directory, no half file posing as cache
+            import global_distances as gd
+            self.assertEqual(os.listdir(cache), [gd.SCRATCH_DIR])   # no half file posing as cache
+            self.assertEqual(os.listdir(os.path.join(cache, gd.SCRATCH_DIR)), [])    # nor a scratch directory
 
     def test_download_timeout_follows_the_deadline(self):
         import global_distances as gd
@@ -3749,14 +3751,16 @@ time.sleep(60)
     def test_killed_run_scratch_is_swept(self):
         import global_distances as gd
         with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache):
-            old, live = (os.path.join(cache, gd.SCRATCH_PREFIX + n) for n in ("old", "live"))
+            root = gd.scratch_root()
+            old, live = (os.path.join(root, n) for n in ("old", "live"))
             other = os.path.join(cache, "keep")
             for d in (old, live, other):
                 os.makedirs(d)
             stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
             os.utime(old, (stale, stale)); os.utime(other, (stale, stale))
             gd.sweep_scratch()
-            self.assertEqual(sorted(os.listdir(cache)), sorted([os.path.basename(live), "keep"]))
+            self.assertEqual(os.listdir(root), ["live"])
+            self.assertEqual(sorted(os.listdir(cache)), sorted([gd.SCRATCH_DIR, "keep"]))
 
     def test_new_distances_drop_the_stale_comp(self):
         listings = [held_row("R", coast_km=0.8, comp=DOWNSTREAM["comp"], rank_score=72, rank_tier="top")]
@@ -3873,9 +3877,9 @@ class DistancePassRound3Fixes(unittest.TestCase):
     def test_publish_checks_the_version_before_dropping_the_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
             path, preview = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
-            for p in (path, preview):
+            for p, data in ((path, []), (preview, {"counts": {}, "rows": []})):
                 with open(p, "w") as f:
-                    json.dump([], f)
+                    json.dump(data, f)
             with open(path) as f:
                 version = npa.file_version(os.fstat(f.fileno()))
             with self.assertRaises(npa.ListingsChanged):
@@ -3963,6 +3967,138 @@ class NoFirstPageTotalFails(unittest.TestCase):
             with open(path) as f:
                 self.assertEqual([r["u"] for r in json.load(f)], [ta.KS_DETAIL.format("H1")])
 
+
+
+class DistancePassRound4Fixes(unittest.TestCase):
+    """PR #141 round-4 review: the scratch sweep removed any stale partial-* directory in a shared
+    $GEO_CACHE, and a publish with a custom --listings deleted whatever top_picks.json sat beside it
+    (and a --health there was accepted)."""
+    def test_unrelated_partial_dirs_survive_the_sweep(self):
+        import global_distances as gd
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache):
+            other = os.path.join(cache, "partial-exports")
+            os.makedirs(other)
+            with open(os.path.join(other, "unrelated.json"), "w") as f:
+                f.write("{}")
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(other, (stale, stale))
+            gd.sweep_scratch()
+            self.assertTrue(os.path.exists(os.path.join(other, "unrelated.json")))
+
+    def test_cache_miss_keeps_unrelated_partial_dirs(self):
+        import global_distances as gd
+        def fake_run(cmd, **kw):
+            with open(cmd[cmd.index("-o") + 1], "w") as f:
+                f.write("{}")
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache), \
+                patch.object(gd.subprocess, "run", fake_run), patch.dict(os.environ, {"GEO_DEADLINE": ""}), \
+                contextlib.redirect_stderr(io.StringIO()):
+            other = os.path.join(cache, "partial-exports")
+            os.makedirs(other)
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(other, (stale, stale))
+            p = gd.fetch("https://example.invalid/x", "x.json")
+            self.assertTrue(os.path.isdir(other))
+            self.assertEqual(sorted(os.listdir(cache)), sorted(["partial-exports", gd.SCRATCH_DIR, "x.json"]))
+            self.assertEqual(os.listdir(os.path.join(cache, gd.SCRATCH_DIR)), [])
+            with open(p) as f:
+                self.assertEqual(f.read(), "{}")
+
+    def test_symlinked_scratch_root_is_refused(self):
+        import global_distances as gd
+        with tempfile.TemporaryDirectory() as cache, tempfile.TemporaryDirectory() as elsewhere, \
+                patch.object(gd, "CACHE", cache):
+            os.symlink(elsewhere, os.path.join(cache, gd.SCRATCH_DIR))
+            victim = os.path.join(elsewhere, "victim")
+            os.makedirs(victim)
+            stale = ta.time.time() - gd.DOWNLOAD_TIMEOUT - 120
+            os.utime(victim, (stale, stale))
+            with self.assertRaises(OSError):
+                gd.sweep_scratch()
+            self.assertTrue(os.path.isdir(victim))
+
+    def run_main(self, tmp, listings, health=None, args=()):
+        hp = health or os.path.join(tmp, "health.json")
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                patch.object(ta, "run_global_distances", fake_distances(4.0)), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            return ta.main(["--listings", listings, "--health", hp, "--provinces", "Surat Thani", *args])
+
+    def staged(self, tmp, sibling):
+        path, preview = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+        rows = [held_row("SY000", coast_km=0.8, rank_tier="top")]
+        with open(path, "w") as f:
+            json.dump(rows, f)
+        if sibling is not None:
+            with open(preview, "w") as f:
+                f.write(sibling)
+        return path, preview, rows
+
+    def test_unrelated_sibling_is_refused_before_the_run(self):
+        for sibling in ('{"keep":true}', "[]", "not json", '{"rows": [], "keep": 1}'):
+            with self.subTest(sibling=sibling), tempfile.TemporaryDirectory() as tmp:
+                path, preview, rows = self.staged(tmp, sibling)
+                with self.assertRaises(SystemExit):
+                    self.run_main(tmp, path)
+                with open(preview) as f:
+                    self.assertEqual(f.read(), sibling)
+                with open(path) as f:
+                    self.assertEqual(json.load(f), rows)
+
+    def test_sibling_directory_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview, _ = self.staged(tmp, None)
+            os.makedirs(preview)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path)
+            self.assertTrue(os.path.isdir(preview))
+
+    def test_sibling_replaced_during_the_run_is_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview, rows = self.staged(tmp, '{"counts": {}, "rows": []}')
+            measure = fake_distances(4.0)
+
+            def swap(staged, timeout=None):
+                measure(staged, timeout)
+                with open(preview, "w") as f:
+                    f.write('{"keep":true}')
+            with patch.object(ta, "run_global_distances", swap):
+                with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                        contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                    code = ta.main(["--listings", path, "--health", os.path.join(tmp, "health.json"),
+                                    "--provinces", "Surat Thani"])
+            self.assertEqual(code, 1)
+            with open(preview) as f:
+                self.assertEqual(f.read(), '{"keep":true}')
+            with open(path) as f:
+                self.assertEqual(json.load(f), rows)          # nothing written
+            with open(os.path.join(tmp, "health.json")) as f:
+                self.assertIn("not a Top Picks preview", json.load(f)["error"])
+
+    def test_our_preview_is_still_dropped(self):
+        for sibling in ('{"counts": {"Thailand": 1}, "total": 1, "rows": [{"coast_km": 0.8}]}',
+                        '{"counts": {}, "rows": []}', None):
+            with self.subTest(sibling=sibling), tempfile.TemporaryDirectory() as tmp:
+                path, preview, _ = self.staged(tmp, sibling)
+                self.assertEqual(self.run_main(tmp, path), 0)
+                self.assertFalse(os.path.exists(preview))
+
+    def test_health_at_the_absent_preview_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview, rows = self.staged(tmp, None)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path, health=preview)
+            self.assertFalse(os.path.exists(preview))
+            os.makedirs(os.path.join(tmp, "sub"))
+            with self.assertRaises(SystemExit):     # however spelled
+                self.run_main(tmp, path, health=os.path.join(tmp, "sub", "..", "top_picks.json"))
+            self.assertFalse(os.path.exists(preview))
+
+    def test_real_preview_is_recognized(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+        if not os.path.exists(os.path.join(root, "top_picks.json")):
+            self.skipTest("no checked-in preview")
+        self.assertTrue(ta.preview_ours(os.path.join(root, "listings.json")))
 
 if __name__ == "__main__":
     unittest.main()

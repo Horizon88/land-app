@@ -2428,7 +2428,9 @@ time.sleep(1.2)
                 global_distances.fetch(origin + "/stall", "coast.geojson")
             self.assertEqual(caught.exception.returncode, 28)  # curl transfer timeout
             self.assertLess(time.monotonic() - start, 1.5)
-            self.assertEqual(list(Path(cache).iterdir()), [])
+            # only the script's own (now empty) scratch directory: no half file posing as cache
+            self.assertEqual([p.name for p in Path(cache).iterdir()], [global_distances.SCRATCH_DIR])
+            self.assertEqual(list((Path(cache) / global_distances.SCRATCH_DIR).iterdir()), [])
             path = global_distances.fetch(origin + "/retry", "coast.geojson")
             self.assertEqual(Path(path).read_bytes(), b"User-agent: *\nAllow: /\n")
             self.assertEqual(global_distances.fetch(origin + "/stall", "coast.geojson"), path)

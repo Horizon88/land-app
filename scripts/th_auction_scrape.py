@@ -1500,8 +1500,29 @@ def preview_path(listings):
     return os.path.join(os.path.dirname(listings), "top_picks.json")
 
 
+PREVIEW_KEYS = {"counts", "total", "rows"}     # rank_listings.prepare_feeds (or its unranked fallback)
+
+
+def preview_ours(listings):
+    """True when there is no preview beside a listings file, or it is one rank_listings wrote (a JSON
+    object of "rows", "counts" and "total" only). Any other file there (a config, an export, a copy of
+    the feed) is not ours to delete."""
+    try:
+        with open(preview_path(listings)) as f:
+            old = json.load(f)
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError):
+        return False
+    return (isinstance(old, dict) and isinstance(old.get("rows"), list) and set(old) <= PREVIEW_KEYS
+            and isinstance(old.get("counts", {}), dict))
+
+
 def invalidate_preview(listings):
-    """Remove the preview (rank_listings.invalidate_preview) beside a listings file."""
+    """Remove the preview (rank_listings.invalidate_preview) beside a listings file; refuse (ValueError)
+    a file there that rank_listings did not write."""
+    if not preview_ours(listings):
+        raise ValueError(f"{preview_path(listings)} is not a Top Picks preview, refusing to delete it")
     try:
         os.unlink(preview_path(listings))
     except FileNotFoundError:
@@ -1521,7 +1542,7 @@ def publish(listings_path, listings, version, store=None):
             current = None
         if current != version:
             raise npa.ListingsChanged("listings changed during scrape, refusing to overwrite")
-        invalidate_preview(listings_path)
+        invalidate_preview(listings_path)       # refuses (nothing written) a file that is not a preview
         npa.write_atomic(listings_path, listings, expected_version=version)
 
 
@@ -1723,8 +1744,10 @@ def main(argv=None):
     # listings.json, or a plain file's real path (writing through an alias - a symlink, another letter
     # case, a hard link, "link/.." - would miss the store, or replace the link itself)
     a.listings = str(store.legacy) if store is not None else os.path.realpath(a.listings)
-    # checked before anything is fetched or written (dry runs included)
-    if path_clobbers(a.health, [a.listings, a.history], store) or shard_store_file(a.health) \
+    # checked before anything is fetched or written (dry runs included); the preview a publish removes
+    # (present or not) is never the health report
+    if path_clobbers(a.health, [a.listings, a.history, preview_path(a.listings)], store) \
+            or shard_store_file(a.health) \
             or not report_destination(a.health):
         ap.error(f"--health {a.health} would overwrite the listings, the history, a shard store file or a "
                  f"file that is not a health report")
@@ -1734,6 +1757,9 @@ def main(argv=None):
     if path_clobbers(preview_path(a.listings), [a.listings, a.history]):
         ap.error(f"--listings {a.listings} / --history {a.history}: one of them is the Top Picks preview "
                  f"({preview_path(a.listings)}), which a publish removes")
+    if not preview_ours(a.listings):
+        ap.error(f"{preview_path(a.listings)} beside --listings {a.listings} is not a Top Picks preview: "
+                 f"a publish removes the preview there, so move that file or pick another --listings")
     if store is not None:
         with store.locked():
             version = store.fingerprint()
@@ -1788,7 +1814,7 @@ def main(argv=None):
             report["error"] = str(e)
             print(e, file=sys.stderr)
     try:
-        write_report(a.health, report, [a.listings, a.history], store)
+        write_report(a.health, report, [a.listings, a.history, preview_path(a.listings)], store)
     except ValueError as e:
         print(f"health report not written: {e}", file=sys.stderr)
         return 1

@@ -29,7 +29,8 @@ else:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CACHE = os.environ.get("GEO_CACHE", "/tmp/geo_cache")
 DOWNLOAD_TIMEOUT = 180
-SCRATCH_PREFIX = "partial-"     # a download in progress; one left by a killed run is swept by the next
+SCRATCH_DIR = ".global_distances-scratch"   # this script's own subdirectory of $GEO_CACHE: downloads in
+                                            # progress; one left by a killed run is swept by the next
 COAST_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_coastline.geojson"
 LIFTS_URL = "https://tiles.openskimap.org/geojson/lifts.geojson"
 SKI_LIFTS = {"chair_lift", "gondola", "t-bar", "platter", "drag_lift", "j-bar", "mixed_lift", "cable_car"}
@@ -45,11 +46,20 @@ def download_timeout():
         t = min(t, left)
     return t
 
+def scratch_root():
+    """SCRATCH_DIR under $GEO_CACHE, created on first use. Only its entries are ever swept: anything else
+    in a shared cache (another tool's partial-* directories included) is left alone."""
+    root = os.path.join(CACHE, SCRATCH_DIR)
+    os.makedirs(root, exist_ok=True)
+    if os.path.islink(root) or not os.path.isdir(root):
+        raise OSError(f"{root} is not a scratch directory")
+    return root
+
 def sweep_scratch():
     """Remove scratch directories that a killed run left behind (older than any live download)."""
-    for e in os.scandir(CACHE):
+    for e in os.scandir(scratch_root()):
         try:
-            if (e.name.startswith(SCRATCH_PREFIX) and e.is_dir(follow_symlinks=False)
+            if (e.is_dir(follow_symlinks=False)
                     and time.time() - e.stat(follow_symlinks=False).st_mtime > DOWNLOAD_TIMEOUT + 60):
                 shutil.rmtree(e.path, ignore_errors=True)
         except OSError:
@@ -63,7 +73,7 @@ def fetch(url, name):
         t = download_timeout()
         print("downloading", url, file=sys.stderr)
         # A failed transfer must never turn the next run into a cache hit.
-        with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX, dir=CACHE) as scratch:
+        with tempfile.TemporaryDirectory(dir=scratch_root()) as scratch:
             partial = os.path.join(scratch, name)
             subprocess.run(["curl", "-sSL", "--fail", "--connect-timeout", "15",
                             "--max-time", str(round(t, 3)), "-A", "Mozilla/5.0 (land-app)",
