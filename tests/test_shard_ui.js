@@ -290,7 +290,7 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )(data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -860,4 +860,16 @@ test('opportunity table distinguishes resumed screens from remaining limits',()=
   const table=plannerFixture().opportunityTable(grid,{});
   assert.match(table,/<th>Resumed<\/th><th>Limit left<\/th>/);
   assert.match(table,/美瑛町<\/th>[^]*?<td>220<\/td><td>0<\/td><\/tr>/);
+});
+
+test('road recheck labels trials and keeps graded and owned access off by default',()=>{
+  const api=plannerFixture();
+  const report=require('../docs/snowrecon_restation.json');
+  const panel=()=>api.stationPanel(report);
+  assert.match(panel(),/Closest rejected bottom/);
+  assert.doesNotMatch(panel(),/Graded preview|0 qualify/);
+  api.previewSwitch('owned_access',true);
+  assert.match(panel(),/0 qualify/);
+  api.previewSwitch('return_graded',true);
+  assert.match(panel(),/Graded preview/);
 });

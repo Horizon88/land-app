@@ -2188,3 +2188,15 @@ test('LiDAR gaps are opt-in on HB maps', () => {
   assert.equal(layer.available({deck:'honshu'}),false);
   assert.equal(readLayers().layers.includes('gaps'),false);
 });
+
+test('station markers only use a published restation card', () => {
+  const {api, sandbox}=client();
+  const report=require('../docs/snowrecon_restation.json');
+  const a=report.rows.find(r=>r.attempts[0].trial).attempts[0];
+  const [lon,lat]=a.trial;
+  sandbox.L={marker:coords=>({bindTooltip:label=>({coords,label})})};
+  assert.equal(api.stationMarker({lat,lon}),null);
+  const marker=api.stationMarker({lat,lon,osm_road_m:a.trial_m,batch:{lane:'restation'}});
+  assert.deepEqual([...marker.coords],[lat,lon]);
+  assert.match(marker.label,/DEM1A station/);
+});

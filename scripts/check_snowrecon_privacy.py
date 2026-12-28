@@ -688,7 +688,7 @@ def check_handoff_audit(reports, rows):
     for pid, r in reports.items():
         require(pid in rows and re.fullmatch(r"HB-[0-9]+", pid)
                 and set(r) in (fields, fields | metrics), "audit fields")
-        require(r["lane"] in {"hokkaido-batch", "component", "graded", "kamikawa-v2", "base+skithrough", "trim-bst",
+        require(r["lane"] in {"hokkaido-batch", "component", "restation", "graded", "kamikawa-v2", "base+skithrough", "trim-bst",
                               "verify-doyu", "forestry-laser"}
                 and r["status"] in {"ok", "seam fixed", "re-survey flag", "chiban pending", "mismatch"}
                 and type(r["parcels"]) is int and r["parcels"] == rows[pid]["parcel_count"]
@@ -1079,13 +1079,17 @@ def check_batch(data, sent):
                 extra |= track_fields
         elif "lane" in row:
             extra = {"return_mode", "lane", "seed_mesh", "seed_count", "grown", "floor_v1"}
+            if row["lane"] == "restation":
+                extra |= {"station_votes", "coarse_road_m"}
+                require(type(row["station_votes"]) is int and 12 <= row["station_votes"] <= 16
+                        and type(row["coarse_road_m"]) in (int, float) and row["coarse_road_m"] > 1000, pid)
             if row["lane"] == "component":
                 require(type(row["component_ha"]) in (int, float) and row["component_ha"] >= 3
                         and re.fullmatch("[0-9a-f]{64}", row["component_hash"]), "component origin")
                 require(row["base_clear"] is True and row["doyu_basis"] == "municipality-absent"
                         and row["kokuyu_pct"] == row["hoan_pct"] == 0, "component clearance")
                 extra |= {"component_hash", "component_ha", "base_clear", "doyu_basis", "kokuyu_pct", "hoan_pct"}
-            require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2", "replay-access", "replay-boundary", "component")
+            require(row["lane"] in ("graded", "natural-grown", "kamikawa-v2", "replay-access", "replay-boundary", "component", "restation")
                     and row["return_mode"] in ("natural", "graded")
                     and re.fullmatch(r"\d{8}", row["seed_mesh"])
                     and type(row["seed_count"]) is int and type(row["grown"]) is bool
@@ -1154,7 +1158,7 @@ def check_batch(data, sent):
                     and (
                         v is None
                         or type(v) in (int, float, bool)
-                        or (name == "dem" and (v == "DEM1A" if bst else v in ("DEM5A", "DEM10B", "DEM5A+DEM10B")))
+                        or (name == "dem" and (v == "DEM1A" if bst or (row.get("lane") == "restation" and k == "lift") else v in ("DEM5A", "DEM10B", "DEM5A+DEM10B")))
                     )
                     for name, v in row[k].items()
                 ),
@@ -1213,12 +1217,49 @@ def check_batch(data, sent):
     return set(batch["plots"])
 
 
+def check_restation(report, batch):
+    """Only reviewed numerical trials and opaque source fingerprints may ship."""
+    import hashlib
+    expected = {i for i,r in enumerate(batch["near_misses"]) if r["failed"] == "road"}
+    seen = set()
+    belt = Counter()
+    for r in report["rows"]:
+        require(set(r) == {"town", "row", "source", "lane", "previous_m", "attempts"}
+                and r["lane"] in {"verify-doyu", "restation"} and r["previous_m"] > 1000
+                and 1 <= len(r["attempts"]) <= 4, "station row")
+        if r["source"] == "near":
+            i = r["row"]
+            require(i in expected and i not in seen and r["town"] == batch["near_misses"][i]["municipality"]
+                    and r["previous_m"] == batch["near_misses"][i]["road_m"], "station origin")
+            seen.add(i)
+        else:
+            require(r["source"] == "belt" and r["town"] in batch["belt_resume"], "station belt")
+            belt[r["town"]] += 1
+        for j, a in enumerate(r["attempts"]):
+            require(a["added"] == j == len(a["added_for_access"])
+                    and all(re.fullmatch("[0-9a-f]{64}", h) for h in [a["dem"], *a["added_for_access"]]),
+                    "access growth")
+            if "station" in a:
+                require(a["coverage"] == 1 and a["median"] >= 150 and a["p25"] >= 135
+                        and 12 <= a["votes"] <= 16 and coordinates(a["station"], 0), "station agreement")
+            else:
+                require(a["failed"] and not a["owned_access"], "unqualified bottom")
+    require(seen == expected and dict(belt) == {
+        name: v["coverage"]-v["road"] for name,v in batch["belt_resume"].items()
+        if v.get("coverage",0) > v.get("road",0)}, "station inventory")
+    # Closed offline snapshot includes the trial coordinates, all text and control IDs.
+    require(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
+            == "cd329caf0f2ab2e12ca3a9b3f355cefadf288e49186c2b6ce3759692946959e0", "unreviewed station evidence")
+
+
 def main():
     if __package__:
         from .snowrecon_landsale import check as check_sales
     else:
         from snowrecon_landsale import check as check_sales
     check_sales()
+    from snowrecon_inputs import RESTATION, BATCH, cached_payload
+    check_restation(cached_payload(RESTATION), cached_payload(BATCH))
     if __package__:
         from .snowrecon_policy_report import generate
     else:

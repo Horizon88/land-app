@@ -880,6 +880,11 @@
     });
   }
 
+  function stationMarker(row) {
+    if (row.batch?.lane !== 'restation' || !Number.isFinite(row.lat) || !Number.isFinite(row.lon)) return null;
+    return L.marker([row.lat, row.lon]).bindTooltip('DEM1A station · ' + row.osm_road_m + ' m to road');
+  }
+
   function addCurrentPlot(row) {
     if (plotLayer) { map.removeLayer(plotLayer); plotLayer = null; }
     const ft = findPlot(currentId);
@@ -1478,6 +1483,7 @@
     if (selection.layers.includes('slope')) slopeLayer.addTo(map);
     addNeighbors(row, inventory);
     addCurrentPlot(row);
+    stationMarker(row)?.addTo(map);
     drawPins(true);
     fitPlot();
     map.on('click', e => {
@@ -1599,7 +1605,7 @@
   }
 
   global.SnowReconMap = {
-    STYLE, LAYERS, meshBounds, readLayers, saveLayers, withPreset,
+    STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,

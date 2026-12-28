@@ -622,7 +622,13 @@ def candidates(
         yield g, result, [rows[clear[i]] for i in selected], [lots[i] for i in blocked]
 
 
-def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile=None, track=None, version=None, summary_only=False):
+def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile=None, track=None, version=None,
+           summary_only=False, station="coarse"):
+    if station == "dem1a_msr":
+        from snowrecon_restation import screen_station
+        return screen_station(name, g, p, parcels, indices)
+    if station != "coarse":
+        raise ValueError("unknown station method")
     import snowrecon_tbar as tbar
 
     t = p["terrain"]
@@ -687,6 +693,13 @@ def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile
         return failures, dict(summary, failed=failures[0])
     if summary_only:
         return [], summary
+    return [], assembly_record(summary, g, p, parcels, blocked, permit_profile)
+
+
+def assembly_record(summary, g, p, parcels, blocked, permit_profile=None):
+    crs = core.local_crs(g)
+    metric = core.to_metres(g, crs)
+    hashes = {h for _, _, h in parcels}
     # A12 has already been eliminated parcel by parcel. A13 private plan
     # hectares distinguish standard from light permits on the final union.
     if permit_profile is None:
@@ -702,14 +715,14 @@ def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile
         ha = profile["forestplan_ha"]
     fields = [dict(f, area_m2=round(core.to_metres(lot, crs).area, 2)) for lot, f, _ in parcels]
     nearby = [core.to_metres(lot, crs) for lot in blocked if lot.intersects(g)]
-    return [], dict(
+    return dict(
         summary,
         permit=permits.permit_level(0, ha),
         forestplan_ha=round(ha, 5),
         parcels=fields,
         chiban_source="MOJ 2026 XML " + hashes.pop(),
         ski_through_edge_m=round(edge(metric, nearby), 2),
-        terrain=t,
+        terrain=p["terrain"],
         run=p["run"],
         geometry=sh.geometry.mapping(g),
         parcel_geometries=[sh.geometry.mapping(lot) for lot, _, _ in parcels],
@@ -1327,7 +1340,7 @@ def publish(data, *, regional_roads=None):
             dict(type="Feature", properties=dict(id=pid, label=pid, deck="hokkaido-batch"), geometry=geom)
         )
         lot = sh.geometry.shape(geom)
-        if r.get("lane") in BST_LANES:
+        if r.get("lane") in (*BST_LANES, "restation"):
             overlay = r.pop("overlay")
             if r.get("road_src") != "gsi_rdcl":
                 r["routes"]["road"] = access(r["run"][-1], roads, classes)
@@ -1458,7 +1471,14 @@ def main():
     parser.add_argument("--towns", help="Comma-separated municipalities in scan order")
     parser.add_argument("--targets-since", choices=["v2"],
                         help="Only resumed priority-belt BST targets (automatic for the full nine-town list)")
+    parser.add_argument("--restation", choices=["road"])
+    parser.add_argument("--all-road", action="store_true")
     args = parser.parse_args()
+    if args.restation or args.all_road:
+        if not (args.restation and args.all_road and args.region == "hokkaido" and not args.mode):
+            parser.error("use --region hokkaido --restation road --all-road")
+        from snowrecon_restation import run
+        return run()
     from snowrecon_inputs import BATCH, cached_payload
 
     if args.targets_since and (args.mode != "bst" or not args.towns):

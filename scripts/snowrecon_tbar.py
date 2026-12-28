@@ -39,14 +39,19 @@ def lattice(poly):
         step = max(step+1, math.ceil(step*math.sqrt(len(points)/MAX_CELLS)))
 
 
-def search(poly, height, access=None):
+def search(poly, height, access=None, *, fixed_base=False):
     """Local metres. Visit pairs by decreasing rise, then closest access."""
     inner = poly.buffer(-CLEARANCE)
     if inner.is_empty:
         return None
     points = lattice(inner)
+    if fixed_base:
+        if access is None or not inner.covers(sh.Point(access)):
+            return None
+        points = np.vstack([access, points])
     z = height(points)
-    i, j = np.nonzero(z[None, :] - z[:, None] >= TBAR_MIN_GAIN)
+    bottom = z[:1] if fixed_base else z
+    i, j = np.nonzero(z[None, :] - bottom[:, None] >= TBAR_MIN_GAIN)
     gain = z[j]-z[i]
     length = np.linalg.norm(points[j]-points[i], axis=1)
     avg = np.degrees(np.arctan2(gain, length))

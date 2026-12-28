@@ -593,6 +593,8 @@ def batch_cards(data):
                                  **{k:p[k] for k in ("lane", "component_ha", "return_mode", "return_graded_m",
                                      "return_track_km", "return_max_deg", "return_switchbacks", "grown",
                                      "lidar_min_deg", "lidar_max_deg", "lidar_track_m") if k in p})
+            if p["lane"] == "restation":
+                card["batch"].update(coarse_road_m=p["coarse_road_m"], station_votes=p["station_votes"])
             if p["lane"] == "kamikawa-v2":
                 targets = p["view_targets"]
                 if targets:

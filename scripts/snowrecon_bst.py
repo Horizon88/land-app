@@ -431,12 +431,12 @@ def cat_route(road, top, crs, *, fill=None):
     return b.routes.measure(grid, *ends, 3, 25, coords)
 
 
-def lift_line(local, grid, dst, crs, road):
+def lift_line(local, grid, dst, crs, road, *, fixed_base=False):
     import snowrecon_tbar as tbar
     def height(xy):
         x, y = (~dst) * (xy[..., 0], xy[..., 1])
         return tbar.map_coordinates(grid, [y - .5, x - .5], order=1, cval=np.nan)
-    result = tbar.search(local, height, b.core.transformer(4326, crs)(*road))
+    result = tbar.search(local, height, b.core.transformer(4326, crs)(*road), fixed_base=fixed_base)
     if result:
         metrics, xy, z = result
         ll = np.column_stack(b.core.transformer(crs, 4326)(*xy.T))

@@ -56,11 +56,14 @@ def watch_fields(root=ROOT):
 
 COMPONENTS = "data/snowrecon_components.json"
 SEEDS = "scripts/snowrecon_component_seeds.json"
+RESTATION = "docs/snowrecon_restation.json"
 TRIM = "data/snowrecon_trim.json"
 BST_LANES = ("base+skithrough", "trim-bst")
 
 POLICY_REPORT = "docs/snowrecon_policy_report.json"
 PRODUCTS = {
+    RESTATION: ((BATCH, POLICY_REPORT, LANDUSE, MESH, "scripts/snowrecon_moj2026.json",
+                 "scripts/snowrecon_policy.json"), "batch.py --region hokkaido --restation road --all-road"),
     POLICY_REPORT: ((BATCH, HANDOFF_AUDIT, FOREST, "docs/snowrecon_snowline.json",
                      "scripts/snowrecon_policy.json", "data/snowrecon_handoff_batch.csv"), "policy_report.py"),
     COMPONENTS: ((GRID, TRIM, SEEDS, FOREST, BATCH, PLOTS, DOYU_TABLE, LANDUSE, PERMITS, MESH,

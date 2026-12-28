@@ -236,7 +236,7 @@ def check_upgrade(pid, row, g, parts):
     if row["grown"] and metric.area > 1.5 * core.to_metres(sh.union_all(parts[:n]), core.local_crs(g)).area:
         return False
     if row["return_mode"] == "natural":
-        return lane in ("natural-grown", "kamikawa-v2", "replay-access", "replay-boundary", "component") and row["return_m"] >= 150
+        return lane in ("natural-grown", "kamikawa-v2", "replay-access", "replay-boundary", "component", "restation") and row["return_m"] >= 150
     if lane not in ("graded", "kamikawa-v2") or row["return_m"] >= 150 or row["return_graded_m"] < 150:
         return False
     feature = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())["return_track"]
@@ -301,6 +301,14 @@ def check_batch(features):
 
     data = cached_payload(BATCH)
     rows = data["plots"]
+    from snowrecon_inputs import RESTATION, POLICY_REPORT
+    report = cached_payload(RESTATION)
+    if report["controls"] != {pid: rows[pid]["road_m"] for pid in read(POLICY_REPORT)["verified_ids"]}:
+        return fail("station controls changed")
+    for row in report["rows"]:
+        if (row["town"] in VERIFY_TOWNS) != (row["lane"] == "verify-doyu"):
+            return fail("station registry lane")
+    print("Checked station controls", len(report["controls"]), "road rows", len(report["rows"]))
     from snowrecon_batch_rank import verify
     verify(rows, {f["properties"]["id"]: sh.geometry.shape(f["geometry"]) for f in features},
            read("scripts/snowrecon_policy.json"))
@@ -684,6 +692,14 @@ def check_batch(features):
             if access(r["run"][-1], gsi, details=True) != r["routes"]["road"]:
                 return fail("HB road tile " + pid)
             roads = scan.combined_roads(roads, gsi)
+        if r.get("lane") == "restation":
+            from snowrecon_restation import screen_station
+            lots_for_station = list(zip(parts, r["parcels"], [r["chiban_source"]]*len(parts)))
+            failed, evidence = screen_station(r["municipality"], g, sampled, lots_for_station, indices)
+            if (failed or evidence["station"] != r["run"][-1] or evidence["votes"] != r["station_votes"]
+                    or evidence["construction"][0] != r["run"][0] or evidence["road_m"] != r["road_m"]):
+                return fail("DEM1A station replay " + pid)
+            sampled["run"] = r["run"]
         if (
             margins[pid] != r["forest_office_m"]
             or len(clean) != len(parts)
@@ -692,7 +708,7 @@ def check_batch(features):
             or status(g, indices) != r["land_use"]
             or not sampled
             or sampled["terrain"] != r["terrain"]
-            or (r.get("return_mode") != "graded" and measured_return(g) < 150)
+            or (r.get("lane") != "restation" and r.get("return_mode") != "graded" and measured_return(g) < 150)
             or sampled["drop"] != r["vertical_m"]
             or sampled["run"] != r["run"]
             or (not preview and floor(r["municipality"], sampled["run"][-1]) != "pass")
