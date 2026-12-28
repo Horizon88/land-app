@@ -134,3 +134,20 @@ def test_first_screen_discretion_preserves_evidence():
         assert overlay["discretion"]["measured_m"] == original[key]["return_15_25_m"]
         assert {k for k, passed in overlay["gates"].items() if not passed} == {"intermediate"}
         assert overlay["tier"] == "discretion" and not overlay["passed"]
+
+
+def test_frozen_provenance_and_shared_gate_parity(monkeypatch):
+    data = bundle()
+    inputs = data["_inputs"]
+    for suffix in ("py", "json"):
+        assert f"scripts/snowrecon_wave2_gates.{suffix}" in inputs
+        assert f"scripts/snowrecon_us_gates.{suffix}" not in inputs
+    monkeypatch.setitem(wave.us.CFG, "minimum_return_m", wave.FROZEN["minimum_return_m"] - 1)
+    with pytest.raises(ValueError, match="shared gate minimum_return_m"):
+        wave.validate(data)
+
+
+def test_shared_discretion_margin_cannot_widen(monkeypatch):
+    monkeypatch.setitem(wave.us.CFG, "discretion_margin_m", wave.FROZEN["discretion_margin_m"] + 1)
+    with pytest.raises(ValueError, match="shared gate discretion_margin_m"):
+        wave.validate(bundle())

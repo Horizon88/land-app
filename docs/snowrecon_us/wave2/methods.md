@@ -27,3 +27,5 @@ The identified first-screen returns within the band are recalibrated from their 
 ## Five-metre discretion
 
 One observed miss of up to 5 m in relief, above-floor vertical or the 15–25° return can be included by discretion. The gate remains false and the card shows its measured value and exact deficit. A second failed gate or any larger miss excludes the plot. Missing snow evidence remains explicitly unverified, including the dependent capacity estimate. A discretionary plot never counts as a pass. Return and gross relief use the original Western screen's whole-metre measurements. Above-floor misses retain the full computed value.
+
+The input manifest pins the frozen gate module and configuration. Validation compares every frozen setting with the installed shared gates. Only the discretion margin may be absent in the shared configuration, in which case the frozen margin applies.
