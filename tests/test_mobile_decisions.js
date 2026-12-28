@@ -25,6 +25,10 @@ test('touch drift, compatibility click, cancellation, drag and keyboard',()=>{
   button.onclick({pointerType:'mouse'});
   button.onclick({detail:0});
   assert.equal(count,4);
+  button.touchstart({cancelable:false,preventDefault(){assert.fail('noncancelable touch');},touches:[point(50,25)]});
+  end(50,25);
+  button.onclick({pointerType:'touch'});
+  assert.equal(count,5);
 });
 
 const html=read('index.html');
