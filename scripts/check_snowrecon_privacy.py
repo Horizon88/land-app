@@ -402,6 +402,35 @@ def check_japan(forest, resorts):
         require(views is None or type(views) is list and set(views) <= margins.keys(), "views")
 
 
+def check_resort_parcels(data):
+    """Only reviewed public locality names, numeric lot labels and known metadata."""
+    import hashlib
+    labels = set()
+    def inspect(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                labels.add(key)
+                if key == "地番":
+                    require(isinstance(item, str) and re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", item),
+                            "Honshu parcel number")
+                elif key == "dem_digest":
+                    require(isinstance(item, str) and re.fullmatch(r"[0-9a-f]{64}", item), "Honshu DEM digest")
+                else:
+                    inspect(item)
+        elif isinstance(value, list):
+            for item in value:
+                inspect(item)
+        elif isinstance(value, str):
+            labels.add(value)
+        else:
+            require(value is None or type(value) in (bool, int, float), "Honshu scalar")
+    inspect(data)
+    digest = hashlib.sha256(json.dumps(sorted(labels)).encode()).hexdigest()
+    require(digest == "435a05f229df52e69443cad001120850f2977ea998c9a3ffa08e2e0a26e47d55",
+            "Honshu resort field or text changed, review public labels")
+    print("Checked Honshu resort metadata and", sum(len(r["lots"]) for r in data["sites"]), "parcel labels.")
+
+
 def check_honshu(plots):
     ids = {pid for pid, deck in plots.items() if deck == "honshu"}
     data = DOCS.parent / "data"
@@ -1474,6 +1503,7 @@ def main():
     check_sales()
     from snowrecon_inputs import RESTATION, BATCH, cached_payload
     check_restation(cached_payload(RESTATION), cached_payload(BATCH))
+    check_resort_parcels(cached_payload("docs/snowrecon_honshu_swarm_a.json"))
     if __package__:
         from .snowrecon_policy_report import generate
     else:

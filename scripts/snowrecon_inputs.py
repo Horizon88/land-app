@@ -90,6 +90,7 @@ IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
 IWATE_BUILD = "iwate_shinrinbo.py --licence --codes --join --validate"
 TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
+HONSHU_RESORTS = "docs/snowrecon_honshu_swarm_a.json"
 DECISIONS = "docs/snowrecon_decisions.json"
 DECISION_PROOF = "scripts/snowrecon_decision_proof.json"
 PREVIEW_CSV = "data/snowrecon_handoff_preview.csv"
@@ -99,6 +100,9 @@ PRODUCTS = {
                  DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
                  TBAR_DECISION, "scripts/snowrecon_tbar_seeds.json",
                  "data/snowrecon_handoff_batch.csv", *DECISION_OVERLAYS), "decision_deck.py"),
+    HONSHU_RESORTS: ((PLOTS, "data/snowrecon_decks.json", "scripts/snowrecon_moj2026.json",
+                      "scripts/snowrecon_honshu_swarm_a_sources.json", "scripts/snowrecon_honshu_swarm_a_lifts.json",
+                      MESH, "data/snowrecon_snowline.json", "docs/snowrecon_routes"), "honshu_swarm_a.py all"),
     TBAR_DECISION: (("scripts/snowrecon_tbar_seeds.json", RETURN_SCALE, POLICY_REPORT, LANDUSE, PERMITS, PLOTS, DOYU_TABLE,
                      "scripts/snowrecon_moj2026.json", "data/snowrecon_snowline.json", POLICY),
                     "tbar_decision.py --scenarios gate,flag --graded off,on"),
@@ -371,6 +375,12 @@ def json_projection(select_data):
 # (consumer, input) -> projected bytes. None applies to all consumers, including
 # standalone stamps. Preserve the existing encodings for views, outlines and v1.
 PROJECTIONS = {
+    (HONSHU_RESORTS, PLOTS): json_projection(lambda data: [
+        f for f in data["features"] if f["properties"]["deck"] == "honshu"]),
+    (HONSHU_RESORTS, "data/snowrecon_decks.json"): json_projection(lambda data: [
+        r for r in data["cards"] if r["deck"] == "honshu"]),
+    (HONSHU_RESORTS, "data/snowrecon_snowline.json"): json_projection(
+        lambda data: data["regions"]["Tohoku"]["floor_v2"]),
     (None, VIEW_MANIFEST): view_projection,
     (None, PLOTS): plot_projection,
     (None, "data/snowrecon_snowline.json"): snowline_projection,
@@ -410,7 +420,8 @@ def stamp(paths, root=ROOT, *, product=None):
             return hashlib.sha256(project_bytes(product, key, paths, root)).hexdigest()
         # Cat-route endpoints live in the shards, outside the route summary.
         result = hashlib.sha256()
-        for file in sorted(path.glob("*.json")):
+        pattern = "HON-*.json" if product == HONSHU_RESORTS else "*.json"
+        for file in sorted(path.glob(pattern)):
             result.update(file.name.encode() + b"\0" + hashlib.sha256(file.read_bytes()).digest())
         return result.hexdigest()
 
