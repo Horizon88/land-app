@@ -68,7 +68,7 @@ jobs:
         continue-on-error: true
 
       # Province-wide Gate-away crawl, rotated: as many provinces as fit in 50 minutes, resuming
-      # at data/raw/italy_homes.cursor (committed with data/ below). A full pass takes several days
+      # at docs/shards/cursors/gateaway.json (committed with docs/ below). A full pass takes several days
       # at first; later passes are faster because unchanged listings skip their detail page. Up to
       # 8 of the 50 minutes first sweep the alpine /lands and /farmhouses indexes (plots, rustici).
       - name: Italy homes, chalets, farmhouses and plots (keeps the old rows of any town that failed)

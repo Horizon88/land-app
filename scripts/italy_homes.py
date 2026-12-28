@@ -41,17 +41,23 @@ Cross-listings: the same property can be listed under two ids; keep the lowest i
 euro ask, type, living area, plot and beds (many pins are an approximate town pin).
 
 Run time: a full crawl (~66 provinces) takes many hours on first run. Bound it with
-  --max-searches N     crawl at most N provinces, starting at the cursor in data/raw/italy_homes.cursor
-                       and advancing it, so scheduled runs rotate through all provinces;
-  --budget-minutes M   bound the entire run, reserving time to publish; the cursor is rewound to the
-                       unfinished province so the next run resumes it (reused rows make it cheap).
-The cursor is advanced before a province starts, so a crash or kill never pins the rotation.
+  --max-searches N     crawl at most N provinces
+  --budget-minutes M   bound the entire run, reserving time to publish
+Either limit rotates through the provinces. A budget stop saves the unfinished town for the
+next run. If that town alone exhausts another run, keep its old rows and move on next time.
+Unbounded crawls ignore the cursor. Use --cursor PATH for a separate rotation.
+
+Data refreshes must commit docs/shards/cursors/gateaway.json with the inventory, even when
+only the cursor changed. Use `git add -A -- docs/shards` before checking the staged diff.
+Only public province and town slugs go there. The subdirectory keeps this file out of the
+shard store's top-level JSON cleanup.
 
 Usage: python3 scripts/italy_homes.py [--max-searches N] [--budget-minutes M] [--sweep-minutes M]
                                      [--sweep-pages N] [--cursor PATH] [max_pages]
 (max_pages is a diagnostic per-town page limit; hitting it marks the town incomplete.)
 """
-import argparse, math, os, re, subprocess, sys, tempfile, time
+import argparse, json, math, os, re, subprocess, sys, tempfile, time
+from bisect import bisect_left
 from collections import defaultdict
 from enum import Enum, auto
 from pathlib import Path
@@ -100,7 +106,7 @@ PROVINCES = {
     "marche": "ancona ascoli-piceno fermo macerata pesaro-and-urbino",
 }
 SEARCHES = [f"properties/{region}/{p}" for region, names in PROVINCES.items() for p in names.split()]
-CURSOR = Path(ROOT) / "data" / "raw" / "italy_homes.cursor"
+CURSOR = Path(ROOT) / "docs" / "shards" / "cursors" / "gateaway.json"
 LAND = {"building plot", "land"}
 HOMES = {"house", "detached house", "semi-detached house", "terraced house", "top-to-bottom house",
          "villa", "chalet", "country house", "farmhouse", "cottage", "maso", "townhouse", "rustico",
@@ -486,11 +492,34 @@ def dedupe(rows):
         out.append(r)
     return out
 
-def write_cursor(cursor, i):
+def read_cursor(cursor):
+    """Return the province index and optional town path. Accept legacy --cursor integers."""
+    try:
+        state = json.loads(cursor.read_text())
+        if type(state) is int:
+            return state % len(SEARCHES), None
+        prefix = state["province"]
+        town = state.get("town")
+        if town is not None and not re.fullmatch(r"[a-z0-9-]+", town):
+            raise ValueError("invalid town slug")
+        return SEARCHES.index(prefix), f"{prefix}/{town}" if town else None
+    except FileNotFoundError:
+        pass
+    except (ValueError, TypeError, KeyError):
+        print("italy-homes: invalid cursor, restarting rotation", file=sys.stderr)
+    return 0, None
+
+
+def write_cursor(cursor, i, town=None):
+    state = {"province": SEARCHES[i % len(SEARCHES)]}
+    if town:
+        slug = town.rsplit("/", 1)[-1]
+        if re.fullmatch(r"[a-z0-9-]+", slug):
+            state["town"] = slug
     cursor.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cursor.parent, prefix=".cursor-") as scratch:
         tmp = Path(scratch) / "pending"
-        tmp.write_text(str(i % len(SEARCHES)))
+        tmp.write_text(json.dumps(state) + "\n")
         tmp.replace(cursor)
 
 def main(max_pages=None, max_searches=None, budget_minutes=None, cursor=CURSOR, sweep_minutes=None,
@@ -507,11 +536,10 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
     held = defaultdict(dict)
     for r in d:
         if owner(r): held[owner(r)][r["u"]] = r
-    if max_searches is None:
-        order = list(range(len(SEARCHES)))
-    else:
-        start = int(cursor.read_text()) if cursor.exists() else 0
-        order = [(start + k) % len(SEARCHES) for k in range(min(max_searches, len(SEARCHES)))]
+    rotate = max_searches is not None or deadline is not None
+    start, resume = read_cursor(cursor) if rotate else (0, None)
+    count = len(SEARCHES) if max_searches is None else min(max_searches, len(SEARCHES))
+    order = [(start + k) % len(SEARCHES) for k in range(count)]
 
     results = {}  # town -> (rows, complete)
     swept = {}    # url -> row, upsert only
@@ -523,12 +551,12 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
         nonlocal failed
         failed = True
 
-    def resume_province(exc, prefix, i):
+    def save_progress(exc, i, town=None):
         if isinstance(exc, HTTPDeadline):
             print(f"  {exc}", file=sys.stderr)
             mark_failed()
-        print(f"  {prefix}: time budget spent, resuming here next run", file=sys.stderr)
-        if max_searches is not None and cursor.exists(): write_cursor(cursor, i)
+        print(f"  time budget spent, resuming at {town or SEARCHES[i % len(SEARCHES)]}", file=sys.stderr)
+        if rotate: write_cursor(cursor, i, town)
 
     if sweep_minutes:
         sweep_deadline = started + sweep_minutes * 60
@@ -543,14 +571,22 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
     for i in order:
         if stop: break
         prefix = SEARCHES[i]
+        started_province = False
         try:
             # Include parsing and local work between requests in the crawl budget.
             with interrupt_at(deadline):
-                if max_searches is not None: write_cursor(cursor, i + 1)
+                started_province = True
+                # Pre-advance so a crash cannot pin the rotation. A clean timeout
+                # below restores the exact position, even during province lookup.
+                if rotate: write_cursor(cursor, i + 1)
                 towns = province_towns(prefix, deadline)
                 towns = sorted(set(towns) | {t for t in held if t.startswith(prefix + "/")})
+                if i == start and resume:
+                    # A sidebar may gain or lose towns between runs.
+                    towns = towns[bisect_left(towns, resume):]
         except BudgetExpired as exc:
-            resume_province(exc, prefix, i)
+            if started_province:
+                save_progress(exc, i, resume if i == start else None)
             stop = True
             break
         except Blocked as e:
@@ -562,9 +598,11 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
         except (requests.RequestException, ValueError) as e:
             print(f"  {prefix}: {e}", file=sys.stderr); failed = True; continue
         done = []
-        for town in towns:
+        for pos, town in enumerate(towns):
+            entered = False
             try:
                 with interrupt_at(deadline):
+                    entered = True
                     rows, coverage, pages = scrape_town(town, held[town], max_pages, today, deadline, mark_failed)
                 if coverage is Coverage.UNREACHABLE_DETAIL and not rows:
                     skipped = True
@@ -574,7 +612,14 @@ def run(max_pages, max_searches, cursor, sweep_minutes, sweep_pages, started, de
                 if coverage is Coverage.UNSTABLE: unsteady += 1
                 done.append(town)
             except BudgetExpired as exc:
-                resume_province(exc, prefix, i)
+                if entered and town == resume:
+                    # One oversized town must not starve the rest of the province.
+                    if pos + 1 < len(towns):
+                        save_progress(exc, i, towns[pos + 1])
+                    else:
+                        save_progress(exc, i + 1)
+                else:
+                    save_progress(exc, i, town)
                 stop = True; break
             except Blocked as e:
                 print(f"  {town}: {e}, stopping", file=sys.stderr); failed = stop = True; break
