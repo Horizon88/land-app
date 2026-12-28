@@ -1507,7 +1507,9 @@
     return buttons;
   }
 
+  let releaseDecision;
   function unmount() {
+    if(releaseDecision){ releaseDecision(); releaseDecision=null; }
     flushNotes();
     unmountMap();
     currentId = null;
@@ -1661,32 +1663,51 @@
   }
 
   // Standalone previews share the planner registry, never its saved choices or notes.
-  function mountLiftPreview(dialog, row) {
+  function mountDecision(panel, row) {
+    unmount();
+    releaseDecision=mountLiftPreview(panel,row,true);
+  }
+
+  function mountLiftPreview(dialog, row, decision=false) {
     const target = L.map(dialog.querySelector('.lift-map'), {touchZoom:true, scrollWheelZoom:true});
-    satelliteLayer(true).addTo(target);
+    const photo=satelliteLayer(true).addTo(target);
+    const topo=decision ? topoLayer(true) : null;
     const base = L.geoJSON(row.map.base, {style:{color:STYLE.base.color,weight:3,fillOpacity:.03}}).addTo(target);
-    row.map.parcels.forEach(p=>L.geoJSON(p.geometry,{style:{color:STYLE.base.color,weight:1,fillOpacity:.04}})
-      .bindTooltip(document.createTextNode(p['所在']+' '+p['地番'])).addTo(target));
+    const parcels=L.featureGroup(row.map.parcels.map(p=>L.geoJSON(p.geometry,
+      {style:{color:'#fff',weight:1.35,fillOpacity:.04}})
+      .bindTooltip(document.createTextNode(p['所在']+' '+p['地番'])))).addTo(target);
     const line = (coords,style)=>L.polyline(coords.map(([x,y])=>[y,x]),style);
-    const rays = L.featureGroup(Object.values(row.targets).map(t=>line([row.planner.observer,t],
+    const endpoints=decision?Object.values(row.map.rays):Object.values(row.targets).map(t=>[row.planner.observer,t]);
+    const rays = L.featureGroup(endpoints.map(coords=>line(coords,
       {color:'#80cfff',weight:2,dashArray:'3 6'})));
     const layers = {
       slope:makeSlope(),
       route:line(row.map.cat,{...STYLE.route,weight:4}),
       return_track:line(row.map.track.coordinates,{...STYLE.returnTrack,color:'#00f2d0',weight:4}),
-      tbar:line(row.lift.line,{color:'#ff6580',weight:4,dashArray:'9 6'}).bindTooltip('Failed · '+row.lift.reason),
+      tbar:decision && !row.flag ? line(row.map.tbar,{color:'#fff',weight:4}).bindTooltip('T-bar fits')
+        : line(decision?row.map.tbar:row.lift.line,{color:'#ff6580',weight:4,dashArray:'9 6'})
+          .bindTooltip('Failed · '+(decision?row.reason:row.lift.reason)),
       rays
     };
     const bounds = base.getBounds().extend(layers.route.getBounds());
     target.fitBounds(bounds,{padding:[16,16]});
-    for(const {key,label} of [...LAYERS,{key:'rays',label:'DEM rays'}]) {
+    const keys=[...LAYERS,{key:'rays',label:'DEM rays'}];
+    if(decision){
+      Object.assign(layers,{base,parcels,photo});
+      keys.push({key:'base',label:'Base'},{key:'parcels',label:'Lots'},{key:'photo',label:'GSI photo'});
+    }
+    for(const {key,label} of keys) {
       const layer=layers[key];
       if(!layer) continue;
       const button=document.createElement('button');
       button.type='button';
-      button.textContent=key==='tbar'?'Failed lift':label;
-      button.style.setProperty('--ink',layer.options?.color || (key==='slope'?'#c18aff':'#80cfff'));
+      button.dataset.layer=key;
+      button.textContent=key==='tbar'&&(!decision||row.flag)?'Failed lift':label;
+      button.style.setProperty('--ink',layer.options?.color || ({base:STYLE.base.color,parcels:'#fff',slope:'#c18aff'}[key]||'#80cfff'));
       const toggle=on=>{
+        if(layer===photo) {
+          if(on) target.removeLayer(topo); else topo.addTo(target);
+        }
         if(on) layer.addTo(target); else target.removeLayer(layer);
         button.setAttribute('aria-pressed',String(on));
       };
@@ -1698,7 +1719,7 @@
   }
 
   global.SnowReconMap = {
-    mountLiftPreview,
+    mountLiftPreview, mountDecision,
     STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,

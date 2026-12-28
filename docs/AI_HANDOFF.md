@@ -8,6 +8,18 @@
 
 ---
 
+## SnowRecon Run 86 · Compare conditional sites in Plot Swipe
+
+Open [Decisions](index.html#snowrecon-decisions) and select a site. The deck loads separately from the live shard. No policy change, ranking change or promotion occurs. The five verified sites remain in the live packet. Grading alone adds three distinct sites, grading with the T-bar flag adds seven, and adding Kamikawa v2 brings the increase to eight. No pair among the thirteen sites shares a lot or positive intersection area. The separate ski-through alternative held in Run 84 stays out of this comparison.
+
+**Storm coverage** — All six sites with capacity figures run out before the next typical storm. HB-026 and HB-029 lack capacity estimates. Only HB-029 clears a measured view target (Furano). Its target coordinates were absent from the saved evidence, so the map omits that ray. All four flagged sites require graded construction and failed straight lift fit. Missing measurements are labelled on cards and left blank in the packet.
+
+[Conditional lookup packet](../data/snowrecon_handoff_conditional.csv) contains 46 audited lots. HB-031 (Rusutsu) and HB-032 to HB-034 (Otaru) reserve numbers in the same whole-lot digest book as live sites. They account for 32 lots. The other 14 come from HB-021, HB-025, HB-026 and HB-029. The packet supports cadastral lookup only. Treat any sites sharing an alternative group as one choice. Group membership includes transitive connections and verified sites.
+
+Run `python3 scripts/snowrecon_decision_deck.py --check` to compare every card and lookup row with its inputs. Omit `--check` to rebuild offline. For source replay use `--replay PATH_TO_HOKKAIDO_OSM_PBF` with the pinned MOJ 2026 archives in `SNOWRECON_MOJ_CACHE` and the existing AMX and G02 caches. Replay uses the hand-off auditor in preview mode and saves the lot reconciliation, snow cells and lift endpoints in `scripts/snowrecon_decision_proof.json`. The privacy checker pins this evidence, the packet, the rendered examples and the deck payload.
+
+Lift distances use the plot centroid and the unique endpoint of each recorded floor-check way in its base cell (© OpenStreetMap contributors). Nearest resort distance uses the Run 71 boundary measure. G02 snow depth refers to the recorded run bottom or, for flagged sites without a station point, the graded track bottom. These contextual values do not change the original gate tests. Maps use GSI imagery and sight-line evidence. Slope shading is illustrative.
+
 ## SnowRecon Run 85 · Iwate stays on registry hold
 
 **No municipality reached the 90% match requirement.** The highest was 八幡平市 at 56.37%. No terrain scan, HB-H allocation or policy preview followed. This result measures source coverage and says nothing about how many suitable slopes exist.

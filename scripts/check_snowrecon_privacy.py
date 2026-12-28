@@ -1430,8 +1430,39 @@ def check_iwate():
         require(hashlib.sha256(encoded).hexdigest() == sha, "Iwate public evidence")
 
 
+def check_decisions():
+    import csv
+    import hashlib
+    from snowrecon_inputs import DECISIONS, DECISION_PROOF, PASSING, PREVIEW_CSV, cached_payload
+    data = cached_payload(DECISIONS)
+    refs = Counter()
+    for site in data["cards"]:
+        require(site["lane"] == "conditional" and site["audit"] in PASSING, "conditional site")
+        for lot in site["map"]["parcels"]:
+            require(set(lot) == {"所在", "地番", "geometry", "area_m2"}, "conditional parcel")
+            refs[site["id"], lot["所在"], lot["地番"]] += 1
+    root = DOCS.parent
+    packet = root / "data/snowrecon_handoff_conditional.csv"
+    reader = csv.DictReader(packet.read_text().splitlines())
+    columns = next(csv.reader((root / PREVIEW_CSV).read_text().splitlines()))
+    require(reader.fieldnames == columns + ["alternative_group", "needs", "shares_lots_with"],
+            "conditional packet columns")
+    rows = list(reader)
+    require(all(r["lane"] == r["check"] == "conditional" and r["audit"] in PASSING for r in rows)
+            and Counter((r["id"], r["所在"], r["地番"]) for r in rows) == refs, "conditional lookup")
+    # Pin the reviewed non-stamp content, including all strings, screenshots and audit evidence.
+    files = [packet, root / DECISION_PROOF, *sorted((DOCS / "evidence/run86").iterdir())]
+    digest = hashlib.sha256(json.dumps(data, sort_keys=True, allow_nan=False).encode())
+    for path in files:
+        digest.update(path.name.encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    require(digest.hexdigest() == "5046cab31f6030aca5f829fe8b375ba95cd4cd2b98296bced89326fe477aa7a0",
+            "decision deck, packet or evidence")
+
+
 def main():
     check_iwate()
+    check_decisions()
     check_lift_decision()
     check_return_scale()
     check_minyurin()

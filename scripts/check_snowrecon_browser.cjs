@@ -926,6 +926,43 @@ async function check() {
     assert.ok(await page.locator('#snow-section-opportunity td:last-child').first().isVisible());
     if(gridShots) await page.locator('#snow-section-opportunity').screenshot({path:path.join(gridShots,'summary.png')});
     console.log('Verified opportunity overlay, v2 preview and municipality summary');
+    await page.setViewportSize({width:375,height:812});
+    await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+      L.Map.addInitHook(function(){
+        if(this.getContainer().closest('#decisionPanel')) window.reviewMap=this;
+      });
+    }));
+    await page.goto('https://land.test/index.html#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    const review=page.locator('#decisionPanel');
+    await review.locator('[data-site="0"]').waitFor();
+    assert.equal(await review.locator('[data-site]').count(),8);
+    assert.match(await review.innerText(),/8 distinct conditional sites/);
+    assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await review.locator('[data-site="0"]').click();
+    await review.locator('path[stroke-dasharray="9 6"]').first().waitFor({state:'attached'});
+    assert.match(await review.innerText(),/HB-031/i);
+    const layers=review.locator('.lift-keys button');
+    assert.equal(await layers.count(),8);
+    for(const button of await layers.all()){
+      for(const expected of ['false','true']){
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),expected);
+      }
+    }
+    assert.ok(await page.evaluate(()=>{
+      const m=window.reviewMap, z=m.getZoom(), start=m.getCenter();
+      m.setZoom(z+1,{animate:false});
+      m.panBy([40,20],{animate:false});
+      return m.getZoom()===z+1 && m.getCenter().distanceTo(start)>0;
+    }));
+    await page.locator('#decisionNav button').last().click();
+    assert.match(await review.innerText(),/HB-034/i);
+    await page.goto('https://land.test/index.html?plot=HB-029#snowrecon-decisions',{waitUntil:'domcontentloaded'});
+    await review.locator('.leaflet-container').waitFor();
+    assert.match(await review.innerText(),/Capacity not measured/);
+    assert.match(await review.innerText(),/Furano clear/);
+    assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    console.log('Verified 375px decision deck, all eight layers, zoom, pan and conditional deep links');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 }
