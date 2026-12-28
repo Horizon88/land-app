@@ -92,7 +92,8 @@ def screen_station(name, g, p, parcels, indices):
                  chiban=all(h and f.get("地番") and f.get("所在") for _, f, h in parcels))
     record.update(station=low, votes=station["votes"], road_m=round(distance, 2) if road else None,
                   gates=gates)
-    failed = [key for key, ok in gates.items() if not ok]
+    failed = [key for key, ok in gates.items() if not ok
+              and not (key == "tbar" and not lift and inputs.lift_pass(False, inputs.policy()))]
     if not failed:
         record["construction"] = (top, cat, lift, evidence)
     return failed, record
@@ -119,13 +120,13 @@ def candidate(name, g, lots, indices, pistes, result, seed, previous):
                    area_ha=round(b.core.to_metres(g, crs).area / 10000, 4),
                    vertical_m=p["drop"], floor="pass", road_m=result["road_m"],
                    return_m=result["median"], steep_m=p["terrain"]["steep_max_run_m"],
-                   cat=True, tbar=True, land_use=b.status(g, indices), parcel_count=len(lots))
+                   cat=True, tbar=bool(lift), land_use=b.status(g, indices), parcel_count=len(lots))
     row = b.assembly_record(summary, g, p, lots, [], None)
     row.update(lane="restation", district=town[0], area_crs=crs, floor_v1="pass",
                coarse_road_m=previous, station_votes=result["votes"], return_mode="natural",
                seed_count=seed["parcel_count"], seed_mesh=seed["mesh"], grown=bool(result["added"]),
-               lift=lift[0], routes=dict(cat=cat, tracked=None),
-               overlay=dict(paths=dict(cat=cat.pop("path")), tbar=sh.geometry.mapping(lift[1]),
+               lift=lift[0] if lift else {"tbar_ok": False}, routes=dict(cat=cat, tracked=None),
+               overlay=dict(paths=dict(cat=cat.pop("path")), tbar=sh.geometry.mapping(lift[1]) if lift else None,
                             lines={"return": return_outline(evidence, crs, g)}))
     if town in b.japan.LISTED:
         row.update(b.registry_mode())

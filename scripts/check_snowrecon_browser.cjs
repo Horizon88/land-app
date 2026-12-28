@@ -721,6 +721,29 @@ async function check() {
       const gradedToggle=policyPanel.locator('[data-policy="return_graded"]');
       await gradedToggle.check();
       assert.match(await policyPanel.innerText(),/Held at T-bar/);
+      const flag=policyPanel.locator('[data-policy="tbar_flag"]');
+      await flag.check();
+      assert.match(await policyPanel.innerText(),/12 preview/);
+      await policyPanel.locator('#liftCases > summary').click();
+      const maps=policyPanel.locator('[data-lift-map]');
+      assert.equal(await maps.count(),4);
+      for(let i=0;i<4;i++){
+        await maps.nth(i).click();
+        const modal=page.locator('.lift-preview');
+        await modal.locator('path[stroke-dasharray="9 6"]').waitFor({state:'attached'});
+        assert.ok(await modal.evaluate(d=>d.getBoundingClientRect().right<=375 && d.scrollWidth<=d.clientWidth));
+        const buttons=modal.locator('.lift-keys button');
+        assert.equal(await buttons.count(),5);
+        for(const button of await buttons.all()){
+          const before=await button.getAttribute('aria-pressed');
+          await button.click();
+          assert.notEqual(await button.getAttribute('aria-pressed'),before);
+        }
+        await modal.locator('header button').click();
+        await modal.waitFor({state:'detached'});
+      }
+      await flag.uncheck();
+      console.log('Verified four graded lift previews, 375px layouts and all five layers');
       await gradedToggle.uncheck();
       console.log('Verified 375px return comparison, ten overlays and graded holds');
       await policyPanel.locator(':scope > summary').click();

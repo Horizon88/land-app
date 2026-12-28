@@ -1,0 +1,314 @@
+{
+  "a28e451e8cb738f2f23a042f3555b39762be47880bbf9d2001031a32b561bd55": {
+    "study": "2c2c43859dd819eee52d28a2ef8bf38c95bd09feec667238d41e5144f8362e02",
+    "trial": 1,
+    "archive": "3b368952429a604b9cbd45d4e524fae6b17a436cae5f034cd9c3b7516c8bde5b",
+    "base": [
+      "a28e451e8cb738f2f23a042f3555b39762be47880bbf9d2001031a32b561bd55"
+    ],
+    "ski": [],
+    "weather": {
+      "station_id": "16286",
+      "station": "Kimobetsu",
+      "station_km": 6.8,
+      "series_sha256": "d19c1bf983cf3317827b7d3dc9ac5199fdddb3bdb4a175bbb2c66d6d7d1e7c0f",
+      "observed_pairs": 689,
+      "storm_days": 10.12,
+      "capacity_days": 0.12,
+      "lasts_to_refill": false,
+      "model_test": {
+        "id": "T84",
+        "metrics": {
+          "connected_ac": [
+            145.31,
+            145.31
+          ],
+          "ski_m": [
+            591,
+            591
+          ],
+          "route_drop_m": [
+            172.1,
+            172.1
+          ]
+        },
+        "passed": true
+      },
+      "assumptions": {
+        "riders": 12,
+        "laps_per_day": 6,
+        "track_width_m": 8,
+        "usable_share": 0.5
+      }
+    }
+  },
+  "42d5f377c1acdcbf5af3e200f664085df429dee58c8c38866035e57d1dff9df2": {
+    "study": "42d5f377c1acdcbf5af3e200f664085df429dee58c8c38866035e57d1dff9df2",
+    "trial": 14,
+    "archive": "669906a485504b5a6c17bb0bf482ec25209e7372929ff180dc4113d250b7453d",
+    "base": [
+      "1d6260de113458f1a1ab29ed9830ccd3bb35cc03698a6060a99bf67bae14dd15",
+      "55753a5797e5d2599d8736c3dd782f2f15950674fbec0044dc5a6a7c9d4d0781",
+      "8a3306c52341a2bafadb6cd2e31336a8e138545e4524408b8c769d480334cc1c",
+      "56c8eddacaf7729b410c7a90eec75a68fd246e91eea2900222061b23ad1ad467",
+      "76fd3c202aaaf5a46083152673394a75999e4dac006bdc8bd629ed4bd6a5c7b5",
+      "2cf26b7eb85bc2451fa19906a492c7050c5a54cf9f6c5170d6ffc0173941067f",
+      "6547e932c5ece1aa399948df36fe1924f342af503d3f2a2e63cb755a2d606657",
+      "764a91e244ac06336e0e618e57114ecefc2859f4dd4db01c22a5c5f92791db82",
+      "f1f468f848f94d89668e497d99bbcb2f7f34e3b979f8e57cef1406ae8418a2b1"
+    ],
+    "ski": [],
+    "weather": {
+      "station_id": "21161",
+      "station": "Otaki",
+      "station_km": 7.683,
+      "series_sha256": "ce89c51ed43a6fc3615e98ce0a583ffe34506442f5e99d952668ea2bb04a426b",
+      "observed_pairs": 1317,
+      "storm_days": 11.44,
+      "capacity_days": 0.88,
+      "lasts_to_refill": false,
+      "model_test": {
+        "id": "T84",
+        "metrics": {
+          "connected_ac": [
+            145.31,
+            145.31
+          ],
+          "ski_m": [
+            591,
+            591
+          ],
+          "route_drop_m": [
+            172.1,
+            172.1
+          ]
+        },
+        "passed": true
+      },
+      "assumptions": {
+        "riders": 12,
+        "laps_per_day": 6,
+        "track_width_m": 8,
+        "usable_share": 0.5
+      }
+    }
+  },
+  "c042a15a033196dbdb5cb4a377446900362301c1ac55d29d0955910fc5b57b29": {
+    "study": "c042a15a033196dbdb5cb4a377446900362301c1ac55d29d0955910fc5b57b29",
+    "trial": 0,
+    "archive": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+    "base": [
+      "e8f56006f20ac6b2cac3ae8ddc0cf84bf39879334362c0888346ddf982557ca2",
+      "68cf07b85b6bf6a1929c278e66a4d4ad80d938eae9525f8f8610b478f6090bb6",
+      "79051fcf45b6e33b0af65be82b237e45ee1a0df835e2fb3ece74ca1dabac1a7c",
+      "3de5ab932b59adfddfdb28102be2383d76082d526a46dff96dea8b163cc85878",
+      "a527acb7d03e7ae6eea3783edb4548f5b3d2bd963f9625c2cab7c6e0ce65c9bc",
+      "0310607fcb963477c509e2e7b08e3ab6d59d6ba83c1f30d67ab4f038d9ff333a",
+      "d7fe437e2a879978845458826d70b9949066000728972baa8b1c0cfec06d15ca",
+      "cd96e6f828de06b42099c1bf7316aecdfd9523cc61b9634dc09523e8a6bc02b3",
+      "209fe5fcb8a64f99434e98e02aeca9f378a172dfad8821a0c3aa172a4487b232",
+      "4964835fe3eb7127461cb8e2b82bf487455423114e03f7d1b09bf22901c38ee9",
+      "1591a6ed80d9413e923518a7b81beade0913cd5711e829180e9eb6fcfe256d4f",
+      "e02a1345c3668fa5ad0646cbe9a57d2e7ef474fd28c3515f32fc5cb7e3e38acd",
+      "d3ec6793a31b63bccc056d3990bd6d771221db5c3a144f4a7c3f6e300787cece",
+      "283f75fc4eb67e25bb3660a58a632e7e9e470322564295df602a10c87521daf2",
+      "2a319497c767c998e612c7c9679f8df7b1056eaf471a4a8e98d721ca47e911aa",
+      "062f032e1e4c5b7c6f1c73782b301a50c17639f5c72d4f077296ab9ec266fe0f",
+      "b23bb012545532f7ccf144f945c61425233df6a67525046dd7da199724a301f9"
+    ],
+    "ski": [
+      "bf87cd2d28c8d1c0514398c16c96a4c0a592bba929948cc4c2fe7f95d96c947b"
+    ],
+    "weather": {
+      "station_id": "16091",
+      "station": "Otaru",
+      "station_km": 13.154,
+      "series_sha256": "2508b3a3e3462598cfc31b0950ce8e9eb2d985273ae866e389ff23422d87a82c",
+      "observed_pairs": 1317,
+      "storm_days": 13.78,
+      "capacity_days": 0.29,
+      "lasts_to_refill": false,
+      "model_test": {
+        "id": "T84",
+        "metrics": {
+          "connected_ac": [
+            145.31,
+            145.31
+          ],
+          "ski_m": [
+            591,
+            591
+          ],
+          "route_drop_m": [
+            172.1,
+            172.1
+          ]
+        },
+        "passed": true
+      },
+      "assumptions": {
+        "riders": 12,
+        "laps_per_day": 6,
+        "track_width_m": 8,
+        "usable_share": 0.5
+      }
+    }
+  },
+  "f78929bf5746a9456dde079bc3890490b28edf4c3815dd78f720cf3331ae6a1f": {
+    "study": "b30bdf1838a404016ec9e69eb0d123e2a256dcd7e5df95d3c32029a2f8959705",
+    "trial": 27,
+    "archive": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+    "base": [
+      "e8f56006f20ac6b2cac3ae8ddc0cf84bf39879334362c0888346ddf982557ca2",
+      "68cf07b85b6bf6a1929c278e66a4d4ad80d938eae9525f8f8610b478f6090bb6",
+      "79051fcf45b6e33b0af65be82b237e45ee1a0df835e2fb3ece74ca1dabac1a7c",
+      "3de5ab932b59adfddfdb28102be2383d76082d526a46dff96dea8b163cc85878",
+      "0310607fcb963477c509e2e7b08e3ab6d59d6ba83c1f30d67ab4f038d9ff333a",
+      "d7fe437e2a879978845458826d70b9949066000728972baa8b1c0cfec06d15ca",
+      "209fe5fcb8a64f99434e98e02aeca9f378a172dfad8821a0c3aa172a4487b232",
+      "4964835fe3eb7127461cb8e2b82bf487455423114e03f7d1b09bf22901c38ee9"
+    ],
+    "ski": [],
+    "weather": {
+      "station_id": "16091",
+      "station": "Otaru",
+      "station_km": 13.218,
+      "series_sha256": "2508b3a3e3462598cfc31b0950ce8e9eb2d985273ae866e389ff23422d87a82c",
+      "observed_pairs": 1317,
+      "storm_days": 13.78,
+      "capacity_days": 0.22,
+      "lasts_to_refill": false,
+      "model_test": {
+        "id": "T84",
+        "metrics": {
+          "connected_ac": [
+            145.31,
+            145.31
+          ],
+          "ski_m": [
+            591,
+            591
+          ],
+          "route_drop_m": [
+            172.1,
+            172.1
+          ]
+        },
+        "passed": true
+      },
+      "assumptions": {
+        "riders": 12,
+        "laps_per_day": 6,
+        "track_width_m": 8,
+        "usable_share": 0.5
+      }
+    }
+  },
+  "7136bc45e1b86cb432df43baef5ceb06e49df6837c43c8874b639ffeee1a67cb": {
+    "study": "16fef19d20d501d5f8778a0cf395a7b032a0e95ac361b368106d06ae9825ee5e",
+    "trial": 27,
+    "archive": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+    "base": [
+      "baa0eba03c934692f3ee15fba3a0567246c8ec3e241fb884388cfc35fe34eca6",
+      "7ef48b00a81cbf0bcb0dd386729c586e64df5f1eb80b83721599223420083be4",
+      "70275fcd995964c96173e19f209ca762278bbfef3e61065ea22a544c7e159dbc",
+      "021a0a44d53fba01788c55e926bab085291ef600ed5c1aa1dd4779f76bbdddb4",
+      "db5700f2a23ce3aa06b86c85d56722760ec810d97b1cabf39347d2a7a0a27d66",
+      "ef82598fc678b5f4aac6adfc8d92b8b7a8fa99fde71b238e191dcf2c1f8798bc"
+    ],
+    "ski": [],
+    "weather": {
+      "station_id": "16091",
+      "station": "Otaru",
+      "station_km": 10.771,
+      "series_sha256": "2508b3a3e3462598cfc31b0950ce8e9eb2d985273ae866e389ff23422d87a82c",
+      "observed_pairs": 1317,
+      "storm_days": 13.78,
+      "capacity_days": 0.26,
+      "lasts_to_refill": false,
+      "model_test": {
+        "id": "T84",
+        "metrics": {
+          "connected_ac": [
+            145.31,
+            145.31
+          ],
+          "ski_m": [
+            591,
+            591
+          ],
+          "route_drop_m": [
+            172.1,
+            172.1
+          ]
+        },
+        "passed": true
+      },
+      "assumptions": {
+        "riders": 12,
+        "laps_per_day": 6,
+        "track_width_m": 8,
+        "usable_share": 0.5
+      }
+    }
+  },
+  "e1c2bd37035a409844fe13b17f8a68bdc84f40b52b59c2ce331d5b7300c81196": {
+    "study": "405cc84d2911881628d08308fd5ba2e2ef113be6f1b2a4befb6613d542087166",
+    "trial": 27,
+    "archive": "d46b4d7f0408171f7c295c8b7b2e9db587eb6c9dc68709bb1448264802798489",
+    "base": [
+      "a9321270854b3c398cc09ca4a9ef84a632449d05adc66d738422b6dbff28e24a",
+      "13ec19a159d1636dd2272004418ac2c432395bf2cae6b7a2617261d14d60f0c0",
+      "0cc7c9258eacbefc7df53eb3d0b3b2d7d6db242aca3cd43bfd235df4dcc494df",
+      "56d59d8c46482e358d6160a500fbba6c3e77a8637ce7eb5f1bd698d9e9ac675a",
+      "fe9c31cad40393ebe2afe5ef6ac65dbcad13752febc23b3bae6ba3c90d889c14",
+      "622a8fa32b96edcd35bc284425f07ebcf311ce0059687cf212f25d66edf51c26",
+      "6a39be1aed2d888d47b78f9b5565101fc501e996e077f4ecb949e5bfd1541bdf",
+      "c2befd2c58bb077c3d13de5d8505337a7ad6682c36bea21557e63e0bf8b37794",
+      "c7aae018eeeccfaaf42fd40688ac6dac8daf3dfbda192fb35e5a2f80c7f567bc",
+      "2757129e78dbf8ae0f367237a0671c4311d8eef808f57acff63bcb6c0a93b958",
+      "4d303156b09f424b060cb2fdaa0028e832f52954243af498f21291f7b4838dc7",
+      "f2098ec648399751400b230855fa71c205149eac825aa591528c31b2eacc9904",
+      "1d0d61270d249b7d3eaabc0cfb78052bd2fb1d3e850b7e20898ef37508c97cfa",
+      "7f865c5eb80656a025b84bbff7542a8aa5a36ac33c0860ded2f11fce21ccbb80",
+      "48d8a0ffe0f147fa531744083cb1bc4cc8ce1d2f50fdeeab2f70f4fce6958d6a",
+      "ad1dc294f26afaf8f520bfb792d9624efb09481b0c96830ef9b30d5b55ba21c9",
+      "7afa1983b8eb77df619e3985a64a05595d1ecdc55fc42cf085282be3f80063a5"
+    ],
+    "ski": [],
+    "weather": {
+      "station_id": "16091",
+      "station": "Otaru",
+      "station_km": 14.01,
+      "series_sha256": "2508b3a3e3462598cfc31b0950ce8e9eb2d985273ae866e389ff23422d87a82c",
+      "observed_pairs": 1317,
+      "storm_days": 13.78,
+      "capacity_days": 0.19,
+      "lasts_to_refill": false,
+      "model_test": {
+        "id": "T84",
+        "metrics": {
+          "connected_ac": [
+            145.31,
+            145.31
+          ],
+          "ski_m": [
+            591,
+            591
+          ],
+          "route_drop_m": [
+            172.1,
+            172.1
+          ]
+        },
+        "passed": true
+      },
+      "assumptions": {
+        "riders": 12,
+        "laps_per_day": 6,
+        "track_width_m": 8,
+        "usable_share": 0.5
+      }
+    }
+  }
+}

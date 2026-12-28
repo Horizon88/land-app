@@ -1210,7 +1210,8 @@ def check_batch(data, sent):
             )
         line = overlay["tbar"]
         require(
-            set(line) == {"type", "coordinates"}
+            (line is None and row["tbar"] is False and policy().get("tbar_role") == "flag")
+            or isinstance(line, dict) and set(line) == {"type", "coordinates"}
             and line["type"] == "LineString"
             and len(line["coordinates"]) == 2
             and all(
@@ -1383,7 +1384,28 @@ def check_return_scale():
             "return scale overlays")
 
 
+def check_lift_decision():
+    import hashlib
+    from snowrecon_inputs import TBAR_DECISION, cached_payload
+    data = cached_payload(TBAR_DECISION)
+    for r in data["rows"].values():
+        for lot in r.get("map", {}).get("parcels", []):
+            require(set(lot) == {"所在", "地番", "geometry"}, "lift preview lot")
+    encoded = json.dumps(data, sort_keys=True, allow_nan=False).encode()
+    require(hashlib.sha256(encoded).hexdigest() ==
+            "cb3c3ae0f2ccb3d0f27b1387dbb81c37758522410b5c5a2f3fa3841eb945fd0b", "lift preview evidence")
+    expected = {
+        "f78929bf5746.png": "2ac614e36c0f6c78689b9ff70fb9fb34f725b4034ad134a3aeda232f71074380",
+        "7136bc45e1b8.png": "a41c2deee9c19e7bbc16da67fa920f6a655d595375ec50a92db757cf62c6f9e2",
+        "a28e451e8cb7.png": "37b20b3ef3744578dfe1e18a81f19149dd214cbe6e22b591d549cc95ea30ea9b"
+    }
+    folder = DOCS / "evidence/run84"
+    require({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()} == expected,
+            "lift preview maps")
+
+
 def main():
+    check_lift_decision()
     check_return_scale()
     check_minyurin()
     check_forest_review()

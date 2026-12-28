@@ -172,6 +172,19 @@
   .snow-top:has(#policyPanel[open]){max-height:85vh;overflow:auto}
   #policyPanel label,#policyPanel a{display:flex;gap:8px;padding:9px 0;border-top:1px solid #ffffff24;align-items:flex-start}
   #policyPanel label{cursor:pointer}
+  .lift-case{padding:10px 0;border-bottom:1px solid var(--border);line-height:1.5}
+  .lift-case .btn{margin-top:7px}
+  .lift-preview{padding:0;border:1px solid #41576b;background:#102031;color:#f4f8fc;border-radius:16px;max-width:96vw;width:580px;max-height:96dvh;font:14px/1.5 system-ui}
+  .lift-preview::backdrop{background:#030b14de}
+  .lift-preview header,.lift-preview footer{display:block;padding:12px 16px;font-size:13px;color:#f4f8fc}
+  .lift-preview header button{float:right}
+  .lift-preview small{font-size:11px;color:#9cbed6;letter-spacing:.05em}
+  .lift-preview h2{margin:4px 0;font-size:21px}
+  .lift-preview .lift-map{height:clamp(260px,50dvh,520px);background:#223342}
+  .lift-preview .lift-keys{display:flex;flex-wrap:wrap;gap:5px;padding:10px 12px 0}
+  .lift-keys button{background:#192f43;border:1px solid #42586a;color:white;border-radius:6px;padding:7px;cursor:pointer}
+  .lift-keys button::before{content:"";display:inline-block;width:13px;border-top:3px solid var(--ink);margin:0 5px 3px 0}
+  .lift-keys button[aria-pressed=false]{opacity:.5}
   #policyPanel table{width:100%;font-size:13px;margin:8px 0;font-variant-numeric:tabular-nums}
   #policyPanel th{text-align:left}
   #policyPanel td{text-align:right;padding-right:8px}
@@ -2648,9 +2661,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const floorRegions={};
   const floorPolicy=region=>floorRegions[region]??SNOWRECON_FLOOR_POLICY;
   const policyKey='snowrecon_policy_preview_v1';
-  const policyFlags=['return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu','owned_access','allow_skithrough','accept_a13_outside'];
+  const policyFlags=['tbar_flag','return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu','owned_access','allow_skithrough','accept_a13_outside'];
   const policyPreview=new Set();
-  let policyReport=null, stationReport=null, scaleReport=null, policyOpen=false;
+  let policyReport=null, stationReport=null, scaleReport=null, liftReport=null, policyOpen=false;
   try{
     const saved=JSON.parse(snowRead(policyKey));
     if(Array.isArray(saved)) for(const key of policyFlags) if(saved.includes(key)) policyPreview.add(key);
@@ -2723,12 +2736,61 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <small>GSI aerials · © OpenStreetMap contributors. White outlines the corridor, amber shows the pixel patch and cyan the 30 m path on the 3 m grid. Values are 16-grid medians.</small>
         ${links}</details>`;
   }
+  function liftSummary(r){
+    const l=r.lift;
+    const why={pitch:'pitch or downhill segment',clearance:'10 m clearance',avg:'average grade',
+      cross:'cross-slope',short:'under 300 m',long:'over 1,200 m',gain:'gain under 80 m',no_pair:'no measurable pair'};
+    return (r.fits?'T-bar fits':'No T-bar fit · '+why[l.reason])+
+      (l.length_m?' · '+Math.round(l.length_m)+' m, +'+Math.round(l.gain_m)+' m':'');
+  }
+  function liftPanel(){
+    if(!liftReport) return '<small>Lift decision unavailable</small>';
+    const flag=policyPreview.has('tbar_flag'), graded=policyPreview.has('return_graded');
+    const mode=liftReport.scenarios.find(s=>s.role===(flag?'flag':'gate') && s.graded===graded);
+    const rows=Object.entries(liftReport.rows).map(([id,r])=>{
+      const p=r.planner;
+      const held=Object.keys(r.checks).filter(k=>!r.checks[k]).map(k=>k==='base_only'?'ski-through':k);
+      const state=held.length?'Held · '+held.join(', '):mode.added.includes(id)?'Included in preview':'Requires flag + grading';
+      return `<div class="lift-case"><strong>${r.rank?'#'+r.rank+' · ':''}${escHtml(r.boundary)}</strong> · ${state}
+        <small>${id.slice(0,12)} · ${liftSummary(r)}<br>Graded 3 / 5 m · ${r.graded.map(n=>n.toFixed(1)).join(' / ')} m · road ${r.road_m} m<br>Lift average ${r.lift.avg_deg}° · max ${r.lift.max_deg}° · cross ${r.lift.cross_deg}°<br>
+        Cat ${r.cat_km} km · ${r.cat_km_per_100m.toFixed(2)} km per 100 m · ${100*r.share_le25}% ≤25°<br>
+        ${p.resort} ${p.resort_km.toFixed(1)} km · GSI DEM line of sight · ${p.view_targets.join(', ')||'no clear target'}<br>
+        Storm interval ${p.storm_days??'—'} d (${escHtml(p.station||'unavailable')}) · capacity ${p.capacity_days??'—'} d</small>
+        ${r.map?`<button type="button" class="btn" data-lift-map="${id}">Preview map · ${r.lots} lot${r.lots===1?"":"s"}</button>`:''}</div>`;
+    }).join('');
+    return `<label><input type="checkbox" data-policy="tbar_flag" ${flag?'checked':''}>
+      <span><b>T-bar as flag</b> · live gate<em>+${mode.added.length} with current choices</em>
+      <small>Run 14 flag vs Run 61 gate. A feasible cat route stays mandatory. No lift-only unlocks.</small></span></label>
+      <details id="liftCases"><summary>Lift fit · ${Object.values(liftReport.rows).filter(r=>r.map).length} map previews</summary>
+      <small>Ranked within this decision. Cat efficiency uses the lower graded vertical. GSI DEM sight lines omit trees.</small>${rows}</details>`;
+  }
+  function openLiftMap(id){
+    const r=liftReport.rows[id];
+    if(!r?.map) return;
+    const modal=document.createElement('dialog');
+    modal.className='lift-preview';
+    modal.innerHTML=`<header><button type="button" class="btn" autofocus>Close</button>
+      <small>POLICY PREVIEW · GRADED RETURN</small><h2>#${r.rank} · ${escHtml(r.town)}</h2>
+      <div>${liftSummary(r)}</div></header>
+      <div class="lift-map"></div><div class="lift-keys"></div>
+      <footer>White · ${r.lots} whole lot${r.lots===1?'':'s'} · ${r.base_ha.toFixed(1)} ha<br>
+      Cat ${r.cat_km} km · ${r.cat_km_per_100m.toFixed(2)} km / 100 m · ${100*r.share_le25}% ≤25°<br>
+      GSI DEM line of sight · ${r.planner.view_targets.join(', ')||'no clear target'}<br>
+      <small>${id.slice(0,12)} · preview only · audit ${escHtml(r.audit)}</small></footer>`;
+    document.body.append(modal);
+    modal.showModal();
+    const cleanup=SnowReconMap.mountLiftPreview(modal,r);
+    modal.querySelector('header button').onclick=()=>modal.close();
+    modal.onclose=()=>{cleanup(); modal.remove();};
+  }
   function policyPanel(){
     if(!['hokkaido-batch','returns'].includes(snowTab)) return '';
     if(!policyReport) return '<small>Policy report unavailable. Reload to review decisions.</small>';
     const {baseline,switches,plots}=policyReport;
     const selected=p=>p.needed.every(k=>policyPreview.has(k));
-    const count=Object.values(plots).filter(selected).length;
+    const liftCount=liftReport?.scenarios.find(s=>s.role===(policyPreview.has('tbar_flag')?'flag':'gate') &&
+      s.graded===policyPreview.has('return_graded'))?.added.length||0;
+    const count=Object.values(plots).filter(selected).length+liftCount;
     const rows=policyFlags.filter(key=>switches[key]).map(key=>{
       const item=switches[key];
       return `<label><input type="checkbox" data-policy="${key}" ${policyPreview.has(key)?'checked':''}>
@@ -2743,7 +2805,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <summary>Policy decisions · ${baseline} verified${policyPreview.size?' → '+(baseline+count)+' preview':''}</summary>
       <div>Preview on this device only. Each yield is measured alone. The live hand-off stays unchanged.</div>
       <div>道有林 · 2014 民有林 coverage failed calibration. Keep registry checks. <a href="evidence/run83/index.html">Town results, aerials and lookup packet</a></div>
-      ${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
+      ${liftPanel()}${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
       <div>Open a map · ✓ included in preview</div>${links}</details>`;
   }
   const floorPreviewKey='snowrecon_floor_preview_v2';
@@ -3159,6 +3221,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     };
     const decisions=panel.querySelector('#policyPanel');
     if(decisions){
+      decisions.querySelectorAll('[data-lift-map]').forEach(button=>button.onclick=()=>openLiftMap(button.dataset.liftMap));
       decisions.ontoggle=()=>{ if(decisions.isConnected) policyOpen=decisions.open; };
       decisions.querySelectorAll('[data-policy]').forEach(box=>box.onchange=()=>{
         policyOpen=true;
@@ -3220,7 +3283,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   let snowGrid={}, snowSales={};
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
@@ -3229,7 +3292,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_landsale.json').catch(()=>({})),
       readJSON('snowrecon_policy_report.json').catch(()=>null),
       readJSON('snowrecon_restation.json').catch(()=>null),
-      readJSON('snowrecon_return_scale.json').catch(()=>null)]);
+      readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null)]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }

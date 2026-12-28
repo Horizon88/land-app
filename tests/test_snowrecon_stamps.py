@@ -28,7 +28,7 @@ def test_policy_reads(tmp_path):
     before = stamp(base)
     assert before == stamp(dict(base, return_graded=False, allow_skithrough=False))
     for key in set.union(*i.POLICY_READS.values()):
-        value = {"regions": {"Kamikawa": "v2"}, "SNOWRECON_FLOOR_POLICY": "v2"}.get(key, True)
+        value = {"tbar_role": "flag", "regions": {"Kamikawa": "v2"}, "SNOWRECON_FLOOR_POLICY": "v2"}.get(key, True)
         assert changed(before, stamp({**base, key: value})) == {
             p for p, keys in i.POLICY_READS.items() if key in keys}
 
@@ -130,7 +130,7 @@ def test_policy_layout(tmp_path):
 
 
 def test_calibration_dependencies():
-    assert i.POLICY_READS[i.RETURN_SCALE] == i.FLOOR | i.SURFACE
+    assert i.POLICY_READS[i.RETURN_SCALE] == i.FLOOR | i.SURFACE | {"tbar_role"}
     assert i.POLICY_READS[i.MINYURIN] == i.GATES | {"regions"}
     assert i.BATCH_READS[i.MINYURIN]["plots"] == i.READY | {"hoan_pct", "kokuyu_pct"}
     assert not stale.changes(i.RETURN_SCALE)
