@@ -19,7 +19,8 @@ import snowrecon_snowline as snow
 
 import snowrecon_us_gates as us
 
-CFG = {"discretion_margin_m": 5, **us.CFG}
+from snowrecon_wave2 import CFG
+
 MIN_RELIEF = CFG["minimum_vertical_m"] - CFG["discretion_margin_m"]
 CACHE = west.CACHE / "wyoming"
 ZONES = {
@@ -53,7 +54,7 @@ def weather(zone):
     raise ValueError("No storm history: " + zone)
 
 
-def calibrated(ds, p, c, zone_fit, rejected):
+def calibrated(ds, p, c, zone_fit, rejected, evidence):
     # Above-floor screen before D8 paths, chord tracing or viewsheds.
     w = west.geometry_window(ds, [p], pad_x=2, pad_y=2)
     dst = ds.window_transform(w)
@@ -63,13 +64,23 @@ def calibrated(ds, p, c, zone_fit, rejected):
     fit = us.floor(c.y, c.x) if zone_fit["floor_m"] is not None else zone_fit
     terrain = (z, mask, slope, abs(dst.a * dst.e))
     above = us.above_floor(terrain, fit)
+    evidence.update(
+        floor_m=fit["floor_m"],
+        n=fit["n"],
+        se_m=fit["se_m"],
+        above_m=above["vert_above_floor_m"],
+        ski_ac=above["ski_ac_above_floor"],
+    )
     if fit["floor_m"] is not None and (
         above["vert_above_floor_m"] < MIN_RELIEF or not above["ski_ac_above_floor"]
     ):
+        evidence["binding_gate"] = "floor"
         rejected["floor"] += 1
         return None
     ret = west.segment_return(z, mask, dst.a, local=p, dst=dst)
+    evidence["return_m"] = ret
     if ret < CFG["minimum_return_m"] - CFG["discretion_margin_m"]:
+        evidence["binding_gate"] = "return"
         rejected["return"] += 1
         return None
     gross = us.above_floor(terrain, dict(floor_m=-math.inf))
@@ -270,10 +281,12 @@ def screening(zone):
     rejected = {"road": 0, "floor": 0, "return": 0}
     stats = dict(rejected=rejected, queried=queried, floor_m=fit["floor_m"], n=fit["n"])
     if not queried:
+        cache_bytes(path(zone, "details"), b"[]")
         return dict(**stats, screened=0, relief_options=0, evaluated=0, rows=[], overlaps=[])
     tribal = tribal_areas(region)
     climate = weather(zone)
     old = json.loads((west.DOCS / "snowrecon_inholdings.json").read_bytes())["rows"]
+    old.extend(json.loads((west.DOCS / "snowrecon_us/wave2/plots.json").read_bytes())["rows"])
     previous = [shape(r["geometry"]) for r in old]
     study = to_metres(region, crs).buffer(3300)
     agencies = []
@@ -365,14 +378,44 @@ def screening(zone):
                 options.append((ids, joined, set.union(*edges)))
         print(zone, len(parcels), "eligible parcels", len(options), "options", flush=True)
         candidates = []
+        diagnostics = []
         for ids, g, names in options:
             p = to_metres(g, crs)
             road_m = math.ceil(p.distance(roads.geometries[roads.nearest(p)]))
+            center = from_metres(p.centroid, crs)
+            low, high = relief(ds, p)
+            evidence = dict(
+                zone=zone,
+                parcel=" + ".join(ids),
+                road_m=road_m,
+                lat=center.y,
+                lon=center.x,
+                acres=p.area / west.ACRE,
+                drop=high - low,
+                floor_m=None,
+                se_m=None,
+                n=None,
+                above_m=None,
+                ski_ac=None,
+                return_m=None,
+                usfs="USFS" in names,
+                blm="BLM" in names,
+                tier="fail",
+                binding_gate="road",
+                parcels=[lots[pid].__geo_interface__ for pid in ids],
+                capacity=None,
+                cat=None,
+                steep=None,
+                lift=None,
+                tracked=None,
+                storm=climate["pilot_storm_days"],
+                station=climate["station"],
+            )
+            diagnostics.append(evidence)
             if road_m > CFG["road_limit_m"]:
                 rejected["road"] += 1
                 continue
-            center = from_metres(p.centroid, crs)
-            calibration = calibrated(ds, p, center, fit, rejected)
+            calibration = calibrated(ds, p, center, fit, rejected, evidence)
             if calibration is None:
                 continue
             ret = calibration.pop("return_m")
@@ -406,6 +449,15 @@ def screening(zone):
                 v["tier"], v["binding_gate"] = "unverified", "tenure"
             v["passed"] = v["tier"] == "pass"
             v["calibration"].update(tier=v["tier"], binding_gate=v["binding_gate"])
+            evidence.update(
+                tier=v["tier"],
+                binding_gate=v["binding_gate"],
+                capacity=v["active_capacity_days"],
+                cat=v["cat"]["feasible"],
+                steep=v["steep_sustained"],
+                lift=v["lift"],
+                tracked=v["tracked"]["feasible"],
+            )
             candidates.append(
                 dict(v, geometry=g.__geo_interface__, parcels=[lots[pid].__geo_interface__ for pid in ids])
             )
@@ -418,7 +470,9 @@ def screening(zone):
         overlaps=overlaps,
         rows=selected,
     )
-    path(zone, "options").write_text(json.dumps(candidates, allow_nan=False))
+    keep = {v["parcel"] for v in selected}
+    details = [v for v in diagnostics if v["parcel"] in keep or (state == "WY" and v["tier"] == "fail")]
+    cache_bytes(path(zone, "details"), json.dumps(details, allow_nan=False).encode())
     path(zone, "screen").write_text(json.dumps(result, allow_nan=False))
     print(zone, "selected", len(selected), "passed", sum(v["passed"] for v in selected), flush=True)
     return result

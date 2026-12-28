@@ -1748,6 +1748,8 @@ def main():
     else:
         from snowrecon_mountain_checks import check_privacy
     check_privacy(DOCS, coordinates)
+    from snowrecon_wyoming_map import check as check_wyoming
+    check_wyoming(DOCS / "snowrecon_us/wyoming")
     check_preview_search()
     check_iwate()
     check_frontier()

@@ -48,3 +48,35 @@ def test_report_rejects_dropped_options(monkeypatch):
     row = dict(rejected={"road": 0, "floor": 0, "return": 0}, evaluated=0, relief_options=1)
     with pytest.raises(ValueError, match="accounting"):
         wy.report({"sample": row})
+
+
+def test_atlas_geometry_and_privacy():
+    with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+        import snowrecon_wyoming_map as atlas
+
+        atlas.check()
+
+
+@pytest.mark.parametrize("change", ["extra", "foreign_lines", "promote", "corrupt_gate"])
+def test_atlas_rejects_invalid_evidence(change, tmp_path):
+    import json
+
+    with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scripts"), *sys.path]):
+        import snowrecon_wyoming_map as atlas
+
+        for f in atlas.OUT.glob("*.png"):
+            (tmp_path / f.name).symlink_to(f)
+        data = json.loads((atlas.OUT / "screen.json").read_bytes())
+        row = data["rows"][0]
+        if change == "extra":
+            row["parcels"][0]["properties"] = {"unexpected": True}
+        elif change == "foreign_lines":
+            row["neighbors"] = [[[0, 0], [1, 1]]]
+        elif change == "promote":
+            row["tier"] = "pass"
+        else:
+            row["binding_gate"] = "road"
+            row["road_m"] = 0
+        (tmp_path / "screen.json").write_text(json.dumps(data))
+        with pytest.raises(ValueError):
+            atlas.check(tmp_path)
