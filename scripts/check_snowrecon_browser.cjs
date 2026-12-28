@@ -555,6 +555,9 @@ async function check() {
         await paths.first().waitFor();
         const current = await page.evaluate(()=>window.testMap._snowRow.nevada);
         assert.equal(await paths.count(), current.parcel.split(' + ').length);
+        const legend = await page.locator('#snowLegend').textContent();
+        assert.match(legend,/Parcels/);
+        assert.doesNotMatch(legend,/\bPlot\b/);
       }else if(hash==='snowrecon-west-us'){
         // This deck ships the cadastral plot inline, without neighboring linework.
         await page.waitForSelector('#snowMap path[stroke="#22d3ee"][stroke-width="3"]');

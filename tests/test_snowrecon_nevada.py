@@ -70,7 +70,7 @@ def test_nevada_inventory():
     ]
     seen = set()
     for i, v in enumerate(data["rows"], 1):
-        assert v["deck_rank"] == i and (v["drop"] >= 150 or v["tier"] == "discretion")
+        assert v["deck_rank"] == i and (v["drop"] >= 150 or v["tier"] in ("discretion", "unverified"))
         g = shape(v["geometry"])
         assert all(g.intersection(old).area < min(old.area, g.area) * 0.01 for old in published)
         for apn in v["parcel"].split(" + "):
@@ -105,7 +105,7 @@ def test_stamp_and_geometry_only():
         check_nevada(data)
 
 
-def test_santa_rosa_discretion():
+def test_santa_rosa_unverified():
     from shapely import union_all
 
     data = bundle()
@@ -117,5 +117,39 @@ def test_santa_rosa_discretion():
             < 1e-12
         )
     row = next(v for v in data["rows"] if v["snowrecon_id"] == "NV-HUMBOLDT-4014113")
-    assert row["tier"] == "discretion" and row["return_15_25_m"] == 145
+    assert row["tier"] == "unverified" and 145 <= row["return_15_25_m"] < 150
+    assert row["binding_gate"] == "floor"
+    assert all(
+        v["deck_rank"] < row["deck_rank"]
+        for v in data["rows"]
+        if v["tier"] == "unverified" and False not in v["gates"].values()
+    )
     assert not row["passed"] and row["floor_verdict"] == "unverified" and row["private_days"] is None
+
+
+@pytest.mark.parametrize("ret,tier", [(144.999, "fail"), (145, "unverified"), (149.9, "unverified")])
+def test_unknown_floor_short_return(ret, tier):
+    row = dict(
+        bundle()["rows"][0],
+        floor_m=None,
+        se_m=None,
+        vert_above_snowline_m=None,
+        ski_ac_above_floor=None,
+        private_days=None,
+        return_15_25_m=ret,
+    )
+    rank(row)
+    assert row["tier"] == tier and not row["passed"]
+    assert row["gates"]["floor"] is row["gates"]["capacity"] is None
+    row["road_m"] = 1001
+    rank(row)
+    assert row["tier"] == "fail"
+
+
+def test_reject_discretion_with_unverified_floor():
+    data = bundle()
+    row = next(v for v in data["rows"] if v["floor_verdict"] == "unverified")
+    row.update(tier="discretion", binding_gate="intermediate", return_15_25_m=145)
+    row["gates"]["intermediate"] = False
+    with pytest.raises(ValueError, match="Nevada discretion"):
+        check_nevada(data)

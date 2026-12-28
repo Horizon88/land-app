@@ -1,5 +1,7 @@
 """Validate the public Nevada bundle without loading the network scanner."""
 
+import json
+from pathlib import Path
 import math
 import re
 
@@ -9,6 +11,8 @@ if __package__:
 else:
     from check_snowrecon_privacy import coordinates, require
     from snowrecon_inputs import payload
+
+CFG = json.loads(Path(__file__).with_name("snowrecon_us_gates.json").read_bytes())
 
 AREAS = {
     "Elko": ("Ruby", "East Humboldt", "Jarbidge", "Independence"),
@@ -83,6 +87,24 @@ def check_nevada(data):
             and all(type(b) is bool for k, b in gates.items() if k not in ("floor", "capacity")),
             "Nevada gates",
         )
+        require(
+            v["passed"] is (v["tier"] == "pass")
+            and v["passed"] == all(value is True for value in gates.values()),
+            "Nevada pass",
+        )
+        if v["tier"] == "discretion":
+            missing = [k for k, value in gates.items() if value is not True]
+            limits = {
+                "vertical": (CFG["minimum_vertical_m"], v["drop"]),
+                "floor": (CFG["minimum_vertical_m"], v["vert_above_snowline_m"]),
+                "intermediate": (CFG["minimum_return_m"], v["return_15_25_m"]),
+            }
+            key = v["binding_gate"]
+            require(missing == [key] and key in limits and gates[key] is False, "Nevada discretion")
+            limit, value = limits[key]
+            require(
+                value is not None and 0 < limit - value <= CFG["discretion_margin_m"], "Nevada margin"
+            )
         require(len(v["parcel_shapes"]) == len(v["parcel"].split(" + ")), "Nevada parcel count")
         for geom in [v["geometry"], *v["parcel_shapes"]]:
             require(

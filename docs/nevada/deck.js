@@ -32,14 +32,19 @@ export function register(load, base, catalog, metrics, land, context) {
       {id:'nevada', label:'Nevada mountains', rows:plots('nevada')});
     return result;
   }
-  function discretion(v) {
-    if (v.tier !== 'discretion') return '';
+  function shortfallNote(v) {
+    if (!['discretion','unverified'].includes(v.tier)) return '';
+    const missed = Object.keys(v.gates).find(k => v.gates[k] === false);
+    if (!missed) return '';
     const [label, value] = {
       intermediate:['return',v.return_15_25_m],
       vertical:['relief',v.drop],
       floor:['above-floor vertical',v.vert_above_snowline_m]
-    }[v.binding_gate];
-    return `<div>${label} ${value} m — ${150-value} m under 150 m, included by discretion</div>`;
+    }[missed];
+    const digits = (String(value).split('.')[1] || '').length;
+    const shortfall = (150-value).toFixed(digits);
+    const reason = v.tier === 'discretion' ? 'included by discretion' : 'still unverified';
+    return `<div>${label} ${value} m — ${shortfall} m under 150 m, ${reason}</div>`;
   }
   function evidence(row) {
     const v = row.nevada;
@@ -47,13 +52,13 @@ export function register(load, base, catalog, metrics, land, context) {
     const days = v.private_days == null ? 'unverified' : v.private_days.toFixed(2)+' days';
     const edge = [v.usfs_adjacent && 'USFS', v.blm_adjacent && 'BLM'].filter(Boolean).join(' + ');
     const badge = text => `<strong class="snow-flag">${text}</strong>`;
-    const header = `<div class="snow-metrics">${badge(v.tier.toUpperCase())}
+    const header = `<div class="snow-metrics">${badge(v.passed ? 'TERRAIN PASS' : v.tier.toUpperCase())}
       ${v.binding_gate ? ' · Binding gate '+v.binding_gate : ''}
-      ${discretion(v)}
+      ${shortfallNote(v)}
       <div>4 riders above snow line · ${days} · 3-day minimum</div>
       <div>${edge ? edge+' within 50 m · ' : ''}Storm station ${v.station_km} km away</div>
       <div>Tracked SxS ${v.tracked.feasible?'✓':'✗'} · T-bar ${v.lift?'✓':'✗'} · top 150 m snow test</div>
-      <small>Terrain screen only. The separate access and restrictions check can remain unknown.</small></div>`;
+      <small>The planner also checks T-bar feasibility and land restrictions. Title, access and permits remain unverified.</small></div>`;
     return header + metrics(row).replace('Pilot estimates','Pilot estimates · '+v.pilot_capacity_days+' days for 12 riders, whole site');
   }
   function publicLand(v) {

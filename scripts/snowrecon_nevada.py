@@ -135,7 +135,13 @@ def above_floor(ds, p, fit):
     above = None if floor is None else float((ski & (z >= floor)).sum()) * acres
     if above == 0:
         return None
+    # The shared terrain display truncates metres. Gate the raw 3DEP values.
+    dst = ds.window_transform(win)
     return dict(
+        low=low,
+        high=high,
+        drop=high - low,
+        return_15_25_m=float(west.segment_return(z, mask, dst.a, local=p, dst=dst)),
         vert_above_snowline_m=vertical,
         ski_ac_above_floor=above,
         private_days=capacity(above, vertical, CFG["active"]),
@@ -191,16 +197,10 @@ def rank(v):
         shortfalls["floor"] = minimum - vert
     binding = next(iter(failed or unknown), None)
     exception = len(failed) == 1 and 0 < shortfalls.get(binding, 0) <= CFG["discretion_margin_m"]
-    if exception and (
-        not unknown
-        or (
-            # Explicitly retained Santa Rosa lead. Neither unknown is verified.
-            v["snowrecon_id"] == "NV-HUMBOLDT-4014113"
-            and binding == "intermediate"
-            and unknown == ["floor", "capacity"]
-        )
-    ):
-        tier = "discretion"
+    if exception:
+        tier = "unverified" if unknown else "discretion"
+        if unknown:
+            binding = unknown[0]
     elif (
         failed == ["capacity"]
         and not unknown
@@ -297,7 +297,7 @@ def screen(name, sites, anchor, ruby):
                 **terrain,
             )
             rank(v)
-            if v["drop"] >= CFG["minimum_vertical_m"] or v["tier"] == "discretion":
+            if v["drop"] >= CFG["minimum_vertical_m"] or v["tier"] in ("unverified", "discretion"):
                 rows.append(v)
     print(name, len(parcels), len(lots), pairs, len(rows), overlaps, flush=True)
     return dict(records=len(parcels), singles=len(lots), pairs=pairs, also_in=overlaps), rows
