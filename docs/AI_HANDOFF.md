@@ -84,6 +84,22 @@ The [r1 ledger](https://github.com/Horizon88/land-app/blob/eb640f890c123e4c79d67
 * 15461 湯沢町 大字三俣 — 719-1, 719-2, 722-4, 723-12, 724-1, 726-2, 728, 740, 741, 743-3, 743-7, 756, 870, 872, 883-4, 885-1, 886, 897, 1354, 1359-1
 * 15461 湯沢町 大字土樽 — 731-71, 731-149, 731-153, 731-173, 731-174, 731-177, 1883-1, 1883-6, 1918-1, 1929-3, 2041-13, 6732-6, 6732-7, 6732-8, 6732-9, 6732-11, 6732-12, 6732-13, 6732-14, 6732-15, 6732-16, 6732-17, 6732-20, 6732-21
 
+## Honshu terrain-first corridors · Plan A (pending acceptance)
+
+The [28-town screen](snowrecon_honshu_corridors_a.json) produced **zero new leads**. Of 6,206 town–mesh cells (boundary cells can repeat), 443 connected slopes met the 145 m floor, including 78 in 2 km resort windows. The low point fell outside numbered lot coverage in 392 cases. Of the remaining 51, nine lacked an eligible base geometry or area, nine lacked a numbered upper lot and 26 lacked a connected cover within eight lots. Seven covers failed whole-lot checks, three on national forest, three on farmland and one on a protected base. No assembly reached DEM1A or 16-grid testing. Every corridor has a first stop. Neither backup triggered. No lot set matched the snowbelt replay and the [registry packet](snowrecon_honshu_corridors_a_packet.csv) has only a header.
+
+Screen edge-connected 15–25° DEM5A pixels outside national forest within 1 km of roads. Use G02-22 v2 minus one standard error for Tohoku in 06 and the diagnostic Hokuriku-Shinetsu fit in 15/16/20/21. DEM10B filled gaps on 134 corridors during screening only. Sustained steep runs in bounding boxes are context. The lot search follows one path per reached lot from the original low, allowing 0.1 ha connectors and requiring a covered 145 m climb. It can miss alternate paths and omit side branches. Protected private-plan lots can only be ski-through above the base. Ownership remains on registry hold. P1, P2 and snow floors remain pending acceptance.
+
+V4 counts relief (150 m), median return (150 m) and lower-quartile return (140 m) separately. Exactly one unrounded miss of at most 5 m qualifies for discretion if other gates hold. Snow remains unverified. HON-003 stays out because 147 m relief misses by 3 m and 78 m return misses by 72 m.
+
+Reuse the private snowbelt cache above and [additional GSI pins](../scripts/snowrecon_honshu_corridors_sources.json). Add `--rebuild` to regenerate intermediate screens and covers, and `--acquire` only for initial GSI retrieval. Repeat without either option for cache-only publication.
+
+```sh
+python3 scripts/snowrecon_honshu_corridors.py --prefs 06,15,16,20,21 --out docs/snowrecon_honshu_corridors_a.json
+```
+
+For other regions set distinct `SNOWBELT_CACHE` and `CORRIDOR_CACHE` directories. Supply `--base-sources` with a flat snowbelt-format inventory of local archive filenames and hashes, separate `--sources` for mosaic pins, `--prefs` and a separate `--out`. The ledger supplies P2.
+
 ## SnowRecon Run 87 · Storm capacity and the operating model
 
 Open [Decisions](index.html#snowrecon-decisions) or [Japan batch](index.html#snowrecon-hokkaido-batch). Each of the 13 sites has a storm strip. Expand it for land, views, base-lift distances and operating limits. Map layers start off. T1 adds clearable land (white), T2 also allows private protection forest for skiing only (green), and T3 hatches additional permission terrain. **T3 is informational only.** No new plot, approval, rank, switch or lookup row. The forest screen cannot establish ownership or permission.
