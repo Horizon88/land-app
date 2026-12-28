@@ -1594,6 +1594,48 @@ def check_bitterroot(folder):
     print(f"Checked {len(files)} Bitterroot plots and neighbor outlines.")
 
 
+def check_swmt(folder):
+    zones = set("""flint-creek-north flint-creek-west anaconda-west pintler-south big-hole-north
+        wise-river tobacco-root-south deer-lodge-west flint-creek-southwest pioneer-elkhorn
+        pioneer-argenta pioneer-hecla tobacco-root-pony tobacco-root-sheridan highland
+        flint-creek-philipsburg flint-creek-georgetown big-hole pintler-east boulder-basin wickes""".split())
+    counties = {"Beaverhead", "Madison", "Silver Bow", "Deer Lodge", "Granite", "Jefferson"}
+    labels = zones | set("Feature FeatureCollection Polygon west-us pass near unverified D_star floor capacity intermediate".split())
+    tokens = re.compile(r"SWMT-[A-F0-9]{16}|[0-9]{17}(?:[+][0-9]{17})*|USS[0-9A-Z]{8}|[0-9]+:[A-Z]{2}:SNTL|[a-f0-9]{64}")
+    expected = {"index.json", "report.json", "index.html", "README.md"}
+    expected.update(name + suffix for name in zones for suffix in (".json", ".geojson"))
+    require({p.name for p in folder.iterdir()} == expected, folder)
+
+    def validate(item, path):
+        if isinstance(item, dict):
+            for key, value in item.items():
+                require(key in zones or key in counties or re.fullmatch(
+                    r"[a-zA-Z0-9_]+|dem/USGS_13_n[0-9]{2}w[0-9]{3}[.]tif|tl_2025_30[0-9]{3}_roads[.]zip", key), path)
+                validate(value, path)
+        elif isinstance(item, list):
+            for value in item:
+                validate(value, path)
+        elif isinstance(item, str):
+            require(item in labels or tokens.fullmatch(item) or
+                    (item.endswith(", MT") and set(item[:-4].split(", ")) <= counties), path)
+        elif isinstance(item, float):
+            require(math.isfinite(item), path)
+
+    for path in folder.iterdir():
+        text = path.read_text()
+        require(not re.search(r"PropertyDetails|svc[.]mt[.]gov|owner|address|recipient|mailing|email|phone",
+                              text, re.I), path)
+        if path.suffix in (".json", ".geojson"):
+            data = json.loads(text)
+            validate(data, path)
+            for row in data.get("rows", []):
+                check_us_metrics(row)
+                require(re.fullmatch(r"[0-9]{17}(?:[+][0-9]{17})*", row["parcel"])
+                        and row["zone"] in zones and row["tier"] in {"pass", "near", "unverified"}
+                        and row["tier"] == row["calibration"]["tier"], path)
+    print("Checked SW Montana data and map across", len(zones), "windows")
+
+
 def check_inholdings(data):
     """Only cadastral IDs, fixed geographic labels, numeric metrics and outlines."""
     data = payload("docs/snowrecon_inholdings.json", data)
@@ -1708,6 +1750,7 @@ def main():
     check_decisions()
     check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
+    check_swmt(DOCS/"snowrecon_us/swmt")
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     check_lift_decision()
     from snowrecon_inputs import FLOOR_CURRENCY, cached_payload
