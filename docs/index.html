@@ -3745,6 +3745,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <div>${escHtml(r.desc)} · ${r.amedas_id} normal max depth ${depth}</div>
         <div>${escHtml(r.t)}${pending?' · parcel outline pending':''} · Prefectural forest unverified</div>
         ${iwateContext(r.snowrecon_id)}
+        <a class="btn" href="snowrecon_honshu_swarm_a.html#${r.snowrecon_id}" target="_blank" rel="noopener">MOJ 2026 · resort parcel map ↗</a>
         <details><summary>OSM ways (${r.osm_ids.length}) · T-bar source · disused OSM aerialway</summary>
         ${r.osm_ids.map(id=>`<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/way/${id}/history">${id}</a>`).join(' · ')}
         <br>Lift tags do not establish resort closure or access rights.</details></div>`;

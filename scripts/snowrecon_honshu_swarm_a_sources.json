@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://www.geospatial.jp/ckan/dataset/f31df70e-a86f-45d3-b6c4-1bdc08f25740/resource/93244689-685e-4c82-9ba4-846a6c099716/download/06201-3900-2026.zip",
+    "bytes": 149316976,
+    "sha256": "a1be7d62a1a2275730b0c5a8594ec22275a7481b2fec0facd934203828ae8829"
+  },
+  {
+    "url": "https://www.geospatial.jp/ckan/dataset/ca7fac17-4491-465e-b480-b3f27b6d3a56/resource/0de140ff-7088-4cd1-b50e-2b7218b41ae2/download/20201-1000-2026.zip",
+    "bytes": 414467277,
+    "sha256": "d7aee7a21671cb535c312ea24d95ba75b02f7bee3d8ef96ed5d62d8a75899153"
+  }
+]

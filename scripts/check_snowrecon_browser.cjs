@@ -575,6 +575,8 @@ async function check() {
     for(const id of ['HON-005','HON-028','HON-033']){
       await page.goto('https://land.test/index.html?plot='+id+'#snowrecon-honshu',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(id=>window.testMap?._snowRow?.snowrecon_id===id,id);
+      const parcels=page.locator(`a[href="snowrecon_honshu_swarm_a.html#${id}"]`).first();
+      assert.ok(await parcels.isVisible(),id+' parcel map link');
       const hold=page.locator('.iwate-hold').first();
       assert.match(await hold.innerText(),id==='HON-033'?/outside Iwate/:/56.4% matched/);
       assert.ok(await hold.evaluate(el=>el.getBoundingClientRect().right<=375));
