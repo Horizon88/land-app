@@ -1,0 +1,57 @@
+{
+  "zones": {
+    "Snake South": {
+      "terrain_cells": 302208,
+      "screened": 19,
+      "outside": 1,
+      "tribal": 0,
+      "public": 18,
+      "private_proxy": 0,
+      "max_private_m": null,
+      "above_floor_minus_se": 0,
+      "above_floor": 0,
+      "assemblies": 0,
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "discretion": 0,
+      "near": 0,
+      "unverified": 0
+    },
+    "Snake North": {
+      "terrain_cells": 207421,
+      "screened": 8,
+      "outside": 0,
+      "tribal": 0,
+      "public": 8,
+      "private_proxy": 0,
+      "max_private_m": null,
+      "above_floor_minus_se": 0,
+      "above_floor": 0,
+      "assemblies": 0,
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "discretion": 0,
+      "near": 0,
+      "unverified": 0
+    },
+    "Schell Creek": {
+      "terrain_cells": 395420,
+      "screened": 107,
+      "outside": 0,
+      "tribal": 0,
+      "public": 66,
+      "private_proxy": 41,
+      "max_private_m": 2723.502685546875,
+      "above_floor_minus_se": 0,
+      "above_floor": 0,
+      "assemblies": 0,
+      "passes": 0,
+      "distinct_pass_sites": 0,
+      "discretion": 0,
+      "near": 0,
+      "unverified": 0
+    }
+  },
+  "passes": 0,
+  "distinct_pass_sites": 0
+}

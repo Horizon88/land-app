@@ -1757,7 +1757,33 @@ def check_preview_search():
     require(data["sites"] == [], "unreviewed preview parcels")
 
 
+def check_snake_schell(folder):
+    """A stopped screen can only publish aggregate counts and centroid fits."""
+    fits = json.loads((folder / "fits.json").read_bytes())
+    report = json.loads((folder / "report.json").read_bytes())
+    require(json.loads((folder / "plots.json").read_bytes()) == {"rows": []}, "White Pine shard")
+    require(set(report) == {"zones", "passes", "distinct_pass_sites"} and
+            report["passes"] == report["distinct_pass_sites"] == 0 and
+            set(report["zones"]) == set(fits) == {"Snake South", "Snake North", "Schell Creek"},
+            "White Pine report")
+    counts = set("terrain_cells screened outside tribal public private_proxy above_floor_minus_se "
+                 "above_floor assemblies passes distinct_pass_sites discretion near unverified".split())
+    for name, f in fits.items():
+        require(set(f) == set("bounds lat lon n r2 floor_m se_m basis".split()) and
+                f["basis"] in ("D_star", "unverified") and len(f["bounds"]) == 4 and
+                all(type(x) in (float, int) and math.isfinite(x) for x in
+                    [*f["bounds"], f["lat"], f["lon"], f["n"]]) and
+                all(f[k] is None or type(f[k]) in (float, int) and math.isfinite(f[k])
+                    for k in ("floor_m", "se_m", "r2")), "White Pine fit")
+        r = report["zones"][name]
+        require(set(r) == counts | {"max_private_m"} and
+                all(type(r[k]) is int and r[k] >= 0 for k in counts) and
+                (r["max_private_m"] is None or type(r["max_private_m"]) is float and
+                 math.isfinite(r["max_private_m"])), "White Pine totals")
+
+
 def main():
+    check_snake_schell(DOCS / "snowrecon_us/snake-schell")
     if __package__:
         from .snowrecon_mountain_checks import check_privacy
     else:
