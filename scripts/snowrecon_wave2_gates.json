@@ -34,5 +34,6 @@
       "guests": 4,
       "limit_by_lift_length": true
     }
-  }
+  },
+  "discretion_margin_m": 5
 }

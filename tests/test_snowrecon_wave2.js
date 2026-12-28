@@ -20,3 +20,17 @@ test('Western shards preserve ranks within tiers and survive either missing file
     rows.forEach((v,i) => assert.equal(v.deck_rank,i+1));
   }
 });
+
+test('A first-screen adjustment preserves the original link and parcel exactly once', async () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_map.js'), 'utf8'), {window});
+  const geometry = {type:'Polygon'};
+  const first = {rows:[{snowrecon_id:'legacy',area:'test',geometry,passed:false}]};
+  const second = {rows:[{tier:'near'},{tier:'pass'}],adjustments:{legacy:{tier:'discretion'}}};
+  const {rows} = await window.SnowReconMap.westernDeck(async key => ({first,second})[key],
+    {'#snowrecon-west-us':['first','second']});
+  assert.deepEqual(Array.from(rows,v=>v.tier),['pass','discretion','near']);
+  assert.equal(rows[1].snowrecon_id,'legacy');
+  assert.equal(rows[1].parcels[0],geometry);
+  assert.equal(rows[1].passed,false);
+});

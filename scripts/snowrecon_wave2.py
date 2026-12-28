@@ -14,6 +14,7 @@ import requests
 import shapely as sh
 from shapely.geometry import box, shape
 from snowrecon_core import local_crs, to_metres, from_metres
+from snowrecon_discretion import decide
 import snowrecon_inholdings as west
 import snowrecon_snowline as snow
 
@@ -24,7 +25,8 @@ except ModuleNotFoundError as exc:
         raise
     import snowrecon_wave2_gates as us
 
-CFG = us.CFG
+CFG = {**json.loads(Path(__file__).with_name("snowrecon_wave2_gates.json").read_bytes()), **us.CFG}
+MIN_RELIEF = CFG["minimum_vertical_m"] - CFG["discretion_margin_m"]
 CACHE = west.CACHE / "wave2"
 UNAVAILABLE = {"Sawtooth", "Snake River benches"}
 # Each window uses one county and one local projected DEM.
@@ -79,7 +81,7 @@ def calibrated(ds, p, c):
     terrain = (z, mask, slope, abs(dst.a * dst.e))
     above = us.above_floor(terrain, fit)
     if fit["floor_m"] is not None and (
-        above["vert_above_floor_m"] < CFG["minimum_vertical_m"] or not above["ski_ac_above_floor"]
+        above["vert_above_floor_m"] < MIN_RELIEF or not above["ski_ac_above_floor"]
     ):
         return None
     gross = us.above_floor(terrain, dict(floor_m=-math.inf))
@@ -283,7 +285,7 @@ def screening(zone):
         options = []
         triples = set()
         for i, (pid, g, names, low, high) in enumerate(parcels):
-            if high - low >= CFG["minimum_vertical_m"]:
+            if high - low >= MIN_RELIEF:
                 options.append(((pid,), g, names))
             neighbors = [
                 j
@@ -295,7 +297,7 @@ def screening(zone):
                 if j <= i:
                     continue
                 other, h, edge, lo, hi = parcels[j]
-                if max(hi, high) - min(lo, low) < CFG["minimum_vertical_m"]:
+                if max(hi, high) - min(lo, low) < MIN_RELIEF:
                     continue
                 joined = g.union(h)
                 if joined.geom_type != "Polygon" or not joined.is_valid:
@@ -303,7 +305,7 @@ def screening(zone):
                 options.append(((pid, other), joined, names | edge))
         for trio in sorted(triples):
             ids, geoms, edges, lows, highs = zip(*(parcels[i] for i in trio))
-            if max(highs) - min(lows) < CFG["minimum_vertical_m"]:
+            if max(highs) - min(lows) < MIN_RELIEF:
                 continue
             if any(a.intersection(b).area for a, b in combinations(geoms, 2)):
                 continue
@@ -352,6 +354,7 @@ def screening(zone):
         overlaps=overlaps,
         rows=selected,
     )
+    path(zone, "options").write_text(json.dumps(candidates, allow_nan=False))
     path(zone, "screen").write_text(json.dumps(result, allow_nan=False))
     print(zone, "selected", len(selected), "passed", sum(v["passed"] for v in selected), flush=True)
     return result
@@ -360,10 +363,8 @@ def screening(zone):
 def vertical_rank(v):
     us.apply(v)
     cal = v["calibration"]
-    if not v["gates"]["intermediate"]:
-        cal.update(tier="fail", binding_gate="return")
-        v["passed"] = False
-    v.update(tier=cal["tier"], binding_gate=cal["binding_gate"])
+    if cal["floor_m"] is not None and cal["vert_above_floor_m"] < CFG["minimum_vertical_m"]:
+        v["vert_above_snowline_m"] = cal["vert_above_floor_m"]
     # Same ranking weights as the calibrated Western deck, separate from gating.
     days = cal["models"][CFG["active"]]["days_without_refill"] or 0
     score = (
@@ -382,12 +383,14 @@ def vertical_rank(v):
     v["score"] = round(max(0, score), 1)
     v["active_capacity_days"] = days if cal["floor_m"] is not None else None
     v["ski_ac_above_floor"] = cal["ski_ac_above_floor"]
+    v["tier"], v["binding_gate"], v["discretion"] = decide(v, CFG)
+    v["passed"] = v["tier"] == "pass"
     del v["calibration"]
 
 
 def priority(v):
     return (
-        ("pass", "near", "unverified", "fail").index(v["tier"]),
+        ("pass", "discretion", "near", "unverified", "fail").index(v["tier"]),
         v["drop"] < 250,
         not (v["usfs_adjacent"] or v["blm_adjacent"]),
         -v["score"],
@@ -398,13 +401,14 @@ def priority(v):
 def unique(candidates):
     used = set()
     selected = []
-    for v in sorted(candidates, key=priority):
+    # A new exception must not displace a previously eligible parcel or assembly.
+    for v in sorted(candidates, key=lambda v: (v["tier"] == "discretion", priority(v))):
         ids = v["parcel"].split(" + ")
         if used.intersection(ids):
             continue
         used.update(ids)
         selected.append(v)
-    return selected
+    return sorted(selected, key=priority)
 
 
 OUTPUT = west.DOCS / "snowrecon_us/wave2/plots.json"
@@ -416,10 +420,13 @@ def inputs():
     root = Path(__file__).resolve().parents[1]
     files = [
         "scripts/snowrecon_wave2.py",
+        "scripts/snowrecon_discretion.py",
+        "scripts/snowrecon_wave2_gates.json",
         f"scripts/{us.__name__}.py",
         f"scripts/{us.__name__}.json",
         "scripts/snowrecon_snowline.py",
         "data/snowrecon_snowline.json",
+        "docs/snowrecon_inholdings.json",
     ]
     return {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in files}
 
@@ -439,13 +446,44 @@ def card_calibration(v):
     )
 
 
+def original_adjustments():
+    """Re-evaluate existing Western near-returns in place, keeping their IDs and outlines."""
+    changes = {}
+    for old in json.loads((west.DOCS / "snowrecon_inholdings.json").read_bytes())["rows"]:
+        if not 0 < CFG["minimum_return_m"] - old["return_15_25_m"] <= CFG["discretion_margin_m"]:
+            continue
+        state = old["area"].split(", ")[-1]
+        west.download(state, "dem")
+        with rasterio.open(west.CACHE / (state + "dem")) as ds:
+            p = to_metres(shape(old["geometry"]), ds.crs.to_epsg())
+            center = from_metres(p.centroid, ds.crs.to_epsg())
+            fit = calibrated(ds, p, center)
+        if fit is None:
+            continue
+        v = dict(old, calibration=fit)
+        vertical_rank(v)
+        if v["tier"] == "discretion" and v["floor_m"] is not None:
+            v["calibration"] = card_calibration(v)
+            changes[v["snowrecon_id"]] = {k: v[k] for k in sorted(ADJUSTED)}
+    return changes
+
+
+ADJUSTED = set(
+    "active_capacity_days ski_ac_above_floor floor_stations floor_m floor_verdict se_m vert_above_snowline_m pilot_capacity_days passed gates score tier binding_gate discretion calibration".split()
+)
+
+
 def publish(results):
     rows = unique(v for result in results.values() for v in result.pop("rows"))
     for i, v in enumerate(rows, 1):
         v["deck_rank"] = i
         v["calibration"] = card_calibration(v)
     data = (
-        json.dumps(dict(_inputs=inputs(), zones=results, rows=rows), allow_nan=False, separators=(",", ":"))
+        json.dumps(
+            dict(_inputs=inputs(), zones=results, rows=rows, adjustments=original_adjustments()),
+            allow_nan=False,
+            separators=(",", ":"),
+        )
         + "\n"
     )
     validate(json.loads(data))
@@ -457,7 +495,10 @@ def validate(data):
     from check_snowrecon_privacy import require, coordinates
     from check_snowrecon_polygons import check_inholdings
 
-    require(set(data) == {"_inputs", "zones", "rows"} and data["_inputs"] == inputs(), "Wave 2 inputs")
+    require(
+        set(data) == {"_inputs", "zones", "rows", "adjustments"} and data["_inputs"] == inputs(),
+        "Wave 2 inputs",
+    )
     require(set(data["zones"]) == ZONES.keys() - UNAVAILABLE, "zones")
     parcel_pattern = r"[A-Z0-9]{14,17}"
     for zone, stats in data["zones"].items():
@@ -475,9 +516,38 @@ def validate(data):
         "lat lon m2 road_m view_rays low high drop intermediate return_15_25_m steep_sustained steep_max_run_m lift pilot_capacity_days pilot_storm_days passed floor_m se_m floor_stations vert_above_snowline_m score active_capacity_days ski_ac_above_floor public_adjacent usfs_adjacent blm_adjacent wave deck_rank".split()
     )
     fields = numbers | set(
-        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate geometry parcels calibration".split()
+        "deck zone area parcel snowrecon_id cat tracked station gates floor_verdict tier binding_gate discretion geometry parcels calibration".split()
     )
     old = json.loads((west.DOCS / "snowrecon_inholdings.json").read_bytes())["rows"]
+    original = {v["snowrecon_id"]: v for v in old}
+    for key, change in data["adjustments"].items():
+        require(key in original and set(change) == ADJUSTED, "Western overlay")
+        v = dict(original[key], **change)
+        require(
+            all(
+                v[k] is None or type(v[k]) in (int, float, bool) and math.isfinite(v[k])
+                for k in numbers & ADJUSTED
+            ),
+            "overlay metrics",
+        )
+        require(
+            set(v["gates"]) == set("floor road steep intermediate capacity cat vertical".split())
+            and all(type(x) is bool for x in v["gates"].values()),
+            "overlay flags",
+        )
+        require(
+            v["floor_verdict"] == "pass"
+            and v["gates"]["floor"]
+            and v["gates"]["capacity"]
+            and v["vert_above_snowline_m"] >= CFG["minimum_vertical_m"]
+            and v["active_capacity_days"] >= CFG["capacity_target_days"]
+            and v["calibration"] == card_calibration(v)
+            and not v["passed"]
+            and v["tier"] == "discretion"
+            and v["binding_gate"] == "return"
+            and (v["tier"], v["binding_gate"], v["discretion"]) == decide(v, CFG),
+            "Western discretion",
+        )
     used = {v["parcel"].replace("-", "") for v in old}
     for rank, v in enumerate(data["rows"], 1):
         require(
@@ -530,14 +600,21 @@ def validate(data):
         require(
             set(gates) == set("floor road steep intermediate capacity cat vertical".split())
             and all(x is None or type(x) is bool for x in gates.values())
+            and gates["road"]
+            and v["road_m"] <= CFG["road_limit_m"]
+            and gates["steep"]
+            and not v["steep_sustained"]
+            and gates["cat"]
+            and v["cat"]["feasible"]
+            and gates["vertical"] == (v["drop"] >= CFG["minimum_vertical_m"])
+            and gates["intermediate"] == (v["return_15_25_m"] >= CFG["minimum_return_m"])
+            and all(v["calibration"]["gates"][k]["pass"] == gates[k] for k in ("capacity", "floor"))
+            and v["floor_verdict"] == {True: "pass", False: "fail", None: "unverified"}[gates["floor"]]
+            and (v["floor_m"] is None) == (gates["floor"] is None) == (gates["capacity"] is None)
             and v["passed"] == all(gates.values())
             and v["passed"] == (v["tier"] == "pass")
-            and v["tier"] in ("pass", "near", "unverified")
-            and v["binding_gate"] in (None, "capacity", "floor")
-            and v["floor_verdict"] in ("pass", "unverified")
-            and (v["floor_m"] is None) == (v["tier"] == "unverified")
-            and (v["floor_m"] is None or v["vert_above_snowline_m"] >= CFG["minimum_vertical_m"])
-            and v["return_15_25_m"] >= CFG["minimum_return_m"],
+            and v["tier"] != "fail"
+            and (v["tier"], v["binding_gate"], v["discretion"]) == decide(v, CFG),
             "gates",
         )
     require(not check_inholdings(data["rows"]), "geometry")
