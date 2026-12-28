@@ -240,7 +240,7 @@
       const metric = {return:'return',floor:'above-floor vertical',relief:'relief'}[v.binding_gate];
       badge.style.whiteSpace = 'normal';
       badge.textContent += ' · '+metric+' '+d.measured_m+' m — '+d.shortfall_m+' m under '+
-        d.threshold_m+' m, included by discretion'+(v.floor_m==null?' · snowline and capacity unverified':'');
+        d.threshold_m+' m'+(v.tier==='discretion'?', included by discretion':' · snowline and capacity unverified');
     }
     verdict.prepend(badge);
     const blocker = verdict.querySelector('strong');
@@ -899,8 +899,9 @@
     // Fetch only this plot's clipped linework. Discard late results after a swipe.
     const group = neighborLayer;
     const currentPlot = plotsFc.features.find(ft => ft.properties?.id === current);
-    if (currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
-      fetch('snowrecon_neighbors/' + encodeURIComponent(current) + '.geojson')
+    const nw = northwest.has(current);
+    if (nw || currentPlot || (row.deck !== 'resort-belt' && (current?.startsWith('MT-U') || japan))) {
+      fetch((nw ? 'snowrecon_us/panhandle/neighbors/' : 'snowrecon_neighbors/') + encodeURIComponent(current) + '.geojson')
         .then(response => {
           if (!response.ok) throw new Error('Parcel outlines unavailable');
           return response.json();
@@ -908,7 +909,7 @@
         .then(data => {
           if (group !== neighborLayer) return;
           // Older western bundles include short edges rounded to a single point.
-          for (const {geometry} of data.features) {
+          for (const {geometry} of (nw ? [] : data.features)) {
             if (geometry.type === 'MultiLineString') {
               geometry.coordinates = geometry.coordinates.filter(line =>
                 line.some(([x,y]) => x !== line[0][0] || y !== line[0][1]));
@@ -916,7 +917,7 @@
           }
           group.addLayer(L.geoJSON(data, {
             interactive: false,
-            style: feature => feature.properties.forest
+            style: feature => !nw && feature.properties.forest
               ? { ...STYLE.forest, opacity: 0.85, weight: 1.6 }
               : { color: STYLE.parcel.color, opacity: 0.88, weight: 1.35 }
           }));

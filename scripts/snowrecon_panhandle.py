@@ -589,7 +589,7 @@ def unique(candidates):
     selected = []
     geometries = []
     # A new exception must not displace a previously eligible parcel or assembly.
-    for v in sorted(candidates, key=lambda v: (v["tier"] == "discretion", priority(v))):
+    for v in sorted(candidates, key=lambda v: (v["discretion"] is not None, priority(v))):
         ids = v["parcel"].split(" + ")
         if used.intersection(ids):
             continue
@@ -635,6 +635,106 @@ def card_calibration(v):
     )
 
 
+NEIGHBORS = OUTPUT.parent / "neighbors"
+CLIP_M = 2000
+
+
+def context_edges(row, clip, crs):
+    """For isolated lots only, include nearby smaller and public lots omitted by the screen."""
+    zone = row["zone"]
+    url, field, _, order = source(zone)
+    out = path(zone, row["snowrecon_id"] + "-context")
+    if not out.exists():
+        params = dict(
+            where="1=1",
+            geometryType="esriGeometryEnvelope",
+            inSR=4326,
+            outSR=4326,
+            geometry=",".join(map(str, from_metres(clip, crs).bounds)),
+            outFields=field,
+            orderByFields=order + " ASC",
+            geometryPrecision=7,
+            f="geojson",
+        )
+        geoms = []
+        offset = 0
+        while True:
+            r = requests.get(url + "/query", params=dict(params, resultOffset=offset), timeout=120)
+            r.raise_for_status()
+            data = r.json()
+            for f in data["features"]:
+                if set(f["properties"]) != {field}:
+                    raise ValueError("Unexpected cadastral fields")
+                if f["properties"][field] not in row["parcel"].split(" + ") and f["geometry"]:
+                    geoms.append(f["geometry"])
+            if not (
+                data.get("exceededTransferLimit") or data.get("properties", {}).get("exceededTransferLimit")
+            ):
+                break
+            if not data["features"]:
+                raise ValueError("Empty context page")
+            offset += len(data["features"])
+        out.write_text(json.dumps(geoms))
+    nearby = [shape(g) for g in json.loads(out.read_bytes())]
+    return sh.intersection(to_metres(sh.boundary(nearby), crs), clip)
+
+
+def write_neighbors(rows):
+    """Clip cadastral edges, never polygon fills or artificial clip-box edges."""
+    NEIGHBORS.mkdir(parents=True, exist_ok=True)
+    lots = []
+    for zone in ZONES:
+        key = source(zone)[1]
+        lots.extend((a[key], g) for a, g in features(zone, "lots") if g.is_valid and not g.is_empty)
+    tree = sh.STRtree([g for _, g in lots])
+    for row in rows:
+        footprint = shape(row["geometry"])
+        crs = local_crs(footprint)
+        p = to_metres(footprint, crs)
+        clip = p.buffer(CLIP_M).difference(p.buffer(0.25))
+        ids = set(row["parcel"].split(" + "))
+        nearby = [lots[i][1] for i in sorted(tree.query(from_metres(clip, crs))) if lots[i][0] not in ids]
+        edges = sh.intersection(to_metres(sh.boundary(nearby), crs), clip)
+        if not sh.length(edges).sum():
+            edges = context_edges(row, clip, crs)
+        merged = sh.line_merge(sh.union_all(edges, grid_size=0.01))
+        lines = [g for g in sh.get_parts(merged) if g.length >= 1]
+        if not lines:
+            raise ValueError("No nearby cadastral edges for " + row["snowrecon_id"])
+        coords = [np.round(np.asarray(g.coords), 7).tolist() for g in from_metres(lines, crs)]
+        data = dict(type="MultiLineString", coordinates=coords)
+        (NEIGHBORS / (row["snowrecon_id"] + ".geojson")).write_text(
+            json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n"
+        )
+
+
+def check_neighbors(rows, folder=NEIGHBORS):
+    from check_snowrecon_privacy import require, coordinates
+
+    require(
+        {f.name for f in folder.iterdir()} == {v["snowrecon_id"] + ".geojson" for v in rows},
+        "Northwest neighbor coverage",
+    )
+    for row in rows:
+        data = json.loads((folder / (row["snowrecon_id"] + ".geojson")).read_bytes())
+        require(
+            set(data) == {"type", "coordinates"}
+            and data["type"] == "MultiLineString"
+            and coordinates(data["coordinates"], 2)
+            and all(len(line) >= 2 for line in data["coordinates"]),
+            "Northwest neighbor fields",
+        )
+        footprint = shape(row["geometry"])
+        crs = local_crs(footprint)
+        p = to_metres(footprint, crs)
+        edges = to_metres(shape(data), crs)
+        require(
+            edges.is_valid and p.buffer(CLIP_M + 1).covers(edges) and p.disjoint(edges),
+            "Northwest neighbor geometry",
+        )
+    print("Checked Northwest neighbor outlines", len(rows))
+
+
 def publish(results):
     rows = unique(v for result in results.values() for v in result.pop("rows"))
     import hashlib
@@ -657,6 +757,7 @@ def publish(results):
         )
         + "\n"
     )
+    write_neighbors(rows)
     validate(json.loads(data))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(data)
@@ -768,6 +869,7 @@ def validate(data):
             and (v["floor_m"] is None) == (gates["floor"] is None) == (gates["capacity"] is None)
             and v["passed"] == all(gates.values())
             and v["passed"] == (v["tier"] == "pass")
+            and (v["tier"] != "discretion" or (gates["floor"] is True and gates["capacity"] is True))
             and v["tier"] != "fail"
             and (v["tier"], v["binding_gate"], v["discretion"]) == decide(v, CFG),
             "gates",
@@ -778,6 +880,7 @@ def validate(data):
             not any(p.intersection(footprints[j]).area > 0 for j in tree.query(p) if j < i), "mutual overlap"
         )
     require(not check_inholdings(data["rows"]), "geometry")
+    check_neighbors(data["rows"])
 
 
 if __name__ == "__main__":

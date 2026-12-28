@@ -30,7 +30,10 @@ def test_shard():
         assert row["gates"]["intermediate"] == (row["return_15_25_m"] >= wave.CFG["minimum_return_m"])
         assert row["gates"]["road"] and row["gates"]["steep"] and row["gates"]["cat"]
         if row["tier"] == "unverified":
-            assert row["binding_gate"] == "floor" and capacity is None
+            assert row["binding_gate"] in ("floor", "return", "relief") and capacity is None
+            assert row["gates"]["floor"] is None
+        if row["tier"] == "discretion":
+            assert row["gates"]["floor"] is True and row["gates"]["capacity"] is True
         if row["tier"] == "near":
             assert row["gates"][row["binding_gate"]] is False
             assert capacity >= wave.CFG["near_capacity_ratio"] * wave.CFG["capacity_target_days"]
@@ -93,6 +96,7 @@ def test_hard_return(length, road, tier, unknown_floor):
         assert row["discretion"] == dict(measured_m=length, shortfall_m=str(150 - length), threshold_m=150)
         if unknown_floor:
             assert row["floor_verdict"] == "unverified"
+            tier = "unverified"
     assert row["tier"] == tier
     assert row["passed"] == (tier == "pass")
     assert row["gates"]["intermediate"] == (length >= 150)
@@ -131,19 +135,28 @@ def test_whitelisted_cadastre_and_area_cap():
 
 def test_discretion_requires_one_miss_and_keeps_precision():
     row = next(r for r in bundle()["rows"] if r["passed"])
-    row["gates"]["floor"] = False
-    row["vert_above_snowline_m"] = 145.125
+    row["gates"]["intermediate"] = False
+    row["return_15_25_m"] = 145.125
     tier, reason, evidence = wave.decide(row, wave.CFG)
-    assert (tier, reason, evidence["shortfall_m"]) == ("discretion", "floor", "4.875")
+    assert (tier, reason, evidence["shortfall_m"]) == ("discretion", "return", "4.875")
     row["gates"]["capacity"] = False
     assert wave.decide(row, wave.CFG)[0] == "fail"
     row["gates"]["capacity"] = True
-    row["gates"]["intermediate"] = False
-    row["return_15_25_m"] = 149
+    row["gates"]["floor"] = False
+    row["vert_above_snowline_m"] = 149
     assert wave.decide(row, wave.CFG)[0] == "fail"
-    row["gates"]["intermediate"] = True
-    row["vert_above_snowline_m"] = 144.999
+    row["gates"]["floor"] = True
+    row["return_15_25_m"] = 144.999
     assert wave.decide(row, wave.CFG)[0] == "fail"
+
+
+def test_unknown_floor_cannot_claim_discretion():
+    data = bundle()
+    row = next(r for r in data["rows"] if r["floor_m"] is None and r["discretion"])
+    assert row["tier"] == "unverified"
+    row["tier"] = row["calibration"]["tier"] = "discretion"
+    with pytest.raises(ValueError):
+        wave.validate(data)
 
 
 def test_frozen_provenance_and_shared_gate_parity(monkeypatch):
@@ -161,3 +174,18 @@ def test_shared_discretion_margin_cannot_widen(monkeypatch):
     monkeypatch.setitem(wave.us.CFG, "discretion_margin_m", wave.FROZEN["discretion_margin_m"] + 1)
     with pytest.raises(ValueError, match="shared gate discretion_margin_m"):
         wave.validate(bundle())
+
+
+def test_neighbors_are_clipped_geometry_only(tmp_path):
+    row = bundle()["rows"][0]
+    name = row["snowrecon_id"] + ".geojson"
+    data = json.loads((wave.NEIGHBORS / name).read_bytes())
+    with pytest.raises(ValueError, match="coverage"):
+        wave.check_neighbors([row], tmp_path)
+    (tmp_path / name).write_text(json.dumps(dict(data, id="unexpected")))
+    with pytest.raises(ValueError, match="fields"):
+        wave.check_neighbors([row], tmp_path)
+    data["coordinates"] = [[[0, 0], [1, 1]]]
+    (tmp_path / name).write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="geometry"):
+        wave.check_neighbors([row], tmp_path)
