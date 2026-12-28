@@ -236,7 +236,7 @@ def check_upgrade(pid, row, g, parts):
     if row["grown"] and metric.area > 1.5 * core.to_metres(sh.union_all(parts[:n]), core.local_crs(g)).area:
         return False
     if row["return_mode"] == "natural":
-        return lane in ("natural-grown", "kamikawa-v2") and row["return_m"] >= 150
+        return lane in ("natural-grown", "kamikawa-v2", "replay-access", "replay-boundary") and row["return_m"] >= 150
     if lane not in ("graded", "kamikawa-v2") or row["return_m"] >= 150 or row["return_graded_m"] < 150:
         return False
     feature = json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())["return_track"]
@@ -500,7 +500,34 @@ def check_batch(features):
     # separately above and must never affect gate membership.
     gates = {pid: {k: v for k, v in row.items() if k not in ("planner", "planner_rank")}
              for pid, row in rows.items()}
-    proof = japan.fingerprint([dict(data, plots=gates), features])
+    # Keep the original XML proof independent of the separately pinned replay.
+    from snowrecon_inputs import RDCL, require_replay_policy
+    require_replay_policy(rows.values(), policy)
+    manifest = read(RDCL)
+    results = [(i, r["replayed"]) for i, r in enumerate(data["near_misses"]) if "replayed" in r]
+    if japan.fingerprint([manifest, results]) != "a764b7da4d85e077c1cf708f3163eb041c8017e328e68393ab8a8135cd30b404":
+        return fail("changed road tiles or replay verdicts require source review")
+    for pid, row in rows.items():
+        road = row["routes"]["road"]
+        if row.get("road_src") == "gsi_rdcl" or road.get("basis") == "gsi_rdcl":
+            if (not scan.public_rdcl(road) or row.get("rdCtg") != road["rdCtg"]
+                    or road.get("road_src") != row.get("road_src") or not road.get("point")
+                    or manifest.get(road.get("tile")) != road.get("sha256") or road["distance_m"] > 1000
+                    or round(road["distance_m"], 2) != row["road_m"]):
+                return fail("GSI access " + pid)
+            line = sh.LineString([row["run"][-1], road["point"]])
+            if abs(core.to_metres(line, core.local_crs(sh.Point(row["run"][-1]))).length - road["distance_m"]) > .01:
+                return fail("GSI access point " + pid)
+        if " / " in row["municipality"]:
+            from snowrecon_replay import municipalities, source_map
+            _, polygons = source_map(lots[pid])
+            keys = {key[1]: key for key in polygons}
+            result = municipalities([(g, keys.get(p.get("municipality"))) for g, p in
+                                     zip(parcels[pid], parcel_refs(row))], polygons, policy=policy)
+            if not result or any(row.get(k) != v for k, v in result.items()):
+                return fail("mixed municipalities " + pid)
+    misses = [{k: v for k, v in r.items() if k != "replayed"} for r in data["near_misses"]]
+    proof = japan.fingerprint([dict(data, plots=gates, near_misses=misses), features])
     if not (
         japan.N03.exists()
         and (routes.CACHE / "osm/hokkaido.osm.pbf").exists()
@@ -605,7 +632,8 @@ def check_batch(features):
             is_trim = r["lane"] == trim.LANE
             diagnostic = dict(lane=trim.LANE, region=trims[r["parent_id"]]["region"]) if is_trim else None
             replay = bst.evaluate(r["municipality"], records[:n], records[n:], indices, ski, bst.Counter(),
-                                  trim=diagnostic)
+                                  trim=diagnostic,
+                                  road_tiles={} if r.get("road_src") == "gsi_rdcl" else None)
             if not replay:
                 return fail("BST replay " + pid)
             overlay = replay.pop("overlay")
@@ -620,7 +648,8 @@ def check_batch(features):
             replay.pop("geometry")
             replay.update(forest_office_m=margins[pid], overlay_sha256=r["overlay_sha256"])
             classes = []
-            replay["routes"]["road"] = access(replay["run"][-1], scan.road_index(classes=classes), classes)
+            if r.get("road_src") != "gsi_rdcl":
+                replay["routes"]["road"] = access(replay["run"][-1], scan.road_index(classes=classes), classes)
             if (json.loads(json.dumps(replay)) != r or json.loads(json.dumps(overlay)) !=
                     json.loads((ASSETS / "snowrecon_batch" / (pid + ".json")).read_bytes())):
                 return fail("BST evidence mismatch " + pid)
@@ -638,10 +667,24 @@ def check_batch(features):
         ):
             return fail("DEM1A mismatch " + pid)
         sampled = scan.island_terrain(g)
+        if r.get("lane") in {"replay-access", "replay-boundary"}:
+            from snowrecon_replay import municipalities, source_map
+            sources, polygons = source_map(g)
+            town = sources.get(r["chiban_source"].split()[-1])
+            match = municipalities([(part, town) for part in parts], polygons, policy=policy)
+            if not match or any(r.get(k) != v for k, v in match.items()) or town[0] != r["district"]:
+                return fail("HB replay centroid " + pid)
+        elif towns[pid][0] != (r["district"], r["municipality"]):
+            return fail("HB municipality " + pid)
+        roads = indices[4]
+        if r.get("road_src") == "gsi_rdcl":
+            gsi = scan.gsi_road_index(scan.zone(sh.Point(r["run"][-1]), 1005))
+            if access(r["run"][-1], gsi, details=True) != r["routes"]["road"]:
+                return fail("HB road tile " + pid)
+            roads = scan.combined_roads(roads, gsi)
         if (
             margins[pid] != r["forest_office_m"]
             or len(clean) != len(parts)
-            or towns[pid][0] != (r["district"], r["municipality"])
             or len(scan.components(parts, graph(parts, indices[-1]))) != 1
             or any(status(p, indices) not in ("none", "notice") for p in parts)
             or status(g, indices) != r["land_use"]
@@ -651,7 +694,7 @@ def check_batch(features):
             or sampled["drop"] != r["vertical_m"]
             or sampled["run"] != r["run"]
             or (not preview and floor(r["municipality"], sampled["run"][-1]) != "pass")
-            or round(access(sampled["run"][-1], indices[4])[0], 2) != r["road_m"]
+            or round(access(sampled["run"][-1], roads)[0], 2) != r["road_m"]
         ):
             return fail("HB source mismatch " + pid)
     print("Verified HB parcels, N03, A13, A12, water, parks, terrain and road", proof)

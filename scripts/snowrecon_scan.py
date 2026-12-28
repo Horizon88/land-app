@@ -513,7 +513,78 @@ def funnel(areas, rows, targets=None):
     return counts, results
 
 
-def road_index(*, classes=None, pbf=None, mask=None):
+RDCL_URL = "https://cyberjapandata.gsi.go.jp/xyz/experimental_rdcl/{}.geojson"
+
+
+def public_rdcl(p):
+    # 市区町村道等 is a mixed class. Do not infer dedication from width.
+    return (p.get("rdCtg") in {"国道", "都道府県道", "市町村道"}
+            and p.get("state") in {"通常部", "橋・高架", "トンネル"}
+            and not p.get("lfSpanTo"))
+
+
+def road_tile(key):
+    from urllib.error import HTTPError
+    from urllib.request import urlopen
+    cache = routes.CACHE / "gsi_rdcl" / (key + ".geojson")
+    if cache.exists():
+        return cache.read_bytes()
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with urlopen(RDCL_URL.format(key), timeout=30) as response:
+            raw = response.read()
+        if json.loads(raw)["type"] != "FeatureCollection":
+            raise ValueError(key)
+    except HTTPError as exc:
+        if exc.code != 404:
+            raise
+        raw = b""  # sparse layer, record absence explicitly
+    cache.write_bytes(raw)
+    return raw
+
+
+def gsi_road_index(mask, *, manifest=None):
+    import snowrecon_core as core
+    from snowrecon_inputs import ROOT, RDCL
+    expected = json.loads((ROOT / RDCL).read_bytes()) if (ROOT / RDCL).exists() else {}
+    keys = set()
+    for part in sh.get_parts(mask):
+        west, south, east, north = part.bounds
+        left, top = map(int, core.tile_xy(north, west, 16))
+        right, bottom = map(int, core.tile_xy(south, east, 16))
+        keys.update(f"16/{x}/{y}" for x in range(left, right+1) for y in range(top, bottom+1))
+    lines, metadata = [], {}
+    with ThreadPoolExecutor(6) as pool:
+        for key, raw in zip(sorted(keys), pool.map(road_tile, sorted(keys))):
+            digest = hashlib.sha256(raw).hexdigest() if raw else "404"
+            if expected.get(key, digest) != digest:
+                raise ValueError("changed GSI road tile " + key)
+            if manifest is not None:
+                manifest[key] = digest
+            for feature in json.loads(raw)["features"] if raw else ():
+                p = feature["properties"]
+                if public_rdcl(p) and feature["geometry"]["type"] == "LineString":
+                    metadata[len(lines)] = dict(rdCtg=p["rdCtg"], rnkWidth=p["rnkWidth"],
+                                                state=p["state"], tile=key, sha256=digest)
+                    lines.append(sh.geometry.shape(feature["geometry"]))
+    tree = sh.STRtree(lines)
+    tree.rdcl = metadata
+    return tree
+
+
+def combined_roads(osm, gsi):
+    tree = sh.STRtree([*osm.geometries, *gsi.geometries])
+    tree.rdcl = {len(osm.geometries)+i: m for i, m in gsi.rdcl.items()}
+    return tree
+
+
+def road_index(*, classes=None, pbf=None, mask=None, sources=("osm",), manifest=None):
+    if "gsi" in sources:
+        gsi = gsi_road_index(mask, manifest=manifest)
+        osm = road_index(classes=classes, pbf=pbf, mask=mask) if "osm" in sources else None
+        if classes is not None:
+            classes.extend(m["rdCtg"] for m in gsi.rdcl.values())
+        return combined_roads(osm, gsi) if osm is not None else gsi
     import osmium
 
     ways = (

@@ -1,1 +1,1 @@
-{"SNOWRECON_FLOOR_POLICY": "v1", "regions": {}, "accept_rinya_laser": false, "accept_bounded_voids": false}
+{"SNOWRECON_FLOOR_POLICY": "v1", "regions": {}, "accept_rinya_laser": false, "accept_bounded_voids": false, "allow_near_miss_replay": false}

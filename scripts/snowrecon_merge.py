@@ -529,6 +529,7 @@ def batch_policy(row, policy):
 def batch_cards(data):
     audit = inputs.load_audit()
     policy = optional(Path(ROOT) / "scripts/snowrecon_policy.json", {})
+    inputs.require_replay_policy(data.get("plots", {}).values(), policy)
     for pid, p in data.get("plots", {}).items():
         lon, lat = p["run"][-1]
         url = maps_url(lat, lon, pid)

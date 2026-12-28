@@ -300,17 +300,25 @@ def floor(name, point, *, region=None, version=None):
     return climate.verdict(cm, threshold, se)
 
 
-def access(point, roads, classes=None):
+def access(point, roads, classes=None, *, details=False):
     base = sh.Point(point)
     crs = core.local_crs(base)
     p = core.to_metres(base, crs)
     hits = roads.query(base.buffer(0.025))
     nearby = roads.geometries.take(hits)
     if not len(nearby):
+        if details:
+            return None
         return float("inf"), None
     local = core.to_metres(nearby, crs)
     nearest = sh.distance(local, p).argmin()
     line = sh.shortest_line(p, local[nearest])
+    meta = getattr(roads, "rdcl", {}).get(hits[nearest])
+    if details or (meta and classes is not None):
+        return dict(distance_m=line.length, road_src="gsi_rdcl" if meta else "osm",
+                    basis="gsi_rdcl" if meta else "routes_osm",
+                    point=list(core.from_metres(sh.Point(line.coords[-1]), crs).coords[0]),
+                    **(meta or {}))
     if classes is not None:
         return dict(
             distance_m=round(line.length),
@@ -461,7 +469,10 @@ def records(codes, area, boundary):
                     yield g, {}, None
             continue
         r = manifest[code]
-        raw = subprocess.check_output(["curl", "-fsSL", "--max-time", "180", "--retry", "2", r["url"]])
+        cache = os.getenv("SNOWRECON_MOJ_CACHE")
+        archive = Path(cache) / Path(r["url"]).name if cache else None
+        raw = (archive.read_bytes() if archive and archive.exists() else
+               subprocess.check_output(["curl", "-fsSL", "--max-time", "180", "--retry", "2", r["url"]]))
         if hashlib.sha256(raw).hexdigest() != r["sha256"]:
             raise ValueError("changed MOJ archive")
         for g, p in whole_lots(scan.parcels.archive_polygons(raw, labels=True)):
@@ -611,7 +622,7 @@ def candidates(
         yield g, result, [rows[clear[i]] for i in selected], [lots[i] for i in blocked]
 
 
-def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile=None, track=None, version=None):
+def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile=None, track=None, version=None, summary_only=False):
     import snowrecon_tbar as tbar
 
     t = p["terrain"]
@@ -674,6 +685,8 @@ def screen(name, g, p, parcels, blocked, indices, *, region=None, permit_profile
     )
     if failures:
         return failures, dict(summary, failed=failures[0])
+    if summary_only:
+        return [], summary
     # A12 has already been eliminated parcel by parcel. A13 private plan
     # hectares distinguish standard from light permits on the final union.
     if permit_profile is None:
@@ -1279,6 +1292,8 @@ def write_neighbors(path, r, lot):
 
 
 def publish(data, *, regional_roads=None):
+    from snowrecon_inputs import require_replay_policy
+    require_replay_policy(data["plots"].values(), read("scripts/snowrecon_policy.json"))
     from snowrecon_inputs import BATCH, PLOTS, stamped
     from snowrecon_shard import encode
 
@@ -1314,10 +1329,11 @@ def publish(data, *, regional_roads=None):
         lot = sh.geometry.shape(geom)
         if r.get("lane") in BST_LANES:
             overlay = r.pop("overlay")
-            r["routes"]["road"] = access(r["run"][-1], roads, classes)
+            if r.get("road_src") != "gsi_rdcl":
+                r["routes"]["road"] = access(r["run"][-1], roads, classes)
         else:
             verify_terrain(r, lot)
-            road = access(r["run"][-1], roads, classes)
+            road = r.pop("replay_road", None) or access(r["run"][-1], roads, classes)
             routes.prefetch({pid: lot}, {pid: road["point"]})
             route = routes.calculate(lot, road["point"])
             if not route or not (route["cat"] or {}).get("feasible"):
@@ -1423,6 +1439,7 @@ def replace_towns(data, update, towns):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--replay-near-misses")
     parser.add_argument("--mode", choices=["bst"])
     parser.add_argument("--terrain-source", choices=["dem1a", "rinya-laser"], default="dem1a")
     parser.add_argument("--reverify", action="store_true")
@@ -1446,6 +1463,11 @@ def main():
 
     if args.targets_since and (args.mode != "bst" or not args.towns):
         parser.error("--targets-since requires --mode bst and --towns")
+    if args.replay_near_misses:
+        from snowrecon_replay import run as replay
+        if args.region != "hokkaido" or not args.towns:
+            parser.error("replay needs --region hokkaido and --towns")
+        return replay(set(args.replay_near_misses.split(",")), set(args.towns.split(",")))
     if args.terrain_source == "rinya-laser":
         if not args.reverify or args.mode:
             parser.error("use --reverify for the Forestry audit")

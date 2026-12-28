@@ -1,5 +1,6 @@
 {
  "_inputs": {
+  "data/snowrecon_gsi_rdcl_manifest.json": "72082852e5750a4627c0b578689c6bfcf25423e900ff55ad6497a160a6ef6633",
   "scripts/snowrecon_batch_stations.json": "2a8b76e2db90badfd4ced45246b2a2ea10028e4b8e5c251a95c31f84ef4890a7",
   "data/snowrecon_scan_targets.json": "bd5de652359280ca85dbd523ded6df35d473fb4abc898e57d4c88df6654eb2c2",
   "docs/snowrecon_opportunity.json": "b8805fd250f7e456851f9f13fcdd2ba7ec6cc755f7a02b4cc446d1db428eafc5",
@@ -8,7 +9,7 @@
   "docs/snowrecon_parcels.geojson": "900bc82894cd8682624a39c17dd66a89d8aad34321af539507425a3940edecbf",
   "scripts/snowrecon_batch_ids.json": "d919faecdacd4c5250ae34a3002fa1e3bb04d893c0acb6138509c646ae6b5ad9",
   "scripts/snowrecon_moj2026.json": "f9cea9dc14a7972fd5007024a4a074b1d4deb3c31f9de580aeacd74b8c291173",
-  "scripts/snowrecon_policy.json": "eff4d71786d42d1a5a9793a1c17e5bf40e670e15d6e600dc68da36cff3af2996",
+  "scripts/snowrecon_policy.json": "a8140e81f468b3779d973ce540622c7623ee26b7863678f7455c39a58e12d7fe",
   "scripts/snowrecon_forest_dem.json": "5f8170b7e550b667b8b33ca8fbb83641b875cc788156beff7d4a419853c0028c",
   "data/snowrecon_handoff.json": "6755b553d98e242ab78fee2dbe3cd8a5f1c5a949834e8c555159156db370ab69",
   "data/snowrecon_snowline.json": "85aaebed027a4982b68330168433a352a7081622fa003492342be5da791023c9",
@@ -1221,7 +1222,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 1,
-   "failed": "road"
+   "failed": "road",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "road"
+   }
   },
   {
    "municipality": "壮瞥町",
@@ -1386,7 +1391,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "road"
+   "failed": "road",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "road"
+   }
   },
   {
    "municipality": "積丹町",
@@ -1581,7 +1590,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 1,
-   "failed": "road"
+   "failed": "road",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "road"
+   }
   },
   {
    "municipality": "留寿都村",
@@ -1596,7 +1609,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "road"
+   "failed": "road",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "road"
+   }
   },
   {
    "municipality": "由利本荘市",
@@ -2667,7 +2684,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 7,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "coverage"
+   }
   },
   {
    "municipality": "蘭越町",
@@ -2700,7 +2721,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "return"
+   }
   },
   {
    "municipality": "ニセコ町",
@@ -2715,7 +2740,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "return"
+   }
   },
   {
    "municipality": "ニセコ町",
@@ -2730,7 +2759,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "return"
+   }
   },
   {
    "municipality": "ニセコ町",
@@ -2745,7 +2778,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 1,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "return"
+   }
   },
   {
    "municipality": "ニセコ町",
@@ -2760,7 +2797,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "coverage"
+   }
   },
   {
    "municipality": "ニセコ町",
@@ -2775,7 +2816,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "coverage"
+   }
   },
   {
    "municipality": "ニセコ町",
@@ -2790,7 +2835,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "coverage"
+   }
   },
   {
    "municipality": "ニセコ町",
@@ -2805,7 +2854,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 1,
-   "failed": "boundary"
+   "failed": "boundary",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "coverage"
+   }
   },
   {
    "municipality": "蘭越町",
@@ -2850,7 +2903,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 1,
-   "failed": "road"
+   "failed": "road",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "road"
+   }
   },
   {
    "municipality": "喜茂別町",
@@ -2910,7 +2967,11 @@
    "tbar": true,
    "land_use": "none",
    "parcel_count": 2,
-   "failed": "road"
+   "failed": "road",
+   "replayed": {
+    "verdict": "rejected",
+    "gate": "road"
+   }
   },
   {
    "municipality": "黒松内町",
