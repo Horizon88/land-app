@@ -1,0 +1,38 @@
+{
+  "active": "private_tracked",
+  "radius_km": 60,
+  "minimum_vertical_m": 150,
+  "minimum_return_m": 150,
+  "road_limit_m": 1000,
+  "ski_degrees": [
+    15,
+    35
+  ],
+  "capacity_target_days": 3,
+  "near_capacity_ratio": 0.75,
+  "near_floor_se": 1,
+  "min_winter_days": 110,
+  "snwd_gain_cm": 10,
+  "winter_months": [
+    12,
+    1,
+    2,
+    3
+  ],
+  "track_m": 8,
+  "usable": 0.5,
+  "angle_deg": 22,
+  "laps": 6,
+  "models": {
+    "commercial_cat": {
+      "guests": 12
+    },
+    "private_tracked": {
+      "guests": 4
+    },
+    "tbar": {
+      "guests": 4,
+      "limit_by_lift_length": true
+    }
+  }
+}

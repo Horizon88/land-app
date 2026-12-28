@@ -202,6 +202,60 @@
     all[id].pins = all[id].pins.map((p, i) => cleanPin(p, i + 1)).filter(Boolean);
     return all[id];
   }
+  // The Northwest shard is optional so an unavailable source cannot hide existing cards.
+  const northwest = new Map();
+  async function appendNorthwest(read, paths, listings, facts, westernListing) {
+    const data = await read(paths['#snowrecon-west-us']).catch(() => null);
+    if (!Array.isArray(data?.rows)) return;
+    northwest.clear();
+    const older = listings.filter(r => r.deck === 'west-us');
+    const added = data.rows.map(({geometry,...v}) => {
+      northwest.set(v.snowrecon_id, v);
+      facts.set(v.snowrecon_id, v);
+      return {...westernListing(v),westGeometry:geometry};
+    });
+    const tier = row => {
+      const v = facts.get(row.snowrecon_id);
+      return ({pass:0,near:1,unverified:2,fail:3})[v.tier ?? v.calibration?.tier] ?? (v.passed ? 0 : 3);
+    };
+    [...added,...older].sort((a,b) => tier(a)-tier(b)).forEach((row,i) => {
+      row.deck_rank = i+1;
+      facts.get(row.snowrecon_id).deck_rank = i+1;
+    });
+    listings.push(...added);
+  }
+
+  function northwestBadge(v) {
+    const verdict = document.getElementById('snowVerdict');
+    if (!verdict || verdict.querySelector('[data-northwest]')) return;
+    const label = {pass:'Pass',near:'Near miss',unverified:'Unverified'}[v.tier];
+    const reason = {floor:'snowline',capacity:'terrain capacity'}[v.binding_gate];
+    const badge = document.createElement('span');
+    badge.className = 'pill';
+    badge.dataset.northwest = v.tier;
+    badge.style.color = {pass:'#7ce38b',near:'#ffcc80',unverified:'#aecaff'}[v.tier];
+    badge.textContent = 'NW · '+v.zone+' · '+label+(reason?' · '+reason:'');
+    verdict.prepend(badge);
+    const blocker = verdict.querySelector('strong');
+    if (blocker) blocker.textContent = 'Title and access unverified';
+    const card = document.querySelector('#snow-section-snow .snow-metrics');
+    if (!card) return;
+    const edge = [v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
+    const publicLine = document.querySelector('.snow-public-land');
+    if (publicLine) publicLine.textContent = (edge || (v.public_adjacent?'Other public land':'No public edge'))+
+      ' within 50 m · PAD-US fee land. Private candidate only. Title, access and permits unverified.';
+    const capacity = v.active_capacity_days==null?'capacity unverified':v.active_capacity_days.toFixed(2)+' days above floor';
+    const detail = document.createElement('div');
+    detail.textContent = '4 riders · 6 laps/day · '+capacity+' · 3–5 day target'+(edge?' · '+edge+' within 50 m':'');
+    if (!card.textContent.includes('4 riders above floor')) card.insertBefore(detail,card.children[1] || null);
+    for (const line of card.children) {
+      if (line.textContent.startsWith('Western screen ')) line.textContent = 'Western screen '+v.score+'/100 · '+label;
+      if (line.textContent.startsWith('Pilot estimates')) line.textContent = 'Pilot estimates · gross 12-rider scenario · '+v.pilot_capacity_days+' days · SNOTEL '+v.station+' · '+v.pilot_storm_days+' days between storms';
+    }
+    const summary = document.querySelector('#snow-section-snow summary span');
+    if (summary) summary.textContent = capacity;
+  }
+
   function plotId(row) {
     return (row && (row.snowrecon_id || row.code)) || '';
   }
@@ -911,6 +965,13 @@
         L.marker([row.lat, row.lon]).addTo(plotLayer);
       }
       plotLayer.bindTooltip(currentId, { permanent: false, direction: 'top' });
+      // Keep internal boundaries visible inside a contiguous assembly.
+      const nw = northwest.get(currentId);
+      if (nw) nw.parcels.forEach((geometry,i) => {
+        const lot = L.geoJSON(geometry, {style:{color:STYLE.parcel.color,weight:1.75,opacity:1,fill:false}});
+        lot.bindTooltip(nw.parcel.split(' + ')[i], {sticky:true});
+        plotLayer.addLayer(lot);
+      });
     } else if (row.lat != null && row.lon != null) {
       plotLayer = L.featureGroup([
         L.marker([row.lat, row.lon]).bindTooltip(currentId || 'plot')
@@ -930,6 +991,7 @@
     if (!id) return;
     if (currentId && currentId !== id) flushNotes();
     currentId = id;
+    if (northwest.has(id)) northwestBadge(northwest.get(id));
     const notes = document.getElementById('snowNotes');
     const exp = document.getElementById('snowExport');
     if (notes) {
@@ -1798,7 +1860,7 @@
 
   global.SnowReconMap = {
     mountLiftPreview, mountDecision,
-    STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
+    appendNorthwest, STYLE, LAYERS, stationMarker, meshBounds, readLayers, saveLayers, withPreset,
     bindLines, bindTbar, shadeSlope, unitBoundary, plotBoundary, load, mount, unmount, bindNotes, plotId, plotStats, badge, loadNotes, applyRemote,
     exportObject, NOTES_KEY, ROOMS_KEY, attachSync, disconnectSync, flushNotes,
     switchScope, roomScope, mergeRecords, reconcileRemote, resetForTests,
