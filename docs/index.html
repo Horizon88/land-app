@@ -233,6 +233,9 @@
   #policyPanel table{width:100%;font-size:13px;margin:8px 0;font-variant-numeric:tabular-nums}
   #policyPanel th{text-align:left}
   #policyPanel td{text-align:right;padding-right:8px}
+  #previewSearch tbody td{display:table-cell}
+  #previewSearch thead th:not(:first-child){text-align:right;padding-right:8px}
+  #previewSearch p{margin:8px 0 3px}
   #policyPanel details{margin:8px 0}
   #policyPanel input{width:18px;height:18px;accent-color:#7ce38b;flex:none;margin:1px 0}
   #policyPanel span{flex:1}
@@ -2741,7 +2744,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const policyKey='snowrecon_policy_preview_v1';
   const policyFlags=['tbar_flag','return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu','owned_access','allow_skithrough','accept_a13_outside'];
   const policyPreview=new Set();
-  let policyReport=null, stationReport=null, scaleReport=null, liftReport=null, policyOpen=false;
+  const showSearch=new URLSearchParams(globalThis.location?.search).get('search')==='88';
+  let policyReport=null, stationReport=null, scaleReport=null, liftReport=null, searchReport=null, policyOpen=showSearch;
   try{
     const saved=JSON.parse(snowRead(policyKey));
     if(Array.isArray(saved)) for(const key of policyFlags) if(saved.includes(key)) policyPreview.add(key);
@@ -2906,6 +2910,30 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <small>${r.codes.join(' · ')}</small></li>`).join('')}</ol>`;
     }catch{target.textContent='Capacity areas unavailable. Reopen to retry.';}
   }
+  function searchPanel(){
+    if(!searchReport) return '';
+    const {towns,scenarios,slots,tiles}=searchReport;
+    const options=['return_graded','tbar_flag','Kamikawa'].filter(k=>policyPreview.has(k));
+    const mode=scenarios.find(s=>s.switches.length===options.length && options.every(k=>s.switches.includes(k)));
+    let deferred=0;
+    const rows=Object.entries(towns).map(([name,t])=>{
+      const measured=t.trials.filter(r=>r.dem1a_sha256).length;
+      const held=t.trials.filter(r=>r.gate==='limit').length;
+      deferred+=held;
+      return `<tr><th>${escHtml(name)}</th><td>${t.cells}</td><td>${measured}</td><td>${held}</td></tr>`;
+    }).join('');
+    const belt=Object.values(towns).filter(t=>t.band);
+    const sum=f=>belt.reduce((n,t)=>n+f(t),0);
+    const all=scenarios.find(s=>s.switches.length===3);
+    return `<details id="previewSearch" ${showSearch?'open':''}><summary>Run 88 · Replayed ${mode.replayed} · Searched ${mode.searched} · ${deferred.toLocaleString('en-US')} deferred</summary>
+      <b>All three switches · ${all.searched} sites · ${all.searched-all.replayed} new</b>
+      <small>The summary follows your grading, T-bar and Kamikawa choices. The search used all three. Totals include the five live sites.</small>
+      <table><thead><tr><th>Town</th><th>Cells</th><th>Tests</th><th>Limit</th></tr></thead><tbody>${rows}</tbody></table>
+      <small>Tests include partial DEM1A coverage. Limit counts deferred attempts. ${slots} of 120 slots · ${tiles.toLocaleString('en-US')} of 1,500 tiles.</small>
+      <p>Furano area · ${sum(t=>t.cells)} cells, including ${sum(t=>t.run76)} from Run 76.</p>
+      <small>Snow sensitivity only · ${sum(t=>t.lower_pass.length)} of ${sum(t=>t.marginal)} marginal cells would pass at ${belt[0].band[0]} cm plus the same uncertainty margin. These cells add no sites.</small>
+      <a href="snowrecon_preview_search.json">Search evidence and remaining work</a></details>`;
+  }
   function policyPanel(){
     if(!['hokkaido-batch','returns'].includes(snowTab)) return '';
     if(!policyReport) return '<small>Policy report unavailable. Reload to review decisions.</small>';
@@ -2927,6 +2955,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<details id="policyPanel" ${policyOpen?'open':''}>
       <summary>Policy decisions · ${baseline} verified${policyPreview.size?' → '+(baseline+count)+' preview':''}</summary>
       <div>Preview on this device only. Each yield is measured alone. The live hand-off stays unchanged.</div>
+      ${searchPanel()}
       <div>道有林 · 2014 民有林 coverage failed calibration. Keep registry checks. <a href="evidence/run83/index.html">Town results, aerials and lookup packet</a></div>
       ${capacityDecision()}${liftPanel()}${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
       <div>Open a map · ✓ included in preview</div>${links}</details>`;
@@ -3420,7 +3449,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   let snowGrid={}, snowSales={}, iwateReport, frontier=null;
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport,liftReport,iwateReport,frontier,searchReport]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
@@ -3430,7 +3459,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_policy_report.json').catch(()=>null),
       readJSON('snowrecon_restation.json').catch(()=>null),
       readJSON('snowrecon_return_scale.json').catch(()=>null),readJSON('snowrecon_tbar_decision.json').catch(()=>null),
-      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),loadBitterroot()]);
+      readJSON('snowrecon_iwate.json').catch(()=>null),readJSON('snowrecon_capacity_frontier.json').catch(()=>null),readJSON('snowrecon_preview_search.json').catch(()=>null),loadBitterroot()]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }
