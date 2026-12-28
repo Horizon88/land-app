@@ -97,7 +97,8 @@ def validate(row, coordinates):
     require(re.fullmatch(r"USS[0-9]{4}[A-Z][0-9]{2}S", row["station"]))
     require(
         row["tier"] in TIERS
-        and row["return_tier"] in {"pass", "discretion", "unverified"}
+        and row["return_tier"] in {"pass", "discretion"}
+        and (row["return_tier"] == "pass" or row["tier"] == "discretion")
     )
     require(
         row["binding_gate"] in GATES | {None}

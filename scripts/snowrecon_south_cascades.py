@@ -65,7 +65,7 @@ STATE = {"41": "OR", "53": "WA"}
 UTM = 32610
 DEM_CACHE = Path.home() / ".cache/snowrecon/us/dem"
 CFG = us.CFG
-MARGIN = CFG.get("discretion_margin_m", 5)
+MARGIN = CFG["discretion_margin_m"]
 OUT = west.DOCS / "snowrecon_us" / "south-cascades"
 
 
@@ -436,22 +436,18 @@ def decide(v):
         key = misses[0]
         m = gates[key]
         delta = m["threshold"] - m["value"]
-        if 0 < delta <= MARGIN:
-            if (
-                all(g["pass"] is True for k, g in gates.items() if k != key)
-                and v["ski_ac_above_floor"] > 0
-            ):
-                binding = key
-                tier = "discretion"
-                note = {
-                    "gate": key,
-                    "value": m["value"],
-                    "threshold": m["threshold"],
-                    "shortfall_m": delta,
-                }
-            elif gates["floor"]["pass"] is None:
-                tier = "unverified"
-                binding = "floor"
+        if 0 < delta <= MARGIN and (
+            all(g["pass"] is True for k, g in gates.items() if k != key)
+            and v["ski_ac_above_floor"] > 0
+        ):
+            binding = key
+            tier = "discretion"
+            note = {
+                "gate": key,
+                "value": m["value"],
+                "threshold": m["threshold"],
+                "shortfall_m": delta,
+            }
     v.update(
         tier=tier,
         passed=tier == "pass",
@@ -655,6 +651,10 @@ def publish():
     cards, counts, audits = [], {}, {}
     for county in WINDOWS:
         data = json.loads((CACHE / (county + ".results")).read_bytes())
+        # Reapply current gates to cached terrain, skipping early return rejects.
+        for row in data["rows"]:
+            if "gates" in row:
+                decide(row)
         audits[county] = data["audit"]
         counts[county] = data["counts"]
         used = set()

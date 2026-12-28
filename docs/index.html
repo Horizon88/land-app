@@ -1039,6 +1039,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
 </script>
 <script>
 (async function(){
+  function openSouthCascades(){ if(location.hash.split('?')[0]==='#snowrecon-south-cascades') location.replace('snowrecon_us/south-cascades/index.html'+location.search+location.hash); } addEventListener('hashchange',openSouthCascades); openSouthCascades();
   if (window.ThaiRecon?.direct) return;
   const loadingEl = document.createElement('div');
   loadingEl.id = '_loadmsg';
@@ -1199,7 +1200,6 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     '#snowrecon-decisions': 'decisions',
     '#snowrecon-landsale': 'landsale',
     '#snowrecon-japan': 'japan',
-    '#snowrecon-south-cascades': location.hash.split('?')[0]==='#snowrecon-south-cascades' ? location.replace('snowrecon_us/south-cascades/index.html'+location.search+location.hash) : 'south-cascades',
     '#snowrecon-bst': 'bst',
     '#snowrecon-returns': 'returns',
     '#snowrecon-verify-doyu': 'verify-doyu',

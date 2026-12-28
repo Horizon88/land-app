@@ -35,7 +35,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
 <p>December 2026 · White Pass, Mount Adams and the east side of Mount Hood. Washington Current Parcels 2026, Hood River County and Wasco County taxlots. The table counts screened single parcels and touching pairs. Alternatives sharing a parcel are flagged. Unverified alternatives sharing a parcel are shown once.</p>
 <p>Private-land candidates only. Verify title, conservation restrictions, sale status, winter access and road rights independently. TIGER 2025 reservation and trust boundaries are excluded. Columbia River Gorge National Scenic Area overlap and nearby local public land are flagged.</p>
 <p>Singles of 40+ acres and pairs sharing at least 30 m. Excludes all nonprivate PAD-US fee overlap above 1%. TIGER 2025 road centerlines within 1 km qualify. Purple shows Terrarium steepness. The screen uses 3DEP resampled at 20 m. Cat and tracked routes use 25° and 15° grid limits. Sustained slopes above 35° for 100 m fail.</p>
-<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak window or parcel fit leaves snow and capacity unverified. The return gate uses the full parcel. A separate diagnostic clips every chord to cells above the fitted floor. Discretion allows one shortfall of at most 5 m on relief, above-floor vertical or the 150 m return, only when all other gates pass. It never counts as a pass. Within that margin, a return with an unknown snow floor stays unverified. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. Near is reserved for the shared floor uncertainty and capacity bands. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
+<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak window or parcel fit leaves snow and capacity unverified. The return gate uses the full parcel. A separate diagnostic clips every chord to cells above the fitted floor. Discretion allows one shortfall of at most 5 m on relief, above-floor vertical or the 150 m return, only when all other gates pass. It never counts as a pass. A return below 150 m fails when snow or capacity is unverified. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. Near is reserved for the shared floor uncertainty and capacity bands. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
 </details>
 </main>
 <script src="vendor/leaflet.js"></script>
@@ -93,7 +93,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
     el('position').textContent=(index+1)+' / '+deck.length;
     const edges=[v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':'',v.local_fee_adjacent?'Local public land':''].filter(Boolean).join(' + ');
     const shared=v.parcel.split(' + ').filter(id=>byParcel.get(v.county+'/'+id)>1);
-    const floor=v.floor_m==null?'unverified':v.floor_m+' ± '+v.se_m+' m (SE) · '+v.vert_above_snowline_m+' m above';
+    const floor=v.floor_m==null?'unverified':v.floor_m.toFixed(1)+' ± '+v.se_m.toFixed(1)+' m (SE) · '+v.vert_above_snowline_m.toFixed(1)+' m above';
     const misses=Object.keys(v.gates).filter(k=>v.gates[k]===false);
     const [label,measured]={
       floor:['Above-floor vertical',v.vert_above_snowline_m],
@@ -106,11 +106,10 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
       <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
       ${v.gorge_nsa?'<p><mark>Columbia River Gorge National Scenic Area</mark></p>':''}
       ${shared.length?'<small>Alternative sharing '+shared.join(' + ')+' with another card</small>':''}
-      ${v.tier==='unverified'&&!v.gates.intermediate?'<p>Return '+(150-v.return_15_25_m)+' m under 150 m · snow verification required</p>':''}
       ${misses.length?'<p>Below threshold · '+misses.join(', ')+'</p>':''}
-      <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
-      <p>Whole-parcel 15–25° return ${v.return_15_25_m} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
-      ${v.covered_return_m==null?'':'<p>Return inside above-floor cells · '+v.covered_return_m+' m</p>'}
+      <p>3DEP ${v.low.toFixed(1)}–${v.high.toFixed(1)} m · ${v.drop.toFixed(1)} m relief · longest &gt;35° run ${v.steep_max_run_m.toFixed(1)} m</p>
+      <p>Whole-parcel 15–25° return ${v.return_15_25_m.toFixed(1)} m ${v.return_tier==='pass'?'· return ≥150 m':''}</p>
+      ${v.covered_return_m==null?'':'<p>Return inside above-floor cells · '+v.covered_return_m.toFixed(1)+' m</p>'}
       <p>Snow line ${floor} · ${v.floor_stations} local stations · R² ${v.floor_r2?.toFixed(3)??"—"}</p>
       <p>Above-floor capacity ${v.capacity_days==null?'unverified':v.capacity_days+' days'} · gross 12-rider estimate ${v.pilot_capacity_days.toFixed(2)} days</p>
       ${v.ski_ac_above_floor==null?'':'<p>'+v.ski_ac_above_floor.toFixed(1)+' skiable acres above the floor</p>'}

@@ -32,7 +32,7 @@ with patch.object(
                 "ski_ac_above_floor": None,
                 "capacity_days": None,
             },
-            "unverified",
+            "fail",
         ),
         ({"return_15_25_m": 147, "capacity_days": None}, "fail"),
         ({"vert_above_snowline_m": 146}, "discretion"),
@@ -56,6 +56,8 @@ def test_gate(change, tier):
     }
     sc.decide(v)
     assert v["tier"] == tier and v["passed"] == (tier == "pass")
+    if v["return_15_25_m"] < sc.CFG["minimum_return_m"]:
+        assert v["return_tier"] == tier and tier in {"fail", "discretion"}
     if tier == "discretion":
         d = v["discretion"]
         assert 0 < d["shortfall_m"] == d["threshold"] - d["value"] <= sc.MARGIN
@@ -77,6 +79,8 @@ def test_bundle():
         for row in rows:
             if info["fit"]["floor_m"] is None:
                 assert row["floor_m"] is None and row["tier"] == "unverified"
+            if row["tier"] == "unverified":
+                assert row["return_15_25_m"] >= sc.CFG["minimum_return_m"]
             copy = row.copy()
             sc.decide(copy)
             assert copy == row
