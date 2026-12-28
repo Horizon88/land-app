@@ -90,11 +90,19 @@ IWATE_MAP = "docs/snowrecon_iwate.json"
 IWATE_SOURCES = "scripts/snowrecon_iwate_sources.json"
 IWATE_BUILD = "iwate_shinrinbo.py --licence --codes --join --validate"
 TBAR_DECISION = "docs/snowrecon_tbar_decision.json"
+FRONTIER = "docs/snowrecon_capacity_frontier.json"
+CAPACITY_AREAS = "docs/snowrecon_capacity_areas.json"
+CAPACITY_SOURCES = "scripts/snowrecon_capacity_sources.json"
 DECISIONS = "docs/snowrecon_decisions.json"
 DECISION_PROOF = "scripts/snowrecon_decision_proof.json"
 PREVIEW_CSV = "data/snowrecon_handoff_preview.csv"
 DECISION_OVERLAYS = tuple(f"docs/snowrecon_batch/{pid}.json" for pid in ("HB-021", "HB-025", "HB-026", "HB-029"))
+CAPACITY_INPUTS = (GRID, TARGETS, COMPONENTS, PIPELINE, LANDUSE, PERMITS, DOYU_TABLE, AUDIT,
+                   DECISION_PROOF, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_batch_stations.json",
+                   CAPACITY_SOURCES)
 PRODUCTS = {
+    FRONTIER: ((BATCH, DECISIONS, POLICY_REPORT, *CAPACITY_INPUTS), "capacity_frontier.py --sites verified,graded,tbar-flag"),
+    CAPACITY_AREAS: ((FRONTIER, *CAPACITY_INPUTS), "capacity_frontier.py --areas belt --top 20"),
     DECISIONS: ((BATCH, POLICY_REPORT, HANDOFF_AUDIT, PREVIEW_CSV, AUDIT, MESH, LANDUSE,
                  DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
                  TBAR_DECISION, "scripts/snowrecon_tbar_seeds.json",
@@ -267,6 +275,7 @@ HANDOFF = READY | set("""area_crs forest_office_m vertical_m floor_v1 return_m s
 
 # Preserve membership and ordering, including the original indices of road misses.
 BATCH_READS = {
+    FRONTIER: {"plots": PROOF | {"planner","routes"}},
     DECISIONS: {"plots": HANDOFF | {"routes", "run", "lift", "return_max_deg", "overlay_sha256"}},
     MINYURIN: {"plots": READY | {"kokuyu_pct", "hoan_pct"}},
     RETURN_SCALE: {"plots": LOTS, "sources": {"osm"},

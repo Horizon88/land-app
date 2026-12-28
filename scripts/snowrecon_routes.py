@@ -137,10 +137,9 @@ def prefetch(lots, starts):
         list(pool.map(cache_tile, keys))
 
 
-def shortest_path(dem, start, end, metres, limit):
-    """Minimum horizontal distance on an eight-neighbour, grade-limited grid."""
+def grade_graph(dem, metres, limit):
+    """Shared grade-limited edges for one route or many destinations."""
     from scipy.sparse import csr_matrix
-    from scipy.sparse.csgraph import dijkstra
 
     ids = np.arange(dem.size, dtype=np.int32).reshape(dem.shape)
     sources, targets, costs = [], [], []
@@ -156,6 +155,13 @@ def shortest_path(dem, start, end, metres, limit):
         (np.concatenate(costs), (np.concatenate(sources), np.concatenate(targets))),
         shape=(dem.size, dem.size),
     )
+    return graph, ids
+
+
+def shortest_path(dem, start, end, metres, limit):
+    """Minimum horizontal distance on an eight-neighbour, grade-limited grid."""
+    from scipy.sparse.csgraph import dijkstra
+    graph, ids = grade_graph(dem, metres, limit)
     dist, pred = dijkstra(graph, directed=False, indices=ids[start], return_predecessors=True)
     if not np.isfinite(dist[ids[end]]):
         return None

@@ -1153,7 +1153,47 @@
     key, label, group:'base', legend:[], available:always,
     bind:() => on => { if (on) setBase(key); }
   });
+  const envelopes=[
+    {key:'envelopeT1',label:'T1 clearable',color:'#fff',tier:1},
+    {key:'envelopeT2',label:'T2 ski-through',color:'#6bff95',tier:2},
+    {key:'envelopeT3',label:'T3 info only',color:'#c5cbd1',tier:3}
+  ];
+  function envelopeLayer(target,capacity,spec){
+    const r=capacity.tiers[spec.tier];
+    const outline=L.geoJSON(r.outline,{interactive:false,style:{
+      color:spec.color,weight:2.5,dashArray:spec.tier===1?'2 6':spec.tier===2?'5 5':'9 6',fill:false
+    }});
+    const group=L.featureGroup([outline]);
+    if(spec.tier===3 && r.extension){
+      const extra=L.geoJSON(r.extension,{interactive:false,style:{stroke:false,fill:true,fillOpacity:1}});
+      extra.on('add',()=>extra.eachLayer(part=>{
+        const path=part.getElement(), svg=path.ownerSVGElement;
+        const id='capHatch'+L.stamp(target);
+        if(!svg.querySelector('#'+id)){
+          const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+          defs.innerHTML=`<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#c5cbd1" stroke-width="2"/></pattern>`;
+          svg.prepend(defs);
+        }
+        path.setAttribute('fill','url(#'+id+')');
+      }));
+      group.addLayer(extra);
+    }
+    return group;
+  }
+  function fitEnvelope(target,layer){
+    target.fitBounds(layer.getBounds(),{padding:[14,14],animate:false});
+  }
   const LAYERS = [
+    ...envelopes.map(spec=>({...spec,group:'capacity',available:row=>!!row.capacity,
+      legend:[{swatch:{color:spec.color,dashArray:'3 4'},text:spec.label}],
+      bind:(target,id,{options})=>{
+        const group=envelopeLayer(target,options.capacity,spec);
+        return on=>{
+          if(!on) return target.removeLayer(group);
+          group.addTo(target);
+          fitEnvelope(target,group);
+        };
+      }})),
     base('sat', 'Satellite'), base('topo', 'Topo'),
     {key:'slope', label:'Steepness', group:'terrain', available:always,
       legend:[{swatch:STYLE.violet, text:STYLE.violet.min+'–'+STYLE.pink.min+'°'},
@@ -1285,7 +1325,7 @@
       options.terrain, options.routes || overlay('snowrecon_routes.json').catch(()=>({}))
     ]);
     if (map !== target || !panel.isConnected) return;
-    const row = {...target._snowRow, forestCheck:options.forestCheck, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
+    const row = {...target._snowRow, forestCheck:options.forestCheck, capacity:options.capacity, hasGrid:!!options.grid?.cells, terrain:rows?.[id], routes:routes?.[id]};
     const opener = document.getElementById('snowLayers');
     const groups = document.getElementById('snowLayerGroups');
     const legend = document.getElementById('snowLegend');
@@ -1663,12 +1703,12 @@
   }
 
   // Standalone previews share the planner registry, never its saved choices or notes.
-  function mountDecision(panel, row) {
+  function mountDecision(panel, row, capacity) {
     unmount();
-    releaseDecision=mountLiftPreview(panel,row,true);
+    releaseDecision=mountLiftPreview(panel,row,true,capacity);
   }
 
-  function mountLiftPreview(dialog, row, decision=false) {
+  function mountLiftPreview(dialog, row, decision=false, capacity) {
     const target = L.map(dialog.querySelector('.lift-map'), {touchZoom:true, scrollWheelZoom:true});
     const photo=satelliteLayer(true).addTo(target);
     const topo=decision ? topoLayer(true) : null;
@@ -1694,6 +1734,7 @@
     const keys=[...LAYERS,{key:'rays',label:'DEM rays'}];
     if(decision){
       Object.assign(layers,{base,parcels,photo});
+      if(capacity) for(const spec of envelopes) layers[spec.key]=envelopeLayer(target,capacity,spec);
       keys.push({key:'base',label:'Base'},{key:'parcels',label:'Lots'},{key:'photo',label:'GSI photo'});
     }
     for(const {key,label} of keys) {
@@ -1711,8 +1752,14 @@
         if(on) layer.addTo(target); else target.removeLayer(layer);
         button.setAttribute('aria-pressed',String(on));
       };
-      toggle(true);
-      button.onclick=()=>toggle(!target.hasLayer(layer));
+      const spec=envelopes.find(e=>e.key===key);
+      if(spec) button.style.setProperty('--ink',spec.color);
+      toggle(!spec);
+      button.onclick=()=>{
+        const on=!target.hasLayer(layer);
+        toggle(on);
+        if(spec && on) fitEnvelope(target,layer);
+      };
       dialog.querySelector('.lift-keys').append(button);
     }
     return ()=>target.remove();

@@ -1460,8 +1460,32 @@ def check_decisions():
             "decision deck, packet or evidence")
 
 
+def check_frontier():
+    import hashlib
+    from snowrecon_inputs import CAPACITY_AREAS, CAPACITY_SOURCES, FRONTIER, cached_payload
+    # Pin all public fields and text independently of input stamps.
+    digest = hashlib.sha256()
+    for product in (FRONTIER, CAPACITY_AREAS):
+        data = cached_payload(product)
+        rows = (data["areas"] if product == CAPACITY_AREAS else
+                [r for site in data["sites"].values() for r in site["tiers"]])
+        for row in rows:
+            require(all(re.fullmatch("[a-f0-9]{64}", key) and role in (1, 2, 3)
+                        and (distance is None or type(distance) in (float, int))
+                        for key, role, distance in row["lots"]), "frontier fingerprint")
+            require(set(row["outline"]) == {"type", "coordinates"}, "frontier outline")
+        digest.update(json.dumps(data, sort_keys=True, allow_nan=False).encode())
+    digest.update((DOCS.parent / CAPACITY_SOURCES).read_bytes())
+    for file in sorted((DOCS / "evidence/run87").iterdir()):
+        digest.update(file.name.encode())
+        digest.update(hashlib.sha256(file.read_bytes()).digest())
+    require(digest.hexdigest() == "161250aa1015aa2461e7a42d9cb8fec6b9a5dcde0a9d6e051cf90b21af68f99a",
+            "frontier data or screenshots")
+
+
 def main():
     check_iwate()
+    check_frontier()
     check_decisions()
     check_lift_decision()
     check_return_scale()
