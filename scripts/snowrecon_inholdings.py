@@ -1,12 +1,10 @@
 """Parcel-first Western US pilot. Run from root with the requirements installed."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
 import json
 import math
 from pathlib import Path
 import re
-from statistics import mean
 
 import numpy as np
 import rasterio
@@ -18,7 +16,7 @@ from shapely.geometry import box, shape
 
 from snowrecon_core import local_crs, to_metres, from_metres
 from snowrecon_inputs import stamped
-from snowrecon_snowline import RADIUS, calibrate, distance, fetch, fit, ghcn, metric, verdict
+import snowrecon_us_gates as us
 from snowrecon_terrain import diagnose, segment_return
 from snowrecon_routes import shortest_path
 
@@ -110,7 +108,8 @@ def download(state, layer):
                 raise ValueError(data)
             rows.extend(data["features"])
             if not (
-                data.get("exceededTransferLimit") or data.get("properties", {}).get("exceededTransferLimit")
+                data.get("exceededTransferLimit")
+                or data.get("properties", {}).get("exceededTransferLimit")
             ):
                 break
             if not data["features"] or len(rows) > 30000:
@@ -137,67 +136,6 @@ STATIONS = {"MT": "USS0012D09S", "ID": "USS0016E11S", "WY": "USS0010G25S"}
 ACRE = 4046.8564224
 
 
-def storm_days(daily):
-    """Dec–Mar snow-depth gains >=10 cm. Collapse consecutive storm days."""
-    intervals = []
-    for winter in range(2017, 2027):
-        days = sorted(d for d in daily if d.year + (d.month == 12) == winter and d.month in (12, 1, 2, 3))
-        if len(days) < 115:
-            continue
-        last = None
-        rising = False
-        for day in days:
-            prev = day - timedelta(days=1)
-            if prev not in daily:
-                last = None
-                rising = False
-                continue
-            gain = daily[day] - daily[prev] >= 10
-            if gain and not rising:
-                if last:
-                    intervals.append((day - last).days)
-                last = day
-            rising = gain
-    return round(mean(intervals), 2) if intervals else None
-
-
-def regional_fit(state, lines):
-    """Apply the shared ten-season completeness and McCall calibration rules."""
-    anchor = json.loads((ROOT / "data/snowrecon_snowline.json").read_bytes())["regions"]["McCall"]
-    regions = {"McCall": fit(anchor["stations"])}
-    if state != "ID":
-        center = box(*ZONES[state]).centroid
-        nearby = []
-        for line in lines.splitlines():
-            if not line.startswith("USS"):
-                continue
-            key, lat, lon, elevation, *_ = line.split()
-            if distance((center.y, center.x), (float(lat), float(lon))) <= RADIUS:
-                station = metric(ghcn((key, float(elevation))))
-                if station:
-                    nearby.append(station)
-        regions[state] = fit(nearby)
-    calibrate(regions)
-    return regions["McCall" if state == "ID" else state]
-
-
-def weather(state):
-    key = STATIONS[state]
-    lines = fetch("stations", "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt")
-    elevation = float(next(line.split()[3] for line in lines.splitlines() if line.startswith(key)))
-    interval = storm_days(ghcn((key, elevation))[2])
-    if interval is None:
-        raise ValueError(key)
-    region = regional_fit(state, lines)
-    return dict(
-        station=key,
-        pilot_storm_days=interval,
-        floor_m=region["floor_m"],
-        se_m=region["se_m"],
-        floor_stations=region["n"],
-    )
-
-
 def route(z, inside, low, high, step, limit):
     path = shortest_path(np.where(inside, z, np.nan), low, high, step, limit)
     if path is None:
@@ -210,7 +148,7 @@ def route(z, inside, low, high, step, limit):
     )
 
 
-def terrain(ds, p):
+def terrain(ds, p, lat, lon):
     window = geometry_window(ds, [p], pad_x=2, pad_y=2)
     dst = ds.window_transform(window)
     z = ds.read(1, window=window, masked=True).filled(np.nan)
@@ -233,9 +171,9 @@ def terrain(ds, p):
         and bool(((grades >= 0) & (grades <= math.tan(math.radians(25)))).all())
     )
     ret = segment_return(z, inside, dst.a, local=p, dst=dst)
-    # One independent track per rider/lap, nominal 20 degree descent.
-    area = inside.sum() * dst.a**2 * (t["pct_15_25"] + t["pct_25_35"]) / 100
-    days = area * 0.5 / (12 * 6 * 8 * max(1, drop / math.tan(math.radians(20))))
+    dy, dx = np.gradient(z, abs(dst.e), dst.a)
+    slope = np.degrees(np.arctan(np.hypot(dx, dy)))
+    calibration = us.measure((z, inside, slope, abs(dst.a * dst.e)), lat, lon)
     # 16 sightlines from the high point to ground 1 km away.
     y, x = high
     radius = math.ceil(1000 / dst.a)
@@ -260,27 +198,19 @@ def terrain(ds, p):
         steep_sustained=t["steep_sustained"],
         steep_max_run_m=t["steep_max_run_m"],
         lift=lift,
-        pilot_capacity_days=math.floor(days * 100) / 100,
+        calibration=calibration,
         cat=route(z, inside, low, high, dst.a, 25),
         tracked=route(z, inside, low, high, dst.a, 15),
     )
 
 
 def rank(v):
-    days, cat = v["pilot_capacity_days"], v["cat"]
-    floor = verdict(v["low"], v["floor_m"], v["se_m"])
-    above = None if v["floor_m"] is None else round(max(0, v["high"] - max(v["low"], v["floor_m"])))
-    gates = dict(
-        floor={"pass": True, "fail": False}.get(floor),
-        vertical=v["drop"] >= 150,
-        road=v["road_m"] <= 1000,
-        steep=not v["steep_sustained"],
-        intermediate=v["return_15_25_m"] >= 150,
-        cat=cat["feasible"],
-    )
+    us.apply(v)
+    cat = v["cat"]
+    days = v["calibration"]["models"][us.CFG["active"]]["days_without_refill"] or 0
     score = (
         30 * max(0, 1 - v["road_m"] / 1500)
-        + 15 * (floor == "pass")
+        + 15 * (v["floor_verdict"] == "pass")
         + 15 * min(1, v["return_15_25_m"] / 150)
         + 8 * min(1, v["drop"] / 300)
         + 2 * v["view_rays"] / 16
@@ -291,13 +221,7 @@ def rank(v):
         + 3 * v["usfs_adjacent"]
         - 20 * v["steep_sustained"]
     )
-    v.update(
-        score=round(max(0, score), 1),
-        gates=gates,
-        passed=all(ok is True for ok in gates.values()),
-        floor_verdict=floor or "unverified",
-        vert_above_snowline_m=above,
-    )
+    v["score"] = round(max(0, score), 1)
 
 
 def screen(state):
@@ -314,7 +238,8 @@ def screen(state):
     study = to_metres(zone, crs).buffer(3300)
     pad = [(a["Own_Name"], project(g).intersection(study)) for a, g in read("pad")]
     roads = sh.STRtree([project(g) for layer in ("2", "6", "8") for _, g in read(layer)])
-    weather_data = weather(state)
+    station = STATIONS[state]
+    interval = us.weather(station)["snwd"]["interval"]
     rows = []
     lots, ambiguous = {}, set()
     for a, g in read("lots"):
@@ -340,6 +265,7 @@ def screen(state):
             if any(poly.intersection(p).area > 0.01 * p.area for _, poly in nearby):
                 continue
             centre = from_metres(p.centroid, crs)
+            lat, lon = round(centre.y, 6), round(centre.x, 6)
             v = dict(
                 deck="west-us",
                 snowrecon_id=f"WEST-{state}-{pid}",
@@ -351,8 +277,9 @@ def screen(state):
                 road_m=math.ceil(p.distance(roads.geometries[roads.nearest(p)])),
                 usfs_adjacent=any(name == "USFS" for name, _ in nearby),
                 public_adjacent=bool(nearby),
-                **weather_data,
-                **terrain(ds, p),
+                station=station,
+                pilot_storm_days=interval,
+                **terrain(ds, p, lat, lon),
             )
             rank(v)
             rows.append((v, g))
@@ -363,14 +290,15 @@ def screen(state):
 def build():
     acquire()
     cards, counts = [], {}
+    us.inventory()
     with ThreadPoolExecutor(3) as pool:
         results = list(pool.map(screen, ZONES))
     for state, rows in zip(ZONES, results):
         counts[state] = len(rows)
         for v, g in rows:
-            if v["drop"] >= 150:
+            if v["drop"] >= us.CFG["minimum_vertical_m"]:
                 cards.append(dict(v, geometry=g.__geo_interface__))
-    cards.sort(key=lambda v: (not v["passed"], -v["score"], v["snowrecon_id"]))
+    cards.sort(key=lambda v: (us.tier_order(v), -v["score"], v["snowrecon_id"]))
     for i, v in enumerate(cards, 1):
         v["deck_rank"] = i
     out = DOCS / "snowrecon_inholdings.json"

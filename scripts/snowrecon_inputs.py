@@ -107,6 +107,9 @@ DECISION_OVERLAYS = tuple(f"docs/snowrecon_batch/{pid}.json" for pid in ("HB-021
 CAPACITY_INPUTS = (GRID, TARGETS, COMPONENTS, PIPELINE, LANDUSE, PERMITS, DOYU_TABLE, AUDIT,
                    DECISION_PROOF, "scripts/snowrecon_moj2026.json", "scripts/snowrecon_batch_stations.json",
                    CAPACITY_SOURCES)
+US_GATE_INPUTS = ("scripts/snowrecon_us_gates.py", "scripts/snowrecon_us_gates.json",
+                  "scripts/snowrecon_core.py", "scripts/snowrecon_snowline.py",
+                  "data/snowrecon_snowline.json", "docs/snowrecon_v2.json")
 PRODUCTS = {
     FRONTIER: ((BATCH, DECISIONS, POLICY_REPORT, *CAPACITY_INPUTS), "capacity_frontier.py --sites verified,graded,tbar-flag"),
     CAPACITY_AREAS: ((FRONTIER, *CAPACITY_INPUTS), "capacity_frontier.py --areas belt --top 20"),
@@ -114,9 +117,13 @@ PRODUCTS = {
                  DECISION_PROOF, "scripts/snowrecon_batch_ids.json", "scripts/snowrecon_moj2026.json",
                  TBAR_DECISION, "scripts/snowrecon_tbar_seeds.json",
                  "data/snowrecon_handoff_batch.csv", *DECISION_OVERLAYS), "decision_deck.py"),
-    "docs/snowrecon_inholdings.json": (("scripts/snowrecon_inholdings.py", "scripts/snowrecon_core.py",
-                                         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py",
-                                         "scripts/snowrecon_snowline.py", "data/snowrecon_snowline.json"), "inholdings.py"),
+    "docs/snowrecon_inholdings.json": (("scripts/snowrecon_inholdings.py", *US_GATE_INPUTS,
+                                         "scripts/snowrecon_terrain.py", "scripts/snowrecon_routes.py"), "inholdings.py"),
+    "docs/bitterroot/index.json": (("scripts/snowrecon_bitterroot.py", *US_GATE_INPUTS),
+                                    "bitterroot.py ~/.cache/snowrecon/bitterroot"),
+    "data/snowrecon_us_calibration.json": ((*US_GATE_INPUTS, "docs/bitterroot/index.json",
+                                           "docs/snowrecon_inholdings.json", "docs/snowrecon_terrain.json"),
+                                          "us_gates.py ~/.cache/snowrecon/us-controls"),
     HONSHU_RESORTS: ((PLOTS, "data/snowrecon_decks.json", "scripts/snowrecon_moj2026.json",
                       "scripts/snowrecon_honshu_swarm_a_sources.json", "scripts/snowrecon_honshu_swarm_a_lifts.json",
                       MESH, "data/snowrecon_snowline.json", "docs/snowrecon_routes"), "honshu_swarm_a.py all"),

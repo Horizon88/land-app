@@ -1524,10 +1524,44 @@ def check_frontier():
             "frontier data or screenshots")
 
 
+def check_us_calibration(data):
+    data = payload("data/snowrecon_us_calibration.json", data)
+    encoded = json.dumps(data, ensure_ascii=False, allow_nan=False)
+    require(not re.search(r"owner|氏名|所有者|住所|address|登記|recipient|PropertyDetails|https?://|svc\.mt\.gov",
+                          encoded, re.I), "US calibration privacy")
+    require(set(data) == {"baseline", "active", "D_star", "anchor", "controls", "controls_accepted",
+                          "decks", "fits", "storms", "v2_deviations", "sources", "changes",
+                          "control_inputs", "known_gaps"},
+            "US calibration report fields")
+
+
+def check_us_metrics(row):
+    c = row["calibration"]
+    numeric = {"floor_m", "se_m", "n", "r2", "vert_above_floor_m", "ski_ac_above_floor", "ski_share"}
+    def number(x):
+        return x is None or (type(x) in (float, int) and math.isfinite(x))
+    require(set(c) == numeric | {"basis", "tier", "models", "gross_models", "gates", "binding_gate"}
+            and all(number(c[k]) for k in numeric) and c["basis"] in {"D_star", "unverified"}
+            and c["tier"] in {"pass", "near", "fail", "unverified"}
+            and row["passed"] is (c["tier"] == "pass"), "US site calibration")
+    for models in (c["models"], c["gross_models"]):
+        require(set(models) == {"commercial_cat", "private_tracked", "tbar"} and all(
+            set(m) == {"ac_per_day", "days_without_refill"} and all(map(number, m.values()))
+            for m in models.values()), "US operating models")
+    require(set(c["gates"]) == {"floor", "road", "steep", "intermediate", "transport", "capacity"}
+            and c["binding_gate"] in {*c["gates"], None}, "US gate names")
+    for key, gate in c["gates"].items():
+        require(set(gate) == {"value", "threshold", "margin", "pass"} | ({"ski_ac"} if key=="floor" else set())
+                and all(number(v) for k,v in gate.items() if k!="pass")
+                and (gate["pass"] is None or type(gate["pass"]) is bool)
+                and gate["pass"] is row["gates"]["cat" if key=="transport" and "cat" in row["gates"] else key],
+                "US calibration gate")
+
+
 def check_bitterroot(folder):
-    data = json.loads((folder/"index.json").read_bytes())
+    data = payload("docs/bitterroot/index.json", json.loads((folder/"index.json").read_bytes()))
     require(set(data) == {"rows","sites","counts","floor"} and
-            type(data["floor"]) in (float,int), folder)
+            (data["floor"] is None or type(data["floor"]) in (float,int)), folder)
     require(set(data["counts"]) == {"singles","pairs","missing_dem"} and
             all(type(n) is int for n in data["counts"].values()), folder)
     require(set(data["sites"]) == {"USS0014C05S","USS0014C12S","USS0014C13S","USS0014D02S"}, folder)
@@ -1538,12 +1572,13 @@ def check_bitterroot(folder):
                   "road storm public usfs wilderness return_m".split())
     files = set()
     for row in data["rows"]:
-        require(set(row) == numeric | {"ids","site","cat","tbar","round_trip","gates"} and
+        check_us_metrics(row)
+        require(set(row) == numeric | {"ids","site","cat","tbar","round_trip","gates","calibration","passed"} and
                 all(type(row[k]) in (float,int) and math.isfinite(row[k]) for k in numeric) and
                 row["site"] in data["sites"] and type(row["cat"]) is type(row["tbar"]) is bool and
                 (row["round_trip"] is None or type(row["round_trip"]) in (int,float)), folder)
         require(set(row["gates"]) == {"floor","road","steep","intermediate","capacity","transport"}
-                and all(type(b) is bool for b in row["gates"].values()), folder)
+                and all(type(b) is bool or (k in ("floor","capacity") and b is None) for k,b in row["gates"].items()), folder)
         require(1 <= len(row["ids"]) <= 2 and all(re.fullmatch(r"13[0-9]{15}", p)
                                                    for p in row["ids"]), folder)
         path = folder/("BR-"+"-".join(row["ids"])+".json")
@@ -1568,10 +1603,11 @@ def check_inholdings(data):
     fields = set(('deck snowrecon_id parcel area lat lon m2 road_m usfs_adjacent public_adjacent '
                   'station pilot_storm_days floor_m se_m floor_stations vert_above_snowline_m view_rays low high drop intermediate return_15_25_m '
                   'steep_sustained steep_max_run_m lift pilot_capacity_days cat tracked score gates passed '
-                  'floor_verdict geometry deck_rank').split())
+                  'floor_verdict geometry deck_rank calibration').split())
     require(set(data) == {'screened', 'rows'} and set(data['screened']) == set(zones)
             and all(type(n) is int for n in data['screened'].values()), 'western counts')
     for v in data['rows']:
+        check_us_metrics(v)
         require(set(v) == fields and v['deck'] == 'west-us', 'western fields')
         state = v['area'][-2:]
         county, station, pattern = zones[state]
@@ -1583,13 +1619,13 @@ def check_inholdings(data):
         require(set(geom) == {'type', 'coordinates'} and coordinates(
             geom['coordinates'], {'Polygon': 2, 'MultiPolygon': 3}[geom['type']]), 'western outline')
         gates = v['gates']
-        require(set(gates) == set('floor vertical road steep intermediate cat'.split())
+        require(set(gates) == set('floor vertical road steep intermediate cat capacity'.split())
                 and gates['floor'] is {'pass': True, 'fail': False}.get(v['floor_verdict'])
-                and all(type(b) is bool for k, b in gates.items() if k != 'floor'), 'western gates')
+                and all(type(b) is bool or (k=='capacity' and b is None) for k, b in gates.items() if k != 'floor'), 'western gates')
         for key in ('cat', 'tracked'):
             require(set(v[key]) <= {'feasible', 'km', 'round_trip_m_per_km'}
                     and all(type(n) in (bool, int, float) for n in v[key].values()), 'western route')
-        for key in fields - set('deck snowrecon_id parcel area station floor_verdict geometry gates cat tracked'.split()):
+        for key in fields - set('deck snowrecon_id parcel area station floor_verdict geometry gates cat tracked calibration'.split()):
             if key in ('floor_m', 'se_m', 'vert_above_snowline_m') and v['floor_verdict'] == 'unverified':
                 require(v[key] is None, 'unverified western floor')
             else:
@@ -1675,6 +1711,7 @@ def main():
     check_frontier()
     check_honshu_pairs()
     check_decisions()
+    check_us_calibration(json.loads((DOCS.parent/"data/snowrecon_us_calibration.json").read_bytes()))
     check_bitterroot(DOCS/"bitterroot")
     check_inholdings(json.loads((DOCS/'snowrecon_inholdings.json').read_bytes()))
     check_lift_decision()
