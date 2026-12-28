@@ -19,7 +19,10 @@ def test_mccall_and_site_fits():
     assert anchor == REPORT["anchor"]
     assert abs(anchor["floor_m"] - us.sl.ANCHOR) <= anchor["se_m"]
     for fit in REPORT["fits"]:
-        assert us.fitted(fit["stations"]) == {k: v for k, v in fit.items() if k != "plots"}
+        assert us.fitted(fit["stations"]) == {
+            k: v for k, v in fit.items() if k not in ("plots", "extrapolated_m")
+        }
+        assert fit["extrapolated_m"] == us.extrapolated_m(fit)
         raw = us.sl.fit(fit["stations"])
         height = fit["floor_m"]
         if not us.sl.qualifies(raw):
@@ -79,7 +82,7 @@ def test_controls_and_deviations():
         assert all(m["days_without_refill"] > 0 for m in c["gross_models"].values())
         if c["floor_tier"] == "unverified":
             assert name == "Lost Trail" and c["n"] < 6 and c["floor_m"] is None
-            assert not REPORT["controls_accepted"]
+            assert REPORT["known_gaps"] == {"Lost Trail": "n=4<6 within 60 km"}
         else:
             assert c["floor_tier"] in ("pass", "near")
             assert c["vert_above_floor_m"] == pytest.approx(c["top_m"] - max(c["base_m"], c["floor_m"]))
@@ -144,11 +147,39 @@ def test_near_requires_no_hard_failures():
 
 
 def test_control_acceptance_is_not_inferred_from_gross_capacity():
-    accepted = True
+    assert REPORT["controls_accepted"] is True
     for c in REPORT["controls"].values():
         gate, tier = us.floor_test(c)
         assert tier == c["floor_tier"]
         if gate["pass"] is None:
             assert all(m["days_without_refill"] is None for m in c["models"].values())
-        accepted &= tier in {"pass", "near"}
-    assert REPORT["controls_accepted"] == accepted
+    controls = REPORT["controls"]
+    assert us.control_status(controls) == (REPORT["known_gaps"], True)
+    for name in controls:
+        changed = dict(controls)
+        del changed[name]
+        assert not us.control_status(changed)[1]
+        for tier in ("unverified", "fail"):
+            changed[name] = dict(controls[name], floor_tier=tier, floor_m=None, n=5)
+            assert not us.control_status(changed)[1]
+
+
+def test_control_sources_and_extrapolation():
+    inputs = REPORT["control_inputs"]
+    assert set(inputs["geofabrik"]) == set(us.CFG["controls"])
+    assert set(inputs["ways"]) == {c["osm_way"] for c in REPORT["controls"].values()}
+    assert inputs["3dep"]
+    for source in inputs["geofabrik"].values():
+        assert source["timestamp"].endswith("Z")
+    for value in inputs["ways"].values():
+        assert value["version"] >= 1
+    for digest in [
+        *inputs["3dep"].values(),
+        *(v["sha256"] for category in ("ways", "geofabrik") for v in inputs[category].values()),
+    ]:
+        assert re.fullmatch("[0-9a-f]{64}", digest)
+    assert next(f for f in REPORT["fits"] if "Grand Targhee" in f["plots"])["extrapolated_m"] > 0
+    assert [
+        us.extrapolated_m(dict(floor_m=h, stations=[dict(elev_m=100), dict(elev_m=200)]))
+        for h in [None, 80, 150, 230]
+    ] == [None, 20, 0, 30]

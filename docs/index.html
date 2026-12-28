@@ -1323,14 +1323,14 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   let bitterrootRequest;
   function loadBitterroot(){
-    return bitterrootRequest ||= readJSON('bitterroot/index.json').then(({rows,sites,floor})=>{
+    return bitterrootRequest ||= readJSON('bitterroot/index.json').then(({rows,sites})=>{
       const listings=rows.map((v,i)=>{
         const id='BR-'+v.ids.join('-');
         const rg='Bitterroot, MT';
         const row={...westernListing({...v,deck:'bitterroot',snowrecon_id:id,deck_rank:i+1}),
           rg,a:v.ids.join(' + '),name:rg+' · '+v.ids.join(' + ')};
-        snowValues.set(id,{...v,siteData:sites[v.site],region_floor_m:floor,
-          floor_verdict:v.gates.floor?'pass':'fail',steep_sustained:!v.gates.steep,
+        snowValues.set(id,{...v,siteData:sites[v.site],
+          floor_verdict:({true:'pass',false:'fail'})[v.gates.floor]??'unverified',steep_sustained:!v.gates.steep,
           return_15_25_m:v.return_m,osm_road_m:v.road,osm_road_class:'TIGER road',
           cat:{feasible:v.cat,round_trip_m_per_km:v.round_trip},lift:v.tbar});
         return row;
@@ -3087,6 +3087,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       mesh_cm_star:r.pod.mesh_cm_star,mesh_se_cm:r.pod.mesh_se_cm,jp_base:r.origin==='parcel_first'?v.jp_base:null});
     if(r.deck==='honshu') Object.assign(v,{low:r.base_m,high:r.top_m,drop:r.top_m-r.base_m,lift:r.lift});
     // Western cards are built directly from V2, outside the listings merge.
+    if(r.deck==='bitterroot' || r.deck==='west-us'){
+      v.private_days=v.calibration.gates.capacity.value;
+      if(r.deck==='bitterroot') v.capacity_days=v.private_days;
+    }
     if(r.deck==='west-us'){
       v.osm_road_m=v.road_m;
       v.osm_road_class='Census TIGER';
@@ -3357,17 +3361,20 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const rows=comparisons.map(id=>DATA.find(r=>r.snowrecon_id===id)).filter(Boolean);
     const facts=rows.map(snowFacts);
     const western=facts.some(v=>v.deck==='west-us');
+    const calibrated=facts.some(v=>'private_days' in v);
     const metrics=western?compareMetrics.filter(([k])=>!['score','storm','capacity_days'].includes(k)).concat([
-      ['score','Screen score'],['pilot_capacity_days','Pilot capacity (days)'],['pilot_storm_days','Pilot storm interval (days)']
-    ]):compareMetrics;
+      ['score','Screen score'],['pilot_storm_days','Pilot storm interval (days)']
+    ]):calibrated?compareMetrics.filter(([k])=>k!=='capacity_days'):compareMetrics;
+    if(calibrated) metrics.push(['private_days','4 riders above floor (days)']);
     const line=(label,get)=>`<tr><th scope="row">${label}</th>${facts.map(v=>`<td>${get(v)}</td>`).join('')}</tr>`;
     return `<details id="snowCompare" ${compareOpen?'open':''}><summary>Compare · ${rows.length}/3</summary>
       ${rows.length<2?'<p>Add another plot to compare. Use Next to browse without voting.</p>':''}
-      ${snowCapacityAssumptions(facts)}
+      ${calibrated?'':snowCapacityAssumptions(facts)}
       <div class="snow-scroll"><table><thead><tr><th>Live map</th>${rows.map((r,i)=>`<th><button class="btn" data-map="${i}">${escHtml(r.snowrecon_id)}</button>
         <button class="btn" data-remove="${i}">Remove</button></th>`).join('')}</tr></thead><tbody>
       ${SNOW_CHECKS.filter(([key])=>!western||key!=='storm').map(([key,label,check])=>line(label,v=>key==='jp_permits'?escHtml(v.permits?.permit_profile||'?'):snowSymbol(check(v)))).join('')}
       ${metrics.map(([key,label])=>line(label,v=>
+        key==='private_days' && v.private_days!=null?v.private_days.toFixed(2):
         key==='return_15_25_m' && v.return_msr?msrReturn(v):
         key==='steep_max_run_m' && v.steep_msr?msrSteep(v):Number.isFinite(v[key])?v[key]:'?')).join('')}
       </tbody></table></div></details>`;
@@ -3563,7 +3570,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<button type="button" id="snowVerdict" aria-controls="snow-section-checklist">
       <span class="snow-checks">${gates.map(g=>`<span data-result="${g.value}">${g.label} ${snowSymbol(g.value)}</span>`).join('')}</span>
       ${iwateReport?.sites[r.snowrecon_id]?'<span style="color:#ffcc80">'+registryHold(r.snowrecon_id)+'</span>':''}
-      <span>${r.deck==='west-us'?escHtml(westEdge(v)):escHtml(floorPair(v))}</span>
+      <span>${r.deck==='west-us'?escHtml(westEdge(v)):r.deck==='bitterroot'?'Floor '+v.floor_verdict:escHtml(floorPair(v))}</span>
       ${chip?'<span class="normal-chip">Snow line '+chip+'</span>':''}
       ${r.batch?.lane==='restation'?'<span>DEM1A station · '+r.batch.station_votes+'/16 grids · road '+r.batch.coarse_road_m+' → '+r.osm_road_m+' m</span>':''}
       <strong>${v.hb && policyPreview.size?'Preview · ':''}${escHtml(snowBlocker(r,v,gates))}${v.cf==='Japan' && v.permits?.permit_profile==='heavy'?' · permits heavy':''}</strong>
@@ -3609,7 +3616,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       },
       summary:r=>{
         const v=snowFacts(r);
-        if(r.deck==='west-us') return 'Floor '+v.floor_verdict+' · pilot capacity '+v.pilot_capacity_days+' days';
+        if(r.deck==='west-us' || r.deck==='bitterroot') return 'Floor '+v.floor_verdict+' · '+usCapacity(v);
         return ('floor_verdict_v2' in v?floorPair(v):'Floor '+snowSymbol(snowFloorCheck(v)))+(v.capacity_days==null?'':' · '+v.capacity_days+' days capacity');
       }},
     {key:'terrain',title:'Terrain',order:30,available:()=>true,
@@ -3751,6 +3758,19 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return 'Public land '+edge(v.public)+' · USFS '+edge(v.usfs)+' · Selway-Bitterroot Wilderness '+edge(v.wilderness)+
       '<br>Montana public lands and wilderness boundaries. Adjacency grants no access or motorized rights.';
   }
+  function usCapacity(v){
+    const gate=v.calibration.gates.capacity;
+    const days=gate.value==null?'unverified':gate.value.toFixed(2)+' days';
+    return '4 riders above floor · capacity '+days+' · '+gate.threshold+' days '+snowSymbol(gate.pass);
+  }
+  function usFloor(v){
+    const c=v.calibration, gate=c.gates.floor;
+    const verdict='Floor '+v.floor_verdict+' · '+c.n+' stations';
+    if(c.floor_m==null) return verdict;
+    return verdict+' · '+c.floor_m.toFixed(1)+' ± '+c.se_m.toFixed(1)+' m (SE) · '+
+      gate.value.toFixed(1)+' m vertical above floor · margin '+(gate.margin>0?'+':'')+
+      gate.margin.toFixed(1)+' m vs '+gate.threshold+' m target';
+  }
   function snowMetrics(r){
     if(r.deck==='bitterroot'){
       const v=snowValues.get(r.snowrecon_id);
@@ -3761,23 +3781,23 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
         <div>${bitterrootLand(v)}</div>
         <div>TIGER road ${v.road} m · winter access and rights unverified</div>
         <div>Direct cat line ${snowSymbol(v.cat.feasible)} ${v.round_trip==null?'':v.round_trip+' m/km round trip'} · T-bar ${snowSymbol(v.lift)} · sampled terrain only</div>
-        <div>Base vs ${v.region_floor_m} m station floor ${snowSymbol(v.gates.floor)} · snow line uncertain</div>
+        <div>${usFloor(v)}</div>
         <div>${name} SNOTEL · ${v.siteData.elev} m · winter median ${v.siteData.depth} cm · mean interval ${v.storm} days between ≥10 cm depth gains</div>
-        <div>${v.capacity_days} days fresh terrain · 3 days ${snowSymbol(v.gates.capacity)} · 5 days ${snowSymbol(v.capacity_days>=5)}</div>
-        ${snowCapacityAssumptions([v])}
+        <div>${usCapacity(v)}</div>
         <a href="bitterroot/methods.html" target="_blank" rel="noopener">Sources and screening limits</a></div>`;
     }
     if(r.deck==='west-us'){
       const v=snowFacts(r);
       return `<div class="snow-metrics"><strong>${v.area} · ${v.parcel} · ${r.ac} ac</strong>
-        <div>Western screen ${v.score}/100 · ${v.passed?'Pass':'Near miss'} · ${westEdge(v)}</div>
+        <div>Western screen ${v.score}/100 · ${escHtml(v.calibration.tier)} · ${westEdge(v)}</div>
         <div>3DEP ${v.low}–${v.high} m · ${v.drop} m relief</div>
-        <div>Floor ${v.floor_verdict} · ${v.floor_stations} stations${v.floor_m==null?'':' · '+Math.round(v.floor_m)+' ± '+Math.round(v.se_m)+' m (SE) · '+v.vert_above_snowline_m+' m above floor'}</div>
+        <div>${usFloor(v)}</div>
         <div>15–25° return ${v.return_15_25_m} m · longest &gt;35° run ${v.steep_max_run_m} m</div>
-        <div>Pilot estimates · SNOTEL ${v.station} · ${v.pilot_storm_days} days between storms · ${v.pilot_capacity_days} days capacity (3–5 day target)</div>
+        <div>Pilot estimates · SNOTEL ${v.station} · ${v.pilot_storm_days} days between storms</div>
+        <div>${usCapacity(v)}</div>
         <div>Road ${v.road_m} m · cat ${v.cat.feasible?v.cat.km+' km, '+v.lap_per_km+' m/km round trip':'no grid route'}</div>
         <div>Open downhill sightlines ${v.view_rays}/16 · bare terrain only</div>
-        <small>12 riders · 6 laps/day · 8 m tracks · 50% usable area. Private candidate only. Title, availability and winter access unverified. Map slope shading uses Terrarium.</small></div>`;
+        <small>6 laps/day · 8 m tracks · 50% usable area. Private candidate only. Title, availability and winter access unverified. Map slope shading uses Terrarium.</small></div>`;
     }
     if(r.deck==='hokkaido-batch') return `<div class="snow-metrics">${r.batch.terrain_basis==='dem1a'?r.batch.relief_1a:r.batch.drop} m drop · MOJ 2026 · unscored</div>
       ${(r.handoff_lane==='bst'||['trim-bst','doyu-outside'].includes(r.batch?.lane))?`<div class="snow-flag">${bstNotice(r.batch)}</div>`:''}

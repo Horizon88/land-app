@@ -1,5 +1,6 @@
 {
   "active": "private_tracked",
+  "states": ["MT", "ID", "WY", "UT", "OR", "WA", "NV"],
   "radius_km": 60,
   "minimum_vertical_m": 150,
   "minimum_return_m": 150,
@@ -28,6 +29,7 @@
   "baseline": "6646008e5e95537df329ba5c34b8053aa3a6f9da",
   "sources": {
     "active": "USA Swarm Plan v2 D-A default, small private tracked operation.",
+    "states": "AWDB inventory scope for the Western pilot and calibration controls.",
     "radius_km": "snowrecon_snowline.RADIUS. The existing fit, qualification, completeness and crossing rules are inherited unchanged.",
     "minimum_vertical_m": "D-B default, measured above the fitted floor with positive ski acreage.",
     "minimum_return_m": "Existing Plot Swipe intermediate return minimum, preserving each terrain method.",

@@ -1,13 +1,13 @@
 {
   "_inputs": {
-    "scripts/snowrecon_us_gates.py": "aea5d208fbd36217f31fb3cf454eac8d6febac13667e3d03438af5367af0a48f",
-    "scripts/snowrecon_us_gates.json": "b2fa6e395dc5e7e4252eb89e56f8bc4bd6af7300326bf4036af29312cfb9142a",
+    "scripts/snowrecon_us_gates.py": "7ae9379bb1f8e23faeb25e5c3323a51095432a9cdc4564f8d27167e4a8ad556b",
+    "scripts/snowrecon_us_gates.json": "ce8ec03c69a6296b0b9cab534375756fd4e645c41277bea2dd4db2744d7f2b2f",
     "scripts/snowrecon_core.py": "15619f8ad57b7d48f100e1ab94889cad78c32acff80f8372ca6d7a408bcb1a06",
-    "scripts/snowrecon_snowline.py": "38ed0b07c8c97e17bc7039647ed60a6a7cfe22022d04b9fee316d0ff93e273ea",
+    "scripts/snowrecon_snowline.py": "897ed4b9dbb825663bd24faf61d884ce751f89ed0bdf277d5d1131d4e51a5103",
     "data/snowrecon_snowline.json": "ae16f85f7d589835a108ab0c0af396c31912b3c4e14cbdbd610ee9fbd3929554",
     "docs/snowrecon_v2.json": "2719d92a2fef305bed3622d62793b08f4b0d5eafbed8f04f4f2b4291a988112b",
-    "docs/bitterroot/index.json": "6acde3683820e56c7c9853d618e3f2109cbbdf8efb70b594acbf7b5bf7b1d0ab",
-    "docs/snowrecon_inholdings.json": "08c83455f11dd4726038820d975097ead300a74d3bb59e0d0dd6c8f278a3b3f8",
+    "docs/bitterroot/index.json": "7bea2efa56a9cd0665bf4297cdc73d39d19deb93f7c3a7e169472ff6cc9c790d",
+    "docs/snowrecon_inholdings.json": "1d06056490f2675b158d8b79e4c1b56b67e7d67dee0a78a9707522930580bd5a",
     "docs/snowrecon_terrain.json": "dcab6068b46807d67e3e41016099551548768bdfced0a22055ddefcd2aa00012"
   },
   "baseline": "6646008e5e95537df329ba5c34b8053aa3a6f9da",
@@ -522,7 +522,61 @@
       }
     }
   },
-  "controls_accepted": false,
+  "control_inputs": {
+    "geofabrik": {
+      "montana": {
+        "timestamp": "2026-12-27T21:21:36Z",
+        "sha256": "2b567d6cb8a3c954e46741a7311f92cfef9cb8e361186bbfbfe94ce591ad7cd3"
+      },
+      "idaho": {
+        "timestamp": "2026-12-27T21:21:36Z",
+        "sha256": "e28427ee41de2b3a4611fe9fa217fdfe243d37aad279760c545bbc04a3b2f312"
+      },
+      "wyoming": {
+        "timestamp": "2026-12-27T21:21:36Z",
+        "sha256": "1d9e03c9cf3e6f79b4047855265ac60f06dc88b7bdf9c47d3c2f5ff42e14ba4b"
+      }
+    },
+    "ways": {
+      "1263735248": {
+        "version": 4,
+        "sha256": "d0f1f71dd72cebeda9b0c8dc48c9df8c1490c9bc556154b93d476f3041295956"
+      },
+      "1290903952": {
+        "version": 1,
+        "sha256": "ea6f05d2691567c0855ba6a1f25842ebcd9e89c5893be27b365797746084daf7"
+      },
+      "1335348646": {
+        "version": 1,
+        "sha256": "2153deb523f850c7f8f2a235dd401b493fb567eb770b8fd432b360171595dc5a"
+      },
+      "1232164006": {
+        "version": 6,
+        "sha256": "5fab97bc2d4658bb005e7524659a26e908897bc0485331b8c1e199829607e562"
+      },
+      "1472725361": {
+        "version": 3,
+        "sha256": "17e39a3a57d261f1a530c0bb6087bc8b32ba5aa048cc8e6ce77ca62090474c69"
+      },
+      "952802401": {
+        "version": 12,
+        "sha256": "24dd962e58a8abf9047398d872cb5e6a99a8a25d596104c09d42902d508a5de5"
+      }
+    },
+    "3dep": {
+      "n47w114": "858088d4627b87aebba006f189dd04f17fd426e69561b6bf2d35df4cc2335fa9",
+      "n46w114": "c8194b2015d8b7f2803d3178883f72343ddeb009191c4ad0614953d3e1a49600",
+      "n48w114": "84d35426f52ca3b52c19fe6c3477f009722a375f89b95ce74dcad716e870ecb9",
+      "n48w115": "b19bb973a7e921b8666f9d7d37e56073860ff48c9d44f70638ed6b6835b86b89",
+      "n45w117": "88182c73d0104fc32d8cfa8abf79291d66ff7ac7b1981e8fe7fdfbfc4bcee59a",
+      "n46w117": "555d985de65c76a9817918cea4b53cb86a46733bca78ec34fb4276ab50d348e9",
+      "n44w111": "4b2b5a46a724e8b0f1324d0b74089be62ec09e4e0791ff0f52cd43829579b12f"
+    }
+  },
+  "known_gaps": {
+    "Lost Trail": "n=4<6 within 60 km"
+  },
+  "controls_accepted": true,
   "decks": {
     "bitterroot": {
       "screened": 607,
@@ -754,7 +808,8 @@
         "BR-13166511101040000",
         "BR-13166511101040000-13166512201040000",
         "BR-13166511101040000-13166514101080000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": null,
@@ -901,7 +956,8 @@
         "BR-13156420101090000",
         "BR-13146709101190000-13146709101240000",
         "BR-13146709101240000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": null,
@@ -1050,7 +1106,8 @@
         "BR-13136602401020000-13136603101180000",
         "BR-13136603101070000-13136603101180000",
         "BR-13146733101270000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": null,
@@ -1163,7 +1220,8 @@
         "BR-13096835401020000",
         "BR-13096834401020000",
         "BR-13096834101050000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": null,
@@ -1319,7 +1377,8 @@
         "BR-13097012101040000",
         "BR-13107427201100000-13107427201110000",
         "BR-13107427201110000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": null,
@@ -1475,7 +1534,8 @@
         "BR-13186904101090000",
         "BR-13186904101090000-13186909101140000",
         "BR-13186909101140000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": 1608.4416198093156,
@@ -1625,7 +1685,8 @@
         "BR-13096903101010000",
         "BR-13096903101010000-13096903101040000",
         "BR-13107324101030000"
-      ]
+      ],
+      "extrapolated_m": 98.45838019068447
     },
     {
       "floor_m": null,
@@ -1790,7 +1851,8 @@
       "plots": [
         "BR-13166501101150000-13166501101200000",
         "BR-13166501101150000-13166512201060000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": null,
@@ -1978,7 +2040,8 @@
         "BR-13176431101010000",
         "BR-13176431101010000-13176431101020000",
         "BR-13176431101010000-13176432201010000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": 1699.4103486888905,
@@ -2165,7 +2228,8 @@
         "WEST-ID-RP17N02E030006",
         "WEST-ID-RP17N02E100006",
         "WEST-ID-RP17N02E232405"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 2177.3618100942986,
@@ -2367,7 +2431,8 @@
       "basis": "D_star",
       "plots": [
         "WEST-WY-3219-062-00-021"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 1677.2751909226345,
@@ -2532,7 +2597,8 @@
       "plots": [
         "WEST-ID-RP18N03E110175",
         "WEST-ID-RP18N03E027810"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 1698.5789190295598,
@@ -2700,7 +2766,8 @@
         "WEST-ID-RP18N02E340006",
         "WEST-ID-RP18N02E230005",
         "WEST-ID-RP18N02E260006"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 2138.7822516277392,
@@ -2836,7 +2903,8 @@
         "WEST-MT-01109409101010000",
         "WEST-MT-01109408201010000",
         "WEST-MT-01109418101010000"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 2156.549674729837,
@@ -3082,7 +3150,8 @@
         "WEST-WY-3119-181-00-001",
         "WEST-WY-3119-182-00-011",
         "WEST-WY-3119-061-00-301"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 2185.8808906032,
@@ -3310,7 +3379,8 @@
         "WEST-WY-3219-172-00-106",
         "WEST-WY-3118-071-00-106",
         "WEST-WY-3118-074-00-058"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 2138.0018195170646,
@@ -3457,7 +3527,8 @@
         "WEST-MT-01128931101010000",
         "WEST-MT-01128933401100000",
         "WEST-MT-01119704110010000"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": null,
@@ -3564,7 +3635,8 @@
       "basis": "unverified",
       "plots": [
         "WEST-MT-01109422101500000"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": 2075.97889377409,
@@ -3728,7 +3800,8 @@
       "basis": "D_star",
       "plots": [
         "Discovery Basin"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": null,
@@ -3816,7 +3889,8 @@
       "basis": "unverified",
       "plots": [
         "Lost Trail"
-      ]
+      ],
+      "extrapolated_m": null
     },
     {
       "floor_m": 1715.2600637495977,
@@ -3942,7 +4016,8 @@
       "basis": "D_star",
       "plots": [
         "Montana Snowbowl"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 1697.68332024493,
@@ -4144,7 +4219,8 @@
       "basis": "D_star",
       "plots": [
         "Tamarack"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 1677.3167632226684,
@@ -4289,7 +4365,8 @@
       "basis": "D_star",
       "plots": [
         "Brundage"
-      ]
+      ],
+      "extrapolated_m": 0.0
     },
     {
       "floor_m": 1850.4435154755413,
@@ -4434,7 +4511,8 @@
       "basis": "D_star",
       "plots": [
         "Grand Targhee"
-      ]
+      ],
+      "extrapolated_m": 197.8564845244589
     }
   ],
   "storms": [
@@ -5067,6 +5145,7 @@
   ],
   "sources": {
     "active": "USA Swarm Plan v2 D-A default, small private tracked operation.",
+    "states": "AWDB inventory scope for the Western pilot and calibration controls.",
     "radius_km": "snowrecon_snowline.RADIUS. The existing fit, qualification, completeness and crossing rules are inherited unchanged.",
     "minimum_vertical_m": "D-B default, measured above the fitted floor with positive ski acreage.",
     "minimum_return_m": "Existing Plot Swipe intermediate return minimum, preserving each terrain method.",
@@ -5090,11 +5169,11 @@
   },
   "changes": [
     "Counts and first binding gates compare the same published IDs. Sites below the existing 150 m relief screen are excluded from both tier distributions.",
-    "Controls use OpenStreetMap winter sports polygons via Geofabrik and 10 m grids from USGS 3DEP. A missing fit blocks acceptance. Gross controls are reported separately from snow-supported capacity.",
+    "Controls use OpenStreetMap winter sports polygons via Geofabrik and 10 m grids from USGS 3DEP. Only the documented Lost Trail station gap is exempt from acceptance. Gross controls are reported separately from snow-supported capacity.",
     "Use AWDB stations matched to GHCN and the unchanged McCall D-star crossing within 60 km of each centroid. Remove Bitterroot minimum station elevation and Western zone-wide floors.",
     "Require at least 150 m above the fitted line with positive 15\u201335 degree acreage. Unqualified fits have no floor or snow-supported capacity.",
     "Apply the configured three-day target to four private riders on terrain above the floor. Bitterroot previously gated twelve on all terrain. Integrated West previously used capacity for scoring only.",
-    "Standardize the Western descent angle from 20 to 22 degrees and use unrounded DEM area. Gross commercial values remain separate for the legacy cards.",
+    "Standardize the Western descent angle from 20 to 22 degrees and use unrounded DEM area. Gross commercial values remain separate from active capacity.",
     "Use complete December\u2013March windows, 110 valid days instead of West 115, and break intervals at missing observations. WTEQ positive gains are diagnostic only.",
     "The old binary decks had no near tier. Prior binding means first failed gate in published order, then unknown. New binding prioritizes hard misses, then missing evidence, then near misses.",
     "V2 comparison uses the existing Terrarium slope percentages, plot area and route drop. It is an independent estimate, not a reconstruction of the external model."

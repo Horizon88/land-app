@@ -1530,7 +1530,8 @@ def check_us_calibration(data):
     require(not re.search(r"owner|氏名|所有者|住所|address|登記|recipient|PropertyDetails|https?://|svc\.mt\.gov",
                           encoded, re.I), "US calibration privacy")
     require(set(data) == {"baseline", "active", "D_star", "anchor", "controls", "controls_accepted",
-                          "decks", "fits", "storms", "v2_deviations", "sources", "changes"},
+                          "decks", "fits", "storms", "v2_deviations", "sources", "changes",
+                          "control_inputs", "known_gaps"},
             "US calibration report fields")
 
 

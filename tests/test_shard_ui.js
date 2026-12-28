@@ -312,6 +312,9 @@ test('Western parcels stay separate and show the local gate evidence', async ()=
     const snow=api.SNOW_SECTIONS.find(s=>s.key==='snow').render(row);
     assert.ok(snow.includes(facts.station) && snow.includes(facts.parcel));
     assert.match(snow,/Pilot estimates/);
+    assert.ok(snow.includes('/100 · '+facts.calibration.tier+' · '));
+    assert.doesNotMatch(snow,/Near miss|12 riders/);
+    checkCalibratedCard(snow,facts);
     assert.ok(snow.includes('Floor '+facts.floor_verdict));
     assert.doesNotMatch(snow,/null m|undefined|V2/);
     assert.doesNotMatch(api.snowChecklist(facts),/Lasts to refill/);
@@ -914,6 +917,19 @@ test('return calibration is evidence only and graded preview names remaining gat
   assert.match(panel(),/0 additional plots/);
 });
 
+function checkCalibratedCard(snow,v){
+  const c=v.calibration, days=c.gates.capacity.value;
+  assert.ok(snow.includes('4 riders above floor · capacity '+(days==null?'unverified':days.toFixed(2)+' days')));
+  assert.doesNotMatch(snow,/station floor|undefined|null m|12 riders/);
+  if(c.floor_m==null){
+    assert.match(snow,/Floor unverified/);
+    assert.doesNotMatch(snow,/Floor ✗|Floor fail|margin/);
+  } else {
+    assert.ok(snow.includes(c.floor_m.toFixed(1)+' ±'));
+    assert.ok(snow.includes(c.gates.floor.margin.toFixed(1)+' m vs '));
+  }
+}
+
 test('Bitterroot planner rows stay separate from Montana and reload by stable parcel IDs', async ()=>{
   const snapshot=JSON.parse(fs.readFileSync(path.join(__dirname,'../docs/bitterroot/index.json')));
   const loader=new AsyncFunction('readJSON','DATA','slim',
@@ -926,11 +942,19 @@ test('Bitterroot planner rows stay separate from Montana and reload by stable pa
   assert.equal(snowBaseDeck('montana').length,0);
   const row=deck[0];
   assert.equal(row.snowrecon_id,'BR-'+snapshot.rows[0].ids.join('-'));
-  assert.equal(snowValues.get(row.snowrecon_id).region_floor_m,snapshot.floor);
+
   const planner=plannerFixture('',undefined,false,deck);
-  planner.snowValues.set(row.snowrecon_id,snowValues.get(row.snowrecon_id));
+  const snowSection=planner.SNOW_SECTIONS.find(s=>s.key==='snow');
+  for(const plot of deck){
+    const v=snowValues.get(plot.snowrecon_id);
+    planner.snowValues.set(plot.snowrecon_id,v);
+    const verdict=v.gates.floor==null?'unverified':v.gates.floor?'pass':'fail';
+    assert.equal(v.floor_verdict,verdict);
+    assert.ok(snowSection.summary(plot).startsWith('Floor '+verdict+' · 4 riders'));
+    checkCalibratedCard(snowSection.render(plot),v);
+  }
   const sections=planner.snowSections(row,deck);
-  for(const text of ['USGS 3DEP','USFS adjacent','TIGER','SNOTEL','station floor','T-bar corridor'])
+  for(const text of ['USGS 3DEP','USFS adjacent','TIGER','SNOTEL','4 riders above floor','T-bar corridor'])
     assert.ok(sections.includes(text),text);
   assert.equal(planner.verifiedPlot(row),false);
   const api=await fixture();

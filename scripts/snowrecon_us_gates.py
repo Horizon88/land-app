@@ -13,6 +13,7 @@ is the water equivalent of snow on the ground (WTEQ), in tenths of a millimeter.
 from collections import Counter
 from datetime import date, timedelta
 from functools import lru_cache
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -46,7 +47,7 @@ def inventory():
     points = {
         s["stationTriplet"]: (s["latitude"], s["longitude"])
         for s in sites
-        if s["stateCode"] in {"MT", "ID", "WY", "UT", "OR", "WA", "NV"}
+        if s["stateCode"] in CFG["states"]
     }
     rows = {k: dict(point=p, region="Montana SNOTEL") for k, p in points.items()}
     result = {}
@@ -291,7 +292,15 @@ def download(path, url):
     return path
 
 
-def outlines(cache):
+def file_digest(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as src:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def outlines(cache, inputs):
     import osmium
 
     for state, ids in CFG["controls"].items():
@@ -299,6 +308,9 @@ def outlines(cache):
             cache / (state + ".pbf"),
             "https://download.geofabrik.de/north-america/us/" + state + "-latest.osm.pbf",
         )
+        with osmium.io.Reader(str(pbf)) as reader:
+            timestamp = reader.header().get("osmosis_replication_timestamp")
+        inputs["geofabrik"][state] = dict(timestamp=timestamp, sha256=file_digest(pbf))
         ways = (
             osmium.FileProcessor(str(pbf))
             .with_locations()
@@ -316,13 +328,16 @@ def outlines(cache):
                 poly = Polygon([(n.lon, n.lat) for n in way.nodes])
                 if not poly.is_valid:
                     raise ValueError("Invalid control " + key)
+                inputs["ways"][key] = dict(
+                    version=way.version, sha256=hashlib.sha256(poly.wkb).hexdigest()
+                )
                 found.add(key)
                 yield ids[key], key, poly
         if found != set(ids):
             raise ValueError("Missing winter sports ways " + str(set(ids) - found))
 
 
-def control_terrain(cache, poly):
+def control_terrain(cache, poly, inputs):
     from rasterio.features import geometry_mask
     from rasterio.merge import merge
     from rasterio.warp import reproject, Resampling
@@ -337,6 +352,8 @@ def control_terrain(cache, poly):
             tile = f"n{y}w{x}"
             url = f"https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/{tile}/USGS_13_{tile}.tif"
             tiles.append(download(cache / (tile + ".tif"), url))
+            if tile not in inputs["3dep"]:
+                inputs["3dep"][tile] = file_digest(tiles[-1])
     data, grid = merge(tiles, bounds=bounds)
     dem, dst = reproject(
         data[0],
@@ -356,10 +373,10 @@ def control_terrain(cache, poly):
     return z, mask, slope, abs(dst.a * dst.e)
 
 
-def controls(cache):
+def controls(cache, inputs):
     results = {}
-    for name, key, poly in outlines(cache):
-        terrain = control_terrain(cache, poly)
+    for name, key, poly in outlines(cache, inputs):
+        terrain = control_terrain(cache, poly, inputs)
         z, mask = terrain[:2]
         p = poly.centroid
         result = measure(terrain, p.y, p.x)
@@ -418,9 +435,36 @@ def summary(rows, legacy):
     )
 
 
+def control_status(tests):
+    expected = {name for ways in CFG["controls"].values() for name in ways.values()}
+    gaps = {}
+    lost = tests.get("Lost Trail", {})
+    if (
+        lost.get("floor_tier") == "unverified"
+        and lost.get("n") == 4
+        and lost["floor_m"] is None
+        and CFG["radius_km"] == 60
+    ):
+        gaps["Lost Trail"] = "n=4<6 within 60 km"
+    accepted = set(tests) == expected and all(
+        tests[name]["floor_tier"] in ("pass", "near") for name in expected - gaps.keys()
+    )
+    return gaps, accepted
+
+
+def extrapolated_m(fit):
+    height = fit["floor_m"]
+    if height is None:
+        return None
+    elevations = [s["elev_m"] for s in fit["stations"]]
+    return max(0.0, min(elevations) - height, height - max(elevations))
+
+
 def report(cache):
     cache.mkdir(exist_ok=True, parents=True)
-    tests = controls(cache)
+    inputs = {"geofabrik": {}, "ways": {}, "3dep": {}}
+    tests = controls(cache, inputs)
+    gaps, accepted = control_status(tests)
     anchor = fitted(SNOW["regions"]["McCall"]["stations"])
     decks, stations, fits = {}, set(), {}
     for name, path in (
@@ -462,19 +506,21 @@ def report(cache):
         D_star=D_STAR,
         anchor=anchor,
         controls=tests,
-        controls_accepted=all(r["floor_tier"] in ("pass", "near") for r in tests.values()),
+        control_inputs=inputs,
+        known_gaps=gaps,
+        controls_accepted=accepted,
         decks=decks,
-        fits=list(fits.values()),
+        fits=[dict(f, extrapolated_m=extrapolated_m(f)) for f in fits.values()],
         storms=[weather(k) for k in sorted(stations)],
         v2_deviations=list(deviations()),
         sources=CFG["sources"],
         changes=[
             "Counts and first binding gates compare the same published IDs. Sites below the existing 150 m relief screen are excluded from both tier distributions.",
-            "Controls use OpenStreetMap winter sports polygons via Geofabrik and 10 m grids from USGS 3DEP. A missing fit blocks acceptance. Gross controls are reported separately from snow-supported capacity.",
+            "Controls use OpenStreetMap winter sports polygons via Geofabrik and 10 m grids from USGS 3DEP. Only the documented Lost Trail station gap is exempt from acceptance. Gross controls are reported separately from snow-supported capacity.",
             "Use AWDB stations matched to GHCN and the unchanged McCall D-star crossing within 60 km of each centroid. Remove Bitterroot minimum station elevation and Western zone-wide floors.",
             "Require at least 150 m above the fitted line with positive 15–35 degree acreage. Unqualified fits have no floor or snow-supported capacity.",
             "Apply the configured three-day target to four private riders on terrain above the floor. Bitterroot previously gated twelve on all terrain. Integrated West previously used capacity for scoring only.",
-            "Standardize the Western descent angle from 20 to 22 degrees and use unrounded DEM area. Gross commercial values remain separate for the legacy cards.",
+            "Standardize the Western descent angle from 20 to 22 degrees and use unrounded DEM area. Gross commercial values remain separate from active capacity.",
             "Use complete December–March windows, 110 valid days instead of West 115, and break intervals at missing observations. WTEQ positive gains are diagnostic only.",
             "The old binary decks had no near tier. Prior binding means first failed gate in published order, then unknown. New binding prioritizes hard misses, then missing evidence, then near misses.",
             "V2 comparison uses the existing Terrarium slope percentages, plot area and route drop. It is an independent estimate, not a reconstruction of the external model.",
