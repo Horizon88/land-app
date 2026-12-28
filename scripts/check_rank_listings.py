@@ -175,9 +175,15 @@ class RankTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "listings.json"
             rk.write_ranked(rows, path)
-            # Budget for score and tier plus occasional UTF-8 explanations.
-            self.assertLessEqual(path.stat().st_size - baseline, 42 * len(rows))
             full = json.loads(path.read_text())
+            # Budget for score and tier plus occasional UTF-8 explanations. The
+            # all-market benchmark has its own budget: below-market or flagged
+            # rows only, each compact.
+            bench = [len(json.dumps(r["bench"], separators=(",", ":"))) + 9 for r in full if "bench" in r]
+            self.assertLessEqual(path.stat().st_size - baseline - sum(bench), 42 * len(rows))
+            self.assertTrue(all(size <= 120 for size in bench))
+            self.assertTrue(all(r["bench"].get("flag") or r["bench"]["disc"] >= rk.BENCH_PUBLISH_DISC
+                                for r in full if "bench" in r))
             slim = json.loads((Path(tmp) / "top_picks.json").read_text())
             rk.write_ranked(copy.deepcopy(full), path)
             self.assertEqual(json.loads(path.read_text()), full)

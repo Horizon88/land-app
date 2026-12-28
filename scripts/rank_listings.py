@@ -30,6 +30,7 @@ WEIGHTS = {
     "no_area": 8, "estimated": 12, "restricted": 12, "warning": 4,
     "outlier": 30,      # suspiciously cheap vs cohort, or a probable area error
     "deal": 35,         # deal-killer found on the listing page
+    "bench": 10,        # bonus: high view and a deep, supported discount (bench_deal)
 }
 MIN_COMPS = 8
 MIN_LOCAL_PEERS = 5
@@ -47,7 +48,7 @@ LISTINGS = Path(__file__).resolve().parents[1] / "docs" / "listings.json"
 SLIM_FIELDS = """
     u code cf rg a tp lat lon usd upm ac m2 living_m2 beds v coast_km ski_km
     view_score walk_min loc_approx days_on_market total_drop_pct first_seen
-    rank_score rank_tier rank_reasons comp drop_30d_pct living_unknown
+    rank_score rank_tier rank_reasons comp drop_30d_pct living_unknown bench
 """.split()
 
 
@@ -255,6 +256,202 @@ def acquisition(r):
     return bool((r.get("comp") or {}).get("priority") and has_photo(r))
 
 
+# Benchmark: every market, one asking-price yardstick per row
+#
+# `comp` above is tuned for Top Picks (size bands, view cohorts, Thai price
+# guards) and the feed publishes it on view and motivated rows only. `bench`
+# is a simpler, all-country companion: the trimmed median USD/m² of the finest
+# locality (district, then region, then country) holding BENCH_MIN peers of
+# the same basis and size band, after log-space IQR outlier removal.
+# Feeds convert asks to `usd`, so cohorts mix source currencies safely.
+#
+#   bench = {lvl, n, usd_m2, [rai], disc, conf, score, [flag]}
+#
+# `disc` is % below the benchmark (negative means above it). `score` (0-100)
+# weighs discount, view or shore, seller leverage and confidence. A flagged
+# row ("verify area" / "verify price") keeps its numbers but has no score.
+BENCH_MIN = {"district": 8, "region": 8, "country": 12}
+BENCH_BANDS = {"land": (1000, 5000, 20000, 100000)}  # m²; built homes are unbanded
+BENCH_IQR_K = 1.5
+# Land far larger than the local norm at a fraction of the local unit ask is
+# usually a misparsed area (or a whole-zone listing), not a bargain.
+BENCH_AREA_SCALE, BENCH_AREA_RATIO = 20, .3
+BENCH_PRICE_RATIO = .2  # 80% below any benchmark: verify the ask before trusting it
+DEAL_VIEW, DEAL_DISCOUNT = 60, 30
+BENCH_PUBLISH_DISC = 10  # the full feed keeps other rows' benchmarks out (preview keeps all)
+
+
+def bench_basis(r):
+    tp = r.get("tp") or "land"
+    if tp == "land":
+        return "land"
+    if tp not in ("villa", "house", "apartment") or plot_only_home(r):
+        return None
+    # A home whose only area is its lot is priced per lot m², never per floor m².
+    if not r.get("living_m2") and number(r.get("plot_m2")) > 0 and abs(area(r) - r["plot_m2"]) <= 1:
+        return None
+    return "apartment" if tp == "apartment" else "house"
+
+
+def bench_keys(r, basis, size):
+    """Finest first. Each level is (level, banded key, all-size key)."""
+    cf = r.get("cf")
+    region, district = market_area(r)
+    limits = BENCH_BANDS.get(basis)
+    band = bisect_right(limits, size) if limits else None
+    places = [("district", (region, district)) if region and district else None,
+              ("region", (region, None)) if region else None, ("country", (None, None))]
+    return [(level, (basis, cf, *place, band), (basis, cf, *place, None))
+            for level, place in filter(None, places)]
+
+
+def quantile(values, q):
+    i = (len(values) - 1) * q
+    lo = math.floor(i)
+    return values[lo] + (values[min(lo + 1, len(values) - 1)] - values[lo]) * (i - lo)
+
+
+def cohort(values):
+    """Sorted log units -> (inliers, log IQR, lower fence). Fences use the whole cohort."""
+    q1, q3 = quantile(values, .25), quantile(values, .75)
+    lo, hi = q1 - BENCH_IQR_K * (q3 - q1), q3 + BENCH_IQR_K * (q3 - q1)
+    return [v for v in values if lo <= v <= hi], q3 - q1, lo
+
+
+def median_without(values, x):
+    """Median of sorted `values` after removing one occurrence of `x`, when present."""
+    i = bisect_right(values, x) - 1
+    if i < 0 or values[i] != x:
+        n = len(values)
+        return (values[(n - 1) // 2] + values[n // 2]) / 2, n
+    n = len(values) - 1
+    def peer(j):
+        return values[j + (j >= i)]
+    return (peer((n - 1) // 2) + peer(n // 2)) / 2, n
+
+
+def confidence(level, n, spread):
+    # A national yardstick says little about one plot's value.
+    if level == "country":
+        return "low"
+    points = {"district": 2, "region": 1}[level]
+    points += 2 if n >= 25 else 1 if n >= 12 else 0
+    # A log IQR of .7 means the middle half spans about 2x.
+    points += 1 if spread <= .7 else -1 if spread > 1.2 else 0
+    # Medium needs a district, or a region with a large, not-wide sample.
+    return "high" if points >= 4 else "medium" if points >= 3 else "low"
+
+
+def outlook(r):
+    """0-1 view or shore strength. Shore distance alone stays below a view."""
+    if r.get("v") in ("no_view", "none") or r.get("view_verified") is False:
+        return min(1, number(r.get("view_score")) / 100) * .5
+    tag = {"beachfront": 1, "waterfront": 1, "ocean": .9, "ocean_view": .9,
+           "sea_view": .8, "water_view": .7, "sea_visible": .6}.get(r.get("v"), 0)
+    km = number(r.get("coast_km"), -1)
+    shore = 0 if r.get("loc_approx") or km < 0 else (
+        .7 if km <= .2 else .6 if km <= .5 else .45 if km <= 1 else .3 if km <= 2 else .1 if km <= 5 else 0)
+    return max(min(1, number(r.get("view_score")) / 100), tag, shore)
+
+
+def deal_score(r, disc, conf):
+    leverage = motivation(r)[0]
+    return round(40 * min(1, max(0, disc / 50)) + 30 * outlook(r) + 20 * leverage
+                 + {"high": 10, "medium": 6, "low": 2}[conf])
+
+
+def benchmark(rows, urls):
+    """Annotate `bench` in place. Duplicate asks (the same plot from two
+    agencies) count once, and a row never benchmarks against itself."""
+    samples = defaultdict(dict)   # key -> {signature: log unit}
+    sizes = defaultdict(dict)     # all-size key -> {signature: log area}
+    subjects = []
+    for r in rows:
+        r.pop("bench", None)
+        basis = bench_basis(r)
+        if not basis or urls[r.get("u")] != 1:
+            continue
+        if r.get("price_suspect"):
+            r["bench"] = {"flag": "verify price"}
+            continue
+        if not market_ask(r):
+            continue
+        size, usd = area(r), number(r.get("usd"))
+        if size <= 0:
+            continue
+        if suspect_area(r.get("tp") or "land", size, usd):
+            r["bench"] = {"flag": "verify area"}
+            continue
+        unit = math.log(usd / size)
+        # The same plot listed by two agencies shares price and size.
+        sig = (round(usd, -2), round(size))
+        keys = bench_keys(r, basis, size)
+        for _, banded, whole in keys:
+            samples[banded][sig] = unit
+            samples[whole][sig] = unit
+            sizes[whole][sig] = math.log(size)
+        subjects.append((r, basis, size, unit, sig, keys))
+
+    stats = {}
+    def stat(key):
+        if key not in stats:
+            values = sorted(samples[key].values())
+            stats[key] = cohort(values) if len(values) > BENCH_MIN["district"] else None
+        return stats[key]
+
+    median_area = {key: quantile(sorted(v.values()), .5) for key, v in sizes.items()
+                   if len(v) > BENCH_MIN["district"]}
+    for r, basis, size, unit, sig, keys in subjects:
+        flag = None
+        # Size check against the finest all-size locality with a usable sample,
+        # before (and without needing) a same-band benchmark.
+        for level, _, whole in keys:
+            s = stat(whole)
+            if s and whole in median_area and level != "country":
+                local = median_without(s[0], unit)[0]
+                if (basis == "land" and math.log(size) - median_area[whole] >= math.log(BENCH_AREA_SCALE)
+                        and unit - local < math.log(BENCH_AREA_RATIO)):
+                    flag = "verify area"
+                break
+        found = None
+        for level, banded, _ in keys:
+            s = stat(banded)
+            if s:
+                mid, n = median_without(s[0], unit)
+                if n >= BENCH_MIN[level]:
+                    found = level, n, mid, s[1], s[2]
+                    break
+        if not found:
+            if flag:
+                r["bench"] = {"flag": flag}
+            continue
+        level, n, mid, spread, fence = found
+        ratio = math.exp(unit - mid)
+        disc = round(100 * (1 - ratio), 1)
+        conf = confidence(level, n, spread)
+        fair = math.exp(mid)
+        bench = dict(lvl=level, n=n, usd_m2=round(fair, 2) if fair < 100 else round(fair), disc=disc, conf=conf)
+        if basis == "land" and r.get("cf") == "Thailand":
+            bench["rai"] = round(fair * 1600)
+        # Below the cohort's outlier fence and at least half off: check the ask first.
+        if not flag and (ratio < BENCH_PRICE_RATIO or (unit < fence and ratio < .5)):
+            flag = "verify price"
+        if flag:
+            bench["flag"] = flag
+        else:
+            bench["score"] = deal_score(r, disc, conf)
+        r["bench"] = bench
+
+
+def bench_deal(r):
+    """High view, deep supported discount, nothing to verify, a photo and an exact pin."""
+    b = r.get("bench") or {}
+    return bool(not b.get("flag") and number(b.get("disc")) >= DEAL_DISCOUNT
+                and b.get("conf") in ("high", "medium") and has_photo(r) and not r.get("loc_approx")
+                and r.get("v") not in ("no_view", "none") and r.get("view_verified") is not False
+                and (number(r.get("view_score")) >= DEAL_VIEW or confirmed_open_view(r)))
+
+
 def setting(r):
     signals = [(0, "")]
     if not r.get("loc_approx"):
@@ -361,6 +558,12 @@ def score(r, groups, duplicate=False):
         strong += strength >= .70
         if strength >= .4:
             reasons.append(reason)
+    view_deal = not blocked and bench_deal(r)
+    if view_deal:
+        b = r["bench"]
+        points += w["bench"]
+        basis = "plots" if (r.get("tp") or "land") == "land" else "homes"
+        reasons.insert(0, f"💎 {b['disc']:g}% below {b['n']} {basis} in its {b['lvl']}")
 
     for condition, penalty, label in (
         (r.get("deal"), "deal", "deal-breaker"),
@@ -381,7 +584,7 @@ def score(r, groups, duplicate=False):
     result = max(0, min(100, round(points)))
     r["rank_score"] = result
     eligible = not blocked and (confirmed_open_view(r) or
-                                (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r))))
+                                (result >= MIN_CANDIDATE and (strong >= 2 or acquisition(r) or view_deal)))
     r["rank_tier"] = ("weak" if blocked or result < 25 else
                       "strong" if eligible and result >= MIN_STRONG else "standard")
     r["rank_reasons"] = (warnings[:1] + reasons + warnings[1:])[:4] or [
@@ -390,7 +593,8 @@ def score(r, groups, duplicate=False):
 
 
 def priority(r):
-    return (not confirmed_open_view(r), not acquisition(r), -r["rank_score"], r.get("u") or "")
+    return (not confirmed_open_view(r), not acquisition(r), not bench_deal(r),
+            -r["rank_score"], r.get("u") or "")
 
 
 def rank_listings(rows):
@@ -401,6 +605,7 @@ def rank_listings(rows):
     # independent re-ranks too, without deleting or reordering any rows.
     urls = Counter(r.get("u") for r in rows)
     flag_thai_price_outliers(rows, urls)
+    benchmark(rows, urls)
     for r in rows:
         unit, keys = comparison(r) if urls[r.get("u")] == 1 else (0, [])
         if unit > 0:
@@ -487,6 +692,10 @@ def prepare_feeds(rows):
             # motivated listings as well as every Top Pick.
             if not (standout_view(row) or confirmed_open_view(row) or motivation(row)[0] >= .4):
                 row.pop("comp", None)
+            # Likewise keep benchmarks where they can be screened: below market or flagged.
+            bench = row.get("bench") or {}
+            if not (bench.get("flag") or number(bench.get("disc")) >= BENCH_PUBLISH_DISC):
+                row.pop("bench", None)
     return {"counts": Counter(r.get("cf") or "" for r in rows), "total": len(rows), "rows": slim}
 
 
@@ -512,7 +721,7 @@ def write_ranked(rows, path=LISTINGS, expect=None):
         logging.exception("Ranking failed, writing unranked listings")
         # Both previous runs and a partly completed pass can leave rank fields.
         for row in rows:
-            for key in ("rank_score", "rank_tier", "rank_reasons", "comp"):
+            for key in ("rank_score", "rank_tier", "rank_reasons", "comp", "bench"):
                 row.pop(key, None)
         preview = {"counts": {}, "rows": []}
 

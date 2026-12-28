@@ -91,6 +91,19 @@ Thai market names are matched across English and Thai spellings. Koh Chang (Trat
 
 The regular clean and snapshot runs publish `comp` in the preview and keep it on Top Picks, view listings and motivated sellers in the shards. The family deck picks it up on the next `scripts/swipe_deck.py` build. Its opening selection draws from existing Thai and Tier 1 quotas after personal picks. Older saved packages retain their separate bid fallback. Run `python -m unittest tests.test_comp_pricing tests.test_swipe_deck` and `node --test tests/test_shard_ui.js` for focused coverage.
 
+#### All-market benchmark (`bench`)
+
+`comp` is published only on view, motivated and Top Pick rows, so most of the catalogue outside Thailand carried no screenable discount. Each ranking pass now also computes `bench` for every eligible land, house/villa and apartment row in every country. The preview (`top_picks.json`) keeps it on every row; to stay within the feed budget the full shards keep it on Top Picks and on rows at least 10% below their benchmark or flagged:
+
+- Basis: land, houses (incl. villas) and apartments never share a cohort. Land is split into size bands (<1,000, 1,000–5,000, 5,000–20,000, 20,000–100,000, 100,000+ m²); homes use living area unbanded. Homes whose only area is the lot are skipped.
+- Locality: the finest of district (`a`), region (`rg`), then country holding at least 8 other asks (12 for country). The same plot listed by two agencies (equal USD price and area) counts once, and a row never benchmarks against itself.
+- Median: the median of log USD/m² after removing asks outside 1.5 × the log-space IQR. Feeds convert asks to `usd`, so source currencies mix safely.
+- Fields: `lvl`, `n`, `usd_m2`, `rai` (Thai land, USD per rai), `disc` (% below the benchmark; negative means above), `conf` (high / medium / low from level, sample size and spread; medium needs a district or a large, not-wide regional sample, and country level is always low) and `score`.
+- `score` (0–100) is the negotiation-leverage deal score: discount (40, full credit at 50% below), view or shore (30, from `view_score`, the view tag or `coast_km`), seller leverage (20, the strongest of recent cut, total cut, days listed or distress) and confidence (10).
+- `flag`: "verify area" when land is at least 20× the locality's median plot size at under 30% of its unit ask (for example, a 75,700 m² parcel at $61/m² among ~1,000 m² plots near $270/m²) or fails the existing area guards; "verify price" when the ask is over 80% below the benchmark, or beyond the outlier fence and at least half off. Flagged rows keep their numbers but carry no score and are never promoted.
+
+A row with `view_score` ≥ 60 (or a confirmed open view), `disc` ≥ 30, medium or high confidence, a photo, an exact pin and no flag is a view deal (`rank_listings.bench_deal`). It earns a 10-point rank bonus and a 💎 reason, can be a Top Pick without two other strong signals, sorts after confirmed views and supported Thai deals when Top Picks are chosen, and, unless the ranker marked it weak, gets a Swipe score bonus and a slot in the opening run after personal picks. Owner and user picks are never set or moved. Run `python -m unittest tests.test_benchmark` for focused coverage.
+
 ## Refreshing
 
 ```bash

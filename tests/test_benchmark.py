@@ -1,0 +1,204 @@
+"""Offline, synthetic checks for the all-market `bench` benchmark and its deal ranking."""
+import unittest
+from collections import Counter
+from statistics import median
+from unittest.mock import patch
+
+from scripts import rank_listings as rank, swipe_deck
+
+
+def plot(i, upm=100, **fields):
+    """A Croatian building plot at `upm` USD/m²; 1,000 m² unless m2 is given."""
+    row = dict({"u": f"https://example.test/{i}", "code": f"HR-{i}", "tp": "land",
+                "cf": "Croatia", "rg": "Primorsko-goranska", "a": "Krk", "m2": 1000,
+                "lat": 45 + i / 1000, "lon": 14.5, "imgs": ["x"], "cur": "EUR"}, **fields)
+    row.setdefault("usd", upm * row["m2"])
+    return row
+
+
+def town(n=10, start=100, prices=None, **fields):
+    """`n` distinct plots near $110/m². Sizes differ so no two share a signature."""
+    prices = prices or [80, 90, 95, 100, 102, 105, 110, 120, 130, 140, 150, 160][:n]
+    return [plot(start + i, p, **dict({"m2": 1000 + start + i}, **fields)) for i, p in enumerate(prices)]
+
+
+def bench(rows):
+    rank.benchmark(rows, Counter(r.get("u") for r in rows))
+    return rows
+
+
+class Benchmark(unittest.TestCase):
+    def test_district_median_excludes_subject_and_reports_fields(self):
+        r = plot(0, 65, view_score=70, coast_km=.1)
+        peers = town()
+        bench([r] + peers)
+        b = r["bench"]
+        self.assertEqual((b["lvl"], b["n"]), ("district", 10))
+        self.assertAlmostEqual(b["usd_m2"], median(p["usd"] / p["m2"] for p in peers), delta=.5)
+        self.assertAlmostEqual(b["disc"], 100 * (1 - 65 / b["usd_m2"]), delta=.5)
+        self.assertIn(b["conf"], ("medium", "high"))
+        self.assertNotIn("rai", b)
+        self.assertNotIn("flag", b)
+        self.assertGreater(b["score"], 0)
+        # Peers exclude themselves, and the $65 subject sits beyond the IQR fence.
+        self.assertEqual(peers[0]["bench"]["n"], 9)
+        self.assertEqual(peers[5]["bench"]["n"], 9)
+
+    def test_falls_back_from_district_to_region_to_country(self):
+        r = plot(0, 100, a="Tiny")
+        others = town(4, 200, a="Tiny") + town(10, 300, a="Elsewhere")
+        bench([r] + others)
+        self.assertEqual(r["bench"]["lvl"], "region")
+        far = plot(1, 100, rg="Zadarska", a="Vir")
+        rows = bench([far] + town(12, 400, rg=None, a="") + town(4, 500, rg="Zadarska", a="Vir"))
+        self.assertEqual(far["bench"]["lvl"], "country")
+        self.assertEqual(far["bench"]["conf"], "low")
+        lone = bench([plot(2, 100, cf="Tonga")] + town(5, 600, cf="Tonga"))[0]
+        self.assertNotIn("bench", lone)
+        self.assertTrue(rows)
+
+    def test_log_iqr_trims_absurd_peers(self):
+        r = plot(0, 100)
+        clean = town()
+        bench([r] + clean)
+        base = r["bench"]["usd_m2"]
+        bench([r] + clean + [plot(900, 100000), plot(901, .5)])
+        self.assertEqual(r["bench"]["usd_m2"], base)
+        self.assertEqual(r["bench"]["n"], 10)
+
+    def test_duplicate_asks_count_once_and_usd_normalizes_currency(self):
+        r = plot(0, 100)
+        peers = town()
+        twins = [dict(p, u=p["u"] + "?agency=2", cur="USD") for p in peers[:3]]
+        bench([r] + peers + twins)
+        self.assertEqual(r["bench"]["n"], 10)
+        # Source currency is irrelevant once the feed has converted to usd.
+        mixed = [dict(p, cur=c, lp=1) for p, c in zip(peers, ["EUR", "USD", "HRK", "GBP"] * 3)]
+        bench([r] + mixed)
+        self.assertEqual(r["bench"]["n"], 10)
+
+    def test_land_and_built_rows_never_share_a_cohort(self):
+        homes = [plot(200 + i, 3000, tp="house", living_m2=120 + i, m2=120 + i) for i in range(10)]
+        flats = [plot(300 + i, 5000, tp="apartment", m2=60 + i) for i in range(10)]
+        land = plot(0, 100)
+        bench([land] + town() + homes + flats)
+        self.assertEqual(land["bench"]["n"], 10)
+        self.assertEqual(homes[0]["bench"]["usd_m2"], 3000)
+        self.assertEqual(flats[0]["bench"]["usd_m2"], 5000)
+        lot_only = plot(1, 50, tp="villa", plot_m2=1000)  # area is the lot, not the floor
+        bench([lot_only] + homes)
+        self.assertNotIn("bench", lot_only)
+
+    def test_size_bands_keep_large_parcels_apart(self):
+        big = plot(0, 8, m2=30000)
+        acreage = [plot(700 + i, p, m2=30000 + i) for i, p in enumerate([6, 7, 8, 9, 10, 11, 12, 13, 14])]
+        bench([big] + town() + acreage)
+        self.assertEqual(big["bench"]["usd_m2"], 10)  # the other $8 plot stays a peer
+        self.assertEqual(big["bench"]["n"], 9)
+
+    def test_risika_style_area_misparse_is_verify_area_not_a_bargain(self):
+        # 75,700 m² at about $61/m² among ~1,100 m² town plots near $270/m².
+        risika = plot(0, m2=75700, usd=4590000, a="Risika", view_score=70, coast_km=.03)
+        krk = [200, 220, 240, 250, 260, 270, 280, 290, 300, 320, 340, 360]
+        rows = [risika] + town(12, prices=krk, a="Risika")
+        bench(rows)
+        b = risika["bench"]
+        self.assertEqual(b["flag"], "verify area")
+        self.assertEqual(b.get("score", 0), 0)
+        self.assertFalse(rank.bench_deal(risika))
+        rank.rank_listings(rows)
+        self.assertFalse(any("💎" in x for x in risika["rank_reasons"]))
+        # A large plot priced like its own size band is not flagged.
+        normal = plot(1, 250, m2=3000, a="Risika")
+        bench([normal] + town(12, prices=krk, a="Risika"))
+        self.assertNotIn("flag", normal["bench"])
+
+    def test_existing_area_and_price_guards_carry_a_flag(self):
+        sliver = plot(0, 100, m2=10)
+        cheap = plot(1, 10)
+        suspect = plot(2, 50, price_suspect=True)
+        bench([sliver, cheap, suspect] + town())
+        self.assertEqual(sliver["bench"], {"flag": "verify area"})
+        self.assertEqual(cheap["bench"]["flag"], "verify price")
+        self.assertEqual(suspect["bench"], {"flag": "verify price"})
+
+    def test_thai_land_reports_rai(self):
+        r = plot(0, 50, cf="Thailand", rg="Phuket", a="Kata")
+        bench([r] + town(cf="Thailand", rg="Phuket", a="Kata"))
+        self.assertAlmostEqual(r["bench"]["rai"], r["bench"]["usd_m2"] * 1600, delta=800)
+
+    def test_deal_score_weighs_view_discount_and_leverage(self):
+        def score(**fields):
+            r = plot(0, fields.pop("upm", 60), **fields)
+            bench([r] + town())
+            return r["bench"].get("score", 0)
+        plain = score()
+        self.assertGreater(score(view_score=80), plain)
+        self.assertGreater(score(coast_km=.1), plain)
+        self.assertGreater(score(view_score=80, days_on_market=400), score(view_score=80))
+        self.assertGreater(score(upm=55), plain)
+        self.assertEqual(score(upm=200, view_score=0) < plain, True)
+        self.assertLessEqual(score(upm=21, view_score=100, v="beachfront", distress=100), 100)
+
+    def test_bench_deal_ranks_up_in_feeds_and_preview(self):
+        deal = plot(0, 55, view_score=75, coast_km=.2)
+        plain = plot(1, 55, view_score=10)
+        approx = plot(2, 55, view_score=75, loc_approx=True)
+        rows = [deal, plain, approx] + town()
+        preview = rank.prepare_feeds(rows)
+        self.assertTrue(rank.bench_deal(deal))
+        self.assertFalse(rank.bench_deal(plain))
+        self.assertFalse(rank.bench_deal(approx))
+        self.assertEqual(deal["rank_tier"], "top")
+        self.assertTrue(deal["rank_reasons"][0].startswith("💎"))
+        self.assertLess(rank.priority(deal), rank.priority(plain))
+        slim = {r["u"]: r for r in preview["rows"]}
+        self.assertEqual(slim[deal["u"]]["bench"], deal["bench"])
+        # The full feed keeps below-market and flagged benchmarks, viewed or not.
+        self.assertIn("bench", plain)
+        self.assertNotIn("bench", rows[-1])  # the priciest town plot, above its median
+        self.assertFalse(any(r.get("owner_pick") or r.get("user_added") for r in rows))
+
+    def test_unranked_fallback_drops_bench(self):
+        rows = [plot(0)] + town()
+        with patch.object(rank, "prepare_feeds", side_effect=RuntimeError), \
+             patch.object(rank.shards, "store_for", return_value=None), \
+             patch.object(rank.shards, "locked"), \
+             patch.object(rank, "invalidate_preview"), \
+             patch.object(rank, "TemporaryDirectory"):
+            bench(rows)
+            try:
+                rank.write_ranked(rows, path="/nonexistent/listings.json")
+            except Exception:
+                pass
+        self.assertFalse(any("bench" in r for r in rows))
+
+
+class SwipeBench(unittest.TestCase):
+    def select(self, rows, n=None):
+        with patch.object(swipe_deck.shards, "read_json", return_value=rows), \
+             patch.object(swipe_deck.shards.STORE, "tiers", return_value=lambda cf: 1), \
+             patch.object(swipe_deck, "write_cards") as write, \
+             patch.object(swipe_deck.json, "load", side_effect=[[], {}, {}, {}]), \
+             patch.dict("os.environ", KEEP_CODES=""):
+            swipe_deck.main("unused", n or len(rows))
+        return write.call_args.args[1]
+
+    def test_view_deals_open_after_owner_picks_without_moving_them(self):
+        picks = [plot(10 + i, user_added=True, code=c, rg="Other")
+                 for i, c in enumerate(["BR-13GZRW", "US-RHT3NN", "NZ-2P5MED"])]
+        deal = plot(0, 55, view_score=75, coast_km=.2)
+        scenic = plot(1, 150, view_score=80, coast_km=.2)
+        rows = picks + [scenic, deal] + town()
+        cards = self.select(rows)
+        self.assertEqual([c["code"] for c in cards[:3]], ["BR-13GZRW", "US-RHT3NN", "NZ-2P5MED"])
+        self.assertIs(cards[3], deal)
+        self.assertGreater(swipe_deck.score(dict(deal, comp=None)),
+                           swipe_deck.score(dict(deal, comp=None, bench=None)))
+        # A row the ranker blocked never rides the benchmark into the deck.
+        self.assertFalse(swipe_deck.bench_pick(dict(deal, rank_tier="weak")))
+        self.assertFalse(any(r.get("owner_pick") or (r.get("user_added") and r not in picks) for r in cards))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -525,6 +525,9 @@ test('local pricing is consistent across Top Picks, swipe notes, sorts and bid g
     state.sortKey=key;
     assert.deepEqual(api.sortRows([basic,premium,deal]),[deal,premium,basic]);
   }
+  state.sortKey='discount_pct';
+  const benched={...basic,u:'benched',bench:{lvl:'district',n:9,usd_m2:80,disc:40,conf:'medium',score:70}};
+  assert.deepEqual(api.sortRows([basic,premium,deal,benched]).map(r=>r.u),['benched','deal','premium','other']);
   assert.equal(api.compNote(basic),'');
   assert.match(api.compNote(deal),/25% below local median/);
   assert.match(api.compNote(deal),/5% in 30 days/);

@@ -37,14 +37,20 @@ def score(r):
     bonus = 0
     if rank_listings.acquisition(r):
         bonus = 15 + .35 * r["comp"]["value"] + (20 if r.get("view_verified") else 0)
+    if bench_pick(r):   # high view at a deep, supported discount, any market
+        bonus = max(bonus, 10 + .3 * r["bench"]["score"])
     return v * 0.7 + max(sea, ski, cat) + tag + photo + bonus - (12 if r.get("loc_approx") else 0)
+
+def bench_pick(r):
+    # The ranker's own guards (e.g. a price to verify) still veto a benchmark deal.
+    return rank_listings.bench_deal(r) and r.get("rank_tier") != "weak"
 
 def special(r):
     c, s = r.get("coast_km"), r.get("ski_km")
     big_wild = (r.get("state") in ("AK", "MT") and (r.get("ac") or 0) >= 5 and (r.get("view_score") or 0) >= 40) or \
                (r.get("state") == "AK" and (((r.get("ac") or 0) >= 5 and bool(r.get("imgs"))) or (c is not None and c <= 0.5)
                                              or (r.get("cat_score") or 0) >= 40)) or (r.get("mt_score") or 0) >= 55
-    return (rank_listings.acquisition(r) or (c is not None and c <= 0.3) or (s is not None and s <= 1) or (r.get("view_score") or 0) >= 65
+    return (rank_listings.acquisition(r) or bench_pick(r) or (c is not None and c <= 0.3) or (s is not None and s <= 1) or (r.get("view_score") or 0) >= 65
             or r.get("v") in ("beachfront", "waterfront") or len(r.get("ca_signals") or []) >= 2 or big_wild
             or (r.get("rb") or "").split("+")[0] == "src:italy-homes"
             or (r.get("rb") or "").startswith("src:a5") or ((r.get("rb") or "").startswith("src:georgia-ski") and not (r.get("tp") == "land" and r.get("ag_land")))
@@ -71,6 +77,7 @@ def main(out, n_cards):
     rank_listings.rank_listings(d)
     for saved in read_docs("saved_plots.json"):
         saved.pop("comp", None)  # local copies can have stale asks or annotations
+        saved.pop("bench", None)
         d.append(saved)
     tier = shards.STORE.tiers()
     arch = set(read_docs("archived.json").get("archives", {}))
@@ -107,7 +114,8 @@ def main(out, n_cards):
     # Take from the existing queues, so no listing consumes two quota slots.
     picks, taken = list(first), defaultdict(int)
     deals = [(cf, r) for cf, queue in queues.items() for r in queue
-             if rank_listings.acquisition(r) and (r["cf"] == "Thailand" or tier(r["cf"]) == 1)]
+             if (rank_listings.acquisition(r) or bench_pick(r))
+             and (r["cf"] == "Thailand" or tier(r["cf"]) == 1)]
     for cf, r in sorted(deals, key=lambda pair: (-score(pair[1]), pair[1]["code"])):
         if len(picks) >= min(n_cards, len(first) + 12):
             break
@@ -146,6 +154,7 @@ def write_cards(out, picks):
                     "distress_signals": r.get("distress_signals", [])}
                    if r.get("company_owned") and r.get("cur") == "THB" else {}),
                 **({"comp": r["comp"]} if r.get("comp") else {}),
+                **({"bench": r["bench"]} if r.get("bench") else {}),
                 "days_on_market": r.get("days_on_market"), "drop_30d_pct": r.get("drop_30d_pct"),
                 "view_verified": r.get("view_verified") is True,
                 "pick": bool(r.get("user_added") or r.get("owner_pick")), "lat": round(r["lat"], 5), "lon": round(r["lon"], 5), "cat": r.get("cat_score"), "cat_vert": r.get("cat_vert"), "cat_vert3": r.get("cat_vert3"), "mt": r.get("mt_score"), "mt_vert": r.get("mt_vert"), "mt_ski": r.get("mt_ski"),
