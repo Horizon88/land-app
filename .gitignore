@@ -21,3 +21,6 @@ venv/
 
 # Mauritius / Seychelles detail pages already read (scripts/indian_ocean_islands.py)
 /data/indian_ocean_islands_cache.json
+
+# Public GIS cache for the Western parcel pilot
+/.west/

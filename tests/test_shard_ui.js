@@ -32,6 +32,7 @@ async function fixture(rows, {snow=v2, user=[], saved=[], xref=()=>{}}={}) {
   };
   files['shards/manifest.json'] = manifestFor(files);
   files['snowrecon_v2.json'] = snow;
+  files['snowrecon_inholdings.json'] = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/snowrecon_inholdings.json')));
   const api = await build(async p=>{calls.push(p); if(files[p] instanceof Error) throw files[p]; return files[p];}, user, saved, [], ()=>{}, xref);
   calls.length = 0;
   return {calls,files,...api};
@@ -218,7 +219,7 @@ test('saved views share the legacy download and preserve local plots and price o
   assert.equal(saved.get('ca').usd,300);
   assert.equal(watched.get('ca').usd,300);
   assert.equal(saved.get('local').usd,40);
-  assert.deepEqual(calls,['shards/manifest.json','snowrecon_v2.json','listings.json']);
+  assert.deepEqual(calls,['shards/manifest.json','snowrecon_v2.json','snowrecon_inholdings.json','listings.json']);
 });
 
 const swipe = new Function('localStorage', `
@@ -242,20 +243,21 @@ async function shortlistView(api, shortlist) {
   return elements.shortlistBody;
 }
 
-test('Keep in both western decks survives a reload and the last tab reopens without shard scans', async ()=>{
+test('Keep in all western decks survives a reload and the last tab reopens without shard scans', async ()=>{
   const values=new Map(), storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
   for(const reload of [false,true]){
     const ui=swipe(storage), api=await fixture();
     if(!reload){
-      for(const deck of ['orid','ruby']){
+      for(const deck of ['orid','ruby','west-us']){
         ui.saveSnowTab(deck);
         assert.ok(ui.snowApplyKeep(api.westRows.find(r=>r.deck===deck)));
       }
     }
-    assert.equal(ui.loadSnowTab(),'ruby');
+    assert.equal(ui.loadSnowTab(),'west-us');
+    assert.ok(api.westRows.find(r=>r.deck==='west-us').westGeometry.coordinates.length);
     const body=await shortlistView(api,ui.shortlist);
-    assert.match(body.innerHTML,/2 picked/);
-    assert.match(body.innerHTML,/ORID-001.*RUBY-001/);
+    assert.match(body.innerHTML,/3 picked/);
+    assert.match(body.innerHTML,/ORID-001.*RUBY-001.*WEST-/);
     assert.doesNotMatch(body.innerHTML,/Unavailable/);
     assert.deepEqual(api.calls,[]);
   }
@@ -284,7 +286,7 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
   const values=new Map(v2.rows.map(v=>[v.snowrecon_id,v]));
   const location=new URL('https://land.test/?plot=ORID-043#snowrecon-or-id?'+query);
   return new Function('DATA','snowValues','location','localStorage','matchMedia','history',
-    section('  function publicLandLine(', '  const snowFlag=')+
+    section('  function westEdge(', '  const snowFlag=')+
     section('  const compareMetrics=', '  function rowNotes(')+
     'const snowDirect=true;'+section('  const snowFlag=value=>', '  const compareMetrics=')+
     section('  function snowBaseDeck(', '  function snowMark(')+
@@ -295,6 +297,26 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
   )(data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
 }
+
+test('Western parcels stay separate and show the local gate evidence', async ()=>{
+  const {westRows}=await fixture();
+  const api=plannerFixture('',undefined,false,westRows);
+  const cards=require('../docs/snowrecon_inholdings.json').rows;
+  for(const v of cards) api.snowValues.set(v.snowrecon_id,v);
+  const rows=api.snowDeck('west-us');
+  assert.deepEqual(rows.map(r=>r.snowrecon_id),cards.map(v=>v.snowrecon_id));
+  for(const row of rows){
+    const facts=api.snowFacts(row);
+    assert.equal(facts.osm_road_m,facts.road_m);
+    assert.match(api.snowVerdict(row),/Western screen/);
+    const snow=api.SNOW_SECTIONS.find(s=>s.key==='snow').render(row);
+    assert.ok(snow.includes(facts.station) && snow.includes(facts.parcel));
+    assert.match(snow,/Pilot estimates/);
+    assert.ok(snow.includes('Floor '+facts.floor_verdict));
+    assert.doesNotMatch(snow,/null m|undefined|V2/);
+    assert.doesNotMatch(api.snowChecklist(facts),/Lasts to refill/);
+  }
+});
 
 test('all western V2 cards use the published road start for the road gate',()=>{
   const api=plannerFixture('req=road');

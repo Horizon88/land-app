@@ -511,6 +511,10 @@
   }
 
   function findPlot(id) {
+    const row = map?._snowRow;
+    if (row?.deck === 'west-us' && row.snowrecon_id === id && row.westGeometry) {
+      return {type:'Feature', properties:{id}, geometry:row.westGeometry};
+    }
     if (!plotsFc || !id) return null;
     const ft = plotsFc.features.find(ft => ft.properties?.id === id);
     return map._snowBoundary || plotBoundary(map._snowRow, ft, parcelsFc.features);
