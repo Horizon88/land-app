@@ -33,11 +33,17 @@ STATUS = "pending acceptance"
 
 
 @lru_cache(None)
-def floor(pref):
+def snow_fit(pref):
     if pref in ("15", "16", "20", "21"):
         fit = read(belt.OUT)["calibration"]["fit"]
     else:
         fit = read("data/snowrecon_snowline.json")["regions_g02_22"]["Tohoku"]["floor_v2"]
+    return fit
+
+
+def floor(pref):
+    """Lower edge for discovery only. Adjudication requires the upper edge."""
+    fit = snow_fit(pref)
     return fit["threshold"] - fit["se"]
 
 
@@ -481,27 +487,44 @@ def verify(codes, pins, fetch=False):
     print("Checked", len(hashes), "source hashes", flush=True)
 
 
-def vertical_tier(relief, median, p25, *, other=True, snow="unverified", provisional=False):
-    """Plan v4 treats the quartile as a separate test. Snow status is never promoted."""
+TIERS = ("pass", "discretion", "unverified", "fail")
+
+
+def vertical_tier(
+    relief, median, p25, *, other=True, snow="unverified", capacity_verified=None, provisional=False
+):
+    """Keep exact measured shortfalls even when eligibility remains unresolved."""
     result = dict(tier="fail", shortfall_m=None, label=None, snow_status=snow)
-    if not other or provisional or snow == "fail":
-        return result
     misses = []
+    unknown = False
     for label, value, limit in (("relief", relief, 150), ("return", median, 150), ("p25", p25, 140)):
         if value is None or not math.isfinite(value):
-            return result
-        gap = Decimal(limit) - Decimal(str(value))
+            unknown = True
+            continue
+        measured = Decimal(str(value))
+        gap = Decimal(limit) - measured
         if gap > 0:
-            misses.append((label, value, limit, gap))
-    if not misses:
-        result.update(tier="pass")
-    elif len(misses) == 1:
-        label, value, limit, gap = misses[0]
-        result.update(shortfall_m=str(gap))
-        if gap <= DISCRETION_MARGIN_M:
-            result.update(
-                tier="discretion", label=f"{label} {value} m - {gap} m under {limit} m, included by discretion"
-            )
+            misses.append((label, measured, limit, gap))
+    if len(misses) > 1 or other is False:
+        return result
+    if misses:
+        label, measured, limit, gap = misses[0]
+        result.update(shortfall_m=str(gap), label=f"{label} {measured:.2f} m - {gap:.2f} m under {limit} m")
+        if gap > DISCRETION_MARGIN_M:
+            return result
+    if (
+        unknown
+        or other is not True
+        or provisional is not False
+        or snow != "pass"
+        or capacity_verified is not True
+    ):
+        result["tier"] = "unverified"
+    elif misses:
+        result["tier"] = "discretion"
+        result["label"] += ", included by discretion"
+    else:
+        result["tier"] = "pass"
     return result
 
 
@@ -569,30 +592,53 @@ def measure(row, ratio, backup):
 def adjudicate(r):
     stats = r["robustness"] or {}
     gates = r["gates"]
-    depth = r["snow_g02_22_cm"]
-    gates["G7"] = None if depth is None else depth >= floor(r["code"][:2])
-    stops = [
-        (not gates["G3"], "no_dem"),
-        (not gates["G2"], "low_outside_base"),
-        (not stats, "incomplete_grids"),
-        (not gates["G5"], "steep"),
-        (not gates["G8"], "road"),
-        (gates["G7"] is False, "snow"),
-        (r["provisional_dem"], "provisional_dem"),
-    ]
-    stop = next((reason for failed, reason in stops if failed), None)
+    fit = snow_fit(r["code"][:2])
+    verdict = climate.verdict(r.get("snow_g02_22_cm"), fit["threshold"], fit["se"])
+    gates["G7"] = None if verdict is None else verdict == "pass"
+    snow = "pass" if gates["G7"] is True and r.get("snow_v2") == "pass" else "unverified"
+    hard_stops = (
+        ("G0", "land"),
+        ("G1", "land"),
+        ("G3", "no_dem"),
+        ("G2", "low_outside_base"),
+        ("G5", "steep"),
+        ("G8", "road"),
+    )
+    stop = next((reason for gate, reason in hard_stops if gates.get(gate) is False), None)
+    # G4 and G6 may be false only for the measured shortfall. Missing flags never qualify.
+    relief, median, p25 = r.get("relief_m"), stats.get("median_m"), stats.get("p25_m")
+    complete = (
+        all(gates.get(g) is True for g, _ in hard_stops)
+        and gates["G7"] is True
+        and relief is not None
+        and gates.get("G4") is (relief >= 150)
+        and median is not None
+        and p25 is not None
+        and gates.get("G6") is (median >= 150 and p25 >= 140)
+        and stats.get("max_steep_m", math.inf) < 100
+        and r.get("lane") == "strict"
+        and r.get("dem") == "DEM1A"
+        and r.get("p1") is True
+        and r.get("p2") is True
+        and (r.get("registry") or {}).get("status") == "cleared"
+    )
     r.update(
         vertical_tier(
-            r["relief_m"],
-            stats.get("median_m"),
-            stats.get("p25_m"),
-            other=stop is None,
-            snow="fail" if gates["G7"] is False else "unverified",
-            provisional=r["provisional_dem"],
+            relief,
+            median,
+            p25,
+            other=False if stop else True if complete else None,
+            snow=snow,
+            capacity_verified=r.get("capacity_verified"),
+            provisional=r.get("provisional_dem"),
         )
     )
     if stop is None and r["tier"] == "fail":
-        stop = "relief" if not gates["G4"] else "return" if stats["median_m"] < 150 else "p25"
+        stop = (
+            "relief" if gates.get("G4") is False else "return" if median is not None and median < 150 else "p25"
+        )
+    if r["tier"] == "unverified":
+        stop = "snow" if snow != "pass" else "unverified"
     r["first_stop"] = stop or ("discretion" if r["tier"] == "discretion" else "registry")
 
 
@@ -743,7 +789,7 @@ def funnel(codes, corridors, rows):
             first_stops=stops,
             measured=len(accepted),
             unmeasured=stops.get(None, 0),
-            tiers={t: sum(r["tier"] == t for r in accepted) for t in ("pass", "discretion", "fail")},
+            tiers={t: sum(r["tier"] == t for r in accepted) for t in TIERS},
         )
     return towns
 
@@ -804,6 +850,57 @@ def packet_path(path):
 SNOW_FIELDS = ("snow_g02_12_v1", "snow_g02_12_v2", "snow_g02_22_v1", "snow_g02_22_v2", "snow_regional_g02_22")
 
 
+ROW_FIELDS = (
+    set(
+        """
+    a13_09_outside_30m code coverage1 dem first_stop gates key label land lane low origin
+    p1 p2 parcels provisional provisional_dem registry relief_m return_m road_m robustness
+    shortfall_m site snow_cm snow_g02_22_cm snow_status snow_v1 snow_v2 stage steep_m
+    tier tile_ids tile_sha256
+""".split()
+    )
+    | set(SNOW_FIELDS)
+)
+
+
+def check_row(row, codes):
+    if (
+        set(row) - {"capacity_verified"} != ROW_FIELDS
+        or row["tier"] not in TIERS
+        or row["code"] not in codes
+        or row["lane"] not in ("strict", "base+ski-through")
+        or row["registry"] != {"status": "hold"}
+        or set(row["gates"]) != {f"G{i}" for i in range(9)}
+        or any(v is not None and type(v) is not bool for v in row["gates"].values())
+    ):
+        raise ValueError("corridor row fields")
+    if row["robustness"] is not None and set(row["robustness"]) != {
+        "median_m",
+        "p25_m",
+        "max_steep_m",
+        "passed",
+    }:
+        raise ValueError("robustness fields")
+    parcels = row["parcels"]
+    if not 1 <= len(parcels) <= 8:
+        raise ValueError("parcel count")
+    for parcel in parcels:
+        if (
+            set(parcel) != {"所在", "地番", "geometry", "through", "area_m2"}
+            or not re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", parcel["地番"])
+            or set(parcel["geometry"]) != {"type", "coordinates"}
+            or parcel["geometry"]["type"] != "Polygon"
+            or type(parcel["through"]) is not bool
+        ):
+            raise ValueError("corridor parcel fields")
+    if belt.fingerprint(row["code"], parcels) != row["key"]:
+        raise ValueError("parcel fingerprint")
+    replay = dict(row, gates=row["gates"].copy())
+    adjudicate(replay)
+    if row != replay:
+        raise ValueError("corridor tier mismatch")
+
+
 def check(data, writing=False):
     # No arbitrary strings, feature attributes or registry fields in either public file.
     expected = {
@@ -817,13 +914,13 @@ def check(data, writing=False):
         "corridors",
         "rows",
     }
-    if set(data) != expected or data["status"] != STATUS or data["discretion_margin_m"] != 5:
+    if set(data) != expected or data["status"] != STATUS or data["discretion_margin_m"] != DISCRETION_MARGIN_M:
         raise ValueError("corridor fields")
     codes = set(data["towns"])
     if not codes or not codes <= set(belt.CODES):
         raise ValueError("corridor town")
     stops = set(
-        "no_low_lot no_high_lot base_size no_connected_cover municipality national farm protected_base private_plan_missing disconnected_base land repeat_base outside_resort no_dem low_outside_base incomplete_grids steep road snow provisional_dem relief return p25 discretion registry".split()
+        "no_low_lot no_high_lot base_size no_connected_cover municipality national farm protected_base private_plan_missing disconnected_base land repeat_base outside_resort no_dem low_outside_base incomplete_grids steep road snow provisional_dem relief return p25 discretion unverified registry".split()
     )
     fields = set(
         "snow low high vertical_m road_m snow_cm resort covered base_contains_low pixel_count first_stop code bbox_steep_sustained dem10b_pixels".split()
@@ -865,18 +962,22 @@ def check(data, writing=False):
             raise ValueError("mask flags")
         if type(r["pixel_count"]) is not int:
             raise ValueError("pixel count")
+    for row in data["rows"]:
+        check_row(row, codes)
     for code, t in data["towns"].items():
+        measured = [r for r in data["rows"] if r["code"] == code]
         local = [r for r in data["corridors"] if r["code"] == code]
         if (
             t["unmeasured"]
             or len(local) != t["corridors"]
             or t["first_stops"] != Counter(r["first_stop"] for r in local)
-            or sum(t["tiers"].values()) != t["measured"]
+            or len(measured) != t["measured"]
+            or t["tiers"] != {tier: sum(r["tier"] == tier for r in measured) for tier in TIERS}
         ):
             raise ValueError("funnel")
     if (
         hashlib.sha256(encode(data).encode()).hexdigest()
-        != "699bc5469414311b0ac98ffa87586e414576d74551243e93a5b0e52eff5a23e4"
+        != "ad352fd2535a596e03ba38c9c94214046cb09d7d4c07b0bf22e158cd7d2b10ef"
     ):
         raise ValueError("review corridor public payload")
     if not writing and packet_path(OUT).read_text() != packet(data["rows"]):

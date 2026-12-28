@@ -22,25 +22,32 @@ with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "scrip
         ((150, 147, 137), "fail"),
         ((150, 150, 135), "discretion"),
         ((150, 150, 134.999), "fail"),
-        ((150, None, 140), "fail"),
-        ((147, 78, 140), "fail"),
+        ((150, None, 140), "unverified"),
+        ((147, 72, 140), "fail"),
     ],
 )
 def test_vertical_cutoffs(values, tier):
-    result = corridors.vertical_tier(*values)
+    pending = corridors.vertical_tier(*values)
+    assert pending["tier"] == ("fail" if tier == "fail" else "unverified")
+    result = corridors.vertical_tier(*values, snow="pass", capacity_verified=True)
     assert result["tier"] == tier
-    assert result["snow_status"] == "unverified"
+    assert pending["snow_status"] == "unverified"
     if tier == "discretion":
         assert "included by discretion" in result["label"]
         assert result["shortfall_m"] is not None
-    for kwargs in (dict(other=False), dict(snow="fail"), dict(provisional=True)):
-        assert corridors.vertical_tier(*values, **kwargs)["tier"] == "fail"
+    assert corridors.vertical_tier(*values, other=False)["tier"] == "fail"
+    for kwargs in (
+        dict(capacity_verified=True, snow="fail"),
+        dict(snow="pass"),
+        dict(provisional=True, snow="pass", capacity_verified=True),
+    ):
+        assert corridors.vertical_tier(*values, **kwargs)["tier"] == pending["tier"]
 
 
 def test_exact_shortfall_and_margin():
-    r = corridors.vertical_tier(160, 147.31, 142)
+    r = corridors.vertical_tier(160, 147.31, 142, snow="pass", capacity_verified=True)
     assert r["label"] == "return 147.31 m - 2.69 m under 150 m, included by discretion"
-    assert r["shortfall_m"] == "2.69" and r["snow_status"] == "unverified"
+    assert r["shortfall_m"] == "2.69" and r["snow_status"] == "pass"
     assert corridors.DISCRETION_MARGIN_M == 5
     gates = Path("scripts/snowrecon_us_gates.json")
     if gates.exists() and "discretion_margin_m" in corridors.read(gates):
@@ -91,3 +98,86 @@ def test_public_funnel_and_privacy():
     next(c for c in data["corridors"] if c["covered"])["lot_cover"][0]["owner"] = None
     with pytest.raises(ValueError):
         corridors.check(data)
+
+
+def example(**changes):
+    row = dict(
+        code="15225",
+        snow_g02_22_cm=170,
+        snow_v2="pass",
+        capacity_verified=True,
+        dem="DEM1A",
+        provisional_dem=False,
+        lane="strict",
+        p1=True,
+        p2=True,
+        registry={"status": "cleared"},
+        relief_m=150,
+        robustness=dict(median_m=150, p25_m=140, max_steep_m=99, passed=True),
+        gates={f"G{i}": True for i in range(9)},
+    )
+    row.update(changes)
+    return row
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"snow_g02_22_cm": 150},
+        {"snow_g02_22_cm": None},
+        {"snow_v2": "marginal"},
+        {"capacity_verified": None},
+        {"p1": False},
+        {"p2": None},
+        {"lane": "base+ski-through"},
+        {"dem": "DEM5A"},
+        {"registry": {"status": "hold"}},
+    ],
+)
+@pytest.mark.parametrize("relief", [150, 147])
+def test_unverified_evidence(changes, relief):
+    r = example(relief_m=relief, **changes)
+    r["gates"]["G4"] = relief >= 150
+    corridors.adjudicate(r)
+    assert r["tier"] == "unverified" and len(corridors.packet([r]).splitlines()) == 1
+    if changes.get("snow_g02_22_cm") == 150:
+        assert r["gates"]["G7"] is False
+    if relief < 150:
+        assert r["shortfall_m"] == "3" and r["label"] == "relief 147.00 m - 3.00 m under 150 m"
+
+
+def test_adjudicate_requires_every_gate():
+    r = example()
+    corridors.adjudicate(r)
+    assert r["tier"] == "pass"
+    r["gates"]["G6"] = False
+    r["robustness"]["p25_m"] = 137.00999999999996
+    corridors.adjudicate(r)
+    assert r["tier"] == "discretion"
+    assert r["label"] == "p25 137.01 m - 2.99 m under 140 m, included by discretion"
+    assert r["shortfall_m"] == "2.99000000000004"
+    for i in (0, 1, 2, 3, 4, 5, 6, 8):
+        test = example()
+        test["gates"][f"G{i}"] = None
+        corridors.adjudicate(test)
+        assert test["tier"] == "unverified"
+    r["gates"]["G5"] = False
+    corridors.adjudicate(r)
+    assert r["tier"] == "fail" and r["first_stop"] == "steep"
+
+
+def test_row_allowlist():
+    r = dict.fromkeys(corridors.ROW_FIELDS)
+    r.update(example(registry={"status": "hold"}))
+    r["parcels"] = [
+        dict(所在="test", 地番="1", through=False, area_m2=1000, geometry=dict(type="Polygon", coordinates=[]))
+    ]
+    r["key"] = corridors.belt.fingerprint(r["code"], r["parcels"])
+    corridors.adjudicate(r)
+    corridors.check_row(r, {r["code"]})
+    for change in (dict(owner=None), dict(tier="verified"), dict(key="bad")):
+        with pytest.raises(ValueError):
+            corridors.check_row(dict(r, **change), {r["code"]})
+    r["parcels"][0]["owner"] = None
+    with pytest.raises(ValueError):
+        corridors.check_row(r, {r["code"]})
