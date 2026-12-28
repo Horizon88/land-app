@@ -1292,15 +1292,16 @@ def handoff(plots):
     return batch_csv(plots, excluded())
 
 
-def write_neighbors(path, r, lot):
+def write_neighbors(path, r, lot, *, surrounding=None):
     from snowrecon_shard import encode
     is_honshu = r.get("region") == "Honshu"
     clip = lot.buffer(0.002)
     lines = [sh.geometry.shape(g).boundary for g in r["parcel_geometries"]]
-    for k in sorted(honshu.tiles(clip)) if not is_honshu else ():
-        for g in honshu.fude(k):
-            if clip.intersects(g) and not scan.substantial_overlap(g, lot):
-                lines.append(g.boundary.intersection(clip))
+    if surrounding is None:
+        surrounding = (g for k in sorted(honshu.tiles(clip)) for g in honshu.fude(k)) if not is_honshu else ()
+    for g in surrounding:
+        if clip.intersects(g) and not scan.substantial_overlap(g, lot):
+            lines.append(g.boundary.intersection(clip))
     linework = sh.MultiLineString(
         [g for g in sh.get_parts(sh.union_all(lines)) if g.geom_type == "LineString"]
     )
@@ -1380,8 +1381,10 @@ def publish(data, *, regional_roads=None):
         r["overlay_sha256"] = hashlib.sha256(raw).hexdigest()
         (overlay_dir / f"{pid}.json").write_bytes(raw)
         write_neighbors(neighbors / f"{pid}.geojson", r, lot)
+    current = ROOT / inputs.CURRENT_CARDS
+    decision_ids = {c["id"] for c in read(current)["cards"]} if current.exists() else set()
     for path in [*neighbors.glob("HB-*.geojson"), *overlay_dir.glob("HB-*.json")]:
-        if path.stem not in data["plots"]:
+        if path.stem not in data["plots"] and not (path.parent == neighbors and path.stem in decision_ids):
             path.unlink()
     bundle["features"] = features
     (ROOT / PLOTS).write_text(json.dumps(bundle, ensure_ascii=False, allow_nan=False, separators=(",", ":")))

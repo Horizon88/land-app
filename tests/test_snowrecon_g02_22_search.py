@@ -66,6 +66,8 @@ def test_packet_labels():
         for row in csv.DictReader(path.read_text().splitlines()):
             seen.add(row["id"])
             site = sites[row["id"]]
+            if name == "batch" and site["verdict"] == "fail":
+                assert row["check"] == "unverified (snow hold)"
             assert int(row["g02_22_cm"]) == site["cm"]
             assert row["g02_22_verdict"] == site["verdict"]
             assert row["hold"] == ("snow: fails 1991–2020 normals (G02-22)" if site["verdict"] == "fail" else "")
@@ -112,6 +114,12 @@ def test_current_cards_and_admission():
         assert site["cat"] and site["audit"] in inputs.PASSING
         assert all(set(p) == {"所在", "地番"} for p in site["lots"])
     assert all(c["floor_src"] == "G02-22" and c["G02-22"]["verdict"] == "pass" for c in review)
+    context = review[0]["neighbors"]
+    digest = context["sha256"]
+    context["sha256"] = ""
+    with pytest.raises(ValueError, match="surrounding parcel"):
+        cards.validate(report, review)
+    context["sha256"] = digest
     review[0]["needs"] = []
     with pytest.raises(ValueError, match="card evidence"):
         cards.validate(report, review)
@@ -120,3 +128,13 @@ def test_current_cards_and_admission():
 def test_registry_only_sites_never_enter_conditional_export():
     cards = inputs.cached_payload(inputs.CURRENT_CARDS)["cards"]
     assert not list(search.deck.current_rows([dict(c, lane="verify-doyu") for c in cards]))
+
+
+def test_registry_parcels_still_have_closed_keys():
+    from check_snowrecon_privacy import decision_refs
+    card = inputs.cached_payload(inputs.CURRENT_CARDS)["cards"][0]
+    card["lane"] = "verify-doyu"
+    assert not decision_refs([], [card])
+    card["map"]["parcels"][0]["unexpected"] = True
+    with pytest.raises(ValueError, match="conditional parcel"):
+        decision_refs([], [card])

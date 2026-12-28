@@ -256,6 +256,8 @@ def check_packets():
                 key = row["id"]
                 if [row[k] for k in inputs.SNOW_COLUMNS] != list(map(str, inputs.snow_fields(expected[key]))):
                     raise ValueError("stale snow label " + key)
+                if suffix == "batch" and expected[key]["verdict"] == "fail" and row["check"] != inputs.SNOW_HOLD:
+                    raise ValueError("missing snow hold " + key)
                 seen.add(key)
     if seen != expected.keys():
         raise ValueError("handoff does not cover Run 89 sites")

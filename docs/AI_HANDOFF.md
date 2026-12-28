@@ -12,7 +12,7 @@
 
 [Hand-off note](snowrecon_handoff_note.md) · [Decision maps](index.html#snowrecon-decisions) · [Trial records](snowrecon_g02_22_search.json)
 
-G02-12 remains live. Five plots retain their verified labels and **zero** of those pass G02-22. The batch, preview and conditional exports add four columns for current depth, verdict, hold and the note link. Pause lookup for HB-001, 004, 005, 007, 008, 021, 025 and 031. Run 89's comparison covers the earlier 13 sites. Its counts exclude the new search.
+G02-12 remains live. The five G02-12 baseline plots keep their ranks and membership. All five are labelled **unverified (snow hold)** in the deck and batch CSV because none passes G02-22. The batch, preview and conditional exports add four columns for current depth, verdict, hold and the note link. Pause lookup for HB-001, 004, 005, 007, 008, 021, 025 and 031. Run 89's comparison covers the earlier 13 sites. Its counts exclude the new search.
 
 [HB-035](index.html?plot=HB-035#snowrecon-decisions) is one complete MOJ 2026 lot at 占冠村 字トマム 1827. It requires G02-22 plus Kamikawa v2. Its natural return passes, and a straight lift fits. Capacity is the operational concern. The four Run 87 envelopes retained just the original lot within the access and terrain constraints. The GSI terrain rays to Furano and Yōtei are blocked. The card and one conditional CSV entry are separate from the historical scenario totals, verified rankings and live shard.
 

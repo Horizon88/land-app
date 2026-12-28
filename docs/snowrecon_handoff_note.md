@@ -1,14 +1,14 @@
 # Snow check before parcel lookup
 
-**Pause lookup on eight sites.** The 1991–2020 JMA normals in MLIT G02-22 put each base cell below the current snow requirement. The live verification labels still use 1981–2010 normals (G02-12).
+**Pause lookup on eight sites.** The 1991–2020 JMA normals in MLIT G02-22 put each base cell below the current snow requirement. The historical baseline uses 1981–2010 normals (G02-12).
 
 | Site | Municipality | G02-12 → G02-22 base depth (cm) | Live status |
 |---|---|---:|---|
-| HB-001 | 伊達市 | 303 → 71 | Verified |
-| HB-004 | 伊達市 | 252 → 101 | Verified |
-| HB-005 | 壮瞥町 | 247 → 126 | Verified |
-| HB-007 | 壮瞥町 | 236 → 119 | Verified |
-| HB-008 | 壮瞥町 | 241 → 118 | Verified |
+| HB-001 | 伊達市 | 303 → 71 | Unverified (snow hold) |
+| HB-004 | 伊達市 | 252 → 101 | Unverified (snow hold) |
+| HB-005 | 壮瞥町 | 247 → 126 | Unverified (snow hold) |
+| HB-007 | 壮瞥町 | 236 → 119 | Unverified (snow hold) |
+| HB-008 | 壮瞥町 | 241 → 118 | Unverified (snow hold) |
 | HB-021 | 伊達市 | 331 → 88 | Conditional |
 | HB-025 | 伊達市 | 177 → 135 | Conditional |
 | HB-031 | 留寿都村 | 161 → 140 | Conditional |

@@ -1766,6 +1766,21 @@
     const keys=[...LAYERS,{key:'rays',label:'DEM rays'}];
     if(decision){
       Object.assign(layers,{base,parcels,photo});
+      if(row.neighbors){
+        const request=new AbortController();
+        target.once('unload',()=>request.abort());
+        fetch('snowrecon_neighbors/'+encodeURIComponent(row.id)+'.geojson',{signal:request.signal})
+          .then(response=>{
+            if(!response.ok) throw new Error('Parcel outlines unavailable');
+            return response.json();
+          }).then(data=>{
+            if(request.signal.aborted) return;
+            L.geoJSON(data,{interactive:false,style:{className:'decision-neighbors',
+              color:'#ffffff',weight:.8,opacity:.85}}).addTo(parcels);
+          }).catch(()=>{
+            if(!request.signal.aborted) dialog.querySelector('.lift-keys').append(' Surrounding lots unavailable');
+          });
+      }
       if(capacity) for(const spec of envelopes) layers[spec.key]=envelopeLayer(target,capacity,spec);
       keys.push({key:'base',label:'Base'},{key:'parcels',label:'Lots'},{key:'photo',label:'GSI photo'});
     }

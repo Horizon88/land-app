@@ -1471,6 +1471,19 @@ def check_iwate():
         require(hashlib.sha256(encoded).hexdigest() == sha, "Iwate public evidence")
 
 
+def decision_refs(cards, current):
+    from snowrecon_inputs import PASSING
+    refs = Counter()
+    for site in cards + current:
+        registry = site["lane"] == "verify-doyu" and site in current
+        require((registry or site["lane"] == "conditional") and site["audit"] in PASSING, "conditional site")
+        for lot in site["map"]["parcels"]:
+            require(set(lot) == {"所在", "地番", "geometry", "area_m2"}, "conditional parcel")
+            if not registry:
+                refs[site["id"], lot["所在"], lot["地番"]] += 1
+    return refs
+
+
 def check_decisions():
     import csv
     import hashlib
@@ -1478,19 +1491,12 @@ def check_decisions():
     from snowrecon_inputs import CURRENT_SEARCH, CURRENT_CARDS
     data = cached_payload(DECISIONS)
     current = cached_payload(CURRENT_CARDS)
-    for product, pin in ((CURRENT_SEARCH, "c372b087a4fe7b6cad24f2ad6531baa0782901d86e59eb2b3eec590093ebf7e3"), (CURRENT_CARDS, "a795af932f5a3bc870519b2fa221b341c6937c51bb59d8d2faf926e816215510")):
+    for product, pin in ((CURRENT_SEARCH, "c372b087a4fe7b6cad24f2ad6531baa0782901d86e59eb2b3eec590093ebf7e3"), (CURRENT_CARDS, "17c7e269c1150a999487ba7be051a8c65be023375760c10536e721eca89e9191")):
         evidence = json.dumps(cached_payload(product), sort_keys=True, allow_nan=False).encode()
         require(hashlib.sha256(evidence).hexdigest() == pin, "reviewed current-normal evidence")
     for row in cached_payload(CURRENT_SEARCH)["sites"]:
         require(all(set(p) == {"所在", "地番"} for p in row["lots"]), "current lot reference")
-    refs = Counter()
-    for site in data["cards"] + current["cards"]:
-        if site["lane"] == "verify-doyu" and site in current["cards"]:
-            continue
-        require(site["lane"] == "conditional" and site["audit"] in PASSING, "conditional site")
-        for lot in site["map"]["parcels"]:
-            require(set(lot) == {"所在", "地番", "geometry", "area_m2"}, "conditional parcel")
-            refs[site["id"], lot["所在"], lot["地番"]] += 1
+    refs = decision_refs(data["cards"], current["cards"])
     root = DOCS.parent
     packet = root / "data/snowrecon_handoff_conditional.csv"
     reader = csv.DictReader(packet.read_text().splitlines())

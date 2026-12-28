@@ -446,6 +446,7 @@ def json_projection(select_data):
 # (consumer, input) -> projected bytes. None applies to all consumers, including
 # standalone stamps. Preserve the existing encodings for views, outlines and v1.
 SNOW_COLUMNS = ("g02_22_cm", "g02_22_verdict", "hold", "snow_current_note")
+SNOW_HOLD = "unverified (snow hold)"
 SNOW_NOTE = "https://github.com/Horizon88/land-app/blob/main/docs/snowrecon_handoff_note.md"
 
 
@@ -473,7 +474,10 @@ def gate_csv(raw, root, paths):
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow([header[i] for i in keep])
-    writer.writerows([r[i] for i in keep] for r in rows)
+    for row in rows:
+        if "check" in header and row[header.index("check")] == SNOW_HOLD:
+            row[header.index("check")] = ""
+        writer.writerow([row[i] for i in keep])
     return out.getvalue().encode()
 
 
@@ -901,7 +905,8 @@ def batch_csv(plots, sent, audit=None, *, policy=None):
                     "Confirm title is not 北海道 (道有林)" if verify or r.get("lane") == "doyu-outside" else
                     "Kamikawa v2 pending" + (" / graded return pending" if r["return_mode"] == "graded" else "")
                     if r.get("lane") == "kamikawa-v2" else
-                    "Graded return pending" if r.get("return_mode") == "graded" else "",
+                    "Graded return pending" if r.get("return_mode") == "graded" else
+                    SNOW_HOLD if snow.get(pid, {}).get("verdict") == "fail" else "",
                     *(round(r[k], 2) if k.startswith("lidar_return") and r.get(k) is not None
                       else r.get(k, "") for k in extra),
                     *(provenance if verify else ["", "", ""]),

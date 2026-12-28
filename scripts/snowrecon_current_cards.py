@@ -167,6 +167,19 @@ def assemble(site, card, town):
     return card
 
 
+def write_context(card):
+    """Clip complete, checksum-verified municipal XML lots to the usual HB window."""
+    lot = sh.geometry.shape(card["map"]["base"])
+    clip = lot.buffer(.002)
+    sources = c.trim.sources(clip)
+    rows = [g for pin, _ in sources for g, _, _ in c.trim.archive((pin, clip))]
+    path = inputs.ROOT / "docs/snowrecon_neighbors" / (card["id"] + ".geojson")
+    parts = [p["geometry"] for p in card["map"]["parcels"]]
+    b.write_neighbors(path, dict(parcel_geometries=parts), lot, surrounding=rows)
+    card["neighbors"] = dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                             archives=[pin["sha256"] for pin, _ in sources])
+
+
 def publish(cards, *, reserve=False):
     # Reserve numbers with Run 61's existing allocator. Do not add a live HB row.
     book = b.read(b.ID_BOOK)
@@ -184,6 +197,7 @@ def publish(cards, *, reserve=False):
     cards.sort(key=order)
     for i, card in enumerate(cards, 1):
         card["rank"] = i
+        write_context(card)
     from snowrecon_hb_discretion import hokkaido
     discretion = hokkaido(inputs.cached_payload(inputs.CURRENT_SEARCH))
     product = inputs.CURRENT_CARDS
@@ -207,6 +221,13 @@ def validate(report, cards):
         trial, = [r for r in next(g["towns"][site["town"]] for g in report["groups"].values()
                                  if site["town"] in g["towns"])["trials"]
                   if r["gate"]=="passed" and r["outline"] == site["fingerprint"]]
+        path = inputs.ROOT / "docs/snowrecon_neighbors" / (card["id"] + ".geojson")
+        context = card["neighbors"]
+        lines = sh.geometry.shape(b.read(path)["features"][0]["geometry"])
+        if (hashlib.sha256(path.read_bytes()).hexdigest() != context["sha256"]
+                or not context["archives"] or not set(context["archives"]) <= {r["sha256"] for r in b.read("scripts/snowrecon_moj2026.json")}
+                or lines.difference(geom.buffer(1e-7)).length <= 0):
+            raise ValueError("missing or changed surrounding parcel outlines")
         if any(geom.intersection(other).area > 0 for other in occupied):
             raise ValueError("overlapping current result")
         occupied.append(geom)
