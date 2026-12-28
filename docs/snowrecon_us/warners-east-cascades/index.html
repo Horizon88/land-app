@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../">
+<title>Warners &amp; East Cascades · Plot Swipe</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#edf5ff;font:15px/1.45 system-ui}
+main{max-width:850px;margin:auto;padding:12px}nav,header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+a{color:#8ddafa}button,select,textarea{font:inherit;color:inherit;background:#1e3045;border:1px solid #486078;border-radius:9px;padding:9px}
+button{cursor:pointer;min-width:44px}button:active{background:#375573}select{max-width:100%}
+h1{font-size:21px;margin:10px 0}#snowMap{height:clamp(260px,44vh,490px);border-radius:12px;margin:10px 0}
+article{padding:12px;background:#192535;border-radius:12px}p{margin:6px 0}small,details{color:#b7c8db}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 2px;text-align:right;border-bottom:1px solid #32445c}th:first-child,td:first-child{text-align:left}
+strong{color:#9fe6ff}mark{background:#fee6ab;color:#44320c;border-radius:6px;padding:3px 7px;font-weight:700}
+mark.pass{background:#9cecc3}mark.near{background:#d5bbff}textarea{width:100%;margin:8px 0}footer{margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html#snowrecon-us">Plot Swipe / US</a><a href="index.html#snowrecon-or-id">OR / ID border</a></nav>
+<h1>Warners &amp; East Cascades</h1>
+<header style="margin-bottom:10px"><select id="area" aria-label="Mountain window"><option value="">All windows</option></select>
+<select id="tier" aria-label="Gate result"><option value="">All results</option></select></header>
+<footer><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button></footer>
+<div id="snowMap"></div>
+<small id="edges" role="status"></small>
+<article id="card">Loading cadastral outlines…</article>
+<textarea rows="2" id="snowNotes" placeholder="Plot notes" aria-label="Plot notes"></textarea>
+<details><summary>Methods and coverage</summary>
+<table><thead><tr><th>Window</th><th>Lots</th><th>Pairs</th><th>≥150 m</th><th>Shown</th></tr></thead><tbody id="counts"></tbody></table>
+<p>December 2026 county windows in the Warner Mountains of Oregon and California and along the eastern Cascades in Oregon and Washington. The coverage table counts complete terrain screens. Results are private-land candidates only. Title, sale status, road rights, winter maintenance and federal permissions remain unverified.</p>
+<p>Lake County taxlots via Klamath County GIS, California statewide public parcels in Modoc, Deschutes County taxlots, Klamath County taxlot polygons and Washington Current Parcels 2026. Only parcel IDs and cadastral geometry are used. Areas are measured from the outlines. Unverified alternatives sharing a taxlot are shown once.</p>
+<p>Singles of 40+ acres and pairs sharing at least 30 m. Excludes PAD-US fee overlap above 1%. TIGER 2025 road centerlines within 1 km qualify. Purple shows Terrarium steepness. The screen uses 3DEP resampled at 20 m. Cat and tracked routes use 25° and 15° grid limits. Sustained slopes above 35° for 100 m fail.</p>
+<p>At least 150 m above the calibrated snow line and positive 15–35° acreage required. A 60 km fit needs six stations with ten complete seasons, a positive slope and R² ≥0.4. A weak fit leaves snow and capacity unverified. The return gate uses the full parcel. A separate diagnostic clips every chord to cells above the fitted floor. A 135–149 m natural 15–25° return is near only. Capacity needs 3 days above the floor for 4 riders at 6 laps/day, 8 m tracks, half usable area and 22° pitch. The gross estimate uses 12 riders across the whole parcel. Storm intervals use clustered daily depth gains of 10 cm or more, December–March.</p>
+</details>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="snowrecon_map.js"></script>
+<script>
+(async()=>{
+  const {rows,screened}=await (await fetch('snowrecon_us/warners-east-cascades/index.json')).json();
+  const el=id=>document.getElementById(id);
+  for(const [county,windows] of Object.entries(screened)){
+    for(const [name,c] of Object.entries(windows)){
+      const tr=el('counts').insertRow();
+      for(const value of [county+' · '+name,c.singles,c.pairs,c.relief,c.published]) tr.insertCell().textContent=value;
+    }
+  }
+  const byParcel=new Map();
+  for(const row of rows){
+    for(const id of row.parcel.split(' + ')){
+      const key=row.county+'/'+id;
+      byParcel.set(key,(byParcel.get(key)||0)+1);
+    }
+  }
+  const areas=el('area');
+  for(const area of new Set(rows.map(v=>v.area))) areas.add(new Option(area,area));
+  for(const tier of ['pass','near','unverified']){
+    const n=rows.filter(v=>v.tier===tier).length;
+    const option=new Option(tier+' · '+n,tier);
+    option.disabled=!n;
+    el('tier').add(option);
+  }
+  let deck=rows, index=Math.max(0,rows.findIndex(v=>v.snowrecon_id===new URLSearchParams(location.search).get('plot')));
+  const yes=b=>b?'yes':'no';
+  SnowReconMap.STYLE.plot.color=SnowReconMap.STYLE.parcel.color;
+  let activeMap;
+  L.Map.addInitHook(function(){
+    if(this.getContainer().id!=='snowMap') return;
+    activeMap=this;
+    const v=deck[index];
+    el('edges').textContent='Loading surrounding parcels…';
+    fetch('snowrecon_us/warners-east-cascades/neighbors/'+encodeURIComponent(v.snowrecon_id)+'.json')
+      .then(r=>{if(!r.ok) throw Error(); return r.json()})
+      .then(lines=>{
+        if(activeMap!==this) return;
+        L.geoJSON(lines,{interactive:false,style:{color:'#ffffff',weight:1.35,opacity:0.9}}).addTo(this);
+        el('edges').textContent='White parcel lines · selected area in gold · purple steepness';
+      }).catch(()=>{if(activeMap===this) el('edges').textContent='Surrounding parcels unavailable'});
+  });
+  function show(step){
+    index=(index+step+deck.length)%deck.length;
+    const v=deck[index];
+    activeMap=null;
+    SnowReconMap.unmount();
+    el('position').textContent=(index+1)+' / '+deck.length;
+    const edges=[v.usfs_adjacent?'USFS':'',v.blm_adjacent?'BLM':''].filter(Boolean).join(' + ');
+    const shared=v.parcel.split(' + ').filter(id=>byParcel.get(v.county+'/'+id)>1);
+    const floor=v.floor_m==null?'unverified':Math.round(v.floor_m)+' ± '+Math.round(v.se_m)+' m (SE) · '+v.vert_above_snowline_m.toFixed(1)+' m above';
+    const misses=Object.keys(v.gates).filter(k=>v.gates[k]===false);
+    el('card').innerHTML=`
+      <header><mark class="${v.tier}">${v.tier} · ${v.binding_gate||'all gates met'}</mark><b>${v.area}</b></header>
+      <p><strong>${v.parcel}</strong> · ${(v.m2/4046.856).toFixed(1)} ac</p>
+      ${shared.length?'<small>Alternative sharing '+shared.join(' + ')+' with another card</small>':''}
+      ${misses.length?'<p>Below threshold · '+misses.join(', ')+'</p>':''}
+      <p>3DEP ${v.low}–${v.high} m · ${v.drop} m relief · longest &gt;35° run ${v.steep_max_run_m} m</p>
+      <p>Whole-parcel 15–25° return ${v.return_15_25_m} m <mark class="${v.return_tier}">${v.return_tier}</mark></p>
+      ${v.covered_return_m==null?'':'<p>Return inside above-floor cells · '+v.covered_return_m+' m</p>'}
+      <p>Snow line ${floor} · ${v.floor_stations} stations</p>
+      <p>Above-floor capacity ${v.capacity_days==null?'unverified':v.capacity_days.toFixed(2)+' days'} · gross 12-rider estimate ${v.pilot_capacity_days} days</p>
+      ${v.ski_ac_above_floor==null?'':'<p>'+v.ski_ac_above_floor.toFixed(1)+' skiable acres above the floor</p>'}
+      <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>
+      <p>Cat ${v.cat.feasible?v.cat.km+' km':'no'} · tracked ${yes(v.tracked.feasible)} · T-bar ${yes(v.lift)}</p>
+      <small>SNOTEL ${v.station} · ${v.station_km} km away · ${v.pilot_storm_days} days between storms<br>${v.lat}, ${v.lon} · Purple shows steepness</small>`;
+    history.replaceState(null,'',location.pathname+'?plot='+v.snowrecon_id+'#snowrecon-warners-east-cascades?layers=slope');
+    SnowReconMap.mount({...v,cf:'USA',deck:'west-us',westGeometry:v.geometry});
+  }
+  function filter(){
+    deck=rows.filter(v=>(!areas.value||areas.value===v.area)&&(!el('tier').value||el('tier').value===v.tier));
+    index=0;
+    for(const option of areas.options) option.disabled=!!option.value && !rows.some(v=>v.area===option.value&&(!el('tier').value||v.tier===el('tier').value));
+    show(0);
+  }
+  areas.onchange=filter;
+  el('tier').onchange=()=>{areas.value='';filter()};
+  el('prev').onclick=()=>show(-1);
+  el('next').onclick=()=>show(1);
+  show(0);
+})().catch(()=>document.getElementById('card').textContent='Unable to load this deck. Reload to retry.');
+</script>
+</body>
+</html>
