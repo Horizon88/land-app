@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import median
 from unittest.mock import patch
 
-from scripts import rank_listings as rank, snapshot_history, swipe_deck
+from scripts import rank_listings as rank, snapshot_history, swipe_deck, th_distress_signals
 
 
 def plot(i, price=100, **fields):
@@ -26,7 +26,8 @@ class Pricing(unittest.TestCase):
         # Mae Sot BAM ask: 19.7 rai at about ฿355k/rai. Town lots dominate
         # the district median, but the five other large plots support this ask.
         district = dict(rg="Tak", a="Mae Sot", v="", view_score=0)
-        for marker in [dict(npa_code="example"), dict(npa=True)] + [
+        for marker in [dict(npa_code="example"), dict(npa=True),
+                       dict(distress_type="bank_npa"), dict(distress_type="amc_npa")] + [
                 dict(rb=f"src:{src}+acc+16") for src in
                 ("bam", "sam-npa", "ktb-npa", "krungsri-npa", "ghb-npa")]:
             with self.subTest(marker=marker):
@@ -43,6 +44,13 @@ class Pricing(unittest.TestCase):
                 self.assertFalse(any("verify price" in reason for reason in bank["rank_reasons"]))
                 self.assertEqual(bank["comp"]["n"], 5)
                 self.assertEqual(large[0]["comp"]["n"], 5)
+
+    def test_thai_price_guard_still_checks_court_auctions(self):
+        for marker in [dict(rb="src:led+acc+16"), dict(distress_type="court_auction")]:
+            auction = plot(0, 4, **marker)
+            self.assertTrue(th_distress_signals.is_npa(auction))
+            rank.rank_listings([auction] + peers())
+            self.assertTrue(auction["price_suspect"])
 
     def test_thai_price_guard_precedes_view_and_size_bands_and_clears_on_repair(self):
         r = plot(0, 4, rg="Surat-thani", a="Koh-samui", view_verified=True,

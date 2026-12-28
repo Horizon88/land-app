@@ -539,7 +539,8 @@ COMPUTED_TEMPLATES = {
         r"🎯 seller pressure", rf"🚉 {_N} min to station",
         r"🌅 (?:beachfront|waterfront|sea view|sea visible|ocean|ocean view|coastal|mountain)",
         r"⚠ (?:approximate pin|no photos|no area|listing warning|deal-breaker|missing or invalid price|missing or invalid pin"
-        r"|ownership restricted|estimated area|suspiciously cheap|verify price and area|verify [a-z_]+ area)",
+        r"|ownership restricted|estimated area|suspiciously cheap"
+        r"|verify price and area(?:: below 5% of district median per rai)?|verify [a-z_]+ area)",
         r"Limited comparable listings", r"No standout signals"],
     "pressure_why": [
         rf"price cut {_N}%", rf"{_N} price cuts", rf"{_N} days on the market",
