@@ -13,6 +13,7 @@ import subprocess
 import sys
 import zipfile
 
+from decimal import Decimal
 from functools import lru_cache
 from statistics import median
 import numpy as np
@@ -712,6 +713,57 @@ def road_index(code):
         return sh.STRtree(sh.from_geojson(['{"type":"LineString","coordinates":' + s + "}" for s in f]))
 
 
+DISCRETION_MARGIN_M = 5
+VERTICAL_GATES = {"relief": ("G4", "relief_m"), "return": ("G6", "return_m")}
+
+
+def single_shortfall(row):
+    """Keep the failing gate false. Only one exact vertical miss can advance."""
+    reason = row["first_stop"]
+    if reason not in VERTICAL_GATES:
+        return None
+    gate, field = VERTICAL_GATES[reason]
+    value = row[field]
+    if value is None or row["gates"][gate] is not False:
+        return None
+    shortfall = Decimal(batch.inputs.RETURN_MIN) - Decimal(str(value))
+    if not 0 < shortfall <= DISCRETION_MARGIN_M:
+        return None
+    # Snow is attached after the terrain replay. Require it before issuing a card.
+    if any(row["gates"].get(f"G{i}") is not True for i in range(9) if f"G{i}" not in (gate, "G7")):
+        return None
+    return shortfall
+
+
+def discretion_cards(rows):
+    cards = []
+    for row in rows:
+        gap = single_shortfall(row)
+        if (
+            gap is None
+            or row["gates"].get("G7") is not True
+            or row["snow_v2"] != "pass"
+            or row["dem"] != "DEM1A"
+            or row["provisional_dem"]
+            or row["lane"] != "strict"
+            or not (row["robustness"] or {}).get("passed")
+        ):
+            continue
+        reason = row["first_stop"]
+        value = row[VERTICAL_GATES[reason][1]]
+        cards.append(
+            dict(
+                key=row["key"],
+                tier="discretion",
+                base_status=PENDING,
+                measured_m=value,
+                shortfall_m=str(gap),
+                caption=f"{reason} {value} m - {gap} m under {batch.inputs.RETURN_MIN} m, included by discretion",
+            )
+        )
+    return cards
+
+
 def measure(code, parcels, status, ratio, backup):
     through = any(p["through"] for p in parcels)
     g = union(parcels)
@@ -751,7 +803,7 @@ def measure(code, parcels, status, ratio, backup):
             continue
         step, dem = (3, "DEM1A") if z == 17 else (5, "DEM5A")
         grid, dst, inside = lidar.resample(g, *source[:2], step)
-        m, _ = terrain.diagnose(grid, inside, step, dem)
+        m, masks = terrain.diagnose(grid, inside, step, dem)
         if m:
             break
     else:
@@ -761,12 +813,16 @@ def measure(code, parcels, status, ratio, backup):
     y, x = np.unravel_index(np.where(inside, grid, np.inf).argmin(), grid.shape)
     low = core.from_metres(sh.Point(dst * (x + 0.5, y + 0.5)), core.local_crs(g))
     distance, road = batch.access(low.coords[0], road_index(code))
+    # The shared diagnostic rounds for display. Compare the original pixel spans.
+    relief = float(np.ptp(grid[inside]))
+    connected = grid[masks["return"]]
+    descent = float(np.ptp(connected)) if connected.size else 0.0
     gates.update(
         G2=base.covers(low),
         G3=True,
-        G4=m["relief_m"] >= 150,
+        G4=relief >= batch.inputs.RETURN_MIN,
         G5=not m["steep_sustained"],
-        G6=m["return_15_25_m"] >= 150,
+        G6=descent >= batch.inputs.RETURN_MIN,
         G8=distance <= 1000,
     )
     row.update(
@@ -775,8 +831,8 @@ def measure(code, parcels, status, ratio, backup):
         dem=dem,
         provisional=z != 17,
         provisional_dem=z != 17,
-        relief_m=m["relief_m"],
-        return_m=m["return_15_25_m"],
+        relief_m=relief,
+        return_m=descent,
         steep_m=m["steep_max_run_m"],
     )
     for gate, reason in (
@@ -789,6 +845,8 @@ def measure(code, parcels, status, ratio, backup):
     ):
         if not gates[gate]:
             row["first_stop"] = reason
+            if single_shortfall(row) is not None and z == 17 and not through:
+                row["robustness"] = robust(g, source, step)
             return row
     test = robust(g, source, step)
     row["robustness"] = test
@@ -893,6 +951,8 @@ def assemble(codes, unavailable=()):
     return dict(
         status=PENDING,
         calibration=cal,
+        discretion_margin_m=DISCRETION_MARGIN_M,
+        discretion_cards=discretion_cards(rows),
         towns=towns,
         rows=rows,
         dem1a_gaps=gaps,
@@ -1093,9 +1153,24 @@ def check(data, writing=False):
         elif obj is not None and type(obj) not in (int, float, bool):
             raise ValueError("unexpected snowbelt data")
 
-    inspect(data)
+    # Validate generated captions by reconstruction, never permit free text.
+    inspect({k: v for k, v in data.items() if k not in ("discretion_margin_m", "discretion_cards")})
+    if data.get("discretion_margin_m") != DISCRETION_MARGIN_M or data.get(
+        "discretion_cards"
+    ) != discretion_cards(data["rows"]):
+        raise ValueError("snowbelt discretion")
     if (
-        set(data) != {"status", "calibration", "towns", "rows", "dem1a_gaps", "primary"}
+        set(data)
+        != {
+            "status",
+            "calibration",
+            "towns",
+            "rows",
+            "dem1a_gaps",
+            "primary",
+            "discretion_margin_m",
+            "discretion_cards",
+        }
         or set(data["towns"]) != set(CODES)
         or data["status"] != PENDING
     ):

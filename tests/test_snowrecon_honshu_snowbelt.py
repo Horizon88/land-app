@@ -85,6 +85,8 @@ def test_published_rows_and_privacy():
     belt.check(data)
     assert set(data["towns"]) == set(belt.CODES)
     assert len(data["towns"]) == 28
+    assert data["discretion_margin_m"] == 5
+    assert data["discretion_cards"] == []
     counts = Counter(r["code"] for r in data["rows"])
     for code, t in data["towns"].items():
         assert t["lots"] >= t["p1_lots"] >= t["seeds"] == counts[code]
@@ -127,11 +129,18 @@ def test_terrain_pass_never_releases_title(monkeypatch, through, backup, stop):
     lots = row["parcels"]
     base = belt.union([p for p in lots if not p["through"]])
     monkeypatch.setattr(belt, "surface", lambda g, z: (None, None, 1))
-    monkeypatch.setattr(belt.lidar, "resample", lambda *args: (np.ones((2, 2)), 1, np.ones((2, 2), bool)))
+    monkeypatch.setattr(
+        belt.lidar,
+        "resample",
+        lambda *args: (np.array([[0.0, 50.0], [100.0, 150.0]]), 1, np.ones((2, 2), bool)),
+    )
     monkeypatch.setattr(
         belt.terrain,
         "diagnose",
-        lambda *args: (dict(relief_m=150, steep_sustained=False, steep_max_run_m=99, return_15_25_m=150), {}),
+        lambda *args: (
+            dict(relief_m=150, steep_sustained=False, steep_max_run_m=99, return_15_25_m=150),
+            {"return": np.ones((2, 2), bool)},
+        ),
     )
     monkeypatch.setattr(belt.core, "from_metres", lambda *args: base.representative_point())
     monkeypatch.setattr(belt, "road_index", lambda code: None)
@@ -142,3 +151,45 @@ def test_terrain_pass_never_releases_title(monkeypatch, through, backup, stop):
     assert result["p1_candidate"] == (stop == "pending")
     assert result["registry"] == {"status": "hold"}
     assert len(belt.packet([result]).splitlines()) == (1 + len(lots) if through else 1)
+
+
+@pytest.mark.parametrize("reason", ["relief", "return"])
+@pytest.mark.parametrize(
+    "value,gap", [(144, None), (144.999, None), (145, "5"), (149, "1"), (149.875, "0.125"), (150, None)]
+)
+def test_exact_discretion_boundary(reason, value, gap):
+    gate, field = belt.VERTICAL_GATES[reason]
+    gates = {f"G{i}": True for i in range(9)}
+    gates[gate] = value >= 150
+    row = dict(
+        first_stop=reason,
+        gates=gates,
+        relief_m=150,
+        return_m=150,
+        key="test",
+        dem="DEM1A",
+        lane="strict",
+        provisional_dem=False,
+        robustness={"passed": True},
+        snow_v2="pass",
+    )
+    row[field] = value
+    cards = belt.discretion_cards([row])
+    if gap is None:
+        assert not cards
+        return
+    (card,) = cards
+    assert card["tier"] == "discretion" and card["shortfall_m"] == gap
+    assert card["caption"] == f"{reason} {value} m - {gap} m under 150 m, included by discretion"
+    assert row["gates"][gate] is False
+    for other in set(gates) - {gate}:
+        assert not belt.discretion_cards([dict(row, gates={**gates, other: False})])
+    for change in (
+        dict(snow_v2=None),
+        dict(snow_v2="unverified"),
+        dict(robustness=None),
+        dict(robustness={"passed": False}),
+        dict(provisional_dem=True),
+        dict(lane="base+ski-through"),
+    ):
+        assert not belt.discretion_cards([dict(row, **change)])
