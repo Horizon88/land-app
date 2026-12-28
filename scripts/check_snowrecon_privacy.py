@@ -1854,7 +1854,7 @@ def check_honshu_ledger(data=None, packet=None):
     require(table[1:] == expected, "Honshu packet content")
     # Pin reviewed public labels and measurements, including all free text and nested values.
     encoded = json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
-    require(hashlib.sha256(encoded).hexdigest() == "e0feaf45706566c5de580fb1b69b2e0c9f7606b350d05f44c4cf424ebc93fe42", "reviewed Honshu ledger")
+    require(hashlib.sha256(encoded).hexdigest() == "119c3be074e80280098d2cb33621b6f27f32025e9294cfd28f5d464f9b0f2b7b", "reviewed Honshu ledger")
     print("Checked Honshu ledger and", len(labels), "registry requests.")
 
 

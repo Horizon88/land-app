@@ -55,7 +55,9 @@ for step in ingest measure grow packet publish; do
 done
 ```
 
-Growth allows 0.1 ha connectors, six lots and 200 attempts per seed within a 3,000-tile DEM1A budget. G0–G8 cover numbered lots, overlays, base low point, DEM, relief, steep runs, connected return, diagnostic v2 snow and road access. DEM5A stays provisional. Cache-only `publish` stamps the [lookup CSV](snowrecon_honshu_registry_packet.csv) into the JSON. 平川市 小国和古婦沢 1-6 passes v2 only. Keep it on hold pending snow policy and title and encumbrance checks. Store only registry status. No HB allocation.
+Growth allows 0.1 ha connectors, six lots and 200 attempts per seed within a 3,000-tile DEM1A budget. G0–G8 cover numbered lots, overlays, base low point, DEM, relief, steep runs, connected return, diagnostic v2 snow and road access. DEM5A stays provisional. Cache-only `publish` stamps the [lookup CSV](snowrecon_honshu_registry_packet.csv) into the JSON. Store only registry status. No HB allocation.
+
+**Paid registry lookup on hold pending the snow-normals decision.** At the measured low point of 平川市 小国和古婦沢 1-6, G02-12 reports 210 cm and passes diagnostic v2 only. The G02-22 replay in #169 reports 151 cm, below both Tohoku floors (v1 236.4 cm and v2 172 cm). This affects the strict base and its ski-through configuration with 1-3. Neither is in the paid packet. Choosing v2 alone would leave both below the newer floor.
 
 ## SnowRecon Run 88 · Search under the three pending decisions
 

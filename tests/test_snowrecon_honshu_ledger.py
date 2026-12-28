@@ -35,7 +35,7 @@ def test_replays(data):
     assert base["lane"] == "strict" and base["relief_m"] == 184
     assert base["robustness"]["median_m"] == 157.19 and base["robustness"]["passed"]
     assert base["snow_cm"] == 210 and (base["snow_v1"], base["snow_v2"]) == ("fail", "pass")
-    assert base["key"] in data["packet"]
+    assert base["key"] not in data["packet"]
     both = row_by_label(data, "02210", "小国和古婦沢", ["1-6", "1-3"])
     assert both["lane"] == "base+ski-through" and both["key"] not in data["packet"]
     iwate = row_by_label(data, "03214", "古屋敷", ["99-7", "99-8"])
@@ -79,7 +79,9 @@ def test_identity_and_deduplication(data):
 
 def test_cache_publication(data, tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "CACHE", tmp_path)
-    ledger.save("packet.json", data)
+    # Replay the original G02-12 cache, including its now-held paid rank.
+    base = row_by_label(data, "02210", "小国和古婦沢", ["1-6"])
+    ledger.save("packet.json", dict(data, packet=[base["key"]]))
     original = inputs.stamped
     monkeypatch.setattr(inputs, "ROOT", tmp_path)
     (tmp_path / "docs").mkdir()

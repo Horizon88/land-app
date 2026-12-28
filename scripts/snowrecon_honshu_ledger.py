@@ -623,6 +623,15 @@ def packet():
 def publish():
     """Cache-only output. CSV is a stamped companion, never a registry response."""
     data = load("packet.json")
+    # Preserve r1's G02-12 diagnostics. The G02-22 replay in #169 gives 151 cm
+    # for this shared base. Hold both configurations until normals are settled.
+    held = {
+        row["key"]
+        for row in data["rows"]
+        if row["code"] == "02210"
+        and any((p["所在"], p["地番"]) == ("小国和古婦沢", "1-6") for p in row["parcels"])
+    }
+    data["packet"] = [key for key in data["packet"] if key not in held]
     ordered = [r for r in data["rows"] if r["key"] in data["packet"]]
     (inputs.ROOT / inputs.HONSHU_PACKET).write_text(csv_text(ordered))
     product = inputs.stamped(inputs.HONSHU_LEDGER, data)
