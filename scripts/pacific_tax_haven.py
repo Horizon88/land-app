@@ -4,7 +4,7 @@ Sources (plain HTML, enumerated from their sitemaps or index pages, checked Dec 
   cr  bluezonerealty.com, osatropicalproperties.com (property sitemaps)
   pa  www.panama-real-estate.com (PanamaRE listing sitemaps)
       These three sources target 10+ acres or at least one acre with coastal/mountain features.
-      Blue Zone uses property pins, Osa and PanamaRE use approximate centres.
+      Blue Zone and PanamaRE use property pins (PanamaRE falls back to town centres), Osa approximate centres.
   pa  casasolution.com (Panama; Chiriqui-heavy)  sitemap_index -> aios-listings-sitemap*.xml
   ni  remax-nicaragua.com                          sitemap.xml -> /nicaragua/<town>/<slug>-<id>
   vu  firstnationalvanuatu.com (Port Vila)         googlesitemap.xml + /, /buy links (robots: 10 s crawl delay)
@@ -526,11 +526,32 @@ UNITS = [(r"sq\.?\s*f(?:ee)?t\.?|ft²|ft2|square\s+f(?:ee|oo)t", 0.09290304),
          (r"hectares?\b|ha\b", 10000), (r"acres?\b|ac\b", 4046.86), (r"manzanas?\b|mz\b", 7025.6)]
 AREA = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:" + "|".join(f"({u})" for u, _ in UNITS) + ")", re.I)
 
-def area_m2(s):
-    """'1,521 sqm' / '191,984.92 Sq Ft.' / '4.74 Hectares' / '30.68 Acres' / '2.5 manzanas' -> m² (first match)."""
-    m = AREA.search(html.unescape(s or "").replace("\xa0", " "))
-    if not m: return None
-    n = float(m[1].replace(",", "")) * next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
+def area_m2(s, *, prefer_m2=False):
+    """Convert the first area, checking dual-unit PanamaRE fields before using explicit m²."""
+    n = exact = converted = None
+    for m in AREA.finditer(html.unescape(s or "").replace("\xa0", " ")):
+        factor = next(f for g, (_, f) in zip(m.groups()[1:], UNITS) if g)
+        value = float(m[1].replace(",", "")) * factor
+        if n is None:
+            n = value
+        if not prefer_m2:
+            break
+        if factor == 1:
+            # A preceding conversion can disambiguate a secondary "4.900 m²".
+            # Never reinterpret a leading decimal to force agreement.
+            if converted is not None and re.fullmatch(r"\d{1,3}\.\d{3}", m[1]):
+                dotted = float(m[1].replace(".", ""))
+                if math.isclose(dotted, converted, rel_tol=.25):
+                    value = dotted
+            exact = value
+        else:
+            converted = value
+        if exact is not None and converted is not None:
+            if not math.isclose(exact, converted, rel_tol=.25):
+                return None
+            n = exact
+            break
+    if n is None: return None
     return round(n, 1) if n < 100 else int(round(n))
 
 PRICE_ON_REQUEST = re.compile(r"(?:price\s+)?(?:on|upon)\s+(?:request|application)|POA|[ie]nquire\s+within", re.I)
@@ -1591,63 +1612,137 @@ def osa_urls(f):
 def panamare_urls(f):
     return estate_urls(f, PANAMARE, "/property/", r"/sitemap-listings-\d+\.xml")
 
-ESTATE_AREA_VERSION = 1
+ESTATE_AREA_VERSION = 5  # Recheck individual asks, including mixed package offers.
 LOT_TYPES = r"(?:lot|home[ -]?site|parcel|plot)"
 LOT_LABEL = rf"{LOT_TYPES}\s+#?(?:[a-z]\d*|\d+[a-z]?)\b"
 MULTI_LOT = re.compile(rf"\b{LOT_TYPES}s\b|\b{LOT_LABEL}", re.I)
 LOT_NUMBER = r"\d[\d,]*(?:\.\d+)?"
 LOT_UNIT = r"(?:m²|m2|sqm|acres?|ha|hectares?)\b"
 LOT_SIZE = rf"{LOT_NUMBER}\s*{LOT_UNIT}"
+LOT_PRICE = rf"(?:(?:US\$|\$|USD\s*\$?)\s*{AMOUNT.pattern}(?:\s*USD\b)?|{AMOUNT.pattern}\s*(?:USD\b|US\$|\$))"
 # Keep the size and price on the same row. A second label, sold notice or
 # unrelated dollar amount must not supply the price for this area.
 LOT_ROW = re.compile(
     rf"\b(?P<label>{LOT_LABEL}|[a-z]\d+\b)\s*[:(-]?\s*(?P<size>{LOT_SIZE})"
     rf"[\s):,-]*(?:\|[^|$]{{0,60}}\|\s*)?(?:price\s*:?\s*)?"
-    rf"(?P<ask>(?:US\$|\$|USD\s*\$?)\s*{AMOUNT.pattern})?", re.I)
+    rf"(?P<ask>{LOT_PRICE})?", re.I)
 LOT_RANGE = re.compile(
-    rf"\b{LOT_TYPES}s,?\s+(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
+    rf"\b{LOT_TYPES}s(?:\s+(?:for sale|available))?[:,]?\s+"
+    rf"(?:each\s+)?(?:(?:range|ranging)\s+)?(?:from\s+)?"
     rf"{LOT_NUMBER}\s*(?:{LOT_UNIT})?\s*(?:to|-)\s*({LOT_SIZE})", re.I)
+# "Neighbouring" can describe the lots on offer. Exclude only an explicit
+# comparison or historical reference, through its own optional price. Never
+# consume arbitrary trailing text (in particular, a listing's first lot row).
+NEIGHBOUR_LOTS = rf"neighbou?ring\s+(?:{LOT_RANGE.pattern}|{LOT_TYPES}s\b)"
+PER_LOT = rf"(?:\bper[\s-]+|/\s*){LOT_TYPES}\b"
+SALE_HISTORY = (r"(?:(?:were|have been|recently)\s+)?"
+                r"(?:sold\b(?!\s+(?:individually|separately|together|as)\b)|are built up\b)")
+OTHER_LOTS = re.compile(
+    rf"\b(?:{NEIGHBOUR_LOTS},?\s+{SALE_HISTORY}|"
+    rf"(?:unlike|like|than|compared (?:to|with)|similar to)\s+(?:the\s+)?{NEIGHBOUR_LOTS})"
+    rf"(?:\s+(?:for|at|from)\s+{LOT_PRICE}(?:\s+(?:{PER_LOT}|each\b))?)?", re.I)
+# A hypothetical split or zoning rule must govern the range. "Investment
+# potential" or "you could build" after it says nothing about the lot sizes.
+RANGE_ASIDE = re.compile(r"\b(?:(?:potential|possible|proposed|future)|"
+                         r"zon(?:ing|ed)\s+(?:allows?|permits?|for))\s+(?:\w+\s+)?$|"
+                         r"\b(?:can|could|may|might|would|to)\s+(?:be\s+)?(?:\w+ly\s+)?"
+                         r"(?:subdivided?|split|divided?)\b", re.I)
+INDIVIDUAL_SALE = re.compile(r"\b(?:sold|available|offered|priced)\s+(?:individually|separately)\b", re.I)
+INDIVIDUAL_LABEL = (rf"(?:{PER_LOT}|\beach(?:\s+{LOT_TYPES})?|\bindividually|\bseparately|"
+                    rf"\bindividual(?:\s+{LOT_TYPES}s?)?|\b{LOT_TYPES}\s+prices?)\b")
+START_LABEL = r"\b(?:from|start(?:s|ing)?(?:\s+(?:at|from|prices?))?)\b"
+ASK_LINK = (r"(?:\s+prices?)?(?:\s+(?:is|are))?"
+            r"(?:\s+(?:priced at|for sale at|starting at|costs?|at|for|of|from))?"
+            r"\s*\)?\s*[:=-]?\s*(?:just\s+)?")
+
+def ask_patterns(label):
+    """Match both label orders independently, sharing the row currency syntax."""
+    # AMOUNT permits trailing commas. In "$600,000, individually at $119,000"
+    # the comma separates offers and the label belongs to the second price.
+    return (re.compile(rf"{label}{ASK_LINK}(?P<ask>{LOT_PRICE})", re.I),
+            re.compile(rf"(?P<ask>{LOT_PRICE})(?<!,)\s*[:(=-]?\s*(?:for\s+)?{label}", re.I))
+
+INDIVIDUAL_ASKS = ask_patterns(INDIVIDUAL_LABEL)
+STARTING_ASKS = ask_patterns(START_LABEL)
+# A short price list may omit sizes, leaving a range elsewhere on the page.
+LABELLED_ASK = re.compile(rf"\b{LOT_LABEL}{ASK_LINK}(?P<ask>{LOT_PRICE})", re.I)
 LOT_LIST = re.compile(rf"\b{LOT_TYPES}s\s*[:(]\s*({LOT_SIZE}(?:\s*,?\s*(?:and\s+)?{LOT_SIZE})+)", re.I)
-LOT_PRICING = re.compile(rf"\b(?:from|start(?:s|ing)? at)\s+(?:just\s+)?(?:US)?\$|"
-                         rf"\bper\s+{LOT_TYPES}\b|\$\s*[\d,.]+\s+each\b", re.I)
 WHOLE_SALE = re.compile(r"\b(?:sold together|all together|combined price|entire (?:property|farm|development)|"
-                        r"as a whole|as one|single parcel|package (?:price|deal)|owner financing)\b", re.I)
+                        r"as a whole|as one|as a single (?:farm|property|estate)|single parcel|package (?:price|deal)|"
+                        r"owner financing)\b", re.I)
 
 def individual_lot_price(title, desc, usd, plot, price_text=""):
-    """Withhold a project total only when the advertised lot is demonstrably smaller."""
-    s = DASHES.sub("-", title + " " + desc)
-    rows = {}
-    for match in LOT_ROW.finditer(s):
-        label = match["label"].lower()
-        # Listings can repeat the sizes in prose before the actual price list.
-        if label not in rows or match["ask"]:
-            rows[label] = area_m2(match["size"]), parse_price(match["ask"])
-    matched = [size for size, price in rows.values() if price == (usd, "USD")]
-    if matched:
-        return len(rows) >= 2 and plot > 1.1 * max(matched)
-    if any(price for _, price in rows.values()):
-        return False  # a different header price can be for buying the entire property
+    """Withhold a project total when the advertised lot is demonstrably smaller."""
+    detail = DASHES.sub("-", title + ". " + desc)
+    s = OTHER_LOTS.sub(" ", detail)
+    header = DASHES.sub("-", price_text)
+    offers = s + ". " + header
 
-    if WHOLE_SALE.search(s) or re.search(rf"\b(?:potential|possible|proposed)\s+{LOT_TYPES}s\b", s, re.I):
+    def matches(price):
+        # Headers and price tables can round the same USD ask differently.
+        return price is not None and price[1] == "USD" and math.isclose(price[0], usd, rel_tol=.02)
+
+    def asks(patterns, text):
+        return {parse_price(m["ask"]) for pattern in patterns for m in pattern.finditer(text)}
+
+    # Gather every offer before considering exceptions. A package and an
+    # individual ask can coexist, even with a partial or repeated price list.
+    individual = asks((*INDIVIDUAL_ASKS, LABELLED_ASK), offers)
+    sentences = re.split(r"(?<=[.!?])\s+", s)
+    starting = asks(STARTING_ASKS, header)
+    lot_starts = starting.copy()
+    for sentence in sentences:
+        prices = asks(STARTING_ASKS, sentence)
+        starting.update(prices)
+        # A standalone price label or a sentence about lots can qualify a
+        # range elsewhere. Generic "Offers starting at ..." cannot by itself
+        # turn a hypothetical split into an individual sale.
+        if prices and (MULTI_LOT.search(sentence) or re.match(START_LABEL, sentence, re.I)):
+            lot_starts.update(prices)
+    rows = {}
+    matched = []
+    priced_rows = False
+    for row in LOT_ROW.finditer(detail):
+        size = area_m2(row["size"])
+        label = row["label"].lower()
+        if label not in rows or row["ask"]:
+            rows[label] = size
+        if row["ask"]:
+            priced_rows = True
+            if matches(parse_price(row["ask"])):
+                matched.append(size)
+
+    if matched:
+        if plot <= 1.1 * max(matched): return False
+        if len(rows) >= 2: return True
+    matching_ask = bool(matched) or any(map(matches, individual | starting))
+    if not matching_ask and (WHOLE_SALE.search(offers) or priced_rows):
         return False
-    # Ranges survive in short metadata even when the price table is cut off.
-    ranges = [area_m2(m[1]) for m in LOT_RANGE.finditer(s)]
-    if ranges:
-        return plot > 1.1 * max(ranges)
+
+    # A lone matching row still needs independent evidence of other lots.
+    offered = bool(individual or matched or any(map(matches, lot_starts)) or re.search(PER_LOT, offers, re.I)
+                   or INDIVIDUAL_SALE.search(offers))
+    for sentence in sentences:
+        for m in LOT_RANGE.finditer(sentence):
+            if not offered and RANGE_ASIDE.search(sentence[:m.start()]):
+                continue
+            if plot > 1.1 * area_m2(m[1]):
+                return True
 
     # A stale introductory price need not equal today's ask. Require actual
-    # lot sizes as well as per-lot wording, never a price gap alone.
-    if not LOT_PRICING.search(s + " " + price_text):
+    # lot sizes as well as pricing wording, never a price gap alone.
+    if not (offered or starting):
         return False
-    sizes = [size for size, _ in rows.values()]
-    listed = LOT_LIST.search(s)
-    if listed:
-        sizes = [area_m2(m[0]) for m in AREA.finditer(listed[1])]
-    if len(sizes) >= 2:
-        largest = max(sizes)
-        return plot > 1.1 * largest and (math.isclose(plot, sum(sizes), rel_tol=.02) or plot > 1.5 * largest)
-    each = re.search(rf"({LOT_SIZE})\s+each\b", s, re.I)
-    return bool(each and MULTI_LOT.search(s) and plot > 1.1 * area_m2(each[1]))
+    groups = [list(rows.values())]
+    for listed in LOT_LIST.finditer(s):
+        groups.append([area_m2(m[0]) for m in AREA.finditer(listed[1])])
+    for sizes in groups:
+        if len(sizes) >= 2:
+            largest = max(sizes)
+            if plot > 1.1 * largest and (math.isclose(plot, sum(sizes), rel_tol=.02) or plot > 1.5 * largest):
+                return True
+    return bool(MULTI_LOT.search(s) and any(plot > 1.1 * area_m2(m[1])
+                for m in re.finditer(rf"({LOT_SIZE})\s+each\b", s, re.I)))
 
 def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery, coords=None, beds=""):
     title = text(soup.h1)
@@ -1662,7 +1757,7 @@ def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery,
     if tp not in ("land", "house", "villa"): return "outside estate scope"
     price = parse_price(price_text)
     if not plot or not price or price[1] != "USD" or price[0] <= 0: return "missing plot or price"
-    overview = text(soup.select_one(".pd-overview")) or (soup.select_one('meta[name="description"]') or {}).get("content") or ""
+    overview = text(soup.select_one(".pd-overview, .description-body")) or (soup.select_one('meta[name="description"]') or {}).get("content") or ""
     desc = blurb(overview)
     if plot < 4047 or (plot < 40469 and not SCENERY.search(norm(title + " " + desc))):
         return "outside estate scope"
@@ -1677,7 +1772,7 @@ def estate(soup, url, cf, status, kind, price_text, plot, town, region, gallery,
     if tp == "land":
         # Blue Zone's meta description can end before its lot price table.
         # Inspect the full listing copy without publishing it or related cards.
-        detail = text(soup.select_one(".property-description__main")) or overview
+        detail = text(soup.select_one(".property-description__main, .description-body")) or overview
         if individual_lot_price(title, detail, price[0], plot, price_text):
             plot = None
     return candidate(cf, u=url, id=url.rstrip("/").split("/")[-1], title=title, town=town, region=region,
@@ -1708,19 +1803,39 @@ def osa_page(soup, url):
 
 def panamare_page(soup, url):
     product = jsonld(soup, "Product")
-    address = product.get("location", {})
-    crumbs = jsonld(soup, "BreadcrumbList").get("itemListElement", [])
-    if len(crumbs) < 3 or address.get("addressCountry") != "PA": return "missing property data"
+    address = product.get("location") or {}
+    crumbs = jsonld(soup, "BreadcrumbList").get("itemListElement") or []
+    if len(crumbs) < 3 or not isinstance(address, dict) or address.get("addressCountry") != "PA":
+        return "missing property data"
     # Product calls even undeveloped acreage Floor Size. Only use a labelled land area.
-    kind = crumbs[2]["name"]
-    fields = {text(k): text(k.parent.select_one(".lpb-value")) for k in soup.select(".lpb-label")}
-    area = fields.get("Land Area") or fields.get("Lot Size")
-    if not area and re.search(r"land|farm|lot", kind, re.I): area = fields.get("Total Area")
-    if area and "(" in area and "m²" in area:
-        area = area.split("(", 1)[1]  # exact m² after rounded hectares
+    kind, title = crumbs[2]["name"], text(soup.h1)
+    labels = soup.select(".lx-stat-label, .lx-card-label, .lpb-label")
+    fields = {text(k): text(k.parent.select_one(".lx-stat-value, .lx-card-value, .lpb-value")) for k in labels}
+    def size(label):
+        return area_m2(fields.get(label), prefer_m2=True)
+    plot = size("Land Area") or size("Lot Size")
+    total, built = size("Total Area"), size("Built Area")
+    tp = classify(kind, title)
+    tp = tp[0] if isinstance(tp, tuple) else None
+    if not plot and (tp == "land" or re.search(r"land|farm|lot", kind, re.I)):
+        plot = total
+        # Some land is filed under Establishments with its acreage as Built Area.
+        # Use that only when the title states the same size.
+        if not plot and built and any(math.isclose(built, area_m2(m[0]), rel_tol=.02) for m in AREA.finditer(title)):
+            plot = built
+    elif not plot and tp in ("house", "villa") and built and total and total > built:
+        plot = total  # a house's Total Area is its lot only beside a smaller floor area
+    props = product.get("additionalProperty")
+    props = [props] if isinstance(props, dict) else props if isinstance(props, list) else []
+    coords = next((g.get("value") for g in props if isinstance(g, dict) and g.get("name") == "Coordinates"), None)
+    if isinstance(coords, (list, tuple)): coords = ",".join(map(str, coords))
+    num = r"\s*(-?\d+(?:\.\d+)?)\s*"
+    pin = re.fullmatch(f"{num},{num}", coords) if isinstance(coords, str) else None
+    # A missing or misplaced pin falls back to the town centre.
+    pin = pin.groups() if pin and in_box("Panama", *map(float, pin.groups())) else None
     return estate(soup, url, "Panama", crumbs[1]["name"], kind, fields.get("Sale Price"),
-                  area_m2(area), address.get("addressLocality"), address.get("addressRegion"),
-                  ".carousel-item img")
+                  plot, address.get("addressLocality"), address.get("addressRegion"),
+                  ".carousel-item img", pin, fields.get("Bedrooms", ""))
 
 SOURCES = {   # key: (country code, country, rb, display name, enumerate, parse detail page)
     "casasolution": ("pa", "Panama", "src:pacific-casasolution", "Casa Solution", casa_urls, casa_page),
