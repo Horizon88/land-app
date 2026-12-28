@@ -1805,11 +1805,11 @@ def check_snake_schell(folder):
                  math.isfinite(r["max_private_m"])), "White Pine totals")
 
 
-def check_honshu_ledger(data=None, packet=None, p2=None):
+def check_honshu_ledger(data=None, packet=None, p2=None, corridors=None):
     import csv
     import hashlib
     import io
-    from snowrecon_inputs import HONSHU_LEDGER, HONSHU_PACKET, IWATE_P2, cached_payload
+    from snowrecon_inputs import HONSHU_LEDGER, HONSHU_PACKET, IWATE_P2, HONSHU_CORRIDORS_B, cached_payload
 
     if data is None:
         data = cached_payload(HONSHU_LEDGER)
@@ -1831,6 +1831,15 @@ def check_honshu_ledger(data=None, packet=None, p2=None):
         p2 = cached_payload(IWATE_P2)
     inspect(data)
     inspect(p2)
+    if corridors is None:
+        corridors = cached_payload(HONSHU_CORRIDORS_B)
+    inspect(corridors)
+    companion = (DOCS.parent / HONSHU_CORRIDORS_B.replace(".json", "_packet.csv")).read_text()
+    require(corridors["status"] == data["acceptance"] == "pending acceptance", "Honshu acceptance")
+    for corridor in corridors["corridors"]:
+        for p in corridor.get("lot_cover", []):
+            require(set(p) == {"所在", "地番", "base_low"} and
+                    re.fullmatch(r"[0-9０-９]+(?:[-－の][0-9０-９]+)*", p["地番"]), "corridor lot")
     require(set(p2) == {"towns", "acceptance"} and p2["acceptance"] == data["p2_acceptance"] ==
             "pending acceptance", "Iwate pending acceptance")
     require(set(p2["towns"]) == set("03366 03303 03213 03214 03301 03302 03201 03216 03483".split()),
@@ -1848,13 +1857,14 @@ def check_honshu_ledger(data=None, packet=None, p2=None):
         require(all(type(v) is int and v >= 0 for k, v in counts.items() if k != "first_stops"),
                 "extension counts")
     require(set(data) == {"rows", "alternatives", "overlap", "packet", "dem1a_tiles", "extension", "station_node",
-                          "inquiries", "p2_acceptance"}, "ledger fields")
+                          "inquiries", "p2_acceptance", "acceptance", "discretion_margin_m",
+                          "ingest", "uncapped", "tail_tiles_reserved"}, "ledger fields")
     require(0 <= data["dem1a_tiles"] <= 3000, "Honshu tile budget")
-    fields = set(("key code lane origin stage site registry gates snow_v1 snow_v2 snow_cm dem provisional "
+    fields = set(("key code lane origin stage site registry gates snow_v1 snow_v2 snow_cm dem provisional tier shortfall_m label snow_status "
                   "snow_g02_12_v1 snow_g02_12_v2 snow_g02_22_v1 snow_g02_22_v2 snow_g02_22_cm "
                   "p2 p2_coverage public_or_contract_30m p1_fallback morioka low road_m relief_m return_m steep_m robustness first_stop tile_ids a13_09_outside_30m").split())
     allowed = {"registry", "relief", "steep", "return", "snow", "road", "provisional", "robustness",
-               "low_outside_base", "no_dem", "tile_budget", "snow_fail_g02_22", "snow_unverified_g02_22", "p2_block"}
+               "low_outside_base", "no_dem", "tile_budget", "snow_fail_g02_22", "snow_unverified_g02_22", "p2_block", "land", "discretion", "p25", "incomplete_grids", "provisional_dem"}
     for counts in data["extension"].values():
         require(set(counts["first_stops"]) <= allowed and all(type(n) is int and n >= 0
                 for n in counts["first_stops"].values()), "extension stops")
@@ -1862,7 +1872,9 @@ def check_honshu_ledger(data=None, packet=None, p2=None):
     for group in ("rows", "alternatives"):
         for row in data[group]:
             expected = fields | ({"parcels"} if group == "rows" else set())
-            require(set(row) - {"growth", "discretion_review"} == expected, "Honshu row fields")
+            require(set(row) - {"growth", "discretion_review", "vertical"} == expected, "Honshu row fields")
+            require(row["tier"] in ("pass", "discretion", "fail") and row["registry"] == {"status": "hold"},
+                    "Honshu pending tier")
             if "discretion_review" in row:
                 review = row["discretion_review"]
                 require(set(review) == {"tier", "cutoff_m", "misses", "snow", "other_gates"}
@@ -1884,7 +1896,7 @@ def check_honshu_ledger(data=None, packet=None, p2=None):
                         for edition in (12, 22) for version in (1, 2)), "snow diagnostics")
             require(row["registry"] in ({"status": "hold"}, {"status": "confirmed_clear"},
                                         {"status": "confirmed_block"}), "registry status only")
-            require(row["lane"] in ("strict", "base+ski-through") and row["origin"] in ("A", "B", "ledger")
+            require(row["lane"] in ("strict", "base+ski-through") and row["origin"] in ("A", "B", "ledger", "A-snowbelt", "A-corridors", "B-corridors")
                     and row["first_stop"] in allowed, "Honshu lane or stop")
             require(set(row["gates"]) == {f"G{i}" for i in range(9)}
                     and all(v is None or type(v) is bool for v in row["gates"].values()), "Honshu gates")
@@ -1909,8 +1921,7 @@ def check_honshu_ledger(data=None, packet=None, p2=None):
     expected = []
     labels = set()
     def eligible(row):
-        return row["snow_g02_22_v2"] == "pass" and (row["first_stop"] == "registry"
-                or row.get("discretion_review", {}).get("tier") == "discretion")
+        return row["snow_g02_22_v2"] == "pass" and row["tier"] in ("pass", "discretion")
 
     for rank, key in enumerate(data["packet"], 1):
         require(key in rows and eligible(rows[key]), "packet eligibility")
@@ -1932,8 +1943,8 @@ def check_honshu_ledger(data=None, packet=None, p2=None):
                 expected.append(["", "", *label, "", "", "岩手県森林整備課 県有林または分収の有無（はい／いいえ）"])
     require(table[1:] == expected, "Honshu packet content")
     # Pin reviewed public labels and measurements, including all free text and nested values.
-    encoded = json.dumps([data, p2], sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
-    require(hashlib.sha256(encoded).hexdigest() == "fb5c3cf2e892158e83daf97225791a80fff415ee7f26cb9219b938279dbdfcb1", "reviewed Honshu ledger")
+    encoded = json.dumps([data, p2, corridors, companion], sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+    require(hashlib.sha256(encoded).hexdigest() == "e762eb2c4f60c4f488ff71861ec6d4bc3b6c4ecc1ddf9d3d65f1a0fe11f4c3de", "reviewed Honshu ledger")
     print("Checked Honshu ledger and", len(labels), "lookup labels.")
 
 

@@ -20,6 +20,7 @@ CACHE = Path(os.environ.get("SNOWRECON_LEDGER_CACHE", "/tmp/honshu-ledger"))
 FIT = b.batch.read("data/snowrecon_snowline.json")["regions"]["Tohoku"]
 STRICT, THROUGH = "strict", "base+ski-through"
 LIMIT = 3000
+DISCRETION_MARGIN_M = a.read(inputs.HONSHU_GATES)["discretion_margin_m"]
 
 
 def encode(obj):
@@ -107,7 +108,7 @@ def check_sources():
     deps = [
         d
         for d in inputs.dependencies(inputs.HONSHU_LEDGER)
-        if d not in (inputs.HONSHU_PACKET, inputs.IWATE_P2, inputs.HONSHU_GATES)
+        if d not in (inputs.HONSHU_PACKET, inputs.IWATE_P2, inputs.HONSHU_GATES, inputs.HONSHU_CORRIDORS_B)
     ]
     deps.extend(inputs.dependencies(inputs.IWATE_P2))
     expected = inputs.stamp(deps, product=inputs.HONSHU_LEDGER)
@@ -194,25 +195,25 @@ def tiles(g, z):
     return {f"{z}/{i}/{j}" for i in range(x, right + 1) for j in range(y, bottom + 1)}
 
 
-def reserve(g):
+def reserve(g, *, extension=False):
     path = CACHE / "tiles.json"
     known = set(load(path.name)) if path.exists() else set()
     requested = known | tiles(g, 17)
-    if len(requested) > LIMIT:
+    if len(requested) > LIMIT and not extension:
         return False
     if requested != known:
         save(path.name, sorted(requested))
     return True
 
 
-def measure_lots(code, lots):
+def measure_lots(code, lots, *, extension=False):
     """Collapse the connected base for B's low point and lift/vehicle diagnostics."""
     key = fingerprint(code, lots)
     filename = key + ".measurement"
     if (CACHE / filename).exists():
         return load(filename)
     g = union(lots)
-    if not reserve(g):
+    if not reserve(g, extension=extension):
         return {"first": "tile_budget"}
     base = union([p for p in lots if not p["through"]])
     parts = [base]
@@ -324,7 +325,7 @@ def evaluate(row, m):
     relief, ret = m.get("relief_m"), m.get("return_15_25_m")
     steep, road = m.get("steep_sustained"), m.get("road_m")
     msr = None
-    margin = a.read(inputs.HONSHU_GATES)["discretion_margin_m"]
+    margin = DISCRETION_MARGIN_M
     if (
         relief is not None
         and ret is not None
@@ -551,6 +552,10 @@ def p1_index():
             for p in lots:
                 if not p["through"]:
                     grouped[code[:2]][fingerprint(code, [p])] = geometry(p)
+    save("p1.json", outside_plan(grouped))
+
+
+def outside_plan(grouped):
     result = {}
     for pref, geoms in sorted(grouped.items()):
         filename = f"A13-15_{pref}_GML.zip"
@@ -572,7 +577,7 @@ def p1_index():
                 not len(near09) or sh.distance(core.to_metres(near09, crs), core.to_metres(g, crs)).min() > 30
             )
         print(pref, len(geoms), sum(result.values()), flush=True)
-    save("p1.json", result)
+    return result
 
 
 STATION = 3647437876
@@ -777,7 +782,7 @@ def funnel(candidates):
 
 def priority(row):
     return (
-        row.get("discretion_review", {}).get("tier") == "discretion",
+        row.get("tier", row.get("discretion_review", {}).get("tier")) == "discretion",
         row.get("p2") != "clear",
         row["snow_v1"] != "pass",
         row["road_m"] if row["road_m"] is not None else float("inf"),
@@ -959,13 +964,19 @@ def discretion_review(row, margin):
 
 
 def eligible_for_lookup(row):
+    if "tier" in row:
+        return (
+            row["tier"] in ("pass", "discretion")
+            and row["snow_g02_22_v2"] == "pass"
+            and row["registry"]["status"] != "confirmed_block"
+        )
     return row["snow_g02_22_v2"] == "pass" and (
         row["first_stop"] == "registry" or row.get("discretion_review", {}).get("tier") == "discretion"
     )
 
 
 def review_deck(data):
-    margin = a.read(inputs.HONSHU_GATES)["discretion_margin_m"]
+    margin = DISCRETION_MARGIN_M
     for row in data["rows"] + data["alternatives"]:
         climate_record(row, row["snow_g02_22_cm"])
         review = discretion_review(row, margin)
@@ -973,35 +984,437 @@ def review_deck(data):
             row["discretion_review"] = review
 
 
-def publish():
-    """Cache-only output. CSV is a stamped companion, never a registry response."""
+NORTH = "02321 05464 05207 05210 05213 03366 03301 03483".split()
+UNCAPPED = ("03366", "05464")
+
+
+def remaining_pairs(code):
+    """Reproduce B's road/area ordering, validating the old prefix before screening its tail."""
+    import numpy as np
+
+    labels, index = lot_index(code)
+    gs = index.geometries
+    crs = core.local_crs(gs[0])
+    metric = core.to_metres(gs, crs)
+    area = sh.area(metric)
+    ids = np.flatnonzero((area >= 20000) & (area <= 800000) & (sh.get_type_id(gs) == 3))
+    depths = b.snow(sh.point_on_surface(gs[ids]))
+    ids = ids[np.array([(v or 0) >= b.FIT["threshold"] for v in depths])]
+    roads = b.roads("tohoku")
+    local = sh.STRtree(
+        core.to_metres(
+            roads.geometries.take(roads.query(sh.box(*sh.total_bounds(gs[ids])).buffer(0.02))), crs
+        )
+    )
+    dist = sh.distance(metric[ids], local.geometries.take(local.nearest(metric[ids])))
+    pairs = []
+    for x, y in sh.STRtree(gs[ids]).query(gs[ids], predicate="touches").T:
+        i, j = ids[x], ids[y]
+        if i >= j or min(dist[x], dist[y]) > 500 or area[i] + area[j] < 150000:
+            continue
+        if metric[i].intersection(metric[j]).length < b.batch.MIN_SHARED_M:
+            continue
+        g = gs[i].union(gs[j])
+        if g.geom_type == "Polygon" and max(np.ptp(np.array(g.bounds).reshape(2, 2), axis=0)) <= 0.022:
+            pairs.append((min(dist[x], dist[y]), -area[i] - area[j], i, j))
+    counts = load(code + ".funnel")
+    if len(pairs) != counts["pairs"]:
+        raise ValueError("changed pair population")
+    ordered = sorted(pairs)
+    prefix = [[labels[i], labels[j]] for _, _, i, j in ordered[: counts["screened"]]]
+    if {fingerprint(code, p) for p in load(code + ".pool")} - {fingerprint(code, p) for p in prefix}:
+        raise ValueError("changed prefix")
+    return [[(labels[k], gs[k]) for k in (i, j)] for _, _, i, j in ordered[counts["screened"] :]]
+
+
+def tail_screen(code):
+    name = code + ".tail"
+    if (CACHE / name).exists():
+        return load(name)
+    pairs = remaining_pairs(code)
+    mask = sh.box(*sh.total_bounds([g for pair in pairs for _, g in pair])).buffer(0.001)
+    trees = layers(code, mask)
+    zones = land_layers(code[:2], mask)
+    rows = []
+    for pair in pairs:
+        flags = [a.classify(g, trees) for _, g in pair]
+        lots = [parcel(p, g, f["hoan"]) for (p, g), f in zip(pair, flags)]
+        lots.sort(key=lambda p: p["through"])
+        first = None
+        if any(f["kokuyu"] for f in flags):
+            first = "national"
+        elif any(f["farm"] for f in flags):
+            first = "farm"
+        elif all(f["hoan"] for f in flags):
+            first = "no_base"
+        elif zones is None or any(b.batch.status(g, zones) not in ("none", "notice") for _, g in pair):
+            first = "land"
+        rows.append(dict(key=fingerprint(code, lots), first_stop=first, parcels=lots))
+    save(name, rows)
+    print(code, Counter(r["first_stop"] for r in rows), flush=True)
+    return rows
+
+
+def uncap():
+    for code in UNCAPPED:
+        rows = tail_screen(code)
+        for r in rows:
+            if r["first_stop"] is None:
+                m = measure_lots(code, r["parcels"], extension=True)
+                print(code, r["key"][:10], m["first"], m.get("relief_m"), m.get("return_15_25_m"), flush=True)
+
+
+def tail_rows():
+    candidates = {}
+    grouped = defaultdict(dict)
+    audit = []
+    for code in UNCAPPED:
+        for pair in load(code + ".tail"):
+            audit.append(dict(code=code, key=pair["key"], first_stop=pair["first_stop"]))
+            if pair["first_stop"]:
+                continue
+            r = record(code, pair["parcels"], "ledger")
+            r["stage"] = "uncapped"
+            candidates[r["key"]] = evaluate(r, load(r["key"] + ".measurement"))
+            for p in r["parcels"]:
+                if not p["through"]:
+                    grouped[code[:2]][fingerprint(code, [p])] = geometry(p)
+    p1 = outside_plan(grouped)
+    for r in candidates.values():
+        r["a13_09_outside_30m"] = all(
+            p1[fingerprint(r["code"], [p])] for p in r["parcels"] if not p["through"]
+        )
+    enrich(candidates, load("towns.json")["towns"])
+    for item in audit:
+        if not item["first_stop"]:
+            item["first_stop"] = candidates[item["key"]]["first_stop"]
+    if len({r["key"] for r in audit}) != 408 or any(not r["first_stop"] for r in audit):
+        raise ValueError("incomplete pair audit")
+    save("tail.json", dict(rows=list(candidates.values()), audit=audit))
+
+
+def vertical_tier(relief, median, p25, *, other=True, snow="unverified", provisional=False):
+    """The tier is a terrain decision. Neither snow policy nor title is approved here."""
+    from decimal import Decimal
+    from math import isfinite
+
+    result = dict(tier="fail", shortfall_m=None, label=None, snow_status=snow)
+    if not other or provisional or snow == "fail":
+        return result
+    misses = []
+    for name, value, limit in (("relief", relief, 150), ("return", median, 150), ("p25", p25, 140)):
+        if value is None or not isfinite(value):
+            return result
+        gap = Decimal(limit) - Decimal(str(value))
+        if gap > 0:
+            misses.append((name, value, limit, gap))
+    if not misses:
+        result["tier"] = "pass"
+    elif len(misses) == 1:
+        name, value, limit, gap = misses[0]
+        result["shortfall_m"] = str(gap)
+        if gap <= DISCRETION_MARGIN_M:
+            result.update(
+                tier="discretion", label=f"{name} {value} m - {gap} m under {limit} m, included by discretion"
+            )
+    return result
+
+
+def exact_metrics(lots):
+    import numpy as np
+
+    evidence = {}
+    stats = lidar.msr(union(lots), evidence=evidence)
+    if stats is None:
+        return None
+    return dict(
+        relief_m=float(np.ptp(evidence["grid"][evidence["inside"]])),
+        median_m=stats["return_msr"]["median"],
+        p25_m=stats["return_msr"]["p25"],
+        max_steep_m=stats["steep_msr"]["max"],
+    )
+
+
+def retier(row, lots):
+    # Legacy relief is displayed in whole metres. Only use that as a conservative
+    # early exit, then use the actual grid and all sixteen returns for admission.
+    snow = "fail" if row["snow_g02_22_v2"] == "fail" else "unverified"
+    other = (
+        all(row["gates"][g] for g in ("G0", "G1", "G2", "G3", "G5", "G8"))
+        and not row["public_or_contract_30m"]
+        and row["p2"] != "block"
+    )
+    seed = b.hachimantai_seed(dict(row, parcels=lots))
+    exact = {}
+    if seed or (
+        other
+        and not row["provisional"]
+        and snow != "fail"
+        and (row["relief_m"] or 0) >= 150 - DISCRETION_MARGIN_M - 1
+    ):
+        name = row["key"] + ".raw"
+        if not (CACHE / name).exists():
+            save(name, exact_metrics(lots))
+        exact = load(name) or {}
+        row["vertical"] = exact
+    row.update(
+        vertical_tier(
+            exact.get("relief_m"),
+            exact.get("median_m"),
+            exact.get("p25_m"),
+            other=other and exact.get("max_steep_m", 100) < 100,
+            snow=snow,
+            provisional=row["provisional"],
+        )
+    )
+    if row["tier"] != "fail":
+        row["first_stop"] = (
+            ("registry" if row["tier"] == "pass" else "discretion")
+            if row["snow_g02_22_v2"] == "pass"
+            else "snow_unverified_g02_22"
+        )
+        if not row["morioka"]:
+            row["morioka"] = drive(row["low"])
+    elif row["site"] == "HON-003":
+        row["label"] = (
+            f"Two misses. Relief {row['relief_m']} m and connected return {row['return_m']} m, both below 150 m."
+        )
+    elif seed:
+        row["label"] = (
+            f"Return median {exact['median_m']} m below 150 m and p25 {exact['p25_m']} m below 140 m."
+        )
+    elif row["first_stop"] == "snow_fail_g02_22":
+        row["label"] = f"G02-22 {row['snow_g02_22_cm']} cm fails both Tohoku floors."
+
+
+def prepare_north():
     data = load("packet.json")
     review_deck(data)
-    ordered = sorted(
-        (
-            r
-            for r in data["rows"]
-            if eligible_for_lookup(r)
-            and (r["key"] in data["packet"] or r.get("discretion_review", {}).get("tier") == "discretion")
+    grown = load("grown.json")
+    lots = {r["key"]: r["parcels"] for r in grown["trials"] + grown["rows"] + data["rows"]}
+    tail = load("tail.json")
+    # Recover excluded geometries only in the private cache so every overlap can
+    # point to the selected fingerprints, including the original growth trials.
+    for row in data["rows"] + data["alternatives"]:
+        row["parcels"] = lots[row["key"]]
+        retier(row, row["parcels"])
+    for row in tail["rows"]:
+        climate_record(row, row["snow_g02_22_cm"])
+        retier(row, row["parcels"])
+    final = {r["key"]: r["first_stop"] for r in tail["rows"]}
+    for item in tail["audit"]:
+        if item["key"] in final:
+            item["first_stop"] = final[item["key"]]
+    for code in UNCAPPED:
+        counts = data["extension"][code]
+        extra = [r for r in tail["audit"] if r["code"] == code]
+        if len(extra) != counts["pair_cap_omitted"]:
+            raise ValueError("changed tail")
+        counts["screened"] += len(extra)
+        counts["pair_cap_omitted"] = 0
+        counts["forest_or_farm"] += sum(r["first_stop"] in ("national", "farm", "no_base") for r in extra)
+        counts["land"] += sum(r["first_stop"] == "land" for r in extra)
+        stops = Counter(r["first_stop"] for r in tail["rows"] if r["code"] == code)
+        counts["assemblies"] += sum(stops.values())
+        counts["first_stops"] = Counter(counts["first_stops"]) + stops
+    data.update(
+        uncapped=tail["audit"],
+        tail_tiles_reserved=len(load("tiles.json")) - data["dem1a_tiles"],
+        discretion_margin_m=DISCRETION_MARGIN_M,
+        acceptance="pending acceptance",
+    )
+    save("north.json", dict(data=data, extra=tail["rows"]))
+
+
+B_PINS = "scripts/snowrecon_honshu_corridors_b_sources.json"
+B_PACKET = inputs.HONSHU_CORRIDORS_B.replace(".json", "_packet.csv")
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_files(pins, root):
+    for name, sha in pins.items():
+        if digest(root / name) != sha:
+            raise ValueError(f"changed input {name}")
+
+
+def corridors():
+    """Use A's public stages, preserving the requested order instead of CLI code sorting."""
+    import snowrecon_honshu_corridors as engine
+
+    belt = engine.belt
+    pins = a.read(B_PINS)
+    for module in (belt, engine):
+        if digest(module.__file__) != pins["engine"][Path(module.__file__).name]:
+            raise ValueError("engine changed")
+    check_files(pins["archives"], belt.CACHE)
+    check_files(pins["mosaic"], belt.CACHE)
+    check_files(pins["lots"], belt.CACHE)
+    belt.OUT = CACHE / "snowbelt.json"
+    belt.CODES = NORTH
+    belt.PREFS = ("02", "03", "05")
+    belt.region = lambda code: "tohoku"
+
+    def depths(cells, edition):
+        belt.climate.CACHE = belt.CACHE
+        hashes = {k[7:11]: v for k, v in pins["archives"].items() if k.startswith(edition + "_")}
+        return belt.climate.load_mesh(set(cells), hashes, source=edition)
+
+    belt.depth_table = depths
+    engine.WORK.mkdir(parents=True, exist_ok=True)
+    if not all((belt.CACHE / (c + ".road")).exists() for c in NORTH):
+        belt.roads("tohoku")
+    for pref in belt.PREFS:
+        belt.seeds(pref)
+    for c in NORTH:
+        engine.download_screens([c])
+        engine.discover(c)
+        engine.cover(c)
+        engine.context_flags(c)
+    if any(engine.tile_name(k) not in pins["mosaic"] for k in engine.screens(NORTH)):
+        raise ValueError("unpinned mosaic")
+    save("b.json", engine.assemble(NORTH))
+
+
+def northern_product():
+    result = load("b.json")
+    result["order"] = NORTH
+    rows = {r["key"]: r for r in result["rows"]}
+    if rows:
+        enrich(rows, load("towns.json")["towns"])
+    for r in rows.values():
+        r["origin"] = "B-corridors"
+        r["snow_regional_g02_22"] = None
+        if r["public_or_contract_30m"]:
+            r.update(first_stop="p2_block", tier="fail", label=None, shortfall_m=None)
+        if r["tier"] != "fail" and not r["morioka"]:
+            r["morioka"] = drive(r["low"])
+    for c in result["corridors"]:
+        c["snow"]["snow_regional_g02_22"] = None
+        r = rows.get(c.get("key"))
+        c["p2"] = r["p2"] if r else ("hold" if c["code"].startswith("03") else "n/a")
+        if r and c["first_stop"] in ("registry", "discretion"):
+            c["first_stop"] = r["first_stop"]
+    for code, town in result["towns"].items():
+        town["first_stops"] = Counter(c["first_stop"] for c in result["corridors"] if c["code"] == code)
+        for tier in town["tiers"]:
+            town["tiers"][tier] = sum(r["code"] == code and r["tier"] == tier for r in rows.values())
+    return result
+
+
+def imported(row, stage, fields):
+    """Keep upstream measurement fields. Product-specific diagnostics stay in the source."""
+    r = {k: v for k, v in row.items() if k in fields}
+    r.update(
+        stage=stage,
+        p2=row.get("p2") or "n/a",
+        p2_coverage=row.get("p2_coverage", []),
+        p1_fallback=row.get("p1_fallback", False),
+        public_or_contract_30m=row.get("public_or_contract_30m", False),
+        morioka=row.get("morioka"),
+    )
+    r["gates"] = dict(r["gates"])
+    climate_record(r, r["snow_g02_22_cm"])
+    if stage == "snowbelt":
+        if (
+            r["first_stop"] not in ("land", "low_outside_base", "no_dem", "relief")
+            or (r["relief_m"] or 0) >= 150 - DISCRETION_MARGIN_M
+            and r["first_stop"] == "relief"
+        ):
+            raise ValueError("snowbelt needs full grid review")
+        r.update(
+            vertical_tier(
+                None, None, None, other=False, snow="fail" if r["snow_g02_22_v2"] == "fail" else "unverified"
+            )
+        )
+    if r["tier"] != "fail" and not r["morioka"]:
+        r["morioka"] = drive(r["low"])
+    return r
+
+
+def combine(north, sources):
+    data = north["data"]
+    fields = set.intersection(*(set(r) for r in data["rows"]))
+    extra = north["extra"]
+    data["ingest"] = {}
+    for stage, source in sources.items():
+        data["ingest"][stage] = dict(rows=len(source["rows"]), corridors=len(source.get("corridors", [])))
+        extra.extend(imported(r, stage, fields) for r in source["rows"])
+    used = {}
+    seen = set()
+    overlaps = []
+
+    def admit(r):
+        key = r["key"]
+        labels = [(r["lane"], identity(r["code"], p)) for p in r["parcels"]]
+        if fingerprint(r["code"], r["parcels"]) != key:
+            raise ValueError("changed lot identity")
+        conflicts = sorted({used[k] for k in labels if k in used})
+        if key in seen:
+            overlaps.append(dict(key=key, stage=r["stage"], with_keys=[key]))
+            return
+        seen.add(key)
+        if conflicts:
+            overlaps.append(dict(key=key, stage=r["stage"], with_keys=conflicts))
+            data["alternatives"].append({k: v for k, v in r.items() if k != "parcels"})
+        else:
+            used.update(dict.fromkeys(labels, key))
+            data["rows"].append(r)
+
+    original = data["rows"] + data["alternatives"]
+    data["rows"], data["alternatives"] = [], []
+    for r in sorted(
+        original + extra,
+        key=lambda r: (
+            {"pass": 0, "discretion": 1, "fail": 2}[r["tier"]],
+            r["stage"] in ("uncapped", *sources),
         ),
-        key=priority,
+    ):
+        admit(r)
+    data["overlap"] = overlaps
+    data["inquiries"] = inquiries(data["rows"], inputs.cached_payload(inputs.IWATE_P2)["towns"])
+    data["packet"] = [
+        r["key"] for r in sorted((r for r in data["rows"] if eligible_for_lookup(r)), key=priority)
+    ]
+    return data
+
+
+def publish():
+    """Cache-only replay. Keep the P2 product and original measurements intact."""
+    pins = a.read(B_PINS)
+    if set(pins["cache"]) != {"north.json", "corridors.json", "a.json", "snowbelt.json"}:
+        raise ValueError("missing publication pin")
+    check_files(pins["cache"], CACHE)
+    north = load("north.json")
+    corridor = load("corridors.json")
+    data = combine(
+        north, dict(snowbelt=load("snowbelt.json"), corridors_a=load("a.json"), corridors_b=corridor)
     )
-    data["packet"] = [r["key"] for r in ordered]
-    data["inquiries"] = inquiries(data["rows"], load("towns.json")["towns"])
+    publish_products(data, corridor)
+
+
+def publish_products(data, corridor):
     lookup = {r["key"]: r for r in data["rows"]}
-    (inputs.ROOT / inputs.HONSHU_PACKET).write_text(csv_text(ordered, [lookup[k] for k in data["inquiries"]]))
-    (inputs.ROOT / inputs.IWATE_P2).write_text(
-        encode(inputs.stamped(inputs.IWATE_P2, load("towns.json"))) + "\n"
-    )
-    product = inputs.stamped(inputs.HONSHU_LEDGER, data)
-    (inputs.ROOT / inputs.HONSHU_LEDGER).write_text(encode(product) + "\n")
+    packet = [lookup[k] for k in data["packet"]]
+    (inputs.ROOT / inputs.HONSHU_PACKET).write_text(csv_text(packet, [lookup[k] for k in data["inquiries"]]))
+    (inputs.ROOT / B_PACKET).write_text(csv_text([r for r in packet if r["stage"] == "corridors_b"]))
+    for path, body in ((inputs.HONSHU_CORRIDORS_B, corridor), (inputs.HONSHU_LEDGER, data)):
+        (inputs.ROOT / path).write_text(encode(inputs.stamped(path, body)) + "\n")
 
 
 def main():
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("ingest", "measure", "grow", "packet", "publish"))
+    parser.add_argument(
+        "step", choices=("ingest", "measure", "grow", "packet", "uncap", "corridors", "r2", "publish")
+    )
     parser.add_argument("--towns", action="store_true", help="include the northern extension during measure")
     args = parser.parse_args()
     step = args.step
@@ -1010,9 +1423,18 @@ def main():
     check_sources()
     # The B helpers consult this process-local cached dictionary. Extend only during
     # this CLI run. The shared manifest and fitted policy remain untouched.
-    if step in ("measure", "grow", "packet"):
+    if step in ("measure", "grow", "packet", "uncap"):
         climate.mesh()["sha256"].update(supplemental("G02-12"))
-    if step == "measure":
+    if step == "uncap":
+        check_files(a.read(B_PINS)["terrain"], Path(os.environ["SNOWRECON_DEM_CACHE"]))
+        uncap()
+        tail_rows()
+        prepare_north()
+    elif step == "corridors":
+        corridors()
+    elif step == "r2":
+        save("corridors.json", northern_product())
+    elif step == "measure":
         if not args.towns:
             parser.error("northern ledger requires measure --towns")
         measure(args.towns)

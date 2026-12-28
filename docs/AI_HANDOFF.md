@@ -42,6 +42,16 @@ python3 scripts/snowrecon_decision_deck.py
 python3 scripts/check_snowrecon_polygons.py
 ```
 
+## Honshu ledger r2 and northern corridors
+
+[Ledger r2](snowrecon_honshu_ledger.json) keeps 522 disjoint selections and 826 alternatives. Each alternative points to its conflicting selections in `overlap`. The 408 omitted pairs now have fingerprinted first stops in `uncapped`. Of these, 336 stopped before terrain and 72 entered the ledger. The original 2,537 DEM1A tile reservations and 576 additional reservations are reported separately. P1, P2, snow-floor policy and registry decisions remain pending acceptance.
+
+The three independent cutoffs are relief 150 m, 16-grid median return 150 m and lower quartile 140 m. One shortfall up to 5 m on the original value can earn discretion. The top-level tier governs selection. The older nested review describes single-grid misses only. Unverified snow stays unverified and cannot receive a paid rank. HON-003 stays out because its relief is 147 m and connected return is 78 m. 古屋敷 misses both return tests. 平川 1-6 fails G02-22 snow at 151 cm.
+
+The [northern funnel](snowrecon_honshu_corridors_b.json) covers eight towns in the published order. Of 1,709 eligible mesh cells, the engine found 72 corridors with at least 145 m of vertical. Eighteen had connected lot cover. All stopped before final terrain testing. 岩泉 had no qualifying cells. The two packets contain headers only.
+
+For replay, start from the #169 external packet and growth caches described below. Use the engine and snowbelt modules at the commit in `scripts/snowrecon_honshu_corridors_b_sources.json` on `PYTHONPATH`. Stage that commit’s snowbelt and corridor A JSON as `snowbelt.json` and `a.json` under `SNOWRECON_LEDGER_CACHE`. Stage the pinned archives, numbered lot extracts named by code with a `.lots` suffix, and mosaic tiles in `SNOWBELT_CACHE`. Use a separate `CORRIDOR_CACHE` for engine intermediates. Keep the pinned terrain tiles in `SNOWRECON_DEM_CACHE`. Run the ledger CLI stages `uncap`, `corridors`, `r2`, then `publish` from the repository root. The last step rechecks the four cached input hashes and writes only the ledger, northern corridors and their packets.
+
 ## Honshu northern extension and Iwate P2
 
 [P2 town evidence](snowrecon_iwate_p2.json) is **pending acceptance**. The 森林資源管理図 join uses 林班 and 小班 within each municipality. Multiple rows contribute adverse flags together. Public or sharing-contract land within 30 m prevents clearance. School or ambiguous classifications stay on hold. Town gates are 99% polygon joins, 98% of municipal A13 layer 09 covered, and 19 of the 20 smallest normalized geometry hashes agreeing on protection with layer 10. Only 岩泉町 meets all three. Lot clearance also requires 95% polygon coverage and more than 30 m from layers 08 and 10. Incomplete towns keep their adverse flags and use the 08/09/10 P1 fallback. All registry statuses remain on hold.
@@ -58,7 +68,7 @@ Use B's extracted MOJ and road cache (`SNOWRECON_MOJ_CACHE`), the pinned Honshu 
 
 ```sh
 export SNOWRECON_DEM_CACHE="$SNOWRECON_LEDGER_CACHE/dem"
-for step in ingest measure grow packet publish; do
+for step in ingest measure grow packet; do
   python3 scripts/snowrecon_honshu_ledger.py "$step" --towns || exit 1
 done
 ```

@@ -44,6 +44,8 @@ def test_replays(data):
     iwate = row_by_label(data, "03214", "古屋敷", ["99-7", "99-8"])
     assert (iwate["relief_m"], iwate["return_m"]) == (202, 144)
     assert iwate["growth"]["attempts"] > 0
+    assert iwate["vertical"]["median_m"] < 145 and iwate["vertical"]["p25_m"] < 135
+    assert "p25" in iwate["label"] and "151 cm" in base["label"]
     assert any(r["site"] == "HON-003" and r["relief_m"] == 147 for r in data["rows"])
 
 
@@ -58,7 +60,8 @@ def test_identity_and_deduplication(data):
             k = row["lane"], ledger.identity(row["code"], p)
             assert k not in used
             used.add(k)
-    assert data["overlap"] == []
+    assert {o["key"] for o in data["overlap"]} == {r["key"] for r in data["alternatives"]}
+    assert all(o["key"] in keys and set(o["with_keys"]) <= keys for o in data["overlap"])
     for r in all_rows:
         assert r["registry"] == {"status": "hold"}
         assert r["first_stop"] not in ("verified", "unmeasured", None)
@@ -86,15 +89,14 @@ def test_identity_and_deduplication(data):
 
 def test_cache_publication(data, tmp_path, monkeypatch):
     monkeypatch.setattr(ledger, "CACHE", tmp_path)
-    ledger.save("packet.json", data)
-    ledger.save("towns.json", inputs.cached_payload(inputs.IWATE_P2))
+    corridor = inputs.cached_payload(inputs.HONSHU_CORRIDORS_B)
     original = inputs.stamped
     monkeypatch.setattr(inputs, "ROOT", tmp_path)
     (tmp_path / "docs").mkdir()
     monkeypatch.setattr(inputs, "stamped", lambda key, obj: original(key, obj, ROOT))
     for _ in range(2):
-        ledger.publish()
-        for path in (inputs.HONSHU_LEDGER, inputs.HONSHU_PACKET, inputs.IWATE_P2):
+        ledger.publish_products(data, corridor)
+        for path in (inputs.HONSHU_LEDGER, inputs.HONSHU_PACKET, inputs.HONSHU_CORRIDORS_B, ledger.B_PACKET):
             assert (tmp_path / path).read_bytes() == (ROOT / path).read_bytes()
 
 
@@ -128,7 +130,7 @@ def test_extension(data):
         assert counts["first_stops"] == expected
         assert sum(expected.values()) == counts.get("assemblies", 0) + counts["growth"] + counts["subsets"]
     for r in rows:
-        copy_row = dict(r)
+        copy_row = copy.deepcopy(r)
         ledger.climate_record(copy_row, r["snow_g02_22_cm"])
         assert r == copy_row
         if r["code"].startswith("03"):
@@ -176,6 +178,7 @@ def test_one_shortfall(data, value, tier):
             robustness={"passed": True},
             gates=dict.fromkeys(ref["gates"], True),
         )
+        row.pop("tier")
         row[field] = value
         row["gates"][gate] = False
         result = ledger.discretion_review(row, margin)
@@ -202,6 +205,7 @@ def test_hon003_separate_misses(data):
         "G6": {"tier": "fail", "measured_m": 78, "shortfall_m": "72"},
     }
     assert row["key"] not in data["packet"]
+    assert "147 m" in row["label"] and "78 m" in row["label"]
 
 
 @pytest.mark.parametrize("depth", [None, 172])
@@ -219,7 +223,7 @@ def test_inquiries_require_lookup_eligibility(data):
     assert len((ROOT / inputs.HONSHU_PACKET).read_text().splitlines()) == 1
 
 
-def test_discretion_reaches_packet_on_hold(data, tmp_path, monkeypatch):
+def test_discretion_reaches_packet_on_hold(data):
     row = copy.deepcopy(next(r for r in data["rows"] if r["site"] == "HON-003"))
     row.update(
         relief_m=147,
@@ -234,14 +238,61 @@ def test_discretion_reaches_packet_on_hold(data, tmp_path, monkeypatch):
     )
     row["gates"]["G4"] = False
     assert row["registry"] == {"status": "hold"}
-    monkeypatch.setattr(ledger, "CACHE", tmp_path)
-    ledger.save("packet.json", dict(rows=[row], alternatives=[], packet=[], inquiries=[]))
-    ledger.save("towns.json", {"towns": {}})
-    monkeypatch.setattr(inputs, "ROOT", tmp_path)
-    monkeypatch.setattr(inputs, "stamped", lambda key, obj: obj)
-    (tmp_path / "docs").mkdir()
-    ledger.publish()
-    result = ledger.load(inputs.HONSHU_LEDGER)
-    assert result["packet"] == [row["key"]]
-    assert result["rows"][0]["discretion_review"]["tier"] == "discretion"
-    assert row["key"] in (tmp_path / inputs.HONSHU_PACKET).read_text()
+    row.update(ledger.vertical_tier(147, 160, 145))
+    row["snow_g02_22_v2"] = "pass"
+    north = {"data": {"rows": [row], "alternatives": []}, "extra": []}
+    assert ledger.combine(north, {})["packet"] == [row["key"]]
+    assert ledger.eligible_for_lookup(row)
+    assert row["key"] in ledger.csv_text([row])
+    row["snow_g02_22_v2"] = "marginal"
+    assert not ledger.eligible_for_lookup(row)
+
+
+@pytest.mark.parametrize(
+    "value,tier", [(145.00, "discretion"), (144.99, "fail"), (150.00, "pass"), (149.999, "discretion")]
+)
+def test_exact_tier(value, tier):
+    assert ledger.DISCRETION_MARGIN_M == 5
+    us = ROOT / "scripts/snowrecon_us_gates.json"
+    if us.exists():
+        assert ledger.a.read(us).get("discretion_margin_m", 5) == ledger.DISCRETION_MARGIN_M
+    for args in [(value, 150, 140), (150, value, 140)]:
+        result = ledger.vertical_tier(*args)
+        assert result["tier"] == tier and result["snow_status"] == "unverified"
+    assert ledger.vertical_tier(147, 147, 140)["tier"] == "fail"
+    assert ledger.vertical_tier(150, 147, 137)["tier"] == "fail"
+    assert ledger.vertical_tier(150, 150, 135)["tier"] == "discretion"
+    assert (
+        ledger.vertical_tier(150, 147.31, 140)["label"]
+        == "return 147.31 m - 2.69 m under 150 m, included by discretion"
+    )
+    for kw in [dict(provisional=True), dict(other=False), dict(snow="fail")]:
+        assert ledger.vertical_tier(150, 147, 140, **kw)["tier"] == "fail"
+
+
+def test_r2_funnels(data):
+    assert len({r["key"] for r in data["uncapped"]}) == 408
+    assert all(r["first_stop"] for r in data["uncapped"])
+    assert all(t["screened"] == t["pairs"] and not t["pair_cap_omitted"] for t in data["extension"].values())
+    assert all(r["tier"] == "fail" for r in data["rows"] + data["alternatives"])
+    assert data["ingest"]["snowbelt"]["rows"] == 358
+    corridors = inputs.cached_payload(inputs.HONSHU_CORRIDORS_B)
+    assert corridors["order"] == ledger.NORTH
+    for code, town in corridors["towns"].items():
+        rows = [r for r in corridors["corridors"] if r["code"] == code]
+        assert not town["unmeasured"] and len(rows) == town["corridors"]
+        assert Counter(r["first_stop"] for r in rows) == town["first_stops"]
+        assert sum(town["tiers"].values()) == town["measured"]
+        for r in rows:
+            assert r["vertical_m"] >= 145 and r["road_m"] <= 1000
+            assert r["snow_cm"] >= corridors["floors_cm"][code[:2]]
+            assert r["p2"] in ("hold", "clear", "block", "n/a")
+            assert all(
+                f"snow_g02_{edition}_v{version}" in r["snow"] for edition in (12, 22) for version in (1, 2)
+            )
+            if r["covered"]:
+                assert ledger.fingerprint(code, r["lot_cover"]) == r["key"]
+    bad = copy.deepcopy(corridors)
+    bad["corridors"][0]["owner"] = None
+    with pytest.raises(ValueError, match="restricted field"):
+        privacy.check_honshu_ledger(data, corridors=bad)
