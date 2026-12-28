@@ -36,12 +36,13 @@ SKI_LIFTS = {"chair_lift", "gondola", "t-bar", "platter", "drag_lift", "j-bar", 
 R = 6371.0
 
 def download_timeout():
-    """DOWNLOAD_TIMEOUT, cut to what is left of the caller's $GEO_DEADLINE."""
+    """DOWNLOAD_TIMEOUT, cut to what is left of the caller's $GEO_DEADLINE (which must leave a second)."""
     t = DOWNLOAD_TIMEOUT
     if os.environ.get("GEO_DEADLINE"):
-        t = min(t, float(os.environ["GEO_DEADLINE"]) - time.time())
-    if t < 1:
-        raise TimeoutError("GEO_DEADLINE leaves no time to download")
+        left = float(os.environ["GEO_DEADLINE"]) - time.time()
+        if left < 1:
+            raise TimeoutError("GEO_DEADLINE leaves no time to download")
+        t = min(t, left)
     return t
 
 def sweep_scratch():
@@ -65,7 +66,7 @@ def fetch(url, name):
         with tempfile.TemporaryDirectory(prefix=SCRATCH_PREFIX, dir=CACHE) as scratch:
             partial = os.path.join(scratch, name)
             subprocess.run(["curl", "-sSL", "--fail", "--connect-timeout", "15",
-                            "--max-time", f"{t:.0f}", "-A", "Mozilla/5.0 (land-app)",
+                            "--max-time", str(round(t, 3)), "-A", "Mozilla/5.0 (land-app)",
                             "-o", partial, url], check=True, timeout=t + 5)
             os.replace(partial, p)
     return p

@@ -1495,12 +1495,34 @@ def fill_distances(listings, run=None, deadline=None):
     return changed
 
 
+def preview_path(listings):
+    """The Top Picks preview rank_listings publishes beside a listings file."""
+    return os.path.join(os.path.dirname(listings), "top_picks.json")
+
+
 def invalidate_preview(listings):
     """Remove the preview (rank_listings.invalidate_preview) beside a listings file."""
     try:
-        os.unlink(os.path.join(os.path.dirname(listings), "top_picks.json"))
+        os.unlink(preview_path(listings))
     except FileNotFoundError:
         pass
+
+
+def publish(listings_path, listings, version, store=None):
+    """npa.write_atomic, dropping the Top Picks preview first: it was built from the rows about to change
+    (old distances, prices, ranks, removed listings), and the app falls back to the full feed until
+    rank_listings publishes a fresh one. Both happen under the lock rank_listings publishes under, and only
+    once the inventory is still the `version` that was read, so a refused write (npa.ListingsChanged)
+    never deletes a newer publisher's preview."""
+    with shards.locked(listings_path):
+        try:
+            current = store.fingerprint() if store is not None else npa.file_version(os.stat(listings_path))
+        except FileNotFoundError:
+            current = None
+        if current != version:
+            raise npa.ListingsChanged("listings changed during scrape, refusing to overwrite")
+        invalidate_preview(listings_path)
+        npa.write_atomic(listings_path, listings, expected_version=version)
 
 
 def resolve_provinces(spec):
@@ -1708,6 +1730,10 @@ def main(argv=None):
                  f"file that is not a health report")
     if path_clobbers(a.history, [a.listings], store):
         ap.error(f"--history {a.history} is the listings ({a.listings}): pick the history file")
+    # a publish removes the preview beside the inventory: never when that is the inventory or the history
+    if path_clobbers(preview_path(a.listings), [a.listings, a.history]):
+        ap.error(f"--listings {a.listings} / --history {a.history}: one of them is the Top Picks preview "
+                 f"({preview_path(a.listings)}), which a publish removes")
     if store is not None:
         with store.locked():
             version = store.fingerprint()
@@ -1754,11 +1780,7 @@ def main(argv=None):
     elif any(h.get(k) for k in ("added", "updated", "removed", "invalid_rows", "distances")):
         listings.sort(key=lambda r: r.get("r", 0) or 0, reverse=True)
         try:
-            # the Top Picks preview beside the inventory was built from the rows about to change (old
-            # distances, prices, ranks, removed listings): drop it before the write, as rank_listings does;
-            # the app falls back to the full feed until rank_listings publishes a fresh one
-            invalidate_preview(a.listings)
-            npa.write_atomic(a.listings, listings, expected_version=version)
+            publish(a.listings, listings, version, store)   # drops the stale Top Picks preview too
             print(f"wrote {a.listings}: {n_before} -> {len(listings)} rows", file=sys.stderr)
         except (npa.ListingsChanged, ValueError) as e:
             # nothing was written (a concurrent change, or the store's guards: e.g. it refuses to replace

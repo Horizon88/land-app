@@ -3798,6 +3798,126 @@ time.sleep(60)
         self.assertTrue(kept)
 
 
+
+class DistancePassRound3Fixes(unittest.TestCase):
+    """PR #141 round-3 review: the shared download helper refused a sub-second DOWNLOAD_TIMEOUT even with
+    no $GEO_DEADLINE and rounded curl's --max-time to whole seconds; a publish refused for a concurrent
+    change still deleted that publisher's newer preview; and a custom inventory or history named
+    top_picks.json beside the inventory was deleted as the preview."""
+    def curl_args(self, env, timeout=180):
+        import global_distances as gd
+        seen = []
+        def fake_run(cmd, **kw):
+            seen.append((cmd, kw))
+            with open(cmd[cmd.index("-o") + 1], "w") as f:
+                f.write("{}")
+        with tempfile.TemporaryDirectory() as cache, patch.object(gd, "CACHE", cache), \
+                patch.object(gd, "DOWNLOAD_TIMEOUT", timeout), patch.object(gd.subprocess, "run", fake_run), \
+                patch.dict(os.environ, env), contextlib.redirect_stderr(io.StringIO()):
+            gd.fetch("https://example.invalid/x", "x.json")
+        cmd, kw = seen[0]
+        return float(cmd[cmd.index("--max-time") + 1]), kw["timeout"]
+
+    def test_no_deadline_keeps_a_fractional_timeout(self):
+        import global_distances as gd
+        with patch.object(gd, "DOWNLOAD_TIMEOUT", 0.25), patch.dict(os.environ, {"GEO_DEADLINE": ""}):
+            self.assertEqual(gd.download_timeout(), 0.25)
+        self.assertEqual(self.curl_args({"GEO_DEADLINE": ""}, timeout=0.25), (0.25, 5.25))
+
+    def test_deadline_timeout_is_not_rounded_up(self):
+        max_time, timeout = self.curl_args({"GEO_DEADLINE": str(ta.time.time() + 1.6)})
+        self.assertTrue(1 <= max_time <= 1.6, max_time)    # was "--max-time 2", past the deadline
+        self.assertAlmostEqual(timeout, max_time + 5, places=2)
+
+    def test_deadline_under_a_second_still_refuses(self):
+        import global_distances as gd
+        with patch.dict(os.environ, {"GEO_DEADLINE": str(ta.time.time() + 0.5)}), \
+                self.assertRaises(TimeoutError):
+            gd.download_timeout()
+
+    def run_main(self, tmp, listings, args, run=None):
+        hp = os.path.join(tmp, "health.json")
+        with patch.object(ta.npa, "Http", lambda deadline: FakeHttp(surat_site(1))), \
+                patch.object(ta, "run_global_distances", run or fake_distances(4.0)), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            return ta.main(["--listings", listings, "--health", hp, "--provinces", "Surat Thani", *args])
+
+    def test_refused_write_keeps_the_newer_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+            with open(path, "w") as f:
+                json.dump([held_row("SY000", coast_km=0.8, rank_tier="top")], f)
+            with open(preview, "w") as f:
+                json.dump({"rows": ["old"]}, f)
+            newer_rows, newer_preview = [held_row("NEW1")], {"rows": ["newer"]}
+            measure = fake_distances(4.0)
+
+            def concurrent_publisher(staged, timeout=None):
+                measure(staged, timeout)
+                # rank_listings publishes inventory and preview while this run is in its distance pass
+                ta.time.sleep(0.01)
+                with open(path, "w") as f:
+                    json.dump(newer_rows + [{"pad": "x" * 64}], f)
+                with open(preview, "w") as f:
+                    json.dump(newer_preview, f)
+
+            code = self.run_main(tmp, path, (), run=concurrent_publisher)
+            self.assertEqual(code, 1)
+            with open(path) as f:
+                self.assertEqual(json.load(f)[0]["u"], ta.KS_DETAIL.format("NEW1"))      # the inventory write was refused
+            with open(preview) as f:
+                self.assertEqual(json.load(f), newer_preview)         # and its preview kept
+            with open(os.path.join(tmp, "health.json")) as f:
+                self.assertIn("refusing to overwrite", json.load(f)["error"])
+
+    def test_publish_checks_the_version_before_dropping_the_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, preview = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+            for p in (path, preview):
+                with open(p, "w") as f:
+                    json.dump([], f)
+            with open(path) as f:
+                version = npa.file_version(os.fstat(f.fileno()))
+            with self.assertRaises(npa.ListingsChanged):
+                ta.publish(path, [held_row("A")], ("stale",) + tuple(version))
+            self.assertTrue(os.path.exists(preview))
+            ta.publish(path, [held_row("A")], version)
+            self.assertFalse(os.path.exists(preview))
+            with open(path) as f:
+                self.assertEqual(json.load(f)[0]["u"], ta.KS_DETAIL.format("A"))
+
+    def test_inventory_named_like_the_preview_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "top_picks.json")
+            rows = [held_row("SY000", coast_km=0.8)]
+            with open(path, "w") as f:
+                json.dump(rows, f)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path, ())
+            with open(path) as f:
+                self.assertEqual(json.load(f), rows)
+
+    def test_history_named_like_the_preview_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, history = os.path.join(tmp, "staging.json"), os.path.join(tmp, "top_picks.json")
+            with open(path, "w") as f:
+                json.dump([held_row("SY000", coast_km=0.8)], f)
+            with open(history, "w") as f:
+                json.dump({"keep": 1}, f)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, path, ("--history", history))
+            with open(history) as f:
+                self.assertEqual(json.load(f), {"keep": 1})
+            # a history elsewhere: the preview beside the inventory is still dropped on a publish
+            other = os.path.join(tmp, "history.json")
+            os.rename(history, other)
+            with open(history, "w") as f:
+                json.dump({"rows": []}, f)
+            self.assertEqual(self.run_main(tmp, path, ("--history", other)), 0)
+            self.assertFalse(os.path.exists(history))
+            with open(other) as f:
+                self.assertEqual(json.load(f), {"keep": 1})
+
 class ExactSizeChangeRevalues(unittest.TestCase):
     """P3 (#109 review): sizes were compared rounded to whole m², so a 45.2 -> 45.4 m² unit kept its
     stale comparable valuation."""
