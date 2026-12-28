@@ -61,6 +61,19 @@ def test_shard_refresh_resumes_in_fresh_checkout(tmp_path):
     assert it.shards.Store(second / "docs").load() == [listing(alpha), listing(beta), listing(gamma)]
 
 
+def test_refresh_stages_cursor_without_interrupted_write(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / ".gitignore").write_bytes((Path(it.ROOT) / ".gitignore").read_bytes())
+    cursor = tmp_path / CURSOR
+    it.write_cursor(cursor, 0)
+    leftover = cursor.parent / ".cursor-interrupted" / "pending"
+    leftover.parent.mkdir()
+    leftover.write_text("partial")
+    subprocess.run(["git", "add", "docs/"], cwd=tmp_path, check=True)
+    staged = subprocess.check_output(["git", "ls-files"], cwd=tmp_path, text=True)
+    assert staged.splitlines() == [CURSOR.as_posix()]
+
+
 def test_oversized_town_does_not_pin_rotation_or_drop_rows(tmp_path):
     beta, gamma = f"{TURIN}/beta", f"{TURIN}/gamma"
     store = inventory(tmp_path, beta)
