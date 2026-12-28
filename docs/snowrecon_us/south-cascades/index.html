@@ -116,7 +116,7 @@ mark.pass{background:#9cecc3}mark.discretion,mark.near{background:#d5bbff}textar
       ${v.ski_ac_above_floor==null?'':'<p>'+v.ski_ac_above_floor.toFixed(1)+' skiable acres above the floor</p>'}
       <p>TIGER road ${v.road_m} m · ${edges|| (v.public_adjacent?'Other fee land':'No mapped fee land')} within 50 m</p>
       <p>Cat ${v.cat.feasible?v.cat.km+' km':'no'} · tracked ${yes(v.tracked.feasible)} · T-bar ${yes(v.lift)}</p>
-      <small>SNOTEL ${v.station} · ${v.station_km.toFixed(1)} km away · ${v.pilot_storm_days==null?"storm interval unavailable":v.pilot_storm_days+" days between storms"}<br>${v.lat}, ${v.lon} · Purple shows steepness</small>`;
+      <small>SNOTEL ${v.station} · ${v.station_km.toFixed(1)} km away · ${v.pilot_storm_days==null?"storm interval unavailable":v.pilot_storm_days+" days between storms"}<br>Parcel centroid · ${v.lat}, ${v.lon} · May fall outside irregular outlines. Use the white boundary on the map.</small>`;
     history.replaceState(null,'',location.pathname+'?plot='+v.snowrecon_id+'#snowrecon-south-cascades?layers=slope');
     SnowReconMap.mount({...v,cf:'USA',deck:'west-us',westGeometry:v.geometry});
   }
