@@ -8,6 +8,36 @@
 
 ---
 
+## SnowRecon Run 82 · Natural return calibration
+
+**Keep the pixel test.** A 30 m fall-line test recognised 3 of 48 mapped easy or intermediate runs. The current method recognised none. Neither result establishes that a site is unsuitable for skiing. Many easy runs are gentler than the required band and mapped runs can traverse the fall line. No change to the 150 m median, 135 m lower quartile, 100 m steep veto, policy or hand-off.
+
+| Full DEM1A sample | Rows | Pixel passes | 30 m passes |
+|---|---:|---:|---:|
+| Easy | 14 | 0 | 0 |
+| Intermediate | 34 | 0 | 3 |
+| Advanced | 23 | 1 | 1 |
+| Low relief in Runs 76 and 80 | 26 | 0 | 0 |
+| Rice-field bench proxy | 7 | 0 | 0 |
+
+Offer the alternative only if the pixel test misses ≥30% of positives, the segment test recognises ≥80%, and its negative pass rate exceeds the pixel rate by ≤5 percentage points. The middle condition failed. Both methods passed 1 of 56 controls. Overlapping pistes and repeated terrain mean these are measurement counts, not independent samples.
+
+[Paired measurements and policy scenarios](snowrecon_return_scale.json) use the pinned Hokkaido OSM extract and four established ski areas with reviewed winter-sports boundaries (Niseko, Rusutsu, Furano and Kiroro). Operating status is inferred from those areas and active mapped downhill tags, without a live lift check. Select open line ways by midpoint, deduplicate identical corridors and require ≥150 m absolute endpoint drop. Of 312 ways, 311 corridors were distinct and 71 met the drop and coverage requirements. Buffer 15 m on each side. For farm controls use closed terraced or rice polygons of at least 0.000001 square degrees, ≥50% of DEM pixels flatter than 5% grade and ≥50 pixels above 35% grade. These low-relief controls are a proxy for benches. A separate synthetic terrace test supplies high relief.
+
+Both measurements use 2, 3, 4 and 5 m grids with four origins each. From each centre M1 chooses the steepest bilinearly sampled endpoint among 16 bearings at exactly 30 m, before testing 15–25° pitch and whole-chord containment. A turn can span two bearing bins (45°). Each chord must continue forward relative to the first. The comparison measures return only. The steep test is identical on all grids.
+
+Open **Policy decisions → Return test** for ten [GSI aerials](https://maps.gsi.go.jp/development/ichiran.html) with edited [OpenStreetMap](https://www.openstreetmap.org/copyright) corridors. White marks the buffer, amber the pixel patch and cyan the segment path on the reference 3 m grid. The table uses all 16 grids.
+
+**Five verified today.** Graded return alone adds HB-021, HB-025 and HB-026. Kamikawa v2 alone adds none. HB-029 needs both grading and Kamikawa v2, bringing the combined preview to nine verified. Ski-through, outside-A13, owned access and bounded gaps add no verified plots in this replay. These are device previews only. No policy, HB identities, scores, ranks, verified plots, outlines, shards or hand-off data changed.
+
+Run 82 recomputes all 64 subsets of those six choices against full DEM1A measurements from Runs 73–80. Rows count measurements, including repeated sites. The Run 75 outside-A13 search had no assembly reach DEM1A. Bounded gaps cannot change full surfaces. Three 美瑛町 assemblies clear the Kamikawa v2 snow floor but have only 12.54–103.50 m relief. The Run 77 Niseko variants stay on registry hold, even with grading. The replay includes the winning growth trial. Run 79 reuses each full attempt from the stamped station report. None has an eligible owned route. Unfinished terrain and unmeasured extensions are outside this comparison.
+
+Reproduce with the Run 80 source environment, pinned Hokkaido PBF, resort boundaries and checksum-verified MOJ 2026 archives for all cohorts. Run `python3 scripts/snowrecon_return_scale.py --aerials` to rebuild the measurements and edited GSI photos or omit `--aerials` to reuse the images. Run `python3 scripts/snowrecon_return_scale.py --check` offline. The privacy check pins the reviewed report payload and photos separately from input stamps.
+
+The replay covers 156 full-DEM1A measurements, including local studies, terminal trims and repeated sites. It adds no confirmed plot under any of the 64 scenarios. Each of the 17 Run 80 studies and eight one-parcel backups got its original slot before grading trials. Of 120 slots, the remaining 95 went to 14 伊達市 trials and 27 trials for each of three 小樽市 study areas. All 81 Otaru attempts stopped at T-bar. Their last tested trims had road distances of 199.55, 221.53 and 17.60 m. Further expansions remain untested. The report counts one terminal trim per search and records expansion counts on its study. The tile totals were 630 of 1,500 in Run 80 and 1,220 of 1,500 in Run 78.
+
+The strongest immediate decision is whether to allow engineering a graded track inside the clear base. It changes the preview from five verified to eight without a snow-floor change. Decide Kamikawa separately for the ninth. Keep the 30 m option out of policy pending stronger evidence.
+
 ## SnowRecon Run 80 · Proven towns
 
 [Eleven-town funnel](../data/snowrecon_pipeline_r80.json) · [Japan batch](index.html#snowrecon-hokkaido-batch)

@@ -290,7 +290,7 @@ function plannerFixture(query='',storage,wide=false,data=[...v2.rows].reverse())
     section('  function snowBaseDeck(', '  function snowMark(')+
     section('  function snowWantedPlot(', '  function loadSnowTab(')+
     `const snowHashes={'#snowrecon-or-id':'orid'}, snowTab='orid', escHtml=String, rowNotes=()=>'<p>Row notes</p>'; let snowIdx=0;
-     return {stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
+     return {returnScalePanel,stationPanel,previewSwitch,location,floorRegions,floorPolicy,opportunityTable,SNOWRECON_FLOOR_POLICY,setFloorPreview,snowFloorCheck,snowFloorRefs,snowPermitChip,snowVerdict,SNOW_SECTIONS,snowSections,sectionOpen,saveSection,snowValues,snowFilterBar,snowLanduse,snowDeck,belowMcCallFloor,snowChecks,snowChecklist,snowMatches,snowFacts,snowRoutes,snowRoadLine,verifiedPlot,
        jump(id){ return snowJumpToPlot(id) && snowDeck(snowTab)[snowIdx]; }};`
   )(data,values,location,storage,()=>({matches:wide}),
     {replaceState:(_,title,url)=>{location.href=url.href;}});
@@ -872,4 +872,22 @@ test('road recheck labels trials and keeps graded and owned access off by defaul
   assert.match(panel(),/0 qualify/);
   api.previewSwitch('return_graded',true);
   assert.match(panel(),/Graded preview/);
+});
+
+test('return calibration is evidence only and graded preview names remaining gates',()=>{
+  const report=require('../docs/snowrecon_return_scale.json');
+  const api=plannerFixture();
+  const panel=()=>api.returnScalePanel(report);
+  assert.equal(api.returnScalePanel(null),'');
+  assert.match(panel(),/3 of 48 runs passed/);
+  assert.match(panel(),/小樽市 · 3 searches capped after 81 whole-lot trials/);
+  assert.equal(panel().split('evidence/run82/').length-1,10);
+  assert.doesNotMatch(panel(),/data-policy="(segment30|return_metric)"|Held at T-bar/);
+  api.previewSwitch('return_graded',true);
+  assert.match(panel(),/Held at T-bar/);
+  for(const key of ['allow_skithrough','accept_a13_outside']){
+    api.previewSwitch(key,true);
+    assert.ok(panel().includes('data-policy="'+key+'" checked'));
+  }
+  assert.match(panel(),/0 additional plots/);
 });

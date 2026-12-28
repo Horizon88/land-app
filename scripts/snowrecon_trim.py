@@ -256,7 +256,7 @@ def evaluate(plan, rows, indices, pistes, name, region, mode):
 GATES = bst.GATES
 
 
-def screen(inventory, rows, boundaries):
+def screen(inventory, rows, boundaries, *, review=None):
     climates = b.climate.plots()
     towns = b.japan.screen_towns({k: (g, False) for k, (_, g) in inventory.items()})
     pistes = b.ski_index()
@@ -286,6 +286,8 @@ def screen(inventory, rows, boundaries):
             print(pid, n, "base", plan["base_ha"], "ski", plan["ski_ha"], flush=True)
             tested.append(evaluate(plan, subset, indices, pistes, (site or town or (None, label))[1],
                                    region, "verify-doyu" if registry else LANE))
+            if review is not None:
+                review(pid, n, label, union, tested[-1])
             b.lidar.dem._raw.clear()
         record["assemblies"] = len(options)
         record["stops"] = dict(Counter(p["verdict"] for p in tested if p["ski_ids"]))

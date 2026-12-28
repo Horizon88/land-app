@@ -282,7 +282,7 @@ def natural(metrics):
     return bool(metrics.get("return_msr") and inputs.natural_pass(metrics["return_msr"]))
 
 
-def retest(name, rows, group, g, info, indices, pistes, budget, graded):
+def retest(name, rows, group, g, info, indices, pistes, budget, graded, *, trials=None):
     lots = [rows[i][0] for i in group]
     outcome = dict(gate="base")
     for selected in trims(lots, indices[-1], corridor(g, info), b.core.local_crs(g)):
@@ -297,6 +297,8 @@ def retest(name, rows, group, g, info, indices, pistes, budget, graded):
         outcome = dict(gate=reason(stats), lots=len(base), outline=digest(shape),
                        hectares=round(b.core.to_metres(shape, b.core.local_crs(shape)).area/10000, 4),
                        **{k: v for k, v in details.items() if k not in ("region", "lane")})
+        if trials is not None:
+            trials.append(outcome)
         if result:
             return outcome, (base, result)
         if outcome["gate"] != "tbar":

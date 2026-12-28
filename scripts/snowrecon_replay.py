@@ -85,7 +85,7 @@ def recover(window, rows, indices, wanted):
     return [next(iter(found[i].values())) for i in range(len(wanted))], eligible
 
 
-def growth(eligible, matches):
+def growth(eligible, matches, *, review=None):
     geoms = [r[0] for r in eligible]
     links = defaultdict(set)
     for i, j in b.graph(geoms, sh.STRtree([])):
@@ -95,11 +95,15 @@ def growth(eligible, matches):
         b.lidar.prefetch(g)
         stats = b.lidar.msr(g)
         return stats["return_msr"]["median"] if stats else -1
-    for _, _, lots in matches:
+    for n, (_, _, lots) in enumerate(matches):
         if len(lots) != 1:
             continue
         seed = [eligible.index(lots[0])]
         ids, span = b.grow_return(seed, geoms, links, measure)
+        if review is not None:
+            if len(ids) > 1 and span >= 0:
+                review(n, [eligible[i] for i in ids])
+            continue
         print("Growth", lots[0][1]["地番"], "added", len(ids)-1, "median", span if span >= 0 else None,
               flush=True)
 
@@ -125,7 +129,7 @@ def restore(window):
     return rows
 
 
-def run(gates, towns):
+def run(gates, towns, *, review=None):
     if not gates or gates - {"road", "boundary"}:
         raise ValueError("expected road,boundary")
     data = b.read(BATCH)
@@ -161,6 +165,9 @@ def run(gates, towns):
             gsi = b.scan.gsi_road_index(area, manifest=manifest)
             for (i, row), (geom, p, lots) in zip(wanted[name], matches):
                 result = evaluate(row, geom, p, lots, rows, indices, sources, polygons, pistes, gsi)
+                if review is not None:
+                    review(i, result)
+                    continue
                 # Preserve the historical what-if verdicts even with publication disabled.
                 if not result["gate"] and policy.get("allow_near_miss_replay") is True:
                     candidate = build_candidate(row, geom, p, lots, rows, indices, sources, pistes, gsi, result)
@@ -172,7 +179,18 @@ def run(gates, towns):
                 print("Replay", i, json.dumps(result, ensure_ascii=False), flush=True)
                 data["near_misses"][i] = annotate(row, result["gate"])
             if eligible and name == "ニセコ町":
-                growth(eligible, matches)
+                if review is None:
+                    growth(eligible, matches)
+                else:
+                    def grown(n, lots):
+                        i, row = wanted[name][n]
+                        geom = sh.union_all([lot[0] for lot in lots])
+                        sample = b.scan.island_terrain(geom)
+                        review(f"{i}/growth", evaluate(row, geom, sample, lots, rows, indices,
+                                                       sources, polygons, pistes, gsi))
+                    growth(eligible, matches, review=grown)
+    if review is not None:
+        return
     (ROOT / RDCL).write_text(json.dumps(dict(sorted(manifest.items())), indent=1)+"\n")
     if additions:
         from snowrecon_bst_publish import publish

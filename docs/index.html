@@ -172,6 +172,10 @@
   .snow-top:has(#policyPanel[open]){max-height:85vh;overflow:auto}
   #policyPanel label,#policyPanel a{display:flex;gap:8px;padding:9px 0;border-top:1px solid #ffffff24;align-items:flex-start}
   #policyPanel label{cursor:pointer}
+  #policyPanel table{width:100%;font-size:13px;margin:8px 0;font-variant-numeric:tabular-nums}
+  #policyPanel th{text-align:left}
+  #policyPanel td{text-align:right;padding-right:8px}
+  #policyPanel details{margin:8px 0}
   #policyPanel input{width:18px;height:18px;accent-color:#7ce38b;flex:none;margin:1px 0}
   #policyPanel span{flex:1}
   #policyPanel em{float:right;color:#7ce38b;font-style:normal;font-weight:600}
@@ -2644,9 +2648,9 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   const floorRegions={};
   const floorPolicy=region=>floorRegions[region]??SNOWRECON_FLOOR_POLICY;
   const policyKey='snowrecon_policy_preview_v1';
-  const policyFlags=['return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu','owned_access'];
+  const policyFlags=['return_graded','Kamikawa','Tohoku','accept_rinya_laser','accept_bounded_voids','access_cat_km','verify-doyu','owned_access','allow_skithrough','accept_a13_outside'];
   const policyPreview=new Set();
-  let policyReport=null, stationReport=null, policyOpen=false;
+  let policyReport=null, stationReport=null, scaleReport=null, policyOpen=false;
   try{
     const saved=JSON.parse(snowRead(policyKey));
     if(Array.isArray(saved)) for(const key of policyFlags) if(saved.includes(key)) policyPreview.add(key);
@@ -2683,13 +2687,49 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       <details><summary>Road recheck · ${rows.length} assemblies</summary>
       <small>12 of 16 grids must agree within 10 m. Rejected bottoms are diagnostic only.</small>${lines}</details>`;
   }
+  function returnScalePanel(report){
+    if(!report) return '';
+    const labels={easy:'Easy',intermediate:'Intermediate',advanced:'Advanced',farm:'Rice-field proxy',relief:'Low relief'};
+    const {calibration:c,history,scenarios,overlays,samples}=report;
+    const active=scenarios.at(-1).switches.filter(k=>policyPreview.has(k));
+    const preview=scenarios.find(r=>r.switches.length===active.length && active.every(k=>r.switches.includes(k)));
+    const options=[['allow_skithrough','Ski-through','Allow unbuilt upper lots above a clear base.'],
+      ['accept_a13_outside','Outside A13','Consider listed-town lots beyond the buffered forest boundary. No Run 75 assembly reached LiDAR.']];
+    const toggles=options.map(([k,label,detail])=>`<label><input type="checkbox" data-policy="${k}" ${policyPreview.has(k)?'checked':''}>
+      <span><b>${label}</b> · live off<em>Unlocks 0</em><small>${detail}</small></span></label>`).join('');
+    const table=Object.entries(labels).map(([key,label])=>{
+      const row=c[key];
+      return `<tr><th>${label}</th><td>${row.n}</td><td>${row.m0}</td><td>${row.m1}</td></tr>`;
+    }).join('');
+    const links=Object.keys(overlays).map(id=>{
+      const r=samples.find(s=>String(s.way)===id);
+      return `<a href="evidence/run82/${encodeURIComponent(id)}.jpg" target="_blank" rel="noopener">${escHtml(r.area)} · ${escHtml(r.group)} ↗
+        <small>OSM ${escHtml(id)} · ${r.m0.median.toFixed(1)} / ${r.m1.median.toFixed(1)} m</small></a>`;
+    }).join('');
+    const caps=history.filter(r=>r.stop==='limit');
+    const limited=[...new Set(caps.map(r=>r.town))].map(town=>{
+      const rows=caps.filter(r=>r.town===town);
+      return `<small>${escHtml(town)} · ${rows.length} searches capped after ${rows.reduce((n,r)=>n+r.trials,0)} whole-lot trials in total. Further expansions untested.</small>`;
+    }).join('');
+    const graded=history.filter(r=>r.kind==='trim' && r.median!=null && (r.median<150||r.p25<135) &&
+      r.graded.every(v=>v>=150)).map(r=>`<div>${escHtml(r.town)} · ${Math.min(...r.graded).toFixed(1)} m
+      <small>Held at ${escHtml(r.stop==='tbar'?'T-bar':r.stop)} · road ${r.road?.toFixed(0)??'—'} m</small></div>`).join('');
+    return `${toggles}<b>Runs 73–80 · 0 additional plots confirmed</b>
+      <small>${history.length} full LiDAR measurements, including repeated sites and study areas. ${preview.blocked.return||0} fail return in this preview. Other gates still apply.</small>
+      ${limited}${policyPreview.has('return_graded')?graded:''}
+      <details><summary>Return test · ${c.positive.m1} of ${c.positive.n} runs passed at 30 m</summary>
+        <small>Current pixel test vs 30 m fall-line segments. The alternative missed the 80% recall target and stays out of the preview.</small>
+        <table><thead><tr><th>Sample</th><th>Total</th><th>Pixel</th><th>30 m</th></tr></thead><tbody>${table}</tbody></table>
+        <small>GSI aerials · © OpenStreetMap contributors. White outlines the corridor, amber shows the pixel patch and cyan the 30 m path on the 3 m grid. Values are 16-grid medians.</small>
+        ${links}</details>`;
+  }
   function policyPanel(){
     if(!['hokkaido-batch','returns'].includes(snowTab)) return '';
     if(!policyReport) return '<small>Policy report unavailable. Reload to review decisions.</small>';
     const {baseline,switches,plots}=policyReport;
     const selected=p=>p.needed.every(k=>policyPreview.has(k));
     const count=Object.values(plots).filter(selected).length;
-    const rows=policyFlags.filter(key=>key!=='owned_access').map(key=>{
+    const rows=policyFlags.filter(key=>switches[key]).map(key=>{
       const item=switches[key];
       return `<label><input type="checkbox" data-policy="${key}" ${policyPreview.has(key)?'checked':''}>
         <span><b>${escHtml(item.label)}</b> · live ${escHtml(String(item.default===false?'off':item.default))}
@@ -2702,7 +2742,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     return `<details id="policyPanel" ${policyOpen?'open':''}>
       <summary>Policy decisions · ${baseline} verified${policyPreview.size?' → '+(baseline+count)+' preview':''}</summary>
       <div>Preview on this device only. Each yield is measured alone. The live hand-off stays unchanged.</div>
-      ${rows}${stationPanel(stationReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
+      ${rows}${stationPanel(stationReport)}${returnScalePanel(scaleReport)}<b>Batch preview · ${baseline} → ${baseline+count} verified</b>
       <div>Open a map · ✓ included in preview</div>${links}</details>`;
   }
   const floorPreviewKey='snowrecon_floor_preview_v2';
@@ -3179,7 +3219,7 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
   }
   let snowGrid={}, snowSales={};
   async function loadSnowPlanner(){
-    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport]=await Promise.all([
+    [snowTerrainRows,snowRoutes,snowLines,snowTbars,snowFloorRefs,snowGrid,snowSales,policyReport,stationReport,scaleReport]=await Promise.all([
       readJSON('snowrecon_terrain.json').catch(()=>({})),readJSON('snowrecon_routes.json').catch(()=>({})),
       readJSON('snowrecon_snowline.json').catch(()=>({})),
       readJSON('snowrecon_tbar.json').catch(()=>({})),
@@ -3187,7 +3227,8 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
       readJSON('snowrecon_opportunity.json').catch(()=>({})),
       readJSON('snowrecon_landsale.json').catch(()=>({})),
       readJSON('snowrecon_policy_report.json').catch(()=>null),
-      readJSON('snowrecon_restation.json').catch(()=>null)]);
+      readJSON('snowrecon_restation.json').catch(()=>null),
+      readJSON('snowrecon_return_scale.json').catch(()=>null)]);
     for(const r of DATA.filter(row=>row.deck==='hokkaido-batch')){
       snowTerrainRows[r.snowrecon_id]=snowTbars[r.snowrecon_id]=snowRoutes[r.snowrecon_id]=r.batch;
     }
