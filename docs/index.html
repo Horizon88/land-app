@@ -6960,6 +6960,10 @@ function livingM2(r){return r.living_unknown?(r.living_m2||0):(r.living_m2||r.m2
     const tabBtn=({id,label,rows})=>{
       const badge=hokkaidoTabs.includes(id)?` <small title="All gates verified">✓ ${rows.filter(verifiedPlot).length}</small>`:'';
       const count=['decisions','landsale'].includes(id)?'':` ${rows.length}${badge}`;
+      if(id==='honshu' && snowTab===id && !snowList){
+        return `<button type="button" class="btn on" data-tab="honshu">${label}${count}</button>
+          <a class="btn" style="white-space:nowrap;align-self:center" href="snowrecon_honshu_swarm_b.html">Parcel map ↗</a>`;
+      }
       return `<button type="button" class="btn${snowTab===id?' on':''}" data-tab="${id}">${label}${count}</button>`;
     };
     const tabs=`<small id="doyuStatus"></small><span id="snowSyncWarning" role="status" style="color:#ff8080"></span><div class="snow-tabs">${catalog.map(tabBtn).join('')}</div>`;
